@@ -18,19 +18,19 @@ struct PolkaToolsPanel: View {
     @ObservedObject var chords: PolkaChordRound
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     /// Opens another panel in this one's place.
     let open: (PolkaPieceScreen.Panel) -> Void
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
+    /// From a window to the notes it hid.
+    @Environment(\.polkaPanelLeave) private var leave
+
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         hiding = session.tools.hiding
         chords = session.tools.chords
         self.layout = layout
         self.close = close
-        self.resize = resize
         self.open = open
     }
 
@@ -42,7 +42,7 @@ struct PolkaToolsPanel: View {
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if selection.selection == nil { PolkaNoPlaceLine(session: session) }
                 rows
@@ -99,6 +99,7 @@ struct PolkaToolsPanel: View {
     private func hide() {
         if session.tools.rhythm.open, session.tools.rhythm.large == .lanes { session.tools.rhythm.enter(.notes) }
         hiding.hide()
+        leave?.perform()
     }
 }
 

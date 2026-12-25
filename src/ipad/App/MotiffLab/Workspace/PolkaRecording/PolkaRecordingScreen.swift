@@ -8,7 +8,7 @@ import SwiftUI
 /// «Звук записи» from its «Звук» (B-147), and over the shelf the recording's whole strip (PolkaRecordingStrip, R-01). A notice over the wave's foot says what the library tells
 /// of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the
 /// way back, and a mark put, with the offer of a name; the name's dialog stands over the whole screen. All its state
-/// is its session's (PolkaRecordingSession) and the player's, but the open panel and its height, which are the
+/// is its session's (PolkaRecordingSession) and the player's, but the open panel, which is the
 /// screen's.
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
@@ -21,9 +21,8 @@ struct PolkaRecordingScreen: View {
         case segments, sound
     }
 
-    /// The panel open, and a panel's height in portrait as chosen, kept through a turn of the iPad.
+    /// The panel open, kept through a turn of the iPad.
     @State private var panel: Panel?
-    @State private var panelHeight = PolkaPanelHeight.normal
     @Environment(\.scenePhase) private var scenePhase
 
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
@@ -35,22 +34,23 @@ struct PolkaRecordingScreen: View {
     }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: panel != nil, panelHeight: panelHeight, line: PolkaRecordingWave.leastHeight, hasStrip: true) { _ in
+        PolkaPieceFrame(panelOpen: panel != nil, leave: PolkaAction(title: session.text["polkaRecording.toRecording"]) { panel = nil },
+                        hasStrip: true) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
         } content: { _, _ in
             PolkaRecordingWaveView(session: session) { told }
         } panel: { layout in
             switch panel {
             case .segments:
-                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil })
             case .sound:
-                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 })
+                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil })
             case nil:
                 EmptyView()
             }
         } strip: {
             PolkaRecordingStrip(session: session)
-        } shelf: { _ in
+        } shelf: {
             PolkaRecordingShelf(session: session, panel: panel, toggle: toggle)
         } over: {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }

@@ -85,7 +85,8 @@ struct PolkaAssistantFoot: View {
         }
         .buttonStyle(PolkaAssistantSendStyle())
         .keyboardShortcut(.return, modifiers: .command)
-        .disabled(!question.mayGo)
+        // Unseen, behind the notes or with the panels away, the keys send nothing.
+        .disabled(!question.mayGo || away)
         .accessibilityLabel(name)
         .accessibilityHint(waiting ? text["polkaPiece.assistant.send.busy"] : "")
         .help(name)

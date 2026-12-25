@@ -83,7 +83,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
   as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
-  the phrases' numbers over it and the marks at its noteheads: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
+  the phrases' numbers over it and the marks at its noteheads, which `page-foot.ts` keeps above the strip (`lineBox`);
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
 - `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by

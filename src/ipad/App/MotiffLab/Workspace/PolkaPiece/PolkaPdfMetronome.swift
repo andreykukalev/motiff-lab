@@ -8,16 +8,15 @@ struct PolkaPdfMetronomePanel: View {
     let layout: PolkaPiecePanelLayout
     let text: UIText
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     @ObservedObject private var metronome = Metronome.shared
     @State private var taps = TempoTaps()
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaPdfClicks(text: text),
-                            text: text, close: close, resize: resize) {
+                            text: text, close: close) {
             VStack(spacing: PolkaSpace.md) {
-                if layout.landscape || PdfViewSettings.narrow(layout.room.width) || typeSize.isAccessibilitySize {
+                if layout.side != nil || PdfViewSettings.narrow(layout.room.width) || typeSize.isAccessibilitySize {
                     tempo
                     count
                 } else {

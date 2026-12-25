@@ -45,7 +45,7 @@ enum PolkaSize {
     static let shelf: CGFloat = 88
     /// Полоса всей пьесы, раскрытая касанием (растёт вверх, фразы на тех же местах); закрывается касанием мимо или через 3 с (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
     static let strip: CGFloat = 96
-    /// Боковая панель; сдвигает ноты, а не закрывает
+    /// Боковая панель; сдвигает ноты, а не закрывает; от 1024 pt ширины окна
     static let panelWidth: CGFloat = 376
     static let panelHeader: CGFloat = 60
     /// Строка «о месте» под заголовком панели
@@ -58,7 +58,7 @@ enum PolkaSize {
     static let screenLandscape = CGSize(width: 1194, height: 834)
     /// Высота группы сегментов в рамке
     static let segmentGroup: CGFloat = 52
-    /// Высота сегмента внутри группы, по 4 pt сверху и снизу
+    /// Высота сегмента внутри группы, по 4 pt сверху и снизу. Выбранный белый с чернильным контуром 2 pt и чернильным текстом; чёрной заливки у сегментов нет
     static let segment: CGFloat = 44
     /// Плитка значка в заголовке панели
     static let panelIconTile: CGFloat = 34
@@ -69,10 +69,8 @@ enum PolkaSize {
     /// Пунктир «предположено» (аккорды, разделы, недочитанные такты)
     static let guessDash: [CGFloat] = [8, 5]
     static let guessDashCap: CGLineCap = .butt
-    /// Полка в книжной и в половине экрана: два ряда, сверху место и край, снизу звук, повтор, руки, темп (23.12)
+    /// Полка в книжной, в половине экрана и на горизонтальных iPad уже 1172 pt (mini, 10,2″): два ряда, сверху место, кнопка возврата и край, снизу звук, повтор, руки, метроном, скорость (25.12)
     static let shelfPortrait: CGFloat = 152
-    /// Нижняя панель в книжной, обычная высота (P-02)
-    static let panelPortrait: CGFloat = 482
     /// Книжная, iPad 11"
     static let screenPortrait = CGSize(width: 834, height: 1194)
     /// Слева в полосе: «Место» и «Звучит» с числом тактов
@@ -139,6 +137,40 @@ enum PolkaSize {
     static let hitStaff: CGFloat = 14
     /// Запас вокруг головок вне станов
     static let hitNotehead: CGFloat = 22
+    /// Боковая панель при ширине окна от 834 до 1023 pt, в том числе вертикально; панели снизу нет (25.12, NE-02)
+    static let panelWidthNarrow: CGFloat = 320
+    /// Наименьшая ширина, которая остаётся нотам рядом с боковой панелью (решает экран, а не пьеса); меньше, панель открывается окном во всю ширину (25.12)
+    static let notesWidthMin = PolkaMillimetres(90)
+    /// Ширина кнопки возврата справа от места; высота 64, скругление 18, рамка 1,5 (NE-06)
+    static let backButton: CGFloat = 108
+    /// Кнопка возврата, когда рядом включён «+1 перед местом»: только стрелка
+    static let backButtonNarrow: CGFloat = 44
+    /// Знак «+1 перед местом» рядом с кнопкой возврата; промежуток 6 (NE-27)
+    static let leadSignNarrow: CGFloat = 50
+    /// Прежнее место на линии пьесы: пустая рамка, скругление 4, обводка edge 2
+    static let backFrame: CGFloat = 8
+    /// Метроном на полке слева, сразу за руками: значок и «^» настроек 44; высота 64
+    static let metronomeGroup: CGFloat = 108
+    /// Та же группа в половине экрана
+    static let metronomeGroupHalf: CGFloat = 96
+    /// Шаг точек долей; высота ряда 44 (NE-10)
+    static let beatCell: CGFloat = 38
+    /// Точка первой доли
+    static let beatFirst: CGFloat = 14
+    /// Точки остальных долей
+    static let beatRest: CGFloat = 9
+    /// Текущая доля, если она первая
+    static let beatNowFirst: CGFloat = 28
+    /// Текущая доля, если она не первая
+    static let beatNow: CGFloat = 22
+    /// Сообщение строкой слов на линии пьесы (NE-20); без панелей на 50 от нижнего края (NE-21)
+    static let messageLine: CGFloat = 44
+    /// Окно быстрого выбора места над полкой (NE-15)
+    static let quickChoice: CGFloat = 372
+    /// Рамка отличия в окне двух фраз, скругление 12; пока звучит 3 (F-19)
+    static let compareFrame: CGFloat = 2
+    /// Промежуток между столбцами «Всей пьесы»
+    static let wholePieceGap: CGFloat = 28
 }
 
 /// The two shadows (`shadow`).
@@ -181,4 +213,10 @@ enum PolkaBehavior {
     static let speedStep: Int = 5
     /// Сдвиг пальца, больше которого касание бумаги не считается касанием
     static let tapSlop: CGFloat = 10
+    /// Сообщение после действия на линии пьесы
+    static let messageDuration: TimeInterval = 4
+    /// Удержание метки до того, как её можно вести
+    static let labelHold: TimeInterval = 0.4
+    /// Масштаб строк во «Всей пьесе» на iPad 11″
+    static let wholePieceScale: Double = 0.36
 }

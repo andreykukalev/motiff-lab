@@ -8,7 +8,7 @@ struct PolkaPieceShelfTools: View {
     @ObservedObject var hiding: PolkaHiddenNotes
     let text: UIText
     /// The screen's open panel.
-    @Binding var panel: PolkaPieceScreen.Panel?
+    @Binding var panel: PolkaOpenPanel
 
     var body: some View {
         if hiding.hidden {
@@ -30,18 +30,14 @@ struct PolkaPieceShelfTools: View {
     }
 
     /// «Инструменты», «Спросить»: quiet (`text-muted`, the kit's 24) until its panel is open, then selected as any shelf
-    /// icon; pressed again, the panel closes.
+    /// icon; pressed again, the panel closes; one left behind the notes comes back (`PolkaOpenPanel.press`).
     private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel) -> some View {
-        let open = panel == wanted
+        let open = panel.shown == wanted
         return PolkaShelfIconButton(icon: icon, title: title, selected: open,
                                     size: CGSize(width: PolkaMeasure.shelfEdgeWidth, height: PolkaSize.reach),
                                     iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
-            if open {
-                panel = nil
-            } else {
-                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                panel = wanted
-            }
+            if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+            panel.press(wanted)
         }
     }
 }

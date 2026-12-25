@@ -10,7 +10,7 @@ import SwiftUI
 /// (PolkaCountInRow). «Метка приёма», the way to the place's first label, with the labels it has under its name (`label`).
 /// «Назвать», only for a place that is the musician's own phrase or part (`name`), which
 /// asks its name in the kit's dialog, and «Снять место». The hand that sounds and the metronome are on the shelf, not
-/// here. In landscape it is a popover over the shelf's middle, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it
+/// here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
 /// is open the place's edges in the notes show their handles (`ScoreController.placeHandles`).
 struct PolkaPlacePanel: View {
     /// How far from the middle of the screen its popover, over the middle of the shelf, reaches to either side
@@ -20,19 +20,16 @@ struct PolkaPlacePanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var labels: PolkaPieceLabelsModel
-    /// In a popover it has the kit's panel's width, or the screen's where that is narrower; in a panel the panel's.
-    let popover: Bool
     /// «Назвать»: asks the name of the own phrase or part the place is.
     var name: ((PhrasePlace) -> Void)?
     /// «Поставить» of «Метка приёма»: opens it over the shelf in place of this panel.
     let label: () -> Void
     @Environment(\.polkaPopoverWidth) private var room
 
-    init(session: PolkaPieceSession, popover: Bool, name: ((PhrasePlace) -> Void)? = nil, label: @escaping () -> Void) {
+    init(session: PolkaPieceSession, name: ((PhrasePlace) -> Void)? = nil, label: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         labels = session.labels
-        self.popover = popover
         self.name = name
         self.label = label
     }
@@ -67,7 +64,8 @@ struct PolkaPlacePanel: View {
                 .padding(.top, PolkaSpace.md)
             }
         }
-        .frame(width: popover ? min(PolkaSize.panelWidth, room ?? .infinity) : nil)
+        // The kit's panel's width, or the screen's where that is narrower.
+        .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
         // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-place-panel")

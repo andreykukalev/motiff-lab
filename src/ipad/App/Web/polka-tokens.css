@@ -144,7 +144,6 @@
   --polka-size-guess-dash: 8px 5px;
   --polka-size-guess-dash-cap: butt;
   --polka-size-shelf-portrait: 152px;
-  --polka-size-panel-portrait: 482px;
   --polka-size-strip-readout: 292px;
   --polka-size-strip-slot: 206px;
   --polka-size-shelf-item-wide: 110px;
@@ -190,6 +189,22 @@
   --polka-size-hit-cursor: 24px;
   --polka-size-hit-staff: 14px;
   --polka-size-hit-notehead: 22px;
+  --polka-size-panel-width-narrow: 320px;
+  --polka-size-back-button: 108px;
+  --polka-size-back-button-narrow: 44px;
+  --polka-size-lead-sign-narrow: 50px;
+  --polka-size-back-frame: 8px;
+  --polka-size-metronome-group: 108px;
+  --polka-size-metronome-group-half: 96px;
+  --polka-size-beat-cell: 38px;
+  --polka-size-beat-first: 14px;
+  --polka-size-beat-rest: 9px;
+  --polka-size-beat-now-first: 28px;
+  --polka-size-beat-now: 22px;
+  --polka-size-message-line: 44px;
+  --polka-size-quick-choice: 372px;
+  --polka-size-compare-frame: 2px;
+  --polka-size-whole-piece-gap: 28px;
   --polka-measure-icon-small: 18px;
   --polka-measure-icon-medium: 20px;
   --polka-measure-icon-large: 22px;
@@ -204,8 +219,7 @@
   --polka-measure-answer-stripe: 4px;
   --polka-measure-ahead-seam: 2px;
   --polka-measure-sound-line: 2.5px;
-  --polka-measure-grab-width: 40px;
-  --polka-measure-grab-height: 5px;
+  --polka-measure-panel-wide-from: 1024px;
   --polka-measure-dialog-width: 720px;
   --polka-measure-dialog-narrow-width: 560px;
   --polka-measure-touch-guide-width: 954px;
@@ -355,7 +369,6 @@
   --polka-measure-strip-action-icon: 20px;
   --polka-measure-capsule-tool-border: 2px;
   --polka-measure-capsule-tool-height: 40px;
-  --polka-measure-compare-frame: 2.5px;
   --polka-measure-compare-play: 56px;
   --polka-measure-phrase-row-number: 30px;
   --polka-measure-phrase-row-buttons: 92px;

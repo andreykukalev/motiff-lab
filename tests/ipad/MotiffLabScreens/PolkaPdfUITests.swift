@@ -165,7 +165,7 @@ final class PolkaPdfUITests: XCTestCase {
             XCTAssertTrue(walk.button("Счёт на 3").isSelected, "the count chosen")
             walk.shot("pdf-10-metronome")
             XCUIDevice.shared.orientation = .portrait
-            try walk.settled(panel, "the panel under the pages")
+            try walk.settled(panel, "the panel beside the page")
             walk.shot("pdf-11-metronome-upright")
             XCUIDevice.shared.orientation = .landscapeLeft
             try walk.press(walk.button("Закрыть панель"), "the panel's close")
@@ -237,8 +237,9 @@ final class PolkaPdfUITests: XCTestCase {
             try pages(walk, "4-4", "the first of the two beside the panel")
             walk.shot("pdf-6-beside-a-panel")
             XCUIDevice.shared.orientation = .portrait
-            try walk.settled(walk.element(id: "ml-tools-panel"), "the panel under the pages")
-            walk.shot("pdf-7-over-a-panel")
+            try walk.settled(walk.element(id: "ml-tools-panel"), "the panel beside the page")
+            try pages(walk, "4-4", "the page beside the panel upright")
+            walk.shot("pdf-7-beside-a-panel-upright")
             XCUIDevice.shared.orientation = .landscapeLeft
             try walk.press(walk.button("Закрыть панель"), "the panel's close")
             try pages(walk, "4-5", "both pages back")
