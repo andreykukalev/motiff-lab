@@ -253,6 +253,11 @@ function selectionAway(start: number, end: number): boolean {
     return geometry !== null && besideView(geometry.runs(start, end).map((run) => ({ x: (run.left + run.right) / 2, page: run.page, top: run.top })));
 }
 
+/** Where the chosen place starts and ends, in ticks; null for none. */
+export function chosenPlace(): { start: number; end: number } | null {
+    return chosen;
+}
+
 /** How far from the left of the screen a drawer covers the page, in pixels; 0 for none. */
 export function clearLeft({ width }: Parameters<PageCommands["clearLeft"]>[0]): void {
     clearing.style.width = `${Math.max(0, width ?? 0)}px`;

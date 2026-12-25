@@ -34,6 +34,7 @@ import { firstTickOn, lineAt, outline, placeAt, reveal, showPage, showStep, show
 import { excerptPicture } from "./page-pictures.js";
 import { wholePicture } from "./page-whole-piece.js";
 import { listenTurning, pageView, turn } from "./page-turning.js";
+import { listenMoving } from "./page-motion.js";
 import { concert } from "./page-concert.js";
 import { guitar } from "./page-guitar.js";
 import { fingering } from "./page-fingering.js";
@@ -60,6 +61,7 @@ installCard();
 listenHandScroll();
 listenTurning();
 listenCutLine();
+listenMoving();
 
 /** A command that draws signs over the systems or puts sight-reading on or off, and the paper over the system the view's foot cuts laid from the highest of them. */
 function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Given) => Taken {
