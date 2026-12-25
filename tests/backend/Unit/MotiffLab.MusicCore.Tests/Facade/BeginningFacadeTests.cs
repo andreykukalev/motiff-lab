@@ -89,7 +89,10 @@ public class BeginningFacadeTests
         Project fresh = Project.CreateDocument("p_1", "a.pdf", "%PDF-1.4"u8.ToArray(), now);
 
         Assert.True(BeginningAnswer.IsNew(fresh));
-        Assert.False(BeginningAnswer.IsNew(fresh with { DocumentMarks = DocumentMarks.Empty.AddBookmark(1, "Coda", now, IdSource.Numbered) }));
+        DocumentMarks marked = DocumentMarks.Empty.AddBookmark(1, "Coda", now, IdSource.Numbered);
+        Assert.False(BeginningAnswer.IsNew(fresh with { DocumentMarks = marked }));
+        // Marks on a second PDF or a photo of the piece, kept by the original.
+        Assert.False(BeginningAnswer.IsNew(fresh with { Sources = fresh.Sources with { Marks = new Dictionary<string, DocumentMarks> { ["o_2"] = marked } } }));
     }
 
     [Fact]

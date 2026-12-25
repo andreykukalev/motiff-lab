@@ -4,9 +4,8 @@ import XCTest
 
 /// PenModel (S6, ADR 0031 section 3) against a fake score: a stroke is anchored on the page and kept through music-core as
 /// one step of the Pen's history, Undo and Redo take it back and do it again, a press of the eraser is sent as it moves and
-/// saved as one step when it lifts, and the stylus writing or not goes to the score. What ScoreController did before the
-/// move, call for call. Since finding 31 (v0.10) the colour bars colour through the score and the eraser takes the colour;
-/// since v1.4 (i-5) each is a step of the same history, which Undo sends back reversed and Redo as it was.
+/// saved as one step when it lifts, and the stylus writing or not goes to the score. Since finding 31 (v0.10) the colour bars
+/// colour through the score, since v1.4 (i-5) as a step of the same history, which Undo sends back reversed and Redo as it was.
 @MainActor
 final class PenModelTests: XCTestCase {
     /// The score as the pen sees it: a page that answers `anchor` and `rubEnd`, and the changes asked of the marks.
@@ -53,8 +52,6 @@ final class PenModelTests: XCTestCase {
         /// The changes Undo and Redo sent back, and whether each was to be drawn.
         private(set) var recoloured: [Recolouring] = []
         private(set) var recolourDraws: [Bool] = []
-        /// Whether each colour the eraser took was to be drawn at once.
-        private(set) var uncolourDraws: [Bool] = []
         /// What the colour bars changed, as the score answers it: nothing when it is empty, else the span laid in its colour.
         var colourChanges = true
         var changed: (() -> Void)?
@@ -78,13 +75,6 @@ final class PenModelTests: XCTestCase {
             return colourChanges ? Recolouring(laid: [Recolouring.Highlight(onset: span.lowerBound, end: span.upperBound, colour: colour)]) : Recolouring()
         }
 
-        func uncolourBars(_ spans: [Range<Double>], draws: Bool) async -> Recolouring {
-            coloured.append("off " + spans.map { "\(Int($0.lowerBound))-\(Int($0.upperBound))" }.joined(separator: " "))
-            uncolourDraws.append(draws)
-            changed?()
-            return Recolouring(taken: spans.map { Recolouring.Highlight(onset: $0.lowerBound, end: $0.upperBound, colour: "amber") })
-        }
-
         func recolour(_ change: Recolouring, draws: Bool) async {
             if !change.isEmpty {
                 recoloured.append(change)
@@ -93,14 +83,15 @@ final class PenModelTests: XCTestCase {
             changed?()
         }
 
-        /// The changes of the player's fingers made, undone and redone (v1.10), and the fingers as they leave the marks.
-        private(set) var fingered: [FingerChange] = []
-        var ownFingers: [String: Int] = [:]
+        /// The piece's strokes, for a history kept from before.
+        var ink: Set<String> = []
+        /// Where the notes were asked to show a step, before it went or came back.
+        private(set) var shownAt: [Double] = []
 
-        func changeFingers(_ change: FingerChange) async {
-            fingered.append(change)
-            for note in change.notes { ownFingers[note] = change.after[note] }
-            changed?()
+        func inkIds() async -> Set<String> { ink }
+
+        func showStep(at tick: Double) async {
+            shownAt.append(tick)
         }
     }
 
@@ -179,81 +170,66 @@ final class PenModelTests: XCTestCase {
         XCTAssertFalse(model.canRedo)
     }
 
-    /// The fingers set through the Pen's queue, the change `then` gets once it is set.
-    private func setFingers(_ wanted: FingerChange, on model: PenModel) async -> FingerChange {
-        let done = expectation(description: "set")
-        var change = FingerChange()
-        model.setFingers(wanted) {
-            change = $0 ?? FingerChange()
-            done.fulfill()
-        }
-        await fulfillment(of: [done], timeout: 5)
-        return change
-    }
-
-    /// A digit set with the pad or a suggestion kept (v1.10) is one step of the Pen's history: Undo puts the fingers back as
-    /// they were (none where there was none), Redo sets them again; a change that changes nothing is no step.
-    func testUndoPutsTheFingersBackAndRedoSetsThemAgain() async {
+    /// The notes go to a step before it goes or comes back, and the page's margin is told of each once it is made.
+    func testAStepIsShownFirstAndTheMarginToldOfEach() async {
         let (model, score) = made()
-        score.ownFingers = ["n_2": 2, "n_3": 4, "n_9": 5]
-        let change = FingerChange(setting: ["n_1": 3, "n_2": 1, "n_3": nil], from: ["n_2": 2, "n_3": 4, "n_9": 5])
-        XCTAssertEqual(change.removed, ["n_3"])
-        XCTAssertEqual(change.set, [FingerPick(noteId: "n_1", finger: 3), FingerPick(noteId: "n_2", finger: 1)])
-        let same = expectation(description: "nothing to change")
-        model.setFingers(FingerChange(setting: ["n_9": 5], from: [:])) {
-            XCTAssertNil($0, "the same finger is no change: nil, so the score still tells its page")
-            same.fulfill()
-        }
-        let result = await setFingers(change, on: model)
-        await fulfillment(of: [same], timeout: 5)
-        XCTAssertEqual(result, change)
-        XCTAssertEqual(score.fingered, [change])
-        let undone = expectation(description: "undone")
-        score.changed = { if score.fingered.count == 2 { undone.fulfill() } }
+        var told = 0
+        model.stepped = { told += 1 }
+        score.page.anchored = ["id": "s1", "bar": 1920]
+        model.keep(points, in: 7) {}
         model.undo()
-        await fulfillment(of: [undone], timeout: 5)
-        XCTAssertEqual(score.fingered[1].set, [FingerPick(noteId: "n_2", finger: 2), FingerPick(noteId: "n_3", finger: 4)])
-        XCTAssertEqual(score.fingered[1].removed, ["n_1"], "n_1 had no finger before")
-        XCTAssertFalse(model.canUndo, "the change that changed nothing was no step")
-        let redone = expectation(description: "redone")
-        score.changed = { if score.fingered.count == 3 { redone.fulfill() } }
+        model.undo()
+        await changes(score, 2)
+        XCTAssertEqual(score.shownAt, [1920], "nothing is left for the second")
         model.redo()
-        await fulfillment(of: [redone], timeout: 5)
-        XCTAssertEqual(score.fingered[2], change)
-        XCTAssertEqual(score.changes, [], "no call of the ink")
+        await changes(score, 3)
+        XCTAssertEqual(score.shownAt, [1920, 1920])
+        XCTAssertEqual(told, 3)
     }
 
-    /// Two picks on the pad in quick succession: each is made in the queue against the fingers the one before left, not
-    /// those of the tap, so Undo takes them back one at a time (E-fingering-9).
-    func testQuickChangesOfTheFingersAreMadeAgainstWhatTheOneBeforeLeft() async {
+    /// #1300: the steps go on after the app was closed with the piece open, and go when the musician leaves it.
+    func testTheStepsGoOnFromTheDiskAndGoWithThePiece() async {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
         let (model, score) = made()
-        let tapped: [String: Int] = [:]
-        model.setFingers(FingerChange(setting: ["n_1": 3], from: tapped)) { _ in }
-        let second = await setFingers(FingerChange(setting: ["n_1": 4], from: tapped), on: model)
-        XCTAssertEqual(second.before, ["n_1": 3], "made against the first change, not the fingers at the tap")
-        XCTAssertEqual(score.ownFingers, ["n_1": 4])
-        let undone = expectation(description: "undone")
-        score.changed = { if score.fingered.count == 3 { undone.fulfill() } }
-        model.undo()
-        await fulfillment(of: [undone], timeout: 5)
-        XCTAssertEqual(score.ownFingers, ["n_1": 3], "one step back: the first pick's finger")
-        XCTAssertTrue(model.canUndo)
+        model.open(InkJournal(piece: "p", file: file))
+        model.keep(points, in: 7) {}
+        await changes(score, 1)
+        let written = InkJournal(piece: "p", file: file)
+        await written.settled()
+
+        let (again, later) = made()
+        later.ink = ["s1"]
+        let journal = InkJournal(piece: "p", file: file)
+        again.open(journal)
+        again.undo()
+        await changes(later, 1)
+        XCTAssertEqual(later.changes.map(\.request), [facadeRequest(["ids": ["s1"]])])
+        XCTAssertTrue(again.canRedo)
+        let left = expectation(description: "left")
+        again.close()
+        again.keep(points, in: 7, unless: { true }, then: { left.fulfill() })
+        await fulfillment(of: [left], timeout: 5)
+        XCTAssertFalse(again.canUndo || again.canRedo)
+        await journal.settled()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
-    /// The toast's «Отменить» after «Оставить» takes back that change while it is the Pen's last step, and nothing once
-    /// another step came after it.
-    func testTheKeptFingersAreUndoneOnlyWhileTheyAreTheLastStep() async {
-        let (model, score) = made()
-        let kept = await setFingers(FingerChange(setting: ["n_1": 3], from: [:]), on: model)
-        let later = await setFingers(FingerChange(setting: ["n_2": 4], from: [:]), on: model)
-        model.undo(fingers: kept)
-        let undone = expectation(description: "undone")
-        score.changed = { if score.fingered.count == 3 { undone.fulfill() } }
-        model.undo(fingers: later)
-        await fulfillment(of: [undone], timeout: 5)
-        XCTAssertEqual(score.fingered.last, later.reversed, "the first call took nothing back: it was not the last step")
-        XCTAssertEqual(score.ownFingers, ["n_1": 3])
-        XCTAssertTrue(model.canUndo, "the kept change is still a step")
+    func testTheStepsGoThoughThePiecesScreenGoesFirst() async {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
+        let journal = InkJournal(piece: "p", file: file)
+        let score = FakeScore()
+        var model: PenModel? = PenModel()
+        model?.score = score
+        model?.pen.choose(.pencil)
+        model?.open(journal)
+        model?.keep(points, in: 7) {}
+        await changes(score, 1)
+        await journal.settled()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        model?.close()
+        model = nil
+        await until(5) { !FileManager.default.fileExists(atPath: file.path) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
     func testAStrokeWrittenWithTheEraserIsNotKept() async {
@@ -351,54 +327,6 @@ final class PenModelTests: XCTestCase {
         model.pen.setBarColour(.ochre)
         model.pen.choose(.eraser)
         XCTAssertEqual(score.colouringChanges, before + 3)
-    }
-
-    func testTheEraserTakesTheColourItPassedOverWhenItLifts() async {
-        let (model, score) = made()
-        score.page.rubbed = ["uncoloured": [["start": 240, "end": 360], ["start": 480, "end": 480], ["start": 600, "end": 720]]]
-        model.rub([["x": 1, "y": 2]], lifted: true, in: 7)
-        await coloured(score, 1)
-        XCTAssertEqual(score.coloured, ["off 240-360 600-720"], "a stretch of no length is left out")
-        XCTAssertEqual(score.changes, [], "no ink was cut")
-        XCTAssertEqual(score.uncolourDraws, [true], "with no ink cut, the colour taken draws its own answer")
-        XCTAssertTrue(model.canUndo, "the colour it took is a step (v1.4 i-5)")
-    }
-
-    /// r-1: the press itself is drawn once, as its Undo and Redo are: the colour it took first, not drawn, then the ink,
-    /// whose last call draws both (it drew twice: the stroke cut, then the colour).
-    func testAPressThatCutInkAndTookAColourIsDrawnOnce() async {
-        let (model, score) = made()
-        score.page.rubbed = ["removed": [["id": "a"]], "added": [["id": "b"]], "uncoloured": [["start": 0, "end": 480]]]
-        model.rub([["x": 1, "y": 2]], lifted: true, in: 7)
-        await changes(score, 2)
-        XCTAssertEqual(score.coloured, ["off 0-480"], "the colour went first")
-        XCTAssertEqual(score.uncolourDraws, [false], "and waited for the ink")
-        XCTAssertEqual(score.changes.map(\.call), ["ink.add", "ink.remove"])
-        XCTAssertEqual(score.changes.map(\.draws), [false, true], "the ink's last call draws the press once")
-        XCTAssertTrue(model.canUndo)
-    }
-
-    /// A press of the eraser that cut a stroke and took a colour is one step: Undo puts back both, Redo takes both again,
-    /// each drawn once, by the step's last ink call after the colours.
-    func testAPressThatCutInkAndTookAColourIsOneStep() async {
-        let (model, score) = made()
-        score.page.rubbed = ["removed": [["id": "a"]], "uncoloured": [["start": 0, "end": 480]]]
-        model.rub([["x": 1, "y": 2]], lifted: true, in: 7)
-        await changes(score, 1) // the ink goes last, after the colour (r-1)
-        let taken = Recolouring(taken: [Recolouring.Highlight(onset: 0, end: 480, colour: "amber")])
-        model.undo()
-        await changes(score, 2)
-        XCTAssertEqual(score.changes.map(\.call), ["ink.remove", "ink.add"], "the stroke cut comes back")
-        XCTAssertEqual(score.recoloured, [taken.reversed], "and the colour, in the same Undo")
-        XCTAssertEqual(score.recolourDraws, [false], "the colours wait for the ink")
-        XCTAssertEqual(score.changes[1].draws, true, "the ink's last call draws the step once")
-        XCTAssertFalse(model.canUndo, "one step")
-        model.redo()
-        await changes(score, 3)
-        XCTAssertEqual(score.changes.map(\.call), ["ink.remove", "ink.add", "ink.remove"])
-        XCTAssertEqual(score.recoloured, [taken.reversed, taken])
-        XCTAssertEqual(score.recolourDraws, [false, false])
-        XCTAssertEqual(score.changes[2].draws, true, "drawn once again")
     }
 
     func testTheStylusWritingOrNotGoesToTheScore() {

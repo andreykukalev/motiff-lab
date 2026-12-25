@@ -440,7 +440,7 @@ export interface Rubbing {
 /** A press of the eraser that has taken nothing yet. */
 export const NO_RUBBING: Rubbing = { removed: [], pieces: [], last: null };
 
-/** The marks as they look while the eraser is pressed: the saved ones without those it cut, and the pieces left. */
+/** The marks without those the eraser took, and the pieces left. */
 export function rubbedMarks(rubbing: Rubbing, marks: readonly PencilMark[]): PencilMark[] {
     if (rubbing.removed.length === 0 && rubbing.pieces.length === 0) {
         return [...marks];
@@ -452,13 +452,13 @@ export function rubbedMarks(rubbing: Rubbing, marks: readonly PencilMark[]): Pen
 /**
  * The eraser moved on to `points` (content pixels) from where it was: what it has cut now. A mark it cuts is replaced by
  * what is left of it, each piece in the mark's tool, ink and size; a piece cut again is replaced in turn, and only a saved
- * mark goes to `removed`. `cut` says whether this move took anything, so the page is drawn again only then.
+ * mark goes to `removed`; without `part` a mark it meets goes whole. `cut` says whether this move took anything.
  */
 export function rubAlong(
     rubbing: Rubbing,
     marks: readonly PencilMark[],
     points: ReadonlyArray<{ x: number; y: number }>,
-    layout: { frames: readonly BarFrame[]; byTick: ReadonlyMap<number, BarFrame>; reach: number; newId: () => string },
+    layout: { part: boolean; frames: readonly BarFrame[]; byTick: ReadonlyMap<number, BarFrame>; reach: number; newId: () => string },
 ): { rubbing: Rubbing; cut: boolean } {
     if (points.length === 0) {
         return { rubbing, cut: false };
@@ -480,12 +480,8 @@ export function rubAlong(
         } else {
             removed.push(mark);
         }
-        for (const run of left) {
-            const kept = anchorMark(layout.frames, run, { id: layout.newId(), tool: mark.tool, colour: mark.colour, size: mark.size });
-            if (kept !== null) {
-                pieces.push(kept);
-            }
-        }
+        const runs = layout.part ? left : [];
+        pieces.push(...runs.flatMap((run) => anchorMark(layout.frames, run, { ...mark, id: layout.newId() }) ?? []));
     }
     return { rubbing: { removed, pieces, last: { x: last.x, y: last.y } }, cut };
 }

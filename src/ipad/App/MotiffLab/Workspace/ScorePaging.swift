@@ -113,9 +113,13 @@ final class TurningWebView: WKWebView {
     var left: () -> Void = {}
     var plays: () -> Bool = { false }
     var played: () -> Void = {}
+    /// The stylus's steps for the iPad's own gestures, three fingers to the left and to the right, and for the keyboard.
+    let steps = StepsUndo()
+    override var undoManager: UndoManager? { steps }
 
     override var keyCommands: [UIKeyCommand]? {
         var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        turns += pageKeys.stepCommands(back: #selector(backKey), again: #selector(againKey))
         if plays() { turns += pageKeys.playCommand(#selector(playKey(_:))) }
         return leaves() ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
@@ -130,5 +134,13 @@ final class TurningWebView: WKWebView {
 
     @objc private func playKey(_ command: UIKeyCommand) {
         played()
+    }
+
+    @objc private func backKey() {
+        if steps.canUndo { steps.undo() }
+    }
+
+    @objc private func againKey() {
+        if steps.canRedo { steps.redo() }
     }
 }

@@ -31,7 +31,7 @@ enum PencilGesture {
 /// Hears the Pencil's double tap and, on iPadOS 17.5 and later, its squeeze (the Apple Pencil Pro).
 @MainActor
 final class PencilGestures: NSObject, UIPencilInteractionDelegate {
-    /// Nothing until the stylus has its eraser and its palette on the screen (E-paper-29).
+    /// What a gesture does (ScoreStylus); nothing where no one says.
     var perform: (PencilGesture.Action) -> Void = { _ in }
 
     /// Before iPadOS 17.5: a double tap.
