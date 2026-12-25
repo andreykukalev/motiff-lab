@@ -10,8 +10,8 @@ const { state } = await module("page-state");
 
 const ROOM = { width: 400, height: 800 };
 
-/** A row of pages `heights` high, `across` of them in the room, scrolled as the window is. */
-function row(heights, across) {
+/** A row of pages `heights` high, `across` of them in the room, `margins` over and under them, scrolled as the window is. */
+function row(heights, across, margins = 0) {
     const width = ROOM.width / across;
     const pages = heights.map((height, index) => Object.assign(new Element(), {
         dataset: { page: String(index + 1) },
@@ -21,7 +21,7 @@ function row(heights, across) {
         },
     }));
     page.querySelectorAll = (selector) => (selector === "#pages > .page" ? pages : []);
-    page.documentElement.scrollHeight = Math.max(ROOM.height, ...heights);
+    page.documentElement.scrollHeight = Math.max(ROOM.height, ...heights.map((height) => height + margins));
 }
 
 beforeEach(() => {
@@ -80,4 +80,14 @@ test("a page that fits needs no room held under it, whatever the longest page is
     row([700, 780, 1000], 1);
     shown("page");
     assert.deepEqual([1, 2, 3].map((from) => viewReach(from)), [800, 800, 1000]);
+});
+
+test("a page whole in the room turns at once, though the margins round it reach below", () => {
+    row([790, 790, 790], 1, 32);
+    shown("width");
+    const seen = [];
+    for (const by of [1, 1, 1, -1]) {
+        seen.push([turn({ by }), pagesOfView().first, window.scrollY]);
+    }
+    assert.deepEqual(seen, [[true, 2, 0], [true, 3, 0], [false, 3, 0], [true, 2, 0]]);
 });

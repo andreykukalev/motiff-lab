@@ -10,8 +10,9 @@ import UIKit
 enum ScreenPage {
     /// What the interface takes of the screen around the page: its strips' heights together, the page's margin on each
     /// side, and the status bar's height where it is hidden (the piece screen's: `PolkaPieceScreen.pageRoom`).
-    struct Room: Equatable, Sendable {
-        var strips: CGFloat
+    struct Room: Sendable {
+        /// By the screen's width: the shelf has two rows on a narrow one.
+        var strips: @Sendable (CGFloat) -> CGFloat
         var margin: CGFloat
         var statusBar: CGFloat
     }
@@ -55,7 +56,9 @@ enum ScreenPage {
             other: safeAreas[Kept(screen: screen, landscape: !shown.landscape)], insets: insets(of: shown.window),
             statusBarHidden: shown.scene.statusBarManager?.isStatusBarHidden ?? false, statusBar: room.statusBar
         )
-        return size(screen: shown.scene.screen.bounds.size, landscape: shown.landscape, safeArea: safeArea, strips: room.strips, margin: room.margin)
+        let bounds = shown.scene.screen.bounds.size
+        let wide = shown.landscape ? max(bounds.width, bounds.height) : min(bounds.width, bounds.height)
+        return size(screen: bounds, landscape: shown.landscape, safeArea: safeArea, strips: room.strips(wide), margin: room.margin)
     }
 
     /// The scene `window` is in, else the app's active one, a window of it and whether it is landscape.
