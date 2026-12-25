@@ -128,12 +128,14 @@ export function showTick({ tick, instant = false }: Parameters<PageCommands["sho
 /**
  * Where the view is, as a place in the notes that survives a new layout (PDF | Notes, #511 section 10): the system a line of
  * the document crosses, by the tick of its first bar, and how far into it the line is; while the pages turn, a system of
- * the view's own pages. Swift reads the line from its scroll view (`y`, in the document's pixels) and keeps the place while
+ * the view's first page, so that of two side by side the view begins with the left one, whose title puts its lines lower
+ * (#1374). Swift reads the line from its scroll view (`y`, in the document's pixels) and keeps the place while
  * the PDF is shown; null before the pages are laid out.
  */
 export function placeAt({ y }: Parameters<PageCommands["placeAt"]>[0]): ViewAnchor | null {
     const geometry = state.geometry;
-    return geometry ? anchorAt(systemSpans(geometry.systems, geometry.bars, turningPages() ? inView() : undefined), y) : null;
+    const { first } = inView();
+    return geometry ? anchorAt(systemSpans(geometry.systems, geometry.bars, turningPages() ? { first, last: first } : undefined), y) : null;
 }
 
 /** The line of the document a place kept by `placeAt` lies at now, in the document's pixels, for Swift to scroll to; or null. */
