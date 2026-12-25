@@ -114,11 +114,11 @@ public partial class LinesFacadeTests
 
     private static byte[] Pdf(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Vector", "Fixtures", name));
 
-    /// <summary>What the app sends of a PDF it read on the device: its pages joined, for document.read and lines.read.</summary>
-    private static string ReadHere(string name)
+    /// <summary>What the app sends of a PDF it read on the device: its pages joined, or those of the given numbers, for document.read and lines.read.</summary>
+    private static string ReadHere(string name, params int[] only)
     {
         JsonArray pages = JsonNode.Parse(new MusicCoreFacade().Call(0, "scan.vector", JsonSerializer.Serialize(new { pdf = Convert.ToBase64String(Pdf(name)) })))!["pages"]!.AsArray();
-        string joined = Json(new MusicCoreFacade().Call(0, "scan.join", JsonSerializer.Serialize(new { pages = pages.Select(static page => (string)page!["musicxml"]!) }))).GetProperty("score").GetString()!;
+        string joined = Json(new MusicCoreFacade().Call(0, "scan.join", JsonSerializer.Serialize(new { pages = pages.Where((_, index) => only.Length == 0 || only.Contains(index + 1)).Select(static page => (string)page!["musicxml"]!) }))).GetProperty("score").GetString()!;
         return JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(joined)), engine = VectorReader.EngineAndVersion, pages = pages.Count, now = "2026-12-25T10:00:00Z" });
     }
 
@@ -185,11 +185,7 @@ public partial class LinesFacadeTests
         MusicCoreFacade facade = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
         string read = ReadHere("fur-elise-a4.pdf");
         Call(facade, "document.read", read);
-        // The paper's marks were not in the notes either.
-        string score = Encoding.UTF8.GetString(Json(read).GetProperty("musicXml").GetBytesFromBase64());
-        MusicCoreFacade old = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
-        Call(old, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(Print().Replace(score, ""))), engine = "vector 1", pages = 3, now = "2026-12-25T10:00:00Z" }));
-        old = Opened(SavedBefore(old), "p_lines" + ProjectFile.Extension);
+        MusicCoreFacade old = FurEliseBefore();
         Call(old, "phrases.edit", """{"start": 5760}""");
         Call(old, "bookmark.add", """{"bars": {"first": 24, "last": 26}, "title": "B"}""");
         Call(old, "highlight.add", """{"bars": {"first": 8, "last": 9}}""");
@@ -207,6 +203,31 @@ public partial class LinesFacadeTests
         Assert.Equal("0 32 72", string.Join(" ", Bars(chosen, "pages")));
         Assert.Equal(7.03m, chosen.GetProperty("size").GetProperty("staff").GetDecimal());
         Assert.Equivalent(new[] { 0, 7, 40 }, Bars(Call(Again(old), "lines.set", """{"choice": "now"}"""), "starts"));
+    }
+
+    /// <summary>A piece with some of its PDF's pages stands on the lines of those, though its music comes back on the others.</summary>
+    [Theory]
+    [InlineData("1 7 12 17 23 29", 3)]
+    [InlineData("0 6 12 17 22 27 32 38 43 48 54 60", 1, 3)]
+    public void Some_pages_of_the_pdf_take_their_own_lines(string starts, params int[] pages)
+    {
+        MusicCoreFacade old = FurEliseBefore(pages);
+
+        int first = pages[0] == 1 ? 0 : 1;
+
+        Call(old, "lines.read", ReadHere("fur-elise-a4.pdf"));
+        Call(old, "lines.set", $$"""{"starts": [{{first}}], "pages": [{{first}}]}""");
+
+        Assert.Equal(starts, string.Join(" ", Bars(Call(old, "lines.set", """{"choice": "source"}"""), "starts")));
+    }
+
+    /// <summary>Für Elise as version 1.27 kept it: the notes of its PDF's pages (all, or those given), with none of the paper's marks.</summary>
+    private static MusicCoreFacade FurEliseBefore(params int[] pages)
+    {
+        string score = Encoding.UTF8.GetString(Json(ReadHere("fur-elise-a4.pdf", pages)).GetProperty("musicXml").GetBytesFromBase64());
+        MusicCoreFacade old = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
+        Call(old, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(Print().Replace(score, ""))), engine = "vector 1", pages = 3, now = "2026-12-25T10:00:00Z" }));
+        return Opened(SavedBefore(old), "p_lines" + ProjectFile.Extension);
     }
 
     private static string WithoutLayout(Project project) => Encoding.UTF8.GetString(ProjectFile.Write(project with { Layout = null }));

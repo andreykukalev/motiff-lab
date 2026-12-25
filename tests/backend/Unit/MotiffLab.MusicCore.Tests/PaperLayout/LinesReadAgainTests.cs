@@ -81,6 +81,47 @@ public class LinesReadAgainTests
     public void A_part_of_the_papers_music_takes_the_lines_it_is_on() =>
         Assert.Equal("[1] 3 [6]", Lines(Read(s_bars[1..8]), Paper()));
 
+    /// <summary>Bars that come back on the paper, as a repeat written out does: the piece is laid whole, not on the first place alike.</summary>
+    [Fact]
+    public void A_part_that_begins_with_a_repeat_stands_where_all_of_it_does()
+    {
+        string[] repeated = [.. s_bars[..4], .. s_bars[..4], .. s_bars[4..8]];
+
+        Assert.Equal("[1] 3 6", Lines(Read(repeated[4..]), Read([.. repeated.Select(static (bar, index) => (index % 3 == 0 ? "|" : "") + bar)])));
+    }
+
+    /// <summary>Two places of the paper hold the piece's music and break their lines otherwise: neither is taken.</summary>
+    [Fact]
+    public void Two_places_with_other_lines_are_a_guess()
+    {
+        string[] twice = [.. s_bars[..4], .. s_bars[..4]];
+
+        Assert.Equal("unread", Lines(Read(s_bars[..4]), Read([.. twice.Select(static (bar, index) => (index % 3 == 0 ? "|" : "") + bar)])));
+        Assert.Equal("[1] 3", Lines(Read(s_bars[..4]), Read([.. twice.Select(static (bar, index) => (index % 2 == 0 ? "|" : "") + bar)])));
+    }
+
+    /// <summary>One bar of the paper is not in the piece and the bar beside it was read otherwise: nothing tells which of the two it is.</summary>
+    [Fact]
+    public void A_bar_that_may_end_a_line_or_begin_the_next_is_a_guess()
+    {
+        string[] lost = [.. s_bars[..5], "CACA", .. s_bars[7..]];
+
+        Assert.Equal("unread", Lines(Read(lost), Read([.. s_bars.Select(static (bar, index) => (index % 6 == 0 ? "|" : "") + bar)])));
+        Assert.Equal("[1] 5 8", Lines(Read(lost), Read([.. s_bars.Select(static (bar, index) => (index % 4 == 0 ? "|" : "") + bar)])));
+    }
+
+    /// <summary>Bars of other music at an end are not the paper's that stand there; between bars that are, they are counted.</summary>
+    [Fact]
+    public void Other_music_at_an_end_does_not_fit()
+    {
+        string[] other = ["CCCC", "GGFF", "BBAA", "DDAA"];
+
+        Assert.Equal("unread", Lines(Read([.. s_bars[..9], .. other[..3]]), Paper()));
+        Assert.Equal("unread", Lines(Read([.. other[..3], .. s_bars[3..]]), Paper()));
+        Assert.Equal("[1] 4 [7] 10", Lines(Read([.. s_bars[..4], .. other[..3], .. s_bars[7..]]), Paper()));
+        Assert.Equal("unread", Lines(Read([.. s_bars[..4], .. other, .. s_bars[8..]]), Paper()));
+    }
+
     /// <summary>The piece has a page the paper was not read of, or is another piece, or the paper told nothing: the piece is marked unread and nothing else of it changes.</summary>
     [Fact]
     public void What_does_not_fit_the_bars_is_unread()

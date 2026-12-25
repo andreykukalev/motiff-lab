@@ -42,11 +42,14 @@ Notes an earlier build read stand as they stood: «Как сейчас» is a ch
 shows on the first opening. They change to the paper's only when the musician chooses it.
 
 Then the piece's own PDF is read again on the iPad, for its lines alone (`lines.read`, `Projects.LinesReadAgain`): the
-notes of the new reading are matched to the piece's (`Performance.ReadingMatch`) and let go, and each bar of the piece
-stands on the line its music stands on. The bars need not be counted alike: half of a torn bar, once a bar of its own,
-stays on the line where the bar began, and a piece that is a part of its PDF takes the lines it is on. When a third of the
-bars are other music, or a stretch of bars has no line (a page not read, or put in from elsewhere), the lines do not fit:
-the notes stand as before and say so (`linesUnread`). Better no lines than wrong ones, as the lines, once written, stay.
+bars of the piece are laid whole, one after the other, on those of the new reading (`Performance.PrintedBarMatch`), its
+notes are let go, and each bar stands on the line its music stands on. The match that carries corrections over
+(`ReadingMatch`) is not used: it takes the first of several places alike, and music comes back. The bars need not be
+counted alike: half of a torn bar, once a bar of its own, stays on the line where the bar began, a page the piece has not
+is left out, and a piece that is a part of its PDF takes the lines it is on. Bars of other music between two that are the
+paper's are counted. The lines do not fit when a third of the bars or more are other music, or more than two at an end, when
+a stretch of the piece is not on the paper, or when two ways to lay the bars are as good and a line begins otherwise in
+them: the notes stand as before and say so (`linesUnread`). Better no lines than wrong ones, as lines once written stay.
 
 ### 5. The breaks go into the notation
 
