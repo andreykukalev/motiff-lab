@@ -12,7 +12,7 @@ const { state } = await module("page-state");
 
 /** A sign or a button at a box, under `mark` as the page finds it. */
 function sign(selector, [left, top, width, height], dataset = {}, mark = undefined) {
-    const element = Object.assign(new Element(), { dataset, matches: (asked) => asked === ".phrase-sign" && selector === ".phrase-sign",
+    const element = Object.assign(new Element(), { dataset, matches: (asked) => asked === selector,
         getBoundingClientRect: () => ({ left, top, width, height, right: left + width, bottom: top + height }) });
     element.closest = (asked) => (asked === (mark ?? selector) ? element : null);
     return element;
@@ -22,8 +22,16 @@ const number = sign(".phrase-sign", [100, 50, 10, 14]);
 const target = sign(".phrase-mark", [83, 35, 44, 44], { phrase: "3" });
 const note = sign(".marker", [300, 60, 24, 24], { note: "n7" });
 const title = sign(".w", [200, 90, 60, 16], { bookmark: "b2" }, ".bmb");
+const label = sign(".label-sign", [400, 90, 50, 16]);
+const labelTarget = sign(".label-mark", [390, 76, 70, 44], { onset: "480", end: "960" });
 const hidden = sign(".marker", [0, 0, 0, 0], { note: "away" });
-page.querySelectorAll = (asked) => (asked.includes("button.phrase-mark") ? [target] : asked.includes(".phrase-sign") ? [hidden, number, note, title] : []);
+page.querySelectorAll = (asked) => {
+    if (asked.includes("button.")) {
+        return asked.includes(".phrase-mark") ? [target] : [labelTarget];
+    }
+    return [[".marker", hidden], [".phrase-sign", number], [".label-sign", label], [".marker", note], [".bmb", title]]
+        .filter(([kind]) => asked.includes(kind)).map(([, shown]) => shown);
+};
 
 function press(x, y) {
     posted.length = 0;
@@ -35,6 +43,13 @@ test("the stylus lifted on a phrase's number, a margin note's sign or a bookmark
     assert.deepEqual(press(116, 68), [true, { phraseMark: 3 }], "12 beside a number 10 by 14, and 11 under its middle");
     assert.deepEqual(press(312, 72), [true, { noteMarker: "n7" }]);
     assert.deepEqual(press(258, 98), [true, { bookmark: "b2" }]);
+});
+
+test("the stylus lifted on a label's words opens its menu beside the sign, as a finger does", () => {
+    const [pressed, message] = press(425, 98);
+    assert.equal(pressed, true);
+    assert.deepEqual([message.labelMark.onset, message.labelMark.end], [480, 960]);
+    assert.deepEqual(press(425, 118), [false], "under the words, in a finger's target only");
 });
 
 test("elsewhere, in a finger's larger target too, nothing is pressed and the dot stays", () => {

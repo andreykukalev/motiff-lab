@@ -4163,9 +4163,10 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   say where one can write wait for a screen that needs them · `ScoreStylusTests.testTheStylusWritesWithNothingChosenFirstAndNotWhereNothingIsDrawn`
 - `E-stylus-2` · A stroke begun on the cursor, an edge of the place, a phrase's number or a sign · a stroke: nothing under it
   moves or opens · ST-01; the edges' rings take the stylus with #1302 · `StylusTests.testAStrokeAtAHandleOrTheCursorIsThePensAndAFingerThatWritesLeavesThemAlone`
-- `E-stylus-3` · The stylus lifted within 4 of where it came down · on a phrase's number, a part's letter, a note's sign or a
-  bookmark's title, within 24 by 24 round it, the sign is pressed and no dot stays; anywhere else the dot stays. A line that
-  comes back to where it began is a line · ST-01; a part's letter as its phrase's number, self-decided ·
+- `E-stylus-3` · The stylus lifted within 4 of where it came down · on a phrase's number, a part's letter, a label's words,
+  a note's sign or a bookmark's title, within 24 by 24 round it, the sign is pressed and no dot stays; anywhere else the dot
+  stays. A line that comes back to where it began is a line · ST-01, issue #1330 (a label's words); a part's letter as its
+  phrase's number, self-decided ·
   `page-stylus.test.mjs`, `ScoreStylusTests.testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays`
 - `E-stylus-4` · The stroke leaves the sheet, onto the shelf, the top or a panel beside it · it ends at the edge, and does not go
   on where the stylus comes back. The place's panel and the open strip lie over the notes: a stroke led under one goes on there,
