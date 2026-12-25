@@ -85,7 +85,7 @@ final class PolkaAccountWindowsTests: XCTestCase {
     // MARK: - The room
 
     private func shape(_ form: SignInController.Form, _ width: CGFloat, _ height: CGFloat, largeText: Bool = false) -> PolkaSignInShape {
-        PolkaSignInShape(form, in: CGSize(width: width, height: height), least: PolkaMeasure.signinRoomLeast, largeText: largeText)
+        PolkaSignInShape(form, in: CGSize(width: width, height: height), least: PolkaSigninMeasure.roomLeast, largeText: largeText)
     }
 
     func testTheNewAccountLooksAnotherWayThanTheSignIn() {

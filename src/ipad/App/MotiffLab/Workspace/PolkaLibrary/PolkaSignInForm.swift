@@ -256,7 +256,7 @@ struct PolkaFormField<Field: View>: View {
                 .foregroundStyle(PolkaColor.ink)
                 .padding(.leading, PolkaSpace.md)
                 .polkaField(focused: focused, refused: refused, height: PolkaSize.signinField,
-                            frame: focused || refused ? PolkaMeasure.signinFieldStrong : PolkaMeasure.controlBorderWidth)
+                            frame: focused || refused ? PolkaSigninMeasure.fieldStrong : PolkaMeasure.controlBorderWidth)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

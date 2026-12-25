@@ -13,7 +13,7 @@ struct PolkaSignInWindow: View {
     /// The fields' own height as last laid out; nil before that.
     @State private var fieldsHeight: CGFloat?
     /// The room a whole window needs, more with larger text.
-    @ScaledMetric(relativeTo: .body) private var least = PolkaMeasure.signinRoomLeast
+    @ScaledMetric(relativeTo: .body) private var least = PolkaSigninMeasure.roomLeast
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -170,7 +170,7 @@ struct PolkaWindowTitle: View {
     let title: String
 
     var body: some View {
-        Text(title).polkaText(PolkaType.display.sized(PolkaMeasure.signinTitle)).foregroundStyle(PolkaColor.ink)
+        Text(title).polkaText(PolkaType.display.sized(PolkaSigninMeasure.title)).foregroundStyle(PolkaColor.ink)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
@@ -207,7 +207,7 @@ struct PolkaNewAccountSide: View {
     private func gives(_ icon: PolkaIconName, _ title: String, _ line: String) -> some View {
         HStack(alignment: .top, spacing: PolkaSpace.md) {
             PolkaIcon(icon, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
-                .frame(width: PolkaMeasure.signinSideTile, height: PolkaMeasure.signinSideTile)
+                .frame(width: PolkaSigninMeasure.sideTile, height: PolkaSigninMeasure.sideTile)
                 .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             PolkaTitleAndDetail(title: text[title], detail: line)
         }

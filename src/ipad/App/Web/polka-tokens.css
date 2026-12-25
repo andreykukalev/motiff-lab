@@ -426,8 +426,8 @@
   --polka-measure-settings-card-least: 290px;
   --polka-measure-settings-sections: 290px;
   --polka-measure-profile-photo: 52px;
-  --polka-measure-account-photo: 64px;
-  --polka-measure-account-row: 56px;
+  --polka-measure-signin-account-photo: 64px;
+  --polka-measure-signin-account-row: 56px;
   --polka-measure-signin-title: 30px;
   --polka-measure-signin-step-title: 26px;
   --polka-measure-signin-field-strong: 2px;

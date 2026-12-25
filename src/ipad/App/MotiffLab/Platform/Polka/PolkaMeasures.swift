@@ -343,20 +343,6 @@ enum PolkaMeasure {
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
-    /// canvas AC-06: круг фото или инициалов в окне учётной записи 64
-    static let accountPhoto: CGFloat = 64
-    /// canvas AC-06: строки «Тариф» и «Сохранение онлайн» 56
-    static let accountRow: CGFloat = 56
-    /// canvas AC-04, AC-05: название окна входа и окна новой записи 30
-    static let signinTitle: CGFloat = 30
-    /// canvas AC-06, AC-15: название окна учётной записи и нового пароля 26
-    static let signinStepTitle: CGFloat = 26
-    /// описание size.signin-field, canvas AC-04: рамка поля при ошибке и в фокусе 2
-    static let signinFieldStrong: CGFloat = 2
-    /// canvas AC-05: плитка значка в тёплой половине 34, скругление 10
-    static let signinSideTile: CGFloat = 34
-    /// canvas AC-16: над клавиатурой, где окно целиком не помещается, остаются название в одну строку, поля и главная кнопка; целиком окно с полями занимает 520
-    static let signinRoomLeast: CGFloat = 560
     /// canvas B-08, B-31, B-42: полосы левой руки тёмной латунью (kit rules, «Полосы на клавиатуре»: левая латунью; brass на белом только 1.9:1)
     static let laneLeft = Color(polka: PolkaRGBA(0xB5832A))
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь

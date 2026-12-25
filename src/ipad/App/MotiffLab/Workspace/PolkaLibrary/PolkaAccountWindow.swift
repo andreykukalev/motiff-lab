@@ -49,7 +49,7 @@ struct PolkaAccountWindow: View {
     private var identity: some View {
         let standing = PolkaAccountStanding(account)
         return HStack(spacing: PolkaSpace.lg) {
-            PolkaProfilePhoto(photo: account.profile?.photo, name: standing.name, size: PolkaMeasure.accountPhoto)
+            PolkaProfilePhoto(photo: account.profile?.photo, name: standing.name, size: PolkaSigninMeasure.accountPhoto)
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 Text(standing.title(text)).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink)
                 if let email = account.email, email != standing.name {
@@ -84,7 +84,7 @@ struct PolkaAccountWindow: View {
             }
             .padding(.leading, PolkaSpace.lg)
             .padding(.trailing, PolkaSpace.md)
-            .frame(minHeight: PolkaMeasure.accountRow)
+            .frame(minHeight: PolkaSigninMeasure.accountRow)
         }
         .buttonStyle(PolkaPressStyle())
     }
@@ -107,7 +107,7 @@ struct PolkaWindowStepHeader: View {
                 .accessibilityLabel(back.title)
                 .help(back.title)
             }
-            Text(title).polkaText(PolkaType.titlePanel.sized(PolkaMeasure.signinStepTitle)).foregroundStyle(PolkaColor.ink)
+            Text(title).polkaText(PolkaType.titlePanel.sized(PolkaSigninMeasure.stepTitle)).foregroundStyle(PolkaColor.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
             PolkaCloseButton(title: close.title, close: close.perform)
