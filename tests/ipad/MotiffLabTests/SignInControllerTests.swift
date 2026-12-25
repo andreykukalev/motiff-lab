@@ -16,6 +16,7 @@ final class FakeSignIn: SignInService {
     }
 
     func signIn(_ mail: String) async -> SignInAnswer { answer("signIn \(mail)") }
+    func signIn(with provider: SignInProvider) async -> SignInAnswer { answer("page \(provider.rawValue)") }
     func create(_ mail: String) async -> SignInAnswer { answer("create \(mail)") }
     func resetPassword(_ mail: String) async -> SignInAnswer { answer("reset \(mail)") }
     func submit(code: String) async -> SignInAnswer { answer("code \(code)") }
@@ -54,6 +55,41 @@ final class SignInControllerTests: XCTestCase {
         XCTAssertEqual(forms.password, "wrong")
         forms.password = "wrong1"
         XCTAssertNil(forms.problem, "typing again takes the error off")
+    }
+
+    func testAProviderNeedsNothingTypedAndClosesTheForm() async {
+        open(.signIn, mail: "")
+        service.answers = [.signedIn]
+        await forms.signIn(with: .google)
+        XCTAssertEqual(service.asked, ["page google"])
+        XCTAssertNil(forms.form)
+    }
+
+    func testAProvidersPageClosedLeavesTheFormAsItWas() async {
+        open(.create, password: "Right-1")
+        service.answers = [.left]
+        await forms.signIn(with: .apple)
+        XCTAssertEqual(forms.form, .create)
+        XCTAssertNil(forms.problem, "closing the page is no error")
+        XCTAssertEqual(forms.password, "Right-1")
+        XCTAssertFalse(forms.busy)
+    }
+
+    func testAProvidersPageThatFailsIsTold() async {
+        open(.signIn)
+        service.answers = [.refused(.providerFailed)]
+        await forms.signIn(with: .microsoft)
+        XCTAssertEqual(forms.form, .signIn)
+        XCTAssertEqual(forms.problem, .providerFailed)
+    }
+
+    /// The page is left by MSAL's own error for it, and by no other. Its domain and codes as MSALError.h names them (the
+    /// tests do not import MSAL).
+    func testOnlyAPageThePlayerClosedCountsAsLeft() {
+        XCTAssertTrue(Account.isLeft(NSError(domain: "MSALErrorDomain", code: -50005)))
+        XCTAssertFalse(Account.isLeft(NSError(domain: "MSALErrorDomain", code: -50000)))
+        XCTAssertFalse(Account.isLeft(NSError(domain: NSURLErrorDomain, code: -50005)))
+        XCTAssertFalse(Account.isLeft(nil))
     }
 
     func testAnEmptyFieldIsToldWithoutAskingTheService() async {
@@ -257,6 +293,8 @@ final class SignInControllerTests: XCTestCase {
         XCTAssertEqual(PolkaSignInForm.field(.newPasswordNotTaken), .password)
         XCTAssertNil(PolkaSignInForm.field(.offline))
         XCTAssertNil(PolkaSignInForm.field(.unavailable))
+        XCTAssertNil(PolkaSignInForm.field(.notEnabled))
+        XCTAssertEqual(PolkaSignInForm.field(.otherWay), .mail)
     }
 
     /// The keys made of a problem's name, which no test of literals sees.

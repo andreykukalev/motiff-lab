@@ -58,6 +58,11 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-account-11` · The name is changed here while another device changed the photo, or the other way round · the profile is
   read again before it is saved, and what was not touched here stays as it is online; not read, nothing is saved · as
   E-account-4 · `PolkaAccountTests.testOnlyWhatWasEditedIsSavedOverTheProfile`
+- `E-account-12` · The page of Google, Microsoft or Apple is closed before signing in · the form stands as it was, with what is
+  typed and no error; a page that failed is told and names the other ways · HIG: leaving is not a mistake ·
+  `SignInControllerTests.testAProvidersPageClosedLeavesTheFormAsItWas`, `testAProvidersPageThatFailsIsTold`
+- `E-account-13` · The mail and password forms while the tenant does not take them (infra/azure/ipad.ps1 not run) · the
+  form says that signing in by email is not turned on, not «проверьте, что введено» · Andrei, 25 December · device check
 
 ## Settings: «ИИ»
 

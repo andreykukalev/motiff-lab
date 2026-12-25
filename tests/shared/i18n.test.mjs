@@ -62,6 +62,7 @@ const NOT_TEXT = [
     [/^(?:library\.tab|roll\.pickShape|score\.(?:playback|selection)ControlsShown)$/, "a defaults key"],
     [/^score\.evenBars$/, "a setting of before 1.28 still kept on the device (FormerView)"],
     [/^msauth\.$/, "the start of the sign-in redirect scheme"],
+    [/^login\.live\.com$/, "a Microsoft account's issuer, the hint for its sign-in page (SignInProvider)"],
     [/^pen\.$/, "the start of a kept pen code (PenMemory)"],
     [/^bar\.$/, "the start of a chord's sound id (ReferenceExplorer)"],
     [/^layers\.$/, "the start of a layer's setting id (MarksModel)"],

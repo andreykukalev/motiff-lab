@@ -320,27 +320,46 @@ final class Account: ObservableObject {
     /// Opens External ID's sign-in page in the app's language: only a recognition paused by an expired sign-in still asks
     /// for it (`Recognition.signInAgainThenResume`); «Настройки» sign in with the app's own forms (`NativeSignIn`).
     func signIn() async {
-        guard let options, let presenter = Self.presenter(), let application else { return }
+        guard await signInPage() == .signedIn else { return }
+        await refreshPlan()
+        await refreshProfile()
+    }
+
+    /// The page itself: External ID's own, or straight the provider's. Signed in, the player is that account (`adopt`); a page
+    /// closed or failed leaves everything as it was.
+    func signInPage(_ provider: SignInProvider? = nil) async -> SignInAnswer {
+        guard let options, let presenter = Self.presenter(), let application else { return .refused(.unavailable) }
         busy = true
         defer { busy = false }
         let parameters = MSALInteractiveTokenParameters(scopes: [options.apiScope], webviewParameters: MSALWebviewParameters(authPresentationViewController: presenter))
         if !options.scanScope.isEmpty { parameters.extraScopesToConsent = [options.scanScope] }
         parameters.promptType = .selectAccount
-        // «Войдите снова»: the same account, as MSAL recovers from interaction required, its email already given.
-        if signInExpired, let account { parameters.account = account }
+        if let provider {
+            parameters.domainHint = provider.domainHint
+        } else if signInExpired, let account {
+            // «Войдите снова»: the same account, as MSAL recovers from interaction required, its email already given.
+            parameters.account = account
+        }
         // External ID takes both: ui_locales picks the page's language, mkt its market strings.
         let locale = AppLanguage.current == "ru" ? "ru-RU" : "en-US"
         parameters.extraQueryParameters = ["ui_locales": locale, "mkt": locale]
-        // A page closed or failed leaves everything as it was.
-        let answer = await withCheckedContinuation { (continuation: CheckedContinuation<(MSALAccount, String?)?, Never>) in
-            application.acquireToken(with: parameters) { result, _ in
-                continuation.resume(returning: result.map { ($0.account, $0.idToken) })
+        let (answer, left) = await withCheckedContinuation { (continuation: CheckedContinuation<((MSALAccount, String?)?, Bool), Never>) in
+            application.acquireToken(with: parameters) { result, error in
+                continuation.resume(returning: (result.map { ($0.account, $0.idToken) }, Self.isLeft(error)))
             }
         }
-        guard let (signedIn, idToken) = answer else { return }
+        guard let (signedIn, idToken) = answer else {
+            if left { return .left }
+            return .refused(await Connection.isOfflineNow() ? .offline : .providerFailed)
+        }
         adopt(signedIn, idToken: idToken)
-        await refreshPlan()
-        await refreshProfile()
+        return .signedIn
+    }
+
+    /// Whether the page ended because the player closed it.
+    nonisolated static func isLeft(_ error: Error?) -> Bool {
+        guard let error = error as NSError? else { return false }
+        return error.domain == MSALErrorDomain && error.code == MSALError.userCanceled.rawValue
     }
 
     /// The player is this account now: nothing of the one before is shown, and the next launch finds it (`restore`). Another

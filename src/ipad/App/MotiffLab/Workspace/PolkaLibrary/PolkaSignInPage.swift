@@ -81,10 +81,10 @@ struct PolkaSignInForm: View {
     /// The field a problem is about; nil when it is about none.
     static func field(_ problem: SignInProblem) -> Field? {
         switch problem {
-        case .mailMissing, .badMail, .noAccount, .accountExists: .mail
+        case .mailMissing, .badMail, .noAccount, .accountExists, .otherWay: .mail
         case .passwordMissing, .wrongPassword, .passwordRule, .newPasswordNotTaken: .password
         case .codeMissing, .wrongCode, .codeNotTaken: .code
-        case .offline, .unavailable: nil
+        case .offline, .notEnabled, .providerFailed, .unavailable: nil
         }
     }
 
