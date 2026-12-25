@@ -60,7 +60,9 @@ internal sealed partial class AnswerBars
         int last = 0;
         for (int bar = piece.FirstBar; bar <= piece.LastBar; bar++)
         {
-            int beats = piece.Meter.GetBar(bar).Signature.Numerator;
+            // A bar printed longer than its meter has the beats that fill it.
+            Bar held = piece.Meter.GetBar(bar);
+            int beats = Math.Max(held.Signature.Numerator, (int)((held.Span.Duration + held.Signature.BeatTicks - 1) / held.Signature.BeatTicks));
             if (beats != last)
             {
                 json.WriteStartObject();

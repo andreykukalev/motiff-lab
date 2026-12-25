@@ -41,6 +41,16 @@ final class ScanReviewTests: XCTestCase {
         XCTAssertNil(ScanReviewStore.load("another", in: root), "notes read elsewhere have none")
     }
 
+    /// Notes with a bar longer than its signature are named anew since 1.28 (`ScanRequest.NameOf`): what was kept by the bars' earlier numbers is not theirs.
+    func testAReviewOfTheEarlierBarNumbersIsNotFoundForTheNotesNamedAnew() {
+        let sha = String(repeating: "0123456789abcdef", count: 4)
+        ScanReviewStore.save(ScanReview(fingerprint: sha, bars: []), crops: [3: Data([1])], in: root)
+
+        XCTAssertNotNil(ScanReviewStore.load(sha, in: root))
+        XCTAssertNil(ScanReviewStore.load(sha + "-27", in: root))
+        XCTAssertNil(ScanReviewStore.crop(sha + "-27", bar: 3, in: root))
+    }
+
     func testAnAnswerWithNoBarToCheckKeepsNothing() throws {
         ScanCrops.keepReview(try json(#"{"fingerprint": "f1", "pages": [{"merge": {"bars": [{"bar": 1, "level": "sure"}]}}]}"#), pages: [1], pdf: Data(), in: root)
 

@@ -14,7 +14,7 @@ internal static partial class CheckRepairs
     private static (IReadOnlyList<RepairCandidate>, string?) TooLong(RepairContext context)
     {
         Words w = context.Piece.Words;
-        long end = context.Bar.Span.End.Value;
+        long end = context.End.Value;
         Note[][] over = [.. context.Lines.Where(line => line.Max(static note => note.Span.End.Value) > end)];
         if (over.Length == 0)
         {
@@ -124,7 +124,7 @@ internal static partial class CheckRepairs
     private static IEnumerable<LineFix> ShortenedLast(RepairContext context, Note[] line, long excess)
     {
         Words w = context.Piece.Words;
-        long end = context.Bar.Span.End.Value;
+        long end = context.End.Value;
         Note[] last = [.. line.Where(note => note.Span.End.Value > end)];
         if (line.All(note => note.Span.Onset.Value < end) && last.All(note => note.Span.End.Value - excess > note.Span.Onset.Value))
         {
@@ -149,7 +149,7 @@ internal static partial class CheckRepairs
     private static LineFix? Before(RepairContext context, Note[] line, long excess)
     {
         Words w = context.Piece.Words;
-        long end = context.Bar.Span.End.Value;
+        long end = context.End.Value;
         Note? note = line.LastOrDefault(note => note.Span.Onset.Value < end && note.Span.Duration > excess && Single(line, note) && line.Any(other => other.Span.Onset > note.Span.Onset));
         if (note is null)
         {
@@ -183,7 +183,7 @@ internal static partial class CheckRepairs
             return ([], w.T("The bar has notes in one hand only, so there is no other hand to match.", "В такте ноты только одной руки, сравнивать не с чем."));
         }
 
-        long reach = Math.Min(context.Lines.Max(static line => line.Max(static note => note.Span.End.Value)), context.Measure.End.Value);
+        long reach = Math.Min(context.Lines.Max(static line => line.Max(static note => note.Span.End.Value)), context.Bar.Span.End.Value);
         var candidates = new List<RepairCandidate>();
         foreach (Note[] line in context.Lines.Where(line => line.Max(static note => note.Span.End.Value) < reach))
         {

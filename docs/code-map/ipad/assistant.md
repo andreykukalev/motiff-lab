@@ -28,7 +28,9 @@ stands in the way, the conversations, the consent and its card. The panel that d
   answered.
 - `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
   `kept` and `finished` (what the app did for a question stopped meanwhile), `takeBack` (a question kept with no answer), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
-  is there and not read). Each change is made to the list and to the file alike.
+  is there and not read). Each change is made to the list and to the file alike. `AssistantEarlierBars.swift`: a conversation
+  kept before 1.28 (`AssistantChat.printedBars` is nil) takes the paper's bar numbers once, as `load` reads it (`renumber`, over
+  `Platform/EarlierBars`, `bars.earlier`).
 - `AssistantObservationOffer.swift`, `AssistantObservationCards.swift` (v2.0 A6, canvas B-24h): what the musician asked to
   remember, kept with its exchange (`offered`, `declined`, `written` with the observation's id), and what they do with its
   card: `write`, `decline`, `takeBack`, `keep` of words corrected and not written. Only these write an observation for the

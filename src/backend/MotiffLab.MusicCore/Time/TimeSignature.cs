@@ -51,6 +51,38 @@ public readonly record struct TimeSignature
     /// </summary>
     public int BarSixteenths => (int)(BarTicks / (CanonicalTime.TicksPerQuarter / 4));
 
+    /// <summary>A time signature that is <paramref name="length"/> ticks long, in the beat of <paramref name="like"/> where it fits: a short bar's own.</summary>
+    public static TimeSignature OfLength(long length, TimeSignature like)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(length, 1);
+        if (length == like.BarTicks)
+        {
+            return like;
+        }
+
+        for (int denominator = like.Denominator; denominator <= TimeSignature.MaxDenominator; denominator *= 2)
+        {
+            long beat = CanonicalTime.TicksPerQuarter * 4L / denominator;
+            if (length % beat == 0 && length / beat <= TimeSignature.MaxNumerator)
+            {
+                return new TimeSignature((int)(length / beat), denominator);
+            }
+        }
+
+        for (int denominator = like.Denominator / 2; denominator >= 1; denominator /= 2)
+        {
+            long beat = CanonicalTime.TicksPerQuarter * 4L / denominator;
+            if (length % beat == 0 && length / beat <= TimeSignature.MaxNumerator)
+            {
+                return new TimeSignature((int)(length / beat), denominator);
+            }
+        }
+
+        // Off the grid: the nearest 128th.
+        long grid = CanonicalTime.TicksPerQuarter * 4L / TimeSignature.MaxDenominator;
+        return new TimeSignature((int)Math.Clamp((length + (grid / 2)) / grid, 1, TimeSignature.MaxNumerator), TimeSignature.MaxDenominator);
+    }
+
     public override string ToString() => $"{Numerator}/{Denominator}";
 }
 

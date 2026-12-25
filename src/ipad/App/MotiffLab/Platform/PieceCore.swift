@@ -88,6 +88,11 @@ struct PieceCore: Sendable {
         await typed("roll", request)
     }
 
+    /// `bars.earlier`: the numbers the piece's bars had before 1.28, for what this iPad kept by them.
+    func earlierBars(isolation: isolated (any Actor)? = #isolation) async -> Answer<EarlierBars> {
+        await typed("bars.earlier", nil)
+    }
+
     /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
     func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
         await typed("rhythm.count", nil)
@@ -244,6 +249,12 @@ struct PieceCore: Sendable {
     /// `project.save` writes; answered as `lines`.
     func setLines(_ fields: [String: Any], isolation: isolated (any Actor)? = #isolation) async -> Answer<LinesAnswer> {
         await typed("lines.set", facadeRequest(fields))
+    }
+
+    /// `lines.read`: the lines of the paper the notes were read from, out of its score read again (`musicXml`), or nothing when
+    /// none could be read; answered as `lines`.
+    func readLines(_ fields: [String: Any], isolation: isolated (any Actor)? = #isolation) async -> Answer<LinesAnswer> {
+        await typed("lines.read", facadeRequest(fields))
     }
 
     /// `path` (v1.16, decision record 0040): the places the player worked at, named by music-core in `language`.

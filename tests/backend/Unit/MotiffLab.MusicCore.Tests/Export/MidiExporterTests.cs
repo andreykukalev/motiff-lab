@@ -114,6 +114,21 @@ public class MidiExporterTests
         Assert.Equal(first, MidiExporter.Export(source.Notes, tempos, source.Meter, "Played"));
     }
 
+    /// <summary>MIDI has no bar longer than its signature: a long bar is written in a signature of its own length, so the bars after it start where they are printed.</summary>
+    [Theory]
+    [InlineData(1920, 4800, new long[] { 0, 1920, 4800, 6720 })]
+    [InlineData(0, 2880, new long[] { 0, 2880, 4800, 6720 })]
+    public void The_bars_after_a_long_one_start_where_they_are_printed(long from, long to, long[] starts)
+    {
+        var meter = new MeterMap([new MeterChange(Tick.Zero, TimeSignature.CommonTime)], 0, [TickSpan.FromBounds(new Tick(from), new Tick(to))]);
+        Note[] notes = [.. Enumerable.Range(0, 18).Select(beat => Note($"n{beat}", 60 + beat, beat * Quarter, Quarter))];
+
+        MidiImport back = MidiImporter.Import(MidiExporter.Export(notes, [], meter, "Long"));
+
+        Assert.Equal(starts, back.Meter.BarsBefore(new Tick(18 * Quarter)).Select(static bar => bar.Span.Onset.Value));
+        Assert.Equal(TimeSignature.CommonTime, back.Meter.BarAt(new Tick(17 * Quarter)).Signature);
+    }
+
     [Theory]
     [InlineData("Für Elise", "bars 1–2", "Syncopate", "Für Elise – bars 1–2 – Syncopate.mid")]
     [InlineData("Für Elise", null, null, "Für Elise.mid")]

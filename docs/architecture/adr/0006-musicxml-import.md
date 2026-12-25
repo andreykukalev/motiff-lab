@@ -38,7 +38,7 @@ Policies:
 | Time signatures | Merged across parts like tempo. Additive numerators and repeated pairs with one beat type are summed. Free time, mixed beat types and invalid values are left out. None at the start: 4/4 | Dropped, Assumed |
 | Key signatures | Kept per part (parts can differ). Non-traditional keys are left out | Dropped |
 | Pickup | When there are at least two measures and the first is shorter than a full bar, it is the pickup (bar 0) and bar 1 starts after it (0004) | — |
-| A later measure shorter or longer than its time signature | The signature is restated at the next measure, so the meter map ends the bar there (0004) and every measure starts on a bar line. A longer measure becomes a full bar and a short one, so later bar numbers move on by one. A short last measure needs nothing | Assumed |
+| A later measure shorter or longer than its time signature | After a shorter one the signature is restated at the next measure, so the meter map ends the bar there (0004) and every measure starts on a bar line; a short last measure needs nothing. A longer one is one bar with one number, as printed (0047 section 8; until build 1.28 it became a full bar and a short one, and later bar numbers moved on by one) | Assumed |
 | `implicit="yes"` measures after the pickup | Numbered consecutively like any other bar for now; `MusicXmlMeasure` keeps the flag and the written number | — |
 | Backup past the measure start | Position set to the start of the measure | Repaired |
 | Zero-length note | Widened to one tick | Repaired |

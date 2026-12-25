@@ -282,6 +282,9 @@ struct AssistantChat: Codable, Equatable, Sendable, Identifiable {
     /// The musician's own name for it («Переименовать»); nil until they give one, and in a conversation kept by 1.x.
     var name: String?
 
+    /// Its bars go by the paper's numbers; nil in one kept before 1.28, until `renumber`.
+    var printedBars: Bool? = true
+
     /// The conversation's name in the list: the musician's, else its first question.
     var title: String { name ?? exchanges.first?.question ?? "" }
 

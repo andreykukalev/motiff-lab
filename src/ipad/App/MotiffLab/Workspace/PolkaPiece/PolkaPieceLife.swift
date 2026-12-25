@@ -26,7 +26,7 @@ extension PolkaPieceSession {
         if !observed { phrases.offerPencilHint() }
         await labels.read()
         if let walk { await labels.arrive(at: walk) }
-        await tools.assistant.conversations.load(piece: piece.own?.id)
+        await PolkaPieceAssistant(self).loadConversations()
     }
 
     /// The screen goes: the sound stops, the last stroke, the resume point and the project file are written (no file for a piece
@@ -41,6 +41,7 @@ extension PolkaPieceSession {
         tools.assistant.desk.leave()
         player.shutdown()
         score.stylus.leave()
+        score.lines.leave()
         let id = piece.id
         let file = piece.file
         // Held until the last stroke is kept: the pen and the page are the score's.

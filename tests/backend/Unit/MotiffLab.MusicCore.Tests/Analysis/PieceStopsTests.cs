@@ -57,7 +57,7 @@ public class PieceStopsTests
     [InlineData("Import/MusicXml/Starter/Bach-Prelude-C.musicxml", "35")]
     [InlineData("Experiments/Fixtures/ode-to-joy.musicxml", "4h 8")]
     [InlineData("Experiments/Fixtures/fur-elise-original.musicxml", "4h 8")]
-    [InlineData("Import/Scan/Fixtures/homr-fur-elise-page1.musicxml", "4h 8 15h 20h")]
+    [InlineData("Import/Scan/Fixtures/homr-fur-elise-page1.musicxml", "4h 8 15h 19h")]
     [InlineData("Import/Scan/Fixtures/copisteria-promenade-page-1.musicxml", "")]
     [InlineData("Import/Midi/Fixtures/large-5000-notes.mid", "")]
     public void A_piece_stops_where_its_music_does_and_nowhere_else(string path, string stops) =>

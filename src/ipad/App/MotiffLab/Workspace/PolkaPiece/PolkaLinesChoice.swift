@@ -13,7 +13,7 @@ struct PolkaLinesChoice: View {
             PolkaRule()
             PolkaMoreChoice(name: text["polkaPiece.more.lines"], under: typeSize.isAccessibilitySize) {
                 PolkaListButton(name: text["polkaPiece.more.lines"], options: Self.options(answer, numbers: lines.numbers, text: text),
-                                selection: LinesChoice(answer)) { session.choose($0) }
+                                selection: lines.chosen) { session.choose($0) }
                     .accessibilityIdentifier("ml-more-lines")
             }
             PolkaMoreChoice(name: text["polkaPiece.more.bars"]) {
@@ -34,13 +34,12 @@ struct PolkaLinesChoice: View {
             options.append(PolkaListOption(value: .now, title: text["polkaPiece.lines.now"], detail: text["polkaPiece.lines.now.more"]))
         }
         let paper = (answer.from ?? .pdf).rawValue
-        switch answer.source {
-        case .ready:
+        // The iPad reads a PDF's lines again itself; a picture's it cannot.
+        let readable = answer.source == .ready || (answer.source == .toRead && answer.from == .pdf)
+        if readable {
             options.append(PolkaListOption(value: .source, title: text["polkaPiece.lines.\(paper)"], detail: text["polkaPiece.lines.\(paper).more"]))
-        case .unread:
+        } else if answer.source == .unread {
             options.append(PolkaListOption(value: .source, title: text["polkaPiece.lines.\(paper)"], unavailable: text["polkaPiece.lines.\(paper).unread"]))
-        case .toRead, nil:
-            break
         }
         options.append(PolkaListOption(value: .usual, title: text["polkaPiece.lines.usual"], detail: answer.usual.map { usual(of: $0, text: text) }))
         let chosen: [PieceLayout.Number] = answer.barsInLine.map { [PieceLayout.Number(bars: $0, fits: true)] } ?? []
