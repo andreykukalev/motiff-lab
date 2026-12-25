@@ -23,12 +23,12 @@ final class PolkaPieceMaterials: ObservableObject {
     /// How the working notes came (`SourceLayers.Notes.op`); nil until read.
     @Published private(set) var notesFrom: String?
     @Published private(set) var on: Source
-    /// Called before the PDF comes on the screen, for its pages to open where the notes are (PolkaPdfBeside).
-    var opensPdf: () -> Void = {}
+    /// Awaited before the PDF comes on the screen, for its pages to open where the notes are (PolkaPdfBeside).
+    var opensPdf: () async -> Void = {}
     /// Awaited before the notes come back from the PDF, for them to be where its pages were turned to (PolkaPdfBeside).
     var leavesPdf: () async -> Void = {}
-    /// The notes are on their way back from the PDF.
-    private var leaving = false
+    /// The PDF is on its way over the notes, or they back from it.
+    private var switching = false
 
     /// The recording on the screen, its id among the originals; nil while it shows none.
     var shown: String? {
@@ -69,27 +69,31 @@ final class PolkaPieceMaterials: ObservableObject {
     }
 
     /// «PDF» chosen: its pages come over the notes, where the notes are (`opensPdf`; the speed mark runs until they are
-    /// at rest, `PolkaPdfSession`). Changes `on`.
+    /// at rest, `PolkaPdfSession`); asked again on the way, nothing more. Changes `on`.
     func showPdf() {
-        guard pages != nil, on != .pdf else { return }
+        guard pages != nil, on != .pdf, !switching else { return }
         PolkaSpeed.beginOpening(PolkaSpeed.viewSwitch)
-        opensPdf()
-        on = .pdf
+        switching = true
+        Task {
+            await opensPdf()
+            switching = false
+            on = .pdf
+        }
     }
 
     /// «К нотам», «Ноты», or the notes chosen in the menu: the notes are where they were, after the PDF where its pages
     /// were turned to; asked again on the way, nothing more. Changes `on`.
     func showNotes() {
-        guard on != .notes, !leaving else { return }
+        guard on != .notes, !switching else { return }
         guard on == .pdf else {
             PolkaSpeed.untilDrawn(PolkaSpeed.viewSwitch)
             return uncover()
         }
         let mark = PolkaSpeed.begin(PolkaSpeed.viewSwitch)
-        leaving = true
+        switching = true
         Task {
             await leavesPdf()
-            leaving = false
+            switching = false
             uncover()
             DispatchQueue.main.async { PolkaSpeed.end(PolkaSpeed.viewSwitch, mark) }
         }

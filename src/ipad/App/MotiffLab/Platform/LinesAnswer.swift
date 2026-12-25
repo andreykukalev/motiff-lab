@@ -60,6 +60,8 @@ struct LinesAnswer: Decodable, Equatable, Sendable {
     var usual: Bars?
     /// The size in per cent a version before 1.28 showed the notes at («Размер нот»), which the lines of `now` stood at.
     var former: Int?
+    /// Where each line of the PDF or the scan begins, in ticks, whichever are shown; empty while they are not known.
+    var paper: [Double]?
 }
 
 extension LinesAnswer {

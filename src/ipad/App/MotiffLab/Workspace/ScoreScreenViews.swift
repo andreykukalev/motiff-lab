@@ -52,10 +52,6 @@ extension ScoreController {
         }
         guard let line = try? await scorePage.call(.lineAt, place.page) as? NSNumber
         else { return }
-        let lowest = -scroll.adjustedContentInset.top
-        let highest = max(lowest, scroll.contentSize.height + scroll.adjustedContentInset.bottom - scroll.bounds.height)
-        let y = min(max(CGFloat(line.doubleValue) * scroll.zoomScale, lowest), highest)
-        let x = min(max(CGFloat(left) * scroll.contentSize.width, 0), max(0, scroll.contentSize.width - scroll.bounds.width))
-        scroll.setContentOffset(CGPoint(x: x, y: y), animated: false)
+        scroll.show(y: CGFloat(line.doubleValue) * scroll.zoomScale, x: CGFloat(left) * scroll.contentSize.width)
     }
 }
