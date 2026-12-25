@@ -37,7 +37,7 @@ final class LargerNotesTests: XCTestCase {
                 for view in views(landscape: landscape) {
                     let larger = view.largerPage(in: laid)
                     for percent in stride(from: 110, through: 200, by: 10) {
-                        let grown = try unit(Engraver.larger(percent: percent, on: larger, evenBars: false), view, in: room) / Double(shown(a4: view, in: room) / 2100)
+                        let grown = try unit(Engraver.larger(percent: percent, on: larger, evenBars: false), view, in: room) / Double(shown(a4: view, in: room) / CGFloat(PieceSheet.usualWidth))
                         XCTAssertEqual(grown, Double(percent) / 100, accuracy: 0.005, "\(room), \(view), \(percent) %")
                     }
                 }
@@ -114,13 +114,13 @@ final class LargerNotesTests: XCTestCase {
     func testTheLayoutForTheScreenIsTheA4OptionsOnAPageOfTheRoomsShape() throws {
         let larger = try options(Engraver.larger(percent: 170, on: Self.whole, evenBars: false))
         let a4 = try options(Engraver.a4(evenBars: false))
-        XCTAssertEqual((larger["pageHeight"] as? NSNumber)?.intValue, 1747, "2970 ÷ 1.7")
-        XCTAssertEqual((larger["pageWidth"] as? NSNumber)?.intValue, 3142, "1747 × 1162 ÷ 646")
+        XCTAssertEqual((larger["pageHeight"] as? NSNumber)?.intValue, 1581, "1900 × 297 ÷ 210 ÷ 1.7")
+        XCTAssertEqual((larger["pageWidth"] as? NSNumber)?.intValue, 2844, "1581 × 1162 ÷ 646")
         XCTAssertEqual(Set(larger.keys), Set(a4.keys))
         for key in a4.keys where key != "pageWidth" && key != "pageHeight" {
             XCTAssertEqual(larger[key] as? NSObject, a4[key] as? NSObject, key)
         }
-        XCTAssertEqual((try options(Engraver.larger(percent: 200, on: Self.whole, evenBars: false))["pageHeight"] as? NSNumber)?.intValue, 1485)
+        XCTAssertEqual((try options(Engraver.larger(percent: 200, on: Self.whole, evenBars: false))["pageHeight"] as? NSNumber)?.intValue, 1344)
         let even = try options(Engraver.larger(percent: 170, on: Self.whole, evenBars: true))
         XCTAssertEqual((even["spacingNonLinear"] as? NSNumber)?.doubleValue, 0.9, "even bars stay even")
         XCTAssertEqual(Engraver.larger(percent: 170, on: Self.whole, evenBars: false), Engraver.larger(percent: 170, on: Self.whole, evenBars: false),

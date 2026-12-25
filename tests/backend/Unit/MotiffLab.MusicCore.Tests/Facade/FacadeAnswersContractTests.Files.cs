@@ -234,6 +234,7 @@ public partial class FacadeAnswersContractTests
             ("ideas", null),
             ("check", null),
             ("settings", null), ("largerNotes", null), ("largerNotes.set", """{"step":7}"""),
+            ("lines.set", """{"starts":[0,6,12],"pages":[0,12]}"""), ("lines", null),
             ("project.metadata", """{"title":"Für Elise","composer":"Beethoven","tags":["practise"]}"""),
         ],
         // The marks on a PDF's pages (0023), opened at a fixed time: two strokes, one in the margin, with its bookmark, and
