@@ -94,8 +94,8 @@ struct PolkaPieceMore: View {
                             isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
                     .padding(.horizontal, PolkaSpace.sm)
             }
-            PolkaLinesChoice(session: session, lines: session.score.lines)
         }
+        PolkaLinesChoice(session: session, lines: session.score.lines)
         item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
         item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
             session.startSightReading()

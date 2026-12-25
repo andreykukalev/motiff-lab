@@ -39,6 +39,8 @@ final class PolkaBarsInLineUITests: XCTestCase {
     private func openList(_ walk: Walk) throws -> XCUIElement {
         try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         let list = walk.button("Тактов в строке")
+        try walk.need(list, "«Тактов в строке»")
+        XCTAssertLessThan(walk.button("Целиком").frame.minX, list.frame.minX, "the words of «Размер» have more room than the list (#1375)")
         try walk.press(list, "«Тактов в строке»")
         return list
     }

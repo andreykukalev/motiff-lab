@@ -2147,8 +2147,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   #1351 · `PageViewTests`, `tests/pages/panel-beside.mjs`
 - `E-lines-15` · The bar at the top of the view stands in the middle of a line, or of a page, on the new lines · its line comes to the
   view's top whole; a page's first line with the page's own top, and a line near a page's end as high as the page's
-  lowest screen has it; back on the same lines the view stands exactly as before · a reader app's reflow keeps the
-  reading place · #1348 · `tests/pages/new-lines.mjs`
+  lowest screen has it; back on the same lines the view stands exactly as before; of two pages side by side the left
+  one's bar is kept, though its title puts its lines lower · a reader app's reflow keeps the reading place · #1348, #1374 · `tests/pages/new-lines.mjs`
 - `E-lines-16` · «Как в PDF» chosen for a piece an earlier version read, and another choice made, or the piece left, while its PDF is
   read again · the last choice stands, and the reading stops with nothing kept of it · the list shows the choice at once · #1349 · `PaperLinesTests`
 - `E-lines-17` · The PDF of such a piece is not on this iPad, or music-core does not answer · «Строки PDF не прочитались» is said
