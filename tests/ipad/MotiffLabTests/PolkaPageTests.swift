@@ -103,6 +103,37 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertNil(over(), "the light theme's bar is dark already")
     }
 
+    /// A PDF's pages have the whole screen while the panels are away, and in sight-reading what its slider and its numbers,
+    /// however high the text makes them, leave of it (E-sight-6).
+    func testSightReadingsSliderAndNumbersLieOnNoPageOfAPdf() async throws {
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
+        var pages = CGRect.zero
+        func shown(_ clear: EdgeInsets) -> some View {
+            PolkaPieceFrame(away: true, fills: true, clear: clear) { _ in
+                Color.clear.frame(height: PolkaSize.topbar)
+            } content: { _, _ in
+                Color.clear.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pages = $0 }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { _ in Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
+        }
+        let host = UIHostingController(rootView: shown(EdgeInsets()))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        await until { pages == window.bounds }
+        XCTAssertEqual(pages, window.bounds, "the whole screen")
+
+        for number in [PolkaPdfMeasure.sightNumber, 60] {
+            host.rootView = shown(PolkaPdfSightReading.clear(number: number))
+            let foot = window.bounds.maxY - PolkaSpace.sm - number
+            // The time and the battery are away meanwhile, and the safe area at the top with them.
+            var slider: CGFloat { window.safeAreaInsets.top + PolkaSize.exitSliderTop + PolkaSize.exitSlider.height }
+            await until { abs(pages.maxY - foot) < 1 && abs(pages.minY - slider) < 1 }
+            XCTAssertEqual(pages.minY, slider, accuracy: 1, "from the slider's foot")
+            XCTAssertEqual(pages.maxY, foot, accuracy: 1, "to the numbers")
+            XCTAssertEqual(pages.width, window.bounds.width, accuracy: 1)
+        }
+    }
+
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.
     private func frame<Content: View>(away: Bool, bare: Bool = false, fills: Bool = false, content: Content = Color.clear) -> some View {
         PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in content } panel: { _ in EmptyView() }

@@ -64,14 +64,18 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     @ViewBuilder let panel: (PolkaPiecePanelLayout) -> Panel
     @ViewBuilder let shelf: (_ landscape: Bool) -> Shelf
     @State private var width = CGFloat.infinity
+    /// The height of sight-reading's numbers, as the text's size makes them.
+    @State private var sightNumber = PolkaPdfMeasure.sightNumber
     @ObservedObject private var pageViews = PageViewModel.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         PolkaPanelsReader(panels: session.panels) { hidden in
-            // Sight-reading takes the whole screen as the pages do without the panels, which are back after it.
+            // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
+            // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { landscape in
+            PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true,
+                            clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, open in
                 PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away, sight: sight)
@@ -90,7 +94,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 shelf(wide)
             } over: {
                 if sight {
-                    PolkaPdfSightReading(session: session, pdf: session.pdf).polkaOnPage()
+                    PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                 } else if away {
                     PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes) {
                         if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes) } else { PolkaPdfTells(session: session) }
