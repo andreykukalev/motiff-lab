@@ -82,7 +82,13 @@ final class PdfWhitesTests: XCTestCase {
         let scroll = try XCTUnwrap(view.scroll)
         try await until { abs(scroll.contentInset.left + (scroll.contentSize.width - scroll.bounds.width) / 2) < 1 }
         XCTAssertLessThan(scroll.contentInset.left, 0, "a finger across takes it nowhere")
-        view.scaleFactor *= 1.5
+        let grown = view.scaleFactor
+        view.scaleFactor = grown * 0.9
+        view.holdMiddle()
+        XCTAssertEqual(scroll.contentInset.left, 0, "pinched smaller, all of it is reached")
+        view.scaleFactor = grown * 1.5
+        view.holdMiddle()
+        XCTAssertEqual(scroll.contentInset.left, 0, "and pinched larger")
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page), beside: true, white: 0.05)
         XCTAssertTrue(view.zoomed, "the white read while the page is enlarged leaves it as it is held")
         view.showView(1)

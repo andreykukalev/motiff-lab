@@ -196,7 +196,7 @@ final class BarPdfView: PDFView {
         }
         // At the zoom just fitted (`layoutSubviews`).
         if paging != nil || enlarged != 1 { layoutIfNeeded() }
-        holdMiddle(scroll)
+        holdMiddle()
         let y = restOffset(page, at: fraction, in: scroll)
         // A view of the pages turned stands at its left, wherever a pinch had taken it; pages enlarged past the room, at their
         // middle, their margins out of it on both sides.
@@ -345,6 +345,11 @@ struct PdfPages: UIViewRepresentable {
             self.view = view
             NotificationCenter.default.addObserver(self, selector: #selector(pageChanged), name: .PDFViewPageChanged, object: view)
             NotificationCenter.default.addObserver(self, selector: #selector(pageChanged), name: .PDFViewVisiblePagesChanged, object: view)
+            NotificationCenter.default.addObserver(self, selector: #selector(scaleChanged), name: .PDFViewScaleChanged, object: view)
+        }
+
+        @objc private func scaleChanged() {
+            (view as? BarPdfView)?.holdMiddle()
         }
 
         /// PDFKit says so while SwiftUI updates the view too (a document shown again, the iPad turned: `updateUIView`), so

@@ -281,9 +281,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   sound still brings its page while it plays, Play goes on from the pause on either of the two, and after a turn by hand, or by the sound to a third page, the pages stay
   where they are (a page wider than it is high takes the room the panel leaves); upright, the page's
   white sides go past the room's edges and its print reaches across it, all pages as much as the one with the least white, none
-  higher than the room; it stands in the middle, moved across by no finger, and a bookmark's tab at its edge is out of view
-  meanwhile; whole in the width left while the white is not read yet, with marks written on the pages, enlarged or scrolled as
-  one document («Лентой») · PD-12, PD-13; the last four self-decided · `PdfWhitesTests`,
+  higher than the room; it stands in the middle, moved across by no finger until pinched, and a bookmark's tab at its
+  edge is out of view meanwhile; whole in the width left while the white is not read yet, with marks written on the pages,
+  enlarged or scrolled as one document («Лентой») · PD-12, PD-13; the last four self-decided · `PdfWhitesTests`,
   `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
   `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`
 - `E-pdf-24` · All the pages at once in a room narrower than the canvas's (upright, half and a third of the screen, beside a

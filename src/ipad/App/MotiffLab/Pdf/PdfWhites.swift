@@ -47,9 +47,12 @@ extension PdfPictures {
 
 extension BarPdfView {
     /// A page whose white sides are past the room's edges stands in the room's middle: a finger that turns it, or that did not
-    /// go far enough to, takes it nowhere across. Enlarged by a pinch from there it is moved as far as its print goes.
-    func holdMiddle(_ scroll: UIScrollView) {
-        let past = paging == .page && enlarged == 1 ? max(0, (scroll.contentSize.width - scroll.bounds.width) / 2) : 0
+    /// go far enough to, takes it nowhere across. Pinched larger or smaller it moves as far as it reaches, as every page.
+    func holdMiddle() {
+        guard let scroll else { return }
+        let chosen = fitted
+        let held = paging == .page && enlarged == 1 && chosen > 0 && abs(scaleFactor - chosen) <= chosen * 0.01
+        let past = held ? max(0, (scroll.contentSize.width - scroll.bounds.width) / 2) : 0
         guard past > 0 || scroll.contentInset.left < 0 else { return }
         (scroll.contentInset.left, scroll.contentInset.right) = (-past, -past)
     }
