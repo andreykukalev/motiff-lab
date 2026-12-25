@@ -2787,10 +2787,10 @@ Format: id · the case · what the app does · source · tests.
   dragging · `PolkaPdfUITests.testAPdfIsReadAtSight`
 - `E-sight-5` · The number of the page under notes that reach the screen's foot (a 13″ iPad upright, a page across the
   width in landscape, the largest text) · the words «страница 1 из 4» have paper of their own under the notes, which end
-  above them. Upright a page «По ширине» stands whole in sight-reading, a little smaller where it is higher than the
-  room (about a tenth on a 13″ iPad), and one tap turns one page; the size chosen is back once sight-reading is left ·
-  nothing covers the notes; canvas D-01, PD-14 (the pages over the whole screen, the number under them) ·
-  `PageViewTests.testAtSightAPageStandsWholeUpright`, `PolkaPageTests.testTheNotesEndAboveTheNumberOfThePageAtSight`
+  above them; a system the notes' foot would cut there gives its place to clean paper, and the next screen shows it whole,
+  as with the panels away (E-paper-26). The size of the page chosen stays (E-concert-1) · nothing covers the notes; canvas
+  D-01; kit rules, «Только целые строки» · `PolkaPageTests.testTheNotesEndAboveTheNumberOfThePageAtSight`,
+  `tests/pages/cut-line.mjs`
 
 ## The cursor, the place and the bar before it on the page, of 2.0 «Полка» (lane P2 of 17 December)
 

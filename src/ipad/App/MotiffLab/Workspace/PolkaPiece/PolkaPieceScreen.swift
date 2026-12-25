@@ -354,10 +354,12 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// «Вид страницы» for the screen's shape, or sight-reading's (`PageViewSettings.atSight`).
+    /// «Вид страницы» for the screen's shape; sight-reading turns the pages one at a time, whatever was chosen, as its cover
+    /// turns them by a tap or a swipe.
     private func showPageView() {
-        let wide = landscape ?? true, settings = pageViews.settings
-        session.score.showPageView(atSight ? settings.atSight(landscape: wide) : settings.shown(landscape: wide))
+        var shown = pageViews.settings.shown(landscape: landscape ?? true)
+        if atSight { shown.turning = .pages }
+        session.score.showPageView(shown)
     }
 }
 

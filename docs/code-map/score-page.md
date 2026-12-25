@@ -81,7 +81,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
   the phrases' numbers over it and the marks at its noteheads: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
-- `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away: clean paper (`.cut-line`, a touch of it is
+- `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by
   `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepWithin`, how far a turn within a page goes
   then, either way; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
