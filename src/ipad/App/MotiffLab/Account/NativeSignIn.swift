@@ -4,8 +4,7 @@ import Foundation
 /// Signing in inside the app (canvas AC-04, AC-05, AC-15) with MSAL's native authentication, the server-driven flow
 /// (https://learn.microsoft.com/entra/identity-platform/tutorial-native-authentication-ios-macos-sign-in): the same app
 /// registration, tenant and keychain group as `Account.client`, so the account it signs in is the one the app asks tokens
-/// for. The tenant lets the app use it only once `infra/azure/ipad.ps1` has run; until then every step is `.notEnabled`. Google,
-/// Microsoft and Apple have no native flow: they sign in on their page (`Account.signInPage`).
+/// for. The tenant lets the app use it only once `infra/azure/ipad.ps1` has run; until then every step is `.notEnabled`.
 @MainActor
 final class NativeSignIn: SignInService {
     /// Where a flow waits, for the next step.
@@ -19,8 +18,6 @@ final class NativeSignIn: SignInService {
     private let options: AccountOptions?
     /// Gives the app the account signed in, with its ID token.
     private let adopt: (MSALAccount, String?) -> Void
-    /// Signs in on a provider's page, which gives the app the account itself.
-    private let page: @MainActor (SignInProvider) async -> SignInAnswer
     private var made: MSALNativeAuthPublicClientApplication?
     /// Kept until a newer flow gives its own, so a code asked for again without success leaves the first one usable.
     private var held: Held?
@@ -29,29 +26,20 @@ final class NativeSignIn: SignInService {
     /// Kept while their steps run.
     private var listeners: Set<SignInListener> = []
 
-    init(options: AccountOptions?, adopt: @escaping (MSALAccount, String?) -> Void,
-         page: @escaping @MainActor (SignInProvider) async -> SignInAnswer) {
+    init(options: AccountOptions?, adopt: @escaping (MSALAccount, String?) -> Void) {
         self.options = options
         self.adopt = adopt
-        self.page = page
     }
 
     /// Signs in `account`. Its plan and profile are asked for beside the answer, as the API may take half a minute to wake.
     convenience init(account: Account) {
-        let refresh: @MainActor () -> Void = { [weak account] in
+        self.init(options: account.options) { [weak account] signedIn, idToken in
+            account?.adopt(signedIn, idToken: idToken)
             Task {
                 await account?.refreshPlan()
                 await account?.refreshProfile()
             }
         }
-        self.init(options: account.options, adopt: { [weak account] signedIn, idToken in
-            account?.adopt(signedIn, idToken: idToken)
-            refresh()
-        }, page: { [weak account] provider in
-            let answer = await account?.signInPage(provider) ?? .refused(.unavailable)
-            if answer == .signedIn { refresh() }
-            return answer
-        })
     }
 
     private var scopes: [String]? { options.map { [$0.apiScope] } }
@@ -61,8 +49,6 @@ final class NativeSignIn: SignInService {
         parameters.scopes = scopes
         return await start { $0.signInV2(parameters: parameters, delegate: $1) }
     }
-
-    func signIn(with provider: SignInProvider) async -> SignInAnswer { await page(provider) }
 
     func create(_ mail: String) async -> SignInAnswer {
         let parameters = MSALNativeAuthSignUpParametersV2(username: mail)
@@ -182,7 +168,6 @@ final class NativeSignIn: SignInService {
         if error.isInvalidCode { return .wrongCode }
         if error.isInvalidUsername { return .badMail }
         if error.errorCodes.contains(notEnabledCode) { return .notEnabled }
-        if error.isBrowserRequired { return .otherWay }
         return .unavailable
     }
 }

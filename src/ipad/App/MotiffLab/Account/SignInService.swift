@@ -7,9 +7,6 @@ import Foundation
 protocol SignInService: AnyObject {
     /// Starts signing in: `.password`, or `.code` for an account made before passwords (its code is already on its way).
     func signIn(_ mail: String) async -> SignInAnswer
-    /// Signs in, or makes the account the first time, on the provider's own page over the app: `.signedIn`, or `.left` when
-    /// the player closed the page.
-    func signIn(with provider: SignInProvider) async -> SignInAnswer
     /// Starts a new account: `.code`, sent to the mail.
     func create(_ mail: String) async -> SignInAnswer
     /// Starts a new password: `.code`, sent to the mail.
@@ -20,22 +17,6 @@ protocol SignInService: AnyObject {
     func submit(password: String) async -> SignInAnswer
 }
 
-/// Who else may vouch for a player: the tenant's identity providers (infra/README.md, «Sign-in through Google, Microsoft and
-/// Apple»). An account made through one is not the account of the same mail with a password: External ID does not join them.
-enum SignInProvider: String, Sendable, CaseIterable {
-    case apple, google, microsoft
-
-    /// What takes External ID's page straight to the provider's
-    /// (https://learn.microsoft.com/entra/external-id/customers/concept-authentication-methods-customers#issuer-acceleration).
-    var domainHint: String {
-        switch self {
-        case .apple, .google: rawValue
-        // The tenant's custom provider, by the domain of its issuer.
-        case .microsoft: "login.live.com"
-        }
-    }
-}
-
 /// What the sign-in service answered a step.
 enum SignInAnswer: Equatable, Sendable {
     /// The account has the player already (`Account.adopt`).
@@ -43,8 +24,6 @@ enum SignInAnswer: Equatable, Sendable {
     case password
     /// A code was sent, to the mail as the service shows it.
     case code(sentTo: String)
-    /// The player closed the provider's page: nothing went wrong and nothing changed.
-    case left
     case refused(SignInProblem)
 }
 
@@ -65,10 +44,6 @@ enum SignInProblem: String, Equatable, Sendable, CaseIterable {
     case offline
     /// The tenant does not take the app's own forms yet (infra/azure/ipad.ps1): nothing the player types would help.
     case notEnabled
-    /// The service wants its page for this mail: the account signs in another way, through a provider.
-    case otherWay
-    /// A provider's page ended with an error.
-    case providerFailed
     /// The service did not answer, failed, or refused what was typed for a reason it does not tell (MSAL's `generalError`).
     case unavailable
     /// The same said of a code, and of a new password after its code was taken: some passwords the service bans come so.

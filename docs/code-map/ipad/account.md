@@ -18,8 +18,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   account or a new password, then the code and the password), `SignInAnswer`, `SignInProblem`. `NativeSignIn.swift`: the
   service on MSAL's native authentication, server-driven (V2): `SignInListener` makes MSAL's callbacks one value, `Account.adopt`
   gets the account; made for the account by `NativeSignIn(account:)`. It needs the tenant's setting that
-  `infra/azure/ipad.ps1` turns on. Google, Microsoft and Apple (`SignInProvider`) go through the hosted page instead (`Account.signInPage`), no
-  button for them yet. `SignInController.swift`: the forms' state (which one, what is typed, the step under way, the
+  `infra/azure/ipad.ps1` turns on. `SignInController.swift`: the forms' state (which one, what is typed, the step under way, the
   problem, `offline`; `isUntouched`), no MSAL, tested by `SignInControllerTests`. No password is kept, logged or put in an answer.
 - `Account.swift`: MSAL sign-in (`signIn`, only for `Recognition.signInAgainThenResume`: the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the

@@ -136,12 +136,6 @@ final class SignInController: ObservableObject {
         }
     }
 
-    /// Signs in, or makes the account, on a provider's page. The page closed, the form stands as it was (E-account-12).
-    func signIn(with provider: SignInProvider) async {
-        guard let form else { return }
-        await step(codeOn: form) { await service.signIn(with: provider) }
-    }
-
     /// «Создать учётную запись»: the code to the mail first; a password the service refused after it is given again alone.
     private func create() async {
         let (mail, password) = (typedMail, self.password)
@@ -223,8 +217,6 @@ final class SignInController: ObservableObject {
             form = next
         case .password:
             problem = .unavailable
-        case .left:
-            break
         case .refused(let problem):
             // The password of a new account stands on the form before the code.
             if problem == .passwordRule || problem == .newPasswordNotTaken, form == .createCode { form = .create }
