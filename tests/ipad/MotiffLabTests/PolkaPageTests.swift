@@ -43,6 +43,25 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
     }
 
+    /// E-sight-5: read at sight, the notes end above the words of the page in view, higher for a larger text; else they have
+    /// the whole room.
+    func testTheNotesEndAboveTheNumberOfThePageAtSight() throws {
+        let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_781, title: "None", pages: [], timemap: ""))
+        session.score.handle(.pages(first: 1, last: 1, count: 4))
+        func height(atSight on: Bool, _ size: DynamicTypeSize = .large) throws -> CGFloat {
+            var notes: CGFloat = 0
+            _ = try ground(of: PolkaColor.page
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notes = $0 }
+                .modifier(PolkaSightPages(session: session, on: on))
+                .dynamicTypeSize(size))
+            return notes
+        }
+        let room = try height(atSight: false)
+        let words = try room - height(atSight: true)
+        XCTAssertGreaterThan(words, PolkaSpace.sm + 10, "a line of words and the space under it")
+        XCTAssertGreaterThan(try room - height(atSight: true, .accessibility3), words)
+    }
+
     /// Under the lanes, which follow the theme, the shelf's empty place does too; over their notes it is the page.
     func testTheFootUnderTheLanesFollowsTheTheme() throws {
         let lanes = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: .bottom))
