@@ -50,8 +50,11 @@ struct PolkaPopoverKey: PreferenceKey {
 
     static func reduce(value: inout PolkaPopoverItem?, nextValue: () -> PolkaPopoverItem?) {
         let next = nextValue()
-        if value.map({ !$0.modal && next?.modal == true }) ?? true { value = next }
+        if nextShows(before: value?.modal, next: next?.modal) { value = next }
     }
+
+    /// Whether the next popover shows and not the one before it; each by whether it is modal, nil where there is none.
+    static func nextShows(before: Bool?, next: Bool?) -> Bool { before == nil || (before == false && next == true) }
 }
 
 /// The popover over the screen: a touch anywhere outside it closes it (a modal one); it stands below its control (above it with its
@@ -219,7 +222,7 @@ struct PolkaNotice: View {
         .overlay { edge }
         .accessibilityElement(children: .contain)
         .polkaPopover(isPresented: $detailShown) {
-            if let detail { PolkaInfoText(detail: detail).frame(maxWidth: PolkaSize.panelWidth, alignment: .leading) }
+            if let detail { PolkaNoticeDetail(detail: detail) }
         }
         .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }

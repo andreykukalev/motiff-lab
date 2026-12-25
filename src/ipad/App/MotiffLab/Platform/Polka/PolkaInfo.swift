@@ -32,3 +32,28 @@ struct PolkaInfoText: View {
             .accessibilityHidden(true)
     }
 }
+
+/// The footnote's words in a popover, a notice's: as wide as they are on one line, then on as many lines as they take in
+/// the width of the kit's popover over the shelf (T-01) and the popover's room. A popover offers its content no width, so the words are given one.
+struct PolkaNoticeDetail: View {
+    let detail: String
+    @Environment(\.polkaPopoverWidth) private var room
+
+    var body: some View {
+        AtMost(widest: min(PolkaMeasure.labelPopoverWidth, room ?? .infinity)) { PolkaInfoText(detail: detail) }
+    }
+
+    /// Its one view at its own width, `widest` at most.
+    private struct AtMost: Layout {
+        let widest: CGFloat
+
+        func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+            guard let words = subviews.first else { return .zero }
+            return words.sizeThatFits(ProposedViewSize(width: min(words.sizeThatFits(.unspecified).width, widest), height: nil))
+        }
+
+        func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+            subviews.first?.place(at: bounds.origin, proposal: ProposedViewSize(width: bounds.width, height: nil))
+        }
+    }
+}

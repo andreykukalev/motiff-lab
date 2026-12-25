@@ -95,4 +95,28 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertFalse(PolkaPopoverLayer.below(.top, source: notice(over: PolkaSpace.xl), height: screen))
         XCTAssertFalse(PolkaPopoverLayer.below(.bottom, source: notice(over: PolkaSize.shelf), height: screen))
     }
+
+    /// The place's panel, which is no modal popover, gives way to a notice's explanation; else the first one shows.
+    func testAModalPopoverShowsBeforeThePlacesPanel() {
+        XCTAssertTrue(PolkaPopoverKey.nextShows(before: nil, next: false))
+        XCTAssertTrue(PolkaPopoverKey.nextShows(before: false, next: true))
+        XCTAssertFalse(PolkaPopoverKey.nextShows(before: false, next: nil))
+        XCTAssertFalse(PolkaPopoverKey.nextShows(before: true, next: true))
+    }
+
+    /// Issue #1333: what a lasting notice of the notes explains is read whole under it, in the popover's room over a shelf of
+    /// one row; the words wrap though a popover offers its content no width, and a narrow window's room is kept to.
+    func testANoticesExplanationStandsWholeOverTheShelf() {
+        let room = PolkaSize.shelf - 4 * PolkaSpace.sm
+        for text in [UIText.of("ru"), UIText.of("en")] {
+            for key in ["polkaPiece.trace.more", "polkaPiece.zoomed.more", "polkaPiece.soundLoading.more"] {
+                let size = OfferedSize.of(PolkaNoticeDetail(detail: text[key]), width: nil)
+                XCTAssertLessThanOrEqual(size.width, PolkaMeasure.labelPopoverWidth, key)
+                XCTAssertLessThanOrEqual(size.height, room, key)
+            }
+            let narrow = OfferedSize.of(PolkaNoticeDetail(detail: text["polkaPiece.trace.more"]).environment(\.polkaPopoverWidth, 280), width: nil)
+            XCTAssertLessThanOrEqual(narrow.width, 280)
+            XCTAssertGreaterThan(narrow.height, OfferedSize.of(PolkaNoticeDetail(detail: text["polkaPiece.zoomed.more"]), width: nil).height)
+        }
+    }
 }

@@ -3843,14 +3843,15 @@ Format: id · the case · what the app does · source · tests.
   zoom's «Обычный размер», the sound's loading, «След работы») · it stands on the line of the whole piece, close over the
   shelf, not on the lowest system: with its words on one line it is 48 high on a line of 32 and reaches 16 over the notes'
   foot, which may be the edge of a row the scroll has cut; in a large text or a narrow window (E-notice-1) it grows up over
-  them. Its (i) opens the explanation in a popover under it, over the shelf, and the strip of paper neither grows nor moves;
-  a touch beside the popover closes it. One strip of paper at a time: what is told, then the zoom's, the loading, the
+  them. Its (i) opens the explanation in a popover under it, over the shelf, whole at the usual size of text (in a
+  larger one it scrolls there), and the strip of paper neither grows nor moves; a touch beside the popover closes it. One strip of paper at a time: what is told, then the zoom's, the loading, the
   trace, then the app's observation; what lasts gives way to the open strip and is back after it. With the fingers' row on
   the shelf it stands over that row, on the notes' foot, what is told and the zoom's alone. While the panels are away what is
   told stands in the middle of the screen's foot, over a PDF's pages too, its explanation above it, and its «Вернуть» brings
   no panel back (BP-08); what lasts is not seen then · kit, «Уведомление» («над полкой») and «ничто не закрывает ноты»;
-  Andrei, 25.12, issues #1260 and #1333 · `PolkaPieceUITests` (`PieceControls.bringPlaceBack`),
-  `PolkaNoticeTests.testOneOfWhatLastsStandsOnTheLine`, `testAPopoverStandsWhereItHasTheRoom`
+  Andrei, 25.12, issues #1260 and #1333; which one of several shows, and that what lasts gives way to the open
+  strip and the fingers' row, decided without Andrei · `PolkaPieceUITests` (`PieceControls.bringPlaceBack`),
+  `PolkaNoticeTests.testOneOfWhatLastsStandsOnTheLine`, `testAPopoverStandsWhereItHasTheRoom`, `testANoticesExplanationStandsWholeOverTheShelf`
 - `E-row-1` · A row of the place's panel or of a take whose words take three lines («Отсчёт», «с метрономом») · the row
   grows with them, the kit's `sm` over and under them · as the cards' rows ·
   `testARowOfThePlacesPanelGrowsWithItsWords`, `testATakesRowGrowsWithItsWords`
