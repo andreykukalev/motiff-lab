@@ -22,6 +22,7 @@ import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
 import { goTo } from "./page-top.js";
 import { reachOf, viewTaller } from "./page-view-reach.js";
+import { releaseOver } from "./page-kept-line.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -70,6 +71,7 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     chosen = next;
     if (!same) {
         releaseFoot();
+        releaseOver();
         document.body.dataset.turning = next.turning;
         document.body.dataset.size = next.size;
         layout();
@@ -89,6 +91,10 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
 export function showView(page: number, top = 0): boolean {
     if (turningPages() && page !== first) {
         releaseFoot();
+        // A page taller than the room begins at its top; one whole in it stands where the one before stood.
+        if (viewTaller(viewFrom(page)) && releaseOver()) {
+            layout();
+        }
     }
     const placed = placeView(page, top);
     hideAhead();
