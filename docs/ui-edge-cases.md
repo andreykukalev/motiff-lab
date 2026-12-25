@@ -798,18 +798,18 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-fingering-8` · A tap on a digit or a notehead · a digit opens the pad in any mode; a notehead only while a suggestion
   is open or the Pen is on, and only by a pointer that does not write (with the Pen on an iPad without a stylus one finger
   writes: the pad opens from a digit there) · the bar's tool decides (#479 item 18) · v1.10; `page-fingering` node test
-- `E-fingering-9` · «Оставить» or a pad's choice twice in quick succession · each change is one step of the Pen's
-  history, sent in its queue; a choice that changes nothing (the same finger) is no step · the Pen's Undo (BUG-05) · v1.10;
-  `PenModelTests`, `FingeringTests`
+- `E-fingering-9` · «Оставить» or a pad's choice twice in quick succession · each change is made after the one before, against
+  the digits it left; a choice that changes nothing (the same finger) is no change; none is a step of the stylus's «назад»
+  (E-stylus-13) · v1.10, 24.12; `FingerChangesTests`, `FingeringTests`
 - `E-fingering-10` · A draft, notes only shown over the piece, another key · the suggestion shows with its ways; in place of
   «Оставить» a line says why (a draft keeps no marks yet; the piece's own notes; «Сохранить в этой тональности» first);
   the pad fixes fingers in the passage only · the plan's decision 5, the lead's 2026-12-04 · v1.10; `FingeringTests`
 - `E-fingering-11` · A guitar version chosen, or the key changed, with a suggestion open · it closes, the piano's notes
   engraved without it · the guitar's fingers are the guitar's · v1.10 (`ScoreFingering.sendNow`)
 - `E-fingering-12` · «Оставить» with the Pen off, whose Undo shows only with the Pen on · a toast «Аппликатура оставлена»
-  with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» takes the step back through
-  the Pen's history while it is still its last step, and nothing once another came after it · as `UndoToast` elsewhere,
-  the lead's 2026-12-04 · v1.10; `FingeringTests`, `PenModelTests`
+  with «Отменить» for a while (`SelectionModel.toastSeconds`), ✕ puts it away; «Отменить» puts the digits
+  back while the change's notes still have the ones it set, and does nothing once one of them has another · as `UndoToast`
+  elsewhere, the lead's 2026-12-04; apart from the stylus's steps since #1300 · v1.10, 24.12; `FingeringTests`, `FingerChangesTests`
 - `E-fingering-13` · «Скрыть все пометки» · the player's digits are hidden too, «Аппликатура» dimmed with its own switch
   as it was; «Показать все» brings them back only if that switch was on · a «hide all» that leaves a layer showing,
   the lead's 2026-12-04 · v1.10; `MarksModelTests`
@@ -3217,8 +3217,8 @@ Format: id · the case · what the app does · source · tests.
   same rhythm in the upper line, after other music at least as long; a figure played over and over from the start is still the
   beginning; where they do not come back, or rest on recognised notes still to
   check, nothing shows · #1131 · `BeginningFacadeTests`
-- `E-beginning-3` · A piece worked at before, on another iPad too (left at a place, with own phrases, marks, its PDF's
-  too, labels, bookmarks, corrections or versions), a piece opened at a label's place · no observation · brief 4.7.11 («с которой ещё не
+- `E-beginning-3` · A piece worked at before, on another iPad too (left at a place, with own phrases, marks, those of each of its PDFs and
+  photos too, labels, bookmarks, corrections or versions), a piece opened at a label's place · no observation · brief 4.7.11 («с которой ещё не
   работал») · `BeginningFacadeTests`
 - `E-beginning-4` · The observation and the pencil's line both due · the observation; the pencil's line waits for the
   next opening · brief 4.2.14, one hint at a time · the walk `PolkaOpeningUITests.testTheBeginningComesBack`
@@ -4060,9 +4060,10 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-20` · The stylus on the empty paper, on a PDF's page or where a panel was · nothing: it neither hides the panels
   nor brings them back (an open strip closes, as by any touch beside it, E-pupitr-strip-1); on the notes and the paper round them it writes (E-stylus-1); on a PDF until #1304 nothing · ST-01, PS-15 ·
   `page-paper-tap.test.mjs`, `testAPointerThatWritesTouchesNoPaper`
-- `E-paper-29` · The Pencil's double tap or squeeze over the notes or a PDF, before the eraser's sign (#1301) and the palette
-  (#1303) are built · nothing: no screen shows the tool, so it must not change unseen · found in the code, 24.12 ·
-  `StylusTests.testTheDoubleTapChangesNoTool`
+- `E-paper-29` · The Pencil's double tap or squeeze · where the stylus writes on the notes, what the iPad's Settings give it: the
+  eraser, whose sign is then on the margin, or the tool before. A palette asked for there is not built yet (#1303), and on a PDF
+  (#1304) and where the stylus does not write nothing changes: no screen would show it · found in the code, 24.12 ·
+  `StylusTests.testTheDoubleTapChangesNoTool`, `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
 
 - `E-paper-21` · «Крупно» · the paper at the sides of the notes, over and under them takes the touch by the same zones as the
   pages; its top bar and the shelf go, the notes stay as large. It still opens with its panels. It has no «Ещё», so without
@@ -4224,6 +4225,32 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   goes to the cursor at once, though the same note still sounds, or with the next note after a rest · ST-01 ·
   `page-stylus.test.mjs`
 - `E-stylus-9` · The eraser or the bars' colour was the last tool in version 1 · the tool before it comes in hand, so the first
-  touch writes · self-decided: no screen showed it · `ScoreStylusTests.testAnEraserOrColourLeftFromAnOlderVersionDoesNotComeInHand`
+  touch writes: no screen showed it. Once a stylus has written on this iPad the eraser stays in hand, in another piece and after
+  a restart, with its sign on the margin before the first touch · ST-20; the older tool self-decided ·
+  `ScoreStylusTests.testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays`
+- `E-stylus-10` · «Назад» and «вперёд» on the margin · they come once a stroke or a press of the eraser is kept, and go with the
+  sound started, another page and ten seconds after the last stroke or their last tap; with VoiceOver not with time. «Назад» goes
+  when nothing is left to take back, «вперёд» with a new stroke. A page the sheet itself goes to for a step hides neither, until
+  the stylus writes again · ST-02, ST-03; the tap counted into the ten seconds, VoiceOver and the last self-decided · `StylusMarginTests`
+- `E-stylus-11` · Which margin, and what stands there · opposite the writing hand, told by the barrel's lean and kept on the iPad;
+  held upright it tells nothing, and before the first stroke that tells the hand is the right one. Over a margin note's sign or a
+  bookmark the three stand one or two steps higher or lower together, and where no place is free at their own. While they show
+  they do not move · ST-19; the steps self-decided · `StylusMarginTests`, `page-stylus.test.mjs`
+- `E-stylus-12` · The step taken back or done again is out of view · the notes go to its bar first and stand 0.3 s, then it goes ·
+  ST-03; zoomed in, to the bar's middle; the time self-decided · `page-resting.test.mjs`, `PenModelTests.testAStepIsShownFirstAndTheMarginToldOfEach`
+- `E-stylus-13` · What is a step · a stroke, a press of the eraser, a colouring; a finger's digit, a place, a phrase and a note
+  have their own «Отменить» or «Вернуть» · ST-03 · `FingerChangesTests`
+- `E-stylus-14` · The app put away, closed by the system or swiped away with the piece open · the steps go on from the iPad's disk;
+  a step the piece's file does not show (the app went between the two) is left out. ‹ and another piece clear them, and what was
+  written stays. On the iPad alone, never in the piece's file · ST-03, #1300 · `InkJournalTests`,
+  `PenModelTests.testTheStepsGoOnFromTheDiskAndGoWithThePiece`
+- `E-stylus-15` · Three fingers swiped to the left and to the right, Cmd-Z and Shift-Cmd-Z · as «назад» and «вперёд», also while
+  they are not on the screen; not while a field is typed in and not where the stylus does not write · ST-03 ·
+  `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
+- `E-stylus-16` · The eraser over a mark · the mark grows pale under it and goes whole when the stylus lifts; a phrase, a digit, a
+  note, a bookmark and the bars' colour stay. Its ring is seen while it rubs · ST-16; the ring before the touch comes with the
+  hover (#1303) · `page-ink.test.mjs`
+- `E-stylus-17` · The eraser with the drawings hidden in the notes · the first press shows them and rubs nothing, so nothing unseen
+  goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
 - `E-stylus-18` · The piece left, or the app, right after a stroke · the stroke is in the piece's file: it is kept before the file
   is written · self-decided · `ScoreStylusTests.testTheLastStrokeIsKeptBeforeThePiecesFileIsSettled`
