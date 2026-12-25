@@ -25,7 +25,7 @@ nothing, `playback` only `selection`).
   beside a stylus) and, since 2.0, `touch`, the kit «Полка»'s gesture table for every pointer (an edge taken at once, a
   hold then a drag for bars, a tap the page's, `touchTap` for the place layer's double tap on a bar). Under `touch` what
   is on the notes at all is the sheet's rule (`score/sheet-taps.ts`, [`score.md`](score.md)): off them nothing is chosen.
-- `selection-rect.ts` (v0.6.3): the drawn rectangle `traceBox` and what it covers, `coveredSystems`, `rectPassage`.
+- `selection-rect.ts` (v0.6.3): the drawn rectangle `traceBox` and what it covers, `coveredSystems`, `rectPassage` (over two pages from the earlier corner to the later).
 - `selection-grid.ts` (v0.6.4): the score's grid, `gridLines` (every sixteenth from each bar's
   start, a tuplet one block: `tupletBlocks` from the page's `g.tuplet`).
 

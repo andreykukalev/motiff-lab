@@ -23,7 +23,7 @@ final class PolkaLabelsUITests: XCTestCase {
             // The second place takes the label from the names used last.
             try piece.next(WorkedPiece.third)
             try piece.next(WorkedPiece.themeAgain)
-            try walk.press(walk.element(id: "ml-label"), "«Метка»")
+            try openPicker(piece)
             try walk.press(walk.button(Self.label), "the label used last")
             walk.shot("labels-3-second-place")
             walk.outside()
@@ -86,19 +86,28 @@ final class PolkaLabelsUITests: XCTestCase {
         walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Метка: \(Self.label)")).count
     }
 
+    /// «Метка приёма» from the place's panel, as a place without a label has no sign of it on the shelf.
+    private func openPicker(_ piece: WorkedPiece) throws {
+        let walk = piece.walk
+        XCTAssertFalse(walk.element(id: "ml-label").exists, "no label on the place, no sign on the shelf")
+        try walk.press(walk.element(id: "ml-place"), "the place's block")
+        try walk.press(walk.element(id: "ml-place-label"), "«Метка приёма» in the place's panel")
+        try walk.need(walk.element(id: "ml-label-picker"), "«Метка приёма» over the shelf")
+    }
+
     /// The label written for the place, as the first of its name.
     private func write(_ piece: WorkedPiece, pictured: Bool) throws {
         let walk = piece.walk
-        try walk.press(walk.element(id: "ml-label"), "«Метка»")
-        try walk.press(walk.button("Найти или написать свою метку"), "«Найти или написать свою метку»")
+        try openPicker(piece)
         let field = walk.app.textFields["Найти или написать свою метку"]
         try walk.press(field, "the label's field")
         field.typeText(Self.label)
         try walk.need(walk.button("Создать «\(Self.label)»"), "«Создать»")
         if pictured { walk.shot("labels-1-write") }
         try walk.press(walk.button("Создать «\(Self.label)»"), "«Создать»")
-        try walk.press(walk.button("Закрыть"), "the dialog's close")
+        walk.outside()
         try walk.see("the label on the place") { (walk.element(id: "ml-label").value as? String) == Self.label }
+        XCTAssertFalse(walk.element(id: "ml-label").isSelected, "its window closed, the sign is not lit")
         if pictured { walk.shot("labels-2-on-the-sheet") }
     }
 }

@@ -15,8 +15,8 @@ import SwiftUI
 /// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from the open strip; two
 /// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with «К нотам» in the top bar the one
 /// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece. The labels
-/// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover and «Найти
-/// или написать свою метку» a dialog here; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
+/// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover, which the
+/// place's panel opens too; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
 /// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
 /// (PolkaPieceLabelCompare), «К списку» the way back.
 struct PolkaPieceScreen: View {
@@ -78,8 +78,8 @@ struct PolkaPieceScreen: View {
     @StateObject private var beside = PolkaPlacesBeside()
     /// The piece's PDF, shown over the notes by «PDF | Ноты».
     @StateObject private var pdf = PolkaPdfBeside()
-    /// «Метка приёма» of the chosen place is open (the shelf's popover).
-    @State private var labelPicker = false
+    /// What «Метка приёма» of the chosen place, the shelf's popover, hangs from; nil while it is closed.
+    @State private var labelPicker: PolkaLabelPickerSource?
     @State private var landscape: Bool?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
@@ -110,7 +110,7 @@ struct PolkaPieceScreen: View {
             PolkaPanelsReader(panels: session.tools.panels) { away in notes(covered: covered, away: away) }
                 .allowsHitTesting(!covered)
             cover
-            if let dialog { PolkaPieceDialogView(dialog: dialog, session: session, catalogue: links?.catalogue) { self.dialog = nil } }
+            if let dialog { PolkaPieceDialogView(dialog: dialog, session: session) { self.dialog = nil } }
         }
         .background { PolkaPieceSpeedAhead(session: session) }
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
@@ -145,7 +145,7 @@ struct PolkaPieceScreen: View {
         case .recording:
             session.coverNotes(.recording)
         case .pdf:
-            labelPicker = false
+            labelPicker = nil
             if panel?.standsOverPdf == false { panel = nil }
             session.coverNotes(.pdf)
         }
@@ -155,7 +155,7 @@ struct PolkaPieceScreen: View {
     @ViewBuilder private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
         if let open = framePanel {
             PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: open, layout: layout, panel: $panel,
-                             panelHeight: $panelHeight, marked: $marked, name: askName,
+                             panelHeight: $panelHeight, marked: $marked, name: askName, label: { openLabelPicker(.place) },
                              pencil: turnPencil, compare: compare, assistant: assistant, details: details,
                              rename: { dialog = .conversation($0) })
         }
@@ -166,7 +166,7 @@ struct PolkaPieceScreen: View {
         PolkaPieceShelf(session: session, landscape: wide, pages: pages,
                         placePanel: $panel.place,
                         labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
-                        panel: $panel, askTempo: askTempo, name: askName, writeLabel: writeLabel)
+                        panel: $panel, askTempo: askTempo, name: askName)
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
@@ -234,7 +234,7 @@ struct PolkaPieceScreen: View {
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: $panel.place, answer: panel == .assistant,
-                                    open: [panel != nil, labelPicker, comparing]))
+                                    open: [panel != nil, labelPicker != nil, comparing]))
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
@@ -280,7 +280,7 @@ struct PolkaPieceScreen: View {
             instead
         } else if !covered {
             PolkaPieceOverNotes(session: session).polkaOnPage()
-            PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(true) })
+            PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(.place) })
         }
     }
 
@@ -291,19 +291,11 @@ struct PolkaPieceScreen: View {
         dialog = .name(place)
     }
 
-    /// «Метка» on the shelf, or «Ещё метка этому месту»: «Метка приёма» opens over the shelf, in place of the
-    /// place's panel there (one popover at a time), or closes; while the notes are hidden their hints have its place
-    /// there, so the labels are asked in the dialog.
-    private func openLabelPicker(_ open: Bool) {
-        if open, session.tools.hiding.hidden { return dialog = .label }
-        if open, panel == .place { panel = nil }
-        labelPicker = open
-    }
-
-    /// «Найти или написать свою метку»: the dialog with the field, in place of the popover (E-speed-5).
-    private func writeLabel() {
-        labelPicker = false
-        dialog = .label
+    /// «Метка» on the shelf, «Метка приёма» of the place's panel or «Ещё метка этому месту»: «Метка приёма» opens over the
+    /// shelf, in place of the place's panel (one popover at a time), or closes (nil).
+    private func openLabelPicker(_ source: PolkaLabelPickerSource?) {
+        if source != nil, panel == .place { panel = nil }
+        labelPicker = source
     }
 
     /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes
@@ -380,8 +372,8 @@ struct PolkaPieceScreen: View {
 
 extension PolkaPieceScreen {
     /// What the piece screen takes of the screen around the notes' page, for «Ноты крупнее» (`ScreenPage.room`): the top
-    /// row, the thin strip and the shelf as landscape lays them, the page's
+    /// row, the thin strip and the shelf as high as the screen's width makes it, the page's
     /// margin (score.css, `space.lg`) and the status bar's height where it is hidden. The app hands it over as it starts.
-    static let pageRoom = ScreenPage.Room(strips: PolkaSize.topbar + PolkaSize.stripRest + PolkaSize.shelf,
+    static let pageRoom = ScreenPage.Room(strips: { PolkaSize.topbar + PolkaSize.stripRest + PolkaPieceShelf.height(width: $0) },
                                           margin: PolkaSpace.lg, statusBar: PolkaSpace.xxl)
 }

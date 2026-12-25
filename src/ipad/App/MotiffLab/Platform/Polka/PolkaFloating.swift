@@ -55,13 +55,17 @@ struct PolkaPopoverKey: PreferenceKey {
 /// The popover over the screen: a touch anywhere outside it closes it (a modal one); it stands below its control (above it with its
 /// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle. Content taller
 /// than the room on its side scrolls inside it, so the popover never leaves the screen (the speed's, with the notes'
-/// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`).
+/// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`). While a field in it
+/// is typed in it stands over the keyboard, without its tip where that takes it from its control (E-label-4).
 struct PolkaPopoverLayer: View {
     let item: PolkaPopoverItem
     let source: CGRect
     let room: CGSize
     /// The content's own size, as it lays itself out: the one measure the popover's size and place come from.
     @State private var content = CGSize.zero
+    /// The keyboard's top edge at the window's foot, nil while none is there, and where the layer starts in the window.
+    @State private var keyboard: CGFloat?
+    @State private var start: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -75,6 +79,14 @@ struct PolkaPopoverLayer: View {
                 .offset(x: left, y: top)
         }
         .frame(width: room.width, height: room.height, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { start = $0 }
+        .onPolkaKeyboard { keyboard = $0 }
+    }
+
+    /// The lowest line a popover's plate may reach that would stand down to `line`: over the keyboard by the kit's small
+    /// spacing where one is in the way.
+    static func foot(_ line: CGFloat, keyboard: CGFloat?) -> CGFloat {
+        keyboard.map { min(line, $0 - PolkaSpace.sm) } ?? line
     }
 
     private var below: Bool { item.edge != .bottom }
@@ -86,14 +98,17 @@ struct PolkaPopoverLayer: View {
     private var left: CGFloat {
         min(max(source.midX - size.width / 2, PolkaSpace.sm), max(room.width - size.width - PolkaSpace.sm, PolkaSpace.sm))
     }
-    private var top: CGFloat { below ? source.maxY + tip.height : source.minY - tip.height - size.height }
+    /// Where a popover above its control ends by its tip, and where it ends now.
+    private var tipped: CGFloat { source.minY - tip.height }
+    private var foot: CGFloat { Self.foot(tipped, keyboard: keyboard.map { $0 - start }) }
+    private var top: CGFloat { below ? source.maxY + tip.height : foot - size.height }
 
     /// The most the content may take: the screen's width, and the room on the popover's side of its control, less the
     /// screen's margin and the plate's padding.
     private var fits: CGSize {
         let inset = 2 * PolkaSpace.sm
-        let side = below ? room.height - source.maxY : source.minY
-        return CGSize(width: max(room.width - inset - inset, 0), height: max(side - tip.height - PolkaSpace.sm - inset, 0))
+        let side = below ? room.height - source.maxY - tip.height : foot
+        return CGSize(width: max(room.width - inset - inset, 0), height: max(side - PolkaSpace.sm - inset, 0))
     }
 
     private var bubble: some View {
@@ -115,6 +130,7 @@ struct PolkaPopoverLayer: View {
                 .fill(PolkaColor.paper)
                 .frame(width: tip.width, height: tip.height)
                 .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
+                .opacity(below || foot == tipped ? 1 : 0)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)

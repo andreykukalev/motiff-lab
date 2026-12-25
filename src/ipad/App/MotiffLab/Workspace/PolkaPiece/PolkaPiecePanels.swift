@@ -15,6 +15,8 @@ struct PolkaPiecePanels: View {
     @Binding var marked: [PhrasePlace]?
     /// «Назвать»: the screen asks the name of an own phrase or part.
     let name: (PhrasePlace) -> Void
+    /// «Метка приёма» in the place's panel: the screen opens it over the shelf.
+    let label: () -> Void
     /// The pencil taken with a tool (PolkaPencil).
     let pencil: (PolkaPencilTool?) -> Void
     /// «Показать рядом» of two marked rows.
@@ -34,7 +36,7 @@ struct PolkaPiecePanels: View {
         case .place:
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.place.panel"], icon: nil, text: text,
                                 close: { panel = nil }, resize: { panelHeight = $0 }) {
-                PolkaPlacePanel(session: session, popover: false, name: name)
+                PolkaPlacePanel(session: session, popover: false, name: name, label: label)
             }
         case .tools:
             PolkaToolsPanel(session: session, layout: layout, close: { panel = nil }, resize: { panelHeight = $0 }) { next in
