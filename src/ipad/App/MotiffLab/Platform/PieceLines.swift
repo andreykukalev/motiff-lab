@@ -14,10 +14,10 @@ struct PieceLayout {
     }
 
     /// The pages of an open piece on its lines, those of a piece with none yet written into it first (`lines.set`, which
-    /// its file keeps with the next save), with `spacing` where the piece has none chosen; with `semitones` the notes are
+    /// its file keeps with the next save), as `former` tells where the piece says nothing itself; with `semitones` the notes are
     /// moved that far, on the same lines. Call it through `MusicCore.run`.
-    static func engrave(piece: Int32, title: String, spacing: LinesAnswer.Spacing, semitones: Int, language: String) -> Result<Engraving, EngraveError> {
-        PieceLayout(piece: piece, title: title, language: language).engraved(spacing: spacing, semitones: semitones)
+    static func engrave(piece: Int32, title: String, former: FormerView, semitones: Int, language: String) -> Result<Engraving, EngraveError> {
+        PieceLayout(piece: piece, title: title, language: language).engraved(former: former, semitones: semitones)
     }
 
     /// The numbers of bars in a line that are offered, and whether the notes of the written key keep apart on such lines;
@@ -32,35 +32,39 @@ struct PieceLayout {
         let fits: Bool
     }
 
-    private func engraved(spacing given: LinesAnswer.Spacing, semitones: Int) -> Result<Engraving, EngraveError> {
+    private func engraved(former: FormerView, semitones: Int) -> Result<Engraving, EngraveError> {
         guard var lines = core.linesHere() else {
             return notation(moved: semitones).flatMap { Engraver.layOut($0, options: Engraver.a4(evenness: 1), language: language) }
         }
-        let spacing = lines.spacing ?? given
+        let spacing = lines.spacing ?? former.spacing
         if !lines.settled {
             // «Размер нот» of before 1.28: the number of bars in a line nearest to those it gave. A piece read then from its
             // PDF stays on those very lines instead («Как сейчас»).
-            if let percent = lines.former, !lines.now, let counted = countedLines(formerAt: percent, spacing: spacing) { lines = counted }
+            let page = PieceSheet(former: lines, stretch: former.stretch, spacing: spacing)
+            if !lines.now, let page, let counted = countedLines(former: page, spacing: spacing) { lines = counted }
             // The lines are the written notes', whichever key is shown first; «Обычно» are those of even bars, whichever are
             // shown: «Плотные» changes how wide a bar is, never its line.
             let first = lines.choice == .usual ? .even : spacing
+            let now = lines.choice == .now ? page : nil
             let laid = notation(moved: 0).flatMap { written in
-                pages(of: written, on: sheet(for: lines, spacing: first, shown: written, moved: 0)).map { (Self.starts(in: $0.pages, from: written.firstBar), $0) }
+                pages(of: written, on: now ?? sheet(for: lines, spacing: first, shown: written, moved: 0)).map { (Self.starts(in: $0.pages, from: written.firstBar), $0) }
             }
             guard case .success(let (told, engraving)) = laid else { return laid.map { $0.1 } }
-            let kept = core.setLinesHere(["starts": lines.starts.isEmpty ? told.lines : lines.starts, "pages": told.pages, "spacing": spacing.rawValue])
-            if semitones == 0, first == spacing { return .success(engraving) }
+            var fields: [String: Any] = ["starts": lines.starts.isEmpty ? told.lines : lines.starts, "pages": told.pages, "spacing": spacing.rawValue]
+            // From then on the size is of a page across the width, on every iPad.
+            let stretched = now != nil && former.stretch > 1
+            if stretched, let percent = lines.former { fields["former"] = Int((Double(percent) / former.stretch).rounded()) }
+            let kept = core.setLinesHere(fields)
+            if semitones == 0, first == spacing, !stretched || kept == nil { return .success(engraving) }
             // Notes only shown over the piece keep nothing: Verovio parts them, as wide as they are asked for.
             if let kept { lines = kept }
         }
         return notation(moved: semitones).flatMap { pages(of: $0, on: sheet(for: lines, spacing: spacing, shown: $0, moved: semitones)) }
     }
 
-    /// The lines of the offered number of bars nearest to those the notes stood on at `percent` of their size, written into
-    /// the piece; nil when none fits or the piece keeps nothing.
-    private func countedLines(formerAt percent: Int, spacing: LinesAnswer.Spacing) -> LinesAnswer? {
-        var sheet = PieceSheet(formerAt: percent)
-        sheet.evenness = spacing == .even ? 1 : 0
+    /// The lines of the offered number of bars nearest to those the notes stood on, on their `former` page, written into the
+    /// piece; nil when none fits or the piece keeps nothing.
+    private func countedLines(former sheet: PieceSheet, spacing: LinesAnswer.Spacing) -> LinesAnswer? {
         guard case .success(let written) = notation(moved: 0),
               case .success(let former) = Engraver.layOut(written, options: sheet.options, language: language) else { return nil }
         let lines = former.pages.reduce(0) { $0 + $1.components(separatedBy: "class=\"system\"").count - 1 }

@@ -34,6 +34,8 @@ final class PieceLinesModel: ObservableObject {
     @Published private(set) var answer: LinesAnswer?
     /// The numbers offered, and whether the notes keep apart at each; none until they are measured.
     @Published private(set) var numbers: [PieceLayout.Number] = []
+    /// Where the view is while the notes are laid out on other lines.
+    let place = KeptPlace<(place: ViewAnchor?, zoom: Double, left: Double)>()
     private var piece: Int32?
 
     var chosen: LinesChoice? { answer.map(LinesChoice.init) }

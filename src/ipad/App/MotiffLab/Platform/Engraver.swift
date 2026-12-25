@@ -102,8 +102,8 @@ final class Engraver {
     /// are where the piece has it not chosen; with `semitones`, the notes moved that far from the written ones (the key
     /// shown, v1.10). The piano's fingers are never engraved: they are the page's layer over the notes
     /// (ScoreFingering.swift). A failure is told in `language`.
-    static func engrave(piece: Int32, title: String, spacing: LinesAnswer.Spacing = .even, semitones: Int = 0, language: String = AppLanguage.current) -> Result<Engraving, EngraveError> {
-        PieceLayout.engrave(piece: piece, title: title, spacing: spacing, semitones: semitones, language: language)
+    static func engrave(piece: Int32, title: String, former: FormerView = FormerView(), semitones: Int = 0, language: String = AppLanguage.current) -> Result<Engraving, EngraveError> {
+        PieceLayout.engrave(piece: piece, title: title, former: former, semitones: semitones, language: language)
     }
 
     /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt

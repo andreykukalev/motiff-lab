@@ -78,7 +78,7 @@ final class PieceLinesTests: FacadeFixturesCase {
         for spacing in [LinesAnswer.Spacing.even, .dense] {
             let number = try XCTUnwrap((facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: "{}"))?["piece"] as? NSNumber)?.int32Value)
             defer { MusicCore.close(piece: number) }
-            let engraved = await MusicCore.run { Engraver.engrave(piece: number, title: "", spacing: spacing) }
+            let engraved = await MusicCore.run { Engraver.engrave(piece: number, title: "", former: FormerView(spacing: spacing)) }
             laid.append(bars(try engraved.get().pages))
         }
         XCTAssertEqual(laid.first, laid.last)
@@ -92,7 +92,7 @@ final class PieceLinesTests: FacadeFixturesCase {
             defer { MusicCore.close(piece: number) }
             var laid: [[[Int]]] = []
             for semitones in [3, 0] {
-                let engraved = await MusicCore.run { Engraver.engrave(piece: number, title: "", spacing: spacing, semitones: semitones) }
+                let engraved = await MusicCore.run { Engraver.engrave(piece: number, title: "", former: FormerView(spacing: spacing), semitones: semitones) }
                 laid.append(bars(try engraved.get().pages))
             }
             XCTAssertEqual(laid.first?.joined().count, 19, "\(spacing) bars")
@@ -112,7 +112,7 @@ final class PieceLinesTests: FacadeFixturesCase {
         let shown = facadeObject(MusicCore.call(piece: piece.id, "drafts.open", facadeRequest(["draft": draft])))
         let view = try XCTUnwrap((shown?["piece"] as? NSNumber)?.int32Value)
         defer { MusicCore.close(piece: view) }
-        let engraved = await MusicCore.run { Engraver.engrave(piece: view, title: "", spacing: .dense) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: view, title: "", former: FormerView(spacing: .dense)) }
         XCTAssertFalse(bars(try engraved.get().pages).joined().isEmpty)
         XCTAssertFalse(try lines(of: view).settled)
         XCTAssertEqual([PieceEdits.shared.count(of: view), PieceEdits.shared.count(of: piece.id)], [0, edits])
@@ -141,7 +141,7 @@ final class PieceLinesTests: FacadeFixturesCase {
         XCTAssertEqual(bars(piece.pages).map(\.count), [6, 7, 6], "the paper's three pages")
         XCTAssertEqual(bars(piece.pages).joined().prefix(6).map { $0 }, [6, 6, 5, 5, 5, 5])
         for spacing in [LinesAnswer.Spacing.even, .dense] {
-            let engraved = await MusicCore.run { Engraver.engrave(piece: piece.id, title: piece.title, spacing: spacing) }
+            let engraved = await MusicCore.run { Engraver.engrave(piece: piece.id, title: piece.title, former: FormerView(spacing: spacing)) }
             XCTAssertEqual(places(try engraved.get().pages), places(piece.pages), "dense as the paper, whatever is asked for (\(spacing))")
         }
         let shape = try XCTUnwrap(ReferenceEngraving.viewBox(piece.pages[0]))
@@ -159,7 +159,10 @@ final class PieceLinesTests: FacadeFixturesCase {
         XCTAssertEqual([sheet(.usual).width, sheet(.usual).height, sheet(.usual).sides], [1900, 2687, 150])
         XCTAssertEqual([sheet(.now).width, sheet(.now).height], [2100, 2970])
         XCTAssertEqual(sheet(.now, former: 150).width, 1400, "the notes half as large again, as «Размер нот» had them")
-        XCTAssertEqual(PieceSheet(formerAt: 150).width, 1400)
+        let large = LinesAnswer(choice: .usual, spacing: nil, starts: [], pages: [], settled: false, now: false, size: nil, former: 130)
+        XCTAssertEqual(PieceSheet(former: large, stretch: 1, spacing: .even)?.width, 1615)
+        XCTAssertEqual(PieceSheet(former: large, stretch: 1.286, spacing: .dense)?.width, 2077, "a page whole was wider for its height")
+        XCTAssertNil(PieceSheet(former: LinesAnswer(choice: .now, spacing: nil, starts: [], pages: [], settled: false, now: true), stretch: 1.286, spacing: .even), "the usual size: the A4 page in every view")
         let elise = sheet(.source, .init(staff: 7.03, line: 189.82))
         XCTAssertEqual([elise.width, elise.sides], [2151, 103], "an A4 page: a staff is as large a part of it as on paper")
         XCTAssertEqual(sheet(.source, .init(staff: 7.2, line: 100)).width, 1400, "a small sheet: two centimetres at each side")

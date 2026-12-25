@@ -17,8 +17,9 @@ Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 15.
 - `BarWidths.swift`: how wide each bar is by itself and how narrow it can be with no notehead or accidental touching the
   next, read from the notes laid out as one line (`Engraver.strip`); kept for the last notes measured. `EngravedStaff.swift`
   reads the staves, heads and accidentals out of Verovio's SVG.
-- `FormerSpacing.swift`: the device's «Плотность» of before 1.28, kept once as the app starts (`MotiffLabApp`), for the
-  pieces of then (`OpenPiece.open`).
+- `FormerView.swift`: the device's «Плотность» and «Целиком» upright of before 1.28, kept once as the app starts
+  (`MotiffLabApp`), for the pieces of then (`OpenPiece.open`): how even their bars are, and how wide the page of their larger
+  notes stood.
 - `Engraver.a4(evenness:changed:)`: the options, between Verovio's spacing by the notes and the one by their length.
 
 ## The choice (`Workspace/`)
@@ -28,7 +29,8 @@ Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 15.
 - `PolkaPiece/PolkaLinesChoice.swift`: the two rows and what the list holds (`options`, pure), over
   `Platform/Polka/PolkaList.swift` (the kit's drop-down list: `PolkaListButton`, `PolkaList`, drawn over the popover by
   `polkaListHost`, a touch outside closing it alone). `PolkaPieceReading.swift` `choose`: the notes laid out again with the
-  bar at the top in its place, the former ones seen until then.
+  bar at the top in its place, the former ones seen until then; `KeptPlace.swift`: choices one after another made in turn,
+  the last laid out, all of them coming back to the place of before the first.
 - `MovedPages.swift` (`KeyViewModel.pages`): the pages of other keys, 4 kept, until the notes or their lines change.
 
 ## The page
@@ -39,7 +41,7 @@ notes with no zoom. The pencil's marks are kept against their bars and need noth
 
 ## Tests
 
-`PieceLinesTests` (the lines kept, the sheets), `BarsInLineTests` (the numbers, the spacing, the former size and spacing, the
-list), the baseline's `PageViewBaselineTests` (VIEW-16), the walk's `PolkaBarsInLineUITests`; node tests `page-shape`,
+`PieceLinesTests` (the lines kept, the sheets), `BarsInLineTests` (the numbers, the spacing, the former size and view, the
+place kept, the list), the baseline's `PageViewBaselineTests` (VIEW-16), the walk's `PolkaBarsInLineUITests`; node tests `page-shape`,
 `score-geometry` (marks, the band, a ring and the playhead on other lines), `broken-lines`; core tests `LinesFacadeTests`,
 `LargerNotesFacadeTests` and `LargerNotesFormatTests` (the former size, only read).

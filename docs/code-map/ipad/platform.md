@@ -69,7 +69,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
-  page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6; `Notation`, what music-core wrote of a piece for it).
+  page's options `a4`; `Notation`, what music-core wrote of a piece for it).
 - `PieceLines.swift` (1.28, decision record 0047): a piece's notes on its own lines, whichever way the iPad is held.
   `LinesAnswer` (`lines`, `lines.set`; `PieceCore.linesHere`, `setLinesHere` on the core's thread); `PieceSheet`, the page
   they are laid out on, made for the iPad upright: 1900 of Verovio's units wide (Für Elise's 19 lines), 2100 for the lines

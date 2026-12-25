@@ -125,20 +125,119 @@ final class BarsInLineTests: FacadeFixturesCase {
         XCTAssertEqual(Set(bars(before.pages).dropFirst().dropLast()), [4])
     }
 
-    /// The device's «Плотность» of 1.27, kept once for the pieces of then.
-    func testTheFormerSpacingIsKeptOnce() throws {
+    /// The device's «Плотность» of 1.27, kept once for the pieces of then, and whether a page stood whole upright.
+    @MainActor
+    func testTheFormerViewIsKeptOnce() throws {
         let suite = "bars-in-line-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
         defer { defaults.removePersistentDomain(forName: suite) }
-        XCTAssertEqual(FormerSpacing.saved(in: defaults), .even)
-        FormerSpacing.keep(in: defaults)
-        XCTAssertNil(defaults.string(forKey: FormerSpacing.key), "never chosen: nothing to keep")
-        defaults.set([FormerSpacing.setting: "off"], forKey: DeviceSettings.storeKey)
-        FormerSpacing.keep(in: defaults)
-        XCTAssertEqual(FormerSpacing.saved(in: defaults), .dense)
-        defaults.set([FormerSpacing.setting: "on"], forKey: DeviceSettings.storeKey)
-        FormerSpacing.keep(in: defaults)
-        XCTAssertEqual(FormerSpacing.saved(in: defaults), .dense, "once")
+        XCTAssertEqual(FormerView.saved(in: defaults), FormerView())
+        PageViewSettings(portraitSize: .page).keep(in: defaults)
+        FormerView.keep(in: defaults)
+        XCTAssertNil(defaults.string(forKey: FormerView.spacingKey), "never chosen: nothing to keep")
+        XCTAssertGreaterThan(FormerView.saved(in: defaults).stretch, 1.05)
+        defaults.set([FormerView.setting: "off"], forKey: DeviceSettings.storeKey)
+        PageViewSettings(portraitSize: .width).keep(in: defaults)
+        FormerView.keep(in: defaults)
+        XCTAssertEqual(FormerView.saved(in: defaults).spacing, .dense)
+        XCTAssertGreaterThan(FormerView.saved(in: defaults).stretch, 1.05, "chosen since: not how the pieces of then stood")
+        defaults.set([FormerView.setting: "on"], forKey: DeviceSettings.storeKey)
+        FormerView.keep(in: defaults)
+        XCTAssertEqual(FormerView.saved(in: defaults).spacing, .dense, "once")
+    }
+
+    /// How much wider the page of 1.27 was for its height with a page whole, upright, however the iPad is held.
+    func testTheFormerPageWasOfTheScreensShape() {
+        XCTAssertEqual(FormerView.stretch(screen: CGSize(width: 834, height: 1194), safeArea: 44), 1.286, accuracy: 0.001)
+        XCTAssertEqual(FormerView.stretch(screen: CGSize(width: 1194, height: 834), safeArea: 44), 1.286, accuracy: 0.001)
+        XCTAssertEqual(FormerView.stretch(screen: CGSize(width: 400, height: 1400), safeArea: 44), 1, "never narrower than across the width")
+    }
+
+    /// Notes read from a PDF by 1.27, at 130 % and a page whole: the lines are those of the wider page, and stay, the size told
+    /// from then on for a page across the width.
+    func testTheLinesOfAWholePageOfBeforeAreKept() async throws {
+        var shown: [[Int]] = [], sizes: [Int?] = []
+        for stretch in [1, 1.286] {
+            let id = try await readBefore()
+            defer { MusicCore.close(piece: id) }
+            let former = FormerView(spacing: .dense, stretch: stretch)
+            let lines = try await MusicCore.run { Engraver.engrave(piece: id, title: "", former: former) }.get().pages
+            let later = try await engraved(id)
+            XCTAssertEqual(bars(lines), bars(later))
+            shown.append(bars(lines))
+            sizes.append(PieceCore(piece: id).linesHere()?.former)
+        }
+        XCTAssertGreaterThan(shown[0].count, shown[1].count, "a wider page has fewer lines")
+        XCTAssertEqual(sizes, [130, nil], "as good as the usual size")
+    }
+
+    /// A piece whose notes 1.27 read from its PDF, kept at 130 %; its number in music-core.
+    private func readBefore() async throws -> Int32 {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
+        let printed = try await OpenPiece.open(fileName: "printed.pdf", data: Data(contentsOf: url), language: "en").get()
+        defer { MusicCore.close(piece: printed.id) }
+        let example = try XCTUnwrap(OpenPiece.example)
+        _ = MusicCore.call(piece: printed.id, "document.read", facadeRequest([
+            "musicXml": example.data.base64EncodedString(), "engine": "vector 1", "pages": 3, "now": "2026-12-25T10:00:00Z",
+        ]))
+        var file = try saved(printed.id)
+        file["version"] = 26
+        var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
+        workspace["largerNotes"] = 3
+        file["workspace"] = workspace
+        var notes = try XCTUnwrap(file["notes"] as? [[String: Any]])
+        notes[0]["layout"] = nil
+        file["notes"] = notes
+        let answer = MusicCore.open(fileName: "again.motiff.json", data: try JSONSerialization.data(withJSONObject: file), request: "{}")
+        let id = try XCTUnwrap((facadeObject(answer)?["piece"] as? NSNumber)?.int32Value)
+        XCTAssertEqual(PieceCore(piece: id).linesHere()?.choice, .now)
+        return id
+    }
+}
+
+/// The place in view through choices made one after another (E-lines-10).
+@MainActor
+final class KeptPlaceTests: XCTestCase {
+    private let kept = KeptPlace<Int>()
+    private var view = 7
+    private var log: [String] = []
+
+    private func choose(_ name: String, changes: Bool = true) async {
+        await kept.keep({ self.view }, after: {
+            await Task.yield()
+            self.log.append(name)
+            return changes
+        }, engrave: {
+            self.view = 1
+            await Task.yield()
+            self.log.append("laid out")
+        }, show: { self.view = $0 })
+    }
+
+    func testTwoQuickChoicesComeBackToThePlaceOfBeforeTheFirst() async {
+        let two = Task { await choose("2") }, three = Task { await choose("3") }
+        await two.value
+        await three.value
+        XCTAssertEqual(log, ["2", "3", "laid out"], "in turn, and only the last is laid out")
+        XCTAssertEqual(view, 7)
+    }
+
+    func testAChangeIsLaidOutThoughTheOneAfterChangedNothing() async {
+        let four = Task { await choose("4") }, again = Task { await choose("4 again", changes: false) }
+        await four.value
+        await again.value
+        XCTAssertEqual(log, ["4", "4 again", "laid out"])
+        XCTAssertEqual(view, 7)
+    }
+
+    func testTheNextChoiceComesBackToThePlaceOfThen() async {
+        await choose("5")
+        view = 9
+        await choose("5 again", changes: false)
+        XCTAssertEqual(log, ["5", "laid out", "5 again"], "nothing changed, nothing is laid out")
+        await choose("6")
+        XCTAssertEqual(view, 9)
     }
 }
 

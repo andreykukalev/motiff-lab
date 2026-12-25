@@ -83,7 +83,8 @@ internal static class LinesRequest
     /// piece once: sent again they change nothing, and only pages not told yet are taken. The lines of "bars" are music-core's
     /// and those of "source" the paper's, so "starts" is not needed there. While "now" is not written down, another choice is
     /// refused (`unavailable`): the app sends the lines the notes stand on first. The size an earlier version kept stays only
-    /// with the lines of "now", which stood at it.
+    /// with the lines of "now", which stood at it; "former" says it anew with them, for a view whose page 1.27 made wider than
+    /// the screen's width told.
     /// </summary>
     public static Project Set(Project project, ImportedPiece piece, Request request)
     {
@@ -101,7 +102,18 @@ internal static class LinesRequest
             layout = layout.Keeping(Lines(piece, starts, pages));
         }
 
-        return (layout.HasNow ? project : project.WithoutLargerNotes()) with { Layout = layout };
+        return Sized(project, layout, request.Int("former")) with { Layout = layout };
+    }
+
+    /// <summary>The size of before 1.28: kept, or told anew, while lines of "now" stand at it, those of the piece's other Notes too.</summary>
+    private static Project Sized(Project project, PieceLayout layout, int? former)
+    {
+        if (!layout.HasNow)
+        {
+            return project.Sources.Notes.Any(static notes => notes.Layout?.HasNow ?? notes.Scan is not null) ? project : project.WithoutLargerNotes();
+        }
+
+        return former is { } percent ? project with { LargerNotes = LargerNotes.Nearest(percent) } : project;
     }
 
     /// <summary>lines.numbers: "numbers": the numbers of bars in a line that are offered, each {"barsInLine", "starts"}, the lines it gives.</summary>

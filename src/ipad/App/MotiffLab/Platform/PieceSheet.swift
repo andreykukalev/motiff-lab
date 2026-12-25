@@ -70,14 +70,19 @@ struct PieceSheet: Equatable, Sendable {
         height = Self.height(of: width)
     }
 
-    /// The page Verovio parts itself, as the version before 1.28 showed the notes at `percent` of their size.
-    init(formerAt percent: Int) {
+    /// The page a version before 1.28 showed the notes of `lines` on, larger than usual, `stretch` as wide as across the screen
+    /// (`FormerView`): Verovio parts it itself. Nil for notes whose size it did not change.
+    init?(former lines: LinesAnswer, stretch: Double, spacing: LinesAnswer.Spacing) {
+        guard let percent = lines.former else { return nil }
         breaks = .auto
-        width = Self.formerWidth(at: percent)
+        width = Self.formerWidth(at: percent, stretch: stretch)
         height = Self.height(of: width)
+        evenness = spacing == .even ? 1 : 0
     }
 
-    private static func formerWidth(at percent: Int?) -> Int { formerWidth * 100 / max(percent ?? 100, 1) }
+    private static func formerWidth(at percent: Int?, stretch: Double = 1) -> Int {
+        Int(Double(formerWidth * 100) * stretch / Double(max(percent ?? 100, 1)))
+    }
 
     /// Whether a page keeps the notes of lines `least` wide at the least apart, as large as they must be to be read.
     static func holds(least: Double) -> Bool { needed(least) <= widest }

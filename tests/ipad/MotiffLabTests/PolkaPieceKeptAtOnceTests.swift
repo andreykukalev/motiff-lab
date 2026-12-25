@@ -136,6 +136,8 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
             await written(file, after: before)
             XCTAssertNotEqual(try Data(contentsOf: file), before, "\(call) is in the file")
         }
+        // The lines chosen are laid out, as the screen does and as opening the file does; their pages with them.
+        _ = await MusicCore.run { Engraver.engrave(piece: id, title: "К Элизе") }
         await PieceFileKeeper.shared.settled(id)
         let reading = ["phrases", "labels", "marks", "bookmarks", "tempo", "lines", "path", "settings"]
         let (there, here) = (try await killed(file, reading), await Self.answers(id, reading))

@@ -5,7 +5,7 @@ import XCTest
 @testable import MotiffLab
 
 /// «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3 and e-5): the choices kept on this iPad for every
-/// piece, «По страницам» first, a page in portrait and two side by side in landscape, which portrait never offers, and the
+/// piece, «По страницам» first, a page across the width, two side by side only in landscape, and the
 /// half page ahead off (v1.7.1: a page turns whole).
 @MainActor
 final class PageViewTests: XCTestCase {
@@ -13,14 +13,14 @@ final class PageViewTests: XCTestCase {
         UserDefaults(suiteName: "page-view-\(UUID().uuidString)")!
     }
 
-    func testPagesTurnByDefaultAcrossTheWidthInPortraitAndTwoInLandscape() {
+    func testPagesTurnByDefaultAcrossTheWidthBothWays() {
         let settings = PageViewSettings.saved(in: freshDefaults())
         XCTAssertEqual(settings.turning, .pages)
         XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false),
                        "upright the notes take the screen's width (the kit «Полка»); the half page ahead off (Andrei, 2026-11-29)")
-        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two, ahead: false))
+        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false))
         XCTAssertEqual(
-            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "two", "ahead": false] as NSDictionary,
+            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "width", "ahead": false] as NSDictionary,
             "what the score's page is told"
         )
     }
@@ -77,9 +77,9 @@ final class PageViewTests: XCTestCase {
     func testTheSizesKeptByTheOldInterfaceAreNotRead() {
         let defaults = freshDefaults()
         defaults.set("page", forKey: "motiff.pageView.size.portrait")
-        defaults.set("width", forKey: "motiff.pageView.size.landscape")
+        defaults.set("two", forKey: "motiff.pageView.size.landscape")
         let settings = PageViewSettings.saved(in: defaults)
-        XCTAssertEqual([settings.size(landscape: false), settings.size(landscape: true)], [.width, .two])
+        XCTAssertEqual([settings.size(landscape: false), settings.size(landscape: true)], [.width, .width])
     }
 
     /// v1.7.1: 1.7 kept the half page ahead «on» with every other choice; an iPad updated from it turns whole pages too,

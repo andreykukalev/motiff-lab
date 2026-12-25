@@ -59,31 +59,26 @@ extension PolkaPieceSession {
 
     /// «Тактов в строке»: the notes laid out on other lines, the old ones seen until then, the bar at the top still there.
     func choose(_ lines: LinesChoice) {
-        Task {
-            guard await score.lines.choose(lines, on: piece.id) else { return }
-            await engraveKeepingPlace()
-        }
+        engrave { [score, piece] in await score.lines.choose(lines, on: piece.id) }
     }
 
     /// «Такты: ровные или плотные», on the same lines.
     func choose(_ spacing: LinesAnswer.Spacing) {
-        Task {
-            guard await score.lines.choose(spacing, on: piece.id) else { return }
-            await engraveKeepingPlace()
-        }
+        engrave { [score, piece] in await score.lines.choose(spacing, on: piece.id) }
     }
 
     /// The title the piece's details wrote («Сведения о пьесе» from «Ещё»): the notes are engraved again under it, at
     /// the place in view.
     func retitled(_ title: String) {
-        guard score.retitle(title) else { return }
-        Task { await engraveKeepingPlace() }
+        engrave { [score] in score.retitle(title) }
     }
 
-    private func engraveKeepingPlace() async {
-        let seen = await score.viewPlace()
-        await score.engraveScore()
-        if let seen { await score.showPlace(seen.place, zoom: seen.zoom, left: seen.left) }
+    /// The notes engraved again after `change`, at the place in view (`KeptPlace`).
+    private func engrave(after change: @escaping () async -> Bool) {
+        Task { [score] in
+            await score.lines.place.keep({ await score.viewPlace() }, after: change, engrave: { await score.engraveScore() },
+                                         show: { await score.showPlace($0.place, zoom: $0.zoom, left: $0.left) })
+        }
     }
 
     /// «Игра с листа» (B-27): the sound stops, the chosen size comes back, and only the pages show until its exit slider

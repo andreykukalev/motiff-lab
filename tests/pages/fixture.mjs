@@ -1,6 +1,6 @@
 // Writes the fixtures the page scenarios open (tests/contracts/page-scenarios/fixtures, README.md there): the example
 // piece as the iPad app gives it to its pages. music-core's notation (fixture.cs) is engraved by Verovio 6.3.0, the version
-// the app builds (src/ipad/Verovio/build.sh), with the app's A4 options (Engraver.a4(evenBars: false): A4_LAYOUT and
+// the app builds (src/ipad/Verovio/build.sh), with the app's A4 options (Engraver.a4(evenness: 0): A4_LAYOUT and
 // NOTE_SPACING of Scripts/score/score-page.ts, which tests/shared/score-pdf.test.mjs keeps equal to Engraver.swift), with
 // the beat lines of music-core's playback score the app always sends it (SelectionTools.setBeatLines); the roll gets
 // music-core's `roll` answer. Expand's card gets bars 5–20 engraved on their own with the card's options at the card's

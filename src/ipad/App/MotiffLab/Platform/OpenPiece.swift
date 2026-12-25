@@ -53,7 +53,7 @@ struct OpenPiece: Identifiable, Sendable {
     /// only its recording opens as that recording (v1.1, finding 29). With `asPdf`, a piece with notes and a
     /// PDF kept inside it opens in its PDF view (testing item 16, facade contract 6). With `pdf`, the PDF of a piece that
     /// is only a PDF and whose PDF is not in its file, read where it lies, `data` being the project file (version 0.5).
-    /// The bars of a piece the library had before 1.28 are as even as this iPad showed them then (`FormerSpacing`).
+    /// The bars of a piece the library had before 1.28 are as even as this iPad showed them then and stand on the lines it showed (`FormerView`).
     static func open(
         fileName: String, data: Data, language: String, title given: String? = nil, asPdf: Bool = false, pdf: Data? = nil
     ) async -> Result<OpenPiece, EngraveError> {
@@ -62,7 +62,7 @@ struct OpenPiece: Identifiable, Sendable {
         if data.starts(with: pdfStart), readablePdf(data) == nil { return .failure(EngraveError(.unreadablePdf, language: language)) }
         let fields = openRequest(language: language, asPdf: asPdf, pdf: pdf)
         let request = facadeRequest(fields)
-        let spacing = ProjectFiles.isProject(fileName) ? FormerSpacing.saved() : .even
+        let former = ProjectFiles.isProject(fileName) ? await FormerView.saved() : FormerView()
         return await MusicCore.run {
             let answer = MusicCore.open(fileName: fileName, data: data, request: request)
             ProbeCounts.shared.mark("opened")
@@ -81,7 +81,7 @@ struct OpenPiece: Identifiable, Sendable {
                 return .success(OpenPiece(id: piece, title: title, pages: [], timemap: "", recording: recording, own: own))
             }
             let edits = EditsLayerState.opened(answer)
-            switch Engraver.engrave(piece: piece, title: title, spacing: spacing, language: language) {
+            switch Engraver.engrave(piece: piece, title: title, former: former, language: language) {
             case .success(let engraving):
                 ProbeCounts.shared.mark("engraved")
                 return .success(OpenPiece(

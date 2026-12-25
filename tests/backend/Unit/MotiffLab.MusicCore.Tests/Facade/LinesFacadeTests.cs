@@ -173,6 +173,27 @@ public partial class LinesFacadeTests
         return Encoding.UTF8.GetBytes(file.ToJsonString());
     }
 
+    /// <summary>«Как сейчас» stood at the size: it stays with those lines, told anew where the page was wider, and other lines take it only from a piece without them.</summary>
+    [Theory]
+    [InlineData(null, 130)]
+    [InlineData(117, 120)]
+    [InlineData(114, 110)]
+    [InlineData(101, null)]
+    [InlineData(78, null)]
+    public void The_size_stays_with_the_lines_of_before(int? former, int? kept)
+    {
+        MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
+        Assert.Equal("now", Call(facade, "lines").GetProperty("choice").GetString());
+
+        Call(facade, "lines.set", former is null ? """{"starts": [1, 4, 7], "pages": [1]}""" : $$"""{"starts": [1, 4, 7], "pages": [1], "former": {{former}}}""");
+        JsonElement other = Call(facade, "lines.set", """{"choice": "bars", "barsInLine": 4}""");
+
+        foreach (JsonElement lines in new[] { other, Call(Again(facade), "lines") })
+        {
+            Assert.Equal(kept, lines.GetProperty("former").ValueKind == JsonValueKind.Null ? null : lines.GetProperty("former").GetInt32());
+        }
+    }
+
     /// <summary>
     /// A piece an earlier version read from a PDF opens as it stood («Как сейчас»): the app sends the lines it shows, and they
     /// stay a choice after another is made.
@@ -193,5 +214,24 @@ public partial class LinesFacadeTests
 
         Assert.True(Call(again, "lines").GetProperty("now").GetBoolean());
         Assert.Equivalent(("now", new[] { 1, 2 }, new[] { 1 }, true), Shown(Call(again, "lines.set", """{"choice": "now"}""")));
+    }
+
+    /// <summary>The size stays while «Как сейчас» is a choice of other Notes of the piece: made the working ones again, they stand at it.</summary>
+    [Fact]
+    public void The_size_stays_while_other_notes_of_the_piece_stood_at_it()
+    {
+        MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
+        Call(facade, "lines.set", """{"starts": [1, 4], "pages": [1]}""");
+        JsonElement kept = Json(Encoding.UTF8.GetString(SavedFile(facade)));
+        (string? before, string? pdf) = (kept.GetProperty("notes")[0].GetProperty("id").GetString(), kept.GetProperty("originals")[0].GetProperty("id").GetString());
+        Call(facade, "sources.notes.recognise", JsonSerializer.Serialize(new { original = pdf, musicXml = Convert.ToBase64String(PrintedScore.Xml(8, [])), engine = VectorReader.EngineAndVersion, pages = 1, now = "2026-12-25T11:00:00Z" }));
+        string? read = Json(Encoding.UTF8.GetString(SavedFile(facade))).GetProperty("notes").EnumerateArray().Select(static notes => notes.GetProperty("id").GetString()).Single(id => id != before);
+        Call(facade, "sources.makeWorking", JsonSerializer.Serialize(new { id = read }));
+        Assert.False(Call(facade, "lines").GetProperty("now").GetBoolean());
+
+        Call(facade, "lines.set", """{"starts": [1, 5], "pages": [1]}""");
+        Call(facade, "sources.makeWorking", JsonSerializer.Serialize(new { id = before }));
+
+        Assert.Equal(130, Call(facade, "lines").GetProperty("former").GetInt32());
     }
 }

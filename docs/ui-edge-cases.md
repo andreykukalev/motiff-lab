@@ -2113,12 +2113,13 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-lines-9` · Few bars in a line, in a piece of short bars · the notes are at most twice as large as in 1.27: larger, a page
   would hold a line or two · as «Размер нот» ended at 200 % · #1348 · `BarsInLineTests`
 - `E-lines-10` · The number chosen while the numbers are still being measured, or two choices one after another · none is offered
-  before it is known whether it fits, but the one that stands; the last choice is the one laid out, and the notes before
-  stay in view until then · as the score's other renders · #1348 · `BarsInLineTests`
+  before it is known whether it fits, but the one that stands; the last choice is the one laid out, the notes before
+  stay in view until then, and the view is where it was before the first · as the score's other renders · #1348 · `BarsInLineTests`
 - `E-lines-11` · Undo after a choice of lines · it never takes a choice back; the choice is written into the piece's file at once ·
   as the piece's own tempo · #1348 · core `LinesFacadeTests`
 - `E-lines-12` · A piece had «Размер нот» above 100 % · at its first opening it takes the number of bars in a line nearest to what it
-  showed, of two as near the smaller; one read from a PDF stays on its lines at the size they had («Как сейчас»), and
+  showed, of two as near the smaller; one read from a PDF stays on its lines at the size they had («Как сейчас»), those of a
+  page whole where «Целиком» was chosen upright, whose lines were longer, and
   that size is gone only when «Как сейчас» is no choice of the piece · Andrei, 2026-12-25 · #1348 · `BarsInLineTests`,
   core `LargerNotesFacadeTests`
 - `E-lines-13` · «Плотность» was a setting of the device · the pieces of before 1.28 open with what it said, and each keeps it as its

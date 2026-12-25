@@ -21,7 +21,7 @@ struct MotiffLabApp: App {
     init() {
         // What the score kept of the controls on the page before «Пюпитр» (v1.7 e-1) goes, once on launch.
         PageControlsShown.forget()
-        FormerSpacing.keep()
+        FormerView.keep()
     }
 
     var body: some Scene {
