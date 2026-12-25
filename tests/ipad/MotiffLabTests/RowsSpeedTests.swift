@@ -21,6 +21,26 @@ final class RowsSpeedTests: XCTestCase {
         }
     }
 
+    /// Which bars begin the example's lines on pages of these widths: «К Элизе» must have 19 lines on the iPad's own Verovio.
+    func testWhichWidthGivesTheExampleItsLines() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let id = piece.id
+        for width in [2100, 2000, 1950, 1900, 1850, 1800] {
+            for even in [true, false] {
+                let options = Engraver.a4(evenBars: even)
+                    .replacingOccurrences(of: "\"pageWidth\":2100", with: "\"pageWidth\":\(width)")
+                    .replacingOccurrences(of: "\"pageHeight\":2970", with: "\"pageHeight\":\(width * 297 / 210)")
+                let pages = try await MusicCore.run { Engraver.engrave(piece: id, title: "Für Elise", options: options) }.get().pages
+                let lines = pages.map { page in
+                    page.components(separatedBy: "class=\"system\"").dropFirst().map { $0.components(separatedBy: "class=\"measure\"").count - 1 }
+                }
+                print("OPEN-AND-ENGRAVE width \(width) even \(even): \(lines.joined().count) lines, \(lines)")
+            }
+        }
+    }
+
     private func measure(_ name: String, _ data: Data) async throws {
         var opened: OpenPiece?
         var open: [Double] = []
