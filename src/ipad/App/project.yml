@@ -204,20 +204,4 @@ schemes:
     test:
       config: Debug
       targets:
-        - name: MotiffLabScreens
-          selectedTests:
-            - "Extra128UITests/testLinesStandWhateverOpens()"
-            - "Extra128UITests/testFourBarsInALineStay()"
-            - "Extra128UITests/testNotesOnTheLinesOfTheirPdf()"
-            - "Extra128UITests/testAPdfPieceOf127()"
-            - "Extra128UITests/testAPieceWithLargerNotesOf127()"
-            - "Extra128UITests/testLinesOfThePieceAreNotTheEngines()"
-            - "Extra128UITests/testTheAssistantAsAWindowInHalf()"
-            - "Extra128UITests/testTheAssistantAsAWindowOnAMini()"
-            - "PolkaBarsInLineUITests/testFewerBarsInALineAreLargerNotes()"
-            - "PolkaBarsInLineUITests/testANumberThatDoesNotFitIsNotTaken()"
-            - "PolkaPanelWindowUITests/testAToolLeftForTheNotesComesBack()"
-            - "PolkaPanelWindowUITests/testARowOfThePhrasesLeadsToTheNotes()"
-            - "PolkaPieceUITests/testShelfAndReading()"
-            - "PolkaRecordingSegmentsUITests/testPortrait()"
-            - "PolkaRecordingUITests/testNotesAndRecordingLandscape()"
+        - MotiffLabScreens
