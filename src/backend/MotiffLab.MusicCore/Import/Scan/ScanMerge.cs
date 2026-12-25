@@ -136,18 +136,9 @@ internal static partial class ScanMerge
         }
 
         PrintedMeters(backbone, compared);
-        XElement root = Written(backbone, taken, bars);
-        if (page is not null)
-        {
-            ScanPaper.Mark(root, evidence!, page.BarOf);
-        }
-
-        ScanRepair.Say(root, $"Motiff Lab scan merge: each staff of each bar from the reading most of {string.Join(", ", ordered.Select(reading => reading.Engine))} agree on; "
-            + (page is null ? "" : "without agreement, the reading the page's symbols agree with; ")
-            + (bars.Any(static bar => bar.ReadAgain) ? $"{bars.Count(static bar => bar.ReadAgain)} bars the player marked as read badly from another reading than before; " : "")
-            + $"{bars.Count(bar => bar.Level == ScanLevel.Check)} of {bars.Count} bars to check.");
-        byte[] bytes = Encoding.UTF8.GetBytes("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n" + root.ToString(SaveOptions.DisableFormatting));
-        return new ScanMergedPage(bytes, [.. ordered.Select(reading => reading.Engine)], bars);
+        string[] engines = [.. ordered.Select(reading => reading.Engine)];
+        byte[] score = ScanMergedScore.Finished(Written(backbone, taken, bars), engines, bars, page is null ? null : evidence, measure => page?.BarOf(measure));
+        return new ScanMergedPage(score, engines, bars);
     }
 
     /// <summary>Notes of a bar as the merge compares them: onset in the bar, pitch and length within the bar, in ticks.</summary>

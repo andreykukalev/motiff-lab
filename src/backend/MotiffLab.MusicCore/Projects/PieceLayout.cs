@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Import.Vector;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
@@ -186,7 +185,7 @@ public sealed record PieceLayout
         }
 
         var prints = ScorePrints.Of(xml);
-        return ScoreLines.OfPrints(prints, import) is { } lines ? new KeptLines(LineChoice.Source, lines) { From = from, Size = prints.Size } : null;
+        return ScoreLines.OfPrints(prints, [.. import.Measures.Select(static measure => measure.Span.Onset)]) is { } lines ? new KeptLines(LineChoice.Source, lines) { From = from, Size = prints.Size } : null;
     }
 
     public bool Equals(PieceLayout? other) =>

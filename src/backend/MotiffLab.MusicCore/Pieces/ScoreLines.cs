@@ -1,4 +1,3 @@
-using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Pieces;
@@ -29,14 +28,13 @@ public sealed record ScoreLines(IReadOnlyList<Tick> Lines, IReadOnlyList<Tick> P
 
     /// <summary>
     /// The lines and pages a MusicXML score marks: of the paper the notes were read from, or of the program that wrote the
-    /// file. Null when it does not tell its lines: it marks none, or leaves out those of a page or a stretch.
+    /// file; <paramref name="measures"/> is where each of its measures begins. Null when it does not tell its lines: it marks none, or leaves out those of a page or a stretch.
     /// </summary>
-    internal static ScoreLines? OfPrints(ScorePrints prints, MusicXmlImport import)
+    internal static ScoreLines? OfPrints(ScorePrints prints, IReadOnlyList<Tick> measures)
     {
-        Tick[] measures = [.. import.Measures.Select(static measure => measure.Span.Onset)];
-        int[] pages = [.. prints.Pages.Prepend(0).Where(index => index < measures.Length).Distinct()];
-        int[] lines = [.. prints.Lines.Concat(pages).Where(index => index < measures.Length).Distinct().Order()];
-        int[] bars = [.. lines.Select((first, line) => (line + 1 < lines.Length ? lines[line + 1] : measures.Length) - first)];
+        int[] pages = [.. prints.Pages.Prepend(0).Where(index => index < measures.Count).Distinct()];
+        int[] lines = [.. prints.Lines.Concat(pages).Where(index => index < measures.Count).Distinct().Order()];
+        int[] bars = [.. lines.Select((first, line) => (line + 1 < lines.Length ? lines[line + 1] : measures.Count) - first)];
         // A page with no mark on it but its own beginning has one line, or an engine wrote none of its lines: twice the bars of any line told.
         bool Told(int line) => prints.Lines.Contains(lines[line]) || (line + 1 < lines.Length && !pages.Contains(lines[line + 1]));
         int longest = bars.Where((_, line) => Told(line)).DefaultIfEmpty(0).Max();

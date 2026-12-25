@@ -11,7 +11,7 @@ public class ScoreLinesTests
 {
     private static Tick[] At(params long[] bars) => [.. bars.Select(static bar => new Tick(bar * BarTicks))];
 
-    private static ScoreLines? Marked(byte[] xml) => ScoreLines.OfPrints(ScorePrints.Of(xml), Piece(xml).MusicXml!);
+    private static ScoreLines? Marked(byte[] xml) => ScoreLines.OfPrints(ScorePrints.Of(xml), [.. Piece(xml).MusicXml!.Measures.Select(static measure => measure.Span.Onset)]);
 
     private static MeterMap Meter(int bars, bool pickup = false) => Piece(Xml(bars, [], pickup: pickup)).Meter;
 

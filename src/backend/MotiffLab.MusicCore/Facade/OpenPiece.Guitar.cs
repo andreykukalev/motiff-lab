@@ -25,7 +25,7 @@ internal sealed partial class OpenPiece
         GuitarVersion version = GuitarVersionOf(request, view);
         GuitarDisplay display = request.Enum<GuitarDisplay>("display") ?? GuitarDisplay.Both;
         string title = request.Text("title") ?? Path.GetFileNameWithoutExtension(Piece.FileName);
-        BarRange? bars = ExcerptOf(request);
+        BarRange? bars = NotationRequest.ExcerptOf(request, Piece.Meter, Piece.End, () => Selection.Required().Span);
         GuitarFingering fingering = version.Fingering();
         bool fingers = FingersAsked(request);
         GeneratedNotation notation = version.Notation(Piece.Meter, view.Written, Piece.End, display, title, bars, view.Spelling, fingers ? fingering : null, RepeatSigns.Of(Piece));

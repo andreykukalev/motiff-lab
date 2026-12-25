@@ -2,9 +2,7 @@ using System.Globalization;
 using System.Xml;
 using System.Xml.Linq;
 
-using MotiffLab.MusicCore.Pieces;
-
-namespace MotiffLab.MusicCore.Import.MusicXml;
+namespace MotiffLab.MusicCore.Pieces;
 
 /// <summary>
 /// How a MusicXML score is laid out on its paper, as its first part and its <c>defaults</c> tell: the measures that begin a

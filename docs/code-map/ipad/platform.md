@@ -59,10 +59,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
   by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
   `labels.edit` and the app's save), and `undo(_:open:language:write:)` with the `Step` it returned (its `restoring`
-  is the redo). No screen calls it yet (PR 8). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
-  (version 24 or earlier, read from the file's head) copied once to the projects folder's "Before 2.0" before 2.0 can
-  save it (`keepAll(in:)`, called by `LibraryModel.reload` and `CloudSync.run`; `keep`, `isBefore20`); a copy there is
-  never written again. `OriginalSounds.swift`: a recording's
+  is the redo). No screen calls it yet (PR 8). `EarlierCopies.swift` (Andrei's answers of 22.12 and 25.12): each project file an earlier build wrote
+  (by the version in the file's head) copied once, before this build can save it, to the projects folder's "Before 2.0"
+  (version 24 or earlier) or "Before 1.28" (25 or 26), a `Step` for each (`keepAll(in:)`, called by
+  `LibraryModel.reload` and `CloudSync.run`; `keep`, `step(of:)`); a copy there is never written again. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once (`Picked.addition`, its fields of
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for
   Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them; `kept`, this environment's folder of a kind of sound kept on the device. `TakesStore.swift` (2.0 stage 3, brief 4.9.6): `Take` and the musician's takes kept on this iPad only, `Takes/<environment>/<piece>/index.json` with each take's `<id>.m4a`, read by piece and by the place's start, `add`, `remove`, `removeAll` (with a deleted piece, `LibraryModel.delete`); never in the project file, never sent. Test: `TakesStoreTests`. `ScanReview.swift`: a scan's Check bars kept on

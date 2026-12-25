@@ -197,11 +197,18 @@ internal static class NotationGenerator
         return Counted(new GeneratedNotation(mei, main.StaffInfo, input.Length, main.Approximated, main.Shortened.Count, main.Heard.Held, main.Heard.Cut, main.Heard.Graces, asHeard), main) with
         {
             TempoMarkCount = markCount,
-            AppWrittenBarCount = printed is null || asHeard ? null : Enumerable.Range(written.FirstIndex, written.Count).Count(index => main.Staves.Any(staff => !staff.Printed.ContainsKey(index))),
+            AppWrittenBarCount = printed is null || asHeard ? null : AppWritten(written, main),
             Excerpt = bars is null ? null : written.Range,
-            Ossias = [.. above.Select((ossia, index) => new GeneratedOssia(ossia.Label, parts[index].StaffInfo, ossiaNotes[index].Length, OssiaIdPrefix(index)))],
+            Ossias = Written(above, parts, ossiaNotes),
         };
     }
+
+    /// <summary>How many bars have a staff the score's record does not fit, written by the app.</summary>
+    private static int AppWritten(WrittenBars written, PartPlan main) =>
+        Enumerable.Range(written.FirstIndex, written.Count).Count(index => main.Staves.Any(staff => !staff.Printed.ContainsKey(index)));
+
+    private static IReadOnlyList<GeneratedOssia> Written(NotationOssia[] ossias, List<PartPlan> parts, Note[][] notes) =>
+        [.. ossias.Select((ossia, index) => new GeneratedOssia(ossia.Label, parts[index].StaffInfo, notes[index].Length, OssiaIdPrefix(index)))];
 
     /// <summary>The prefix of an ossia's note ids: the first ossia's "ossia-", the second's "ossia2-".</summary>
     public static string OssiaIdPrefix(int index) => index == 0 ? "ossia-" : $"ossia{MeiWriter.Number(index + 1)}-";
