@@ -3303,6 +3303,12 @@ Format: id · the case · what the app does · source · tests.
   of a bar or so has no room for two whole targets, the icon's meets the number's halfway, as two close phrases' do, and
   «Метка» on the shelf stays the whole way to it · every touch target at least 44 pt, close ones shared ·
   `label-signs.test.mjs`, `page-labels.test.mjs`
+- `E-label-22` · A label is taken off its last place · it stays: in «Метка приёма» among the names used last with no tick,
+  found by typing and not offered to create, and in the library's «Метки приёмов» with 0 places after the others, where no
+  order, walk or pair is offered; it is renamed or deleted there, with «Вернуть». Its word is kept on this iPad only; a words'
+  file that cannot be read stops no label, and no edit but that of a label with no place («Метки не изменились») · brief
+  4.11.10, decision record 0044, issue #1331 · `LabelWordsTests` (core and iPad), `LabelCatalogueTests`,
+  `LabelsFacadeTests` (core), `PolkaLabelsUITests`
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 

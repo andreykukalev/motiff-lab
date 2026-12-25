@@ -18,20 +18,9 @@ final class LabelFilesTests: XCTestCase {
 
     /// The kit's piece open in music-core with `labels` put on bars of it, and its project file in a temporary place.
     private func labelled(_ labels: [(onset: Int, end: Int, name: String)]) throws -> (piece: Int32, url: URL) {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let opened = try XCTUnwrap(facadeObject(MusicCore.open(fileName: example.fileName, data: example.data)))
-        let piece = Int32(opened["piece"] as? Int ?? 0)
-        XCTAssertGreaterThan(piece, 0, "\(opened)")
-        pieces.append(piece)
-        for (day, label) in labels.enumerated() {
-            let request = facadeRequest([
-                "add": ["place": ["onset": label.onset, "end": label.end], "name": label.name],
-                "now": "2026-12-\(14 + day)T09:00:00Z",
-            ])
-            XCTAssertNil(facadeObject(MusicCore.call(piece: piece, "labels.edit", request))?["error"])
-        }
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("labels-\(UUID().uuidString).motiff.json")
-        try Data(MusicCore.call(piece: piece, "project.save").utf8).write(to: url)
+        let piece = try LabelledFile.make(labels, at: url)
+        pieces.append(piece)
         files.append(url)
         return (piece, url)
     }

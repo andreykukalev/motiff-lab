@@ -211,7 +211,7 @@ final class PolkaLabelRulesTests: XCTestCase {
 
     // MARK: - The library's list
 
-    /// The label shown is the one chosen while a place still carries it; else the first, the one on most places.
+    /// The label shown is the one chosen while there is such a label; else the first, the one on most places.
     func testTheLabelShownIsTheChosenOneOrTheFirst() throws {
         let answer = #"{"labels": [{"name": "сексты", "places": 3}, {"name": "трель", "places": 1}], "recent": ["трель", "сексты"]}"#
         let labels = try XCTUnwrap(FacadeAnswer.decode(LabelsAnswer.self, answer, of: "library.labels")).labels

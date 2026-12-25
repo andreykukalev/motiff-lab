@@ -77,6 +77,10 @@ final class PolkaLabelsUITests: XCTestCase {
             walk.shot("label-menu")
             try walk.press(walk.button("Снять метку с этого места"), "«Снять метку с этого места»")
             try walk.need(walk.said("Метка снята"), "the notice of the label taken off")
+            // Off its last place, the label is still offered.
+            try openPicker(piece)
+            try walk.need(walk.button(Self.label), "the label with no place in its window")
+            XCTAssertFalse(walk.button(Self.label).isSelected, "and not on this one")
         }
     }
 

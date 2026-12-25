@@ -30,9 +30,9 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 - `LabelCatalogue.swift` (2.0 PR 8, decision record 0044): `LabelCatalogue`, the labels of приёмы across the library,
   owned by the library's root: `listed` (music-core's `library.labels`, read again as `LibraryModel.entries` change),
   worked out each time from `pieces` (the library's files in order with `PieceSummary.labels`, or for the piece on the
-  screen what it has now: `keep`, until `saved`); `search`, `places(of:order:)`, `spelled`, `files(with:)`,
+  screen what it has now: `keep`, until `saved`, which keeps the words too) and the labels' `words` (`Platform/LabelWordsRecord`); `search`, `places(of:order:)`, `spelled`, `files(with:)`,
   `next(of:order:after:)`, `file(of:)` (a place's piece by its key, the file's path), `places(in:language:)` (`project.labels`
-  of a file not on the screen). Nothing is stored. `LabelNotes.swift`: `LabelNotes`, the pieces not on the screen read
+  of a file not on the screen). `LabelNotes.swift`: `LabelNotes`, the pieces not on the screen read
   for their labelled places and opened in music-core beside it only to engrave bars from (`want`, each file once;
   `close` closes them all).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
