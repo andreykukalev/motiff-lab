@@ -27,7 +27,7 @@ internal static class NotesCodec
 {
     internal const string NotesList = "notes";
 
-    private static readonly HashSet<string> s_notesFields = new(["id", "name", "fileName", "provenance", "music", "edits", "check", "scan", "transcription", "pageMap", "performance", .. ReferenceCodec.Fields], StringComparer.Ordinal);
+    private static readonly HashSet<string> s_notesFields = new(["id", "name", "fileName", "provenance", "music", "edits", "check", "scan", "transcription", "pageMap", "performance", LayoutCodec.Field, .. ReferenceCodec.Fields], StringComparer.Ordinal);
 
     /// <summary>
     /// The working notes first, when the piece has notes, then the other Notes and the compared ones, each in the order
@@ -65,7 +65,7 @@ internal static class NotesCodec
         WriteOrigin(json, project.Scan, project.Transcription);
         WritePageMap(json, project.ReadFrom, project.DocumentPages);
         ReferenceCodec.WriteFrame(json, project.Transcription);
-        WriteUnknownFields(json, project.UnknownFieldsAt(ProjectFile.NotesPath + project.NotesId));
+        WriteLayoutAndUnknown(json, project, project.NotesId, project.Layout);
         json.WriteEndObject();
     }
 
@@ -92,8 +92,16 @@ internal static class NotesCodec
         }
 
         ReferenceCodec.WriteFrame(json, notes.Transcription);
-        WriteUnknownFields(json, project.UnknownFieldsAt(ProjectFile.NotesPath + notes.Id));
+        WriteLayoutAndUnknown(json, project, notes.Id, notes.Layout);
         json.WriteEndObject();
+    }
+
+    /// <summary>The Notes' "layout" (version 27), or the one a later version's file held, as it came, among the fields this build does not know.</summary>
+    private static void WriteLayoutAndUnknown(Utf8JsonWriter json, Project project, string id, PieceLayout? layout)
+    {
+        IReadOnlyList<UnknownField> unknown = project.UnknownFieldsAt(ProjectFile.NotesPath + id);
+        LayoutCodec.WriteLayout(json, unknown.Any(static field => field.Name == LayoutCodec.Field) ? null : layout);
+        WriteUnknownFields(json, unknown);
     }
 
     /// <summary>"pageMap": where each page of the piece's PDF starts in the working notes, or of another piece's PDF they were read from (0023).</summary>
@@ -118,9 +126,10 @@ internal static class NotesCodec
 
     /// <summary>
     /// The Notes: the working ones into the piece's notes, the compared ones into its performances, and any other (a later
-    /// build's) kept whole as unknown where it stood.
+    /// build's) kept whole as unknown where it stood. A later version's (<paramref name="later"/>) "layout" is read as far as
+    /// this build can and kept as the file held it.
     /// </summary>
-    internal static Project ReadNotesLayer(Project project, JsonElement notes, string? working, Unknowns unknowns, Dictionary<string, IReadOnlyList<UnknownField>> fields)
+    internal static Project ReadNotesLayer(Project project, JsonElement notes, string? working, Unknowns unknowns, Dictionary<string, IReadOnlyList<UnknownField>> fields, bool later)
     {
         List<SavedPerformance> performances = [];
         List<OtherNotes> others = [];
@@ -136,10 +145,10 @@ internal static class NotesCodec
                 throw Damaged(NotesList);
             }
 
-            KeepFields(fields, ProjectFile.NotesPath + id, entry, s_notesFields);
+            KeepFields(fields, ProjectFile.NotesPath + id, entry, later ? s_notesFields.Except([LayoutCodec.Field]).ToHashSet(StringComparer.Ordinal) : s_notesFields);
             if (id == working)
             {
-                project = ReadWorkingNotes(project, entry, unknowns, fields);
+                project = ReadWorkingNotes(project, entry, unknowns, fields) with { Layout = LayoutCodec.ReadLayout(entry, later) };
                 found = true;
             }
             else if (entry.TryGetProperty("performance", out JsonElement comparison) && !entry.TryGetProperty("edits", out _) && !entry.TryGetProperty("check", out _))
@@ -148,7 +157,7 @@ internal static class NotesCodec
             }
             else if (entry.TryGetProperty("fileName", out _) && ReadOther(project, entry, unknowns, fields) is { } other)
             {
-                others.Add(other);
+                others.Add(other with { Layout = LayoutCodec.ReadLayout(entry, later) });
             }
             else
             {

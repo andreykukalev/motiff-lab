@@ -151,13 +151,13 @@ final class LibraryModel: ObservableObject {
     /// The projects in the folder, and what music-core reads from each; only the newest reload writes what it read. The
     /// pieces' playlists of earlier builds are moved into the playlists file, each piece once (`PlaylistsRecord.move`: all
     /// the first time, then any read later still naming them); then the playlists are read again. Before anything, each
-    /// file a build before 2.0 wrote is copied aside, once (`Before20Copies`): the library lists a file before any step
+    /// file an earlier build wrote is copied aside, once (`EarlierCopies`): the library lists a file before any step
     /// here can save it.
     func reload() async {
         reloads += 1
         let mine = reloads
         let folder = folder()
-        await Before20Copies.keepAll(in: folder)
+        await EarlierCopies.keepAll(in: folder)
         projects = ProjectFiles.list(in: folder)
         readRecent(for: folder)
         let read = await summaryCache.values(projects.map(\.url))

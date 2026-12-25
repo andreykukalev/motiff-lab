@@ -17,7 +17,10 @@ internal static class BarCheck
         {
             VectorBar bar = bars[index];
             int wanted = bar.InForce?.Ticks ?? 1920;
-            (int[] ends, string? retimed) = Time(bar, space, wanted, state);
+            // Asked before its other half is put in: that one's notes stand on another line.
+            bool small = bar.HasSmallNotesOfTheirOwn;
+            // A bar joined of two halves is timed: by where its notes stand it could not be timed again.
+            (int[] ends, string? retimed) = TornBars.Joined(bars, index, space, wanted) is { } joined ? (joined, null) : Time(bar, space, wanted, state);
             if (retimed is not null)
             {
                 bar.Doubtful |= retimed.EndsWith('?');
@@ -32,7 +35,7 @@ internal static class BarCheck
                 issues.Add($"bar {index + 1} {issue.TrimStart('~')}");
             }
 
-            if (bar.HasSmallNotesOfTheirOwn)
+            if (small)
             {
                 bar.Doubtful = true;
                 issues.Add($"bar {index + 1} has small notes that may not be grace notes");
@@ -129,7 +132,7 @@ internal static class BarCheck
         .GroupBy(item => item.Beam).Any(beam => beam.Any(item => item.Staff != beam.First().Staff));
 
     /// <summary>Whether every staff with notes lasts as long; the length they share.</summary>
-    private static bool Agree(int[] ends, out int length)
+    public static bool Agree(int[] ends, out int length)
     {
         int[] read = [.. ends.Where(end => end > 0)];
         length = read.Length > 0 ? read[0] : 0;

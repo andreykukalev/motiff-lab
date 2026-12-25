@@ -141,6 +141,8 @@ internal static class ProjectSync
         ["notes.transcription.bars.meters"] = FieldClass.Import,
         ["notes.transcription.sentFromMs"] = FieldClass.Import,
         ["notes.pageMap"] = FieldClass.Import,
+        // Version 27 (0047): the lines and pages the notes stand on, a choice of how the piece is shown, never a conflict (PieceLayout.Merged).
+        ["notes.layout"] = FieldClass.Bookkeeping,
         // Format 20 (0037): the frame from the Notes and what the player entered are how the notes heard were written, as the bars.
         ["notes.frameReference"] = FieldClass.Import,
         ["notes.frameEntered"] = FieldClass.Import,
@@ -225,7 +227,7 @@ internal static class ProjectSync
     /// as every other field is: a pull is of a copy changed online only, and two iPads that hold the PDF both write them, so
     /// keeping this one's would drop what the other wrote since (v1.6 r-3). Unless the online copy has none and this device
     /// has some, as a copy a build before 0.4 sent (it leaves them out), so they are never wiped by it. So are the fields
-    /// version 0.4 adds (<see cref="KeptAdditions"/>).
+    /// version 0.4 adds (<see cref="LaterAdditions"/>).
     /// </summary>
     /// <remarks>
     /// The originals' descriptions (version 0.3) are a union of both copies by fingerprint, else by id, so an original
@@ -248,7 +250,7 @@ internal static class ProjectSync
             kept = kept with { KeptOriginals = originals };
         }
 
-        kept = KeptAdditions(!HasPageMarks(online) && HasPageMarks(here) ? kept with { DocumentMarks = here.DocumentMarks } : kept, here);
+        kept = LaterAdditions.Kept(!HasPageMarks(online) && HasPageMarks(here) ? kept with { DocumentMarks = here.DocumentMarks } : kept, here);
         // Version 16: the bytes of the other originals stay on the device as the PDF does, and a removal travels as its tombstone.
         kept = here.Sources.Data.Count == 0 ? kept : kept with { Sources = kept.Sources with { Data = here.Sources.Data } };
         // The marks on another PDF's pages go with the file; a copy with none for an original never clears this device's.
@@ -260,43 +262,6 @@ internal static class ProjectSync
         }
 
         return SourcesMerge.WithTombstones(kept, here.Sources.Removed);
-    }
-
-    /// <summary>
-    /// What versions 0.4 and 0.5 add within version 15 and a build before them drops on writing, kept from this device when
-    /// the online copy has none: the piece's place in its collection (<see cref="Project.PartOf"/>), the scan server's page
-    /// reports (<see cref="ScanOrigin.Pages"/>), a recording's changes of signature (<see cref="BarGrid.Meters"/>) and where
-    /// in its file the stretch heard started (<see cref="Import.Transcription.TranscriptionOrigin.SentFromMilliseconds"/>) while the notes are the
-    /// same import. A margin on a stroke goes with the file, as every stroke does; whether the corrections
-    /// are off (<see cref="Project.EditsOff"/>) is bookkeeping, and the copy saved last says it.
-    /// </summary>
-    private static Project KeptAdditions(Project kept, Project here)
-    {
-        if (kept.PartOf is null && here.PartOf is { } partOf)
-        {
-            kept = kept with { PartOf = partOf };
-        }
-
-        if (kept.Scan is { Pages.Count: 0 } scan && here.Scan is { Pages.Count: > 0 } mine && kept.Source.AsSpan().SequenceEqual(here.Source))
-        {
-            kept = kept with { Scan = scan with { Pages = mine.Pages } };
-        }
-
-        // Version 0.5: the changes of signature of a recording's bars, when the online copy has the same grid without them.
-        if (kept.Transcription is { Bars: { Meters.Count: 0 } theirs } heard && here.Transcription?.Bars is { Meters.Count: > 0 } bars
-            && theirs.Equals(bars with { Meters = [] }) && kept.Source.AsSpan().SequenceEqual(here.Source))
-        {
-            kept = kept with { Transcription = heard with { Bars = theirs with { Meters = bars.Meters } } };
-        }
-
-        // Version 0.5: where in the recording file the stretch heard started, when the online copy does not say.
-        if (kept.Transcription is { SentFromMilliseconds: null } online && here.Transcription?.SentFromMilliseconds is { } sentFrom
-            && kept.Source.AsSpan().SequenceEqual(here.Source))
-        {
-            kept = kept with { Transcription = online with { SentFromMilliseconds = sentFrom } };
-        }
-
-        return kept;
     }
 
     private static bool HasPageMarks(Project project) => !project.DocumentMarks.IsEmpty || project.DocumentMarks.Unknown.Count > 0;

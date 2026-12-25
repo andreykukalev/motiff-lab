@@ -36,7 +36,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 ### Sync (version 0.2; v1.6 c-17b)
 
 - `CloudSync.swift`: one pass (`run`), which first copies aside the files a build before 2.0 wrote
-  (`Before20Copies.keepAll`), music-core deciding each step (`project.sync`); the files `inUse` (the piece on
+  (`EarlierCopies.keepAll`), music-core deciding each step (`project.sync`); the files `inUse` (the piece on
   screen and the one being opened, asked as the pass reaches each piece) are left as they are, also by `join`. `SyncRecords` (per environment,
   `sync.json` / `sync-test.json`): the ETag, save time and hash last seen, `deletedHere`. `SyncBases`: the copy last
   sent or fetched per piece (`sync-bases/`, `sync-test-bases/`; a piece synced before c-17b gets one while neither side

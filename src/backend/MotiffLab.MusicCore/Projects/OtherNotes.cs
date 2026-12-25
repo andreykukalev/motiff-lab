@@ -37,6 +37,9 @@ public sealed record OtherNotes(string Id, string FileName, byte[] Music, NotesP
     /// <summary>Where each page of the piece's PDF starts in them, when they were read from it.</summary>
     public PageMap? Pages { get; init; }
 
+    /// <summary>The lines and pages they stand on, as <see cref="Project.Layout"/>; null while none are written down.</summary>
+    public PieceLayout? Layout { get; init; }
+
     /// <summary>The other piece's PDF they were read from, before PDFs were kept in one piece (0023).</summary>
     public ReadFromPdf? ReadFrom { get; init; }
 
@@ -50,10 +53,10 @@ public sealed record OtherNotes(string Id, string FileName, byte[] Music, NotesP
         other is not null && Id == other.Id && FileName == other.FileName && Music.AsSpan().SequenceEqual(other.Music) && Provenance.Equals(other.Provenance)
         && Name == other.Name && SameWork(other) && Equals(Scan, other.Scan) && Equals(Transcription, other.Transcription);
 
-    /// <summary>The same corrections, Check flags, page maps and marks.</summary>
+    /// <summary>The same corrections, Check flags, page maps, layout and marks.</summary>
     private bool SameWork(OtherNotes other) =>
         Edits.Edits.SequenceEqual(other.Edits.Edits) && (Check ?? []).SequenceEqual(other.Check ?? []) && (Check is null) == (other.Check is null)
-        && Equals(Pages, other.Pages) && Equals(ReadFrom, other.ReadFrom) && Marks.Equals(other.Marks);
+        && Equals(Pages, other.Pages) && Equals(Layout, other.Layout) && Equals(ReadFrom, other.ReadFrom) && Marks.Equals(other.Marks);
 
     public override int GetHashCode() => HashCode.Combine(Id, FileName, Music.Length);
 }

@@ -1,0 +1,164 @@
+using System.Text;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+
+using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Import.Vector;
+using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Tests.PaperLayout;
+
+using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
+
+namespace MotiffLab.MusicCore.Tests.Facade;
+
+/// <summary>«Тактов в строке» through the facade (decision record 0047): lines, lines.set and the breaks they put into the notation.</summary>
+public partial class LinesFacadeTests
+{
+    private static MusicCoreFacade Opened(byte[] data, string fileName = "printed.musicxml")
+    {
+        var facade = new MusicCoreFacade();
+        Assert.False(Json(facade.Open(fileName, data, """{"id": "p_lines", "now": "2026-12-25T10:00:00Z"}""")).TryGetProperty("error", out _));
+        return facade;
+    }
+
+    /// <summary>The piece saved and opened again.</summary>
+    private static MusicCoreFacade Again(MusicCoreFacade facade) => Opened(SavedFile(facade), "p_lines" + ProjectFile.Extension);
+
+    private static int[] Bars(JsonElement lines, string name) => [.. lines.GetProperty(name).EnumerateArray().Select(static bar => bar.GetInt32())];
+
+    private static (string? Choice, int[] Starts, int[] Pages, bool Settled) Shown(JsonElement lines) =>
+        (lines.GetProperty("choice").GetString(), Bars(lines, "starts"), Bars(lines, "pages"), lines.GetProperty("settled").GetBoolean());
+
+    /// <summary>The breaks of the piece's notation: "s" and "p" for a line and a page, each with the number of the bar after it.</summary>
+    private static string Breaks(MusicCoreFacade facade, string request = "{}") =>
+        string.Join(" ", Break().Matches(Call(facade, "notation", request).GetProperty("mei").GetString()!).Select(static found => found.Groups[1].Value + found.Groups[2].Value));
+
+    [GeneratedRegex("<(s|p)b */>(?:(?!<measure).)*<measure[^>]* n=\"(\\d+)\"", RegexOptions.Singleline)]
+    private static partial Regex Break();
+
+    [Fact]
+    public void A_piece_with_no_lines_of_its_own_takes_what_the_app_chose_once()
+    {
+        MusicCoreFacade facade = Opened(PrintedScore.Xml(8, []));
+        JsonElement before = Call(facade, "lines");
+        Assert.Equivalent(("usual", Array.Empty<int>(), Array.Empty<int>(), false), Shown(before));
+        Assert.Equal((JsonValueKind.Null, JsonValueKind.Null, JsonValueKind.Null, false), (before.GetProperty("source").ValueKind, before.GetProperty("spacing").ValueKind, before.GetProperty("size").ValueKind, before.GetProperty("now").GetBoolean()));
+        Assert.Equal("", Breaks(facade));
+
+        Call(facade, "lines.set", """{"starts": [1, 4, 7], "pages": [1, 7]}""");
+        JsonElement again = Call(facade, "lines.set", """{"starts": [1, 3, 5, 7], "pages": [1]}""");
+
+        Assert.Equivalent(("usual", new[] { 1, 4, 7 }, new[] { 1, 7 }, true), Shown(again));
+        Assert.Equal("s4 p7", Breaks(facade));
+        MusicCoreFacade reopened = Again(facade);
+        Assert.Equivalent(("usual", new[] { 1, 4, 7 }, new[] { 1, 7 }, true), Shown(Call(reopened, "lines")));
+        Assert.Equal("s4 p7", Breaks(reopened));
+    }
+
+    [Fact]
+    public void A_musicxml_file_with_lines_of_its_own_stands_on_them()
+    {
+        MusicCoreFacade facade = Opened(PrintedScore.Xml(8, [4], [6], defaults: PrintedScore.A4));
+
+        JsonElement lines = Call(facade, "lines");
+
+        Assert.Equivalent(("source", new[] { 1, 4, 6 }, new[] { 1, 6 }), (Shown(lines).Choice, Shown(lines).Starts, Shown(lines).Pages));
+        Assert.Equal(("ready", 7m, 182m), (lines.GetProperty("source").GetString(), lines.GetProperty("size").GetProperty("staff").GetDecimal(), lines.GetProperty("size").GetProperty("line").GetDecimal()));
+        Assert.Equal("s4 p6", Breaks(facade));
+    }
+
+    [Fact]
+    public void A_number_of_bars_in_a_line_is_counted_here_and_its_pages_are_told_by_the_app()
+    {
+        MusicCoreFacade facade = Opened(PrintedScore.Xml(8, [4], [6], pickup: true));
+
+        JsonElement set = Call(facade, "lines.set", """{"choice": "bars", "barsInLine": 3, "spacing": "even"}""");
+
+        // The pickup is bar 0 and stands with the first line's three.
+        Assert.Equivalent(("bars", new[] { 0, 4, 7 }, Array.Empty<int>(), false), Shown(set));
+        Assert.Equal((3, "even"), (set.GetProperty("barsInLine").GetInt32(), set.GetProperty("spacing").GetString()));
+        Assert.Equal("s4 s7", Breaks(facade));
+        Assert.Equivalent(("bars", new[] { 0, 4, 7 }, new[] { 0, 7 }, true), Shown(Call(facade, "lines.set", """{"pages": [0, 7]}""")));
+        Assert.Equal("s4 p7", Breaks(facade));
+        Assert.Equivalent(new[] { 0, 3, 5 }, Bars(Call(facade, "lines.set", """{"choice": "source"}"""), "starts"));
+        Assert.Equal("even", Call(facade, "lines").GetProperty("spacing").GetString());
+    }
+
+    [Fact]
+    public void An_excerpt_and_the_top_staff_alone_have_no_breaks()
+    {
+        MusicCoreFacade facade = Opened(PrintedScore.Xml(8, [4], [6]));
+
+        Assert.Equal("", Breaks(facade, """{"bars": {"first": 3, "last": 7}}"""));
+        Assert.Equal("", Breaks(facade, """{"staff": "top"}"""));
+    }
+
+    [Theory]
+    [InlineData("""{"choice": "bars"}""", "badRequest")]
+    [InlineData("""{"choice": "bars", "barsInLine": 17}""", "badRequest")]
+    [InlineData("""{"choice": "usual", "barsInLine": 4}""", "badRequest")]
+    [InlineData("""{"choice": "wide"}""", "badRequest")]
+    [InlineData("""{"starts": [2, 5]}""", "badRequest")]
+    [InlineData("""{"starts": [1, 9]}""", "badRequest")]
+    [InlineData("""{"pages": [1]}""", "badRequest")]
+    [InlineData("""{"choice": "source"}""", "unavailable")]
+    [InlineData("""{"choice": "now"}""", "unavailable")]
+    public void What_the_piece_cannot_stand_on_is_refused_and_changes_nothing(string request, string error)
+    {
+        MusicCoreFacade facade = Opened(PrintedScore.Xml(8, []));
+
+        Assert.Equal(error, Error(facade, "lines.set", request));
+        Assert.Null(Saved(facade).Layout);
+    }
+
+    /// <summary>A PDF read here stands on the paper's lines and pages, dense, from its first moment, and its lines are whole bars.</summary>
+    [Fact]
+    public void Notes_read_from_a_pdf_stand_on_its_lines()
+    {
+        byte[] pdf = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Vector", "Fixtures", "fur-elise-a4.pdf"));
+        MusicCoreFacade facade = Opened(pdf, "fur-elise.pdf");
+        JsonArray pages = JsonNode.Parse(new MusicCoreFacade().Call(0, "scan.vector", JsonSerializer.Serialize(new { pdf = Convert.ToBase64String(pdf) })))!["pages"]!.AsArray();
+        string joined = Json(new MusicCoreFacade().Call(0, "scan.join", JsonSerializer.Serialize(new { pages = pages.Select(static page => (string)page!["musicxml"]!) }))).GetProperty("score").GetString()!;
+
+        Call(facade, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(joined)), engine = VectorReader.EngineAndVersion, pages = pages.Count, now = "2026-12-25T10:00:00Z" }));
+        JsonElement lines = Call(Again(facade), "lines");
+
+        Assert.Equal(("source", "dense", "ready", true), (lines.GetProperty("choice").GetString(), lines.GetProperty("spacing").GetString(), lines.GetProperty("source").GetString(), lines.GetProperty("settled").GetBoolean()));
+        // The page printed: a pickup and five bars, then six, five, five, five and five; the second page begins with the seventh line.
+        Assert.Equal("0 6 12 17 22 27 32 36 42 48 54 60 66 72 78 83 88 94 100", string.Join(" ", Bars(lines, "starts")));
+        Assert.Equal("0 32 72", string.Join(" ", Bars(lines, "pages")));
+        Assert.Equal((7.03m, 189.82m), (lines.GetProperty("size").GetProperty("staff").GetDecimal(), lines.GetProperty("size").GetProperty("line").GetDecimal()));
+    }
+
+    /// <summary>The file version 1.27 (project file 26) saved of a piece whose eight bars it had read from a PDF, with none of the paper's lines.</summary>
+    private static byte[] ReadBefore()
+    {
+        MusicCoreFacade facade = Opened("%PDF-1.4\n%%EOF\n"u8.ToArray(), "printed.pdf");
+        Call(facade, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(PrintedScore.Xml(8, [])), engine = VectorReader.EngineAndVersion, pages = 1, now = "2026-12-25T10:00:00Z" }));
+        JsonObject file = JsonNode.Parse(SavedFile(facade))!.AsObject();
+        file["version"] = 26;
+        Assert.True(file["notes"]![0]!.AsObject().Remove("layout"));
+        return Encoding.UTF8.GetBytes(file.ToJsonString());
+    }
+
+    /// <summary>
+    /// A piece an earlier version read from a PDF opens as it stood («Как сейчас»): the app sends the lines it shows, and they
+    /// stay a choice after another is made.
+    /// </summary>
+    [Fact]
+    public void Notes_an_earlier_version_read_keep_the_lines_they_stood_on()
+    {
+        MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
+        JsonElement opened = Call(facade, "lines");
+        Assert.Equal("unavailable", Error(facade, "lines.set", """{"choice": "usual"}"""));
+        Assert.Equal(("now", "toRead", true, false), (opened.GetProperty("choice").GetString(), opened.GetProperty("source").GetString(), opened.GetProperty("now").GetBoolean(), opened.GetProperty("settled").GetBoolean()));
+
+        Call(facade, "lines.set", """{"starts": [1, 2], "pages": [1]}""");
+        Call(facade, "lines.set", """{"choice": "bars", "barsInLine": 1}""");
+        MusicCoreFacade again = Again(facade);
+
+        Assert.True(Call(again, "lines").GetProperty("now").GetBoolean());
+        Assert.Equivalent(("now", new[] { 1, 2 }, new[] { 1 }, true), Shown(Call(again, "lines.set", """{"choice": "now"}""")));
+    }
+}

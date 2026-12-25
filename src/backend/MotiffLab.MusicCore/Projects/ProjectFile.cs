@@ -39,6 +39,11 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 27 (version 1.28, decision record 0047) keeps the lines and pages the notes stand on in each Notes' "layout": the choice
+    /// of lines, the lines and pages written down for each choice by tick, how wide the bars are and the size of the printed
+    /// notes; a file of 26 or earlier has none, and a build of 1.25 to 1.27 opens a file of 27 read-only ("minReader" stays
+    /// 25), keeping it as an unknown field of the Notes, written back as it came (checked with 1.27's music-core,
+    /// <c>Golden/README.md</c>);
     /// 26 (version 2.0 stage 4, decision record 0046) keeps the musician's own reading in "workspace"."ownReading": the chords
     /// they set on places, the keys they named and the sections they marked; a file of 25 or earlier has none, and a build of
     /// 1.24 opens a file of 26 read-only ("minReader" stays 25), keeping it as an unknown field of the workspace, written back
@@ -110,7 +115,7 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 26;
+    public const int Version = 27;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
@@ -262,7 +267,7 @@ public static class ProjectFile
         }
 
         (project, List<PieceOriginal> described) = ReadOriginalsLayer(project, Property(root, OriginalsList, JsonValueKind.Array), unknowns, fields, later: version > Version);
-        project = ReadNotesLayer(project, Property(root, NotesList, JsonValueKind.Array), working, unknowns, fields);
+        project = ReadNotesLayer(project, Property(root, NotesList, JsonValueKind.Array), working, unknowns, fields, later: version > Version);
         // The descriptions the piece's own data shows are worked out again, as for every earlier file, so they follow it.
         IReadOnlyList<PieceOriginal> derived = PieceOriginals.Derived(project);
         return project with

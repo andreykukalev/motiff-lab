@@ -78,6 +78,11 @@ internal static partial class MeiWriter
             foreach (MeasurePlan measure in measures)
             {
                 MeiRepeats.WriteEndingEnd(xml, previous, measure);
+                if (measure.StartsLine)
+                {
+                    xml.WriteElementString(measure.StartsPage ? "pb" : "sb", MeiNamespace, null);
+                }
+
                 if (previous is not null)
                 {
                     MeiScoreDef.WriteChange(xml, previous, measure);

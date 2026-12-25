@@ -305,7 +305,7 @@ internal static class PieceParts
             : range.Unit == PartUnit.Pages ? (range.First, range.Last)
             : pages.PagesOf(span);
         Project collection = shared.Collection;
-        Project project = shared.Create(range, number, cut.Extension, cut.Source) with { Transcription = cut.Transcription, Check = [] };
+        Project project = shared.Create(range, number, cut.Extension, cut.Source) with { Transcription = cut.Transcription, Check = [], Layout = cut.Transcription is null ? collection.Layout?.OfPart(span) : null };
         if (collection.Scan is { } scan)
         {
             project = project with { Scan = new ScanOrigin(scan.Engine, []) { From = shared.Original?.Id, At = scan.At, Pages = ReportsOn(scan, pages, onPages) } };

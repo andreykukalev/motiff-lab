@@ -101,8 +101,8 @@ internal static class FrameRequest
         TranscriptionOrigin again = origin with { Bars = written.Bars, Entered = entered };
         IReadOnlyList<CheckFlag> check = CheckFlag.FromTranscription(again, midi, written.Piece);
         Project changed = id == project.NotesId
-            ? project with { Transcription = again, Check = check }
-            : project with { Sources = project.Sources with { Notes = [.. project.Sources.Notes.Select(other => other.Id == id ? other with { Transcription = again, Check = check } : other)] } };
+            ? project with { Transcription = again, Check = check, Layout = project.Layout?.InOtherBars() }
+            : project with { Sources = project.Sources with { Notes = [.. project.Sources.Notes.Select(other => other.Id == id ? other with { Transcription = again, Check = check, Layout = other.Layout?.InOtherBars() } : other)] } };
         return (changed, written.Found);
     }
 

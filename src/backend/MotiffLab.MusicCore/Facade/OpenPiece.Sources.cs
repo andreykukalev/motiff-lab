@@ -143,7 +143,7 @@ internal sealed partial class OpenPiece
             request,
             project =>
             {
-                Project again = project.RecognisedAgain(original, read.MusicXml, engine, pages, now, Ids, reports);
+                Project again = project.RecognisedAgain(original, read.MusicXml, engine, pages, now, Ids, reports, PieceLayout.OfReading(read.Piece, engine));
                 id = again.Sources.Notes[^1].Id;
                 (Project carried, carry) = SourcesSession.CarriedOver(State, again, id, original, read);
                 return SourcesSession.WithMarks(carried, id, marks, read);

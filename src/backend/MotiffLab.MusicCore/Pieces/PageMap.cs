@@ -1,5 +1,3 @@
-using System.Xml;
-
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Pieces;
@@ -100,7 +98,7 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
             return new PageMap([Tick.Zero]);
         }
 
-        IReadOnlyList<int> marked = NewPages(xml);
+        IReadOnlyList<int> marked = ScorePrints.Of(xml).Pages;
         int[] withNotes = [.. Enumerable.Range(1, pages).Except(without)];
         if (marked.Count + 1 == withNotes.Length && marked.All(index => index > 0 && index < measures.Count))
         {
@@ -183,49 +181,6 @@ public sealed record PageMap(IReadOnlyList<Tick> Starts)
         }
 
         return new PageMap(starts);
-    }
-
-    /// <summary>The measures of the first part that begin a new page, by index from 0, in order.</summary>
-    private static List<int> NewPages(byte[] xml)
-    {
-        var found = new List<int>();
-        var settings = new XmlReaderSettings { DtdProcessing = DtdProcessing.Ignore, XmlResolver = null, IgnoreComments = true };
-        try
-        {
-            using var stream = new MemoryStream(xml, writable: false);
-            using var reader = XmlReader.Create(stream, settings);
-            int measure = -1;
-            int depth = -1;
-            while (reader.Read())
-            {
-                if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "part")
-                {
-                    break;
-                }
-
-                if (reader.NodeType != XmlNodeType.Element)
-                {
-                    continue;
-                }
-
-                if (reader.LocalName == "measure")
-                {
-                    measure++;
-                    depth = reader.Depth;
-                }
-                else if (reader.LocalName == "print" && measure >= 0 && reader.Depth == depth + 1
-                    && reader.GetAttribute("new-page") == "yes" && (found.Count == 0 || found[^1] != measure))
-                {
-                    found.Add(measure);
-                }
-            }
-        }
-        catch (XmlException)
-        {
-            return [];
-        }
-
-        return found;
     }
 
     private static IReadOnlyList<Tick> Valid(IReadOnlyList<Tick> starts)

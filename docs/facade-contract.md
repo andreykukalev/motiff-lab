@@ -1,6 +1,6 @@
 # The facade contract
 
-**Status (2026-12-23, version 2.0, stage 4 PR 2, decision record 0046):** contract 18 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
+**Status (2026-12-25, build 1.28, decision record 0047):** contract 18 (`MusicCoreFacade.Contract`, the `version` call). The calls and their
 flags below are written from the call registry (`CallRegistry`) by `FacadeCallsContractTests` and checked by it, as is
 `tests/contracts/facade-calls.json`; the history is kept by hand. A call is only added (decision 3): a change of what a
 call answers, or of the calls, adds its line to the history under the current number.
@@ -166,6 +166,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `library.linked` | piece0 |  |
 | `library.plan` | piece0 |  |
 | `library.relink` | piece0 |  |
+| `lines` | piece | Showing, OpenFirst |
+| `lines.set` | piece |  |
 | `marks` | piece | Showing, OpenFirst |
 | `metronome.clicks` | piece0 |  |
 | `notation` | piece | Showing, OpenFirst |
@@ -368,6 +370,15 @@ Also within 18 (version 2.0, stage 4 PR 2; brief 4.6.4, 4.7.8 and 4.7.17, canvas
 - Every fact read with them, or with the tempo the musician set, answers "supports" [{"kind" ("chord", "key", "sections", "tempo"), "text" («ваш аккорд, 13.», «ваша тональность»), "spoken", "onset" and "end" (a chord's place)}], left out where it stands on none: understand's facts, its "returns" and "tryFirst", and dna's "cadences", read with their chord under the note and in their key. A place of "returns" and a stop's "title" is named by their section where no phrase of theirs names it. dna's "keys" spans and "harmony" bars answer "own": true where theirs; project.card's "key" is theirs first.
 - dna answers "newBySections" with two of the musician's sections or more, else leaves it out: {"headline" («Новое только в двух.»), "supports", "sections": [{"onset", "end", "firstBar", "lastBar", "address", "addressSpoken", "name" (or null), "bars" (those a note starts in), "new" (those that repeat nothing before the section), "kind" ("opening", "new", "repeat", "empty"), "text" («начало пьесы», «все новые», «новые, 22 из 23», «повтор начала»), "spoken"}]}.
 - The app sends none of the three yet. The pull request that does names `ownReading.edit` in `PieceEdits.calls` (`PieceFileKeeper.swift`), so its change is written to the file at once, and the other two among the calls that read: `facade-calls-contract.test.mjs` fails until each is in its place.
+
+Also within 18 (build 1.28, «Тактов в строке»; brief 4.2.7, decision record [0047](architecture/adr/0047-kept-lines-and-pages.md); `LinesRequest`): the lines and pages the notes stand on, kept with the piece; two calls and the breaks in the notation added, the project file version 27 (project answers "projectFile" 27).
+
+- lines (opening the notes first) answers {"choice": "usual" («Обычно»), "source" («Как в PDF», a MusicXML file's own lines), "now" («Как сейчас») or "bars", "barsInLine" (with "bars", else null), "spacing": "even" («Ровные»), "dense" («Плотные») or null while not chosen for the piece, "starts": the first bar of each line, "pages": the first bar of each page, both empty until they are known, "settled": whether the piece itself holds both, "source": "ready", "toRead" (an earlier build read the notes without their lines), "unread" (they were read and not told) or null for notes with no lines of their own, "now": whether «Как сейчас» is offered, "size": {"staff", "line"}, the printed notes in millimetres, or null}.
+- lines.set takes "choice"? with "barsInLine" (1 to 16) for "bars", "spacing"?, "starts"? and "pages"?, the bars the lines and pages of the choice begin with as the app shows them; what is left out stays, and the answer is lines'. The lines are written into the piece once: sent again they change nothing, and only pages not told yet are taken. The lines of "bars" are counted here and those of "source" are the paper's, so "starts" is not needed there. A choice the notes do not have is `unavailable`, bars that are no lines of the piece `badRequest`.
+- While "settled" is false the app lays the choice out as it shows the piece and sends what came out, before the musician can choose another: the lines of "now" are nowhere else.
+- notation of the whole piece has a line break (`<sb/>`) or a page break (`<pb/>`) before the bar each begins with, once the lines are known; an excerpt and the top staff alone have none.
+- document.read and sources.notes.recognise keep the lines the reading tells; a score read by scan.vector, document.vector or scan.join marks them (`print new-system`) and the size of its notes (`defaults`).
+- The app sends neither yet (#1347). The pull request that does names `lines.set` in `PieceEdits.calls` (`PieceFileKeeper.swift`).
 
 ### 17
 

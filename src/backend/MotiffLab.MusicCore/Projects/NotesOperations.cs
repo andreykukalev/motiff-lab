@@ -60,12 +60,13 @@ internal static class NotesOperations
     /// The piece with the notes a scan read again from one of its PDFs (0030, section 4: another engine, other parameters)
     /// as other Notes beside the working ones, which keep their corrections; the scan server's page reports go with them as
     /// with <see cref="Project.Recognised(byte[], string, PageMap, DateTimeOffset?, IReadOnlyList{PageReport}?)"/>. Where the
-    /// pages start in them is kept for the first PDF only, as the piece's PDF view reads it.
+    /// pages start in them is kept for the first PDF only, as the piece's PDF view reads it. They stand on the lines of
+    /// <paramref name="layout"/> (<see cref="PieceLayout.OfReading"/>).
     /// </summary>
     /// <exception cref="InvalidOperationException">The piece has no working notes yet: it is recognised into them instead.</exception>
     /// <exception cref="KeyNotFoundException">No original has the id.</exception>
     /// <exception cref="ArgumentException">No notes, or not one report per page of the notes.</exception>
-    public static Project RecognisedAgain(this Project project, string original, byte[] musicXml, string engine, PageMap? pages, DateTimeOffset at, IdSource ids, IReadOnlyList<PageReport>? reports = null)
+    public static Project RecognisedAgain(this Project project, string original, byte[] musicXml, string engine, PageMap? pages, DateTimeOffset at, IdSource ids, IReadOnlyList<PageReport>? reports = null, PieceLayout? layout = null)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(musicXml);
@@ -87,6 +88,7 @@ internal static class NotesOperations
             Check = null,
             Scan = ScanOrigin.Read(engine) with { From = read.Id, At = at, Pages = reports is null ? [] : PageReport.ForScore(reports, musicXml) },
             Pages = read.Id == PieceOriginal.DocumentId ? pages : null,
+            Layout = layout,
         };
         return project.AddNotes(notes);
     }
@@ -153,7 +155,7 @@ internal static class NotesOperations
     /// <summary>
     /// The piece with other Notes made the working notes (Andrei, 2026-11-14: «Сделать рабочими» on the iPad, amending
     /// 0030, section 1): the working notes until now stay as other Notes with everything that is theirs (corrections, Check
-    /// flags, scan or transcription, page map), so they can be made working again with nothing lost. The work kept in ticks
+    /// flags, scan or transcription, page map, layout), so they can be made working again with nothing lost. The work kept in ticks
     /// with the piece, phrases, bookmarks, resume points, ideas without a variation and the versions compared, follows the music into the new working
     /// notes by bars (<see cref="FollowedWork"/>, v1.5 c-11b), told by <paramref name="followed"/>; the marks on the score
     /// stay with the notes they were drawn on (sources sheet, 2026-11-14). Motifs, their
@@ -197,6 +199,7 @@ internal static class NotesOperations
                 Transcription = project.Transcription,
                 Pages = project.DocumentPages,
                 ReadFrom = project.ReadFrom,
+                Layout = project.Layout,
                 Marks = project.Marks,
             });
         }
@@ -214,6 +217,7 @@ internal static class NotesOperations
             Transcription = notes.Transcription,
             DocumentPages = project.Document is null ? null : notes.Pages,
             ReadFrom = notes.ReadFrom,
+            Layout = notes.Layout,
             Marks = notes.Marks,
             HiddenViews = [.. project.HiddenViews.Where(view => view != id)],
             Sources = project.Sources with { Notes = others },

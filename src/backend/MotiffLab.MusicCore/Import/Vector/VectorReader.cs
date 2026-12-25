@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Import.Scan;
 
 using UglyToad.PdfPig.Content;
@@ -85,6 +86,8 @@ internal static class VectorReader
     /// <summary>A page with more bars that do not add up than this share goes to the scan server.</summary>
     private const double MostBarsWrong = 0.1;
 
+    private const double MillimetresInPoint = 25.4 / 72;
+
     /// <summary>Each page of the PDF, read or left to the scan server.</summary>
     /// <exception cref="ArgumentException">The bytes are not a PDF the reader can open.</exception>
     public static IReadOnlyList<VectorPageReading> Read(byte[] pdf)
@@ -151,11 +154,21 @@ internal static class VectorReader
             issues.Insert(0, $"{left} of {heads} noteheads were left out and {wrong} of {bars.Count} bars do not add up");
         }
 
-        return new(page.Number, failed ? VectorPageKind.Scan : VectorPageKind.Read, failed ? null : VectorMusicXml.Write(bars, staves, opening), notes, bars.Count, issues)
+        return new(page.Number, failed ? VectorPageKind.Scan : VectorPageKind.Read, failed ? null : VectorMusicXml.Write(bars, staves, opening, PaperOf(page, systems)), notes, bars.Count, issues)
         {
             Staves = staves,
             Reason = failed ? VectorPageReason.Unsure : null,
             Doubtful = failed ? [] : [.. Enumerable.Range(1, bars.Count).Where(bar => bars[bar - 1].Doubtful)],
+        };
+    }
+
+    /// <summary>The page's paper, its notes reaching as far as the longest of its lines does.</summary>
+    private static PrintedPaper PaperOf(VectorPage page, List<VectorSystem> systems)
+    {
+        VectorSystem longest = systems.MaxBy(static system => system.Right - system.Left)!;
+        return new PrintedPaper(page.Width, page.Height, systems[0].Space, MillimetresInPoint)
+        {
+            Margins = (longest.Left, page.Width - longest.Right, systems[0].Staves[0].Top, page.Height - systems[^1].Staves[^1].Bottom),
         };
     }
 
