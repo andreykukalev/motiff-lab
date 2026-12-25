@@ -21,8 +21,8 @@ final class InkJournalTests: XCTestCase {
     }
 
     /// A journal opened, with the lines written to the disk.
-    private func write(_ piece: String = "p", _ lines: [InkJournal.Line]) async {
-        let journal = InkJournal(piece: piece, file: file)
+    private func write(_ lines: [InkJournal.Line]) async {
+        let journal = InkJournal(piece: "p", file: file)
         _ = await journal.open(with: [])
         lines.forEach(journal.add)
         await journal.settled()

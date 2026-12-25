@@ -76,27 +76,24 @@ final class PolkaPieceObservation: ObservableObject {
     }
 }
 
-/// The observation at the end of the strip's line, where it covers no note, until its × or the piece is left. What the app
-/// tells there, the open strip and the place's popover over the shelf's middle come before it.
+/// The observation at the end of the strip's line, where it covers no note, until its × or the piece is left. All
+/// else that stands on the line comes before it (PolkaPieceLine).
 struct PolkaObservationOnLine: View {
     let session: PolkaPieceSession
     @ObservedObject var observation: PolkaPieceObservation
-    @ObservedObject var told: PolkaTold
-    @ObservedObject var strip: PolkaStripModel
 
     init(session: PolkaPieceSession) {
         self.session = session
         observation = session.offers.observation
-        told = session.told
-        strip = session.strip
     }
 
     var body: some View {
-        if let shown = observation.shown, told.notice == nil, !strip.isOpen {
+        if let shown = observation.shown {
             PolkaNotice(text: shown.text, action: PolkaAction(title: session.text["polkaPiece.beginning.show"], perform: show),
                         dismiss: PolkaAction(title: session.text["polkaPiece.beginning.close"], perform: observation.close))
                 .padding(.horizontal, PolkaSpace.md)
                 .frame(maxWidth: .infinity, alignment: .trailing)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

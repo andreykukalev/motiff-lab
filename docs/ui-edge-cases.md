@@ -3512,7 +3512,7 @@ the pull request. Format: id · the case · what the app does · source · tests
   advised; the card's last line is only when, «последний раз вчера» · rule 19, brief 4.3.17 ·
   `PolkaWorkTraceTests.testAStretchSaysWhatWasDoneAndWhenLastWithNoCount`, `PathFacadeTests.No_next_door_is_advised`
 - `E-trace-4` · The trace in the notes · only while asked for in «Ещё»: a dotted line under each system of a stretch,
-  stretches that meet on a system as one line, and the strip «След работы» with «Убрать» over the notes' foot; it goes
+  stretches that meet on a system as one line, and the strip of paper «След работы» with «Убрать» on the piece's line (E-notice-2); it goes
   with «Убрать», with «Выбрать это место», and when a recording's screen covers the notes · brief 7.34 point 4 ·
   `page-chords.test.mjs`
 - `E-trace-5` · A touch of the notes while the trace shows · inside a stretch, its card «Здесь вы работали» opens at
@@ -3872,14 +3872,19 @@ Format: id · the case · what the app does · source · tests.
   закладку») · the action's words are never cut: the notice's words wrap, and where they would have less than about one
   long word's width the action goes under them · kit «Многозадачность» (nothing is cut or lost in a narrow window) ·
   `PolkaNarrowRowsTests.testANoticeInItsOwnWidthCutsNothing`, `testANoticeInANarrowWindowGrowsInHeight`
-- `E-notice-2` · What the notes' screen tells for the kit's 4 s («Место: 5–8 · Вернуть») · it stands on the line of the whole
-  piece, close over the shelf (over the foot of the open strip), and covers that, not the lowest system; with its words on
-  one line it is 48 high on a line of 32 and reaches 16 over the notes' foot, which may be the edge of a row the scroll has
-  cut; with its (i) open, a large text or a narrow window (E-notice-1) it grows up over them. With the fingers' row on the
-  shelf it stands over that row, on the notes' foot. While the panels are away it stands in the middle of the screen's
-  foot, over a PDF's pages too, and its «Вернуть» brings no panel back (BP-08). The zoom's notice, the sound's loading and the trace stay over the notes' foot:
-  they tell of a state, not of a touch, and are not seen while the panels are away · kit, «Уведомление» («над полкой») and «ничто не закрывает ноты»; decided without
-  Andrei, 24.12, issue #1260 · `PolkaPieceUITests` (`PieceControls.bringPlaceBack`)
+- `E-notice-2` · What the notes' screen tells: for the kit's 4 s («Место: 5–8 · Вернуть»), or for as long as it lasts (the
+  zoom's «Обычный размер», the sound's loading, «След работы») · it stands on the line of the whole piece, close over the
+  shelf, not on the lowest system: with its words on one line it is 48 high on a line of 32 and reaches 16 over the notes'
+  foot, which may be the edge of a row the scroll has cut; in a large text or a narrow window (E-notice-1) it grows up over
+  them. Its (i) opens the explanation in a popover under it, over the shelf, whole at the usual size of text (in a
+  larger one it scrolls there), and the strip of paper neither grows nor moves; a touch beside the popover closes it. One strip of paper at a time: what is told, then the zoom's, the loading, the
+  trace, then the app's observation; what lasts gives way to the open strip and is back after it. With the fingers' row on
+  the shelf it stands over that row, on the notes' foot, what is told and the zoom's alone. While the panels are away what is
+  told stands in the middle of the screen's foot, over a PDF's pages too, its explanation above it, and its «Вернуть» brings
+  no panel back (BP-08); what lasts is not seen then · kit, «Уведомление» («над полкой») and «ничто не закрывает ноты»;
+  Andrei, 25.12, issues #1260 and #1333; which one of several shows, and that what lasts gives way to the open
+  strip and the fingers' row, decided without Andrei · `PolkaPieceUITests` (`PieceControls.bringPlaceBack`),
+  `PolkaNoticeTests.testOneOfWhatLastsStandsOnTheLine`, `testAPopoverStandsWhereItHasTheRoom`, `testANoticesExplanationStandsWholeOverTheShelf`
 - `E-row-1` · A row of the place's panel or of a take whose words take three lines («Отсчёт», «с метрономом») · the row
   grows with them, the kit's `sm` over and under them · as the cards' rows ·
   `testARowOfThePlacesPanelGrowsWithItsWords`, `testATakesRowGrowsWithItsWords`
