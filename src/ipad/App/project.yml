@@ -204,4 +204,25 @@ schemes:
     test:
       config: Debug
       targets:
-        - MotiffLabScreens
+        - name: MotiffLabScreens
+          selectedTests:
+            - "PolkaAccountUITests/testSigningInFromThePiece()"
+            - "PolkaAccountUITests/testSigningInFromThePieceDark()"
+            - "PolkaAccountUITests/testTheAccountFromThePiece()"
+            - "PolkaAccountUITests/testTheAccountFromThePieceDark()"
+            - "PolkaAccountUITests/testSigningInFromThePiecePortrait()"
+            - "PolkaAccountUITests/testSigningInFromThePieceHalf()"
+            - "PolkaAccountUITests/testTheAccountFromThePiecePortrait()"
+            - "PolkaAssistantUITests/testAQuestionAndItsAnswer()"
+            - "PolkaAssistantUITests/testAQuestionWithNobodySignedIn()"
+            - "PolkaAssistantUITests/testAQuestionWithNobodySignedInDark()"
+            - "PolkaLibraryUITests/testLandscape()"
+            - "PolkaLibraryUITests/testPortrait()"
+            - "PolkaLibraryUITests/testLandscapeDark()"
+            - "PolkaLibraryUITests/testPortraitDark()"
+            - "PolkaOtherSizesUITests/testAMiniInPortrait()"
+            - "PolkaOtherSizesUITests/testAThirdOfTheScreen()"
+            - "PolkaOtherSizesUITests/testTheLargestTextInPortrait()"
+            - "PolkaOtherSizesUITests/testEnglish()"
+            - "PolkaPdfUITests/testHowThePagesShowIsChosen()"
+            - "PolkaBarsInLineUITests/testANumberThatDoesNotFitIsNotTaken()"

@@ -12,6 +12,10 @@ final class PolkaAccountUITests: XCTestCase {
     func testTheAccountFromThePiece() throws { try signedIn(.light) }
     func testTheAccountFromThePieceDark() throws { try signedIn(.dark) }
 
+    func testSigningInFromThePiecePortrait() throws { try signedOut(.lightPortrait) }
+    func testSigningInFromThePieceHalf() throws { try signedOut(.half) }
+    func testTheAccountFromThePiecePortrait() throws { try signedIn(.lightPortrait) }
+
     private func signedOut(_ look: ScreensLook) throws {
         try WorkedPiece.journey("account-signed-out", look, of: self) { piece in
             let walk = piece.walk
