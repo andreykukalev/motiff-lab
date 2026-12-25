@@ -2669,6 +2669,9 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
 - `E-polka-library-11` · Upright a playlist's or a tag's long name finds no room beside «Разделы» and the look (the mini,
   half a screen) · it stands under them on its own line, whole, two lines at most · self-decided, 24.12 ·
   `PolkaLibraryTopTests.testALongTitleStandsUnderThePortraitBarsButtons`
+- `E-polka-library-12` · A card's title and composer take two lines each (a third of the screen, a starter beside
+  «Добавить») · both show their two lines, the card as high as they need · self-decided, 25.12 ·
+  `PolkaLibraryTopTests.testALongTitleIsNotCutInANarrowCard`
 
 ## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
 
@@ -4173,3 +4176,5 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `PolkaWholePieceTests.testVoiceOverSaysWhatABarHolds`
 - `E-whole-12` · The open strip where its line has no room for «Фразы» and «Вся пьеса» in words · their signs alone, their
   names for VoiceOver and a pointer · as the other words of the line, E-pupitr-strip-3 · none (layout)
+- `E-whole-13` · The number of a line's first bar, which stands across the line's start · whole, to three figures: the
+  staves leave room before them · self-decided, 25.12 · `PolkaWholePieceTests.testThePieceIsEngravedAndDrawnWithEveryBar`
