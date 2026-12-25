@@ -18,7 +18,11 @@ namespace MotiffLab.MusicCore.Time;
 /// Changes: every change after the first starts a new bar. A change that falls part-way through a
 /// bar ends that bar early; the short bar keeps its number and is reported as incomplete, counted
 /// from its start. This is how a MIDI file that changes meter mid-bar is represented without
-/// moving any note. Bars are numbered consecutively; MusicXML bars excluded from numbering are not
+/// moving any note.
+/// </para>
+/// <para>
+/// Long bars: a bar printed longer than its time signature (six quarters in 4/4, no new signature) is one bar with one
+/// number, as on paper. Bars are numbered consecutively; MusicXML bars excluded from numbering are not
 /// modelled yet (decision record 0004).
 /// </para>
 /// </remarks>
@@ -27,7 +31,11 @@ public sealed class MeterMap
     private readonly MeterChange[] _changes;
     private readonly Segment[] _segments;
 
-    public MeterMap(IEnumerable<MeterChange> changes, long pickupDuration = 0)
+    /// <param name="longBars">
+    /// The bars longer than their time signature, in order: each where it is, with no change inside it. The bar after one
+    /// starts where it ends, in the signature in force.
+    /// </param>
+    public MeterMap(IEnumerable<MeterChange> changes, long pickupDuration = 0, IEnumerable<TickSpan>? longBars = null)
     {
         ArgumentNullException.ThrowIfNull(changes);
         MeterChange[] list = [.. changes];
@@ -58,7 +66,7 @@ public sealed class MeterMap
 
         _changes = list;
         PickupDuration = pickupDuration;
-        _segments = BuildSegments(list, pickupDuration);
+        _segments = BuildSegments(list, pickupDuration, longBars ?? []);
     }
 
     /// <summary>4/4 from the start, no pickup: the reading for a MIDI file without a time signature (S1-I3).</summary>
@@ -86,7 +94,7 @@ public sealed class MeterMap
 
         int segmentIndex = FindSegmentByTick(position);
         Segment segment = _segments[segmentIndex];
-        return BarInSegment(segmentIndex, (position.Value - segment.Start.Value) / segment.Signature.BarTicks);
+        return BarInSegment(segmentIndex, (position.Value - segment.Start.Value) / segment.BarTicks);
     }
 
     /// <summary>The bar with a given number. Throws if the piece has no such bar.</summary>
@@ -133,32 +141,42 @@ public sealed class MeterMap
         return new MetricPosition(bar.Number, (int)(offset / beatTicks) + 1, offset % beatTicks);
     }
 
-    private static Segment[] BuildSegments(MeterChange[] changes, long pickupDuration)
+    private static Segment[] BuildSegments(MeterChange[] changes, long pickupDuration, IEnumerable<TickSpan> longBars)
     {
-        List<Segment> segments = new(changes.Length);
-        int firstBar = 1;
-
-        for (int i = 0; i < changes.Length; i++)
+        // Where bars of one length begin. The first signature begins after the pickup, unless the second begins there too.
+        SortedList<long, (TimeSignature Signature, long BarTicks)> starts = [];
+        foreach (MeterChange change in changes)
         {
-            Tick start = i == 0 ? new Tick(pickupDuration) : changes[i].Position;
-            Tick? end = i + 1 < changes.Length ? changes[i + 1].Position : null;
-            if (end == start)
+            starts[Math.Max(change.Position.Value, pickupDuration)] = (change.Signature, change.Signature.BarTicks);
+        }
+
+        foreach (TickSpan bar in longBars)
+        {
+            TimeSignature signature = starts.LastOrDefault(start => start.Key <= bar.Onset.Value).Value.Signature;
+            if (bar.Onset.Value < pickupDuration || bar.Duration <= signature.BarTicks || starts.Keys.Any(start => start > bar.Onset.Value && start < bar.End.Value))
             {
-                // The second change starts right after the pickup, so the first signature has no full bars.
-                continue;
+                throw new ArgumentException("A long bar is after the pickup, longer than its time signature, and has no change inside it.", nameof(longBars));
             }
 
-            segments.Add(new Segment(start, changes[i].Signature, firstBar));
+            starts[bar.Onset.Value] = (signature, bar.Duration);
+            starts.TryAdd(bar.End.Value, (signature, signature.BarTicks));
+        }
 
-            if (end is Tick next)
+        var segments = new Segment[starts.Count];
+        int firstBar = 1;
+        for (int i = 0; i < segments.Length; i++)
+        {
+            long start = starts.GetKeyAtIndex(i);
+            (TimeSignature signature, long barTicks) = starts.GetValueAtIndex(i);
+            segments[i] = new Segment(new Tick(start), signature, barTicks, firstBar);
+            if (i + 1 < segments.Length)
             {
-                long barTicks = changes[i].Signature.BarTicks;
-                long bars = (next.Value - start.Value + barTicks - 1) / barTicks;
+                long bars = (starts.GetKeyAtIndex(i + 1) - start + barTicks - 1) / barTicks;
                 firstBar = checked(firstBar + (int)Math.Min(bars, int.MaxValue));
             }
         }
 
-        return [.. segments];
+        return segments;
     }
 
     private Bar PickupBar()
@@ -170,7 +188,7 @@ public sealed class MeterMap
     private Bar BarInSegment(int segmentIndex, long index)
     {
         Segment segment = _segments[segmentIndex];
-        long barTicks = segment.Signature.BarTicks;
+        long barTicks = segment.BarTicks;
         Tick onset = segment.Start.Offset(checked(index * barTicks));
         long duration = barTicks;
 
@@ -222,7 +240,8 @@ public sealed class MeterMap
         return low;
     }
 
-    private sealed record Segment(Tick Start, TimeSignature Signature, int FirstBar);
+    /// <summary>Bars of one length in one signature: a long bar is a segment of its own.</summary>
+    private sealed record Segment(Tick Start, TimeSignature Signature, long BarTicks, int FirstBar);
 }
 
 /// <summary>One bar of a <see cref="MeterMap"/>.</summary>
@@ -232,7 +251,7 @@ public sealed class MeterMap
 /// <param name="IsPickup">True for the short opening bar 0.</param>
 public readonly record struct Bar(int Number, TickSpan Span, TimeSignature Signature, bool IsPickup)
 {
-    /// <summary>False for a pickup or a bar cut short by a time signature change.</summary>
+    /// <summary>False for a pickup, a bar cut short by a time signature change and a bar longer than its signature.</summary>
     public bool IsComplete => Span.Duration == Signature.BarTicks;
 
     /// <summary>Ticks of the full bar that come before this one starts: non-zero only for a pickup, which ends on the bar line.</summary>

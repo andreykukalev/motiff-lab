@@ -62,6 +62,21 @@ struct LinesAnswer: Decodable, Equatable, Sendable {
     var former: Int?
 }
 
+extension LinesAnswer {
+    /// The lines of the piece of a project file: of the piece `open` in music-core where its notes are shown there, else read
+    /// from the file. Nil for one with no notes.
+    static func read(_ url: URL, open: Int32?) async -> LinesAnswer? {
+        if let open, let lines = await PieceCore(piece: open).lines().value { return lines }
+        return await MusicCore.run {
+            guard let data = try? Data(contentsOf: url),
+                  let piece = (facadeObject(MusicCore.open(fileName: url.lastPathComponent, data: data, request: "{}"))?["piece"] as? NSNumber)?.int32Value,
+                  piece > 0 else { return nil }
+            defer { MusicCore.close(piece: piece) }
+            return PieceCore(piece: piece).linesHere()
+        }
+    }
+}
+
 /// `lines.numbers`: the numbers of bars in a line that are offered, and the first bars of the lines each gives.
 struct LinesNumbersAnswer: Decodable, Equatable, Sendable {
     struct Number: Decodable, Equatable, Sendable {

@@ -36,6 +36,32 @@ public class PageAnswerTests
         Assert.Equal([2], page.Read().Doubtful);
     }
 
+    /// <summary>
+    /// A font of Sibelius prints a double whole note where the notes ask for a half rest, as in the first bar of the waltz op. 69
+    /// no. 1: in 3/4 it is the rest, and a guess. Where a bar is as long as one, it is the note.
+    /// </summary>
+    [Theory]
+    [InlineData(3, "960:F4/240 1200:G4/240", true)]
+    [InlineData(9, "0:C3/3840 0:F5/3840 3840:F4/240 4080:G4/240", false)]
+    public void A_double_whole_note_longer_than_its_bar_is_a_half_rest(int beats, string notes, bool guessed)
+    {
+        var page = new DrawnPage(right: 300, staves: 2);
+        for (int staff = 0; staff < 2; staff++)
+        {
+            page.Glyph(MusicGlyph.TimeSig0 + beats, 50, 6, staff);
+            page.Glyph(MusicGlyph.TimeSig4, 50, 2, staff);
+        }
+
+        page.Glyph(MusicGlyph.NoteheadDoubleWhole, 80, 8);
+        page.Glyph(MusicGlyph.NoteheadDoubleWhole, 80, 3, staff: 1);
+        page.Beamed(150, 30, [1, 2]);
+        page.Glyph(MusicGlyph.RestQuarter, 150, 4, staff: 1);
+        page.BarLine(300);
+
+        Assert.Equal(notes, page.Notes());
+        Assert.Equal(guessed ? [1] : [], page.Read().Doubtful);
+    }
+
     [Fact]
     public void A_bar_printed_longer_than_its_meter_is_doubtful()
     {

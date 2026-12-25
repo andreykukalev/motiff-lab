@@ -44,6 +44,12 @@ struct PolkaPieceAssistant {
             : session.text["polkaPiece.assistant.field.place" + form]
     }
 
+    /// The piece's conversations read, those kept before 1.28 with their bars as the paper numbers them.
+    func loadConversations() async {
+        let core = PieceCore(piece: session.piece.id)
+        await assistant.conversations.load(piece: session.piece.own?.id) { await core.earlierBars().value }
+    }
+
     /// Sends the question in the field, with time asked for its answer should the app leave the screen meanwhile.
     func send(through relay: AssistantRelay) {
         let ask = AssistantAsk(piece: session.piece.id, selection: selection, wholePiece: place == nil, scope: about.said,

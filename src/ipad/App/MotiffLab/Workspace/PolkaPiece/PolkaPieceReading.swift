@@ -57,9 +57,17 @@ extension PolkaPieceSession {
         score.returnToPlayhead()
     }
 
-    /// «Тактов в строке»: the notes laid out on other lines, the old ones seen until then, the bar at the top still there.
+    /// «Тактов в строке»: the notes laid out on other lines, the old ones seen until then, the bar at the top still there. «Как в PDF» reads
+    /// them from the PDF first where an earlier version did not, and says so when they could not be read (#1349).
     func choose(_ lines: LinesChoice) {
-        engrave { [score, piece] in await score.lines.choose(lines, on: piece.id) }
+        let model = score.lines
+        guard model.ask(lines) else { return }
+        guard lines == .source else { return engrave { [piece] in await model.choose(lines, on: piece.id) } }
+        Task {
+            guard let read = await model.paperIsRead(on: piece.id) else { return }
+            guard read else { return show(PolkaSessionNotice(text: text["polkaPiece.linesUnread.pdf"])) }
+            engrave { [piece] in await model.choose(lines, on: piece.id) }
+        }
     }
 
     /// «Такты: ровные или плотные», on the same lines.

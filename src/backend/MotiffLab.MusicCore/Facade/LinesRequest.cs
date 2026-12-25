@@ -1,5 +1,7 @@
 using System.Text.Json;
 
+using MotiffLab.MusicCore.Import;
+using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 
@@ -129,6 +131,32 @@ internal static class LinesRequest
         }
 
         json.WriteEndArray();
+    }
+
+    /// <summary>
+    /// lines.read («Как в PDF» for notes an earlier version read): "musicXml" (base64), the pages of the piece's own PDF read
+    /// again on the device (document.vector on a copy of it, scan.join), or nothing when none could be read. Only its lines are
+    /// taken, matched to the bars of the piece: "source" is then "ready", or "unread" when they were not told or do not fit.
+    /// The notes, the choice and everything else stay; the app chooses with lines.set. Refused (`unavailable`) for notes that
+    /// were not read from paper; nothing changes when the lines are there already.
+    /// </summary>
+    public static Project Read(Project project, ImportedPiece piece, Request request)
+    {
+        PieceLayout layout = PieceLayout.Of(project, piece);
+        if (project.Scan is null)
+        {
+            throw FacadeException.Unavailable("These notes were not read from a PDF.");
+        }
+
+        if (layout.KeptFor(LineChoice.Source) is not null)
+        {
+            return project;
+        }
+
+        ImportedPiece? paper = request.Text("musicXml") is { } xml
+            ? PieceImporter.Import("lines.musicxml", ScanRepair.Repair(SourceRequest.Base64(xml, "musicXml"))).Piece
+            : null;
+        return project with { Layout = layout.ReadAgain(piece, paper) };
     }
 
     private static PieceLayout Chosen(PieceLayout layout, LineChoice choice, int? bars)

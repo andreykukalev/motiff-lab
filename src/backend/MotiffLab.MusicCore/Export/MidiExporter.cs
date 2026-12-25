@@ -57,7 +57,7 @@ internal static class MidiExporter
 
         long Shift(Tick at) => at.Value - origin;
 
-        var tracks = new List<byte[]> { Conductor(title, tempos, meter, first, Shift) };
+        var tracks = new List<byte[]> { Conductor(title, tempos, SignaturesFrom(first, meter, notes.Max(static note => note.Span.End)), first, Shift) };
         foreach ((string name, Note[] part) in Parts(notes, trackName))
         {
             int channel = tracks.Count - 1;
@@ -122,17 +122,32 @@ internal static class MidiExporter
         }
     }
 
-    private static byte[] Conductor(string title, IReadOnlyList<PlaybackTempo> tempos, MeterMap meter, Bar first, Func<Tick, long> shift)
+    /// <summary>
+    /// The signature at the first bar, then every later change. MIDI has no bar longer than its signature, so one printed
+    /// so is written in a signature of its own length, and the one in force is given again after it.
+    /// </summary>
+    private static IEnumerable<MeterChange> SignaturesFrom(Bar first, MeterMap meter, Tick end)
+    {
+        var signatures = new SortedDictionary<Tick, TimeSignature> { [first.Span.Onset] = first.Signature };
+        foreach (MeterChange change in meter.Changes.Where(change => change.Position > first.Span.Onset))
+        {
+            signatures[change.Position] = change.Signature;
+        }
+
+        foreach (Bar bar in meter.BarsBefore(end).Where(bar => bar.Span.Onset >= first.Span.Onset && bar.Span.Duration > bar.Signature.BarTicks))
+        {
+            signatures[bar.Span.Onset] = TimeSignature.OfLength(bar.Span.Duration, bar.Signature);
+            signatures.TryAdd(bar.Span.End, bar.Signature);
+        }
+
+        return signatures.Select(static at => new MeterChange(at.Key, at.Value));
+    }
+
+    private static byte[] Conductor(string title, IReadOnlyList<PlaybackTempo> tempos, IEnumerable<MeterChange> signatures, Bar first, Func<Tick, long> shift)
     {
         var events = new List<(long Tick, int Order, byte[] Data)> { (0, 0, Meta(0x03, Encoding.UTF8.GetBytes(title))) };
 
-        // The meter in effect at the first bar, then every later change.
-        TimeSignature start = first.Signature;
-        events.Add((0, 1, TimeSignatureEvent(start)));
-        foreach (MeterChange change in meter.Changes.Where(change => change.Position > first.Span.Onset))
-        {
-            events.Add((shift(change.Position), 1, TimeSignatureEvent(change.Signature)));
-        }
+        events.AddRange(signatures.Select(change => (change.Position <= first.Span.Onset ? 0 : shift(change.Position), 1, TimeSignatureEvent(change.Signature))));
 
         PlaybackTempo[] map = tempos.Count == 0 ? [new PlaybackTempo(Tick.Zero, PlaybackTempo.DefaultMicrosecondsPerQuarter)] : [.. tempos.OrderBy(static tempo => tempo.At)];
         PlaybackTempo initial = map.LastOrDefault(tempo => tempo.At <= first.Span.Onset, map[0]);

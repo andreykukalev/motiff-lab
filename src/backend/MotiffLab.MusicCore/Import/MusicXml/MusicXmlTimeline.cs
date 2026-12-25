@@ -63,8 +63,8 @@ internal static class MusicXmlTimeline
         }
 
         timeSignatures.RemoveAll(time => time.At.Value > 0 && time.At.Value < pickup);
-        AlignBarsToMeasures(changes, boundaries, pickup, issues);
-        return (timeSignatures, new MeterMap(changes.Select(change => new MeterChange(new Tick(change.Key), change.Value)), pickup));
+        List<TickSpan> longBars = AlignBarsToMeasures(changes, boundaries, pickup, issues);
+        return (timeSignatures, new MeterMap(changes.Select(change => new MeterChange(new Tick(change.Key), change.Value)), pickup, longBars));
     }
 
     /// <summary>Each part's key signatures, a change only where the key or mode changes.</summary>
@@ -96,30 +96,37 @@ internal static class MusicXmlTimeline
     }
 
     /// <summary>
-    /// Restates the time signature after any measure that is shorter or longer than a full bar, so
-    /// the next measure starts on a bar line of the meter map (decision record 0004: a change ends
-    /// the bar in progress). Measures that contain a time signature change are left as they are.
+    /// Restates the time signature after any measure shorter than a full bar, so the next measure starts on a bar line of
+    /// the meter map (decision record 0004: a change ends the bar in progress), and finds the measures longer than one:
+    /// each is one bar, with one number, as printed. Measures that contain a time signature change are left as they are.
     /// </summary>
-    private static void AlignBarsToMeasures(SortedList<long, TimeSignature> changes, Tick[] boundaries, long pickup, ImportIssueCollector issues)
+    /// <returns>The measures longer than a full bar of their signature, in order.</returns>
+    private static List<TickSpan> AlignBarsToMeasures(SortedList<long, TimeSignature> changes, Tick[] boundaries, long pickup, ImportIssueCollector issues)
     {
-        for (int i = 0; i + 2 < boundaries.Length; i++)
+        List<TickSpan> longBars = [];
+        for (int i = 0; i + 1 < boundaries.Length; i++)
         {
             long start = boundaries[i].Value;
             long end = boundaries[i + 1].Value;
-            if ((i == 0 && pickup > 0) || changes.Keys.Any(position => position > start && position <= end))
+            if ((i == 0 && pickup > 0) || changes.Keys.Any(position => position > start && position < end))
             {
                 continue;
             }
 
             TimeSignature signature = changes.Last(change => change.Key <= start).Value;
             long length = end - start;
-            if (length == signature.BarTicks)
+            if (length > signature.BarTicks)
             {
-                continue;
+                issues.Add(ImportIssueKind.Assumed, MusicXmlIssueCodes.MeasureLong);
+                longBars.Add(new TickSpan(new Tick(start), length));
             }
-
-            issues.Add(ImportIssueKind.Assumed, length < signature.BarTicks ? MusicXmlIssueCodes.MeasureShort : MusicXmlIssueCodes.MeasureLong);
-            changes[end] = signature;
+            else if (length < signature.BarTicks && i + 2 < boundaries.Length && !changes.ContainsKey(end))
+            {
+                issues.Add(ImportIssueKind.Assumed, MusicXmlIssueCodes.MeasureShort);
+                changes[end] = signature;
+            }
         }
+
+        return longBars;
     }
 }

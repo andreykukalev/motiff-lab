@@ -271,6 +271,33 @@ public class MeterMapTests
         Assert.Throws<ArgumentException>(() => new MeterMap([Change(0, s_threeFour), Change(240, s_sixEight)], pickupDuration: 480));
     }
 
+    /// <summary>Bars printed longer than their signature keep it and are one bar each, wherever they stand (decision record 0004).</summary>
+    [Theory]
+    [InlineData(480, 480, 3360, "0:480 1:2880 2:1440 3:1440")]
+    [InlineData(0, 0, 2400, "1:2400 2:1440 3:1440 4:1440")]
+    [InlineData(0, 1440, 2880, "1:1440 2:1440 3:1440 4:1440")]
+    [InlineData(0, 1440, 3360, "1:1440 2:1920 3:1440 4:1440")]
+    public void A_bar_longer_than_its_signature_is_one_bar(long pickup, long from, long to, string expected)
+    {
+        TickSpan[] longBars = to - from > s_threeFour.BarTicks ? [TickSpan.FromBounds(new Tick(from), new Tick(to))] : [];
+        var map = new MeterMap([Change(0, s_threeFour)], pickup, longBars);
+
+        Bar[] bars = [.. map.BarsBefore(new Tick(5760)).Take(4)];
+        Assert.Equal(expected, string.Join(' ', bars.Select(static bar => $"{bar.Number}:{bar.Span.Duration}")));
+        Assert.All(bars, bar => Assert.Equal(s_threeFour, bar.Signature));
+        Assert.All(bars, bar => Assert.Equal(bar, map.BarAt(new Tick(bar.Span.End.Value - 1))));
+    }
+
+    [Fact]
+    public void A_signature_that_changes_where_a_long_bar_ends_is_in_force_from_there()
+    {
+        var map = new MeterMap([Change(0, s_threeFour), Change(1920, s_sixEight)], 0, [TickSpan.FromBounds(Tick.Zero, new Tick(1920))]);
+
+        Assert.Equal([(1920, s_threeFour), (1440, s_sixEight), (1440, s_sixEight)], map.BarsBefore(new Tick(4800)).Select(static bar => (bar.Span.Duration, bar.Signature)));
+        Assert.Throws<ArgumentException>(() => new MeterMap([Change(0, s_threeFour), Change(960, s_sixEight)], 0, [TickSpan.FromBounds(Tick.Zero, new Tick(1920))]));
+        Assert.Throws<ArgumentException>(() => new MeterMap([Change(0, s_threeFour)], 0, [TickSpan.FromBounds(Tick.Zero, new Tick(1440))]));
+    }
+
     [Fact]
     public void Changes_are_exposed_in_order()
     {

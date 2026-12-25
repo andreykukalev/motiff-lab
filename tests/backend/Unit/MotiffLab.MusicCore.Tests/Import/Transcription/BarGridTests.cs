@@ -390,16 +390,16 @@ public class BarGridTests
         Assert.Equal(found.BarStarts, read.BarStarts);
     }
 
+    /// <summary>Bars taken from the Notes may be in a signature the player cannot pick; bars of none are damage.</summary>
     [Fact]
-    public void Bars_that_are_not_offered_are_damaged()
+    public void Bars_of_a_signature_not_offered_are_read_and_of_none_are_damaged()
     {
         byte[] midi = Played(150_000, Waltz());
-        Project project = Project.Create("p_heard", "take.mid", midi, s_now) with
-        {
-            Transcription = new TranscriptionOrigin("transkun 2.0.1", RecordingBars.Find(Import(midi).Midi!)),
-        };
-        string file = System.Text.Encoding.UTF8.GetString(ProjectFile.Write(project)).Replace("\"3/4\"", "\"5/4\"", StringComparison.Ordinal);
+        var heard = new TranscriptionOrigin("transkun 2.0.1", RecordingBars.Find(Import(midi).Midi!));
+        string file = System.Text.Encoding.UTF8.GetString(ProjectFile.Write(Project.Create("p_heard", "take.mid", midi, s_now) with { Transcription = heard }));
+        BarGrid In(string signature) => ProjectFile.Read(System.Text.Encoding.UTF8.GetBytes(file.Replace("3/4", signature, StringComparison.Ordinal))).Transcription!.Bars!;
 
-        Assert.Throws<ProjectFileException>(() => ProjectFile.Read(System.Text.Encoding.UTF8.GetBytes(file)));
+        Assert.Equal(new TimeSignature(5, 4), In("5/4").Signature);
+        Assert.Throws<ProjectFileException>(() => In("5/3"));
     }
 }
