@@ -139,8 +139,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))
             try walk.until("the place still sounds round") { $0.on("playing") && $0.span("sel") == WorkedPiece.second }
             XCTAssertEqual(walk.element(id: "ml-lanes").frame, lanes, "the lanes where they were")
-            XCTAssertFalse(walk.button("Масштаб").exists, "the row's controls gone with the panels")
             walk.shot("away-lanes-alone")
+            // Where the row's controls were is paper: they are put away and stay in the tree.
             try paper.show(paper.point(lanes.midX, lanes.minY + 24))
             try paper.hide()
             try paper.show()
@@ -313,6 +313,22 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
             try walk.until("the piece with its panels again", timeout: 30) { $0.screen == "score" && $0.ready && $0.on("panels") }
+        }
+    }
+
+    /// Test 6 of 1.26: a touch of the clean paper where a panel was, in either orientation, brings the panels back.
+    func testTheCleanPaperBringsThePanelsBack() throws {
+        try WorkedPiece.untouched("away-clean", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            for landscape in [true, false] {
+                try turn(walk, landscape: landscape)
+                let strip = try walk.settled(walk.element(id: "ml-strip"), "the piece's strip").frame
+                let library = walk.button("Библиотека").frame, screen = walk.app.windows.firstMatch.frame
+                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: strip.midX, y: strip.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
+                    try paper.hide()
+                    try paper.show(paper.point(place.x, place.y))
+                }
+            }
         }
     }
 

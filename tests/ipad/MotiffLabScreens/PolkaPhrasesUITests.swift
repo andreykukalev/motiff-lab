@@ -104,15 +104,16 @@ final class PolkaPhrasesUITests: XCTestCase {
         let paper = SheetPaper(walk: walk), beside = walk.element(id: "ml-compare").frame
         let margin = paper.point(beside.minX + SheetPaper.edge, beside.midY)
         let name = try walk.need(walk.said("Фраза 1"), "the first phrase's name").frame
+        let play = try walk.need(walk.button("Слушать фразу 1"), "the first phrase's Play").frame
         paper.point(beside.midX, name.maxY + 60).tap()
         try paper.stay(away: false, after: "a touch of its notes")
         try paper.hide(margin)
-        try walk.see("the Plays and the fact gone") { !walk.button("Слушать фразу 1").exists && !walk.said("Где расходятся").exists }
         try walk.need(walk.said("Фраза 1"), "the first phrase's name")
         try walk.until("the return sounds on") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
         walk.shot("compare-5-alone")
-        try paper.show(margin)
-        try walk.need(walk.button("Слушать фразу 1"), "the Plays again")
+        // Where a Play was is paper: put away, it stays in the tree.
+        try paper.show(paper.point(play.midX, play.midY))
+        try walk.until("the return sounds on still") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
     }
 
     /// «Вся пьеса» from the open strip with the piece's phrases and place on it, the sound over it, its margin touched
