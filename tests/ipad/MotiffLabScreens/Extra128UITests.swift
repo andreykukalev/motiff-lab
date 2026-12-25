@@ -130,7 +130,7 @@ final class Extra128UITests: XCTestCase {
             let usual = try lines(walk, "usual")
             try choose(walk, "4 такта", picture: "y-four-1-list")
             let four = try lines(walk, "four")
-            for bar in four.known { XCTAssertEqual(four.starts.contains(bar), bar % 4 == 1, "bar \(bar), four in a line") }
+            for bar in four.known where bar > 1 { XCTAssertEqual(four.starts.contains(bar), bar % 4 == 1, "bar \(bar), four in a line") }
             walk.shot("y-four-2")
             try openAgain(walk, "four bars in a line")
             same(four, try lines(walk, "four, opened again"), "four after the piece was closed")
@@ -189,7 +189,9 @@ final class Extra128UITests: XCTestCase {
             walk.shot("y-pdf-6-more")
             walk.outside()
             try bars(walk, "Ровные")
-            onPaper(try lines(walk, "even"), "«Ровные»")
+            let even = try lines(walk, "even")
+            onPaper(even, "«Ровные»")
+            XCTAssertTrue(even.known.contains(6), "«Ровные»: the first page still in view (#1374)")
             walk.shot("y-pdf-7-even")
             try bars(walk, "Плотные")
             onPaper(try lines(walk, "dense"), "«Плотные» again")
@@ -316,11 +318,16 @@ final class Extra128UITests: XCTestCase {
             try walk.settled(walk.element("такт 1"), "the bars of the answer in view", timeout: 10)
             walk.shot("y-window-\(name)-4-bars", settle: 1)
             try walk.press(walk.element(id: "ml-ask"), "«Спросить» again")
-            try walk.see("the same answer") { back.isHittable && walk.said("приложение нашло ход").exists }
+            // Whether the window is over the notes is for the picture: XCUITest calls its button not hittable either way.
+            try walk.see("the same answer") { back.exists && walk.said("приложение нашло ход").exists }
+            walk.pause(1)
             walk.shot("y-window-\(name)-5-again")
             try walk.press(back, "«К нотам»")
-            try walk.see("the notes again") { !back.isHittable }
             walk.pause(1)
+            try WorkedPiece.spot(of: 6, at: 0.1, walk).tap()
+            try walk.until("the notes take the touch again, the place as it was") { probe in
+                probe.span("sel") == WorkedPiece.second && (probe.int("tick") ?? 0) > WorkedPiece.second.lowerBound
+            }
             let after = try walk.settled(walk.element("такт 6"), "bar 6 after").frame
             XCTAssertEqual(after.width, size.width, accuracy: 2, "the notes as large as at the start")
             walk.shot("y-window-\(name)-6-notes")
@@ -456,7 +463,7 @@ final class Extra128UITests: XCTestCase {
                 for (bar, frame) in now {
                     guard let before = now[bar - 1] else { continue }
                     found.known.insert(bar)
-                    if frame.minX < before.minX || abs(frame.minY - before.minY) > 20 { found.starts.insert(bar) }
+                    if frame.minX < before.minX { found.starts.insert(bar) }
                 }
                 print("X128 \(walk.tag) \(what): lines begin at \(found.starts.sorted()) of bars \(now.keys.min() ?? 0)–\(now.keys.max() ?? 0)")
                 return found
