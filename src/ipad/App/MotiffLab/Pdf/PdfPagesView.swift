@@ -42,6 +42,9 @@ final class BarPdfView: PDFView {
     /// document; and how much larger than whole. Written only by `apply`.
     var paging: PageViewSettings.Size?
     var enlarged: CGFloat = 1
+    /// The white at the side of every page that goes past the room's edges beside a panel (`PdfWhites`), a share of the page's
+    /// width. Written only by `apply`.
+    var white: CGFloat = 0
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
     /// The two pages one takes the place of, and whether the musician turned a page. Written only by `apply` and the turns.
@@ -193,6 +196,7 @@ final class BarPdfView: PDFView {
         }
         // At the zoom just fitted (`layoutSubviews`).
         if paging != nil || enlarged != 1 { layoutIfNeeded() }
+        holdMiddle()
         let y = restOffset(page, at: fraction, in: scroll)
         // A view of the pages turned stands at its left, wherever a pinch had taken it; pages enlarged past the room, at their
         // middle, their margins out of it on both sides.
@@ -282,6 +286,8 @@ struct PdfPages: UIViewRepresentable {
     let enlarged: CGFloat
     /// A panel is open beside the pages (`PdfPair`).
     let beside: Bool
+    /// The white at the side of every page (`PdfWhites`), 0 where it is to stay in the room.
+    var white: CGFloat = 0
     let controller: PdfController
     let away: Bool
     let touched: () -> Void
@@ -295,7 +301,7 @@ struct PdfPages: UIViewRepresentable {
     func makeUIView(context: Context) -> BarPdfView {
         let view = BarPdfView()
         view.displayDirection = .vertical
-        view.apply(shown, beside: beside, enlarged: enlarged)
+        view.apply(shown, beside: beside, enlarged: enlarged, white: white)
         view.displaysPageBreaks = true
         view.pageShadowsEnabled = false
         view.pageBreakMargins = Self.margins
@@ -323,7 +329,7 @@ struct PdfPages: UIViewRepresentable {
         view.plays = plays
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
-        view.apply(shown, beside: beside, enlarged: enlarged)
+        view.apply(shown, beside: beside, enlarged: enlarged, white: white)
     }
 
     @MainActor
@@ -339,6 +345,11 @@ struct PdfPages: UIViewRepresentable {
             self.view = view
             NotificationCenter.default.addObserver(self, selector: #selector(pageChanged), name: .PDFViewPageChanged, object: view)
             NotificationCenter.default.addObserver(self, selector: #selector(pageChanged), name: .PDFViewVisiblePagesChanged, object: view)
+            NotificationCenter.default.addObserver(self, selector: #selector(scaleChanged), name: .PDFViewScaleChanged, object: view)
+        }
+
+        @objc private func scaleChanged() {
+            (view as? BarPdfView)?.holdMiddle()
         }
 
         /// PDFKit says so while SwiftUI updates the view too (a document shown again, the iPad turned: `updateUIView`), so

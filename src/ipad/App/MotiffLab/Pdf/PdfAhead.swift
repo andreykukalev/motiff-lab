@@ -66,20 +66,26 @@ enum PdfAhead {
     /// darkness, which smoothing keeps however the picture is scaled, where a count of dark pixels loses the staff lines
     /// once they are drawn thinner than a pixel.
     static func inkRows(_ picture: CGImage) -> [CGFloat] {
+        let width = picture.width
+        guard let grey = grey(picture) else { return [] }
+        return (0..<picture.height).map { row in
+            CGFloat((0..<width).reduce(0) { $0 + 255 - Int(grey[row * width + $1]) }) / CGFloat(255 * width)
+        }
+    }
+
+    /// How light each dot of a `picture` on white is, row after row from the top.
+    static func grey(_ picture: CGImage) -> [UInt8]? {
         let width = picture.width, height = picture.height
         guard let context = CGContext(
             data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: width,
             space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.none.rawValue
-        ) else { return [] }
+        ) else { return nil }
         let all = CGRect(x: 0, y: 0, width: width, height: height)
         context.setFillColor(gray: 1, alpha: 1)
         context.fill(all)
         context.draw(picture, in: all)
-        guard let data = context.data else { return [] }
-        let pixels = data.bindMemory(to: UInt8.self, capacity: width * height)
-        return (0..<height).map { row in
-            CGFloat((0..<width).reduce(0) { $0 + 255 - Int(pixels[row * width + $1]) }) / CGFloat(255 * width)
-        }
+        guard let data = context.data else { return nil }
+        return Array(UnsafeBufferPointer(start: data.bindMemory(to: UInt8.self, capacity: width * height), count: width * height))
     }
 
     /// The top of a page's picture down to `line` (a share of its height), the page cut at `cut` above it and its own paper,

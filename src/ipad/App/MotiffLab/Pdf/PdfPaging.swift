@@ -93,17 +93,20 @@ enum PdfTurn {
 
 extension BarPdfView {
     /// The view for the screen's shape (PdfViewSettings), `beside` a panel the first of two, the pages `enlarged` from their
-    /// whole size: PDFKit's layout for it, and the page in view stays in view (E-score-11, E-pdf-7). With no document yet,
-    /// only the layout.
-    func apply(_ shown: PageViewSettings.Shown, beside: Bool = false, enlarged: CGFloat = 1) {
+    /// whole size, or beside the panel with their `white` past the room's edges: PDFKit's layout for it, and the page in view
+    /// stays in view (E-score-11, E-pdf-7). With no document yet, only the layout.
+    func apply(_ shown: PageViewSettings.Shown, beside: Bool = false, enlarged: CGFloat = 1, white: CGFloat = 0) {
         pair.stands(beside: beside)
+        // A page the musician has enlarged meanwhile stays as they hold it.
+        let refits = beside && white != self.white && !zoomed && scroll?.isZooming != true
+        self.white = white
         let whole = aheadOn != shown.ahead && ahead != nil
         let begins = shown.ahead && !aheadOn
         aheadOn = shown.ahead
         let size: PageViewSettings.Size? = shown.turning == .pages ? shown.size : nil
         let mode = PdfTurn.mode(shown)
         guard whole || size != paging || mode != displayMode || enlarged != self.enlarged else {
-            if begins { makeAhead() }
+            if refits { showView(first) } else if begins { makeAhead() }
             return
         }
         hideAhead()
@@ -143,8 +146,9 @@ extension BarPdfView {
     }
 
     /// The zoom of the chosen size for the view shown and the room now: PDFKit's own fit of the whole view for «Страница» and
-    /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`), and `enlarged` from it; 0 with no size or pages. While the pages scroll, PDFKit's own fit `enlarged`; 0
-    /// where that is the fit itself, which PDFKit keeps by itself (`autoScales`).
+    /// «Две рядом» (its layout, its margins), larger beside a panel as the page's white allows (`PdfWhites`), across the room
+    /// for «По ширине» (`PdfTurn.widthFit`), and `enlarged` from it; 0 with no size or pages. While the pages scroll, PDFKit's
+    /// own fit `enlarged`; 0 where that is the fit itself, which PDFKit keeps by itself (`autoScales`).
     var fitted: CGFloat {
         guard bounds.width > 0, bounds.height > 0 else { return 0 }
         guard paging == nil else { return chosen * enlarged }
@@ -156,7 +160,11 @@ extension BarPdfView {
     private var chosen: CGFloat {
         guard let paging, let page = pageSize else { return 0 }
         let whole = scaleFactorForSizeToFit
-        guard paging == .width else { return whole.isFinite ? max(0, whole) : 0 }
+        guard paging == .width else {
+            guard whole.isFinite, whole > 0 else { return 0 }
+            guard pair.beside, paging == .page, enlarged == 1 else { return whole }
+            return whole * PdfWhites.grown(whole: whole, page: page, room: bounds.size, margins: pageBreakMargins, white: white)
+        }
         return PdfTurn.widthFit(whole: whole, page: page, room: bounds.size, margins: pageBreakMargins)
     }
 
