@@ -142,7 +142,7 @@ public static class ProjectFile
 
     /// <summary>
     /// Where a later version's «Ноты крупнее» step stands in <see cref="Project.UnknownFields"/> as its file held it (version
-    /// 19): written back in its place, never clamped, until the player sets the step here (<see cref="LargerNotes.WithLargerNotes"/>).
+    /// 19): written back in its place, never clamped, until the piece's lines are written down here (<see cref="LargerNotes.WithoutLargerNotes"/>).
     /// </summary>
     internal const string LargerNotesPath = "workspace/largerNotes";
 

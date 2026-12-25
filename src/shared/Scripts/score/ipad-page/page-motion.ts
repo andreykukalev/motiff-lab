@@ -2,6 +2,7 @@
 // they are laid out at once in their new room, and a copy of what is in view goes over them from the size they had to the
 // size they have, then away. The pages themselves never move, so whoever measures them meanwhile finds them where they are.
 import { token } from "../../layout/tokens.js";
+import { state } from "./page-state.js";
 import { inkCopy, pageCopy } from "./page-ahead.js";
 
 /** Where a page (from 1) stood on the screen, in the view's pixels. */
@@ -21,7 +22,8 @@ let moving: { copy: HTMLElement; motion: Animation } | null = null;
 export function moveFrom(from: PageOnScreen): void {
     stopMoving();
     const now = document.querySelector(`#pages > .page[data-page="${from.page}"]`)?.getBoundingClientRect();
-    if (now === undefined || now.height <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    // «Крупно» hides the notes: nobody sees them move.
+    if (state.focus || now === undefined || now.height <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
     }
     const scale = from.height / now.height;

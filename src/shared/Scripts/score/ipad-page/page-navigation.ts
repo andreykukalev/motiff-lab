@@ -1,7 +1,7 @@
 // Finding places on the iPad's score page: the Contents drawer's Pages tab shows the pages as small pictures (`outline`),
 // and a page or a bookmark chosen there is brought into view (`showPage`, `reveal`); PDF | Notes leads between a PDF's
 // pages and the notes (0023: `firstTickOn`, `showTick`) and keeps the view's place across a new layout (#511 section 10:
-// `placeAt`, `lineAt`).
+// `placeAt`, `lineAt`, `standAt`).
 import { anchorAt, anchorOf, lineOf, systemSpans, type ViewAnchor } from "../view-anchor.js";
 import type { PageCommands, PageOutline, PagePoint } from "../page-contract.js";
 import { pictureHeight } from "../page-shape.js";
@@ -9,6 +9,7 @@ import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
 import { besideView, showPlace, showView, turningPages, zoomed } from "./page-turning.js";
 import { goThere, goTo } from "./page-top.js";
+import { layOutWithoutOver } from "./page-kept-line.js";
 import { drawn } from "./page-pictures.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
@@ -142,3 +143,22 @@ export function lineAt(place: unknown): number | null {
     return geometry && anchor ? lineOf(systemSpans(geometry.systems, geometry.bars), anchor) : null;
 }
 
+/**
+ * «По страницам»: the notes laid out again come back with the bar the view began at still at its top, a place kept by
+ * `placeAt`: on the same line where that was, else the line that holds the bar now whole, a page's first line from the page's
+ * own top; only a view taller than the room scrolls so. False where the notes have no such bar.
+ */
+export function standAt(place: unknown): boolean {
+    // The clean paper over the pages was for a line of the former ones.
+    layOutWithoutOver(0);
+    const geometry = state.geometry;
+    const anchor = anchorOf(place);
+    const bar = anchor === null ? undefined : geometry?.barAt(anchor.key);
+    if (geometry === null || anchor === null || bar === undefined) {
+        return false;
+    }
+    const lines = systemSpans(geometry.systems, geometry.bars, { first: bar.page, last: bar.page });
+    const same = lines.some((line) => line.key === anchor.key);
+    const begins = bar.top <= Math.min(...lines.map((line) => line.top));
+    return showView(bar.page, same ? (lineOf(lines, anchor) ?? 0) : begins ? 0 : lineAround(bar, bar.page).top);
+}

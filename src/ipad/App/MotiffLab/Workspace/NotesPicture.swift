@@ -33,7 +33,7 @@ enum NotesPicture {
 
     /// What else shapes the notes on the page: «Вид страницы» as this iPad keeps it, concert mode on the piece open, the Notes'
     /// instrument and key (`PieceChoice`), which the PDF's «Инструмент» and «Тональность» may change before it opens them, and this iPad's
-    /// settings and their preset (even bars, the layers, the hand, the guitar's…), which the PDF's Settings may change.
+    /// settings and their preset (the notes' names, the layers, the hand, the guitar's…), which the PDF's Settings may change.
     fileprivate struct Look: Equatable {
         let pageView: PageViewSettings
         let concert: Bool

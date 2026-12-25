@@ -1,12 +1,12 @@
 // The line the musician works on, which keeps its height on the screen as the notes get another room (page-top.ts; behavior.md,
 // «Боковая панель»; #1351): the system with the chosen place, else with the cursor, where one is in view. A page made smaller
-// begins above that height, so clean paper is held over the pages (score.css `--over-room`) until the room is another again
+// begins above that height, so clean paper is held over the pages (the margin over `#pages`) until the room is another again
 // or, on a page taller than the room, until it is turned.
 import type { ViewAnchor } from "../view-anchor.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageOnScreen } from "./page-motion.js";
 import { state } from "./page-state.js";
-import { roomInView } from "./page-layout.js";
+import { layout, roomInView } from "./page-layout.js";
 import { cursorPlace } from "./page-playheads.js";
 import { chosenPlace } from "./page-selection.js";
 import { pagesOfView, turningPages } from "./page-turning.js";
@@ -75,9 +75,14 @@ export function keptLine(top: number, height: number): KeptLine | null {
     const key = Math.min(...system.bars.map((bar) => geometry.bars[bar].tick));
     return {
         place: { key, fraction: 0 }, at: system.top - top, page: system.page,
-        foot: (Math.max(...geometry.systems.filter((other) => other.page === system.page).map((other) => other.bottom)) - box.top) / box.height,
+        foot: (Math.max(...geometry.systems.flatMap((other, index) => other.page === system.page ? [geometry.lineInkBottom(index)] : [])) - box.top) / box.height,
         down: (system.top - box.top) / box.height, high: (system.bottom - system.top) / box.height,
     };
+}
+
+/** The page with the line kept, of the view as it stands; undefined where neither the place nor the cursor is in it. */
+export function keptPage(): number | undefined {
+    return keptLine(window.scrollY, roomInView())?.page;
 }
 
 /** The systems the chosen place is on, the first first. */
@@ -106,11 +111,20 @@ export function holdOver(line: KeptLine | null): { at: number; whole: boolean } 
     return { at, whole };
 }
 
-/** The clean paper over the pages goes, before they are laid out again. True when there was any. */
-export function releaseOver(): boolean {
-    const held = over > 0;
+/** The clean paper over the pages goes, before they are laid out again. */
+export function releaseOver(): void {
     setOver(0);
-    return held;
+}
+
+/** The clean paper over the pages goes and they are laid out again, if there was any; answers where `top`, told with it, is without it. */
+export function layOutWithoutOver(top: number): number {
+    const held = over;
+    if (held === 0) {
+        return top;
+    }
+    releaseOver();
+    layout();
+    return Math.max(0, top - held);
 }
 
 /** How much clean paper is held over the pages, in pixels. */
@@ -121,5 +135,6 @@ export function heldOver(): number {
 /** Holds clean paper so high over the pages, before they are laid out again. */
 export function setOver(height: number): void {
     over = height;
-    document.body.style.setProperty("--over-room", `${height}px`);
+    // On the pages' own element: a custom property would style every sign of the piece anew.
+    document.getElementById("pages")?.style.setProperty("margin-top", `${height}px`);
 }

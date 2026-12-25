@@ -191,11 +191,8 @@ export interface Rubbed<Removed> {
 
 /** The functions of `window.motiff`, the app's PageCommand. */
 export interface PageCommands {
-    /**
-     * The pages and their timemap; `screen` when they are laid out for the screen («Ноты крупнее», the spec score-reading
-     * section 4.3): pages of the room's shape, one whole to a view, however they go by.
-     */
-    show(shown: { pages: string[]; timemap: TimemapEntry[]; screen?: boolean }): LaidOut;
+    /** The pages and their timemap. */
+    show(shown: { pages: string[]; timemap: TimemapEntry[] }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     erase(path: { points: PagePoint[] }): string[];
@@ -226,6 +223,7 @@ export interface PageCommands {
     firstTickOn(on: { page: number }): number | null;
     placeAt(line: { y: number }): ViewAnchor | null;
     lineAt(place: unknown): number | null;
+    standAt(place: unknown): boolean;
     reveal(shown: { start: number }): boolean;
     showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;

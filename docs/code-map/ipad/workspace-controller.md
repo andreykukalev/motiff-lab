@@ -56,7 +56,7 @@
   `SourcesScore`: what follows the versions drawn, Check after a version added, a version's bar heard, a marker's way
   to Sources). `BundleSchemeHandler` is Platform's.
 - `ScoreScreenViews.swift`: `ScoreController`'s `whenRendered`, `viewPlace`, `showPlace` (where the page is scrolled,
-  as a place in the notes), `arrive` and `tickInView` (resume, #327).
+  as a place in the notes), `arrive` (resume, #327).
 - `ScoreDoubts.swift` (canvas PD-18, #1133): `ScoreDoubts`, `ScoreController.doubts`: the bars a PDF's reading is unsure of and
   the pages not read at their places (`show`, from `drawChecks`), their words for VoiceOver (`words`), and the piece's PDF
   they open (`reach`, given by `PolkaPdfBeside`; `took`, a touch on the page). Its page side is `page-checks.ts`

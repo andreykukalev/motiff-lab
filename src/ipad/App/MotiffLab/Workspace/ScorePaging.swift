@@ -27,10 +27,7 @@ extension ScoreController {
         webView.scrollView.isDirectionalLockEnabled = view.turning == .pages
         if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
-        Task {
-            await sendPageViewNow()
-            await layOutAgain()
-        }
+        Task { await sendPageViewNow() }
         focusPage()
     }
 
@@ -57,7 +54,7 @@ extension ScoreController {
 
     func sendPageViewNow() async {
         guard let pageViewWanted else { return }
-        await scorePage.send(.pageView, pageViewWanted.onScreenPages(largerNotes.shown != nil).page)
+        await scorePage.send(.pageView, pageViewWanted.page)
     }
 
     /// Whether a turn from Swift (a key, a pedal, VoiceOver) turns now: in «По страницам», outside Expand, which

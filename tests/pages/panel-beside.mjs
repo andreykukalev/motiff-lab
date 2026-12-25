@@ -119,17 +119,30 @@ const line = (page, tick) => page.evaluate((tick) => {
     const bar = window.motiff.frames().find((frame) => frame.tick === tick);
     const pages = [...document.querySelectorAll("#pages > .page")].map((element) => element.getBoundingClientRect());
     const at = pages.findIndex((box) => box.left <= bar.left - scrollX + 1 && box.right >= bar.right - scrollX - 1 && box.top <= bar.staffTop - scrollY && box.bottom >= bar.staffTop - scrollY);
-    return { y: bar.staffTop - window.scrollY, whole: at >= 0 && window.motiff.frames().every((frame) => {
+    const paper = parseFloat(getComputedStyle(document.getElementById("pages")).marginTop);
+    return { y: bar.staffTop - window.scrollY, paper, whole: at >= 0 && window.motiff.frames().every((frame) => {
         const own = frame.staffTop - scrollY >= pages[at].top && frame.staffTop - scrollY < pages[at].bottom && frame.left - scrollX >= pages[at].left && frame.left - scrollX < pages[at].right;
         return !own || (frame.staffTop - scrollY >= 0 && frame.bottom - scrollY <= innerHeight);
     }) };
 }, tick);
 
-/** What went wrong with the line of a place, or of the cursor, on each system in view as the panel comes and goes. */
-async function keptFaults(page, { open, gone }, by) {
+/**
+ * What went wrong with the line of a place, or of the cursor, on each system in view as the panel comes and goes; `told`,
+ * the view told again a while "before" the room changes or "after", as the app does with a panel.
+ */
+async function keptFaults(page, { open, gone }, by, told = null) {
     const faults = [];
+    const change = async (room) => {
+        const tell = () => page.evaluate(() => window.motiff.pageView({ turning: document.body.dataset.turning, size: document.body.dataset.size }));
+        if (told === "before") await tell();
+        await resized(page, room);
+        if (told === "after") await tell();
+    };
     await resized(page, gone);
-    await page.evaluate(() => window.motiff.showPage({ page: 2, instant: true }));
+    await page.evaluate((told) => {
+        window.motiff.showPage({ page: 2, instant: true });
+        if (told !== null) window.scrollBy({ top: 150, behavior: "instant" });
+    }, told);
     await resized(page, gone);
     const ticks = await page.evaluate(() => {
         const lines = new Map();
@@ -149,11 +162,13 @@ async function keptFaults(page, { open, gone }, by) {
             window.motiff.playing({ tick, playing: false });
         }, { tick, by });
         const before = await line(page, tick);
-        await resized(page, open);
+        await change(open);
         const beside = await line(page, tick);
-        await resized(page, gone);
+        await change(gone);
         const back = await line(page, tick);
-        if (Math.abs(beside.y - before.y) > 1.5) faults.push(`the ${by}'s line at ${before.y.toFixed(1)} stands at ${beside.y.toFixed(1)} beside the panel`);
+        // A page whole in the room goes no higher than its own place.
+        const lowered = beside.whole && beside.paper === 0 && beside.y > before.y;
+        if (Math.abs(beside.y - before.y) > 1.5 && !lowered) faults.push(`the ${by}'s line at ${before.y.toFixed(1)} stands at ${beside.y.toFixed(1)} beside the panel`);
         if (Math.abs(back.y - before.y) > 1.5) faults.push(`the ${by}'s line at ${before.y.toFixed(1)} is back at ${back.y.toFixed(1)}`);
         if (open.height > open.width * 1.5 && !beside.whole) faults.push(`beside the panel the page of the ${by}'s line at ${before.y.toFixed(1)} is not whole`);
     }
@@ -184,11 +199,126 @@ async function motionFaults(page, { open, gone }) {
     await resized(page, gone);
     const still = await copy();
     await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.evaluate(() => window.motiff.focus({ open: true }));
+    await resized(page, open);
+    const large = await copy();
+    await page.evaluate(() => window.motiff.focus({ open: false }));
     return [
+        ...(large.shown ? ["the notes move over «Крупно»"] : []),
         ...(left ? ["the copy of the notes on their way stays over them"] : []),
         ...(way.shown && way.moving > way.page && way.moving <= before + 1 ? [] : [`on the way from ${before} the page is ${way.moving} high, and ${way.page} under it`]),
         ...(pressed.shown ? ["a finger on the notes finds their copy"] : []),
         ...(still.shown ? ["the notes grow with «Уменьшение движения»"] : []),
+    ];
+}
+
+/**
+ * Two pages side by side are one beside a panel (E-lines-14): the one with the place, its line at its height, whether the
+ * page hears first of its room or of the view; and both are back as they stood.
+ */
+async function pairFaults(page, { open, gone }) {
+    const faults = [];
+    const view = (size) => page.evaluate((size) => window.motiff.pageView({ turning: "pages", size }), size);
+    for (const order of ["the room", "the view"]) {
+        const change = async (room, size) => {
+            if (order === "the view") await view(size);
+            await resized(page, room);
+            if (order === "the room") await view(size);
+            await resized(page, room);
+        };
+        await resized(page, gone);
+        await view("two");
+        for (const second of [false, true]) {
+            const tick = await page.evaluate((second) => {
+                window.motiff.showPage({ page: 2, instant: true });
+                const bars = window.motiff.frames().filter((frame) => frame.left > scrollX && frame.right < scrollX + innerWidth);
+                const bar = bars.filter((frame) => (frame.left - scrollX > innerWidth / 2) === second)[4];
+                window.motiff.select({ start: bar.tick, end: bar.tick + 240, startLabel: "", endLabel: "" });
+                return bar.tick;
+            }, second);
+            const at = () => page.evaluate((tick) => {
+                const bar = window.motiff.frames().find((frame) => frame.tick === tick);
+                return { x: bar.left - scrollX, y: bar.staffTop - scrollY, seen: bar.left >= scrollX && bar.right <= scrollX + innerWidth };
+            }, tick);
+            const before = await at();
+            await change(open, "page");
+            const beside = await at();
+            await change(gone, "two");
+            const back = await at();
+            const says = `two pages, the place on the ${second ? "second" : "first"}, ${order} first`;
+            if (!beside.seen || Math.abs(beside.y - before.y) > 1.5) faults.push(`${says}: at ${JSON.stringify(before)}, beside the panel at ${JSON.stringify(beside)}`);
+            if (Math.abs(back.x - before.x) > 1.5 || Math.abs(back.y - before.y) > 1.5) faults.push(`${says}: at ${JSON.stringify(before)}, back at ${JSON.stringify(back)}`);
+        }
+    }
+    return faults;
+}
+
+/**
+ * Under clean paper over the page, a place gone to on another page, the music gone there and the next page's top half over
+ * this one stand where they do without the paper.
+ */
+async function paperFaults(page, { open, gone }) {
+    const faults = [];
+    const view = (ahead, size = "width") => page.evaluate((shown) => window.motiff.pageView({ turning: "pages", ...shown }), { ahead, size });
+    const ways = {
+        "a place gone to": (tick) => window.motiff.reveal({ start: tick }),
+        "the music": (tick) => window.motiff.playing({ tick, playing: true }),
+        "the half ahead": () => { window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }); window.motiff.turn({ by: 1 }); },
+    };
+    // A line in the middle of its page, and its last.
+    for (const [says, way, at] of Object.entries(ways).flatMap((each) => [[...each, 1], [...each, -1]])) {
+        const seen = [];
+        for (const paper of [false, true]) {
+            await resized(page, gone);
+            await view(says === "the half ahead");
+            const tick = await page.evaluate((at) => {
+                window.motiff.playheads({ selection: null, rests: true });
+                window.motiff.playing({ tick: 0, playing: false });
+                window.motiff.showPage({ page: 1, instant: true });
+                const lines = [...new Map(window.motiff.frames().map((frame) => [frame.line, frame])).values()];
+                window.motiff.select({ start: lines[1].tick, end: lines[1].tick + 240, startLabel: "", endLabel: "" });
+                return lines.filter((frame) => frame.left > lines[0].left + innerWidth / 2 && frame.left < lines[0].left + innerWidth * 1.5).at(at).tick;
+            }, at);
+            await resized(page, gone);
+            await resized(page, open);
+            // Another size and back lets the paper go.
+            if (!paper) await view(false, "page");
+            await view(says === "the half ahead");
+            const held = await page.evaluate(() => parseFloat(getComputedStyle(document.getElementById("pages")).marginTop));
+            if (paper !== held > 1) faults.push(`${says}: ${held} of paper is over the page, so nothing was checked`);
+            await page.evaluate(way, tick);
+            await page.waitForTimeout(500);
+            // The music goes on in the same bar.
+            if (says === "the music") await page.evaluate(way, tick + 60);
+            await page.waitForTimeout(500);
+            seen.push(await page.evaluate(({ tick, half }) => half ? document.querySelector("#ahead .page")?.getBoundingClientRect().top
+                : window.motiff.frames().find((frame) => frame.tick === tick).staffTop - scrollY, { tick, half: says === "the half ahead" }));
+        }
+        if (!(Math.abs(seen[0] - seen[1]) <= 1.5)) faults.push(`${says} is at ${seen[0]}, and with paper over the page at ${seen[1]}`);
+    }
+    return faults;
+}
+
+/** The clean paper over a page made smaller goes as the notes come on other lines. */
+async function otherLinesFaults(page, { open, gone }) {
+    const paper = () => page.evaluate(() => document.querySelector("#pages > .page").getBoundingClientRect().top + scrollY);
+    await resized(page, open);
+    await page.evaluate(() => window.motiff.standAt(window.motiff.placeAt({ y: scrollY })));
+    const own = await paper();
+    await resized(page, gone);
+    await page.evaluate(() => {
+        window.motiff.showPage({ page: 1, instant: true });
+        const bar = window.motiff.frames().filter((frame) => frame.bottom < innerHeight && frame.right < innerWidth).at(-1);
+        window.motiff.select({ start: bar.tick, end: bar.tick + 240, startLabel: "", endLabel: "" });
+    });
+    await resized(page, gone);
+    await resized(page, open);
+    const held = await paper();
+    await page.evaluate(() => window.motiff.standAt(window.motiff.placeAt({ y: scrollY })));
+    const after = await paper();
+    return [
+        ...(held > own + 1 ? [] : ["no paper was over the page, so nothing was checked"]),
+        ...(Math.abs(after - own) <= 1 ? [] : [`on other lines the page is ${after - own} lower`]),
     ];
 }
 
@@ -214,6 +344,16 @@ export async function besideFaults(browser, open) {
             }
             for (const by of ["place", "cursor"]) {
                 faults.push(...(side === "under" ? [] : await keptFaults(page, rooms, by)).map((fault) => `${side}, ${view.turning}: ${fault}`));
+            }
+            if (side === "portrait" && view.turning === "pages") {
+                faults.push(...(await otherLinesFaults(page, rooms)).map((fault) => `${side}: ${fault}`));
+            }
+            for (const told of side === "under" ? [] : ["before", "after"]) {
+                faults.push(...(await keptFaults(page, rooms, "place", told)).map((fault) => `${side}, ${view.turning}, the view told ${told}: ${fault}`));
+            }
+            if (side === "landscape" && view.turning === "pages") {
+                faults.push(...(await paperFaults(page, rooms)).map((fault) => `${side}: ${fault}`));
+                faults.push(...(await pairFaults(page, rooms)).map((fault) => `${side}: ${fault}`));
             }
             if (side === "under" && view.turning === "pages") {
                 faults.push(...(await heldFaults(page, rooms)).map((fault) => `${side}, ${view.turning}: ${fault}`));

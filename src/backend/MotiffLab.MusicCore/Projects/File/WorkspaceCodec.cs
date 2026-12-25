@@ -118,8 +118,8 @@ internal static class WorkspaceCodec
     }
 
     /// <summary>
-    /// "largerNotes": the «Ноты крупнее» step, 1 to 10, once the player chose one (version 19); left out at 0, the A4 layout. A
-    /// later version's value is written back as its file held it.
+    /// "largerNotes": the «Размер нот» step, 1 to 10, an earlier version's piece had (version 19), until its lines are written
+    /// down; left out at 0. A later version's value is written back as its file held it.
     /// </summary>
     private static void WriteLargerNotes(Utf8JsonWriter json, Project project)
     {

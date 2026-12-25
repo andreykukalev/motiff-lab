@@ -72,9 +72,10 @@ export function goThere(show: () => void): void {
     }
 }
 
-/** The place gone to under «Крупно» is not shown again: other pages are there. */
+/** Other pages are there: the place gone to under «Крупно» is not shown again, and there is no way back to how the former ones stood. */
 export function forgetGone(): void {
     gone = null;
+    stood = null;
 }
 
 /** «Крупно» closed: a timer forgets the place gone to under it once the room its closing gives must be there. */

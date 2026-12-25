@@ -6,13 +6,13 @@ import SwiftUI
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
-/// on here; shown only where a half page comes, answer 7 of 1.20), the bars' density and the notes' size, «Спрятать
+/// on here; shown only where a half page comes, answer 7 of 1.20), «Тактов в строке» and how even the bars are (PolkaLinesChoice), «Спрятать
 /// панели» (brief 4.2.16, without its touch of the paper), «Игра с листа», once the musician has worked somewhere in the
 /// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, the switch of the one observation at
 /// a first opening (PolkaObservationSwitch; brief 4.7.11), and «Что делает касание»
 /// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
 /// contents, the drafts, what shows in the notes, another key. «Настройки» stand last, over the piece as from the library. Every choice is its owner's: PageViewModel,
-/// the device's settings, the piece's step of «Ноты крупнее»; this only shows and asks them. As B-102 draws it: the two
+/// the piece's lines; this only shows and asks them. As B-102 draws it: the two
 /// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
 /// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
 /// «Игра с листа» B-102's own sign (the kit has none).
@@ -33,13 +33,10 @@ struct PolkaPieceMore: View {
     let touches: () -> Void
     let close: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
-    @ObservedObject private var settings = DeviceSettings.shared
     @ObservedObject private var observations = PolkaObservationSwitch.shared
-    @ObservedObject private var largerNotes: LargerNotesModel
     @ObservedObject private var trace: PolkaWorkTrace
     /// «Материалы» was touched: the piece's sources show in place of the groups.
     @State private var sources = false
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
          openSettings: (() -> Void)?, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
@@ -51,7 +48,6 @@ struct PolkaPieceMore: View {
         self.takes = takes
         self.touches = touches
         self.close = close
-        largerNotes = session.score.largerNotes
         trace = session.tools.trace
     }
 
@@ -70,7 +66,8 @@ struct PolkaPieceMore: View {
                 }
             }
         }
-        // What was worked at since the piece opened (a take, a try) is read as «Ещё» opens.
+        // What was worked at since the piece opened (a take, a try), and the lines of its notes, are read as «Ещё» opens.
+        .task { if let piece = session.score.piece { await session.score.lines.read(piece) } }
         .task { await trace.read() }
     }
 
@@ -98,23 +95,7 @@ struct PolkaPieceMore: View {
                             isOn: Binding(get: { pageViews.settings.ahead }, set: { pageViews.choose(ahead: $0) }))
                     .padding(.horizontal, PolkaSpace.sm)
             }
-            PolkaRule()
-            PolkaMoreChoice(name: text["polkaPiece.more.bars"]) {
-                PolkaSegments(name: text["polkaPiece.more.bars"], options: [
-                    PolkaOption(value: true, title: text["polkaPiece.more.even"]),
-                    PolkaOption(value: false, title: text["polkaPiece.more.dense"]),
-                ], selection: Binding(get: { settings.isOn("score.evenBars") }, set: { session.chooseEvenBars($0) }))
-            }
-            if let size = largerNotes.answer {
-                PolkaRule()
-                PolkaMoreChoice(name: text["polkaPiece.more.size"], under: typeSize.isAccessibilitySize) {
-                    PolkaTempo(value: text.percent(size.percent), caption: nil,
-                               name: text["polkaPiece.more.size"],
-                               slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
-                               faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
-                               canSlow: size.step > 0, canSpeed: size.step < size.maxStep)
-                }
-            }
+            PolkaLinesChoice(session: session, lines: session.score.lines)
         }
         item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
         item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
@@ -132,17 +113,13 @@ struct PolkaPieceMore: View {
     }
 
     /// Whether the size chosen changes what shows: only while the pages turn (the scroll lays every page at one size,
-    /// score.css) and are the A4 ones. Pages laid out for the screen show one at a time, counted from the size chosen
-    /// before (`PageViewSettings.largerPage`, E-score-30). Else the row is not shown (kit rules, «Недоступное»).
-    private var sizeApplies: Bool {
-        pageViews.settings.turning == .pages && largerNotes.shown == nil
-    }
+    /// score.css). Else the row is not shown (kit rules, «Недоступное»).
+    private var sizeApplies: Bool { pageViews.settings.turning == .pages }
 
     /// Whether «Полстраницы вперёд» changes what shows (answer 7 of 1.20): only where a half page can come in the view the
-    /// page is told (`Shown.aheadComes`, over pages laid out for the screen one page to a view); else the switch is not
-    /// shown, as «Размер» is not.
+    /// page is told (`Shown.aheadComes`); else the switch is not shown, as «Размер» is not.
     private var aheadApplies: Bool {
-        pageViews.settings.shown(landscape: landscape).onScreenPages(largerNotes.shown != nil).aheadComes
+        pageViews.settings.shown(landscape: landscape).aheadComes
     }
 
     private func item(_ title: String, sign: PolkaMoreItem.Sign, action: @escaping () -> Void) -> some View {

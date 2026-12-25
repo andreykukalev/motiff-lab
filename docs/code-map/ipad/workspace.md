@@ -26,7 +26,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `StylusMargin`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
 - Drafts ([drafts](workspace-drafts.md)): `DraftVisitPieces`, `DraftPlaceChanges`, `ScoreDraftPlaces`.
 - Paging ([paging](workspace-paging.md), [half page ahead](workspace-paging-ahead.md)): `ScorePaging`, `ScoreConcert`;
-  [larger notes](workspace-larger-notes.md): `ScoreLargerNotes`; [key](workspace-key.md): `ScoreKey`;
+  [the lines](workspace-lines.md): `PieceLinesModel`, `MovedPages`; [key](workspace-key.md): `ScoreKey`;
   [fingering](workspace-fingering.md): `ScoreFingering`, `FingerChanges`. The guitar's view is gone ([guitar](workspace-guitar.md): its
   data only).
 

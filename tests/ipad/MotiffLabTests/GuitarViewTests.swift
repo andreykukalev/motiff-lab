@@ -83,7 +83,7 @@ final class GuitarViewTests: XCTestCase {
 
     /// The legend's room under the first page's title, only for a version with chords.
     func testTheGuitarsOptionsLeaveRoomForTheLegend() throws {
-        let a4 = Engraver.a4(evenBars: false)
+        let a4 = Engraver.a4(evenness: 0)
         XCTAssertEqual(Engraver.guitar(a4, legend: false), a4)
         let roomy = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.guitar(a4, legend: true).utf8)) as? [String: Any])
         XCTAssertEqual((roomy["bottomMarginHeader"] as? NSNumber)?.intValue, Engraver.legendRoom)

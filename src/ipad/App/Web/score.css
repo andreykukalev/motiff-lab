@@ -30,8 +30,6 @@ body {
 }
 #pages {
   display: grid;
-  /* The clean paper over the pages while a line keeps its height beside a panel (page-kept-line.ts). */
-  margin-top: var(--over-room, 0);
   grid-template-columns: repeat(2, auto);
   justify-content: center;
   gap: var(--page-gap);
@@ -67,13 +65,6 @@ body[data-turning="pages"][data-size="two"] #pages {
   --page-w: min(calc((100vw - var(--polka-space-lg) * 3) / 2), calc(var(--room-h) * var(--page-ratio)));
   --turn-gap: calc((100vw - var(--page-w) * 2) / 3);
   --turn-side: var(--turn-gap);
-}
-body[data-screen]:not([data-turning="pages"]) #pages {
-  grid-template-columns: auto;
-  --page-w: min(calc(100vw - var(--polka-space-lg) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
-}
-@media (orientation: portrait) {
-  body[data-screen]:not([data-turning="pages"]) #pages { --page-w: calc(100vw - var(--polka-space-lg) * 2); }
 }
 .page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-page); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }

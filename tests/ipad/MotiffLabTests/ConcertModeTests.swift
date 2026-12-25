@@ -88,14 +88,4 @@ final class ConcertModeTests: XCTestCase {
         score.showConcert(false)
         XCTAssertEqual(view.keyCommands?.count ?? 0, own, "off: Esc and Cmd+. are not the notes' keys")
     }
-
-    /// E-concert-5, decision 29: a safe area measured with the status bar hidden (a restart straight into concert mode) is
-    /// never kept, so «Ноты крупнее» keeps the page of «Пюпитр».
-    func testNoSafeAreaIsKeptWhileTheStatusBarIsHidden() {
-        let screen = CGSize(width: 834, height: 1194)
-        XCTAssertNil(ScreenPage.kept(nil, window: screen, screen: screen, landscape: false, insets: 20, statusBarHidden: true))
-        XCTAssertEqual(ScreenPage.kept(nil, window: screen, screen: screen, landscape: false, insets: 44), 44)
-        XCTAssertEqual(ScreenPage.kept(44, window: screen, screen: screen, landscape: false, insets: 20, statusBarHidden: true), 44,
-                       "the one kept stays")
-    }
 }
