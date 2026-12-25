@@ -452,13 +452,14 @@ export function rubbedMarks(rubbing: Rubbing, marks: readonly PencilMark[]): Pen
 /**
  * The eraser moved on to `points` (content pixels) from where it was: what it has cut now. A mark it cuts is replaced by
  * what is left of it, each piece in the mark's tool, ink and size; a piece cut again is replaced in turn, and only a saved
- * mark goes to `removed`; without `part` a mark it meets goes whole. `cut` says whether this move took anything.
+ * mark goes to `removed`; without `part` a mark it meets goes whole. `place` says where a mark is shown;
+ * what is left of it is kept there, against the bars `framesAt` its start. `cut` says whether this move took anything.
  */
 export function rubAlong(
     rubbing: Rubbing,
     marks: readonly PencilMark[],
     points: ReadonlyArray<{ x: number; y: number }>,
-    layout: { part: boolean; frames: readonly BarFrame[]; byTick: ReadonlyMap<number, BarFrame>; reach: number; newId: () => string },
+    layout: { part: boolean; framesAt: (start: { x: number; y: number }) => readonly BarFrame[]; place: (mark: PencilMark) => ReturnType<typeof placeMark>; reach: number; newId: () => string },
 ): { rubbing: Rubbing; cut: boolean } {
     if (points.length === 0) {
         return { rubbing, cut: false };
@@ -469,7 +470,7 @@ export function rubAlong(
     let pieces = [...rubbing.pieces];
     let cut = false;
     for (const mark of rubbedMarks(rubbing, marks)) {
-        const place = placeMark(mark, layout.byTick);
+        const place = layout.place(mark);
         const left = place === null ? null : eraseAlong(place.points, place.radius, path, layout.reach);
         if (left === null) {
             continue;
@@ -481,7 +482,7 @@ export function rubAlong(
             removed.push(mark);
         }
         const runs = layout.part ? left : [];
-        pieces.push(...runs.flatMap((run) => anchorMark(layout.frames, run, { ...mark, id: layout.newId() }) ?? []));
+        pieces.push(...runs.flatMap((run) => anchorMark(layout.framesAt(run[0]), run, { ...mark, id: layout.newId() }) ?? []));
     }
     return { rubbing: { removed, pieces, last: { x: last.x, y: last.y } }, cut };
 }
