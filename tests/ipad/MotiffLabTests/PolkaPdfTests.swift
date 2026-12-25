@@ -299,37 +299,6 @@ final class PolkaPdfTests: XCTestCase {
         XCTAssertFalse(view.pair.turned)
     }
 
-    /// PD-13: over a panel from the bottom the page keeps its size and is scrolled; a turn brings the next page at its top.
-    func testOverAPanelThePageKeepsItsSizeAndIsScrolled() async throws {
-        // Held to the end: the view tells its rest to the controller, which it does not keep.
-        let pdf = PdfController()
-        let (view, window, rests) = try await laidOut(pdf, landscape: false, at: 1)
-        defer {
-            window.isHidden = true
-            withExtendedLifetime(pdf) {}
-        }
-        let size = view.scaleFactor, scroll = try XCTUnwrap(view.scroll), panel: CGFloat = 482
-        view.room.below = panel
-        view.frame.size.height -= panel
-        view.layoutIfNeeded()
-        try await until("\(view.scaleFactor) over the panel, \(size) in the whole room, \(view.scaleFactorForSizeToFit) in the rest") { abs(view.scaleFactor - size) < 0.01 }
-        XCTAssertGreaterThan(scroll.contentSize.height, view.bounds.height + panel / 2, "the page's foot is scrolled to")
-        XCTAssertFalse(view.zoomed)
-        let before = rests()
-        view.turn(1)
-        XCTAssertEqual(view.first, 1, "a pedal scrolls to the page's foot first")
-        view.turn(1, whole: true)
-        view.layoutIfNeeded()
-        try await until("the pages at rest") { rests() > before }
-        XCTAssertEqual(view.first, 2, "an arrow brings the page it names at once")
-        let second = try XCTUnwrap(view.document?.page(at: 1))
-        XCTAssertEqual(scroll.contentOffset.y, view.restOffset(second, at: 0, in: scroll), accuracy: 0.5)
-        view.room.below = 0
-        view.frame = window.bounds
-        view.layoutIfNeeded()
-        try await until("\(view.scaleFactor) as the panel closed, \(size) before") { abs(view.scaleFactor - size) < 0.01 }
-    }
-
     /// Three pages shown as the PDF's screen shows them, at rest on `page`, and how many times they have come to rest.
     private func laidOut(_ pdf: PdfController, landscape: Bool, at page: Int) async throws -> (BarPdfView, UIWindow, () -> Int) {
         var rests = 0

@@ -43,19 +43,21 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// A panel's header in a third of the screen: whatever the panel, its title and «Выше или ниже» whole in one bar (the
-    /// run of 1.26 had «Инструме…»); with a larger text the button goes under the title, never past the panel.
-    func testAPanelsHeaderInAThirdOfTheScreenCutsNoWord() {
+    /// A panel's bar whole in one line, no word of it cut: with the × at the side of the notes, 320 wide (NE-02), and with
+    /// the way back in a window, a third of the screen the narrowest (NE-24; the run of 1.26 had «Инструме…»); with a larger
+    /// text it never goes past the panel.
+    func testAPanelsBarCutsNoWord() {
         for text in [ru, UIText.of("en")] {
+            let close = PolkaAction(title: text["polkaPiece.closePanel"]) {}, back = PolkaAction(title: text["polkaPiece.materials.toNotes"]) {}
             for key in ["polkaPiece.tools", "polkaPiece.reading", "polkaPiece.chords", "polkaPiece.takes", "polkaPiece.assistant"] {
-                let higher = text["polkaPiece.higherLower"]
-                let header = PolkaPanelHeader(title: text[key], titleSpoken: nil, icon: .tools, brassIcon: false,
-                                              close: PolkaAction(title: text["polkaPiece.closePanel"]) {}) { narrow in
-                    Button(narrow ? higher.polkaInTwo : higher) {}.buttonStyle(.polka(.normal, place: .panel))
-                }
-                XCTAssertEqual(OfferedSize.of(header, width: third).height, PolkaSize.panelHeader, accuracy: 1, text[key])
+                let beside = PolkaPanelHeader(title: text[key], icon: .tools, close: close)
+                let window = PolkaWindowHeader(title: text[key], back: back)
+                XCTAssertEqual(OfferedSize.of(beside, width: PolkaSize.panelWidthNarrow).height, PolkaSize.panelHeader, accuracy: 1, text[key])
+                XCTAssertEqual(OfferedSize.of(window, width: third).height, PolkaSize.topbar, accuracy: 1, text[key])
                 for size in sizes {
-                    XCTAssertLessThanOrEqual(OfferedSize.of(header, width: third, at: size).width, third + 1, "\(text[key]) at \(size)")
+                    XCTAssertLessThanOrEqual(OfferedSize.of(beside, width: PolkaSize.panelWidthNarrow, at: size).width,
+                                             PolkaSize.panelWidthNarrow + 1, "\(text[key]) at \(size)")
+                    XCTAssertLessThanOrEqual(OfferedSize.of(window, width: third, at: size).width, third + 1, "\(text[key]) at \(size)")
                 }
             }
         }
@@ -72,7 +74,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     }
 
     func testWordsPartOnTwoLinesAtTheSpaceNearestTheirMiddle() {
-        XCTAssertEqual("Выше или ниже".polkaInTwo, "Выше или\nниже")
+        XCTAssertEqual("Аккорды по кругу".polkaInTwo, "Аккорды\nпо кругу")
         XCTAssertEqual("Записи себя".polkaInTwo, "Записи\nсебя")
         XCTAssertEqual("Инструменты".polkaInTwo, "Инструменты")
     }
@@ -104,7 +106,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// accessibility size, and the row is as high as its words however low the panel is.
     func testTheHeadersWordsStopGrowingAtTheFirstAccessibilitySize() {
         let close = PolkaAction(title: "") {}
-        let header = PolkaPanelHeader(title: ru["polkaPiece.tools"], titleSpoken: nil, icon: nil, brassIcon: false, close: close) { _ in EmptyView() }
+        let header = PolkaPanelHeader(title: ru["polkaPiece.tools"], titleSpoken: nil, icon: nil, close: close)
         let row = PolkaPanelPlaceRow(place: PolkaPanelPlace(name: "Фраза 1", handwritten: true, bars: "0.3–4.2"))
         let bar = PolkaPieceTopBar(title: "К Элизе", back: close) { EmptyView() }
         func same(_ view: some View, _ what: String) {

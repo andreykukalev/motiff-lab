@@ -22,69 +22,38 @@ struct PolkaPanelPlace: Equatable {
     }
 }
 
-/// A panel (kit rules, «Компоненты и состояния» and «Области»): `ground` under a `paper` header 60 high with its title in
-/// `title-panel`, the icon of what it holds as an outline (21.12: no black tile behind it; canvas B-147, B-148) and a
-/// close button of 44, a row of 44 under it (the place's, or the panel's own), the content and the buttons at its foot. The
-/// assistant's icon alone stands on a brass disc (`brassIcon`; canvas B-24). In landscape it stands on the right, 376 wide, its left edge a `control-border` line; in portrait
-/// it rises from the bottom and its top edge has the line, with «Выше или ниже» in the header's `accessory` (P-02).
+/// A panel (kit rules, «Компоненты и состояния» and «Боковая панель и страница»): `ground` under its header (PolkaPanelHeader,
+/// or a window's PolkaWindowHeader), a row of 44 under it (the place's, or the panel's own), the content and the buttons at its
+/// foot. At the side its left edge is a `control-border` line (`edged`); narrower than the kit's 376 (`narrow`: 320, or a
+/// window) its content stands closer to its sides (canvas NE-02, NE-24).
 /// Its width and height are the screen's to set; one panel at a time is the screen's rule too.
-struct PolkaPanel<Row: View, Content: View, Accessory: View, Footer: View>: View {
-    let title: String
-    /// The title as VoiceOver says it where it writes bars in numerals; nil: the title.
-    let titleSpoken: String?
-    let icon: PolkaIconName?
-    let brassIcon: Bool
+struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
+    /// What VoiceOver calls the panel: its title.
+    let name: String
     let row: Row
-    /// The side the panel meets the notes on: `.leading` on the right of the screen, `.top` from the bottom.
-    let edge: Edge
-    let close: PolkaAction
-    /// What the header has before the close button; `narrow`, with its words on two lines (PolkaPanelHeader).
-    let accessory: (_ narrow: Bool) -> Accessory
-    let content: Content
-    let footer: Footer
-
-    init(title: String, titleSpoken: String? = nil, icon: PolkaIconName? = nil, brassIcon: Bool = false, row: Row, edge: Edge = .leading, close: PolkaAction,
-         @ViewBuilder accessory: @escaping (_ narrow: Bool) -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
-        self.title = title
-        self.titleSpoken = titleSpoken
-        self.icon = icon
-        self.brassIcon = brassIcon
-        self.row = row
-        self.edge = edge
-        self.close = close
-        self.accessory = accessory
-        self.content = content()
-        self.footer = footer()
-    }
+    var narrow = false
+    var edged = true
+    @ViewBuilder let header: Header
+    @ViewBuilder let content: Content
+    @ViewBuilder let footer: Footer
 
     var body: some View {
         VStack(spacing: 0) {
-            PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, close: close, accessory: accessory)
+            header
             row
             ScrollView {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(PolkaSpace.xl)
+                    .padding(narrow ? PolkaSpace.lg : PolkaSpace.xl)
             }
             footer
         }
         .background(PolkaColor.ground)
-        .overlay(alignment: edge == .top ? .top : .leading) {
-            Rectangle().fill(PolkaColor.controlBorder)
-                .frame(width: edge == .top ? nil : PolkaMeasure.controlBorderWidth,
-                       height: edge == .top ? PolkaMeasure.controlBorderWidth : nil)
+        .overlay(alignment: .leading) {
+            if edged { Rectangle().fill(PolkaColor.controlBorder).frame(width: PolkaMeasure.controlBorderWidth) }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel(titleSpoken ?? title)
-    }
-}
-
-extension PolkaPanel where Row == PolkaPanelPlaceRow? {
-    /// A panel about a `place`, in its row under the header; nil for a panel about none, which has no row.
-    init(title: String, titleSpoken: String? = nil, icon: PolkaIconName? = nil, place: PolkaPanelPlace? = nil, edge: Edge = .leading, close: PolkaAction,
-         @ViewBuilder accessory: @escaping (_ narrow: Bool) -> Accessory, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
-        self.init(title: title, titleSpoken: titleSpoken, icon: icon, row: place.map { PolkaPanelPlaceRow(place: $0) }, edge: edge, close: close,
-                  accessory: accessory, content: content, footer: footer)
+        .accessibilityLabel(name)
     }
 }
 

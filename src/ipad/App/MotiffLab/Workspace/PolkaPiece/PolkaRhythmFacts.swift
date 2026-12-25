@@ -17,6 +17,8 @@ struct PolkaRhythmFacts: View {
     /// The beat the piece's pickup starts on, for the bars a figure goes by (`barsList`); nil with no pickup.
     let pickupBeat: BarBeat?
     let text: UIText
+    /// From a window back to the notes, where what was touched shows.
+    @Environment(\.polkaPanelLeave) private var leave
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
@@ -82,7 +84,10 @@ struct PolkaRhythmFacts: View {
         let sounding = alone.sounding == span.onset
         let hear = text[sounding ? "polkaPiece.rhythm.stop" : "polkaPiece.rhythm.hearIt"]
         return HStack(spacing: PolkaSpace.xs) {
-            Button { findings.showInNotes(span.onset) } label: {
+            Button {
+                findings.showInNotes(span.onset)
+                leave?.perform()
+            } label: {
                 label()
                     .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
                     .padding(PolkaSpace.sm)

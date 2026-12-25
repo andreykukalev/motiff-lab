@@ -38,7 +38,6 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
                 XCTAssertFalse(panel.switches["Метроном"].exists, "no metronome in the place's panel")
                 XCTAssertTrue(panel.switches["Отсчёт"].exists, "the count is there")
                 walk.shot("middle-3-panel")
-                if !look.wide { try WorkedPiece.wholeAboveThePanel(bar: 4, walk) }
             }
             try walk.press(walk.button("Снять место"), "the place's cross")
             try walk.until("no place") { $0.span("sel") == nil }

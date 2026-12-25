@@ -82,17 +82,12 @@ enum PdfTurn {
     /// that limits it, the page and that much round it fill the room; across, the page with as much round it fills the
     /// room's width. 0 where nothing is laid out.
     static func widthFit(whole: CGFloat, page: CGSize, room: CGSize, margins: UIEdgeInsets) -> CGFloat {
-        fit(whole: whole, page: page, room: room, margins: margins, into: CGSize(width: room.width, height: .infinity))
-    }
-
-    /// The zoom at which a page shows whole in `other` than the `room` it was fitted to, with as much round it (`widthFit`).
-    static func fit(whole: CGFloat, page: CGSize, room: CGSize, margins: UIEdgeInsets, into other: CGSize) -> CGFloat {
         guard whole > 0, page.width > 0, room.width > 0 else { return 0 }
         let across = margins.left + margins.right
         let high = margins.top + margins.bottom
         let times = [(room.width / whole - page.width, across), (room.height / whole - page.height, high)]
             .compactMap { (extra, margin) -> CGFloat? in margin > 0 ? max(0, extra / margin) : nil }.min() ?? 0
-        return min(other.width / (page.width + times * across), other.height / (page.height + times * high))
+        return room.width / (page.width + times * across)
     }
 }
 
@@ -143,14 +138,12 @@ extension BarPdfView {
     func fit() {
         let scale = fitted
         guard scale > 0 else { return }
-        if paging == .page, let page = pageSize { room.keep(chosen, page: page, in: bounds.size) }
         autoScales = false
         scaleFactor = scale
     }
 
     /// The zoom of the chosen size for the view shown and the room now: PDFKit's own fit of the whole view for «Страница» and
-    /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`), as in the whole room over a
-    /// panel (`room`), and `enlarged` from it; 0 with no size or pages. While the pages scroll, PDFKit's own fit `enlarged`; 0
+    /// «Две рядом» (its layout, its margins), across the room for «По ширине» (`PdfTurn.widthFit`), and `enlarged` from it; 0 with no size or pages. While the pages scroll, PDFKit's own fit `enlarged`; 0
     /// where that is the fit itself, which PDFKit keeps by itself (`autoScales`).
     var fitted: CGFloat {
         guard bounds.width > 0, bounds.height > 0 else { return 0 }
@@ -163,11 +156,7 @@ extension BarPdfView {
     private var chosen: CGFloat {
         guard let paging, let page = pageSize else { return 0 }
         let whole = scaleFactorForSizeToFit
-        guard paging == .width || room.below > 0 else { return whole.isFinite ? max(0, whole) : 0 }
-        if paging != .width {
-            let all = CGSize(width: bounds.width, height: bounds.height + room.below)
-            return room.kept(page: page, in: all) ?? PdfTurn.fit(whole: whole, page: page, room: bounds.size, margins: pageBreakMargins, into: all)
-        }
+        guard paging == .width else { return whole.isFinite ? max(0, whole) : 0 }
         return PdfTurn.widthFit(whole: whole, page: page, room: bounds.size, margins: pageBreakMargins)
     }
 

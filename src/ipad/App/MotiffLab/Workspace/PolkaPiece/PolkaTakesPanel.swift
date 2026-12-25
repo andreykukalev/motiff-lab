@@ -17,18 +17,15 @@ struct PolkaTakesPanel: View {
     @ObservedObject var takes: PolkaTakes
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     @Environment(\.openURL) private var openURL
     @State private var keptShown = false
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         takes = session.tools.takes
         self.layout = layout
         self.close = close
-        self.resize = resize
     }
 
     private var text: UIText { session.text }
@@ -68,7 +65,7 @@ struct PolkaTakesPanel: View {
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.takes"], icon: .mic,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 if PolkaTakes.saysNoPlace(chosen: selection.selection, recording: takes.recording, keepsTakes: waits == nil) {
                     PolkaNoPlaceLine(session: session)

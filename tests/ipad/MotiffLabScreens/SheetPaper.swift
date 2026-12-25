@@ -23,23 +23,6 @@ struct SheetPaper {
         return point(notes.minX + x, notes.midY)
     }
 
-    /// The middle of the gap under one of `bars`, down to the next system, the first of them in view over an open panel:
-    /// paper only in portrait, where the gap is wide enough.
-    func gap(under bars: [Int]) throws -> XCUICoordinate {
-        let notes = try walk.settled(walk.element(id: "ml-notes"), "the notes").frame
-        for number in bars where walk.element("такт \(number)").exists {
-            let bar = walk.element("такт \(number)").frame
-            for next in number + 1...number + 8 where walk.element("такт \(next)").exists {
-                let below = walk.element("такт \(next)").frame
-                guard below.minY > bar.maxY else { continue }
-                let middle = CGPoint(x: bar.midX, y: (bar.maxY + below.minY) / 2)
-                if notes.contains(middle) { return point(middle.x, middle.y) }
-                break
-            }
-        }
-        throw walk.miss("a gap between two systems under one of the bars \(bars)")
-    }
-
     /// The panels put away by a touch of `paper`, the margin when none is named.
     func hide(_ paper: XCUICoordinate? = nil) throws {
         (paper ?? left()).tap()

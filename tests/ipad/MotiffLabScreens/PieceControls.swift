@@ -76,12 +76,10 @@ struct PieceControls {
         try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
     }
 
-    /// The chosen phrase named by «Назвать» of the place's panel, which goes as the name is asked. A panel from the bottom
-    /// of half the screen shows «Назвать» only once it is scrolled; the popover of a wide screen holds it whole.
+    /// The chosen phrase named by «Назвать» of the place's panel, which goes as the name is asked.
     func name(_ name: String) throws {
         try walk.press(walk.element(id: "ml-place"), "the place in the middle of the shelf")
         let naming = try walk.need(walk.element(id: "ml-place-panel").buttons["Назвать"], "«Назвать» in the place's panel")
-        if walk.element(id: "ml-panel").exists { try WorkedPiece.show(naming, walk) }
         try walk.press(naming, "«Назвать» of the place's panel")
         let field = walk.app.textFields["Имя"]
         try walk.press(field, "the name's field")

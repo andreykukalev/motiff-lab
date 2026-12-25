@@ -115,7 +115,9 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
     assert.match(swift, /static let placeSwatch = CGSize\(width: 12, height: 20\)/);
     assert.match(swift, /static let guessDash: \[CGFloat\] = \[8, 5\]\n {4}static let guessDashCap: CGLineCap = \.butt/);
     assert.match(swift, /static let shelfPortrait: CGFloat = 152\n/);
-    assert.match(swift, /static let panelPortrait: CGFloat = 482\n/);
+    assert.match(swift, /static let panelWidthNarrow: CGFloat = 320\n/);
+    assert.match(swift, /static let notesWidthMin = PolkaMillimetres\(90\)\n/, "a length of the glass, not of points");
+    assert.doesNotMatch(css, /notes-width-min/);
     assert.match(swift, /static let screenPortrait = CGSize\(width: 834, height: 1194\)/);
     assert.match(css, /--polka-size-guess-dash: 8px 5px;\n {2}--polka-size-guess-dash-cap: butt;/);
     assert.match(css, /--polka-size-place-swatch-width: 12px;\n {2}--polka-size-place-swatch-height: 20px;/);

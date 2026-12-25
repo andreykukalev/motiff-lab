@@ -1,38 +1,32 @@
 import SwiftUI
 
-/// A panel's header (PolkaPanel; kit rules, «Компоненты и состояния»): on `paper`, 60 high, the icon, the title in
-/// `title-panel`, the `accessory` («Выше или ниже» in portrait) and a close button of 44. No word of it is cut and no
-/// target is made smaller where the panel is narrow, as in a third of the screen, or its text large (E-shelf26-11): first
-/// the accessory's words go on two lines and the parts stand closer, then the title's, then the accessory goes under the
-/// title; a word still wider than the panel is as large as fits. Its words grow to the first accessibility size, as the
-/// shelf's (PolkaShelfMiddle): larger, they would leave the panel no room for what it holds (E-shelf26-12).
-struct PolkaPanelHeader<Accessory: View>: View {
+/// A panel's header (PolkaPanel; kit rules, «Компоненты и состояния»): on `paper`, 60 high, the icon of what it holds as an
+/// outline (21.12: no black tile behind it; canvas B-147, B-148), the assistant's alone on a brass disc (`brassIcon`; B-24),
+/// the title in `title-panel` and a close button of 44. No word of it is cut and no
+/// target is made smaller where the panel is narrow or its text large (E-shelf26-11): first the parts stand closer, then
+/// the title goes on two lines; a word still wider than the panel is as large as fits. Its words grow to the first
+/// accessibility size, as the shelf's (PolkaShelfMiddle): larger, they would leave the panel no room for what it holds
+/// (E-shelf26-12).
+struct PolkaPanelHeader: View {
     let title: String
     /// The title as VoiceOver says it where it writes bars in numerals; nil: the title.
-    let titleSpoken: String?
+    var titleSpoken: String?
     let icon: PolkaIconName?
-    let brassIcon: Bool
+    var brassIcon = false
     let close: PolkaAction
-    let accessory: (_ narrow: Bool) -> Accessory
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            bar(title, spacing: PolkaSpace.md) { accessory(false) }
-            bar(title, spacing: PolkaSpace.sm) { accessory(true) }
-            bar(title.polkaInTwo, spacing: PolkaSpace.sm) { accessory(true) }
-            VStack(alignment: .leading, spacing: 0) {
-                bar(title.polkaInTwo, spacing: PolkaSpace.sm) { EmptyView() }
-                accessory(false)
-                    .padding(.leading, PolkaSpace.lg)
-                    .padding(.bottom, PolkaSpace.sm)
-            }
+            bar(title, spacing: PolkaSpace.md)
+            bar(title, spacing: PolkaSpace.sm)
+            bar(title.polkaInTwo, spacing: PolkaSpace.sm)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
     }
 
-    private func bar<Part: View>(_ title: String, spacing: CGFloat, @ViewBuilder accessory: () -> Part) -> some View {
+    private func bar(_ title: String, spacing: CGFloat) -> some View {
         HStack(spacing: spacing) {
             if let icon {
                 PolkaIcon(icon, size: brassIcon ? PolkaMeasure.iconMedium : PolkaMeasure.iconLarge)
@@ -40,13 +34,8 @@ struct PolkaPanelHeader<Accessory: View>: View {
                     .foregroundStyle(brassIcon ? PolkaColor.onBrass : PolkaColor.ink)
                     .background(brassIcon ? PolkaColor.brass : Color.clear, in: Circle())
             }
-            Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink)
-                .lineLimit(title.contains("\n") ? 2 : 1)
-                .minimumScaleFactor(PolkaBar.leastScale)
+            PolkaBarTitle(title: title, spoken: titleSpoken ?? self.title, style: PolkaType.titlePanel)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityLabel(titleSpoken ?? self.title)
-                .accessibilityAddTraits(.isHeader)
-            accessory()
             Button(action: close.perform) {
                 PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             }
@@ -56,6 +45,63 @@ struct PolkaPanelHeader<Accessory: View>: View {
         .padding(.leading, PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.sm)
         .frame(minHeight: PolkaSize.panelHeader)
+    }
+}
+
+/// The bar of a panel that is a window over the whole width (canvas NE-24), in the top bar's place and as high: the way back
+/// by its word («К нотам») at its left, and the title in the middle of the rest. Its words keep whole as a panel's
+/// header's do.
+struct PolkaWindowHeader: View {
+    let title: String
+    var titleSpoken: String?
+    let back: PolkaAction
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            bar(title)
+            bar(title.polkaInTwo)
+        }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .foregroundStyle(PolkaColor.ink)
+        .background(PolkaColor.paper)
+        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
+    }
+
+    private func bar(_ title: String) -> some View {
+        HStack(spacing: PolkaSpace.sm) {
+            Button(action: back.perform) {
+                HStack(spacing: PolkaSpace.xxs) {
+                    PolkaIcon(.left, size: PolkaMeasure.iconLarge).accessibilityHidden(true)
+                    Text(back.title).polkaText(PolkaType.label).lineLimit(1)
+                }
+                .padding(.trailing, PolkaSpace.sm)
+                .frame(minHeight: PolkaSize.touchMin)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+            .fixedSize()
+            .accessibilityIdentifier("ml-panel-back")
+            PolkaBarTitle(title: title, spoken: titleSpoken ?? self.title, style: PolkaType.titlePage)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.leading, PolkaSpace.sm)
+        .padding(.trailing, PolkaSpace.md)
+        .frame(minHeight: PolkaSize.topbar)
+    }
+}
+
+/// The title in a panel's bar: whole on its line or two, as large as fits, a heading for VoiceOver.
+private struct PolkaBarTitle: View {
+    let title: String
+    let spoken: String
+    let style: PolkaTextStyle
+
+    var body: some View {
+        Text(title).polkaText(style).foregroundStyle(PolkaColor.ink)
+            .lineLimit(title.contains("\n") ? 2 : 1)
+            .minimumScaleFactor(PolkaBar.leastScale)
+            .accessibilityLabel(spoken)
+            .accessibilityAddTraits(.isHeader)
     }
 }
 

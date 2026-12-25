@@ -102,7 +102,6 @@ struct PolkaRecordingSoundPanelHost: View {
     @ObservedObject var session: PolkaRecordingSession
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
 
     var body: some View {
         let text = session.text
@@ -111,7 +110,7 @@ struct PolkaRecordingSoundPanelHost: View {
                             handwritten: false, bars: "")
         }
         PolkaPiecePanelHost(layout: layout, title: text["polkaRecording.sound"], icon: .wave, place: place, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             PolkaRecordingSoundPanel(session: session)
         } footer: {
             Button {
