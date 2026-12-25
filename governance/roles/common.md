@@ -128,7 +128,7 @@ Andrei, 2026-11-26).
     helpers (`tests/ipad/MotiffLabScreens/Walk.swift`), once, and never again only to see a fixed step pass.
   - **The speed test** (`docs/performance.md`) runs only on the candidate, on Andrei's Mac, not with the walk of a pull
     request.
-  - **The screenshots** (Screenshots: about an hour, the only Mac takes no other run meanwhile) run once per
+  - **The screenshots** (up to two hours of the only Mac, in parts that let pull requests in between) run once per
     candidate, after a green walk, for the UX designer and the tester. A red step does not start them again: the
     pictures already taken are kept in the artifact and used.
   - A run is never repeated in the hope that a step passes; a step that fails by chance is a defect of the test and is

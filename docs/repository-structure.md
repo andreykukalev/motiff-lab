@@ -97,13 +97,14 @@ there, except in a task whose `allowed_paths` name `archive/`. Bringing a part b
   This is the fast run (Andrei, 2026-12-23): the core is built for the simulator alone, and eight slow test suites run
   only when the change touches their area (`tools/ipad/slow-suites.mjs`). On `develop` after a merge that touches those
   inputs the same fast run tests the merged code; merges that come while one runs are tested together in the next one.
-  A full run (every version tag, by hand, nightly) has every test, the check of the core's C functions and the build for
-  a real iPad. The walk
-  of the screens' journeys (`tests/ipad/MotiffLabScreens`, asserting, one appearance, a few minutes) runs on tags,
-  nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked (every appearance, about half
-  an hour, during which the Mac takes no other run and pull requests queue behind it). Either fails its run when the
-  walk fails. A scheduled job starts the walk and the switch test on `develop` each night it changed; a schedule runs
-  the default branch's copy of the workflow, so it works once the workflow is released to `main`.
+  A full run (every version tag, by hand, nightly) has every test, the check of the core's C functions and the build
+  for a real iPad. The walk of the screens' journeys (`tests/ipad/MotiffLabScreens`, asserting, one appearance, about
+  an hour) runs on tags, nightly and with Walk ticked; the pictures for the mockups only with Screenshots ticked
+  (every appearance, up to two hours). Either fails its run when the walk fails. The walk, the pictures and the speed
+  test are cut into parts of about a quarter of an hour (`tools/ipad/parts.mjs`), one job after another, so pull
+  requests that wait for the Mac can go in between. A scheduled job starts the walk and the switch test on `develop` each
+  night it changed; a schedule runs the default branch's copy of the workflow, so it works once the workflow is
+  released to `main`.
 - music-core's framework is cached by the hash of its sources, one cache for the fast run and one for the full run. The
   `iPad` run on `develop` after a change saves it, so pull requests to `develop` take it from the cache. The Swift
   packages (448 MB) are not downloaded on Andrei's Mac: a clean copy stays in the runner's own tools folder
