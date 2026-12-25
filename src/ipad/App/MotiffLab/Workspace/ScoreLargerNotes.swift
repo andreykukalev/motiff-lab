@@ -18,7 +18,7 @@ final class LargerNotesModel: ObservableObject {
     /// laid out for the screen: the menu dims the sizes by it and the page is told one page to a view by it (E-score-19).
     @Published private(set) var shown: String?
     /// Which layout is shown, for the pages in view (`PagesInView.layout`): 0 for the A4 pages, else a number of its own
-    /// for each layout for the screen shown, so the strip says «крупно» and the Contents' pages follow a new layout.
+    /// for each layout for the screen shown, so the Contents' pages follow a new layout.
     private(set) var layout = 0
     /// Where the pages land once a new layout shows, kept from the page in view as the layout changed (E-score-17).
     var landing: Double?

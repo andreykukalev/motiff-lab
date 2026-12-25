@@ -23,7 +23,8 @@ final class PolkaNotesSizeUITests: XCTestCase {
                 try step(walk, by: -1, times: 5, to: "100 %")
                 try walk.see("the first bar as it was", timeout: 10) { abs(walk.element("такт 1").frame.height - first.height) < 2 }
                 try step(walk, by: -1, times: 2, to: "80 %")
-                try walk.see("the first bar smaller at 80 %", timeout: 10) { walk.element("такт 1").frame.height < first.height * 0.9 }
+                // Its width: the bar's height is over both staves, which Verovio may spread on the page.
+                try walk.see("the first bar narrower at 80 %", timeout: 10) { walk.element("такт 1").frame.width < first.width * 0.9 }
                 walk.shot("notes-size-\(side)-80")
                 try step(walk, by: 1, times: 2, to: "100 %")
             }

@@ -82,8 +82,8 @@ final class PageViewBaselineTests: XCTestCase {
     }
 
     /// VIEW-16: «Ноты крупнее» at 100 % with none saved, 10 % a step from 60 % to 200 % and none past either end, kept in
-    /// the project file; at any size but 100 % every bar laid out once on fewer systems a page of the room's shape, made once, and one
-    /// page shown whole; the strip's words.
+    /// the project file; at 200 % every bar laid out once, on fewer systems a page of the room's shape, made once, and one
+    /// page to a view.
     func testVIEW16LargerNotesStepToTwiceKeptInTheFileAndLaidOutOnceForTheRoom() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()

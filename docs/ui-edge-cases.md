@@ -219,7 +219,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   scrolled within itself as at 100 %: on a page as low as the room a system of two staves would be cut at 200 %, on a mini
   from 150 % · as «По ширине» at 100 % · `LargerNotesTests`
 - `E-score-32` · «Размер нот» below 100 % · down to 60 %, laid out as the larger sizes are, on one page to a view: smaller
-  notes, more bars to a line and more lines to a page; − is dimmed at 60 %, as + at 200 % · less than 100 % could not be
+  notes, more bars to a line; − is dimmed at 60 %, as + at 200 % · less than 100 % could not be
   chosen (#1332); 60 % is the least by our choice · `LargerNotesTests`, core `LargerNotesFormatTests`, the walk's
   `PolkaNotesSizeUITests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
