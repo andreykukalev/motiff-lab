@@ -3256,6 +3256,11 @@ Format: id · the case · what the app does · source · tests.
   and the menu opens beside the sign, at its left where the right has no room, never cut by the notes' edge; a second
   touch of the sign, a touch beside it, another place or a turn of the page closes it · canvas T-02 ·
   `PolkaLabelRulesTests.testTheMenuStandsBesideItsSignInsideTheRoom`
+- `E-label-20` · A label's sign, a phrase's number, a bookmark or another sign on the sheet touched with the stylus ·
+  the same as a finger's touch, a trembling hand's within the kit's `tap-slop` too, with the palm coming down
+  meanwhile, and on the next page's half (E-score-22): the page keeps the stylus' touch from the browser, which then
+  sends no click, and presses the sign itself · behaviour 4.11.9 (a tap of the stylus on a sign presses it), issue
+  #1330 · `selection-place-layer.test.mjs`
 - `E-label-8` · «Снять метку с этого места» · the label goes and the notice «Метка снята» offers «Вернуть»; if the
   piece's labels changed since, music-core refuses the step and its words are the notice. A chip turned off in
   «Метка приёма» tells nothing: the chip itself is the way back · kit «Метки приёмов» · `LabelsFacadeTests` (core),
@@ -3852,6 +3857,12 @@ Format: id · the case · what the app does · source · tests.
 - `E-metro-10` · The speed changed while the metronome follows it · its number follows at once, 72 quarters in 3/8 at
   70 % «♪ = 101»; one given a tempo of its own keeps it · brief 4.4.8 ·
   `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`
+- `E-metro-12` · The notes play while the metronome has a tempo of its own · its clicks go with the notes, so the
+  panel shows the notes' tempo and says «вместе с нотами, 70 % темпа»; − and + are off until the notes stop, as they
+  would change nothing that is heard; its own tempo is kept and is back, shown and heard, at the pause; the speed
+  changed meanwhile leaves it as it was; «Записать себя» goes on saying its own, which a take, stopping the notes,
+  clicks at · brief 4.4.8, issue #1334; − and + off decided without Andrei, 2026-12-25 ·
+  `MetronomeTests.testWhileTheNotesPlayTheTempoIsTheirsAndThePlayersOwnComesBackAfter`, `PolkaPracticeUITests`
 - `E-metro-11` · «−, число, +» with a number of three digits, a large text or longer English words in a narrow panel ·
   the number always shows whole: the words beside it wrap, and at the accessibility sizes of text stand under it (the
   metronome's «♪ в минуту», «Размер нот» in «Ещё»); two groups side by side (the bars of «Щелчок с перерывами», the

@@ -304,6 +304,7 @@
   "polkaPiece.metronome.more": "{0}: больше",
   "polkaPiece.metronome.perMinute": "{0} в минуту",
   "polkaPiece.metronome.follows": "{0} % темпа",
+  "polkaPiece.metronome.withNotes": "вместе с нотами, {0} % темпа",
   "polkaPiece.metronome.what": "Что щёлкает",
   "polkaPiece.metronome.what.beat": "Каждая доля",
   "polkaPiece.metronome.what.halves": "Доля пополам",
