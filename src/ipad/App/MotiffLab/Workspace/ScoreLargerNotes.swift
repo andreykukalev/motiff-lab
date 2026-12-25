@@ -7,7 +7,8 @@ import UIKit
 /// orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same layout (the lead's decision 2), so
 /// one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
 /// only the step, a turn of the iPad, another «Вид страницы» or new notes change it. Notes shown over the piece open on a
-/// screen of their own, whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need
+/// screen of their own, whose model has no step: they keep the A4 pages, the piece's own lines (`PieceLayout`; lead
+/// decision 27). The pencil's marks need
 /// nothing: each is kept against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
 /// each layout kept by its options and semitones.
 @MainActor
@@ -121,16 +122,31 @@ final class LargerNotesModel: ObservableObject {
         failed.contains(Self.made(options, semitones))
     }
 
-    /// The layout for `options` of the notes `semitones` from the written ones, made once on the core's thread and kept
-    /// by both; a failure is kept too, by the same. Neither is kept when the layouts were forgotten meanwhile (the notes
-    /// changed while it was made).
+    /// The layout for `options` of the notes `semitones` from the written ones (`made`).
     func engraving(_ options: String, of piece: OpenPiece, semitones: Int = 0) async -> Result<Engraving, EngraveError> {
+        await layOut(options, semitones, of: piece) { Engraver.engrave(piece: $0, title: $1, options: options, semitones: semitones) }
+    }
+
+    /// The layout on the piece's own lines (`PieceLayout`), kept as `lines` names it.
+    func onLines(evenBars: Bool, of piece: OpenPiece, semitones: Int = 0) async -> Result<Engraving, EngraveError> {
+        await layOut(Self.lines(evenBars: evenBars), semitones, of: piece) { Engraver.engrave(piece: $0, title: $1, evenBars: evenBars, semitones: semitones) }
+    }
+
+    /// What stands for a layout's options where the notes are on their own lines (`engraving`, `hasFailed`).
+    static func lines(evenBars: Bool) -> String { evenBars ? "lines, even" : "lines, dense" }
+
+    /// The layout `make` engraves for `options` and `semitones`, made once on the core's thread and kept by both; a failure
+    /// is kept too, by the same. Neither is kept when the layouts were forgotten meanwhile (the notes changed while it was
+    /// made).
+    private func layOut(
+        _ options: String, _ semitones: Int, of piece: OpenPiece, by make: @escaping @Sendable (Int32, String) -> Result<Engraving, EngraveError>
+    ) async -> Result<Engraving, EngraveError> {
         let key = Self.made(options, semitones)
         if let kept = made.first(where: { $0.key == key }) { return .success(kept.engraving) }
         let id = piece.id
         let title = piece.title
         let since = forgotten
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, options: options, semitones: semitones) }
+        let engraved = await MusicCore.run { make(id, title) }
         guard forgotten == since else { return engraved }
         switch engraved {
         case .success(let engraving): keep(key, engraving)
@@ -246,12 +262,11 @@ extension ScoreController {
         return semitones == 0 ? await a4Pages(piece, evenBars: even) : await movedA4Pages(piece, evenBars: even, semitones: semitones)
     }
 
-    /// The A4 pages of the notes in another key (v1.10), made and kept as a layout; one that cannot be made shows the
+    /// The A4 pages of the notes in another key (v1.10), on the same lines, made and kept as a layout; one that cannot be made shows the
     /// written notes, once (E-key-8).
     private func movedA4Pages(_ piece: OpenPiece, evenBars: Bool, semitones: Int) async -> ShownPages {
-        let options = Engraver.a4(evenBars: evenBars)
-        if !largerNotes.hasFailed(options, semitones: semitones) {
-            switch await largerNotes.engraving(options, of: piece, semitones: semitones) {
+        if !largerNotes.hasFailed(LargerNotesModel.lines(evenBars: evenBars), semitones: semitones) {
+            switch await largerNotes.onLines(evenBars: evenBars, of: piece, semitones: semitones) {
             case .success(let moved): return largerNotes.showing(nil, moved, semitones: semitones)
             case .failure: break
             }
@@ -264,7 +279,7 @@ extension ScoreController {
     private func a4Pages(_ piece: OpenPiece, evenBars: Bool) async -> ShownPages {
         let opened = Engraving(pages: piece.pages, timemap: piece.timemap)
         guard piece.layout != nil else { return largerNotes.showing(nil, opened) }
-        switch await largerNotes.engraving(Engraver.a4(evenBars: evenBars), of: piece) {
+        switch await largerNotes.onLines(evenBars: evenBars, of: piece) {
         case .success(let a4): return largerNotes.showing(nil, a4)
         case .failure: return largerNotes.showing(piece.layout, opened)
         }

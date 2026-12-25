@@ -109,8 +109,7 @@ final class KeyViewTests: XCTestCase {
             pages.map { $0.components(separatedBy: "class=\"keyAccid\"").count - 1 }.reduce(0, +)
         }
         XCTAssertGreaterThan(keyAccidentals(pages), keyAccidentals(piece.pages), "C minor's three flats, not A minor's none")
-        let a4 = Engraver.a4(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
-        let moved = try await score.largerNotes.engraving(a4, of: piece, semitones: 3).get()
+        let moved = try await score.largerNotes.onLines(evenBars: DeviceSettings.shared.isOn("score.evenBars"), of: piece, semitones: 3).get()
         XCTAssertEqual(pages, moved.pages, "the layout of the notes three semitones up")
     }
 

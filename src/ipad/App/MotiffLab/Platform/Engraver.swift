@@ -46,12 +46,12 @@ final class Engraver {
         #"{"includeRests": true, "includeMeasures": true}"#.withCString { String(cString: vrvToolkit_renderToTimemap(toolkit, $0)) }
     }
 
-    /// The web app's A4 page in Leland, the redesign's music font, with its paper margins: the options of `A4_LAYOUT` in
-    /// Scripts/score/score-page.ts (decision record 0017), which the web's screen and PDF
-    /// take too, so a piece breaks into the same systems and pages on both, and a resume point, a page bookmark or a page
-    /// count means the same page. Version 0.5.5 (#521 section 14): 20 mm margins at the top and the bottom and the systems
-    /// spread down each page but the last, as a typeset page has them; the notes keep their size, and the title stands
-    /// clear of a tempo mark over the first system; a repeat is never played twice in the timemap (`expandNever`). tests/shared/score-pdf.test.mjs keeps the two equal.
+    /// An A4 page in Leland, the redesign's music font, with its paper margins: the options every engraving of a piece
+    /// begins with, whose page's size its own lines (`PieceSheet`) or the screen (`larger`) change; `A4_LAYOUT` in
+    /// Scripts/score/score-page.ts, on which the page's tests lay notes out, is the same. Version 0.5.5 (#521 section 14):
+    /// 20 mm margins at the top and the bottom and the systems spread down each page but the last, as a typeset page has
+    /// them, and the title clear of a tempo mark over the first system; a repeat is never played twice in the timemap
+    /// (`expandNever`). tests/shared/score-pdf.test.mjs keeps the two equal.
     static let a4Leland = """
     {"font": "Leland", "scale": 50, "pageWidth": 2100, "pageHeight": 2970, "pageMarginLeft": 150, "pageMarginRight": 150,
      "pageMarginTop": 200, "pageMarginBottom": 200, "spacingSystem": 14, "spacingStaff": 10, "bottomMarginHeader": 5,
@@ -71,18 +71,18 @@ final class Engraver {
     {"spacingLinear": 0.25, "spacingNonLinear": 0.6}
     """
 
-    /// The A4 page's options, with even bars or Verovio's own spacing.
-    static func a4(evenBars: Bool) -> String {
-        options(evenBars: evenBars) { _ in [:] }
+    /// The A4 page's options, with even bars or Verovio's own spacing, and those `changed` (a piece's own page, `PieceSheet`).
+    static func a4(evenBars: Bool, changed: [String: Any] = [:]) -> String {
+        options(evenBars: evenBars) { changed }
     }
 
     /// «Ноты крупнее» above 100 % (spec score-reading §4.3, ADR 0036 section 3): the A4 page's options but for the page's
-    /// size, a page of `larger`'s shape on which the notes are `percent` % of their size on the A4 page the view shows at
-    /// 100 % (`PageViewSettings.largerPage`). The same options always give the same layout (the lead's decision 2);
+    /// size, a page of `larger`'s shape on which the notes are `percent` % of their size on the usual page (`PieceSheet`) the view
+    /// shows at 100 % (`PageViewSettings.largerPage`). The same options always give the same layout (the lead's decision 2);
     /// tests/shared/score-geometry.test.mjs engraves the one for 170 %.
     static func larger(percent: Int, on larger: PageViewSettings.LargerPage, evenBars: Bool) -> String {
-        options(evenBars: evenBars) { a4 in
-            let wide = Double(a4["pageWidth"] as? Int ?? 2100)
+        options(evenBars: evenBars) {
+            let wide = Double(PieceSheet.usualWidth)
             let height = (larger.page.height * wide / larger.sheet * 100 / Double(max(percent, 100))).rounded()
             let width = larger.page.height > 0 ? (height * larger.page.width / larger.page.height).rounded() : height
             return ["pageWidth": Int(width), "pageHeight": Int(height)]
@@ -104,24 +104,24 @@ final class Engraver {
     }
 
     /// The A4 page's options with the spacing, and what `changed` changes of them.
-    private static func options(evenBars: Bool, _ changed: ([String: Any]) -> [String: Any]) -> String {
+    private static func options(evenBars: Bool, _ changed: () -> [String: Any]) -> String {
         guard let options = (try? JSONSerialization.jsonObject(with: Data(a4Leland.utf8))) as? [String: Any],
               let spacing = (try? JSONSerialization.jsonObject(with: Data((evenBars ? evenSpacing : noteSpacing).utf8))) as? [String: Any]
         else { return a4Leland }
         let spaced = options.merging(spacing) { _, new in new }
-        guard let merged = try? JSONSerialization.data(withJSONObject: spaced.merging(changed(options)) { _, new in new }, options: .sortedKeys)
+        guard let merged = try? JSONSerialization.data(withJSONObject: spaced.merging(changed()) { _, new in new }, options: .sortedKeys)
         else { return a4Leland }
         return String(decoding: merged, as: UTF8.self)
     }
 
     /// The pages of a piece's notation as SVG with Verovio's timemap: music-core writes the MEI (`notation`), Verovio
-    /// lays it out on A4 pages, or with `options` (`larger`). Call it through `MusicCore.run`.
+    /// lays it out on the piece's own lines (`PieceLayout`), or with `options` (`larger`). Call it through `MusicCore.run`.
     /// With `evenBars`, the bars take room by their length (Settings · Notes); with `semitones`, the notes moved that far
     /// from the written ones (the key shown, v1.10). The piano's fingers are never engraved: they are the page's layer
     /// over the notes (ScoreFingering.swift). A failure is told in `language`.
     static func engrave(piece: Int32, title: String, evenBars: Bool = false, options: String? = nil, semitones: Int = 0, language: String = AppLanguage.current) -> Result<Engraving, EngraveError> {
-        let request = semitones == 0 ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(["title": title], moved: semitones))
-        return layOut(piece: piece, request: request, options: options ?? a4(evenBars: evenBars), language: language)
+        guard let options else { return PieceLayout.engrave(piece: piece, title: title, evenBars: evenBars, semitones: semitones, language: language) }
+        return notation(piece: piece, title: title, semitones: semitones, language: language).flatMap { layOut($0, options: options, language: language) }
     }
 
     /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt
@@ -136,14 +136,23 @@ final class Engraver {
     }
 
     private static func layOut(piece: Int32, request: String, options: String, language: String) -> Result<Engraving, EngraveError> {
+        notation(piece: piece, request: request, language: language).flatMap { layOut($0, options: options, language: language) }
+    }
+
+    /// A piece's whole notation, `semitones` from the written notes, headed by `title`.
+    static func notation(piece: Int32, title: String, semitones: Int, language: String) -> Result<Notation, EngraveError> {
+        let request = semitones == 0 ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(["title": title], moved: semitones))
+        return notation(piece: piece, request: request, language: language)
+    }
+
+    /// music-core's `notation` answer: the MEI, and what is told of it beside.
+    private static func notation(piece: Int32, request: String, language: String) -> Result<Notation, EngraveError> {
         guard let answer = facadeObject(PieceCore(piece: piece).send(.notation, request)) else {
             return .failure(EngraveError(.noNotation, language: language))
         }
         guard let mei = answer["mei"] as? String, !mei.isEmpty else {
             return .failure(.core(answer["message"] as? String, else: .noNotation, language: language))
         }
-        let laid = layOut(mei: mei, options: options, language: language)
-        guard case .success(let plain) = laid else { return laid }
         let ossias = (answer["ossias"] as? [[String: Any]] ?? []).map { ossia in
             Engraving.Ossia(
                 staves: (ossia["staves"] as? [[String: Any]] ?? []).compactMap { ($0["number"] as? NSNumber)?.intValue },
@@ -152,7 +161,14 @@ final class Engraver {
                 artefacts: ossia["artefacts"] as? [String] ?? []
             )
         }
-        return .success(Engraving(pages: plain.pages, timemap: plain.timemap, ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
+        return .success(Notation(mei: mei, ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
+    }
+
+    /// The notation laid out by Verovio with `options`.
+    static func layOut(_ notation: Notation, options: String, language: String) -> Result<Engraving, EngraveError> {
+        layOut(mei: notation.mei, options: options, language: language).map { plain in
+            Engraving(pages: plain.pages, timemap: plain.timemap, ossias: notation.ossias, appWrittenBars: notation.appWrittenBars, greyNotes: notation.greyNotes)
+        }
     }
 
     /// MEI music-core wrote laid out by Verovio with `options`: its pages and timemap (the notation's, and a guitar
@@ -170,6 +186,21 @@ final class Engraver {
     private static func jsonString(_ text: String) -> String {
         let data = (try? JSONSerialization.data(withJSONObject: [text])) ?? Data("[\"\"]".utf8)
         return String(decoding: data, as: UTF8.self).dropFirst().dropLast().description
+    }
+}
+
+extension Engraver {
+    /// What music-core wrote of a piece for Verovio (`notation`), and what goes with its pages (`Engraving`).
+    struct Notation: Sendable {
+        let mei: String
+        let ossias: [Engraving.Ossia]
+        let appWrittenBars: Int?
+        let greyNotes: [String]
+
+        /// The number of its first bar: 0 for a pickup, else 1; the bars after it are numbered one by one.
+        var firstBar: Int {
+            mei.range(of: "<measure n=\"").flatMap { Int(mei[$0.upperBound...].prefix { $0 != "\"" }) } ?? 1
+        }
     }
 }
 

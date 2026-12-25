@@ -108,8 +108,8 @@ struct CloudSync {
         if let reset = listing.resetDue { return Outcome(reset: reset) }
         let rows = listing.projects
         let listed = Dictionary(rows.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        // A file a build before 2.0 wrote is copied aside before the pass can write over it (`Before20Copies`).
-        await Before20Copies.keepAll(in: folder)
+        // A file an earlier build wrote is copied aside before the pass can write over it (`EarlierCopies`).
+        await EarlierCopies.keepAll(in: folder)
         var here: [String: Local] = [:]
         // The most recently changed file first, so a copy made in Files does not stand for the piece.
         for entry in ProjectFiles.list(in: folder) {

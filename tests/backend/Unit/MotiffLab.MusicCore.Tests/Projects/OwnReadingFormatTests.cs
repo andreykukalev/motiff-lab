@@ -18,7 +18,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class OwnReadingFormatTests
 {
-    private const string Golden = "v26-own-reading.motiff.json";
+    private const string Golden = "v27-own-reading.motiff.json";
 
     private const int Bar = 4 * 480;
 
@@ -27,11 +27,11 @@ public class OwnReadingFormatTests
         [new OwnKey(Tick.Zero, new MusicalKey(0, KeyMode.Minor)), new OwnKey(new Tick(5760), new MusicalKey(-1, KeyMode.Major))],
         [Section(0, 5760, "Тема"), Section(6240, 8640)]);
 
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v26-worked.motiff.json"));
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v27-worked.motiff.json"));
 
     private static JsonObject Node(byte[] file) => JsonNode.Parse(file)!.AsObject();
 
-    private static byte[] With(string own, int version = 26)
+    private static byte[] With(string own, int version = ProjectFile.Version)
     {
         JsonObject file = Node(ProjectFile.Write(Worked()));
         file["version"] = version;
@@ -44,10 +44,10 @@ public class OwnReadingFormatTests
     {
         byte[] written = ProjectFile.Write(Worked() with { OwnReading = s_own });
 
-        GoldenFiles.AssertIs(Golden, written);
+        GoldenFiles.AssertIs(Golden, written, ["v26-own-reading.motiff.json"]);
         Assert.Equal(s_own, ProjectFile.Read(written).OwnReading);
         Assert.Equal(written, ProjectFile.Write(ProjectFile.Read(written)));
-        Assert.Equal((26, 25), (Node(written)["version"]!.GetValue<int>(), Node(written)["minReader"]!.GetValue<int>()));
+        Assert.Equal((27, 25), (Node(written)["version"]!.GetValue<int>(), Node(written)["minReader"]!.GetValue<int>()));
         Assert.Equal(
             """{"chords":[{"onset":2880,"duration":2880,"step":2,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"},{"onset":7200,"duration":1440,"step":6,"alter":-1,"quality":"HalfDiminished7","at":"2026-12-23T10:00:00.0000000+00:00"}],"keys":[{"from":0,"fifths":0,"mode":"Minor"},{"from":5760,"fifths":-1,"mode":"Major"}],"sections":[{"onset":0,"duration":5760,"name":"Тема"},{"onset":6240,"duration":2400}]}""",
             Node(written)["workspace"]!["ownReading"]!.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
@@ -56,7 +56,7 @@ public class OwnReadingFormatTests
     [Fact]
     public void A_piece_read_as_the_app_reads_it_writes_no_own_reading_so_its_file_is_as_it_was()
     {
-        byte[] kept = GoldenFiles.Kept("v26-worked.motiff.json");
+        byte[] kept = GoldenFiles.Kept("v27-worked.motiff.json");
 
         Assert.True(ProjectFile.Read(kept).OwnReading.IsEmpty);
         Assert.Null(Node(kept)["workspace"]!["ownReading"]);
@@ -94,7 +94,7 @@ public class OwnReadingFormatTests
     [Fact]
     public void A_later_builds_file_opens_read_only_with_the_reading_and_is_written_back_as_it_was()
     {
-        byte[] later = With("""{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"}]}""", 27);
+        byte[] later = With("""{"chords":[{"onset":0,"duration":960,"step":0,"alter":0,"quality":"Major","at":"2026-12-23T09:00:00.0000000+00:00"}]}""", 28);
 
         Project read = ProjectFile.Read(later);
 

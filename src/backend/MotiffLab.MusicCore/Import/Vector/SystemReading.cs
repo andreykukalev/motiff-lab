@@ -82,8 +82,16 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         }
 
         // The narrow gap between the two lines of a repeat or a double bar line is no bar.
-        return [.. bars.Where((bar, index) => bar.Meter is not null || bar.Staves.Any(events => events.Count > 0)
+        List<VectorBar> read = [.. bars.Where((bar, index) => bar.Meter is not null || bar.Staves.Any(events => events.Count > 0)
             || bounds[index + 1] - bounds[index] > 6 * _space)];
+        if (read.Count > 0)
+        {
+            read[0].StartsLine = true;
+            // What follows a last bar line may be the signs that warn of the next line's, and no bar.
+            read[^1].IsOpen = system.IsOpen && bounds[^1] == system.Right && read[^1] == bars[^1];
+        }
+
+        return read;
     }
 
     /// <summary>
@@ -112,7 +120,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
     private List<double> Bounds(IReadOnlyList<List<PlacedGlyph>> glyphsByStaff)
     {
         List<double> bounds = [system.Left, .. system.BarLines.Where(x => x > system.Left + _space)];
-        if (system.Right - bounds[^1] > 4 * _space)
+        if (system.IsOpen)
         {
             bounds.Add(system.Right);
         }

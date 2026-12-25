@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Projects.Drafts;
 using MotiffLab.MusicCore.Projects.File;
@@ -68,6 +69,7 @@ internal static class SourcesMerge
         {
             NoteEditLog edits = Edits(merged.Edits, loser.Edits, sameBase ? @base!.Edits : null, conflicts);
             merged = edits.Equals(merged.Edits) ? merged : merged with { Edits = edits };
+            merged = merged with { Layout = Layout((merged.Layout, merged.Transcription), (loser.Layout, loser.Transcription), sameBase ? @base!.Layout : null) };
         }
         else if (!loser.Edits.IsEmpty && !(@base is not null && @base.NotesId == loser.NotesId && @base.Source.AsSpan().SequenceEqual(loser.Source) && loser.Edits.Equals(@base.Edits)))
         {
@@ -203,7 +205,7 @@ internal static class SourcesMerge
 
     /// <summary>
     /// Other Notes on both copies: with other music, this copy's (a conflict when the other's changed since the base); else
-    /// their corrections note by note and their name, file name and marks each as <see cref="Taken"/> merges it.
+    /// their corrections note by note and their name, file name and marks each as <see cref="Taken"/> merges it, their layout as <see cref="Layout"/> does.
     /// </summary>
     private static OtherNotes Both(OtherNotes mine, OtherNotes theirs, OtherNotes? before, List<MergeConflict> conflicts)
     {
@@ -223,9 +225,14 @@ internal static class SourcesMerge
             Edits = Edits(mine.Edits, theirs.Edits, sameBase ? before!.Edits : null, conflicts),
             Name = Taken("notes.name", mine.Id, mine.Name, theirs.Name, before is null ? null : new(before.Name), conflicts),
             FileName = Taken("notes.fileName", mine.Id, mine.FileName, theirs.FileName, before is null ? null : new(before.FileName), conflicts),
+            Layout = Layout((mine.Layout, mine.Transcription), (theirs.Layout, theirs.Transcription), sameBase ? before!.Layout : null),
             Marks = Taken("notes.marks", mine.Id, mine.Marks, theirs.Marks, before is null ? null : new(before.Marks), conflicts),
         };
     }
+
+    /// <summary>The layout of the same notes merged (<see cref="PieceLayout.Merged"/>); this side's when the two write a recording in other bars, where the other's lines stand elsewhere.</summary>
+    private static PieceLayout? Layout((PieceLayout? Layout, TranscriptionOrigin? Heard) mine, (PieceLayout? Layout, TranscriptionOrigin? Heard) theirs, PieceLayout? before) =>
+        Equals(mine.Heard?.Bars, theirs.Heard?.Bars) ? PieceLayout.Merged(mine.Layout, theirs.Layout, before) : mine.Layout;
 
     /// <summary>A field of one entity merged: the other side's when only it changed since the base, else this side's, a conflict when both changed it.</summary>
     private static T Taken<T>(string where, string id, T mine, T theirs, Box<T>? before, List<MergeConflict> conflicts)

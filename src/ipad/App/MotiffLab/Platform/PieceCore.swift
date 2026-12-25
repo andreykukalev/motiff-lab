@@ -234,6 +234,18 @@ struct PieceCore: Sendable {
         await typed("largerNotes.set", facadeRequest(["step": step]))
     }
 
+    /// `lines` (decision record 0047) read where the core's thread already is, as the notes are engraved: the lines they
+    /// stand on, nil for a refusal.
+    func linesHere() -> LinesAnswer? {
+        Answer<LinesAnswer>(MusicCore.call(piece: piece, "lines", nil), of: "lines").value
+    }
+
+    /// `lines.set` there: the first bars of the lines and pages the notes were laid out on, which the piece keeps from then
+    /// on; answered as `lines`, nil for notes that keep nothing (`readOnly`).
+    func setLinesHere(starts: [Int], pages: [Int]) -> LinesAnswer? {
+        Answer<LinesAnswer>(MusicCore.call(piece: piece, "lines.set", facadeRequest(["starts": starts, "pages": pages])), of: "lines.set").value
+    }
+
     /// `path` (v1.16, decision record 0040): the places the player worked at, named by music-core in `language`.
     func path(language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<PathAnswer> {
         await typed("path", facadeRequest(["language": language]))

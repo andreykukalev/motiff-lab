@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class OwnPhrasesFormatTests
 {
-    private const string Golden = "v26-phrases.motiff.json";
+    private const string Golden = "v27-phrases.motiff.json";
 
     /// <summary>The worked piece as version 24 saved it, the musician having changed no boundary.</summary>
     private const string Earlier = "v24-worked.motiff.json";
@@ -26,7 +26,7 @@ public class OwnPhrasesFormatTests
         [new PhraseName(new Tick(4320), "повтор")],
         new Tick(4320));
 
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v26-worked.motiff.json"));
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v27-worked.motiff.json"));
 
     private static JsonObject Node(byte[] file) => JsonNode.Parse(file)!.AsObject();
 
@@ -53,7 +53,7 @@ public class OwnPhrasesFormatTests
     {
         byte[] written = ProjectFile.Write(Worked() with { Phrases = s_phrases });
 
-        GoldenFiles.AssertIs(Golden, written, ["v25-phrases.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, written, ["v25-phrases.motiff.json", "v26-phrases.motiff.json"]);
         Project read = ProjectFile.Read(written);
         Assert.Equal(s_phrases, read.Phrases);
         Assert.Null(read.PhrasesBefore25);
@@ -196,7 +196,7 @@ public class OwnPhrasesFormatTests
         Project read = ProjectFile.Read(earlier);
         byte[] written = ProjectFile.Write(read);
 
-        GoldenFiles.AssertIs("v26-anchors.motiff.json", written, ["v25-anchors.motiff.json"]);
+        GoldenFiles.AssertIs("v27-anchors.motiff.json", written, ["v25-anchors.motiff.json", "v26-anchors.motiff.json"]);
         JsonObject after = Node(written)["workspace"]!.AsObject();
         Assert.True(read.Phrases.IsEmpty);
         Assert.All(after["observations"]!.AsArray(), static idea => Assert.Null(idea!["anchor"]));
@@ -270,7 +270,7 @@ public class OwnPhrasesFormatTests
     [Fact]
     public void No_reader_before_version_25_may_read_the_file()
     {
-        Assert.Equal((26, 25), (ProjectFile.Version, ProjectFile.MinReader));
+        Assert.Equal((27, 25), (ProjectFile.Version, ProjectFile.MinReader));
         Assert.Equal(25, Node(ProjectFile.Write(Worked()))["minReader"]!.GetValue<int>());
     }
 }

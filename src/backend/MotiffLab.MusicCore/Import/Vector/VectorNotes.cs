@@ -122,6 +122,12 @@ internal sealed class VectorBar
 {
     public required List<VectorEvent>[] Staves { get; init; }
 
+    /// <summary>Whether it is the first bar of its line.</summary>
+    public bool StartsLine { get; set; }
+
+    /// <summary>Whether it is the last bar of its line, which ends with no bar line: the bar may go on in the next line (<see cref="TornBars"/>).</summary>
+    public bool IsOpen { get; set; }
+
     /// <summary>A meter printed at the bar's start.</summary>
     public VectorMeter? Meter { get; set; }
 

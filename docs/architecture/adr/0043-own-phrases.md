@@ -105,8 +105,8 @@ error; the sync skips such a file here, fetches and then refuses such a copy onl
 ETag it last saw, so the API answers 412 rather than write over a newer copy. The API reads only the envelope.
 
 **The copy of the 1.x file:** before 2.0 can save a piece, the iPad copies its file as 1.x left it to the folder
-`Before 2.0` beside the project files, once (`Before20Copies`; `docs/project-file.md`, "The copy of a file from before
-2.0"). `before25` below keeps the old phrasing inside the file; this is the whole file.
+`Before 2.0` beside the project files, once (`EarlierCopies`; `docs/project-file.md`, "The copies of earlier
+files"). `before25` below keeps the old phrasing inside the file; this is the whole file.
 
 **Migration (any earlier version):** a boundary the musician set or moved at the phrase level (`added`; a moved
 boundary is one removed and one added) and a phrase boundary they ended a sentence at (`sentences.added`) become

@@ -306,6 +306,8 @@ internal sealed class OpenDocument
                 // Version 18: the PDF's pages no engine read ("unread") and those the notes have ("read"), as the app sent them.
                 Scan = read.Scan!.WithUnread(request.Ints("unread"), request.Ints("read")),
                 Check = CheckFlag.FromScan(read.Scan!.CheckOf(piece), []),
+                // Version 27: on the lines of the paper, as the reading tells them.
+                Layout = PieceLayout.OfReading(piece, read.Scan!.Engine),
                 LastOpened = now,
             };
         }
