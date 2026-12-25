@@ -39,7 +39,7 @@ public sealed record GridReference
 
     public IReadOnlyList<Anchor> Anchors { get; }
 
-    public IReadOnlyList<GridBarNumber> Numbers { get; }
+    public IReadOnlyList<GridBarNumber> Numbers { get; init => field = [.. value]; }
 
     /// <summary>The share of the notes heard that matched the Notes, in percent.</summary>
     public int MatchedPercent { get; init; }

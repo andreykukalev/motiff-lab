@@ -1,27 +1,25 @@
 version: 4.0
 end: 19200t
 pickup: 0
-report: MusicXML 4.0, 1 tracks, 112 notes, 12 measures
+report: MusicXML 4.0, 1 tracks, 112 notes, 10 measures
 ## issues
 ImportIssue { Kind = Assumed, Code = musicxml.velocity-default, Track = , Count = 112, Message = 112 notes have no playback dynamics; a moderate velocity of 80 is assumed., RussianMessage = Нот без громкости для воспроизведения: 112; принята умеренная громкость 80. }
 ImportIssue { Kind = Assumed, Code = musicxml.tempo-default, Track = , Count = 1, Message = The score sets no tempo at its start, so the piece plays at 80 BPM until the first tempo mark or until you set its tempo., RussianMessage = В начале партитуры не задан темп, поэтому до первого обозначения темпа пьеса играется в темпе 80 ударов в минуту, пока вы не зададите свой. }
-ImportIssue { Kind = Assumed, Code = musicxml.measure-long, Track = , Count = 1, Message = 1 measure is longer than the time signature; the extra time is shown as a short extra bar, so later bar numbers move on by one., RussianMessage = Тактов длиннее размера: 1; лишнее время показано коротким дополнительным тактом, поэтому номера следующих тактов сдвигаются на один. }
+ImportIssue { Kind = Assumed, Code = musicxml.measure-long, Track = , Count = 2, Message = 2 measures are longer than the time signature; each is kept as one bar, as printed., RussianMessage = Тактов длиннее размера: 2; каждый оставлен одним тактом, как напечатан. }
 ImportIssue { Kind = Assumed, Code = musicxml.measure-short, Track = , Count = 3, Message = 3 measures are shorter than the time signature (for example a bar split at a repeat); each is kept as a short bar., RussianMessage = Тактов короче размера (например, такт, разделённый повтором): 3; каждый оставлен коротким тактом. }
 ## parts
 MusicXmlPartInfo { Index = 0, Id = P1, Name = Piano, InstrumentName = , Staves = 2, NoteCount = 112, HasHands = True }
 ## bars
 Bar { Number = 1, Span = [0t, 1920t), Signature = 4/4, IsPickup = False, IsComplete = True }
 Bar { Number = 2, Span = [1920t, 3840t), Signature = 4/4, IsPickup = False, IsComplete = True }
-Bar { Number = 3, Span = [3840t, 5760t), Signature = 4/4, IsPickup = False, IsComplete = True }
-Bar { Number = 4, Span = [5760t, 6720t), Signature = 4/4, IsPickup = False, IsComplete = False }
-Bar { Number = 5, Span = [6720t, 8640t), Signature = 4/4, IsPickup = False, IsComplete = True }
-Bar { Number = 6, Span = [8640t, 9600t), Signature = 4/4, IsPickup = False, IsComplete = False }
-Bar { Number = 7, Span = [9600t, 11040t), Signature = 8/8, IsPickup = False, IsComplete = False }
-Bar { Number = 8, Span = [11040t, 12480t), Signature = 8/8, IsPickup = False, IsComplete = False }
-Bar { Number = 9, Span = [12480t, 13920t), Signature = 8/8, IsPickup = False, IsComplete = False }
-Bar { Number = 10, Span = [13920t, 15360t), Signature = 8/8, IsPickup = False, IsComplete = False }
-Bar { Number = 11, Span = [15360t, 17280t), Signature = 4/4, IsPickup = False, IsComplete = True }
-Bar { Number = 12, Span = [17280t, 19200t), Signature = 4/4, IsPickup = False, IsComplete = True }
+Bar { Number = 3, Span = [3840t, 6720t), Signature = 4/4, IsPickup = False, IsComplete = False }
+Bar { Number = 4, Span = [6720t, 9600t), Signature = 4/4, IsPickup = False, IsComplete = False }
+Bar { Number = 5, Span = [9600t, 11040t), Signature = 8/8, IsPickup = False, IsComplete = False }
+Bar { Number = 6, Span = [11040t, 12480t), Signature = 8/8, IsPickup = False, IsComplete = False }
+Bar { Number = 7, Span = [12480t, 13920t), Signature = 8/8, IsPickup = False, IsComplete = False }
+Bar { Number = 8, Span = [13920t, 15360t), Signature = 8/8, IsPickup = False, IsComplete = False }
+Bar { Number = 9, Span = [15360t, 17280t), Signature = 4/4, IsPickup = False, IsComplete = True }
+Bar { Number = 10, Span = [17280t, 19200t), Signature = 4/4, IsPickup = False, IsComplete = True }
 ## measures
 MusicXmlMeasure { Index = 0, Number = 1, IsImplicit = False, Start = 0q, Span = [0t, 1920t) }
 MusicXmlMeasure { Index = 1, Number = 2, IsImplicit = False, Start = 4q, Span = [1920t, 3840t) }

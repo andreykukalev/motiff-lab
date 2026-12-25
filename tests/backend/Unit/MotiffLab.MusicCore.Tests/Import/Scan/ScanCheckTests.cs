@@ -42,9 +42,9 @@ public class ScanCheckTests
         ScanCheck check = ScanCheck.Of(Fixture("homr-fur-elise-page1.musicxml"));
 
         Assert.Equal(32, check.Bars.Count);
-        Assert.Equal([8, 16, 21, 27, 29, 32, 36], check.Flagged.Select(bar => bar.Bar));
+        Assert.Equal([8, 16, 20, 25, 26, 28, 31], check.Flagged.Select(bar => bar.Bar));
         Assert.Equal([ScanFlag.BarTooLong, ScanFlag.StavesDiffer], check.Bars.Single(scanned => scanned.Bar == 16).Flags);
-        Assert.Equal([ScanFlag.BarTooLong, ScanFlag.StavesDiffer, ScanFlag.GraceNotes], check.Bars.Single(scanned => scanned.Bar == 27).Flags);
+        Assert.Equal([ScanFlag.BarTooLong, ScanFlag.StavesDiffer, ScanFlag.GraceNotes], check.Bars.Single(scanned => scanned.Bar == 25).Flags);
         Assert.Equal([ScanFlag.BarTooShort], check.Bars.Single(scanned => scanned.Bar == 8).Flags);
         // Bars 1-7 of the opening came back exactly right.
         Assert.All(check.Bars.Where(bar => bar.Bar < 8), bar => Assert.False(bar.IsFlagged));
@@ -55,7 +55,7 @@ public class ScanCheckTests
     {
         ScanCheck check = ScanCheck.Of(Fixture("homr-fur-elise-page1-photo.musicxml"));
 
-        Assert.Equal([8, 16, 21, 27, 29, 32, 35], check.Flagged.Select(bar => bar.Bar));
+        Assert.Equal([8, 16, 20, 25, 26, 28, 31], check.Flagged.Select(bar => bar.Bar));
     }
 
     [Fact]
@@ -132,11 +132,11 @@ public class ScanCheckTests
 
         Note Of(int bar) => marked.Notes.First(note => note.Id == check.Bars.Single(scanned => scanned.Bar == bar).NoteIds[0]);
         Assert.Equal(Attribution.Detected(ScanCheck.CleanConfidence), Of(2).Attribution);
-        Assert.Equal(Attribution.Detected(ScanCheck.FlaggedConfidence), Of(21).Attribution);
+        Assert.Equal(Attribution.Detected(ScanCheck.FlaggedConfidence), Of(20).Attribution);
         Assert.Equal(Attribution.UserConfirmed, Of(16).Attribution);
         Assert.Equal(Attribution.UserConfirmed, Of(3).Attribution);
         // The hands come from the staves the engine read, so they are as sure as the notes.
-        Assert.Equal(Of(21).Attribution, Of(21).Hand!.Attribution);
+        Assert.Equal(Of(20).Attribution, Of(20).Hand!.Attribution);
         Assert.DoesNotContain(marked.Notes, note => note.Attribution.Provenance == Provenance.Imported);
         Assert.Equal(piece.Notes.Select(note => (note.Id, note.Pitch, note.Span)), marked.Notes.Select(note => (note.Id, note.Pitch, note.Span)));
     }

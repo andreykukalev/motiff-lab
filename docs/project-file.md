@@ -181,6 +181,7 @@ The lines and pages a Notes stands on ([0047](architecture/adr/0047-kept-lines-a
 ```
 
 - **By tick, never by a bar's number:** a bar's number may change with a later engine, the music does not. A line that begins inside a bar (the bar was counted otherwise when it was written) begins with the next bar: the bar stays whole on the line where it began.
+- **Bars by number** (version 27): where the file names a bar by its number, it is the number on the paper: a bar printed longer than its time signature is one bar. Builds before 1.28 counted such a bar as two or three; a file of an earlier version is renumbered as it is read, its strokes on a part of such a bar kept against the whole one (`Projects/File/Legacy/BarsBefore27`).
 - **Written once:** the lines of a choice are never written again, only their pages when they were not told yet. The lines of `bars` are counted again when the number changes. When the bars of a recording's notes are written again (`sources.notes.frame`), its lines are taken out and the choice stays; two copies of the piece whose bars differ do not take each other's lines.
 - **`now`** exists only for notes an earlier build read from a PDF or a scan: they open on the lines that build showed, which the app writes down on the first opening.
 - **A page put in** ("`scan.insert`") stands on its own lines and moves those after it on; **a part** of a collection takes the lines of its stretch.
@@ -787,7 +788,7 @@ A file goes to the folder of the first step it is before, byte for byte and unde
 
 ### Older builds
 
-The build of version 26 (1.25 to 1.27) opens a version 27 file read-only, as `minReader` 25 lets it: it shows and plays the piece on lines of its own, keeps `layout` as an unknown field of the Notes, writes it back where it stood and never saves the file (checked on 2026-12-25 with 1.27's music-core, the tag `v1.27`, on every `Golden/v27-*.motiff.json`: each file written back holds the same as the file read). So it never loses the lines; `minReader` is not raised.
+The build of version 26 (1.25 to 1.27) opens a version 27 file read-only, as `minReader` 25 lets it: it shows and plays the piece on lines of its own, keeps `layout` as an unknown field of the Notes, writes it back where it stood and never saves the file (checked on 2026-12-25 with 1.27's music-core, the tag `v1.27`, on every `Golden/v27-*.motiff.json`: each file written back holds the same as the file read). So it never loses the lines; `minReader` is not raised. One exception: a recording written on Notes whose first bar is in a signature the player cannot pick (12/8, or a bar printed longer than its signature) is a file those builds call damaged, as they did with their own; this one reads both.
 
 The build of version 25 (1.24) opens a version 26 file read-only, as `minReader` 25 lets it: it shows and plays the piece, keeps `ownReading` as an unknown field of the workspace, writes it back where it stood and never saves the file (checked on 2026-12-23 with 1.24's music-core on `Golden/v26-own-reading.motiff.json`: the file written back is the same, byte for byte). So it never loses what the musician set; `minReader` is not raised.
 

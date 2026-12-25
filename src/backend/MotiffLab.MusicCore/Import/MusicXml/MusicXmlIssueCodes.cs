@@ -67,8 +67,8 @@ internal static class MusicXmlIssueCodes
             $"{Words.EnglishCount(count, "measure is", "measures are")} shorter than the time signature (for example a bar split at a repeat); each is kept as a short bar.",
             $"Тактов короче размера (например, такт, разделённый повтором): {count}; каждый оставлен коротким тактом."),
         MeasureLong => words.T(
-            $"{Words.EnglishCount(count, "measure is", "measures are")} longer than the time signature; the extra time is shown as a short extra bar, so later bar numbers move on by one.",
-            $"Тактов длиннее размера: {count}; лишнее время показано коротким дополнительным тактом, поэтому номера следующих тактов сдвигаются на один."),
+            $"{Words.EnglishCount(count, "measure is", "measures are")} longer than the time signature; each is kept as one bar, as printed.",
+            $"Тактов длиннее размера: {count}; каждый оставлен одним тактом, как напечатан."),
         ZeroLengthWidened => words.T(
             $"{Notes(count)} had a duration of zero and were widened to one tick.",
             $"Нот нулевой длительности, растянутых до одного тика: {count}."),

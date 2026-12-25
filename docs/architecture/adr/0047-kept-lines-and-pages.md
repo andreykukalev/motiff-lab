@@ -41,6 +41,16 @@ music is not. A place that falls inside a bar gives the bar to the line where it
 Notes an earlier build read stand as they stood: «Как сейчас» is a choice for them, and the app writes down the lines it
 shows on the first opening. They change to the paper's only when the musician chooses it.
 
+Then the piece's own PDF is read again on the iPad, for its lines alone (`lines.read`, `Projects.LinesReadAgain`): the
+bars of the piece are laid whole, one after the other, on those of the new reading (`Performance.PrintedBarMatch`), its
+notes are let go, and each bar stands on the line its music stands on. The match that carries corrections over
+(`ReadingMatch`) is not used: it takes the first of several places alike, and music comes back. The bars need not be
+counted alike: half of a torn bar, once a bar of its own, stays on the line where the bar began, a page the piece has not
+is left out, and a piece that is a part of its PDF takes the lines it is on. Bars of other music between two that are the
+paper's are counted. The lines do not fit when a third of the bars or more are other music, or more than two at an end, when
+a stretch of the piece is not on the paper, or when two ways to lay the bars are as good and a line begins otherwise in
+them: the notes stand as before and say so (`linesUnread`). Better no lines than wrong ones, as lines once written stay.
+
 ### 5. The breaks go into the notation
 
 `notation` of the whole piece writes a line or page break (`<sb/>`, `<pb/>`) before the bar each begins with. Verovio
@@ -57,6 +67,26 @@ bars in the same line without the notes touching. A scan's paper is taken to be 
 Version 27, `minReader` 25: the builds 1.25 to 1.27 open it only for reading and write nothing back. Before a file of an
 earlier version is first written as 27 the iPad keeps a copy of it (`EarlierCopies`, "The copies of earlier files" in
 docs/project-file.md).
+
+### 8. A bar's number is the printed one
+
+Until 1.28 a bar printed longer than its time signature was counted as two or three, so the numbers after it ran ahead of
+the paper's (#1346). It is one bar now (`Time.MeterMap`, `longBars`), and a file of version 27 names bars by the numbers
+of the paper. What a file keeps by tick stays where it is; what an earlier one keeps by a bar's number (bars confirmed and
+marks on a scan, flags of Check, what was taken from a recording, the bars a draft came from) is renumbered as it is read
+(`Projects/File/Legacy/BarsBefore27`), and a stroke kept against a part of a bar is kept against the whole one, at the
+same moment. The bars a recording's frame names in the Notes are renumbered too, also where other Notes keep them. Numbers
+inside names and notes the musician wrote are not touched.
+
+What the iPad keeps beside the file goes by the same numbers. The assistant's conversations of then are renumbered once
+(`bars.earlier`): the places an answer shows and plays, and the numbers in the words that name them. The rest of the words
+stays, the model is told nothing of those conversations, and a draft not accepted is cancelled. The crops of a scan's bars
+are kept by the notes' name, which is another one for notes with a long bar (`ScanRequest.NameOf`).
+
+MIDI has no bar longer than its signature: an exported file writes one in a signature of its own length ("6/4") and
+gives the one in force again after it. A version put together does the same (`TimeSignature.OfLength`).
+
+A bar split at a repeat sign or an ending in the middle of it is still counted as two, as MusicXML writes it.
 
 ## Consequences
 

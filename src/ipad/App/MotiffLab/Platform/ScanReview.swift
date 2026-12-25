@@ -122,8 +122,9 @@ enum ScanReviewStore {
         try? Data(contentsOf: root.appendingPathComponent(safe(fingerprint), isDirectory: true).appendingPathComponent("bar-\(bar).png"))
     }
 
+    /// The folder's name: the SHA-256 and what music-core puts after it, which tells the bars' numbers of 1.28 from earlier ones.
     private static func safe(_ fingerprint: String) -> String {
-        String(fingerprint.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(64))
+        String(fingerprint.filter { $0.isASCII && ($0.isLetter || $0.isNumber) }.prefix(80))
     }
 
     private static func modified(_ url: URL) -> Date {

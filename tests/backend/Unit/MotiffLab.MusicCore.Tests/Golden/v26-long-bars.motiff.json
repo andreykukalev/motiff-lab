@@ -1,0 +1,727 @@
+{
+  "format": "motiff-lab-project",
+  "version": 26,
+  "minReader": 25,
+  "id": "p_longbars",
+  "fileName": "song.musicxml",
+  "createdAt": "2026-12-25T08:00:00.0000000\u002B00:00",
+  "lastOpened": "2026-12-25T08:00:00.0000000\u002B00:00",
+  "originals": [
+    {
+      "id": "perf_1",
+      "kind": "audio",
+      "fileName": "\u041C\u043E\u044F \u0437\u0430\u043F\u0438\u0441\u044C",
+      "addedAt": "2026-12-25T08:00:00.0000000\u002B00:00",
+      "kept": "device"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n_1",
+      "provenance": {
+        "op": "pdfRecognition",
+        "from": [],
+        "engine": "homr 0.7.0"
+      },
+      "music": "PHNjb3JlLXBhcnR3aXNlIHZlcnNpb249IjQuMCI+PHBhcnQtbGlzdD48c2NvcmUtcGFydCBpZD0iUDEiPjxwYXJ0LW5hbWU+UGlhbm88L3BhcnQtbmFtZT48L3Njb3JlLXBhcnQ+PC9wYXJ0LWxpc3Q+PHBhcnQgaWQ9IlAxIj48bWVhc3VyZSBudW1iZXI9IjEiPjxhdHRyaWJ1dGVzPjxkaXZpc2lvbnM+MTwvZGl2aXNpb25zPjx0aW1lPjxiZWF0cz40PC9iZWF0cz48YmVhdC10eXBlPjQ8L2JlYXQtdHlwZT48L3RpbWU+PGNsZWY+PHNpZ24+Rzwvc2lnbj48bGluZT4yPC9saW5lPjwvY2xlZj48L2F0dHJpYnV0ZXM+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkQ8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkU8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkY8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iMiI+PG5vdGU+PHBpdGNoPjxzdGVwPkc8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkE8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkI8L3N0ZXA+PG9jdGF2ZT4zPC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkQ8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkU8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iMyI+PG5vdGU+PHBpdGNoPjxzdGVwPkY8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkc8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkE8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkI8L3N0ZXA+PG9jdGF2ZT40PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iNCI+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkQ8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkU8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkY8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkc8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkE8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkI8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkQ8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkU8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iNSI+PG5vdGU+PHBpdGNoPjxzdGVwPkY8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkc8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkE8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkI8L3N0ZXA+PG9jdGF2ZT42PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iNiI+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT43PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkQ8L3N0ZXA+PG9jdGF2ZT43PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkU8L3N0ZXA+PG9jdGF2ZT43PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PG5vdGU+PHBpdGNoPjxzdGVwPkY8L3N0ZXA+PG9jdGF2ZT43PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+MTwvZHVyYXRpb24+PHR5cGU+cXVhcnRlcjwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjwvcGFydD48L3Njb3JlLXBhcnR3aXNlPg==",
+      "edits": [],
+      "check": [
+        {
+          "bar": 2,
+          "source": "Scan",
+          "reason": "BarTooLong",
+          "resolved": true
+        },
+        {
+          "bar": 5,
+          "source": "Scan",
+          "reason": "BarTooLong",
+          "resolved": false
+        },
+        {
+          "bar": 6,
+          "source": "Scan",
+          "reason": "EnginesDisagree",
+          "resolved": true
+        },
+        {
+          "bar": 7,
+          "source": "Scan",
+          "reason": "EnginesDisagree",
+          "resolved": false
+        },
+        {
+          "bar": 9,
+          "source": "Scan",
+          "reason": "GraceNotes",
+          "resolved": false
+        }
+      ],
+      "scan": {
+        "confirmedBars": [
+          2,
+          6,
+          8
+        ],
+        "marks": [
+          {
+            "kind": "triplets",
+            "bar": 3,
+            "last": 4,
+            "value": "yes"
+          },
+          {
+            "kind": "clef",
+            "bar": 7,
+            "last": 7,
+            "staff": 1,
+            "value": "bass"
+          }
+        ]
+      }
+    },
+    {
+      "id": "perf_1",
+      "name": "\u041C\u043E\u044F \u0437\u0430\u043F\u0438\u0441\u044C",
+      "provenance": {
+        "op": "audioRecognition",
+        "from": [],
+        "engine": "transkun 2.0.1"
+      },
+      "music": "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",
+      "performance": {
+        "source": "Recording",
+        "recordingStart": 0,
+        "anchors": [],
+        "dismissed": [
+          2,
+          3,
+          8
+        ],
+        "taken": [
+          {
+            "bar": 5,
+            "removed": [],
+            "added": [
+              {
+                "id": "perf-1",
+                "pitch": 60,
+                "onset": 6720,
+                "duration": 480,
+                "velocity": 70,
+                "track": 0
+              }
+            ]
+          },
+          {
+            "bar": 6,
+            "removed": [],
+            "added": [
+              {
+                "id": "perf-2",
+                "pitch": 62,
+                "onset": 8640,
+                "duration": 480,
+                "velocity": 70,
+                "track": 0
+              }
+            ]
+          },
+          {
+            "bar": 9,
+            "removed": [],
+            "added": [
+              {
+                "id": "perf-3",
+                "pitch": 64,
+                "onset": 13440,
+                "duration": 480,
+                "velocity": 70,
+                "track": 0
+              }
+            ]
+          }
+        ],
+        "merge": {
+          "appliedAt": "2026-12-25T08:00:00.0000000\u002B00:00",
+          "bars": [
+            {
+              "bar": 5,
+              "choice": "Version"
+            },
+            {
+              "bar": 6,
+              "choice": "Mine"
+            },
+            {
+              "bar": 9,
+              "choice": "Version"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "workspace": {
+    "working": "n_1",
+    "motifs": [],
+    "variations": [],
+    "observations": [],
+    "phrases": {
+      "ends": [
+        3840,
+        4800,
+        10560,
+        13440
+      ],
+      "cuts": [
+        8640
+      ],
+      "names": [
+        {
+          "at": 4800,
+          "name": "\u0422\u0435\u043C\u0430"
+        }
+      ],
+      "partNames": []
+    },
+    "marks": {
+      "ink": [
+        {
+          "id": "m1",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 0,
+          "u": 0.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "m2",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 1920,
+          "u": 0.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "m3",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 3840,
+          "u": 0.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "m5",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 6720,
+          "u": 0.25,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "m6",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 8640,
+          "u": 0,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "m7",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 10560,
+          "u": 0.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "m8",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 11520,
+          "u": 0.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5
+        },
+        {
+          "id": "mL",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 3840,
+          "u": -0.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5,
+          "margin": "left"
+        },
+        {
+          "id": "mR",
+          "tool": "pen",
+          "colour": "graphite",
+          "size": 0.16,
+          "bar": 10560,
+          "u": 1.5,
+          "v": -1,
+          "points": [
+            1,
+            0,
+            0.5
+          ],
+          "pressure": 0.5,
+          "margin": "right"
+        }
+      ],
+      "notes": [
+        {
+          "id": "n_0001",
+          "onset": 10560,
+          "duration": 960,
+          "text": "\u0441\u043B\u0443\u0448\u0430\u0442\u044C \u0431\u0430\u0441",
+          "createdAt": "2026-12-25T08:00:00.0000000\u002B00:00"
+        }
+      ],
+      "highlights": [
+        {
+          "id": "h_0001",
+          "onset": 13440,
+          "duration": 1920,
+          "noteIds": [],
+          "colour": "Amber"
+        }
+      ],
+      "fingering": [
+        {
+          "noteId": "n_0011",
+          "finger": 3
+        }
+      ]
+    },
+    "bookmarks": {
+      "categories": [
+        {
+          "id": "practise",
+          "ink": "Carmine"
+        },
+        {
+          "id": "performance",
+          "ink": "Forest"
+        },
+        {
+          "id": "structure",
+          "ink": "Graphite"
+        },
+        {
+          "id": "teacher",
+          "ink": "Ochre"
+        }
+      ],
+      "items": [
+        {
+          "id": "b_0001",
+          "title": "\u0422\u0440\u0443\u0434\u043D\u043E\u0435 \u043C\u0435\u0441\u0442\u043E",
+          "category": "practise",
+          "onset": 6720,
+          "duration": 4800,
+          "fromPhrase": false,
+          "createdAt": "2026-12-25T08:00:00.0000000\u002B00:00"
+        },
+        {
+          "id": "b_0002",
+          "title": "\u041A\u043E\u043D\u0435\u0446",
+          "category": "structure",
+          "onset": 13440,
+          "duration": 1920,
+          "fromPhrase": false,
+          "createdAt": "2026-12-25T08:00:00.0000000\u002B00:00"
+        }
+      ]
+    },
+    "resumePoints": [],
+    "drafts": [
+      {
+        "id": "d_1",
+        "name": "\u041C\u043E\u0439 \u0432\u0430\u0440\u0438\u0430\u043D\u0442",
+        "createdAt": "2026-12-25T08:00:00.0000000\u002B00:00",
+        "places": [
+          {
+            "id": "pl_1",
+            "base": "v_1",
+            "variants": [
+              {
+                "id": "v_1",
+                "addedAt": "2026-12-25T08:00:00.0000000\u002B00:00",
+                "from": {
+                  "notes": "n_1",
+                  "span": {
+                    "onset": 4800,
+                    "duration": 8640
+                  },
+                  "bars": [
+                    4,
+                    8
+                  ],
+                  "part": "all"
+                },
+                "provenance": {
+                  "op": "pdfRecognition",
+                  "from": [],
+                  "engine": "homr 0.7.0"
+                },
+                "music": {
+                  "notes": [
+                    {
+                      "id": "n_0011",
+                      "pitch": 65,
+                      "onset": 0,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0012",
+                      "pitch": 67,
+                      "onset": 480,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0013",
+                      "pitch": 69,
+                      "onset": 960,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0014",
+                      "pitch": 71,
+                      "onset": 1440,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0015",
+                      "pitch": 72,
+                      "onset": 1920,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0016",
+                      "pitch": 74,
+                      "onset": 2400,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0017",
+                      "pitch": 76,
+                      "onset": 2880,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0018",
+                      "pitch": 77,
+                      "onset": 3360,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0019",
+                      "pitch": 79,
+                      "onset": 3840,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0020",
+                      "pitch": 81,
+                      "onset": 4320,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0021",
+                      "pitch": 83,
+                      "onset": 4800,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0022",
+                      "pitch": 84,
+                      "onset": 5280,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0023",
+                      "pitch": 86,
+                      "onset": 5760,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0024",
+                      "pitch": 88,
+                      "onset": 6240,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0025",
+                      "pitch": 89,
+                      "onset": 6720,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0026",
+                      "pitch": 91,
+                      "onset": 7200,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0027",
+                      "pitch": 93,
+                      "onset": 7680,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    },
+                    {
+                      "id": "n_0028",
+                      "pitch": 95,
+                      "onset": 8160,
+                      "duration": 480,
+                      "velocity": 80,
+                      "track": 0,
+                      "voice": 1,
+                      "attribution": {
+                        "provenance": "imported",
+                        "confidence": 1
+                      }
+                    }
+                  ],
+                  "bars": [
+                    {
+                      "onset": 0,
+                      "duration": 1920,
+                      "beats": 4,
+                      "beatType": 4
+                    },
+                    {
+                      "onset": 1920,
+                      "duration": 1920,
+                      "beats": 4,
+                      "beatType": 4
+                    },
+                    {
+                      "onset": 3840,
+                      "duration": 1920,
+                      "beats": 4,
+                      "beatType": 4
+                    },
+                    {
+                      "onset": 5760,
+                      "duration": 960,
+                      "beats": 4,
+                      "beatType": 4
+                    },
+                    {
+                      "onset": 6720,
+                      "duration": 1920,
+                      "beats": 4,
+                      "beatType": 4
+                    }
+                  ],
+                  "tempos": [
+                    {
+                      "at": 0,
+                      "microsecondsPerQuarter": 750000,
+                      "source": "default"
+                    }
+                  ],
+                  "keys": []
+                }
+              }
+            ]
+          }
+        ],
+        "shelf": [],
+        "next": 1,
+        "steps": []
+      }
+    ],
+    "settings": {},
+    "labels": [
+      {
+        "onset": 3840,
+        "duration": 2880,
+        "name": "\u0441\u0435\u043A\u0432\u0435\u043D\u0446\u0438\u044F",
+        "at": "2026-12-25T08:00:00.0000000\u002B00:00"
+      },
+      {
+        "onset": 11520,
+        "duration": 3840,
+        "name": "\u043A\u0430\u0434\u0435\u043D\u0446\u0438\u044F",
+        "at": "2026-12-25T08:00:00.0000000\u002B00:00"
+      }
+    ]
+  }
+}

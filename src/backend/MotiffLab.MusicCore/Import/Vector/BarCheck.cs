@@ -55,6 +55,11 @@ internal static class BarCheck
             return (apart, "its runs were timed on their own");
         }
 
+        if (off && BrevesAsRests(bar, space, wanted))
+        {
+            return (BarTiming.Place(bar, space), "a double whole note longer than the bar was read as a half rest?");
+        }
+
         if ((!alike || read > wanted) && UnmarkedTriplets(bar, space, wanted))
         {
             return (BarTiming.Place(bar, space), "groups of three with no number were read as triplets");
@@ -166,6 +171,42 @@ internal static class BarCheck
     }
 
     private static bool IsWithoutRuns(List<VectorEvent> events) => events.Exists(item => !item.Rest && !item.Grace) && events.TrueForAll(item => item.Tuplet.Actual < 5);
+
+    /// <summary>
+    /// Reads a bar again with each double whole note of a meter shorter than one as a half rest: a font of Sibelius has that sign
+    /// where the notes ask for the rest, as before the pickup of the waltz op. 69 no. 1. Kept only when the bar then adds up.
+    /// </summary>
+    private static bool BrevesAsRests(VectorBar bar, double space, int wanted)
+    {
+        List<VectorEvent>[] printed = [.. bar.Staves.Select(static events => events.ToList())];
+        if (wanted >= MusicGlyph.NoteheadDoubleWhole.HeadTicks() || !printed.Any(static events => events.Exists(IsBreve)))
+        {
+            return false;
+        }
+
+        Write(events => events.Select(static item => IsBreve(item)
+            ? new VectorEvent { X = item.X, Staff = item.Staff, Rest = true, Glyph = MusicGlyph.RestHalf, Anchor = item.X, Right = item.Right, RestY = item.Heads[0].Y, Heads = item.Heads }
+            : item));
+        if (Agree(BarTiming.Place(bar, space), out int length) && length == wanted)
+        {
+            return true;
+        }
+
+        Write(static events => events);
+        BarTiming.Place(bar, space);
+        return false;
+
+        static bool IsBreve(VectorEvent item) => item.Glyph == MusicGlyph.NoteheadDoubleWhole;
+
+        void Write(Func<List<VectorEvent>, IEnumerable<VectorEvent>> read)
+        {
+            for (int staff = 0; staff < printed.Length; staff++)
+            {
+                bar.Staves[staff].Clear();
+                bar.Staves[staff].AddRange(read(printed[staff]));
+            }
+        }
+    }
 
     /// <summary>
     /// Reads a bar again with its beamed groups of three or six like notes as triplets, as a piece goes on writing triplets

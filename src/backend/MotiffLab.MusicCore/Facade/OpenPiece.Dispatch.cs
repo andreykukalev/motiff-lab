@@ -18,6 +18,7 @@ internal sealed partial class OpenPiece
             new("phrases.edit", static (piece, request) => piece.EditPhrases(request)),
             new("phrases.neighbour", static (piece, request) => piece.PhraseNeighbour(request), CallFlags.Showing),
             new("places.compare", static (piece, request) => PlacesRequest.Compare(request, piece.Notes, piece.Piece.Meter, piece.Piece.End), CallFlags.Showing),
+            new("bars.earlier", static (piece, _) => Answer.Write(json => Answer.EarlierBars(json, piece.Piece)), CallFlags.Showing | CallFlags.OpenFirst),
             new("notation", static (piece, request) => piece.Notation(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("guitar.view", static (piece, request) => piece.GuitarView(request), CallFlags.Showing | CallFlags.OpenFirst),
             new("playback", static (piece, request) => piece.Playback(request), CallFlags.Showing | CallFlags.OpenFirst),
@@ -60,6 +61,7 @@ internal sealed partial class OpenPiece
             new("lines", static (piece, _) => Answer.Write(json => LinesRequest.Write(json, piece.Project, piece.Piece)), CallFlags.Showing | CallFlags.OpenFirst),
             new("lines.numbers", static (piece, _) => Answer.Write(json => LinesRequest.WriteNumbers(json, piece.Piece)), CallFlags.Showing | CallFlags.OpenFirst),
             new("lines.set", static (piece, request) => piece.Change(project => LinesRequest.Set(project, piece.Piece, request), json => LinesRequest.Write(json, piece.Project, piece.Piece))),
+            new("lines.read", static (piece, request) => piece.Change(project => LinesRequest.Read(project, piece.Piece, request), json => LinesRequest.Write(json, piece.Project, piece.Piece))),
             new("path", static (piece, request) => piece.PathPlaces(request), CallFlags.OpenFirst),
             new("path.step", static (piece, request) => piece.KeepPathStep(request)),
         ];
