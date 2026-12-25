@@ -6,8 +6,8 @@ import SwiftUI
 protocol PolkaLabelsHost: AnyObject {
     /// A notice above the shelf, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
-    /// The notice that offers `offer` goes, if it still shows.
-    func closeNotice(offering offer: PolkaSessionNotice.Offer)
+    /// The notice shown: a label's «Вернуть» goes with its step.
+    var told: PolkaTold { get }
     /// The place before comes back, and the cursor to `cursor`, where it stood.
     func bringPlaceBack(cursor: Double?)
 }
@@ -48,7 +48,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     private var cursorBefore: Double?
     /// A walk has chosen its place and waits for it (`arrive`).
     private var arriving = false
-    /// The label taken off last with «Снять метку»: the labels the piece keeps after it and kept before, for «Вернуть».
+    /// The label taken off last: the labels the piece keeps after it and kept before, for «Вернуть».
     private var taken: (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])?
     private let piece: OpenPiece
     private let score: ScoreController
@@ -124,16 +124,17 @@ final class PolkaPieceLabelsModel: ObservableObject {
         closeMenu()
         let request = facadeRequest(Self.labelOff(name, place))
         Task {
-            guard let step = await edit(request) else { return }
+            // Touched twice before the first is made, or changed again before this is told: there is no step to take back.
+            guard let step = await edit(request), step.state != step.previous, step.state == kept else { return }
             taken = step
-            host?.show(PolkaSessionNotice(text: text["polkaPiece.label.removed"], offer: .putLabelBack))
+            host?.show(PolkaSessionNotice(text: text["polkaPiece.label.removed"], offer: .putLabelBack, ofLabels: true))
         }
     }
 
     /// «Вернуть» after «Метка снята»: the piece's labels as they were before it, while nothing changed them since
     /// (music-core refuses the step then, and its words say so). Changes the piece's labels and the notice.
     func putBack() {
-        host?.closeNotice(offering: .putLabelBack)
+        host?.told.close(offering: .putLabelBack)
         guard let taken else { return }
         self.taken = nil
         Task { _ = await restore(taken.previous, from: taken.state) }
@@ -165,12 +166,12 @@ final class PolkaPieceLabelsModel: ObservableObject {
         let id = piece.id
         let answer = await MusicCore.run { PieceCore(piece: id).send(.labelsEdit, request) }
         guard let read = PieceLabelsAnswer.read(answer, of: "labels.edit") else {
-            if let refused = facadeObject(answer)?["message"] as? String { host?.show(PolkaSessionNotice(text: refused)) }
+            if let refused = facadeObject(answer)?["message"] as? String { host?.show(PolkaSessionNotice(text: refused, ofLabels: true)) }
             return nil
         }
         show(read.labels, kept: read.state)
         taken = nil
-        host?.closeNotice(offering: .putLabelBack)
+        host?.told.close(offering: .putLabelBack)
         if let file = piece.file { await catalogue?.keep(file, labels: read.state) }
         if let walk { await readNext(after: walk) }
         return (read.state, read.previous)

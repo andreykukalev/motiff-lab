@@ -31,24 +31,26 @@ struct PolkaPieceLabelButton: View {
     }
 }
 
-/// «Метка приёма» of the chosen place (PolkaLabelPicker) with the piece's labels and the library's. What is told while it is
-/// open, «Метка снята» with «Вернуть», stands over its title: the line over the shelf lies under it (PolkaPieceFoot), and it
-/// stands on the shelf, so nothing in it moves (E-label-21).
+/// «Метка приёма» of the chosen place (PolkaLabelPicker) with the piece's labels and the library's. What is told of the
+/// labels while it is open, «Метка снята» with «Вернуть», stands over its title: the line over the shelf lies under it
+/// (PolkaPieceLine), and it stands on the shelf, so nothing in it moves (E-label-21).
 struct PolkaPieceLabelPicker: View {
     let session: PolkaPieceSession
     @ObservedObject var labels: PolkaPieceLabelsModel
     @ObservedObject var catalogue: LabelCatalogue
+    @ObservedObject private var told: PolkaTold
     @Environment(\.polkaPopoverWidth) private var room
 
     init(session: PolkaPieceSession, catalogue: LabelCatalogue) {
         self.session = session
         labels = session.labels
         self.catalogue = catalogue
+        told = session.told
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            PolkaPieceTells(session: session, openNotes: {})
+            if told.notice?.ofLabels == true { PolkaPieceTells(session: session, openNotes: {}) }
             PolkaLabelPicker(title: Self.title(session), on: labels.places.names(at: session.labels.placeTicks), recent: catalogue.listed.recent,
                              text: session.text, search: catalogue.search, toggle: session.labels.toggle)
         }

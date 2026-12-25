@@ -160,7 +160,7 @@ struct PolkaPieceFoot: View {
     let whole: () -> Void
     /// The place's popover is open over the middle of the shelf.
     let popover: Bool
-    /// «Метка приёма» is open: what is told stands in it (PolkaPieceLabelPicker).
+    /// «Метка приёма» is open (PolkaPieceLine).
     let labelling: Bool
 
     init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, labelling: Bool, phrases: @escaping () -> Void, whole: @escaping () -> Void) {
@@ -176,13 +176,13 @@ struct PolkaPieceFoot: View {
     var body: some View {
         if fingering.taking == .tool {
             VStack(spacing: PolkaSpace.sm) {
-                if !labelling { PolkaPieceLine(session: session, under: .fingers, besidePopover: popover) }
+                PolkaPieceLine(session: session, under: .fingers, besidePopover: popover, labelling: labelling)
                 PolkaFingersRow(score: session.score, text: session.text)
             }
         } else {
             PolkaPieceStrip(session: session, links: links, phrases: phrases, whole: whole)
                 .overlay(alignment: .bottom) {
-                    if !labelling { PolkaPieceLine(session: session, under: .notes, besidePopover: popover) }
+                    PolkaPieceLine(session: session, under: .notes, besidePopover: popover, labelling: labelling)
                 }
         }
     }
