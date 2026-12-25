@@ -12,6 +12,11 @@ import { post, state } from "./page-state.js";
 /** Whether the last press was a short tap of one finger, which the empty paper alone answers; it follows the page's pointers (page-taps.ts). */
 export const shortPress = new ShortPress(tapSlop);
 
+/** Temporary: what the page heard, in its title, which the walk's probe reads. */
+export function diary(what: string): void {
+    document.title = `${document.title}|${what}`.slice(-1500);
+}
+
 function zones(): TapZones {
     const size = (name: string): number => Number.parseFloat(token(`polka-size-${name}`)) || 0;
     return { paper: size("paper-margin"), edge: size("hit-place-edge"), cursor: size("hit-cursor"), staff: size("hit-staff"), head: size("hit-notehead") };
@@ -35,6 +40,7 @@ export function sheetOwner(point: PagePoint, cursor: SheetNow["cursor"] = null):
 
 /** Tells Swift of a short tap on the empty paper (`blank`), which hides the panels or brings them back; false where it is none. */
 export function paperTap(owner: TapOwner): boolean {
+    diary(`TAP:${owner}:${shortPress.wasTap()}`);
     if (owner !== "paper" || !shortPress.wasTap()) {
         return false;
     }

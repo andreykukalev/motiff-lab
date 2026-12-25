@@ -183,6 +183,7 @@ enum ScreensProbe {
         line += " stroke=\(ink.down ? 1 : 0)/\(ink.gesture.state.rawValue)/\(ink.gesture.samples.count) touch=\(ink.gesture.trackedTouch)"
         let offset = score.webView.scrollView.contentOffset
         line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
+        line += " diary=\((score.webView.title ?? "").replacingOccurrences(of: " ", with: ""))"
         line += " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
         line += " ring=\(span(score.ringed.first?.onset, score.ringed.first?.end))"
         return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none panels=0")

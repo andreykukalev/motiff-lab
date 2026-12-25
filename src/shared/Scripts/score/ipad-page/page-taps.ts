@@ -17,7 +17,7 @@ import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { cardGrabs, cardOwner, cardTapped } from "./page-card.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
-import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
+import { diary, paperTap, sheetOwner, shortPress } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
 import { fingerNoteAt } from "./page-fingering.js";
 import { tapOnDiffer } from "./page-differs.js";
@@ -36,6 +36,12 @@ const scoreBeats = new ScoreBeats({ beats: () => state.beats, tickX: (tick) => s
 /** Listens for every press first: which kind of pointer the tap that follows comes from, whether it was short, and that its click is no drag's. */
 export function listenPointerKind(): void {
     shortPress.follow(document);
+    for (const name of ["pointerdown", "pointermove", "pointerup", "pointercancel", "mousedown", "mouseup", "click", "touchstart", "touchend", "contextmenu"]) {
+        window.addEventListener(name, (event) => {
+            const at = event as PointerEvent;
+            diary(`${name}:${at.pointerType}:${at.pointerId}:${at.isPrimary}:${Math.round(at.clientX)}.${Math.round(at.clientY)}:${Math.round(at.timeStamp)}`);
+        }, { capture: true, passive: true });
+    }
     document.addEventListener("pointerdown", (event) => {
         lastPointer = event.pointerType;
         grabs.pressed();
