@@ -1,9 +1,13 @@
 // The touches the place rule's layer (selection-place-layer.ts) keeps from WebKit's own scrolling, zoom and click, while
-// the rule is on: the stylus' (v0.6.3, #608: it selects and never moves the page), but on what is pressed for its own sake
-// (a bookmark, a margin note), which a tap opens; and a finger's on an edge of the place under the kit's `touch` rule,
+// the rule is on: the stylus' (v0.6.3, #608: it selects and never moves the page), on what is pressed for its own sake
+// too (a label's sign, a bookmark; #1330); and a finger's on an edge of the place under the kit's `touch` rule,
 // which moves at once, so WebKit must not start to scroll the page from it (its first move would cancel the pointer before
 // the edge is taken). A finger's other touches stay the page's. A touch kept from its start brings no click, so the layer
-// asks as the pointer lifts (`liftedClickless`) and hands a tap to the page itself (E-pagecursor-7).
+// asks as the pointer lifts (`liftedClickless`) and hands a tap to the page itself (E-pagecursor-7); the stylus' tap on what
+// is pressed for its own sake is told from here (`pressed`), by the touch alone, as such an element may keep its pointer's
+// events to itself (`#ahead`).
+
+import { tapSlop } from "./short-press.js";
 
 /** What the touches ask of the layer. */
 export interface TouchHost {
@@ -13,6 +17,8 @@ export interface TouchHost {
     own(target: EventTarget | null): boolean;
     /** Whether a finger at this point of the window lands on an edge that it moves at once. */
     onEdge(clientX: number, clientY: number): boolean;
+    /** The stylus tapped what is pressed for its own sake, and no click follows. */
+    pressed(touch: Touch): void;
     /** Whether a finger's gesture moves the selection now: then it does not move the page. */
     fingerHolds(): boolean;
 }
@@ -23,6 +29,8 @@ export class PlaceTouches {
      * takes nothing from the stylus' tap, and nothing of the stylus' is a finger's.
      */
     private readonly clickless = { stylus: false, finger: false };
+    /** The stylus' touch now on what is pressed for its own sake, as it came down. */
+    private onSign: { id: number; x: number; y: number } | null = null;
 
     constructor(
         private readonly root: HTMLElement,
@@ -30,11 +38,15 @@ export class PlaceTouches {
     ) {
         root.addEventListener("touchstart", this.onStart, { passive: false });
         root.addEventListener("touchmove", this.onMove, { passive: false });
+        root.addEventListener("touchend", this.onEnd, { passive: true });
+        root.addEventListener("touchcancel", this.onEnd, { passive: true });
     }
 
     dispose(): void {
         this.root.removeEventListener("touchstart", this.onStart);
         this.root.removeEventListener("touchmove", this.onMove);
+        this.root.removeEventListener("touchend", this.onEnd);
+        this.root.removeEventListener("touchcancel", this.onEnd);
     }
 
     /** Whether the touch of this pointer, lifted now, was kept from its start, so that no click follows; asked once, it forgets it. */
@@ -47,15 +59,29 @@ export class PlaceTouches {
 
     private readonly onStart = (event: TouchEvent): void => {
         const stylus = stylusTouch(event);
-        const kept = event.cancelable && this.host.on() && (stylus || this.edgeTouch(event)) && !this.host.own(event.target);
+        const kept = event.cancelable && this.host.on() && (stylus !== undefined || (this.edgeTouch(event) && !this.host.own(event.target)));
         if (kept) {
             event.preventDefault();
         }
-        if (stylus) {
+        if (stylus !== undefined) {
             this.clickless.stylus = kept;
+            this.onSign = kept && this.host.own(stylus.target) ? { id: stylus.identifier, x: stylus.clientX, y: stylus.clientY } : null;
         }
         // Two fingers are no tap, wherever each lands.
-        this.clickless.finger = kept && !stylus && event.touches.length <= 1;
+        this.clickless.finger = kept && stylus === undefined && event.touches.length <= 1;
+    };
+
+    /** The stylus lifted, or its touch taken by the system: near where it came down on a sign it pressed the sign. */
+    private readonly onEnd = (event: TouchEvent): void => {
+        const from = this.onSign;
+        const lifted = [...event.changedTouches].find((touch) => touch.identifier === from?.id);
+        if (from === null || lifted === undefined) {
+            return;
+        }
+        this.onSign = null;
+        if (event.type === "touchend" && Math.hypot(lifted.clientX - from.x, lifted.clientY - from.y) < tapSlop()) {
+            this.host.pressed(lifted);
+        }
     };
 
     private edgeTouch(event: TouchEvent): boolean {
@@ -64,13 +90,13 @@ export class PlaceTouches {
     }
 
     private readonly onMove = (event: TouchEvent): void => {
-        if (event.cancelable && (this.host.fingerHolds() || (this.host.on() && stylusTouch(event)))) {
+        if (event.cancelable && (this.host.fingerHolds() || (this.host.on() && stylusTouch(event) !== undefined))) {
             event.preventDefault();
         }
     };
 }
 
-/** Whether a touch event moves the stylus (WebKit names the Apple Pencil's touches "stylus"). */
-function stylusTouch(event: TouchEvent): boolean {
-    return [...event.changedTouches].some((touch) => (touch as Touch & { touchType?: string }).touchType === "stylus");
+/** The stylus' touch of a touch event, a hand's beside it left out (WebKit names the Apple Pencil's touches "stylus"). */
+function stylusTouch(event: TouchEvent): Touch | undefined {
+    return [...event.changedTouches].find((touch) => (touch as Touch & { touchType?: string }).touchType === "stylus");
 }

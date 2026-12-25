@@ -17,9 +17,10 @@ import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
-import { clearFoot, footHeld, heldReach, ownReach, releaseFoot } from "./page-foot.js";
+import { clearFoot, heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
+import { reachOf, viewTaller } from "./page-view-reach.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -110,10 +111,10 @@ function placeView(page: number, top: number): boolean {
     }
     first = viewStart(page, all.length, chosen.size);
     placedWidth = window.innerWidth;
-    const { last } = viewPages(first, all.length, chosen.size);
-    const left = all[first - 1].getBoundingClientRect().left;
-    const right = all[last - 1].getBoundingClientRect().right;
-    const taller = viewTaller(all, last);
+    const view = viewFrom(first);
+    const left = view[0].getBoundingClientRect().left;
+    const right = view[view.length - 1].getBoundingClientRect().right;
+    const taller = viewTaller(view);
     // A finger moves the row up and down only on a view taller than the room (score.css `data-taller`).
     document.body.toggleAttribute("data-taller", taller);
     // The view's pages centred in the room: the row's gaps keep its neighbours out of sight (score.css). A row already
@@ -125,30 +126,20 @@ function placeView(page: number, top: number): boolean {
     return true;
 }
 
-/**
- * Whether the view shown, its pages from `first` to `last` of `all`, is taller than the room: only then does it scroll
- * within itself. A view whole in the room rests at its top whatever place is asked for on it, though the document may
- * reach below the room (an overlay laid lower, as WebKit showed): else it would show below its pages. With room under it
- * for the open strip (page-foot.ts) it scrolls too.
- */
-function viewTaller(all: readonly HTMLElement[], last: number): boolean {
-    return footHeld() || all.slice(first - 1, last).some((element) => element.getBoundingClientRect().height > roomInView() + 1);
+/** The pages of the view that holds page `from`, while the pages turn. */
+function viewFrom(from: number): HTMLElement[] {
+    const all = pages();
+    const { first: start, last } = viewPages(from, all.length, chosen?.size ?? "page");
+    return all.slice(start - 1, last);
 }
 
-/**
- * How far down the view that begins with page `from` (the one shown) reaches, in the document's pixels, with the room held
- * under it. The row is as high as its longest page, and one with a place not read (page-unread.ts) is longer than the
- * others: a view of shorter pages ends sooner by the difference, one that fits at the room's foot. «Лентой» it is the document's own end.
- */
+/** How far down the view that begins with page `from` (the one shown) reaches (`reachOf`); «Лентой» it is the document's own end. */
 export function viewReach(from = first): number {
     const all = pages();
-    if (!turningPages() || chosen === null || all.length === 0) {
+    if (!turningPages() || all.length === 0) {
         return Math.max(ownReach(), heldReach());
     }
-    const heights = all.map((element) => element.getBoundingClientRect().height);
-    const shown = viewPages(from, all.length, chosen.size);
-    const shorter = Math.max(...heights) - Math.max(...heights.slice(shown.first - 1, shown.last));
-    return Math.max(ownReach() - shorter, heldReach(), window.innerHeight);
+    return reachOf(viewFrom(from), all);
 }
 
 /** The lowest the view that begins with page `from` (the one shown) scrolls to within itself. */
@@ -252,7 +243,7 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
         showView(page, topFor(place, roomInView(), page));
         return true;
     }
-    if (!viewTaller(all, last)) {
+    if (!viewTaller(viewFrom(first))) {
         return true;
     }
     const line = lineAround(place, page);

@@ -113,7 +113,7 @@ final class PolkaLabelWalkTests: XCTestCase {
         XCTAssertTrue(row.handwritten, "the musician's own phrase")
         XCTAssertEqual(row.bars, bars)
         XCTAssertEqual(row.said, "\(row.name), \(said)")
-        XCTAssertEqual(PolkaPieceLabelButton.title(session), session.text.format("polkaPiece.label.title.place", bars))
+        XCTAssertEqual(PolkaPieceLabelPicker.title(session), session.text.format("polkaPiece.label.title.place", bars))
         let signs = PolkaSignWords.title(address, session.text)
         XCTAssertEqual(signs.shown, session.text.format("polkaPiece.signs.in", bars))
         XCTAssertEqual(signs.spoken, session.text.format("polkaPiece.signs.in.spoken", said))

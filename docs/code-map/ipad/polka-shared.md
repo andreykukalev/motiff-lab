@@ -100,9 +100,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   is opened from a label), `PolkaLabelLinks` (what the root gives a piece's screen: the catalogue, the arrival, the
   list of a label, a place of another piece).
 - `PolkaLabelPicker.swift` (T-01): `PolkaLabelChip` (a name by hand; on the place, checked), `PolkaLabelPicker` (the
-  popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; the field
-  opens the dialog), `PolkaLabelWriting` (the dialog with the field: what music-core's search finds first, then
-  «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
+  popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; typed in its
+  field, what music-core's search finds, then «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
   pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with

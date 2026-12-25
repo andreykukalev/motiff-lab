@@ -132,14 +132,14 @@ struct PolkaPieceMore: View {
     }
 
     /// Whether the size chosen changes what shows: only while the pages turn (the scroll lays every page at one size,
-    /// score.css) and are the A4 ones (pages laid out for the screen show one whole, `PageViewSettings.Shown.onScreenPages`).
-    /// Else the row is not shown (kit rules, «Недоступное»: no action that would give nothing).
+    /// score.css) and are the A4 ones. Pages laid out for the screen show one at a time, counted from the size chosen
+    /// before (`PageViewSettings.largerPage`, E-score-30). Else the row is not shown (kit rules, «Недоступное»).
     private var sizeApplies: Bool {
         pageViews.settings.turning == .pages && largerNotes.shown == nil
     }
 
     /// Whether «Полстраницы вперёд» changes what shows (answer 7 of 1.20): only where a half page can come in the view the
-    /// page is told (`Shown.aheadComes`, over pages laid out for the screen one page whole); else the switch is not
+    /// page is told (`Shown.aheadComes`, over pages laid out for the screen one page to a view); else the switch is not
     /// shown, as «Размер» is not.
     private var aheadApplies: Bool {
         pageViews.settings.shown(landscape: landscape).onScreenPages(largerNotes.shown != nil).aheadComes

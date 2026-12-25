@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// What the light shelf says and offers (kit rules, «Полка „Место в центре“», 23.12; Andrei's design of 23.12): what
-/// stands at the left of the first arrow, «+1 перед местом» while it sounds and «Метка» while it is silent; the three
+/// stands at the left of the first arrow, «+1 перед местом» while it is on and «Метка» while the place has a label; the three
 /// hands in their order; a dimmed arrow's name says why; the arrows of a recording go to the saved segments; the place's
 /// handles show only while the place's panel is open; the recording's time mark is a «Закладка»; a place from the pickup
 /// is «с затакта по такт N». Where everything stands is PolkaShelfLayoutTests'.
@@ -49,22 +49,35 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertFalse(PolkaPieceShelf.leadBarShown(on: true, placeStart: 1, beats: beats), "no bar before the place: nothing sounds")
     }
 
-    /// Andrei, 23.12: «+1 перед местом» and «Метка» share one place at the left of the arrow; B-09: the hidden notes'
-    /// hints stand there.
-    func testThePlaceLeftOfTheArrowShowsOneThingAtATime() {
-        func item(placed: Bool = true, hidden: Bool = false, sounding: Bool = false, leadBar: Bool = false,
-                  open: Bool = false) -> PolkaPieceShelfSlot.Item? {
-            PolkaPieceShelfSlot.item(placed: placed, hidden: hidden, sounding: sounding, leadBar: leadBar, open: open)
+    /// Kit rules, «Полка»; issue #1293: at the left of the arrow «+1 перед местом» stands while it is on and the label's sign
+    /// while the place has a label, silent and sounding alike; B-09: the hidden notes' hints stand there alone.
+    func testLeftOfTheArrowStandsOnlyWhatIsOn() {
+        func items(placed: Bool = true, hidden: Bool = false, leadBar: Bool = false, labelled: Bool = false) -> [PolkaPieceShelfSlot.Item] {
+            PolkaPieceShelfSlot.items(placed: placed, hidden: hidden, leadBar: leadBar, labelled: labelled)
         }
-        XCTAssertEqual(item(), .label, "silent")
-        XCTAssertEqual(item(leadBar: true), .label, "silent, «+1» on")
-        XCTAssertEqual(item(sounding: true, leadBar: true), .leadBar)
-        XCTAssertNil(item(sounding: true), "sounding with no «+1»: empty")
-        XCTAssertEqual(item(sounding: true, leadBar: true, open: true), .label, "«Метка приёма» open keeps what it hangs from")
-        XCTAssertEqual(item(hidden: true, sounding: true, leadBar: true), .hints)
-        for sounding in [true, false] {
-            XCTAssertNil(item(placed: false, sounding: sounding, leadBar: true), "no place, nothing of a place")
+        XCTAssertEqual(items(), [], "no label yet: it is put from the place's panel")
+        XCTAssertEqual(items(labelled: true), [.label])
+        XCTAssertEqual(items(leadBar: true), [.leadBar])
+        XCTAssertEqual(items(leadBar: true, labelled: true), [.leadBar, .label])
+        XCTAssertEqual(items(hidden: true, leadBar: true, labelled: true), [.hints])
+        XCTAssertEqual(items(placed: false, leadBar: true, labelled: true), [], "no place, nothing of a place")
+    }
+
+    /// Kit rules, «Порядок на полке»: nothing moves as a state changes, what is not there leaves its place empty.
+    func testEachSignLeftOfTheArrowKeepsItsPlace() {
+        func places(_ items: [PolkaPieceShelfSlot.Item], _ room: CGFloat, open: Bool = false) -> [PolkaPieceShelfSlot.Item?] {
+            PolkaPieceShelfSlot.places(items, in: room, open: open).signs
         }
+        for (room, width) in [(128, 64), (115, 44), (88, 44)] as [(CGFloat, CGFloat)] {
+            XCTAssertEqual(places([.leadBar, .label], room), [.leadBar, .label])
+            XCTAssertEqual(places([.leadBar], room), [.leadBar, nil])
+            XCTAssertEqual(places([.label], room), [nil, .label])
+            XCTAssertEqual(PolkaPieceShelfSlot.places([.label], in: room, open: false).width, width)
+        }
+        XCTAssertEqual(places([.leadBar, .label], 64), [.leadBar], "no room for two: the bar that is heard")
+        XCTAssertEqual(places([.leadBar, .label], 64, open: true), [.label], "what «Метка приёма» hangs from stays")
+        XCTAssertEqual(places([.label], 64), [.label])
+        XCTAssertEqual(places([.hints], 128), [.hints])
     }
 
     /// Issue #1200: the left hand, both, the right, as they lie on the keyboard.

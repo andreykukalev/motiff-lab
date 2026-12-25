@@ -35,8 +35,8 @@ enum MetronomeTempo {
 /// The metronome (0023, #521 section 15; brief 4.4.8, canvas B-44): one for the score and the PDF view, which goes on
 /// clicking as PDF | Notes hands the piece to its other view. Its switch starts and stops it at once, with or without
 /// Play; it clicks the meter's beats at the tempo the notes sound at, the piece's times the speed, until the player gives
-/// it a tempo of its own (brief 4.4.8). While the score plays, its own clicks go silent and the playback engine clicks with
-/// the notes; once playback stops it clicks its own tempo again, from a bar's start. What clicks is the
+/// it a tempo of its own (brief 4.4.8). While the score plays, its own clicks go silent, the playback engine clicks with
+/// the notes and its tempo is the notes' (#1334); once playback stops it clicks its own tempo again, from a bar's start. What clicks is the
 /// musician's click pattern (`pattern`: every beat until they change it), and where a pattern clicks is music-core's
 /// one rule for both: a bar of it for the metronome's own clock (`readBar`), its places over the piece's bars for the
 /// engine (`readClicks`, `Player.clicks`); both sound them with one click (`ClickSound`), on the audio clock. Its own
@@ -75,6 +75,9 @@ final class Metronome: ObservableObject {
     /// What it clicks while it follows the notes.
     private var followed: Int { max(1, Int((pieceBpm * Double(pace) / 100).rounded())) }
 
+    /// The tempo it clicks at by itself, whatever plays now: the player's own for the piece, else the one the notes sound at.
+    var byItself: Int { own ?? followed }
+
     /// Its clicks: a take's count goes before them on the same clock (TakeRun).
     let clock = ClickClock()
     private var engine: AVAudioEngine?
@@ -90,8 +93,8 @@ final class Metronome: ObservableObject {
     private let store: UserDefaults
     /// The score's player, whose engine clicks the beats heard while it plays.
     private weak var playback: Player?
-    /// Whether the score plays now: the metronome's own clicks are silent then.
-    private var locked = false
+    /// Whether the score plays now: the metronome's own clicks are silent then, and its tempo is the notes'.
+    @Published private(set) var locked = false
 
     init(store: UserDefaults = .standard) {
         self.store = store
@@ -214,6 +217,8 @@ final class Metronome: ObservableObject {
     /// A tempo of the metronome's own, heard from the next beat and kept for the piece; the one the notes sound at is the
     /// metronome following them again.
     func change(bpm: Int) {
+        // A + still held as the notes start changes nothing: what is shown then is theirs.
+        guard !locked else { return }
         let bpm = MetronomeTempo.clamped(bpm)
         own = bpm == followed ? nil : bpm
         apply()
@@ -277,16 +282,17 @@ final class Metronome: ObservableObject {
     func slower() { change(bpm: bpm - Self.step) }
     func faster() { change(bpm: bpm + Self.step) }
 
-    /// The tempo heard: the player's own for the piece, else the one the notes sound at.
+    /// The tempo heard: while the score plays the one the notes sound at.
     private func apply() {
-        bpm = own ?? followed
+        bpm = locked ? followed : byItself
         clock.change(bpm: Double(bpm))
     }
 
     /// Silent while the score plays; when it stops, the clicks start again from the first beat of a bar.
-    private func lock(_ playing: Bool) {
+    func lock(_ playing: Bool) {
         guard playing != locked else { return }
         locked = playing
+        apply()
         restartBars()
     }
 

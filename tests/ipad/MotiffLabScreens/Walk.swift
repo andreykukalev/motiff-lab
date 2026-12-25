@@ -212,7 +212,7 @@ final class Walk {
     @discardableResult
     func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> XCUIElementSnapshot {
         try need(element, what, timeout: timeout)
-        let window = app.windows.firstMatch.frame
+        var window = app.windows.firstMatch.frame
         let start = Date()
         var last: CGPoint?
         repeat {
@@ -225,6 +225,8 @@ final class Walk {
                 last = middle
             } else {
                 last = nil
+                // The iPad may have been turning when the window was read.
+                window = app.windows.firstMatch.frame
             }
             pause(0.25)
         } while Date().timeIntervalSince(start) < standing || (last != nil && Date().timeIntervalSince(start) < 2 * standing)
