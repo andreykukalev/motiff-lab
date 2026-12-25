@@ -6,7 +6,8 @@ import SwiftUI
 protocol PolkaLabelsHost: AnyObject {
     /// A notice above the shelf, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
-    func closeNotice()
+    /// The notice that offers `offer` goes, if it still shows.
+    func closeNotice(offering offer: PolkaSessionNotice.Offer)
     /// The place before comes back, and the cursor to `cursor`, where it stood.
     func bringPlaceBack(cursor: Double?)
 }
@@ -100,13 +101,16 @@ final class PolkaPieceLabelsModel: ObservableObject {
 
     // MARK: - Putting and taking off
 
-    /// A chip of «Метка приёма»: the label put on the chosen place, or taken off it. Changes the piece's labels.
+    /// A chip of «Метка приёма»: the label put on the chosen place, or taken off it, told with «Вернуть» as from the sign's
+    /// menu. Changes the piece's labels and the notice.
     func toggle(_ name: String) {
         guard let place = placeTicks else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        let on = places.names(at: place).contains(name)
-        let request = facadeRequest(on ? Self.labelOff(name, place) : Self.labelOn(name, place, now: Date()))
-        Task { _ = await edit(request) }
+        if places.names(at: place).contains(name) {
+            takeOff(name, from: place)
+        } else {
+            Task { _ = await put(name, on: place) }
+        }
     }
 
     /// The label put on `place`, whatever place is chosen; false when music-core refused it. Changes the piece's labels.
@@ -114,8 +118,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
         await edit(facadeRequest(Self.labelOn(name, place, now: Date()))) != nil
     }
 
-    /// «Снять метку с этого места» of a sign's menu: the label taken off, told with «Вернуть». Changes the piece's
-    /// labels and the notice.
+    /// «Снять метку с этого места» of a sign's menu, or its chip: the label taken off, told with «Вернуть». Changes the
+    /// piece's labels and the notice.
     func takeOff(_ name: String, from place: Range<Double>) {
         closeMenu()
         let request = facadeRequest(Self.labelOff(name, place))
@@ -129,7 +133,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     /// «Вернуть» after «Метка снята»: the piece's labels as they were before it, while nothing changed them since
     /// (music-core refuses the step then, and its words say so). Changes the piece's labels and the notice.
     func putBack() {
-        host?.closeNotice()
+        host?.closeNotice(offering: .putLabelBack)
         guard let taken else { return }
         self.taken = nil
         Task { _ = await restore(taken.previous, from: taken.state) }
@@ -155,8 +159,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     }
 
     /// One change of the piece's labels made in music-core (`labels.edit`): the signs drawn again and the library's
-    /// catalogue told; answers what the piece keeps after it and kept before. A refusal is said in a notice, in
-    /// music-core's words, and answers nil.
+    /// catalogue told, and the way back of a label taken off before gone; answers what the piece keeps after it and kept
+    /// before. A refusal is said in a notice, in music-core's words, and answers nil.
     private func edit(_ request: String) async -> (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])? {
         let id = piece.id
         let answer = await MusicCore.run { PieceCore(piece: id).send(.labelsEdit, request) }
@@ -165,6 +169,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
             return nil
         }
         show(read.labels, kept: read.state)
+        taken = nil
+        host?.closeNotice(offering: .putLabelBack)
         if let file = piece.file { await catalogue?.keep(file, labels: read.state) }
         if let walk { await readNext(after: walk) }
         return (read.state, read.previous)

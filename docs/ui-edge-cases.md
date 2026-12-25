@@ -3303,6 +3303,10 @@ Format: id · the case · what the app does · source · tests.
   of a bar or so has no room for two whole targets, the icon's meets the number's halfway, as two close phrases' do, and
   «Метка» on the shelf stays the whole way to it · every touch target at least 44 pt, close ones shared ·
   `label-signs.test.mjs`, `page-labels.test.mjs`
+- `E-label-21` · A label is taken off by its chip in «Метка приёма» · the notice «Метка снята» with «Вернуть» stands in the
+  window, over its title, so its chips do not move under the finger; the window closed, it stands on the piece's line for
+  the rest of its time. The label put on again, or any other change of the piece's labels, takes the notice away · brief
+  4.11.10; as E-label-8, issue #1331 · `PolkaLabelWalkTests.testALabelTakenOffByItsChipComesBack`, `PolkaLabelsUITests`
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 

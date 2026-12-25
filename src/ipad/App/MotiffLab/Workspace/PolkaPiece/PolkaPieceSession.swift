@@ -341,6 +341,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         told.close()
     }
 
+    func closeNotice(offering offer: PolkaSessionNotice.Offer) {
+        if told.notice?.offer == offer { told.close() }
+    }
+
     // MARK: - The pages
 
     /// A page turned from the screen (the buttons, VoiceOver, the strip's ends): `by` views on.
