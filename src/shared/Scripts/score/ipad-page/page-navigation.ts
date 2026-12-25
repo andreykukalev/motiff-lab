@@ -9,6 +9,7 @@ import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
 import { besideView, showPlace, showView, turningPages, zoomed } from "./page-turning.js";
 import { goThere, goTo } from "./page-top.js";
+import { layOutWithoutOver } from "./page-kept-line.js";
 import { drawn } from "./page-pictures.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
@@ -148,6 +149,8 @@ export function lineAt(place: unknown): number | null {
  * own top; only a view taller than the room scrolls so. False where the notes have no such bar.
  */
 export function standAt(place: unknown): boolean {
+    // The clean paper over the pages was for a line of the former ones.
+    layOutWithoutOver(0);
     const geometry = state.geometry;
     const anchor = anchorOf(place);
     const bar = anchor === null ? undefined : geometry?.barAt(anchor.key);

@@ -43,6 +43,40 @@ final class AssistantConversationsTests: XCTestCase {
         XCTAssertEqual(other.chats, [], "another piece has its own")
     }
 
+    /// Decision record 0047 section 8: bar 2, of six quarters, was counted as bars 2 and 3 before 1.28. A conversation of then
+    /// opens with its places on their music, once; one of now stays as it is.
+    func testAConversationKeptBefore128NamesThePrintedBars() async throws {
+        let fixture = await make()
+        begun("Now?", in: fixture.conversations)
+        let reply = #"""
+            {"lead": [{"text": "bars 3–4.2", "bars": {"from": 3, "to": 4, "beats": {"to": 2}}}, {"text": " as in bar 3 of 3"}], "more": [], "sources": [],
+             "missing": [], "facts": [], "terms": [], "parts": [{"heading": "", "source": "notes", "blocks": [],
+             "actions": [{"kind": "play", "label": "Play bar 2", "bars": {"from": 2, "to": 2}}]}]}
+            """#
+        var old = AssistantChat(id: "old", started: Date(), updated: .distantPast, history: [.question("Then?", about: nil)])
+        old.exchanges = [AssistantExchange(id: "e", question: "Then?", scope: "Bar 3", reply: try JSONDecoder().decode(AssistantAnswer.self, from: Data(reply.utf8)))]
+        old.printedBars = nil
+        fixture.store.keep([old], of: "p1")
+        let parts = [(1, 1, 4), (2, 1, 4), (2, 5, 6), (3, 1, 4)].map { EarlierBars.Part(bar: $0.0, from: $0.1, to: $0.2) }
+        let earlier = EarlierBars(first: 1, bars: parts)
+
+        let opened = AssistantConversations(store: fixture.store)
+        await opened.load(piece: "p1")
+        XCTAssertNil(opened.chats.last?.printedBars, "the piece's bars are not known yet")
+        await opened.load(piece: "p1") { earlier }
+        await opened.load(piece: "p1") { earlier }
+
+        let kept = await fixture.store.read("p1").list
+        XCTAssertEqual(kept, opened.chats)
+        let chat = try XCTUnwrap(kept.last)
+        let answer = try XCTUnwrap(chat.exchanges.first?.reply)
+        XCTAssertEqual(answer.lead.map(\.text), ["bars 2–3.2", " as in bar 3 of 3"])
+        XCTAssertEqual(answer.lead[0].bars, AssistantAnswer.Place(from: 2, to: 3, beats: .init(from: 5, to: 2)))
+        XCTAssertEqual(answer.parts[0].actions, [.play(label: "Play bar 2", bars: AssistantAnswer.Place(from: 2, to: 2, beats: .init(from: 1, to: 4)))])
+        XCTAssertEqual(chat.history, [], "the model is told no number of then")
+        XCTAssertEqual(kept.first?.history.count, 2)
+    }
+
     /// The panel opened again reads them anew: the one open, or a new one, stays.
     func testThePanelOpenedAgainStaysWhereItWas() async {
         let fixture = await make()

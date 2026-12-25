@@ -1,20 +1,24 @@
-// The first system in view stays the first when the notes get another room (a panel beside or under them gone or back, Split
-// View, a turn of the iPad; kit rules, «Открытая панель (BP-02)»): the pages change their scale with it, and a taller room
-// cannot scroll as far, so the scroll alone would leave other bars at the top. The view's top is noted as the page
-// scrolls, in the room the pages were laid out in: by the time the new size is told, the browser may have moved a page
-// grown shorter.
+// The notes stay before the musician's eyes when they get another room (a panel beside them gone or back, Split View; behavior.md,
+// «Боковая панель»): the pages change their scale with it, and the system with the chosen place, or without one with the cursor,
+// stands at the height of the screen it stood at (#1351; page-kept-line.ts); where neither is in view, and as the iPad is
+// turned, the first system stays the first. The scroll alone cannot: a page grown smaller ends sooner and begins lower, so
+// clean paper is held under it (`holdView`) and over it (`over`). The view's top is noted as the page scrolls, in the room
+// the pages were laid out in: by the time the new size is told, the browser may have moved a page grown shorter.
 import { anchorAt, lineOf, systemSpans } from "../view-anchor.js";
 import { state } from "./page-state.js";
 import { holdView } from "./page-foot.js";
 import { keepView, pagesOfView } from "./page-turning.js";
+import { heldOver, holdOver, keptLine, noteBoxes, setOver, stoodAt } from "./page-kept-line.js";
+import { moveFrom } from "./page-motion.js";
 
 interface Room {
     width: number;
     height: number;
 }
 
-/** The view's top, in the document's pixels, and the room the pages were laid out in. */
+/** The view's top and left, in the document's pixels, and the room the pages were laid out in. */
 let top = 0;
+let left = 0;
 let laid: Room = { width: 0, height: 0 };
 /** The new room of the notes comes with the closing of «Крупно»; one this much later, in ms, is another matter (a panel, a turn). */
 const CLOSING_MS = 1000;
@@ -35,12 +39,14 @@ function same(one: Room, other: Room): boolean {
 /** The pages were laid out in the room they have now. */
 export function laidOut(): void {
     laid = room();
+    noteBoxes();
 }
 
 /** The page scrolled: its view's top, and whether it left the place gone to, unless the pages have another room than they were laid out in. */
 export function noteTop(): void {
     if (same(room(), laid)) {
         top = window.scrollY;
+        left = window.scrollX;
         if (gone !== null && Math.hypot(window.scrollX - gone.x, window.scrollY - gone.y) > 1) {
             gone = null;
         }
@@ -66,9 +72,10 @@ export function goThere(show: () => void): void {
     }
 }
 
-/** The place gone to under «Крупно» is not shown again: other pages are there. */
+/** Other pages are there: the place gone to under «Крупно» is not shown again, and there is no way back to how the former ones stood. */
 export function forgetGone(): void {
     gone = null;
+    stood = null;
 }
 
 /** «Крупно» closed: a timer forgets the place gone to under it once the room its closing gives must be there. */
@@ -91,11 +98,21 @@ function showAtOnce(show: () => void): void {
     gone = { show, x: window.scrollX, y: window.scrollY };
 }
 
+/** How the notes stood in the room before this one (`was`), and how in this one as they came to it: until they are moved, the way back is known. */
+interface Stood {
+    was: { room: Room; top: number; over: number };
+    top: number;
+    page: number | undefined;
+    key: number | undefined;
+}
+let stood: Stood | null = null;
+
 /**
- * Before the pages are laid out again in another room: what brings, after it, the same place of the same system to the
- * view's top. The page's very top stays the top. Where the pages end too soon for that, room is held under them; not
- * after a turn of the iPad, which makes both sides of the room others: there the notes fill the screen. `within`: the
- * room is the same and the systems will lie elsewhere (page-unread.ts).
+ * Before the pages are laid out again in another room, lays the clean paper over them: what brings, after it, the line kept to
+ * its height on the screen, else the same place of the same system to the view's top. The page's very top stays the top, and
+ * back in the room before, the notes stand as they stood there, if nobody moved them nor chose another line meanwhile. Where
+ * the pages end too soon for that, room is held under them; not after a turn of the iPad, which makes both sides of the room
+ * others: there the notes fill the screen. `within`: the room is the same and the systems will lie elsewhere (page-unread.ts).
  */
 export function keepTop(within = false): () => void {
     const now = room();
@@ -105,15 +122,31 @@ export function keepTop(within = false): () => void {
     const spans = () => (state.geometry === null ? [] : systemSpans(state.geometry.systems, state.geometry.bars, pagesOfView()));
     // In the same room the page stands where it is scrolled now, told or not yet.
     const from = within ? window.scrollY : top;
-    const place = from > 0 ? anchorAt(spans(), from) : null;
     const turned = now.width !== laid.width && now.height !== laid.height;
+    const line = within || turned ? null : keptLine(from, laid.height);
+    const place = line?.place ?? (from > 0 ? anchorAt(spans(), from) : null);
+    const mine = { page: pagesOfView()?.first, key: line?.place.key };
+    const back = !within && stood !== null && same(now, stood.was.room) && Math.abs(from - stood.top) <= 1
+        && stood.page === mine.page && stood.key === mine.key ? stood.was : null;
+    const was = { room: laid, top: from, over: heldOver() };
+    const seen = within || turned ? null : stoodAt(line?.page, left, from);
+    const over = within || back !== null ? null : holdOver(line);
+    if (back !== null) {
+        setOver(back.over);
+    }
     return () => {
-        const to = Math.max(0, (place === null ? null : lineOf(spans(), place)) ?? 0);
+        const kept = Math.max(0, ((place === null ? null : lineOf(spans(), place)) ?? 0) - (over?.at ?? 0));
+        const to = back?.top ?? (over?.whole === true ? 0 : kept);
         holdView(turned ? 0 : to);
         keepView(to);
         if (gone !== null) {
             showAtOnce(gone.show);
         }
         top = window.scrollY;
+        left = window.scrollX;
+        if (seen !== null) {
+            moveFrom(seen);
+        }
+        stood = within ? stood : { was, top, ...mine };
     };
 }

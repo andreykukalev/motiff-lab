@@ -66,7 +66,7 @@ internal static partial class ScanRequest
         return Answer.Write(json =>
         {
             json.WriteString("score", Encoding.UTF8.GetString(score));
-            json.WriteString("fingerprint", PieceOriginal.Fingerprint(notes));
+            json.WriteString("fingerprint", NameOf(piece, notes));
             json.WriteStartArray("pages");
             for (int page = 1; page <= pages.Count; page++)
             {
@@ -76,6 +76,14 @@ internal static partial class ScanRequest
             json.WriteEndArray();
         });
     }
+
+    /// <summary>
+    /// The name of a scan's notes, by which the app finds what it keeps beside them on the device, by their bars' numbers: the
+    /// SHA-256 of their music. Notes with a bar longer than its meter have another name since version 27 numbers it as one:
+    /// what was kept before has the numbers of then.
+    /// </summary>
+    public static string NameOf(ImportedPiece piece, byte[] music) =>
+        PieceOriginal.Fingerprint(music) + (piece.Meter.BarsBefore(piece.End).Any(static bar => bar.Span.Duration > bar.Signature.BarTicks) ? "-27" : "");
 
     /// <summary>One page of the answer: its number, its bars and how many are doubtful, its quality, and its merge when it was merged.</summary>
     private static void Page(Utf8JsonWriter json, int page, ScanBar[] bars, PageReport? report, ScanMergedPage? merged)

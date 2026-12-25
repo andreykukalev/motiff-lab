@@ -106,10 +106,9 @@ export function heldReach(): number {
     return Math.max(ends.strip, ends.view);
 }
 
-/** How far down the document reaches by itself, without the room held under the notes. */
+/** How far down the notes reach, without the room held under them and the signs laid over them, which may still be where the notes were before. */
 export function ownReach(): number {
-    const page = document.documentElement;
-    return room === null ? page.scrollHeight : Math.max(page.clientHeight, Math.round(document.body.getBoundingClientRect().bottom + window.scrollY));
+    return Math.max(document.documentElement.clientHeight, Math.round(document.body.getBoundingClientRect().bottom + window.scrollY));
 }
 
 /** The document reaches down to where the room held ends, by a mark laid there that shows nothing; with none held, no mark. */

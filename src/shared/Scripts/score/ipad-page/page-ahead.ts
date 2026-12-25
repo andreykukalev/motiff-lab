@@ -12,12 +12,14 @@ import { post, state } from "./page-state.js";
 
 /**
  * Where the halves of a page part, in the document's pixels: the line, how far down the next page shows above it, and
- * how far the page is scrolled within itself (`shift`: the next page's top lies that much below its own place).
+ * how far the page is scrolled within itself (`shift`: the next page's top lies that much below its own place, less the clean
+ * paper over the pages, `paper`, which goes with the turn).
  */
 export interface AheadPart {
     line: number;
     cut: number;
     shift: number;
+    paper: number;
 }
 
 /**
@@ -58,11 +60,12 @@ function spansOn(page: number): Span[] {
 
 /**
  * Where the halves of the page `element` (page `page`, from 1) part, in the document's pixels: over the page where it is
- * whole in a room `room` high, else (`lowest`, the lowest it scrolls to at «По ширине»; null at another size) over the room once the page is scrolled to its last screen.
+ * whole in a room `room` high, else (`lowest`, the lowest it scrolls to at «По ширине»; null at another size) over the room
+ * once the page is scrolled to its last screen, `over` the clean paper over the pages (page-kept-line.ts).
  * Null where nothing parts, where a system of the next page crosses the line with none above it (`aheadHalves`), or on a
  * page taller than the room anywhere else: then it scrolls or turns whole.
  */
-export function partOn(element: HTMLElement, page: number, room: number, lowest: number | null): AheadPart | null {
+export function partOn(element: HTMLElement, page: number, room: number, lowest: number | null, over: number): AheadPart | null {
     const box = element.getBoundingClientRect();
     const whole = box.height <= room + 1;
     if (!whole && (lowest === null || window.scrollY < lowest - 1)) {
@@ -71,8 +74,9 @@ export function partOn(element: HTMLElement, page: number, room: number, lowest:
     const shift = whole ? 0 : window.scrollY;
     const top = whole ? box.top + window.scrollY : shift;
     const bottom = whole ? box.bottom + window.scrollY : Math.min(box.bottom + window.scrollY, shift + room);
-    const halves = aheadHalves(spansOn(page), spansOn(page + 1), top, bottom, shift);
-    return halves === null ? null : { ...halves, shift };
+    const paper = whole ? 0 : over;
+    const halves = aheadHalves(spansOn(page), spansOn(page + 1), top, bottom, shift - paper);
+    return halves === null ? null : { ...halves, shift, paper };
 }
 
 /**
@@ -101,17 +105,19 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
     const top = box.top + window.scrollY;
     // Where the next page's top comes, and from where the picture covers: on a page scrolled within itself from the room's
     // top, so none of the page shows over the next one's top edge.
-    const from = top + part.shift;
+    const from = top + part.shift - part.paper;
     const lid = Math.min(from, Math.max(top, part.shift));
     const element = document.createElement("div");
     element.id = "ahead";
     element.setAttribute("aria-hidden", "true");
     Object.assign(element.style, { left: `${left}px`, top: `${lid}px`, width: `${box.width}px`, height: `${Math.max(0, part.line - lid)}px` });
+    // Of the marks, those of the next page land where it shows once turned to.
+    const nextAt = () => ({ x: next.getBoundingClientRect().left + window.scrollX, y: top });
     const cut = document.createElement("div");
     cut.className = "ahead-cut";
     cut.style.marginTop = `${from - lid}px`;
     cut.style.height = `${Math.max(0, part.cut - from)}px`;
-    cut.append(pageCopy(next), ...inkCopy(next, top));
+    cut.append(pageCopy(next), ...inkCopy(nextAt()));
     element.append(cut);
     swallow(element, tapped);
     document.body.append(element);
@@ -128,7 +134,7 @@ export function showAhead(page: HTMLElement, number: number, next: HTMLElement, 
                 cut.firstElementChild?.replaceWith(pageCopy(next));
             }
             cut.querySelector(":scope > .ink")?.remove();
-            cut.append(...inkCopy(next, top));
+            cut.append(...inkCopy(nextAt()));
             notes = false;
             if (shown !== null) {
                 shown.frame = 0;
@@ -180,17 +186,17 @@ export function pageCopy(next: HTMLElement): HTMLElement {
 }
 
 /**
- * A copy of the pencil's marks, drawn in the document's pixels: moved so those of the next page land where it shows once
- * turned to, the next page's top `top` down the document. It looks as the layer does (score.css `#ahead .ink`) and has no
+ * A copy of the pencil's marks, drawn in the document's pixels: moved so that what is at `from` in the document lands at the
+ * copy's corner. It looks as the layer does (score.css `.ink`) and has no
  * id: a second element by the layer's id makes every look-up of it walk the whole document, which grows with the piece
  * (the spec's check 8; r-1). None with no layer.
  */
-function inkCopy(next: HTMLElement, top: number): SVGElement[] {
+export function inkCopy(from = { x: 0, y: 0 }): SVGElement[] {
     const ink = document.getElementById("ink")?.cloneNode(true);
     if (!(ink instanceof SVGElement)) {
         return [];
     }
-    ink.style.transform = `translate(${-(next.getBoundingClientRect().left + window.scrollX)}px, ${-top}px)`;
+    ink.style.transform = `translate(${-from.x}px, ${-from.y}px)`;
     for (const named of [ink, ...ink.querySelectorAll("[id]")]) {
         named.removeAttribute("id");
     }

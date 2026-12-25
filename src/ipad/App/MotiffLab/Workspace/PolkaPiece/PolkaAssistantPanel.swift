@@ -60,7 +60,7 @@ struct PolkaAssistantPanel: View {
         }
         .task { await desk.opened(player.assistant) }
         .task { await parts.consent.refresh() }
-        .task { await parts.conversations.load(piece: session.piece.own?.id) }
+        .task { await assistant.loadConversations() }
         .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
             if now == nil { check() } else { Task { await desk.opened(player.assistant) } }
         }

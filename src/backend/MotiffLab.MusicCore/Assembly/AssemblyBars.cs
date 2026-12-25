@@ -5,11 +5,16 @@ namespace MotiffLab.MusicCore.Assembly;
 /// <summary>
 /// One bar of a source or of the player's notes in an assembly (decision record 0024): where it is and the time
 /// signature it is written in. A bar shorter than its signature is a short bar: a pickup, the last bar, or a bar at the
-/// seam of a carry.
+/// seam of a carry. A bar may also be printed longer than its signature (decision record 0004).
 /// </summary>
 public readonly record struct AssemblyBar(TickSpan Span, TimeSignature Signature)
 {
-    public bool IsShort => Span.Duration != Signature.BarTicks;
+    public bool IsShort => Span.Duration < Signature.BarTicks;
+
+    public bool IsLong => Span.Duration > Signature.BarTicks;
+
+    /// <summary>The signature the bar is written with: one of its own length when it is not whole, but for a short bar that ends the piece.</summary>
+    internal TimeSignature Written(bool last) => IsLong || (IsShort && !last) ? TimeSignature.OfLength(Span.Duration, Signature) : Signature;
 }
 
 /// <summary>
@@ -49,6 +54,21 @@ internal static class AssemblyBars
 
         long fragmentLength = fragment.Sum(bar => bar.Span.Duration);
         long delta = fragmentLength - (end.Value - start.Value);
+        // Inside a bar longer than its signature what is left of it could pass for a whole one: it stays one bar, of its new length.
+        return fragment is [{ IsShort: true }] && bars.Any(bar => bar.IsLong && IsPart(bar.Span, start, end))
+            ? [.. bars.Select(bar => bar.Span.End <= start ? bar
+                : bar.Span.Onset >= end ? Moved([bar], delta)[0]
+                : bar with { Span = new TickSpan(bar.Span.Onset, bar.Span.Duration + delta) })]
+            : Spliced(bars, start, end, fragment, delta);
+    }
+
+    /// <summary>Whether [<paramref name="start"/>, <paramref name="end"/>) lies in a bar and leaves some of it, a place to insert at strictly inside.</summary>
+    private static bool IsPart(TickSpan bar, Tick start, Tick end) => bar.Onset <= start && end <= bar.End
+        && (start == end ? bar.Onset < start && end < bar.End : bar.Onset < start || end < bar.End);
+
+    /// <summary><see cref="Splice"/>, the bars after the carry <paramref name="delta"/> ticks later.</summary>
+    private static IReadOnlyList<AssemblyBar> Spliced(IReadOnlyList<AssemblyBar> bars, Tick start, Tick end, IReadOnlyList<AssemblyBar> fragment, long delta)
+    {
         List<AssemblyBar> before = [];
         List<AssemblyBar> after = [];
         foreach (AssemblyBar bar in bars)
@@ -76,15 +96,30 @@ internal static class AssemblyBars
             return bars;
         }
 
-        List<AssemblyBar> joined = [.. before];
-        int seamA = joined.Count;
-        joined.AddRange(fragment);
-        int seamB = joined.Count;
-        joined.AddRange(after);
+        // A bar printed longer than its signature is whole, the fragment's or one the carry did not cut: nothing joins it.
+        bool Joins(IEnumerable<AssemblyBar> beside, long moved) => !Moved(beside, -moved).Any(bar => bar.IsLong && bars.Contains(bar));
+        bool joinsBefore = Joins(before.TakeLast(1), 0) && !fragment.Take(1).Any(static bar => bar.IsLong);
+        bool joinsAfter = Joins(after.Take(1), delta) && !fragment.TakeLast(1).Any(static bar => bar.IsLong);
+        return Joined(before, joinsBefore, fragment, after, joinsAfter);
+    }
+
+    /// <summary>The bars before the carry, its own and those after it as one list, joined at its two seams, one when it brings no bar.</summary>
+    private static List<AssemblyBar> Joined(List<AssemblyBar> before, bool joinsBefore, IReadOnlyList<AssemblyBar> fragment, List<AssemblyBar> after, bool joinsAfter)
+    {
+        List<AssemblyBar> joined = [.. before, .. fragment, .. after];
+        bool oneSeam = fragment.Count == 0;
 
         // The seam after the fragment first, so the index of the first seam stays right.
-        JoinAt(joined, seamB);
-        JoinAt(joined, seamA);
+        if (joinsAfter && !oneSeam)
+        {
+            JoinAt(joined, before.Count + fragment.Count);
+        }
+
+        if (joinsBefore && (joinsAfter || !oneSeam))
+        {
+            JoinAt(joined, before.Count);
+        }
+
         return joined;
     }
 
@@ -120,8 +155,8 @@ internal static class AssemblyBars
 
     /// <summary>
     /// The meter the bars make: a time signature change wherever a bar does not continue the one before, a short bar
-    /// in the middle written with a signature of its own length ("5/16"), a short first bar as a pickup, and a short
-    /// last bar left as the end of the piece.
+    /// in the middle and a long one anywhere written with a signature of its own length ("5/16"), a short first bar as a
+    /// pickup, and a short last bar left as the end of the piece.
     /// </summary>
     public static MeterMap ToMeter(IReadOnlyList<AssemblyBar> bars)
     {
@@ -146,7 +181,7 @@ internal static class AssemblyBars
         {
             AssemblyBar bar = bars[i];
             bool last = i == bars.Count - 1;
-            TimeSignature written = bar.IsShort && !last ? OfLength(bar.Span.Duration, bar.Signature) : bar.Signature;
+            TimeSignature written = bar.Written(last);
             bool continues = changes.Count > 0 && written == segment
                 && (bar.Span.Onset.Value - segmentStart) % segment.BarTicks == 0
                 && (bar.Span.Duration == segment.BarTicks || last);
@@ -164,46 +199,14 @@ internal static class AssemblyBars
         return new MeterMap(changes, pickup);
     }
 
-    /// <summary>A time signature that is <paramref name="length"/> ticks long, in the beat of <paramref name="like"/> where it fits: a short bar's own.</summary>
-    public static TimeSignature OfLength(long length, TimeSignature like)
-    {
-        ArgumentOutOfRangeException.ThrowIfLessThan(length, 1);
-        if (length == like.BarTicks)
-        {
-            return like;
-        }
-
-        for (int denominator = like.Denominator; denominator <= TimeSignature.MaxDenominator; denominator *= 2)
-        {
-            long beat = CanonicalTime.TicksPerQuarter * 4L / denominator;
-            if (length % beat == 0 && length / beat <= TimeSignature.MaxNumerator)
-            {
-                return new TimeSignature((int)(length / beat), denominator);
-            }
-        }
-
-        for (int denominator = like.Denominator / 2; denominator >= 1; denominator /= 2)
-        {
-            long beat = CanonicalTime.TicksPerQuarter * 4L / denominator;
-            if (length % beat == 0 && length / beat <= TimeSignature.MaxNumerator)
-            {
-                return new TimeSignature((int)(length / beat), denominator);
-            }
-        }
-
-        // Off the grid: the nearest 128th.
-        long grid = CanonicalTime.TicksPerQuarter * 4L / TimeSignature.MaxDenominator;
-        return new TimeSignature((int)Math.Clamp((length + (grid / 2)) / grid, 1, TimeSignature.MaxNumerator), TimeSignature.MaxDenominator);
-    }
-
     /// <summary>
-    /// Joins the two bars on either side of <paramref name="seam"/> when both are short. A joined bar that is still not
+    /// Joins the two bars on either side of <paramref name="seam"/> when neither is whole. A joined bar that is still not
     /// as long as a bar of either side stays short, in the signature of its left part, so a carry inside one bar joins
     /// with both of its cut halves again; <see cref="ToMeter"/> writes it with a signature of its own length.
     /// </summary>
     private static void JoinAt(List<AssemblyBar> bars, int seam)
     {
-        if (seam <= 0 || seam >= bars.Count || !bars[seam - 1].IsShort || !bars[seam].IsShort)
+        if (seam <= 0 || seam >= bars.Count || IsWhole(bars[seam - 1]) || IsWhole(bars[seam]))
         {
             return;
         }
@@ -215,4 +218,6 @@ internal static class AssemblyBars
         bars[seam - 1] = new AssemblyBar(new TickSpan(left.Span.Onset, length), signature);
         bars.RemoveAt(seam);
     }
+
+    private static bool IsWhole(AssemblyBar bar) => !bar.IsShort && !bar.IsLong;
 }

@@ -74,8 +74,8 @@ internal static partial class ScanRequest
         return Answer.Write(json =>
         {
             json.WriteString("file", Encoding.UTF8.GetString(ProjectFile.Save(with)));
-            json.WriteString("was", PieceOriginal.Fingerprint(project.Source));
-            json.WriteString("fingerprint", PieceOriginal.Fingerprint(with.Source));
+            json.WriteString("was", NameOf(PieceImporter.Import(project.FileName, project.Source).Piece!, project.Source));
+            json.WriteString("fingerprint", NameOf(piece, with.Source));
             json.WriteNumber("firstBar", inserted.FirstBar);
             json.WriteNumber("bars", inserted.Bars);
             json.WriteStartArray("pages");

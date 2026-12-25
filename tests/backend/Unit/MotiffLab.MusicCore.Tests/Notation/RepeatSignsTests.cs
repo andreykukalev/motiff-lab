@@ -125,9 +125,9 @@ public class RepeatSignsTests
     [Fact]
     public void A_sign_inside_one_of_the_apps_bars_is_left_out_rather_than_drawn_at_a_wrong_one()
     {
-        // The meter changes to 3/4 after two beats of the second measure, so from there the app's bars part from the file's.
+        // The meter changes to 2/2 after two beats of the second measure, so from there the app's bars part from the file's.
         const string Half = "<note><pitch><step>C</step><octave>5</octave></pitch><duration>2</duration></note>";
-        const string Change = "<attributes><time><beats>3</beats><beat-type>4</beat-type></time></attributes>";
+        const string Change = "<attributes><time><beats>2</beats><beat-type>2</beat-type></time></attributes>";
         string xml = Encoding.UTF8.GetString(Score("", Forward + Backward, "", ""));
         int note = xml.IndexOf("<note>", xml.IndexOf("""<measure number="2">""", StringComparison.Ordinal), StringComparison.Ordinal);
         int end = xml.IndexOf("</note>", note, StringComparison.Ordinal) + "</note>".Length;

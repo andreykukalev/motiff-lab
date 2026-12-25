@@ -77,6 +77,12 @@
           "resolved": false
         },
         {
+          "bar": 17,
+          "source": "Scan",
+          "reason": "PageQuality",
+          "resolved": false
+        },
+        {
           "bar": 18,
           "source": "Scan",
           "reason": "PageQuality",
@@ -91,23 +97,29 @@
         {
           "bar": 20,
           "source": "Scan",
+          "reason": "BarTooLong",
+          "resolved": false
+        },
+        {
+          "bar": 20,
+          "source": "Scan",
+          "reason": "StavesDiffer",
+          "resolved": false
+        },
+        {
+          "bar": 20,
+          "source": "Scan",
           "reason": "PageQuality",
           "resolved": false
         },
         {
           "bar": 21,
           "source": "Scan",
-          "reason": "BarTooLong",
+          "reason": "PageQuality",
           "resolved": false
         },
         {
-          "bar": 21,
-          "source": "Scan",
-          "reason": "StavesDiffer",
-          "resolved": false
-        },
-        {
-          "bar": 21,
+          "bar": 22,
           "source": "Scan",
           "reason": "PageQuality",
           "resolved": false
@@ -127,7 +139,37 @@
         {
           "bar": 25,
           "source": "Scan",
+          "reason": "BarTooLong",
+          "resolved": false
+        },
+        {
+          "bar": 25,
+          "source": "Scan",
+          "reason": "StavesDiffer",
+          "resolved": false
+        },
+        {
+          "bar": 25,
+          "source": "Scan",
+          "reason": "GraceNotes",
+          "resolved": false
+        },
+        {
+          "bar": 25,
+          "source": "Scan",
           "reason": "PageQuality",
+          "resolved": false
+        },
+        {
+          "bar": 26,
+          "source": "Scan",
+          "reason": "BarTooLong",
+          "resolved": false
+        },
+        {
+          "bar": 26,
+          "source": "Scan",
+          "reason": "StavesDiffer",
           "resolved": false
         },
         {
@@ -139,23 +181,23 @@
         {
           "bar": 27,
           "source": "Scan",
+          "reason": "PageQuality",
+          "resolved": false
+        },
+        {
+          "bar": 28,
+          "source": "Scan",
           "reason": "BarTooLong",
           "resolved": false
         },
         {
-          "bar": 27,
-          "source": "Scan",
-          "reason": "StavesDiffer",
-          "resolved": false
-        },
-        {
-          "bar": 27,
+          "bar": 28,
           "source": "Scan",
           "reason": "GraceNotes",
           "resolved": false
         },
         {
-          "bar": 27,
+          "bar": 28,
           "source": "Scan",
           "reason": "PageQuality",
           "resolved": false
@@ -163,17 +205,11 @@
         {
           "bar": 29,
           "source": "Scan",
-          "reason": "BarTooLong",
+          "reason": "PageQuality",
           "resolved": false
         },
         {
-          "bar": 29,
-          "source": "Scan",
-          "reason": "StavesDiffer",
-          "resolved": false
-        },
-        {
-          "bar": 29,
+          "bar": 30,
           "source": "Scan",
           "reason": "PageQuality",
           "resolved": false
@@ -181,53 +217,17 @@
         {
           "bar": 31,
           "source": "Scan",
-          "reason": "PageQuality",
-          "resolved": false
-        },
-        {
-          "bar": 32,
-          "source": "Scan",
           "reason": "BarTooLong",
           "resolved": false
         },
         {
-          "bar": 32,
-          "source": "Scan",
-          "reason": "GraceNotes",
-          "resolved": false
-        },
-        {
-          "bar": 32,
-          "source": "Scan",
-          "reason": "PageQuality",
-          "resolved": false
-        },
-        {
-          "bar": 34,
-          "source": "Scan",
-          "reason": "PageQuality",
-          "resolved": false
-        },
-        {
-          "bar": 35,
-          "source": "Scan",
-          "reason": "PageQuality",
-          "resolved": false
-        },
-        {
-          "bar": 36,
-          "source": "Scan",
-          "reason": "BarTooLong",
-          "resolved": false
-        },
-        {
-          "bar": 36,
+          "bar": 31,
           "source": "Scan",
           "reason": "StavesDiffer",
           "resolved": false
         },
         {
-          "bar": 36,
+          "bar": 31,
           "source": "Scan",
           "reason": "PageQuality",
           "resolved": false

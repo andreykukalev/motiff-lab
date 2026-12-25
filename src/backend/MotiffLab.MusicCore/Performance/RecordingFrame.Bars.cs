@@ -151,13 +151,13 @@ internal static partial class RecordingFrame
     /// <summary>How many beats of <paramref name="unit"/> a whole bar of a signature holds.</summary>
     private static int Full(TimeSignature signature, long unit) => (int)(signature.BarTicks / unit);
 
-    /// <summary>A bar of the Notes as played: each beat when the alignment says it sounds; a bar longer than its signature written in 16ths, as read.</summary>
+    /// <summary>A bar of the Notes as played: each beat when the alignment says it sounds; a bar longer than its signature in one of its own length.</summary>
     private static WrittenBar Printed(Bar bar, PerformanceAlignment alignment, long unit)
     {
         int count = (int)(bar.Span.Duration / unit);
         long[] times = [.. Enumerable.Range(0, count).Select(k => alignment.MicrosecondsAt(new Tick(bar.Span.Onset.Value + (k * unit))))];
         long beat = Math.Max(1, (alignment.MicrosecondsAt(bar.Span.End) - times[0]) / count);
-        TimeSignature signature = bar.Span.Duration > bar.Signature.BarTicks ? new TimeSignature((int)(bar.Span.Duration / BarGrid.StepTicks), 16) : bar.Signature;
+        TimeSignature signature = bar.Span.Duration > bar.Signature.BarTicks ? TimeSignature.OfLength(bar.Span.Duration, bar.Signature) : bar.Signature;
         return new WrittenBar(new GridBarNumber(bar.Number), signature, times, beat, bar);
     }
 

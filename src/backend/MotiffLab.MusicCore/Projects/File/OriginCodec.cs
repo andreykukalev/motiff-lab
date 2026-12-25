@@ -306,11 +306,8 @@ internal static class OriginCodec
             return null;
         }
 
-        string[] signature = Text(bars, "signature").Split('/');
-        TimeSignature? meter = signature.Length == 2 && int.TryParse(signature[0], NumberStyles.None, CultureInfo.InvariantCulture, out int numerator)
-            && int.TryParse(signature[1], NumberStyles.None, CultureInfo.InvariantCulture, out int denominator)
-            ? BarGrid.Signatures.FirstOrDefault(offered => offered.Numerator == numerator && offered.Denominator == denominator)
-            : null;
+        // Bars taken from the piece's Notes are in the Notes' signature, which may be one a player cannot pick, such as 12/8.
+        TimeSignature signature = SignatureOf(Text(bars, "signature")) ?? throw Damaged("bars");
         int[] starts = [.. Property(bars, "barStarts", JsonValueKind.Array)
             .EnumerateArray()
             .Select(start => start.ValueKind == JsonValueKind.Number && start.TryGetInt32(out int value) ? value : throw Damaged("bars"))];
@@ -321,14 +318,14 @@ internal static class OriginCodec
                 .Select(beat => beat.ValueKind == JsonValueKind.Number && beat.TryGetInt64(out long value) ? value : throw Damaged("bars"))]
             : [];
         int perBeat = version >= 11 ? Integer(bars, "stepsPerBeat") : 2;
-        if (meter is not { } chosen || !BarGrid.Signatures.Contains(chosen) || origin < 0)
+        if (origin < 0)
         {
             throw Damaged("bars");
         }
 
         try
         {
-            return WithMetersIn(new BarGrid(new Tick(origin), Integer(bars, "sixteenthMicroseconds"), chosen, starts, beats, perBeat), bars);
+            return WithMetersIn(new BarGrid(new Tick(origin), Integer(bars, "sixteenthMicroseconds"), signature, starts, beats, perBeat), bars);
         }
         catch (ArgumentException)
         {

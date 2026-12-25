@@ -80,7 +80,7 @@ through the facade; the API references it.
 - `Projects`: `Project`, a file per part (`Project.Originals`, `.Bookmarks`, `.ResumePoints`, `.Performances`,
   `.Assembly`, `.Check`, `.Settings`, `.Observations`, `.Sources`, `.Linked`, `.Recording`: a recording only, `.Drafts`),
   records apart (`ProjectSummary`, `SavedMotif`, …); new entity ids from the caller's `IdSource` (`Random` on the iPad, `Numbered` in tests, #317) and a numbered project id re-keyed by `ProjectIds.Rekeyed` (kept in `Project.FormerIds`); the musician's phrases in the file (`File/PhrasesCodec`, version 25) and the phrasing of an earlier file read into them with what it held kept for a way back (`File/Legacy/PhrasesBefore25`, 0043); `OriginalOperations`, `NotesOperations` (`MakeWorking`: the work in
-  ticks follows the music by bars, `FollowedWork` over `ReadingMatch`, v1.5 c-11b), `ObservationOperations` (the ideas); the lines of a Notes (0047, version 27: `PieceLayout` on `Project.Layout` and `OtherNotes.Layout`, `File/LayoutCodec`); originals
+  ticks follows the music by bars, `FollowedWork` over `ReadingMatch`, v1.5 c-11b), `ObservationOperations` (the ideas); the lines of a Notes (0047, version 27: `PieceLayout` on `Project.Layout` and `OtherNotes.Layout`, `File/LayoutCodec`; `LinesReadAgain`, the paper's lines put on the bars of notes read before them, over `Performance/PrintedBarMatch` (whole bars laid in order) and `BarMusic`; `File/Legacy/BarsBefore27` renumbers what an earlier file names by a bar's number, #1346); originals
   (`PieceOriginals`, also the provenance the data shows), parts, `ProjectSync` (its `Resolve` merges two copies per
   entity by `ProjectMerge` over the file's JSON, with `SourcesMerge` for Notes, corrections, versions and drafts, and records
   `MergeConflict`s; `MergeRules` says how each part of the file merges, `MergeCheck` is the merge's self-check, c-17a; `LaterAdditions` what an earlier build dropped, kept from this device; a guitar draft's «другая струна» of both copies joined, v1.9 я-2), `PieceDetails`, `PieceOrigin`;
@@ -125,7 +125,7 @@ through the facade; the API references it.
   `MarksSession` (no state: ink, margin notes, highlights, fingering, the bookmarks and their categories, the Structure
   bookmarks, a bookmark's default title by its bars, each answering the project it makes, the time taken as `now`); its
   adapter `OpenPiece.Marks` (`Calls.Marks`; the resume points, ideas, settings and Check stay in `OpenPiece.Project`);
-  «Тактов в строке»: `lines`, `lines.set`, `lines.numbers` in `LinesRequest`, its own class (0047);
+  «Тактов в строке»: `lines`, `lines.set`, `lines.read`, `lines.numbers` in `LinesRequest`, its own class (0047);
   «Другая тональность» (v1.10): `OpenPiece.Key` reads "semitones" once (`SemitonesOf`, `InKey`: a `KeyView` of the notes,
   keys and spelling moved by `Transposition.By`) for notation, playback, roll and guitar.view, and answers notation's
   "key"; a draft open to be shown writes its moved notes by `DraftMusic.Spelling` (`OpenPiece.ShownSpelling`); the

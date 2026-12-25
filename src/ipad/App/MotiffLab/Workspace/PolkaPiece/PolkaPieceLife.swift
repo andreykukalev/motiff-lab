@@ -26,7 +26,7 @@ extension PolkaPieceSession {
         if !observed { phrases.offerPencilHint() }
         await labels.read()
         if let walk { await labels.arrive(at: walk) }
-        await tools.assistant.conversations.load(piece: piece.own?.id)
+        await PolkaPieceAssistant(self).loadConversations()
     }
 
     /// The screen goes: the sound stops, the last stroke, the resume point and the project file are written (no file for a piece
