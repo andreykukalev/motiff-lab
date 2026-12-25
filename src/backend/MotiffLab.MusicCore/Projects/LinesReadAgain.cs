@@ -36,7 +36,7 @@ internal static class LinesReadAgain
 
         var match = PrintedBarMatch.Of(piece, bars, paper, printed);
         IReadOnlyList<PrintedBarMatch.Step> steps = match.Steps();
-        if (!IsSameMusic(match, steps, bars.Length)
+        if (steps.Any(match.IsHalf) || !IsSameMusic(match, steps, bars.Length)
             || Beginnings(steps, bars.Length, [.. printed.Select(bar => Passed(lines.Lines, bar))], [.. printed.Select(bar => Passed(lines.Pages, bar))]) is not { } begins)
         {
             return null;

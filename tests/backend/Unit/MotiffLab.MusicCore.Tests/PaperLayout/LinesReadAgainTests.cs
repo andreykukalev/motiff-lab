@@ -67,6 +67,16 @@ public class LinesReadAgainTests
         Assert.Equal([0L, 3 * 1920, 6 * 1920, 9 * 1920], Now.ReadAgain(piece, Paper()).KeptFor(LineChoice.Source)!.Lines.Lines.Select(static at => at.Value));
     }
 
+    /// <summary>Beside bars of the paper the piece has not: the torn bar is still one, or, when its halves could be two bars, a guess.</summary>
+    [Fact]
+    public void A_torn_bar_beside_bars_left_out_does_not_begin_a_line_in_the_middle()
+    {
+        ImportedPiece after = Read([.. s_bars[..4], "AF", "DC", .. s_bars[8..]]), beside = Read([.. s_bars[..5], "CC", "EE", .. s_bars[7..]]);
+
+        Assert.Equal([0L, 3 * 1920, 4 * 1920, 6 * 1920], Now.ReadAgain(after, Paper()).KeptFor(LineChoice.Source)!.Lines.Lines.Select(static at => at.Value));
+        Assert.Equal("unread", Lines(beside, Paper()));
+    }
+
     [Fact]
     public void A_bar_or_two_read_otherwise_keep_their_places()
     {

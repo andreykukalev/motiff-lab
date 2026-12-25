@@ -23,12 +23,16 @@ internal sealed class PrintedBarMatch
     private readonly BarMusic[] _piece;
     private readonly BarMusic[] _paper;
 
+    /// <summary>Each bar of the piece but the last with the one after it, as one bar torn in two.</summary>
+    private readonly BarMusic[] _pairs;
+
     /// <summary>The most the bars up to one of the piece are worth when it ends on a printed bar.</summary>
     private readonly int[,] _best;
 
     private PrintedBarMatch(BarMusic[] piece, BarMusic[] paper)
     {
         (_piece, _paper) = (piece, paper);
+        _pairs = [.. piece.Zip(piece.Skip(1), static (bar, next) => bar.Then(next))];
         _best = new int[piece.Length, paper.Length];
         for (int bar = 0; bar < piece.Length; bar++)
         {
@@ -36,9 +40,9 @@ internal sealed class PrintedBarMatch
             int single = Never, pair = Never;
             for (int at = 0; at < paper.Length; at++)
             {
-                _best[bar, at] = Math.Max(
-                    Worth(bar, 1, at) + Before(bar, at, ref single),
-                    bar > 0 && Worth(bar - 1, 2, at) is > 0 and int torn ? torn + Before(bar - 1, at, ref pair) : Never);
+                int whole = Worth(bar, 1, at) + Before(bar, at, ref single);
+                int before = bar > 0 ? Before(bar - 1, at, ref pair) : Never;
+                _best[bar, at] = bar > 0 && Worth(bar - 1, 2, at) is > 0 and int torn ? Math.Max(whole, torn + before) : whole;
             }
         }
     }
@@ -56,6 +60,10 @@ internal sealed class PrintedBarMatch
 
     /// <summary>Whether a step stands on music much like the piece's, not only on a printed bar in its place.</summary>
     public bool IsAlike(Step step) => Worth(step.First, step.Bars, step.At) > 0;
+
+    /// <summary>Whether a step stands on a printed bar that is torn in the piece, but takes only half of it: beside bars left out, the halves may pass for bars read otherwise.</summary>
+    public bool IsHalf(Step step) => step.Bars == 1
+        && ((step.First > 0 && Worth(step.First - 1, 2, step.At) > 0) || (step.First < _pairs.Length && Worth(step.First, 2, step.At) > 0));
 
     /// <summary>Every step of every best way to lay the bars, from the last bar back; none when they cannot be laid.</summary>
     public IReadOnlyList<Step> Steps()
@@ -142,7 +150,7 @@ internal sealed class PrintedBarMatch
             return Worth(_piece[first].Likeness(_paper[at]));
         }
 
-        return _piece[first].Length + _piece[first + 1].Length == _paper[at].Length ? Worth(_piece[first].Then(_piece[first + 1]).Likeness(_paper[at])) : Other;
+        return _pairs[first].Length == _paper[at].Length ? Worth(_pairs[first].Likeness(_paper[at])) : Other;
     }
 
     private static int Worth(double likeness) => likeness >= 0.8 ? Same : likeness >= 0.5 ? Alike : Other;
