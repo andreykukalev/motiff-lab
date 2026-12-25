@@ -14,7 +14,7 @@ import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-mo
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
 const root = new URL("../../", import.meta.url);
-/** As Engraver.larger(percent: 170, page: 1162 × 646) gives it (LargerNotesTests.swift). */
+/** As Engraver.larger(percent: 170, page: 1162 × 646, sheet: an A4 page as high) gives it (LargerNotesTests.swift). */
 const LARGER_170 = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
 
 /** The pages Verovio lays Für Elise out on with `options`, as the page reads them. */
@@ -52,6 +52,18 @@ test("the Contents' pictures take the pages' shape", async () => {
     assert.equal(pictureHeight(160, pages), Math.round((160 * pages[0].height) / pages[0].width));
     assert.ok(Math.abs(pictureHeight(1162, pages) - 646) <= 1, "the room's own height at its width");
     assert.equal(pictureHeight(210, []), 297, "A4 before any page");
+});
+
+test("at 100 % an A4 page stands across the room upright and where «По ширине» says so, else whole in its height", () => {
+    // What PageViewSettings.sheetWidth counts the per cent of «Ноты крупнее» from (LargerNotesTests.swift).
+    const css = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const width = (rule) => css.match(rule)?.[1].replace(/\s+/g, " ");
+    const across = "calc(100vw - var(--polka-space-lg) * 2)";
+    assert.equal(width(/@media \(orientation: portrait\) \{\s*#pages \{[^}]*--page-w: ([^;]*);/), across, "«Лентой» upright");
+    assert.equal(width(/body\[data-turning="pages"\]\[data-size="width"\] #pages \{ --page-w: ([^;]*);/), across, "«По ширине»");
+    assert.equal(width(/body\[data-turning="pages"\] #pages \{[^}]*--page-w: ([^;]*);/), `min(${across}, calc(var(--room-h) * var(--page-ratio)))`, "«Страница»");
+    assert.match(width(/\n#pages \{[^}]*--page-w: ([^;]*);/), /^min\(.* \/ 2\), calc\(\(100vh - .*\) \* var\(--page-ratio\)\)\)$/, "«Лентой» in landscape");
+    assert.match(width(/\[data-size="two"\] #pages \{[^}]*--page-w: ([^;]*);/), /^min\(.* \/ 2\), calc\(var\(--room-h\) \* var\(--page-ratio\)\)\)$/, "«Две рядом»");
 });
 
 test("score.css sizes every page by --page-ratio and shows pages for the screen in one column in «Лентой»", () => {

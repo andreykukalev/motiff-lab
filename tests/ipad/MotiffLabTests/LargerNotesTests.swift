@@ -11,14 +11,85 @@ final class LargerNotesTests: XCTestCase {
     /// An 11-inch iPad in landscape: the safe area (44 pt) and the strips (112 pt) take 156 points of its height.
     private static let screen = CGSize(width: 834, height: 1194)
     private static let room = CGSize(width: 1162, height: 646)
+    /// An A4 page whole in that room: two of them side by side at 100 %.
+    private static let sheet = room.height * 210 / 297
 
     private func options(_ json: String) throws -> [String: Any] {
         try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
     }
 
+    /// #1332: in every view and both orientations each step shows the notes as much larger than at 100 % as it says, so
+    /// each is larger than the step before it. Upright they stood smaller at 110 % than at 100 %: the per cent was counted
+    /// from an A4 page whole in the room, while the A4 page there stands across its width.
+    func testEveryStepShowsTheNotesLargerThanTheStepBeforeInEveryView() throws {
+        // The rooms of an iPad mini, an 11-inch and a 13-inch iPad, each way round.
+        let rooms = [(712, 903), (1101, 514), (802, 964), (1162, 604), (1000, 1146), (1344, 802)].map { CGSize(width: $0.0, height: $0.1) }
+        for room in rooms {
+            for view in views(landscape: room.width > room.height) {
+                let sheet = view.sheetWidth(in: room)
+                for percent in stride(from: 110, through: 200, by: 10) {
+                    let grown = try unit(Engraver.larger(percent: percent, page: room, sheet: sheet, evenBars: false), in: room) / Double(sheet / 2100)
+                    XCTAssertEqual(grown, Double(percent) / 100, accuracy: 0.005, "\(room), \(view), \(percent) %")
+                }
+            }
+        }
+    }
+
+    /// «Вид страницы» at every turning and size a shape of the screen offers.
+    private func views(landscape: Bool) -> [PageViewSettings] {
+        PageViewSettings.Turning.allCases.flatMap { turning in
+            PageViewSettings.sizes(landscape: landscape).map { size in
+                var view = PageViewSettings()
+                view.turning = turning
+                if landscape { view.landscapeSize = size } else { view.portraitSize = size }
+                return view
+            }
+        }
+    }
+
+    /// How many points a unit of Verovio's takes on a page laid out for the screen, which shows whole in the room
+    /// (score.css, `data-screen`).
+    private func unit(_ json: String, in room: CGSize) throws -> Double {
+        let laid = try options(json)
+        let width = try XCTUnwrap(laid["pageWidth"] as? NSNumber).doubleValue
+        let height = try XCTUnwrap(laid["pageHeight"] as? NSNumber).doubleValue
+        return min(Double(room.width) / width, Double(room.height) / height)
+    }
+
+    /// How wide the A4 page stands at 100 %: across the room upright, unless «Страница» is chosen, and whole in the height
+    /// in landscape, unless «По ширине» is.
+    func testTheA4PageStandsAsTheViewShowsIt() {
+        let upright = CGSize(width: 802, height: 964), whole = upright.height * 210 / 297
+        var view = PageViewSettings()
+        XCTAssertEqual(view.sheetWidth(in: upright), 802, "upright: across the width")
+        XCTAssertEqual(view.sheetWidth(in: Self.room), Self.sheet, "landscape: two side by side, whole in the height")
+        view.portraitSize = .page
+        view.landscapeSize = .width
+        XCTAssertEqual(view.sheetWidth(in: upright), whole)
+        XCTAssertEqual(view.sheetWidth(in: Self.room), 1162)
+        view.turning = .scroll
+        XCTAssertEqual(view.sheetWidth(in: upright), 802, "«Лентой» has no sizes: across the width upright")
+        XCTAssertEqual(view.sheetWidth(in: Self.room), Self.sheet, "and two in a row in landscape")
+    }
+
+    /// The same step in another «Вид страницы» is another layout where its A4 page stands at another size.
+    func testAnotherViewOfThePagesIsAnotherLayoutOfTheSameStep() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let model = LargerNotesModel(), views = PageViewModel.shared, kept = views.settings.landscapeSize
+        defer { views.choose(kept, landscape: true) }
+        await model.read(piece)
+        _ = await model.step(by: 1, on: piece.id)
+        views.choose(.two, landscape: true)
+        XCTAssertEqual(model.options(page: Self.room, evenBars: false), Engraver.larger(percent: 110, page: Self.room, sheet: Self.sheet, evenBars: false))
+        views.choose(.width, landscape: true)
+        XCTAssertEqual(model.options(page: Self.room, evenBars: false), Engraver.larger(percent: 110, page: Self.room, sheet: 1162, evenBars: false))
+    }
+
     /// The A4 page's options but its size: as high as A4's ÷ the percent, as wide as the room's shape makes it.
     func testTheLayoutForTheScreenIsTheA4OptionsOnAPageOfTheRoomsShape() throws {
-        let larger = try options(Engraver.larger(percent: 170, page: Self.room, evenBars: false))
+        let larger = try options(Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: false))
         let a4 = try options(Engraver.a4(evenBars: false))
         XCTAssertEqual((larger["pageHeight"] as? NSNumber)?.intValue, 1747, "2970 ÷ 1.7")
         XCTAssertEqual((larger["pageWidth"] as? NSNumber)?.intValue, 3142, "1747 × 1162 ÷ 646")
@@ -26,10 +97,10 @@ final class LargerNotesTests: XCTestCase {
         for key in a4.keys where key != "pageWidth" && key != "pageHeight" {
             XCTAssertEqual(larger[key] as? NSObject, a4[key] as? NSObject, key)
         }
-        XCTAssertEqual((try options(Engraver.larger(percent: 200, page: Self.room, evenBars: false))["pageHeight"] as? NSNumber)?.intValue, 1485)
-        let even = try options(Engraver.larger(percent: 170, page: Self.room, evenBars: true))
+        XCTAssertEqual((try options(Engraver.larger(percent: 200, page: Self.room, sheet: Self.sheet, evenBars: false))["pageHeight"] as? NSNumber)?.intValue, 1485)
+        let even = try options(Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: true))
         XCTAssertEqual((even["spacingNonLinear"] as? NSNumber)?.doubleValue, 0.9, "even bars stay even")
-        XCTAssertEqual(Engraver.larger(percent: 170, page: Self.room, evenBars: false), Engraver.larger(percent: 170, page: Self.room, evenBars: false),
+        XCTAssertEqual(Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: false), Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: false),
                        "the same options are the same text, so a layout made is found again (the lead's decision 2)")
     }
 
@@ -117,7 +188,7 @@ final class LargerNotesTests: XCTestCase {
         let set = await model.step(by: 7, on: piece.id)
         XCTAssertTrue(set)
         XCTAssertEqual(model.answer, LargerNotesAnswer(step: 7, percent: 170, maxStep: 10))
-        XCTAssertEqual(model.options(page: Self.room, evenBars: false), Engraver.larger(percent: 170, page: Self.room, evenBars: false))
+        XCTAssertEqual(model.options(page: Self.room, evenBars: false), Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: false))
         XCTAssertNil(model.options(page: nil, evenBars: false), "no room known yet: the A4 pages")
 
         // Pressed twice before music-core answers the first: both count (E-score-18).
@@ -145,7 +216,7 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertNotNil(model.shown, "the one fact the menu and the page read")
         XCTAssertFalse(model.showing(model.options(page: Self.room, evenBars: false), larger).changed, "the same layout shown again")
         XCTAssertEqual(model.layout, numbered)
-        XCTAssertTrue(model.showing(Engraver.larger(percent: 200, page: CGSize(width: 802, height: 1006), evenBars: false), larger).changed)
+        XCTAssertTrue(model.showing(Engraver.larger(percent: 200, page: CGSize(width: 802, height: 1006), sheet: 802, evenBars: false), larger).changed)
         XCTAssertNotEqual(model.layout, numbered, "a turn of the iPad is a layout of its own")
         XCTAssertFalse(model.showing(nil, a4).screen)
         XCTAssertEqual(model.layout, 0)
@@ -194,7 +265,7 @@ final class LargerNotesTests: XCTestCase {
     func testALayoutThatFailedIsNotTriedAgainUntilTheNotesChange() async throws {
         let model = LargerNotesModel()
         let gone = OpenPiece(id: 9999, title: "None", pages: [], timemap: "[]")
-        let options = Engraver.larger(percent: 170, page: Self.room, evenBars: false)
+        let options = Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: false)
         guard case .failure = await model.engraving(options, of: gone) else { return XCTFail("no piece 9999 to lay out") }
         XCTAssertTrue(model.hasFailed(options))
         model.forgetLayouts()
@@ -244,7 +315,7 @@ final class LargerNotesTests: XCTestCase {
 
         let opened = try await OpenPiece.open(fileName: file.lastPathComponent, data: Data(contentsOf: file), language: "en", room: Self.room).get()
         defer { _ = MusicCore.close(piece: opened.id) }
-        let options = Engraver.larger(percent: 170, page: Self.room, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
+        let options = Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
         XCTAssertEqual(opened.layout, options, "laid out for the screen as it opened")
         let page = try XCTUnwrap(ReferenceEngraving.viewBox(try XCTUnwrap(opened.pages.first)))
         XCTAssertEqual(page.width / page.height, Double(Self.room.width / Self.room.height), accuracy: 0.002, "a page of the room's shape")
@@ -261,7 +332,7 @@ final class LargerNotesTests: XCTestCase {
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
         let model = LargerNotesModel()
-        let options = Engraver.larger(percent: 170, page: Self.room, evenBars: false)
+        let options = Engraver.larger(percent: 170, page: Self.room, sheet: Self.sheet, evenBars: false)
         let larger = try await model.engraving(options, of: piece).get()
 
         func count(_ kind: String, in pages: [String]) -> [Int] {

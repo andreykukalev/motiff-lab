@@ -317,7 +317,7 @@ test("the playhead of Für Elise stays in its bar, spans the system's staves and
 
 /**
  * «Ноты крупнее» at step 7, 170 %, on an 11-inch iPad in landscape (the spec score-reading section 4.3): the A4 options with
- * the page of the room's shape, as Engraver.larger(percent: 170, page: 1162 × 646) gives them (LargerNotesTests.swift keeps the
+ * the page of the room's shape, as Engraver.larger(percent: 170, page: 1162 × 646, sheet: an A4 page as high) gives them (LargerNotesTests.swift keeps the
  * two equal): the page 2970 × 100 / 170 units high and as wide as the room's shape makes it.
  */
 const LARGER_170 = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
@@ -390,8 +390,8 @@ function longPiece() {
 
 test("a long piece at the largest step for the portrait room keeps every bar once, in order, on pages of the room's shape", async () => {
     const notes = longPiece();
-    // Engraver.larger(percent: 200, page: 802 × 1006): an 11-inch iPad in portrait.
-    const larger = await engrave({ ...A4_LAYOUT, pageWidth: 1184, pageHeight: 1485 }, notes);
+    // Engraver.larger(percent: 200, page: 802 × 1006, sheet: 802): an 11-inch iPad in portrait, the A4 page across its width.
+    const larger = await engrave({ ...A4_LAYOUT, pageWidth: 1050, pageHeight: 1317 }, notes);
     const a4 = await engrave({ ...A4_LAYOUT }, notes);
     const ticks = (engraved) => new ScoreGeometry(engraved.pages, stacked(engraved.pages, 802), (id) => engraved.timeline.measureOnset(id)).bars.map((bar) => bar.tick);
     const laid = ticks(larger);

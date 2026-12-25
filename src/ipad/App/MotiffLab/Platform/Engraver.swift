@@ -77,13 +77,13 @@ final class Engraver {
     }
 
     /// «Ноты крупнее» above 100 % (spec score-reading §4.3, ADR 0036 section 3): the A4 page's options but for the page's
-    /// size, a page of `page`'s shape (the room on the screen, `ScreenPage`) as high as A4's at 100 % ÷ `percent`, so the
-    /// notes are `percent` % of their size on an A4 page shown whole in the same room's height. The same options always give
-    /// the same layout (the lead's decision 2); tests/shared/score-geometry.test.mjs engraves the one for 170 %.
-    static func larger(percent: Int, page: CGSize, evenBars: Bool) -> String {
+    /// size, a page of `page`'s shape (the room on the screen, `ScreenPage`) on which the notes are `percent` % of their size
+    /// on the A4 page the view shows at 100 %, `sheet` points wide (`PageViewSettings.sheetWidth`). The same options always
+    /// give the same layout (the lead's decision 2); tests/shared/score-geometry.test.mjs engraves the one for 170 %.
+    static func larger(percent: Int, page: CGSize, sheet: CGFloat, evenBars: Bool) -> String {
         options(evenBars: evenBars) { a4 in
-            let high = Double(a4["pageHeight"] as? Int ?? 2970)
-            let height = (high * 100 / Double(max(percent, 100))).rounded()
+            let wide = Double(a4["pageWidth"] as? Int ?? 2100)
+            let height = (page.height * wide / sheet * 100 / Double(max(percent, 100))).rounded()
             let width = page.height > 0 ? (height * page.width / page.height).rounded() : height
             return ["pageWidth": Int(width), "pageHeight": Int(height)]
         }

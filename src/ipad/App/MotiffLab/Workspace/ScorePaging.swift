@@ -27,7 +27,10 @@ extension ScoreController {
         webView.scrollView.isDirectionalLockEnabled = view.turning == .pages
         if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
-        Task { await sendPageViewNow() }
+        Task {
+            await sendPageViewNow()
+            await layOutAgain()
+        }
         focusPage()
     }
 

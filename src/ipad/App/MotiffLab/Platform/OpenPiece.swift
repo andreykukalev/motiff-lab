@@ -67,9 +67,9 @@ struct OpenPiece: Identifiable, Sendable {
         let fields = openRequest(language: language, asPdf: asPdf, pdf: pdf)
         let request = facadeRequest(fields)
         let evenBars = await MainActor.run { DeviceSettings.shared.isOn("score.evenBars") }
-        let screen = await MainActor.run {
+        let (screen, view) = await MainActor.run {
             ScreenPage.keepSafeArea()
-            return room ?? ScreenPage.page()
+            return (room ?? ScreenPage.page(), PageViewModel.shared.settings)
         }
         return await MusicCore.run {
             let answer = MusicCore.open(fileName: fileName, data: data, request: request)
@@ -91,7 +91,9 @@ struct OpenPiece: Identifiable, Sendable {
             let edits = EditsLayerState.opened(answer)
             // At a step of «Ноты крупнее», straight on the page for the screen, not on A4 first (ScoreLargerNotes.swift).
             let larger = screen.flatMap { page in
-                PieceCore(piece: piece).largerNotesHere().flatMap { $0.step > 0 ? Engraver.larger(percent: $0.percent, page: page, evenBars: evenBars) : nil }
+                PieceCore(piece: piece).largerNotesHere().flatMap {
+                    $0.step > 0 ? Engraver.larger(percent: $0.percent, page: page, sheet: view.sheetWidth(in: page), evenBars: evenBars) : nil
+                }
             }
             switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, options: larger, language: language) {
             case .success(let engraving):

@@ -75,6 +75,16 @@ struct PageViewSettings: Equatable, Sendable {
         landscape ? landscapeSize : portraitSize
     }
 
+    /// How many points wide an A4 page of the notes stands at 100 % in `room` (`ScreenPage`), by the view chosen: what
+    /// score.css makes of `--page-w`: across the room («По ширине», «Лентой» upright), else whole in its height, two side
+    /// by side too, as every iPad's landscape room is wide enough for them. «Ноты крупнее» counts its per cent from it
+    /// (E-score-30).
+    func sheetWidth(in room: CGSize) -> CGFloat {
+        let landscape = room.width > room.height
+        let across = turning == .scroll ? !landscape : size(landscape: landscape) == .width
+        return across ? room.width : min(room.width, room.height * 210 / 297)
+    }
+
     func shown(landscape: Bool) -> Shown {
         Shown(turning: turning, size: size(landscape: landscape), ahead: ahead)
     }

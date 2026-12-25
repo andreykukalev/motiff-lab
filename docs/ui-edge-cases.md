@@ -205,6 +205,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   rest, so it rests on the page it was led to; before, its timer could read the row where the finger found it, and the
   page turned to went back · VIEW-12 (page scenario `score-page-drag` step 15 failed now and then on CI) ·
   `page-rest.test.mjs`
+- `E-score-30` · What the per cent of «Размер нот» is of · of the notes as the view chosen shows them at 100 % with the
+  panels in view, so each step is larger than the one before: the A4 page across the room upright and at «По ширине»,
+  else whole in its height; another view of the pages at a step lays the notes out anew where its A4 page stands at
+  another size, landing by E-score-17. In a window narrower than the screen the count stays the screen's (E-score-15) ·
+  upright 110 % showed smaller notes than 100 % (#1332), the per cent being of an A4 page whole in the height ·
+  `LargerNotesTests`, node test `page-shape`, the walk's `PolkaNotesSizeUITests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower

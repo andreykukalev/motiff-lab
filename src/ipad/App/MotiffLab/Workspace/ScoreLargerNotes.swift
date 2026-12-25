@@ -109,10 +109,10 @@ final class LargerNotesModel: ObservableObject {
     }
 
     /// The options of the layout wanted for a page of `page`'s size (`ScreenPage`); nil for the A4 pages: at step 0, on
-    /// notes with no step, or before the screen's room is known.
+    /// notes with no step, or before the screen's room is known. The per cent is of the A4 page as «Вид страницы» shows it.
     func options(page: CGSize?, evenBars: Bool) -> String? {
         guard let answer, answer.step > 0, let page else { return nil }
-        return Engraver.larger(percent: answer.percent, page: page, evenBars: evenBars)
+        return Engraver.larger(percent: answer.percent, page: page, sheet: PageViewModel.shared.settings.sheetWidth(in: page), evenBars: evenBars)
     }
 
     /// Whether `options` could not be laid out, for the notes `semitones` from the written ones, since the notes last
@@ -209,9 +209,9 @@ extension ScoreController {
         Task { await layOutAgain() }
     }
 
-    /// The pages laid out again when the layout wanted is not the one shown, landing on the page that holds the first bar
-    /// of the page in view, so the player keeps the place (E-score-17).
-    private func layOutAgain() async {
+    /// The pages laid out again when the layout wanted is not the one shown (another step, room or «Вид страницы»), landing
+    /// on the page that holds the first bar of the page in view, so the player keeps the place (E-score-17).
+    func layOutAgain() async {
         guard shown, let piece else { return }
         let wanted = largerNotes.options(page: screenPage, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
         guard wanted != largerNotes.shown, !(wanted.map { largerNotes.hasFailed($0, semitones: keyModel.shown) } ?? false) else { return }
