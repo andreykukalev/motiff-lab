@@ -251,6 +251,12 @@ struct PieceCore: Sendable {
         await typed("lines.set", facadeRequest(fields))
     }
 
+    /// `lines.read`: the lines of the paper the notes were read from, out of its score read again (`musicXml`), or nothing when
+    /// none could be read; answered as `lines`.
+    func readLines(_ fields: [String: Any], isolation: isolated (any Actor)? = #isolation) async -> Answer<LinesAnswer> {
+        await typed("lines.read", facadeRequest(fields))
+    }
+
     /// `path` (v1.16, decision record 0040): the places the player worked at, named by music-core in `language`.
     func path(language: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<PathAnswer> {
         await typed("path", facadeRequest(["language": language]))

@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with «Вернуть из файла» while it is not what the file
+/// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with a line under it when the lines of its
+/// paper could not be read (`PolkaLibraryLinesUnread`), with «Вернуть из файла» while it is not what the file
 /// says and what the file says under it; its composer, with the library's composers that hold what is typed; what
 /// music-core read of its music, the key, metre and tempo of its card, only said (Andrei's answer 7 of 21.12); its tags as
 /// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and
@@ -31,6 +32,7 @@ struct PolkaLibraryDetails: View {
     @State private var addingPlaylist = false
     @State private var saving = false
     @State private var problem: String?
+    @State private var lines: LinesAnswer?
     @FocusState private var focus: Field?
     @EnvironmentObject private var facts: PolkaLibraryFacts
     /// The piece the app carries this one is a copy of, for its edition and licence.
@@ -64,6 +66,7 @@ struct PolkaLibraryDetails: View {
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.lg) {
                 titleField
+                PolkaLibraryLinesUnread(lines: lines, text: text)
                 composerField
                 musicLine
                 PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text)
@@ -84,6 +87,7 @@ struct PolkaLibraryDetails: View {
             .overlay(alignment: .top) { PolkaRule() }
         }
         .task { await readFile() }
+        .task { lines = await LinesAnswer.read(entry.url, open: open) }
     }
 
     private func caption(_ key: String) -> some View {

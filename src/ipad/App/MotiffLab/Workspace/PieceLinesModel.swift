@@ -32,19 +32,28 @@ enum LinesChoice: Hashable, Sendable {
 final class PieceLinesModel: ObservableObject {
     /// The piece's lines as music-core last answered them; nil until «Ещё» read them.
     @Published private(set) var answer: LinesAnswer?
+    /// The choice made last while it is not kept yet: its lines are being read or written.
+    @Published private(set) var asked: LinesChoice?
     /// The numbers offered, and whether the notes keep apart at each; none until they are measured.
     @Published private(set) var numbers: [PieceLayout.Number] = []
     /// Where the view is while the notes are laid out on other lines.
     let place = KeptPlace<(place: ViewAnchor?, zoom: Double, left: Double)>()
     private var piece: Int32?
 
-    var chosen: LinesChoice? { answer.map(LinesChoice.init) }
+    /// The choice the list shows: the one just made, at once, else the piece's.
+    var chosen: LinesChoice? { asked ?? answer.map(LinesChoice.init) }
 
     /// Another piece: nothing of the last one's is kept.
     func open() {
         answer = nil
+        asked = nil
         numbers = []
         piece = nil
+    }
+
+    /// The piece's screen goes: its PDF is read no further, so nothing is written into a file the library may change by then.
+    func leave() {
+        asked = nil
     }
 
     /// Reads the piece's lines, then measures its notes for the numbers; asked as «Ещё» opens, so both are of the notes as
@@ -61,12 +70,34 @@ final class PieceLinesModel: ObservableObject {
         numbers = measured
     }
 
-    /// Other lines, kept with the piece at once; false when they are the ones shown, when the notes would run together on
+    /// Takes a choice of the list; false when it is the one shown, and when the notes would run together on it.
+    func ask(_ choice: LinesChoice) -> Bool {
+        guard let chosen, choice != chosen, fits(choice) else { return false }
+        asked = choice
+        return true
+    }
+
+    /// The lines asked, kept with the piece at once; false when they are the ones it has, when the notes would run together on
     /// them, and when music-core refuses them.
     func choose(_ choice: LinesChoice, on piece: Int32) async -> Bool {
-        guard let answer, choice != LinesChoice(answer) else { return false }
-        if case .bars(let bars) = choice, !numbers.contains(where: { $0.bars == bars && $0.fits }) { return false }
+        defer { if asked == choice { asked = nil } }
+        guard let answer, choice != LinesChoice(answer), fits(choice) else { return false }
         return await set(choice.fields, on: piece)
+    }
+
+    private func fits(_ choice: LinesChoice) -> Bool {
+        guard case .bars(let bars) = choice else { return true }
+        return numbers.contains { $0.bars == bars && $0.fits }
+    }
+
+    /// Whether the lines of the piece's PDF can be chosen, read from it again first for notes an earlier version read
+    /// (`PaperLines`); nil when another choice was made meanwhile.
+    func paperIsRead(on piece: Int32) async -> Bool? {
+        if answer?.source == .toRead, let read = await PaperLines.readAgain(piece, while: { self.asked == .source }), self.piece == piece { answer = read }
+        guard asked == .source else { return nil }
+        if answer?.source == .ready { return true }
+        asked = nil
+        return false
     }
 
     /// «Ровные» or «Плотные», kept with the piece at once; false as for its lines.

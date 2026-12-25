@@ -41,6 +41,7 @@ extension PolkaPieceSession {
         tools.assistant.desk.leave()
         player.shutdown()
         score.stylus.leave()
+        score.lines.leave()
         let id = piece.id
         let file = piece.file
         // Held until the last stroke is kept: the pen and the page are the score's.

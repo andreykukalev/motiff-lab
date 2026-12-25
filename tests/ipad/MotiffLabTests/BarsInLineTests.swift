@@ -162,7 +162,9 @@ final class BarsInLineTests: FacadeFixturesCase {
     func testTheLinesOfAWholePageOfBeforeAreKept() async throws {
         var shown: [[Int]] = [], sizes: [Int?] = []
         for stretch in [1, 1.286] {
-            let id = try await readBefore()
+            let file = try await EarlierReading.file(largerNotes: 3)
+            let answer = MusicCore.open(fileName: "again.motiff.json", data: file, request: "{}")
+            let id = try XCTUnwrap((facadeObject(answer)?["piece"] as? NSNumber)?.int32Value)
             defer { MusicCore.close(piece: id) }
             let former = FormerView(spacing: .dense, stretch: stretch)
             let lines = try await MusicCore.run { Engraver.engrave(piece: id, title: "", former: former) }.get().pages
@@ -173,30 +175,6 @@ final class BarsInLineTests: FacadeFixturesCase {
         }
         XCTAssertGreaterThan(shown[0].count, shown[1].count, "a wider page has fewer lines")
         XCTAssertEqual(sizes, [130, nil], "as good as the usual size")
-    }
-
-    /// A piece whose notes 1.27 read from its PDF, kept at 130 %; its number in music-core.
-    private func readBefore() async throws -> Int32 {
-        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
-        let printed = try await OpenPiece.open(fileName: "printed.pdf", data: Data(contentsOf: url), language: "en").get()
-        defer { MusicCore.close(piece: printed.id) }
-        let example = try XCTUnwrap(OpenPiece.example)
-        _ = MusicCore.call(piece: printed.id, "document.read", facadeRequest([
-            "musicXml": example.data.base64EncodedString(), "engine": "vector 1", "pages": 3, "now": "2026-12-25T10:00:00Z",
-        ]))
-        var file = try saved(printed.id)
-        file["version"] = 26
-        var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
-        workspace["largerNotes"] = 3
-        file["workspace"] = workspace
-        var notes = try XCTUnwrap(file["notes"] as? [[String: Any]])
-        notes[0]["layout"] = nil
-        file["notes"] = notes
-        let answer = MusicCore.open(fileName: "again.motiff.json", data: try JSONSerialization.data(withJSONObject: file), request: "{}")
-        let id = try XCTUnwrap((facadeObject(answer)?["piece"] as? NSNumber)?.int32Value)
-        XCTAssertEqual(PieceCore(piece: id).linesHere()?.choice, .now)
-        return id
     }
 }
 
@@ -271,10 +249,12 @@ final class PolkaLinesChoiceTests: XCTestCase {
         XCTAssertEqual(options(answer(usual: .init(least: 4, most: 4)), numbers).first?.detail, "4 такта")
     }
 
-    func testThePapersLinesArePaleWhenTheyWereNotReadAndNotThereBefore() {
+    func testThePapersLinesArePaleWhenTheyWereNotRead() {
         XCTAssertEqual(options(answer(source: .unread, from: .pdf)).first?.unavailable, "строки PDF не прочитались")
-        XCTAssertEqual(options(answer(source: .toRead, from: .pdf)).map(\.title), ["Обычно"])
+        XCTAssertEqual(options(answer(source: .toRead, from: .scan)).map(\.title), ["Обычно"], "the iPad reads no picture itself")
         XCTAssertEqual(options(answer(source: .ready, from: .musicXml)).first?.title, "Как в файле")
+        let toRead = options(answer(source: .toRead, from: .pdf)).first
+        XCTAssertEqual([toRead?.title, toRead?.unavailable], ["Как в PDF", nil], "read as it is chosen")
     }
 
     /// Until the notes are measured the number that stands is still named on the closed list.
