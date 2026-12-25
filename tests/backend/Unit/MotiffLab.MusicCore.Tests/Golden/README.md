@@ -59,6 +59,8 @@ project-continuity council, 2026-11-08), with the tolerant reader for enum value
 | `v2-future.playlists.json` | playlists 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a playlist. A test checks that it is exactly that; it opens read-only and is written back whole. |
 | `v1-worked.observations.json` | observations 1 | Not a project file: the musician's own observations ([docs/observations-file.md](../../../../../docs/observations-file.md)), as today's writer makes two of them (`Assistant/Observations/ObservationsFileTests.cs`). |
 | `v2-future.observations.json` | observations 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in an observation. A test checks that it is exactly that; it opens read-only and is written back whole. |
+| `v1-worked.labels.json` | labels 1 | Not a project file: the words of the musician's labels ([docs/labels-file.md](../../../../../docs/labels-file.md)), as today's writer makes two of them (`Projects/LabelWordsTests.cs`). |
+| `v2-future.labels.json` | labels 2 | The same with version 2 (`minReader` 1) and unknown fields at the top and in a word. A test checks that it is exactly that; it opens read-only and is written back whole. |
 
 **Missing: versions 13 and 14.** No project files of those versions were supplied (Andrei has only version 12 files),
 so there is no golden for them. A file of either version can be added here with the same test as the version 12 ones.

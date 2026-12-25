@@ -8,15 +8,16 @@ internal sealed record LabelledPiece(string Project, IReadOnlyList<PlaceLabel> L
 /// <summary>A place that carries a label: the piece, the span in its working notes' ticks and when the label was put there.</summary>
 internal sealed record LabelledPlace(string Project, TickSpan Span, DateTimeOffset At);
 
-/// <summary>A label of the library: its name as it is shown and its places in every piece.</summary>
-/// <param name="Name">The spelling of the place the label was put on first.</param>
+/// <summary>A label of the library: its name as it is shown and its places in every piece, none once it is off them all.</summary>
+/// <param name="Name">The spelling of the place the label was put on first; with no place, its word's.</param>
 /// <param name="Places">The places, by the library's pieces in their order, then by bars.</param>
-internal sealed record CatalogueLabel(string Name, IReadOnlyList<LabelledPlace> Places)
+/// <param name="Kept">When its word was put on a place last, whether that place still carries it; null for a label with no word kept (<see cref="LabelWords"/>).</param>
+internal sealed record CatalogueLabel(string Name, IReadOnlyList<LabelledPlace> Places, DateTimeOffset? Kept)
 {
     public string Key => PlaceLabels.Key(Name);
 
     /// <summary>When the label was put on a place last.</summary>
-    public DateTimeOffset LastUsed => Places.Max(static place => place.At);
+    public DateTimeOffset LastUsed => Places.Select(static place => (DateTimeOffset?)place.At).Append(Kept).Max() ?? default;
 }
 
 /// <summary>How the places of a label are listed (brief 4.11.11: «по пьесам и тактам или по дате отметки»).</summary>
@@ -31,7 +32,8 @@ internal enum LabelOrder
 
 /// <summary>
 /// The labels of приёмы of the whole library (brief 4.11.10, 4.11.11, 6.8.2 item 10; decision record 0044), gathered from
-/// the labels each piece's file keeps, as the library gathers its tags: nothing is kept beside the pieces. A label is
+/// the labels each piece's file keeps, as the library gathers its tags, and from the words kept beside the pieces
+/// (<see cref="LabelWords"/>), by which a label no place carries any more is still there. A label is
 /// one whatever its spelling in each piece (<see cref="PlaceLabels.Key"/>). Only the places are counted: there are no
 /// statuses, no other counts and no advice on what to practise (rule 17). Pure: the same pieces in the same order give
 /// the same catalogue.
@@ -54,10 +56,11 @@ internal sealed class LabelCatalogue
     public IReadOnlyList<CatalogueLabel> Recent =>
         [.. Labels.OrderByDescending(static label => label.LastUsed).ThenBy(static label => label.Key, StringComparer.Ordinal)];
 
-    /// <summary>The catalogue of <paramref name="pieces"/>, the library's pieces in its order.</summary>
-    public static LabelCatalogue Of(IReadOnlyList<LabelledPiece> pieces)
+    /// <summary>The catalogue of <paramref name="pieces"/>, the library's pieces in its order, and the <paramref name="words"/> kept beside them.</summary>
+    public static LabelCatalogue Of(IReadOnlyList<LabelledPiece> pieces, LabelWords words)
     {
         ArgumentNullException.ThrowIfNull(pieces);
+        ArgumentNullException.ThrowIfNull(words);
         var places = pieces.SelectMany(static piece => PlaceLabels.Ordered(piece.Labels).Select(label => (label.Key, label.Name, Place: new LabelledPlace(piece.Project, label.Span, label.At))));
         Dictionary<string, int> order = new(StringComparer.Ordinal);
         foreach (LabelledPiece piece in pieces)
@@ -65,14 +68,17 @@ internal sealed class LabelCatalogue
             order.TryAdd(piece.Project, order.Count);
         }
 
-        return new LabelCatalogue([.. places.GroupBy(static place => place.Key, StringComparer.Ordinal)
-            .Select(static same => new CatalogueLabel(
+        Dictionary<string, LabelWord> kept = words.All.ToDictionary(static word => word.Key, StringComparer.Ordinal);
+        List<CatalogueLabel> labels = [.. places.GroupBy(static place => place.Key, StringComparer.Ordinal)
+            .Select(same => new CatalogueLabel(
                 same.OrderBy(static place => place.Place.At).ThenBy(static place => place.Name, StringComparer.Ordinal).First().Name,
-                [.. same.Select(static place => place.Place)]))
+                [.. same.Select(static place => place.Place)],
+                kept.Remove(same.Key, out LabelWord? word) ? word.At : null))];
+        return new LabelCatalogue([.. labels.Concat(kept.Values.Select(static word => new CatalogueLabel(word.Name, [], word.At)))
             .OrderByDescending(static label => label.Places.Count).ThenBy(static label => label.Key, StringComparer.Ordinal)], order);
     }
 
-    /// <summary>The label <paramref name="name"/> names, in any spelling; null when no place carries it.</summary>
+    /// <summary>The label <paramref name="name"/> names, in any spelling; null when there is no such label.</summary>
     public CatalogueLabel? Find(string name)
     {
         string key = PlaceLabels.Key(name);
