@@ -47,7 +47,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   filters, `PolkaLibraryLook`, «Выбрать»; in a narrow window the filters and the look behind «Отбор»,
   `PolkaLibraryFiltersPopover`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …»
   (`PolkaLibraryFoundWords`) with «Сохранить подборку» and «Сбросить всё»; the portrait bar, which has the look (a title with no room beside it stands under it). `PolkaLibrarySections.swift`:
-  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы» with «Мои наблюдения», «Настройки»). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`; `tagValue`, what the tag's oval says), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
+  the column (playlists and «Новый плейлист», tags and «Все теги», «Подборки», «Не пьесы» with «Мои наблюдения»; `PolkaLibraryFoot`, the account's button and «Настройки», AC-03). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`; `tagValue`, what the tag's oval says), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift` (lazy list, pinned group headers with letter and count, folding;
   `PolkaLibraryShownGroups`, the headers in view, which only the index observes), `PolkaLibraryIndex.swift` (the letters
   at the edge in every width, thinned with dots to the lines its room holds: `LibraryShelf.indexMarks`; the current
@@ -86,15 +86,19 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaLibraryTagsDialog.swift`: «Все теги» (rename, merge, delete). It wraps
   `PolkaLibraryNamesDialog`, the library's names of one kind renamed and deleted in one place (the labels' too). `PolkaLibraryTagEdits.swift`:
   `PolkaLibraryTagEdit`, the tags of several pieces put on, renamed or taken off, written by `PieceDetailsFile.save`.
-- «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened on a part by
-  `PolkaLibraryAsking.settings(_:)`.
+- «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by
+  `PolkaAccountWindows.openSettings` ([polka-shared](polka-shared.md)) and laid over every screen by `PolkaAccountWindowsHost`,
+  as are the small windows of the account over them (brief 4.1.20; kit rules, «Вход и учётная запись»): `PolkaAccountWindow.swift`
+  (AC-06, who is signed in; `PolkaWindowStepHeader`), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
+  scrolling fields, the main button in view; `PolkaSignInShape`, the pure rule of its width and of what a low room leaves;
+  `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
+  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`, `PolkaFormField`). Tests:
+  `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, the walk `PolkaAccountUITests.swift`.
   `PolkaSettings.swift`: `PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
   its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы».
-  `PolkaSettingsPage`: a page's header and its scrolling content. `PolkaSignInPage.swift` (canvas B-157…B-159): the
-  forms over `SignInController` ([account](account.md)), `PolkaFormField`; tests `SignInControllerTests.swift`.
+  `PolkaSettingsPage`: a page's header and its scrolling content.
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
-  `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: the photo or
-  initials, «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
+  `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
   until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
   `PolkaAssistantPage.swift`: «ИИ» (B-98, B-160) over the root's `AssistantConsent` ([assistant](assistant.md)).
   Tests: `PolkaAccountTests.swift`, `AssistantConsentTests.swift`. What waits for the sign-in tenant: `infra/README.md`, «What the account pages wait for».
@@ -122,7 +126,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 
 ## The state it owns
 
-The root: the library's model, the assistant's consent, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
+The root: the library's model, the account's windows (`PolkaAccountWindows`), the assistant's consent, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
 the section, the list, the groups folded, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
 and the pieces ticked, «Подробно/Кратко» (key `motiff.polka.libraryLook`; both keys removed by the walk's reset, once a launch, with
 the assistant's consent, «Отсчёт» and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).

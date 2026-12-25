@@ -7,17 +7,16 @@ enum PolkaAccountAsking {
 }
 
 /// «Учётная запись и тариф» of «Настройки» (brief 4.1.20, 4.1.21, 4.15.10; canvas B-97, B-156). Signed out: one action,
-/// «Войти», and the line that says what it is for; it opens the forms of B-157…B-159 (`PolkaSignInPage`). Signed in: who, the
-/// plan and what Pro has, the saving online (`LibrarySync`), signing out and deleting the account. Buying Pro has no
+/// «Войти», and the line that says what it is for; it opens the window of AC-04 over the settings
+/// (`PolkaAccountWindows`). Signed in: who, the plan and what Pro has, the saving online (`LibrarySync`), signing out and deleting the account. Buying Pro has no
 /// button until the App Store sells it: a control that would do nothing is not offered.
 struct PolkaAccountPage: View {
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var sync: LibrarySync
+    @EnvironmentObject private var windows: PolkaAccountWindows
     @AppStorage(CloudSync.onKey) private var syncOn = true
     let library: LibraryModel
     let text: UIText
-    /// «Войти»: the app's own forms (`PolkaSignInPage`).
-    let signIn: () -> Void
     let ask: (PolkaAccountAsking) -> Void
     @State private var getting = false
     /// Some of the pieces asked for did not come.
@@ -52,7 +51,7 @@ struct PolkaAccountPage: View {
     }
 
     private var signInButton: some View {
-        Button(text["polkaSettings.account.signIn"], action: signIn)
+        Button(PolkaAccountStanding(account).title(text)) { windows.open(account) }
             .buttonStyle(.polka(.main, place: .panel))
             .disabled(account.busy || !account.isAvailable)
     }

@@ -79,7 +79,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   `PolkaOtherSizesUITests.swift` the notes' screen on the smaller iPads, in a third of the screen, with the largest text
   and in English, pictures only, the app laid out in a part of its window (`-ml-screens-window`);
   `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and
-  `PolkaSettingsUITests.swift` the account and «ИИ», over the pretended API. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
+  `PolkaSettingsUITests.swift` the account and «ИИ», over the pretended API, `PolkaAccountUITests.swift` the account's button in «Ещё» and its windows. Light in landscape also asserts in the nightly walk; dark and portrait only for the pictures.
 - `ScreensUITests.swift`: the journeys through stage 1's screens, each a `Journey(name:protects:…run:)` naming the UX
   baseline ids it protects (`return`, `turn`, `half-page`, `library-sections`), asserting by accessibility ids
   (`ml-notes`, `ml-shelf`, `ml-strip`, `ml-panel`, `ml-page`, `ml-library-sections`, `ml-library-list`) and the probe,

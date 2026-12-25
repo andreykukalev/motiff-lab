@@ -1,18 +1,18 @@
 import Foundation
 
-/// The forms of signing in (canvas B-157, B-158, B-159; kit rules, «Настройки»): which one is open, what is typed, the
+/// The forms of signing in (canvas AC-04, AC-05, AC-15; kit rules, «Вход и учётная запись»): which one is open, what is typed, the
 /// step under way and what went wrong. It asks the `SignInService` and never leaves a form on an error, so what is typed
 /// stays. The passwords live here only while a form is open: they go once the player is in or leaves (`close`).
 @MainActor
 final class SignInController: ObservableObject {
     enum Form: Equatable, Sendable {
-        /// B-157.
+        /// AC-04.
         case signIn
         /// The code of an account made before passwords.
         case signInCode
-        /// B-158, then the code that confirms the mail.
+        /// AC-05, then the code that confirms the mail.
         case create, createCode
-        /// B-159.
+        /// AC-15.
         case reset
     }
 
@@ -23,6 +23,8 @@ final class SignInController: ObservableObject {
     @Published var code = "" { didSet { if code != oldValue { edited() } } }
     @Published private(set) var busy = false
     @Published private(set) var problem: SignInProblem?
+    /// This iPad has no connection now: nothing is asked until it is back, what is typed waits (AC-12).
+    @Published private(set) var offline = false
     /// Where the code went, as the service shows it.
     @Published private(set) var sentTo = ""
     /// The code was sent once more («Код отправлен ещё раз»).
@@ -31,14 +33,24 @@ final class SignInController: ObservableObject {
     @Published private(set) var codeTaken: String?
 
     private let service: SignInService
+    /// The mail the forms were opened with, of a sign-in that expired (AC-23).
+    private let given: String
+    /// The player is in: told once the forms are closed.
+    private let signedIn: () -> Void
     /// The service lost the flow after it took the code (it lasts ten minutes): the next try asks for a new code.
     private var flowLost = false
     /// Counts what the player asked for and the forms they left, so an answer that comes late changes nothing.
     private var asks = 0
 
-    init(service: SignInService) {
+    init(service: SignInService, mail: String = "", signedIn: @escaping () -> Void = {}) {
         self.service = service
+        self.signedIn = signedIn
+        given = mail
+        self.mail = mail
     }
+
+    /// Nothing would be lost if the window went: nothing is typed, asked or sent.
+    var isUntouched: Bool { (form == .signIn || form == .create) && !busy && mail == given && password.isEmpty }
 
     private var typedMail: String { mail.trimmingCharacters(in: .whitespacesAndNewlines) }
 
@@ -75,6 +87,12 @@ final class SignInController: ObservableObject {
         sentAgain = false
         codeTaken = nil
         flowLost = false
+    }
+
+    /// The connection went or came back; what a try without it said goes with its return.
+    func connectionChanged(isOffline: Bool) {
+        offline = isOffline
+        if !isOffline, problem == .offline { problem = nil }
     }
 
     /// A field changed: what was wrong with the last try is no longer said.
@@ -146,7 +164,7 @@ final class SignInController: ObservableObject {
         if form == .reset { password = "" }
     }
 
-    /// The code, then the password typed beside it (B-159) or before it (B-158).
+    /// The code, then the password typed beside it (AC-15) or before it (AC-05).
     private func submitCode() async {
         guard let form else { return }
         if flowLost { return await sendAgain() }
@@ -183,7 +201,7 @@ final class SignInController: ObservableObject {
 
     /// One ask at a time: its answer opens the form of the code or says what went wrong, unless the player left meanwhile.
     private func step(codeOn next: Form, _ ask: () async -> SignInAnswer) async {
-        guard !busy else { return }
+        guard !busy, !offline else { return }
         asks += 1
         let mine = asks
         busy = true
@@ -195,6 +213,7 @@ final class SignInController: ObservableObject {
         switch answer {
         case .signedIn:
             close()
+            signedIn()
         case .code(let sentTo):
             // This code is still to be given, whatever was typed or taken before it.
             code = ""

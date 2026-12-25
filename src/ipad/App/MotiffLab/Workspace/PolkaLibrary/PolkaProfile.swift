@@ -1,35 +1,6 @@
 import PhotosUI
 import SwiftUI
 
-/// The player's photo in a circle, or their initials (canvas B-97); the account's icon while neither is known.
-struct PolkaProfilePhoto: View {
-    let photo: String?
-    let name: String?
-
-    var body: some View {
-        Group {
-            if let image = PlayerProfile.image(photo) {
-                Image(uiImage: image).resizable().scaledToFill()
-            } else {
-                let initials = PolkaAccountWords.initials(name)
-                ZStack {
-                    PolkaColor.surface3
-                    if initials.isEmpty {
-                        PolkaIcon(.user, size: PolkaMeasure.iconLarge)
-                    } else {
-                        // Two letters in a circle of a fixed size: no text to read, so they do not grow with the system's.
-                        Text(initials).font(PolkaType.titlePanel.fixedFont)
-                    }
-                }
-                .foregroundStyle(PolkaColor.ink)
-            }
-        }
-        .frame(width: PolkaMeasure.profilePhoto, height: PolkaMeasure.profilePhoto)
-        .clipShape(Circle())
-        .accessibilityHidden(true)
-    }
-}
-
 /// «Имя и фото» (brief 4.1.20; the button is canvas B-97's, the dialog itself not drawn: built of the kit's parts): the
 /// name and the photo shown in the player's apps, edited by `ProfileController` and kept with the account.
 struct PolkaProfileDialog: View {

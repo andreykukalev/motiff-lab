@@ -11,8 +11,8 @@ import SwiftUI
 /// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, the switch of the one observation at
 /// a first opening (PolkaObservationSwitch; brief 4.7.11), and «Что делает касание»
 /// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
-/// contents, the drafts, what shows in the notes, another key. «Настройки» stand last, over the piece as from the library. Every choice is its owner's: PageViewModel,
-/// the piece's lines; this only shows and asks them. As B-102 draws it: the two
+/// contents, the drafts, what shows in the notes, another key. The account and «Настройки» stand
+/// under both groups (PolkaMoreFoot, AC-01), and open over the piece. Every choice is its owner's: PageViewModel, the piece's lines; this only shows and asks them. As B-102 draws it: the two
 /// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
 /// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
 /// «Игра с листа» B-102's own sign (the kit has none).
@@ -58,11 +58,10 @@ struct PolkaPieceMore: View {
             if sources {
                 PolkaMaterialsList(materials: materials, close: close).frame(width: PolkaSize.panelWidth)
             } else {
-                PolkaMoreGroups {
+                PolkaMoreGroups(foot: openSettings.map { PolkaMoreFoot(text: text, openSettings: $0, close: close) }) {
                     PolkaPieceMorePiece(text: text, materials: materials, takes: takes, details: details, sources: $sources, close: close)
                 } reading: {
                     reading
-                } foot: {
                 }
             }
         }
@@ -107,9 +106,6 @@ struct PolkaPieceMore: View {
         PolkaRule()
         PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).padding(.horizontal, PolkaSpace.sm)
         item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
-        if let openSettings {
-            item(text["polkaLibrary.settings"], sign: .icon(.gear), action: openSettings).accessibilityIdentifier("ml-more-settings")
-        }
     }
 
     /// Whether the size chosen changes what shows: only while the pages turn (the scroll lays every page at one size,

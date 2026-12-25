@@ -1,6 +1,6 @@
 import Foundation
 
-/// The sign-in service as the app's own forms ask it (canvas B-157…B-159), one step at a time: MSAL's native
+/// The sign-in service as the app's own forms ask it (canvas AC-04, AC-05, AC-15), one step at a time: MSAL's native
 /// authentication in the app (`NativeSignIn`), a stand-in in the tests. Between the steps the service holds where the
 /// flow stands; the password goes through it and is never kept, logged or put in an answer.
 @MainActor
@@ -57,6 +57,8 @@ enum SignInProblem: String, Equatable, Sendable, CaseIterable {
     case passwordRule
     /// A code that is wrong or too old.
     case wrongCode
+    /// Too many wrong passwords in a row: the service takes none for a while, and does not say for how long.
+    case tooManyTries
     case noAccount
     case accountExists
     case badMail

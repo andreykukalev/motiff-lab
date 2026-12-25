@@ -23,7 +23,7 @@ final class FakeSignIn: SignInService {
     func submit(password: String) async -> SignInAnswer { answer("password \(password)") }
 }
 
-/// The app's own sign-in forms (canvas B-157…B-159; kit rules, «Настройки»): their steps in order, what is typed kept on an
+/// The app's own sign-in forms (canvas AC-04…AC-15; kit rules, «Вход и учётная запись»): their steps in order, what is typed kept on an
 /// error, and nothing of a password left once the forms are closed.
 @MainActor
 final class SignInControllerTests: XCTestCase {
@@ -55,6 +55,67 @@ final class SignInControllerTests: XCTestCase {
         XCTAssertEqual(forms.password, "wrong")
         forms.password = "wrong1"
         XCTAssertNil(forms.problem, "typing again takes the error off")
+    }
+
+    /// Told once the forms are closed: the window goes and «Вы вошли» is said (PolkaAccountWindows).
+    func testThePlayerIsToldToBeInOnlyOnce() async {
+        var told = 0
+        forms = SignInController(service: service, mail: "anna@example.com") { told += 1 }
+        forms.open(.signIn)
+        XCTAssertEqual(forms.mail, "anna@example.com", "the mail of a sign-in that expired is written already")
+        forms.password = "wrong"
+        service.answers = [.password, .refused(.wrongPassword), .password, .signedIn]
+        await forms.go()
+        XCTAssertEqual(told, 0)
+        await forms.go()
+        XCTAssertEqual(told, 1)
+    }
+
+    /// E-account-7: a touch outside closes only a window with nothing to lose.
+    func testAWindowIsUntouchedUntilSomethingIsTyped() async {
+        forms = SignInController(service: service, mail: "anna@example.com")
+        forms.open(.signIn)
+        XCTAssertTrue(forms.isUntouched, "a mail nobody typed is no loss")
+        forms.password = "R"
+        XCTAssertFalse(forms.isUntouched)
+        forms.password = ""
+        forms.mail = "a"
+        XCTAssertFalse(forms.isUntouched)
+        forms.mail = "anna@example.com"
+        service.answers = [.code(sentTo: "a@b")]
+        await forms.forgot()
+        XCTAssertFalse(forms.isUntouched, "a code is on its way")
+    }
+
+    /// E-account-15, AC-12.
+    func testWithoutAConnectionNothingIsAskedAndItsReturnTakesTheErrorOff() async {
+        open(.signIn, password: "Right-1")
+        service.answers = [.refused(.offline)]
+        await forms.go()
+        XCTAssertEqual(forms.problem, .offline)
+        forms.connectionChanged(isOffline: true)
+        XCTAssertEqual(forms.banner, .offline)
+        await forms.go()
+        XCTAssertEqual(service.asked.count, 1, "nothing is asked while there is no connection")
+        forms.connectionChanged(isOffline: false)
+        XCTAssertNil(forms.banner)
+        XCTAssertEqual(forms.password, "Right-1")
+        service.answers = [.password, .refused(.wrongPassword)]
+        await forms.go()
+        forms.connectionChanged(isOffline: false)
+        XCTAssertEqual(forms.problem, .wrongPassword, "only what the connection was the cause of goes with its return")
+        XCTAssertNil(forms.banner, "it stands under its field")
+    }
+
+    /// AC-09: «Войти с ней».
+    func testAMailThatIsTakenIsCarriedToTheSignIn() async {
+        open(.create, mail: "anna@example.com", password: "Strong-1")
+        service.answers = [.refused(.accountExists)]
+        await forms.go()
+        XCTAssertEqual(forms.problem, .accountExists)
+        forms.open(.signIn)
+        XCTAssertEqual(forms.mail, "anna@example.com")
+        XCTAssertNil(forms.problem)
     }
 
     func testAProviderNeedsNothingTypedAndClosesTheForm() async {
@@ -287,6 +348,7 @@ final class SignInControllerTests: XCTestCase {
 
     func testAProblemIsAtItsField() {
         XCTAssertEqual(PolkaSignInForm.field(.wrongPassword), .password)
+        XCTAssertEqual(PolkaSignInForm.field(.tooManyTries), .password)
         XCTAssertEqual(PolkaSignInForm.field(.accountExists), .mail)
         XCTAssertEqual(PolkaSignInForm.field(.wrongCode), .code)
         XCTAssertEqual(PolkaSignInForm.field(.codeNotTaken), .code)
@@ -301,7 +363,9 @@ final class SignInControllerTests: XCTestCase {
     func testEveryProblemHasItsWords() {
         for language in ["ru", "en"] {
             let text = UIText(language: language)
-            for key in SignInProblem.allCases.map({ "polkaSettings.problem." + $0.rawValue }) {
+            let framed = SignInProblem.allCases.filter { PolkaSignInForm.field($0) == nil }
+            let keys = SignInProblem.allCases.map { "polkaSettings.problem." + $0.rawValue } + framed.map { "polkaSettings.problem.\($0.rawValue).title" }
+            for key in keys {
                 XCTAssertNotEqual(text[key], key, "\(language): \(key)")
             }
         }

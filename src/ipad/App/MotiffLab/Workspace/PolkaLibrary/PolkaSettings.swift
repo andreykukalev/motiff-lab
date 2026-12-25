@@ -30,21 +30,15 @@ struct PolkaSettings: View {
     let text: UIText
     let close: () -> Void
 
-    /// It was opened to sign in, on the form: once that is over the sheet goes too, back to what asked for it.
-    let signingIn: Bool
     /// The part shown; `PolkaSettings(section:)` is the one it opens on.
     @State private var section: PolkaSettingsSection
     @State private var sectionsOpen = false
     @State private var asking: PolkaAccountAsking?
-    /// The forms of signing in while they are open, in the page's place.
-    @State private var forms: SignInController?
     /// The screen wider than high, measured under the keyboard too, as the library's (`PolkaLibraryScreen.wideScreen`).
     @State private var wide = true
-    @EnvironmentObject private var account: Account
 
-    init(section: PolkaSettingsSection, signingIn: Bool = false, library: LibraryModel, text: UIText, close: @escaping () -> Void) {
+    init(section: PolkaSettingsSection, library: LibraryModel, text: UIText, close: @escaping () -> Void) {
         _section = State(initialValue: section)
-        self.signingIn = signingIn
         self.library = library
         self.text = text
         self.close = close
@@ -52,23 +46,16 @@ struct PolkaSettings: View {
 
     var body: some View {
         ZStack {
-            PolkaDialogCard(width: PolkaMeasure.settingsWidth, close: closeOutside) {
+            PolkaDialogCard(width: PolkaMeasure.settingsWidth, close: close) {
                 HStack(spacing: 0) {
                     if wide { sections }
-                    if let forms {
-                        PolkaSignInPage(forms: forms, wide: wide, text: text, close: close) {
-                            self.forms = nil
-                            if signingIn, section == .account { close() }
-                        }
-                    } else {
-                        page
-                    }
+                    page
                 }
                 .frame(maxHeight: PolkaMeasure.settingsHeight)
                 .overlay(alignment: .leading) { if !wide && sectionsOpen { sectionsOver } }
             }
-            // The sheet keeps its size under the keyboard of a dialog over it; its own forms scroll in the room left.
-            .ignoresSafeArea(forms == nil ? .keyboard : [])
+            // The sheet keeps its size under the keyboard of a dialog over it.
+            .ignoresSafeArea(.keyboard)
             .accessibilityHidden(asking != nil)
             if let asking {
                 PolkaAccountAskingDialog(asking: asking, library: library, text: text) { self.asking = nil }
@@ -79,21 +66,6 @@ struct PolkaSettings: View {
                 .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wide = $0 }
                 .ignoresSafeArea()
         }
-        .onAppear { if signingIn { signIn() } }
-        .onDisappear { forms?.close() }
-    }
-
-    /// «Войти», with the email of a sign-in that expired.
-    private func signIn() {
-        let forms = SignInController(service: NativeSignIn(account: account))
-        forms.mail = account.email ?? ""
-        forms.open(.signIn)
-        self.forms = forms
-    }
-
-    /// A touch outside closes the sheet, but not over a form being typed (E-account-7).
-    private func closeOutside() {
-        if forms == nil { close() }
     }
 
     private var sections: some View {
@@ -107,7 +79,6 @@ struct PolkaSettings: View {
                     PolkaSectionRow(icon: one.icon, title: one.title(text), chosen: one == section) {
                         section = one
                         sectionsOpen = false
-                        forms?.close()
                     }
                 }
             }
@@ -141,15 +112,15 @@ struct PolkaSettings: View {
             }
         } content: {
             switch section {
-            case .account: PolkaAccountPage(library: library, text: text, signIn: signIn) { asking = $0 }
+            case .account: PolkaAccountPage(library: library, text: text) { asking = $0 }
             case .ai: PolkaAssistantPage(text: text)
             }
         }
     }
 }
 
-/// A page of the settings: its header, with what stands before its title (`leading`: «Разделы» in portrait, «Назад» on a
-/// page inside a part) and the close, and its content, scrolling.
+/// A page of the settings: its header, with what stands before its title (`leading`: «Разделы» in portrait) and the close,
+/// and its content, scrolling.
 struct PolkaSettingsPage<Leading: View, Content: View>: View {
     let title: String
     let wide: Bool

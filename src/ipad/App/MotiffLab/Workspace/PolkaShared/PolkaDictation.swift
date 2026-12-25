@@ -60,7 +60,7 @@ struct PolkaDictationLine: View {
     }
 }
 
-/// What did not work, in `danger` with its sign (canvas B-157), said aloud as it comes.
+/// What did not work, in `danger` with its sign (canvas AC-08), said aloud as it comes.
 struct PolkaProblemLine: View {
     let line: String
 

@@ -81,6 +81,12 @@ enum PolkaPalette {
     static let sourceReading = PolkaColorPair(light: PolkaRGBA(0x8A6420), dark: PolkaRGBA(0xE3B65B))
     /// Вопрос музыканта в разговоре: светлая плашка, текст ink (было ink с белым текстом; правило 18, 22.12)
     static let questionBubble = PolkaColorPair(light: PolkaRGBA(0xE7E2D6), dark: PolkaRGBA(0x403A30))
+    /// Кнопки входа через Apple, Google, Microsoft: заливка в обеих темах (AC-04, AC-21)
+    static let providerFill = PolkaColorPair(light: PolkaRGBA(0xFFFFFF))
+    /// Рамка 1 тех же кнопок в светлой теме; в тёмной рамки нет. 4,5:1
+    static let providerStroke = PolkaColorPair(light: PolkaRGBA(0x747775))
+    /// Текст тех же кнопок; у Apple чёрный #000000, как его знак
+    static let providerText = PolkaColorPair(light: PolkaRGBA(0x1F1F1F))
     /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
     static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
     /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
@@ -134,6 +140,9 @@ enum PolkaPalette {
         "shelf": shelf,
         "source-reading": sourceReading,
         "question-bubble": questionBubble,
+        "provider-fill": providerFill,
+        "provider-stroke": providerStroke,
+        "provider-text": providerText,
         "state.primary-pressed": statePrimaryPressed,
         "state.play-pressed": statePlayPressed,
         "state.stepper-pressed": stateStepperPressed,
@@ -182,6 +191,9 @@ enum PolkaColor {
     static let shelf = Color(polka: PolkaPalette.shelf)
     static let sourceReading = Color(polka: PolkaPalette.sourceReading)
     static let questionBubble = Color(polka: PolkaPalette.questionBubble)
+    static let providerFill = Color(polka: PolkaPalette.providerFill)
+    static let providerStroke = Color(polka: PolkaPalette.providerStroke)
+    static let providerText = Color(polka: PolkaPalette.providerText)
     static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
     static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
     static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)
