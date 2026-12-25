@@ -204,31 +204,4 @@ schemes:
     test:
       config: Debug
       targets:
-        - name: MotiffLabScreens
-          selectedTests:
-            - "Extra127UITests/testLibraryInAThird()"
-            - "Extra127UITests/testPdfInAThird()"
-            - "Extra127UITests/testPdfInHalf()"
-            - "Extra127UITests/testPdfOnAMiniInLandscape()"
-            - "Extra127UITests/testPdfInTheLargestText()"
-            - "Extra127UITests/testPdfDark()"
-            - "Extra127UITests/testLeavingWhileTheNotesAreRead()"
-            - "Extra127UITests/testSightAndBack()"
-            - "Extra127UITests/testSightAndBackInPortrait()"
-            - "PolkaPdfUITests/testAPdfIsReadAtSight()"
-            - "PolkaOpeningUITests/testTheBeginningComesBack()"
-            - "PolkaOpeningUITests/testTheBeginningComesBackPortrait()"
-            - "PolkaPhrasesUITests/testTheWholePiece()"
-            - "PolkaPhrasesUITests/testTheWholePieceDark()"
-            - "PolkaPhrasesUITests/testTheWholePiecePortrait()"
-            - "PolkaAssistantUITests/testBarsOfAnAnswerShowInTheNotes()"
-            - "PolkaAssistantUITests/testBarsOfAnAnswerShowInTheNotesDark()"
-            - "PolkaAssistantUITests/testBarsOfAnAnswerTakeTheLanesAway()"
-            - "PolkaAssistantUITests/testBarsOfAnAnswerOverThePdfShowInTheNotes()"
-            - "PolkaAssistantUITests/testAQuestionAndItsAnswer()"
-            - "PolkaPanelsAwayUITests/testTheAnswerIsSeenWithThePanelsAway()"
-            - "PolkaPieceUITests/testShelfAndReading()"
-            - "PolkaPieceUITests/testShelfAndReadingPortrait()"
-            - "PolkaPieceUITests/testShelfAndReadingDark()"
-            - "PolkaLibraryUITests/testLandscape()"
-            - "PolkaLibraryUITests/testPortrait()"
+        - MotiffLabScreens

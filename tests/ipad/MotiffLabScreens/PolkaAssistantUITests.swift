@@ -57,36 +57,6 @@ final class PolkaAssistantUITests: XCTestCase {
         }
     }
 
-    /// Throwaway, for 1.27's repeat: bars of an answer touched over the notes themselves are framed there.
-    func testBarsOfAnAnswerShowInTheNotes() throws { try barsShown(.light) }
-    func testBarsOfAnAnswerShowInTheNotesDark() throws { try barsShown(.dark) }
-
-    /// The same with the lanes open: they give way to the notes (#1356; E-whole-10).
-    func testBarsOfAnAnswerTakeTheLanesAway() throws { try barsShown(.light, lanes: true) }
-
-    private func barsShown(_ look: ScreensLook, lanes: Bool = false) throws {
-        var server = try PretendedServer()
-        try server.answers("whatIsThis")
-        try WorkedPiece.journey(lanes ? "x-answer-lanes" : "x-answer", look, of: self, server.arguments()) { piece in
-            let walk = piece.walk
-            if lanes {
-                try piece.next(WorkedPiece.second)
-                try piece.tools()
-                try piece.pressInPanel("Полосы на клавиатуре")
-                try walk.need(walk.button("К нотам"), "«Крупно» with its way back", timeout: 10)
-            }
-            try open(piece)
-            try ask(server.question("whatIsThis"), piece)
-            try agree(piece) {}
-            try send(piece)
-            let words = try walk.need(walk.said("приложение нашло ход"), "the answer's first part", timeout: 15).frame
-            walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: words.minX + 28, dy: words.minY + 11)).tap()
-            try walk.until("bars 1–8 framed in the notes", timeout: 10) { $0.span("ring") != nil }
-            if lanes { XCTAssertFalse(walk.button("К нотам").exists, "the lanes gave way to the notes") }
-            walk.shot(lanes ? "x-answer-bars-lanes" : "x-answer-bars", settle: 1.5)
-        }
-    }
-
     private func answered(_ look: ScreensLook) throws {
         var server = try PretendedServer()
         try server.begins("whatIsThis", parts: 1)
