@@ -788,7 +788,7 @@ A file goes to the folder of the first step it is before, byte for byte and unde
 
 ### Older builds
 
-The build of version 26 (1.25 to 1.27) opens a version 27 file read-only, as `minReader` 25 lets it: it shows and plays the piece on lines of its own, keeps `layout` as an unknown field of the Notes, writes it back where it stood and never saves the file (checked on 2026-12-25 with 1.27's music-core, the tag `v1.27`, on every `Golden/v27-*.motiff.json`: each file written back holds the same as the file read). So it never loses the lines; `minReader` is not raised.
+The build of version 26 (1.25 to 1.27) opens a version 27 file read-only, as `minReader` 25 lets it: it shows and plays the piece on lines of its own, keeps `layout` as an unknown field of the Notes, writes it back where it stood and never saves the file (checked on 2026-12-25 with 1.27's music-core, the tag `v1.27`, on every `Golden/v27-*.motiff.json`: each file written back holds the same as the file read). So it never loses the lines; `minReader` is not raised. One exception: a recording written on Notes whose first bar is in a signature the player cannot pick (12/8, or a bar printed longer than its signature) is a file those builds call damaged, as they did with their own; this one reads both.
 
 The build of version 25 (1.24) opens a version 26 file read-only, as `minReader` 25 lets it: it shows and plays the piece, keeps `ownReading` as an unknown field of the workspace, writes it back where it stood and never saves the file (checked on 2026-12-23 with 1.24's music-core on `Golden/v26-own-reading.motiff.json`: the file written back is the same, byte for byte). So it never loses what the musician set; `minReader` is not raised.
 

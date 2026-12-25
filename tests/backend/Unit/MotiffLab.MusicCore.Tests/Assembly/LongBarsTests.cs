@@ -30,15 +30,26 @@ public class LongBarsTests
         Assert.Equal(meter.BarsBefore(new Tick(at)).Select(static bar => (bar.Number, bar.Span)), written.Select(static bar => (bar.Number, bar.Span)));
     }
 
-    /// <summary>A carry beside a long bar leaves it whole; one inside it joins the halves again.</summary>
-    [Fact]
-    public void A_carry_beside_a_long_bar_leaves_it_as_it_is()
+    /// <summary>A long bar beside a carry, and one a carry brings, stay whole; a carry inside one leaves one bar (lengths in quarters).</summary>
+    [Theory]
+    [InlineData(new long[] { 6, 4 }, 6, 6, 1, new long[] { 6, 1, 4 })]
+    [InlineData(new long[] { 6, 4 }, 2, 3, 1, new long[] { 6, 4 })]
+    [InlineData(new long[] { 4, 6, 4 }, 5, 6, 2, new long[] { 4, 7, 4 })]
+    [InlineData(new long[] { 4, 6, 4 }, 4, 6, 1, new long[] { 4, 5, 4 })]
+    [InlineData(new long[] { 1, 4, 4, 4 }, 1, 5, 6, new long[] { 1, 6, 4, 4 })]
+    [InlineData(new long[] { 4, 4, 4, 2 }, 8, 12, 6, new long[] { 4, 4, 6, 2 })]
+    [InlineData(new long[] { 4, 4, 4 }, 2, 4, 6, new long[] { 2, 6, 4, 4 })]
+    public void A_carry_keeps_long_bars_whole(long[] quarters, long start, long end, long fragment, long[] expected)
     {
-        AssemblyBar[] bars = [new(new TickSpan(Tick.Zero, 2880), TimeSignature.CommonTime), new(new TickSpan(new Tick(2880), 1920), TimeSignature.CommonTime)];
-        AssemblyBar[] beat = [new(new TickSpan(new Tick(2880), 480), TimeSignature.CommonTime)];
-        AssemblyBar[] inside = [new(new TickSpan(new Tick(960), 480), TimeSignature.CommonTime)];
+        List<AssemblyBar> bars = [];
+        foreach (long length in quarters)
+        {
+            bars.Add(new AssemblyBar(new TickSpan(bars.Count == 0 ? Tick.Zero : bars[^1].Span.End, length * 480), TimeSignature.CommonTime));
+        }
 
-        Assert.Equal([2880, 480, 1920], AssemblyBars.Splice(bars, new Tick(2880), new Tick(2880), beat).Select(static bar => bar.Span.Duration));
-        Assert.Equal([2880, 1920], AssemblyBars.Splice(bars, new Tick(960), new Tick(1440), inside).Select(static bar => bar.Span.Duration));
+        IReadOnlyList<AssemblyBar> carried = AssemblyBars.Splice(bars, new Tick(start * 480), new Tick(end * 480), [new(new TickSpan(new Tick(start * 480), fragment * 480), TimeSignature.CommonTime)]);
+
+        Assert.Equal(expected, carried.Select(static bar => bar.Span.Duration / 480));
+        Assert.All(carried.Skip(1).Zip(carried), static pair => Assert.Equal(pair.Second.Span.End, pair.First.Span.Onset));
     }
 }

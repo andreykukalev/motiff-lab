@@ -242,7 +242,7 @@ public sealed record CheckFlag(int Bar, CheckSource Source, CheckReason Reason, 
             {
                 CheckReason.ReferenceLeft => before is not null && now is null,
                 CheckReason.ReferenceBack => before is null && now is not null,
-                _ => before is not null && now is not null && numbers[i].Inserted == 0 && now != before + 1 && !(now == before && reference.IsRestOfBar(i)),
+                _ => before is not null && now is not null && numbers[i].Inserted == 0 && now != before + 1,
             };
             if (found)
             {

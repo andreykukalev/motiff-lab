@@ -54,10 +54,17 @@ internal static class AssemblyBars
 
         long fragmentLength = fragment.Sum(bar => bar.Span.Duration);
         long delta = fragmentLength - (end.Value - start.Value);
-        // As long as what it replaces inside a bar longer than its signature: the bar's halves could each pass for a whole one.
-        bool insideLong = delta == 0 && fragment.Count == 1 && bars.Any(bar => bar.IsLong && bar.Span.Onset <= start && bar.Span.End >= end);
-        return insideLong ? bars : Spliced(bars, start, end, fragment, delta);
+        // Inside a bar longer than its signature what is left of it could pass for a whole one: it stays one bar, of its new length.
+        return fragment is [{ IsShort: true }] && bars.Any(bar => bar.IsLong && IsPart(bar.Span, start, end))
+            ? [.. bars.Select(bar => bar.Span.End <= start ? bar
+                : bar.Span.Onset >= end ? Moved([bar], delta)[0]
+                : bar with { Span = new TickSpan(bar.Span.Onset, bar.Span.Duration + delta) })]
+            : Spliced(bars, start, end, fragment, delta);
     }
+
+    /// <summary>Whether [<paramref name="start"/>, <paramref name="end"/>) lies in a bar and leaves some of it, a place to insert at strictly inside.</summary>
+    private static bool IsPart(TickSpan bar, Tick start, Tick end) => bar.Onset <= start && end <= bar.End
+        && (start == end ? bar.Onset < start && end < bar.End : bar.Onset < start || end < bar.End);
 
     /// <summary><see cref="Splice"/>, the bars after the carry <paramref name="delta"/> ticks later.</summary>
     private static IReadOnlyList<AssemblyBar> Spliced(IReadOnlyList<AssemblyBar> bars, Tick start, Tick end, IReadOnlyList<AssemblyBar> fragment, long delta)
@@ -89,9 +96,11 @@ internal static class AssemblyBars
             return bars;
         }
 
-        // A bar printed longer than its signature that the carry did not cut is whole: nothing joins it.
+        // A bar printed longer than its signature is whole, the fragment's or one the carry did not cut: nothing joins it.
         bool Joins(IEnumerable<AssemblyBar> beside, long moved) => !Moved(beside, -moved).Any(bar => bar.IsLong && bars.Contains(bar));
-        return Joined(before, Joins(before.TakeLast(1), 0), fragment, after, Joins(after.Take(1), delta));
+        bool joinsBefore = Joins(before.TakeLast(1), 0) && !fragment.Take(1).Any(static bar => bar.IsLong);
+        bool joinsAfter = Joins(after.Take(1), delta) && !fragment.TakeLast(1).Any(static bar => bar.IsLong);
+        return Joined(before, joinsBefore, fragment, after, joinsAfter);
     }
 
     /// <summary>The bars before the carry, its own and those after it as one list, joined at its two seams, one when it brings no bar.</summary>
@@ -101,7 +110,7 @@ internal static class AssemblyBars
         bool oneSeam = fragment.Count == 0;
 
         // The seam after the fragment first, so the index of the first seam stays right.
-        if (joinsAfter && (joinsBefore || !oneSeam))
+        if (joinsAfter && !oneSeam)
         {
             JoinAt(joined, before.Count + fragment.Count);
         }

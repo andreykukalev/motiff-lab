@@ -72,13 +72,6 @@ public sealed record GridReference
     /// <summary>Written bars the performer inserted: «12а».</summary>
     public int BarsInserted => Numbers.Count(number => number.Inserted > 0);
 
-    /// <summary>
-    /// Whether the written bar at <paramref name="index"/>, of the same bar of the Notes as the one before, is the rest of it
-    /// and not its repeat: a frame of a file before version 27 wrote a bar printed longer than its signature as two or three.
-    /// A bar played again has the same rhythm; the parts of one are told by theirs.
-    /// </summary>
-    internal bool IsRestOfBar(int index) => index < Places.Count && Places[index] is { } places && places != Places[index - 1];
-
     public bool Equals(GridReference? other) =>
         other is not null && Source == other.Source && Notes == other.Notes && Sha256 == other.Sha256 && Anchors.SequenceEqual(other.Anchors) && Numbers.SequenceEqual(other.Numbers)
         && MatchedPercent == other.MatchedPercent && Transposed == other.Transposed && Keys.SequenceEqual(other.Keys) && BarsEntered == other.BarsEntered

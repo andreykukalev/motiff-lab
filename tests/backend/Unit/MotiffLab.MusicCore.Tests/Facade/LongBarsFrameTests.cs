@@ -63,9 +63,10 @@ public class LongBarsFrameTests
     }
 
     [Theory]
-    [InlineData("4", "4", new[] { 6, 4, 4, 4, 4 })]
-    [InlineData("12", "8", new[] { 6, 6, 6, 6 })]
-    public void A_recording_on_bars_no_player_can_pick_is_saved_and_opened_again(string beats, string beatType, int[] quarters)
+    [InlineData("4", "4", new[] { 6, 4, 4, 4, 4 }, "6/4", "4/4")]
+    [InlineData("4", "4", new[] { 4, 4, 6, 4, 4 }, "4/4", "6/4 4/4")]
+    [InlineData("12", "8", new[] { 6, 6, 6, 6 }, "12/8", "")]
+    public void A_recording_on_bars_no_player_can_pick_is_saved_and_opened_again(string beats, string beatType, int[] quarters, string signature, string later)
     {
         byte[] file = Saved(Notes(beats, beatType, quarters));
 
@@ -73,7 +74,7 @@ public class LongBarsFrameTests
 
         BarGrid bars = saved.Sources.Notes.Single().Transcription!.Bars!;
         Assert.Equal(Enumerable.Range(1, quarters.Length).Select(static bar => (int?)bar), bars.Reference!.Numbers.Select(static number => number.Printed));
-        Assert.Equal(quarters[0] * CanonicalTime.TicksPerQuarter, bars.Signature.BarTicks);
+        Assert.Equal((signature, later), (bars.Signature.ToString(), string.Join(' ', bars.Meters.Select(static meter => meter.Signature))));
         Assert.Equal(GoldenText(file), GoldenText(ProjectFile.Write(saved)));
 
         static string GoldenText(byte[] json) => JsonNode.Parse(json)!.ToJsonString();
@@ -92,22 +93,5 @@ public class LongBarsFrameTests
         Project opened = ProjectFile.Read(Encoding.UTF8.GetBytes(file.ToJsonString()));
 
         Assert.Equal([new(1), new(2), new(3), new(4, 1), new GridBarNumber(5)], opened.Sources.Notes.Single().Transcription!.Bars!.Reference!.Numbers);
-    }
-
-    /// <summary>The two parts of one bar in such a file are no jump in the Notes; the same bar played again is.</summary>
-    [Fact]
-    public void The_parts_of_one_bar_are_no_jump_in_the_Notes()
-    {
-        var heard = ProjectFile.Read(Saved(Notes("4", "4", 4, 4, 4, 4, 4))).Sources.Notes.Single().Transcription!;
-        BarGrid grid = heard.Bars!;
-        BeatPlaces even = new(480, 0, [0], 480), dotted = new(480, 0, [0, 360], 120);
-        ImportedPiece Piece(params BeatPlaces[] places) => PieceImporter.Import("notes.musicxml", Notes("4", "4", 4, 4, 4, 4, 4)).Piece! with
-        {
-            Bars = grid with { Reference = new GridReference("Notes", grid.Reference!.Anchors, [new(1), new(2), new(2), new(3), new(4)]) { Places = places } },
-        };
-        int Jumps(ImportedPiece piece) => CheckFlag.FromTranscription(heard with { Bars = piece.Bars }, [], piece).Count(static flag => flag.Reason == CheckReason.ReferenceJump);
-
-        Assert.Equal(0, Jumps(Piece(even, even, dotted, even, even)));
-        Assert.Equal(1, Jumps(Piece(even, even, even, even, even)));
     }
 }
