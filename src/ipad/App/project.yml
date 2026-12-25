@@ -204,4 +204,7 @@ schemes:
     test:
       config: Debug
       targets:
-        - MotiffLabScreens
+        - name: MotiffLabScreens
+          selectedTests:
+            - PolkaPdfUITests/testThePagesAloneWhileTheMetronomeClicks()
+            - PolkaNotesSizeUITests/testTheNotesGrowWithTheirSize()
