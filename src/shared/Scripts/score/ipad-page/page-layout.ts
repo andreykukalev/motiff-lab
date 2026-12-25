@@ -27,7 +27,7 @@ import { drawDiffers } from "./page-differs.js";
 import { openRooms } from "./page-unread.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
-import { keepTop, laidOut, noteTop } from "./page-top.js";
+import { forgetGone, keepTop, laidOut, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
@@ -45,6 +45,7 @@ let standing: PageGeometry[] = [];
 export function show({ pages, timemap, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
     reported = "";
     forgetRings();
+    forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
     // layout for «Ноты крупнее», the notes corrected; E-score-23), not even for the frame before the view is told again.
     forgetMark();

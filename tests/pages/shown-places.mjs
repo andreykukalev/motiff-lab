@@ -46,7 +46,41 @@ export async function shownPlaceFaults(browser, open) {
             faults.push(...(seen ? [] : [`${width} × ${height}, ${turning}: «Крупно» closed by \`${how}\`, the place is not on the screen`]));
         }
     }
+    const [before, beside] = await topsAfterLarge(browser, open);
+    faults.push(...(Math.abs(before - beside) <= 1 ? [] : [`a panel under the notes long after «Крупно» moves them from ${before} to ${beside}`]));
     return faults;
+}
+
+/**
+ * The view's top after a place in view already was shown under «Крупно» as its notes, whose closing changes no room, and
+ * again once a panel under the notes came and went: it moves nothing (E-paper-15).
+ */
+async function topsAfterLarge(browser, open) {
+    const page = await browser.newPage({ viewport: { width: 834, height: 990 }, hasTouch: true });
+    await open(page);
+    await page.evaluate(({ pages, timemap }) => {
+        const { motiff } = window;
+        window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
+        motiff.pageView({ turning: "pages", size: "width" });
+        motiff.show({ pages, timemap });
+        window.scrollTo({ top: 120, behavior: "instant" });
+    }, twoPages());
+    await page.waitForTimeout(300);
+    await page.evaluate(() => {
+        const { motiff } = window;
+        motiff.focus({ open: true });
+        motiff.reveal({ start: 14400 });
+        motiff.focus({ open: false });
+    });
+    const before = await page.evaluate(() => window.scrollY);
+    await page.waitForTimeout(1200);
+    for (const height of [430, 990]) {
+        await page.setViewportSize({ width: 834, height });
+        await page.waitForTimeout(300);
+    }
+    const after = await page.evaluate(() => window.scrollY);
+    await page.close();
+    return [before, after];
 }
 
 /** Whether a place far down, gone to under «Крупно» with its lanes, is on the screen once the notes have the whole room again. */

@@ -16,7 +16,9 @@ interface Room {
 /** The view's top, in the document's pixels, and the room the pages were laid out in. */
 let top = 0;
 let laid: Room = { width: 0, height: 0 };
-/** The place gone to under «Крупно» and where that left the view; null once the page was scrolled from there. */
+/** The new room of the notes comes with the closing of «Крупно»; one this much later, in ms, is another matter (a panel, a turn). */
+const CLOSING_MS = 1000;
+/** The place gone to under «Крупно» and where that left the view; null once the page was scrolled from there or «Крупно» is long closed. */
 let gone: { show: () => void; x: number; y: number } | null = null;
 /** Whether the page goes to a place at once now, not smoothly. */
 let atOnce = false;
@@ -53,6 +55,7 @@ export function goTo(to: number): void {
 /**
  * A place is gone to, `show` bringing it into view. Under «Крупно», which hides the notes, at once, and again in the room
  * that closing it gives them (its lanes leave them a third of it), until the page is scrolled elsewhere.
+ * `forgetGone` ends it.
  */
 export function goThere(show: () => void): void {
     gone = null;
@@ -60,6 +63,24 @@ export function goThere(show: () => void): void {
         showAtOnce(show);
     } else {
         show();
+    }
+}
+
+/** The place gone to under «Крупно» is not shown again: other pages are there. */
+export function forgetGone(): void {
+    gone = null;
+}
+
+/** «Крупно» closed: a timer forgets the place gone to under it once the room its closing gives must be there. */
+export function forgetGoneSoon(): void {
+    const closing = gone;
+    if (closing !== null) {
+        setTimeout(() => {
+            // Under «Крупно» opened again meanwhile another place may have been gone to.
+            if (gone?.show === closing.show) {
+                gone = null;
+            }
+        }, CLOSING_MS);
     }
 }
 
