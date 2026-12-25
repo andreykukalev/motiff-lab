@@ -108,6 +108,10 @@ final class BarsInLineTests: FacadeFixturesCase {
 
     /// A piece 1.27 kept at 150 % of «Размер нот»: the number of bars in a line nearest to what it showed, once.
     func testTheFormerSizeBecomesTheNearestNumber() async throws {
+        // On a page across the screen's width, whatever this iPad had: a page whole upright was wider (`FormerView.stretch`).
+        let defaults = UserDefaults.standard, whole = defaults.object(forKey: FormerView.wholeKey)
+        defaults.set(false, forKey: FormerView.wholeKey)
+        defer { defaults.set(whole, forKey: FormerView.wholeKey) }
         var file = try saved(piece.id)
         file["version"] = 26
         var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
