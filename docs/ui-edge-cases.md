@@ -4176,5 +4176,5 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `PolkaWholePieceTests.testVoiceOverSaysWhatABarHolds`
 - `E-whole-12` · The open strip where its line has no room for «Фразы» and «Вся пьеса» in words · their signs alone, their
   names for VoiceOver and a pointer · as the other words of the line, E-pupitr-strip-3 · none (layout)
-- `E-whole-13` · The number of a line's first bar, which stands across the line's start · whole, to three figures: the
-  staves leave room before them · self-decided, 25.12 · `PolkaWholePieceTests.testThePieceIsEngravedAndDrawnWithEveryBar`
+- `E-whole-13` · The piano's brace and the number of a line's first bar, which stand before the line's start · whole, the
+  number to three figures: the staves leave room for them · self-decided, 25.12 · `PolkaWholePieceTests.testThePieceIsEngravedAndDrawnWithEveryBar`

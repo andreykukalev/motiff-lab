@@ -153,13 +153,13 @@ final class PolkaWholePieceTests: XCTestCase {
         await picture.make(.init(piece: kit.session.piece.id, notes: 0, semitones: 0, room: room), page: kit.session.score.scorePage)
         XCTAssertTrue(picture.drawn?.image === drawn.image, "asked again for the same, it is the same picture")
         XCTAssertEqual(drawn.bars.runs(of: kit.units[1].onset..<kit.units[1].end).first?.opens, true)
-        XCTAssertEqual(try ink(atTheEdgeOf: drawn.image), 0, "no bar's number is cut at the picture's edge (E-whole-13)")
+        XCTAssertEqual(try ink(atTheEdgeOf: drawn), 0, "no brace and no bar's number is cut at the picture's edge (E-whole-13)")
     }
 
     /// How much ink there is in the first point across of a picture, all the way down.
-    private func ink(atTheEdgeOf image: UIImage) throws -> Int {
-        let picture = try XCTUnwrap(image.cgImage)
-        let edge = max(1, picture.width / Int(image.size.width.rounded()))
+    private func ink(atTheEdgeOf drawn: PolkaWholePicture.Drawn) throws -> Int {
+        let picture = try XCTUnwrap(drawn.image.cgImage)
+        let edge = max(1, picture.width / Int(drawn.size.width))
         let context = try XCTUnwrap(CGContext(data: nil, width: edge, height: picture.height, bitsPerComponent: 8, bytesPerRow: edge * 4,
                                               space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
