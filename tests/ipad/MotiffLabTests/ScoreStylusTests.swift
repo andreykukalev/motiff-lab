@@ -41,15 +41,16 @@ final class ScoreStylusTests: XCTestCase {
         return score
     }
 
-    private func until(_ holds: () -> Bool, _ why: String = "", line: UInt = #line) async throws {
-        for _ in 0..<100 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
+    /// Waits for `holds` and says what did not come.
+    private func comes(_ holds: @escaping () -> Bool, _ why: String = "", line: UInt = #line) async {
+        await until(5, holds)
         XCTAssertTrue(holds(), why, line: line)
     }
 
     func testTheStylusWritesWithNothingChosenFirstAndNotWhereNothingIsDrawn() async throws {
         let score = try await notes()
         let writes = { score.penModel.penOn && score.ink.gesture.isEnabled }
-        try await until(writes, "the notes show: no pen to turn on")
+        await comes(writes, "the notes show: no pen to turn on")
         let pencil = NSNumber(value: UITouch.TouchType.pencil.rawValue)
         XCTAssertEqual(score.ink.gesture.allowedTouchTypes, [pencil], "a finger never writes")
         XCTAssertFalse(score.webView.scrollView.panGestureRecognizer.allowedTouchTypes.contains(pencil), "nor does the stylus move the sheet")
@@ -62,10 +63,10 @@ final class ScoreStylusTests: XCTestCase {
         ]
         for (place, turn) in elsewhere {
             turn(true)
-            try await until({ !writes() }, place)
+            await comes({ !writes() }, place)
             XCTAssertTrue(score.webView.scrollView.panGestureRecognizer.allowedTouchTypes.contains(pencil), "there it does what a finger does: \(place)")
             turn(false)
-            try await until(writes, "again after: \(place)")
+            await comes(writes, "again after: \(place)")
         }
     }
 
@@ -83,13 +84,13 @@ final class ScoreStylusTests: XCTestCase {
         let dot = [InkSample(CGPoint(x: 50, y: 50)), InkSample(CGPoint(x: 52, y: 51))]
         page.signs = true
         score.stylus.wrote(dot)
-        try await until { page.commands.contains(.pressSign) }
+        await comes { self.page.commands.contains(.pressSign) }
         score.stylus.wrote(dot + [InkSample(CGPoint(x: 90, y: 50))])
-        try await until({ page.commands.contains(.anchor) }, "a line through a sign is a stroke")
+        await comes({ self.page.commands.contains(.anchor) }, "a line through a sign is a stroke")
         XCTAssertEqual(page.commands.filter { $0 == .pressSign || $0 == .anchor }, [.pressSign, .anchor], "the dot kept nothing, and the line asked for no sign")
         page.signs = false
         score.stylus.wrote(dot)
-        try await until({ page.commands.filter { $0 == .anchor }.count == 2 }, "on clean paper the dot stays")
+        await comes({ self.page.commands.filter { $0 == .anchor }.count == 2 }, "on clean paper the dot stays")
     }
 
     func testTheFirstStrokeShowsTheDrawingsHiddenInTheNotes() async throws {
@@ -97,7 +98,7 @@ final class ScoreStylusTests: XCTestCase {
         score.marksModel.showLayers(["ink"], false)
         XCTAssertTrue(score.marksModel.hiddenLayers.contains("ink"))
         score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
-        try await until { !score.marksModel.hiddenLayers.contains("ink") }
+        await comes { !score.marksModel.hiddenLayers.contains("ink") }
     }
 
     // MARK: - The hand
@@ -159,6 +160,6 @@ final class ScoreStylusTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(700))
         XCTAssertFalse(pan.isEnabled, "the next stroke began meanwhile")
         score.ink.hold(false, pencil: true)
-        try await until { pan.isEnabled }
+        await comes { pan.isEnabled }
     }
 }
