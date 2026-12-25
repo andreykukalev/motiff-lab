@@ -17,6 +17,12 @@ final class ScoreStylus: StepsKeeper {
     let margin = StylusMargin()
     /// Whether a stylus has written on this iPad since 2.0: an eraser chosen before it, by the old pen, is none of its.
     static let usedKey = "motiff.stylus.used"
+    /// What the hand's touches chose on the notes, asked of every event of the page first.
+    private(set) lazy var palm = PalmTouches(hand: hand)
+    /// Something of the piece's stands over the notes in their place (PolkaPlacesBeside); told by the piece's screen.
+    var notesAway = false {
+        didSet { look() }
+    }
     /// The score written on; set once, by the controller that holds this.
     private weak var score: ScoreController?
     private var following: Set<AnyCancellable> = []
@@ -28,6 +34,8 @@ final class ScoreStylus: StepsKeeper {
     /// Follows the score: its pen's strokes, and all that opens and closes the notes for writing. Once, as the score is made.
     func follow(_ score: ScoreController) {
         self.score = score
+        palm.score = score
+        palm.follow(score.webView.scrollView)
         // The colour of the bars has no sign on the screen yet that it is in hand; the eraser has, and stays in it (ST-20).
         score.penModel.pen.leaveColourBars()
         if !UserDefaults.standard.bool(forKey: Self.usedKey) { score.penModel.pen.writeOnChoosing() }
@@ -50,12 +58,12 @@ final class ScoreStylus: StepsKeeper {
         .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.look() }.store(in: &following)
     }
 
-    /// Whether the notes are open for writing. Not while they are covered, or shown large, or read at sight; not on notes that
-    /// are not the written ones (a draft, another source's, another key); nor while the app waits for a place to be shown (a
-    /// phrase's boundary, a note for a finger's digit). There the stylus does what a finger does.
+    /// Whether the notes are open for writing. Not while they are covered, or something stands in their place, or shown large, or
+    /// read at sight; not on notes that are not the written ones (a draft, another source's, another key); nor while the app waits
+    /// for a place to be shown (a phrase's boundary, a note for a finger's digit). There the stylus does what a finger does.
     var opens: Bool {
         guard let score, score.shown, let piece = score.piece, !piece.shownOnly, piece.draft == nil else { return false }
-        return score.penRefusal == nil && !score.covered && !score.concertWanted && !score.focusModel.focused && !score.phraseSigns.tool
+        return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.focusModel.focused && !score.phraseSigns.tool
             && score.fingering.model.taking == nil
     }
 
@@ -98,8 +106,10 @@ final class ScoreStylus: StepsKeeper {
     }
 
     /// The Pencil's double tap or squeeze where it writes, as the iPad's Settings say; its palette is not built yet (#1303).
+    /// None while a stroke is written: a finger slips on the barrel then, and the stroke keeps its tool.
     private func gestured(_ action: PencilGesture.Action) {
-        guard let pen = score?.penModel, pen.penOn else { return }
+        guard let score, score.penModel.penOn, !score.ink.down else { return }
+        let pen = score.penModel
         switch action {
         case .eraser: pen.pen.toggleEraser()
         case .previous: pen.pen.choosePrevious()
@@ -112,9 +122,17 @@ final class ScoreStylus: StepsKeeper {
     /// The step of the pen's at `tick` is about to go or to come back: the sheet goes there first where it is out of view, and
     /// stands long enough for the musician to see what does.
     func showStep(at tick: Double) async {
-        guard let score, (try? await score.scorePage.call(.showStep, ["start": tick])) as? Bool == true else { return }
+        guard let score, let went = try? await score.scorePage.call(.showStep, ["start": tick]), went as? Bool != false else { return }
+        if let bar = went as? [String: Double], let x = bar["x"], let y = bar["y"] { centre(CGPoint(x: x, y: y), in: score.webView.scrollView) }
         margin.sheetGoes()
         try? await Task.sleep(for: .seconds(PolkaStylusMeasure.backGoes))
+    }
+
+    /// Zoomed in, only the scroll view moves the sheet: a point in the page's pixels to its middle, as near as it goes.
+    private func centre(_ point: CGPoint, in sheet: UIScrollView) {
+        let size = sheet.bounds.size, zoom = sheet.zoomScale
+        sheet.scrollRectToVisible(CGRect(x: point.x * zoom - size.width / 2, y: point.y * zoom - size.height / 2, width: size.width, height: size.height),
+                                  animated: true)
     }
 
     /// The first of the boxes, in the web view, clear of the page's signs (page-stylus.ts `freeSpot`).

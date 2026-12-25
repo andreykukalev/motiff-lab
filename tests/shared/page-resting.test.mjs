@@ -24,7 +24,7 @@ const { state } = await module("page-state");
 installSelection();
 const empty = page.getElementById;
 const engraved = () => ({ closest: () => ({ getBoundingClientRect: () => ({ top: 110 - window.scrollY, bottom: 314 - window.scrollY }) }) });
-const bar = { id: "bar-1", ink: { top: 150, bottom: 300 }, staves: [{ top: 160 }], top: 160, bottom: 280 };
+const bar = { id: "bar-1", left: 0, right: 200, ink: { top: 150, bottom: 300 }, staves: [{ top: 160 }], top: 160, bottom: 280 };
 const geometry = { bars: [bar], systems: [{ page: 1, bars: [0], top: 160, bottom: 280 }], lineInkBottom: () => 300, barAt: () => bar };
 
 /** The system engraved, on the page as it stands: the pages are laid out before it, since the stand-in draws no notes. */
@@ -66,6 +66,11 @@ test("a step the stylus takes back moves the sheet only where its bar's staves a
     };
     assert.deepEqual(steps(150), [false, 150], "its staves are in view, though not where a place gone to comes to rest");
     assert.deepEqual(steps(400), [true, 60], "gone to first");
+    window.visualViewport = { scale: 2, pageLeft: 0, pageTop: 100, width: 200, height: 150 };
+    assert.equal(showStep({ start: 0 }), false, "zoomed in on it");
+    window.visualViewport.pageTop = 400;
+    assert.deepEqual(showStep({ start: 0 }), { x: 100, y: 220 }, "zoomed in elsewhere: Swift moves the sheet");
+    delete window.visualViewport;
 });
 
 test("«По страницам» in a room as high as the system it stays whole while it plays", () => {

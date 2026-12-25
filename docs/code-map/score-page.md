@@ -102,7 +102,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn
   (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
-- `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`), `gridCell` for the eraser.
+- `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`).
 - `page-playheads.ts`: the sound's one cursor (17.12, kit «Курсор звука, место и что звучит»: `playheads`, `heads`,
   `grabs`, `press`; a red line across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, its words while held from
   `PagePlayheads.words`; no second line held to the selection), the line of before the modes, `returnToPlayhead`, `heads`
@@ -139,7 +139,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   page shown changes, and the notes hidden on it are hidden there too (`page-closed.ts` `closedIn`). Swift's
   `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
 - `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
-  `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
+  `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);

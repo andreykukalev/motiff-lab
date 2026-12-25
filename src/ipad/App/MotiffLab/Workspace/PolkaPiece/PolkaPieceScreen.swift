@@ -230,6 +230,7 @@ struct PolkaPieceScreen: View {
         }
         .onDisappear { session.disappeared(saved: saved) }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
+        .onChange(of: comparing, initial: true) { _, on in session.score.stylus.notesAway = on }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }

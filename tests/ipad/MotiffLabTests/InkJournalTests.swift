@@ -57,6 +57,11 @@ final class InkJournalTests: XCTestCase {
         history.record(stroke("a"))
         history.record(stroke("lost"))
         history.record(InkStep(removed: [["id": "old"]]))
+        var taken = history
+        _ = taken.undo()
+        XCTAssertEqual(taken.fitting(["a", "lost"]).done.count, 3, "taken back on the disk alone: it is there to take back again")
+        XCTAssertFalse(taken.fitting(["a", "lost"]).canRedo)
+        XCTAssertTrue(taken.fitting(["a", "lost", "old"]).canRedo)
         let fits = history.fitting(["a"])
         XCTAssertEqual(fits.done.map(\.added), [["a"], []])
         XCTAssertTrue(history.fitting(["a", "old"]).done.allSatisfy { !$0.added.isEmpty }, "the eraser's step whose mark is there still")

@@ -115,13 +115,8 @@ extension ScoreController {
         Task { await restore(step.after) }
     }
 
-    /// A gesture cancelled after its hold took the selection away: the selection comes back and no step stays.
-    func revertGesture(_ gesture: String) {
-        guard let step = selectionModel.revert(gesture) else { return }
-        Task { await restore(step.before) }
-    }
-
-    private func restore(_ span: SelectionSpan?) async {
+    /// The selection as it was, selected again with no step of the history (Undo, Redo; the palm's touch, PalmTouches).
+    func restore(_ span: SelectionSpan?) async {
         guard let span else {
             clearSelection(step: false)
             return

@@ -107,6 +107,14 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertEqual(score.penModel.tool, .eraser)
         score.ink.pencil.perform(.palette)
         XCTAssertEqual(score.penModel.tool, .eraser, "no palette yet")
+        score.ink.hold(true, pencil: true)
+        score.ink.pencil.perform(.eraser)
+        XCTAssertEqual(score.penModel.tool, .eraser, "a stroke being written keeps its tool")
+        score.ink.hold(false, pencil: true)
+        score.stylus.notesAway = true
+        XCTAssertFalse(undo.canRedo, "two places side by side or the whole piece in place of the notes")
+        score.stylus.notesAway = false
+        XCTAssertTrue(undo.canRedo)
         score.cover = .pdf
         await comes { !score.penModel.penOn }
         score.ink.pencil.perform(.eraser)
@@ -158,14 +166,15 @@ final class ScoreStylusTests: XCTestCase {
         hand.stylus(down: true)
         XCTAssertEqual(back, [], "more than half a second before: a finger's own act")
         XCTAssertTrue(hand.rests)
-        hand.did { back.append("late") }
-        XCTAssertEqual(back, ["late"], "touched before the stylus, told after it")
         hand.stylus(down: false)
         now += 0.4
         XCTAssertTrue(hand.rests, "half a second after it")
-        hand.did { back.append("sign") }
+        now += 0.2
+        XCTAssertFalse(hand.rests)
+        hand.did { back.append("scrolled") }
+        hand.stays()
         hand.stylus(down: true)
-        XCTAssertEqual(back, ["late"], "a phrase the stylus itself pressed stays chosen")
+        XCTAssertEqual(back, [], "a scroll the finger lifted from stays")
         hand.stylus(down: false)
         now += 1
         XCTAssertFalse(hand.rests)
@@ -174,7 +183,45 @@ final class ScoreStylusTests: XCTestCase {
         hand.stylus(down: true)
         hand.stylus(down: false)
         hand.stylus(down: true)
-        XCTAssertEqual(back, ["late", "palm"], "once")
+        XCTAssertEqual(back, ["palm"], "once")
+    }
+
+    func testThePlaceThePalmChoseGoesBackAndOneAButtonChoseStays() async throws {
+        let score = try await notes()
+        let model = score.selectionModel
+        await score.select(0, 1_920)
+        let first = try XCTUnwrap(model.selection).onset
+        score.ink.hold(true, pencil: true)
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(model.selection?.onset, first, "chosen just before the stylus, not on the sheet")
+
+        score.handle(.chosen(["gesture": "palm"], start: 3_840, end: 5_760))
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual(model.selection?.onset, first, "beside the stylus the palm chooses nothing")
+        score.ink.hold(false, pencil: true)
+
+        try await Task.sleep(for: .milliseconds(700))
+        score.handle(.chosen(["gesture": "g1"], start: 3_840, end: 5_760))
+        await comes({ model.selection?.onset != first }, "a finger chooses")
+        score.ink.hold(true, pencil: true)
+        await comes({ model.selection?.onset == first }, "it was the palm's")
+        XCTAssertEqual(model.steps.done.count, 1, "and left no step")
+        score.ink.hold(false, pencil: true)
+
+        try await Task.sleep(for: .milliseconds(700))
+        score.handle(.chosen(["gesture": "g2"], start: 3_840, end: 5_760))
+        score.ink.hold(true, pencil: true)
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(model.selection?.onset, first, "still on its way through music-core as the stylus came")
+        XCTAssertEqual(model.steps.done.count, 1)
+    }
+
+    func testTheLastStrokeIsKeptBeforeThePiecesFileIsSettled() async throws {
+        let score = try await notes()
+        score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
+        XCTAssertFalse(page.commands.contains(.anchor))
+        await score.penModel.keepLast()
+        XCTAssertTrue(page.commands.contains(.anchor))
     }
 
     func testThePalmNeitherHidesThePanelsNorMovesTheSound() {
@@ -188,11 +235,16 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away, "the palm hid them, and the stylus came")
         session.score.handle(.blank)
         session.score.handle(.place(start: 960, end: 1440))
+        session.score.handle(.drag(.grab(.black)))
+        XCTAssertNil(session.player.drag, "nor takes it the cursor")
         XCTAssertFalse(session.tools.panels.away)
         XCTAssertEqual(session.player.tick, 0)
         ink.hold(false, pencil: true)
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away, "as long after it")
+        session.player.handle(.grab(.black))
+        session.score.handle(.drag(.release))
+        XCTAssertNil(session.player.drag, "a cursor held since long before is let go")
     }
 
     func testTheSheetTakesAFingerAgainOnlyAfterThePalmsTime() async throws {

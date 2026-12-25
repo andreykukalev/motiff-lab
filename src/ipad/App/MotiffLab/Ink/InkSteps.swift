@@ -74,10 +74,14 @@ struct InkHistory {
     }
 
     /// The steps that fit a piece with the strokes `present`, for a history kept apart from the piece's file, of which one may
-    /// have been written and the other not: a step of which the piece shows nothing is left out, and nothing is done again past
-    /// one that no longer can be.
+    /// have been written and the other not: a step of which the piece shows nothing is left out, one taken back of which the
+    /// piece still shows all is not taken back yet, and nothing is done again past one that no longer can be.
     func fitting(_ present: Set<String>) -> InkHistory {
         var fits = InkHistory()
+        var done = done, undone = undone
+        if let last = undone.last, last.changesInk, present.isSuperset(of: last.added), present.isDisjoint(with: last.taken) {
+            done.append(undone.removeLast())
+        }
         var strokes = present
         for step in done.reversed() where step.changesInk && strokes.isSuperset(of: step.added) && strokes.isDisjoint(with: step.taken) {
             fits.done.insert(step, at: 0)

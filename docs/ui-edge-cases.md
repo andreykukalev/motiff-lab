@@ -4125,20 +4125,25 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   bookmark's title, within 24 by 24 round it, the sign is pressed and no dot stays; anywhere else the dot stays. A line that
   comes back to where it began is a line · ST-01; a part's letter as its phrase's number, self-decided ·
   `page-stylus.test.mjs`, `ScoreStylusTests.testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays`
-- `E-stylus-4` · The stroke leaves the sheet, onto the shelf, the top or a panel · it ends at the edge, and does not go on where
-  the stylus comes back · ST-01 · `StylusTests.testAStrokeStopsWhereItLeavesTheSheetAndAStillPressIsADot`
+- `E-stylus-4` · The stroke leaves the sheet, onto the shelf, the top or a panel beside it · it ends at the edge, and does not go
+  on where the stylus comes back. The place's panel and the open strip lie over the notes: a stroke led under one goes on there,
+  hidden by it · ST-01; under a panel self-decided · `StylusTests.testAStrokeStopsWhereItLeavesTheSheetAndAStillPressIsADot`
 - `E-stylus-5` · The drawings hidden in the notes · shown again with the first stroke kept, for this piece; a press of a sign
   shows nothing · ST-01 · `ScoreStylusTests.testTheFirstStrokeShowsTheDrawingsHiddenInTheNotes`
 - `E-stylus-6` · The palm on the sheet before the stylus · what it began is let go; the panels it hid or brought back, the cursor
-  it moved and the place it chose within half a second before the stylus are put back, the place with its notice. An act older
-  than that is a finger's own and stays; so does a phrase the stylus pressed itself · ST-01 ·
-  `ScoreStylusTests.testWhatTheHandDidJustBeforeTheStylusIsPutBackAndNothingOlder`, `testThePalmNeitherHidesThePanelsNorMovesTheSound`
+  it moved or took, the place it chose, with its notice, and the scroll or pinch it still makes, begun within half a second before
+  the stylus, are put back. An act older than that is a finger's own and stays; so do a scroll the finger has lifted from, a place
+  chosen by a button of the shelf or the strip, and a phrase the stylus pressed itself · ST-01 · `ScoreStylusTests`
+  (`testWhatTheHandDidJustBeforeTheStylusIsPutBackAndNothingOlder`, `testThePalmNeitherHidesThePanelsNorMovesTheSound`,
+  `testThePlaceThePalmChoseGoesBackAndOneAButtonChoseStays`)
 - `E-stylus-7` · The palm on the sheet while the stylus writes and half a second after · heard by nothing on the sheet: no
-  scroll, no pinch, no tap, no place, though it lifts long after. The shelf and the panels still take a finger, so the other hand
+  scroll, no pinch, no tap, no two fingers' double tap, no place, though it lifts long after. The shelf and the panels still take
+  a finger, so the other hand
   can stop the sound; a palm there is the system's to refuse · ST-01; the shelf self-decided · `page-palm.test.mjs`,
   `ScoreStylusTests.testTheSheetTakesAFingerAgainOnlyAfterThePalmsTime`
 - `E-stylus-8` · The sound plays while the stylus writes · it goes on; the sheet stands until two seconds after the stylus, then
-  goes to the cursor at once, though the same note still sounds · ST-01 · `page-stylus.test.mjs`
+  goes to the cursor at once, though the same note still sounds, or with the next note after a rest · ST-01 ·
+  `page-stylus.test.mjs`
 - `E-stylus-9` · The eraser or the bars' colour was the last tool in version 1 · the tool before it comes in hand, so the first
   touch writes: no screen showed it. Once a stylus has written on this iPad the eraser stays in hand, in another piece and after
   a restart, with its sign on the margin before the first touch · ST-20; the older tool self-decided ·
@@ -4152,7 +4157,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   bookmark the three stand one or two steps higher or lower together, and where no place is free at their own. While they show
   they do not move · ST-19; the steps self-decided · `StylusMarginTests`, `page-stylus.test.mjs`
 - `E-stylus-12` · The step taken back or done again is out of view · the notes go to its bar first and stand 0.3 s, then it goes ·
-  ST-03; the time self-decided · `page-resting.test.mjs`, `PenModelTests.testAStepIsShownFirstAndTheMarginToldOfEach`
+  ST-03; zoomed in, to the bar's middle; the time self-decided · `page-resting.test.mjs`, `PenModelTests.testAStepIsShownFirstAndTheMarginToldOfEach`
 - `E-stylus-13` · What is a step · a stroke, a press of the eraser, a colouring; a finger's digit, a place, a phrase and a note
   have their own «Отменить» or «Вернуть» · ST-03 · `FingerChangesTests`
 - `E-stylus-14` · The app put away, closed by the system or swiped away with the piece open · the steps go on from the iPad's disk;
@@ -4167,3 +4172,5 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   hover (#1303) · `page-ink.test.mjs`
 - `E-stylus-17` · The eraser with the drawings hidden in the notes · the first press shows them and rubs nothing, so nothing unseen
   goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
+- `E-stylus-18` · The piece left, or the app, right after a stroke · the stroke is in the piece's file: it is kept before the file
+  is written · self-decided · `ScoreStylusTests.testTheLastStrokeIsKeptBeforeThePiecesFileIsSettled`

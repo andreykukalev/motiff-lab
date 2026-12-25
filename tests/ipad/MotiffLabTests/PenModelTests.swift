@@ -214,6 +214,24 @@ final class PenModelTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
+    func testTheStepsGoThoughThePiecesScreenGoesFirst() async {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
+        let journal = InkJournal(piece: "p", file: file)
+        let score = FakeScore()
+        var model: PenModel? = PenModel()
+        model?.score = score
+        model?.pen.choose(.pencil)
+        model?.open(journal)
+        model?.keep(points, in: 7) {}
+        await changes(score, 1)
+        await journal.settled()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        model?.close()
+        model = nil
+        await until(5) { !FileManager.default.fileExists(atPath: file.path) }
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+    }
+
     func testAStrokeWrittenWithTheEraserIsNotKept() async {
         let (model, score) = made()
         model.pen.choose(.eraser)

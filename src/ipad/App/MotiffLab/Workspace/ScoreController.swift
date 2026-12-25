@@ -222,7 +222,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         ink.heads = { [weak self] in self.map { $0.inView($0.drawnPlaces.grips) } ?? [] }
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         pageTurns.attach(to: webView, swipes: false)
-        pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
+        pageTurns.restores = { [weak self] in self.map { $0.turnsPages && !$0.stylus.hand.rests } ?? false }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, focused: $0.focusModel.focused) != nil } ?? false }
         turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.focused ? $0.focusModel.placeKey(by) : $0.turn(by) } }
@@ -304,7 +304,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
 
     /// Acts on one thing the page reported.
     func handle(_ event: PageEvent) {
-        if !handleSelection(event) {
+        if !stylus.palm.takes(event), !handleSelection(event) {
             handleMarks(event)
         }
     }

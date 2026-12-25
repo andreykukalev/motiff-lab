@@ -76,5 +76,11 @@ final class StylusMarginTests: XCTestCase {
         XCTAssertEqual(margin.shift, 0)
         let low = StylusMargin.Sheet(size: CGSize(width: 1000, height: 420), middle: 400)
         XCTAssertLessThanOrEqual(margin.place(1, on: low).y + PolkaSize.touchMin / 2, 420, "the eraser's sign is whole on a low sheet")
+        var asked: [CGRect] = []
+        margin.clear = { asked = $0; return 0 }
+        margin.lies(on: low)
+        await until(5) { !asked.isEmpty }
+        XCTAssertEqual(asked.first?.maxY, 420, "the signs are looked for where the three stand")
+        XCTAssertEqual(asked.first?.midY, margin.place(0, on: low).y)
     }
 }

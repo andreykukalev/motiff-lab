@@ -20,7 +20,8 @@ const FOLLOW_PAUSE_MS = 4000;
 
 /**
  * The notes sounding now, marked on the page or on the card; until when the page stays where the hand or the stylus left it
- * (`still`), and whether the music went on meanwhile, so that the page has it to catch up with (`behind`).
+ * (`still`), and whether the music went on meanwhile, so that the page has it to catch up with (`behind`), at the next
+ * note that sounds, the same one too.
  */
 const sounding = { page: new Set<string>(), card: new Set<string>(), key: "", still: -Infinity, behind: false };
 
@@ -78,7 +79,9 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     const onCard = playing && state.focus && card.timeline ? card.timeline.soundingAt(tick - (card.offset ?? 0)) : [];
     const key = `${onPage.join(" ")}|${onCard.join(" ")}`;
     const still = performance.now() < sounding.still;
-    if (key === sounding.key && (still || !sounding.behind)) {
+    // Swift says `auto` false too while a stroke is written: the page is behind then as well.
+    const follows = playing && auto && !state.focus && !still;
+    if (key === sounding.key && !(follows && sounding.behind)) {
         return null;
     }
     sounding.key = key;
@@ -86,12 +89,12 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     // Closed notes (v1.18, page-closed.ts) are not lit as they sound: the playhead alone moves over them.
     sounding.page = mark(sounding.page, onPage.filter((id) => !isClosed(id)), onPageElement);
     sounding.card = mark(sounding.card, onCard.filter((id) => !isClosed(id)), (id) => cardScore.querySelector(`[id="${CSS.escape(id)}"]`));
-    const follows = playing && auto && !state.focus && onPage.length > 0;
-    sounding.behind = follows && still;
-    if (follows && !still) {
-        return followMusic(tick, onPageElement(onPage[0]!));
+    if (!follows || onPage.length === 0) {
+        sounding.behind ||= playing && still;
+        return null;
     }
-    return null;
+    sounding.behind = false;
+    return followMusic(tick, onPageElement(onPage[0]!));
 }
 
 /** Draws the player where Swift last said it is (`heard`): the playheads, or the one line of before. */

@@ -19,7 +19,7 @@ struct PolkaStylusMargin: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let sheet = Sheet(size: proxy.size, middle: middle(in: proxy))
+            let sheet = StylusMargin.Sheet(size: proxy.size, middle: middle(in: proxy))
             ZStack {
                 if pen.penOn {
                     if margin.shows, pen.canRedo {

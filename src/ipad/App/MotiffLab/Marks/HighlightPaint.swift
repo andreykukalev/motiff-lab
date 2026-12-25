@@ -1,10 +1,10 @@
 import Foundation
 
-/// What the pen's colour bars and the eraser do to the highlights (finding 31, v0.10), as a `Recolouring` that the root
+/// What the pen's colour bars do to the highlights (finding 31, v0.10), as a `Recolouring` that the root
 /// sends as music-core's `highlight.remove` and `highlight.add` (span and colour, as the selection menu's «Выделить цветом»
 /// laid them): colouring a passage lays it in a colour, so the highlights of other colours under it give way there and the
 /// same colour's that overlap or touch it become one with it; a passage that is all that colour already loses it, so a
-/// second tap with the same colour takes it off; the eraser takes the colour from what it passed over. A highlight cut
+/// second tap with the same colour takes it off. A highlight cut
 /// keeps its colour in the parts left. Pure: the root (ScoreController) sends the calls and draws music-core's answer.
 enum HighlightPaint {
     /// Colours `span` in `colour`; where it is all that colour already, the colour goes from it instead.

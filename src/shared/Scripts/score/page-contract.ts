@@ -227,7 +227,7 @@ export interface PageCommands {
     placeAt(line: { y: number }): ViewAnchor | null;
     lineAt(place: unknown): number | null;
     reveal(shown: { start: number }): boolean;
-    showStep(shown: { start: number }): boolean;
+    showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
     /** The bars read with doubts and the pages of the PDF not read (page-doubts.ts, page-unread.ts). */
     checks(given: { doubtful?: PageDoubt[]; unread?: PageUnread[] }): number;

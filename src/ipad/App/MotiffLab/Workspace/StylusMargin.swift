@@ -89,9 +89,16 @@ final class StylusMargin: ObservableObject {
 
     /// The middle of the button `below` places under «назад», on a sheet: inside it whole.
     func place(_ below: CGFloat, on sheet: Sheet) -> CGPoint {
-        let step = PolkaStylusMeasure.backStep, half = PolkaSize.touchMin / 2
-        let back = min(max(sheet.middle + shift, step + half), max(sheet.size.height - step - half, step + half))
-        return CGPoint(x: onRight ? sheet.size.width - PolkaStylusMeasure.backEdge : PolkaStylusMeasure.backEdge, y: back + below * step)
+        CGPoint(x: onRight ? sheet.size.width - PolkaStylusMeasure.backEdge : PolkaStylusMeasure.backEdge,
+                y: Self.height(shift, on: sheet) + below * PolkaStylusMeasure.backStep)
+    }
+
+    /// How far from «назад» the outer edges of the two beside it are.
+    private static let reach = PolkaStylusMeasure.backStep + PolkaSize.touchMin / 2
+
+    /// How far down the sheet «назад» stands, `shift` from its place: all three whole on it.
+    private static func height(_ shift: CGFloat, on sheet: Sheet) -> CGFloat {
+        min(max(sheet.middle + shift, reach), max(sheet.size.height - reach, reach))
     }
 
     /// Takes the side of the hand and the nearest place to theirs that is clear of the page's signs, the eraser's under them too.
@@ -99,12 +106,9 @@ final class StylusMargin: ObservableObject {
         onRight = leftHand
         guard let sheet else { return }
         let step = PolkaStylusMeasure.backStep
-        let half = PolkaSize.touchMin / 2
-        let middle = onRight ? sheet.size.width - PolkaStylusMeasure.backEdge : PolkaStylusMeasure.backEdge
-        let shifts: [CGFloat] = [0, -step, step, -2 * step, 2 * step].filter { shift in
-            shift == 0 || (sheet.middle + shift - step - half >= 0 && sheet.middle + shift + step + half <= sheet.size.height)
-        }
-        let boxes = shifts.map { CGRect(x: middle - half, y: sheet.middle + $0 - step - half, width: 2 * half, height: 2 * (step + half)) }
+        let across = place(0, on: sheet).x - PolkaSize.touchMin / 2
+        let shifts = [0, -step, step, -2 * step, 2 * step].filter { $0 == 0 || Self.height($0, on: sheet) == sheet.middle + $0 }
+        let boxes = shifts.map { CGRect(x: across, y: Self.height($0, on: sheet) - Self.reach, width: PolkaSize.touchMin, height: 2 * Self.reach) }
         let found = await clear(boxes)
         shift = shifts.indices.contains(found) ? shifts[found] : 0
     }
