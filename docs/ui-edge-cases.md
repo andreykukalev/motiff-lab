@@ -279,8 +279,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, wherever the notes'
   sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
   sound still brings its page while it plays, Play goes on from the pause on either of the two, and after a turn by hand, or by the sound to a third page, the pages stay
-  where they are (a page wider than it is high takes the room the panel leaves); upright, the page is
-  whole in the width left · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
+  where they are (a page wider than it is high takes the room the panel leaves); upright, the page's
+  white sides go past the room's edges and its print reaches across it, all pages as much as the one with the least white, none
+  higher than the room; it stands in the middle, moved across by no finger until pinched, and a bookmark's tab at its
+  edge is out of view meanwhile; whole in the width left while the white is not read yet, with marks written on the pages,
+  enlarged or scrolled as one document («Лентой») · PD-12, PD-13; the last four self-decided · `PdfWhitesTests`,
+  `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
   `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`
 - `E-pdf-24` · All the pages at once in a room narrower than the canvas's (upright, half and a third of the screen, beside a
   panel) · to five pages one row while each is 112 across at least, else rows of as many as fit, eight at most; a page
@@ -4250,3 +4254,15 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
 - `E-stylus-18` · The piece left, or the app, right after a stroke · the stroke is in the piece's file: it is kept before the file
   is written · self-decided · `ScoreStylusTests.testTheLastStrokeIsKeptBeforeThePiecesFileIsSettled`
+- `E-stylus-19` · A stroke's bars went to other lines and its shape reaches past the page's edge · it stays whole at the bar it was
+  begun in and is moved inside the page the shortest way, up to the middle of the paper between two pages; only as it is shown, so
+  the former lines have it exactly in its place again · Andrei, 2026-12-25 (#1354) · `mark-room.test.mjs`, `page-ink.test.mjs`
+- `E-stylus-20` · A stroke drawn from one page over onto the page beside or under it, or past the middle of the paper between them · it
+  stays where it was drawn until the pages are laid out again, and is then inside the page it was begun on · self-decided: the
+  saved stroke does not tell it from one whose bars parted · `page-ink.test.mjs`
+- `E-stylus-21` · The eraser over a stroke moved inside the page · it is met where it is seen; with «Частью» what is left stays
+  where it is seen and is kept against the bars there, so the former lines do not put these pieces back · self-decided ·
+  `page-ink.test.mjs`
+- `E-stylus-22` · A stroke on the clean foot of a short page, nearer to a bar of the page beside · it is kept against its own
+  page's nearest bar and stays on its page, unless the page has no bars at all; one kept before 1.28 against the page beside
+  goes to that page · self-decided · `mark-room.test.mjs`, `page-ink.test.mjs`

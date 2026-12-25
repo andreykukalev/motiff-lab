@@ -28,6 +28,9 @@ actor PdfPictures {
         return picture
     }
 
+    /// How many pages there are.
+    var count: Int { source.document.numberOfPages }
+
     /// A page's own size, as it shows.
     func size(ofPage page: Int) -> CGSize? {
         source.document.page(at: page).map { PdfTurn.shown($0.getBoxRect(.cropBox).size, rotation: Int($0.rotationAngle)) }
@@ -36,11 +39,16 @@ actor PdfPictures {
     /// The bands of ink of a page, read from a small picture of it once.
     func bands(ofPage page: Int) -> [PdfAhead.Span] {
         if let kept = bands[page] { return kept }
-        guard let own = size(ofPage: page), own.width > 0 else { return [] }
-        let size = CGSize(width: PdfAhead.inkWidth, height: (PdfAhead.inkWidth * own.height / own.width).rounded())
-        let read = drawn(page, size: size, scale: 1)?.cgImage.map { PdfAhead.inkSpans(PdfAhead.inkRows($0)) } ?? []
+        let read = small(page).map { PdfAhead.inkSpans(PdfAhead.inkRows($0)) } ?? []
         bands[page] = read
         return read
+    }
+
+    /// The small picture of a page its ink is read from; nil for no such page.
+    func small(_ page: Int) -> CGImage? {
+        guard let own = size(ofPage: page), own.width > 0 else { return nil }
+        let size = CGSize(width: PdfAhead.inkWidth, height: (PdfAhead.inkWidth * own.height / own.width).rounded())
+        return drawn(page, size: size, scale: 1)?.cgImage
     }
 
     /// The page drawn on white, `size` points big at `scale`; nil for no such page.
