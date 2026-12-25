@@ -44,7 +44,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing: a mark
   met grows pale and goes whole at `rubEnd`, or with `part` is cut where it was met. `placed` says where a mark is shown, for
   the drawing and the eraser alike: at its bar, moved into its page's room (`../mark-room.ts`, pure; #1354) where its shape
-  reaches past it, except a mark made since the last layout. Tests: `page-ink`, `mark-room`.
+  reaches past it, except a mark made since the last layout; `framesAt`
+  gives a new stroke the bars of its own page. Tests: `page-ink`, `mark-room`.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
