@@ -335,7 +335,7 @@ function touch(type, target = new FakeElement()) {
     return event;
 }
 
-test("while the rule is on the stylus' touches never move the page; a finger's do, and a bookmark still takes the stylus' tap", () => {
+test("while the rule is on the stylus' touches never move the page; a finger's do", () => {
     const { root } = page();
     const start = touch("stylus");
     root.listeners.touchstart(start);
@@ -347,15 +347,47 @@ test("while the rule is on the stylus' touches never move the page; a finger's d
     root.listeners.touchstart(finger);
     root.listeners.touchmove(finger);
     assert.equal(finger.defaultPrevented, false, "a finger scrolls");
-    const bookmark = touch("stylus", new FakeElement(true));
-    root.listeners.touchstart(bookmark);
-    assert.equal(bookmark.defaultPrevented, false);
     assert.match(readFileSync(new URL("../../src/shared/Scripts/score/selection-place-layer.ts", import.meta.url), "utf8"), /OWN_TARGETS = "#ahead, /, "the next page's half takes its own tap (E-score-22)");
     const off = page({ on: false });
     const navigate = touch("stylus");
     off.root.listeners.touchstart(navigate);
     off.root.listeners.touchmove(navigate);
     assert.equal(navigate.defaultPrevented, false, "in Navigate the stylus scrolls");
+});
+
+// #1330: WebKit sends no click once a move of the touch is kept, and the stylus never lifts without a move. The touch alone
+// tells the tap: the next page's half (`#ahead`) keeps its pointer's events to itself.
+test("a sign pressed by the stylus (a label's, a phrase's number, the next page's half) is the page's tap, a trembling hand's too; a finger's click stays the browser's", () => {
+    const press = (type, [from, to], { ends = "touchend", palm = false, together = false, ...options } = {}) => {
+        const { root, layer, said } = page({ rule: () => "touch", ...options });
+        const target = new FakeElement(true);
+        const send = (name, identifier, touchType, [clientX, clientY], on) => {
+            const event = { ...touch(touchType, on), type: name, changedTouches: [{ identifier, touchType, target: on, clientX, clientY }] };
+            event.preventDefault = () => (event.defaultPrevented = true);
+            root.listeners[name](event);
+            return event.defaultPrevented;
+        };
+        const kept = send("touchstart", 1, type, from, target);
+        if (together) {
+            root.listeners.touchstart({ ...touch("direct"), changedTouches: [{ identifier: 2, touchType: "direct", target: new FakeElement(), clientX: 600, clientY: 280 }, { identifier: 1, touchType: type, target, clientX: from[0], clientY: from[1] }] });
+        }
+        if (palm) {
+            root.listeners.pointerdown({ pointerId: 2, pointerType: "touch", isPrimary: false, button: 0, clientX: 600, clientY: 280, target: null, timeStamp: 100 });
+            send("touchstart", 2, "direct", [600, 280]);
+            send("touchend", 2, "direct", [600, 280]);
+        }
+        send("touchmove", 1, type, to, target);
+        send(ends, 1, type, to, target);
+        return { kept, tapped: said.filter((step) => step.tapped !== undefined).map((step) => step.tapped), swallows: layer.swallowsClick() };
+    };
+    const tapped = { kept: true, tapped: [403], swallows: false };
+    assert.deepEqual(press("stylus", [[400, 140], [403, 140]]), tapped);
+    assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { palm: true }), tapped, "the hand coming down meanwhile takes nothing from it");
+    assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { together: true }), tapped, "nor both in one event");
+    assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { rule: () => "none" }), tapped, "where the stylus chooses nothing too");
+    assert.deepEqual(press("stylus", [[400, 140], [410, 140]]).tapped, [], "moved by the kit's tap-slop: no tap");
+    assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { ends: "touchcancel" }).tapped, [], "taken by the system: no tap");
+    assert.deepEqual(press("direct", [[305, 140], [308, 140]]), { kept: false, tapped: [], swallows: false }, "a finger, over the place's edge too");
 });
 
 // #1117: a tap on the first note of the place lands in the reach of its edge.

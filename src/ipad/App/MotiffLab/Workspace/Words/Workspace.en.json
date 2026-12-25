@@ -299,6 +299,7 @@
   "polkaPiece.metronome.more": "{0}: more",
   "polkaPiece.metronome.perMinute": "{0} a minute",
   "polkaPiece.metronome.follows": "{0} % of the tempo",
+  "polkaPiece.metronome.withNotes": "with the notes, {0} % of the tempo",
   "polkaPiece.metronome.what": "What clicks",
   "polkaPiece.metronome.what.beat": "Every beat",
   "polkaPiece.metronome.what.halves": "The beat in two",

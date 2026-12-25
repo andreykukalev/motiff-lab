@@ -62,7 +62,7 @@ export interface PlaceHost extends PressHost {
      * A tap that is the page's own (the kit's `touch` rule) and brings no click, since this layer kept its touch from WebKit
      * (selection-place-touches.ts): the host acts on it as on a click at its point.
      */
-    tapped?(event: PointerEvent): void;
+    tapped?(event: Pick<PointerEvent, "target" | "clientX" | "clientY">): void;
     /** The part of the window the score shows, top to bottom in window pixels, for the autoscroll; the whole window without it. */
     view?(): { top: number; bottom: number };
     /**
@@ -120,7 +120,7 @@ export class PlaceLayer {
         root.addEventListener("pointerup", this.onUp);
         root.addEventListener("pointercancel", this.onCancel);
         this.touches = new PlaceTouches(root, {
-            on: () => host.on(), own: ownTarget, onEdge: (x, y) => this.onEdge(x, y),
+            on: () => host.on(), own: ownTarget, onEdge: (x, y) => this.onEdge(x, y), pressed: (touch) => host.tapped?.(touch),
             fingerHolds: () => this.active() && this.drag?.pointerType === "touch",
         });
         window.addEventListener("scroll", this.onScroll, { passive: true });

@@ -211,7 +211,7 @@ struct PolkaTakesPanel: View {
 }
 
 /// What the record card invites to: «Записать фразу 2», or while the metronome clicks «Сыграйте место под метроном» with
-/// what comes first and the tempo of the click (B-48). For the eye: the button has its own words for VoiceOver, but not
+/// what comes first and the tempo of the click (B-48), its own though the notes play now: they stop for the take. For the eye: the button has its own words for VoiceOver, but not
 /// the click's tempo, which it reads here.
 private struct PolkaTakeInvitation: View {
     let title: String
@@ -221,7 +221,7 @@ private struct PolkaTakeInvitation: View {
     @ObservedObject private var countIn = CountInSwitch.shared
 
     var body: some View {
-        let mark = TempoReading.mark(metronome.note.sign, String(metronome.bpm))
+        let mark = TempoReading.mark(metronome.note.sign, String(metronome.byItself))
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             Text(metronome.running ? text["polkaPiece.takes.withClick"] : title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
             if metronome.running {
@@ -233,7 +233,7 @@ private struct PolkaTakeInvitation: View {
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([first, text.format("polkaPiece.takes.clickAt", text.perMinute(metronome.bpm, metronome.note))]
+        .accessibilityLabel([first, text.format("polkaPiece.takes.clickAt", text.perMinute(metronome.byItself, metronome.note))]
             .compactMap { $0 }.joined(separator: " "))
         .accessibilityHidden(!metronome.running)
     }

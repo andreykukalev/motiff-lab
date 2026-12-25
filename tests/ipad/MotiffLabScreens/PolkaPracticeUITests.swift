@@ -63,6 +63,7 @@ final class PolkaPracticeUITests: XCTestCase {
             let onTheShelf = walk.element(id: "ml-metronome")
             try walk.see("the metronome lit on the shelf") { onTheShelf.isSelected }
             walk.shot("metronome-1-on")
+            try ownTempo(piece)
             try piece.pressInPanel("Доля пополам")
             try piece.turn("Щелчок с перерывами", on: true)
             walk.shot("metronome-2-silent-bars")
@@ -70,6 +71,21 @@ final class PolkaPracticeUITests: XCTestCase {
             try walk.press(onTheShelf, "the metronome on the shelf")
             try walk.see("the metronome off by its touch, no panel") { !onTheShelf.isSelected && !walk.element(id: "ml-metronome-panel").exists }
         }
+    }
+
+    /// A tempo of the metronome's own gives way to the notes' while they play, and is back at the pause (issue #1334).
+    private func ownTempo(_ piece: WorkedPiece) throws {
+        let walk = piece.walk
+        let tempo = walk.element("Темп метронома")
+        let reads = { (words: String) in (tempo.value as? String)?.contains(words) == true }
+        try walk.see("the metronome at the notes' speed") { reads("% темпа") }
+        tempo.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5)).tap()
+        try walk.see("a tempo of its own") { !reads("% темпа") }
+        let own = tempo.value as? String
+        try piece.play()
+        try walk.see("the notes' tempo while they play") { reads("вместе с нотами") }
+        try piece.pause()
+        try walk.see("its own tempo back") { tempo.value as? String == own }
     }
 
     /// The second phrase with two recordings of itself and one of two of its bars: the newest heard, what one may do with
