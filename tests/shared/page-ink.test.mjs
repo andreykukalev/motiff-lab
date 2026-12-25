@@ -38,3 +38,63 @@ test("with parts the eraser cuts at once and leaves the ends", () => {
     assert.equal(shown().some((mark) => mark.endsWith("fades")), false);
     assert.equal(rubEnd().added.length, 2);
 });
+
+test("a stroke whose bar went to the page's edge is shown whole inside the page, rubbed where it is shown, and stays as it was saved (#1354)", () => {
+    const own = page.querySelectorAll;
+    // Written on a wide line; then the bar stands at the right of a page 220 wide, and the next page follows.
+    const mark = anchor({ points: line(70), tool: "pen", colour: "graphite" });
+    const saved = structuredClone(mark);
+    const narrow = { ...frame, left: 150, right: 210, lineRight: 210 };
+    page.querySelectorAll = (what) => what === "#pages > .page" ? [0, 240].map((left) => ({ getBoundingClientRect: () => ({ left, top: 0, right: left + 220, bottom: 800, width: 220, height: 800 }) })) : [];
+    const lay = (bar) => {
+        state.frames = [bar];
+        state.byTick = new Map([[0, bar]]);
+        draw({ marks: [mark] });
+    };
+    const reach = (drawn = 0) => {
+        const across = layer.drawn[drawn].d.match(/-?[\d.]+ -?[\d.]+/g).map((pair) => Number(pair.split(" ")[0]));
+        return [Math.min(...across), Math.max(...across)];
+    };
+    try {
+        lay(frame);
+        const written = reach();
+        lay(narrow);
+        const [left, right] = reach();
+        assert.ok(right <= 232 && left >= 0, `inside the page: ${left} to ${right}`);
+        assert.equal(rub({ points: [{ x: 60, y: 60 }, { x: 60, y: 80 }], part: true }), 2, "met where it is shown");
+        const pieces = reach(0), other = reach(1);
+        const { removed, added } = rubEnd();
+        assert.deepEqual(removed, [saved]);
+        assert.equal(added.length, 2);
+        draw({ marks: added });
+        assert.deepEqual([reach(0), reach(1)], [pieces, other], "its two ends stay where they were seen");
+        assert.deepEqual(mark, saved, "what is saved is not moved");
+        lay(frame);
+        assert.deepEqual(reach(), written, "the former lines have it in its place again");
+    } finally {
+        page.querySelectorAll = own;
+        lay(frame);
+    }
+});
+
+test("a stroke drawn over onto the page beside stays where it was drawn until the pages are laid out again", () => {
+    const own = page.querySelectorAll;
+    page.querySelectorAll = () => [0, 240].map((left) => ({ getBoundingClientRect: () => ({ left, top: 0, right: left + 220, bottom: 800, width: 220, height: 800 }) }));
+    const first = () => layer.drawn[0].d;
+    try {
+        state.frames = [{ ...frame, right: 210, lineRight: 210 }];
+        state.byTick = new Map([[0, state.frames[0]]]);
+        const mark = anchor({ points: line(70), tool: "pen", colour: "graphite" });
+        draw({ marks: [mark] });
+        const drawn = first();
+        draw({ marks: [mark] });
+        assert.equal(first(), drawn, "it does not jump as the stylus lifts, nor when it is drawn again");
+        state.frames = [...state.frames];
+        draw({ marks: [mark] });
+        assert.notEqual(first(), drawn, "laid out again, it is inside its page");
+    } finally {
+        page.querySelectorAll = own;
+        state.frames = [frame];
+        state.byTick = new Map([[0, frame]]);
+    }
+});

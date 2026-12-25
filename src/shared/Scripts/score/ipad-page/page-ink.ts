@@ -5,10 +5,12 @@
 // (score.html, #479 item 7); the eraser takes the marks it passes over, the pencil's and the marker's alone (`rub`; behavior.md,
 // 4.11.9): a whole mark fades under it and goes when it lifts, or, with `part`, it cuts them as it moves (BUG-05), which the
 // capsule's eraser asks for (#1135). Swift saves what it did when it lifts (`rubEnd`).
-import { DEFAULT_WIDTH, HIGHLIGHTER_SIZES, NO_RUBBING, PEN_SIZES, type PencilMark, type Rubbing, anchorMark, outlinePath, placeMark, rubAlong, rubbedMarks, touches } from "../pencil-marks.js";
+import { type MarkRoom, movedIntoRoom, pageRooms } from "../mark-room.js";
+import { type BarFrame, DEFAULT_WIDTH, HIGHLIGHTER_SIZES, NO_RUBBING, PEN_SIZES, type PencilMark, type PlacedMark, type Rubbing, anchorMark, outlinePath, placeMark, rubAlong, rubbedMarks, touches } from "../pencil-marks.js";
 import type { PageCommands, PagePoint } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { ownReach } from "./page-foot.js";
+import { boxesOf } from "./page-phrase-places.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -21,13 +23,15 @@ let nextId = 0;
 /** The press of the eraser now (BUG-05): what it has met since it came down, and whether it cuts parts away (`rubbedMarks`). */
 let rubbing: Rubbing = NO_RUBBING;
 let parts = false;
+/** The pages' rooms (mark-room.ts) as they were measured with these bars, and the marks made since, which stand as made. */
+let rooms: { frames: readonly BarFrame[]; pages: MarkRoom[]; made: Set<string> } = { frames: [], pages: [], made: new Set() };
 
 /**
  * Keeps a stroke, its points in the document's pixels, against the bar it starts in, at the thickness chosen (0 to 2);
  * an empty object when there is no bar (WebKit's async calls do not take a null back).
  */
 export function anchor({ points, tool, colour, width = DEFAULT_WIDTH }: Parameters<PageCommands["anchor"]>[0]): ReturnType<PageCommands["anchor"]> {
-    const id = newMarkId();
+    const id = madeMarkId();
     // The thickness chosen in the palette, thin to thick, as the web app's pencil layer sizes its marks.
     const size = (tool === "highlighter" ? HIGHLIGHTER_SIZES : PEN_SIZES)[width] ?? (tool === "highlighter" ? HIGHLIGHTER_SIZES : PEN_SIZES)[DEFAULT_WIDTH];
     return anchorMark(state.frames, points, { id, tool, colour: tool === "highlighter" ? "amber" : colour, size }) ?? {};
@@ -37,7 +41,7 @@ export function anchor({ points, tool, colour, width = DEFAULT_WIDTH }: Paramete
 export function erase({ points }: Parameters<PageCommands["erase"]>[0]): string[] {
     const ids: string[] = [];
     for (const mark of marks) {
-        const place = placeMark(mark, state.byTick);
+        const place = placed(mark);
         if (place !== null && points.some((point) => touches(place.points, place.radius, point.x, point.y, ERASER_REACH))) {
             ids.push(mark.id);
         }
@@ -45,14 +49,17 @@ export function erase({ points }: Parameters<PageCommands["erase"]>[0]): string[
     return ids;
 }
 
-function newMarkId(): string {
+/** An id for a mark made now, which `placed` leaves where it was made until the pages are laid out again. */
+function madeMarkId(): string {
     nextId += 1;
-    return `m${Date.now().toString(36)}${nextId.toString(36)}`;
+    const id = `m${Date.now().toString(36)}${nextId.toString(36)}`;
+    roomsNow().made.add(id);
+    return id;
 }
 
 /** The eraser goes along `points` from where it was, in the document's pixels; nothing else changes. */
 function rubOn(from: Rubbing, points: readonly PagePoint[], part: boolean): { rubbing: Rubbing; cut: boolean } {
-    return rubAlong(from, marks, points, { part, frames: state.frames, byTick: state.byTick, reach: ERASER_REACH, newId: newMarkId });
+    return rubAlong(from, marks, points, { part, frames: state.frames, place: placed, reach: ERASER_REACH, newId: madeMarkId });
 }
 
 /**
@@ -100,6 +107,30 @@ export function draw(drawn: Parameters<PageCommands["draw"]>[0]): number {
     return marks.length;
 }
 
+/** The pages' rooms with the bars where they are now, measured once for a layout. */
+function roomsNow(): typeof rooms {
+    if (rooms.frames !== state.frames) {
+        const whole = { left: 0, right: document.documentElement.scrollWidth, top: 0, bottom: ownReach() };
+        rooms = { frames: state.frames, pages: pageRooms(boxesOf(document.querySelectorAll("#pages > .page")), whole), made: new Set() };
+    }
+    return rooms;
+}
+
+/**
+ * Where a mark is shown: at its bar, moved into the room of the bar's page where its shape reaches past it (#1354); one made
+ * since the pages were laid out does not leave the stylus that made it.
+ */
+function placed(mark: PencilMark): PlacedMark | null {
+    const place = placeMark(mark, state.byTick);
+    const bar = state.byTick.get(mark.bar);
+    const { pages, made } = roomsNow();
+    if (place === null || bar === undefined || made.has(mark.id)) {
+        return place;
+    }
+    const moved = movedIntoRoom(place.points, bar, pages);
+    return { ...place, points: place.points.map((point) => ({ ...point, x: point.x + moved.x, y: point.y + moved.y })) };
+}
+
 /** Draws the marks again over the pages where they are now. */
 export function redraw(): void {
     const ink = document.getElementById("ink") as Element;
@@ -117,7 +148,7 @@ export function redraw(): void {
     highlights.setAttribute("class", "highlights");
     ink.replaceChildren(highlights);
     for (const mark of shown) {
-        const place = placeMark(mark, state.byTick);
+        const place = placed(mark);
         if (place === null) {
             continue;
         }

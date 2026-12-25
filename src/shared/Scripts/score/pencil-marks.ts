@@ -219,8 +219,14 @@ function startX(mark: PencilMark, frame: BarFrame): number {
     return inBar;
 }
 
+/** Where a mark goes: its points in content pixels and its half-thickness. */
+export interface PlacedMark {
+    points: InkPoint[];
+    radius: number;
+}
+
 /** Where a mark goes in this layout, in content pixels, and its thickness there; null when its bar is not engraved. */
-export function placeMark(mark: PencilMark, frames: ReadonlyMap<number, BarFrame>): { points: InkPoint[]; radius: number } | null {
+export function placeMark(mark: PencilMark, frames: ReadonlyMap<number, BarFrame>): PlacedMark | null {
     const frame = frames.get(mark.bar);
     if (frame === undefined) {
         return null;
@@ -452,13 +458,14 @@ export function rubbedMarks(rubbing: Rubbing, marks: readonly PencilMark[]): Pen
 /**
  * The eraser moved on to `points` (content pixels) from where it was: what it has cut now. A mark it cuts is replaced by
  * what is left of it, each piece in the mark's tool, ink and size; a piece cut again is replaced in turn, and only a saved
- * mark goes to `removed`; without `part` a mark it meets goes whole. `cut` says whether this move took anything.
+ * mark goes to `removed`; without `part` a mark it meets goes whole. `place` says where a mark is
+ * shown, and what is left of it is kept there, as if written there. `cut` says whether this move took anything.
  */
 export function rubAlong(
     rubbing: Rubbing,
     marks: readonly PencilMark[],
     points: ReadonlyArray<{ x: number; y: number }>,
-    layout: { part: boolean; frames: readonly BarFrame[]; byTick: ReadonlyMap<number, BarFrame>; reach: number; newId: () => string },
+    layout: { part: boolean; frames: readonly BarFrame[]; place: (mark: PencilMark) => PlacedMark | null; reach: number; newId: () => string },
 ): { rubbing: Rubbing; cut: boolean } {
     if (points.length === 0) {
         return { rubbing, cut: false };
@@ -469,7 +476,7 @@ export function rubAlong(
     let pieces = [...rubbing.pieces];
     let cut = false;
     for (const mark of rubbedMarks(rubbing, marks)) {
-        const place = placeMark(mark, layout.byTick);
+        const place = layout.place(mark);
         const left = place === null ? null : eraseAlong(place.points, place.radius, path, layout.reach);
         if (left === null) {
             continue;
