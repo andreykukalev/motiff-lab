@@ -25,9 +25,6 @@ internal static class SettingsCatalogue
         Switch("guidance.proOffers", SettingSection.Guidance, Governs(true, true, false), SettingScope.Account),
 
         Switch("score.noteNames", SettingSection.Score, null, SettingScope.Device),
-        // Even bars (testing item 35): the bars take room by their length, so the playhead keeps one pace; off, by their
-        // notes, and more music fits on a page.
-        Switch("score.evenBars", SettingSection.Score, null, SettingScope.Device, on: true),
 
         Switch("layers.ink", SettingSection.MarksAndLayers, Governs(true, true, true), SettingScope.Piece),
         Switch("layers.notes", SettingSection.MarksAndLayers, Governs(true, true, false), SettingScope.Piece),

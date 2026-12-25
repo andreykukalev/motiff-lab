@@ -16,15 +16,18 @@ internal static class LinesRequest
     /// null), "spacing": "even", "dense" or null while not chosen for the piece, "starts": the first bar of each line, "pages":
     /// the first bar of each page, both empty until they are known, "settled": whether the piece itself holds both, "source":
     /// "ready", "toRead" (an earlier version read the notes without their lines), "unread" (they were read and not told) or
-    /// null for notes with no lines of their own, "now": whether «Как сейчас» is offered, "size": the printed notes' {"staff",
-    /// "line"} in millimetres or null}. Not settled, the app engraves the choice as it shows the piece and sends what came out
-    /// with lines.set, once: notation has a break where each line begins from then on.
+    /// null for notes with no lines of their own, "from": "pdf", "scan" or "musicXml", where those are written, or null, "now":
+    /// whether «Как сейчас» is offered, "size": the printed notes' {"staff", "line"} in millimetres or null, "usual": the
+    /// {"least", "most"} bars in the lines of «Обычно», its last aside, or null while they are not known, "former": the size in
+    /// per cent an earlier version showed these notes at («Размер нот»), the size of the lines of "now" too, or null}. Not settled, the app engraves the choice as it
+    /// shows the piece and sends what came out with lines.set, once: notation has a break where each line begins from then on.
     /// </summary>
     public static void Write(Utf8JsonWriter json, Project project, ImportedPiece piece)
     {
         PieceLayout layout = PieceLayout.Of(project, piece);
         IReadOnlyList<(int Bar, bool Page)> starts = layout.Shown?.Lines.In(piece.Meter, piece.End) ?? [];
         KeptLines? source = layout.KeptFor(LineChoice.Source);
+        LineSource? from = source?.From ?? (project.Scan is { } scan ? PieceLayout.ReadFrom(scan.Engine) : null);
         json.WriteString("choice", JsonWrite.Name(layout.Choice));
         Answer.OptionalNumber(json, "barsInLine", layout.BarsInLine);
         json.WriteString("spacing", layout.Spacing is { } spacing ? JsonWrite.Name(spacing) : null);
@@ -32,6 +35,7 @@ internal static class LinesRequest
         JsonWrite.Numbers(json, "pages", layout.Shown is { Lines.Pages.Count: > 0 } ? starts.Where(static start => start.Page).Select(static start => (long)start.Bar) : []);
         json.WriteBoolean("settled", project.Layout?.Shown is { Lines.Pages.Count: > 0 });
         json.WriteString("source", source is not null ? "ready" : layout.Unread ? "unread" : project.Scan is not null ? "toRead" : null);
+        json.WriteString("from", from is { } paper ? JsonWrite.Name(paper) : null);
         json.WriteBoolean("now", layout.HasNow);
         if (source?.Size is { } size)
         {
@@ -44,6 +48,25 @@ internal static class LinesRequest
         {
             json.WriteNull("size");
         }
+
+        WriteUsual(json, layout.KeptFor(LineChoice.Usual)?.Lines.In(piece.Meter, piece.End));
+        Answer.OptionalNumber(json, "former", project.LargerNotes > 0 ? LargerNotes.Percent(project.LargerNotes) : null);
+    }
+
+    /// <summary>"usual": how many bars the lines of «Обычно» have; the last line, often a short one, says nothing of the others.</summary>
+    private static void WriteUsual(Utf8JsonWriter json, IReadOnlyList<(int Bar, bool Page)>? starts)
+    {
+        if (starts is not { Count: > 1 })
+        {
+            json.WriteNull("usual");
+            return;
+        }
+
+        int[] bars = [.. starts.Zip(starts.Skip(1), static (line, next) => next.Bar - line.Bar)];
+        json.WriteStartObject("usual");
+        json.WriteNumber("least", bars.Min());
+        json.WriteNumber("most", bars.Max());
+        json.WriteEndObject();
     }
 
     /// <summary>
@@ -51,7 +74,8 @@ internal static class LinesRequest
     /// choice begin with as the app shows them; each may be left out, and what is left out stays. The lines are written into the
     /// piece once: sent again they change nothing, and only pages not told yet are taken. The lines of "bars" are music-core's
     /// and those of "source" the paper's, so "starts" is not needed there. While "now" is not written down, another choice is
-    /// refused (`unavailable`): the app sends the lines the notes stand on first.
+    /// refused (`unavailable`): the app sends the lines the notes stand on first. The size an earlier version kept stays only
+    /// with the lines of "now", which stood at it.
     /// </summary>
     public static Project Set(Project project, ImportedPiece piece, Request request)
     {
@@ -69,7 +93,22 @@ internal static class LinesRequest
             layout = layout.Keeping(Lines(piece, starts, pages));
         }
 
-        return project with { Layout = layout };
+        return (layout.HasNow ? project : project.WithoutLargerNotes()) with { Layout = layout };
+    }
+
+    /// <summary>lines.numbers: "numbers": the numbers of bars in a line that are offered, each {"barsInLine", "starts"}, the lines it gives.</summary>
+    public static void WriteNumbers(Utf8JsonWriter json, ImportedPiece piece)
+    {
+        json.WriteStartArray("numbers");
+        foreach (int bars in PieceLayout.OfferedBarsInLine)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("barsInLine", bars);
+            JsonWrite.Numbers(json, "starts", ScoreLines.Of(piece.Meter, piece.End, bars).In(piece.Meter, piece.End).Select(static start => (long)start.Bar));
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 
     private static PieceLayout Chosen(PieceLayout layout, LineChoice choice, int? bars)
