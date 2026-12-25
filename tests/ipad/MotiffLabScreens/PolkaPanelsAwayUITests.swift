@@ -316,6 +316,22 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    /// Test 6 of 1.26: a touch of the clean paper where a panel was, in either orientation, brings the panels back.
+    func testTheCleanPaperBringsThePanelsBack() throws {
+        try WorkedPiece.untouched("away-clean", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
+                XCUIDevice.shared.orientation = orientation
+                let strip = try walk.settled(walk.element(id: "ml-strip"), "the piece's strip").frame
+                let library = walk.button("Библиотека").frame, screen = walk.app.windows.firstMatch.frame
+                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: strip.midX, y: strip.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
+                    try paper.hide()
+                    try paper.show(paper.point(place.x, place.y))
+                }
+            }
+        }
+    }
+
     /// #1238: a click of a mouse or a trackpad on the paper does as a finger's touch, and leaves the place.
     func testAClickOnThePaperHidesThePanels() throws {
         XCTAssertTrue(XCUIDevice.shared.supportsPointerInteraction, "the simulator's iPad takes a pointer")

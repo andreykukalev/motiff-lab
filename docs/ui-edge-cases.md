@@ -3922,7 +3922,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-5` · A finger held on the paper, moved 10 or more, or two fingers · nothing, as with the panels in view · kit
   gesture table; the hold is the page's 450 ms · `sheet-taps.test.mjs`, `selection-place-layer.test.mjs`
 - `E-paper-6` · A touch where a panel stood, the count's place among them · the panels are back, and the button that was
-  there does nothing · test 6 of 1.26 · `PolkaCleanPaper`
+  there does nothing · test 6 of 1.26 · `PolkaCleanPaper`, `PolkaPanelsAwayUITests.testTheCleanPaperBringsThePanelsBack`
 - `E-paper-7` · Something opens from the notes while the panels are away (a sign's «Ещё метка этому месту», «Крупно», a
   recording) · the panels come back with it: nothing is open unseen; what closes brings nothing back · self-decided ·
   `PolkaPanelsAwayTests`
@@ -3950,7 +3950,8 @@ Format: id · the case · what the app does · source · tests.
   Apple's cancel key, as in E-sight-3 · `testEscapeLeavesSightReadingBeforeItBringsThePanelsBack`
 - `E-paper-13` · The empty paper clicked with a mouse or a trackpad · as a touch: the panels go or come back, the chosen
   place stays; a drag from the paper still draws a place at once, and a click on the notes chooses as before (with
-  the pencil on, where a finger does not write, it puts the cursor) · brief 4.2.16, which names no pointer · `page-paper-tap.test.mjs`
+  the pencil on, where a finger does not write, it puts the cursor). Where WebKit tells the click as a finger's press, it is
+  one on the notes too · brief 4.2.16, which names no pointer · `page-paper-tap.test.mjs`, `sheet-taps.test.mjs`
 - `E-paper-14` · The paper over or under a page shorter than the notes' room (a third of the screen in landscape, half of it
   in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
   panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`
