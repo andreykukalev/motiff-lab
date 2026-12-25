@@ -44,6 +44,11 @@ enum ScreensHook {
            let copies = Int(arguments[index + 1]) {
             await fill(copies)
         }
+        // Throwaway, for the full run of 1.28: a project file of the repository put into the library as it is.
+        if let index = arguments.firstIndex(of: "-ml-screens-file"), arguments.indices.contains(index + 1),
+           let file = try? Data(contentsOf: URL(fileURLWithPath: arguments[index + 1])) {
+            try? file.write(to: ProjectFiles.newURL(for: "x128"), options: .atomic)
+        }
     }
 
     /// The example piece opened, saved as a project file, closed, and its file written `copies` times in all.
