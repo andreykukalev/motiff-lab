@@ -53,17 +53,13 @@ final class ScanJobsTests: XCTestCase {
         let placed = UnreadPage.of(unread: [5, 2], read: [1, 3, 4], starts: starts)
 
         XCTAssertEqual(placed, [UnreadPage(page: 2, bar: 3, tick: 3840, after: false), UnreadPage(page: 5, bar: 6, tick: 9600, after: true)])
-        XCTAssertEqual(placed.map { $0.line(russian) }, ["Стр. 2 не распознана · её место перед тактом 3", "Стр. 5 не распознана · её место после такта 6"])
-        XCTAssertEqual(placed[0].line(english), "Page 2 not recognised · its place is before bar 3")
         XCTAssertEqual(UnreadPage.of(unread: [2], read: [1, 3], starts: starts), [], "other notes than those read: no place is said")
 
-        // E-scan-1: on a bar that has a Check flag already, the page's words join its label; elsewhere a flag of its own.
-        let flags = UnreadPage.marked([["bar": 3, "tick": 3840, "label": "Проверить такт 3: ноты"]], placed, russian)
-        XCTAssertEqual(flags.count, 2, "one flag on bar 3, one of its own at bar 6")
-        XCTAssertEqual(flags[0]["label"] as? String, "Проверить такт 3: ноты · Стр. 2 не распознана · её место перед тактом 3")
-        XCTAssertEqual(flags[1]["bar"] as? Int, 6)
-        XCTAssertEqual(flags[1]["tick"] as? Double, 9600)
-        XCTAssertEqual(flags[1]["label"] as? String, "Стр. 5 не распознана · её место после такта 6")
+        // The places the page draws them at (`ScoreDoubtsTests` has the words and what is sent).
+        let places = ScoreDoubts.Unread.placed(placed)
+        XCTAssertEqual(places.map(\.pages), [[2], [5]])
+        XCTAssertEqual(places.map(\.bar), [3, 6])
+        XCTAssertEqual(places.map(\.after), [false, true])
     }
 
     func testTheStateIsAskedEveryTwoAndAHalfSecondsAndLessOftenWhileTheServerDoesNotAnswer() {

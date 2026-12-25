@@ -8,8 +8,6 @@
   "drafts.toastOctaveDown": "Place {0} an octave lower",
   "drafts.toastOctaveUp": "Place {0} an octave higher",
   "drafts.toastTempo": "Place {0}: ♩ = {1}",
-  "recognition.unreadBefore": "Page {0} not recognised · its place is before bar {1}",
-  "recognition.unreadAfter": "Page {0} not recognised · its place is after bar {1}",
   "markedReading.toast.one": "Read again with the marks · {0} page",
   "markedReading.toast.many": "Read again with the marks · {0} pages",
   "markedReading.noPdf": "The PDF these notes were read from is not kept in the piece on this iPad, so its pages cannot be read again.",

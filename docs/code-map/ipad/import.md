@@ -69,8 +69,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   whole file with its "pages" (`ScanServer.readJob`, the target asked only then) with their "bad" bars; a marked page no engine read fails the whole reading (E-scan-18). Run by `Workspace/ScoreMarkedReading`.
 
 - v1.5 i-7 (the v1.4 plan's answer 9): a page no engine read is marked in the notes (`Workspace/ScoreUnreadPages.swift`:
-  `UnreadPage`, from `RecognitionItem.read` and `check`'s "pageStarts", drawn by `Workspace/ScoreDoubts`) and listed in Check
-  with «Показать» and «Повторить» (`UnreadPagesCheck`, `UnreadPagesRetry.swift`); the server's estimate before sending
+  `UnreadPage`, from `RecognitionItem.read` and `check`'s "pageStarts", drawn by `Workspace/ScoreDoubts`; the
+  list in Check with «Показать» and «Повторить» went with the old interface); the server's estimate before sending
   in the batch's consent (`ScanHealth.seconds(pieces:)`) and in Sources (`SourcesController.jobPlanLine`); photos of
   pages with «Четыре движка» go to the background recognition as a PDF does (`Workspace/PdfScreenReading.swift`), the job's page reports kept
   with the notes; the progress «страница 3 из 5 · около 1 мин 40 с» (`ScanProgress.secondsLeft`, `about(seconds:)`,
