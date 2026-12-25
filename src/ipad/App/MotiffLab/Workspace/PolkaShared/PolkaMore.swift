@@ -37,11 +37,13 @@ struct PolkaMoreHeading: View {
 }
 
 /// The groups of «Ещё» (B-102, PD-06): side by side, each its own width with the kit's gap on both sides of the rule between
-/// them, in a narrow window one under the other; `foot`, what is of neither, under both.
-struct PolkaMoreGroups<Piece: View, Reading: View, Foot: View>: View {
+/// them, in a narrow window one under the other; `foot`, the account and «Настройки», under both: each under its column
+/// (AC-01), in a narrow window the account above «Настройки».
+struct PolkaMoreGroups<Piece: View, Reading: View>: View {
+    /// Nil where the settings cannot be shown over the piece.
+    let foot: PolkaMoreFoot?
     @ViewBuilder let piece: Piece
     @ViewBuilder let reading: Reading
-    @ViewBuilder let foot: Foot
     @Environment(\.polkaPopoverWidth) private var room
 
     private static var wide: CGFloat { PolkaMeasure.morePieceWidth + 2 * PolkaSpace.sm + PolkaSize.lineWidth + PolkaSize.panelWidth }
@@ -49,15 +51,8 @@ struct PolkaMoreGroups<Piece: View, Reading: View, Foot: View>: View {
     var body: some View {
         if (room ?? 0) >= Self.wide {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                HStack(alignment: .top, spacing: PolkaSpace.sm) {
-                    group { piece }.frame(width: PolkaMeasure.morePieceWidth)
-                    group { reading }.frame(width: PolkaSize.panelWidth)
-                        .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
-                        .overlay(alignment: .leading) {
-                            Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
-                        }
-                }
-                foot
+                columns { piece } right: { reading }
+                if let foot { columns { foot.account } right: { foot.settings } }
             }
             .frame(width: Self.wide)
         } else {
@@ -65,10 +60,25 @@ struct PolkaMoreGroups<Piece: View, Reading: View, Foot: View>: View {
                 group { piece }
                 group {
                     reading
-                    foot
+                    if let foot {
+                        foot.account
+                        foot.settings
+                    }
                 }
             }
             .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
+        }
+    }
+
+    /// Two groups side by side, the rule between them.
+    private func columns<Left: View, Right: View>(@ViewBuilder _ left: () -> Left, @ViewBuilder right: () -> Right) -> some View {
+        HStack(alignment: .top, spacing: PolkaSpace.sm) {
+            group(left).frame(width: PolkaMeasure.morePieceWidth)
+            group(right).frame(width: PolkaSize.panelWidth)
+                .padding(.leading, PolkaSpace.sm + PolkaSize.lineWidth)
+                .overlay(alignment: .leading) {
+                    Rectangle().fill(PolkaColor.hair).frame(width: PolkaSize.lineWidth).accessibilityHidden(true)
+                }
         }
     }
 
@@ -106,6 +116,7 @@ struct PolkaMoreChoice<Choice: View>: View {
 /// A row of a group that closes «Ещё» and opens what it names, under its rule (B-102).
 struct PolkaMoreRow: View {
     let title: String
+    var spoken: String?
     let sign: PolkaMoreItem.Sign
     let close: () -> Void
     let action: () -> Void
@@ -113,7 +124,7 @@ struct PolkaMoreRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaRule()
-            PolkaMoreItem(title: title, sign: sign, close: close, action: action)
+            PolkaMoreItem(title: title, spoken: spoken, sign: sign, close: close, action: action)
         }
     }
 }
@@ -123,21 +134,30 @@ struct PolkaMoreRow: View {
 /// or, where the kit has none, the canvas's sign. While it cannot act (`polkaUnavailable` round it) its name, arrow and
 /// sign are `nodata` (kit rules, «Недоступное»).
 struct PolkaMoreItem: View {
-    /// The sign at a row's start: a kit icon, or the canvas's where the kit has none.
+    /// The sign at a row's start: a kit icon, the canvas's where the kit has none, or a person's photo or initials (AC-02).
     enum Sign {
         case icon(PolkaIconName)
         case canvas(PolkaSignName)
+        case person(photo: String?, name: String)
 
         /// It drawn `size` wide and high, in the colour of the words round it.
         @ViewBuilder func drawn(_ size: CGFloat) -> some View {
             switch self {
             case .icon(let name): PolkaIcon(name, size: size)
             case .canvas(let name): PolkaSign(name, size: CGSize(width: size, height: size))
+            case .person(let photo, let name): PolkaProfilePhoto(photo: photo, name: name, size: size)
             }
+        }
+
+        /// Whether it is its round tile itself.
+        var isRound: Bool {
+            if case .person = self { true } else { false }
         }
     }
 
     let title: String
+    /// What VoiceOver says of it where that is more than its name.
+    var spoken: String?
     var sign: Sign?
     /// It takes something away («Удалить разговор», B-132): its words and sign in `danger`.
     var danger = false
@@ -163,10 +183,11 @@ struct PolkaMoreItem: View {
             .padding(.horizontal, PolkaSpace.sm)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .accessibilityLabel(spoken ?? title)
     }
 
     private func tile(_ sign: Sign) -> some View {
-        sign.drawn(PolkaMeasure.moreIcon)
+        sign.drawn(sign.isRound ? PolkaMeasure.moreIconTile : PolkaMeasure.moreIcon)
         .foregroundStyle(ink)
         .frame(width: PolkaMeasure.moreIconTile, height: PolkaMeasure.moreIconTile)
         .background(PolkaColor.surface3, in: Circle())

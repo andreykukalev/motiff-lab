@@ -4,7 +4,7 @@ import XCTest
 /// «Ассистент» over «К Элизе» worked at (WorkedPiece), answered by a pretended API (PretendedServer): a first question with
 /// its consent, an answer as it is written, stopped and asked again, whole with what it stands on, what the assistant cannot
 /// say, no network (canvas B-24, B-24c, B-24d, B-24i, B-15); what the app does by words with the way back, and an
-/// observation kept (B-24e, B-24h, B-155); its bars over a PDF; and with nobody signed in, the way to sign in (B-24k, B-157, B-158).
+/// observation kept (B-24e, B-24h, B-155); its bars over a PDF; and with nobody signed in, the way to sign in (B-24k, AC-04, AC-05).
 @MainActor
 final class PolkaAssistantUITests: XCTestCase {
     func testAQuestionAndItsAnswer() throws { try answered(.light) }
@@ -159,11 +159,14 @@ final class PolkaAssistantUITests: XCTestCase {
             try walk.need(signIn, "the way to sign in", timeout: 15)
             walk.shot("assistant-signed-out-1")
             try walk.press(signIn, "«Войти»")
-            try walk.need(walk.button("Создать учётную запись"), "the form's other way")
+            try walk.need(walk.said("Впервые здесь?"), "the sign-in's window")
             walk.shot("assistant-signed-out-2-form")
             try walk.press(walk.button("Создать учётную запись"), "«Создать учётную запись»")
-            try walk.need(walk.button("Уже есть учётная запись"), "the form of a new account")
+            try walk.need(walk.said("Уже есть учётная запись?"), "the window of a new account")
             walk.shot("assistant-signed-out-3-new-account")
+            try walk.press(walk.button("Закрыть"), "the window's close")
+            try walk.need(signIn, "the assistant as it was")
+            try walk.need(walk.said("Почему здесь ре-диез?"), "the question kept, not sent")
         }
     }
 

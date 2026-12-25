@@ -171,6 +171,22 @@ enum PolkaSize {
     static let compareFrame: CGFloat = 2
     /// Промежуток между столбцами «Всей пьесы»
     static let wholePieceGap: CGFloat = 28
+    /// Ширина окна входа, учётной записи, нового пароля; скругление 20 (AC-04, AC-06, AC-15)
+    static let signinWindow: CGFloat = 440
+    /// Ширина окна новой учётной записи: горизонтально, вертикально, в половине экрана; side: тёплая половина слева (AC-05, AC-18, AC-20)
+    static let signupWindowLandscape: CGFloat = 800
+    static let signupWindowPortrait: CGFloat = 790
+    static let signupWindowHalf: CGFloat = 500
+    static let signupWindowSide: CGFloat = 312
+    /// Кнопка входа через Apple, Google, Microsoft: все три одного размера, во всю ширину окна (AC-04)
+    static let providerButtonHeight: CGFloat = 44
+    static let providerButtonRadius: CGFloat = 12
+    static let providerButtonBorder: CGFloat = 1
+    static let providerButtonGap: CGFloat = 10
+    static let providerButtonLogo: CGFloat = 20
+    static let providerButtonLogoGap: CGFloat = 12
+    /// Поля и главная кнопка в окнах входа; рамка 1.5, при ошибке и фокусе 2 (AC-04)
+    static let signinField: CGFloat = 50
 }
 
 /// The two shadows (`shadow`).

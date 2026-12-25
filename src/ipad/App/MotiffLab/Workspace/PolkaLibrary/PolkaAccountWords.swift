@@ -14,17 +14,27 @@ struct PolkaAccountWords {
         return (known, text.format("polkaSettings.account.emailSignedIn", email, signedIn))
     }
 
-    /// The first letters of the name's first two words, «ИС»; one letter of an email; "" for no name.
-    static func initials(_ name: String?) -> String {
-        guard let name else { return "" }
-        let words = name.contains("@") ? [Substring(name)] : name.split(separator: " ").prefix(2).map { $0 }
-        return words.compactMap(\.first).map { String($0).uppercased() }.joined()
-    }
-
     /// «Тариф: бесплатный»; while the API has not said it, that it is asked or did not answer, or that the sign-in ran out.
     func plan(_ plan: AccountPlan?, failed: Bool, expired: Bool) -> String {
         guard let plan else { return text[expired ? "polkaSettings.plan.expired" : failed ? "polkaSettings.plan.failed" : "polkaSettings.plan.asking"] }
         return text[plan.isPro ? "polkaSettings.plan.pro" : "polkaSettings.plan.free"]
+    }
+
+    /// The plan by its name alone, in the account's window (AC-06).
+    func planName(_ plan: AccountPlan?, failed: Bool) -> String {
+        guard let plan else { return text[failed ? "polkaAccount.unknown" : "polkaAccount.asking"] }
+        return text[plan.isPro ? "polkaAccount.plan.pro" : "polkaAccount.plan.free"]
+    }
+
+    /// How many pieces are saved online, in the account's window (AC-06): «214 из 300», with Pro «214».
+    func saved(on: Bool, kept: LibrarySync.Kept, isPro: Bool) -> String {
+        guard on else { return text["polkaAccount.saving.off"] }
+        switch kept {
+        case .unknown: return text["polkaAccount.asking"]
+        case .unreachable, .signInExpired: return text["polkaAccount.unknown"]
+        case .pieces(let count, _):
+            return isPro ? String(count) : text.format("polkaAccount.saving.ofFree", String(count), String(CloudSync.freeProjectsOnline))
+        }
     }
 
     /// Under «Сохранять пьесы онлайн»: how many are saved (of the free ones without Pro) and when that was last seen, or

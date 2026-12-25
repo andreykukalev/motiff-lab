@@ -2,8 +2,8 @@ import SwiftUI
 
 /// «Ещё» of a PDF (canvas PD-06): the notes' menu without what needs notes. «Эта пьеса»; «Как читать»: how many pages are on
 /// the screen, kept for each shape of it, turned one view at a time or as one scroll, «Полстраницы вперёд», the page's size,
-/// «Спрятать панели», the way to put them away without touching a page, and «Игра с листа»; «Настройки» under both. The choices are
-/// PdfViewModel's, which every PDF shows by. What this build has not is not shown: «Оглавление».
+/// «Спрятать панели», the way to put them away without touching a page, and «Игра с листа»; the account and
+/// «Настройки» under both. The choices are PdfViewModel's, which every PDF shows by. What this build has not is not shown: «Оглавление».
 struct PolkaPdfMore: View {
     let session: PolkaPdfSession
     let room: PolkaPdfRoom
@@ -32,15 +32,10 @@ struct PolkaPdfMore: View {
         if sources, let materials {
             PolkaMaterialsList(materials: materials, close: close).frame(width: PolkaSize.panelWidth)
         } else {
-            PolkaMoreGroups {
+            PolkaMoreGroups(foot: settings.map { PolkaMoreFoot(text: text, openSettings: $0, close: close) }) {
                 PolkaPieceMorePiece(text: text, materials: materials, getNotes: getNotes, takes: takes, details: details, sources: $sources, close: close)
             } reading: {
                 reading
-            } foot: {
-                if let settings {
-                    PolkaMoreRow(title: text["polkaLibrary.settings"], sign: .icon(.gear), close: close, action: settings)
-                        .accessibilityIdentifier("ml-more-settings")
-                }
             }
         }
     }

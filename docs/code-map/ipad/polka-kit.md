@@ -22,8 +22,9 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     sight-reading slider's threshold; a distance in points, the touch's slip; a count, declared by name in the generator's `WHOLE_BEHAVIOURS`, as an `Int`, the speed's step; a duration in seconds, the hold's
     times).
   - `PolkaMeasures.swift`: `PolkaMeasure`, what the kit's rules or the canvas give that is no token yet
-    (`tools/polka/kit-measures.json`), and `PolkaPdfMeasures.swift`: `PolkaPdfMeasure`, those of a PDF's screens (`pdf-…`), and
-    `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`).
+    (`tools/polka/kit-measures.json`), and `PolkaPdfMeasures.swift`: `PolkaPdfMeasure`, those of a PDF's screens (`pdf-…`),
+    `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), and `PolkaSigninMeasures.swift`:
+    `PolkaSigninMeasure`, those of the account's windows (`signin-…`).
   - `PolkaIconName.swift`: the 82 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`

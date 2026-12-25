@@ -343,8 +343,6 @@ enum PolkaMeasure {
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
-    /// canvas B-157…B-159: поля и кнопка формы входа 400 шириной
-    static let formWidth: CGFloat = 400
     /// canvas B-08, B-31, B-42: полосы левой руки тёмной латунью (kit rules, «Полосы на клавиатуре»: левая латунью; brass на белом только 1.9:1)
     static let laneLeft = Color(polka: PolkaRGBA(0xB5832A))
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь
@@ -369,8 +367,6 @@ enum PolkaMeasure {
     static let keyboardHeight: CGFloat = 92
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка цветом руки у нижнего края клавиши 6
     static let keyDash: CGFloat = 6
-    /// canvas B-157…B-159: поле формы входа 50 высотой
-    static let formField: CGFloat = 50
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»
     static let lackingSign: CGFloat = 16
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7

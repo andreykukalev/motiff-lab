@@ -1,7 +1,7 @@
 import Foundation
 
-/// What the piece's screen gives its assistant's panel from outside the piece: the app's one consent, and «Учётная
-/// запись и тариф» shown over the piece, on the form to sign in (`signingIn`) or on what Pro has.
+/// What the piece's screen gives its assistant's panel from outside the piece: the app's one consent, and over the piece the
+/// window to sign in (`signingIn`) or «Учётная запись и тариф» with what Pro has.
 struct PolkaAssistantLinks {
     let consent: AssistantConsent
     let account: (_ signingIn: Bool) -> Void

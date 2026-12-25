@@ -8,12 +8,8 @@ import SwiftUI
 /// and synced as a piece is left, on sign-in, back in the app and when saving online is turned on, as the kept sync asks. «Сведения о
 /// пьесе» of the piece on the screen (its «Ещё») is the library's dialog, shown here over the piece screen.
 struct PolkaLibraryRoot: View {
-    /// What the piece screen asks of the library over itself: its details (B-61), then the deleting they ask for; and for
-    /// its assistant «Учётная запись и тариф», on the form to sign in or on what Pro has.
-    private enum PieceAsking {
-        case details, delete
-        case account(signingIn: Bool)
-    }
+    /// What the piece screen asks of the library over itself: its details (B-61), then the deleting they ask for.
+    private enum PieceAsking { case details, delete }
 
     /// The sample panel over the piece screen for the pictures of its place (`-ml-polka-panel`, PolkaPieceUITests).
     private static var samplePanel: String? {
@@ -37,6 +33,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var browser: PolkaLibraryBrowser
     @StateObject private var sync = LibrarySync(copyTitle: LibrarySync.copyTitle(.current))
     @StateObject private var adding = PolkaLibraryAdding()
+    /// The account's window and «Настройки», over whichever screen is on.
+    @StateObject private var windows = PolkaAccountWindows()
     /// The assistant's one consent, for «Настройки» and every piece's assistant: withdrawn in one, it is withdrawn in all.
     @StateObject private var consent = AssistantConsent()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
@@ -103,11 +101,11 @@ struct PolkaLibraryRoot: View {
                             .id(piece.id)
                     } else if piece.isDocument {
                         PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
-                                       settings: { pieceAsking = .account(signingIn: false) }, saved: saved) { library.piece = nil }
+                                       settings: windows.openSettings, saved: saved) { library.piece = nil }
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
-                                         assistant: PolkaAssistantLinks(consent: consent) { pieceAsking = .account(signingIn: $0) },
+                                         assistant: PolkaAssistantLinks(consent: consent) { $0 ? windows.signIn(account) : windows.openSettings() },
                                          landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                             // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
@@ -118,7 +116,7 @@ struct PolkaLibraryRoot: View {
                 }
             } else if let away = library.away, away.reason.isAway {
                 ZStack {
-                    PolkaPdfAwayScreen(away: away, details: details(of: entry(of: away.url)), settings: { pieceAsking = .account(signingIn: false) },
+                    PolkaPdfAwayScreen(away: away, details: details(of: entry(of: away.url)), settings: windows.openSettings,
                                        find: { await away.find($0, in: library) }) { leaveAway() }
                         .id(away.id)
                     pieceDialogs(of: entry(of: away.url), open: nil) { deleteAway($0) }.environmentObject(facts)
@@ -132,10 +130,12 @@ struct PolkaLibraryRoot: View {
                                    online: sync.online.count, getOnline: getOnline,
                                    delete: { sync.deleteHereAndOnline($0, account, library, syncOn: syncOn) })
                     .environmentObject(facts)
-                    // «Настройки» say what is saved online and save it now (PolkaAccountPage).
-                    .environmentObject(sync)
             }
         }
+        .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
+        .environmentObject(windows)
+        // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
+        .environmentObject(sync)
         .environmentObject(consent)
         .modifier(PolkaIntakeHost(intake: intake, library: library))
         .task { await launch() }
@@ -154,6 +154,9 @@ struct PolkaLibraryRoot: View {
         // An opening from a label that did not bring its piece to the screen is over: the piece opens as any other next time.
         .onChange(of: library.opening) { _, opening in
             if !opening, arriving?.file != library.piece?.file { arriving = nil }
+        }
+        .onChange(of: windows.welcome) { _, welcome in
+            if let welcome { pieceTold = PolkaSessionNotice(text: welcome.words(UIText.of(library.language))) }
         }
         .onChange(of: [account.player, account.accountId]) { _, _ in Task { await refreshOnline() } }
         .onChange(of: phase) { _, now in if now == .active { Task { await refreshOnline() } } }
@@ -204,7 +207,7 @@ struct PolkaLibraryRoot: View {
     /// The reading of the notes of a piece that is only a PDF, for its screen.
     private func notes(of piece: OpenPiece) -> PolkaPdfNotes? {
         readings.reading(of: piece).map { reading in
-            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil) { readings.show(piece, onNotes: $0) }
+            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen) { readings.show(piece, onNotes: $0) }
         }
     }
 
@@ -230,10 +233,7 @@ struct PolkaLibraryRoot: View {
     /// What the screen's «Ещё» opened over the piece of `entry`, `open` in music-core (nil for one whose PDF is away).
     @ViewBuilder private func pieceDialogs(of entry: LibraryEntry?, open: Int32?, delete: @escaping ([URL]) -> Void) -> some View {
         let text = UIText.of(library.language)
-        if case .account(let signingIn)? = pieceAsking {
-            PolkaSettings(section: .account, signingIn: signingIn, library: library, text: text) { pieceAsking = nil }
-                .environmentObject(sync)
-        } else if let asking = pieceAsking, let entry {
+        if let asking = pieceAsking, let entry {
             switch asking {
             case .details:
                 PolkaLibraryDetails(entry: entry, library: library, text: text, open: open,
@@ -241,8 +241,6 @@ struct PolkaLibraryRoot: View {
             case .delete:
                 PolkaLibraryAskingDialog(asking: .delete([entry.url]), library: library, browser: browser, text: text,
                                          delete: delete, ask: { _ in pieceAsking = nil }, tell: { _ in })
-            case .account:
-                EmptyView()
             }
         }
     }

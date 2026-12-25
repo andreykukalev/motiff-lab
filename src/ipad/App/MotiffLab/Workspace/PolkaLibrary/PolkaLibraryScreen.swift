@@ -26,6 +26,7 @@ struct PolkaLibraryScreen: View {
     /// Pieces deleted here and online (the root's sync).
     let delete: ([URL]) -> Void
 
+    @EnvironmentObject private var windows: PolkaAccountWindows
     @State private var choosingWay = false
     /// The way chosen in «Добавить пьесу», and Files open for it.
     @State private var way = PolkaLibraryWay.notes
@@ -75,6 +76,7 @@ struct PolkaLibraryScreen: View {
             add(result, as: way)
         }
         .onChange(of: library.query.search) { _, _ in browser.searched() }
+        .onChange(of: windows.welcome) { _, welcome in if let welcome { tell(.signedIn(welcome)) } }
         .onChange(of: library.failure) { _, failure in
             guard case .deleteFailed(let title) = failure else { return }
             library.showProblem(nil)

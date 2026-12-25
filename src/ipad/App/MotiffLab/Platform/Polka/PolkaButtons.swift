@@ -6,8 +6,8 @@ import SwiftUI
 /// and its object («Получить Pro»); the caller gives the words, and the buttons of one row are one height.
 struct PolkaButtonStyle: ButtonStyle {
     enum Kind: Sendable { case main, normal, text, danger }
-    /// Where the button stands: anywhere (48) or in a panel (44).
-    enum Place: Sendable { case screen, panel }
+    /// Where the button stands: anywhere (48), in a panel (44) or under the fields of a sign-in window, as high as they are (50).
+    enum Place: Sendable { case screen, panel, signIn }
 
     let kind: Kind
     var place: Place = .screen
@@ -29,11 +29,19 @@ struct PolkaButtonStyle: ButtonStyle {
             .underline(kind == .text)
             .foregroundStyle(ink(kind, state))
             .padding(.horizontal, sides)
-            .frame(minWidth: PolkaSize.touchMin, minHeight: place == .panel ? PolkaSize.controlCompact : PolkaSize.control)
+            .frame(minWidth: PolkaSize.touchMin, minHeight: height(place))
             .background(fill(kind, state), in: shape)
             .overlay { shape.strokeBorder(frame(kind, state), lineWidth: PolkaMeasure.controlBorderWidth) }
             .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+    }
+
+    private static func height(_ place: Place) -> CGFloat {
+        switch place {
+        case .screen: PolkaSize.control
+        case .panel: PolkaSize.controlCompact
+        case .signIn: PolkaSize.signinField
+        }
     }
 
     /// Text: `nodata` when the button cannot act (kit rules, «Недоступное»).

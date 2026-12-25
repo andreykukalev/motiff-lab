@@ -60,9 +60,11 @@ struct PolkaPdfAwayScreen: View {
     private var header: some View {
         PolkaPieceTopBar(title: details?.title ?? away.title, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
+                let foot = PolkaMoreFoot(text: text, openSettings: settings, close: close)
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                     PolkaPieceMorePiece(text: text, materials: nil, takes: nil, details: details?.open, sources: .constant(false), close: close)
-                    PolkaMoreRow(title: text["polkaLibrary.settings"], sign: .icon(.gear), close: close, action: settings)
+                    foot.account
+                    foot.settings
                 }
                 .frame(width: PolkaMeasure.morePieceWidth)
             }

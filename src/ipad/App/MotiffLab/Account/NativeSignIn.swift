@@ -1,10 +1,10 @@
 import Foundation
 @preconcurrency import MSAL
 
-/// Signing in inside the app (canvas B-157…B-159) with MSAL's native authentication, the server-driven flow
+/// Signing in inside the app (canvas AC-04, AC-05, AC-15) with MSAL's native authentication, the server-driven flow
 /// (https://learn.microsoft.com/entra/identity-platform/tutorial-native-authentication-ios-macos-sign-in): the same app
 /// registration, tenant and keychain group as `Account.client`, so the account it signs in is the one the app asks tokens
-/// for. The tenant lets the app use it only once `infra/azure/ipad.ps1` has run; until then every step is `.unavailable`.
+/// for. The tenant lets the app use it only once `infra/azure/ipad.ps1` has run; until then every step is `.notEnabled`.
 @MainActor
 final class NativeSignIn: SignInService {
     /// Where a flow waits, for the next step.
@@ -155,11 +155,19 @@ final class NativeSignIn: SignInService {
         return password ?? offered.first { $0.channelTargetType.isEmailType }
     }
 
+    /// AADSTS55113, "Native Authentication is not enabled on the Client".
+    private static let notEnabledCode = 55113
+    /// AADSTS50053, the account is locked after too many wrong passwords
+    /// (https://learn.microsoft.com/entra/identity-platform/reference-error-codes).
+    private static let lockedCode = 50053
+
     private static func problem(_ error: MSALNativeAuthFlowError, _ scenario: MSALNativeAuthFlowScenario) -> SignInProblem {
+        if error.errorCodes.contains(lockedCode) { return .tooManyTries }
         if error.isInvalidPassword { return scenario == .signIn ? .wrongPassword : .passwordRule }
         if error.isUserNotFound { return scenario == .signIn ? .wrongPassword : .noAccount }
         if error.isInvalidCode { return .wrongCode }
         if error.isInvalidUsername { return .badMail }
+        if error.errorCodes.contains(notEnabledCode) { return .notEnabled }
         return .unavailable
     }
 }
