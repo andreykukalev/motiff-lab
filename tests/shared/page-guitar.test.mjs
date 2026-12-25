@@ -59,27 +59,6 @@ test("a tap finds the tablature's note it landed on, a group's none, and the cho
     assert.equal(chordNameAt(target(null, "g.harm")), null, "a name not counted (the pages do not hold every chord) is no tap");
 });
 
-test("a guitar fact's places ring the note on the staff and on the tablature, not a group (и-3)", async () => {
-    // Engraved notes with no box on screen: the ring's class is what is looked at, not the boxes drawn round them.
-    const engraved = () => ({ ...element(), closest: () => null, querySelector: () => null, getBoundingClientRect: () => ({ width: 0 }) });
-    const elements = new Map(["n_1", "tab-n_1", "tab-c_n_1", "n_2"].map((id) => [id, engraved()]));
-    const saved = globalThis.document;
-    globalThis.document = {
-        getElementById: (id) => elements.get(id) ?? null,
-        querySelector: () => null,
-        querySelectorAll: () => [],
-    };
-    try {
-        const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
-        const { highlight } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-rings.js");
-        state.timeline = { spans: [...elements.keys()].map((id) => ({ id, onset: 0, end: 240 })), rests: [] };
-        assert.equal(highlight({ places: [{ onset: 0, end: 240, noteIds: ["n_1"] }], scroll: false }), 2);
-        assert.deepEqual([...elements].filter(([, note]) => note.names.has("highlight")).map(([id]) => id), ["n_1", "tab-n_1"]);
-    } finally {
-        globalThis.document = saved;
-    }
-});
-
 test("in a guitar draft the notes the player moved are plum on the staff and on the tablature, the rest not (и-4)", async () => {
     const { markMoved, MOVED } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-guitar.js");
     const note = (id) => {

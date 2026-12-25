@@ -25,6 +25,8 @@ enum PolkaMeasure {
     static let focusGap: CGFloat = 2
     /// kit rules, «Отметки в нотах»: края выбранного места edge 2 pt
     static let placeEdge: CGFloat = 2
+    /// canvas B-07b: место ответа в нотах, пунктирная рамка app 2, скругление 6
+    static let shownPlaceLine: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: карточка ответа, полоса 4 pt слева
     static let answerStripe: CGFloat = 4
     /// canvas B-103: шов половины страницы, пунктир 2 control-border

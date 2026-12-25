@@ -32,7 +32,8 @@ final class PolkaOpeningUITests: XCTestCase {
         XCTAssertFalse(walk.said("фразы ставят карандашом").exists, "one hint at a time")
         walk.shot("opening-3-beginning")
         try walk.press(walk.button("Показать"), "«Показать»")
-        try walk.until("the beginning marked") { $0.span("ring") != nil }
+        // The page's own answer that it draws the marks (ScreensHook), not only the app's word that it asked for them.
+        try walk.until("the beginning's marks seen in the notes") { $0.span("ring") != nil }
         walk.shot("opening-4-beginning-shown")
         try walk.press(walk.button(beginning: "Скрыть."), "the observation's ×")
         try walk.until("the marks gone") { $0.span("ring") == nil }

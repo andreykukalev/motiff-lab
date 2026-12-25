@@ -162,7 +162,7 @@ enum ScreensProbe {
     /// roll, the mode, the Pen, the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture
     /// (`stroke`), the page's scroll in points, down (`scroll`) and along the row of pages that turn (`across`), the key
     /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), the first
-    /// bars ringed (`ring`), and the sound's one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
+    /// bars ringed, where the page shows a ring (`ring`), and the sound's one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
     /// there (17.12, `sound`; `none` and 0 before a piece's session says them), so a walk checks the state the notes draw,
     /// not only the picture.
     static func workspace() -> String {
@@ -184,7 +184,9 @@ enum ScreensProbe {
         let offset = score.webView.scrollView.contentOffset
         line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
         line += " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
-        line += " ring=\(span(score.ringed.first?.onset, score.ringed.first?.end))"
+        // Only what the page answers that it draws: places kept and not seen are none.
+        let ringed = (ProbeCounts.shared.snapshot()["rings"] ?? 0) > 0 ? score.ringed.first : nil
+        line += " ring=\(span(ringed?.onset, ringed?.end))"
         return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none panels=0")
     }
 

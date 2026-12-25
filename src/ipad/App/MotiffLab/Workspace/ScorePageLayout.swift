@@ -46,9 +46,11 @@ extension ScoreController {
         Task { await showRings(scroll: scroll) }
     }
 
+    /// The places sent to the page again; what it answers that it draws is kept for the tests (`ProbeCounts`, "rings").
     func showRings(scroll: Bool) async {
         let data: [String: Any] = ["places": ringed.map { ["onset": $0.onset, "end": $0.end, "noteIds": $0.noteIds] as [String: Any] }, "scroll": scroll]
-        await scorePage.send(.highlight, data)
+        let seen = try? await scorePage.call(.highlight, data)
+        ProbeCounts.shared.set("rings", (seen as? NSNumber)?.intValue ?? 0)
     }
 
     /// Room under the last page for the drawer over the bottom of the score, so the end of the piece can still be read.

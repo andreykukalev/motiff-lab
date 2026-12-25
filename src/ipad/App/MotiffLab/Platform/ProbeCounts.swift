@@ -22,6 +22,15 @@ final class ProbeCounts: @unchecked Sendable {
         #endif
     }
 
+    /// What there is of `key` now, in place of what was counted.
+    func set(_ key: String, _ value: Int) {
+        #if DEBUG
+        lock.lock()
+        counts[key] = value
+        lock.unlock()
+        #endif
+    }
+
     /// A music-core call took this long, in milliseconds, on the core's thread.
     func called(_ milliseconds: Int) {
         #if DEBUG

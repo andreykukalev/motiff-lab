@@ -22,6 +22,7 @@ import { post, state } from "./page-state.js";
 import { tint } from "./page-marks.js";
 import { drawHeads, grabs, press, reportPlace } from "./page-playheads.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { forgetGoneSoon } from "./page-top.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardClosed } from "./page-closed.js";
@@ -225,6 +226,7 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
     drawLeadBar();
     placeCount();
     if (!state.focus) {
+        forgetGoneSoon();
         cardGrabs.cancel();
         cardHeads.hide();
         cardScore.replaceChildren();

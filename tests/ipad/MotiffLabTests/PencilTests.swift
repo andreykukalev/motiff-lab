@@ -346,15 +346,15 @@ final class PencilTests: XCTestCase {
         _ = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece.id, "select", "{\"span\": {\"onset\": \(Int(second.selectableOnset)), \"end\": \(Int(second.selectableEnd))}}")))
         let understanding = try XCTUnwrap(Understanding(answer: MusicCore.call(piece: piece.id, "understand")))
 
-        // The motif's returns: every engraved note of every place is ringed, each with its box.
+        // The motif's returns: every place is framed, and the page answers the frames that are to be seen, all of them.
         let returns = try XCTUnwrap(understanding.facts.first { $0.id == "structure.recurrences" })
         let places = returns.places.map { ["onset": $0.onset, "end": $0.end, "noteIds": $0.noteIds] as [String: Any] }
         let ringed = try await call(view, "highlight", ["places": places, "scroll": true]) as? NSNumber
-        XCTAssertGreaterThanOrEqual(ringed?.intValue ?? 0, Set(returns.places.flatMap(\.noteIds)).count)
+        XCTAssertGreaterThanOrEqual(ringed?.intValue ?? 0, returns.places.count)
         let boxes = try await view.evaluateJavaScript("document.querySelectorAll('body > .ring').length") as? NSNumber
         XCTAssertEqual(boxes?.intValue, ringed?.intValue)
 
-        // A place without notes, such as a phrase, rings every note in its stretch of time.
+        // A place without notes, such as a phrase, is framed over its stretch of time.
         let phrases = try XCTUnwrap(understanding.facts.first { $0.places.contains { $0.noteIds.isEmpty } })
         let stretch = try XCTUnwrap(phrases.places.first { $0.noteIds.isEmpty })
         let timed = try await call(view, "highlight", ["places": [["onset": stretch.onset, "end": stretch.end, "noteIds": [String]()]], "scroll": false]) as? NSNumber
@@ -362,7 +362,7 @@ final class PencilTests: XCTestCase {
 
         let cleared = try await call(view, "highlight", ["places": [Any](), "scroll": false]) as? NSNumber
         XCTAssertEqual(cleared?.intValue, 0)
-        let left = try await view.evaluateJavaScript("document.querySelectorAll('body > .ring, .highlight').length") as? NSNumber
+        let left = try await view.evaluateJavaScript("document.querySelectorAll('body > .ring').length") as? NSNumber
         XCTAssertEqual(left?.intValue, 0)
     }
 
