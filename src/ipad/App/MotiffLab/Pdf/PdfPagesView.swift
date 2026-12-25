@@ -196,6 +196,7 @@ final class BarPdfView: PDFView {
         }
         // At the zoom just fitted (`layoutSubviews`).
         if paging != nil || enlarged != 1 { layoutIfNeeded() }
+        holdMiddle(scroll)
         let y = restOffset(page, at: fraction, in: scroll)
         // A view of the pages turned stands at its left, wherever a pinch had taken it; pages enlarged past the room, at their
         // middle, their margins out of it on both sides.

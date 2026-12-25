@@ -182,9 +182,9 @@ private struct PolkaPdfSheet: View {
     /// Sight-reading: its cover has every touch and the pages' element for VoiceOver.
     let sight: Bool
     @ObservedObject private var view = PdfViewModel.shared
-    /// The white at the side of every page (`PdfWhites`), read once the pages stand upright: there a panel leaves them less
-    /// than their width.
-    @State private var white: CGFloat = 0
+    /// The white at the side of every page of a document (`PdfWhites`), read once its pages stand upright: there a panel leaves
+    /// them less than their width.
+    @State private var white: (of: ObjectIdentifier, share: CGFloat)?
 
     /// How the pages show in the room: beside a panel the first of the two; in sight-reading turned, whatever was chosen, as
     /// a tap or a swipe turns them there.
@@ -194,18 +194,24 @@ private struct PolkaPdfSheet: View {
         return shown
     }
 
+    /// The white that may go past the room's edges; none with the iPad on its side, nor with marks written on the pages.
+    private func spare(of document: ObjectIdentifier) -> CGFloat {
+        guard !layout.landscape, pdf.strokes.isEmpty, let white, white.of == document else { return 0 }
+        return white.share
+    }
+
     var body: some View {
         ZStack {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside,
-                         white: pdf.strokes.isEmpty ? white : 0, controller: pdf, away: away,
+                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away,
                          touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
                     .task(id: layout.landscape ? nil : ObjectIdentifier(document), priority: .utility) {
-                        guard !layout.landscape, let pictures = PdfPictures(document) else { return }
+                        guard !layout.landscape, white?.of != ObjectIdentifier(document), let pictures = PdfPictures(document) else { return }
                         let read = await pictures.whites()
-                        if !Task.isCancelled { white = read }
+                        if !Task.isCancelled { white = (ObjectIdentifier(document), read) }
                     }
                 if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else if !sight { spoken }
             } else if let problem = pdf.problem {

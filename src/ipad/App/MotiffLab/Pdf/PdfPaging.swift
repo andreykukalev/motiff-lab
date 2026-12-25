@@ -97,7 +97,8 @@ extension BarPdfView {
     /// stays in view (E-score-11, E-pdf-7). With no document yet, only the layout.
     func apply(_ shown: PageViewSettings.Shown, beside: Bool = false, enlarged: CGFloat = 1, white: CGFloat = 0) {
         pair.stands(beside: beside)
-        let refits = beside && white != self.white
+        // A page the musician has enlarged meanwhile stays as they hold it.
+        let refits = beside && white != self.white && !zoomed && scroll?.isZooming != true
         self.white = white
         let whole = aheadOn != shown.ahead && ahead != nil
         let begins = shown.ahead && !aheadOn

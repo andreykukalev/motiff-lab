@@ -48,7 +48,9 @@ final class PdfWhitesTests: XCTestCase {
         let low = CGSize(width: 514, height: 760)
         let higher = PdfWhites.grown(whole: whole, page: a4, room: low, margins: margins, white: 0.2)
         XCTAssertGreaterThan(higher, 1)
-        XCTAssertLessThanOrEqual(a4.height * whole * higher, low.height, "never higher than the room")
+        XCTAssertLessThanOrEqual((a4.height + 16) * whole * higher, low.height + 0.01, "never higher than the room, with what PDFKit lays round it")
+        let large = PdfWhites.grown(whole: 656 / 611, page: a4, room: CGSize(width: 656, height: 1_090), margins: margins, white: 0.1)
+        XCTAssertLessThanOrEqual((a4.height + 16) * 656 / 611 * large, 1_090.01, "at a zoom above 1 too: a key turns, not scrolls")
         XCTAssertEqual(PdfWhites.grown(whole: 700 / 858, page: a4, room: CGSize(width: 800, height: 700), margins: margins, white: 0.2), 1, "whole by its height")
     }
 
@@ -67,6 +69,7 @@ final class PdfWhitesTests: XCTestCase {
         view.showView(1)
         view.layoutIfNeeded()
         try await until { view.scroll.map { $0.contentSize.width > 0 } == true && view.alpha == 1 }
+        let alone = view.scaleFactor
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page), beside: true, white: 0.1)
         view.frame.size.width = 834 - PolkaSize.panelWidth
         view.layoutIfNeeded()
@@ -76,11 +79,18 @@ final class PdfWhitesTests: XCTestCase {
         XCTAssertEqual(shown().width * 0.8, view.bounds.width - 2 * PdfWhites.gap, accuracy: 1)
         try await until { abs(shown().midX - view.bounds.midX) < 1.5 }
         XCTAssertFalse(view.zoomed, "it is the size chosen: a swipe turns it")
-        XCTAssertFalse(view.wide)
+        let scroll = try XCTUnwrap(view.scroll)
+        try await until { abs(scroll.contentInset.left + (scroll.contentSize.width - scroll.bounds.width) / 2) < 1 }
+        XCTAssertLessThan(scroll.contentInset.left, 0, "a finger across takes it nowhere")
+        view.scaleFactor *= 1.5
+        view.apply(PageViewSettings.Shown(turning: .pages, size: .page), beside: true, white: 0.05)
+        XCTAssertTrue(view.zoomed, "the white read while the page is enlarged leaves it as it is held")
+        view.showView(1)
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page), beside: false, white: 0.1)
         view.frame = window.bounds
         view.layoutIfNeeded()
-        try await until { shown().width < view.bounds.width }
+        try await until { abs(view.scaleFactor - alone) < 0.01 }
+        try await until { scroll.contentInset.left == 0 }
     }
 
     private func until(line: UInt = #line, _ holds: () -> Bool) async throws {
