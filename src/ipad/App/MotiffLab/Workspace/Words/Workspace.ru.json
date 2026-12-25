@@ -932,6 +932,7 @@
   "polkaLibrary.labels.remove.spoken": "Удалить метку «{0}»",
   "polkaLibrary.labels.remove.title": "Удалить метку «{0}»?",
   "polkaLibrary.labels.remove.line": "Метка снимется с {0}. Сами места и пьесы останутся.",
+  "polkaLibrary.labels.remove.line.none": "Метки нет ни на одном месте. Она уйдёт из списка.",
   "polkaLibrary.labels.remove": "Удалить метку",
   "polkaLibrary.labels.placesFrom.one": "{0} места",
   "polkaLibrary.labels.placesFrom.few": "{0} мест",

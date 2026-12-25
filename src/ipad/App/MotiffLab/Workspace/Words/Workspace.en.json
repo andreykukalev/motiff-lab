@@ -916,6 +916,7 @@
   "polkaLibrary.labels.remove.spoken": "Delete the label “{0}”",
   "polkaLibrary.labels.remove.title": "Delete the label “{0}”?",
   "polkaLibrary.labels.remove.line": "The label comes off {0}. The places and the pieces stay.",
+  "polkaLibrary.labels.remove.line.none": "No place carries this label. It leaves the list.",
   "polkaLibrary.labels.remove": "Delete the label",
   "polkaLibrary.labels.placesFrom.one": "{0} place",
   "polkaLibrary.labels.placesFrom.many": "{0} places",

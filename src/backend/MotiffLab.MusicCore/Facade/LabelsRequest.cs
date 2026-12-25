@@ -10,9 +10,10 @@ namespace MotiffLab.MusicCore.Facade;
 /// <summary>
 /// The labels of приёмы (brief 4.11.10, 4.11.11, 6.8.2 item 10; decision record 0044): on an open piece, whose project keeps
 /// them and only the musician changes them (<see cref="OnPiece"/>); and on piece 0, the labels of one project file (project.labels) and the library's catalogue, gathered from what the app read of every piece
-/// (library.labels and the calls under it). Nothing is kept beside the pieces: the app sends "pieces", [{"project",
-/// "labels": [{onset, end, name, at}] as each project's summary answers them}], in the library's order, and the answers
-/// name a piece by its "project". The app reads and writes the files.
+/// (library.labels and the calls under it): the app sends "pieces", [{"project",
+/// "labels": [{onset, end, name, at}] as each project's summary answers them}], in the library's order, and "words", the
+/// text of the file of the labels' words (<see cref="LabelWords"/>, docs/labels-file.md; left out while there is none), and
+/// the answers name a piece by its "project". The app reads and writes the files.
 /// </summary>
 internal static class LabelsRequest
 {
@@ -24,6 +25,7 @@ internal static class LabelsRequest
         new("library.labels.places", static (_, fields) => Places(fields)),
         new("library.labels.next", static (_, fields) => Next(fields)),
         new("library.labels.edit", static (_, fields) => Everywhere(fields)),
+        new("library.labels.words", static (_, fields) => WordsEdit(fields)),
     ];
 
     /// <summary>The labels of the open piece (brief 4.11.10): an edit never changes the selection, the place the musician stopped at or the phrase to go on from.</summary>
@@ -78,7 +80,7 @@ internal static class LabelsRequest
     }
 
     /// <summary>
-    /// {"pieces"} → {"labels": [{"name", "places": how many}], the one on most places first, and "recent": the names by
+    /// {"pieces"} → {"labels": [{"name", "places": how many}], the one on most places first, those on none last, and "recent": the names by
     /// when each was put on a place last, the latest first}. Only the places are counted (rule 17).
     /// </summary>
     private static string Catalogue(Request fields)
@@ -118,7 +120,7 @@ internal static class LabelsRequest
 
     /// <summary>
     /// {"pieces", "label", "order": "pieces" (the default: the pieces in the order sent, then by bars) or "date" (when the
-    /// label was put, the latest first)} → {"name": the label as it is spelled, or null when no place carries it,
+    /// label was put, the latest first)} → {"name": the label as it is spelled, or null when there is none,
     /// "places": [{"project", "onset", "end", "at"}]}.
     /// </summary>
     private static string Places(Request fields)
@@ -209,6 +211,58 @@ internal static class LabelsRequest
     }
 
     /// <summary>
+    /// {"file" (the words' file as its text; left out while there is none), and "used" ([{"name", "at"}]: labels that places
+    /// carry or carried), "rename" {"from", "to"} or "delete" (a name)} → {"file": the file to keep, as it came, or null for
+    /// none, when nothing changes}. A file a later build saved is refused only for a change (<c>readOnly</c>).
+    /// </summary>
+    private static string WordsEdit(Request fields)
+    {
+        string? file = fields.Text("file");
+        LabelWords words = file is null ? LabelWords.None : LabelWordsFile.Read(Encoding.UTF8.GetBytes(file));
+        LabelWords edited = WordsEdited(words, fields);
+        return Answer.Write(json => json.WriteString("file", edited == words ? file : Encoding.UTF8.GetString(LabelWordsFile.Save(edited))));
+    }
+
+    private static LabelWords WordsEdited(LabelWords words, Request fields)
+    {
+        try
+        {
+            if (fields.Has("rename"))
+            {
+                Request rename = fields.Object("rename");
+                return words.Renamed(rename.Required("from"), rename.Required("to"));
+            }
+
+            return fields.Text("delete") is { } name ? words.Deleted(name)
+                : words.With(fields.Elements("used").Select(static element =>
+                {
+                    using Request used = Request.Of(element);
+                    return new LabelWord(used.Required("name"), used.Text("at") is { } at && TimeOf(at) is { } time ? time : throw FacadeException.BadRequest("A used label is {name, at}."));
+                }));
+        }
+        catch (ArgumentException exception)
+        {
+            throw FacadeException.BadRequest(exception.Message);
+        }
+    }
+
+    /// <summary>The words "words" sends for the catalogue; a file that cannot be read stops no list: it goes without them.</summary>
+    private static LabelWords WordsOf(Request fields)
+    {
+        try
+        {
+            return fields.Text("words") is { } file ? LabelWordsFile.Read(Encoding.UTF8.GetBytes(file)) : LabelWords.None;
+        }
+        catch (ProjectFileException)
+        {
+            return LabelWords.None;
+        }
+    }
+
+    private static DateTimeOffset? TimeOf(string at) =>
+        DateTimeOffset.TryParse(at, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTimeOffset time) ? time : null;
+
+    /// <summary>
     /// <paramref name="labels"/> after the one edit <paramref name="request"/> names: "rename" {"from", "to"} (the label
     /// under another name on every place; onto a name the piece has, the two are one), "delete" (a name: off every place),
     /// "restore" (a "state" or "previous" an answer gave) with "expected" (the "state" the step being undone or redone
@@ -274,7 +328,7 @@ internal static class LabelsRequest
         long onset = label.Long("onset") ?? -1;
         long labelEnd = label.Long("end") ?? -1;
         return onset >= 0 && labelEnd > onset && PlaceLabels.Clean(label.Text("name")) is { } name && label.Text("at") is { } at
-                && DateTimeOffset.TryParse(at, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTimeOffset time)
+                && TimeOf(at) is { } time
             ? new PlaceLabel(TickSpan.FromBounds(new Tick(onset), new Tick(labelEnd)), name, time)
             : throw FacadeException.BadRequest("A label is {onset, end, name, at}.");
     }));
@@ -299,7 +353,7 @@ internal static class LabelsRequest
             pieces.Add(new LabelledPiece(piece.Required("project"), StateOf(piece.Elements("labels"))));
         }
 
-        return LabelCatalogue.Of(pieces);
+        return LabelCatalogue.Of(pieces, WordsOf(fields));
     }
 
     private static void Place(Utf8JsonWriter json, LabelledPlace place)

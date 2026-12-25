@@ -18,20 +18,26 @@ was kept before: tags name a piece, bookmarks name a point, the path memory keep
 
 `Projects.PlaceLabel` is a span of the working notes (`onset`, `duration`), a name and the time it was set. A place
 may carry several labels; one name is on a place once. The piece keeps them in `Project.Labels`, written as
-`workspace.labels` (`project-file.md`, "Labels"). The label belongs to the piece that has the place: there is no
-library file of labels, as there is none of tags.
+`workspace.labels` (`project-file.md`, "Labels"). The label belongs to the piece that has the place; beside the
+pieces only its word is kept (section 2).
 
 A name is the musician's text, cleaned as a title is (trimmed, spaces run together). Two names are the same label
 when they differ only by case or by ё and е (`PlaceLabels.Key`): «Перелёт», «перелет» and «ПЕРЕЛЁТ» are one. The
 spelling shown is the one first written; a later spelling of the same label takes it. No length limit is set (open
 question 5).
 
-### 2. The catalogue is gathered, never stored
+### 2. The catalogue is gathered; the words are kept until deleted
 
 `Projects.LabelCatalogue.Of(pieces)` gathers the labels of the library's pieces, given in the library's order: each
 label with its places (piece, span, when marked). It is built each time from the pieces' files, as the list of tags
 is, so it cannot disagree with them. A label has one number, how many places carry it; no other count and no status.
-A label no place carries does not exist.
+
+Changed 2026-12-25 (issue #1331; Andrei's finding on 1.26): a label no place carries stays, with 0 places, until the
+musician deletes it, as the brief says (4.11.10, «метка без мест остаётся, пока музыкант её не удалит»); this record had
+said that it does not exist. The words are kept in a library file of their own, `Labels.json`
+([labels-file.md](../../labels-file.md)): the word and when it was put last, never a place, so the file cannot disagree
+with the pieces. Not in the pieces' files: a word with no place belongs to no piece, and one kept in the piece it was
+taken off would go with that piece. It is not sent to the musician's other iPads yet (left open there).
 
 - The list is ordered by the number of places, most first, then by name (as the canvas draws it; open question 1).
 - Last used: by the latest time a place got the label.
@@ -66,7 +72,8 @@ Renaming a label, or deleting it, changes every piece that has it. music-core ma
 one call (`library.labels.edit`): it reads them all, and when one cannot be read, or was written by a later build,
 it refuses and changes none. It answers the new bytes of each changed file and each one's labels before, the step.
 The iPad (`LabelFiles`) writes the files and, when a write fails, puts the ones already written back as they were,
-so the library is never left with the label renamed in some pieces only. Undo sends the step back: each file's
+so the library is never left with the label renamed in some pieces only. The label's
+word changes in the same step (`LabelWordsRecord`). Undo sends the step back: each file's
 labels are restored only while they are still as the step left them; otherwise the whole undo is refused. The piece
 on the screen takes the same change in memory (`labels.edit`) and is saved by the app's own save.
 

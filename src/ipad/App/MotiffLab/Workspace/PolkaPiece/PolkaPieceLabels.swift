@@ -165,7 +165,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
             return nil
         }
         show(read.labels, kept: read.state)
-        if let file = piece.file { await catalogue?.keep(file, labels: read.state) }
+        if let file = piece.file { await catalogue?.keep(file, labels: read.state, previous: read.previous) }
         if let walk { await readNext(after: walk) }
         return (read.state, read.previous)
     }
