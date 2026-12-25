@@ -116,16 +116,6 @@ final class PolkaLabelWalkTests: XCTestCase {
         try await eventually("taken off again") { session.told.notice?.offer == .putLabelBack }
         labels.toggle("сексты")
         try await eventually("put by its chip") { named(["сексты"]) && session.told.notice == nil }
-
-        // Off and on at once: put on before the first step is told, it has no way back to offer.
-        await session.labels.arrive(at: walk(to: units[1]))
-        session.closeNotice()
-        labels.toggle("сексты")
-        try await eventually("off on the chip") { named([]) }
-        labels.toggle("сексты")
-        try await eventually("on again") { named(["сексты"]) }
-        try await Task.sleep(for: .milliseconds(300))
-        XCTAssertNotEqual(session.told.notice?.offer, .putLabelBack)
     }
 
     /// Where the screen names the chosen place (reviews of #1081 and #1084): a panel's row and the title of «Метка

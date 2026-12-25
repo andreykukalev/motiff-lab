@@ -124,7 +124,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
         closeMenu()
         let request = facadeRequest(Self.labelOff(name, place))
         Task {
-            // Touched twice before the first is made, or changed again before this is told: there is no step to take back.
+            // A second touch before the first is made changes nothing; one made before this is told has the last word.
             guard let step = await edit(request), step.state != step.previous, step.state == kept else { return }
             taken = step
             host?.show(PolkaSessionNotice(text: text["polkaPiece.label.removed"], offer: .putLabelBack, ofLabels: true))
@@ -170,8 +170,10 @@ final class PolkaPieceLabelsModel: ObservableObject {
             return nil
         }
         show(read.labels, kept: read.state)
-        taken = nil
-        host?.told.close(offering: .putLabelBack)
+        if read.state != read.previous {
+            taken = nil
+            host?.told.close(offering: .putLabelBack)
+        }
         if let file = piece.file { await catalogue?.keep(file, labels: read.state) }
         if let walk { await readNext(after: walk) }
         return (read.state, read.previous)

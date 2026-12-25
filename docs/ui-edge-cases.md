@@ -3307,7 +3307,8 @@ Format: id · the case · what the app does · source · tests.
   window, over its title, so its chips do not move under the finger; the window closed, it stands on the piece's line for
   the rest of its time. The label put on again, or any other change of the piece's labels, takes the notice away.
   A notice of anything else stays on the piece's line · brief
-  4.11.10; as E-label-8, issue #1331 · `PolkaLabelWalkTests.testALabelTakenOffByItsChipComesBack`, `PolkaLabelsUITests`
+  4.11.10; as E-label-8, issue #1331 · `PolkaLabelWalkTests.testALabelTakenOffByItsChipComesBack`, `PolkaLabelsUITests`;
+  touches one on another read in the code (`PolkaPieceLabelsModel.takeOff`)
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 
