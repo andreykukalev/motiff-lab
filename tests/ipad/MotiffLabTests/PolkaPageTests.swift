@@ -85,7 +85,7 @@ final class PolkaPageTests: XCTestCase {
     }
 
     /// A PDF's pages have the whole screen while the panels are away, and in sight-reading what its slider and its numbers,
-    /// however high the text makes them, leave of it (E-sight-5).
+    /// however high the text makes them, leave of it (E-sight-6).
     func testSightReadingsSliderAndNumbersLieOnNoPageOfAPdf() async throws {
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
         var pages = CGRect.zero

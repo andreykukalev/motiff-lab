@@ -72,7 +72,7 @@ struct PolkaNotesSightReading: View {
 }
 
 /// Sight-reading of a PDF's pages (canvas PD-14), which take the screen between the slider, where it is over the notes, and the
-/// numbers of the pages in view: neither covers a note, however near its edges a page is printed (`clear`; E-sight-5). The
+/// numbers of the pages in view: neither covers a note, however near its edges a page is printed (`clear`; E-sight-6). The
 /// numbers are on a plate as white as the page, in the dark theme too.
 struct PolkaPdfSightReading: View {
     let session: PolkaPdfSession
