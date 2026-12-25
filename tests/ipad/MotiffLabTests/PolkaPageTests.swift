@@ -43,6 +43,25 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(try ground(of: frame(away: true, fills: true)), Ground.night)
     }
 
+    /// E-sight-5: read at sight, the notes end above the words of the page in view, higher for a larger text; else they have
+    /// the whole room.
+    func testTheNotesEndAboveTheNumberOfThePageAtSight() throws {
+        let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_781, title: "None", pages: [], timemap: ""))
+        session.score.handle(.pages(first: 1, last: 1, count: 4))
+        func height(atSight on: Bool, _ size: DynamicTypeSize = .large) throws -> CGFloat {
+            var notes: CGFloat = 0
+            _ = try ground(of: PolkaColor.page
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { notes = $0 }
+                .modifier(PolkaSightPages(session: session, on: on))
+                .dynamicTypeSize(size))
+            return notes
+        }
+        let room = try height(atSight: false)
+        let words = try room - height(atSight: true)
+        XCTAssertGreaterThan(words, PolkaSpace.sm + 10, "a line of words and the space under it")
+        XCTAssertGreaterThan(try room - height(atSight: true, .accessibility3), words)
+    }
+
     /// Under the lanes, which follow the theme, the shelf's empty place does too; over their notes it is the page.
     func testTheFootUnderTheLanesFollowsTheTheme() throws {
         let lanes = frame(away: true, content: Color.clear.preference(key: PolkaThemedEnds.self, value: .bottom))
@@ -82,6 +101,37 @@ final class PolkaPageTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: frame(away: true))
         await until(0.5) { over() != nil }
         XCTAssertNil(over(), "the light theme's bar is dark already")
+    }
+
+    /// A PDF's pages have the whole screen while the panels are away, and in sight-reading what its slider and its numbers,
+    /// however high the text makes them, leave of it (E-sight-6).
+    func testSightReadingsSliderAndNumbersLieOnNoPageOfAPdf() async throws {
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
+        var pages = CGRect.zero
+        func shown(_ clear: EdgeInsets) -> some View {
+            PolkaPieceFrame(away: true, fills: true, clear: clear) { _ in
+                Color.clear.frame(height: PolkaSize.topbar)
+            } content: { _, _ in
+                Color.clear.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pages = $0 }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { _ in Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
+        }
+        let host = UIHostingController(rootView: shown(EdgeInsets()))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        await until { pages == window.bounds }
+        XCTAssertEqual(pages, window.bounds, "the whole screen")
+
+        for number in [PolkaPdfMeasure.sightNumber, 60] {
+            host.rootView = shown(PolkaPdfSightReading.clear(number: number))
+            let foot = window.bounds.maxY - PolkaSpace.sm - number
+            // The time and the battery are away meanwhile, and the safe area at the top with them.
+            var slider: CGFloat { window.safeAreaInsets.top + PolkaSize.exitSliderTop + PolkaSize.exitSlider.height }
+            await until { abs(pages.maxY - foot) < 1 && abs(pages.minY - slider) < 1 }
+            XCTAssertEqual(pages.minY, slider, accuracy: 1, "from the slider's foot")
+            XCTAssertEqual(pages.maxY, foot, accuracy: 1, "to the numbers")
+            XCTAssertEqual(pages.width, window.bounds.width, accuracy: 1)
+        }
     }
 
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.

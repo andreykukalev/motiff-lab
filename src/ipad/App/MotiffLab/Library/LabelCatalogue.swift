@@ -3,7 +3,8 @@ import Foundation
 
 /// The labels of приёмы across the library (brief 4.11.10, 4.11.11, 6.8.2 item 10; decision record 0044): gathered,
 /// as the tags are, from what each piece's file keeps (`PieceSummary.labels`) in the library's order; a piece whose
-/// labels changed on its screen counts as it stands there (`keep`) until its file is written and read again (`saved`).
+/// labels changed on its screen counts as it stands there (`keep`) until its file is written and read again (`saved`);
+/// and from the words kept beside the pieces (`LabelWordsRecord`), by which a label no place carries is still offered.
 /// music-core works the catalogue out each time (`library.labels` and its calls); nothing is stored here but the last
 /// answer the screens draw from, read again as the library's pieces change. The app never proposes a label and counts
 /// nothing but a label's places.
@@ -14,10 +15,13 @@ final class LabelCatalogue: ObservableObject {
     /// The pieces whose labels changed on the screen, as they stand there, until their files are read again.
     private(set) var edited: [URL: [PlaceLabelEntry]] = [:]
     let library: LibraryModel
+    /// The file of the labels' words, of the environment's folder now.
+    let words: @MainActor () -> LabelWordsRecord
     private var watching: AnyCancellable?
 
-    init(library: LibraryModel) {
+    init(library: LibraryModel, words: @escaping @MainActor () -> LabelWordsRecord = LabelWordsRecord.ofThisLibrary) {
         self.library = library
+        self.words = words
         // The library's pieces are set after this is told: read on the next turn of the main actor.
         watching = library.$entries.sink { [weak self] _ in Task { await self?.refresh() } }
     }
@@ -43,11 +47,14 @@ final class LabelCatalogue: ObservableObject {
         library.entries.first { Self.key($0.url) == project }?.url
     }
 
-    /// The piece on the screen has these labels now; the list is read again. Changes `edited` and `listed`.
-    func keep(_ file: URL, labels: [PlaceLabelEntry]) async {
-        guard edited[file] != labels else { return }
+    /// The piece on the screen has these labels now, and had `previous`: the words of all of them are kept, so one taken off
+    /// its last place stays offered, and the list is read again. Changes the words' file, `edited` and `listed`.
+    func keep(_ file: URL, labels: [PlaceLabelEntry], previous: [PlaceLabelEntry]) async {
+        let changed = edited[file] != labels
+        // At once, before anything is waited for: the piece may be saved and read again meanwhile (`saved`).
         edited[file] = labels
-        await refresh()
+        await words().keep(labels + previous)
+        if changed { await refresh() }
     }
 
     /// The piece's file was written and the library has read it again: it counts as its file keeps it.
@@ -73,7 +80,7 @@ final class LabelCatalogue: ObservableObject {
     }
 
     /// The label a name names, as it is spelled (two names are one label when they differ only by letter case or by ё
-    /// and е, music-core's rule); nil when no place carries such a label.
+    /// and е, music-core's rule); nil when there is no such label.
     func spelled(_ name: String) async -> String? {
         await listing(name, .pieces)?.name
     }
@@ -104,7 +111,9 @@ final class LabelCatalogue: ObservableObject {
     }
 
     private func ask<Value: Decodable & Sendable>(_ call: PieceCore.NoPiece, _ fields: [String: Any]) async -> Value? {
-        let request = facadeRequest(fields.merging(["pieces": pieces.map(\.fields)]) { $1 })
+        var sent = fields.merging(["pieces": pieces.map(\.fields)]) { $1 }
+        if let kept = words().text { sent["words"] = kept }
+        let request = facadeRequest(sent)
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(call, request) }
         return FacadeAnswer.decode(Value.self, answer, of: call.rawValue)
     }

@@ -150,7 +150,8 @@ struct PolkaLibraryCardFrame<Content: View, Side: View>: View {
             Button(action: open) {
                 HStack(spacing: PolkaMeasure.cardInset) {
                     if let chosen { PolkaLibraryCheck(on: chosen) }
-                    content()
+                    // As high as its words are: offered less, a stack cuts the second line of the first of them.
+                    content().fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, PolkaMeasure.cardInset)
                 .padding(.leading, PolkaSpace.lg)

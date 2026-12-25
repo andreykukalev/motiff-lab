@@ -10,9 +10,10 @@ namespace MotiffLab.MusicCore.Facade;
 /// <summary>
 /// The labels of приёмы (brief 4.11.10, 4.11.11, 6.8.2 item 10; decision record 0044): on an open piece, whose project keeps
 /// them and only the musician changes them (<see cref="OnPiece"/>); and on piece 0, the labels of one project file (project.labels) and the library's catalogue, gathered from what the app read of every piece
-/// (library.labels and the calls under it). Nothing is kept beside the pieces: the app sends "pieces", [{"project",
-/// "labels": [{onset, end, name, at}] as each project's summary answers them}], in the library's order, and the answers
-/// name a piece by its "project". The app reads and writes the files.
+/// (library.labels and the calls under it): the app sends "pieces", [{"project",
+/// "labels": [{onset, end, name, at}] as each project's summary answers them}], in the library's order, and "words", the
+/// text of the file of the labels' words (<see cref="LabelWords"/>, docs/labels-file.md; left out while there is none), and
+/// the answers name a piece by its "project". The app reads and writes the files.
 /// </summary>
 internal static class LabelsRequest
 {
@@ -78,7 +79,7 @@ internal static class LabelsRequest
     }
 
     /// <summary>
-    /// {"pieces"} → {"labels": [{"name", "places": how many}], the one on most places first, and "recent": the names by
+    /// {"pieces"} → {"labels": [{"name", "places": how many}], the one on most places first, those on none last, and "recent": the names by
     /// when each was put on a place last, the latest first}. Only the places are counted (rule 17).
     /// </summary>
     private static string Catalogue(Request fields)
@@ -118,7 +119,7 @@ internal static class LabelsRequest
 
     /// <summary>
     /// {"pieces", "label", "order": "pieces" (the default: the pieces in the order sent, then by bars) or "date" (when the
-    /// label was put, the latest first)} → {"name": the label as it is spelled, or null when no place carries it,
+    /// label was put, the latest first)} → {"name": the label as it is spelled, or null when there is none,
     /// "places": [{"project", "onset", "end", "at"}]}.
     /// </summary>
     private static string Places(Request fields)
@@ -208,6 +209,10 @@ internal static class LabelsRequest
         });
     }
 
+    /// <summary>A time a request names, ISO 8601; null when it is none.</summary>
+    internal static DateTimeOffset? TimeOf(string at) =>
+        DateTimeOffset.TryParse(at, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTimeOffset time) ? time : null;
+
     /// <summary>
     /// <paramref name="labels"/> after the one edit <paramref name="request"/> names: "rename" {"from", "to"} (the label
     /// under another name on every place; onto a name the piece has, the two are one), "delete" (a name: off every place),
@@ -274,7 +279,7 @@ internal static class LabelsRequest
         long onset = label.Long("onset") ?? -1;
         long labelEnd = label.Long("end") ?? -1;
         return onset >= 0 && labelEnd > onset && PlaceLabels.Clean(label.Text("name")) is { } name && label.Text("at") is { } at
-                && DateTimeOffset.TryParse(at, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out DateTimeOffset time)
+                && TimeOf(at) is { } time
             ? new PlaceLabel(TickSpan.FromBounds(new Tick(onset), new Tick(labelEnd)), name, time)
             : throw FacadeException.BadRequest("A label is {onset, end, name, at}.");
     }));
@@ -299,7 +304,7 @@ internal static class LabelsRequest
             pieces.Add(new LabelledPiece(piece.Required("project"), StateOf(piece.Elements("labels"))));
         }
 
-        return LabelCatalogue.Of(pieces);
+        return LabelCatalogue.Of(pieces, LabelWordsRequest.Told(fields));
     }
 
     private static void Place(Utf8JsonWriter json, LabelledPlace place)

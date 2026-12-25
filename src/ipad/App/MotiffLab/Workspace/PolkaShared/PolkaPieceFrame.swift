@@ -36,6 +36,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// While the panels are away the content takes the whole screen, under the system's bars too, and every touch is its
     /// own: a PDF's pages.
     let fills: Bool
+    /// What it leaves free of the whole screen then, at the top under the system's bar and at the foot: what stands there lies
+    /// on none of it (sight-reading's slider and numbers).
+    let clear: EdgeInsets
     let bringBack: () -> Void
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
@@ -53,7 +56,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @Environment(\.accessibilityReduceMotion) private var still
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
-         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, bringBack: @escaping () -> Void = {},
+         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
+         bringBack: @escaping () -> Void = {},
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content,
@@ -69,6 +73,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.hasStrip = hasStrip
         self.away = away
         self.fills = fills
+        self.clear = clear
         self.bringBack = bringBack
         self.turned = turned
         self.header = header
@@ -101,11 +106,11 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     private func ground(_ end: VerticalEdge) -> Color { onPage(end) ? PolkaColor.page : PolkaColor.paper }
 
-    /// How far the content goes past its place on every side to take the whole screen.
+    /// How far the content goes past its place on every side to take the whole screen, but what it leaves `clear`.
     private func beyond(_ safe: EdgeInsets) -> EdgeInsets {
         guard filled else { return EdgeInsets() }
-        return EdgeInsets(top: -(PolkaSize.topbar + safe.top), leading: -safe.leading,
-                          bottom: -(shelfHeight + (hasStrip ? PolkaSize.stripRest : 0) + safe.bottom), trailing: -safe.trailing)
+        return EdgeInsets(top: (clear.top > 0 ? clear.top : -safe.top) - PolkaSize.topbar, leading: -safe.leading,
+                          bottom: clear.bottom - (shelfHeight + (hasStrip ? PolkaSize.stripRest : 0) + safe.bottom), trailing: -safe.trailing)
     }
 
     /// The top bar, the content with the panel, the strip and the shelf.

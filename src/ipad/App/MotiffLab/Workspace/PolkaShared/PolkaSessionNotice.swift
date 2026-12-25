@@ -56,6 +56,8 @@ struct PolkaSessionNotice: Equatable {
     /// It answers nothing the musician did, so with the panels away it is not laid over the notes but waits for them (kit
     /// rules, «Сообщения (BP-08)»; `PolkaTold.panels`).
     var waits = false
+    /// It is of the piece's labels: while «Метка приёма» is open it stands in that window (PolkaPieceLabelPicker).
+    var ofLabels = false
     var id = UUID()
 
     /// What VoiceOver is told as it is shown.
@@ -169,6 +171,11 @@ final class PolkaTold: ObservableObject {
     func close() {
         notice = nil
         if waiting != nil { Task { showWaiting() } }
+    }
+
+    /// The notice that offers `offer` taken away, if it still shows.
+    func close(offering offer: PolkaSessionNotice.Offer) {
+        if notice?.offer == offer { close() }
     }
 
     /// The (i) of the notice `id` opened (`read`) or closed: it stays while its explanation is read.

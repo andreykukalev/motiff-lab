@@ -20,6 +20,9 @@ struct PolkaWholeEngraving: Equatable, Sendable {
     /// The room over a line's notes for a phrase's name and bracket, and under the last line's, in points.
     static let over = 34.0
     static let under = 10.0
+    /// The room before a line for what Verovio writes before the staves, the piano's brace and half of the first bar's
+    /// number, to three figures; in the page's units, as `pageWidth`, so it goes with the scale.
+    static let before = 32
     /// A line more or less changes how many bars a line holds too, so the height goes slower than the scale's square.
     static let growth = 0.6
 
@@ -28,7 +31,7 @@ struct PolkaWholeEngraving: Equatable, Sendable {
         // `spacingSystem` is in Verovio's own units, nine to the page's one, at most 48.
         return """
         {"font": "Leland", "scale": \(scale), "pageWidth": \(Int((width * unit).rounded())), "pageHeight": 60000, "adjustPageHeight": true,
-         "pageMarginLeft": 0, "pageMarginRight": 0, "pageMarginTop": \(Int((over * unit).rounded())), "pageMarginBottom": \(Int((under * unit).rounded())),
+         "pageMarginLeft": \(before), "pageMarginRight": 0, "pageMarginTop": \(Int((over * unit).rounded())), "pageMarginBottom": \(Int((under * unit).rounded())),
          "spacingSystem": \(min(48, Int((over * unit / 9).rounded()))), "breaks": "auto", "header": "none", "footer": "none", "svgViewBox": true,
          "expandNever": true}
         """

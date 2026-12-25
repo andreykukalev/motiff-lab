@@ -8,6 +8,7 @@ import { pictureHeight } from "../page-shape.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
 import { besideView, showPlace, showView, turningPages, zoomed } from "./page-turning.js";
+import { goThere, goTo } from "./page-top.js";
 import { drawn } from "./page-pictures.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
@@ -71,18 +72,23 @@ export function showPage({ page, instant = false }: Parameters<PageCommands["sho
  * gone to never lies beside the room or under the next page's top half.
  */
 export function reveal({ start }: Parameters<PageCommands["reveal"]>[0]): boolean {
-    const bar = state.geometry?.barAt(start);
-    if (bar === undefined) {
+    if (state.geometry?.barAt(start) === undefined) {
         return false;
     }
-    if (showPlace(bar.page, bar.top, bar.bottom)) {
-        return true;
+    goThere(() => showBar(start));
+    return true;
+}
+
+/** The bar that holds `start`, where the pages are laid out now, brought into view. */
+function showBar(start: number): void {
+    const bar = state.geometry?.barAt(start);
+    if (bar === undefined || showPlace(bar.page, bar.top, bar.bottom)) {
+        return;
     }
     const room = window.innerHeight;
     if (!placeSeen(bar, lineAround(bar, bar.page), { top: window.scrollY, room, reading: READING_LINE_PX })) {
-        window.scrollTo({ top: topFor(bar, room, bar.page, room / 3), behavior: "smooth" });
+        goTo(topFor(bar, room, bar.page, room / 3));
     }
-    return true;
 }
 
 /**

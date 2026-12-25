@@ -189,6 +189,7 @@ struct PolkaPieceScreen: View {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
+                    .modifier(PolkaSightPages(session: session, on: sight))
                     .overlay { overNotes(sight: sight, covered: covered) }
                     .overlay {
                         if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
@@ -206,7 +207,7 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             panels(layout)
         } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, phrases: openPhrases) {
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, labelling: labelPicker != nil, phrases: openPhrases) {
                 panel = nil
                 beside.showWhole(in: session)
             }

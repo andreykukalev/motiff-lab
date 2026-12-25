@@ -1,6 +1,6 @@
 // Only whole systems at the foot of the notes while the panels are away (kit rules, «Скрыть панели», «Только целые строки»;
-// canvas BP-11; Swift's `onlyWholeLines`): clean paper over the one the foot cuts (the rule: ../cut-line.ts), in «Лентой» and on
-// a page taller than the room. The notes are not laid out again and do not move. The paper is there while the notes stand:
+// canvas BP-11; Swift's `onlyWholeLines`) and in sight-reading (page-concert.ts, E-sight-5): clean paper over the one the
+// foot cuts (the rule: ../cut-line.ts), in «Лентой» and on a page taller than the room. The notes are not laid out again and do not move. The paper is there while the notes stand:
 // it goes as they scroll or are zoomed and comes once they rest. A touch of it is a touch of the empty paper, and nothing
 // under it is taken (OWN_TARGETS).
 import type { PageCommands } from "../page-contract.js";
@@ -15,7 +15,7 @@ import { zoomed } from "./page-turning.js";
 import { lineBox, lineSlack } from "./page-whole-line.js";
 
 /** The panels are away: no system is cut. */
-let only = false;
+let away = false;
 /**
  * The papers, one to a column of pages. One that is not needed is hidden and stays in the document: a finger that began on
  * it is told of there to its end, by which the turn of a page and the notes' rest are known (page-turning.ts `fingers`).
@@ -28,8 +28,13 @@ let resting = 0;
 
 /** Swift says whether the panels are away (`on`). */
 export function onlyWholeLines({ on }: Parameters<PageCommands["onlyWholeLines"]>[0]): void {
-    only = on;
+    away = on;
     coverCut();
+}
+
+/** Whether the view's foot cuts no system now. */
+function only(): boolean {
+    return away || document.body.hasAttribute("data-concert");
 }
 
 /** A column of the pages in view, from side to side of its share of the view, with the system the foot cuts in it and where the view a turn back begins. */
@@ -86,17 +91,17 @@ function withSigns(geometry: ScoreGeometry, at: number, pageTop: number, signs: 
  */
 export function stepWithin(by: number): number {
     const room = roomInView();
-    if (!only) {
+    if (!only()) {
         return room;
     }
     const steps = columns().map(({ cut, back }) => (by < 0 ? window.scrollY - back : (cut?.next ?? Infinity) - window.scrollY));
     return Math.min(room, ...steps);
 }
 
-/** Lays the paper over the systems the foot cuts now, in place of what was laid; none while the panels are there or the notes are zoomed. */
+/** Lays the paper over the systems the foot cuts now, in place of what was laid; none while nothing asks for it (`only`) or the notes are zoomed. */
 export function coverCut(): void {
     uncover();
-    if (!only || zoomed()) {
+    if (!only() || zoomed()) {
         return;
     }
     columns().forEach(({ left, right, cut }, index) => {
@@ -139,7 +144,7 @@ function coverSoon(): void {
 /** Listens to the scroll and the pinch: the paper goes, and comes back once the notes rest. */
 export function listenCutLine(): void {
     const moved = (): void => {
-        if (only) {
+        if (only()) {
             uncover();
             coverSoon();
         }

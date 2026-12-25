@@ -20,6 +20,7 @@ import { turnedByHand } from "./page-following.js";
 import { clearFoot, heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
+import { goTo } from "./page-top.js";
 import { reachOf, viewTaller } from "./page-view-reach.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
@@ -250,7 +251,7 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
     const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
     const target = Math.min(Math.max(0, restingTop(place, line, view)), lowestTop());
     if (!placeSeen(place, line, view, share) && Math.abs(target - window.scrollY) > 1) {
-        window.scrollTo({ top: target, behavior: "smooth" });
+        goTo(target);
     }
     return true;
 }

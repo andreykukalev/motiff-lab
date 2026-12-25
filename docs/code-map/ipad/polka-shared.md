@@ -34,7 +34,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
   `PolkaAwayFoot`), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
   room (BP-02); a content
-  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
+  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaStatusBar.swift`: `polkaStatusBarOnPage`, the time and the battery dark while the frame's screen is the white page in
   the dark theme (E-page-white-2), by a clear window over the app's that takes no touch (`PolkaStatusBarWindow`), there
   only meanwhile. Test: `PolkaPageTests`.
@@ -74,7 +74,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   place engraved as it comes, across the width it has).
 - `PolkaWholeEngraving.swift`: the whole piece engraved small on one page (B-07): `engrave` in `MusicCore.run`, `fitting`
   (pure: the scale that shows every line in the room, at most three layouts, else the usual one, to be scrolled), `options`
-  with the room over a line for a phrase's name.
+  with the room over a line for a phrase's name and before it for the brace and a bar's number.
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
   the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key)
   once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the

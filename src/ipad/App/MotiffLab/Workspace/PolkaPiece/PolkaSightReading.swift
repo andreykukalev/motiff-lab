@@ -52,7 +52,7 @@ struct PolkaSightReading<Number: View>: View {
     }
 }
 
-/// Sight-reading over the notes.
+/// Sight-reading over the notes, whose page in view is said under them (`PolkaSightPages`).
 struct PolkaNotesSightReading: View {
     let session: PolkaPieceSession
     @ObservedObject var score: ScoreController
@@ -64,18 +64,51 @@ struct PolkaNotesSightReading: View {
 
     var body: some View {
         PolkaSightReading(text: session.text, spoken: session.sightReadingPages, turn: { session.turn($0) }, leave: session.endSightReading) {
-            Text(session.sightReadingPages)
-                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                .padding(PolkaSpace.md)
+            EmptyView()
         }
     }
 }
 
-/// Sight-reading over a PDF's pages (canvas PD-14), which take the whole screen: the slider where it is over the notes, the
-/// numbers of the pages in view on a plate as white as the page, in the dark theme too.
+/// The page in view said on the paper under the notes while they are read at sight (`on`; canvas D-01, E-sight-5): the
+/// notes end above the words, at any text size, so the words never lie on them.
+struct PolkaSightPages: ViewModifier {
+    let session: PolkaPieceSession
+    let on: Bool
+    @ObservedObject private var score: ScoreController
+
+    init(session: PolkaPieceSession, on: Bool) {
+        self.session = session
+        self.on = on
+        score = session.score
+    }
+
+    func body(content: Content) -> some View {
+        VStack(spacing: 0) {
+            content
+            if on {
+                Text(session.sightReadingPages)
+                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    .padding(.bottom, PolkaSpace.sm)
+                    .polkaOnPage()
+                    .accessibilityHidden(true)
+            }
+        }
+    }
+}
+
+/// Sight-reading of a PDF's pages (canvas PD-14), which take the screen between the slider, where it is over the notes, and the
+/// numbers of the pages in view: neither covers a note, however near its edges a page is printed (`clear`; E-sight-6). The
+/// numbers are on a plate as white as the page, in the dark theme too.
 struct PolkaPdfSightReading: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
+    /// The numbers' height as laid out, for the room the pages leave them.
+    @Binding var numberHeight: CGFloat
+
+    /// What the pages leave to the slider, under the safe area, and to numbers `number` high.
+    static func clear(number: CGFloat) -> EdgeInsets {
+        EdgeInsets(top: PolkaSize.exitSliderTop + PolkaSize.exitSlider.height, leading: 0, bottom: number + PolkaSpace.sm, trailing: 0)
+    }
 
     var body: some View {
         // The kit's way from the top is counted under the safe area, which has no height while the status bar is hidden:
@@ -90,6 +123,7 @@ struct PolkaPdfSightReading: View {
                     .frame(minHeight: PolkaPdfMeasure.sightNumber)
                     .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
                     .environment(\.colorScheme, .light)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { numberHeight = $0 }
                     .padding(.bottom, PolkaSpace.sm)
             }
             .ignoresSafeArea()

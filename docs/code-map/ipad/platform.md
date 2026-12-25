@@ -80,7 +80,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `LibraryFile.swift`: one of the library's own files beside the project files, read as text, changed by a music-core call
   and written only over the text that call was given (`change`, tried again over a file written meanwhile), never over
   one that cannot be read. `ObservationsRecord.swift` (`Observations.json`, docs/observations-file.md: read, add, edit,
-  delete, restore; `OwnObservation`) and the playlists' record below use it.
+  delete, restore; `OwnObservation`), `LabelWordsRecord.swift` (`Labels.json`, docs/labels-file.md: the labels' words, `keep`,
+  `edit`, `undo`) and the playlists' record below use it.
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить
