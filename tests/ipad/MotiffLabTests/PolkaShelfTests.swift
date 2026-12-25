@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// What the light shelf says and offers (kit rules, «Полка „Место в центре“», 23.12; Andrei's design of 23.12): what
-/// stands at the left of the first arrow, «+1 перед местом» while it sounds and «Метка» while it is silent; the three
+/// stands at the left of the first arrow, «+1 перед местом» while it is on and «Метка» while the place has a label; the three
 /// hands in their order; a dimmed arrow's name says why; the arrows of a recording go to the saved segments; the place's
 /// handles show only while the place's panel is open; the recording's time mark is a «Закладка»; a place from the pickup
 /// is «с затакта по такт N». Where everything stands is PolkaShelfLayoutTests'.
@@ -49,22 +49,32 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertFalse(PolkaPieceShelf.leadBarShown(on: true, placeStart: 1, beats: beats), "no bar before the place: nothing sounds")
     }
 
-    /// Andrei, 23.12: «+1 перед местом» and «Метка» share one place at the left of the arrow; B-09: the hidden notes'
-    /// hints stand there.
-    func testThePlaceLeftOfTheArrowShowsOneThingAtATime() {
-        func item(placed: Bool = true, hidden: Bool = false, sounding: Bool = false, leadBar: Bool = false,
-                  open: Bool = false) -> PolkaPieceShelfSlot.Item? {
-            PolkaPieceShelfSlot.item(placed: placed, hidden: hidden, sounding: sounding, leadBar: leadBar, open: open)
+    /// Kit rules, «Полка»; issue #1293: at the left of the arrow «+1 перед местом» stands while it is on and the label's sign
+    /// while the place has a label, silent and sounding alike; B-09: the hidden notes' hints stand there alone.
+    func testLeftOfTheArrowStandsOnlyWhatIsOn() {
+        func items(placed: Bool = true, hidden: Bool = false, leadBar: Bool = false, labelled: Bool = false) -> [PolkaPieceShelfSlot.Item] {
+            PolkaPieceShelfSlot.items(placed: placed, hidden: hidden, leadBar: leadBar, labelled: labelled)
         }
-        XCTAssertEqual(item(), .label, "silent")
-        XCTAssertEqual(item(leadBar: true), .label, "silent, «+1» on")
-        XCTAssertEqual(item(sounding: true, leadBar: true), .leadBar)
-        XCTAssertNil(item(sounding: true), "sounding with no «+1»: empty")
-        XCTAssertEqual(item(sounding: true, leadBar: true, open: true), .label, "«Метка приёма» open keeps what it hangs from")
-        XCTAssertEqual(item(hidden: true, sounding: true, leadBar: true), .hints)
-        for sounding in [true, false] {
-            XCTAssertNil(item(placed: false, sounding: sounding, leadBar: true), "no place, nothing of a place")
+        XCTAssertEqual(items(), [], "no label yet: it is put from the place's panel")
+        XCTAssertEqual(items(labelled: true), [.label])
+        XCTAssertEqual(items(leadBar: true), [.leadBar])
+        XCTAssertEqual(items(leadBar: true, labelled: true), [.leadBar, .label])
+        XCTAssertEqual(items(hidden: true, leadBar: true, labelled: true), [.hints])
+        XCTAssertEqual(items(placed: false, leadBar: true, labelled: true), [], "no place, nothing of a place")
+    }
+
+    func testTwoSignsNarrowToATouchTargetAndThenGiveWayToTheBarHeard() {
+        let both: [PolkaPieceShelfSlot.Item] = [.leadBar, .label]
+        func fitting(_ items: [PolkaPieceShelfSlot.Item], _ room: CGFloat, open: Bool = false) -> [PolkaPieceShelfSlot.Item: CGFloat] {
+            let shown = PolkaPieceShelfSlot.fitting(items, in: room, open: open)
+            return Dictionary(uniqueKeysWithValues: shown.items.map { ($0, shown.width) })
         }
+        XCTAssertEqual(fitting(both, 128), [.leadBar: 64, .label: 64])
+        XCTAssertEqual(fitting(both, 119), [.leadBar: 44, .label: 44])
+        XCTAssertEqual(fitting(both, 64), [.leadBar: 64])
+        XCTAssertEqual(fitting(both, 64, open: true), [.label: 64], "what «Метка приёма» hangs from stays")
+        XCTAssertEqual(fitting([.label], 64), [.label: 64])
+        XCTAssertEqual(fitting([], 64), [:])
     }
 
     /// Issue #1200: the left hand, both, the right, as they lie on the keyboard.

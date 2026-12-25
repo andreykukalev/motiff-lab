@@ -71,6 +71,21 @@ final class PolkaShelfLayoutTests: XCTestCase {
         }
     }
 
+    /// Issue #1293: two signs take the room free at the slot's left, on every iPad with one row or two, and nothing else moves.
+    func testTheSignsLeftOfTheArrowTakeOnlyFreeRoom() {
+        for (width, room) in [(1_366, 128), (1_194, 119), (1_133, 88), (834, 128), (744, 128)] as [(CGFloat, CGFloat)] {
+            var wide = sizes()
+            wide.slotMost = 2 * reach
+            let plan = PolkaShelfLayout.plan(width: width, sizes: wide)
+            XCTAssertEqual(plan[.slot].width, room, accuracy: 1, "\(width)")
+            XCTAssertEqual(plan[.slot].maxX, notes(width)[.slot].maxX, "\(width)")
+            for group in [PolkaShelfLayout.Group.left, .middle, .right, .edge] {
+                XCTAssertEqual(plan[group], notes(width)[group], "\(width) \(group)")
+                XCTAssertFalse(plan[group].intersects(plan[.slot]), "\(width) \(group)")
+            }
+        }
+    }
+
     /// 152 high: portrait, half the screen, and in landscape the 10.2- and the 9.7-inch iPad (Andrei, 23.12: «две строки,
     /// кнопки не меньше»); over the place and the side, under them the sound and the tempo.
     func testInPortraitInHalfTheScreenAndOnTheSmallerIPadsItIsTwoRows() {

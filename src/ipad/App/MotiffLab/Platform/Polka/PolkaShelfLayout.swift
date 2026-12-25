@@ -4,7 +4,7 @@ import SwiftUI
 /// (`color.shelf`, the paper «ночью» in the dark theme) under a hairline, always at the bottom, with no words under its
 /// icons; the same groups on the notes and on a recording. On the left the sound, the repeat and the hands or the
 /// segment's edges (`left`); in the middle the place between its arrows (`middle`), and at its left one place for what is
-/// shown now and then (`slot`, as wide empty as full; none on a recording); then the metronome and the tempo (`right`),
+/// shown now and then (`slot`, as wide empty as full, and wider only into the room left free beside it; none on a recording); then the metronome and the tempo (`right`),
 /// and at the side the screen's own (`edge`). Where they stand is PolkaShelfLayout's.
 struct PolkaShelfRows<Left: View, Slot: View, Middle: View, Right: View, Edge: View>: View {
     /// The empty place of the metronome before the tempo, on a recording (PolkaShelfLayout.hole).
@@ -59,6 +59,8 @@ struct PolkaShelfLayout: Layout {
     struct Sizes {
         var left: CGSize
         var slot = CGSize.zero
+        /// How wide the slot would be with all the room: it takes of it what is free beside it in its row.
+        var slotMost: CGFloat = 0
         var middle: (CGFloat?) -> CGSize
         /// How much of the middle's width with all the room is its longer form.
         var longer: CGFloat = 0
@@ -101,7 +103,7 @@ struct PolkaShelfLayout: Layout {
         func size(_ group: Group, _ width: CGFloat?) -> CGSize {
             subviews[group.rawValue].sizeThatFits(ProposedViewSize(width: width, height: nil))
         }
-        let sizes = Sizes(left: size(.left, nil), slot: size(.slot, nil), middle: { size(.middle, $0) },
+        let sizes = Sizes(left: size(.left, nil), slot: size(.slot, nil), slotMost: size(.slot, .infinity).width, middle: { size(.middle, $0) },
                           longer: subviews[Group.middle.rawValue][PolkaShelfLongerKey.self], right: { size(.right, $0) },
                           edge: size(.edge, nil))
         return Self.plan(width: width, sizes: sizes, hole: hole)
@@ -145,7 +147,7 @@ struct PolkaShelfLayout: Layout {
         let kept = spare >= hole ? hole : 0
         // Beside the empty place the tempo stands as far as on the notes, up to the edge (R-01); else between the two.
         let tempo = end + min(kept > 0 ? spare - kept : spare / 2, PolkaMeasure.shelfBeside) + kept
-        return Plan(rows: [Row(sizes: [(.left, PolkaSpace.xl, sizes.left), (.slot, place - beside(sizes.slot), sizes.slot),
+        return Plan(rows: [Row(sizes: [(.left, PolkaSpace.xl, sizes.left), slot(before: place, from: PolkaSpace.xl + sizes.left.width, sizes),
                                        (.middle, place, middle), (.right, tempo, right), (.edge, edge, sizes.edge)])],
                     width: width, least: PolkaSize.shelf)
     }
@@ -178,7 +180,7 @@ struct PolkaShelfLayout: Layout {
         let roomy = width - sizes.left.width - right.width >= 2 * PolkaSpace.xxl + PolkaSize.reach
         // Alone under the middle, the tempo stands under its middle (PD-10).
         let side = sizes.left.width == 0 ? (width - right.width) / 2 : roomy ? PolkaSpace.xxl : gap
-        return Plan(rows: [Row(sizes: [(.slot, place - beside(sizes.slot), sizes.slot), (.middle, place, middle), (.edge, edge, sizes.edge)]),
+        return Plan(rows: [Row(sizes: [slot(before: place, from: gap, sizes), (.middle, place, middle), (.edge, edge, sizes.edge)]),
                            Row(sizes: [(.left, side, sizes.left), (.right, width - side - right.width, right)])],
                     width: width)
     }
@@ -216,6 +218,13 @@ struct PolkaShelfLayout: Layout {
             defer { x += size.width + step }
             return (group, x, size)
         })
+    }
+
+    /// The slot beside the middle's start (`place`), as wide as it would be, from `least` on, and never less than its own.
+    private static func slot(before place: CGFloat, from least: CGFloat, _ sizes: Sizes) -> (Group, CGFloat, CGSize) {
+        guard sizes.slot.width > 0 else { return (.slot, place, sizes.slot) }
+        let width = max(sizes.slot.width, min(sizes.slotMost, place - gap - least))
+        return (.slot, place - gap - width, CGSize(width: width, height: sizes.slot.height))
     }
 
     /// The room a group takes beside its neighbour, its gap with it; none for an empty one.

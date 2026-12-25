@@ -161,12 +161,12 @@ final class PolkaPhrasesUITests: XCTestCase {
                 probe.span("sel") == WorkedPiece.second && (probe.span("sounds")?.lowerBound ?? .max) < WorkedPiece.second.lowerBound
             }
             walk.shot("place-2-bar-before")
-            // Silent, «Метка» stands left of the arrow; sounding, «+1 перед местом» (Andrei, 23.12).
-            XCTAssertFalse(walk.element(id: "ml-lead-bar-chip").exists)
+            // On, its sign stands left of the arrow, silent and sounding alike (issue #1293).
+            try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf in silence")
             try walk.press(walk.button("Слушать место"), "the sound with the bar before the place")
             try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf while it sounds")
             try piece.pause()
-            try walk.see("the sign gone in silence") { !walk.element(id: "ml-lead-bar-chip").exists }
+            XCTAssertTrue(walk.element(id: "ml-lead-bar-chip").exists, "the sign stays in silence")
             try walk.press(walk.element(id: "ml-place"), "the place's block again")
             try walk.see("the place's panel gone") { !walk.element(id: "ml-place-panel").exists }
             try walk.press(walk.button("Снять место"), "«Снять место»")
