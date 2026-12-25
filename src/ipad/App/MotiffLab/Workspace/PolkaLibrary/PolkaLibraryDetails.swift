@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with a line under it when the lines of its paper could not be read (`PolkaLibraryLinesUnread`), with «Вернуть из файла» while it is not what the file
+/// «Сведения о пьесе» (brief 4.1.7; canvas B-61): the piece's title, with a line under it when the lines of its
+/// paper could not be read (`PolkaLibraryLinesUnread`), with «Вернуть из файла» while it is not what the file
 /// says and what the file says under it; its composer, with the library's composers that hold what is typed; what
 /// music-core read of its music, the key, metre and tempo of its card, only said (Andrei's answer 7 of 21.12); its tags as
 /// chips, each taken off by its cross, a new one typed with the library's tags that hold it (how many pieces each has) and

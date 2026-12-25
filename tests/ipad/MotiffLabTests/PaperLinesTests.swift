@@ -94,6 +94,21 @@ final class PaperLinesTests: FacadeFixturesCase {
         XCTAssertEqual(lines.answer?.source, .toRead, "nothing was learnt of the PDF, so it can be asked again")
     }
 
+    /// The piece left while its PDF is read: nothing is written into its file, which the library may change by then.
+    func testAPieceLeftMeanwhileIsNotWritten() async throws {
+        let piece = try await opened(EarlierReading.file())
+        defer { MusicCore.close(piece: piece.id) }
+        let edits = PieceEdits.shared.count(of: piece.id)
+        XCTAssertTrue(lines.ask(.source))
+        let reading = Task { await lines.paperIsRead(on: piece.id) }
+        await Task.yield()
+        lines.leave()
+        let read = await reading.value
+        XCTAssertNil(read)
+        XCTAssertEqual(PieceEdits.shared.count(of: piece.id), edits)
+        XCTAssertEqual(lines.chosen, .now)
+    }
+
     /// A PDF of other music than the notes: the piece stays as it was, the choice is pale and the piece's details say why.
     func testAPdfWhoseLinesDoNotFitIsTold() async throws {
         let piece = try await opened(EarlierReading.file(pdf: "promenade-a4.pdf"))

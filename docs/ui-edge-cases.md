@@ -2130,8 +2130,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   view's top whole; a page's first line with the page's own top, and a line near a page's end as high as the page's
   lowest screen has it; back on the same lines the view stands exactly as before · a reader app's reflow keeps the
   reading place · #1348 · `tests/pages/new-lines.mjs`
-- `E-lines-16` · «Как в PDF» chosen for a piece an earlier version read, and another choice made while its PDF is read again · the
-  last choice stands, and the reading stops with nothing kept of it · the list shows the choice at once · #1349 · `PaperLinesTests`
+- `E-lines-16` · «Как в PDF» chosen for a piece an earlier version read, and another choice made, or the piece left, while its PDF is
+  read again · the last choice stands, and the reading stops with nothing kept of it · the list shows the choice at once · #1349 · `PaperLinesTests`
 - `E-lines-17` · The PDF of such a piece is not on this iPad, or music-core does not answer · «Строки PDF не прочитались» is said
   over the notes, which stay as they were, and it can be chosen again: nothing was learnt of the paper · #1349
 - `E-lines-18` · Notes an earlier version read from a scan or photos · «Как на снимке» is not in the list: the iPad reads no picture

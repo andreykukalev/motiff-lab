@@ -51,6 +51,11 @@ final class PieceLinesModel: ObservableObject {
         piece = nil
     }
 
+    /// The piece's screen goes: its PDF is read no further, so nothing is written into a file the library may change by then.
+    func leave() {
+        asked = nil
+    }
+
     /// Reads the piece's lines, then measures its notes for the numbers; asked as «Ещё» opens, so both are of the notes as
     /// they are now. Nothing for a piece only shown over another, which has no choice of its own.
     func read(_ piece: OpenPiece) async {
