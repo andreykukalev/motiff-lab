@@ -3,7 +3,7 @@ import SwiftUI
 /// The notes' shelf (kit rules, «Полка „Место в центре“», 23.12; Andrei's design of 23.12; canvas PS-01…PS-08, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
 /// repeat and the three hands (PolkaPieceHands); in the middle the place between its arrows (PolkaPieceShelfMiddle), and
-/// at its left one place for «+1 перед местом», «Метка» or the hidden notes' hints (PolkaPieceShelfSlot); then the
+/// at its left the signs of «+1 перед местом» and of the place's labels, or the hidden notes' hints (PolkaPieceShelfSlot); then the
 /// metronome and the speed (PolkaSpeedControl: its number opens the speed's popover); at the side «Инструменты» and
 /// «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
@@ -28,15 +28,13 @@ struct PolkaPieceShelf: View {
     let askTempo: (PolkaTempoDialog.Asked) -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
     let name: (PhrasePlace) -> Void
-    /// Whether «Метка приёма» is open, and «Найти или написать свою метку», which the screen's dialog takes.
-    @Binding var labelPicker: Bool
-    let writeLabel: () -> Void
+    /// What «Метка приёма» hangs from; nil while it is closed.
+    @Binding var labelPicker: PolkaLabelPickerSource?
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<Bool>,
-         panel: Binding<PolkaPieceScreen.Panel?>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void,
-         writeLabel: @escaping () -> Void) {
+    init(session: PolkaPieceSession, landscape: Bool, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
+         panel: Binding<PolkaPieceScreen.Panel?>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
@@ -49,7 +47,6 @@ struct PolkaPieceShelf: View {
         take = session.tools.takes.run
         self.askTempo = askTempo
         self.name = name
-        self.writeLabel = writeLabel
     }
 
     private var text: UIText { session.text }
@@ -61,14 +58,13 @@ struct PolkaPieceShelf: View {
             PolkaPieceHands(session: session, chords: session.tools.chords)
         } slot: {
             if pages == nil {
-                PolkaPieceShelfSlot(session: session, hiding: session.tools.hiding, sounding: sounding, leadBar: leadBarShown,
-                                    placed: selection.selection != nil, labelPicker: $labelPicker, writeLabel: writeLabel) { placePanel = true }
+                PolkaPieceShelfSlot(session: session, leadBar: leadBarShown, labelPicker: $labelPicker) { placePanel = true }
             }
         } middle: {
             if let pages {
                 PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf)
             } else {
-                PolkaPieceShelfMiddle(session: session, landscape: landscape, placePanel: $placePanel, name: name)
+                PolkaPieceShelfMiddle(session: session, landscape: landscape, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
             }
         } right: {
             PolkaPieceMetronomeButton(text: text)
@@ -80,7 +76,7 @@ struct PolkaPieceShelf: View {
         .onChange(of: selection.selection == nil) { _, none in
             guard none else { return }
             placePanel = false
-            labelPicker = false
+            labelPicker = nil
         }
     }
 

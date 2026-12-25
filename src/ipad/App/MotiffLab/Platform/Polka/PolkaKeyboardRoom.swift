@@ -5,6 +5,15 @@ extension View {
     /// under the keyboard (PolkaPieceFrame), so the foot alone rises over it and the panel's content scrolls in what is
     /// left.
     func polkaAboveKeyboard() -> some View { modifier(PolkaKeyboardRoom()) }
+
+    /// Tells the top edge of the keyboard at the window's foot as it comes, goes or changes, nil while none is there, in the
+    /// keyboard's own time.
+    func onPolkaKeyboard(_ moved: @escaping (CGFloat?) -> Void) -> some View {
+        onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
+            let seconds = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? 0
+            withAnimation(.easeOut(duration: seconds)) { moved(PolkaKeyboardRoom.top(of: note)) }
+        }
+    }
 }
 
 /// The room left under a view for the keyboard over it. Only a keyboard that lies at the screen's foot, as wide as the
@@ -19,10 +28,7 @@ struct PolkaKeyboardRoom: ViewModifier {
         content
             .padding(.bottom, Self.room(bottom: bottom, keyboard: top))
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bottom = $0 }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillChangeFrameNotification)) { note in
-                let seconds = note.userInfo?[UIResponder.keyboardAnimationDurationUserInfoKey] as? TimeInterval ?? 0
-                withAnimation(.easeOut(duration: seconds)) { top = Self.top(of: note) }
-            }
+            .onPolkaKeyboard { top = $0 }
     }
 
     static func room(bottom: CGFloat, keyboard top: CGFloat?) -> CGFloat {
@@ -34,7 +40,7 @@ struct PolkaKeyboardRoom: ViewModifier {
         frame.minX <= 0 && frame.maxX >= size.width && frame.maxY >= size.height && frame.minY < size.height ? frame.minY : nil
     }
 
-    private static func top(of note: Notification) -> CGFloat? {
+    fileprivate static func top(of note: Notification) -> CGFloat? {
         guard let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
               let window = UIApplication.shared.connectedScenes.lazy.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first
         else { return nil }

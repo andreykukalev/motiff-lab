@@ -2949,10 +2949,10 @@ Format: id · the case · what the app does · source · tests.
   offered between the arrows, so the numbers beside it are its neighbours (PS-01), else from the cursor; with a place from
   the place's start; it goes by the phrases' parts only while a part is the place · Andrei's answer 2 of 21.12, PS-01 ·
   `PolkaPlaceAtCursorTests.testTheArrowsCountFromThePhraseOfferedAndFromThePlace`
-- `E-pupitr-5` · «+1 перед местом» and «Метка» share the one place left of the arrow · while it sounds «+1» if it sounds a
-  bar (not with a place at the piece's start, nor with no place), silent «Метка»; «Метка приёма» open keeps «Метка» there
-  though the sound starts, since the popover hangs from it · Andrei's answer of 23.12 ·
-  `PolkaShelfTests.testThePlaceLeftOfTheArrowShowsOneThingAtATime`, `testTheLeadBarIsOnTheShelfOnlyWhileItSoundsABar`
+- `E-pupitr-5` · What stands left of the first arrow · «+1 перед местом» while it is on and has a bar to sound (not with a
+  place at the piece's start, nor with no place), and the label's sign while the place has a label, side by side, silent
+  and sounding alike; neither, and it is empty · kit rules, «Полка»; Andrei, 25.12, issue #1293 (before: one at a time) ·
+  `PolkaShelfTests.testLeftOfTheArrowStandsOnlyWhatIsOn`, `testTheLeadBarIsOnTheShelfOnlyWhileItSoundsABar`
 - `E-pupitr-6` · One hand sounds and no place is chosen · the three hands stand on the shelf as always, the one that
   sounds framed · the hands are the piece's, not the place's; issue #1200 · `PolkaShelfUITests`
 - `E-pupitr-7` · The place taken off while its panel is open · the panel closes with it · «Снять место» is the way back
@@ -2984,14 +2984,14 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
 - `E-shelf136-4` · The place's notes are hidden · «Показать ноты» stands in the place of «Инструменты» and «Спросить», as
   wide as the two in any language and text size (two lines in a large text, which grows no further than the button holds),
-  and «Подсказки» in «Метка»'s, also while the place sounds; so nothing moves · B-09, O-04 · none (layout, device check)
+  and «Подсказки» left of the first arrow, alone, also while the place sounds; so nothing moves · B-09, O-04 · none (layout, device check)
 - `E-shelf136-5` · The notes are open after a try · «Спрятать снова» is an icon in the top bar, before the pencil, one
-  action (brief 4.9.4), and a row of «Инструменты»; the shelf is as always, «Метка» in its place, so a place just tried
-  can be labelled · no board draws this state (a question for the owner) · none (device check)
-- `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign while «Метка» is not on the shelf (the notes hidden, or
-  the place sounding) · hidden, the dialog with the field opens instead of the popover; sounding, «Метка» comes back for
-  the popover (E-pupitr-5); «Метка» leaving the shelf closes its popover, which never opens later by itself · every
-  gesture answers at once · none (device check)
+  action (brief 4.9.4), and a row of «Инструменты»; the shelf is as always, so a place just tried can be
+  labelled from its panel · no board draws this state (a question for the owner) · none (device check)
+- `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign, or «Метка приёма» in the place's panel, while the notes are
+  hidden · «Метка приёма» opens over the place in the shelf's middle, so it needs no sign on the shelf; opened from the
+  sign it goes with it as the notes are hidden, and never opens later by itself · every gesture answers at once · none
+  (device check)
 - `E-shelf136-6` · What was in «Инструменты» for hidden notes, now out of reach while they are hidden · which hand is
   hidden and «Ритм места, звуком» stand in «Подсказки», over the hints and first among them; the sound's row is on and
   off, not a hint «взята» · brief 4.9.1, 4.4.12; B-09 · none (layout)
@@ -3043,6 +3043,11 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   only, and the row is as high as its words, never cut where the panel is low; what the panel holds grows to the end · as
   the shelf (E-row-2): larger, they would leave the content no room in a panel of half the screen · CLAUDE.md (Dynamic
   Type), issue #1255 · `PolkaNarrowRowsTests.testTheHeadersWordsStopGrowingAtTheFirstAccessibilitySize`
+- `E-shelf26-13` · «+1 перед местом» is on and the place has a label where the shelf has no room for two whole signs · on an
+  11″ iPad in landscape the two stand 44 wide each; narrower (an iPad mini in landscape, 1112, a third of the screen) «+1» alone, as it is what is
+  heard, and the labels are in the place's panel. Where both fit each has its own place, the label at the arrow, empty
+  while it is not there, so nothing on the shelf moves · kit rules, «Полка», «цели не уменьшаются» · `PolkaShelfTests.testEachSignLeftOfTheArrowKeepsItsPlace`,
+  `PolkaShelfLayoutTests.testTheSignsLeftOfTheArrowTakeOnlyFreeRoom`
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)
 
@@ -3239,14 +3244,18 @@ Format: id · the case · what the app does · source · tests.
 - `E-label-3` · Sight-reading, a view only shown (a version, a draft) · no label signs; they come back with the
   working notes. The layer «фразы» off does not hide them: a label is not a phrase · as the phrases' signs · read in
   the code (`score.css`, `LabelSignsModel.draw`)
-- `E-label-4` · «Найти или написать свою метку» is touched in the popover · the popover closes and a dialog with the
-  field opens: the keyboard would cover a field in a popover over the shelf · E-speed-5 · read in the code
-  (`PolkaPieceScreen.writeLabel`)
+- `E-label-4` · «Найти или написать свою метку» is typed in, in the popover over the shelf · the popover rises over the
+  keyboard and scrolls inside where that leaves it little room, its tip hidden while it is away from its control; a label
+  put, the keyboard goes and it is back over the shelf · canvas T-01, the field stands in it ·
+  `PolkaAssistantTests.testAPopoverOverTheShelfRisesOverTheKeyboard`, `PolkaLabelsUITests`
 - `E-label-5` · A name longer than 40 characters is typed, or one that differs from a label only by letter case or ё
   · the field stops at 40; the label there is found first and «Создать «…»» is not offered for it · brief 4.11.10
   (ё = е, any case), music-core's search · `PolkaLabelRulesTests.testANameIsCutAtTheLimit`, `LabelsFacadeTests` (core)
-- `E-label-6` · No place is chosen · the shelf has no «Метка»; an open «Метка приёма» closes as the place is taken
-  off · brief 4.11.10 · read in the code (`PolkaPieceShelf`)
+- `E-label-6` · No place is chosen, or the place has no label · the shelf has no «Метка»; the first label is put from the
+  row «Метка приёма» of the place's panel; an open «Метка приёма» closes as the place is taken off. Its last label taken
+  off in the window opened from the sign, the sign stays till the window closes. The window closed, the sign is not lit ·
+  kit rules, «Метки приёмов»; brief 4.11.10; Andrei, 25.12, issue #1293 · `PolkaShelfTests.testLeftOfTheArrowStandsOnlyWhatIsOn`,
+  `PolkaLabelsUITests`
 - `E-label-7` · A sign is touched · its place becomes the screen's place, as a phrase's number chooses its phrase,
   and the menu opens beside the sign, at its left where the right has no room, never cut by the notes' edge; a second
   touch of the sign, a touch beside it, another place or a turn of the page closes it · canvas T-02 ·
@@ -3948,7 +3957,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-5` · A finger held on the paper, moved 10 or more, or two fingers · nothing, as with the panels in view · kit
   gesture table; the hold is the page's 450 ms · `sheet-taps.test.mjs`, `selection-place-layer.test.mjs`
 - `E-paper-6` · A touch where a panel stood, the count's place among them · the panels are back, and the button that was
-  there does nothing · test 6 of 1.26 · `PolkaCleanPaper`
+  there does nothing · test 6 of 1.26 · `PolkaCleanPaper`, `PolkaPanelsAwayUITests.testTheCleanPaperBringsThePanelsBack`
 - `E-paper-7` · Something opens from the notes while the panels are away (a sign's «Ещё метка этому месту», «Крупно», a
   recording) · the panels come back with it: nothing is open unseen; what closes brings nothing back · self-decided ·
   `PolkaPanelsAwayTests`
@@ -3976,7 +3985,8 @@ Format: id · the case · what the app does · source · tests.
   Apple's cancel key, as in E-sight-3 · `testEscapeLeavesSightReadingBeforeItBringsThePanelsBack`
 - `E-paper-13` · The empty paper clicked with a mouse or a trackpad · as a touch: the panels go or come back, the chosen
   place stays; a drag from the paper still draws a place at once, and a click on the notes chooses as before (with
-  the pencil on, where a finger does not write, it puts the cursor) · brief 4.2.16, which names no pointer · `page-paper-tap.test.mjs`
+  the pencil on, where a finger does not write, it puts the cursor). Where WebKit tells the click as a finger's press, it is
+  one on the notes too · brief 4.2.16, which names no pointer · `page-paper-tap.test.mjs`, `sheet-taps.test.mjs`
 - `E-paper-14` · The paper over or under a page shorter than the notes' room (a third of the screen in landscape, half of it
   in portrait), or in the strip over a later page of the row · it is paper to the edges of the room: a touch hides the
   panels or brings them back · brief 4.2.16 («место … ниже последней системы») · `tests/pages/paper.mjs`

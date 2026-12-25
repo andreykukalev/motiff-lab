@@ -105,4 +105,11 @@ final class PolkaAssistantTests: XCTestCase {
         XCTAssertEqual(PolkaKeyboardRoom.room(bottom: 300, keyboard: 600), 0, "a panel above it keeps its place")
         XCTAssertEqual(PolkaKeyboardRoom.room(bottom: 300, keyboard: nil), 0)
     }
+
+    /// E-label-4: a popover over the shelf stands over the keyboard while its field is typed in, else by its tip.
+    func testAPopoverOverTheShelfRisesOverTheKeyboard() {
+        XCTAssertEqual(PolkaPopoverLayer.foot(700, keyboard: nil), 700)
+        XCTAssertEqual(PolkaPopoverLayer.foot(700, keyboard: 400), 400 - PolkaSpace.sm)
+        XCTAssertEqual(PolkaPopoverLayer.foot(300, keyboard: 400), 300, "above it already")
+    }
 }

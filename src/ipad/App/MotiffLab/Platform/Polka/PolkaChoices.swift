@@ -118,13 +118,16 @@ extension View {
 struct PolkaTitleAndDetail: View {
     let title: String
     let detail: String?
+    /// The detail is the musician's own words, a label's name, in their hand.
+    var byHand = false
     var enabled = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             Text(title).polkaText(PolkaType.label).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
             if let detail {
-                Text(detail).polkaText(PolkaType.caption).foregroundStyle(enabled ? PolkaColor.textMuted : PolkaColor.nodata)
+                Text(detail).polkaText(byHand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.caption)
+                    .foregroundStyle(!enabled ? PolkaColor.nodata : byHand ? PolkaColor.pencil : PolkaColor.textMuted)
             }
         }
         .multilineTextAlignment(.leading)
