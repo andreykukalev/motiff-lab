@@ -4256,3 +4256,15 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
 - `E-stylus-18` · The piece left, or the app, right after a stroke · the stroke is in the piece's file: it is kept before the file
   is written · self-decided · `ScoreStylusTests.testTheLastStrokeIsKeptBeforeThePiecesFileIsSettled`
+- `E-stylus-19` · A stroke's bars went to other lines and its shape reaches past the page's edge · it stays whole at the bar it was
+  begun in and is moved inside the page the shortest way, up to the middle of the paper between two pages; only as it is shown, so
+  the former lines have it exactly in its place again · Andrei, 2026-12-25 (#1354) · `mark-room.test.mjs`, `page-ink.test.mjs`
+- `E-stylus-20` · A stroke drawn from one page over onto the page beside or under it, or past the middle of the paper between them · it
+  stays where it was drawn until the pages are laid out again, and is then inside the page it was begun on · self-decided: the
+  saved stroke does not tell it from one whose bars parted · `page-ink.test.mjs`
+- `E-stylus-21` · The eraser over a stroke moved inside the page · it is met where it is seen; with «Частью» what is left stays
+  where it is seen and is kept against the bars there, so the former lines do not put these pieces back · self-decided ·
+  `page-ink.test.mjs`
+- `E-stylus-22` · A stroke on the clean foot of a short page, nearer to a bar of the page beside · it is kept against its own
+  page's nearest bar and stays on its page, unless the page has no bars at all; one kept before 1.28 against the page beside
+  goes to that page · self-decided · `mark-room.test.mjs`, `page-ink.test.mjs`
