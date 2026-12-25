@@ -256,6 +256,8 @@ export interface PageCommands {
     mode(chosen: { name: string | null | undefined }): void;
     playheads(model: PagePlayheads | null | undefined): void;
     writing(stroke: { on: boolean }): void;
+    /** The stylus lifted where it came down: a sign there is pressed as by a finger (page-stylus.ts); whether one was. */
+    pressSign(at: PagePoint): boolean;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */

@@ -115,7 +115,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `placePhrases`): hatched, a dashed edge, its words in a clear spot by it (`../lead-label.ts`, kept until the pages, the
   signs or the bar change); none in focus.
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
-- `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
+- `page-sounding.ts`: `playing` (notes sounding, following), `writing` (the stylus on the sheet: the page stands, and for the
+  kit's two seconds after), the hand-scroll listener.
+- `page-stylus.ts` (ST-01): `pressSign`, the sign under a stylus lifted where it came down. `page-palm.ts`: `listenPalm`, before
+  every other listener of the page, and `quietHand` (from `writing`): no touch of the hand is heard beside the stylus. Tests:
+  `tests/shared/page-stylus.test.mjs`, `page-palm.test.mjs`.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a
   drag of the cursor is none, wherever it lands (`grabs.swallowsClick`, E-pagecursor-9). By the kit's

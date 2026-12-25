@@ -4,7 +4,7 @@ import XCTest
 
 /// PenModel (S6, ADR 0031 section 3) against a fake score: a stroke is anchored on the page and kept through music-core as
 /// one step of the Pen's history, Undo and Redo take it back and do it again, a press of the eraser is sent as it moves and
-/// saved as one step when it lifts, and the Pen turned on or off goes to the score. What ScoreController did before the
+/// saved as one step when it lifts, and the stylus writing or not goes to the score. What ScoreController did before the
 /// move, call for call. Since finding 31 (v0.10) the colour bars colour through the score and the eraser takes the colour;
 /// since v1.4 (i-5) each is a step of the same history, which Undo sends back reversed and Redo as it was.
 @MainActor
@@ -401,7 +401,7 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(score.changes[2].draws, true, "drawn once again")
     }
 
-    func testThePenTurnedOnOrOffGoesToTheScore() {
+    func testTheStylusWritingOrNotGoesToTheScore() {
         let (model, score) = made()
         model.penOn = true
         model.penOn = false

@@ -229,5 +229,16 @@
   "source-icon": { "$type": "dimension", "$value": "15px", "$source": "canvas B-24: значок у подписи источника 15" },
   "conversation-row": { "$type": "dimension", "$value": "60px", "$source": "canvas B-132: строка разговора, не ниже 60" },
   "conversation-menu": { "$type": "dimension", "$value": "230px", "$source": "canvas B-132: меню разговора 230 шириной" },
-  "answer-table-names": { "$type": "dimension", "$value": "66px", "$source": "canvas B-24b: первый столбец сравнения 66" }
+  "answer-table-names": { "$type": "dimension", "$value": "66px", "$source": "canvas B-24b: первый столбец сравнения 66" },
+  "stylus-stroke": { "$type": "dimension", "$value": "4px", "$source": "behavior.md, 4.11.9: сдвиг стилуса больше 4 это штрих, меньше точка или нажатие знака" },
+  "stylus-sign": { "$type": "dimension", "$value": "24px", "$source": "behavior.md, 4.11.9: стилус нажимает номер фразы, знак заметки, закладку в 24×24 вокруг самого знака" },
+  "stylus-palm": { "$type": "duration", "$value": "500ms", "$source": "behavior.md, 4.11.9; canvas ST-01: рука не в счёт, пока стилус на экране и 0,5 с после, и за 0,5 с до него" },
+  "stylus-page-waits": { "$type": "duration", "$value": "2000ms", "$source": "behavior.md, 4.11.9; canvas ST-01: лист стоит, пока стилус на экране и ещё 2 с, потом догоняет курсор" },
+  "stylus-back": { "$type": "dimension", "$value": "32px", "$source": "kit rules, «Стилус без панелей»: «назад» на поле, круг 32, цель 44" },
+  "stylus-back-icon": { "$type": "dimension", "$value": "18px", "$source": "kit rules, «Стилус без панелей»: значок «назад» 18" },
+  "stylus-back-edge": { "$type": "dimension", "$value": "18px", "$source": "kit rules, «Стилус без панелей»: центр «назад» в 18 от края экрана" },
+  "stylus-back-height": { "$type": "number", "$value": 0.6, "$source": "kit rules, «Стилус без панелей»: «назад» на 0,6 высоты экрана" },
+  "stylus-back-step": { "$type": "dimension", "$value": "48px", "$source": "kit rules, «Стилус без панелей»: «вперёд» на 48 выше «назад», знак ластика на 48 ниже" },
+  "stylus-back-stays": { "$type": "duration", "$value": "10000ms", "$source": "behavior.md, 4.11.9: «назад» уходит через 10 с после последнего штриха" },
+  "stylus-eraser-border": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Стилус без панелей»: рамка знака ластика 2 edge" }
 }

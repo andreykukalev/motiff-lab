@@ -5,9 +5,6 @@ import Foundation
 /// an ink is a setting of the tool, never a tool.
 enum ActiveTool: String, CaseIterable, Equatable {
     case pencil, marker, colour, eraser
-
-    /// The tools on a PDF's pages, which have no bars to colour.
-    static let onPages: [ActiveTool] = [.pencil, .marker, .eraser]
 }
 
 /// What a tool keeps while another one is chosen: its thickness (an index into PenSizes) and, for the pencil, its ink.

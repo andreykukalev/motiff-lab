@@ -315,6 +315,5 @@ struct PolkaPieceWebView: UIViewRepresentable {
         // while SwiftUI updates the view.
         let score = self.score, piece = self.piece
         DispatchQueue.main.async { [weak score] in score?.show(piece) }
-        score.watchStylus(in: view.window)
     }
 }

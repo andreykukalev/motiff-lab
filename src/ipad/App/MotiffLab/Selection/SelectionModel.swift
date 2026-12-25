@@ -144,12 +144,17 @@ final class SelectionModel: ObservableObject {
         kept(steps.redo())
     }
 
-    /// The step of a gesture cancelled after its hold took the selection away, gone from the history; nil for none.
-    func revert(_ gesture: String) -> SelectionHistory<SelectionSpan>.Step? {
-        kept(steps.revert(gesture))
+    /// The history as it was before a touch that was the palm's (PalmTouches): the steps since are gone, and the toast with
+    /// them; false when there are none. The owner selects the place before again.
+    func takeBack(to before: SelectionHistory<SelectionSpan>) -> Bool {
+        guard steps.done != before.done else { return false }
+        steps = before
+        toast = nil
+        if let historyKey { SelectionHistories.keep(steps, of: historyKey) }
+        return true
     }
 
-    /// The history after a step was taken back, done again or reverted: the toast goes, and the history is kept.
+    /// The history after a step was taken back or done again: the toast goes, and the history is kept.
     private func kept(_ step: SelectionHistory<SelectionSpan>.Step?) -> SelectionHistory<SelectionSpan>.Step? {
         guard let step else { return nil }
         toast = nil

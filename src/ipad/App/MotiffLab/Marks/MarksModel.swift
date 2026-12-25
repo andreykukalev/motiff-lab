@@ -12,8 +12,6 @@ protocol MarksScore: AnyObject {
     var pieceId: Int32? { get }
     /// Whether the pages are drawn, so marks can go on them.
     var shown: Bool { get }
-    /// Whether the bar's Pen is on: a bookmark gone to again does not lift into focus then.
-    var penOn: Bool { get }
     /// Whether the Check drawer is open: its flags show then even with extra information off (`CheckModel.drawerOpen`).
     var checkDrawerOpen: Bool { get }
     /// A passage selected through music-core, as a tap selects it.
@@ -200,7 +198,7 @@ final class MarksModel: ObservableObject {
     @discardableResult
     func goToBookmark(_ id: String) -> Bool {
         guard let score, let span = span(ofBookmark: id) else { return false }
-        if let shownBookmark, shownBookmark.id == id, shownBookmark.selection == selection.selection, !score.penOn {
+        if let shownBookmark, shownBookmark.id == id, shownBookmark.selection == selection.selection {
             score.enterFocus()
             return true
         }

@@ -5,133 +5,53 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The stylus follows the tool (#479 item 18), the stroke written looks as the stroke kept and the eraser cuts along its
-/// path (item 7), and the Pencil's double tap and squeeze open the pencil palette (item 8): the pure parts.
+/// Whose a touch is (kit «Полка», ST-01), the stroke written looks as the stroke kept and the eraser cuts along its path
+/// (#479 item 7), and what the iPad's setting for the Pencil's double tap and squeeze asks: the pure parts. Where the stylus
+/// writes: ScoreStylusTests.
 final class StylusTests: XCTestCase {
-    // MARK: - Who writes, selects and scrolls
+    // MARK: - Whose a touch is
 
-    func testWithAStylusTheStylusFollowsTheToolAndAFingerAlwaysScrolls() {
-        let pen = InputRules(stylus: true, tool: .pen)
-        XCTAssertTrue(pen.writes(.stylus))
-        XCTAssertFalse(pen.writes(.finger), "a finger never writes while the iPad is used with a stylus")
-        XCTAssertTrue(pen.scrolls(.finger))
-        XCTAssertFalse(pen.scrolls(.stylus))
-        XCTAssertEqual(pen.scrollFingers, 1)
-        XCTAssertFalse(pen.taps(.stylus), "where the stylus writes, its tap does not act")
-        XCTAssertTrue(pen.taps(.finger))
+    private let writes = InputRules(writers: [.stylus])
 
-        let select = InputRules(stylus: true, tool: .select)
-        XCTAssertFalse(select.writes(.stylus), "with Select the stylus selects and does not draw")
-        XCTAssertEqual(select.selectStart(.stylus), .now)
-        XCTAssertEqual(select.selectStart(.finger), .longPress)
-        XCTAssertTrue(select.scrolls(.finger))
-        XCTAssertFalse(select.scrolls(.stylus))
-
-        let navigate = InputRules(stylus: true, tool: .navigate)
-        XCTAssertTrue(navigate.scrolls(.stylus))
-        XCTAssertEqual(navigate.selectStart(.finger), .none, "in Navigate nothing selects (#543 2.4)")
-        XCTAssertEqual(navigate.selectStart(.stylus), .none)
-        XCTAssertEqual(navigate.scrollFingers, 1)
-        XCTAssertFalse(navigate.writes(.stylus), "with the Pen off the stylus does not write")
+    func testWhereTheStylusWritesItOnlyWritesAndTheFingerDoesAllTheRest() {
+        XCTAssertTrue(writes.inks(.stylus))
+        XCTAssertFalse(writes.taps(.stylus), "a tap of it is a dot")
+        XCTAssertFalse(writes.scrolls(.stylus), "nor does a stroke from right to left turn the page")
+        XCTAssertFalse(writes.choosesPlaces(.stylus))
+        XCTAssertFalse(writes.takesHandles(.stylus))
+        XCTAssertFalse(writes.writes(.finger))
+        XCTAssertTrue(writes.taps(.finger) && writes.scrolls(.finger) && writes.choosesPlaces(.finger) && writes.takesHandles(.finger))
+        XCTAssertEqual(writes.scrollFingers, 1)
+        let pen = writes.page["pen"] as? [String: Any]
+        XCTAssertEqual(pen?["select"] as? String, "none")
+        XCTAssertEqual(pen?["tap"] as? Bool, false)
+        XCTAssertEqual(pen?["handles"] as? Bool, false)
+        XCTAssertEqual((writes.page["touch"] as? [String: Any])?["select"] as? String, "touch")
     }
 
-    func testWithoutAStylusOneFingerTakesTheToolAndTwoScroll() {
-        let pen = InputRules(stylus: false, tool: .pen)
-        XCTAssertTrue(pen.writes(.finger))
-        XCTAssertEqual(pen.scrollFingers, 2)
-        XCTAssertEqual(pen.selectStart(.finger), .none)
-
-        let select = InputRules(stylus: false, tool: .select)
-        XCTAssertEqual(select.selectStart(.finger), .now)
-        XCTAssertEqual(select.scrollFingers, 2)
-
-        let navigate = InputRules(stylus: false, tool: .navigate)
-        XCTAssertEqual(navigate.scrollFingers, 1)
-        XCTAssertEqual(navigate.selectStart(.finger), .none)
-        XCTAssertTrue(navigate.holdsPlayhead(.finger), "without a stylus a finger's long press puts the playhead in Navigate")
-        XCTAssertFalse(navigate.writes(.finger))
-        XCTAssertFalse(pen.holdsPlayhead(.finger), "the finger that writes writes")
-        XCTAssertFalse(select.holdsPlayhead(.finger))
+    func testAStrokeAtAHandleOrTheCursorIsThePensAndAFingerThatWritesLeavesThemAlone() {
+        XCTAssertTrue(writes.inkTakes(.stylus, onHandle: true), "so no edge moves")
+        XCTAssertFalse(writes.inkTakes(.finger, onHandle: false), "a finger beside it never writes")
+        let finger = InputRules(writers: [.finger])
+        XCTAssertTrue(finger.inkTakes(.finger, onHandle: false))
+        XCTAssertFalse(finger.inkTakes(.finger, onHandle: true))
+        XCTAssertEqual(finger.scrollFingers, 2, "one writes, two scroll")
+        for pointer in InputRules.Pointer.allCases {
+            XCTAssertFalse(InputRules().inkTakes(pointer, onHandle: false), "nothing writes: \(pointer)")
+        }
     }
 
-    func testOnAPdfNothingIsSelectedAndSelectAndEditMoveThePages() {
-        let select = InputRules(stylus: true, tool: .select, surface: .pdf)
-        XCTAssertEqual(select.effectiveTool, .navigate)
-        XCTAssertTrue(select.scrolls(.stylus))
-        XCTAssertEqual(select.selectStart(.stylus), .none)
-        XCTAssertEqual(select.selectStart(.finger), .none)
-        XCTAssertEqual(InputRules(stylus: false, tool: .edit, surface: .pdf).scrollFingers, 1)
-        let pen = InputRules(stylus: true, tool: .pen, surface: .pdf)
-        XCTAssertTrue(pen.writes(.stylus), "the same rules hold on a PDF's pages")
-        XCTAssertFalse(pen.writes(.finger))
+    func testOnAPdfNothingIsChosen() {
+        let rules = InputRules(surface: .pdf)
+        XCTAssertFalse(rules.choosesPlaces(.stylus) || rules.choosesPlaces(.finger))
+        XCTAssertTrue(rules.scrolls(.stylus))
+        XCTAssertTrue(InputRules(writers: [.stylus], surface: .pdf).inks(.stylus), "the same rules hold on a PDF's pages")
     }
 
-    func testTheBarsChoiceIsTheToolAndThePageIsToldHowEachPointerSelects() {
-        XCTAssertEqual(InputRules.Tool(mode: .select, penOn: true), .pen, "the Pen on is the Pen in any mode")
-        XCTAssertEqual(InputRules.Tool(mode: .edit, penOn: false), .edit)
-        XCTAssertEqual(InputRules.Tool(mode: .navigate, penOn: false), .navigate)
-        let page = InputRules(stylus: true, tool: .select).page
-        let pen = page["pen"] as? [String: Any]
-        let touch = page["touch"] as? [String: Any]
-        XCTAssertEqual(pen?["select"] as? String, "now")
-        XCTAssertEqual(pen?["tap"] as? Bool, true)
-        XCTAssertEqual(touch?["select"] as? String, "longPress")
+    /// The cursor is a line taken by itself, so a finger anywhere down it, within the 44 pt target, drags it; a handle of the
+    /// place is reached round its centre.
+    func testAFingerReachesTheCursorAnywhereDownItAndAHandleRoundItsCentre() {
         XCTAssertEqual(InputRules.handleReach * 2, 44, "a handle's target is 44 points across")
-    }
-
-    /// v1.11 (E-shelf-5, Andrei's 0.7 answer 5 on the roll): the page lets the stylus in Select select on the black line
-    /// (lineTakesHead) only while the iPad is used with a stylus, so it is told so; without one the Pencil goes as a finger
-    /// and takes the line. The Pen's ink gesture never takes a touch in Select or Navigate, so the line's strip is the page's.
-    func testThePageIsToldTheStylusModeSoTheStylusInSelectSelectsOnTheBlackLine() {
-        XCTAssertEqual(InputRules(stylus: true, tool: .select).page["stylus"] as? Bool, true)
-        XCTAssertEqual(InputRules(stylus: false, tool: .select).page["stylus"] as? Bool, false)
-        XCTAssertEqual(InputRules(stylus: true, tool: .navigate).page["stylus"] as? Bool, true)
-        let line = HeadGrip(top: CGPoint(x: 100, y: 40), bottom: CGPoint(x: 100, y: 240))
-        let onLine = InputRules.reaches(grips: [line], CGPoint(x: 115, y: 140))
-        XCTAssertTrue(onLine, "15 pt beside the line, on its strip")
-        for tool in [InputRules.Tool.select, .navigate] {
-            for pointer in InputRules.Pointer.allCases {
-                XCTAssertFalse(InputRules(stylus: true, tool: tool).inkTakes(pointer, nearHandle: false, nearPlayhead: onLine), "\(tool) \(pointer)")
-            }
-        }
-        XCTAssertFalse(InputRules(stylus: true, tool: .pen).takesPlayheads(.stylus), "with the Pen the stylus writes over the line")
-        XCTAssertTrue(InputRules(stylus: true, tool: .pen).inkTakes(.stylus, nearHandle: false, nearPlayhead: onLine))
-    }
-
-    func testInThePenTheStylusWritesOverTheHandlesAndAFingerStillTakesThePlayheads() {
-        let pen = InputRules(stylus: true, tool: .pen)
-        XCTAssertFalse(pen.takesPlayheads(.stylus), "the Pencil writes over the playheads' handles in the Pen (#511 4.1)")
-        XCTAssertTrue(pen.takesPlayheads(.finger))
-        XCTAssertFalse(pen.takesHandles(.stylus))
-        XCTAssertFalse(pen.takesHandles(.finger), "a selection's handles move only in Select (#543 4.2)")
-        XCTAssertTrue(pen.inkTakes(.stylus, nearHandle: true), "a stroke at a handle is the pen's, so no edge moves")
-        XCTAssertTrue(pen.inkTakes(.stylus, nearHandle: false, nearPlayhead: true))
-        XCTAssertFalse(pen.inkTakes(.finger, nearHandle: true), "a finger never writes with a stylus")
-        let page = pen.page
-        XCTAssertEqual((page["pen"] as? [String: Any])?["handles"] as? Bool, false)
-        XCTAssertEqual((page["touch"] as? [String: Any])?["handles"] as? Bool, false)
-
-        let bare = InputRules(stylus: false, tool: .pen)
-        XCTAssertFalse(bare.inkTakes(.finger, nearHandle: false, nearPlayhead: true), "without a stylus the finger that writes still takes a playhead")
-        XCTAssertTrue(bare.inkTakes(.finger, nearHandle: false))
-        XCTAssertTrue(bare.inkTakes(.stylus, nearHandle: true))
-
-        // Out of the Pen nothing writes, the playheads move with every pointer, and the selection's handles only in Select.
-        for tool in [InputRules.Tool.select, .navigate] {
-            let rules = InputRules(stylus: true, tool: tool)
-            XCTAssertTrue(rules.takesPlayheads(.stylus))
-            XCTAssertTrue(rules.takesPlayheads(.finger))
-            XCTAssertEqual(rules.takesHandles(.stylus), tool != .navigate, "\(tool)")
-            XCTAssertEqual(rules.takesHandles(.finger), tool != .navigate, "\(tool)")
-            XCTAssertFalse(rules.inkTakes(.stylus, nearHandle: false))
-        }
-        XCTAssertEqual(InputRules(stylus: true, tool: .select).selectStart(.stylus), .now, "leaving the Pen restores Select")
-    }
-
-    /// v1.11 (E-shelf-5): the black playhead is a line taken by itself, so with the Pen on and no stylus a finger anywhere
-    /// down it, within the 44 pt target, drags it rather than writes; the knob and a selection's handles are reached round
-    /// their centre.
-    func testAFingerReachesTheBlackLineAnywhereDownItAndTheKnobRoundItsCentre() {
         let line = HeadGrip(top: CGPoint(x: 100, y: 40), bottom: CGPoint(x: 100, y: 240))
         XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 115, y: 200)), "near the line's foot, far from its middle")
         XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 78, y: 60)), "22 pt beside it, near the top")
@@ -139,68 +59,25 @@ final class StylusTests: XCTestCase {
         XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 100, y: 262)), "22 pt past its bottom")
         XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 100, y: 263)), "past the bottom's reach")
         XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 110, y: 17)), "past the top's reach, diagonally")
-
-        let knob = HeadGrip(top: CGPoint(x: 300, y: 30), bottom: CGPoint(x: 300, y: 30))
-        XCTAssertTrue(InputRules.reaches(grips: [knob], CGPoint(x: 315, y: 45)))
-        XCTAssertFalse(InputRules.reaches(grips: [knob], CGPoint(x: 300, y: 53)))
-        XCTAssertTrue(InputRules.reaches([CGPoint(x: 300, y: 30)], CGPoint(x: 315, y: 45)), "a selection's handle the same")
+        XCTAssertTrue(InputRules.reaches([CGPoint(x: 300, y: 30)], CGPoint(x: 315, y: 45)))
+        XCTAssertFalse(InputRules.reaches([CGPoint(x: 300, y: 30)], CGPoint(x: 300, y: 53)))
         XCTAssertFalse(InputRules.reaches(grips: [], CGPoint(x: 100, y: 100)))
-        let nearFoot = InputRules.reaches(grips: [line], CGPoint(x: 115, y: 200))
-        XCTAssertFalse(InputRules(stylus: false, tool: .pen).inkTakes(.finger, nearHandle: false, nearPlayhead: nearFoot), "the finger takes the line, the pen writes nothing")
     }
 
-    func testWithTheColourBarsThePointersThatTakeThePenColourThroughThePage() {
-        // Finding 31: the colour bars colour as Select selects, on the page; the pen's own gesture takes no stroke.
-        let stylus = InputRules(stylus: true, tool: .pen, colour: "forest")
-        XCTAssertTrue(stylus.colours(.stylus))
-        XCTAssertFalse(stylus.inks(.stylus), "no stroke is written")
-        XCTAssertFalse(stylus.colours(.finger), "a finger beside the Pencil scrolls")
-        XCTAssertTrue(stylus.scrolls(.finger))
-        XCTAssertFalse(stylus.taps(.stylus), "its tap colours and places no playhead")
-        XCTAssertFalse(stylus.inkTakes(.stylus, nearHandle: false))
-        let page = stylus.page
-        XCTAssertEqual(page["colour"] as? String, "forest")
-        XCTAssertEqual((page["pen"] as? [String: Any])?["colour"] as? Bool, true)
-        XCTAssertEqual((page["touch"] as? [String: Any])?["colour"] as? Bool, false)
-
-        let finger = InputRules(stylus: false, tool: .pen, colour: "amber")
-        XCTAssertTrue(finger.colours(.finger), "no stylus needed: one finger colours")
-        XCTAssertEqual(finger.scrollFingers, 2, "and two scroll")
-        XCTAssertFalse(finger.inks(.finger))
-
-        XCTAssertFalse(InputRules(stylus: true, tool: .select, colour: "amber").colours(.stylus), "only with the Pen on")
-        XCTAssertFalse(InputRules(stylus: true, tool: .pen, surface: .pdf, colour: "amber").colours(.stylus), "a PDF has no bars")
-        let pencil = InputRules(stylus: true, tool: .pen)
-        XCTAssertTrue(pencil.inks(.stylus), "the pencil writes as before")
-        XCTAssertNil(pencil.page["colour"])
-        XCTAssertEqual((pencil.page["pen"] as? [String: Any])?["colour"] as? Bool, false)
-    }
-
-    func testOnlyTheToolDecidesWhatALongPressMeans() {
-        // #543 2-4, the lead's decisions 1-3: in Navigate a long press of either pointer puts the black playhead and never
-        // selects; with the Pen the finger beside the stylus does the same; in Select it selects.
-        let navigate = InputRules(stylus: true, tool: .navigate)
-        for pointer in InputRules.Pointer.allCases {
-            XCTAssertEqual(navigate.selectStart(pointer), .none)
-            XCTAssertTrue(navigate.holdsPlayhead(pointer))
-            XCTAssertFalse(navigate.takesHandles(pointer), "no selection handle takes a press in Navigate")
-            XCTAssertTrue(navigate.takesPlayheads(pointer), "the playheads are playback: they move in Navigate")
-        }
-        let pen = InputRules(stylus: true, tool: .pen)
-        XCTAssertTrue(pen.holdsPlayhead(.finger))
-        XCTAssertFalse(pen.holdsPlayhead(.stylus), "the Pencil writes")
-        XCTAssertEqual(pen.selectStart(.finger), .none)
-        let select = InputRules(stylus: true, tool: .select)
-        XCTAssertFalse(select.holdsPlayhead(.stylus))
-        XCTAssertFalse(select.holdsPlayhead(.finger))
-        XCTAssertEqual(select.selectStart(.finger), .longPress, "Select keeps its rules")
-        XCTAssertTrue(select.takesHandles(.finger))
-        XCTAssertFalse(InputRules(stylus: true, tool: .navigate, surface: .pdf).holdsPlayhead(.stylus), "a PDF has no playhead")
-        let page = navigate.page
-        XCTAssertEqual((page["pen"] as? [String: Any])?["hold"] as? Bool, true)
-        XCTAssertEqual((page["touch"] as? [String: Any])?["select"] as? String, "none")
-        XCTAssertEqual((page["touch"] as? [String: Any])?["handles"] as? Bool, false)
-        XCTAssertEqual((select.page["pen"] as? [String: Any])?["hold"] as? Bool, false)
+    func testWithTheColourBarsThePointerThatWritesColoursThroughThePage() {
+        // Finding 31: the colour bars colour on the page; the pen's own gesture takes no stroke.
+        let bars = InputRules(writers: [.stylus], colour: "forest")
+        XCTAssertTrue(bars.colours(.stylus))
+        XCTAssertFalse(bars.inks(.stylus), "no stroke is written")
+        XCTAssertFalse(bars.colours(.finger))
+        XCTAssertFalse(bars.taps(.stylus), "its tap colours and moves no cursor")
+        XCTAssertFalse(bars.inkTakes(.stylus, onHandle: false))
+        XCTAssertEqual(bars.page["colour"] as? String, "forest")
+        XCTAssertEqual((bars.page["pen"] as? [String: Any])?["colour"] as? Bool, true)
+        XCTAssertEqual((bars.page["touch"] as? [String: Any])?["colour"] as? Bool, false)
+        XCTAssertFalse(InputRules(colour: "amber").colours(.stylus), "only where it writes")
+        XCTAssertFalse(InputRules(writers: [.stylus], surface: .pdf, colour: "amber").colours(.stylus), "a PDF has no bars")
+        XCTAssertNil(writes.page["colour"])
     }
 
     // MARK: - The stroke's outline
@@ -230,6 +107,15 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual(dot.width, 6, accuracy: 1e-6)
         XCTAssertEqual(dot.height, 6, accuracy: 1e-6)
         XCTAssertTrue(InkOutline.path([], radius: 3, followsPressure: false).isEmpty)
+    }
+
+    func testAStrokeStopsWhereItLeavesTheSheetAndAStillPressIsADot() {
+        let sheet = CGRect(x: 0, y: 0, width: 100, height: 100)
+        let line = [90, 96, 104, 98].map { InkSample(CGPoint(x: $0, y: 50)) }
+        XCTAssertEqual(InkSample.within(sheet, line).map(\.point.x), [90, 96], "nor does it go on when it comes back")
+        let trembling = [InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 13, y: 12)), InkSample(CGPoint(x: 9, y: 10))]
+        XCTAssertTrue(InkSample.isDot(trembling, within: 4))
+        XCTAssertFalse(InkSample.isDot(trembling + [InkSample(CGPoint(x: 10, y: 14.5)), InkSample(CGPoint(x: 10, y: 10))], within: 4), "a line, though it ends where it began")
     }
 
     // MARK: - The eraser
@@ -331,55 +217,21 @@ final class StylusTests: XCTestCase {
         }
     }
 
-    /// E-paper-29: no screen of 2.0 shows the pen or turns it off, so the double tap must not turn it on: a finger would
-    /// rub the marks out.
+    /// E-paper-29: the double tap's eraser and palette are on no screen yet, so it changes nothing.
     @MainActor
-    func testTheDoubleTapTurnsNoPenOnOverTheNotesNorAPdf() {
+    func testTheDoubleTapChangesNoTool() {
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }
-        let score = ScoreController(mode: .select, gestures: .kit)
+        let score = ScoreController(mode: .select)
         let pdf = PdfController()
         pdf.attach(to: PDFView(frame: CGRect(x: 0, y: 0, width: 600, height: 800)))
+        let tool = score.penModel.pen
         for action in [PencilGesture.Action.eraser, .previous, .palette] {
-            score.ink.pencil.perform(action, nil)
-            pdf.ink.pencil.perform(action, nil)
+            score.ink.pencil.perform(action)
+            pdf.ink.pencil.perform(action)
+            XCTAssertEqual(score.penModel.pen, tool, "\(action)")
             XCTAssertFalse(score.penModel.penOn || pdf.penOn, "\(action)")
-            XCTAssertFalse(score.ink.gesture.isEnabled || pdf.ink.gesture.isEnabled, "no finger and no stylus writes or rubs out: \(action)")
-            XCTAssertTrue(score.penModel.pencilPalette == nil && pdf.pencilPalette == nil, "\(action)")
+            XCTAssertFalse(score.ink.gesture.isEnabled || pdf.ink.gesture.isEnabled, "\(action)")
         }
-    }
-
-    @MainActor
-    func testTheGestureOpensThePaletteAndAToolChosenInItTurnsThePenOn() {
-        let pdf = PdfController()
-        let saved = PenMemory.saved()
-        defer { PenMemory.keep(saved) }
-        pdf.pen = PenState(active: .marker, previous: .eraser, pencil: ToolSettings(width: 0, ink: .carmine))
-        pdf.pencilGesture(.palette, at: CGPoint(x: 300, y: 400))
-        XCTAssertEqual(pdf.pencilPalette, PencilPaletteCall(at: CGPoint(x: 300, y: 400)))
-        pdf.pencilGesture(.palette, at: nil)
-        XCTAssertNil(pdf.pencilPalette, "a second double tap closes it")
-        pdf.pencilGesture(.palette, at: nil)
-        pdf.chooseFromPalette(.pencil)
-        XCTAssertEqual(pdf.tool, .pen(.carmine), "the pencil comes back in its own ink")
-        XCTAssertTrue(pdf.penOn, "a tool chosen there writes at once")
-        XCTAssertEqual(pdf.pencilPalette, PencilPaletteCall(at: nil), "the palette stays while the player chooses (#543 8)")
-        pdf.penOn = false
-        pdf.chooseFromPalette(width: 2)
-        XCTAssertEqual(pdf.pen.active, .pencil, "a thickness chosen there keeps the tool")
-        XCTAssertEqual(pdf.pen.pencil.width, 2)
-        XCTAssertTrue(pdf.penOn)
-        XCTAssertNotNil(pdf.pencilPalette, "a setting chosen there leaves it open")
-        pdf.chooseFromPalette(ink: .forest)
-        XCTAssertEqual(pdf.tool, .pen(.forest))
-        XCTAssertNotNil(pdf.pencilPalette, "an ink chosen there leaves it open")
-        pdf.pencilGesture(.palette, at: nil)
-        XCTAssertNil(pdf.pencilPalette, "the double tap still closes it; a touch outside does too (PaletteOutside)")
-        pdf.pencilGesture(.eraser, at: nil)
-        XCTAssertEqual(pdf.tool, .eraser)
-        pdf.pencilGesture(.eraser, at: nil)
-        XCTAssertEqual(pdf.tool, .pen(.forest), "the eraser again goes back to the tool before, in the ink chosen last")
-        pdf.pencilGesture(.previous, at: nil)
-        XCTAssertEqual(pdf.tool, .eraser, "«switch to previous» goes to the tool before")
     }
 }

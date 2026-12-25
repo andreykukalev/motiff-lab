@@ -435,6 +435,17 @@
   --polka-measure-conversation-row: 60px;
   --polka-measure-conversation-menu: 230px;
   --polka-measure-answer-table-names: 66px;
+  --polka-measure-stylus-stroke: 4px;
+  --polka-measure-stylus-sign: 24px;
+  --polka-measure-stylus-palm: 500ms;
+  --polka-measure-stylus-page-waits: 2000ms;
+  --polka-measure-stylus-back: 32px;
+  --polka-measure-stylus-back-icon: 18px;
+  --polka-measure-stylus-back-edge: 18px;
+  --polka-measure-stylus-back-height: 0.6;
+  --polka-measure-stylus-back-step: 48px;
+  --polka-measure-stylus-back-stays: 10000ms;
+  --polka-measure-stylus-eraser-border: 2px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

@@ -152,7 +152,7 @@ function tapOnChordName(target: Element | null): boolean {
  * A tap on a mark over the bars names it to Swift: a version's label, a margin note, a bookmark, a phrase's
  * number or a part's letter, which Swift selects, or the sign of a place's labels, whose menu Swift opens.
  */
-function tapOnMark(target: Element | null): boolean {
+export function tapOnMark(target: Element | null): boolean {
     const phrase = target?.closest<HTMLElement>(".phrase-mark");
     if (phrase) {
         const number = Number(phrase.dataset.phrase);

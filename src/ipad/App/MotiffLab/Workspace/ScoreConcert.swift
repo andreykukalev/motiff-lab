@@ -6,6 +6,7 @@ extension ScoreController {
     /// Tells the page concert mode on or off, now and after every render (`ScoreRender`).
     func showConcert(_ on: Bool) {
         concertWanted = on
+        stylus.look()
         guard shown else { return }
         Task { await sendConcertNow() }
     }
