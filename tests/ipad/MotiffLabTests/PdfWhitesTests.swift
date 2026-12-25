@@ -68,19 +68,19 @@ final class PdfWhitesTests: XCTestCase {
         window.isHidden = false
         view.showView(1)
         view.layoutIfNeeded()
-        try await until { view.scroll.map { $0.contentSize.width > 0 } == true && view.alpha == 1 }
+        await reached { view.scroll.map { $0.contentSize.width > 0 } == true && view.alpha == 1 }
         let alone = view.scaleFactor
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page), beside: true, white: 0.1)
         view.frame.size.width = 834 - PolkaSize.panelWidth
         view.layoutIfNeeded()
         let page = try XCTUnwrap(view.document?.page(at: 0))
         let shown = { view.convert(page.bounds(for: view.displayBox), from: page) }
-        try await until { shown().width > view.bounds.width }
+        await reached { shown().width > view.bounds.width }
         XCTAssertEqual(shown().width * 0.8, view.bounds.width - 2 * PdfWhites.gap, accuracy: 1)
-        try await until { abs(shown().midX - view.bounds.midX) < 1.5 }
+        await reached { abs(shown().midX - view.bounds.midX) < 1.5 }
         XCTAssertFalse(view.zoomed, "it is the size chosen: a swipe turns it")
         let scroll = try XCTUnwrap(view.scroll)
-        try await until { abs(scroll.contentInset.left + (scroll.contentSize.width - scroll.bounds.width) / 2) < 1 }
+        await reached { abs(scroll.contentInset.left + (scroll.contentSize.width - scroll.bounds.width) / 2) < 1 }
         XCTAssertLessThan(scroll.contentInset.left, 0, "a finger across takes it nowhere")
         let grown = view.scaleFactor
         view.scaleFactor = grown * 0.9
@@ -95,12 +95,12 @@ final class PdfWhitesTests: XCTestCase {
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page), beside: false, white: 0.1)
         view.frame = window.bounds
         view.layoutIfNeeded()
-        try await until { abs(view.scaleFactor - alone) < 0.01 }
-        try await until { scroll.contentInset.left == 0 }
+        await reached { abs(view.scaleFactor - alone) < 0.01 }
+        await reached { scroll.contentInset.left == 0 }
     }
 
-    private func until(line: UInt = #line, _ holds: () -> Bool) async throws {
-        for _ in 0..<500 where !holds() { try await Task.sleep(for: .milliseconds(20)) }
+    private func reached(line: UInt = #line, _ holds: @escaping () -> Bool) async {
+        await until(10, holds)
         XCTAssertTrue(holds(), line: line)
     }
 }
