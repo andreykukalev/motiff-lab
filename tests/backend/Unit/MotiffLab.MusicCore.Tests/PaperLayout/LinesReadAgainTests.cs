@@ -1,0 +1,102 @@
+using System.Text;
+
+using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
+
+namespace MotiffLab.MusicCore.Tests.PaperLayout;
+
+/// <summary>The lines of the paper put into notes read from it earlier (<see cref="LinesReadAgain"/>).</summary>
+public class LinesReadAgainTests
+{
+    /// <summary>Twelve bars of four quarters, each unlike the others.</summary>
+    private static readonly string[] s_bars = ["CDEF", "GABC", "EGEG", "FAFA", "DFDF", "BGDB", "CCEE", "AFDC", "GECG", "ABAG", "FEDC", "EEDD"];
+
+    /// <summary>The bars as notes read from paper: "|" before one begins a line, "‖" a page; a bar with fewer than four quarters is a measure of its own, not counted.</summary>
+    private static ImportedPiece Read(params string[] bars)
+    {
+        var xml = new StringBuilder("<score-partwise version=\"4.0\"><part-list><score-part id=\"P1\"><part-name>Piano</part-name></score-part></part-list><part id=\"P1\">");
+        for (int bar = 0; bar < bars.Length; bar++)
+        {
+            string notes = bars[bar].TrimStart('|', '‖');
+            xml.Append($"<measure number=\"{bar + 1}\">")
+                .Append(bars[bar][0] switch { '|' => "<print new-system=\"yes\"/>", '‖' => "<print new-system=\"yes\" new-page=\"yes\"/>", _ => "" })
+                .Append(bar == 0 ? "<attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>" : "");
+            foreach (char step in notes)
+            {
+                xml.Append($"<note><pitch><step>{step}</step><octave>5</octave></pitch><duration>1</duration><type>quarter</type></note>");
+            }
+
+            xml.Append("</measure>");
+        }
+
+        return PrintedScore.Piece(Encoding.UTF8.GetBytes(xml.Append("</part></score-partwise>").ToString()));
+    }
+
+    /// <summary>The paper: lines of three bars, the second page from the third line.</summary>
+    private static ImportedPiece Paper(IEnumerable<string>? bars = null) =>
+        Read([.. (bars ?? s_bars).Select(static (bar, index) => (index == 6 ? "‖" : index % 3 == 0 ? "|" : "") + bar)]);
+
+    private static PieceLayout Now { get; } = new() { Choice = LineChoice.Now };
+
+    /// <summary>The first bar of each line the paper gives the piece, a page's in brackets; "unread" when it gives none.</summary>
+    private static string Lines(ImportedPiece piece, ImportedPiece? paper)
+    {
+        PieceLayout layout = Now.ReadAgain(piece, paper);
+        Assert.Equal(LineChoice.Now, layout.Choice);
+        return layout.KeptFor(LineChoice.Source) is not { } source
+            ? layout.Unread ? "unread" : "nothing"
+            : string.Join(" ", source.Lines.In(piece.Meter, piece.End).Select(static start => start.Page ? $"[{start.Bar}]" : $"{start.Bar}"));
+    }
+
+    [Fact]
+    public void The_same_bars_stand_on_the_papers_lines_and_pages()
+    {
+        PieceLayout read = Now.ReadAgain(Read(s_bars), Paper());
+
+        Assert.Equal("[1] 4 [7] 10", Lines(Read(s_bars), Paper()));
+        Assert.Equal((LineSource.Pdf, false), (read.KeptFor(LineChoice.Source)!.From, read.Unread));
+    }
+
+    /// <summary>The first version counted a bar torn across two lines as two: its second half stays with the first, on the line where the bar began.</summary>
+    [Fact]
+    public void A_bar_the_piece_counts_as_two_is_on_the_line_where_it_begins()
+    {
+        ImportedPiece piece = Read([.. s_bars[..5], "BG", "DB", .. s_bars[6..]]);
+
+        Assert.Equal(13, piece.MusicXml!.Measures.Count);
+        Assert.Equal([0L, 3 * 1920, 6 * 1920, 9 * 1920], Now.ReadAgain(piece, Paper()).KeptFor(LineChoice.Source)!.Lines.Lines.Select(static at => at.Value));
+    }
+
+    [Fact]
+    public void A_bar_or_two_read_otherwise_keep_their_places()
+    {
+        string[] other = [.. s_bars];
+        (other[3], other[4], other[11]) = ("BBBB", "CGCG", "GGGG");
+
+        Assert.Equal("[1] 4 [7] 10", Lines(Read(other), Paper()));
+    }
+
+    /// <summary>A piece that is a part of its PDF's pages stands on its own lines there: the rest of the paper's are not its.</summary>
+    [Fact]
+    public void A_part_of_the_papers_music_takes_the_lines_it_is_on() =>
+        Assert.Equal("[1] 3 [6]", Lines(Read(s_bars[1..8]), Paper()));
+
+    /// <summary>The piece has a page the paper was not read of, or is another piece, or the paper told nothing: the piece is marked unread and nothing else of it changes.</summary>
+    [Fact]
+    public void What_does_not_fit_the_bars_is_unread()
+    {
+        ImportedPiece piece = Read(s_bars);
+        string[] another = [.. s_bars.Reverse().Select(static bar => string.Concat(bar.Reverse().Select(static step => (char)('A' + ((step - 'A' + 3) % 7)))))];
+
+        Assert.Equal("unread", Lines(piece, Paper([.. s_bars[..3], .. s_bars[6..]])));
+        Assert.Equal("unread", Lines(piece, Paper(s_bars[..8])));
+        Assert.Equal("unread", Lines(piece, Paper(another)));
+        Assert.Equal("unread", Lines(piece, Read(s_bars)));
+        Assert.Equal("unread", Lines(piece, null));
+        Assert.Equal(Now with { Unread = true }, Now.ReadAgain(piece, null));
+    }
+
+    [Fact]
+    public void Lines_told_after_all_take_the_mark_away() =>
+        Assert.False((Now with { Unread = true }).ReadAgain(Read(s_bars), Paper()).Unread);
+}

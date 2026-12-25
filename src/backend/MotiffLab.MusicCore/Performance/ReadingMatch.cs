@@ -83,6 +83,13 @@ internal sealed class ReadingMatch
         return (end > onset ? TickSpan.FromBounds(onset, end) : new TickSpan(onset, span.Duration), first && last);
     }
 
+    /// <summary>The bar of the later reading that stands in the place of an earlier one (<see cref="MatchedBars"/>), and whether the two hold the same music; null for a bar with no match.</summary>
+    public (Bar Later, bool SameMusic)? Matched(Bar earlier)
+    {
+        _bars ??= MatchedBars();
+        return _bars.TryGetValue(earlier.Number, out Bar later) ? (later, SameMusic(earlier, later)) : null;
+    }
+
     /// <summary>
     /// Where the music of a span of the earlier reading lies in the later: from the first of its bars that is there to the
     /// last, so a bar the later reading has not takes nothing there; null when it has none of them. A bar is there when its

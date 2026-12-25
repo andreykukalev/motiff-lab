@@ -62,6 +62,7 @@ internal sealed partial class OpenPiece
             new("largerNotes.set", static (piece, request) => piece.SetLargerNotes(request)),
             new("lines", static (piece, _) => Answer.Write(json => LinesRequest.Write(json, piece.Project, piece.Piece)), CallFlags.Showing | CallFlags.OpenFirst),
             new("lines.set", static (piece, request) => piece.Change(project => LinesRequest.Set(project, piece.Piece, request), json => LinesRequest.Write(json, piece.Project, piece.Piece))),
+            new("lines.read", static (piece, request) => piece.Change(project => LinesRequest.Read(project, piece.Piece, request), json => LinesRequest.Write(json, piece.Project, piece.Piece))),
             new("path", static (piece, request) => piece.PathPlaces(request), CallFlags.OpenFirst),
             new("path.step", static (piece, request) => piece.KeepPathStep(request)),
         ];

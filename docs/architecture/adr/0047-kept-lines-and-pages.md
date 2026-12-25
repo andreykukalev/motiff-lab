@@ -41,6 +41,13 @@ music is not. A place that falls inside a bar gives the bar to the line where it
 Notes an earlier build read stand as they stood: «Как сейчас» is a choice for them, and the app writes down the lines it
 shows on the first opening. They change to the paper's only when the musician chooses it.
 
+Then the piece's own PDF is read again on the iPad, for its lines alone (`lines.read`, `Projects.LinesReadAgain`): the
+notes of the new reading are matched to the piece's (`Performance.ReadingMatch`) and let go, and each bar of the piece
+stands on the line its music stands on. The bars need not be counted alike: half of a torn bar, once a bar of its own,
+stays on the line where the bar began, and a piece that is a part of its PDF takes the lines it is on. When a third of the
+bars are other music, or a stretch of bars has no line (a page not read, or put in from elsewhere), the lines do not fit:
+the notes stand as before and say so (`linesUnread`). Better no lines than wrong ones, as the lines, once written, stay.
+
 ### 5. The breaks go into the notation
 
 `notation` of the whole piece writes a line or page break (`<sb/>`, `<pb/>`) before the bar each begins with. Verovio

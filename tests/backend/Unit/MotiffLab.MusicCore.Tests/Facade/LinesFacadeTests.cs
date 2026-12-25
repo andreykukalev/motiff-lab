@@ -112,16 +112,23 @@ public partial class LinesFacadeTests
         Assert.Null(Saved(facade).Layout);
     }
 
+    private static byte[] Pdf(string name) => File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Vector", "Fixtures", name));
+
+    /// <summary>What the app sends of a PDF it read on the device: its pages joined, for document.read and lines.read.</summary>
+    private static string ReadHere(string name)
+    {
+        JsonArray pages = JsonNode.Parse(new MusicCoreFacade().Call(0, "scan.vector", JsonSerializer.Serialize(new { pdf = Convert.ToBase64String(Pdf(name)) })))!["pages"]!.AsArray();
+        string joined = Json(new MusicCoreFacade().Call(0, "scan.join", JsonSerializer.Serialize(new { pages = pages.Select(static page => (string)page!["musicxml"]!) }))).GetProperty("score").GetString()!;
+        return JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(joined)), engine = VectorReader.EngineAndVersion, pages = pages.Count, now = "2026-12-25T10:00:00Z" });
+    }
+
     /// <summary>A PDF read here stands on the paper's lines and pages, dense, from its first moment, and its lines are whole bars.</summary>
     [Fact]
     public void Notes_read_from_a_pdf_stand_on_its_lines()
     {
-        byte[] pdf = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Vector", "Fixtures", "fur-elise-a4.pdf"));
-        MusicCoreFacade facade = Opened(pdf, "fur-elise.pdf");
-        JsonArray pages = JsonNode.Parse(new MusicCoreFacade().Call(0, "scan.vector", JsonSerializer.Serialize(new { pdf = Convert.ToBase64String(pdf) })))!["pages"]!.AsArray();
-        string joined = Json(new MusicCoreFacade().Call(0, "scan.join", JsonSerializer.Serialize(new { pages = pages.Select(static page => (string)page!["musicxml"]!) }))).GetProperty("score").GetString()!;
+        MusicCoreFacade facade = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
 
-        Call(facade, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(joined)), engine = VectorReader.EngineAndVersion, pages = pages.Count, now = "2026-12-25T10:00:00Z" }));
+        Call(facade, "document.read", ReadHere("fur-elise-a4.pdf"));
         JsonElement lines = Call(Again(facade), "lines");
 
         Assert.Equal(("source", "dense", "ready", true), (lines.GetProperty("choice").GetString(), lines.GetProperty("spacing").GetString(), lines.GetProperty("source").GetString(), lines.GetProperty("settled").GetBoolean()));
@@ -136,6 +143,12 @@ public partial class LinesFacadeTests
     {
         MusicCoreFacade facade = Opened("%PDF-1.4\n%%EOF\n"u8.ToArray(), "printed.pdf");
         Call(facade, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(PrintedScore.Xml(8, [])), engine = VectorReader.EngineAndVersion, pages = 1, now = "2026-12-25T10:00:00Z" }));
+        return SavedBefore(facade);
+    }
+
+    /// <summary>The piece as version 1.27 saved it: with nothing of its lines.</summary>
+    private static byte[] SavedBefore(MusicCoreFacade facade)
+    {
         JsonObject file = JsonNode.Parse(SavedFile(facade))!.AsObject();
         file["version"] = 26;
         Assert.True(file["notes"]![0]!.AsObject().Remove("layout"));
@@ -160,5 +173,67 @@ public partial class LinesFacadeTests
 
         Assert.True(Call(again, "lines").GetProperty("now").GetBoolean());
         Assert.Equivalent(("now", new[] { 1, 2 }, new[] { 1 }, true), Shown(Call(again, "lines.set", """{"choice": "now"}""")));
+    }
+
+    /// <summary>
+    /// «Как в PDF» for a piece an earlier version read: only the lines are read again, on the bars the piece has. Its notes,
+    /// phrases, bookmarks and marks stay to the letter, and so does the choice, until the musician makes another; «Как сейчас» comes back.
+    /// </summary>
+    [Fact]
+    public void The_lines_of_a_piece_read_earlier_are_read_again_and_nothing_else_of_it_changes()
+    {
+        MusicCoreFacade facade = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
+        string read = ReadHere("fur-elise-a4.pdf");
+        Call(facade, "document.read", read);
+        // The paper's marks were not in the notes either.
+        string score = Encoding.UTF8.GetString(Json(read).GetProperty("musicXml").GetBytesFromBase64());
+        MusicCoreFacade old = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
+        Call(old, "document.read", JsonSerializer.Serialize(new { musicXml = Convert.ToBase64String(Encoding.UTF8.GetBytes(Print().Replace(score, ""))), engine = "vector 1", pages = 3, now = "2026-12-25T10:00:00Z" }));
+        old = Opened(SavedBefore(old), "p_lines" + ProjectFile.Extension);
+        Call(old, "phrases.edit", """{"start": 5760}""");
+        Call(old, "bookmark.add", """{"bars": {"first": 24, "last": 26}, "title": "B"}""");
+        Call(old, "highlight.add", """{"bars": {"first": 8, "last": 9}}""");
+        Call(old, "lines.set", """{"starts": [0, 7, 40], "pages": [0]}""");
+        Project before = Saved(old);
+        Assert.Equal("toRead", Call(old, "lines").GetProperty("source").GetString());
+
+        JsonElement lines = Call(old, "lines.read", read);
+
+        Assert.Equal(("now", "ready"), (lines.GetProperty("choice").GetString(), lines.GetProperty("source").GetString()));
+        Assert.Equal(before.Layout, Saved(old).Layout! with { Kept = before.Layout!.Kept });
+        Assert.Equal(WithoutLayout(before), WithoutLayout(Saved(old)));
+        JsonElement chosen = Call(old, "lines.set", """{"choice": "source"}""");
+        Assert.Equal(string.Join(" ", Bars(Call(Again(facade), "lines"), "starts")), string.Join(" ", Bars(chosen, "starts")));
+        Assert.Equal("0 32 72", string.Join(" ", Bars(chosen, "pages")));
+        Assert.Equal(7.03m, chosen.GetProperty("size").GetProperty("staff").GetDecimal());
+        Assert.Equivalent(new[] { 0, 7, 40 }, Bars(Call(Again(old), "lines.set", """{"choice": "now"}"""), "starts"));
+    }
+
+    private static string WithoutLayout(Project project) => Encoding.UTF8.GetString(ProjectFile.Write(project with { Layout = null }));
+
+    [GeneratedRegex("<print\\b[^>]*(/>|>.*?</print>)", RegexOptions.Singleline)]
+    private static partial Regex Print();
+
+    /// <summary>«Строки PDF не прочитались»: nothing of the paper could be read, or it is other music; the piece stays as it was, «Как в PDF» cannot be chosen.</summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("promenade-a4.pdf")]
+    public void Lines_that_cannot_be_read_or_do_not_fit_are_told(string? paper)
+    {
+        MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
+
+        JsonElement lines = Call(facade, "lines.read", paper is null ? "{}" : ReadHere(paper));
+
+        Assert.Equal(("now", "unread"), (lines.GetProperty("choice").GetString(), lines.GetProperty("source").GetString()));
+        Assert.Equal("unread", Call(Again(facade), "lines").GetProperty("source").GetString());
+        Call(facade, "lines.set", """{"starts": [1, 2], "pages": [1]}""");
+        Assert.Equal("unavailable", Error(facade, "lines.set", """{"choice": "source"}"""));
+    }
+
+    [Fact]
+    public void Notes_with_no_paper_have_no_lines_to_read_again()
+    {
+        Assert.Equal("unavailable", Error(Opened(PrintedScore.Xml(8, [])), "lines.read", "{}"));
+        Assert.Equal("badRequest", Error(Opened(ReadBefore(), "p_lines" + ProjectFile.Extension), "lines.read", """{"musicXml": "%"}"""));
     }
 }

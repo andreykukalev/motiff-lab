@@ -122,6 +122,7 @@
     { "name": "library.plan", "on": ["piece0"] },
     { "name": "library.relink", "on": ["piece0"] },
     { "name": "lines", "on": ["piece"] },
+    { "name": "lines.read", "on": ["piece"] },
     { "name": "lines.set", "on": ["piece"] },
     { "name": "marks", "on": ["piece"] },
     { "name": "metronome.clicks", "on": ["piece0"] },

@@ -107,6 +107,21 @@ public sealed record PieceLayout
     }
 
     /// <summary>
+    /// The layout with the lines of the paper the piece was read from, told by <paramref name="paper"/>, a new reading of it on
+    /// the device (<see cref="LinesReadAgain"/>), beside the lines written down for the other choices; marked unread, with nothing else changed,
+    /// when there is no reading, it does not tell them, or they do not fit the bars. The choice stays the musician's.
+    /// </summary>
+    public PieceLayout ReadAgain(ImportedPiece piece, ImportedPiece? paper)
+    {
+        if (paper is null || SourceOf(paper, LineSource.Pdf) is not { } source || LinesReadAgain.In(piece, paper, source.Lines) is not { } lines)
+        {
+            return this with { Unread = true };
+        }
+
+        return this with { Unread = false, Kept = [.. Kept.Append(source with { Lines = lines }).OrderBy(static kept => kept.For)] };
+    }
+
+    /// <summary>
     /// The layout of a piece's notes: the one written into it, or, while there is none, notes an earlier version read stand as
     /// they did («Как сейчас»), a MusicXML file with lines of its own on those, any other on the usual ones.
     /// </summary>
