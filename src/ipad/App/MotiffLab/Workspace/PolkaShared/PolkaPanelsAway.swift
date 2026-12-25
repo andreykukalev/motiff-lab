@@ -74,7 +74,7 @@ private struct PolkaPanelsAwayKey: EnvironmentKey {
 
 extension EnvironmentValues {
     /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), the strip's
-    /// line, whose notice is the clean paper's then (PolkaPieceTellsOnLine), and the open panel, whose microphone stops
+    /// line, whose notice is the clean paper's then (PolkaPieceLine), and the open panel, whose microphone stops
     /// (PolkaAssistantFoot).
     var polkaPanelsAway: Bool {
         get { self[PolkaPanelsAwayKey.self] }

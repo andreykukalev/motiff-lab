@@ -75,15 +75,15 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, open in
                 PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away, sight: sight)
-                    .overlay { if !away { PolkaPdfTold(session: session).polkaOnPage() } }
             } panel: { layout in
                 panel(layout)
             } strip: {
                 PolkaPdfStrip(session: session, pdf: session.pdf).overlay(alignment: .bottom) {
-                    // What the notes tell stands on the line as over them (E-notice-2).
+                    // What is told stands on the line as over the notes (E-notice-2).
                     if let notes = session.notes {
-                        PolkaPieceTellsOnLine(session: notes, besidePopover: false, openNotes: session.openNotes)
-                            .fixedSize(horizontal: false, vertical: true)
+                        PolkaPieceLine(session: notes, under: .pdf, openNotes: session.openNotes)
+                    } else if !away {
+                        PolkaOnLine { PolkaPdfTells(session: session) }
                     }
                 }
             } shelf: { wide in
@@ -213,22 +213,6 @@ private struct PolkaPdfSheet: View {
                 Button(text["pageView.previous"]) { session.turn(forward: false) }
                 if !away { Button(text["polkaPiece.panels.hide"], action: session.panels.hide) }
             }
-    }
-}
-
-/// The notices over the pages' foot: with notes under them, that their sound still loads; else what the PDF's own session
-/// tells.
-private struct PolkaPdfTold: View {
-    let session: PolkaPdfSession
-
-    var body: some View {
-        PolkaPieceOverFoot {
-            if let notes = session.notes {
-                PolkaSoundLoadingNotice(session: notes)
-            } else {
-                PolkaPdfTells(session: session)
-            }
-        }
     }
 }
 

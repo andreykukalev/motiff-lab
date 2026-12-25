@@ -44,7 +44,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   piece's first opening, music-core's `beginning`: `offer` (once for a piece, `ViewStates.observationKey`; where it shows the
   pencil's line waits), `show` (its places ringed, `ScoreController.highlight`), `close`, `marks` (whether the rings are its own:
   PolkaPanelsFollow); `PolkaObservationSwitch`, its switch for every piece, in «Ещё»; `PolkaObservationOnLine`, at the end of the
-  thin strip's line in `PolkaPieceFoot`, a `PolkaNotice` with `dismiss`.
+  thin strip's line (`PolkaPieceLine`), a `PolkaNotice` with `dismiss`.
 - `PolkaPieceAsLeft.swift`: `PolkaPieceAsLeft` (`offers.asLeft`), a piece opened as it was left (F-08, F-13; Andrei's
   answer 5 of 23.12), the one owner of how it was left while it stands so (`left`) and of what «С начала пьесы» put away
   (`before`): `resume` (the place, the repeat, the speed, the hand and the cursor back in silence; a place the notes no
@@ -119,11 +119,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   owner of the bars in view VoiceOver has, which the phrases' numbers and the boundaries stand on: read from the page's
   `frames` once for each `DrawnPlaces.layouts`, moved with the scroll and the zoom without asking it, nothing while
   VoiceOver is off, #1227),
-  `PolkaPieceOverNotes.swift` (`PolkaPieceNotices`, the light notices over the notes' foot above the strip, B-64, lifted
-  over the strip while it is open, beside
-  the place's popover while it is open: the zoom's, «Звук загружается» (B-14) and the trace's, each two to four words
-  with the rest in its (i); `PolkaPieceTellsOnLine`, what the session tells, on the strip's line close over the shelf
-  (E-notice-2), laid by `PolkaPieceFoot`, with `PolkaPieceTells`, the notice itself; `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
+  `PolkaPieceOverNotes.swift` (`PolkaPieceLine`, the one strip of paper on the
+  strip's line close over the shelf (E-notice-2), laid by `PolkaPieceFoot` and a PDF's screen: what the session tells
+  (`PolkaPieceTells`, the notice itself), else what lasts, `lasting`: the zoom's, «Звук загружается» (B-14), the trace's, else the observation;
+  `PolkaOnLine`, its place there, before the place's popover while it is open; `PolkaPieceOverNotes`, the two halves' plates at the seam), `PolkaPieceReading.swift` (the
   pages in view in words, `pagesInView`, for the open strip and the notes' VoiceOver value; sight-reading's counter is
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27, PD-14: `PolkaNotesSightReading` and `PolkaPdfSightReading` over the one cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
@@ -296,7 +295,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `lines` says what was done and when last with no count, `place(at:)` the stretch a touch means; the model
   `PolkaWorkTrace` owns the stretches read, whether the trace shows, asked in «Ещё», and the card open, `touched`,
   `choose`; it keeps the path's step «listen» as `HeardWhole` tells a place's notes sounded whole, once a place a visit)
-  and `PolkaWorkTraceViews.swift` (`PolkaWorkTraceNotice` among the notices, the card `PolkaWorkTraceCard` «Здесь вы
+  and `PolkaWorkTraceViews.swift` (the card `PolkaWorkTraceCard` «Здесь вы
   работали», which names a stretch that is an own phrase or part as `PlaceName` does, `WorkTrace.name`, `spokenName`, and `PolkaToolsBar`, what VoiceOver's bar says of its chord and of the work done there),
   `PolkaMetronomePanel.swift` (B-44: `PolkaMetronomeTempoRow` under the header, the tempo
   in the meter's beats a minute with the switch; «Отсчёт», «Что щёлкает» as six choice rows with a picture of each one's bar, «Щелчок с

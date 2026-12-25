@@ -140,7 +140,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             .overlay(alignment: .bottom) {
                 if !alone { paper.frame(height: shelfHeight + (hasStrip ? PolkaSize.stripRest : 0)) }
             }
-            // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceTellsOnLine).
+            // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceLine).
             .overlay(alignment: .bottom) {
                 if hasStrip, !alone { strip().environment(\.polkaPanelsAway, away).polkaAway(away).padding(.bottom, shelfHeight) }
             }
@@ -169,11 +169,9 @@ private struct PolkaContentEdge: ViewModifier {
 
 /// What stands at the foot of a piece screen's content, above the shelf and never on it, whose controls stay in reach
 /// (kit rules, «Весь холст в виде «Лист на пюпитре»»: the light notices): one under another from the content's lower
-/// left corner, the kit's `md` from its side and `sm` from its foot. A screen lays it over its content: the notes' over
-/// their page's margin, where it covers no note (PolkaPieceScreen), the recording's over the wave's foot. `inset` is
-/// what stands over the content at its right and must not hide them (the place's popover).
+/// left corner, the kit's `md` from its side and `sm` from its foot. The recording lays it over its wave, a PDF that is
+/// not here over its words; what is told over notes stands on the line under them (PolkaPieceLine).
 struct PolkaPieceOverFoot<Content: View>: View {
-    var inset: CGFloat = 0
     /// How far over the foot they stand: over the open strip, which lies on the content's foot.
     var lift: CGFloat = 0
     @ViewBuilder let content: () -> Content
@@ -185,7 +183,6 @@ struct PolkaPieceOverFoot<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PolkaSpace.md)
-        .padding(.trailing, inset)
         .padding(.bottom, PolkaSpace.sm + lift)
     }
 }

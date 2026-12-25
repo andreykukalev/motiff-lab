@@ -1,80 +1,105 @@
 import SwiftUI
 
-/// The notes' notices that stay for as long as what they tell of (kit rules, «Весь холст в виде «Лист на пюпитре»»:
-/// light strips of paper, two to four words, what explains them in an (i); canvas B-64, B-104, B-105), laid by the screen
-/// over the notes' foot, above the strip (the open one too, `lift`): the notes zoomed by a pinch with the way back to
-/// their size (kit rules, «У каждого жеста есть видимая альтернатива кнопкой»), that the sound is still loading (B-14),
-/// and, while the trace of the work shows, its strip (PolkaWorkTraceNotice). What the session tells for the kit's 4 s
-/// stands on the strip's line (PolkaPieceTellsOnLine). The page draws none of these, so none engraves the notes again.
-struct PolkaPieceNotices: View {
-    let session: PolkaPieceSession
-    @ObservedObject var strip: PolkaStripModel
-    /// How far from the right they end: before the place's popover while it is open, which would lie over them.
-    let inset: CGFloat
-    @StateObject private var zoom: PolkaZoomWatch
-
-    init(session: PolkaPieceSession, inset: CGFloat) {
-        self.session = session
-        strip = session.strip
-        self.inset = inset
-        _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
+/// What stands on the line of the whole piece, close over the shelf, one strip of paper at a time (kit rules, «Уведомление»:
+/// «над полкой»; «Весь холст в виде «Лист на пюпитре»»: two to four words, what explains them in an (i)), so no note is under
+/// it but what reaches the last few points over the line (E-notice-2; Andrei, 25.12): what the session tells for the kit's
+/// 4 s, with the way back; else what lasts (`Lasting`), which gives way to the open strip; else the app's observation at the
+/// line's end (PolkaObservationOnLine). While the panels are away what is told stands in the middle of the clean paper's
+/// foot instead (PolkaAwayFoot). The page draws none of these, so none engraves the notes again.
+struct PolkaPieceLine: View {
+    /// What tells of a state and stays as long as it.
+    enum Lasting: Equatable {
+        /// The notes zoomed by a pinch, how far, with the way back to their size (B-104; kit rules, «У каждого жеста есть
+        /// видимая альтернатива кнопкой»).
+        case zoomed(String)
+        /// That the notes' sound is still loading (B-14).
+        case soundLoading
+        /// The trace of the work shows (brief 7.34): what it is and how it goes.
+        case trace
     }
 
-    private var text: UIText { session.text }
-
-    var body: some View {
-        PolkaPieceOverFoot(inset: inset, lift: strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0) {
-            if let zoomed = zoom.shown {
-                PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
-                            action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
-            }
-            PolkaSoundLoadingNotice(session: session)
-            PolkaWorkTraceNotice(trace: session.tools.trace, text: text)
-        }
+    /// What the line is of: the notes, the fingers' row in its place, or the notes' PDF.
+    enum Under {
+        case notes, fingers, pdf
     }
-}
 
-/// That the notes' sound is still loading (B-14): over their foot, and over that of their PDF, whose sound is theirs.
-struct PolkaSoundLoadingNotice: View {
+    /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's, whose button has no
+    /// other place; over a PDF only the sound's, the rest being the notes'.
+    nonisolated static func lasting(_ under: Under, zoomed: String?, loading: Bool, trace: Bool) -> Lasting? {
+        if under != .pdf, let zoomed { return .zoomed(zoomed) }
+        if under == .fingers { return nil }
+        return loading ? .soundLoading : trace && under == .notes ? .trace : nil
+    }
+
     @ObservedObject var session: PolkaPieceSession
-
-    var body: some View {
-        if !session.ready, !session.soundFailed {
-            PolkaNotice(text: session.text["polkaPiece.soundLoading"], detail: session.text["polkaPiece.soundLoading.more"])
-        }
-    }
-}
-
-/// What the session tells, with the way back (kit rules, «Уведомление»: «над полкой», «Вернуть», 4 s): on the line of the
-/// whole piece, close over the shelf, so no note is under it but what reaches the last few points over the line
-/// (E-notice-2; decided without Andrei, 24.12). While the panels are away it stands in the middle of the clean paper's foot
-/// instead (PolkaAwayFoot).
-struct PolkaPieceTellsOnLine: View {
-    let session: PolkaPieceSession
     @ObservedObject var told: PolkaTold
-    /// The place's popover stands over the middle of the shelf: what is told ends before it.
+    @ObservedObject var strip: PolkaStripModel
+    @ObservedObject var trace: PolkaWorkTrace
+    @StateObject private var zoom: PolkaZoomWatch
+    let under: Under
+    /// The place's popover stands over the middle of the shelf: what stands on the line ends before it.
     let besidePopover: Bool
     /// What «Открыть ноты» does (PolkaPieceTells).
     let openNotes: () -> Void
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, besidePopover: Bool, openNotes: @escaping () -> Void) {
+    init(session: PolkaPieceSession, under: Under, besidePopover: Bool = false, openNotes: @escaping () -> Void = {}) {
         self.session = session
         told = session.told
+        strip = session.strip
+        trace = session.tools.trace
+        _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
+        self.under = under
         self.besidePopover = besidePopover
         self.openNotes = openNotes
     }
 
+    private var text: UIText { session.text }
+
     var body: some View {
-        if told.notice != nil, !away {
-            HStack(spacing: 0) {
-                PolkaPieceTells(session: session, openNotes: openNotes)
-                    .padding(.horizontal, PolkaSpace.md)
-                    .padding(.trailing, besidePopover ? PolkaPlacePanel.popoverReach : 0)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if besidePopover { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
+        if !away {
+            if told.notice != nil {
+                PolkaOnLine(besidePopover: besidePopover) { PolkaPieceTells(session: session, openNotes: openNotes) }
+            } else if under == .pdf || !strip.isOpen {
+                if let lasting = Self.lasting(under, zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown) {
+                    PolkaOnLine(besidePopover: besidePopover) { notice(lasting) }
+                } else if under == .notes, !besidePopover {
+                    PolkaObservationOnLine(session: session)
+                }
             }
         }
+    }
+
+    @ViewBuilder private func notice(_ lasting: Lasting) -> some View {
+        switch lasting {
+        case .zoomed(let zoomed):
+            PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), detail: text["polkaPiece.zoomed.more"],
+                        action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))
+        case .soundLoading:
+            PolkaNotice(text: text["polkaPiece.soundLoading"], detail: text["polkaPiece.soundLoading.more"])
+        case .trace:
+            PolkaNotice(text: text["polkaPiece.trace"], detail: text["polkaPiece.trace.more"],
+                        action: PolkaAction(title: text["polkaPiece.trace.hide"]) { trace.show(false) })
+                .accessibilityIdentifier("ml-trace-notice")
+        }
+    }
+}
+
+/// A strip of paper at the start of the line over the shelf, the notes' or a PDF's, as high as its words; `besidePopover`, in
+/// the half before the place's popover.
+struct PolkaOnLine<Content: View>: View {
+    var besidePopover = false
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        HStack(spacing: 0) {
+            content()
+                .padding(.horizontal, PolkaSpace.md)
+                .padding(.trailing, besidePopover ? PolkaPlacePanel.popoverReach : 0)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if besidePopover { Color.clear.frame(maxWidth: .infinity, maxHeight: 0) }
+        }
+        .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -126,7 +151,7 @@ struct PolkaPieceTells: View {
 
 /// What stands over the notes' edges (canvas B-103): while half of the next page shows over this one, the names of the
 /// two halves. The way back to the sound's cursor and the pages in view are the open strip's (PolkaPieceStrip), the
-/// notices stand over the notes' foot (PolkaPieceNotices) and on the strip's line (PolkaPieceTellsOnLine). The page draws none of these, so none engraves
+/// notices stand on the strip's line (PolkaPieceLine). The page draws none of these, so none engraves
 /// the notes again.
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession
