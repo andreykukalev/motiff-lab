@@ -4,9 +4,10 @@ import XCTest
 
 /// Opening a piece as the app does: music-core's MEI laid out by Verovio on A4 pages in Leland.
 final class ScoreTests: XCTestCase {
-    /// Three pages with the web app's A4 options (Engraver.a4Leland = A4_LAYOUT: scale 50, 20 mm margins at the top and the
-    /// bottom, the systems spread down each page and closer together, #521 section 14), so a page holds one system more.
-    func testTheExampleOpensOnThreeA4Pages() async throws {
+    /// Four pages of the usual sheet (`PieceSheet`): the web app's A4 options (Engraver.a4Leland = A4_LAYOUT: scale 50, 20 mm
+    /// margins at the top and the bottom, the systems spread down each page and closer together, #521 section 14) on a page
+    /// 1900 wide, whose notes are a tenth larger than on A4's 2100.
+    func testTheExampleOpensOnFourPages() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let clock = ContinuousClock()
         let start = clock.now
@@ -15,7 +16,7 @@ final class ScoreTests: XCTestCase {
         let piece = try result.get()
         defer { _ = MusicCore.close(piece: piece.id) }
         XCTAssertEqual(piece.title, "Für Elise")
-        XCTAssertEqual(piece.pages.count, 3)
+        XCTAssertEqual(piece.pages.count, 4)
         XCTAssertTrue(piece.pages.allSatisfy { $0.contains("<svg") })
         XCTAssertNotNil(piece.appWrittenBars, "a MusicXML file is the notes' record, so the engraving counts the bars the app wrote")
         print("OPEN-AND-ENGRAVE \(elapsed)")

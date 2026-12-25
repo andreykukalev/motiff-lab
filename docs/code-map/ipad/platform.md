@@ -69,7 +69,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
-  page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
+  page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6; `Notation`, what music-core wrote of a piece for it).
+- `PieceLines.swift` (1.28, decision record 0047): a piece's notes on its own lines, whichever way the iPad is held.
+  `LinesAnswer` (`lines`, `lines.set`; `PieceCore.linesHere`, `setLinesHere` on the core's thread); `PieceSheet`, the page
+  they are laid out on, made for the iPad upright: 1900 of Verovio's units wide (Für Elise's 19 lines), 2100 for the lines
+  of before 1.28 («Как сейчас»), for a PDF's lines the width at which the notes are as large a part of the page as on
+  paper; `holding`, the sheet lines that run over the foot fit on (closer first, then every page higher);
+  `PieceLayout.engrave`, which `Engraver.engrave` calls with no options: lines not kept yet are laid out by Verovio, those
+  of «Обычно» with even bars, and written into the piece, the kept ones are laid out as they are (`breaks: encoded`), in
+  another key and with dense bars too. Test: `PieceLinesTests`.
 - `LabelAnswers.swift` (2.0 PR 8): music-core's answers about the labels, typed, no words: `PieceLabelsAnswer`
   (`labels`, `labels.edit`, `project.labels`: the labelled places with their bars, the phrase's name, the labels in
   order, `draft`; `place(at:)`, `names(at:)` by exact span; `read(_:of:)` with the `state` and `previous`),

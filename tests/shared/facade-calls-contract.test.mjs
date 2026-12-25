@@ -504,7 +504,7 @@ const notWritten = {
     reads: ["assistant.call", "assistant.context", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
         "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "fingering.suggest", "frame", "guitar.view",
-        "ideas", "labels", "largerNotes", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
+        "ideas", "labels", "largerNotes", "lines", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
         "sources.layers", "sources.notes.open", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
