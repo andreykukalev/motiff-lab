@@ -44,8 +44,9 @@ final class PageTurnKey {
     /// field is typed in, which has its own.
     func stepCommands(back: Selector, again: Selector) -> [UIKeyCommand] {
         guard !typing() else { return [] }
-        return [(back, UIKeyModifierFlags.command), (again, [.command, .shift])].map { action, modifiers in
-            let command = UIKeyCommand(input: "z", modifierFlags: modifiers, action: action)
+        let steps: [(action: Selector, modifiers: UIKeyModifierFlags)] = [(back, .command), (again, [.command, .shift])]
+        return steps.map { step in
+            let command = UIKeyCommand(input: "z", modifierFlags: step.modifiers, action: step.action)
             command.wantsPriorityOverSystemBehavior = true
             return command
         }
