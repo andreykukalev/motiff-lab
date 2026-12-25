@@ -27,8 +27,9 @@ final class AssistantConversations: ObservableObject {
 
     /// The conversations of `key` (the piece's project; nil: a piece with none, whose conversations live while it is
     /// open), read off the main thread. The first time the newest one opens. Again, as the panel opens, the open one
-    /// stays, and what the file did not take (the iPad was locked) is given to it anew.
-    func load(piece key: String?) async {
+    /// stays, and what the file did not take (the iPad was locked) is given to it anew. `earlier` tells the numbers the piece's
+    /// bars had before 1.28, asked only for a conversation of then; nil while they are not known.
+    func load(piece key: String?, earlier: () async -> EarlierBars? = { nil }) async {
         let first = piece != key
         piece = key
         guard let key else { return }
@@ -49,6 +50,8 @@ final class AssistantConversations: ObservableObject {
         chats = kept
         if !missing.isEmpty { change { chats in for chat in missing { Self.put(chat, in: &chats) } } }
         if first, currentId == nil { currentId = chats.first?.id }
+        guard chats.contains(where: { $0.printedBars == nil }), let bars = await earlier(), piece == key else { return }
+        change { chats in for index in chats.indices { chats[index].renumber(by: bars) } }
     }
 
     /// «Новый разговор»: empty until its first question.

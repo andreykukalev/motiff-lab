@@ -101,6 +101,22 @@ public class LongBarsFormatTests
         Assert.Equal(GoldenFiles.Text(written), GoldenFiles.Text(ProjectFile.Write(ProjectFile.Read(written))));
     }
 
+    /// <summary>What the iPad kept by the numbers of then, a conversation with the assistant, finds its bars by the parts they were.</summary>
+    [Fact]
+    public void The_earlier_numbers_tell_the_printed_bar_and_its_beats()
+    {
+        var facade = new MusicCoreFacade();
+        int piece = JsonNode.Parse(facade.Open("song.motiff.json", GoldenFiles.Kept(Golden), """{"language":"en"}"""))!["piece"]!.GetValue<int>();
+
+        JsonNode earlier = JsonNode.Parse(facade.Call(piece, "bars.earlier", "{}"))!;
+
+        Assert.Equal(1, earlier["first"]!.GetValue<int>());
+        Assert.Equal(["1 1-4", "2 1-4", "2 5-6", "3 1-4", "4 1-4", "4 5-8", "4 9-10", "5 1-4", "6 1-4"], earlier["bars"]!.AsArray().Select(static bar => $"{bar!["bar"]} {bar["from"]}-{bar["to"]}"));
+
+        int other = JsonNode.Parse(facade.Open("simple.motiff.json", GoldenFiles.Kept("v26-frame.motiff.json"), """{"language":"en"}"""))!["piece"]!.GetValue<int>();
+        Assert.Empty(JsonNode.Parse(facade.Call(other, "bars.earlier", "{}"))!["bars"]!.AsArray());
+    }
+
     [Fact]
     public void The_app_shows_the_printed_numbers_everywhere()
     {

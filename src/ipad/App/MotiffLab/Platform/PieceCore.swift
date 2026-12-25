@@ -88,6 +88,11 @@ struct PieceCore: Sendable {
         await typed("roll", request)
     }
 
+    /// `bars.earlier`: the numbers the piece's bars had before 1.28, for what this iPad kept by them.
+    func earlierBars(isolation: isolated (any Actor)? = #isolation) async -> Answer<EarlierBars> {
+        await typed("bars.earlier", nil)
+    }
+
     /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
     func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
         await typed("rhythm.count", nil)

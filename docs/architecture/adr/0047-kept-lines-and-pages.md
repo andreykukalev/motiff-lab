@@ -65,7 +65,16 @@ the paper's (#1346). It is one bar now (`Time.MeterMap`, `longBars`), and a file
 of the paper. What a file keeps by tick stays where it is; what an earlier one keeps by a bar's number (bars confirmed and
 marks on a scan, flags of Check, what was taken from a recording, the bars a draft came from) is renumbered as it is read
 (`Projects/File/Legacy/BarsBefore27`), and a stroke kept against a part of a bar is kept against the whole one, at the
-same moment. Numbers inside names and notes the musician wrote are not touched.
+same moment. The bars a recording's frame names in the Notes are renumbered too, also where other Notes keep them. Numbers
+inside names and notes the musician wrote are not touched.
+
+What the iPad keeps beside the file goes by the same numbers. The assistant's conversations of then are renumbered once
+(`bars.earlier`): the places an answer shows and plays, and the numbers in the words that name them. The rest of the words
+stays, the model is told nothing of those conversations, and a draft not accepted is cancelled. The crops of a scan's bars
+are kept by the notes' name, which is another one for notes with a long bar (`ScanRequest.NameOf`).
+
+MIDI has no bar longer than its signature: an exported file writes one in a signature of its own length ("6/4") and
+gives the one in force again after it. A version put together does the same (`TimeSignature.OfLength`).
 
 A bar split at a repeat sign or an ending in the middle of it is still counted as two, as MusicXML writes it.
 

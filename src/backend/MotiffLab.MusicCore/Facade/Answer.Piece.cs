@@ -113,6 +113,26 @@ internal static partial class Answer
         json.WriteEndArray();
     }
 
+    /// <summary>
+    /// The bars as builds before 1.28 numbered them, for what the device kept by those numbers beside the piece: from the first
+    /// bar's number, the printed bar each was and the beats of it; none when every number is as it was.
+    /// </summary>
+    public static void EarlierBars(Utf8JsonWriter json, ImportedPiece piece)
+    {
+        json.WriteNumber("first", piece.Meter.FirstBarNumber);
+        json.WriteStartArray("bars");
+        foreach (Projects.File.Legacy.EarlierBar earlier in Projects.File.Legacy.BarsBefore27.Of(piece.Meter, piece.End))
+        {
+            json.WriteStartObject();
+            json.WriteNumber("bar", earlier.Bar);
+            json.WriteNumber("from", earlier.From);
+            json.WriteNumber("to", earlier.To);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
     private static void StartChoices(Utf8JsonWriter json, IEnumerable<StartChoice> choices)
     {
         json.WriteStartArray("startChoices");

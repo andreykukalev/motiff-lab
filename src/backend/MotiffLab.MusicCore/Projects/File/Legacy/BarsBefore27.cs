@@ -1,11 +1,15 @@
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
+using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects.Drafts;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Projects.File.Legacy;
+
+/// <summary>A bar as it was counted before version 27: the printed bar it was a part of, and the first and last of that bar's beats it held.</summary>
+internal readonly record struct EarlierBar(int Bar, int From, int To);
 
 /// <summary>
 /// The bars of a file before version 27, when a bar printed longer than its time signature was counted as two or three
@@ -29,21 +33,25 @@ internal sealed class BarsBefore27
     /// <summary>The project of a file before version 27 with its bars as they are printed.</summary>
     internal static Project Migrated(Project project)
     {
-        Dictionary<string, BarsBefore27> bars = new(StringComparer.Ordinal);
-        if (project.HasNotes && NamesBars(project) && Of(project.FileName, project.Source) is { } working)
+        Dictionary<string, BarsBefore27> bars = [];
+        HashSet<string> named = Named(project);
+        if (project.HasNotes && named.Contains(project.NotesId) && Of(project.FileName, project.Source) is { } working)
         {
-            bars[project.NotesId] = working;
             project = project with { Scan = working.Renumbered(project.Scan) };
             // The bars of a version put together are its own: the file keeps them as they were (decision record 0024).
-            project = project.Assembly.Applied is not null ? project : project with
+            if (project.Assembly.Applied is null)
             {
-                Check = working.Renumbered(project.Check),
-                Marks = working.Moved(project.Marks),
-                Performances = [.. project.Performances.Select(working.Renumbered)],
-            };
+                bars[project.NotesId] = working;
+                project = project with
+                {
+                    Check = working.Renumbered(project.Check),
+                    Marks = working.Moved(project.Marks),
+                    Performances = [.. project.Performances.Select(working.Renumbered)],
+                };
+            }
         }
 
-        foreach (OtherNotes notes in project.Sources.Notes)
+        foreach (OtherNotes notes in project.Sources.Notes.Where(notes => named.Contains(notes.Id)))
         {
             if (Of(notes.FileName, notes.Music) is { } other)
             {
@@ -53,13 +61,31 @@ internal sealed class BarsBefore27
 
         return bars.Count == 0 ? project : project with
         {
-            Sources = project.Sources with { Notes = [.. project.Sources.Notes.Select(notes => bars.GetValueOrDefault(notes.Id)?.Renumbered(notes) ?? notes)] },
+            Transcription = Renumbered(project.Transcription, bars),
+            Sources = project.Sources with
+            {
+                Notes = [.. project.Sources.Notes.Select(notes => (bars.GetValueOrDefault(notes.Id)?.Renumbered(notes) ?? notes) with { Transcription = Renumbered(notes.Transcription, bars) })],
+            },
             Drafts = [.. project.Drafts.Select(draft => Renumbered(draft, bars))],
         };
     }
 
-    /// <summary>Whether the file keeps anything of the working notes by a bar: the notes are read here for it alone, as opening them reads them again.</summary>
-    private static bool NamesBars(Project project) => project.Scan is not null || project.Check is { Count: > 0 } || project.Marks.Ink.Count > 0 || project.Drafts.Count > 0
+    /// <summary>The notes the file keeps anything of by a bar's number or a stroke's bar: they are read here for it alone, as opening them reads them again.</summary>
+    private static HashSet<string> Named(Project project)
+    {
+        IEnumerable<string?> named =
+        [
+            NamesOwnBars(project) ? project.NotesId : null,
+            .. project.Sources.Notes.Where(static notes => notes.Scan is not null || notes.Check is { Count: > 0 } || notes.Marks.Ink.Count > 0).Select(static notes => notes.Id),
+            .. project.Sources.Notes.Select(static notes => notes.Transcription).Append(project.Transcription).Select(static heard => heard?.Bars?.Reference?.Notes),
+            .. project.Drafts.SelectMany(static draft => draft.Places.SelectMany(static place => place.Variants).Concat(draft.Shelf))
+                .Where(static variant => variant.From.Project is null).Select(static variant => variant.From.Notes),
+        ];
+        return [.. named.OfType<string>()];
+    }
+
+    /// <summary>Whether the file keeps anything of the working notes by a bar, beside what drafts and frames name.</summary>
+    private static bool NamesOwnBars(Project project) => project.Scan is not null || project.Check is { Count: > 0 } || project.Marks.Ink.Count > 0
         || project.Performances.Any(static saved => saved.Dismissed.Count > 0 || saved.Taken.Count > 0 || saved.Merge is not null);
 
     /// <summary>The notes' bars as they were counted; null when none is longer than its signature, so every number is as it was.</summary>
@@ -68,6 +94,17 @@ internal sealed class BarsBefore27
         ImportedPiece? piece = PieceImporter.Import(fileName, music).Piece;
         List<Bar> bars = piece is null ? [] : [.. piece.Meter.BarsBefore(piece.End)];
         return bars.Any(static bar => Parts(bar) > 1) ? new BarsBefore27(piece!.Meter, bars) : null;
+    }
+
+    /// <summary>The bars as they were counted, each with the printed bar it was a part of; none when none is longer than its signature.</summary>
+    internal static IReadOnlyList<EarlierBar> Of(MeterMap meter, Tick end)
+    {
+        List<Bar> printed = [.. meter.BarsBefore(end)];
+        return printed.TrueForAll(static bar => Parts(bar) == 1) ? [] : [.. printed.SelectMany(static bar =>
+        {
+            int beats = bar.Signature.Numerator, all = (int)((bar.Span.Duration + bar.Signature.BeatTicks - 1) / bar.Signature.BeatTicks);
+            return Enumerable.Range(0, Parts(bar)).Select(part => new EarlierBar(bar.Number, (part * beats) + 1, Parts(bar) == 1 ? beats : Math.Min((part + 1) * beats, all)));
+        })];
     }
 
     /// <summary>How many bars a printed one was counted as.</summary>
@@ -100,8 +137,10 @@ internal sealed class BarsBefore27
         Taken = [.. saved.Taken.GroupBy(taken => Number(taken.Bar)).Select(static parts => Whole(parts.Key, parts))],
         Merge = saved.Merge is not { } merge ? null : merge with
         {
-            Decisions = [.. merge.Decisions.GroupBy(decision => Number(decision.Bar)).Select(static parts =>
-                new MergeDecision(parts.Key, parts.First().Choice, Whole(parts.Key, parts.Select(static part => part.Own).OfType<TakenBar>())))],
+            Decisions = [.. merge.Decisions.GroupBy(decision => Number(decision.Bar)).Select(static parts => new MergeDecision(
+                parts.Key,
+                parts.Any(static part => part.Choice == MergeChoice.Own) ? MergeChoice.Own : parts.First().Choice,
+                Whole(parts.Key, parts.Select(static part => part.Own).OfType<TakenBar>())))],
         },
     };
 
@@ -124,6 +163,13 @@ internal sealed class BarsBefore27
             : before + (stroke.U * length);
         return new InkStroke(stroke.Id, stroke.Tool, stroke.Colour, stroke.Size, bar.Span.Onset, across, stroke.V, stroke.Points, stroke.Pressure) { Margin = stroke.Margin };
     }));
+
+    /// <summary>What was heard with its frame's bars named as the Notes it was taken from print them (decision record 0037).</summary>
+    private static TranscriptionOrigin? Renumbered(TranscriptionOrigin? heard, Dictionary<string, BarsBefore27> bars) =>
+        heard?.Bars is not { Reference: { Notes: { } notes } reference } grid || bars.GetValueOrDefault(notes) is not { } counted ? heard : heard with
+        {
+            Bars = grid with { Reference = reference with { Numbers = [.. reference.Numbers.Select(number => number with { Printed = number.Printed is { } bar ? counted.Number(bar) : null })] } },
+        };
 
     /// <summary>The draft with the bars its fragments were copied from, of this piece's notes.</summary>
     private static Draft Renumbered(Draft draft, Dictionary<string, BarsBefore27> bars)

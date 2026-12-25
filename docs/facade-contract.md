@@ -53,6 +53,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `assistant.context` | piece |  |
 | `assistant.digest` | piece |  |
 | `assistant.tools` | piece0 |  |
+| `bars.earlier` | piece | Showing, OpenFirst |
 | `beginning` | piece | Showing |
 | `bookmark.add` | piece |  |
 | `bookmark.change` | piece |  |
@@ -380,7 +381,7 @@ Also within 18 (build 1.28, «Тактов в строке»; brief 4.2.7, decis
 - document.read and sources.notes.recognise keep the lines the reading tells; a score read by scan.vector, document.vector or scan.join marks them (`print new-system`) and the size of its notes (`defaults`).
 - The app sends neither yet (#1347). The pull request that does names `lines.set` in `PieceEdits.calls` (`PieceFileKeeper.swift`).
 
-Also within 18 (build 1.28, #1346; decision record 0047 section 8): a bar printed longer than its time signature is one bar in every answer, with the paper's number; its "beatsPerBar" is the meter's, its beats go on past them until the next bar's "onset". The assistant's "bars" tell how many beats such a bar has. "fingerprint" (scan.join, scan.insert, check) of notes with such a bar ends in "-27", so that what an app kept beside them under the numbers of then is not found.
+Also within 18 (build 1.28, #1346; decision record 0047 section 8): a bar printed longer than its time signature is one bar in every answer, with the paper's number; its "beatsPerBar" is the meter's, its beats go on past them until the next bar's "onset". The assistant's "bars" tell how many beats such a bar has. bars.earlier (opening the notes first) answers {"first", "bars": [{"bar", "from", "to"}]}: from the number "first", for each bar as builds before 1.28 numbered them, the printed bar it was a part of and the beats of it; "bars" is empty when every number is as it was. The iPad renumbers the assistant's conversations of then by it, once (`AssistantChat.renumber`). "fingerprint" (scan.join, scan.insert, check) of notes with such a bar ends in "-27", so that what an app kept beside them under the numbers of then is not found.
 
 ### 17
 

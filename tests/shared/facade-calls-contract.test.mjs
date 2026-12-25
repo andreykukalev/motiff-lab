@@ -501,7 +501,7 @@ test("every call is sent to a piece the facade answers it on", () => {
 /** The calls on an open piece whose change is not written after them (`PieceEdits`, PieceFileKeeper.swift), by why. */
 const notWritten = {
     // They read, show, or work something out.
-    reads: ["assistant.call", "assistant.context", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
+    reads: ["assistant.call", "assistant.context", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
         "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "fingering.suggest", "frame", "guitar.view",
         "ideas", "labels", "largerNotes", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
