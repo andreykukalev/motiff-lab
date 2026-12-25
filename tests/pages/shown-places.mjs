@@ -12,6 +12,9 @@ const ROOMS = [
     { width: 600, height: 700, turning: "scroll", size: "page", colorScheme: "dark" },
 ];
 
+/** Under the falling notes of «Крупно» the notes have this share of the room (`PolkaMeasure.laneNotesShare`). */
+const LANES_SHARE = 0.34;
+
 /** The fixture's page and, as the page after it, the same again with ids of its own: a place can be off the screen. */
 function twoPages() {
     const [first] = fixture.pages;
@@ -38,8 +41,38 @@ export async function shownPlaceFaults(browser, open) {
         const found = await page.evaluate(looked, { ...twoPages(), view: { turning, size } });
         faults.push(...found.map((words) => `${width} × ${height}, ${turning}, ${colorScheme}: ${words}`));
         await page.close();
+        for (const how of ["highlight", "reveal"]) {
+            const seen = await seenAfterLanes(browser, open, { width, height, turning, size }, how);
+            faults.push(...(seen ? [] : [`${width} × ${height}, ${turning}: «Крупно» closed by \`${how}\`, the place is not on the screen`]));
+        }
     }
     return faults;
+}
+
+/** Whether a place far down, gone to under «Крупно» with its lanes, is on the screen once the notes have the whole room again. */
+async function seenAfterLanes(browser, open, { width, height, turning, size }, how) {
+    const page = await browser.newPage({ viewport: { width, height: Math.round(height * LANES_SHARE) }, hasTouch: true });
+    await open(page);
+    await page.evaluate(({ pages, timemap, end, view, how: way }) => {
+        const { motiff } = window;
+        window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
+        motiff.pageView(view);
+        motiff.show({ pages, timemap });
+        motiff.focus({ open: true });
+        motiff.highlight({ places: [{ onset: 1.5 * end, end: 1.5 * end + 1440, noteIds: [] }], scroll: way === "highlight" });
+        if (way === "reveal") {
+            motiff.reveal({ start: 1.5 * end });
+        }
+        motiff.focus({ open: false });
+    }, { ...twoPages(), view: { turning, size }, how });
+    await page.setViewportSize({ width, height });
+    await page.waitForTimeout(600);
+    const seen = await page.evaluate(() => {
+        const box = document.querySelector("body > .ring").getBoundingClientRect();
+        return box.top >= 0 && box.bottom <= innerHeight && box.left >= 0 && box.right <= innerWidth;
+    });
+    await page.close();
+    return seen;
 }
 
 /** In the page: the last bars and the first ones shown, as an answer's bars and with their notes named, and what is wrong. */
@@ -76,6 +109,13 @@ async function looked({ pages, timemap, end, view }) {
     }
     if (answered !== frames().length) {
         faults.push(`the page says ${answered} frames of ${frames().length}`);
+    }
+
+    // Bars where the left hand rests are bars of both staves, as high as the others.
+    motiff.highlight({ places: [place(0, bar), place(bar, 2 * bar)], scroll: false });
+    const [resting, playing] = seen("a bar with a resting hand", 2).map(({ box }) => box.height);
+    if (Math.abs(resting - playing) > resting / 4) {
+        faults.push(`a bar with a resting hand is framed ${resting} high, the next one ${playing}`);
     }
 
     // The beginning and its return, with their notes; the same with the return hidden, which its staff's frame stands for.

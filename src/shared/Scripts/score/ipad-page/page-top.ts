@@ -16,6 +16,10 @@ interface Room {
 /** The view's top, in the document's pixels, and the room the pages were laid out in. */
 let top = 0;
 let laid: Room = { width: 0, height: 0 };
+/** The place gone to under «Крупно» and where that left the view; null once the page was scrolled from there. */
+let gone: { show: () => void; x: number; y: number } | null = null;
+/** Whether the page goes to a place at once now, not smoothly. */
+let atOnce = false;
 
 /** The room the pages have; a pinch does not change it. */
 function room(): Room {
@@ -31,11 +35,39 @@ export function laidOut(): void {
     laid = room();
 }
 
-/** The page scrolled: its view's top, unless the pages have another room than they were laid out in. */
+/** The page scrolled: its view's top, and whether it left the place gone to, unless the pages have another room than they were laid out in. */
 export function noteTop(): void {
     if (same(room(), laid)) {
         top = window.scrollY;
+        if (gone !== null && Math.hypot(window.scrollX - gone.x, window.scrollY - gone.y) > 1) {
+            gone = null;
+        }
     }
+}
+
+/** The page scrolls to `to`: smoothly, or at once while a place gone to under «Крупно» is shown (`goThere`). */
+export function goTo(to: number): void {
+    window.scrollTo({ top: to, behavior: atOnce ? "instant" : "smooth" });
+}
+
+/**
+ * A place is gone to, `show` bringing it into view. Under «Крупно», which hides the notes, at once, and again in the room
+ * that closing it gives them (its lanes leave them a third of it), until the page is scrolled elsewhere.
+ */
+export function goThere(show: () => void): void {
+    gone = null;
+    if (state.focus) {
+        showAtOnce(show);
+    } else {
+        show();
+    }
+}
+
+function showAtOnce(show: () => void): void {
+    atOnce = true;
+    show();
+    atOnce = false;
+    gone = { show, x: window.scrollX, y: window.scrollY };
 }
 
 /**
@@ -58,6 +90,9 @@ export function keepTop(within = false): () => void {
         const to = Math.max(0, (place === null ? null : lineOf(spans(), place)) ?? 0);
         holdView(turned ? 0 : to);
         keepView(to);
+        if (gone !== null) {
+            showAtOnce(gone.show);
+        }
         top = window.scrollY;
     };
 }

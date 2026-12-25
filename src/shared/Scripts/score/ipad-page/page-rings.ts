@@ -10,6 +10,7 @@ import { setBox } from "../selection-boxes.js";
 import { highlightedIds, type ScoreTimeline } from "../score-timeline.js";
 import { state } from "./page-state.js";
 import { selection } from "./page-selection.js";
+import { goThere, goTo } from "./page-top.js";
 import { showPlace } from "./page-turning.js";
 import { standsFor } from "./page-guitar.js";
 import { isClosed } from "./page-closed-state.js";
@@ -28,11 +29,14 @@ export function highlight({ places, scroll }: Parameters<PageCommands["highlight
     const timeline = state.timeline;
     ringed = timeline === null ? [] : (places ?? []).map((place) => ({ place, ids: engravedOf(place, timeline) }));
     placeRings();
-    const frames = [...document.querySelectorAll<HTMLElement>(`body > .${RING_CLASS}`)];
-    if (scroll && frames.length > 0) {
-        bringIntoView(frames[0]);
+    if (scroll) {
+        goThere(() => frames().slice(0, 1).forEach(bringIntoView));
     }
-    return frames.filter((frame) => frame.getBoundingClientRect().width > 0).length;
+    return frames().filter((frame) => frame.getBoundingClientRect().width > 0).length;
+}
+
+function frames(): HTMLElement[] {
+    return [...document.querySelectorAll<HTMLElement>(`body > .${RING_CLASS}`)];
 }
 
 /** The engraved notes of a place; of one without notes of its own, such as a phrase or a silence, all that starts in its stretch. */
@@ -52,7 +56,7 @@ export function bringIntoView(mark: HTMLElement): void {
     const box = mark.getBoundingClientRect();
     if (!showPlace(Number(mark.dataset.page), box.top + window.scrollY, box.bottom + window.scrollY)
         && (box.top < 0 || box.bottom > window.innerHeight)) {
-        window.scrollTo({ top: window.scrollY + box.top - window.innerHeight / 3, behavior: "smooth" });
+        goTo(window.scrollY + box.top - window.innerHeight / 3);
     }
 }
 
@@ -63,7 +67,7 @@ export function forgetRings(): void {
 
 /** The frames where the places are on the pages now, in the document's pixels; again whenever the pages move or notes close or open. */
 export function placeRings(): void {
-    for (const old of document.querySelectorAll(`body > .${RING_CLASS}`)) {
+    for (const old of frames()) {
         old.remove();
     }
     const geometry = state.geometry;
@@ -83,13 +87,15 @@ export function placeRings(): void {
 }
 
 /**
- * A place's frames, one on each system: its bars over the staves its notes stand on, cut where it starts and ends inside a
+ * A place's frames, one on each system: its bars, over the staves of the notes it names, cut where it starts and ends inside a
  * bar as the selection's band is, `round` clear of its notes above and below. Notes closed now (page-closed.ts) do not
  * widen it: that would tell their height.
  */
 function framesOf(geometry: ScoreGeometry, place: FactPlace, ids: readonly string[], round: number): Run[] {
     const notes = ids.flatMap((id) => geometry.note(id) ?? []);
-    const runs = geometry.band(place.onset, place.end, round, notes.length > 0 ? notes.map((note) => note.staff) : undefined);
+    // Only a place that names its notes keeps to their staves: bars are of all of them, a hand that rests too.
+    const named = (place.noteIds ?? []).length > 0 && notes.length > 0;
+    const runs = geometry.band(place.onset, place.end, round, named ? notes.map((note) => note.staff) : undefined);
     const [from, to] = [geometry.barAt(place.onset), geometry.barAt(place.end - 1)];
     return runs.map((run) => {
         const open = notes.filter((note) => geometry.bars[note.bar].system === run.system && !isClosed(note.id));
