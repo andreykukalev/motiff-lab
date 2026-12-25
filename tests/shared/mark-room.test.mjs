@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { movedIntoRoom, pageRooms } from "../../src/shared/wwwroot/js/score/mark-room.js";
+import { barsOfPage, movedIntoRoom, pageRooms } from "../../src/shared/wwwroot/js/score/mark-room.js";
 
 const box = (left, right, top, bottom) => ({ left, right, top, bottom });
 
@@ -34,4 +34,11 @@ test("a stroke in its page's room stands where it is, in the page's margin too",
 
 test("a stroke longer than the room starts at the room's edge", () => {
     assert.deepEqual(movedIntoRoom([{ x: 300, y: 120 }, { x: 900, y: 130 }], bar, rooms), { x: -300, y: 0 });
+});
+
+test("a stroke begun on a page is kept against that page's bars, though one of the page beside is nearer", () => {
+    const beside = box(380, 460, 600, 680), own = box(500, 580, 100, 180);
+    assert.deepEqual(barsOfPage([beside, own], { x: 500, y: 640 }, rooms), [own]);
+    assert.deepEqual(barsOfPage([beside], { x: 500, y: 640 }, rooms), [beside], "a page with no bars");
+    assert.deepEqual(barsOfPage([beside, own], { x: 500, y: 640 }, []), [beside, own]);
 });

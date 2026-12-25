@@ -3,21 +3,14 @@
 // as it is shown: what is saved of it stays, so the lines it was written on have it exactly in its place again. Pure functions;
 // page-ink.ts measures the pages and draws.
 import type { PagePoint } from "./page-contract.js";
-
-/** A box in the document's pixels. */
-export interface MarkRoom {
-    left: number;
-    right: number;
-    top: number;
-    bottom: number;
-}
+import type { Rect } from "./page-reader.js";
 
 /**
  * The room of each page: to the middle of the clean paper between it and the page beside, over or under it, and to the
  * edge of the `whole` where there is none. A stroke ends at the screen's edge as it is written, so with one page on the
  * screen it is in its room where it was written.
  */
-export function pageRooms(pages: readonly MarkRoom[], whole: MarkRoom): MarkRoom[] {
+export function pageRooms(pages: readonly Rect[], whole: Rect): Rect[] {
     return pages.map((page) => {
         const beside = pages.filter((other) => other.top < page.bottom && other.bottom > page.top);
         const inColumn = pages.filter((other) => other.left < page.right && other.right > page.left);
@@ -32,10 +25,26 @@ export function pageRooms(pages: readonly MarkRoom[], whole: MarkRoom): MarkRoom
     });
 }
 
+/** The room a point is in. */
+function roomAt({ x, y }: PagePoint, rooms: readonly Rect[]): Rect | undefined {
+    return rooms.find(({ left, right, top, bottom }) => x >= left && x <= right && y >= top && y <= bottom);
+}
+
+/** The room of a bar's page. */
+function roomOf(bar: Rect, rooms: readonly Rect[]): Rect | undefined {
+    return roomAt({ x: (bar.left + bar.right) / 2, y: (bar.top + bar.bottom) / 2 }, rooms);
+}
+
+/** The bars a stroke begun at `start` may be kept against: its own page's, though one of the page beside is nearer; all where it has none. */
+export function barsOfPage<Bar extends Rect>(bars: readonly Bar[], start: PagePoint, rooms: readonly Rect[]): readonly Bar[] {
+    const room = roomAt(start, rooms);
+    const own = room === undefined ? [] : bars.filter((bar) => roomOf(bar, rooms) === room);
+    return own.length > 0 ? own : bars;
+}
+
 /** How far a stroke's `points`, begun in a `bar`, are moved to stand in the room of the bar's page; nowhere with no such page. */
-export function movedIntoRoom(points: readonly PagePoint[], bar: MarkRoom, rooms: readonly MarkRoom[]): PagePoint {
-    const middle = { x: (bar.left + bar.right) / 2, y: (bar.top + bar.bottom) / 2 };
-    const room = rooms.find(({ left, right, top, bottom }) => middle.x >= left && middle.x <= right && middle.y >= top && middle.y <= bottom);
+export function movedIntoRoom(points: readonly PagePoint[], bar: Rect, rooms: readonly Rect[]): PagePoint {
+    const room = roomOf(bar, rooms);
     return room === undefined ? { x: 0, y: 0 } : {
         x: along(points.map((point) => point.x), room.left, room.right),
         y: along(points.map((point) => point.y), room.top, room.bottom),

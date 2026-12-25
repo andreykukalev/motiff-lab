@@ -77,6 +77,30 @@ test("a stroke whose bar went to the page's edge is shown whole inside the page,
     }
 });
 
+test("a stroke on the clean foot of a short page stays on it when the pages are laid out again", () => {
+    const own = page.querySelectorAll;
+    page.querySelectorAll = () => [0, 240].map((left) => ({ getBoundingClientRect: () => ({ left, top: 0, right: left + 220, bottom: 800, width: 220, height: 800 }) }));
+    const bars = [{ ...frame, right: 210, lineRight: 210, top: 650, bottom: 690, staffTop: 650 }, { ...frame, tick: 480, left: 250, right: 450, lineLeft: 250, lineRight: 450 }];
+    const lay = () => {
+        state.frames = [...bars];
+        state.byTick = new Map(bars.map((bar) => [bar.tick, bar]));
+    };
+    try {
+        lay();
+        const mark = anchor({ points: Array.from({ length: 5 }, (_, i) => ({ x: 260 + i * 10, y: 670, pressure: 0.5 })), tool: "pen", colour: "graphite" });
+        assert.equal(mark.bar, 480, "its own page's bar, though one of the page beside is nearer");
+        draw({ marks: [mark] });
+        const drawn = layer.drawn[0].d;
+        lay();
+        draw({ marks: [mark] });
+        assert.equal(layer.drawn[0].d, drawn);
+    } finally {
+        page.querySelectorAll = own;
+        state.frames = [frame];
+        state.byTick = new Map([[0, frame]]);
+    }
+});
+
 test("a stroke drawn over onto the page beside stays where it was drawn until the pages are laid out again", () => {
     const own = page.querySelectorAll;
     page.querySelectorAll = () => [0, 240].map((left) => ({ getBoundingClientRect: () => ({ left, top: 0, right: left + 220, bottom: 800, width: 220, height: 800 }) }));

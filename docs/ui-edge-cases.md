@@ -4263,3 +4263,6 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-21` · The eraser over a stroke moved inside the page · it is met where it is seen; with «Частью» what is left stays
   where it is seen and is kept against the bars there, so the former lines do not put these pieces back · self-decided ·
   `page-ink.test.mjs`
+- `E-stylus-22` · A stroke on the clean foot of a short page, nearer to a bar of the page beside · it is kept against its own
+  page's nearest bar and stays on its page; one kept before 1.28 against the page beside goes to that page · self-decided ·
+  `mark-room.test.mjs`, `page-ink.test.mjs`
