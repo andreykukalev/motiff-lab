@@ -1,6 +1,6 @@
 // Only whole systems at the foot of the notes while the panels are away (kit rules, «Только целые строки»; canvas BP-11;
 // E-paper-26): clean paper over the system the foot cuts, wherever the notes were scrolled to, a touch of it the paper's, and
-// the next screen beginning with that system. The rule: tests/shared/cut-line.test.mjs. Run by run.mjs.
+// the next screen beginning with that system. So it is in sight-reading (E-sight-5). The rule: tests/shared/cut-line.test.mjs. Run by run.mjs.
 import { piece } from "./panel-beside.mjs";
 
 /** The notes' room of an 11-inch iPad: portrait, and landscape, where «Лентой» lays two pages to a row. */
@@ -159,6 +159,26 @@ async function backFaults(page, above) {
     }
 }
 
+/** Sight-reading, with the panels not told away: no system is cut, a turn shows the one covered whole, and out of it the paper is gone. */
+async function sightFaults(page, view, { scroll }) {
+    await page.evaluate(() => window.motiff.concert({ on: true }));
+    const { faults, cut } = await faultsAt(page, scroll);
+    if (cut === undefined) {
+        faults.push("no system was cut, so nothing was checked");
+    } else if (view.turning === "pages") {
+        await page.evaluate(() => window.motiff.turn({ by: 1 }));
+        await rest(page);
+        if (!(await seen(page)).some(({ line, whole }) => line === cut.line && whole)) {
+            faults.push(`the next screen does not show system ${cut.line} whole`);
+        }
+    }
+    await page.evaluate(() => window.motiff.concert({ on: false }));
+    if ((await papers(page)) !== 0) {
+        faults.push("paper left out of sight-reading");
+    }
+    return faults.map((fault) => `at sight: ${fault}`);
+}
+
 /** What went wrong in one view of the notes; `open` as in the other checks. */
 async function faultsOf(page, view) {
     const faults = [];
@@ -203,7 +223,7 @@ async function faultsOf(page, view) {
     if ((await papers(page)) !== 0) {
         faults.push("paper left with the panels back");
     }
-    return faults;
+    return [...faults, ...(await sightFaults(page, view, checked))];
 }
 
 /** What went wrong in every view and room; `open` opens the score's page in a page of the browser's. */

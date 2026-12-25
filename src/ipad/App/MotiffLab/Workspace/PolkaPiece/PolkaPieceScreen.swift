@@ -189,6 +189,7 @@ struct PolkaPieceScreen: View {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
+                    .modifier(PolkaSightPages(session: session, on: sight))
                     .overlay { overNotes(sight: sight, covered: covered) }
                     .overlay {
                         if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
