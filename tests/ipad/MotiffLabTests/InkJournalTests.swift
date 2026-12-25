@@ -1,0 +1,76 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// InkJournal and what of a kept history still fits the piece (`InkHistory.fitting`): #1300, the stylus's steps on the iPad while
+/// the piece is open.
+@MainActor
+final class InkJournalTests: XCTestCase {
+    private var file: URL!
+
+    override func setUp() async throws {
+        file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
+    }
+
+    override func tearDown() async throws {
+        try? FileManager.default.removeItem(at: file.deletingLastPathComponent())
+    }
+
+    private func stroke(_ id: String) -> InkStep {
+        InkStep(added: [id], strokes: [["id": id, "bar": 960]])
+    }
+
+    /// A journal opened, with the lines written to the disk.
+    private func write(_ piece: String = "p", _ lines: [InkJournal.Line]) async {
+        let journal = InkJournal(piece: piece, file: file)
+        _ = await journal.open(with: [])
+        lines.forEach(journal.add)
+        await journal.settled()
+    }
+
+    func testTheStepsComeBackAsTheyWereLeft() async {
+        await write([.step(stroke("a")), .step(stroke("b")), .step(stroke("c")), .back, .back, .again])
+        let again = InkJournal(piece: "p", file: file)
+        let history = await again.open(with: ["a", "b"])
+        XCTAssertEqual(history.done.map(\.added), [["a"], ["b"]])
+        XCTAssertEqual(history.undone.map(\.added), [["c"]])
+        XCTAssertEqual(history.done.first?.tick, 960)
+        await again.settled()
+        let third = await InkJournal(piece: "p", file: file).open(with: ["a", "b"])
+        XCTAssertEqual(third.undone.map(\.added), [["c"]], "opened again from what the opening wrote")
+    }
+
+    func testAnotherPiecesStepsAreNotItsOwn() async {
+        await write([.step(stroke("a"))])
+        let other = await InkJournal(piece: "q", file: file).open(with: ["a"])
+        XCTAssertFalse(other.canUndo)
+    }
+
+    func testAnUnreadableLineLosesItselfAlone() {
+        let text = "{\"piece\":\"p\"}\n{\"added\":[\"a\"],\"strokes\":[],\"removed\":[]}\n{\"added\":[\"b"
+        XCTAssertEqual(InkJournal.history(text, of: "p").done.map(\.added), [["a"]])
+    }
+
+    /// The app was closed after a step's line and before the piece's file, or the other way round.
+    func testAStepThePieceDoesNotShowIsLeftOut() {
+        var history = InkHistory()
+        history.record(stroke("a"))
+        history.record(stroke("lost"))
+        history.record(InkStep(removed: [["id": "old"]]))
+        let fits = history.fitting(["a"])
+        XCTAssertEqual(fits.done.map(\.added), [["a"], []])
+        XCTAssertTrue(history.fitting(["a", "old"]).done.allSatisfy { !$0.added.isEmpty }, "the eraser's step whose mark is there still")
+    }
+
+    func testAPieceLeftAndTheOneOpenedAfterItDoNotTouchEachOthersSteps() async {
+        let first = InkJournal(piece: "p", file: file), second = InkJournal(piece: "q", file: file)
+        _ = await first.open(with: [])
+        _ = await second.open(with: [])
+        second.add(.step(stroke("b")))
+        first.add(.step(stroke("a")))
+        first.remove()
+        await second.settled()
+        let history = await InkJournal(piece: "q", file: file).open(with: ["b"])
+        XCTAssertEqual(history.done.map(\.added), [["b"]])
+    }
+}

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { Element, module, page, posted } from "./page-stand-in.mjs";
 
-const { pressSign } = await module("page-stylus");
+const { freeSpot, pressSign } = await module("page-stylus");
 const { playing, writing } = await module("page-sounding");
 const { state } = await module("page-state");
 
@@ -70,4 +70,12 @@ test("the page stands while the stylus is on the screen and two seconds after, t
     now += 100;
     assert.equal(goes(), true, "the same note sounds on, and the page catches up");
     assert.equal(goes(), false, "once");
+});
+
+test("«назад» takes the first of the places on the margin that stands over no margin note's sign and no bookmark (ST-02)", () => {
+    const spot = (top) => ({ left: 296, right: 340, top, bottom: top + 44 });
+    page.querySelectorAll = (asked) => (asked.includes(".marker") ? [hidden, note, title] : []);
+    assert.equal(freeSpot({ spots: [spot(200), spot(20)] }), 0);
+    assert.equal(freeSpot({ spots: [spot(50), spot(20), spot(90)] }), 2, "over the note's sign, over its top edge, then clear under it");
+    assert.equal(freeSpot({ spots: [spot(50), spot(40)] }), 0, "a sign at each: where it always stands");
 });

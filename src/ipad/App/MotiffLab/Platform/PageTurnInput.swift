@@ -40,6 +40,17 @@ final class PageTurnKey {
         return [space]
     }
 
+    /// Cmd-Z calling `back` and Shift-Cmd-Z calling `again`, the view's: the stylus's steps (behavior.md, 4.11.9). None while a
+    /// field is typed in, which has its own.
+    func stepCommands(back: Selector, again: Selector) -> [UIKeyCommand] {
+        guard !typing() else { return [] }
+        return [(back, UIKeyModifierFlags.command), (again, [.command, .shift])].map { action, modifiers in
+            let command = UIKeyCommand(input: "z", modifierFlags: modifiers, action: action)
+            command.wantsPriorityOverSystemBehavior = true
+            return command
+        }
+    }
+
     /// Whether the keys turn the pages now, and the turn a key asks for (ScoreController, PdfController.attachTurns).
     var turns: () -> Bool = { false }
     var turned: (Int) -> Void = { _ in }

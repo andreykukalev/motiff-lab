@@ -7,7 +7,7 @@ import type { PageCommands, PageOutline } from "../page-contract.js";
 import { pictureHeight } from "../page-shape.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
-import { showPlace, showView, turningPages } from "./page-turning.js";
+import { besideView, showPlace, showView, turningPages } from "./page-turning.js";
 import { drawn } from "./page-pictures.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
@@ -83,6 +83,17 @@ export function reveal({ start }: Parameters<PageCommands["reveal"]>[0]): boolea
         window.scrollTo({ top: topFor(bar, room, bar.page, room / 3), behavior: "smooth" });
     }
     return true;
+}
+
+/**
+ * The bar of a step the stylus takes back or does again, at `start`: brought into view (`reveal`) unless its staves are there.
+ * Answers whether the sheet goes there.
+ */
+export function showStep({ start }: Parameters<PageCommands["showStep"]>[0]): boolean {
+    const bar = state.geometry?.barAt(start);
+    const seen = bar !== undefined && bar.top >= window.scrollY && bar.bottom <= window.scrollY + window.innerHeight
+        && !besideView([{ x: (bar.left + bar.right) / 2, page: bar.page, top: bar.top }]);
+    return !seen && reveal({ start });
 }
 
 /** Where the notes on a page (from 1) start: its first bar's tick, or null. PDF | Notes leads from it to the PDF's page (0023). */

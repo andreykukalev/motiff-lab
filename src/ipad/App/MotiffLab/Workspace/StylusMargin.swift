@@ -1,0 +1,111 @@
+import Combine
+import UIKit
+
+/// «Назад» and «вперёд» on the clean paper beside the notes, opposite the hand that writes (kit rules, «Стилус без панелей»;
+/// behavior.md, 4.11.9; canvas ST-02, ST-03, ST-19): whether they show, at which side, and how far from their place, where a
+/// margin note's sign or a bookmark stands there. The eraser's sign has its place under them. They come with a step of the
+/// pen's (`show`) and go with the sound, another page and the kit's time after the last step; while VoiceOver runs they do not go with time.
+/// They never move while they show. What they take back is the pen's (`PenModel.canUndo`), drawn by PolkaStylusMargin.
+@MainActor
+final class StylusMargin: ObservableObject {
+    static let leftHandKey = "motiff.stylus.leftHand"
+    /// How far a stylus must lean to a side to tell the hand, of `InkGesture.lean`'s 1: held nearly upright it tells nothing.
+    static let leansFrom = 0.1
+
+    /// The view of the notes: its size, and how far down in it «назад» has its place.
+    struct Sheet: Equatable {
+        let size: CGSize
+        let middle: CGFloat
+    }
+
+    @Published private(set) var shows = false
+    /// The margin they stand on: the right one for the left hand.
+    @Published private(set) var onRight: Bool
+    /// How far below their place they stand (above it under 0).
+    @Published private(set) var shift: CGFloat = 0
+    /// The notes' view and the height of the place of «назад» in it; nil before the view lays them out.
+    private var sheet: Sheet?
+    /// The first of the boxes, in the notes' view, that is clear of the page's signs.
+    var clear: ([CGRect]) async -> Int = { _ in 0 }
+    /// The hand of the last stroke that told one, kept on this iPad.
+    private var leftHand: Bool
+    /// The sheet went to a step taken back or done again since the stylus last wrote: another page is not the musician's turn.
+    private var went = false
+    private var going: Task<Void, Never>?
+    private let defaults: UserDefaults
+    private let stays: TimeInterval
+
+    init(defaults: UserDefaults = .standard, stays: TimeInterval = PolkaStylusMeasure.backStays) {
+        self.defaults = defaults
+        self.stays = stays
+        leftHand = defaults.bool(forKey: Self.leftHandKey)
+        onRight = leftHand
+    }
+
+    /// The stylus writes, leaning so (`InkGesture.lean`): a right hand holds its barrel to the right of its tip.
+    func writes(leaning lean: Double) {
+        went = false
+        guard abs(lean) >= Self.leansFrom, leftHand != (lean < 0) else { return }
+        leftHand = lean < 0
+        defaults.set(leftHand, forKey: Self.leftHandKey)
+    }
+
+    /// A step was made, taken back or done again: they show, for the kit's time from now.
+    func show() async {
+        if !shows {
+            await place()
+            shows = true
+        }
+        going?.cancel()
+        going = Task { [weak self, stays] in
+            try? await Task.sleep(for: .seconds(stays))
+            if !Task.isCancelled, !UIAccessibility.isVoiceOverRunning { self?.shows = false }
+        }
+    }
+
+    /// The sound starts: they go.
+    func hide() {
+        going?.cancel()
+        shows = false
+    }
+
+    /// The sheet goes to the step taken back or done again.
+    func sheetGoes() {
+        went = true
+    }
+
+    /// Another page shows: they go, unless the sheet went there for them; the eraser's sign finds its place on it.
+    func pageTurned() async {
+        if !went { hide() }
+        if !shows { await place() }
+    }
+
+    /// The notes' view was laid out, or has another size: they find their place on it.
+    func lies(on sheet: Sheet) {
+        guard sheet != self.sheet else { return }
+        self.sheet = sheet
+        Task { await place() }
+    }
+
+    /// The middle of the button `below` places under «назад», on a sheet: inside it whole.
+    func place(_ below: CGFloat, on sheet: Sheet) -> CGPoint {
+        let step = PolkaStylusMeasure.backStep, half = PolkaSize.touchMin / 2
+        let back = min(max(sheet.middle + shift, step + half), max(sheet.size.height - step - half, step + half))
+        return CGPoint(x: onRight ? sheet.size.width - PolkaStylusMeasure.backEdge : PolkaStylusMeasure.backEdge, y: back + below * step)
+    }
+
+    /// Takes the side of the hand and the nearest place to theirs that is clear of the page's signs, the eraser's under them too.
+    func place() async {
+        onRight = leftHand
+        guard let sheet else { return }
+        let step = PolkaStylusMeasure.backStep
+        let half = PolkaSize.touchMin / 2
+        let middle = onRight ? sheet.size.width - PolkaStylusMeasure.backEdge : PolkaStylusMeasure.backEdge
+        let shifts: [CGFloat] = [0, -step, step, -2 * step, 2 * step].filter { shift in
+            shift == 0 || (sheet.middle + shift - step - half >= 0 && sheet.middle + shift + step + half <= sheet.size.height)
+        }
+        let boxes = shifts.map { CGRect(x: middle - half, y: sheet.middle + $0 - step - half, width: 2 * half, height: 2 * (step + half)) }
+        let found = await clear(boxes)
+        shift = shifts.indices.contains(found) ? shifts[found] : 0
+    }
+}

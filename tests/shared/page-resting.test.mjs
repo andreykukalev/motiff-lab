@@ -19,7 +19,7 @@ window.scrollTo = ({ top }) => (window.scrollY = top);
 
 const { installSelection } = await module("page-selection");
 const { pageView, showPlace } = await module("page-turning");
-const { reveal } = await module("page-navigation");
+const { reveal, showStep } = await module("page-navigation");
 const { state } = await module("page-state");
 installSelection();
 const empty = page.getElementById;
@@ -55,6 +55,17 @@ test("«Лентой» a place gone to shows its whole system, not its staves al
     assert.equal(goneTo(80, 204), 110, "its low notes were under the panel");
     assert.equal(goneTo(10, 300), 60, "a third of the way down");
     assert.equal(goneTo(55, 300), 55, "whole already, so nothing moves");
+});
+
+test("a step the stylus takes back moves the sheet only where its bar's staves are out of view", () => {
+    engrave();
+    const steps = (top) => {
+        window.innerHeight = 300;
+        window.scrollY = top;
+        return [showStep({ start: 0 }), window.scrollY];
+    };
+    assert.deepEqual(steps(150), [false, 150], "its staves are in view, though not where a place gone to comes to rest");
+    assert.deepEqual(steps(400), [true, 60], "gone to first");
 });
 
 test("«По страницам» in a room as high as the system it stays whole while it plays", () => {

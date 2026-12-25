@@ -17,5 +17,5 @@ internal static class BeginningAnswer
     /// <summary>Whether the piece has no trace of work: no place it was left at, no mark (one on its PDF's pages too), label, bookmark, phrase, correction or version of the musician's.</summary>
     internal static bool IsNew(Project project) =>
         project is { ResumePoints.Count: 0, PathPlaces.Count: 0, Bookmarks.Count: 0, Labels.Count: 0, Observations.Count: 0, Motifs.Count: 0, Variations.Count: 0, Drafts.Count: 0 }
-        && project.Marks.IsEmpty && project.DocumentMarks.IsEmpty && project.Phrases.IsEmpty && project.OwnReading.IsEmpty && project.Edits.IsEmpty;
+        && project.Marks.IsEmpty && project.DocumentMarks.IsEmpty && project.Sources.Marks.Values.All(marks => marks.IsEmpty) && project.Phrases.IsEmpty && project.OwnReading.IsEmpty && project.Edits.IsEmpty;
 }

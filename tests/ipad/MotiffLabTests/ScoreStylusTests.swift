@@ -69,13 +69,59 @@ final class ScoreStylusTests: XCTestCase {
         }
     }
 
-    func testAnEraserOrColourLeftFromAnOlderVersionDoesNotComeInHand() {
-        let saved = PenMemory.saved()
-        defer { PenMemory.keep(saved) }
-        for left in [ActiveTool.eraser, .colour] {
-            PenMemory.keep(PenState(active: left, previous: .marker))
-            XCTAssertEqual(ScoreController(mode: .select).penModel.pen.active, .marker, "\(left)")
+    /// 1.x left its eraser or its colour in hand with nothing on the screen to say so; an eraser taken since has its sign.
+    func testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays() {
+        let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
+        defer {
+            PenMemory.keep(saved)
+            UserDefaults.standard.set(used, forKey: ScoreStylus.usedKey)
         }
+        for (left, since, now) in [(ActiveTool.eraser, false, ActiveTool.marker), (.eraser, true, .eraser), (.colour, true, .marker)] {
+            UserDefaults.standard.set(since, forKey: ScoreStylus.usedKey)
+            PenMemory.keep(PenState(active: left, previous: .marker))
+            let score = ScoreController(mode: .select)
+            XCTAssertEqual(score.penModel.pen.active, now, "\(left), used since: \(since)")
+            score.stylus.leaveEraser()
+            XCTAssertEqual(score.penModel.pen.active, .marker, "what wrote before it")
+        }
+    }
+
+    func testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone() async throws {
+        let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
+        defer {
+            PenMemory.keep(saved)
+            UserDefaults.standard.set(used, forKey: ScoreStylus.usedKey)
+        }
+        let score = try await notes()
+        try await until { score.penModel.penOn }
+        score.penModel.pen.choose(.pencil)
+        let undo = try XCTUnwrap(score.webView.undoManager)
+        XCTAssertFalse(undo.canUndo)
+        score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
+        try await until({ undo.canUndo }, "three fingers have a step to take back")
+        try await until({ score.stylus.margin.shows }, "«назад» has come")
+        undo.undo()
+        try await until { undo.canRedo }
+        score.ink.pencil.perform(.eraser)
+        XCTAssertEqual(score.penModel.tool, .eraser)
+        score.ink.pencil.perform(.palette)
+        XCTAssertEqual(score.penModel.tool, .eraser, "no palette yet")
+        score.cover = .pdf
+        try await until { !score.penModel.penOn }
+        score.ink.pencil.perform(.eraser)
+        XCTAssertEqual(score.penModel.tool, .eraser, "not where nothing is drawn")
+        XCTAssertFalse(undo.canRedo)
+    }
+
+    func testAnEraserOverHiddenDrawingsOnlyShowsThem() async throws {
+        let score = try await notes()
+        score.marksModel.showLayers(["ink"], false)
+        score.stylus.rubbed([CGPoint(x: 10, y: 10)], lifted: false)
+        XCTAssertFalse(score.marksModel.hiddenLayers.contains("ink"))
+        score.stylus.rubbed([CGPoint(x: 60, y: 10)], lifted: true)
+        score.stylus.rubbed([CGPoint(x: 60, y: 10)], lifted: true)
+        try await until { page.commands.contains(.rubEnd) }
+        XCTAssertEqual(page.commands.filter { $0 == .rubEnd }.count, 1, "the press after it rubs")
     }
 
     func testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays() async throws {

@@ -35,8 +35,8 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   `follow` (holds the score and follows its chosen place: the names read for the new one, no sign framed),
   `showAnchors`, `sendNow` (after each render, the switch and the place: `reading.anchors` on the core's thread, then
   the page's `anchors`), `readSigns` (`understand`), `chooseSign` (the page's `signFrame`), `closeSigns`.
-- Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.setFingers`
-  (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` and
+- Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `Workspace/FingerChanges.swift`, `FingerChanges`: the digits set one after another
+  through `FingerScore` and taken back (`takeBack`), a `FingerChange` each, apart from the pen's steps; `MarksModel.fingeringHidden` and
   `fingeringShown` (the page's layer "fingering": the musician's digits). `Engraver.engrave`, `OpenPiece` and
   `LargerNotesModel` carry no fingers.
 

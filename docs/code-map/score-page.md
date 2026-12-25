@@ -41,7 +41,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
-- `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
+- `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing: a mark
+  met grows pale and goes whole at `rubEnd`, or with `part` is cut where it was met. Test: `page-ink`.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
@@ -117,7 +118,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing` (the stylus on the sheet: the page stands, and for the
   kit's two seconds after), the hand-scroll listener.
-- `page-stylus.ts` (ST-01): `pressSign`, the sign under a stylus lifted where it came down. `page-palm.ts`: `listenPalm`, before
+- `page-stylus.ts` (ST-01): `pressSign`, the sign under a stylus lifted where it came down; `freeSpot`, the first box clear of
+  the margin's signs. `page-palm.ts`: `listenPalm`, before
   every other listener of the page, and `quietHand` (from `writing`): no touch of the hand is heard beside the stylus. Tests:
   `tests/shared/page-stylus.test.mjs`, `page-palm.test.mjs`.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
