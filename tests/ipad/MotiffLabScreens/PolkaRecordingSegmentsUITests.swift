@@ -45,7 +45,12 @@ final class PolkaRecordingSegmentsUITests: XCTestCase {
         let from = row.coordinate(withNormalizedOffset: CGVector(dx: 0.2, dy: 0.4))
         let to = row.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.4))
         from.press(forDuration: 1, thenDragTo: to)
-        let whole = try walk.until("a segment drawn by the finger") { $0.span("sel") != nil && $0.on("loop") && !$0.on("playing") }
+        // «Повтор» is on from the finger's first move, and the end goes on with it: read once three looks see the same.
+        var looks: [Range<Int>?] = []
+        let whole = try walk.until("a segment drawn by the finger") { probe in
+            looks = looks.suffix(2) + [probe.span("sel")]
+            return looks.count == 3 && looks.allSatisfy { $0 != nil && $0 == looks[0] } && probe.on("loop") && !probe.on("playing")
+        }
         guard let drawn = whole.span("sel") else { throw walk.miss("the segment in the probe") }
         XCTAssertGreaterThan(drawn.upperBound - drawn.lowerBound, 2_000, "as long as the finger went")
         try walk.need(walk.said("отрезок записи"), "the place block of the segment drawn")

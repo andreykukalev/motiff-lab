@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// «Тактов в строке» and «Такты» in «Ещё», «Как читать» (canvas NE-31; brief 4.2.7): the lines the piece is read on, from a
-/// list, and how even its bars are. Nothing for a piece with no lines of its own to choose (one only shown over another).
+/// list, and how even its bars are, in a grid of their own: the longer name takes no room from the three words of «Размер»
+/// (#1375). Nothing for a piece with no lines of its own to choose (one only shown over another).
 struct PolkaLinesChoice: View {
     let session: PolkaPieceSession
     @ObservedObject var lines: PieceLinesModel
@@ -10,17 +11,19 @@ struct PolkaLinesChoice: View {
     var body: some View {
         if let answer = lines.answer {
             let text = session.text
-            PolkaRule()
-            PolkaMoreChoice(name: text["polkaPiece.more.lines"], under: typeSize.isAccessibilitySize) {
-                PolkaListButton(name: text["polkaPiece.more.lines"], options: Self.options(answer, numbers: lines.numbers, text: text),
-                                selection: lines.chosen) { session.choose($0) }
-                    .accessibilityIdentifier("ml-more-lines")
-            }
-            PolkaMoreChoice(name: text["polkaPiece.more.bars"]) {
-                PolkaSegments(name: text["polkaPiece.more.bars"], options: [
-                    PolkaOption(value: LinesAnswer.Spacing.even, title: text["polkaPiece.more.even"]),
-                    PolkaOption(value: .dense, title: text["polkaPiece.more.dense"]),
-                ], selection: Binding(get: { answer.spacing ?? .even }, set: { session.choose($0) }))
+            Grid(alignment: .leading, horizontalSpacing: PolkaSpace.md, verticalSpacing: PolkaSpace.sm) {
+                PolkaRule()
+                PolkaMoreChoice(name: text["polkaPiece.more.lines"], under: typeSize.isAccessibilitySize) {
+                    PolkaListButton(name: text["polkaPiece.more.lines"], options: Self.options(answer, numbers: lines.numbers, text: text),
+                                    selection: lines.chosen) { session.choose($0) }
+                        .accessibilityIdentifier("ml-more-lines")
+                }
+                PolkaMoreChoice(name: text["polkaPiece.more.bars"]) {
+                    PolkaSegments(name: text["polkaPiece.more.bars"], options: [
+                        PolkaOption(value: LinesAnswer.Spacing.even, title: text["polkaPiece.more.even"]),
+                        PolkaOption(value: .dense, title: text["polkaPiece.more.dense"]),
+                    ], selection: Binding(get: { answer.spacing ?? .even }, set: { session.choose($0) }))
+                }
             }
         }
     }
