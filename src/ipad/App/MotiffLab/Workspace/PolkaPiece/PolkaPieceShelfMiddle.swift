@@ -146,14 +146,16 @@ struct PolkaPieceShelfSlot: View {
         return (leadBar ? [.leadBar] : []) + (labelled ? [.label] : [])
     }
 
-    /// The signs that stand in `room`, and how wide each is: whole; where the room is narrow, a touch target each; narrower
-    /// still one of them, the bar before the place, which is heard, as the labels are in the place's panel too (E-shelf26-13),
-    /// but the label's while «Метка приёма» hangs from it (`open`).
-    nonisolated static func fitting(_ items: [Item], in room: CGFloat, open: Bool) -> (items: [Item], width: CGFloat) {
-        let count = CGFloat(items.count)
-        if count * PolkaSize.reach <= room { return (items, PolkaSize.reach) }
-        if count * PolkaSize.touchMin <= room { return (items, PolkaSize.touchMin) }
-        return (open ? [.label] : Array(items.prefix(1)), PolkaSize.reach)
+    /// What stands in each place of `room` from the left, nil where one is empty, and how wide a place is: «+1 перед местом» and
+    /// at the arrow the label, each in a place of its own, so neither moves as the other comes or goes: whole, or a touch
+    /// target wide where the room is narrow. Narrower still there is one place, of the bar before, which is heard, as the
+    /// labels are in the place's panel too (E-shelf26-13), but of the label while «Метка приёма» hangs from it (`open`).
+    nonisolated static func places(_ items: [Item], in room: CGFloat, open: Bool) -> (signs: [Item?], width: CGFloat) {
+        if items == [.hints] { return ([.hints], PolkaSize.reach) }
+        for width in [PolkaSize.reach, PolkaSize.touchMin] where 2 * width <= room {
+            return ([Item.leadBar, .label].map { items.contains($0) ? $0 : nil }, width)
+        }
+        return ([open ? .label : items.first], PolkaSize.reach)
     }
 
     let session: PolkaPieceSession
@@ -184,9 +186,9 @@ struct PolkaPieceShelfSlot: View {
     var body: some View {
         let labelled = labels.catalogue != nil && (open || !names.isEmpty)
         let items = Self.items(placed: selection.selection != nil, hidden: hiding.hidden, leadBar: leadBar, labelled: labelled)
-        let shown = Self.fitting(items, in: room, open: open)
+        let places = Self.places(items, in: room, open: open)
         HStack(spacing: 0) {
-            ForEach(shown.items, id: \.self) { sign($0, width: shown.width) }
+            ForEach(places.signs.indices, id: \.self) { sign(places.signs[$0], width: places.width).frame(width: places.width) }
         }
         .frame(minWidth: PolkaSize.reach, idealWidth: PolkaSize.reach, maxWidth: 2 * PolkaSize.reach, alignment: .trailing)
         .frame(height: PolkaSize.reach)
@@ -195,7 +197,7 @@ struct PolkaPieceShelfSlot: View {
         .onChange(of: hiding.hidden) { _, hidden in if hidden, open { labelPicker = nil } }
     }
 
-    @ViewBuilder private func sign(_ item: Item, width: CGFloat) -> some View {
+    @ViewBuilder private func sign(_ item: Item?, width: CGFloat) -> some View {
         switch item {
         case .hints:
             PolkaHiddenHintsButton(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits)
@@ -211,6 +213,8 @@ struct PolkaPieceShelfSlot: View {
                 PolkaPieceLabelButton(session: session, catalogue: catalogue, names: names, width: width,
                                       open: Binding(get: { open }, set: { labelPicker = $0 ? .sign : nil }))
             }
+        case nil:
+            Color.clear
         }
     }
 }

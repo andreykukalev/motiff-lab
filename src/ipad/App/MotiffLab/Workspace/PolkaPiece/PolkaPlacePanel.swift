@@ -130,7 +130,7 @@ struct PolkaPlacePanel: View {
         let put = text["polkaPiece.label.put"]
         let names = labels.places.names(at: session.labels.placeTicks)
         let detail = names.isEmpty ? text["polkaPiece.label.own"] : PolkaLabelWords.sign(names)
-        return PolkaPlacePanelRow(sign: .icon(.mtag), title: title, detail: detail) {
+        return PolkaPlacePanelRow(sign: .icon(.mtag), title: title, detail: detail, byHand: !names.isEmpty) {
             Button(put) {
                 PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
                 label()
@@ -189,6 +189,8 @@ struct PolkaPlacePanelRow<Control: View>: View {
     let sign: PolkaMoreItem.Sign
     let title: String
     var detail: String?
+    /// The detail is the musician's own words.
+    var byHand = false
     var note: String?
     var enabled = true
     @ViewBuilder let control: () -> Control
@@ -228,7 +230,7 @@ struct PolkaPlacePanelRow<Control: View>: View {
     private var words: some View {
         HStack(spacing: PolkaSpace.md) {
             sign.drawn(PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
-            PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled).accessibilityHidden(true)
+            PolkaTitleAndDetail(title: title, detail: detail, byHand: byHand, enabled: enabled).accessibilityHidden(true)
             if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
         }
     }

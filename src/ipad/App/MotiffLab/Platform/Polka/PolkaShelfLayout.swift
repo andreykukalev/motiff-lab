@@ -147,7 +147,7 @@ struct PolkaShelfLayout: Layout {
         let kept = spare >= hole ? hole : 0
         // Beside the empty place the tempo stands as far as on the notes, up to the edge (R-01); else between the two.
         let tempo = end + min(kept > 0 ? spare - kept : spare / 2, PolkaMeasure.shelfBeside) + kept
-        return Plan(rows: [Row(sizes: [(.left, PolkaSpace.xl, sizes.left), slot(before: place, from: PolkaSpace.xl + sizes.left.width, sizes),
+        return Plan(rows: [Row(sizes: [(.left, PolkaSpace.xl, sizes.left), slot(before: place, from: PolkaSpace.xl + sizes.left.width + gap, sizes),
                                        (.middle, place, middle), (.right, tempo, right), (.edge, edge, sizes.edge)])],
                     width: width, least: PolkaSize.shelf)
     }

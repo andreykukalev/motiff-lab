@@ -73,7 +73,7 @@ final class PolkaShelfLayoutTests: XCTestCase {
 
     /// Issue #1293: two signs take the room free at the slot's left, on every iPad with one row or two, and nothing else moves.
     func testTheSignsLeftOfTheArrowTakeOnlyFreeRoom() {
-        for (width, room) in [(1_366, 128), (1_194, 119), (1_133, 88), (834, 128), (744, 128)] as [(CGFloat, CGFloat)] {
+        for (width, room) in [(1_366, 128), (1_194, 115), (1_133, 84), (834, 128), (744, 128)] as [(CGFloat, CGFloat)] {
             var wide = sizes()
             wide.slotMost = 2 * reach
             let plan = PolkaShelfLayout.plan(width: width, sizes: wide)

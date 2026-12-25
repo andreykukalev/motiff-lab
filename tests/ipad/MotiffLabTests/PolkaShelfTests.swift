@@ -63,18 +63,21 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(items(placed: false, leadBar: true, labelled: true), [], "no place, nothing of a place")
     }
 
-    func testTwoSignsNarrowToATouchTargetAndThenGiveWayToTheBarHeard() {
-        let both: [PolkaPieceShelfSlot.Item] = [.leadBar, .label]
-        func fitting(_ items: [PolkaPieceShelfSlot.Item], _ room: CGFloat, open: Bool = false) -> [PolkaPieceShelfSlot.Item: CGFloat] {
-            let shown = PolkaPieceShelfSlot.fitting(items, in: room, open: open)
-            return Dictionary(uniqueKeysWithValues: shown.items.map { ($0, shown.width) })
+    /// Kit rules, «Порядок на полке»: nothing moves as a state changes, what is not there leaves its place empty.
+    func testEachSignLeftOfTheArrowKeepsItsPlace() {
+        func places(_ items: [PolkaPieceShelfSlot.Item], _ room: CGFloat, open: Bool = false) -> [PolkaPieceShelfSlot.Item?] {
+            PolkaPieceShelfSlot.places(items, in: room, open: open).signs
         }
-        XCTAssertEqual(fitting(both, 128), [.leadBar: 64, .label: 64])
-        XCTAssertEqual(fitting(both, 119), [.leadBar: 44, .label: 44])
-        XCTAssertEqual(fitting(both, 64), [.leadBar: 64])
-        XCTAssertEqual(fitting(both, 64, open: true), [.label: 64], "what «Метка приёма» hangs from stays")
-        XCTAssertEqual(fitting([.label], 64), [.label: 64])
-        XCTAssertEqual(fitting([], 64), [:])
+        for (room, width) in [(128, 64), (115, 44), (88, 44)] as [(CGFloat, CGFloat)] {
+            XCTAssertEqual(places([.leadBar, .label], room), [.leadBar, .label])
+            XCTAssertEqual(places([.leadBar], room), [.leadBar, nil])
+            XCTAssertEqual(places([.label], room), [nil, .label])
+            XCTAssertEqual(PolkaPieceShelfSlot.places([.label], in: room, open: false).width, width)
+        }
+        XCTAssertEqual(places([.leadBar, .label], 64), [.leadBar], "no room for two: the bar that is heard")
+        XCTAssertEqual(places([.leadBar, .label], 64, open: true), [.label], "what «Метка приёма» hangs from stays")
+        XCTAssertEqual(places([.label], 64), [.label])
+        XCTAssertEqual(places([.hints], 128), [.hints])
     }
 
     /// Issue #1200: the left hand, both, the right, as they lie on the keyboard.

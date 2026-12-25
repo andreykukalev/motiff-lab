@@ -3027,9 +3027,9 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   the shelf (E-row-2): larger, they would leave the content no room in a panel of half the screen · CLAUDE.md (Dynamic
   Type), issue #1255 · `PolkaNarrowRowsTests.testTheHeadersWordsStopGrowingAtTheFirstAccessibilitySize`
 - `E-shelf26-13` · «+1 перед местом» is on and the place has a label where the shelf has no room for two whole signs · on an
-  11″ iPad in landscape the two stand 44 wide each; narrower (1112 and a third of the screen) «+1» alone, as it is what is
-  heard, and the labels are in the place's panel; nothing else on the shelf moves · kit rules, «Полка», «цели не
-  уменьшаются» · `PolkaShelfTests.testTwoSignsNarrowToATouchTargetAndThenGiveWayToTheBarHeard`,
+  11″ iPad in landscape the two stand 44 wide each; narrower (an iPad mini in landscape, 1112, a third of the screen) «+1» alone, as it is what is
+  heard, and the labels are in the place's panel. Where both fit each has its own place, the label at the arrow, empty
+  while it is not there, so nothing on the shelf moves · kit rules, «Полка», «цели не уменьшаются» · `PolkaShelfTests.testEachSignLeftOfTheArrowKeepsItsPlace`,
   `PolkaShelfLayoutTests.testTheSignsLeftOfTheArrowTakeOnlyFreeRoom`
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)

@@ -152,7 +152,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPiecePhrases.words(of:titled:)`), with «^» to the place's panel, a popover over it in landscape, not modal; with no
   place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; one width for the whole piece,
   `PolkaPlaceBlock.hasLongName`; `PolkaPieceShelfSlot`, what stands left of the first arrow, its pure rules `items`: the hidden notes'
-  hints, else «+1 перед местом» while it is on and «Метка» while the place has a label, and `fitting`, how wide in its room; `PolkaPieceLabelPicker` over the place when `PolkaLabelPickerSource` is `place`), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
+  hints, else «+1 перед местом» while it is on and «Метка» while the place has a label, and `places`, each in its own place of the room; `PolkaPieceLabelPicker` over the place when `PolkaLabelPickerSource` is `place`), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
   or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;
