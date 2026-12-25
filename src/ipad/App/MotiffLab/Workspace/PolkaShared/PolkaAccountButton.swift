@@ -29,6 +29,11 @@ enum PolkaAccountStanding: Equatable {
         }
     }
 
+    /// Signed in with a sign-in that has not expired.
+    var isSignedIn: Bool {
+        if case .signedIn = self { true } else { false }
+    }
+
     /// The words on the button.
     func title(_ text: UIText) -> String {
         switch self {

@@ -19,6 +19,7 @@ struct PolkaAssistantPanel: View {
     /// The list of conversations is shown in the conversation's place.
     @State private var listing = false
     @EnvironmentObject private var player: Account
+    @EnvironmentObject private var windows: PolkaAccountWindows
 
     /// What scrolls to the panel's top as its content changes.
     private static let top = "top"
@@ -64,6 +65,8 @@ struct PolkaAssistantPanel: View {
         .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
             if now == nil { check() } else { Task { await desk.opened(player.assistant) } }
         }
+        // The same account signed in again, where the API refused the sign-in the iPad held: the account did not change.
+        .onChange(of: windows.welcome) { _, _ in Task { await desk.opened(player.assistant) } }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
         // A container of its own, else its id takes the place of the panel's (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)

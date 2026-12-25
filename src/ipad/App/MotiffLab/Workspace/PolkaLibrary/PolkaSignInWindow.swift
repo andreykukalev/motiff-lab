@@ -30,11 +30,15 @@ struct PolkaSignInWindow: View {
         // A touch outside does not take away what is typed (E-account-7).
         return PolkaDialogCard(width: shape.width, close: { if forms.isUntouched { close() } }) {
             HStack(alignment: .top, spacing: 0) {
-                if shape.beside { PolkaNewAccountSide(text: text) { forms.open(.signIn) }.frame(width: PolkaSize.signupWindowSide) }
+                if shape.other == .beside {
+                    PolkaNewAccountSide(text: text) { forms.open(.signIn) }
+                        .disabled(forms.busy)
+                        .frame(width: PolkaSize.signupWindowSide)
+                }
                 column(form, shape)
             }
             // The two halves are as high as the higher of them.
-            .fixedSize(horizontal: false, vertical: shape.beside)
+            .fixedSize(horizontal: false, vertical: shape.other == .beside)
         }
         .id(form)
     }
@@ -45,17 +49,20 @@ struct PolkaSignInWindow: View {
             // As high as its fields, scrolling only when the room is lower: the same view either way, as in PolkaDialog, so a
             // field typed in keeps the keyboard.
             ScrollView {
-                PolkaSignInForm(form: form, forms: forms, text: text)
-                    .padding(.horizontal, PolkaSpace.xxxl)
-                    .padding(.vertical, PolkaSpace.lg)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fieldsHeight = $0 }
+                VStack(spacing: 0) {
+                    PolkaSignInForm(form: form, forms: forms, text: text)
+                        .padding(.horizontal, PolkaSpace.xxxl)
+                        .padding(.vertical, PolkaSpace.lg)
+                    if shape.other == .afterFields { foot(form) }
+                }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fieldsHeight = $0 }
             }
             .frame(maxHeight: fieldsHeight)
             .scrollBounceBehavior(.basedOnSize)
             PolkaSignInActions(form: form, forms: forms, text: text)
                 .padding(.horizontal, PolkaSpace.xxxl)
                 .padding(.bottom, PolkaSpace.xxl)
-            if !shape.tight { foot(form, shape) }
+            if shape.other == .foot { foot(form) }
         }
     }
 
@@ -70,7 +77,7 @@ struct PolkaSignInWindow: View {
             if shape.tight {
                 PolkaWindowStepHeader(title: title(form), back: nil, close: closing).padding(.bottom, PolkaSpace.sm)
                     .overlay(alignment: .bottom) { PolkaRule() }
-            } else if shape.beside {
+            } else if shape.other == .beside {
                 PolkaCloseButton(title: closing.title, close: close)
                     .frame(maxWidth: .infinity, alignment: .trailing)
                     .padding([.top, .trailing], PolkaSpace.md)
@@ -113,21 +120,21 @@ struct PolkaSignInWindow: View {
     // MARK: - The other window
 
     /// «Впервые здесь?» on a grey strip under the sign-in (AC-04), «Уже есть учётная запись?» under a new account's form
-    /// where the warm half does not hold it (AC-20).
-    @ViewBuilder private func foot(_ form: SignInController.Form, _ shape: PolkaSignInShape) -> some View {
+    /// where the warm half does not hold it (AC-20); scrolled to after the fields of a tight window.
+    @ViewBuilder private func foot(_ form: SignInController.Form) -> some View {
         if form == .signIn {
             other("polkaAccount.firstTime", "polkaSettings.form.toCreate", .create)
                 .padding(.vertical, PolkaSpace.md)
                 .background(PolkaColor.surface2)
                 .overlay(alignment: .top) { PolkaRule() }
-        } else if form == .create, !shape.beside {
+        } else if form == .create {
             other("polkaAccount.haveOne", "polkaSettings.account.signIn", .signIn).padding(.bottom, PolkaSpace.xl)
         }
     }
 
     private func other(_ question: String, _ action: String, _ form: SignInController.Form) -> some View {
         let words = Text(text[question]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
-        let button = Button(text[action]) { forms.open(form) }.buttonStyle(.polka(.normal))
+        let button = Button(text[action]) { forms.open(form) }.buttonStyle(.polka(.normal)).disabled(forms.busy)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: PolkaSpace.md) {
                 words
@@ -146,17 +153,28 @@ struct PolkaSignInWindow: View {
 
 /// How the window of a form lies in the room it has (kit rules, «Окно входа», «Окно новой записи», «Клавиатура»).
 struct PolkaSignInShape: Equatable {
+    /// Where the way to the other window stands: always somewhere, as a low room may have no keyboard to put away.
+    enum OtherWay: Equatable {
+        /// In the warm half beside the new account's form.
+        case beside
+        /// Under the main button.
+        case foot
+        /// After the fields, which scroll.
+        case afterFields
+    }
+
     let width: CGFloat
-    /// The warm half stands beside the new account's form.
-    let beside: Bool
-    /// The room over a keyboard is too low for the whole window (AC-16): the title in one line, the fields and the main button.
+    let other: OtherWay
+    /// The room, over a keyboard or in a low window, does not take the whole window (AC-16): the title in one line, the
+    /// fields and the main button.
     let tight: Bool
 
     /// `least` is the height the whole window needs.
     init(_ form: SignInController.Form, in room: CGSize, least: CGFloat, largeText: Bool) {
         tight = room.height < least
         let free = room.width - 2 * PolkaSpace.xl
-        beside = form == .create && !tight && !largeText && free >= PolkaSize.signupWindowSide + PolkaSize.signinWindow
+        let beside = form == .create && !tight && !largeText && free >= PolkaSize.signupWindowSide + PolkaSize.signinWindow
+        other = beside ? .beside : tight ? .afterFields : .foot
         if beside {
             width = free >= PolkaSize.signupWindowLandscape ? PolkaSize.signupWindowLandscape : PolkaSize.signupWindowPortrait
         } else {

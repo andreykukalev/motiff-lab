@@ -26,6 +26,8 @@ struct PolkaAccountWindow: View {
         }
         // The plan and the profile a sleeping API has not given yet.
         .task { await account.refreshIfMissing() }
+        // Asking for them may be what finds the sign-in expired: the window is then the sign-in's (AC-23).
+        .onChange(of: account.signInExpired) { _, expired in if expired { windows.open(account) } }
     }
 
     private var content: some View {

@@ -37,13 +37,14 @@ final class PolkaAccountWindows: ObservableObject {
     /// Anything of these is over the screen.
     var isOpen: Bool { window != nil || settingsOpen }
 
-    /// The account's button and every «Войти»: who is signed in, or the forms while nobody is or the sign-in has expired,
-    /// its mail written already (AC-23).
+    /// The account's button: who is signed in, or the sign-in while nobody is or it has expired.
     func open(_ account: Account) {
-        guard account.player == nil || account.signInExpired else {
-            window = .account
-            return
-        }
+        if PolkaAccountStanding(account).isSignedIn { window = .account } else { signIn(account) }
+    }
+
+    /// The sign-in, its mail written already when somebody is signed in (AC-23): the assistant's «Войти» too, which also
+    /// stands where the API refused a sign-in the iPad still holds.
+    func signIn(_ account: Account) {
         let forms = SignInController(service: service(account), mail: account.email ?? "") { [weak self] in
             guard let self else { return }
             self.window = nil

@@ -229,7 +229,7 @@ struct PolkaLibraryAddButton: View {
 }
 
 /// The foot of the library's column (canvas AC-03): the account's button, by its words alone, at the left of «Настройки»;
-/// above it at the accessibility sizes of text, where the two do not fit beside each other.
+/// above it with text larger than the usual, where the words of the two do not fit beside each other.
 struct PolkaLibraryFoot: View {
     let text: UIText
     /// A row was touched (portrait closes the column).
@@ -239,7 +239,7 @@ struct PolkaLibraryFoot: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let rows = typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PolkaSpace.xs)) : AnyLayout(HStackLayout(spacing: PolkaSpace.xs))
+        let rows = typeSize > .large ? AnyLayout(VStackLayout(spacing: PolkaSpace.xs)) : AnyLayout(HStackLayout(spacing: PolkaSpace.xs))
         rows {
             if account.isAvailable {
                 let standing = PolkaAccountStanding(account)

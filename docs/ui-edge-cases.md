@@ -69,7 +69,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   that ask the service are pale, the fields take typing; with the connection back both go by themselves · canvas AC-12 ·
   `SignInControllerTests.testWithoutAConnectionNothingIsAskedAndItsReturnTakesTheErrorOff`
 - `E-account-16` · The room over the keyboard, or a low part of the screen, is under `signin-room-least` · the title in one line, the
-  fields scrolling, the main button in view; what the account gives and the way to the other window come back with the room.
+  fields scrolling with the way to the other window after them, the main button in view; what the account gives comes back
+  with the room (large text may leave it low with no keyboard).
   The keyboard does not open by itself on the first two forms, which it would cover; on the code's it does · canvas AC-16 ·
   `PolkaAccountWindowsTests.testOverAKeyboardOnlyTheFieldsAndTheMainButtonStay`
 - `E-account-17` · Signed in, but neither the name nor the mail is known yet · the button says «Учётная запись», never «Войти», and

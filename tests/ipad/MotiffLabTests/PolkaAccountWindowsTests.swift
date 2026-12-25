@@ -54,6 +54,13 @@ final class PolkaAccountWindowsTests: XCTestCase {
         XCTAssertEqual(PolkaAccountWindows.Welcome(name: "").words(russian), "Вы вошли")
     }
 
+    func testTheButtonOpensWhoIsSignedInOnlyWhileTheSignInHolds() {
+        XCTAssertTrue(PolkaAccountStanding(name: "Ирина Смирнова", email: nil, expired: false).isSignedIn)
+        XCTAssertTrue(PolkaAccountStanding(name: "", email: nil, expired: false).isSignedIn)
+        XCTAssertFalse(PolkaAccountStanding(name: "Ирина Смирнова", email: nil, expired: true).isSignedIn, "AC-23: the sign-in")
+        XCTAssertFalse(PolkaAccountStanding(name: nil, email: nil, expired: false).isSignedIn)
+    }
+
     func testTheWindowClosedForgetsWhatWasTypedAndTellsNothing() {
         let windows = PolkaAccountWindows { _ in FakeSignIn() }
         windows.open(Account(options: nil))
@@ -92,21 +99,22 @@ final class PolkaAccountWindowsTests: XCTestCase {
         XCTAssertEqual(shape(.signIn, 1194, 790).width, PolkaSize.signinWindow)
         let landscape = shape(.create, 1194, 790)
         XCTAssertEqual(landscape.width, PolkaSize.signupWindowLandscape)
-        XCTAssertTrue(landscape.beside, "AC-05")
+        XCTAssertEqual(landscape.other, .beside, "AC-05")
         let upright = shape(.create, 834, 1150)
         XCTAssertEqual(upright.width, PolkaSize.signupWindowPortrait)
-        XCTAssertTrue(upright.beside, "AC-18")
+        XCTAssertEqual(upright.other, .beside, "AC-18")
         let half = shape(.create, 590, 790)
         XCTAssertEqual(half.width, PolkaSize.signupWindowHalf)
-        XCTAssertFalse(half.beside, "AC-20")
-        XCTAssertFalse(shape(.create, 1194, 790, largeText: true).beside, "the largest text needs the width")
+        XCTAssertEqual(half.other, .foot, "AC-20")
+        XCTAssertEqual(shape(.create, 1194, 790, largeText: true).other, .foot, "the largest text needs the width")
+        XCTAssertEqual(shape(.signIn, 1194, 790).other, .foot, "AC-04")
     }
 
     func testOverAKeyboardOnlyTheFieldsAndTheMainButtonStay() {
         for form in [SignInController.Form.signIn, .create] {
             let over = shape(form, 1194, 400)
             XCTAssertTrue(over.tight, "AC-16")
-            XCTAssertFalse(over.beside)
+            XCTAssertEqual(over.other, .afterFields, "a low room may have no keyboard: the way to the other window stays")
             XCTAssertFalse(shape(form, 834, 1150).tight)
         }
     }

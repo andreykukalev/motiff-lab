@@ -105,7 +105,7 @@ struct PolkaLibraryRoot: View {
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
-                                         assistant: PolkaAssistantLinks(consent: consent) { $0 ? windows.open(account) : windows.openSettings() },
+                                         assistant: PolkaAssistantLinks(consent: consent) { $0 ? windows.signIn(account) : windows.openSettings() },
                                          landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                             // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a

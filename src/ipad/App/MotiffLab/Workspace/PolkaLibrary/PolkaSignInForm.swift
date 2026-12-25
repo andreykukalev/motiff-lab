@@ -21,6 +21,11 @@ struct PolkaSignInForm: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         // The keyboard comes by itself only for the code just sent: over the first forms it would cover what they offer.
         .onAppear { if asksCode { focus = forms.codeTaken == nil ? .code : .password } }
+        // The fields lose it while a step is under way: there the refused one is typed in again at once.
+        .onChange(of: forms.problem) { _, problem in
+            guard asksCode, let refused = problem.flatMap(Self.field) else { return }
+            focus = refused == .password && shown ? .passwordShown : refused
+        }
     }
 
     // MARK: - What the form asks
