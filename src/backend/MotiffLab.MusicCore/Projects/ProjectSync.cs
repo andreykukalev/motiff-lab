@@ -141,6 +141,8 @@ internal static class ProjectSync
         ["notes.transcription.bars.meters"] = FieldClass.Import,
         ["notes.transcription.sentFromMs"] = FieldClass.Import,
         ["notes.pageMap"] = FieldClass.Import,
+        // Version 27 (0047): the lines and pages the notes stand on, a choice of how the piece is shown, never a conflict (PieceLayout.Merged).
+        ["notes.layout"] = FieldClass.Bookkeeping,
         // Format 20 (0037): the frame from the Notes and what the player entered are how the notes heard were written, as the bars.
         ["notes.frameReference"] = FieldClass.Import,
         ["notes.frameEntered"] = FieldClass.Import,
@@ -263,7 +265,7 @@ internal static class ProjectSync
     }
 
     /// <summary>
-    /// What versions 0.4 and 0.5 add within version 15 and a build before them drops on writing, kept from this device when
+    /// What versions 0.4 and 0.5 add within version 15, and version 27, and a build before them drops on writing, kept from this device when
     /// the online copy has none: the piece's place in its collection (<see cref="Project.PartOf"/>), the scan server's page
     /// reports (<see cref="ScanOrigin.Pages"/>), a recording's changes of signature (<see cref="BarGrid.Meters"/>) and where
     /// in its file the stretch heard started (<see cref="Import.Transcription.TranscriptionOrigin.SentFromMilliseconds"/>) while the notes are the
@@ -280,6 +282,12 @@ internal static class ProjectSync
         if (kept.Scan is { Pages.Count: 0 } scan && here.Scan is { Pages.Count: > 0 } mine && kept.Source.AsSpan().SequenceEqual(here.Source))
         {
             kept = kept with { Scan = scan with { Pages = mine.Pages } };
+        }
+
+        // Version 27: the lines the notes stand on, when a build before it saved the online copy.
+        if (kept.Layout is null && here.Layout is { } layout && kept.Source.AsSpan().SequenceEqual(here.Source))
+        {
+            kept = kept with { Layout = layout };
         }
 
         // Version 0.5: the changes of signature of a recording's bars, when the online copy has the same grid without them.

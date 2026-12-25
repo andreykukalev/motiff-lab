@@ -68,6 +68,7 @@ internal static class SourcesMerge
         {
             NoteEditLog edits = Edits(merged.Edits, loser.Edits, sameBase ? @base!.Edits : null, conflicts);
             merged = edits.Equals(merged.Edits) ? merged : merged with { Edits = edits };
+            merged = merged with { Layout = PieceLayout.Merged(merged.Layout, loser.Layout, sameBase ? @base!.Layout : null) };
         }
         else if (!loser.Edits.IsEmpty && !(@base is not null && @base.NotesId == loser.NotesId && @base.Source.AsSpan().SequenceEqual(loser.Source) && loser.Edits.Equals(@base.Edits)))
         {
@@ -203,7 +204,7 @@ internal static class SourcesMerge
 
     /// <summary>
     /// Other Notes on both copies: with other music, this copy's (a conflict when the other's changed since the base); else
-    /// their corrections note by note and their name, file name and marks each as <see cref="Taken"/> merges it.
+    /// their corrections note by note and their name, file name and marks each as <see cref="Taken"/> merges it, their layout as <see cref="PieceLayout.Merged"/>.
     /// </summary>
     private static OtherNotes Both(OtherNotes mine, OtherNotes theirs, OtherNotes? before, List<MergeConflict> conflicts)
     {
@@ -223,6 +224,7 @@ internal static class SourcesMerge
             Edits = Edits(mine.Edits, theirs.Edits, sameBase ? before!.Edits : null, conflicts),
             Name = Taken("notes.name", mine.Id, mine.Name, theirs.Name, before is null ? null : new(before.Name), conflicts),
             FileName = Taken("notes.fileName", mine.Id, mine.FileName, theirs.FileName, before is null ? null : new(before.FileName), conflicts),
+            Layout = PieceLayout.Merged(mine.Layout, theirs.Layout, sameBase ? before!.Layout : null),
             Marks = Taken("notes.marks", mine.Id, mine.Marks, theirs.Marks, before is null ? null : new(before.Marks), conflicts),
         };
     }

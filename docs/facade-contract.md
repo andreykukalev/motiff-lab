@@ -166,6 +166,8 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `library.linked` | piece0 |  |
 | `library.plan` | piece0 |  |
 | `library.relink` | piece0 |  |
+| `lines` | piece | Showing, OpenFirst |
+| `lines.set` | piece |  |
 | `marks` | piece | Showing, OpenFirst |
 | `metronome.clicks` | piece0 |  |
 | `notation` | piece | Showing, OpenFirst |

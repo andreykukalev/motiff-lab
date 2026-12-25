@@ -137,6 +137,11 @@ internal static partial class ScanMerge
 
         PrintedMeters(backbone, compared);
         XElement root = Written(backbone, taken, bars);
+        if (page is not null)
+        {
+            ScanPaper.Mark(root, evidence!, page.BarOf);
+        }
+
         ScanRepair.Say(root, $"Motiff Lab scan merge: each staff of each bar from the reading most of {string.Join(", ", ordered.Select(reading => reading.Engine))} agree on; "
             + (page is null ? "" : "without agreement, the reading the page's symbols agree with; ")
             + (bars.Any(static bar => bar.ReadAgain) ? $"{bars.Count(static bar => bar.ReadAgain)} bars the player marked as read badly from another reading than before; " : "")

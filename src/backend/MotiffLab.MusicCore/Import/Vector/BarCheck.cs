@@ -17,6 +17,11 @@ internal static class BarCheck
         {
             VectorBar bar = bars[index];
             int wanted = bar.InForce?.Ticks ?? 1920;
+            if (TornBars.Joined(bars, index, space, wanted))
+            {
+                continue;
+            }
+
             (int[] ends, string? retimed) = Time(bar, space, wanted, state);
             if (retimed is not null)
             {
@@ -129,7 +134,7 @@ internal static class BarCheck
         .GroupBy(item => item.Beam).Any(beam => beam.Any(item => item.Staff != beam.First().Staff));
 
     /// <summary>Whether every staff with notes lasts as long; the length they share.</summary>
-    private static bool Agree(int[] ends, out int length)
+    public static bool Agree(int[] ends, out int length)
     {
         int[] read = [.. ends.Where(end => end > 0)];
         length = read.Length > 0 ? read[0] : 0;

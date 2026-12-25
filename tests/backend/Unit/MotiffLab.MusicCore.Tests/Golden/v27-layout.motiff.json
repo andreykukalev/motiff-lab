@@ -1,0 +1,118 @@
+{
+  "format": "motiff-lab-project",
+  "version": 27,
+  "minReader": 25,
+  "id": "p_layout",
+  "fileName": "printed.musicxml",
+  "createdAt": "2026-12-25T09:00:00.0000000\u002B00:00",
+  "lastOpened": "2026-12-25T09:00:00.0000000\u002B00:00",
+  "originals": [
+    {
+      "id": "src_file",
+      "kind": "musicxml",
+      "fileName": "printed.musicxml",
+      "bytes": 1425,
+      "addedAt": "2026-12-25T09:00:00.0000000\u002B00:00",
+      "kept": "file"
+    }
+  ],
+  "notes": [
+    {
+      "id": "n_1",
+      "provenance": {
+        "op": "import",
+        "from": [
+          {
+            "original": "src_file"
+          }
+        ]
+      },
+      "music": "PHNjb3JlLXBhcnR3aXNlIHZlcnNpb249IjQuMCI+PHBhcnQtbGlzdD48c2NvcmUtcGFydCBpZD0iUDEiPjxwYXJ0LW5hbWU+UGlhbm88L3BhcnQtbmFtZT48L3Njb3JlLXBhcnQ+PC9wYXJ0LWxpc3Q+PHBhcnQgaWQ9IlAxIj48bWVhc3VyZSBudW1iZXI9IjEiPjxwcmludCBuZXctc3lzdGVtPSJ5ZXMiLz48YXR0cmlidXRlcz48ZGl2aXNpb25zPjE8L2RpdmlzaW9ucz48dGltZT48YmVhdHM+NDwvYmVhdHM+PGJlYXQtdHlwZT40PC9iZWF0LXR5cGU+PC90aW1lPjxjbGVmPjxzaWduPkc8L3NpZ24+PGxpbmU+MjwvbGluZT48L2NsZWY+PC9hdHRyaWJ1dGVzPjxub3RlPjxwaXRjaD48c3RlcD5DPC9zdGVwPjxvY3RhdmU+NTwvb2N0YXZlPjwvcGl0Y2g+PGR1cmF0aW9uPjQ8L2R1cmF0aW9uPjx0eXBlPndob2xlPC90eXBlPjwvbm90ZT48L21lYXN1cmU+PG1lYXN1cmUgbnVtYmVyPSIyIj48bm90ZT48cGl0Y2g+PHN0ZXA+Qzwvc3RlcD48b2N0YXZlPjU8L29jdGF2ZT48L3BpdGNoPjxkdXJhdGlvbj40PC9kdXJhdGlvbj48dHlwZT53aG9sZTwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iMyI+PHByaW50IG5ldy1zeXN0ZW09InllcyIvPjxub3RlPjxwaXRjaD48c3RlcD5DPC9zdGVwPjxvY3RhdmU+NTwvb2N0YXZlPjwvcGl0Y2g+PGR1cmF0aW9uPjQ8L2R1cmF0aW9uPjx0eXBlPndob2xlPC90eXBlPjwvbm90ZT48L21lYXN1cmU+PG1lYXN1cmUgbnVtYmVyPSI0Ij48bm90ZT48cGl0Y2g+PHN0ZXA+Qzwvc3RlcD48b2N0YXZlPjU8L29jdGF2ZT48L3BpdGNoPjxkdXJhdGlvbj40PC9kdXJhdGlvbj48dHlwZT53aG9sZTwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iNSI+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+NDwvZHVyYXRpb24+PHR5cGU+d2hvbGU8L3R5cGU+PC9ub3RlPjwvbWVhc3VyZT48bWVhc3VyZSBudW1iZXI9IjYiPjxwcmludCBuZXctc3lzdGVtPSJ5ZXMiIG5ldy1wYWdlPSJ5ZXMiLz48bm90ZT48cGl0Y2g+PHN0ZXA+Qzwvc3RlcD48b2N0YXZlPjU8L29jdGF2ZT48L3BpdGNoPjxkdXJhdGlvbj40PC9kdXJhdGlvbj48dHlwZT53aG9sZTwvdHlwZT48L25vdGU+PC9tZWFzdXJlPjxtZWFzdXJlIG51bWJlcj0iNyI+PG5vdGU+PHBpdGNoPjxzdGVwPkM8L3N0ZXA+PG9jdGF2ZT41PC9vY3RhdmU+PC9waXRjaD48ZHVyYXRpb24+NDwvZHVyYXRpb24+PHR5cGU+d2hvbGU8L3R5cGU+PC9ub3RlPjwvbWVhc3VyZT48bWVhc3VyZSBudW1iZXI9IjgiPjxub3RlPjxwaXRjaD48c3RlcD5DPC9zdGVwPjxvY3RhdmU+NTwvb2N0YXZlPjwvcGl0Y2g+PGR1cmF0aW9uPjQ8L2R1cmF0aW9uPjx0eXBlPndob2xlPC90eXBlPjwvbm90ZT48L21lYXN1cmU+PC9wYXJ0Pjwvc2NvcmUtcGFydHdpc2U+",
+      "edits": [],
+      "check": [],
+      "layout": {
+        "choice": "bars",
+        "barsInLine": 3,
+        "spacing": "even",
+        "kept": [
+          {
+            "for": "usual",
+            "lines": [
+              0,
+              7680
+            ],
+            "pages": [
+              0
+            ]
+          },
+          {
+            "for": "source",
+            "from": "pdf",
+            "lines": [
+              0,
+              3840,
+              9600
+            ],
+            "pages": [
+              0,
+              9600
+            ],
+            "size": {
+              "staff": 6.35,
+              "line": 180.5
+            }
+          },
+          {
+            "for": "bars",
+            "lines": [
+              0,
+              5760,
+              11520
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "workspace": {
+    "working": "n_1",
+    "motifs": [],
+    "variations": [],
+    "observations": [],
+    "phrases": {
+      "ends": [],
+      "cuts": [],
+      "names": [],
+      "partNames": []
+    },
+    "marks": {
+      "ink": [],
+      "notes": [],
+      "highlights": [],
+      "fingering": []
+    },
+    "bookmarks": {
+      "categories": [
+        {
+          "id": "practise",
+          "ink": "Carmine"
+        },
+        {
+          "id": "performance",
+          "ink": "Forest"
+        },
+        {
+          "id": "structure",
+          "ink": "Graphite"
+        },
+        {
+          "id": "teacher",
+          "ink": "Ochre"
+        }
+      ],
+      "items": []
+    },
+    "resumePoints": [],
+    "settings": {}
+  }
+}

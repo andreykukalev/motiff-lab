@@ -56,6 +56,8 @@
     <None Include="..\..\..\contracts\elise.musicxml" Link="Golden\Analysis\elise.musicxml" CopyToOutputDirectory="PreserveNewest" />
     <!-- The facade's call names (FacadeCallsContractTests), which tests/shared/facade-calls-contract.test.mjs reads too. -->
     <None Include="..\..\..\contracts\facade-calls.json" Link="Contracts\facade-calls.json" CopyToOutputDirectory="PreserveNewest" />
+    <!-- A score written on the lines and pages its piece keeps (BrokenLinesTests), engraved by tests/shared/broken-lines.test.mjs. -->
+    <None Include="..\..\..\contracts\broken-lines.mei" Link="Contracts\broken-lines.mei" CopyToOutputDirectory="PreserveNewest" />
     <!-- How a bar's address is written and said, the cases music-core, the app and the page share (BarTextTests). -->
     <None Include="..\..\..\contracts\bar-text.json" Link="Contracts\bar-text.json" CopyToOutputDirectory="PreserveNewest" />
     <!-- The assistant's answers, what the model wrote and the reply the iPad reads (AssistantAnswersContractTests). -->

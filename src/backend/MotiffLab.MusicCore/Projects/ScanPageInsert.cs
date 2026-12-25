@@ -78,6 +78,7 @@ internal static class ScanPageInsert
             Scan = scan,
             Check = [.. (project.Check ?? []).Select(flag => new CheckFlag(MovedOn(flag.Bar, first, bars), flag.Source, flag.Reason, flag.Resolved)), .. own],
             DocumentPages = PageMap.Of(after, Math.Max(1, documentPages)),
+            Layout = project.Layout?.WithPage(after, at, length),
         };
         return new PageInserted(inserted, first, bars);
     }
