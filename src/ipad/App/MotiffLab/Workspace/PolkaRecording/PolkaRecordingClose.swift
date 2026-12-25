@@ -6,9 +6,6 @@ enum PolkaRecordingWave {
     static let margin = PolkaSpace.lg * 2
     /// The room over the first row for the sound's time, as between two rows.
     static let headroom = PolkaMeasure.waveRowGap + PolkaSpace.lg
-    /// The least of the wave a high panel leaves over it in portrait: the line over the wave, one row with the room
-    /// over it and the time under it, and the line under the wave.
-    static let leastHeight = PolkaSize.control + PolkaSpace.md + headroom + PolkaMeasure.waveRowHeight + PolkaMeasure.waveRowGap + PolkaSize.control
 }
 
 /// The line over the wave (canvas B-146): how much of the recording is on the screen and how to stretch it, the two

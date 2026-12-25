@@ -59,7 +59,6 @@ final class PolkaPhrasesUITests: XCTestCase {
             walk.shot("phrases-7-divided", settle: 0)
 
             try walk.touchInStrip("Фразы")
-            try piece.raise()
             try walk.need(piece.inPanel("Выбрать часть 2б"), "the new part's row")
             walk.shot("phrases-8-panel")
             try piece.pressInPanel("Выбрать фразу 4")
@@ -72,7 +71,6 @@ final class PolkaPhrasesUITests: XCTestCase {
         try WorkedPiece.journey("compare", look, of: self) { piece in
             let walk = piece.walk
             try walk.touchInStrip("Фразы")
-            try piece.raise()
             try piece.pressInPanel("Имя фразы 2")
             let field = walk.app.textFields["Имя"]
             try walk.press(field, "the name's field")

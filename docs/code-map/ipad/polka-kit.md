@@ -30,6 +30,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     `--polka-icon-*` mask pictures (`PAGE_ICONS` in the tool: `mtag`, the label's sign).
 - `PolkaValues.swift`: the types the tokens are made of (`PolkaRGBA`, `PolkaColorPair`, `PolkaTextStyle`,
   `PolkaShadowToken`; `PolkaTextStyle.bolder`, the next face up; `sized(_:)` and `fixedFont`, a style's face at a size a rule gives, whatever the system's text size, for a mark drawn on the strip's map), `UIColor.polka(_:)`, `Color(polka:)`, `View.polkaText(_:)`, `View.polkaShadow(_:)`. `PolkaFonts.swift`: a style's face.
+  `PolkaMillimetres.swift`: a length the kit gives in millimetres of the glass (`size.notes-width-min`), in points by `ScreenDensity`.
   The faces: `src/ipad/App/PolkaFonts` (SIL OFL, each family's licence beside them), registered by `Info.plist`'s
   `UIAppFonts`.
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle` (every control stands on paper, the light shelf included: `surface-2` while pressed), the focus ring (the

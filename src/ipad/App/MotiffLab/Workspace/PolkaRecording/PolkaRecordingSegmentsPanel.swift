@@ -134,12 +134,11 @@ struct PolkaRecordingSegmentsPanelHost: View {
     @ObservedObject var session: PolkaRecordingSession
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
 
     var body: some View {
         let text = session.text
         PolkaPiecePanelHost(layout: layout, title: text["polkaRecording.saved"], icon: .list, place: kept, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             PolkaRecordingSegmentsPanel(session: session)
         } footer: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {

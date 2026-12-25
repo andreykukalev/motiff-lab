@@ -279,10 +279,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, wherever the notes'
   sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
   sound still brings its page while it plays, Play goes on from the pause on either of the two, and after a turn by hand, or by the sound to a third page, the pages stay
-  where they are (a page wider than it is high takes the room the panel leaves); from the bottom, upright, the page keeps its size
-  and is scrolled; an arrow or a swipe brings the next page at its top at once, for the arrow names that page, a pedal or a
-  key the rest of this one first (E-score-10) · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
-  `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`, `testOverAPanelThePageKeepsItsSizeAndIsScrolled`
+  where they are (a page wider than it is high takes the room the panel leaves); upright, the page is
+  whole in the width left · PD-12, PD-13 · `PolkaPdfTests.testBesideAPanelTheFirstPageKeepsItsSize`,
+  `PolkaPdfBesideTests.testThePairComesBackAsAPanelBesideItCloses`
 - `E-pdf-24` · All the pages at once in a room narrower than the canvas's (upright, half and a third of the screen, beside a
   panel) · to five pages one row while each is 112 across at least, else rows of as many as fit, eight at most; a page
   chosen that is in view already only closes the list; the arrows, the line of pages and the notes' sound go on turning
@@ -2109,32 +2108,27 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   keys instead · Andrei: one chord card in the whole app, the map's included (2026-12-09) · v1.19 scheme
   (`HarmonySchemeTests`)
 
-## The portrait panel of 2.0 «Полка» (stage 1, kit of 15 December)
+## The panel at the side and its window, of 2.0 «Полка» (kit of 25 December)
 
-- `E-polka-panel-1` · «Выше или ниже» to the high panel with no place chosen: the system left above the panel is the
-  first one in view, the kit naming only «одна система нот с текущим местом» · as the notes' VoiceOver bars, which also
-  start from what is in view · 2.0 stage 1 kit update (`PolkaPanelLayoutTests`)
-- `E-polka-panel-2` · The system with the place taller than what the normal panel leaves (large notes): the high panel
-  stays at the normal height instead of going lower · «Выше» never makes the panel lower (HIG: a control does what its
-  name says) · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHighIsTheNormalHeightUntilTheSystemIsReadAndNeverLower`)
-- `E-polka-panel-3` · «Выше или ниже» after a drag of the panel's edge: below the middle of the normal and the high
-  heights it goes high, above it normal · as the drag's handle and the button of the system's sheets, which go to the
-  nearer detent's other · 2.0 stage 1 kit update (`PolkaPanelLayoutTests.testHigherOrLowerGoesBetweenTheTwo`)
-- `E-polka-panel-4` · The high panel with the place on a page beside the view (pages turning): the page brings the
-  place into view by its own rule (`reveal`) instead of a scroll down the page · as every «show the place» of the notes
-  · 2.0 stage 1 kit update
-- `E-polka-panel-5` · The system above the high panel has beams, slurs, a tempo or a phrase's number far from its staves · the
-  panel is as much lower, so all of it stands above; a bar's own frame ends at its noteheads and is not used for it ·
-  «ничего не закрывает ноты»; issue #1228 · `page-whole-line.test.mjs`. While the piece plays, or a place is gone to, the
-  notes bring its staves 72 under the view's top; in a room too low for the whole system under that they bring the system
-  whole instead · `page-resting.test.mjs`
-- `E-polka-panel-6` · The panel at its normal height in a room lower than the kit's iPad upright has (half or a third of the
-  screen, a mini, a 10.2-inch iPad) · it takes half the room between the top bar and the strip instead of 482, its content
-  scrolls (in a room only a little lower, an 820×1180 iPad, the notes keep the 424 they have on the kit's and the panel is
-  468); the notes bring the system with the place whole above it where the panel would cover some of it or it is cut at the
-  view's top; a place the musician had
-  scrolled out of view is not brought back, and a system higher than half the room shows from its top · kit, «Области»: the
-  panel moves the notes and never covers them, and «ноты и панель делят экран примерно пополам» · `PolkaPanelLayoutTests`
+- `E-polka-panel-7` · Which screens have a window · the width left for the notes in millimetres of the glass, by the screen's
+  pixels: iPadOS does not tell its density, and only a mini's differs, so a 9.7-inch iPad, with a mini's pixels, is counted
+  as one and has its panels where its own density puts them; «More Space», which draws smaller points, keeps the same
+  glass, so a panel there may be a window sooner · kit, `size.notes-width-min` · #1350 · `PolkaPanelLayoutTests`
+- `E-polka-panel-8` · «К нотам» in a window, or a touch of what shows something in the notes there (an address or bars of an
+  answer, a row of «Фразы» and of «Знаки», a finding of «Ритм места», «Закрепить палец», whose digits are in the notes)
+  · the panel goes behind the notes as it is, with its scroll and the words typed, and what opened it brings it back;
+  «Инструменты» brings back the tool left, not their list; another panel takes its place, a turn of the iPad or the piece's PDF keeps
+  it behind. The bars of an answer stay framed after an address, and go with «К нотам» · canvas NE-24 for the conversation, the rest as it ·
+  #1350 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-9` · The window's way back over a PDF or a recording · it says what is under it, «К PDF», «К записи», and closes
+  the panel, which holds nothing to come back to; a piece's own panel over its PDF stays behind the pages · the button's
+  name says where it leads (HIG) · #1350 · none (layout)
+- `E-polka-panel-10` · The iPad turned, or the window's width changed, with a panel open · the same panel goes from the side
+  to a window and back with all it holds; a window left stays behind the notes in the other shape too, though a panel at
+  the side would fit there · as the panels kept through a turn · #1350 · `PolkaOtherSizesUITests.testAPanelAsTheIPadTurns`
+- `E-polka-panel-11` · The place's panel upright and in half of the screen · the popover over the shelf's middle, as in
+  landscape: panels from the bottom are gone, and a window would hide the notes whose edges it lets move · #1350 ·
+  `PolkaPlaceInTheMiddleUITests`
 
 ## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
 
@@ -3048,12 +3042,11 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   «‹» to the last part of a divided phrase before it, though the shelf names the place by the phrase · brief 4.3.12 goes by
   parts from a part, by phrases from a phrase, and this place is both: only by parts is no bar passed over · `PolkaPlaceAtCursorTests.testAnArrowPassesNoPartOfAPhraseLongerThanAPlaceMayBe`
 - `E-shelf26-11` · A panel's header and the pencil's capsule in a third of the screen, or with a large text · no word is cut
-  and no target is smaller: «Выше или ниже» goes on two lines and the parts stand closer, then the title goes on two lines,
-  then the button goes under it; round «Готово» the room goes first. A single word wider than its bar even so is drawn as
+  and no target is smaller: the parts stand closer, then the title goes on two lines; round «Готово» the room goes first. A single word wider than its bar even so is drawn as
   large as fits, down to half its size · kit, «цели не уменьшаются»; E-notice-1 · `PolkaNarrowRowsTests`
 - `E-shelf26-12` · A panel at the largest text · its header and its row of the place grow to the first accessibility size
   only, and the row is as high as its words, never cut where the panel is low; what the panel holds grows to the end · as
-  the shelf (E-row-2): larger, they would leave the content no room in a panel of half the screen · CLAUDE.md (Dynamic
+  the shelf (E-row-2): larger, they would leave the content no room in a low window · CLAUDE.md (Dynamic
   Type), issue #1255 · `PolkaNarrowRowsTests.testTheHeadersWordsStopGrowingAtTheFirstAccessibilitySize`
 - `E-shelf26-13` · «+1 перед местом» is on and the place has a label where the shelf has no room for two whole signs · on an
   11″ iPad in landscape the two stand 44 wide each; narrower (an iPad mini in landscape, 1112, a third of the screen) «+1» alone, as it is what is
@@ -3479,10 +3472,6 @@ are pending; each is listed in the pull request.
   (E-fingers-15) and always shows; the number moves right past it, the name moves or is cut before it, as at what is
   printed; a number with no such room left in its bar stays at the kit's place, over the digit · issue #1256 · browser
   `head-marks.mjs`
-- `E-fingers-26` · Names or digits come or go over the high panel in portrait, or where the panel cuts their system · the
-  system left above the panel is read again with them, so its topmost and lowest are not cut; a finger pinned or written
-  does not scroll the notes from where the musician has them · issue #1256 · node `page-whole-line`,
-  `PolkaPanelLayoutTests.testMarksMoveTheNotesOnlyAsTheyComeOrGo`
 
 ## The chords' round and the trace of the work, of 2.0 «Полка» (stage 3 PR 5 of 22 December)
 
@@ -4043,7 +4032,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-28` · The cursor, the place or its edge on the system under that paper · not seen and not taken: a touch there is the
   paper's; as the music comes to that system the notes scroll to it whole, as before. VoiceOver still has its bars, as they are
   in view · self-decided · `tests/pages/cut-line.mjs`
-- `E-paper-15` · The panels put away with a panel open beside or under the notes · the notes have its room at once, as large
+- `E-paper-15` · The panels put away with a panel open beside the notes · the notes have its room at once, as large
   as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
   top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a
   page is turned or the room is another again, so the same system is at the top as the panel comes back. The same in Split

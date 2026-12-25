@@ -17,9 +17,8 @@ struct PolkaPdfScreen: View {
     let settings: () -> Void
     let saved: @MainActor (URL) -> Void
     let back: () -> Void
-    /// The panel open, and how high it stands upright.
+    /// The panel open.
     @State private var panel: Panel?
-    @State private var panelHeight = PolkaPanelHeight.normal
 
     init(piece: OpenPiece, notes: PolkaPdfNotes?, details: PolkaPieceDetails? = nil, settings: @escaping () -> Void,
          saved: @escaping @MainActor (URL) -> Void, back: @escaping () -> Void) {
@@ -32,15 +31,15 @@ struct PolkaPdfScreen: View {
     }
 
     var body: some View {
-        PolkaPdfFrame(session: session, panelOpen: panel != nil, panelHeight: panelHeight) { room in
+        PolkaPdfFrame(session: session, panelOpen: panel != nil, leavePanel: { panel = nil }) { room in
             PolkaPdfHeader(session: session, room: room, details: details, notes: notes, getNotes: { show(.notes) }, settings: settings, back: back)
         } panel: { layout in
             if panel == .notes, let notes {
-                PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: session.text, close: { panel = nil }, resize: { panelHeight = $0 })
+                PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: session.text, close: { panel = nil })
             } else {
-                PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil }, resize: { panelHeight = $0 })
+                PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil })
             }
-        } shelf: { _ in
+        } shelf: {
             PolkaPdfShelf(session: session, pdf: session.pdf) { if panel == .metronome { panel = nil } else { show(.metronome) } }
         }
         .modifier(PolkaPdfNotesFollow(session: session, notes: notes, panelOpen: panel != nil))
@@ -58,11 +57,13 @@ struct PolkaPdfScreen: View {
 /// (PolkaPiecePdfScreen): the pages take the whole screen while the panels are away, their strip stands over the shelf.
 struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     let session: PolkaPdfSession
-    var panelOpen = false
-    var panelHeight = PolkaPanelHeight.normal
+    let panelOpen: Bool
+    var panelBehind = false
+    /// Back to the pages from the panel's window: it is closed, or kept behind them (`panelBehind`).
+    let leavePanel: () -> Void
     @ViewBuilder let header: (PolkaPdfRoom) -> Header
     @ViewBuilder let panel: (PolkaPiecePanelLayout) -> Panel
-    @ViewBuilder let shelf: (_ landscape: Bool) -> Shelf
+    @ViewBuilder let shelf: () -> Shelf
     @State private var width = CGFloat.infinity
     /// The height of sight-reading's numbers, as the text's size makes them.
     @State private var sightNumber = PolkaPdfMeasure.sightNumber
@@ -74,11 +75,12 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
             // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true,
+            PolkaPieceFrame(panelOpen: panelOpen, panelBehind: panelBehind,
+                            leave: PolkaAction(title: session.text["polkaPdf.toPages"], perform: leavePanel), hasStrip: true, away: away, fills: true,
                             clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
-            } content: { layout, open in
-                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away, sight: sight)
+            } content: { layout, beside in
+                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, beside: beside && !away, sight: sight)
             } panel: { layout in
                 panel(layout)
             } strip: {
@@ -90,8 +92,8 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                         PolkaOnLine { PolkaPdfTells(session: session) }
                     }
                 }
-            } shelf: { wide in
-                shelf(wide)
+            } shelf: {
+                shelf()
             } over: {
                 if sight {
                     PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
@@ -175,8 +177,8 @@ private struct PolkaPdfSheet: View {
     @ObservedObject var contents: PolkaPdfContents
     let layout: PolkaPiecePanelLayout
     let away: Bool
-    /// A panel is open beside the pages, or under them upright.
-    let panel: Bool
+    /// A panel stands beside the pages.
+    let beside: Bool
     /// Sight-reading: its cover has every touch and the pages' element for VoiceOver.
     let sight: Bool
     @ObservedObject private var view = PdfViewModel.shared
@@ -184,7 +186,7 @@ private struct PolkaPdfSheet: View {
     /// How the pages show in the room: beside a panel the first of the two; in sight-reading turned, whatever was chosen, as
     /// a tap or a swipe turns them there.
     private var shown: PageViewSettings.Shown {
-        var shown = view.settings.shown(landscape: layout.landscape, alone: PdfViewSettings.narrow(layout.room.width) || (layout.landscape && panel) || pdf.pageCount < 2)
+        var shown = view.settings.shown(landscape: layout.landscape, alone: PdfViewSettings.narrow(layout.room.width) || beside || pdf.pageCount < 2)
         if sight { shown.turning = .pages }
         return shown
     }
@@ -193,8 +195,8 @@ private struct PolkaPdfSheet: View {
         ZStack {
             PolkaColor.paper
             if let document = pdf.document {
-                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: layout.landscape && panel, controller: pdf, away: away,
-                         below: panel && !layout.landscape ? layout.height : 0, touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
+                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside, controller: pdf, away: away,
+                         touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
                 if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else if !sight { spoken }
             } else if let problem = pdf.problem {

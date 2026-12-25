@@ -106,6 +106,12 @@ export function swiftColour(value) {
     return `PolkaRGBA(0x${rgb}, alpha: ${Number(rgba[4])})`;
 }
 
+/** `90mm` → `90`: a length of the glass itself, which is another number of points on each iPad; null for any other value. */
+export function millimetres(value) {
+    const match = /^([\d.]+)mm$/.exec(value);
+    return match ? Number(match[1]) : null;
+}
+
 /** `44px` → `44`, `16.5px` → `16.5`. */
 export function points(value) {
     const match = /^(-?[\d.]+)px$/.exec(value);
@@ -203,6 +209,8 @@ function dimensions(group) {
             const parts = Object.entries(value).filter(([part, v]) => !(sized && (part === "width" || part === "height")) && !/^\{.*\}$/.test(v));
             lines = [...(sized ? [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`] : []),
                 ...parts.map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
+        } else if (millimetres(value) !== null) {
+            lines = [`    static let ${id} = PolkaMillimetres(${millimetres(value)})`];
         } else if (size) {
             lines = [`    static let ${id} = CGSize(width: ${size[1]}, height: ${size[2]})`];
         } else {

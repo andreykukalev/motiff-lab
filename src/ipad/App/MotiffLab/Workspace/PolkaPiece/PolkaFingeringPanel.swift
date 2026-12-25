@@ -17,19 +17,18 @@ struct PolkaFingeringPanel: View {
     @ObservedObject var fingering: FingeringModel
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     /// Opens the way to mark a phrase (the pencil's boundary tool); nil where the screen has none yet.
     let markPhrase: (() -> Void)?
     @State private var basisShown = false
+    /// From a window back to the notes, where the digits to pin stand.
+    @Environment(\.polkaPanelLeave) private var leave
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, markPhrase: (() -> Void)?) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         self.layout = layout
         self.close = close
-        self.resize = resize
         self.markPhrase = markPhrase
     }
 
@@ -45,7 +44,7 @@ struct PolkaFingeringPanel: View {
     var body: some View {
         let place = selection.selection
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.fingers"], icon: .hand,
-                            place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
+                            place: place.map { session.panelPlace($0) }, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if place == nil {
                     PolkaNoPlaceLine(session: session)
@@ -94,7 +93,10 @@ struct PolkaFingeringPanel: View {
         PolkaCard {
             VStack(alignment: .leading, spacing: 0) {
                 PolkaToggle(title: text["polkaPiece.fingers.pin"], detail: text["polkaPiece.fingers.pin.detail"],
-                            isOn: Binding(get: { fingering.taking == .pinning }, set: { score.fingering.take($0 ? .pinning : nil) }))
+                            isOn: Binding(get: { fingering.taking == .pinning }, set: { on in
+                                score.fingering.take(on ? .pinning : nil)
+                                if on { leave?.perform() }
+                            }))
                     .accessibilityIdentifier("ml-fingers-pin")
                 if fingering.taking == .pinning {
                     PolkaFingerDigits(score: score, text: text).padding(.bottom, PolkaSpace.md)

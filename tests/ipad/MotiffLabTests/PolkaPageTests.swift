@@ -113,7 +113,7 @@ final class PolkaPageTests: XCTestCase {
                 Color.clear.frame(height: PolkaSize.topbar)
             } content: { _, _ in
                 Color.clear.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pages = $0 }
-            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { _ in Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
         }
         let host = UIHostingController(rootView: shown(EdgeInsets()))
         window.rootViewController = host
@@ -137,7 +137,7 @@ final class PolkaPageTests: XCTestCase {
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.
     private func frame<Content: View>(away: Bool, bare: Bool = false, fills: Bool = false, content: Content = Color.clear) -> some View {
         PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in content } panel: { _ in EmptyView() }
-            strip: { EmptyView() } shelf: { _ in EmptyView() } over: { EmptyView() }
+            strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
     }
 
     /// The ground in the middle of a view, or `up` from its foot, as it is drawn on the screen in `style`, the dark theme unless said.

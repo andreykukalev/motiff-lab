@@ -54,11 +54,19 @@ Rules revision 176 (2026-12-24, afternoon; revisions 169–175 included; the tok
 панелей» (ST-01…ST-21; `behavior.ru.md`, 4.11.9): the stylus writes at once and has no modes, «Назад» on the margin, the
 palette at the tip, and × for «Готово» in the pen's capsule. It is not built: milestone 03. New is the icon `fill`
 («Закраска» with its own sign, no longer the marker's); no token changed.
+Rules revision 212 (2026-12-25; revisions 177–211 included; the tokens' page is 1798167014-99f9) adds the note screen of
+25 December (NE-01…NE-34): «Боковая панель и страница», «Другие iPad», «Возврат и метроном на полке», the phrases with
+gaps, the comparison and the whole piece. Tokens: `size.panel-portrait` is gone; new `size.panel-width-narrow` 320 and
+`size.notes-width-min`, which is 90 mm of the screen's glass, the kit's only value that is not in points
+(`PolkaMillimetres`), and for what is still to come the back button, the metronome's beats, the message's line, the quick
+choice, the compared places' frame, the whole piece's gaps, `behavior.message-duration`, `label-hold` and
+`whole-piece-scale`. Built of it: the panel at the side however the iPad is held, or a window (#1350); the rest comes with
+builds 1.28 to 1.31 (`product/v20/note-screen-25-12/plan.md` in the project files). The icons did not change.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
-| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-24; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
+| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-25; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
 | `icons/` | 82 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
