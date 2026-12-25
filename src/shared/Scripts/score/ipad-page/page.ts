@@ -58,7 +58,7 @@ listenHandScroll();
 listenTurning();
 listenCutLine();
 
-/** A command that draws signs over the systems, and the paper over the system the view's foot cuts laid from the highest of them. */
+/** A command that draws signs over the systems or puts sight-reading on or off, and the paper over the system the view's foot cuts laid from the highest of them. */
 function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Given) => Taken {
     return (given) => {
         const taken = command(given);
@@ -67,5 +67,5 @@ function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Give
     };
 }
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert, guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture } satisfies PageCommands;
+window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, reveal, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

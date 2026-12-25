@@ -52,7 +52,7 @@ struct PolkaSightReading<Number: View>: View {
     }
 }
 
-/// Sight-reading over the notes.
+/// Sight-reading over the notes, whose page in view is said under them (`PolkaSightPages`).
 struct PolkaNotesSightReading: View {
     let session: PolkaPieceSession
     @ObservedObject var score: ScoreController
@@ -64,9 +64,34 @@ struct PolkaNotesSightReading: View {
 
     var body: some View {
         PolkaSightReading(text: session.text, spoken: session.sightReadingPages, turn: { session.turn($0) }, leave: session.endSightReading) {
-            Text(session.sightReadingPages)
-                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                .padding(PolkaSpace.md)
+            EmptyView()
+        }
+    }
+}
+
+/// The page in view said on the paper under the notes while they are read at sight (`on`; canvas D-01, E-sight-5): the
+/// notes end above the words, at any text size, so the words never lie on them.
+struct PolkaSightPages: ViewModifier {
+    let session: PolkaPieceSession
+    let on: Bool
+    @ObservedObject private var score: ScoreController
+
+    init(session: PolkaPieceSession, on: Bool) {
+        self.session = session
+        self.on = on
+        score = session.score
+    }
+
+    func body(content: Content) -> some View {
+        VStack(spacing: 0) {
+            content
+            if on {
+                Text(session.sightReadingPages)
+                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+                    .padding(.bottom, PolkaSpace.sm)
+                    .polkaOnPage()
+                    .accessibilityHidden(true)
+            }
         }
     }
 }
