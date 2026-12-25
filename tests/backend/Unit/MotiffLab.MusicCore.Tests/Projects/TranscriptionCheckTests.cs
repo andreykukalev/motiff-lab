@@ -158,6 +158,9 @@ public class TranscriptionCheckTests
         ResumePoint point = Assert.Single(changed.ResumePoints);
         Assert.Equal((Tick.Zero, false, false, 80), (point.At, point.Focused, point.Loop, point.TempoPercent));
 
+        // Lines written down stood in the bars before.
+        Assert.Empty((project with { Layout = PieceLayout.Usual.Keeping(new ScoreLines([Tick.Zero], [])) }).ChangeBars(faster).Layout!.Kept);
+
         // As the engine wrote it, and back.
         Assert.Null(changed.ChangeBars(null).Transcription!.Bars);
         Assert.Equal(found.Shifted(1), changed.ChangeBars(found.Shifted(1)).Transcription!.Bars);

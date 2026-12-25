@@ -17,9 +17,15 @@ internal static class LaterAdditions
     public static Project Kept(Project kept, Project here)
     {
         Project whole = kept.PartOf is null && here.PartOf is { } partOf ? kept with { PartOf = partOf } : kept;
-        return whole.Source.AsSpan().SequenceEqual(here.Source)
-            ? whole with { Scan = Reported(whole, here), Layout = whole.Layout ?? here.Layout, Transcription = Heard(whole.Transcription, here.Transcription) }
-            : whole;
+        if (!whole.Source.AsSpan().SequenceEqual(here.Source))
+        {
+            return whole;
+        }
+
+        TranscriptionOrigin? heard = Heard(whole.Transcription, here.Transcription);
+        // Lines stand in the bars they were written in: a recording written in other bars online has none of this device's.
+        PieceLayout? layout = whole.Layout ?? (Equals(heard?.Bars, here.Transcription?.Bars) ? here.Layout : null);
+        return whole with { Scan = Reported(whole, here), Layout = layout, Transcription = heard };
     }
 
     private static ScanOrigin? Reported(Project kept, Project here) =>

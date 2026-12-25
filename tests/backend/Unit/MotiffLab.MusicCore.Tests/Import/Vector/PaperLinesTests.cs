@@ -139,17 +139,24 @@ public class PaperLinesTests
     }
 
     /// <summary>A staff with neither a note nor a rest in one half is doubted as in a bar of one line.</summary>
-    [Fact]
-    public void A_staff_silent_in_one_half_of_a_torn_bar_is_doubted()
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_staff_silent_in_one_half_of_a_torn_bar_is_doubted(bool first)
     {
-        var page = new DrawnPage(right: 240, staves: 2);
+        var page = new DrawnPage(right: 450, staves: 2);
         page.Quarters(80, 40, [0, 1]);
+        page.Quarters(80, 40, first ? [] : [0, 1], staff: 1);
         page.System();
         page.Quarters(60, 40, [2, 3]);
-        page.Quarters(60, 40, [2, 3], staff: 1);
-        page.BarLine(150, 240);
-        page.Whole(180, 2);
-        page.Whole(180, 2, staff: 1);
+        page.Quarters(60, 40, first ? [2, 3] : [], staff: 1);
+        page.BarLine(150);
+        for (int bar = 0; bar < 12; bar++)
+        {
+            page.Whole(158 + (bar * 25), 2);
+            page.Whole(158 + (bar * 25), 2, staff: 1);
+            page.BarLine(175 + (bar * 25));
+        }
 
         Assert.Equal([1], page.Read().Doubtful);
     }

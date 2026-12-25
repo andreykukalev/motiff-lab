@@ -11,15 +11,22 @@ internal static class TornBars
     /// Puts the next bar into the one at <paramref name="index"/> when the two are one torn bar: every staff lasts alike in each
     /// half, the halves fill the bar of <paramref name="wanted"/> ticks, and no meter, clef or other key is printed between them.
     /// </summary>
-    /// <returns>Whether they were: the bar is then timed, and the next is gone from <paramref name="bars"/>, the one after it begins the line.</returns>
-    public static bool Joined(List<VectorBar> bars, int index, double space, int wanted)
+    /// <returns>
+    /// Where each staff ends in the bar joined, null when they were not: the bar is then timed, and the next is gone from
+    /// <paramref name="bars"/>, the one after it begins the line.
+    /// </returns>
+    public static int[]? Joined(List<VectorBar> bars, int index, double space, int wanted)
     {
         VectorBar bar = bars[index];
-        if (GoesOn(bars, index) is not { } rest
-            || !BarCheck.Agree(BarTiming.Place(bar, space), out int first) || !BarCheck.Agree(BarTiming.Place(rest, space), out int second)
-            || first == 0 || second == 0 || first + second != wanted)
+        if (GoesOn(bars, index) is not { } rest)
         {
-            return false;
+            return null;
+        }
+
+        int[] ends = BarTiming.Place(bar, space), more = BarTiming.Place(rest, space);
+        if (!BarCheck.Agree(ends, out int first) || !BarCheck.Agree(more, out int second) || first == 0 || second == 0 || first + second != wanted)
+        {
+            return null;
         }
 
         foreach (VectorEvent item in rest.Staves.SelectMany(static events => events))
@@ -39,7 +46,7 @@ internal static class TornBars
             bars[index + 1].StartsLine = true;
         }
 
-        return true;
+        return [.. ends.Zip(more, (end, further) => further > 0 ? first + further : end)];
     }
 
     /// <summary>The bar that begins the next line, when a bar with no bar line at its end may go on in it: with the same meter, clefs and key.</summary>

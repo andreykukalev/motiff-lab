@@ -33,7 +33,7 @@ music is not. A place that falls inside a bar gives the bar to the line where it
 - **A scan or a photo** takes the lines its engine marked, else the systems the page's evidence found its bars in
   (`Import.Scan.ScanPaper`).
 - **A MusicXML file** takes the lines it marks. A file that marks only some of them (a line of more than 16 bars, a page
-  with none) does not tell its lines.
+  with none and more bars than in any line marked) does not tell its lines.
 - Lines are given whole or not at all: notes whose lines were not told stand on «Обычно» and say so (`linesUnread`).
 
 ### 4. Notes from before

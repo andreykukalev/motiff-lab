@@ -20,7 +20,7 @@ internal static class BarCheck
             // Asked before its other half is put in: that one's notes stand on another line.
             bool small = bar.HasSmallNotesOfTheirOwn;
             // A bar joined of two halves is timed: by where its notes stand it could not be timed again.
-            (int[] ends, string? retimed) = TornBars.Joined(bars, index, space, wanted) ? ([wanted], null) : Time(bar, space, wanted, state);
+            (int[] ends, string? retimed) = TornBars.Joined(bars, index, space, wanted) is { } joined ? (joined, null) : Time(bar, space, wanted, state);
             if (retimed is not null)
             {
                 bar.Doubtful |= retimed.EndsWith('?');

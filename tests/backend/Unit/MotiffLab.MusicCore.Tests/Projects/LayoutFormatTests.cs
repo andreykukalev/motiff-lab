@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json.Nodes;
 
+using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Import.Vector;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
@@ -189,6 +190,30 @@ public class LayoutFormatTests
         Assert.Empty(both.Conflicts);
         Assert.Equal((LineChoice.Usual, BarSpacing.Dense), (both.Project.Layout!.Choice, both.Project.Layout.Spacing));
         Assert.Equal([LineChoice.Usual, LineChoice.Source], both.Project.Layout.Kept.Select(static kept => kept.For));
+    }
+
+    /// <summary>A recording's bars written again on one device: the lines of either copy stand only in its own bars.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Two_copies_with_a_recording_in_other_bars_keep_their_own_lines(bool rewrittenLast)
+    {
+        byte[] midi = File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Transcription", "Fixtures", "transkun-fur-elise.mid"));
+        Project heard = Project.Create("p_heard", "heard.mid", midi, s_now) with { Transcription = new TranscriptionOrigin("transkun 2") };
+        BarGrid found = heard.FindBars()!;
+        Project before = heard.ChangeBars(found) with { Layout = PieceLayout.Usual.Keeping(Lines([0, 4], 0)) };
+        Project after = before.ChangeBars(before.FindBars(found.Signature, found.StepsPerBeat * 2)!);
+        // Saved first, it had its new lines written down already; saved last, none yet.
+        after = rewrittenLast ? after : after with { Layout = after.Layout!.Keeping(Lines([0, 9], 0)) };
+        Project played = before.AddResumePoint(ResumePoint.Start(before.NextResumePointId(IdSource.Numbered), s_now));
+
+        Project kept = ProjectSync.Resolve(after, rewrittenLast ? s_now.AddMinutes(9) : s_now, played, s_now.AddMinutes(5), ProjectMergeTests.CopyTitle, "p_copy", null, before).Kept;
+
+        Assert.Equal((rewrittenLast ? after : before).Transcription, kept.Transcription);
+        Assert.Equal((rewrittenLast ? after : before).Layout, kept.Layout);
+        // A build before 27 online wrote the bars again and dropped the layout: this device's lines are not put into its bars.
+        Assert.Null(LaterAdditions.Kept(after with { Layout = null }, before).Layout);
+        Assert.Equal(before.Layout, LaterAdditions.Kept(before with { Layout = null }, before).Layout);
     }
 
     /// <summary>A build before 27 on another device saves the piece without its layout: this device's is kept for the same notes.</summary>
