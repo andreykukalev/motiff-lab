@@ -3695,6 +3695,60 @@
    }
   },
   {
+   "call": "lines.set",
+   "request": {
+    "starts": [
+     0,
+     6,
+     12
+    ],
+    "pages": [
+     0,
+     12
+    ]
+   },
+   "answer": {
+    "choice": "usual",
+    "barsInLine": null,
+    "spacing": null,
+    "starts": [
+     0,
+     6,
+     12
+    ],
+    "pages": [
+     0,
+     12
+    ],
+    "settled": true,
+    "source": null,
+    "now": false,
+    "size": null
+   }
+  },
+  {
+   "call": "lines",
+   "request": null,
+   "answer": {
+    "choice": "usual",
+    "barsInLine": null,
+    "spacing": null,
+    "starts": [
+     0,
+     6,
+     12
+    ],
+    "pages": [
+     0,
+     12
+    ],
+    "settled": true,
+    "source": null,
+    "now": false,
+    "size": null
+   }
+  },
+  {
    "call": "project.metadata",
    "request": {
     "title": "Für Elise",

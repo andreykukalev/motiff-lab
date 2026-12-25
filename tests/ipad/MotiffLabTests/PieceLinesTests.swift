@@ -1,0 +1,138 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// One layout for a piece (1.28, decision record 0047): the lines and pages laid out once are written into the piece, and
+/// the notes stand on them from then on, whatever width the bars take and whichever key they are shown in.
+final class PieceLinesTests: FacadeFixturesCase {
+    private func count(_ kind: String, in page: String) -> Int {
+        page.components(separatedBy: "class=\"\(kind)\"").count - 1
+    }
+
+    /// How many bars each line of each page holds.
+    private func bars(_ pages: [String]) -> [[Int]] {
+        pages.map { $0.components(separatedBy: "class=\"system\"").dropFirst().map { count("measure", in: $0) } }
+    }
+
+    private func lines(of piece: Int32) throws -> LinesAnswer {
+        try XCTUnwrap(PieceCore(piece: piece).linesHere(), "\(reported)")
+    }
+
+    private func reopened(_ piece: Int32) async throws -> OpenPiece {
+        let file = MusicCore.call(piece: piece, "project.save", nil)
+        return try await OpenPiece.open(fileName: "again.motiff.json", data: Data(file.utf8), language: "en").get()
+    }
+
+    func testTheLinesDecode() throws {
+        let answers = try FacadeAnswerFixturesTests.answers("marks", call: "lines") + FacadeAnswerFixturesTests.answers("marks", call: "lines.set")
+        XCTAssertEqual(answers.count, 2)
+        for answer in answers {
+            XCTAssertEqual(FacadeAnswer.decode(LinesAnswer.self, answer.text, of: "lines"),
+                           LinesAnswer(choice: .usual, spacing: nil, starts: [0, 6, 12], pages: [0, 12], settled: true, size: nil))
+        }
+        XCTAssertEqual(reported, [])
+    }
+
+    /// Für Elise stands on its 19 lines (Andrei, 2026-12-25), written into it as it opens; opened again, in another key and
+    /// with dense bars it stands on the same ones.
+    func testThePieceStandsOnTheLinesItWasFirstLaidOutOn() async throws {
+        let example = try XCTUnwrap(OpenPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en").get()
+        defer { MusicCore.close(piece: piece.id) }
+        let shown = bars(piece.pages)
+        XCTAssertEqual(shown.joined().count, 19)
+        XCTAssertEqual(shown.joined().reduce(0, +), 106, "every bar, once")
+        let kept = try lines(of: piece.id)
+        XCTAssertTrue(kept.settled)
+        XCTAssertEqual(kept.starts.count, 19)
+        XCTAssertEqual(Array(kept.starts.prefix(2)), [0, try XCTUnwrap(shown.first?.first)], "a line begins with the bar after the last one's")
+        XCTAssertEqual(kept.pages.count, piece.pages.count)
+
+        let again = try await reopened(piece.id)
+        defer { MusicCore.close(piece: again.id) }
+        XCTAssertEqual(bars(again.pages), shown, "opened again")
+        XCTAssertEqual(try lines(of: again.id), kept)
+        for (evenBars, semitones) in [(true, 0), (false, 0), (true, 3)] {
+            let engraved = await MusicCore.run { Engraver.engrave(piece: again.id, title: "", evenBars: evenBars, semitones: semitones) }
+            XCTAssertEqual(bars(try engraved.get().pages), shown, "even bars \(evenBars), \(semitones) semitones up")
+        }
+        XCTAssertEqual(try lines(of: again.id), kept)
+        XCTAssertEqual(reported, [])
+    }
+
+    /// Dense bars from the first moment are on the lines of even ones: how wide a bar is never moves it.
+    func testDenseBarsStandOnTheSameLinesFromTheFirstTime() async throws {
+        let example = try XCTUnwrap(OpenPiece.example)
+        var laid: [[[Int]]] = []
+        for evenBars in [true, false] {
+            let number = try XCTUnwrap((facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: "{}"))?["piece"] as? NSNumber)?.int32Value)
+            defer { MusicCore.close(piece: number) }
+            let engraved = await MusicCore.run { Engraver.engrave(piece: number, title: "", evenBars: evenBars) }
+            laid.append(bars(try engraved.get().pages))
+        }
+        XCTAssertEqual(laid.first, laid.last)
+    }
+
+    /// Notes read from a PDF stand on its lines and pages, none of them over the foot of its page.
+    func testNotesFromAPdfStandOnItsLinesAndEveryPageHoldsThem() async throws {
+        let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+            .appendingPathComponent("backend/Unit/MotiffLab.MusicCore.Tests/Import/Vector/Fixtures/fur-elise-a4.pdf")
+        let pdf = try Data(contentsOf: url)
+        let printed = try await OpenPiece.open(fileName: "printed.pdf", data: pdf, language: "en").get()
+        defer { MusicCore.close(piece: printed.id) }
+        let read = facadeObject(MusicCore.call(piece: 0, "scan.vector", facadeRequest(["pdf": pdf.base64EncodedString()])))
+        let pages = try XCTUnwrap(read?["pages"] as? [[String: Any]]).compactMap { $0["musicxml"] as? String }
+        let joined = facadeObject(MusicCore.call(piece: 0, "scan.join", facadeRequest(["pages": pages])))
+        let score = try XCTUnwrap(joined?["score"] as? String)
+        _ = MusicCore.call(piece: printed.id, "document.read", facadeRequest([
+            "musicXml": Data(score.utf8).base64EncodedString(), "engine": "vector 1", "pages": pages.count, "now": "2026-12-25T10:00:00Z",
+        ]))
+        let piece = try await reopened(printed.id)
+        defer { MusicCore.close(piece: piece.id) }
+
+        let kept = try lines(of: piece.id)
+        XCTAssertEqual(kept.choice, .source)
+        XCTAssertEqual(kept.spacing, .dense)
+        XCTAssertEqual(bars(piece.pages).map(\.count), [6, 7, 6], "the paper's three pages")
+        XCTAssertEqual(bars(piece.pages).joined().prefix(6).map { $0 }, [6, 6, 5, 5, 5, 5])
+        let shape = try XCTUnwrap(ReferenceEngraving.viewBox(piece.pages[0]))
+        for page in piece.pages {
+            // The view box is half of the page's units (scale 50).
+            XCTAssertLessThanOrEqual(try XCTUnwrap(PieceSheet.lowestLine(of: page)) + Double(2 * PieceSheet.foot), Double(shape.height) * 2 + 2)
+        }
+    }
+
+    /// The sheet: the usual one, the former one for the lines of before, and a PDF's, its notes as large as on the paper.
+    func testTheSheetIsMadeForTheLines() throws {
+        func sheet(_ choice: LinesAnswer.Choice, _ size: LinesAnswer.Size? = nil) -> PieceSheet {
+            PieceSheet(LinesAnswer(choice: choice, spacing: nil, starts: [], pages: [], settled: false, size: size), evenBars: true)
+        }
+        XCTAssertEqual([sheet(.usual).width, sheet(.usual).height, sheet(.usual).sides], [1900, 2687, 150])
+        XCTAssertEqual([sheet(.now).width, sheet(.now).height], [2100, 2970])
+        let elise = sheet(.source, .init(staff: 7.03, line: 189.82))
+        XCTAssertEqual([elise.width, elise.sides], [2151, 103], "an A4 page: a staff is as large a part of it as on paper")
+        XCTAssertEqual(sheet(.source, .init(staff: 7.2, line: 100)).width, 1400, "a small sheet: two centimetres at each side")
+        XCTAssertEqual(sheet(.source, .init(staff: 7.2, line: 250)).width, 2700, "a wide one: one")
+        XCTAssertEqual(sheet(.source).width, 1900, "a file that does not say how large its notes are")
+        XCTAssertEqual(sheet(.usual, .init(staff: 7.03, line: 189.82)).width, 1900, "the paper's size is for its lines alone")
+    }
+
+    /// A page whose last staff runs over the foot: its lines come closer, and what that does not save every page grows by.
+    func testTheSheetGrowsByWhatCloserLinesDoNotSave() throws {
+        let kept = LinesAnswer(choice: .usual, spacing: nil, starts: [1], pages: [1], settled: true, size: nil)
+        func page(lines: Int, lowest: Int) -> String {
+            let staff = (0..<5).map { "<path d=\"M0 \(lowest * 10 - 720 + $0 * 180) L900 \(lowest * 10 - 720 + $0 * 180)\" stroke-width=\"13\" />" }.joined()
+            return String(repeating: "<g class=\"system\">", count: lines) + "<g class=\"staff\">\(staff)</g>"
+        }
+        let sheet = PieceSheet(kept, evenBars: true)
+        XCTAssertEqual(PieceSheet.lowestLine(of: page(lines: 5, lowest: 2000)), 2000)
+        XCTAssertNil(sheet.holding([page(lines: 5, lowest: 2287)]), "it ends at the foot's margin")
+        let closer = try XCTUnwrap(sheet.holding([page(lines: 5, lowest: 2287 + 360)]))
+        XCTAssertEqual([closer.gap, closer.height], [4, 2687], "four gaps of 90 save it")
+        let higher = try XCTUnwrap(sheet.holding([page(lines: 5, lowest: 2287 + 400), page(lines: 7, lowest: 2287 + 500)]))
+        XCTAssertEqual([higher.gap, higher.height], [4, 2687 + 40])
+        XCTAssertEqual(try XCTUnwrap(higher.holding([page(lines: 5, lowest: 2287 + 50)])).height, 2687 + 50, "closer already: it grows by the rest")
+        let free = PieceSheet(LinesAnswer(choice: .usual, spacing: nil, starts: [], pages: [], settled: false, size: nil), evenBars: true)
+        XCTAssertNil(free.holding([page(lines: 5, lowest: 2900)]), "Verovio parts the pages itself")
+    }
+}

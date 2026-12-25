@@ -2140,6 +2140,23 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-13` · The panel comes in 220 ms, the notes beside it at once at their new width · the web page would be laid
   out at every step of a slide; the notes shrinking with the panel, as the kit says, come with #1351 · #1350 · device check
 
+## A piece's own lines, of 2.0 «Полка» (build 1.28)
+
+- `E-lines-1` · A page of a PDF holds more lines than the app's page of the same shape · the lines stand closer, and what that does
+  not save every page grows by, all alike, so the page numbers stay the PDF's (of ten PDFs one grew, by 2 %) · a page
+  that begins with another bar than the paper's would lose the place · #1347 · `PieceLinesTests`
+- `E-lines-2` · A MusicXML file marks its lines and does not say how large its notes are · its lines on the usual page; a sheet
+  far smaller or wider than A4 has a side of one to two centimetres, whatever its own · as the usual page · #1347 ·
+  `PieceLinesTests`
+- `E-lines-3` · A file marks its lines and no pages · the lines are its own, the pages are parted once by how many of them a page
+  holds, and kept · #1347 · `broken-lines.test.mjs`
+- `E-lines-4` · «Плотные» is on as a piece is first opened · the lines are those of even bars all the same, so the piece has
+  the same lines on every iPad · #1347 · `PieceLinesTests`
+- `E-lines-5` · Other Notes, a draft or another view only shown over the piece · nothing is written; one with no lines of its own is laid
+  out as wide as asked for each time · as they keep nothing else · #1347 · none
+- `E-lines-6` · A piece closed at once after it was first opened, or the app closed by force · its lines are written with its next
+  change or as its screen goes; lost, they are laid out again the same · #1347 · `PieceLinesTests`
+
 ## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
 
 The segment of a recording picked up by ear (brief 4.13.10, canvas B-145 to B-147), with no interface yet: the rules
