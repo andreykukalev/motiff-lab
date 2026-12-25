@@ -2,15 +2,15 @@
 
 Part of [`workspace.md`](workspace.md). v1.7 e-3 (the notes), e-4 (the PDF), ADR 0036 section 3, spec score-reading §4:
 «По страницам» (one view at a time, the default) or «Лентой» (the continuous document as before), and the size for each
-screen shape, one choice for both views. «Ноты крупнее» (e-6), the notes laid out again for the screen:
-[`workspace-larger-notes.md`](workspace-larger-notes.md); the half page ahead and following the music (e-5):
+screen shape, one choice for both views. The lines the notes stand on, the same in every view:
+[`workspace-lines.md`](workspace-lines.md); the half page ahead and following the music (e-5):
 [`workspace-paging-ahead.md`](workspace-paging-ahead.md). The notes' rules are pure in `Scripts/score/page-turn.ts`
 ([`../score.md`](../score.md), «Turning the pages»); the PDF's, the same rules for PDFKit, in `Pdf/PdfPaging.swift`.
 
 ## Swift
 
 - `Platform/PageViewSettings.swift` ([`platform.md`](platform.md)): what the player chose, kept on this iPad, its one
-  owner `PageViewModel.shared`, chosen in the piece screen's «Ещё» («Как идут страницы», `PolkaPieceMore`); `Shown` is the view for one screen shape (a window wider than tall is landscape).
+  owner `PageViewModel.shared`, chosen in the piece screen's «Ещё» («Как идут страницы», `PolkaPieceMore`); `Shown` is the view for one screen shape (a window wider than tall is landscape), «Две рядом» one page beside a panel (`beside`, told by `PolkaPieceFrame`).
 - `Platform/PageTurnInput.swift`, what turns the pages on both views: `PageTurnKey` (arrows, Page Up / Down, pedals; one
   per view, `pageKeys`: whether they turn, `commands` first and ahead of the system's scrolling, the view's own by the
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:

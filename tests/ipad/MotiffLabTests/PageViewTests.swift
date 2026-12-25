@@ -5,7 +5,7 @@ import XCTest
 @testable import MotiffLab
 
 /// «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3 and e-5): the choices kept on this iPad for every
-/// piece, «По страницам» first, a page in portrait and two side by side in landscape, which portrait never offers, and the
+/// piece, «По страницам» first, a page across the width, two side by side only in landscape, and the
 /// half page ahead off (v1.7.1: a page turns whole).
 @MainActor
 final class PageViewTests: XCTestCase {
@@ -13,14 +13,14 @@ final class PageViewTests: XCTestCase {
         UserDefaults(suiteName: "page-view-\(UUID().uuidString)")!
     }
 
-    func testPagesTurnByDefaultAcrossTheWidthInPortraitAndTwoInLandscape() {
+    func testPagesTurnByDefaultAcrossTheWidthBothWays() {
         let settings = PageViewSettings.saved(in: freshDefaults())
         XCTAssertEqual(settings.turning, .pages)
         XCTAssertEqual(settings.shown(landscape: false), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false),
                        "upright the notes take the screen's width (the kit «Полка»); the half page ahead off (Andrei, 2026-11-29)")
-        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .two, ahead: false))
+        XCTAssertEqual(settings.shown(landscape: true), PageViewSettings.Shown(turning: .pages, size: .width, ahead: false))
         XCTAssertEqual(
-            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "two", "ahead": false] as NSDictionary,
+            settings.shown(landscape: true).page as NSDictionary, ["turning": "pages", "size": "width", "ahead": false] as NSDictionary,
             "what the score's page is told"
         )
     }
@@ -34,15 +34,17 @@ final class PageViewTests: XCTestCase {
     }
 
     /// Answer 7 of 1.20: a half page ahead comes only while the pages turn one to a view, at «Целиком» and «По ширине»
-    /// (and over pages laid out for the screen, one whole whatever size was chosen); «Ещё» hides its switch elsewhere.
+    /// (and «Две рядом» beside a panel, which leaves one); «Ещё» hides its switch elsewhere.
     func testTheHalfPageComesOnlyWithOnePageToAViewTurned() {
         typealias Shown = PageViewSettings.Shown
         XCTAssertTrue(Shown(turning: .pages, size: .page).aheadComes)
         XCTAssertTrue(Shown(turning: .pages, size: .width).aheadComes)
         XCTAssertFalse(Shown(turning: .pages, size: .two).aheadComes, "not two side by side")
         XCTAssertFalse(Shown(turning: .scroll, size: .page).aheadComes, "not while the piece scrolls")
-        XCTAssertTrue(Shown(turning: .pages, size: .two).onScreenPages(true).aheadComes, "pages laid out for the screen show one whole")
-        XCTAssertFalse(Shown(turning: .scroll, size: .two).onScreenPages(true).aheadComes)
+        let two = PageViewSettings(landscapeSize: .two, ahead: true)
+        XCTAssertEqual(two.shown(landscape: true), Shown(turning: .pages, size: .two, ahead: true))
+        XCTAssertEqual(two.shown(landscape: true, beside: true), Shown(turning: .pages, size: .page, ahead: true), "a panel leaves one page")
+        XCTAssertEqual(PageViewSettings().shown(landscape: true, beside: true).size, .width, "across the width beside a panel too")
     }
 
     func testEachChoiceIsKeptOnTheDeviceForEveryPieceAndEachShapeKeepsItsSize() {
@@ -75,9 +77,9 @@ final class PageViewTests: XCTestCase {
     func testTheSizesKeptByTheOldInterfaceAreNotRead() {
         let defaults = freshDefaults()
         defaults.set("page", forKey: "motiff.pageView.size.portrait")
-        defaults.set("width", forKey: "motiff.pageView.size.landscape")
+        defaults.set("two", forKey: "motiff.pageView.size.landscape")
         let settings = PageViewSettings.saved(in: defaults)
-        XCTAssertEqual([settings.size(landscape: false), settings.size(landscape: true)], [.width, .two])
+        XCTAssertEqual([settings.size(landscape: false), settings.size(landscape: true)], [.width, .width])
     }
 
     /// v1.7.1: 1.7 kept the half page ahead «on» with every other choice; an iPad updated from it turns whole pages too,
@@ -167,8 +169,8 @@ final class PageViewTests: XCTestCase {
         let place = ViewAnchor(key: 3840, fraction: 0.25)
         score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
         await score.showPlace(place, zoom: 1, left: 0)
-        XCTAssertEqual(asked.map(\.command), [.reveal], "the page opens the view that holds the bar, the row's offset left alone")
-        XCTAssertEqual((asked.first?.argument as? [String: Double])?["start"], 3840)
+        XCTAssertEqual(asked.map(\.command), [.standAt], "the page opens the view that holds the bar, the row's offset left alone")
+        XCTAssertEqual(asked.first?.argument as? [String: Double], place.page)
         asked = []
         score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
         await score.showPlace(place, zoom: 1, left: 0)

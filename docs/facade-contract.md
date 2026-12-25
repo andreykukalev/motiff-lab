@@ -153,8 +153,6 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `labels` | piece | OpenFirst |
 | `labels.edit` | piece |  |
 | `language` | piece | Showing |
-| `largerNotes` | piece | OpenFirst |
-| `largerNotes.set` | piece |  |
 | `library.confirm` | piece0 |  |
 | `library.labels` | piece0 |  |
 | `library.labels.edit` | piece0 |  |
@@ -167,6 +165,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `library.plan` | piece0 |  |
 | `library.relink` | piece0 |  |
 | `lines` | piece | Showing, OpenFirst |
+| `lines.numbers` | piece | Showing, OpenFirst |
 | `lines.set` | piece |  |
 | `marks` | piece | Showing, OpenFirst |
 | `metronome.clicks` | piece0 |  |
@@ -371,14 +370,15 @@ Also within 18 (version 2.0, stage 4 PR 2; brief 4.6.4, 4.7.8 and 4.7.17, canvas
 - dna answers "newBySections" with two of the musician's sections or more, else leaves it out: {"headline" («Новое только в двух.»), "supports", "sections": [{"onset", "end", "firstBar", "lastBar", "address", "addressSpoken", "name" (or null), "bars" (those a note starts in), "new" (those that repeat nothing before the section), "kind" ("opening", "new", "repeat", "empty"), "text" («начало пьесы», «все новые», «новые, 22 из 23», «повтор начала»), "spoken"}]}.
 - The app sends none of the three yet. The pull request that does names `ownReading.edit` in `PieceEdits.calls` (`PieceFileKeeper.swift`), so its change is written to the file at once, and the other two among the calls that read: `facade-calls-contract.test.mjs` fails until each is in its place.
 
-Also within 18 (build 1.28, «Тактов в строке»; brief 4.2.7, decision record [0047](architecture/adr/0047-kept-lines-and-pages.md); `LinesRequest`): the lines and pages the notes stand on, kept with the piece; two calls and the breaks in the notation added, the project file version 27 (project answers "projectFile" 27).
+Also within 18 (build 1.28, «Тактов в строке»; brief 4.2.7, decision record [0047](architecture/adr/0047-kept-lines-and-pages.md); `LinesRequest`): the lines and pages the notes stand on, kept with the piece; three calls and the breaks in the notation added, the project file version 27 (project answers "projectFile" 27).
 
-- lines (opening the notes first) answers {"choice": "usual" («Обычно»), "source" («Как в PDF», a MusicXML file's own lines), "now" («Как сейчас») or "bars", "barsInLine" (with "bars", else null), "spacing": "even" («Ровные»), "dense" («Плотные») or null while not chosen for the piece, "starts": the first bar of each line, "pages": the first bar of each page, both empty until they are known, "settled": whether the piece itself holds both, "source": "ready", "toRead" (an earlier build read the notes without their lines), "unread" (they were read and not told) or null for notes with no lines of their own, "now": whether «Как сейчас» is offered, "size": {"staff", "line"}, the printed notes in millimetres, or null}.
-- lines.set takes "choice"? with "barsInLine" (1 to 16) for "bars", "spacing"?, "starts"? and "pages"?, the bars the lines and pages of the choice begin with as the app shows them; what is left out stays, and the answer is lines'. The lines are written into the piece once: sent again they change nothing, and only pages not told yet are taken. The lines of "bars" are counted here and those of "source" are the paper's, so "starts" is not needed there. A choice the notes do not have is `unavailable`, bars that are no lines of the piece `badRequest`.
+- lines (opening the notes first) answers {"choice": "usual" («Обычно»), "source" («Как в PDF», a MusicXML file's own lines), "now" («Как сейчас») or "bars", "barsInLine" (with "bars", else null), "spacing": "even" («Ровные»), "dense" («Плотные») or null while not chosen for the piece, "starts": the first bar of each line, "pages": the first bar of each page, both empty until they are known, "settled": whether the piece itself holds both, "source": "ready", "toRead" (an earlier build read the notes without their lines), "unread" (they were read and not told) or null for notes with no lines of their own, "now": whether «Как сейчас» is offered, "size": {"staff", "line"}, the printed notes in millimetres, or null, "from": "pdf", "scan" or "musicXml", what "source" is written in, or null, "usual": {"least", "most"}, how many bars the lines of «Обычно» have, the last aside, or null until they are known, "former": the size in per cent an earlier version showed the notes at («Размер нот»), until the lines are written down, and for as long as «Как сейчас» is offered, whose lines stood at it, or null}.
+- lines.numbers answers {"numbers": [{"barsInLine", "starts"}]}: the numbers of bars in a line the app offers (2, 3, 4, 5, 6, 8) with the first bars of the lines each gives. Which of them the notes leave room for is the app's to measure, as the engraver is its own.
+- lines.set takes "choice"? with "barsInLine" (1 to 16) for "bars", "spacing"?, "starts"? and "pages"?, the bars the lines and pages of the choice begin with as the app shows them; what is left out stays, and the answer is lines'. "former"? says the former size anew with the lines of "now", rounded to its steps of 10 per cent, 100 and less for none. The lines are written into the piece once: sent again they change nothing, and only pages not told yet are taken. The lines of "bars" are counted here and those of "source" are the paper's, so "starts" is not needed there. A choice the notes do not have is `unavailable`, bars that are no lines of the piece `badRequest`.
 - While "settled" is false the app lays the choice out as it shows the piece and sends what came out, before the musician can choose another: the lines of "now" are nowhere else.
 - notation of the whole piece has a line break (`<sb/>`) or a page break (`<pb/>`) before the bar each begins with, once the lines are known; an excerpt and the top staff alone have none.
 - document.read and sources.notes.recognise keep the lines the reading tells; a score read by scan.vector, document.vector or scan.join marks them (`print new-system`) and the size of its notes (`defaults`).
-- The app sends neither yet (#1347). The pull request that does names `lines.set` in `PieceEdits.calls` (`PieceFileKeeper.swift`).
+- largerNotes and largerNotes.set are removed with «Размер нот», which «Тактов в строке» replaced, and answer unknownCall; the iPad app, their only reader, is built with music-core. A step an earlier version kept is only read ("former"), and lines.set ends it unless «Как сейчас» is offered, in the piece's other Notes too. The device's setting "score.evenBars" is gone from settings: how wide the bars are is the piece's ("spacing").
 
 ### 17
 

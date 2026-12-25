@@ -26,7 +26,7 @@ final class SourcesModelTests: XCTestCase {
     }
 
     func testAVersionAddedIsShownAndSaysHowItLinesUp() throws {
-        let model = SourcesModel(evenBars: false)
+        let model = SourcesModel()
         _ = try withVersion(model)
         XCTAssertEqual(model.versions.shown?.name, "Official")
         XCTAssertGreaterThan(model.versions.matched, 0)
@@ -40,7 +40,7 @@ final class SourcesModelTests: XCTestCase {
     }
 
     func testTheListAndAVersionAreReadThroughMusicCore() async throws {
-        let model = SourcesModel(evenBars: false)
+        let model = SourcesModel()
         let piece = try withVersion(model)
         let id = try XCTUnwrap(model.versions.shownId)
         await model.readList(of: piece)
@@ -57,16 +57,16 @@ final class SourcesModelTests: XCTestCase {
     }
 
     func testAnotherPieceStartsWithNoneOfTheLastOnes() throws {
-        let model = SourcesModel(evenBars: false)
+        let model = SourcesModel()
         _ = try withVersion(model)
         model.say("Bar 12 is now as in Official")
         model.pickMarker(SourcesModel.MarkerPick(bar: 5, left: 10, bottom: 20))
-        model.keepEngraved(SourcesModel.Engraved(even: false))
-        model.open(evenBars: true)
+        model.keepEngraved(SourcesModel.Engraved(appWrittenBars: 2))
+        model.open()
         XCTAssertTrue(model.versions.entries.isEmpty)
         XCTAssertNil(model.status)
         XCTAssertNil(model.markerPick, "no marker of the last piece's")
-        XCTAssertEqual(model.engraved, SourcesModel.Engraved(even: true), "as the device engraves now")
+        XCTAssertEqual(model.engraved, SourcesModel.Engraved(), "none of its bars")
     }
 
     /// r-1: a card at a mark closes by its own cover, which the page never hears; the next `markMoved` finds no card and
@@ -93,7 +93,7 @@ final class SourcesModelTests: XCTestCase {
     /// «Переименовать…» on a version's row: music-core keeps the new name, the list shows it and the version shown stays the
     /// one shown; a blank name sends nothing and a refusal says why.
     func testAVersionIsRenamedAndStaysShown() async throws {
-        let model = SourcesModel(evenBars: false)
+        let model = SourcesModel()
         let piece = try withVersion(model)
         let id = try XCTUnwrap(model.versions.shownId)
         await model.rename(id, to: "  Cover  ", in: piece)
@@ -112,7 +112,7 @@ final class SourcesModelTests: XCTestCase {
     /// рабочими» does: the score drops its markers and the bars taken from it at once, which music-core's open notes still
     /// hold, and the toast with its Undo is on the next screen.
     func testRemovingAVersionOpensThePieceAgain() async throws {
-        let piece = try withVersion(SourcesModel(evenBars: false))
+        let piece = try withVersion(SourcesModel())
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).motiff.json")
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         let sources = SourcesController()
@@ -131,20 +131,20 @@ final class SourcesModelTests: XCTestCase {
     /// language's plural forms, only when there are some; none for notes with no record. Another piece starts with its own.
     func testTheViewsNoteCountsTheBarsTheAppWrote() {
         let russian = UIText(language: "ru")
-        XCTAssertNil(SourcesModel.Engraved(even: false, appWrittenBars: nil).note(text), "no record, no note")
-        XCTAssertNil(SourcesModel.Engraved(even: false, appWrittenBars: 0).note(text), "every bar as the source writes it")
-        XCTAssertEqual(SourcesModel.Engraved(even: false, appWrittenBars: 1).note(text), "As the source writes it, 1 bar written by the app")
-        XCTAssertEqual(SourcesModel.Engraved(even: false, appWrittenBars: 4).note(text), "As the source writes it, 4 bars written by the app")
-        XCTAssertEqual(SourcesModel.Engraved(even: false, appWrittenBars: 1).note(russian), "По записи источника, 1 такт записан приложением")
-        XCTAssertEqual(SourcesModel.Engraved(even: false, appWrittenBars: 4).note(russian), "По записи источника, 4 такта записаны приложением")
-        XCTAssertEqual(SourcesModel.Engraved(even: false, appWrittenBars: 5).note(russian), "По записи источника, 5 тактов записано приложением")
+        XCTAssertNil(SourcesModel.Engraved(appWrittenBars: nil).note(text), "no record, no note")
+        XCTAssertNil(SourcesModel.Engraved(appWrittenBars: 0).note(text), "every bar as the source writes it")
+        XCTAssertEqual(SourcesModel.Engraved(appWrittenBars: 1).note(text), "As the source writes it, 1 bar written by the app")
+        XCTAssertEqual(SourcesModel.Engraved(appWrittenBars: 4).note(text), "As the source writes it, 4 bars written by the app")
+        XCTAssertEqual(SourcesModel.Engraved(appWrittenBars: 1).note(russian), "По записи источника, 1 такт записан приложением")
+        XCTAssertEqual(SourcesModel.Engraved(appWrittenBars: 4).note(russian), "По записи источника, 4 такта записаны приложением")
+        XCTAssertEqual(SourcesModel.Engraved(appWrittenBars: 5).note(russian), "По записи источника, 5 тактов записано приложением")
 
-        let model = SourcesModel(evenBars: false)
-        model.open(evenBars: false, appWrittenBars: 4)
+        let model = SourcesModel()
+        model.open(appWrittenBars: 4)
         XCTAssertEqual(model.engraved.note(text), "As the source writes it, 4 bars written by the app", "as the piece opened")
-        model.keepEngraved(SourcesModel.Engraved(even: false, appWrittenBars: 0))
+        model.keepEngraved(SourcesModel.Engraved(appWrittenBars: 0))
         XCTAssertNil(model.engraved.note(text), "engraved again after a correction: none left")
-        model.open(evenBars: false)
+        model.open()
         XCTAssertNil(model.engraved.appWrittenBars, "another piece has none of the last one's")
     }
 
@@ -163,19 +163,19 @@ final class SourcesModelTests: XCTestCase {
         addTeardownBlock { _ = MusicCore.close(piece: id) }
         let opened = try XCTUnwrap(piece.appWrittenBars, "a MusicXML file is the notes' record")
         score.show(piece)
-        score.sourcesModel.keepEngraved(SourcesModel.Engraved(even: false, appWrittenBars: nil))
+        score.sourcesModel.keepEngraved(SourcesModel.Engraved(appWrittenBars: nil))
         await score.setPieceTempo(90)
         XCTAssertEqual(score.sourcesModel.engraved.appWrittenBars, opened, "engraved again: the new engraving's count")
     }
 
     func testThePiecesSourcesAreKeptAsReadUntilAnotherPiece() {
-        let model = SourcesModel(evenBars: false)
+        let model = SourcesModel()
         model.read(sources: #"{"base": "scan", "baseName": "Elise.pdf", "summary": "Read from a scan", "document": {"fileName": "elise.pdf", "pages": 2, "starts": [0, 1920]}}"#)
         XCTAssertEqual(model.info.base, "scan")
         XCTAssertEqual(model.info.document, SourcesInfo.KeptDocument(fileName: "elise.pdf", pages: 2, starts: [0, 1920]))
         model.read(sources: #"{"error": "notFound", "message": "no piece"}"#)
         XCTAssertEqual(model.info.base, "scan", "a refusal leaves the sources as they were")
-        model.open(evenBars: false)
+        model.open()
         XCTAssertEqual(model.info, SourcesInfo(), "another piece starts with none of the last one's sources")
     }
 }

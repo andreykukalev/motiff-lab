@@ -2,7 +2,7 @@
 // it, and the PDF's file name. Kept free of the DOM so Node can test it.
 
 /**
- * Even bars (Settings · Notes, score.evenBars, on by default; testing item 35): Verovio spaces the notes closer to the time
+ * Even bars (testing item 35): Verovio spaces the notes closer to the time
  * they take than its defaults (0.25 and 0.6), so a bar of long notes is about as wide as a bar of runs and the playhead
  * moves at an even pace (a 4/4 piece alternating whole notes and semiquavers went from bars up to three times as wide as
  * each other to 1.14). Off, the bars take the room their notes need and more music fits on a page. Added to the layout,

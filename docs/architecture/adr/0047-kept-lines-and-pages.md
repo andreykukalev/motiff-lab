@@ -63,4 +63,5 @@ docs/project-file.md).
 - A new engine of the notes, or a new Verovio, must lay out `tests/contracts/broken-lines.mei` as it is.
 - A layout is no work of the musician's: two copies of a piece that differ in it merge without a conflict.
 - A bar torn across two pages stays in two, as each page is read alone.
-- «Ноты крупнее» (`workspace.largerNotes`) stays in the file until the screen no longer reads it (#1348).
+- The former size of the notes (`workspace.largerNotes`) is only read since #1348: it becomes a number of bars in a line as
+  the piece is first laid out, or stays beside the lines of «Как сейчас», which stood at it.

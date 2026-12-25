@@ -40,14 +40,14 @@ let standing: PageGeometry[] = [];
 
 /**
  * Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. The pages take the shape
- * Verovio gave them (score.css `--page-ratio`: A4, or the room's for pages laid out for the screen, `screen`).
+ * Verovio gave them (score.css `--page-ratio`: A4's, or that of the sheet the piece's lines need, Platform/PieceSheet.swift).
  */
-export function show({ pages, timemap, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
+export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): LaidOut {
     reported = "";
     forgetRings();
     forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
-    // layout for «Ноты крупнее», the notes corrected; E-score-23), not even for the frame before the view is told again.
+    // layout on other lines, the notes corrected; E-score-23), not even for the frame before the view is told again.
     forgetMark();
     hideAhead();
     releaseFoot();
@@ -57,7 +57,7 @@ export function show({ pages, timemap, screen }: Parameters<PageCommands["show"]
     state.svgs = pages;
     engraved = pages.map((svg, index) => readPage(svg, index + 1));
     standing = engraved;
-    markPageShape(document.body, host, engraved, screen === true);
+    markPageShape(host, engraved);
     state.timeline = ScoreTimeline.fromTimemap(timemap);
     keepTuplets();
     tintUnheard();

@@ -1,5 +1,5 @@
-// The shape of the score's pages on the iPad («Ноты крупнее», v1.7 e-6, spec score-reading §4.3): A4, or the room's for
-// pages laid out for the screen, as Verovio gave them. DOM-free, so tests/shared reads it: the page sets it on the
+// The shape of the score's pages on the iPad: A4's, or that of the sheet the piece's lines need (Platform/PieceSheet.swift),
+// as Verovio gave them. DOM-free, so tests/shared reads it: the page sets it on the
 // document (`markPageShape`, from page-layout.ts `show`), Web/score.css sizes every page by `--page-ratio`, and the
 // Contents' pictures take it (page-navigation.ts).
 
@@ -24,17 +24,11 @@ export function pictureHeight(width: number, pages: readonly PageSize[]): number
     return Math.round((width * pageHeight) / pageWidth);
 }
 
-/**
- * Marks the document for the pages shown: `data-screen` on the body for pages laid out for the screen (one column in
- * «Лентой», score.css) and `--page-ratio` on the pages' host, their shape as width / height.
- */
+/** Sets `--page-ratio` on the pages' host: the shape of the pages shown, as width / height. */
 export function markPageShape(
-    body: { toggleAttribute(name: string, force: boolean): unknown },
     host: { style: { setProperty(name: string, value: string): void } },
     pages: readonly PageSize[],
-    screen: boolean,
 ): void {
-    body.toggleAttribute("data-screen", screen);
     const [width, height] = pageShape(pages);
     host.style.setProperty("--page-ratio", `${width} / ${height}`);
 }

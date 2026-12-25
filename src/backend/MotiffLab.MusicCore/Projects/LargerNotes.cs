@@ -1,35 +1,27 @@
 namespace MotiffLab.MusicCore.Projects;
 
 /// <summary>
-/// «Ноты крупнее» (version 1.7, the score-reading spec 4.3; project file 19, "largerNotes"): the step the player chose for
-/// a piece, 0 for the A4 layout as it is, each step 10 % larger notes than the one before. Only the step is kept; the
-/// layout it gives is the app's, the same every time for the same step, page size and orientation (the 1.7 plan's lead
-/// decision 2). Ten steps reach 200 %, past the landscape 11″ screen's layout of the spec (about 1.7 times today's notes,
-/// step 7).
+/// «Размер нот» of the versions before 1.28 (project file 19, "largerNotes"): the step the musician had chosen for a piece, each
+/// 10 % larger notes than the one before. «Тактов в строке» replaced it (decision record 0047): the step is only read, so that
+/// the piece opens on lines nearest to those it stood on. It ends as they are written down, but beside the lines of
+/// <see cref="LineChoice.Now"/>, of whichever Notes of the piece, which stand at that size.
 /// </summary>
 internal static class LargerNotes
 {
-    /// <summary>The largest step: 200 %.</summary>
-    public const int MaxStep = 10;
+    private const int MaxStep = 10;
 
-    /// <summary>How much larger each step makes the notes, in per cent of the A4 layout.</summary>
-    public const int PercentPerStep = 10;
+    private const int PercentPerStep = 10;
 
-    /// <summary>Whether <paramref name="step"/> is one the player can choose: 0 to <see cref="MaxStep"/>.</summary>
-    public static bool IsValid(int step) => step is >= 0 and <= MaxStep;
-
-    /// <summary>The size of the notes at <paramref name="step"/>, in per cent of the A4 layout: 100 at step 0.</summary>
+    /// <summary>The size of the notes at <paramref name="step"/>, in per cent of the usual: 100 at step 0.</summary>
     public static int Percent(int step) => 100 + (PercentPerStep * step);
 
-    /// <summary>A step a file holds, brought into 0 to <see cref="MaxStep"/>: a later build's larger one reads as the largest here.</summary>
+    /// <summary>The step nearest to a size in per cent; none, 0, for the usual size and smaller.</summary>
+    public static int Nearest(int percent) => Clamped((percent - 100 + (PercentPerStep / 2)) / PercentPerStep);
+
+    /// <summary>A step a file holds, brought into 0 to 10.</summary>
     public static int Clamped(int step) => Math.Clamp(step, 0, MaxStep);
 
-    /// <summary>
-    /// The project with the step the player chose here; a later version's step kept as its file held it
-    /// (<see cref="ProjectFile.LargerNotesPath"/>) goes with it.
-    /// </summary>
-    /// <exception cref="ArgumentOutOfRangeException">The step is not 0 to <see cref="MaxStep"/>.</exception>
-    public static Project WithLargerNotes(this Project project, int step) => IsValid(step)
-        ? project with { LargerNotes = step, UnknownFields = OriginalOperations.Without(project.UnknownFields, ProjectFile.LargerNotesPath) }
-        : throw new ArgumentOutOfRangeException(nameof(step), step, $"A step is 0 to {MaxStep}.");
+    /// <summary>The project with no step, a later version's kept as its file held it (<see cref="ProjectFile.LargerNotesPath"/>) included.</summary>
+    public static Project WithoutLargerNotes(this Project project) =>
+        project with { LargerNotes = 0, UnknownFields = OriginalOperations.Without(project.UnknownFields, ProjectFile.LargerNotesPath) };
 }

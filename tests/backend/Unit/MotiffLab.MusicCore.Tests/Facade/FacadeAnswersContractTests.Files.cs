@@ -233,8 +233,8 @@ public partial class FacadeAnswersContractTests
             ("idea.keep", """{"name":"Half time","now":"2026-11-15T10:00:00Z"}"""),
             ("ideas", null),
             ("check", null),
-            ("settings", null), ("largerNotes", null), ("largerNotes.set", """{"step":7}"""),
-            ("lines.set", """{"starts":[0,6,12],"pages":[0,12]}"""), ("lines", null),
+            ("settings", null),
+            ("lines.set", """{"starts":[0,6,12],"pages":[0,12]}"""), ("lines", null), ("lines.numbers", null),
             ("project.metadata", """{"title":"Für Elise","composer":"Beethoven","tags":["practise"]}"""),
         ],
         // The marks on a PDF's pages (0023), opened at a fixed time: two strokes, one in the margin, with its bookmark, and

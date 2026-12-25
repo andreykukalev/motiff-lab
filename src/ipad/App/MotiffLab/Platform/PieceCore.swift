@@ -218,32 +218,32 @@ struct PieceCore: Sendable {
         await typed("sources.notes.frame", request)
     }
 
-    /// `largerNotes`: the piece's «Ноты крупнее» step (v1.7, contract 17); a piece with no notes answers `noNotes`.
-    func largerNotes(isolation: isolated (any Actor)? = #isolation) async -> Answer<LargerNotesAnswer> {
-        await typed("largerNotes", nil)
-    }
-
-    /// `largerNotes` read where the core's thread already is (`OpenPiece.open`, in `MusicCore.run`): the step, nil for a
-    /// refusal.
-    func largerNotesHere() -> LargerNotesAnswer? {
-        Answer<LargerNotesAnswer>(MusicCore.call(piece: piece, "largerNotes", nil), of: "largerNotes").value
-    }
-
-    /// `largerNotes.set`: the step chosen, kept in the project, which `project.save` writes; answered as `largerNotes`.
-    func setLargerNotes(_ step: Int, isolation: isolated (any Actor)? = #isolation) async -> Answer<LargerNotesAnswer> {
-        await typed("largerNotes.set", facadeRequest(["step": step]))
-    }
-
     /// `lines` (decision record 0047) read where the core's thread already is, as the notes are engraved: the lines they
     /// stand on, nil for a refusal.
     func linesHere() -> LinesAnswer? {
         Answer<LinesAnswer>(MusicCore.call(piece: piece, "lines", nil), of: "lines").value
     }
 
-    /// `lines.set` there: the first bars of the lines and pages the notes were laid out on, which the piece keeps from then
-    /// on; answered as `lines`, nil for notes that keep nothing (`readOnly`).
-    func setLinesHere(starts: [Int], pages: [Int]) -> LinesAnswer? {
-        Answer<LinesAnswer>(MusicCore.call(piece: piece, "lines.set", facadeRequest(["starts": starts, "pages": pages])), of: "lines.set").value
+    /// The same, for the screen.
+    func lines(isolation: isolated (any Actor)? = #isolation) async -> Answer<LinesAnswer> {
+        await typed("lines", nil)
+    }
+
+    /// `lines.numbers` there: the numbers of bars in a line that are offered, nil for a refusal.
+    func linesNumbersHere() -> LinesNumbersAnswer? {
+        Answer<LinesNumbersAnswer>(MusicCore.call(piece: piece, "lines.numbers", nil), of: "lines.numbers").value
+    }
+
+    /// `lines.set` there: the first bars of the lines and pages the notes were laid out on (`starts`, `pages`), which the
+    /// piece keeps from then on; answered as `lines`, nil for notes that keep nothing (`readOnly`).
+    func setLinesHere(_ fields: [String: Any]) -> LinesAnswer? {
+        Answer<LinesAnswer>(MusicCore.call(piece: piece, "lines.set", facadeRequest(fields)), of: "lines.set").value
+    }
+
+    /// `lines.set` with what the musician chose (`choice` with `barsInLine`, `spacing`), kept in the project, which
+    /// `project.save` writes; answered as `lines`.
+    func setLines(_ fields: [String: Any], isolation: isolated (any Actor)? = #isolation) async -> Answer<LinesAnswer> {
+        await typed("lines.set", facadeRequest(fields))
     }
 
     /// `path` (v1.16, decision record 0040): the places the player worked at, named by music-core in `language`.
