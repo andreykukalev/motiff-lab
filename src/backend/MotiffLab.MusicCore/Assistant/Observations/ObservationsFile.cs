@@ -70,11 +70,8 @@ internal static class ObservationsFile
 
     /// <exception cref="ProjectFileException">It cannot be read.</exception>
     public static OwnObservation ReadEntry(JsonElement entry) =>
-        new(s_file.Id(entry), OwnObservations.Clean(s_file.Text(entry, "text")) ?? throw s_file.Damaged("texts"), Time(entry, "createdAt"), Time(entry, "updatedAt"))
+        new(s_file.Id(entry), OwnObservations.Clean(s_file.Text(entry, "text")) ?? throw s_file.Damaged("texts"), s_file.Time(entry, "createdAt"), s_file.Time(entry, "updatedAt"))
         {
             Unknown = UnknownEntities.UnknownFieldsOf(entry, s_fields),
         };
-
-    private static DateTimeOffset Time(JsonElement entry, string name) =>
-        DateTimeOffset.TryParse(s_file.Text(entry, name), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset time) ? time : throw s_file.Damaged(name);
 }

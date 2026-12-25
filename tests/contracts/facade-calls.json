@@ -115,6 +115,7 @@
     { "name": "library.labels.next", "on": ["piece0"] },
     { "name": "library.labels.places", "on": ["piece0"] },
     { "name": "library.labels.search", "on": ["piece0"] },
+    { "name": "library.labels.words", "on": ["piece0"] },
     { "name": "library.link", "on": ["piece0"] },
     { "name": "library.linked", "on": ["piece0"] },
     { "name": "library.plan", "on": ["piece0"] },

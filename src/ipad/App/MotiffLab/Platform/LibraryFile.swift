@@ -1,7 +1,7 @@
 import Foundation
 
 /// One of the library's own files beside its project files (the playlists, `PlaylistsRecord`; the own observations,
-/// `ObservationsRecord`): read as text, changed by music-core and written over only while it is still the text the
+/// `ObservationsRecord`; the labels' words, `LabelWordsRecord`): read as text, changed by music-core and written over only while it is still the text the
 /// change was made from. A file that cannot be read as text is damaged: it is never edited nor written over.
 @MainActor
 struct LibraryFile {

@@ -137,6 +137,7 @@ extension PieceCore {
         case libraryLabelsPlaces = "library.labels.places"
         case libraryLabelsNext = "library.labels.next"
         case libraryLabelsEdit = "library.labels.edit"
+        case libraryLabelsWords = "library.labels.words"
         case projectLabels = "project.labels"
         case projectSummary = "project.summary"
         case projectMetadata = "project.metadata"

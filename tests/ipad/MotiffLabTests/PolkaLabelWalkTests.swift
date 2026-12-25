@@ -96,6 +96,28 @@ final class PolkaLabelWalkTests: XCTestCase {
         XCTAssertNil(session.labels.menu, "touched again, the menu closes")
     }
 
+    /// Issue #1331: a label taken off by its chip is told with «Вернуть», as from the sign's menu; put again by the chip, the
+    /// notice, whose way back is of no use then, goes.
+    func testALabelTakenOffByItsChipComesBack() async throws {
+        let (session, units) = try await opened()
+        let labels = session.labels
+        session.phrases.choose(PhrasePlace(unit: units[1]))
+        try await eventually("the place is chosen") { labels.placeTicks != nil }
+        func named(_ names: [String]) -> Bool { labels.places.names(at: labels.placeTicks) == names }
+        labels.toggle("сексты")
+        try await eventually("the label is put") { named(["сексты"]) }
+        labels.toggle("сексты")
+        try await eventually("taken off, with the way back") { named([]) && session.told.notice?.offer == .putLabelBack }
+        labels.putBack()
+        try await eventually("the label is back") { named(["сексты"]) }
+        XCTAssertNil(session.told.notice)
+
+        labels.toggle("сексты")
+        try await eventually("taken off again") { session.told.notice?.offer == .putLabelBack }
+        labels.toggle("сексты")
+        try await eventually("put by its chip") { named(["сексты"]) && session.told.notice == nil }
+    }
+
     /// Where the screen names the chosen place (reviews of #1081 and #1084): a panel's row and the title of «Метка
     /// приёма» write its bars in numerals; VoiceOver hears the row's bars in words.
     func testThePlacesRowAndTheLabelsTitleWriteNumeralsAndTheRowIsSaidInWords() async throws {

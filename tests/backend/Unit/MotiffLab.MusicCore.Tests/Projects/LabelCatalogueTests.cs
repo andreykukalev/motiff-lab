@@ -18,13 +18,13 @@ public class LabelCatalogueTests
     private static PlaceLabel Label(int bar, string name, int day) => new(Bars(bar, 4), name, s_day.AddDays(day));
 
     /// <summary>Three pieces in the library's order, as canvas T-03 lists them.</summary>
-    private static LabelCatalogue Library() => LabelCatalogue.Of(
+    private static LabelCatalogue Library(LabelWords? words = null) => LabelCatalogue.Of(
     [
         new("p_elise", [Label(27, "Перелет левой", 3), Label(10, "перелёт левой", 0), Label(10, "сексты", 1)]),
         new("p_minuet", [Label(9, "ПЕРЕЛЁТ ЛЕВОЙ", 5), Label(25, "перелёт левой", 6), Label(1, "трель", 2)]),
         new("p_unmarked", []),
         new("p_prelude", [Label(16, "перелёт левой", 6), Label(3, "сексты", 7)]),
-    ]);
+    ], words ?? LabelWords.None);
 
     [Fact]
     public void The_labels_are_gathered_from_the_pieces_each_once_with_only_its_places_counted()
@@ -33,7 +33,7 @@ public class LabelCatalogueTests
 
         // The one on most places first; the spelling is that of the place marked first.
         Assert.Equal([("перелёт левой", 5), ("сексты", 2), ("трель", 1)], catalogue.Labels.Select(static label => (label.Name, label.Places.Count)));
-        Assert.Empty(LabelCatalogue.Of([new("p_unmarked", [])]).Labels);
+        Assert.Empty(LabelCatalogue.Of([new("p_unmarked", [])], LabelWords.None).Labels);
         Assert.Equal("перелёт левой", catalogue.Find("ПЕРЕЛЕТ ЛЕВОЙ")?.Name);
         Assert.Null(catalogue.Find("скачки"));
     }
@@ -42,6 +42,20 @@ public class LabelCatalogueTests
     public void The_labels_put_last_come_first_for_a_new_mark()
     {
         Assert.Equal(["сексты", "перелёт левой", "трель"], Library().Recent.Select(static label => label.Name));
+    }
+
+    /// <summary>Brief 4.11.10: «метка без мест остаётся, пока музыкант её не удалит».</summary>
+    [Fact]
+    public void A_label_no_place_carries_stays_by_its_word_after_the_others()
+    {
+        LabelCatalogue catalogue = Library(LabelWords.None.With([new("скачки", s_day.AddDays(8)), new("ТРЕЛЬ", s_day.AddDays(2)), new("арпеджио", s_day)]));
+
+        Assert.Equal([("перелёт левой", 5), ("сексты", 2), ("трель", 1), ("арпеджио", 0), ("скачки", 0)], catalogue.Labels.Select(static label => (label.Name, label.Places.Count)));
+        Assert.Equal(["скачки", "сексты", "перелёт левой", "трель", "арпеджио"], catalogue.Recent.Select(static label => label.Name));
+        Assert.Equal(["скачки"], catalogue.Search("скач").Select(static label => label.Name));
+        Assert.Null(catalogue.NewName("Скачки"));
+        Assert.Empty(catalogue.Places("скачки", LabelOrder.Date));
+        Assert.Null(catalogue.Next("скачки", LabelOrder.Pieces, "p_elise", Bars(1, 4)));
     }
 
     [Fact]

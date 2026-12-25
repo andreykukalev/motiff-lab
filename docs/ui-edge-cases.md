@@ -3263,7 +3263,7 @@ Format: id · the case · what the app does · source · tests.
   #1330 · `selection-place-layer.test.mjs`
 - `E-label-8` · «Снять метку с этого места» · the label goes and the notice «Метка снята» offers «Вернуть»; if the
   piece's labels changed since, music-core refuses the step and its words are the notice. A chip turned off in
-  «Метка приёма» tells nothing: the chip itself is the way back · kit «Метки приёмов» · `LabelsFacadeTests` (core),
+  «Метка приёма» is told so too (E-label-21) · kit «Метки приёмов» · `LabelsFacadeTests` (core),
   read in the code (`PolkaPieceLabelsModel.putBack`)
 - `E-label-9` · The library has no labels yet · «Метки приёмов» says so in one line and how a label is put; no list,
   no buttons · empty state · read in the code (`PolkaLibraryLabels`)
@@ -3303,6 +3303,18 @@ Format: id · the case · what the app does · source · tests.
   of a bar or so has no room for two whole targets, the icon's meets the number's halfway, as two close phrases' do, and
   «Метка» on the shelf stays the whole way to it · every touch target at least 44 pt, close ones shared ·
   `label-signs.test.mjs`, `page-labels.test.mjs`
+- `E-label-21` · A label is taken off by its chip in «Метка приёма» · the notice «Метка снята» with «Вернуть» stands in the
+  window, over its title, so its chips do not move under the finger; the window closed, it stands on the piece's line for
+  the rest of its time. The label put on again, or any other change of the piece's labels, takes the notice away.
+  A notice of anything else stays on the piece's line · brief
+  4.11.10; as E-label-8, issue #1331 · `PolkaLabelWalkTests.testALabelTakenOffByItsChipComesBack`, `PolkaLabelsUITests`;
+  touches one on another read in the code (`PolkaPieceLabelsModel.takeOff`)
+- `E-label-22` · A label is taken off its last place · it stays: in «Метка приёма» among the names used last with no tick,
+  found by typing and not offered to create, and in the library's «Метки приёмов» with 0 places after the others, where no
+  order, walk or pair is offered; it is renamed or deleted there, with «Вернуть». Its word is kept on this iPad only; a words'
+  file that cannot be read stops no label, and no edit but that of a label with no place («Метки не изменились») · brief
+  4.11.10, decision record 0044, issue #1331 · `LabelWordsTests` (core and iPad), `LabelCatalogueTests`,
+  `LabelsFacadeTests` (core), `PolkaLabelsUITests`
 
 ## «Крупно», the lanes and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December)
 

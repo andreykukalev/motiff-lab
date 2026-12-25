@@ -241,6 +241,49 @@ public class LabelsFacadeTests
         Assert.Equal(JsonValueKind.Null, Next("p_minuet", 0, 2880).ValueKind);
     }
 
+    /// <summary>Issue #1331: a label's word is kept as its labels are put, stays in the catalogue with no place, and goes when it is deleted.</summary>
+    [Fact]
+    public void A_labels_word_is_kept_until_it_is_deleted()
+    {
+        static string? Words(string? file, string edit)
+        {
+            JsonNode request = JsonNode.Parse(edit)!;
+            if (file is not null)
+            {
+                request["file"] = file;
+            }
+
+            return Library("library.labels.words", request.ToJsonString()).GetProperty("file").GetString();
+        }
+
+        static string[] Listed(string? words) =>
+            [.. Library("library.labels", $$"""{"pieces": [], "words": {{JsonSerializer.Serialize(words)}} }""").GetProperty("labels").EnumerateArray()
+                .Select(static label => $"{label.GetProperty("name").GetString()} {label.GetProperty("places").GetInt32()}")];
+
+        Assert.Null(Words(null, """{"delete": "трель"}"""));
+        string? kept = Words(null, """{"used": [{"name": "трель", "at": "2026-12-14T09:00:00Z"}]}""");
+        Assert.Equal(["трель 0"], Listed(kept));
+        Assert.Equal(kept, Words(kept, """{"used": [{"name": "Трель", "at": "2026-12-14T09:00:00Z"}]}"""));
+        Assert.Equal(["скачки 0"], Listed(Words(kept, """{"rename": {"from": "трель", "to": "скачки"}}""")));
+        Assert.Empty(Listed(Words(kept, """{"delete": "ТРЕЛЬ"}""")));
+        // Words that cannot be read stop no list.
+        Assert.Empty(Listed("{}"));
+    }
+
+    [Fact]
+    public void A_words_file_is_refused_with_why()
+    {
+        static string Refused(string request) => Library("library.labels.words", request).GetProperty("error").GetString()!;
+        string later = JsonSerializer.Serialize("""{"format":"motiff-lab-labels","version":2,"minReader":1,"labels":[{"name":"трель","at":"2026-12-14T09:00:00Z"}]}""");
+
+        Assert.Equal("readOnly", Refused($$"""{"file": {{later}}, "delete": "трель"}"""));
+        Assert.Equal("badRequest", Refused("""{"file": "{}", "delete": "трель"}"""));
+        Assert.Equal("badRequest", Refused("""{"used": [{"name": "трель"}]}"""));
+        Assert.Equal("badRequest", Refused("""{"used": [{"name": " ", "at": "2026-12-14T09:00:00Z"}]}"""));
+        // Nothing to change in a later build's file: nothing is refused.
+        Assert.Contains("motiff-lab-labels", Library("library.labels.words", $$"""{"file": {{later}}, "delete": "сексты"}""").GetProperty("file").GetString(), StringComparison.Ordinal);
+    }
+
     /// <summary>"files" of library.labels.edit: each file under its key.</summary>
     private static string Files(params (string Key, string File)[] files) =>
         "[" + string.Join(",", files.Select(static file => $$"""{"key": "{{file.Key}}", "file": {{JsonSerializer.Serialize(file.File)}} }""")) + "]";

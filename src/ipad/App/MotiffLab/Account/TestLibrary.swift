@@ -32,7 +32,8 @@ enum TestLibrary {
     }
 
     /// Whether clearing may delete the file or folder: one of Test's project files (a `.motiff.json` directly in
-    /// Documents/Test), its playlists file and the record of the pieces moved into it (`PlaylistsRecord`, v1.7 p-4), its own observations (`ObservationsRecord`),
+    /// Documents/Test), its playlists file and the record of the pieces moved into it (`PlaylistsRecord`, v1.7 p-4), its own observations (`ObservationsRecord`) and the
+    /// labels' words (`LabelWordsRecord`),
     /// Test's sync records (`sync-test.json`, and beside them the bases, `SyncBases`, and the playlists' record,
     /// `PlaylistsSyncRecord`) or Test's folder-import records. Nothing of Main (the project files in Documents itself, `sync.json`, `sync-bases`,
     /// `sync-playlists.json`, `LibraryImport/main`), nothing else in Documents/Test, nothing outside.
@@ -42,8 +43,8 @@ enum TestLibrary {
         if records.contains(where: { $0.standardizedFileURL.path == path }) { return true }
         let folder = ServerEnvironment.test.projectsFolder(in: documents)
         guard folder.standardizedFileURL.path != documents.standardizedFileURL.path else { return false }
-        // The library's own files beside Test's project files: the playlists, the pieces moved into them (v1.7 p-4), the observations.
-        let own = [PlaylistsRecord.fileName, PlaylistsRecord.movedName, ObservationsRecord.fileName].map { folder.appendingPathComponent($0).standardizedFileURL.path }
+        // The library's own files beside Test's project files: the playlists, the pieces moved into them (v1.7 p-4), the observations, the labels' words.
+        let own = [PlaylistsRecord.fileName, PlaylistsRecord.movedName, ObservationsRecord.fileName, LabelWordsRecord.fileName].map { folder.appendingPathComponent($0).standardizedFileURL.path }
         if own.contains(path) { return true }
         return ProjectFiles.isProject(url.lastPathComponent) && ProjectFiles.isInFolder(url, folder: folder)
     }
