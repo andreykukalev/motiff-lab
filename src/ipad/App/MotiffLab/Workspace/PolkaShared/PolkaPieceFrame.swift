@@ -125,7 +125,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
             let layout = PolkaPiecePanelLayout(room: room, landscape: wide, density: ScreenDensity.now)
             let open = panelOpen && !bare, seen = open && !panelBehind
-            let window = seen && layout.side == nil
+            let window = layout.covers(panel: seen)
             let alone = bare || covered
             VStack(spacing: 0) {
                 VStack(spacing: 0) {

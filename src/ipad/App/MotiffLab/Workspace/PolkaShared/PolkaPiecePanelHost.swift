@@ -20,6 +20,9 @@ struct PolkaPiecePanelLayout: Equatable {
         side = room.width - width >= PolkaSize.notesWidthMin.points(density) ? width : nil
     }
 
+    /// Whether a `panel` that is seen lies over the content: it is a window.
+    func covers(panel seen: Bool) -> Bool { seen && side == nil }
+
     /// What a panel at the side takes of the notes' room.
     var notesInset: EdgeInsets { EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: side ?? 0) }
 }

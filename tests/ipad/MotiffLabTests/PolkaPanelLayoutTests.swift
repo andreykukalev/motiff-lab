@@ -40,11 +40,16 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertNil(side(least.rounded(.up), short: 1668, scale: 1.6), "as many points of smaller size are less glass")
     }
 
-    func testAWindowTakesNothingOfTheNotesRoom() {
+    func testAWindowCoversTheNotesAndTakesNothingOfTheirRoom() {
         let room = CGSize(width: PolkaSize.screenPortrait.width, height: 900)
-        func inset(_ density: CGFloat) -> CGFloat { PolkaPiecePanelLayout(room: room, landscape: false, density: density).notesInset.trailing }
-        XCTAssertEqual(inset(ScreenDensity.of(shortSide: 1668, scale: 2)), PolkaSize.panelWidthNarrow)
-        XCTAssertEqual(inset(ScreenDensity.of(shortSide: 1488, scale: 2)), 0)
+        func layout(_ short: CGFloat) -> PolkaPiecePanelLayout {
+            PolkaPiecePanelLayout(room: room, landscape: false, density: ScreenDensity.of(shortSide: short, scale: 2))
+        }
+        XCTAssertEqual(layout(1668).notesInset.trailing, PolkaSize.panelWidthNarrow)
+        XCTAssertFalse(layout(1668).covers(panel: true))
+        XCTAssertEqual(layout(1488).notesInset.trailing, 0)
+        XCTAssertTrue(layout(1488).covers(panel: true), "the notes are not in view: the stylus's keys do not act on them")
+        XCTAssertFalse(layout(1488).covers(panel: false), "behind the notes, or with no panel")
     }
 
     /// NE-24: «К нотам» and an address leave the conversation behind the notes, and «Спросить» brings it back.

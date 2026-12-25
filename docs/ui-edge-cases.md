@@ -4240,7 +4240,8 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   written stays. On the iPad alone, never in the piece's file · ST-03, #1300 · `InkJournalTests`,
   `PenModelTests.testTheStepsGoOnFromTheDiskAndGoWithThePiece`
 - `E-stylus-15` · Three fingers swiped to the left and to the right, Cmd-Z and Shift-Cmd-Z · as «назад» and «вперёд», also while
-  they are not on the screen; not while a field is typed in and not where the stylus does not write · ST-03 ·
+  they are not on the screen; not while a field is typed in and not where the stylus does not write, under a panel's
+  window among them (#1350) · ST-03 ·
   `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
 - `E-stylus-16` · The eraser over a mark · the mark grows pale under it and goes whole when the stylus lifts; a phrase, a digit, a
   note, a bookmark and the bars' colour stay. Its ring is seen while it rubs · ST-16; the ring before the touch comes with the

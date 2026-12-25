@@ -185,7 +185,7 @@ struct PolkaPieceScreen: View {
                                      settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
                 }
             }
-        } content: { _, _ in
+        } content: { layout, _ in
             PolkaLanesUnder(rhythm: session.tools.rhythm, panels: session.tools.panels, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
@@ -202,6 +202,10 @@ struct PolkaPieceScreen: View {
                         PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
                             .polkaAway(away)
                     }
+                }
+                // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
+                .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
+                    session.score.stylus.notesAway = on
                 }
         } panel: { layout in
             panels(layout)
@@ -222,7 +226,6 @@ struct PolkaPieceScreen: View {
         }
         .onDisappear { session.disappeared(saved: saved) }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
-        .onChange(of: comparing, initial: true) { _, on in session.score.stylus.notesAway = on }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
