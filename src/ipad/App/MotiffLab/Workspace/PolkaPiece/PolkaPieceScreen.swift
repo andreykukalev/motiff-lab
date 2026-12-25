@@ -5,9 +5,8 @@ import SwiftUI
 /// notes at the width the panel leaves, the whole-piece strip and the shelf. The notes' web view stays the same view
 /// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
-/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws, and over their foot the light notices
-/// (PolkaPieceNotices: the sound loading, B-14), above the strip when it is open; what is told with the way back stands on
-/// the strip's line (PolkaPieceFoot); the way back to the cursor and the pages in view are the open strip's (PolkaPieceStrip; Andrei's answer 6
+/// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws; the light notices stand on the
+/// strip's line (PolkaPieceFoot, PolkaPieceLine); the way back to the cursor and the pages in view are the open strip's (PolkaPieceStrip; Andrei's answer 6
 /// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) or its PDF (PS-12) is shown by its own
 /// screen over the notes' (PolkaRecordingScreen, PolkaPiecePdfScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
@@ -197,13 +196,6 @@ struct PolkaPieceScreen: View {
             }
                 // The panel in portrait leaves the system with the place.
                 .modifier(PolkaPiecePlaceLineReader(session: session, layout: layout, open: open) { placeLine = $0 })
-                // The notices that stay stand over the notes' foot, above the shelf and the strip.
-                .overlay {
-                    if !sight, !covered {
-                        PolkaPieceNotices(session: session, inset: panel == .place && layout.landscape ? layout.room.width / 2 + PolkaPlacePanel.popoverReach : 0)
-                            .polkaOnPage(!comparing).polkaAway(away)
-                    }
-                }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {

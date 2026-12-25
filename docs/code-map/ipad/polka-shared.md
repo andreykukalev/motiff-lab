@@ -29,8 +29,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
-  corner, past `inset`, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
-  (`PolkaPieceTellsOnLine`) and the recording's over its wave. While the panels are `away` every slot but the content stays
+  corner, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
+  (`PolkaPieceLine`) and the recording's over its wave. While the panels are `away` every slot but the content stays
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
   `PolkaAwayFoot`), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
   room (BP-02); a content

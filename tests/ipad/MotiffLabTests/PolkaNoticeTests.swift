@@ -70,4 +70,29 @@ final class PolkaNoticeTests: XCTestCase {
         }
         XCTAssertEqual(PolkaSoundRefusal.notice(.noSpace, name: "", UIText.of("ru")).text, "Не хватает места")
     }
+
+    /// E-notice-2 (issue #1333): one strip of paper at a time on the line over the shelf; what would lie on the notes, or is not
+    /// the PDF's, does not show.
+    func testOneOfWhatLastsStandsOnTheLine() {
+        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false) -> PolkaPieceLine.Lasting? {
+            PolkaPieceLine.lasting(under, zoomed: zoomed, loading: loading, trace: trace)
+        }
+        XCTAssertNil(lasting(.notes))
+        XCTAssertEqual(lasting(.notes, trace: true), .trace)
+        XCTAssertEqual(lasting(.notes, loading: true, trace: true), .soundLoading)
+        XCTAssertEqual(lasting(.notes, zoomed: "160 %", loading: true, trace: true), .zoomed("160 %"))
+        XCTAssertEqual(lasting(.fingers, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
+        XCTAssertNil(lasting(.fingers, loading: true, trace: true))
+        XCTAssertEqual(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), .soundLoading)
+        XCTAssertNil(lasting(.pdf, zoomed: "160 %", trace: true), "the notes', which the PDF covers")
+    }
+
+    /// A notice's explanation opens under it, over the shelf; over the clean paper's foot, where nothing is under it, above.
+    func testAPopoverStandsWhereItHasTheRoom() {
+        let screen = PolkaSize.screenPortrait.height
+        func notice(over foot: CGFloat) -> CGRect { CGRect(x: 16, y: screen - foot - 48, width: 300, height: 48) }
+        XCTAssertTrue(PolkaPopoverLayer.below(.top, source: notice(over: PolkaSize.shelf), height: screen))
+        XCTAssertFalse(PolkaPopoverLayer.below(.top, source: notice(over: PolkaSpace.xl), height: screen))
+        XCTAssertFalse(PolkaPopoverLayer.below(.bottom, source: notice(over: PolkaSize.shelf), height: screen))
+    }
 }

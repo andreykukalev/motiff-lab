@@ -1,21 +1,5 @@
 import SwiftUI
 
-/// The trace's strip over the notes' foot while the trace shows (brief 7.34: the trace is in the notes only on
-/// request, so what shows says what it is and how it goes): «След работы», what the dotted lines mean in its (i), and
-/// «Убрать». Among the notes' notices (PolkaPieceNotices); it alone observes the trace.
-struct PolkaWorkTraceNotice: View {
-    @ObservedObject var trace: PolkaWorkTrace
-    let text: UIText
-
-    var body: some View {
-        if trace.shown {
-            PolkaNotice(text: text["polkaPiece.trace"], detail: text["polkaPiece.trace.more"],
-                        action: PolkaAction(title: text["polkaPiece.trace.hide"]) { trace.show(false) })
-                .accessibilityIdentifier("ml-trace-notice")
-        }
-    }
-}
-
 /// «Здесь вы работали» (canvas B-106): the card of the stretch touched while the trace shows, at the notes' lower
 /// right, above the strip (`lift`): where (an own phrase or part by its name in the musician's hand, its bars beside
 /// it; `WorkTrace.name`), what was done there a line each, when last, and «Выбрать это место». No
