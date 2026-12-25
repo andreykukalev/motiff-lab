@@ -29,7 +29,8 @@ public class LargerNotesFacadeTests
         MusicCoreFacade facade = Opened(Elise());
 
         JsonElement before = Call(facade, "largerNotes");
-        Assert.Equal((0, 100, LargerNotes.MaxStep), (before.GetProperty("step").GetInt32(), before.GetProperty("percent").GetInt32(), before.GetProperty("maxStep").GetInt32()));
+        Assert.Equal((0, 100), (before.GetProperty("step").GetInt32(), before.GetProperty("percent").GetInt32()));
+        Assert.Equal((LargerNotes.MinStep, LargerNotes.MaxStep), (before.GetProperty("minStep").GetInt32(), before.GetProperty("maxStep").GetInt32()));
 
         JsonElement set = Call(facade, "largerNotes.set", """{"step": 7}""");
         Assert.Equal((7, 170), (set.GetProperty("step").GetInt32(), set.GetProperty("percent").GetInt32()));
@@ -43,9 +44,17 @@ public class LargerNotesFacadeTests
         Assert.False(Json(again.Call(1, "project.save", "{}")).GetProperty("workspace").TryGetProperty("largerNotes", out _));
     }
 
+    [Fact]
+    public void A_step_below_the_a4_layout_makes_the_notes_smaller()
+    {
+        JsonElement set = Call(Opened(Elise()), "largerNotes.set", """{"step": -4}""");
+
+        Assert.Equal((-4, 60), (set.GetProperty("step").GetInt32(), set.GetProperty("percent").GetInt32()));
+    }
+
     [Theory]
     [InlineData("""{"step": 11}""")]
-    [InlineData("""{"step": -1}""")]
+    [InlineData("""{"step": -5}""")]
     [InlineData("""{"step": "big"}""")]
     [InlineData("{}")]
     public void A_step_out_of_range_or_none_is_refused_and_changes_nothing(string request)

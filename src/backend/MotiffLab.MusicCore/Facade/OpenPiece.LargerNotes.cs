@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Facade;
 internal sealed partial class OpenPiece
 {
     /// <summary>
-    /// "step": 0 (the A4 layout as it is) to <see cref="Projects.LargerNotes.MaxStep"/>; the project keeps it
+    /// "step": <see cref="Projects.LargerNotes.MinStep"/> to <see cref="Projects.LargerNotes.MaxStep"/>, 0 the A4 layout as it is; the project keeps it
     /// ("largerNotes"), saved with the piece by project.save. Nothing else of the piece changes: the layout is the app's.
     /// </summary>
     private string SetLargerNotes(Request request)
@@ -16,18 +16,19 @@ internal sealed partial class OpenPiece
         int step = request.RequiredInt("step");
         if (!Projects.LargerNotes.IsValid(step))
         {
-            throw FacadeException.BadRequest($"\"step\" is 0 to {Projects.LargerNotes.MaxStep}.");
+            throw FacadeException.BadRequest($"\"step\" is {Projects.LargerNotes.MinStep} to {Projects.LargerNotes.MaxStep}.");
         }
 
         Project = Project.WithLargerNotes(step);
         return Answer.Write(LargerNotesAnswer);
     }
 
-    /// <summary>"step" as the project keeps it, "percent" the notes' size it gives (100 at step 0) and "maxStep", the largest.</summary>
+    /// <summary>"step" as the project keeps it, "percent" the notes' size it gives (100 at step 0), "minStep" and "maxStep", the smallest and the largest.</summary>
     private void LargerNotesAnswer(Utf8JsonWriter json)
     {
         json.WriteNumber("step", Project.LargerNotes);
         json.WriteNumber("percent", Projects.LargerNotes.Percent(Project.LargerNotes));
+        json.WriteNumber("minStep", Projects.LargerNotes.MinStep);
         json.WriteNumber("maxStep", Projects.LargerNotes.MaxStep);
     }
 }

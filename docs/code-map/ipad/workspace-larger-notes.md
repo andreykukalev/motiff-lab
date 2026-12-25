@@ -1,15 +1,15 @@
 # Code map: iPad `Workspace/`, «Ноты крупнее»
 
 Part of [`workspace.md`](workspace.md), beside [`workspace-paging.md`](workspace-paging.md). v1.7 e-6, spec score-reading
-§4.3, ADR 0036 section 3: on the Notes view the player makes the notes 10 % larger a step, from the A4 layout (100 %) to
-200 %; above 100 % Verovio lays them out again with the A4 options on pages of the screen's room for its orientation.
+§4.3, ADR 0036 section 3: on the Notes view the player makes the notes 10 % larger or smaller a step, from the A4 layout
+(100 %) up to 200 % and down to 60 % (#1332); at any size but 100 % Verovio lays them out again with the A4 options on pages of the screen's room for its orientation.
 Edge cases: `docs/ui-edge-cases.md` E-score-15 to 19 and 30.
 
 ## Swift
 
 - The step: music-core's (`largerNotes`, `largerNotes.set`, project file 19), its one owner the project file.
   `Platform/PieceCore.swift` reads and sets it (`largerNotes`, `setLargerNotes`, and `largerNotesHere` on the core's
-  thread), `Platform/PieceAnswers.swift` `LargerNotesAnswer` (step, percent, maxStep).
+  thread), `Platform/PieceAnswers.swift` `LargerNotesAnswer` (step, percent, minStep, maxStep).
 - `Platform/ScreenPage.swift`: the page the notes are laid out on, from the screen and its scene alone (E-score-15):
   `page(in:)` reads the scene's orientation (`isLandscape`), the interface's `room` (the strips by the screen's width,
   `PolkaPieceShelf.height(width:)` among them, and the margins, handed

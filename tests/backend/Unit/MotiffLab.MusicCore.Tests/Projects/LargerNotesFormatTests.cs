@@ -7,7 +7,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 
 /// <summary>
 /// The «Ноты крупнее» step in the project file (version 1.7, project file 19, the score-reading spec 4.3;
-/// docs/project-file.md, "Workspace"): "workspace"."largerNotes", left out at 0, brought into 0 to 10 on reading.
+/// docs/project-file.md, "Workspace"): "workspace"."largerNotes", left out at 0, brought into -4 to 10 on reading (below 0 since version 26, #1332).
 /// </summary>
 public class LargerNotesFormatTests
 {
@@ -41,9 +41,20 @@ public class LargerNotesFormatTests
         Assert.False(Written(project with { LargerNotes = 3 } with { LargerNotes = 0 })["workspace"]!.AsObject().ContainsKey("largerNotes"));
     }
 
-    /// <summary>A whole number outside 0 to 10 is brought into it on reading: a later build's larger step reads as the largest here.</summary>
+    /// <summary>Smaller notes than the A4 layout's (#1332): the step below 0 is kept as the others are.</summary>
+    [Fact]
+    public void A_step_below_the_a4_layout_is_written_and_reads_back_the_same()
+    {
+        Project project = Read(Worked()).WithLargerNotes(-2);
+
+        Assert.Equal(-2, Written(project)["workspace"]!["largerNotes"]!.GetValue<int>());
+        Assert.Equal(-2, ProjectFile.Read(ProjectFile.Write(project)).LargerNotes);
+    }
+
+    /// <summary>A whole number outside -4 to 10 is brought into it on reading: a later build's larger step reads as the largest here.</summary>
     [Theory]
-    [InlineData(-3, 0)]
+    [InlineData(-9, -4)]
+    [InlineData(-4, -4)]
     [InlineData(0, 0)]
     [InlineData(10, 10)]
     [InlineData(25, 10)]
@@ -73,7 +84,7 @@ public class LargerNotesFormatTests
     }
 
     /// <summary>
-    /// A later version's file opens read-only: its step reads into 0 to 10 here (0 when it is not a whole number) and is
+    /// A later version's file opens read-only: its step reads into -4 to 10 here (0 when it is not a whole number) and is
     /// written back as the file held it, as its other fields are (0026 S6), until the player sets one here.
     /// </summary>
     [Theory]
@@ -108,10 +119,10 @@ public class LargerNotesFormatTests
         Assert.Equal(FieldClass.Bookkeeping, MergeRules.Class("workspace.largerNotes"));
 
     [Fact]
-    public void The_steps_go_by_ten_per_cent_from_the_a4_layout_to_twice_its_size()
+    public void The_steps_go_by_ten_per_cent_from_60_to_200_of_the_a4_layout()
     {
-        Assert.Equal((100, 170, 200), (LargerNotes.Percent(0), LargerNotes.Percent(7), LargerNotes.Percent(LargerNotes.MaxStep)));
-        Assert.True(LargerNotes.IsValid(0) && LargerNotes.IsValid(10));
-        Assert.False(LargerNotes.IsValid(-1) || LargerNotes.IsValid(11));
+        Assert.Equal((60, 100, 170, 200), (LargerNotes.Percent(LargerNotes.MinStep), LargerNotes.Percent(0), LargerNotes.Percent(7), LargerNotes.Percent(LargerNotes.MaxStep)));
+        Assert.True(LargerNotes.IsValid(-4) && LargerNotes.IsValid(0) && LargerNotes.IsValid(10));
+        Assert.False(LargerNotes.IsValid(-5) || LargerNotes.IsValid(11));
     }
 }

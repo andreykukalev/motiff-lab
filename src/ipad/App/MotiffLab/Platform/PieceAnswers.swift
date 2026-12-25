@@ -8,10 +8,11 @@ import Foundation
 // kept so. tests/contracts/facade-answers holds the answers on the example piece; FacadeAnswerFixturesTests decodes them.
 
 /// «Ноты крупнее» (`largerNotes`, `largerNotes.set`, contract 17; project file 19): the piece's step, 0 for the A4 layout,
-/// the notes' size it gives in per cent and the largest step, music-core's rule (`Projects.LargerNotes`).
+/// the notes' size it gives in per cent, the smallest step, below 0 (#1332), and the largest, music-core's rule (`Projects.LargerNotes`).
 struct LargerNotesAnswer: Decodable, Equatable, Sendable {
     let step: Int
     let percent: Int
+    let minStep: Int
     let maxStep: Int
 }
 

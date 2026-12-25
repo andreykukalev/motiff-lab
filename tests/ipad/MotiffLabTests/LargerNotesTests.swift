@@ -18,8 +18,8 @@ final class LargerNotesTests: XCTestCase {
         try XCTUnwrap(JSONSerialization.jsonObject(with: Data(json.utf8)) as? [String: Any])
     }
 
-    /// #1332: in every view and both orientations each step shows the notes as much larger than at 100 % as it says, so
-    /// each is larger than the step before it. Upright they stood smaller at 110 % than at 100 %: the per cent was counted
+    /// #1332: in every view and both orientations each step shows the notes as much larger than at 100 % as it says, or
+    /// smaller below it, so each is larger than the step before it. Upright they stood smaller at 110 % than at 100 %: the per cent was counted
     /// from an A4 page whole in the room, while the A4 page there stands across its width.
     func testEveryStepShowsTheNotesLargerThanTheStepBeforeInEveryView() throws {
         let screens: [(size: CGSize, safeArea: CGFloat)] = [
@@ -36,7 +36,7 @@ final class LargerNotesTests: XCTestCase {
                 let room = CGSize(width: wide - 32, height: (landscape ? screen.width : screen.height) - safeArea - 52 - 32 - shelf - 32)
                 for view in views(landscape: landscape) {
                     let larger = view.largerPage(in: laid)
-                    for percent in stride(from: 110, through: 200, by: 10) {
+                    for percent in stride(from: 60, through: 200, by: 10) where percent != 100 {
                         let grown = try unit(Engraver.larger(percent: percent, on: larger, evenBars: false), view, in: room) / Double(shown(a4: view, in: room) / 2100)
                         XCTAssertEqual(grown, Double(percent) / 100, accuracy: 0.005, "\(room), \(view), \(percent) %")
                     }
@@ -168,14 +168,14 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(scrolled.onScreenPages(true), PageViewSettings.Shown(turning: .scroll, size: .page))
     }
 
-    /// The facade's answers as data (tests/contracts/facade-answers/marks.json): the step, its percent and the last step.
+    /// The facade's answers as data (tests/contracts/facade-answers/marks.json): the step, its percent, the first step and the last.
     func testTheStepsAnswersDecode() throws {
         let read = try XCTUnwrap(FacadeAnswerFixturesTests.answers("marks", call: "largerNotes").first)
-        XCTAssertEqual(FacadeAnswer.decode(LargerNotesAnswer.self, read.text, of: "largerNotes"), LargerNotesAnswer(step: 0, percent: 100, maxStep: 10),
+        XCTAssertEqual(FacadeAnswer.decode(LargerNotesAnswer.self, read.text, of: "largerNotes"), LargerNotesAnswer(step: 0, percent: 100, minStep: -4, maxStep: 10),
                        "a piece with no step saved opens at 100 %, on the A4 pages")
         let set = try XCTUnwrap(FacadeAnswerFixturesTests.answers("marks", call: "largerNotes.set").first)
         XCTAssertEqual(set.request?["step"] as? Int, 7)
-        XCTAssertEqual(FacadeAnswer.decode(LargerNotesAnswer.self, set.text, of: "largerNotes.set"), LargerNotesAnswer(step: 7, percent: 170, maxStep: 10))
+        XCTAssertEqual(FacadeAnswer.decode(LargerNotesAnswer.self, set.text, of: "largerNotes.set"), LargerNotesAnswer(step: 7, percent: 170, minStep: -4, maxStep: 10))
     }
 
     /// Two steps pressed before music-core answers the first (E-score-18): the answers come back each in a task of its
@@ -191,8 +191,8 @@ final class LargerNotesTests: XCTestCase {
         let second = try XCTUnwrap(model.beginAsk(by: 1))
         XCTAssertEqual([first.step, second.step], [1, 2], "both count")
 
-        XCTAssertTrue(model.took(LargerNotesAnswer(step: 2, percent: 120, maxStep: 10), for: second))
-        XCTAssertTrue(model.took(LargerNotesAnswer(step: 1, percent: 110, maxStep: 10), for: first))
+        XCTAssertTrue(model.took(LargerNotesAnswer(step: 2, percent: 120, minStep: -4, maxStep: 10), for: second))
+        XCTAssertTrue(model.took(LargerNotesAnswer(step: 1, percent: 110, minStep: -4, maxStep: 10), for: first))
         XCTAssertEqual(model.answer?.step, 2, "the later step's answer")
         XCTAssertEqual(model.beginAsk(by: 1)?.step, 3, "and the next step counts from it")
     }
@@ -208,11 +208,15 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(model.answer?.step, 0, "no step saved")
         XCTAssertNil(model.options(page: Self.room, evenBars: false), "step 0: the A4 pages")
 
-        let less = await model.step(by: -1, on: piece.id)
-        XCTAssertFalse(less, "nothing below 100 %")
-        let set = await model.step(by: 7, on: piece.id)
+        let less = await model.step(by: -9, on: piece.id)
+        XCTAssertTrue(less)
+        XCTAssertEqual(model.answer?.percent, 60, "the smallest")
+        XCTAssertEqual(model.options(page: Self.room, evenBars: false), Engraver.larger(percent: 60, on: Self.whole, evenBars: false))
+        let least = await model.step(by: -1, on: piece.id)
+        XCTAssertFalse(least, "none past the first")
+        let set = await model.step(by: 11, on: piece.id)
         XCTAssertTrue(set)
-        XCTAssertEqual(model.answer, LargerNotesAnswer(step: 7, percent: 170, maxStep: 10))
+        XCTAssertEqual(model.answer, LargerNotesAnswer(step: 7, percent: 170, minStep: -4, maxStep: 10))
         XCTAssertEqual(model.options(page: Self.room, evenBars: false), Engraver.larger(percent: 170, on: Self.whole, evenBars: false))
         XCTAssertNil(model.options(page: nil, evenBars: false), "no room known yet: the A4 pages")
 
@@ -224,7 +228,7 @@ final class LargerNotesTests: XCTestCase {
         XCTAssertEqual(model.answer?.step, 9)
         let past = await model.step(by: 5, on: piece.id)
         XCTAssertTrue(past)
-        XCTAssertEqual(model.answer, LargerNotesAnswer(step: 10, percent: 200, maxStep: 10), "no step past the last")
+        XCTAssertEqual(model.answer, LargerNotesAnswer(step: 10, percent: 200, minStep: -4, maxStep: 10), "no step past the last")
         let more = await model.step(by: 1, on: piece.id)
         XCTAssertFalse(more)
         let kept = await PieceCore(piece: piece.id).largerNotes().value

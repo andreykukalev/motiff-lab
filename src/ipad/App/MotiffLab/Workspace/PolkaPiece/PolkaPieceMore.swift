@@ -112,7 +112,7 @@ struct PolkaPieceMore: View {
                                name: text["polkaPiece.more.size"],
                                slower: PolkaAction(title: text["polkaPiece.more.smaller"]) { session.score.chooseLargerNotes(by: -1) },
                                faster: PolkaAction(title: text["polkaPiece.more.larger"]) { session.score.chooseLargerNotes(by: 1) },
-                               canSlow: size.step > 0, canSpeed: size.step < size.maxStep)
+                               canSlow: size.step > size.minStep, canSpeed: size.step < size.maxStep)
                 }
             }
         }

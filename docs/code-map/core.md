@@ -87,7 +87,7 @@ through the facade; the API references it.
   `Projects.Playlists` (version 1.7): the library's playlists, a file of their own (`PlaylistsFile`, docs/playlists-file.md; its envelope, and how a file is refused, are `Projects/LibraryFile`, shared with the observations' file; `PlaylistsEnvelope`, the public envelope the API checks), `LibraryPlaylists` (the edits, `Moved` from the pieces' `metadata.playlists` into the playlists there, `Joined`: one playlist a name), `PlaylistsMerge` (three-way by playlist id, `Resolve` the copy saved last winning);
   `ProjectFile` (`Read`, `Write`, `Save`: refuses a file of a later version, `NewerFile` on `Project.Newer`, opened
   read-only since version 18; version 21 since 1.9, with a guitar draft (0038 section 8); version 20 since 1.8, with a recording's frame from the Notes (a Notes' `frameReference`, `frameEntered`; 0037); version 19 since 1.7, with the piece's «Ноты крупнее» step `Project.LargerNotes`, its
-  rule in `LargerNotes`: 0 to 10 steps of 10 %, clamped on reading) over `Projects.File` (a `*Codec` per part, `UnknownEntities` with `Unknowns`, which also
+  rule in `LargerNotes`: -4 to 10 steps of 10 %, those below 0 since version 26, clamped on reading) over `Projects.File` (a `*Codec` per part, `UnknownEntities` with `Unknowns`, which also
   keeps the unknown fields of workspace entities, `Legacy`); `ScanOrigin` keeps the PDF pages no engine read (`Unread`,
   `ReadPages`); `Projects.Drafts`: `Draft*`, `PlaceResult`,
   `PlaceTechniques`, `VariantRecording`, `DraftSeams` (with the register), `DraftBridges` (bridge candidates at a

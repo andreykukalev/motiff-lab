@@ -81,8 +81,8 @@ final class PageViewBaselineTests: XCTestCase {
         XCTAssertFalse(score.ink.refuses(CGPoint(x: 320, y: 380)), "the page whole again")
     }
 
-    /// VIEW-16: «Ноты крупнее» from 100 % with none saved, 10 % a step to 200 % and none past either end, kept in the
-    /// project file; above 100 % every bar laid out once on fewer systems a page of the room's shape, made once, and one
+    /// VIEW-16: «Ноты крупнее» at 100 % with none saved, 10 % a step from 60 % to 200 % and none past either end, kept in
+    /// the project file; at any size but 100 % every bar laid out once on fewer systems a page of the room's shape, made once, and one
     /// page shown whole; the strip's words.
     func testVIEW16LargerNotesStepToTwiceKeptInTheFileAndLaidOutOnceForTheRoom() async throws {
         let example = try XCTUnwrap(KitPiece.example)
@@ -91,9 +91,17 @@ final class PageViewBaselineTests: XCTestCase {
         let model = LargerNotesModel()
         await model.read(piece)
         XCTAssertEqual(model.answer?.percent, 100, "none saved: the A4 pages")
-        let below = await model.step(by: -1, on: piece.id)
-        XCTAssertFalse(below, "nothing below 100 %")
         var percents: [Int] = []
+        for _ in 1...4 {
+            _ = await model.step(by: -1, on: piece.id)
+            percents.append(model.answer?.percent ?? 0)
+        }
+        XCTAssertEqual(percents, [90, 80, 70, 60])
+        let below = await model.step(by: -1, on: piece.id)
+        XCTAssertFalse(below, "none past 60 %")
+        _ = await model.step(by: 4, on: piece.id)
+        XCTAssertEqual(model.answer?.percent, 100)
+        percents = []
         for _ in 1...10 {
             _ = await model.step(by: 1, on: piece.id)
             percents.append(model.answer?.percent ?? 0)

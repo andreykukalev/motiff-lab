@@ -76,14 +76,14 @@ final class Engraver {
         options(evenBars: evenBars) { _ in [:] }
     }
 
-    /// «Ноты крупнее» above 100 % (spec score-reading §4.3, ADR 0036 section 3): the A4 page's options but for the page's
+    /// «Ноты крупнее» above and below 100 % (spec score-reading §4.3, ADR 0036 section 3, #1332): the A4 page's options but for the page's
     /// size, a page of `larger`'s shape on which the notes are `percent` % of their size on the A4 page the view shows at
     /// 100 % (`PageViewSettings.largerPage`). The same options always give the same layout (the lead's decision 2);
     /// tests/shared/score-geometry.test.mjs engraves the one for 170 %.
     static func larger(percent: Int, on larger: PageViewSettings.LargerPage, evenBars: Bool) -> String {
         options(evenBars: evenBars) { a4 in
             let wide = Double(a4["pageWidth"] as? Int ?? 2100)
-            let height = (larger.page.height * wide / larger.sheet * 100 / Double(max(percent, 100))).rounded()
+            let height = (larger.page.height * wide / larger.sheet * 100 / Double(percent)).rounded()
             let width = larger.page.height > 0 ? (height * larger.page.width / larger.page.height).rounded() : height
             return ["pageWidth": Int(width), "pageHeight": Int(height)]
         }

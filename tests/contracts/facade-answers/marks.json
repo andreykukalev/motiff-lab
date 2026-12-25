@@ -3680,6 +3680,7 @@
    "answer": {
     "step": 0,
     "percent": 100,
+    "minStep": -4,
     "maxStep": 10
    }
   },
@@ -3691,6 +3692,7 @@
    "answer": {
     "step": 7,
     "percent": 170,
+    "minStep": -4,
     "maxStep": 10
    }
   },

@@ -22,6 +22,10 @@ final class PolkaNotesSizeUITests: XCTestCase {
                 walk.shot("notes-size-\(side)-150")
                 try step(walk, by: -1, times: 5, to: "100 %")
                 try walk.see("the first bar as it was", timeout: 10) { abs(walk.element("такт 1").frame.height - first.height) < 2 }
+                try step(walk, by: -1, times: 2, to: "80 %")
+                try walk.see("the first bar smaller at 80 %", timeout: 10) { walk.element("такт 1").frame.height < first.height * 0.9 }
+                walk.shot("notes-size-\(side)-80")
+                try step(walk, by: 1, times: 2, to: "100 %")
             }
         }
     }

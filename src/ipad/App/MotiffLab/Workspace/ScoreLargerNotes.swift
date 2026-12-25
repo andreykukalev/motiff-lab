@@ -2,10 +2,10 @@ import SwiftUI
 import UIKit
 
 /// «Ноты крупнее» on the Notes view (spec score-reading §4.3, ADR 0036 section 3, v1.7 e-6): the piece's step, which only
-/// its project file keeps (`largerNotes`, `largerNotes.set`, project file 19), and the layout it gives. Above step 0 the
-/// notes are laid out again by Verovio with the A4 page's options but a page of the room's shape for the screen's
-/// orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same layout (the lead's decision 2), so
-/// one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
+/// its project file keeps (`largerNotes`, `largerNotes.set`, project file 19), and the layout it gives. Above step 0 and
+/// below it (smaller notes, #1332) the notes are laid out again by Verovio with the A4 page's options but a page of the
+/// room's shape for the screen's orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same
+/// layout (the lead's decision 2), so one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
 /// only the step, a turn of the iPad, another «Вид страницы» or new notes change it. Notes shown over the piece open on a
 /// screen of their own, whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need
 /// nothing: each is kept against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
@@ -88,7 +88,7 @@ final class LargerNotesModel: ObservableObject {
     func beginAsk(by change: Int) -> Ask? {
         guard let answer else { return nil }
         let from = asked ?? answer.step
-        let next = min(max(from + change, 0), answer.maxStep)
+        let next = min(max(from + change, answer.minStep), answer.maxStep)
         guard next != from else { return nil }
         asked = next
         asks += 1
@@ -111,7 +111,7 @@ final class LargerNotesModel: ObservableObject {
     /// The options of the layout wanted for a page of `page`'s size (`ScreenPage`); nil for the A4 pages: at step 0, on
     /// notes with no step, or before the screen's room is known. The per cent is of the A4 page as «Вид страницы» shows it.
     func options(page: CGSize?, evenBars: Bool) -> String? {
-        guard let answer, answer.step > 0, let page else { return nil }
+        guard let answer, answer.step != 0, let page else { return nil }
         return Engraver.larger(percent: answer.percent, on: PageViewModel.shared.settings.largerPage(in: page), evenBars: evenBars)
     }
 

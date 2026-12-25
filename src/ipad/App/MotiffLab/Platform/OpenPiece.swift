@@ -41,7 +41,7 @@ struct OpenPiece: Identifiable, Sendable {
     /// Opened under a number of its own only to be shown over the piece ("readOnly": other Notes, a draft's view): the
     /// phrases' marks are not drawn on it (v1.2, they belong to the working notes, where they are edited).
     var shownOnly = false
-    /// The options its pages were laid out with for the screen («Ноты крупнее» above 100 %, `Engraver.larger`), so a piece
+    /// The options its pages were laid out with for the screen («Ноты крупнее» at any size but 100 %, `Engraver.larger`), so a piece
     /// opened at a step is engraved once; nil for the A4 pages.
     var layout: String?
 
@@ -92,7 +92,7 @@ struct OpenPiece: Identifiable, Sendable {
             // At a step of «Ноты крупнее», straight on the page for the screen, not on A4 first (ScoreLargerNotes.swift).
             let larger = screen.flatMap { page in
                 PieceCore(piece: piece).largerNotesHere().flatMap {
-                    $0.step > 0 ? Engraver.larger(percent: $0.percent, on: view.largerPage(in: page), evenBars: evenBars) : nil
+                    $0.step != 0 ? Engraver.larger(percent: $0.percent, on: view.largerPage(in: page), evenBars: evenBars) : nil
                 }
             }
             switch Engraver.engrave(piece: piece, title: title, evenBars: evenBars, options: larger, language: language) {
