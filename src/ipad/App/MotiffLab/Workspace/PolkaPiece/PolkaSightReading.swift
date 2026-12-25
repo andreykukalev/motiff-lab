@@ -71,11 +71,19 @@ struct PolkaNotesSightReading: View {
     }
 }
 
-/// Sight-reading over a PDF's pages (canvas PD-14), which take the whole screen: the slider where it is over the notes, the
-/// numbers of the pages in view on a plate as white as the page, in the dark theme too.
+/// Sight-reading of a PDF's pages (canvas PD-14), which take the screen between the slider, where it is over the notes, and the
+/// numbers of the pages in view: neither covers a note, however near its edges a page is printed (`clear`; E-sight-5). The
+/// numbers are on a plate as white as the page, in the dark theme too.
 struct PolkaPdfSightReading: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
+    /// The numbers' height as laid out, for the room the pages leave them.
+    @Binding var numberHeight: CGFloat
+
+    /// What the pages leave to the slider, under the safe area, and to numbers `number` high.
+    static func clear(number: CGFloat) -> EdgeInsets {
+        EdgeInsets(top: PolkaSize.exitSliderTop + PolkaSize.exitSlider.height, leading: 0, bottom: number + PolkaSpace.sm, trailing: 0)
+    }
 
     var body: some View {
         // The kit's way from the top is counted under the safe area, which has no height while the status bar is hidden:
@@ -90,6 +98,7 @@ struct PolkaPdfSightReading: View {
                     .frame(minHeight: PolkaPdfMeasure.sightNumber)
                     .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
                     .environment(\.colorScheme, .light)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { numberHeight = $0 }
                     .padding(.bottom, PolkaSpace.sm)
             }
             .ignoresSafeArea()

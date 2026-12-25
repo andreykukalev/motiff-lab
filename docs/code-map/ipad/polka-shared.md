@@ -34,7 +34,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
   `PolkaAwayFoot`), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
   room (BP-02); a content
-  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
+  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaStatusBar.swift`: `polkaStatusBarOnPage`, the time and the battery dark while the frame's screen is the white page in
   the dark theme (E-page-white-2), by a clear window over the app's that takes no touch (`PolkaStatusBarWindow`), there
   only meanwhile. Test: `PolkaPageTests`.
