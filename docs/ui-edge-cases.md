@@ -122,16 +122,18 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
 - `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
-  of the room the screen has in the scene's orientation, between the strips at the heights they have on it (the shelf's two rows on a narrow one) and inside the
-  screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
+  of the room the screen has in the scene's orientation, between the strips at the heights they have on it (the shelf's
+  two rows on a narrow one) and inside the screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
   landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
   shelf lifted over a keyboard's bar changes nothing; the screen's safe area is the first measure from a window as tall
   as the screen, kept for each screen and orientation, so a status bar hidden later (concert mode) changes nothing, and
   a launch straight into a Stage Manager window or Slide Over uses the window's own until such a window is seen; at a
-  larger Dynamic Type the strips grow and the page shows a little smaller, never laid out again; a turn lays out the
+  larger Dynamic Type the strips grow and the notes are never laid out again: a page whole in the height shows a little
+  smaller, one across the room keeps its size, turns at once while it is whole in the room, its margins aside, and else is
+  scrolled within itself; a turn lays out the
   other orientation's page, each made once and kept for the piece (the lead's decision 2) · as the size kept for each
   shape (E-score-11) and a reader app's page,
-  which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`
+  which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`, node test `page-reach`
 - `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
   history as it was; the step is written to the project file at once, as the piece's tempo is · as the rest of «Вид
   страницы» (a choice of how the piece shows) and the per-piece tempo · v1.7 e-6; core `LargerNotesFacadeTests`
@@ -2780,7 +2782,7 @@ Format: id · the case · what the app does · source · tests.
   (Esc is the web view's own again) · kit rules, «Игра с листа: выход сдвигом»; HIG: Cmd+. and Esc cancel ·
   `ConcertModeTests.testEscAndCommandPeriodLeaveOnlyWhileSightReading`
 - `E-sight-4` · A finger that leads the slider at the very top of the screen · the slider stands 24 pt under the status bar's
-  strip over the notes and over a PDF's pages alike: iPadOS 26 takes a drag that begins in the top 30 points for one of the
+  strip over the notes, and 24 pt under the screen's edge over a PDF, where the status bar is hidden: iPadOS 26 takes a drag that begins in the top 30 points for one of the
   app's window, and the pages went into a window in place of the slider's way out · the kit's 24 pt; Apple's window
   dragging · `PolkaPdfUITests.testAPdfIsReadAtSight`
 

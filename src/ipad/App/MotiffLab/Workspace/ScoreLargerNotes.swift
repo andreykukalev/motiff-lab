@@ -6,16 +6,16 @@ import UIKit
 /// notes are laid out again by Verovio with the A4 page's options but a page of the room's shape for the screen's
 /// orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same layout (the lead's decision 2), so
 /// one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
-/// only the step, a turn of the iPad, another «Вид страницы» or new notes change it. Notes shown over the piece open on a screen of their own,
-/// whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need nothing: each is kept
-/// against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
+/// only the step, a turn of the iPad, another «Вид страницы» or new notes change it. Notes shown over the piece open on a
+/// screen of their own, whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need
+/// nothing: each is kept against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
 /// each layout kept by its options and semitones.
 @MainActor
 final class LargerNotesModel: ObservableObject {
     /// The piece's step as music-core last answered it; nil on notes only shown over the piece, and before it is read.
     @Published private(set) var answer: LargerNotesAnswer?
     /// The options of the layout shown (`Engraver.larger`); nil for the A4 pages. The one fact of whether the notes are
-    /// laid out for the screen: the menu dims the sizes by it and the page is told one page whole by it (E-score-19).
+    /// laid out for the screen: the menu dims the sizes by it and the page is told one page to a view by it (E-score-19).
     @Published private(set) var shown: String?
     /// Which layout is shown, for the pages in view (`PagesInView.layout`): 0 for the A4 pages, else a number of its own
     /// for each layout for the screen shown, so the strip says «крупно» and the Contents' pages follow a new layout.

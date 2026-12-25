@@ -78,8 +78,8 @@ struct PolkaPdfSightReading: View {
     @ObservedObject var pdf: PdfController
 
     var body: some View {
-        // The kit's way from the top is counted under the status bar's strip, as over the notes: iPadOS 26 takes a drag that
-        // begins in the top 30 points for one of the app's window (E-sight-4).
+        // The kit's way from the top is counted under the safe area, which has no height while the status bar is hidden:
+        // iPadOS 26 takes a drag that begins in the top 30 points for one of the app's window (E-sight-4).
         GeometryReader { screen in
             PolkaSightReading(text: session.text, spoken: PolkaPdfShelf.spoken(pdf, session.text), top: screen.safeAreaInsets.top + PolkaSize.exitSliderTop,
                               turn: { pdf.turn($0) }, leave: session.endSightReading) {
