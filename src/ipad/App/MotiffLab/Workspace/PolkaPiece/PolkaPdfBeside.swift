@@ -25,6 +25,9 @@ final class PolkaPdfBeside: ObservableObject {
         let session = PolkaPdfSession(over: notes, pages: pages)
         self.session = session
         apart = materials.on == .pdf
+        #if DEBUG
+        ScreensProbe.pdfOverNotes = { [weak materials] in materials?.on == .pdf ? materials?.piece.id : nil }
+        #endif
         session.sound?.came = { [weak self] page in self?.met = page }
         materials.opensPdf = { [weak self, weak notes] in
             guard let self, let notes else { return }
