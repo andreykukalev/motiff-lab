@@ -3,7 +3,9 @@ import XCTest
 /// A panel where the notes beside it would keep less than 90 mm of the glass, in half of the screen: a window over them with
 /// «К нотам» (canvas NE-24; PolkaPiecePanelLayout). Left by it, or by what shows something in the notes, the panel is
 /// behind them and what opened it brings it back. The same upright on a mini, which the runner's one iPad cannot show at its
-/// density; which screens have a window is PolkaPanelLayoutTests'.
+/// density; which screens have a window is PolkaPanelLayoutTests'. Which of the two is in front is told by who takes a touch:
+/// behind the notes the window stays in the tree, as the panels put away do (SheetPaper), and XCUITest calls its «К нотам» not
+/// hittable in front too.
 @MainActor
 final class PolkaPanelWindowUITests: XCTestCase {
     func testAToolLeftForTheNotesComesBack() throws {
@@ -21,15 +23,11 @@ final class PolkaPanelWindowUITests: XCTestCase {
             walk.shot("window-1-tool")
 
             try walk.press(back, "«К нотам»")
-            // Behind the notes it stays in the tree, as the panels put away do (SheetPaper): the notes take the touch.
-            try walk.see("the window out of the way") { !back.isHittable }
             XCTAssertEqual(walk.element(id: "ml-notes").frame, notes, "the notes as they were")
-            try WorkedPiece.spot(of: 6, at: 0.1, walk).tap()
-            try walk.until("the cursor in the bar touched, the place as it was") { probe in
-                probe.span("sel") == WorkedPiece.second && (probe.int("tick") ?? 0) > WorkedPiece.second.lowerBound
-            }
+            try notesTake(6, in: WorkedPiece.second, walk)
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
-            try walk.see("the tool left for the notes, at once") { back.isHittable && piece.inPanel("Объяснить знаки").exists }
+            try walk.see("the tool left for the notes, at once") { piece.inPanel("Объяснить знаки").exists }
+            try piece.turn("Подписи опорных нот", on: true)
         }
     }
 
@@ -38,9 +36,17 @@ final class PolkaPanelWindowUITests: XCTestCase {
             let walk = piece.walk
             try walk.touchInStrip("Фразы")
             try piece.pressInPanel("Выбрать фразу 4")
-            try walk.see("the window out of the way") { !walk.element(id: "ml-panel-back").isHittable }
             try piece.chosen(WorkedPiece.themeAgain)
             walk.shot("window-2-phrase")
+            try notesTake(16, in: WorkedPiece.themeAgain, walk)
+        }
+    }
+
+    /// The window is out of the way: a touch of bar `number` puts the cursor into it, and the place stays.
+    private func notesTake(_ number: Int, in place: Range<Int>, _ walk: Walk) throws {
+        try WorkedPiece.spot(of: number, at: 0.1, walk).tap()
+        try walk.until("the cursor in the bar touched, the place as it was") { probe in
+            probe.span("sel") == place && (probe.int("tick") ?? 0) > place.lowerBound
         }
     }
 }

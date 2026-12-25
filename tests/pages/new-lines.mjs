@@ -49,6 +49,29 @@ async function faultsFrom(page, system, shown, other) {
     }, { system, shown, other });
 }
 
+/**
+ * Two pages side by side, the first with the piece's title over its lines: the notes come on other lines, and the view that
+ * begins with the first page begins with it again, as does the next one with its own first bar (#1374).
+ */
+async function sideBySideFaults(page, shown, other) {
+    return page.evaluate(({ shown, other }) => {
+        const { motiff } = window;
+        const faults = [];
+        for (const first of [1, 3]) {
+            motiff.show(shown);
+            motiff.showPage({ page: first });
+            const begins = motiff.firstTickOn({ page: first });
+            const place = motiff.placeAt({ y: window.scrollY });
+            if (place.key !== begins) faults.push(`pages ${first} and ${first + 1} begin at ${place.key}, not ${begins}`);
+            motiff.show(other);
+            motiff.standAt(place);
+            const bar = motiff.frames().find((each) => each.tick === begins);
+            if (bar.left < window.scrollX || bar.left >= window.scrollX + window.innerWidth) faults.push(`bar ${begins} of page ${first} is out of sight`);
+        }
+        return faults;
+    }, { shown, other });
+}
+
 /** The places the view lost as the notes came on other lines; `open` opens the score's page in a page of the browser's. */
 export async function newLineFaults(browser, open) {
     const faults = [];
@@ -63,6 +86,12 @@ export async function newLineFaults(browser, open) {
         for (const [says, shown, other] of [["fewer bars", usual, few], ["more bars", few, usual]]) {
             for (const system of SYSTEMS) {
                 faults.push(...(await faultsFrom(page, system, shown, other)).map((fault) => `${room.width} wide, ${says}, line ${system}: ${fault}`));
+            }
+        }
+        if (room.width > room.height) {
+            await page.evaluate(() => window.motiff.pageView({ turning: "pages", size: "two" }));
+            for (const [says, shown, other] of [["fewer bars", usual, few], ["more bars", few, usual], ["the same", usual, usual]]) {
+                faults.push(...(await sideBySideFaults(page, shown, other)).map((fault) => `side by side, ${says}: ${fault}`));
             }
         }
         await page.close();
