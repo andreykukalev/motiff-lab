@@ -54,6 +54,9 @@ struct PolkaLabelPicker: View {
     @FocusState private var focused: Bool
     @Environment(\.polkaPopoverWidth) private var room
 
+    /// How wide it is in a popover that may be `room` wide (nil outside one).
+    static func width(in room: CGFloat?) -> CGFloat { min(PolkaMeasure.labelPopoverWidth, room ?? PolkaMeasure.labelPopoverWidth) }
+
     /// The chips' names: the place's own, then the names last used that are not on it, the first `recentShown`.
     static func offered(on: [String], recent: [String]) -> [String] {
         on + recent.filter { !on.contains($0) }.prefix(recentShown)
@@ -76,7 +79,7 @@ struct PolkaLabelPicker: View {
             field
         }
         .padding(PolkaSpace.sm)
-        .frame(width: min(PolkaMeasure.labelPopoverWidth, room ?? PolkaMeasure.labelPopoverWidth), alignment: .leading)
+        .frame(width: Self.width(in: room), alignment: .leading)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-label-picker")
         .onChange(of: typed) { _, now in

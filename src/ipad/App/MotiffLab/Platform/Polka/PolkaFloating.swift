@@ -43,13 +43,18 @@ struct PolkaPopoverItem {
     let content: AnyView
 }
 
-/// The popover open inside a view, for its host; one at a time, the first.
+/// The popover open inside a view, for its host; one at a time, the first, but a modal one before the place's panel, which
+/// is back as that closes.
 struct PolkaPopoverKey: PreferenceKey {
     static var defaultValue: PolkaPopoverItem? { nil }
 
     static func reduce(value: inout PolkaPopoverItem?, nextValue: () -> PolkaPopoverItem?) {
-        value = value ?? nextValue()
+        let next = nextValue()
+        if nextShows(before: value?.modal, next: next?.modal) { value = next }
     }
+
+    /// Whether the next popover shows and not the one before it; each by whether it is modal, nil where there is none.
+    static func nextShows(before: Bool?, next: Bool?) -> Bool { before == nil || (before == false && next == true) }
 }
 
 /// The popover over the screen: a touch anywhere outside it closes it (a modal one); it stands below its control (above it with its
@@ -89,7 +94,13 @@ struct PolkaPopoverLayer: View {
         keyboard.map { min(line, $0 - PolkaSpace.sm) } ?? line
     }
 
-    private var below: Bool { item.edge != .bottom }
+    private var below: Bool { Self.below(item.edge, source: source, height: room.height) }
+
+    /// Whether the popover stands below its control: by its `edge`, but above one at the screen's foot, where under it is not
+    /// even a row's height.
+    static func below(_ edge: Edge, source: CGRect, height: CGFloat) -> Bool {
+        edge != .bottom && (height - source.maxY >= PolkaSize.reach || source.minY < PolkaSize.reach)
+    }
     private var tip: CGSize { CGSize(width: PolkaSpace.lg, height: PolkaSpace.sm) }
     /// The plate's size: the content, no taller than its room, and the plate's padding round it.
     private var size: CGSize {
@@ -169,8 +180,9 @@ struct PolkaPopoverTip: Shape {
 
 /// A notice (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12): a light strip of paper in a hairline frame,
 /// above the shelf, two to four words and its action («Вернуть», «Отменить») as a button with an outline; no dark plate
-/// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it under them, the pointer's
-/// hover names it and VoiceOver reads it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
+/// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it in a popover under the strip, over
+/// the shelf, so the strip neither grows nor moves (Andrei, 25.12; E-notice-2), the pointer's hover names it and VoiceOver reads
+/// it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
 /// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it; `detailToggled` tells it that the (i)
 /// was opened or closed, for a screen that keeps the notice while its explanation is read. `spoken` and `actionSpoken`
 /// are VoiceOver's words where the notice or its action writes bars in numerals (kit, «Такты числами»). The action's words
@@ -218,7 +230,6 @@ struct PolkaNotice: View {
                     info
                 }
             }
-            if detailShown, let detail { PolkaInfoText(detail: detail).padding(.bottom, PolkaSpace.sm) }
         }
         .padding(.leading, PolkaSpace.md)
         .padding(.trailing, PolkaSpace.xs)
@@ -226,6 +237,9 @@ struct PolkaNotice: View {
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .overlay { edge }
         .accessibilityElement(children: .contain)
+        .polkaPopover(isPresented: $detailShown) {
+            if let detail { PolkaNoticeDetail(detail: detail) }
+        }
         .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }
 

@@ -348,8 +348,11 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
   pointer-events: none;
 }
 
+/* The places the app shows in the notes: the beginning's returns, the bars an answer names (canvas B-07b; page-rings.ts). */
+.ring { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-shown-place-line) dashed var(--polka-color-app); border-radius: var(--polka-radius-xs); pointer-events: none; }
+
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
 :is(#ink, #ahead .ink) { visibility: hidden; }
@@ -390,7 +393,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace, .ring) { display: none; }
 /* The button's room stays, as its page is not laid out again. */
 body[data-concert] .unread-words button { visibility: hidden; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

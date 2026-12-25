@@ -36,6 +36,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// While the panels are away the content takes the whole screen, under the system's bars too, and every touch is its
     /// own: a PDF's pages.
     let fills: Bool
+    /// What it leaves free of the whole screen then, at the top under the system's bar and at the foot: what stands there lies
+    /// on none of it (sight-reading's slider and numbers).
+    let clear: EdgeInsets
     let bringBack: () -> Void
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
@@ -53,7 +56,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @Environment(\.accessibilityReduceMotion) private var still
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
-         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, bringBack: @escaping () -> Void = {},
+         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
+         bringBack: @escaping () -> Void = {},
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content,
@@ -69,6 +73,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.hasStrip = hasStrip
         self.away = away
         self.fills = fills
+        self.clear = clear
         self.bringBack = bringBack
         self.turned = turned
         self.header = header
@@ -101,11 +106,11 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     private func ground(_ end: VerticalEdge) -> Color { onPage(end) ? PolkaColor.page : PolkaColor.paper }
 
-    /// How far the content goes past its place on every side to take the whole screen.
+    /// How far the content goes past its place on every side to take the whole screen, but what it leaves `clear`.
     private func beyond(_ safe: EdgeInsets) -> EdgeInsets {
         guard filled else { return EdgeInsets() }
-        return EdgeInsets(top: -(PolkaSize.topbar + safe.top), leading: -safe.leading,
-                          bottom: -(shelfHeight + (hasStrip ? PolkaSize.stripRest : 0) + safe.bottom), trailing: -safe.trailing)
+        return EdgeInsets(top: (clear.top > 0 ? clear.top : -safe.top) - PolkaSize.topbar, leading: -safe.leading,
+                          bottom: clear.bottom - (shelfHeight + (hasStrip ? PolkaSize.stripRest : 0) + safe.bottom), trailing: -safe.trailing)
     }
 
     /// The top bar, the content with the panel, the strip and the shelf.
@@ -140,7 +145,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             .overlay(alignment: .bottom) {
                 if !alone { paper.frame(height: shelfHeight + (hasStrip ? PolkaSize.stripRest : 0)) }
             }
-            // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceTellsOnLine).
+            // Told that it is away too: a notice on its line is the clean paper's then (PolkaPieceLine).
             .overlay(alignment: .bottom) {
                 if hasStrip, !alone { strip().environment(\.polkaPanelsAway, away).polkaAway(away).padding(.bottom, shelfHeight) }
             }
@@ -169,11 +174,9 @@ private struct PolkaContentEdge: ViewModifier {
 
 /// What stands at the foot of a piece screen's content, above the shelf and never on it, whose controls stay in reach
 /// (kit rules, «Весь холст в виде «Лист на пюпитре»»: the light notices): one under another from the content's lower
-/// left corner, the kit's `md` from its side and `sm` from its foot. A screen lays it over its content: the notes' over
-/// their page's margin, where it covers no note (PolkaPieceScreen), the recording's over the wave's foot. `inset` is
-/// what stands over the content at its right and must not hide them (the place's popover).
+/// left corner, the kit's `md` from its side and `sm` from its foot. The recording lays it over its wave, a PDF that is
+/// not here over its words; what is told over notes stands on the line under them (PolkaPieceLine).
 struct PolkaPieceOverFoot<Content: View>: View {
-    var inset: CGFloat = 0
     /// How far over the foot they stand: over the open strip, which lies on the content's foot.
     var lift: CGFloat = 0
     @ViewBuilder let content: () -> Content
@@ -185,7 +188,6 @@ struct PolkaPieceOverFoot<Content: View>: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PolkaSpace.md)
-        .padding(.trailing, inset)
         .padding(.bottom, PolkaSpace.sm + lift)
     }
 }

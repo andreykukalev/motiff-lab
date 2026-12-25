@@ -81,7 +81,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
   the phrases' numbers over it and the marks at its noteheads: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
-- `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away: clean paper (`.cut-line`, a touch of it is
+- `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by
   `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepWithin`, how far a turn within a page goes
   then, either way; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
@@ -136,7 +136,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   lie in it (`wholePiece` of `../whole-piece.ts`: `ScoreGeometry`, timed by the engraving's own timemap); nothing of the
   page shown changes, and the notes hidden on it are hidden there too (`page-closed.ts` `closedIn`). Swift's
   `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
-- `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
+- `page-rings.ts`: `highlight` (the places the app shows, a dashed frame on each system; it answers how many are to be seen; `placeRings` from `layout` and `closed`; tests: `tests/pages/shown-places.mjs`, `page-closed`). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
@@ -156,7 +156,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
   `page-closed-state.ts` holds what was closed (`closing`, written by `closed` alone) and
-  `isClosed`, which `page-head-marks.ts`, `page-fingering.ts`, `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
+  `isClosed`, which `page-head-marks.ts`, `page-fingering.ts`, `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`placeRings`: the frame does not grow round them) read. Tests:
   `closed-notes`, `page-closed`.
 - `page-differs.ts` (2.0 stage 3, brief 4.9.4): `differs` (the place's bars while its notes are open after a try,
   each with whether the musician marked it «сыграл иначе», and the word a marked one shows), drawn by `drawDiffers`
@@ -179,7 +179,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the player moved plum (`markMoved`, `moved`, class `guitar-moved`). `pieceNoteId`, the one reader of the
   tablature's ids (`tab-` and the piece note's id, `tab-c_` a group): `page-marks.ts` `tint` tints both copies of a note,
   `page-selection.ts` `noteIdOf` posts the piece's note as `picked` (none for a group); `standsFor` (a note itself, a
-  tied note's later piece, its tablature copy) is what `tint` tints and `page-rings.ts` rings. v1.9 и-3: each chord name
+  tied note's later piece, its tablature copy) is what `tint` tints and `page-rings.ts` frames. v1.9 и-3: each chord name
   is numbered by its place among the answer's chords (`data-chord`, only when the pages hold every one, as the «?»);
   `tabNoteAt` and `chordNameAt` are what a tap finds, which `page-taps.ts` posts as `tabNote` (outside Select) and
   `chordName` (a mark, any mode), with the place, followed (`page-mark-place.ts`). Test: `page-guitar`.

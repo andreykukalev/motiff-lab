@@ -99,4 +99,16 @@ final class PolkaLibraryTopTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(tag: "учу", withoutNotes: true), text), "учу, только PDF без нот")
         XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(tag: "учу", withoutNotes: true), listed: true, text), "учу")
     }
+
+    /// A card's title and composer keep their second lines in a third of the screen, where a stack of cards offers it less
+    /// height than it takes too (E-polka-library-12).
+    func testALongTitleIsNotCutInANarrowCard() {
+        let entry = LibraryEntry(url: URL(fileURLWithPath: "/pieces/minuet.motiff.json"), title: "Менуэт соль мажор, BWV Anh. 114, из нотной тетради",
+                                 composer: "Кристиан Петцольд, раньше приписывали Иоганну Себастьяну Баху", tags: ["барокко"], modified: .now)
+        let card = PolkaLibraryCard(entry: entry, layout: .narrow, text: UIText.of("ru"), open: {}, more: [])
+            .environmentObject(PolkaLibraryFacts(language: "ru"))
+        let width = 375 - 2 * PolkaSpace.lg
+        let whole = OfferedSize.of(card, width: width).height
+        XCTAssertEqual(OfferedSize.of(card, width: width, height: whole / 2).height, whole, accuracy: 1)
+    }
 }

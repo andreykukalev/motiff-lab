@@ -64,33 +64,37 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     @ViewBuilder let panel: (PolkaPiecePanelLayout) -> Panel
     @ViewBuilder let shelf: (_ landscape: Bool) -> Shelf
     @State private var width = CGFloat.infinity
+    /// The height of sight-reading's numbers, as the text's size makes them.
+    @State private var sightNumber = PolkaPdfMeasure.sightNumber
     @ObservedObject private var pageViews = PageViewModel.shared
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
         PolkaPanelsReader(panels: session.panels) { hidden in
-            // Sight-reading takes the whole screen as the pages do without the panels, which are back after it.
+            // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
+            // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true, bringBack: session.panels.bringBack) { landscape in
+            PolkaPieceFrame(panelOpen: panelOpen, panelHeight: panelHeight, hasStrip: true, away: away, fills: true,
+                            clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, open in
                 PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, panel: open && !away, sight: sight)
-                    .overlay { if !away { PolkaPdfTold(session: session).polkaOnPage() } }
             } panel: { layout in
                 panel(layout)
             } strip: {
                 PolkaPdfStrip(session: session, pdf: session.pdf).overlay(alignment: .bottom) {
-                    // What the notes tell stands on the line as over them (E-notice-2).
+                    // What is told stands on the line as over the notes (E-notice-2).
                     if let notes = session.notes {
-                        PolkaPieceTellsOnLine(session: notes, besidePopover: false, openNotes: session.openNotes)
-                            .fixedSize(horizontal: false, vertical: true)
+                        PolkaPieceLine(session: notes, under: .pdf, openNotes: session.openNotes)
+                    } else if !away {
+                        PolkaOnLine { PolkaPdfTells(session: session) }
                     }
                 }
             } shelf: { wide in
                 shelf(wide)
             } over: {
                 if sight {
-                    PolkaPdfSightReading(session: session, pdf: session.pdf).polkaOnPage()
+                    PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                 } else if away {
                     PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes) {
                         if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes) } else { PolkaPdfTells(session: session) }
@@ -213,22 +217,6 @@ private struct PolkaPdfSheet: View {
                 Button(text["pageView.previous"]) { session.turn(forward: false) }
                 if !away { Button(text["polkaPiece.panels.hide"], action: session.panels.hide) }
             }
-    }
-}
-
-/// The notices over the pages' foot: with notes under them, that their sound still loads; else what the PDF's own session
-/// tells.
-private struct PolkaPdfTold: View {
-    let session: PolkaPdfSession
-
-    var body: some View {
-        PolkaPieceOverFoot {
-            if let notes = session.notes {
-                PolkaSoundLoadingNotice(session: notes)
-            } else {
-                PolkaPdfTells(session: session)
-            }
-        }
     }
 }
 
