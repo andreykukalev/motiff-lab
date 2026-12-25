@@ -15,13 +15,12 @@ struct PolkaPieceShelf: View {
     @ObservedObject var tempo: TempoSetting
     /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
     @ObservedObject var rhythm: PolkaRhythmModel
-    let landscape: Bool
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
     let pages: PolkaPdfSession?
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
     /// The screen's open panel, for what opens «Инструменты» and «Ассистент».
-    @Binding var panel: PolkaPieceScreen.Panel?
+    @Binding var panel: PolkaOpenPanel
     /// The take being counted: the sound shows Stop meanwhile, and lets it go.
     @ObservedObject var take: TakeRun
     /// Opens «Свой темп» or «Темп пьесы» from the speed's popover.
@@ -33,13 +32,12 @@ struct PolkaPieceShelf: View {
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, landscape: Bool, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
-         panel: Binding<PolkaPieceScreen.Panel?>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void) {
+    init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
+         panel: Binding<PolkaOpenPanel>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         rhythm = session.tools.rhythm
-        self.landscape = landscape
         self.pages = pages
         _placePanel = placePanel
         _labelPicker = labelPicker
@@ -64,7 +62,7 @@ struct PolkaPieceShelf: View {
             if let pages {
                 PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf)
             } else {
-                PolkaPieceShelfMiddle(session: session, landscape: landscape, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
+                PolkaPieceShelfMiddle(session: session, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
             }
         } right: {
             PolkaPieceMetronomeButton(text: text)

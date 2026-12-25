@@ -2,8 +2,10 @@ import SwiftUI
 
 /// The piece screen's one layout (kit rules, «Области» and «Платформа и экран»; canvas B-01, B-62, B-145, P-01, P-02),
 /// whatever the piece shows, its notes (PolkaPieceScreen) or its recording (PolkaRecordingScreen): the top bar, the
-/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf; the panel beside
-/// the content in landscape, under it in portrait. The strip has the room of the thin one (`strip-rest`) and is laid
+/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf; the panel at the content's
+/// side however the iPad is held, or, where the notes would keep too little, a window over the top bar and the content
+/// (PolkaPiecePanelLayout; NE-24), which keep their size under it and are not VoiceOver's. The panel comes from the side in
+/// `motion.panel`, the content taking its new width at once. The strip has the room of the thin one (`strip-rest`) and is laid
 /// over the screen's foot above the shelf, so the open one grows up over the content, which keeps its size
 /// (PolkaStrip). A screen's notice
 /// stands there, or over the foot of its content (PolkaPieceOverFoot), laid there by the screen. One layout for both orientations, so the
@@ -27,9 +29,11 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// the tree the UI tests read (walk runs 50052373296 and 50058577721).
     let covered: Bool
     let panelOpen: Bool
-    let panelHeight: PolkaPanelHeight
-    /// The height of the system the high panel leaves over it in portrait (the notes'); nil until it is read.
-    let line: CGFloat?
+    /// The open panel is behind the content the musician went back to from its window: kept as it is and unseen, so it
+    /// comes back at the same place.
+    let panelBehind: Bool
+    /// The way from a panel's window to what it covers, by its word (`EnvironmentValues.polkaPanelLeave`); nil with no panel.
+    let leave: PolkaAction?
     let hasStrip: Bool
     /// The top bar, the strip, the shelf and the open panel, a popover of the shelf too, are put away.
     let away: Bool
@@ -43,11 +47,11 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
-    /// The content, given where the panel stands and whether one is open, for what it does around the panel itself.
-    let content: (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content
+    /// The content, given the layout and whether a panel stands beside it now.
+    let content: (_ layout: PolkaPiecePanelLayout, _ beside: Bool) -> Content
     let panel: (PolkaPiecePanelLayout) -> Panel
     let strip: () -> Strip
-    let shelf: (_ landscape: Bool) -> Shelf
+    let shelf: () -> Shelf
     let over: () -> Over
     /// The shelf's height as it lays itself out: one row, or more where its groups do not fit one (PolkaShelfLayout).
     @State private var shelfHeight = PolkaSize.shelf
@@ -55,21 +59,21 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @State private var themed: VerticalEdge.Set = []
     @Environment(\.accessibilityReduceMotion) private var still
 
-    init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelHeight: PolkaPanelHeight = .normal,
-         line: CGFloat? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
+    init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelBehind: Bool = false,
+         leave: PolkaAction? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
          bringBack: @escaping () -> Void = {},
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
-         @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ panelOpen: Bool) -> Content,
+         @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ beside: Bool) -> Content,
          @ViewBuilder panel: @escaping (PolkaPiecePanelLayout) -> Panel,
          @ViewBuilder strip: @escaping () -> Strip,
-         @ViewBuilder shelf: @escaping (_ landscape: Bool) -> Shelf,
+         @ViewBuilder shelf: @escaping () -> Shelf,
          @ViewBuilder over: @escaping () -> Over) {
         self.bare = bare
         self.covered = covered
         self.panelOpen = panelOpen
-        self.panelHeight = panelHeight
-        self.line = line
+        self.panelBehind = panelBehind
+        self.leave = leave
         self.hasStrip = hasStrip
         self.away = away
         self.fills = fills
@@ -119,25 +123,30 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
             let wide = proxy.size.width > proxy.size.height
             let around = PolkaSize.topbar + (hasStrip ? PolkaSize.stripRest : 0) + shelfHeight
             let room = CGSize(width: proxy.size.width, height: max(proxy.size.height - (bare ? 0 : around), 0))
-            let layout = PolkaPiecePanelLayout(room: room, landscape: wide, chosen: panelHeight, line: line)
-            let open = panelOpen && !bare
+            let layout = PolkaPiecePanelLayout(room: room, landscape: wide, density: ScreenDensity.now)
+            let open = panelOpen && !bare, seen = open && !panelBehind
+            let window = layout.covers(panel: seen)
             let alone = bare || covered
             VStack(spacing: 0) {
-                if !alone { header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage(.top)).overlay { paper } }
-                ZStack(alignment: wide ? .trailing : .bottom) {
-                    // Covered, they are not laid out again for panels that go and come over what covers them.
-                    let beside = open && (covered || !away)
-                    content(layout, open)
+                VStack(spacing: 0) {
+                    if !alone {
+                        header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage(.top)).overlay { paper }.accessibilityHidden(window && !away)
+                    }
+                    // Covered, it is not laid out again for panels that go and come over what covers it.
+                    let beside = seen && (covered || !away) && !window
+                    content(layout, beside)
                         .padding(filled ? beyond(proxy.safeAreaInsets) : beside ? layout.notesInset : EdgeInsets())
                         // At its new size at once: the pages are fitted anew at every size they are given.
                         .transaction(value: away) { $0.animation = nil }
-                    if open, !covered { panel(layout).polkaAway(away).environment(\.polkaPanelsAway, away) }
+                        .accessibilityHidden(window && !covered && !away)
+                        .frame(height: room.height)
+                        .modifier(PolkaContentEdge(clips: !fills))
                 }
-                .frame(height: room.height)
-                .modifier(PolkaContentEdge(clips: !fills))
+                // Here in the tree, so VoiceOver reads the panel after the notes and before the strip and the shelf (the kit's order).
+                .overlay(alignment: .topTrailing) { comes(open && !covered, layout) }
                 if !alone {
                     if hasStrip { Color.clear.frame(height: PolkaSize.stripRest) }
-                    shelf(wide)
+                    shelf()
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { shelfHeight = $0 }
                         .polkaAway(away)
                 }
@@ -155,6 +164,24 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         }
         // The content lies over where the two meet.
         .background { VStack(spacing: 0) { ground(.top); ground(.bottom) }.ignoresSafeArea() }
+    }
+
+    /// The open panel in its place, at the side under the top bar or from the screen's top in a window, and how it comes and
+    /// goes. The same view in both places, so a turn of the iPad keeps all it holds.
+    private func comes(_ open: Bool, _ layout: PolkaPiecePanelLayout) -> some View {
+        let unseen = away || panelBehind, window = layout.side == nil
+        return ZStack {
+            if open {
+                panel(layout)
+                    .environment(\.polkaPanelLeave, window ? leave : nil)
+                    .environment(\.polkaPanelsAway, unseen)
+                    .frame(width: layout.side ?? layout.room.width, height: layout.room.height + (window ? PolkaSize.topbar : 0))
+                    .padding(.top, window ? 0 : PolkaSize.topbar)
+                    .polkaAway(unseen)
+                    .transition(still ? .opacity : .move(edge: .trailing))
+            }
+        }
+        .animation(.easeInOut(duration: PolkaMotion.panel), value: open)
     }
 
     /// The clean paper over a place whose panel is away.

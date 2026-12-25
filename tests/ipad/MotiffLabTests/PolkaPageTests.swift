@@ -113,7 +113,7 @@ final class PolkaPageTests: XCTestCase {
                 Color.clear.frame(height: PolkaSize.topbar)
             } content: { _, _ in
                 Color.clear.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { pages = $0 }
-            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { _ in Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { Color.clear.frame(height: PolkaSize.shelf) } over: { EmptyView() }
         }
         let host = UIHostingController(rootView: shown(EdgeInsets()))
         window.rootViewController = host
@@ -134,10 +134,39 @@ final class PolkaPageTests: XCTestCase {
         }
     }
 
+    /// NE-02 and NE-24: beside a panel the content gives up its width; under a panel's window, in half of the screen, it keeps
+    /// all of it, and only there the panel has a way back to it.
+    func testAPanelTakesWidthOfTheContentBesideItAndNoneUnderItsWindow() async throws {
+        let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
+        var content = CGFloat.zero, back: String?
+        func shown(_ width: CGFloat, behind: Bool = false) -> some View {
+            PolkaPieceFrame(panelOpen: true, panelBehind: behind, leave: PolkaAction(title: "К нотам") {}) { _ in EmptyView() } content: { _, _ in
+                Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { content = $0 }
+            } panel: { _ in LeaveReader { back = $0 } } strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
+                .frame(width: width)
+        }
+        let wide = window.bounds.width, half: CGFloat = 590
+        let host = UIHostingController(rootView: shown(wide))
+        window.rootViewController = host
+        window.isHidden = false
+        defer { window.isHidden = true }
+        let side = try XCTUnwrap(PolkaPiecePanelLayout(room: window.bounds.size, landscape: false, density: ScreenDensity.now).side)
+        await until { content == wide - side }
+        XCTAssertEqual(content, wide - side, accuracy: 1)
+        XCTAssertNil(back, "no way back where the notes are in view")
+        host.rootView = shown(half)
+        await until { content == half && back != nil }
+        XCTAssertEqual(content, half, accuracy: 1)
+        XCTAssertEqual(back, "К нотам")
+        host.rootView = shown(wide, behind: true)
+        await until { content == wide }
+        XCTAssertEqual(content, wide, accuracy: 1, "a panel behind the notes takes none of their width")
+    }
+
     /// The piece screens' frame with nothing in it: its ground is seen in the middle.
     private func frame<Content: View>(away: Bool, bare: Bool = false, fills: Bool = false, content: Content = Color.clear) -> some View {
         PolkaPieceFrame(bare: bare, away: away, fills: fills) { _ in EmptyView() } content: { _, _ in content } panel: { _ in EmptyView() }
-            strip: { EmptyView() } shelf: { _ in EmptyView() } over: { EmptyView() }
+            strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
     }
 
     /// The ground in the middle of a view, or `up` from its foot, as it is drawn on the screen in `style`, the dark theme unless said.
@@ -165,5 +194,15 @@ final class PolkaPageTests: XCTestCase {
         XCTAssertEqual(pixel[3], 255, "the view is not drawn")
         if pixel[0] > 250, pixel[1] > 250, pixel[2] > 250 { return .white }
         return pixel[0] < 40 && pixel[1] < 40 && pixel[2] < 40 ? .night : .other
+    }
+}
+
+/// Tells the way back a panel is given (`polkaPanelLeave`).
+private struct LeaveReader: View {
+    let told: (String?) -> Void
+    @Environment(\.polkaPanelLeave) private var leave
+
+    var body: some View {
+        Color.clear.onChange(of: leave?.title, initial: true) { _, title in told(title) }
     }
 }

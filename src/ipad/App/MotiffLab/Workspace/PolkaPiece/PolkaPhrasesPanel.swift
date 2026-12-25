@@ -40,6 +40,8 @@ struct PolkaPhrasesPanel: View {
     let name: (PhrasePlace) -> Void
     /// The pencil taken, to set the first phrases.
     let pencil: () -> Void
+    /// From a window back to the notes, where what was touched shows.
+    @Environment(\.polkaPanelLeave) private var leave
 
     init(session: PolkaPieceSession, marked: Binding<[PhrasePlace]?>, name: @escaping (PhrasePlace) -> Void,
          pencil: @escaping () -> Void) {
@@ -134,7 +136,10 @@ struct PolkaPhrasesPanel: View {
     /// «Выбрать» and «Назвать», each a touch target of its own (brief 4.3.18).
     private func buttons(_ place: PhrasePlace) -> some View {
         VStack(spacing: 0) {
-            Button(text["polkaPiece.phrases.choose"]) { session.phrases.choose(place) }
+            Button(text["polkaPiece.phrases.choose"]) {
+                session.phrases.choose(place)
+                leave?.perform()
+            }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel(place.chooseTitle(text))
                 .accessibilityIdentifier("ml-phrases-choose")
@@ -160,6 +165,7 @@ struct PolkaPhrasesPanel: View {
             self.marked = PolkaPhraseMap.marked(marked, touching: place)
         } else {
             session.phrases.showInNotes(place)
+            leave?.perform()
         }
     }
 }
@@ -233,12 +239,11 @@ struct PolkaPhrasesPanelHost: View {
     let pencil: () -> Void
     let show: ([PhrasePlace]) -> Void
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
 
     var body: some View {
         let text = session.text
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.phrases"], icon: nil, place: listed, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             PolkaPhrasesPanel(session: session, marked: $marked, name: name, pencil: pencil)
         } footer: {
             PolkaPhrasesFooter(phrases: selection.phrases, marked: $marked, text: text, show: show)

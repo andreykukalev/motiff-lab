@@ -8,8 +8,7 @@ import SwiftUI
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the name, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them. It alone observes what follows the cursor, so a
 /// phrase passed draws the middle again and not the rest of the shelf. The place's panel (PolkaPlacePanel) opens over it, a
-/// popover in landscape and the screen's panel from the bottom in portrait (`placePanel`, the screen's); so does «Метка приёма»
-/// opened from that panel or from a sign's menu (`labelPicker`), a popover in both.
+/// popover (`placePanel`, the screen's); so does «Метка приёма» opened from that panel or from a sign's menu (`labelPicker`).
 struct PolkaPieceShelfMiddle: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -17,12 +16,11 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var chords: PolkaChordRound
-    let landscape: Bool
     @Binding var placePanel: Bool
     @Binding var labelPicker: PolkaLabelPickerSource?
     let name: (PhrasePlace) -> Void
 
-    init(session: PolkaPieceSession, landscape: Bool, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
+    init(session: PolkaPieceSession, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
          name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
@@ -30,7 +28,6 @@ struct PolkaPieceShelfMiddle: View {
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
         chords = session.tools.chords
-        self.landscape = landscape
         _placePanel = placePanel
         _labelPicker = labelPicker
         self.name = name
@@ -47,12 +44,12 @@ struct PolkaPieceShelfMiddle: View {
             arrow(.back, text["polkaPiece.previous"], arrows.before)
         } place: {
             place(hasLongName)
-                .polkaPopover(isPresented: Binding(get: { labelling || (placePanel && landscape) }, set: { if !$0 { closeOver() } }),
+                .polkaPopover(isPresented: Binding(get: { labelling || placePanel }, set: { if !$0 { closeOver() } }),
                               arrowEdge: .bottom, modal: labelling) {
                     if labelling, let catalogue = session.labels.catalogue {
                         PolkaPieceLabelPicker(session: session, catalogue: catalogue)
                     } else {
-                        PolkaPlacePanel(session: session, popover: true, name: name) { labelPicker = .place }
+                        PolkaPlacePanel(session: session, name: name) { labelPicker = .place }
                     }
                 }
         } forward: {

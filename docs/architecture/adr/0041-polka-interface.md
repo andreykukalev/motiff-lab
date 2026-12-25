@@ -32,7 +32,9 @@ current app does it. Version 2.0 builds that interface and removes the old one.
    the settings' and the reference's sections open with a button «Разделы»; two PDF pages side by side only in
    landscape; the reference in one column, the circle of fifths on top; the piano roll keeps its range of keys with
    narrower keys, and its vertical zoom does not change on rotation; rotating mid-work keeps the place in the notes, the
-   selected place and the open panel.
+   selected place and the open panel. *Amended 2026-12-25* (Andrei's assignment of that day, kit revision 212, #1350): no
+   panel opens from the bottom; a panel stands at the side however the iPad is held while the notes keep 90 mm of the
+   screen's width, and is a window over them where they would not (a mini upright, half of the screen).
 5. **Andrei's answers of 2026-12-15.** Phrases are set only by the musician; no automatic phrases, shown or hidden. The
    kit's values marked «предложено» are accepted and checked on the iPad; the dark theme itself is required. Texts the
    canvas lacks are written by the agents to the kit's and the brief's rules (an action and its object, no technical
