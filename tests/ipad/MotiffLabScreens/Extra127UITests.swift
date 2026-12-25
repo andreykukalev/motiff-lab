@@ -37,6 +37,24 @@ final class Extra127UITests: XCTestCase {
         }
     }
 
+    /// Sight-reading of the notes and the screen after it (#1357): no system cut at the foot, no paper left there.
+    func testSightAndBack() throws { try sightAndBack(.light) }
+    func testSightAndBackInPortrait() throws { try sightAndBack(.lightPortrait) }
+
+    private func sightAndBack(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("x-sight", look, of: self) { piece in
+            let walk = piece.walk
+            try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
+            try walk.press(walk.button(beginning: "Игра с листа"), "«Игра с листа»")
+            try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
+            walk.shot("x-sight-1", settle: 1.5)
+            SheetPaper(walk: walk).point(walk.app.windows.firstMatch.frame.width * 0.85, walk.app.windows.firstMatch.frame.midY).tap()
+            walk.shot("x-sight-2-next", settle: 1.5)
+            try PieceControls(walk: walk).leaveSightReading()
+            walk.shot("x-sight-3-left", settle: 1.5)
+        }
+    }
+
     func testHalfAQuestionStays() throws { try half(.light) }
     func testHalfAQuestionStaysInPortrait() throws { try half(.lightPortrait) }
     func testHalfAQuestionStaysInHalf() throws { try half(.half) }
@@ -76,7 +94,7 @@ final class Extra127UITests: XCTestCase {
             walk.shot("x-read-1-reading", settle: 0)
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             walk.shot("x-read-2-library", settle: 1)
-            try walk.press(walk.button(beginning: "fur-elise-a4"), "the piece again", timeout: 10)
+            try walk.press(walk.button(beginning: "fur elise a4"), "the piece again", timeout: 10)
             try walk.until("the piece open", timeout: 60) { ["pdf", "score"].contains($0.screen) && $0.ready }
             walk.shot("x-read-3-again", settle: 2)
             walk.pause(20)
@@ -107,7 +125,8 @@ final class Extra127UITests: XCTestCase {
             walk.shot("x-pdf-\(name)-4-more")
             let sight = walk.button("Игра с листа")
             try walk.need(sight, "«Игра с листа» in «Ещё»")
-            walk.outside()
+            // In a third of the screen «Ещё» fills the notes' place: the title beside it is touched.
+            walk.outside(at: name == "third" ? CGVector(dx: 0.35, dy: 0.07) : CGVector(dx: 0.2, dy: 0.6))
             try walk.see("«Ещё» closed") { !sight.exists }
             try alone(walk, "x-pdf-\(name)-5-alone")
             if turned {

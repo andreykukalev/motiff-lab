@@ -57,6 +57,26 @@ final class PolkaAssistantUITests: XCTestCase {
         }
     }
 
+    /// Throwaway, for 1.27's repeat: bars of an answer touched over the notes themselves are framed there.
+    func testBarsOfAnAnswerShowInTheNotes() throws { try barsShown(.light) }
+    func testBarsOfAnAnswerShowInTheNotesDark() throws { try barsShown(.dark) }
+
+    private func barsShown(_ look: ScreensLook) throws {
+        var server = try PretendedServer()
+        try server.answers("whatIsThis")
+        try WorkedPiece.journey("x-answer", look, of: self, server.arguments()) { piece in
+            let walk = piece.walk
+            try open(piece)
+            try ask(server.question("whatIsThis"), piece)
+            try agree(piece) {}
+            try send(piece)
+            let words = try walk.need(walk.said("приложение нашло ход"), "the answer's first part", timeout: 15).frame
+            walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: words.minX + 28, dy: words.minY + 11)).tap()
+            try walk.until("bars 1–8 framed in the notes", timeout: 10) { $0.span("ring") != nil }
+            walk.shot("x-answer-bars", settle: 1.5)
+        }
+    }
+
     private func answered(_ look: ScreensLook) throws {
         var server = try PretendedServer()
         try server.begins("whatIsThis", parts: 1)
