@@ -10,7 +10,7 @@ import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs
 
 const FUR_ELISE = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
 const SMALL = {
-    font: "Leland", scale: 18, pageWidth: 6278, pageHeight: 60000, adjustPageHeight: true, pageMarginLeft: 0, pageMarginRight: 0,
+    font: "Leland", scale: 18, pageWidth: 6278, pageHeight: 60000, adjustPageHeight: true, pageMarginLeft: 32, pageMarginRight: 0,
     pageMarginTop: 160, pageMarginBottom: 40, spacingSystem: 18, breaks: "auto", header: "none", footer: "none", svgViewBox: true, expandNever: true,
 };
 const WIDTH = 1130;

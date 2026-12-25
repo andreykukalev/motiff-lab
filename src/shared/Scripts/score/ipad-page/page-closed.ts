@@ -1,8 +1,8 @@
 // Closed notes on the iPad's score page (v1.18 «Сначала сам», plan items 2 and 4): Swift's ClosedNotes, the one owner of
 // what is closed, sends the engraved notes to hide (`closed`); the page hides them by the rule of ../closed-notes.ts on its
 // pages and on the card in focus, again whenever they are engraved again (a turn of the iPad, «Вид страницы», a new card),
-// and its other parts ask it which notes are closed: the notes sounding stay unmarked (page-sounding.ts) and a fact's
-// rings leave them (page-rings.ts), while the playhead moves on; the whole piece's picture (page-whole-piece.ts) has them
+// and its other parts ask it which notes are closed: the notes sounding stay unmarked (page-sounding.ts) and a shown
+// place's frame does not tell their height (page-rings.ts), while the playhead moves on; the whole piece's picture (page-whole-piece.ts) has them
 // hidden too. What is closed, which hand and what a hint puts back are
 // Swift's, never decided here.
 import type { PageCommands } from "../page-contract.js";
@@ -13,7 +13,7 @@ import { state } from "./page-state.js";
 import { closing, isClosed } from "./page-closed-state.js";
 import { card, cardScore } from "./page-card.js";
 import { putCountAway } from "./page-count.js";
-import { drawRings } from "./page-rings.js";
+import { placeRings } from "./page-rings.js";
 import { placeHeadPick } from "./page-head-marks.js";
 import { placePhrases } from "./page-phrases.js";
 import { standingPages } from "./page-layout.js";
@@ -31,7 +31,7 @@ export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>
     closing.now = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
     const count = closePages();
     closeCard();
-    drawRings();
+    placeRings();
     placePhrases();
     placeHeadPick();
     putCountAway(closing.now !== null);
