@@ -2125,7 +2125,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-lines-13` · «Плотность» was a setting of the device · the pieces of before 1.28 open with what it said, and each keeps it as its
   own from then on; a piece added since is «Ровные», one read from a PDF «Плотные», as its paper is · #1348 · `BarsInLineTests`
 - `E-lines-14` · Two pages side by side chosen, and a panel opens beside the notes · one page shows, as large as each of the two
-  was, and both again when it closes; the half page ahead comes meanwhile · Andrei, 2026-12-25 · #1348 · `PageViewTests`
+  was: the one with the chosen place, else with the cursor, else the first; and both again when it closes, as they stood
+  unless a page was turned; the half page ahead comes meanwhile · Andrei, 2026-12-25; which of the two self-decided · #1348,
+  #1351 · `PageViewTests`, `tests/pages/panel-beside.mjs`
 - `E-lines-15` · The bar at the top of the view stands in the middle of a line, or of a page, on the new lines · its line comes to the
   view's top whole; a page's first line with the page's own top, and a line near a page's end as high as the page's
   lowest screen has it; back on the same lines the view stands exactly as before · a reader app's reflow keeps the
@@ -4036,12 +4038,18 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-28` · The cursor, the place or its edge on the system under that paper · not seen and not taken: a touch there is the
   paper's; as the music comes to that system the notes scroll to it whole, as before. VoiceOver still has its bars, as they are
   in view · self-decided · `tests/pages/cut-line.mjs`
-- `E-paper-15` · The panels put away with a panel open beside the notes · the notes have its room at once, as large
-  as with no panel open; where a page is taller than the room or the pages run on, the system at the top stays at the
-  top, though their scale is another. In a taller room, where the page ends sooner, clean paper is held under it until a
-  page is turned or the room is another again, so the same system is at the top as the panel comes back. The same in Split
-  View and as the panel is closed by its ×; a turn of the iPad keeps the system in view and holds no paper · kit
-  rules, «Открытая панель (BP-02)»; the size: Andrei, 24 December · `tests/pages/panel-beside.mjs`, `testTheOpenPanelComesBack`
+- `E-paper-15` · A panel beside the notes opened, closed by its × or put away with the panels, and the same in Split View · the
+  notes have their room at once, as large as it lets them be, and the line the musician works on stays at its height on the
+  screen: the one with the chosen place, else with the cursor, else the first in view. A page made smaller has clean paper over it for that, one
+  that ends sooner under it, until the room is another again, a page is turned or the notes come on other lines; a page whole
+  in the room keeps all its lines in it and goes no higher than its own place. The panel closed again and nothing moved meanwhile, the notes stand exactly as before it. A turn of the iPad keeps the
+  first system in view and holds no paper · behavior.md, «Боковая панель», #1351; the way back self-decided ·
+  `tests/pages/panel-beside.mjs`, `testTheOpenPanelComesBack`
+- `E-paper-30` · The place or the cursor is out of view as the panel comes or goes · the first line in view is the one that stays:
+  the notes do not go elsewhere by themselves. A place over several lines: its first one in view · self-decided ·
+  `tests/pages/panel-beside.mjs`
+- `E-paper-31` · The notes on their way to another size (220 ms with the panel) touched by a finger · they are at once where they
+  come to; with «Уменьшение движения» there is no way, the size changes at once · self-decided · `tests/pages/panel-beside.mjs`
 - `E-paper-16` · Bars ringed by an answer as the panels go · the rings go with the answer and are back with it, unless
   another panel opened in its place · BP-02 · `testAnAnswersBarsGoAndComeWithIt`, `testBarsOfAnAnswerOverThePdfShowInTheNotes`
 - `E-paper-19` · Something lies on top as a finger touches the paper: a menu, the speed's window, the place's panel, the card

@@ -190,7 +190,7 @@ try {
     const opened = (page) => open(page, base, { page: "score" });
     const looks = [
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
-        { says: "the first system stays the first as a panel beside the notes goes and comes (E-paper-15) · panel-beside.mjs", faults: besideFaults },
+        { says: "the line worked on keeps its height, or the first system stays the first, as a panel beside the notes comes and goes (#1351, E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "the bar the view began at stays at its top on other lines (E-lines-15) · new-lines.mjs", faults: newLineFaults },
         { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },

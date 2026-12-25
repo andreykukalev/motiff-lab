@@ -77,6 +77,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
+- `page-kept-line.ts` (#1351): the line that keeps its height as the notes get another room (`keptLine`: the place's, else the
+  cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
+  `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.
+  `page-motion.ts`: `moveFrom`, the notes seen on their way to the new size as a copy over them, the pages untouched.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system) and `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
   kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
