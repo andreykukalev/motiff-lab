@@ -14,6 +14,11 @@ final class PieceLinesTests: FacadeFixturesCase {
         pages.map { $0.components(separatedBy: "class=\"system\"").dropFirst().map { count("measure", in: $0) } }
     }
 
+    /// Where every sign stands on the pages; Verovio names what it draws anew each time.
+    private func places(_ pages: [String]) -> [[Substring]] {
+        pages.map { page in page.matches(of: #/translate\([^)]*\)/#).map(\.output) }
+    }
+
     private func lines(of piece: Int32) throws -> LinesAnswer {
         try XCTUnwrap(PieceCore(piece: piece).linesHere(), "\(reported)")
     }
@@ -73,6 +78,40 @@ final class PieceLinesTests: FacadeFixturesCase {
         XCTAssertEqual(laid.first, laid.last)
     }
 
+    /// Notes first laid out in another key: the piece keeps the lines of the notes as written, and they stand on them.
+    func testNotesFirstShownInAnotherKeyStandOnTheWrittenNotesLines() async throws {
+        let example = try XCTUnwrap(OpenPiece.example)
+        for evenBars in [true, false] {
+            let number = try XCTUnwrap((facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: "{}"))?["piece"] as? NSNumber)?.int32Value)
+            defer { MusicCore.close(piece: number) }
+            var laid: [[[Int]]] = []
+            for semitones in [3, 0] {
+                let engraved = await MusicCore.run { Engraver.engrave(piece: number, title: "", evenBars: evenBars, semitones: semitones) }
+                laid.append(bars(try engraved.get().pages))
+            }
+            XCTAssertEqual(laid.first?.joined().count, 19, "even bars \(evenBars)")
+            XCTAssertEqual(laid.first, laid.last, "even bars \(evenBars)")
+        }
+    }
+
+    /// A draft only shown over the piece (E-lines-5): laid out, and nothing of its lines is written anywhere.
+    @MainActor
+    func testADraftShownOverThePieceKeepsNoLines() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en").get()
+        defer { MusicCore.close(piece: piece.id) }
+        let added = facadeObject(MusicCore.call(piece: piece.id, "drafts.add", facadeRequest(["bars": ["first": 1, "last": 4], "now": "2026-12-25T10:00:00Z"])))
+        let draft = try XCTUnwrap(added?["draft"] as? String)
+        let edits = PieceEdits.shared.count(of: piece.id)
+        let shown = facadeObject(MusicCore.call(piece: piece.id, "drafts.open", facadeRequest(["draft": draft])))
+        let view = try XCTUnwrap((shown?["piece"] as? NSNumber)?.int32Value)
+        defer { MusicCore.close(piece: view) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: view, title: "", evenBars: false) }
+        XCTAssertFalse(bars(try engraved.get().pages).joined().isEmpty)
+        XCTAssertFalse(try lines(of: view).settled)
+        XCTAssertEqual([PieceEdits.shared.count(of: view), PieceEdits.shared.count(of: piece.id)], [0, edits])
+    }
+
     /// Notes read from a PDF stand on its lines and pages, none of them over the foot of its page.
     func testNotesFromAPdfStandOnItsLinesAndEveryPageHoldsThem() async throws {
         let url = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
@@ -95,6 +134,10 @@ final class PieceLinesTests: FacadeFixturesCase {
         XCTAssertEqual(kept.spacing, .dense)
         XCTAssertEqual(bars(piece.pages).map(\.count), [6, 7, 6], "the paper's three pages")
         XCTAssertEqual(bars(piece.pages).joined().prefix(6).map { $0 }, [6, 6, 5, 5, 5, 5])
+        for evenBars in [true, false] {
+            let engraved = await MusicCore.run { Engraver.engrave(piece: piece.id, title: piece.title, evenBars: evenBars) }
+            XCTAssertEqual(places(try engraved.get().pages), places(piece.pages), "dense as the paper, whatever the iPad's setting says (\(evenBars))")
+        }
         let shape = try XCTUnwrap(ReferenceEngraving.viewBox(piece.pages[0]))
         for page in piece.pages {
             // The view box is half of the page's units (scale 50).

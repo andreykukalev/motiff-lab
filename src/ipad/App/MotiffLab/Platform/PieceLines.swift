@@ -130,23 +130,24 @@ enum PieceLayout {
         guard var lines = core.linesHere() else {
             return Engraver.engrave(piece: piece, title: title, options: Engraver.a4(evenBars: evenBars), semitones: semitones, language: language)
         }
-        func notation() -> Result<Engraver.Notation, EngraveError> {
+        func notation(moved semitones: Int) -> Result<Engraver.Notation, EngraveError> {
             Engraver.notation(piece: piece, title: title, semitones: semitones, language: language)
         }
-        var written = notation()
         let even = lines.spacing.map { $0 == .even } ?? evenBars
-        if !lines.settled, semitones == 0, case .success(let first) = written {
-            // «Обычно» are the lines of even bars, whichever are shown: «Плотные» changes how wide a bar is, never its line.
+        if !lines.settled {
+            // The lines are the written notes', whichever key is shown first; «Обычно» are those of even bars, whichever are
+            // shown: «Плотные» changes how wide a bar is, never its line.
             let evenFirst = even || lines.choice == .usual
-            let laid = pages(of: first, on: PieceSheet(lines, evenBars: evenFirst), language: language)
-            guard case .success(let engraving) = laid else { return laid }
-            let told = starts(in: engraving.pages, from: first.firstBar)
+            let laid = notation(moved: 0).flatMap { written in
+                pages(of: written, on: PieceSheet(lines, evenBars: evenFirst), language: language).map { (starts(in: $0.pages, from: written.firstBar), $0) }
+            }
+            guard case .success(let (told, engraving)) = laid else { return laid.map { $0.1 } }
             let kept = core.setLinesHere(starts: lines.starts.isEmpty ? told.lines : lines.starts, pages: told.pages)
-            if evenFirst == even { return laid }
+            if semitones == 0, evenFirst == even { return .success(engraving) }
             // Notes only shown over the piece keep nothing: Verovio parts them, as wide as they are asked for.
-            if let kept { (lines, written) = (kept, notation()) }
+            if let kept { lines = kept }
         }
-        return written.flatMap { pages(of: $0, on: PieceSheet(lines, evenBars: even), language: language) }
+        return notation(moved: semitones).flatMap { pages(of: $0, on: PieceSheet(lines, evenBars: even), language: language) }
     }
 
     /// The notation laid out on `sheet`, and again on one its pages fit where they run over its foot: twice at most, as

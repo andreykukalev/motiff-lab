@@ -2153,7 +2153,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-lines-4` · «Плотные» is on as a piece is first opened · the lines are those of even bars all the same, so the piece has
   the same lines on every iPad · #1347 · `PieceLinesTests`
 - `E-lines-5` · Other Notes, a draft or another view only shown over the piece · nothing is written; one with no lines of its own is laid
-  out as wide as asked for each time · as they keep nothing else · #1347 · none
+  out as wide as asked for each time · as they keep nothing else · #1347 ·
+  `PieceLinesTests`
+- `E-lines-7` · A piece with no lines yet is first shown in another key · the lines are the written notes', and the notes moved
+  stand on them · else the bars would jump as the key goes back · #1347 · `PieceLinesTests`
 - `E-lines-6` · A piece closed at once after it was first opened, or the app closed by force · its lines are written with its next
   change or as its screen goes; lost, they are laid out again the same · #1347 · `PieceLinesTests`
 
