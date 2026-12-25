@@ -2,7 +2,7 @@ import Foundation
 
 /// The fingering on the score (ADR 0039; canvas B-92, O-01, B-93): the suggestion asked of music-core for the chosen
 /// place, the digits sent to the page's layer, the 1–5 row's choices and «Оставить как свои», worked on the controller's
-/// piece, place, key, marks and Pen. A type of its own that the controller holds (`ScoreController.fingering`), with the
+/// piece, place, key and marks. A type of its own that the controller holds (`ScoreController.fingering`), with the
 /// state it writes (`model`); the musician's own fingers are the marks' (`ScoreController.changeFingers`).
 @MainActor
 final class ScoreFingering {
@@ -17,6 +17,8 @@ final class ScoreFingering {
     /// and the note it stood at last, which the next step goes on from once its digit is chosen.
     private(set) var notes = FingerNotes()
     private var stepped: String?
+    /// The changes of the musician's own digits, one after another.
+    private let changes = FingerChanges()
 
     /// What «Оставить как свои» does on the notes shown (`FingeringModel.Keeping`).
     var keeping: FingeringModel.Keeping {
@@ -62,11 +64,11 @@ final class ScoreFingering {
     }
 
     /// «Оставить как свои» (off while it would change nothing): the digits shown become the musician's own, one change
-    /// of the marks and one step of the Pen's history, made in the Pen's queue; the line with «Отменить» says so.
+    /// of the marks; the line with «Отменить» says so.
     func keep() {
-        guard let score, let change = model.keep(own: ownShown) else { return }
+        guard let change = model.keep(own: ownShown) else { return }
         _ = model.close()
-        score.penModel.setFingers(change) { [weak self] made in
+        changes.set(change, on: score) { [weak self] made in
             guard let self else { return }
             // Nothing changed in the queue's turn (a change before it set the same): the suggested digits still go.
             guard let made else {
@@ -78,17 +80,17 @@ final class ScoreFingering {
         }
     }
 
-    /// «Вернуть» after «Оставить как свои»: the Pen's Undo of that step, while it is still the Pen's last.
+    /// «Вернуть» after «Оставить как свои»: those digits go back to what they were.
     func undoKept() {
         guard let kept = model.closeKept() else { return }
-        score?.penModel.undo(fingers: kept)
+        changes.takeBack(kept, on: score)
     }
 
     /// «Отменить» of the pencil's capsule while its fingers' tool is on (B-93): the last digit set or taken away with
-    /// the tool goes back, the Pen's Undo of that step while it is still the Pen's last.
+    /// the tool goes back.
     func undoDigit() {
         guard let last = model.undoneDigit() else { return }
-        score?.penModel.undo(fingers: last)
+        changes.takeBack(last, on: score)
     }
 
     /// The pencil's fingers' tool turned on or off, or «Закрепить свой палец» of the open suggestion: the page takes a
@@ -136,7 +138,7 @@ final class ScoreFingering {
         case .askAgain:
             if let passage = model.passage { Task { await ask(passage) } }
         case .own(let change):
-            score?.penModel.setFingers(change) { [weak self] made in
+            changes.set(change, on: score) { [weak self] made in
                 guard let self else { return }
                 if let made { self.model.noteDigit(made) }
                 // The musician's own fingers in the passage are its conditions too.
