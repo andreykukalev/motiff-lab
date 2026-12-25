@@ -140,6 +140,7 @@ final class Extra127UITests: XCTestCase {
             try walk.need(walk.element("Игра с листа"), "the sight-reading cover")
             walk.shot("x-pdf-\(name)-8-sight", settle: 1.5)
             try PieceControls(walk: walk).leaveSightReading()
+            walk.shot("x-pdf-\(name)-9-left", settle: 1.5)
         }
     }
 
