@@ -17,12 +17,10 @@ internal static class BarCheck
         {
             VectorBar bar = bars[index];
             int wanted = bar.InForce?.Ticks ?? 1920;
-            if (TornBars.Joined(bars, index, space, wanted))
-            {
-                continue;
-            }
-
-            (int[] ends, string? retimed) = Time(bar, space, wanted, state);
+            // Asked before its other half is put in: that one's notes stand on another line.
+            bool small = bar.HasSmallNotesOfTheirOwn;
+            // A bar joined of two halves is timed: by where its notes stand it could not be timed again.
+            (int[] ends, string? retimed) = TornBars.Joined(bars, index, space, wanted) ? ([wanted], null) : Time(bar, space, wanted, state);
             if (retimed is not null)
             {
                 bar.Doubtful |= retimed.EndsWith('?');
@@ -37,7 +35,7 @@ internal static class BarCheck
                 issues.Add($"bar {index + 1} {issue.TrimStart('~')}");
             }
 
-            if (bar.HasSmallNotesOfTheirOwn)
+            if (small)
             {
                 bar.Doubtful = true;
                 issues.Add($"bar {index + 1} has small notes that may not be grace notes");

@@ -50,7 +50,8 @@ internal static class LinesRequest
     /// lines.set: "choice" with "barsInLine" for "bars", "spacing", and "starts" and "pages", the bars the lines and pages of the
     /// choice begin with as the app shows them; each may be left out, and what is left out stays. The lines are written into the
     /// piece once: sent again they change nothing, and only pages not told yet are taken. The lines of "bars" are music-core's
-    /// and those of "source" the paper's, so "starts" is not needed there.
+    /// and those of "source" the paper's, so "starts" is not needed there. While "now" is not written down, another choice is
+    /// refused (`unavailable`): the app sends the lines the notes stand on first.
     /// </summary>
     public static Project Set(Project project, ImportedPiece piece, Request request)
     {
@@ -60,12 +61,7 @@ internal static class LinesRequest
             layout = Chosen(layout, choice, request.Int("barsInLine"));
         }
 
-        layout = layout with { Spacing = request.Enum<BarSpacing>("spacing") ?? layout.Spacing };
-        if (layout is { BarsInLine: { } bars, Shown: null })
-        {
-            layout = layout.Keeping(ScoreLines.Of(piece.Meter, piece.End, bars));
-        }
-
+        layout = (layout with { Spacing = request.Enum<BarSpacing>("spacing") ?? layout.Spacing }).Counted(piece);
         IReadOnlyList<int> pages = request.Ints("pages");
         IReadOnlyList<int> starts = request.Has("starts") ? request.Ints("starts") : [.. (layout.Shown?.Lines.In(piece.Meter, piece.End) ?? []).Select(static start => start.Bar)];
         if (request.Has("starts") || request.Has("pages"))
@@ -83,8 +79,10 @@ internal static class LinesRequest
             throw FacadeException.BadRequest($"\"barsInLine\" is 1 to {PieceLayout.MaxBarsInLine}, with \"choice\": \"bars\" alone.");
         }
 
+        // Another choice before «Как сейчас» is written down would lose the lines the musician knows for good.
         return (choice == LineChoice.Source && layout.KeptFor(choice) is null) || (choice == LineChoice.Now && !layout.HasNow)
             ? throw FacadeException.Unavailable("These notes have no such lines.")
+            : layout is { Choice: LineChoice.Now, Shown: null } && choice != LineChoice.Now ? throw FacadeException.Unavailable("Send the lines the notes stand on first.")
             : layout.Choosing(choice, bars);
     }
 

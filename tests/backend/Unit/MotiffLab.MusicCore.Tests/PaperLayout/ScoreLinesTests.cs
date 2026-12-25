@@ -37,12 +37,13 @@ public class ScoreLinesTests
         Assert.Null(Marked(Xml(16, [12, 14], [9])));
     }
 
-    /// <summary>Most programs mark a page and not its first line, and a page may be one line, longer than the others.</summary>
+    /// <summary>Most programs mark a page and not its first line, and a page may be one line; one longer than any line told may be lines not marked.</summary>
     [Fact]
     public void A_page_begins_a_line_whether_or_not_it_is_marked()
     {
         Assert.Equal(At(0, 3, 5), Marked(Xml(8, [4], [6]))!.Lines);
-        Assert.Equal(At(0, 3, 7), Marked(Xml(13, [4], [8]))!.Lines);
+        Assert.Equal(At(0, 3, 7), Marked(Xml(11, [4], [8]))!.Lines);
+        Assert.Null(Marked(Xml(12, [4], [8])));
     }
 
     /// <summary>Another program may mark only the breaks set by hand: a line of 17 bars says that some are missing.</summary>

@@ -35,10 +35,10 @@ public sealed record ScoreLines(IReadOnlyList<Tick> Lines, IReadOnlyList<Tick> P
         int[] pages = [.. prints.Pages.Prepend(0).Where(index => index < measures.Count).Distinct()];
         int[] lines = [.. prints.Lines.Concat(pages).Where(index => index < measures.Count).Distinct().Order()];
         int[] bars = [.. lines.Select((first, line) => (line + 1 < lines.Length ? lines[line + 1] : measures.Count) - first)];
-        // A page with no mark on it but its own beginning has one line, or an engine wrote none of its lines: twice the bars of any line told.
+        // A page with no mark on it but its own beginning has one line, or an engine wrote none of its lines: more bars than in any line told.
         bool Told(int line) => prints.Lines.Contains(lines[line]) || (line + 1 < lines.Length && !pages.Contains(lines[line + 1]));
         int longest = bars.Where((_, line) => Told(line)).DefaultIfEmpty(0).Max();
-        bool untold = bars.Where((_, line) => !Told(line)).Any(count => count > 2 * longest);
+        bool untold = bars.Where((_, line) => !Told(line)).Any(count => count > longest);
         return prints.Lines.Count == 0 || untold || (!prints.Lines.Contains(0) && bars.Max() > MaxBarsInLine) ? null
             // Another program's file that marks no page leaves them to be told; the app's own reading of one page has one.
             : new ScoreLines(Ticks(lines), prints.Pages.Count == 0 && !prints.Lines.Contains(0) ? [] : Ticks(pages));

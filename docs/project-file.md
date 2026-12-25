@@ -181,7 +181,7 @@ The lines and pages a Notes stands on ([0047](architecture/adr/0047-kept-lines-a
 ```
 
 - **By tick, never by a bar's number:** a bar's number may change with a later engine, the music does not. A line that begins inside a bar (the bar was counted otherwise when it was written) begins with the next bar: the bar stays whole on the line where it began.
-- **Written once:** the lines of a choice are never written again, only their pages when they were not told yet. The lines of `bars` are counted again when the number changes.
+- **Written once:** the lines of a choice are never written again, only their pages when they were not told yet. The lines of `bars` are counted again when the number changes. When the bars of a recording's notes are written again (`sources.notes.frame`), its lines are taken out and the choice stays.
 - **`now`** exists only for notes an earlier build read from a PDF or a scan: they open on the lines that build showed, which the app writes down on the first opening.
 - **A page put in** ("`scan.insert`") stands on its own lines and moves those after it on; **a part** of a collection takes the lines of its stretch.
 - A choice, a spacing or a kind of source this build does not know makes the file damaged, except in a later version's file, whose `layout` is then kept whole and written back as it came.

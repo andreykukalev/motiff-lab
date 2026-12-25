@@ -9,13 +9,13 @@ internal static class TornBars
 {
     /// <summary>
     /// Puts the next bar into the one at <paramref name="index"/> when the two are one torn bar: every staff lasts alike in each
-    /// half, the halves fill the bar of <paramref name="wanted"/> ticks, and no meter or clef is printed between them.
+    /// half, the halves fill the bar of <paramref name="wanted"/> ticks, and no meter, clef or other key is printed between them.
     /// </summary>
     /// <returns>Whether they were: the bar is then timed, and the next is gone from <paramref name="bars"/>, the one after it begins the line.</returns>
     public static bool Joined(List<VectorBar> bars, int index, double space, int wanted)
     {
         VectorBar bar = bars[index];
-        if (!bar.IsOpen || index + 1 == bars.Count || bars[index + 1] is not { StartsLine: true, Meter: null, Clefs.Count: 0 } rest
+        if (GoesOn(bars, index) is not { } rest
             || !BarCheck.Agree(BarTiming.Place(bar, space), out int first) || !BarCheck.Agree(BarTiming.Place(rest, space), out int second)
             || first == 0 || second == 0 || first + second != wanted)
         {
@@ -32,6 +32,7 @@ internal static class TornBars
             bar.Staves[staff].AddRange(rest.Staves[staff]);
         }
 
+        bar.Doubtful |= rest.Doubtful || rest.HasSmallNotesOfTheirOwn;
         bars.RemoveAt(index + 1);
         if (index + 1 < bars.Count)
         {
@@ -39,5 +40,17 @@ internal static class TornBars
         }
 
         return true;
+    }
+
+    /// <summary>The bar that begins the next line, when a bar with no bar line at its end may go on in it: with the same meter, clefs and key.</summary>
+    private static VectorBar? GoesOn(List<VectorBar> bars, int index)
+    {
+        if (!bars[index].IsOpen || index + 1 == bars.Count || bars[index + 1] is not { StartsLine: true, Meter: null, Clefs.Count: 0 } next)
+        {
+            return null;
+        }
+
+        int told = bars.FindLastIndex(index, static each => each.Fifths is not null);
+        return next.Fifths is null || told < 0 || bars[told].Fifths == next.Fifths ? next : null;
     }
 }

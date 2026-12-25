@@ -129,6 +129,16 @@ public class LayoutFormatTests
         Assert.Equal([(1, true), (3, false), (6, true)], shown.Shown!.Lines.In(otherwise.Meter, otherwise.End));
     }
 
+    /// <summary>A size measured just under a tenth is written as it is read back, so that a file only opened and saved stays the same.</summary>
+    [Fact]
+    public void A_size_is_written_the_same_when_read_and_written_again()
+    {
+        KeptLines source = s_layout.Kept[1] with { Size = NoteSize.Of(7.0999, 190.001) };
+        byte[] written = ProjectFile.Write(Piece(s_layout with { Kept = [source] }));
+
+        Assert.Equal(written, ProjectFile.Write(ProjectFile.Read(written)));
+    }
+
     [Fact]
     public void Lines_written_down_once_are_not_written_again()
     {

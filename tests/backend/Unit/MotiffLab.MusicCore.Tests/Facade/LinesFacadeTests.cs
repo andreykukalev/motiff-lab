@@ -151,6 +151,7 @@ public partial class LinesFacadeTests
     {
         MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
         JsonElement opened = Call(facade, "lines");
+        Assert.Equal("unavailable", Error(facade, "lines.set", """{"choice": "usual"}"""));
         Assert.Equal(("now", "toRead", true, false), (opened.GetProperty("choice").GetString(), opened.GetProperty("source").GetString(), opened.GetProperty("now").GetBoolean(), opened.GetProperty("settled").GetBoolean()));
 
         Call(facade, "lines.set", """{"starts": [1, 2], "pages": [1]}""");

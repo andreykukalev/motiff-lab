@@ -12,5 +12,6 @@ public sealed record NoteSize(decimal Staff, decimal Line)
     public static NoteSize? Of(double staff, double line) =>
         staff is >= 1 and <= 50 && line >= 10 * staff && line <= 2000 ? new NoteSize(Rounded(staff), Rounded(line)) : null;
 
-    private static decimal Rounded(double value) => Math.Round((decimal)value, 2, MidpointRounding.AwayFromZero);
+    /// <summary>To a hundredth, with no zero after it: a size written into the piece and read again is written the same.</summary>
+    private static decimal Rounded(double value) => (decimal)Math.Round(value, 2, MidpointRounding.AwayFromZero);
 }

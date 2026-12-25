@@ -115,7 +115,7 @@ public sealed record PieceLayout
         ArgumentNullException.ThrowIfNull(project);
         if (project.Layout is { } layout)
         {
-            return layout;
+            return layout.Counted(piece);
         }
 
         KeptLines[] source = project.Scan is { } scan ? [.. OfReading(piece, scan.Engine).Kept] : SourceOf(piece, LineSource.MusicXml) is { } own ? [own] : [];
@@ -129,6 +129,10 @@ public sealed record PieceLayout
         BarsInLine = barsInLine,
         Kept = barsInLine != BarsInLine ? [.. Kept.Where(static kept => kept.For != LineChoice.Bars)] : Kept,
     };
+
+    /// <summary>The layout with the lines of its number of bars in a line counted in <paramref name="piece"/>, when they are not written down.</summary>
+    public PieceLayout Counted(ImportedPiece piece) =>
+        this is { BarsInLine: { } bars, Shown: null } ? Keeping(ScoreLines.Of(piece.Meter, piece.End, bars)) : this;
 
     /// <summary>
     /// The layout with <paramref name="lines"/> written down for the choice made. Lines written before stay as they are:
@@ -154,8 +158,14 @@ public sealed record PieceLayout
         return added.Length == 0 ? kept : kept! with { Kept = [.. kept.Kept.Concat(added).OrderBy(static lines => lines.For)] };
     }
 
-    /// <summary>The layout of the notes at <paramref name="span"/> alone, a part of the piece.</summary>
-    internal PieceLayout OfPart(TickSpan span) => Each(kept => kept.Lines.Of(span));
+    /// <summary>
+    /// The layout of a recording's notes when their bars are written again: the same choice, with no lines written down, as those
+    /// stood in the bars before.
+    /// </summary>
+    internal PieceLayout InOtherBars() => this with { Kept = [] };
+
+    /// <summary>The layout of the notes at <paramref name="span"/> alone, a part of the piece; a chosen number of bars in a line is counted again.</summary>
+    internal PieceLayout OfPart(TickSpan span) => Moved(lines => lines.Of(span));
 
     /// <summary>
     /// The layout with a page of <paramref name="length"/> put into the notes at <paramref name="at"/>, which are
@@ -167,15 +177,16 @@ public sealed record PieceLayout
         var page = new TickSpan(at, length);
         Tick[]? told = SourceOf(after, LineSource.Scan)?.Lines.Lines.Where(page.Contains).ToArray();
         Tick[] bars = [.. after.Meter.BarsBefore(page.End).Select(static bar => bar.Span.Onset).Where(page.Contains)];
-        return Each(kept =>
+        return Moved(lines =>
         {
-            int usual = Math.Max(1, after.Meter.BarsBefore(after.End).Count() - bars.Length) / kept.Lines.Lines.Count;
-            return kept.For == LineChoice.Bars ? ScoreLines.Of(after.Meter, after.End, BarsInLine!.Value)
-                : kept.Lines.WithPage(at, length, told ?? bars.Where((_, index) => index % Math.Max(1, usual) == 0), after.End);
+            int usual = Math.Max(1, after.Meter.BarsBefore(after.End).Count() - bars.Length) / lines.Lines.Count;
+            return lines.WithPage(at, length, told ?? bars.Where((_, index) => index % Math.Max(1, usual) == 0), after.End);
         });
     }
 
-    private PieceLayout Each(Func<KeptLines, ScoreLines> lines) => this with { Kept = [.. Kept.Select(kept => kept with { Lines = lines(kept) })] };
+    /// <summary>The layout with its lines moved with the notes; those of a number of bars in a line are left out, to be counted again (<see cref="Of"/>).</summary>
+    private PieceLayout Moved(Func<ScoreLines, ScoreLines> to) =>
+        this with { Kept = [.. Kept.Where(static kept => kept.For != LineChoice.Bars).Select(kept => kept with { Lines = to(kept.Lines) })] };
 
     private static KeptLines? SourceOf(ImportedPiece piece, LineSource from)
     {

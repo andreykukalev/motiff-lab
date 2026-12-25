@@ -87,7 +87,8 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         if (read.Count > 0)
         {
             read[0].StartsLine = true;
-            read[^1].IsOpen = system.IsOpen;
+            // What follows a last bar line may be the signs that warn of the next line's, and no bar.
+            read[^1].IsOpen = system.IsOpen && bounds[^1] == system.Right && read[^1] == bars[^1];
         }
 
         return read;
