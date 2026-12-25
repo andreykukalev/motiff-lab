@@ -147,7 +147,7 @@ struct BarBeats: Equatable, Sendable {
         guard !marks.isEmpty else { return BarBeats() }
         let told = zip(bars, bars.dropFirst().map(\.onset) + [end]).map { bar, end -> Bar in
             let full = bar.beatTicks * bar.beatsPerBar
-            return Bar(number: bar.number, start: bar.onset, end: min(end, bar.onset + full), beat: bar.beatTicks,
+            return Bar(number: bar.number, start: bar.onset, end: end, beat: bar.beatTicks,
                        lead: bar.number == 0 ? max(full - (end - bar.onset), 0) : 0)
         }
         return BarBeats(marks: marks, bars: told)

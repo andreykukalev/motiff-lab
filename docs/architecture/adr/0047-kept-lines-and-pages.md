@@ -58,6 +58,17 @@ Version 27, `minReader` 25: the builds 1.25 to 1.27 open it only for reading and
 earlier version is first written as 27 the iPad keeps a copy of it (`EarlierCopies`, "The copies of earlier files" in
 docs/project-file.md).
 
+### 8. A bar's number is the printed one
+
+Until 1.28 a bar printed longer than its time signature was counted as two or three, so the numbers after it ran ahead of
+the paper's (#1346). It is one bar now (`Time.MeterMap`, `longBars`), and a file of version 27 names bars by the numbers
+of the paper. What a file keeps by tick stays where it is; what an earlier one keeps by a bar's number (bars confirmed and
+marks on a scan, flags of Check, what was taken from a recording, the bars a draft came from) is renumbered as it is read
+(`Projects/File/Legacy/BarsBefore27`), and a stroke kept against a part of a bar is kept against the whole one, at the
+same moment. Numbers inside names and notes the musician wrote are not touched.
+
+A bar split at a repeat sign or an ending in the middle of it is still counted as two, as MusicXML writes it.
+
 ## Consequences
 
 - A new engine of the notes, or a new Verovio, must lay out `tests/contracts/broken-lines.mei` as it is.

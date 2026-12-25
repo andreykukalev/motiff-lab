@@ -86,7 +86,7 @@ internal sealed class VectorEvent
     /// <summary>A whole rest alone in the bar: it lasts the bar, whatever the meter.</summary>
     public bool WholeBar { get; init; }
 
-    /// <summary>The noteheads of a note or chord, lowest first.</summary>
+    /// <summary>The noteheads of a note or chord, lowest first; of a rest, those it was printed as (<see cref="BarCheck"/>).</summary>
     public List<PlacedGlyph> Heads { get; init; } = [];
 
     /// <summary>The pitches of the heads, spelled with the clef, key signature and accidentals in force.</summary>

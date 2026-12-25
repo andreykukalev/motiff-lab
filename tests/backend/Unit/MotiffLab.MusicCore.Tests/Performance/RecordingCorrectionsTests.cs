@@ -36,8 +36,9 @@ public class RecordingCorrectionsTests
 
         Assert.All(comparison.Bars, bar => Assert.True(bar.Aligned));
         Assert.True(comparison.MatchedCount >= scan.Notes.Count - 2);
-        // The rest of the piece, played after the page ends, is not counted as notes the print lacks.
-        Assert.Empty(comparison.Differences);
+        // The rest of the piece, played after the page ends, is not counted as notes the print lacks; bar 28, which the scan
+        // reads too long at its trill, is the only one with more notes than a transcription gets wrong.
+        Assert.Equal([28], comparison.Differences.Select(static bar => bar.Bar));
     }
 
     [Fact]
@@ -45,7 +46,7 @@ public class RecordingCorrectionsTests
     {
         (_, IReadOnlyList<RecordingCorrection> corrections) = Run(Scan(), Heard());
 
-        Assert.Equal([16, 21, 27], corrections.Select(correction => correction.FirstBar));
+        Assert.Equal([16, 20, 25], corrections.Select(correction => correction.FirstBar));
         Assert.All(corrections, correction =>
         {
             Assert.Equal(CheckReason.RecordingBarLength, correction.Reason);

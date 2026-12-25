@@ -217,8 +217,7 @@ public class ReadingMarksTests
         string third = string.Concat(eighths[..8]) + ScanRepairTests.Backup(8) + ScanRepairTests.Note("C", 3, 8, 2);
         byte[] score = ScanRepairTests.Score(2, "4", first, second, third);
 
-        // As read, each bar of twelve eighths runs into the next bar of 4/4: the second measure starts bar 3.
-        MarkedReading marked = ReadingMarks.Apply(score, PieceImporter.Import("a.musicxml", score).Piece!, [new ReadingMark(ReadingMarkKind.Triplets, 1, 3, null, "yes")]);
+        MarkedReading marked = ReadingMarks.Apply(score, PieceImporter.Import("a.musicxml", score).Piece!, [new ReadingMark(ReadingMarkKind.Triplets, 1, 2, null, "yes")]);
         ImportedPiece piece = PieceImporter.Import("a.musicxml", marked.Score).Piece!;
 
         Assert.Equal([MarkOutcome.Applied], marked.Marks.Select(static mark => mark.Outcome));

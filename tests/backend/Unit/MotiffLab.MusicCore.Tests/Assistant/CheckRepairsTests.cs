@@ -62,10 +62,11 @@ public class CheckRepairsTests
         Assert.Equal("Remove the repeated D5 (2.R.3)", first.Title);
         IReadOnlyList<Note> fixedNotes = Accepted(piece.Notes, first.Draft);
         Bar bar = piece.Meter.GetBar(2);
-        Assert.All(fixedNotes.Where(note => note.Span.Onset >= bar.Span.Onset && note.Span.Onset < new Tick(bar.Span.End.Value + 240)), note => Assert.True(note.Span.End <= bar.Span.End));
+        Assert.Equal(1680, bar.Span.Duration);
+        Assert.All(fixedNotes.Where(note => bar.Span.Contains(note.Span.Onset)), note => Assert.True(note.Span.End <= bar.Span.Onset.Offset(bar.Signature.BarTicks)));
         Assert.Equal(6, fixedNotes.Count(note => bar.Span.Contains(note.Span.Onset)));
         Assert.Equal(piece.Notes.Count - 1, fixedNotes.Count);
-        Assert.Equal(TickSpan.FromBounds(bar.Span.Onset, piece.Meter.GetBar(3).Span.End), options.Measure);
+        Assert.Equal(bar.Span, options.Measure);
     }
 
     [Fact]
@@ -83,19 +84,19 @@ public class CheckRepairsTests
     [Fact]
     public void A_note_read_a_step_too_long_before_the_overflow_is_shortened()
     {
-        // Homr's reading of Für Elise: bar 27 runs a 32nd long, its last E5 starting on the bar line.
+        // Homr's reading of Für Elise: bar 25 runs a 32nd long, its last E5 starting on the bar line.
         ImportedPiece piece = PieceImporter.Import("homr.musicxml", File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Import", "Scan", "Fixtures", "homr-fur-elise-page1.musicxml"))).Piece!;
         ScanCheck check = ScanCheck.Of(piece);
         IReadOnlyList<Note> notes = check.Mark(piece.Notes, []);
         var open = new AssistantPiece(piece, notes, CheckFlag.FromScan(check, []), Words.Russian);
 
-        RepairOptions options = CheckRepairs.For(open, open.Check.Single(flag => flag.Bar == 27 && flag.Reason == CheckReason.BarTooLong));
+        RepairOptions options = CheckRepairs.For(open, open.Check.Single(flag => flag.Bar == 25 && flag.Reason == CheckReason.BarTooLong));
 
         RepairCandidate candidate = Assert.Single(options.Candidates);
-        Assert.Equal("barTooLong.before.27.R.2", candidate.Id);
-        Assert.Equal("Укоротить F5 (27.R.2) на 1/32 и сдвинуть следующие ноты раньше", candidate.Title);
-        Bar bar = piece.Meter.GetBar(27);
-        Assert.All(Accepted(notes, candidate.Draft).Where(note => note.Hand?.Value == Hand.Right && note.Span.Onset >= bar.Span.Onset && note.Span.Onset < piece.Meter.GetBar(28).Span.End), note => Assert.True(note.Span.End <= bar.Span.End));
+        Assert.Equal("barTooLong.before.25.R.2", candidate.Id);
+        Assert.Equal("Укоротить F5 (25.R.2) на 1/32 и сдвинуть следующие ноты раньше", candidate.Title);
+        Bar bar = piece.Meter.GetBar(25);
+        Assert.All(Accepted(notes, candidate.Draft).Where(note => note.Hand?.Value == Hand.Right && bar.Span.Contains(note.Span.Onset)), note => Assert.True(note.Span.End <= bar.Span.Onset.Offset(bar.Signature.BarTicks)));
         Assert.Equal(options.Candidates.Select(c => c.Draft.Edits), CheckRepairs.For(open, options.Flag).Candidates.Select(c => c.Draft.Edits));
     }
 

@@ -109,6 +109,20 @@ final class BarCaptionsTests: XCTestCase {
         return BarBeats.read(marks, bars: bars, end: end)
     }
 
+    /// A bar printed longer than its meter is one bar, whole, whose beats go on past the meter's (#1346).
+    func testABarLongerThanItsMeterIsOneBar() {
+        let bars = [(1, 0.0), (2, 2880.0)].map { number, onset in
+            PlaybackAnswer.Bar(number: number, onset: onset, beatTicks: 480, beatsPerBar: 4, firstBeat: 1, origin: onset, countTicks: 480)
+        }
+        let marks = (0..<10).map { index in
+            PlaybackAnswer.Beat(at: Double(index) * 480, downbeat: index == 0 || index == 6, bar: index < 6 ? 1 : 2, beat: index < 6 ? index + 1 : index - 5)
+        }
+        let beats = BarBeats.read(marks, bars: bars, end: 4800)
+        XCTAssertEqual(beats.span(bars: 1...1), 0..<2880)
+        XCTAssertEqual(beats.address(of: 0..<2880)?.text, "1.")
+        XCTAssertEqual(beats.address(of: 1920..<2880)?.text, "1.5–1.6")
+    }
+
     /// An address that names bars the piece has not is cut to what it has.
     func testAnAddressPastThePieceIsCutToIt() {
         let beats = Self.beats(meter: [3, 8], pickup: 240, end: 16800)

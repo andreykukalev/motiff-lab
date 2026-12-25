@@ -13,7 +13,7 @@ internal sealed record RepairCandidate(string Id, string Title, AssistantDraft D
 /// <param name="NoneReason">Why there is no safe candidate, in the player's language; null when there are candidates.</param>
 internal sealed record RepairOptions(CheckFlag Flag, IReadOnlyList<RepairCandidate> Candidates, string? NoneReason)
 {
-    /// <summary>The bars a repair reads and changes: the flagged bar, with the short bar the importer split off after it when the scan read it too long; empty for a bar outside the piece.</summary>
+    /// <summary>The flagged bar, whole, which a repair reads and changes; empty for a bar outside the piece.</summary>
     public TickSpan Measure { get; init; }
 }
 
@@ -47,7 +47,7 @@ internal static partial class CheckRepairs
         (IReadOnlyList<RepairCandidate> candidates, string? none) = flag.Reason switch
         {
             CheckReason.BarTooLong => TooLong(context),
-            CheckReason.RecordingBarLength => context.Measure.Duration > context.Bar.Signature.BarTicks || context.Overrun ? TooLong(context) : ([], ShortReason(w)),
+            CheckReason.RecordingBarLength => context.Bar.Span.End > context.End || context.Overrun ? TooLong(context) : ([], ShortReason(w)),
             CheckReason.BarTooShort => ([], ShortReason(w)),
             CheckReason.StavesDiffer => StavesDiffer(context),
             CheckReason.OutOfPianoRange => OutOfRange(context),
@@ -84,7 +84,7 @@ internal static partial class CheckRepairs
             _ => throw new ArgumentOutOfRangeException(nameof(flag), flag.Reason, "Unknown Check reason."),
         };
         RepairOptions options = candidates.Count > 0 ? new RepairOptions(flag, [.. candidates.Take(MostCandidates)], null) : None(flag, none!);
-        return options with { Measure = context.Measure };
+        return options with { Measure = context.Bar.Span };
     }
 
     private static RepairOptions None(CheckFlag flag, string reason) => new(flag, [], reason);
@@ -103,7 +103,7 @@ internal static partial class CheckRepairs
             return null;
         }
 
-        Variation variation = VariationFacts.Build(Tool, context.Measure, before, result, new HashSet<KeepProperty>(), rules.Flags, null, context.Piece.Meter, context.Piece.Words);
+        Variation variation = VariationFacts.Build(Tool, context.Bar.Span, before, result, new HashSet<KeepProperty>(), rules.Flags, null, context.Piece.Meter, context.Piece.Words);
         var draft = new AssistantDraft(Tool, before, variation) { Title = title };
         return draft.IsEmpty ? null : new RepairCandidate($"{ToolSchema.Camel(context.Flag.Reason.ToString())}.{id}", title, draft);
     }
@@ -115,8 +115,8 @@ internal static partial class CheckRepairs
 }
 
 /// <summary>
-/// The flagged bar as a repair reads it: the bar of the meter, the measure (the bar and, when the scan read it too long,
-/// the short bar the importer split off after it), its notes by line (hand, or track without hands) and the address book.
+/// The flagged bar as a repair reads it: the bar as it was read, however long, where it would end in its signature, its
+/// notes by line (hand, or track without hands) and the address book.
 /// </summary>
 internal sealed class RepairContext
 {
@@ -125,11 +125,8 @@ internal sealed class RepairContext
         Piece = piece;
         Flag = flag;
         Bar = piece.Meter.GetBar(flag.Bar);
-        // A measure read too long is split by the importer into this bar and a short one after it (MusicXML AlignBarsToMeasures).
-        Bar next = flag.Bar < piece.LastBar ? piece.Meter.GetBar(flag.Bar + 1) : Bar;
-        bool split = flag.Bar < piece.LastBar && !next.IsComplete && !next.IsPickup;
-        Measure = split ? TickSpan.FromBounds(Bar.Span.Onset, next.Span.End) : Bar.Span;
-        Notes = [.. piece.Notes.Where(note => Measure.Contains(note.Span.Onset)).OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)];
+        End = Bar.Span.Onset.Offset(Math.Min(Bar.Span.Duration, Bar.Signature.BarTicks));
+        Notes = [.. piece.Notes.Where(note => Bar.Span.Contains(note.Span.Onset)).OrderBy(static note => note.Span.Onset).ThenBy(static note => note.Pitch.MidiNumber).ThenBy(static note => note.Id, StringComparer.Ordinal)];
         Lines = [.. Notes.GroupBy(static note => (note.Hand?.Value, note.Hand is null ? note.Track : 0)).Select(static line => line.ToArray())];
     }
 
@@ -139,16 +136,17 @@ internal sealed class RepairContext
 
     public Bar Bar { get; }
 
-    public TickSpan Measure { get; }
+    /// <summary>Where the bar ends in its signature: before its own end when the scan read it too long.</summary>
+    public Tick End { get; }
 
-    /// <summary>The measure's notes in time order, then by pitch.</summary>
+    /// <summary>The bar's notes in time order, then by pitch.</summary>
     public IReadOnlyList<Note> Notes { get; }
 
     /// <summary>The notes of each hand (or track), each line in time order.</summary>
     public IReadOnlyList<Note[]> Lines { get; }
 
-    /// <summary>Whether a line's notes reach past the bar's end.</summary>
-    public bool Overrun => Lines.Any(line => line.Max(static note => note.Span.End) > Bar.Span.End);
+    /// <summary>Whether a line's notes reach past the end of a bar of the signature.</summary>
+    public bool Overrun => Lines.Any(line => line.Max(static note => note.Span.End) > End);
 
     public string Address(Note note) => Piece.Addresses.TextOf(note.Id) ?? note.Pitch.ToString();
 }

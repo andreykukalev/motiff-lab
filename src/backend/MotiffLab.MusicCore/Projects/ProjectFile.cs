@@ -6,6 +6,7 @@ using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects.File;
+using MotiffLab.MusicCore.Projects.File.Legacy;
 
 using static MotiffLab.MusicCore.Projects.File.JsonRead;
 using static MotiffLab.MusicCore.Projects.File.Legacy.EarlierFile;
@@ -249,6 +250,8 @@ public static class ProjectFile
             var unknowns = new Unknowns(version >= LayersVersion);
             Project project = version >= LayersVersion ? ReadLayers(root, version, unknowns) : ReadEarlier(root, version, unknowns);
             project = unknowns.KeptIn(project).WithProvenanceKept().Described(Math.Min(version, Version));
+            // Version 27 (0047) names a bar as it is printed; an earlier one counted a bar longer than its signature as several.
+            project = version < 27 ? BarsBefore27.Migrated(project) : project;
             return version > Version ? project with { Newer = new NewerFile(version, minReader!.Value) } : project;
         }
     }

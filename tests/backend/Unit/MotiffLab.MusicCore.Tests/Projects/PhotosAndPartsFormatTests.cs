@@ -104,7 +104,7 @@ public class PhotosAndPartsFormatTests
     public void Without_the_new_fields_the_file_is_the_same_piece()
     {
         Project project = Waltz();
-        JsonObject file = JsonNode.Parse(LegacyFile.Bytes(ProjectFile.Write(project), 15))!.AsObject();
+        JsonObject file = JsonNode.Parse(GoldenFiles.Kept(Earlier))!.AsObject();
         _ = file.Remove("partOf");
         _ = file["scan"]!.AsObject().Remove("pages");
         _ = file["marks"]!["ink"]![0]!.AsObject().Remove("margin");

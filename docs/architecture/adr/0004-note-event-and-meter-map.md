@@ -33,6 +33,7 @@ Decision record 0002 made absolute canonical ticks the stored truth and left bar
 ## Consequences
 
 - Bars are numbered consecutively. MusicXML measures that are excluded from numbering (`implicit="yes"`, for example split bars at repeats) and irregular bars that MusicXML states directly will need an extension when the MusicXML importer lands.
+- **Amended 2026-12-25 (0047 section 8, #1346):** a bar printed longer than its time signature is one bar with one number and is reported as incomplete; the bar after it starts where it ends, in the signature in force (`MeterMap`'s `longBars`). A bar split at a repeat is still two.
 - MusicXML files without velocities need a default velocity from the importer; it should say so in the import report.
 - Grace notes, ties, tuplet flags, rests and pedal are not on the note yet; they arrive with the importers that produce them.
 - The JSON examples in 01 and 05 describe the persisted shape loosely; this record is the reference for the in-memory model.
