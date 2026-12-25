@@ -122,14 +122,16 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertEqual(fromCursor, 5760..<10560, "with no place, counted from where the music stands")
     }
 
-    func testARevertedGestureLeavesNoStep() throws {
+    func testThePalmsStepsAreGoneFromTheHistoryWithTheToast() {
         let model = opened(9_105)
         model.record(from: nil, to: one, gesture: nil)
+        let before = model.steps
+        XCTAssertFalse(model.takeBack(to: before), "nothing chosen since")
         model.record(from: one, to: nil, gesture: "g2")
-        let step = try XCTUnwrap(model.revert("g2"))
-        XCTAssertEqual(step.before, SelectionSpan(one))
+        XCTAssertTrue(model.takeBack(to: before))
         XCTAssertNil(model.toast)
-        XCTAssertNil(model.revert("g2"))
+        XCTAssertEqual(model.steps.done, before.done)
+        XCTAssertEqual(opened(9_105).steps.done, before.done, "beside the screen too")
     }
 
     /// «Вся фраза» (the phrases spec, decision 5): only for a selection inside one phrase that is not that phrase exactly.

@@ -80,6 +80,8 @@ body[data-screen]:not([data-turning="pages"]) #pages {
    black too. */
 .page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
 #ink, #ahead .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+/* A mark under the eraser, until it lifts (canvas ST-16). */
+#ink .fading { opacity: var(--polka-measure-stylus-eraser-fades); }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */

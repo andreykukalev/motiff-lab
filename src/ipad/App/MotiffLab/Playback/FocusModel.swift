@@ -12,15 +12,13 @@ protocol FocusScore: AnyObject {
     var pieceId: Int32? { get }
     /// Whether the pages are drawn, so the card can open on them.
     var shown: Bool { get }
-    /// Whether the bar's Pen is on: Expand does not open then (`ExpandRules.opens`).
-    var penOn: Bool { get }
     /// The other version shown on the score (`VersionShelf.shown`); nil for none.
     var versionShown: VersionEntry? { get }
     /// The id of the version shown on the score (`VersionShelf.shownId`); nil for none.
     var versionShownId: String? { get }
     /// The bars the version shown has otherwise and that are still to look at (`VersionShelf.differing`).
     var versionDiffering: [Int] { get }
-    /// The page under the veil held still, or let go: it neither scrolls nor takes the Pencil while still.
+    /// The page under the veil held still, or let go: it does not scroll while still.
     func holdPage(still: Bool)
     /// A passage selected through music-core, as a tap selects it.
     func selectPassage(from start: Double, to end: Double) async
@@ -182,7 +180,7 @@ final class FocusModel: ObservableObject {
     /// Lifts the selection into focus (Expand, #521 19): the page dims, the card shows the selection's bars on their own, and
     /// the page neither scrolls nor takes the Pencil until the way back, which `entry` names (#521 17).
     func enter(from entry: ExpandEntry = .notes) {
-        guard let score, score.shown, ExpandRules.opens(selected: selection.selection != nil, penOn: score.penOn), !focused else { return }
+        guard let score, score.shown, selection.selection != nil, !focused else { return }
         self.entry = entry
         focused = true
         score.holdPage(still: true)

@@ -30,8 +30,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Selection`.
   and says `selection.tooLong` / `selection.noNotes` (`softlyRefused`). `ScoreController.select(request:...)` (music-core
   `select`); `selectSpan`.
 - `InputRules.page` tells the page who selects, and the stylus mode (`stylus`: the stylus in Select selects on the black
-  playhead's line, E-shelf-5); the Pencil's «switch to previous»: `StylusRules.selectTurn`,
-  `toolBeforeSelect`. Kept on the device: `SelectionSpanKept` (`ViewStates`, optional fields).
+  playhead's line, E-shelf-5). Kept on the device: `SelectionSpanKept` (`ViewStates`, optional fields).
 - music-core's `select` with `"picked": true` (the iPad only) takes one note or more; a pick a motif of single notes
   cannot hold (1, or over 32) is saved as no selection is (`Motif.Holds`), so no project file changes shape.
 
@@ -43,8 +42,9 @@ answer scrolls); a menu with no handle drags whole.
 
 `SelectionModel`: `record` makes a step of the history (a clear or a replace shows the toast) and says its kind in
 `changed` (17.12: nil for a selection that is no step of the player's, the resume point, Undo, Redo; set before the
-selection, so the play range's readers read it with it: the notes' one cursor, `PolkaPieceSession`), `undo`, `redo` and
-`revert` give the step whose selection the caller selects again, with the toast put away. `select` (music-core's
+selection, so the play range's readers read it with it: the notes' one cursor, `PolkaPieceSession`), `undo` and
+`redo` give the step whose selection the caller selects again, with the toast put away; `takeBack` is the history as it was
+before the palm's touch (`PalmTouches`). `select` (music-core's
 refusal back, nil once selected) and `loadPhrases` ask music-core and keep its answer. `ScoreController` (the composition root) calls them, then runs what follows (the
 page, the play range, Expand), and clears the selection (`answered(nil)`) after leaving Expand. The views that show the selection or the phrases observe
 the model themselves (S7b, S7c). The model's

@@ -98,7 +98,7 @@ extension ScoreController {
                 await scorePage.send(.showTick, ["tick": tick, "instant": true])
             }
             if Landing.notesShowOnRender(piece.landing) { land() }
-            await scorePage.send(.pen, penModel.penOn)
+            stylus.look()
             applyInput()
             await sendModeNow()
             await sendPlayheadsNow()

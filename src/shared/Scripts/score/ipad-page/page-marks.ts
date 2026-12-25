@@ -88,12 +88,11 @@ export function placeNotes(): void {
         return;
     }
     placeTaken(geometry);
-    state.painted = highlightsShown.map((highlight) => ({ start: highlight.start, end: highlight.end, runs: highlightRuns(geometry, highlight.start, highlight.end) }));
-    highlightsShown.forEach((highlight, index) => {
-        for (const run of state.painted[index].runs) {
+    for (const highlight of highlightsShown) {
+        for (const run of highlightRuns(geometry, highlight.start, highlight.end)) {
             highlightBand(run, `hl ink-${highlight.ink}`).dataset.highlight = highlight.id;
         }
-    });
+    }
     const flags: MarkFlag[] = [];
     placeMarkers(geometry, flags);
     placePerformance(geometry, flags);

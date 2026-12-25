@@ -72,12 +72,6 @@ struct SelectionHistory<Selection: Equatable> {
     mutating func dropLast(undone: Bool) {
         if undone { _ = self.undone.popLast() } else { _ = done.popLast() }
     }
-
-    /// The gesture named was cancelled: its step goes, as if it never was; the owner selects its `before` again.
-    mutating func revert(_ gesture: String) -> Step? {
-        guard let last = done.last, last.gesture == gesture else { return nil }
-        return done.popLast()
-    }
 }
 
 /// The selection's history of the piece open now, kept beside the screen, which PDF | Notes makes anew (#511 11): the

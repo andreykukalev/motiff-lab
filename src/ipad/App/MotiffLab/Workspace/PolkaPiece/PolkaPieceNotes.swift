@@ -86,6 +86,7 @@ struct PolkaPieceNotes: View {
             .background(PolkaColor.page)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
+            .overlay { if spoken { PolkaStylusMargin(session: session) } }
             .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 spokenBars.follow(Self.speaks)
@@ -315,6 +316,5 @@ struct PolkaPieceWebView: UIViewRepresentable {
         // while SwiftUI updates the view.
         let score = self.score, piece = self.piece
         DispatchQueue.main.async { [weak score] in score?.show(piece) }
-        score.watchStylus(in: view.window)
     }
 }

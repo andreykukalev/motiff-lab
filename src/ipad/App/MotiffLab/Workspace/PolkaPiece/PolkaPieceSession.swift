@@ -3,7 +3,7 @@ import os
 import SwiftUI
 
 /// One open piece on the screen of the kit «Полка» (version 2.0, stage 1): its score (one `ScoreController` with its one
-/// web view for as long as the piece is open, the kit's gesture table, `InputRules.Gestures.kit`) and its player, wired as
+/// web view for as long as the piece is open, the kit's gesture table, `InputRules`) and its player, wired as
 /// the playback model asks (a tap on the notes sets where the sound starts, the place is what plays, the sound's position
 /// is drawn where the player is). The screen (PolkaPieceScreen) only draws what this holds and hands the musician's
 /// actions in; its life (resume, saving) is in PolkaPieceLife.swift. Music-core and the engraving run off the main thread
@@ -58,7 +58,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     var wired: Bool { !following.isEmpty }
     /// The cursor «Вернуть» puts back after a new place, and the last tap on the notes it may go back before
     /// (PolkaCursorReturn).
-    private var cursorReturn = PolkaCursorReturn()
+    var cursorReturn = PolkaCursorReturn()
     private var turning: OSSignpostIntervalState?
 
     /// `consent`: the app's one consent to the assistant; its own where no library is behind the screen.
@@ -67,7 +67,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         self.piece = piece
         let text = UIText.current
         self.text = text
-        let score = ScoreController(mode: .select, gestures: .kit)
+        let score = ScoreController(mode: .select)
         self.score = score
         let player = Player()
         self.player = player
@@ -92,12 +92,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
     func wire() {
+        PieceFileKeeper.shared.keep(piece, with: score.penModel)
         PieceFileKeeper.shared.keep(piece, with: offers.asLeft.point)
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
-        score.playheadGestured = { [weak self] gesture in
-            self?.player.handle(gesture)
-            self?.syncPlayheads()
-        }
+        score.playheadGestured = { [weak self] gesture in self.map { PolkaPalm($0).leads(gesture) } }
+        score.stylus.palm.cursorStands = { [weak self] place in self.map { PolkaPalm($0).cursorStands(before: place) } ?? { _ in } }
         score.leaving = { [weak self] in self?.leaving }
         score.playPressed = { [weak self] in self?.play() }
         player.$tick.sink { [weak self] tick in self?.playerMoved(tick) }.store(in: &following)
@@ -146,12 +145,15 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// A tap on the notes: the sound's position goes to the beat tapped (kit rules, «Зоны касания и жесты»); no sound.
     /// Kept as the first tap of a double tap it may be (`PolkaCursorReturn.tapped`). While the trace of the work shows,
-    /// the tap also opens the card of the stretch tapped (PolkaWorkTrace).
+    /// the tap also opens the card of the stretch tapped (PolkaWorkTrace). The palm's beside the stylus does nothing (StylusHand).
     private func placeTapped(_ beat: Range<Double>) {
+        guard !score.stylus.hand.rests else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         tools.trace.touched(at: beat.lowerBound)
-        cursorReturn.tapped(from: player.tick, beat: beat, at: .now)
+        let stood = player.tick
+        cursorReturn.tapped(from: stood, beat: beat, at: .now)
         player.apply(.place(beat.lowerBound))
+        score.stylus.hand.did { [weak self] in self?.player.apply(.place(stood)) }
     }
 
     /// Play or pause: the place, or the piece from the sound's position when nothing is chosen (`playsFrom`).
@@ -228,12 +230,15 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         let change = cursorReturn.takeReturning().map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
         let before = player.tick
         let after = player.apply(.select(sounding(range?.range), change))
+        cursorReturn.placed(from: before, to: after.tick)
         syncPlayheads()
         if change == .new, let place = score.selectionModel.selection, kind == .replace || after.tick != before {
             tellNewPlace(place, cursor: cursorReturn.before(place.onset..<place.end, standing: before, now: .now))
         }
         if change == .edge, !addingBar, let place = score.selectionModel.selection, notice?.made != place.onset..<place.end,
-           let moved = placeWords.moved(score.selectionModel.steps.done.last, to: place, beats: player.barBeats) { show(moved) }
+           let moved = placeWords.moved(score.selectionModel.steps.done.last, to: place, beats: player.barBeats) {
+            show(moved)
+        }
         if change != .kept { cursorReturn.forgetTap() }
         labels.menuFollows(pagesMoved: false)
         if returns { offers.asLeft.returned() }
@@ -283,20 +288,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// The place's start or end a bar earlier or later (`by`), never past its other edge, which stays where it is: the
     /// buttons for the handles.
     func moveEdge(start: Bool, by: Int) {
-        guard let place = score.selectionModel.selection, let edges = Self.moved(place, start: start, by: by, beats: player.barBeats) else { return }
+        guard let place = score.selectionModel.selection, let edges = PolkaPlaceEdge.moved(place, start: start, by: by, beats: player.barBeats) else { return }
         Task { await score.select(edges.lowerBound, edges.upperBound) }
-    }
-
-    /// The `place` with its start at the start of the bar `by` from the one it starts in, or its end at the end of the one
-    /// `by` from the one it ends in (E-edge-4); in the piece's first (last) bar, out to that bar's own start (end), as
-    /// «+1 после места» goes. nil where the edge has nowhere to go.
-    nonisolated static func moved(_ place: ScoreSelection, start: Bool, by: Int, beats: BarBeats) -> Range<Double>? {
-        let own = start ? place.firstBar : place.lastBar
-        let outermost = start ? by < 0 && own == beats.bars.first?.number : by > 0 && own == beats.bars.last?.number
-        let bar = outermost ? own : own + by
-        guard start ? bar <= place.lastBar : bar >= place.firstBar, let whole = beats.span(bars: bar...bar) else { return nil }
-        let moved = start ? whole.lowerBound..<place.end : place.onset..<whole.upperBound
-        return moved == place.onset..<place.end ? nil : moved
     }
 
     /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
