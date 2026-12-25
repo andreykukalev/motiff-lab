@@ -11,7 +11,7 @@ const SCREENS = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '.
 /** Classes with a part or a step of their own, never journeys of the walk. */
 const NOT_JOURNEYS = ['SpeedUITests', 'SwitchUITests'];
 /** How many parts each kind is cut into, for about a quarter of an hour each: the pictures walk every appearance. */
-const CUT = { walk: 4, pictures: 8 };
+const CUT = { walk: 6, pictures: 8 };
 
 /** The walk's test classes and the number of journeys in each, read from their Swift files. */
 export function journeys(folder = SCREENS) {
