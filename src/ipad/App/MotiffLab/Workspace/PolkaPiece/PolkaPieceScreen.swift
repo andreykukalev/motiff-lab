@@ -206,7 +206,7 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             panels(layout)
         } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, phrases: openPhrases) {
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place && landscape != false, labelling: labelPicker != nil, phrases: openPhrases) {
                 panel = nil
                 beside.showWhole(in: session)
             }

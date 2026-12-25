@@ -39,11 +39,13 @@ struct PolkaPieceLine: View {
     let under: Under
     /// The place's popover stands over the middle of the shelf: what stands on the line ends before it.
     let besidePopover: Bool
+    /// «Метка приёма» is open: what is told of the labels stands in it (PolkaPieceLabelPicker).
+    let labelling: Bool
     /// What «Открыть ноты» does (PolkaPieceTells).
     let openNotes: () -> Void
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, under: Under, besidePopover: Bool = false, openNotes: @escaping () -> Void = {}) {
+    init(session: PolkaPieceSession, under: Under, besidePopover: Bool = false, labelling: Bool = false, openNotes: @escaping () -> Void = {}) {
         self.session = session
         told = session.told
         strip = session.strip
@@ -51,6 +53,7 @@ struct PolkaPieceLine: View {
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
         self.under = under
         self.besidePopover = besidePopover
+        self.labelling = labelling
         self.openNotes = openNotes
     }
 
@@ -58,8 +61,10 @@ struct PolkaPieceLine: View {
 
     var body: some View {
         if !away {
-            if told.notice != nil {
-                PolkaOnLine(besidePopover: besidePopover) { PolkaPieceTells(session: session, openNotes: openNotes) }
+            if let notice = told.notice {
+                if !(labelling && notice.ofLabels) {
+                    PolkaOnLine(besidePopover: besidePopover) { PolkaPieceTells(session: session, openNotes: openNotes) }
+                }
             } else if under == .pdf || !strip.isOpen {
                 if let lasting = Self.lasting(under, zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown) {
                     PolkaOnLine(besidePopover: besidePopover) { notice(lasting) }

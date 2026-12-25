@@ -25,6 +25,10 @@ final class PolkaLabelsUITests: XCTestCase {
             try piece.next(WorkedPiece.themeAgain)
             try openPicker(piece)
             try walk.press(walk.button(Self.label), "the label used last")
+            // Taken off by its chip, it is brought back from the same window.
+            try walk.press(walk.button(Self.label), "the label taken off by its chip")
+            try walk.press(walk.button("Вернуть"), "«Вернуть» in the labels' window")
+            try walk.see("the label back on the place") { walk.button(Self.label).isSelected }
             walk.shot("labels-3-second-place")
             walk.outside()
             try walk.see("the label on the place") { (walk.element(id: "ml-label").value as? String) == Self.label }
