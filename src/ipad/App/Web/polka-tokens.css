@@ -449,6 +449,8 @@
   --polka-measure-stylus-eraser-fades: 0.28;
   --polka-measure-stylus-eraser-ring: 22px;
   --polka-measure-stylus-back-goes: 300ms;
+  --polka-measure-list-width: 318px;
+  --polka-measure-list-button-width: 210px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

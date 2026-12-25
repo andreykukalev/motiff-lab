@@ -169,7 +169,7 @@ struct PolkaGalleryChoices: View {
                         PolkaOption(value: "pages", title: "Страницами"), PolkaOption(value: "scroll", title: "Лентой"),
                     ], selection: $turning)
                     .fixedSize()
-                    PolkaTempo(value: "100 %", caption: nil, name: "Размер нот", slower: polkaGalleryAction("На знак меньше"),
+                    PolkaTempo(value: "100 %", caption: nil, name: "Размер страницы", slower: polkaGalleryAction("На знак меньше"),
                                faster: polkaGalleryAction("На знак больше"))
                 }
             }

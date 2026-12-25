@@ -13,6 +13,8 @@ final class KeyViewModel: ObservableObject {
     /// notation's "key" for the key shown, as last read (`read`); nil before, where not offered, and for a piece music-core
     /// writes no notation for.
     @Published private(set) var answer: NotationKeyAnswer.Answer?
+    /// The notes' pages in the keys shown.
+    let pages = MovedPages()
     /// The piece's project id, by which the choice is kept; nil where the key is not offered.
     private var project: String?
     private let defaults: UserDefaults

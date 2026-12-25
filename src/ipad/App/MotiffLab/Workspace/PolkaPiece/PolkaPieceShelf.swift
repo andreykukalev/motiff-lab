@@ -129,20 +129,6 @@ struct PolkaPieceShelf: View {
     nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
         on && placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } != nil
     }
-
-    /// How high the shelf stands on a screen `width` wide at the default text size, one row or two, by the kit's sizes of its
-    /// groups: for the page of the larger notes (`PolkaPieceScreen.pageRoom`), which is known before any shelf is drawn.
-    nonisolated static func height(width: CGFloat) -> CGFloat {
-        func group(_ width: CGFloat) -> CGSize { CGSize(width: width, height: PolkaSize.reach) }
-        let hands = CGFloat(PolkaPieceHands.order.count) * PolkaSize.shelfHand
-        let sizes = PolkaShelfLayout.Sizes(
-            left: group(2 * PolkaSize.reach + 2 * PolkaMeasure.shelfGap + hands), slot: group(PolkaSize.reach),
-            middle: { _ in group(2 * PolkaSize.shelfStep + 2 * PolkaSpace.xs + PolkaSize.shelfPlace) },
-            right: { _ in group(PolkaSize.reach + 2 * PolkaSize.shelfTempoStep + PolkaSize.shelfTempo) },
-            edge: group(2 * PolkaMeasure.shelfEdgeWidth)
-        )
-        return PolkaShelfLayout.plan(width: width, sizes: sizes).size.height
-    }
 }
 
 /// The metronome on the notes' shelf (Andrei's design of 23.12; canvas PS-01): a touch turns it on and off at once,

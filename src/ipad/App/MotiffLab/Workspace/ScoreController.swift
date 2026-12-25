@@ -90,8 +90,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
 
     /// The pages under the reading line, for the bar: "p. 2 of 4", or "pp. 1–2 of 4" with two to a row.
     @Published private(set) var pages = PagesInView()
-    /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
-    let largerNotes = LargerNotesModel()
+    /// «Тактов в строке» and «Такты» of the piece.
+    let lines = PieceLinesModel()
     /// Piano fingering on the score: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
     let fingering = ScoreFingering()
     /// «Помощь в чтении» on the score: the reference notes' names and the signs explained (ScoreReading.swift).
@@ -108,7 +108,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         var first = 0
         var last = 0
         var count = 0
-        /// Of which layout: 0 for the A4 pages, else the one for the screen (`LargerNotesModel.layout`).
+        /// Of which render (`RenderQueue.drawn`): the lines may stand elsewhere on as many pages.
         var layout = 0
     }
 
@@ -191,7 +191,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
-        let sourcing = SourcesModel(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
+        let sourcing = SourcesModel()
         selectionModel = selecting
         focusModel = FocusModel(selection: selecting)
         sourcesModel = sourcing
@@ -279,13 +279,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             // The pages wait out of sight for the place they land on (#533 6), so the top of the first one never shows first.
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
-            largerNotes.open()
+            lines.open()
+            keyModel.pages.forget()
             fingering.model.open()
             reading.model.open()
             keyModel.open(piece.shownOnly ? nil : piece.own?.id)
             Task { await readKey() }
             rendered = false
-            sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
+            sourcesModel.open(appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()
         }
         // Every update of the web view came here until the first render had shown the pages, and each started another
@@ -355,7 +356,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     private func handleMarks(_ event: PageEvent) {
         switch event {
         case let .pages(first, last, count):
-            pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
+            pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .bookmark, .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
             markEvent(event)
@@ -465,16 +466,15 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         renders.notesEngraved()
         let id = piece.id
         let title = piece.title
-        let even = DeviceSettings.shared.isOn("score.evenBars")
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title) }
         switch engraved {
         case .success(let engraving):
             var shown = piece.engraved(engraving)
             // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
             shown.title = self.piece?.title ?? shown.title
             self.piece = shown
-            sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
-            largerNotes.forgetLayouts()
+            sourcesModel.keepEngraved(SourcesModel.Engraved(appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
+            keyModel.pages.forget()
             await render()
             await focusModel.engraveCard()
         case .failure:

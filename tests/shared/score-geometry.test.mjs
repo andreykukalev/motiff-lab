@@ -315,26 +315,22 @@ test("the playhead of Für Elise stays in its bar, spans the system's staves and
     assert.equal(geometry.playhead(-1, onsetOf), undefined);
 });
 
-/**
- * «Ноты крупнее» at step 7, 170 %, on an 11-inch iPad in landscape (the spec score-reading section 4.3): the A4 options with
- * the page of the room's shape, as Engraver.larger(percent: 170, on: 1162 × 646, two A4 pages as high) gives them (LargerNotesTests.swift keeps the
- * two equal): the page 2970 × 100 / 170 units high and as wide as the room's shape makes it.
- */
-const LARGER_170 = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
+/** A layout on other lines than the A4 pages': a wide page 2970 × 100 / 170 units high, its notes 1.7 times as large in the same room. */
+const OTHER_LINES = { ...A4_LAYOUT, pageWidth: 3142, pageHeight: 1747 };
 
-/** Für Elise on the A4 pages and at 170 % for the room, each shown as the page shows it: an A4 page whole by its height, a page for the screen filling the room. */
+/** Für Elise on the A4 pages and on other lines, each in the same room: an A4 page whole by its height, the wide page filling it. */
 async function bothLayouts() {
     const a4 = await engrave({ ...A4_LAYOUT });
-    const larger = await engrave(LARGER_170);
+    const larger = await engrave(OTHER_LINES);
     const room = { width: 1162, height: 646 };
     const onA4 = new ScoreGeometry(a4.pages, stacked(a4.pages, (room.height * 1050) / 1485), (id) => a4.timeline.measureOnset(id), 99_999);
     const onScreen = new ScoreGeometry(larger.pages, stacked(larger.pages, room.width), (id) => larger.timeline.measureOnset(id), 99_999);
     return { a4, larger, room, onA4, onScreen };
 }
 
-test("a pencil mark written on the A4 pages lands on its bar at its size in the layout for the screen, its shape not stretched (the lead's decision 1)", async () => {
+test("a pencil mark written on the A4 pages lands on its bar at its size on other lines, its shape not stretched", async () => {
     const { a4, larger, room, onA4, onScreen } = await bothLayouts();
-    // The same bars, on pages of the room's shape with fewer systems, one such page to a view where two A4 pages were.
+    // The same bars, on wide pages with fewer systems.
     assert.deepEqual(onScreen.bars.map((bar) => bar.tick), onA4.bars.map((bar) => bar.tick));
     assert.ok(larger.pages[0].systems.length < a4.pages[0].systems.length, `${larger.pages[0].systems.length} systems, ${a4.pages[0].systems.length} on A4`);
     assert.ok(larger.pages.length * 2 > a4.pages.length, `${larger.pages.length} views for the screen, ${a4.pages.length / 2} of two A4 pages`);
@@ -357,12 +353,12 @@ test("a pencil mark written on the A4 pages lands on its bar at its size in the 
         ];
         const mark = anchorMark(a4Frames, written, style);
         assert.equal(mark.bar, frame.tick);
-        // Step 0: the A4 pages again, the mark where it was written (kept to a thousandth of the bar and of a space).
+        // The A4 pages again, the mark where it was written (kept to a thousandth of the bar and of a space).
         const again = placeMark(mark, framesByTick(a4Frames));
         again.points.forEach((point, index) => {
             assert.ok(Math.abs(point.x - written[index].x) < 0.1 && Math.abs(point.y - written[index].y) < 0.1, `bar ${frame.tick}: point ${index}`);
         });
-        // Step 7: on its bar, a third of the way across and a space above the top line, at the staves' new size.
+        // On the other lines: on its bar, a third of the way across and a space above the top line, at the staves' new size.
         const bar = screenFrames.get(frame.tick);
         const placed = placeMark(mark, screenFrames);
         const [first, ...rest] = placed.points;
@@ -388,9 +384,8 @@ function longPiece() {
     return FUR_ELISE.replace("</part>", `${more.join("")}</part>`);
 }
 
-test("a long piece at the largest step for the portrait room keeps every bar once, in order, on pages of the room's shape", async () => {
+test("a long piece on a small sheet keeps every bar once, in order, on pages of the sheet's shape", async () => {
     const notes = longPiece();
-    // Engraver.larger(percent: 200, on: 802 × 882, sheet: 802): an 11-inch iPad in portrait, the A4 page across its width.
     const larger = await engrave({ ...A4_LAYOUT, pageWidth: 1050, pageHeight: 1155 }, notes);
     const a4 = await engrave({ ...A4_LAYOUT }, notes);
     const ticks = (engraved) => new ScoreGeometry(engraved.pages, stacked(engraved.pages, 802), (id) => engraved.timeline.measureOnset(id)).bars.map((bar) => bar.tick);
@@ -398,11 +393,11 @@ test("a long piece at the largest step for the portrait room keeps every bar onc
     assert.equal(laid.length, 385);
     assert.deepEqual(laid, ticks(a4));
     assert.ok(laid.every((tick, index) => index === 0 || tick > laid[index - 1]), "in order");
-    assert.ok(larger.pages.every((page) => Math.abs(page.width / page.height - 802 / 882) < 0.01), "every page of the room's shape");
+    assert.ok(larger.pages.every((page) => Math.abs(page.width / page.height - 802 / 882) < 0.01), "every page of the sheet's shape");
     assert.ok(larger.pages.length > 3 * a4.pages.length, `${larger.pages.length} pages, ${a4.pages.length} on A4`);
 });
 
-test("the selection's band, a note's ring and the playhead follow their bars on the layout for the screen, at the notes' new size", async () => {
+test("the selection's band, a note's ring and the playhead follow their bars on other lines, at the notes' new size", async () => {
     const { larger, onA4, onScreen } = await bothLayouts();
     assert.equal(onScreen.notes.length, onA4.notes.length);
     // A ring round the first note grows with it.
@@ -410,7 +405,7 @@ test("the selection's band, a note's ring and the playhead follow their bars on 
     const ringOnScreen = onScreen.ring(onScreen.notes[0].id);
     const grown = (ringOnScreen.diameter - RING_GROWTH) / (ringOnA4.diameter - RING_GROWTH);
     assert.ok(Math.abs(grown - 1.7) < 0.1, `the ring ${grown} times as large`);
-    // Bars 10 to 14 selected: the band covers those bars on the screen's pages and no other.
+    // Bars 10 to 14 selected: the band covers those bars on the other pages and no other.
     const [first, last] = [onScreen.bars[10], onScreen.bars[14]];
     const bars = onScreen.barsIn(first.tick, last.end);
     assert.equal(bars.length, 5);

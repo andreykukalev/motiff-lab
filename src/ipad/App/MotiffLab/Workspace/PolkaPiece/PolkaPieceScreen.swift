@@ -75,6 +75,8 @@ struct PolkaPieceScreen: View {
     /// What «Метка приёма» of the chosen place, the shelf's popover, hangs from; nil while it is closed.
     @State private var labelPicker: PolkaLabelPickerSource?
     @State private var landscape: Bool?
+    /// A panel stands beside the notes.
+    @State private var besidePanel = false
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.colorScheme) private var colorScheme
 
@@ -185,7 +187,7 @@ struct PolkaPieceScreen: View {
                                      settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
                 }
             }
-        } content: { layout, _ in
+        } content: { layout, panelBeside in
             PolkaLanesUnder(rhythm: session.tools.rhythm, panels: session.tools.panels, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
@@ -206,6 +208,12 @@ struct PolkaPieceScreen: View {
                 // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
                     session.score.stylus.notesAway = on
+                }
+                // «Две рядом» shows one page while a panel takes the other's room.
+                .onChange(of: panelBeside, initial: true) { _, now in
+                    guard now != besidePanel else { return }
+                    besidePanel = now
+                    showPageView()
                 }
         } panel: { layout in
             panels(layout)
@@ -362,19 +370,11 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// «Вид страницы» for the screen's shape; sight-reading turns the pages one at a time, whatever was chosen, as its cover
+    /// «Вид страницы» for the screen's shape and the room a panel leaves; sight-reading turns the pages one at a time, whatever was chosen, as its cover
     /// turns them by a tap or a swipe.
     private func showPageView() {
-        var shown = pageViews.settings.shown(landscape: landscape ?? true)
+        var shown = pageViews.settings.shown(landscape: landscape ?? true, beside: besidePanel)
         if atSight { shown.turning = .pages }
         session.score.showPageView(shown)
     }
-}
-
-extension PolkaPieceScreen {
-    /// What the piece screen takes of the screen around the notes' page, for «Ноты крупнее» (`ScreenPage.room`): the top
-    /// row, the thin strip and the shelf as high as the screen's width makes it, the page's
-    /// margin (score.css, `space.lg`) and the status bar's height where it is hidden. The app hands it over as it starts.
-    static let pageRoom = ScreenPage.Room(strips: { PolkaSize.topbar + PolkaSize.stripRest + PolkaPieceShelf.height(width: $0) },
-                                          margin: PolkaSpace.lg, statusBar: PolkaSpace.xxl)
 }

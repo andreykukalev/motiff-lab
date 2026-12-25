@@ -3,8 +3,8 @@ import SwiftUI
 import UIKit
 
 /// The piece screen's reading (canvas B-27, B-66, B-102 to B-104; brief 4.2): how the pages go (PageViewModel, the one
-/// owner of «Вид страницы»), the bars even or dense (the device's setting `score.evenBars`, the notes engraved again at the
-/// place in view), the notes' size («Ноты крупнее», `LargerNotesModel`), the way back from a fragment zoomed by a pinch,
+/// owner of «Вид страницы»), how many bars a line has and how even they are (`PieceLinesModel`, the notes engraved again
+/// at the place in view), the way back from a fragment zoomed by a pinch,
 /// the way back to the playing, and sight-reading (concert mode of ADR 0036, only the pages and the musician's marks).
 extension PolkaPieceSession {
     /// Half a page turned followed. Once, from `wire`.
@@ -57,15 +57,20 @@ extension PolkaPieceSession {
         score.returnToPlayhead()
     }
 
-    /// «Такты: ровные или плотные»: the device's setting, then the notes engraved again with it at the place in view.
-    func chooseEvenBars(_ even: Bool) {
-        let settings = DeviceSettings.shared
-        let value = even ? "on" : "off"
-        guard settings["score.evenBars"] != value else { return }
-        settings.set("score.evenBars", value)
-        settings.$values.first { $0["score.evenBars"] == value }.sink { [weak self] _ in
-            Task { await self?.engraveKeepingPlace() }
-        }.store(in: &following)
+    /// «Тактов в строке»: the notes laid out on other lines, the old ones seen until then, the bar at the top still there.
+    func choose(_ lines: LinesChoice) {
+        Task {
+            guard await score.lines.choose(lines, on: piece.id) else { return }
+            await engraveKeepingPlace()
+        }
+    }
+
+    /// «Такты: ровные или плотные», on the same lines.
+    func choose(_ spacing: LinesAnswer.Spacing) {
+        Task {
+            guard await score.lines.choose(spacing, on: piece.id) else { return }
+            await engraveKeepingPlace()
+        }
     }
 
     /// The title the piece's details wrote («Сведения о пьесе» from «Ещё»): the notes are engraved again under it, at
@@ -76,9 +81,9 @@ extension PolkaPieceSession {
     }
 
     private func engraveKeepingPlace() async {
-        let at = await score.tickInView()
+        let seen = await score.viewPlace()
         await score.engraveScore()
-        if let at { await score.reveal(at) }
+        if let seen { await score.showPlace(seen.place, zoom: seen.zoom, left: seen.left) }
     }
 
     /// «Игра с листа» (B-27): the sound stops, the chosen size comes back, and only the pages show until its exit slider

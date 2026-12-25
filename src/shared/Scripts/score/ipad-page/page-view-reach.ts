@@ -21,8 +21,7 @@ export function viewTaller(view: readonly HTMLElement[]): boolean {
 /**
  * How far down `view` of the row `all` reaches, in the document's pixels, with the room held under it. The row is as high
  * as its longest page, and one with a place not read (page-unread.ts) is longer than the others: a view of shorter pages
- * ends sooner by the difference, one whole in the room at the room's foot, so a turn has nothing to scroll through first
- * (E-score-15).
+ * ends sooner by the difference, one whole in the room at the room's foot, so a turn has nothing to scroll through first.
  */
 export function reachOf(view: readonly HTMLElement[], all: readonly HTMLElement[]): number {
     if (!viewTaller(view)) {

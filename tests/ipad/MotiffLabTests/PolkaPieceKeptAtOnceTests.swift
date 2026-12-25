@@ -124,7 +124,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
             ("note.add", #"{\#(place), "text": "Легче большим", \#(now)}"#),
             ("bookmark.add", #"{\#(place), "title": "Тема", \#(now)}"#),
             ("tempo.set", #"{"perMinute": 90}"#),
-            ("largerNotes.set", #"{"step": 1}"#),
+            ("lines.set", #"{"choice": "bars", "barsInLine": 4}"#),
             ("path.step", #"{\#(place), "door": "listen", \#(now)}"#),
             ("settings.override", #"{"id": "layers.ink", "value": "off"}"#),
             ("project.metadata", #"{"title": "К Элизе"}"#),
@@ -137,7 +137,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
             XCTAssertNotEqual(try Data(contentsOf: file), before, "\(call) is in the file")
         }
         await PieceFileKeeper.shared.settled(id)
-        let reading = ["phrases", "labels", "marks", "bookmarks", "tempo", "largerNotes", "path", "settings"]
+        let reading = ["phrases", "labels", "marks", "bookmarks", "tempo", "lines", "path", "settings"]
         let (there, here) = (try await killed(file, reading), await Self.answers(id, reading))
         for (name, answers) in zip(reading, zip(there, here)) { XCTAssertEqual(answers.0, answers.1, "\(name) as the open piece has it") }
     }

@@ -121,37 +121,6 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-score-14` · The Contents' page and the resume point in «По страницам» · they show the view that holds the page or the
   bar (`showPage`, `reveal`), else they would scroll a row that does not move that way; the rest of «going to a place»
   is e-5 · v1.7 e-3
-- `E-score-15` · «Ноты крупнее» in Split View, Stage Manager and after a turn of the iPad · the notes are laid out on a page
-  of the room the screen has in the scene's orientation, between the strips at the heights they have on it (the shelf's
-  two rows on a narrow one) and inside the screen's safe area, less the page's margins (`ScreenPage`), never the window's or the web view's: Split View on a
-  landscape iPad keeps the landscape page and a Stage Manager window the full screen's, both shown smaller, and the
-  shelf lifted over a keyboard's bar changes nothing; the screen's safe area is the first measure from a window as tall
-  as the screen, kept for each screen and orientation, so a status bar hidden later (concert mode) changes nothing, and
-  a launch straight into a Stage Manager window or Slide Over uses the window's own until such a window is seen; at a
-  larger Dynamic Type the strips grow and the notes are never laid out again: a page whole in the height shows a little
-  smaller, one across the room keeps its size, turns at once while it is whole in the room, its margins aside, and else is
-  scrolled within itself; a turn lays out the
-  other orientation's page, each made once and kept for the piece (the lead's decision 2) · as the size kept for each
-  shape (E-score-11) and a reader app's page,
-  which keeps its pages in a narrower window · v1.7 e-6; `LargerNotesTests`, node test `page-reach`
-- `E-score-16` · Undo and saving after a step of «Ноты крупнее» · Undo never takes a step back, and a step leaves the undo
-  history as it was; the step is written to the project file at once, as the piece's tempo is · as the rest of «Вид
-  страницы» (a choice of how the piece shows) and the per-piece tempo · v1.7 e-6; core `LargerNotesFacadeTests`
-- `E-score-17` · The place after the notes are laid out again (a step, a turn of the iPad) · the view lands on the page that
-  holds the first bar of the page that was in view, once, as the new layout shows; a render of the same layout again
-  (the second of two coalesced, a new appearance) lands nowhere, and where the piece opened (PDF | Notes) is used only
-  on its first render (`LargerNotesModel.takeLanding`) · a reader app's reflow keeps the reading place (Apple Books) ·
-  v1.7 e-6; `LargerNotesTests`
-- `E-score-18` · Steps of «Ноты крупнее» pressed quickly or held · each press counts, from the step last asked, and only the
-  last step is laid out and shown: a layout being made is waited for, then the newest one wanted is made; one that
-  cannot be made shows the A4 pages and says why once, not again on every render until the notes change · coalesced
-  renders, as the score's other renders (`scheduleRender`); the app's steppers step on while held (`PageStepper`) ·
-  v1.7 e-6; `LargerNotesTests`
-- `E-score-19` · The size in «Вид страницы» over pages laid out for the screen · dimmed with a hint, since each page is the
-  room's shape and shows whole; the page is told one page whole in both turnings, at «По ширине» one across the width
-  (E-score-30, E-score-31), and with the A4 pages again the
-  chosen size comes back; both read the one fact of the layout shown (`LargerNotesModel.shown`) · Apple HIG, disabled
-  controls; as «Вернуть размер» (E-score-12) · v1.7 e-6; `LargerNotesTests`
 - `E-score-20` · «Back» while the next page's top half shows, and forward or back again · back shows the page whole again
   (the half goes, nothing turns), back from a page whole shows the page before whole, never its half; forward from the
   half shows the next page whole · the spec's two steps forward (§4.1) undone one at a time, as Undo goes back one step ·
@@ -208,16 +177,6 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   rest, so it rests on the page it was led to; before, its timer could read the row where the finger found it, and the
   page turned to went back · VIEW-12 (page scenario `score-page-drag` step 15 failed now and then on CI) ·
   `page-rest.test.mjs`
-- `E-score-30` · What the per cent of «Размер нот» is of · of the notes as the view chosen shows them at 100 %, so each step
-  is larger than the one before: the A4 page across the room upright and at «По ширине», else whole in its height; another
-  view of the pages at a step lays the notes out anew where its A4 page stands at another size, landing by E-score-17.
-  Where the A4 page goes across the room the larger page does too, so a panel open under the notes makes neither smaller,
-  and what the lower room does not hold is scrolled to within the page. In a window narrower than the screen the count
-  stays the screen's (E-score-15) · upright 110 % showed smaller notes than 100 % (#1332), the per cent being of an A4
-  page whole in the height · `LargerNotesTests`, node test `page-shape`, the walk's `PolkaNotesSizeUITests`
-- `E-score-31` · «По ширине» in landscape at a larger size of the notes · the page keeps A4's shape, higher than the room and
-  scrolled within itself as at 100 %: on a page as low as the room a system of two staves would be cut at 200 %, on a mini
-  from 150 % · as «По ширине» at 100 % · `LargerNotesTests`
 - `E-pdf-2` · What hung under the PDF's floating bar (the library's recognition line, the Pen's palette, the recording
   heard), the Pencil's palette and the Sources panel, now the PDF has the strips · the first three hang under the top
   strip over the pages; the Pencil's palette stays within the pages between the strips; the Sources panel takes the lower
@@ -637,12 +596,8 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   iPad's own scrolling, through the cover, which follows the pages wherever else they move (laid out again, a turn of
   the iPad); a tap, a pinch, two fingers and a long press outside the corner do nothing · spec §5 · v1.7 e-7;
   `ConcertModeTests`
-- `E-concert-5` · The status bar hidden, the strips gone, and «Ноты крупнее» · the pages show in the whole window, the
-  A4 pages a little larger, the pages laid out for the screen at «Пюпитр»'s room, scaled to fit, never laid out again;
-  a safe area measured with the status bar hidden is never kept, and an
-  orientation not measured yet (the iPad turned in concert mode) takes the other orientation's (an iPad's is the same
-  both ways), else the window's with the status bar's height (`s-6`), so «Пюпитр» coming back lays nothing out again ·
-  the lead's decision 29, E-score-15 · v1.7 e-7; `ConcertModeTests`
+- `E-concert-5` · The status bar hidden, the strips gone · the pages show in the whole window, on the same lines, never laid
+  out again · the piece keeps its lines (E-lines-7) · v1.7 e-7, 1.28; `ConcertModeTests`
 - `E-concert-6` · The recording view, Split View and Stage Manager, VoiceOver and Switch Control, Guided Access, the
   screen dimming · the recording view has no «Вид страницы» and shows its strips; in a window the corner is the
   window's top right and the status bar is as iPadOS keeps it; VoiceOver and
@@ -680,11 +635,11 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   «Руки» is not where the notes carry one hand; a bass chosen at «Мелодия и бас» plays the melody at another level and
   comes back with that level · the pill's hands (#328) · v1.9 и-1; `GuitarViewTests`
 - `E-guitar-6` · The guitar version cannot be worked out or laid out · the piano's notes show and sound, the problem line
-  says so once (not again on every render until the notes change), the choice stays · «Ноты крупнее»'s failures
-  (E-score-18) · v1.9 и-1; `GuitarViewTests` (`hasFailed`, asked before the layout in `guitarPages`)
+  says so once (not again on every render until the notes change), the choice stays · as the notes in
+  another key (E-key-8) · v1.9 и-1; `GuitarViewTests` (`hasFailed`, asked before the layout in `guitarPages`)
 - `E-guitar-7` · The instrument changed, or the level, capo, notation or fingering · laid out again landing on the page in
   view; whatever plays or loops carries on with the new notes and sound, the selection and the loop kept (the bars are
-  the same) · «Ноты крупнее» (E-score-17), the hands (#328) · v1.9 и-1
+  the same) · a choice of lines (E-lines-11), the hands (#328) · v1.9 и-1
 - `E-guitar-8` · «Инструмент» on a view shown over the piece (other Notes, a draft, a version) · not offered: the choice is
   the piece's own, kept by its project id · as «Ноты крупнее» on notes shown over the piece · v1.9 и-1
 - `E-guitar-9` · A tap on a tablature's group (not on a fret number) · nothing, as a tap beside a note; a tap on a number
@@ -788,8 +743,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   ways are dimmed and «Оставить» off until it answers; an answer to an older call (the hand changed, a finger fixed
   meanwhile) is left · one step at a time (E-insights-3) · v1.10; `FingeringTests` (`answered`, older call)
 - `E-fingering-4` · A digit edited while the piece plays · the digit is set (or fixed in the suggestion) and the notes are
-  engraved again; playback carries on, the notes themselves never change · notes corrected while playing (E-score-17's
-  landing) · v1.10
+  engraved again; playback carries on, the notes themselves never change · notes corrected while playing · v1.10
 - `E-fingering-5` · The selection changed with the card open · the card closes and the plum digits go (the suggestion
   belongs to the passage it was asked for); the same span selected again keeps it · a note or a bookmark being made
   (`selectionChanged`) · v1.10 (`fingeringFollows`)
@@ -816,15 +770,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-fingering-13` · «Скрыть все пометки» · the player's digits are hidden too, «Аппликатура» dimmed with its own switch
   as it was; «Показать все» brings them back only if that switch was on · a «hide all» that leaves a layer showing,
   the lead's 2026-12-04 · v1.10; `MarksModelTests`
-- `E-fingering-14` · Another way switched to that fingers the passage alike, or a way shown again · no engraving: the
-  same fingers are not engraved again, and a way shown before is taken from `LargerNotesModel`'s layouts kept by their
-  options, semitones and fingers (`made`, 4 kept); only the layout shown is engraved (A4, for the screen, another key);
-  one that failed with the digits is kept failed by them, the plain layout still tried · the lead's 2026-12-04 · v1.10
-  (`showFingers`); `FingeringTests`, `LargerNotesTests`
-- `E-fingering-15` · The notes change while a suggestion is being engraved, or the card closes meanwhile · the suggestion
-  is not drawn over the notes as they were (`notesEngravings`, counted as `engraveScore` begins), and a layout made for
-  them is not kept (`LargerNotesModel` forgets it); the notes' own render shows the suggestion as it is then · the second
-  review, 2026-12-04 · v1.10; `FingeringTests`, `LargerNotesTests`
+- `E-fingering-14` · Another way switched to, or a suggestion shown, while the notes are laid out again · nothing waits and
+  nothing is engraved for it: the fingers are the page's layer over the notes, drawn by the notes' own answer · as the
+  other layers · v1.10, 2.0; `FingeringTests`
 - `E-fingering-16` · A tap on a guitar version's finger (v1.10 «Пальцы», on the staff or the tablature) · no pad: the
   fingers are the app's, shown only; the tap is a tap on the music (the bar, the playhead) as on paper beside it · the
   spec's guitar item 10 (a switch to show them, no editing) · v1.10 guitar-fingers-ipad; `page-fingering` (node)
@@ -840,7 +788,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-fingering-20` · «Пальцы» switched while the guitar version plays, or with a card or a guitar fact chosen · the
   version is laid out again and lands on the page in view; what sounds does not change, so playback and Цикл carry on;
   a card at a mark and a fact the new version no longer states (`guitar.positions`) go, as for any other version ·
-  E-score-17, E-guitar-21, E-guitar-25 · v1.10 guitar-fingers-ipad; `GuitarViewTests`, `GuitarInsightsTests`
+  E-guitar-21, E-guitar-25 · v1.10 guitar-fingers-ipad; `GuitarViewTests`, `GuitarInsightsTests`
 
 ## Another key
 
@@ -867,7 +815,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   нот»; the note editor on a moved view refused with «Ноты правятся в оригинальной тональности…», as an edit would write the
   moved pitch into the written notes · padEdits.offNotice · v1.10; `KeyViewTests`
 - `E-key-8` · the moved pages cannot be laid out · the written notes show and the problem line says why, once (kept failed
-  until the notes change), as «Ноты крупнее» · E-score-18 · v1.10
+  until the notes change) · one word is enough · v1.10
 - `E-key-9` · «Сохранить в этой тональности» (and «Сохранить для гитары», the lead's decision 1) tapped twice, or while another
   Sources step runs · one draft (`stepping`); the draft opens with «Создан черновик «…»» and «Отменить» takes the draft
   away and closes its view (its creating step is not undone inside it, the 1.10 plan) · E-drafts-4 · v1.10; `KeyViewTests`
@@ -2159,6 +2107,31 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   stand on them · else the bars would jump as the key goes back · #1347 · `PieceLinesTests`
 - `E-lines-6` · A piece closed at once after it was first opened, or the app closed by force · its lines are written with its next
   change or as its screen goes; lost, they are laid out again the same · #1347 · `PieceLinesTests`
+- `E-lines-8` · A number of bars in a line at which some line's notes would run together · pale in the list, saying «ноты
+  слипнутся», and not taken; «Ровные» is as even as the page lets the notes be, a step at a time, so no notes touch in
+  either · the longest bars decide, whichever line they stand in · #1348 · `BarsInLineTests`
+- `E-lines-9` · Few bars in a line, in a piece of short bars · the notes are at most twice as large as in 1.27: larger, a page
+  would hold a line or two · as «Размер нот» ended at 200 % · #1348 · `BarsInLineTests`
+- `E-lines-10` · The number chosen while the numbers are still being measured, or two choices one after another · none is offered
+  before it is known whether it fits, but the one that stands; the last choice is the one laid out, and the notes before
+  stay in view until then · as the score's other renders · #1348 · `BarsInLineTests`
+- `E-lines-11` · Undo after a choice of lines · it never takes a choice back; the choice is written into the piece's file at once ·
+  as the piece's own tempo · #1348 · core `LinesFacadeTests`
+- `E-lines-12` · A piece had «Размер нот» above 100 % · at its first opening it takes the number of bars in a line nearest to what it
+  showed, of two as near the smaller; one read from a PDF stays on its lines at the size they had («Как сейчас»), and
+  that size is gone only when «Как сейчас» is no choice of the piece · Andrei, 2026-12-25 · #1348 · `BarsInLineTests`,
+  core `LargerNotesFacadeTests`
+- `E-lines-13` · «Плотность» was a setting of the device · the pieces of before 1.28 open with what it said, and each keeps it as its
+  own from then on; a piece added since is «Ровные», one read from a PDF «Плотные», as its paper is · #1348 · `BarsInLineTests`
+- `E-lines-14` · Two pages side by side chosen, and a panel opens beside the notes · one page shows, as large as each of the two
+  was, and both again when it closes; the half page ahead comes meanwhile · Andrei, 2026-12-25 · #1348 · `PageViewTests`
+- `E-lines-15` · The bar at the top of the view stands in the middle of a line, or of a page, on the new lines · its line comes to the
+  view's top whole; a page's first line with the page's own top, and a line near a page's end as high as the page's
+  lowest screen has it; back on the same lines the view stands exactly as before · a reader app's reflow keeps the
+  reading place · #1348 · `tests/pages/new-lines.mjs`
+- `E-list-1` · A list opened in a popover (canvas NE-31) with little room under its button · it moves up over the button, and
+  scrolls where the whole screen is lower than it; a touch outside or VoiceOver's escape closes the list alone, and
+  VoiceOver reads nothing under it meanwhile · as the system's menus · #1348 · `PolkaLinesChoiceTests`
 
 ## The recording's loop of 2.0 «Полка» (stage 2, lane sound)
 

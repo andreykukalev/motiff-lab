@@ -34,23 +34,31 @@ internal static class LinesRequest
         JsonWrite.Numbers(json, "starts", starts.Select(static start => (long)start.Bar));
         JsonWrite.Numbers(json, "pages", layout.Shown is { Lines.Pages.Count: > 0 } ? starts.Where(static start => start.Page).Select(static start => (long)start.Bar) : []);
         json.WriteBoolean("settled", project.Layout?.Shown is { Lines.Pages.Count: > 0 });
-        json.WriteString("source", source is not null ? "ready" : layout.Unread ? "unread" : project.Scan is not null ? "toRead" : null);
+        json.WriteString("source", SourceState(project, layout));
         json.WriteString("from", from is { } paper ? JsonWrite.Name(paper) : null);
         json.WriteBoolean("now", layout.HasNow);
-        if (source?.Size is { } size)
-        {
-            json.WriteStartObject("size");
-            json.WriteNumber("staff", size.Staff);
-            json.WriteNumber("line", size.Line);
-            json.WriteEndObject();
-        }
-        else
-        {
-            json.WriteNull("size");
-        }
-
+        WriteSize(json, source?.Size);
         WriteUsual(json, layout.KeptFor(LineChoice.Usual)?.Lines.In(piece.Meter, piece.End));
         Answer.OptionalNumber(json, "former", project.LargerNotes > 0 ? LargerNotes.Percent(project.LargerNotes) : null);
+    }
+
+    /// <summary>"source": whether the notes' own lines are known; null for notes that have none.</summary>
+    private static string? SourceState(Project project, PieceLayout layout) =>
+        layout.KeptFor(LineChoice.Source) is not null ? "ready" : layout.Unread ? "unread" : project.Scan is not null ? "toRead" : null;
+
+    /// <summary>"size": how large the printed notes are, or null.</summary>
+    private static void WriteSize(Utf8JsonWriter json, NoteSize? size)
+    {
+        if (size is null)
+        {
+            json.WriteNull("size");
+            return;
+        }
+
+        json.WriteStartObject("size");
+        json.WriteNumber("staff", size.Staff);
+        json.WriteNumber("line", size.Line);
+        json.WriteEndObject();
     }
 
     /// <summary>"usual": how many bars the lines of «Обычно» have; the last line, often a short one, says nothing of the others.</summary>

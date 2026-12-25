@@ -57,17 +57,17 @@ final class NotesPictureTests: XCTestCase {
         XCTAssertNil(NotesPicture.take(for: try piece(.kept)))
     }
 
-    /// This iPad's settings changed on the PDF (its Settings: even bars, the layers, the hand…) change what the page shows:
+    /// This iPad's settings changed on the PDF (its Settings: the notes' names, the layers, the hand…) change what the page shows:
     /// no picture of the notes before.
     func testNoPictureOnceThisIPadsSettingsChanged() async throws {
         await DeviceSettings.shared.update([:])
-        let before = DeviceSettings.shared["score.evenBars"]
+        let before = DeviceSettings.shared["score.noteNames"]
         let back = try piece(.kept)
         keep()
-        await DeviceSettings.shared.update(["set": ["id": "score.evenBars", "value": before == "on" ? "off" : "on"]])
+        await DeviceSettings.shared.update(["set": ["id": "score.noteNames", "value": before == "on" ? "off" : "on"]])
         NotesPicture.expect(file)
         let taken = NotesPicture.take(for: back)
-        await DeviceSettings.shared.update(["set": ["id": "score.evenBars", "value": before]])
+        await DeviceSettings.shared.update(["set": ["id": "score.noteNames", "value": before]])
         XCTAssertNil(taken)
     }
 
