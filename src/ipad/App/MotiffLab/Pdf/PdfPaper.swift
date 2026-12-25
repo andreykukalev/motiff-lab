@@ -1,5 +1,6 @@
 import PDFKit
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// A touch of a PDF's page as of clean paper (kit rules, «Скрыть панели»; canvas PS-14, PS-15): the app does not know where
 /// the notes are on it, so the whole page is paper; and of the clean paper where a panel was (PolkaCleanPaper). A short
@@ -12,10 +13,7 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
     var touched: () -> Void = {}
     /// Whether a touch of the type is the paper's now, not the pen's (PdfController.attachTurns).
     var takes: (UITouch.TouchType) -> Bool = { _ in true }
-    private let tap = UITapGestureRecognizer()
-    /// Where in the window and when the touch began: the view itself may scroll with the finger. The window is always named:
-    /// with none a recognizer answers in the iPad's upright coordinates, which in landscape are another place.
-    private var began: (place: CGPoint, time: TimeInterval) = (.zero, 0)
+    private let tap = PaperTap()
 
     /// What the system takes for a hold.
     static let hold = UILongPressGestureRecognizer().minimumPressDuration
@@ -38,18 +36,34 @@ final class PdfPaper: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func lifted() {
-        let now = ProcessInfo.processInfo.systemUptime
-        guard Self.isTouch(from: began.place, to: tap.location(in: tap.view?.window), seconds: now - began.time) else { return }
+        guard Self.isTouch(from: tap.began.place, to: tap.ended.place, seconds: tap.ended.time - tap.began.time) else { return }
         touched()
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        began = (touch.location(in: gestureRecognizer.view?.window), touch.timestamp)
-        return hears(touch.type)
+        hears(touch.type)
     }
 
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
         true
+    }
+}
+
+/// UIKit's tap that keeps where in the window and when its touch began and ended, by the touch's own clock, so a busy main
+/// thread makes no hold of it; the view itself may scroll with the finger. The touch is asked, never the recognizer: with no
+/// window named that one answers in the iPad's upright coordinates, which in landscape are another place.
+private final class PaperTap: UITapGestureRecognizer {
+    private(set) var began: (place: CGPoint, time: TimeInterval) = (.zero, 0)
+    private(set) var ended: (place: CGPoint, time: TimeInterval) = (.zero, 0)
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let touch = touches.first { began = (touch.location(in: nil), touch.timestamp) }
+        super.touchesBegan(touches, with: event)
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        if let touch = touches.first { ended = (touch.location(in: nil), touch.timestamp) }
+        super.touchesEnded(touches, with: event)
     }
 }
 

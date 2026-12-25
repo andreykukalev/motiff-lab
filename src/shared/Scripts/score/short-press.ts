@@ -23,6 +23,8 @@ export interface PressEvent {
 export class ShortPress {
     private from: PressEvent | null = null;
     private short = false;
+    /** The pointers on the surface now. */
+    private readonly held = new Set<number>();
 
     /** @param slop how far the finger may move, in pixels, at the time it is asked (`tap-slop`). */
     constructor(private readonly slop: () => number) {}
@@ -32,7 +34,7 @@ export class ShortPress {
         surface.addEventListener("pointerdown", (event) => this.down(event as PointerEvent), true);
         surface.addEventListener("pointermove", (event) => this.moved(event as PointerEvent), { capture: true, passive: true });
         surface.addEventListener("pointerup", (event) => this.lifted(event as PointerEvent), true);
-        surface.addEventListener("pointercancel", () => this.cancelled(), true);
+        surface.addEventListener("pointercancel", (event) => this.cancelled(event as PointerEvent), true);
     }
 
     /** A pointer came down: a finger or a mouse begins a press, a second beside it (a pinch) makes it no tap. */
@@ -41,18 +43,26 @@ export class ShortPress {
             this.from = event;
         }
         this.short = event.isPrimary && event.pointerType !== "pen";
+        this.held.add(event.pointerId);
     }
 
     moved(event: PressEvent): void {
-        this.short &&= this.another(event) || this.near(event);
+        this.short &&= this.near(event) || !this.held.has(event.pointerId);
     }
 
+    /**
+     * A pointer lifted; one that never came down says nothing of the press: WebKit tells a click as a finger's press and, as
+     * it lifts, a mouse's lift alone.
+     */
     lifted(event: PressEvent): void {
-        this.short &&= this.another(event) || (this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS);
+        if (this.held.delete(event.pointerId)) {
+            this.short &&= this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS;
+        }
     }
 
     /** The browser took the press for a scroll or a zoom. */
-    cancelled(): void {
+    cancelled({ pointerId }: PressEvent): void {
+        this.held.delete(pointerId);
         this.short = false;
     }
 
@@ -61,17 +71,9 @@ export class ShortPress {
         return this.short;
     }
 
-    /**
-     * Whether `event` is of another pointer than the one that came down: it says nothing of this press. WebKit tells a click
-     * as a finger's press and, as it lifts, a mouse's lift that never came down.
-     */
-    private another({ pointerId }: PressEvent): boolean {
-        return this.from?.pointerId !== pointerId;
-    }
-
-    /** Whether `event` is less than the slop from where the pointer came down. */
-    private near({ clientX, clientY }: PressEvent): boolean {
+    /** Whether `event` is the press's own pointer less than the slop from where it came down. */
+    private near({ pointerId, clientX, clientY }: PressEvent): boolean {
         const from = this.from;
-        return from !== null && Math.hypot(clientX - from.clientX, clientY - from.clientY) < this.slop();
+        return from !== null && from.pointerId === pointerId && Math.hypot(clientX - from.clientX, clientY - from.clientY) < this.slop();
     }
 }

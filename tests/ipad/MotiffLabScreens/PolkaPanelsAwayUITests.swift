@@ -320,8 +320,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     func testTheCleanPaperBringsThePanelsBack() throws {
         try WorkedPiece.untouched("away-clean", of: self) { walk in
             let paper = SheetPaper(walk: walk)
-            for orientation in [UIDeviceOrientation.landscapeLeft, .portrait] {
-                XCUIDevice.shared.orientation = orientation
+            for landscape in [true, false] {
+                try turn(walk, landscape: landscape)
                 let strip = try walk.settled(walk.element(id: "ml-strip"), "the piece's strip").frame
                 let library = walk.button("Библиотека").frame, screen = walk.app.windows.firstMatch.frame
                 for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: strip.midX, y: strip.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
