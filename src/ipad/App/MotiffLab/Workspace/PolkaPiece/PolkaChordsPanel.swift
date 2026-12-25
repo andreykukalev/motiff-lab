@@ -15,15 +15,13 @@ struct PolkaChordsPanel: View {
     @ObservedObject var chords: PolkaChordRound
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         chords = session.tools.chords
         self.layout = layout
         self.close = close
-        self.resize = resize
     }
 
     private var text: UIText { session.text }
@@ -36,7 +34,7 @@ struct PolkaChordsPanel: View {
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.chords"], icon: .loop,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if selection.selection == nil { PolkaNoPlaceLine(session: session) }
                 if selection.selection != nil, chords.noChord {

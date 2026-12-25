@@ -60,8 +60,8 @@ struct PolkaGalleryPanels: View {
     var body: some View {
         PolkaFlow {
             PolkaGallerySample(name: "Панель справа") {
-                PolkaPanel(title: "Гармония и строение", icon: .chord, place: place, close: polkaGalleryAction("Закрыть панель")) { _ in
-                    EmptyView()
+                PolkaPanel(name: "Гармония и строение", row: PolkaPanelPlaceRow(place: place)) {
+                    PolkaPanelHeader(title: "Гармония и строение", icon: .chord, close: polkaGalleryAction("Закрыть панель"))
                 } content: {
                     PolkaGalleryAnswers()
                 } footer: {
@@ -71,9 +71,9 @@ struct PolkaGalleryPanels: View {
                 }
                 .frame(width: PolkaSize.panelWidth, height: height)
             }
-            PolkaGallerySample(name: "Панель снизу, книжная") {
-                PolkaPanel(title: "Звук записи", icon: .wave, place: place, edge: .top, close: polkaGalleryAction("Закрыть панель")) { narrow in
-                    Button(narrow ? "Выше или ниже".polkaInTwo : "Выше или ниже") {}.buttonStyle(.polka(.text, place: .panel))
+            PolkaGallerySample(name: "Панель окном, половина экрана") {
+                PolkaPanel(name: "Звук записи", row: PolkaPanelPlaceRow(place: place), narrow: true, edged: false) {
+                    PolkaWindowHeader(title: "Звук записи", back: polkaGalleryAction("К записи"))
                 } content: {
                     PolkaCard { Text("Послушали, сыграли сами, отрезок звучит снова.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
                 } footer: {
@@ -81,7 +81,7 @@ struct PolkaGalleryPanels: View {
                         .buttonStyle(.polka(.normal, place: .panel))
                         .padding(PolkaSpace.lg)
                 }
-                .frame(width: PolkaSize.panelWidth, height: height / 2)
+                .frame(width: PolkaSize.screenLandscape.width / 2, height: height / 2)
             }
         }
     }

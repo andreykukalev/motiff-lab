@@ -1,7 +1,7 @@
 import SwiftUI
 import WebKit
 
-/// Where the score's page is scrolled to, as a place in the notes (the page's `placeAt`, `lineAt`): the scroll view's top
+/// Where the score's page is scrolled to, as a place in the notes (the page's `placeAt`, `lineAt`, `standAt`): the scroll view's top
 /// in the document's points (its offset over its zoom) and back; and back where the player stopped (#327), once the
 /// pages are drawn.
 extension ScoreController {
@@ -26,11 +26,6 @@ extension ScoreController {
         return true
     }
 
-    /// The tick at the top of the pages in view: where the player was when nothing is selected.
-    func tickInView() async -> Double? {
-        await firstTick(onPage: pages.first)
-    }
-
     /// The place at the top of the view, the page's zoom and how far across it is; nil before the pages are drawn, and
     /// while they are held out of sight on their way to the view kept (E-switch-4: the player saw none of them yet).
     func viewPlace() async -> (place: ViewAnchor?, zoom: Double, left: Double)? {
@@ -49,10 +44,10 @@ extension ScoreController {
         let scale = min(max(CGFloat(zoom), scroll.minimumZoomScale), scroll.maximumZoomScale)
         if abs(scroll.zoomScale - scale) > 0.001 { scroll.setZoomScale(scale, animated: false) }
         guard let place else { return }
-        // «По страницам»: the view that holds the place opens (page-turning.ts `showPlace`); the row's offset kept may be
+        // «По страницам»: the view that holds the place opens (page-navigation.ts `standAt`), its bar at the top; the row's offset kept may be
         // from «Лентой», chosen on the PDF meanwhile, or from another size (E-score-27).
         if turnsPages {
-            await reveal(place.key)
+            await scorePage.send(.standAt, place.page)
             return
         }
         guard let line = try? await scorePage.call(.lineAt, place.page) as? NSNumber

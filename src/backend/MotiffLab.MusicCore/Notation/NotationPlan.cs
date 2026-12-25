@@ -13,9 +13,11 @@ internal static class NotationPlan
     /// <summary>The bars written, each with its key, its parts' measures and its metronome marks over the original's top staff (the last part).</summary>
     /// <param name="symbols">Chord names over the top staff (<see cref="FrettedNotation"/>); none when null.</param>
     /// <param name="repeats">The score's repeat signs, endings and double and final bar lines; none when null.</param>
-    public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter, IReadOnlyList<ChordSymbol>? symbols = null, RepeatSigns? repeats = null)
+    /// <param name="lines">The lines and pages the piece keeps; the engraving's own when null.</param>
+    public static (List<MeasurePlan> Measures, int TempoMarks) PlanMeasures(WrittenBars written, KeyChange[] keyChanges, List<PartPlan> parts, TransposedSpelling? spelling, IReadOnlyList<PlaybackTempo>? tempos, MeterMap meter, IReadOnlyList<ChordSymbol>? symbols = null, RepeatSigns? repeats = null, ScoreLines? lines = null)
     {
         IReadOnlyList<TempoMark> tempoMarks = tempos is null ? [] : TempoMarks.Of(tempos, meter);
+        Dictionary<int, bool> starts = lines?.In(meter, new Tick(written.End)).Skip(1).ToDictionary(static line => line.Bar, static line => line.Page) ?? [];
         var measures = new List<MeasurePlan>(written.Count);
         int markCount = 0;
         for (int index = written.FirstIndex; index <= written.LastIndex; index++)
@@ -29,6 +31,8 @@ internal static class NotationPlan
                 Tempos = inBar,
                 TempoStaff = parts[^1].FirstStaff,
                 Symbols = [.. (symbols ?? []).Where(symbol => bar.Span.Contains(symbol.At))],
+                StartsLine = starts.TryGetValue(bar.Number, out bool page),
+                StartsPage = page,
                 RepeatStart = repeats?.StartsAt(bar) ?? false,
                 RepeatEnd = repeats?.EndsAt(bar) ?? false,
                 EndLine = repeats?.LineAfter(bar),

@@ -23,8 +23,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   takes'), with how many stand under it (`count`) and its words for VoiceOver where it writes bars (`spoken`).
 - `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
-  `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content in
-  landscape, under it in portrait; the content keeps `strip-rest` of room for the strip, which is laid over its foot
+  `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content however
+  the iPad is held, or a window over the top bar and the content, the same view in both; the content keeps `strip-rest` of room for the strip, which is laid over its foot
   above the shelf, so the strip opening moves nothing), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
@@ -118,8 +118,11 @@ screen that had it first; a part every app could use and that knows nothing of a
   kit, «Работа музыканта как опора»; O-08): two to four words in `typography.lacking` after the `nodata` sign and,
   where the screen has one, the action right under them. Never a second look beside it: a new «missing» state uses it.
   Words: `PolkaMissingWordsTests.swift`.
-- `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands, its portrait height by `PolkaPanelHeight`:
-  normal (482, in a lower room half of it, E-polka-panel-6), high, dragged; the grab handle and «Выше или ниже»; `row`, the line under the header (the place's by default);
+- `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands: `side`, its width beside the notes (376,
+  or 320 under `panelWideFrom`), nil where they would keep less than `PolkaSize.notesWidthMin` of the glass and it is a window
+  (E-polka-panel-7). `EnvironmentValues.polkaPanelLeave`: the way from a window back to what it covers, set by the frame, nil at
+  the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `PolkaPiecePanelHost`: the kit's panel with its
+  header or, in a window, `PolkaWindowHeader`; `left` is what the panel does by that button; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's

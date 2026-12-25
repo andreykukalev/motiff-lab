@@ -109,9 +109,8 @@ final class KeyViewTests: XCTestCase {
             pages.map { $0.components(separatedBy: "class=\"keyAccid\"").count - 1 }.reduce(0, +)
         }
         XCTAssertGreaterThan(keyAccidentals(pages), keyAccidentals(piece.pages), "C minor's three flats, not A minor's none")
-        let a4 = Engraver.a4(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
-        let moved = try await score.largerNotes.engraving(a4, of: piece, semitones: 3).get()
-        XCTAssertEqual(pages, moved.pages, "the layout of the notes three semitones up")
+        let moved = await score.keyModel.pages.engraving(of: piece, semitones: 3)
+        XCTAssertEqual(pages, moved?.pages, "the layout of the notes three semitones up")
     }
 
     /// The Pen and the roll's note editor on the piece in another key: refused with the line why, the ink hidden; the one rule

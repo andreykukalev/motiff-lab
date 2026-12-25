@@ -25,7 +25,7 @@
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
   `loopPlace` uses.
 - `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the pen's colour bars (`PenScore`'s
-  `colouringChanged`, `colourBars`, `uncolourBars`, `recolour`): the change `Marks/HighlightPaint` works out, sent to
+  `colouringChanged`, `colourBars`, `recolour`): the change `Marks/HighlightPaint` works out, sent to
   music-core as `highlight.remove` (ids found by value) and `highlight.add`, drawn at its last call and answered to the
   pen for its history; `recolour` sends a step's change again for the Pen's Undo and Redo (v1.4 i-5).
 - `ScoreController.swift` (574 lines since v1.6 i-10b): the root's own state (the piece, the pages in view, the playhead
@@ -42,15 +42,21 @@
   `bookmarkTitle`, the selection's Undo and Redo, `selectPassage`); `ScoreMarks.swift` (the root's side of `MarksScore`
   since v1.6 i-10b: Check's drawer, the versions drawn, and `changeMarks`, `applyLayers` for `PenScore` and
   `CheckScore`); `ScoreFocus.swift` (the root's side of `FocusScore` since v1.6 i-10b: the version shown, the page held
-  still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (strokes and the
-  eraser in the page's pixels, `applyInput`, `penOn`, `penTurned`, the mode sent, the handles on screen, the live style);
+  still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (`applyInput`,
+  `penTurned`, the mode sent, the handles on screen); `ScoreStylus.swift` (`ScoreController.stylus`, a type of its own: whether
+  the notes are open for writing, `opens`, looked at again by `look`; the strokes and the eraser in the page's pixels, a press of
+  a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened and
+  `leave`; the Pencil's gestures; tests: `ScoreStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
+  and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
+  `PalmTouches.swift` (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back
+  should it be the palm's);
   `ScoreRender.swift` (`RenderQueue`, one render at a time; `scheduleRender`, `render`, v1.7 e-6);
   `ScorePageLayout.swift` (room for drawers and the menu, the outline, a page or a tick in view, Insights' rings);
   `ScorePlayheads.swift` (where the player is, the playback position drawn); `ScoreVersions.swift` (the root's side of
   `SourcesScore`: what follows the versions drawn, Check after a version added, a version's bar heard, a marker's way
   to Sources). `BundleSchemeHandler` is Platform's.
 - `ScoreScreenViews.swift`: `ScoreController`'s `whenRendered`, `viewPlace`, `showPlace` (where the page is scrolled,
-  as a place in the notes), `arrive` and `tickInView` (resume, #327).
+  as a place in the notes), `arrive` (resume, #327).
 - `ScoreDoubts.swift` (canvas PD-18, #1133): `ScoreDoubts`, `ScoreController.doubts`: the bars a PDF's reading is unsure of and
   the pages not read at their places (`show`, from `drawChecks`), their words for VoiceOver (`words`), and the piece's PDF
   they open (`reach`, given by `PolkaPdfBeside`; `took`, a touch on the page). Its page side is `page-checks.ts`

@@ -158,7 +158,7 @@ test("a stroke begun beside the nearest bar's notes, within its line, is kept ag
 test("the eraser drawn along a stroke begun there takes all of it, the pieces it leaves as it moves kept where they are (INK-01)", () => {
     const frames = lowFirst();
     let next = 0;
-    const layout = { frames, byTick: framesByTick(frames), reach: 5, newId: () => `p${++next}` };
+    const layout = { part: true, framesAt: () => frames, place: (mark) => placeMark(mark, framesByTick(frames)), reach: 5, newId: () => `p${++next}` };
     const points = Array.from({ length: 9 }, (_, i) => ({ x: 203 + i * 1.5, y: 148 + i * 6, pressure: 0.5 }));
     const marks = [anchorMark(frames, points, style)];
     // The moves as the iPad reports them: the point pressed, then a point or two at a time (InkInput, PenModel.rub).
@@ -274,7 +274,7 @@ test("the eraser cuts a stroke where it passes and leaves the rest (#479 item 7)
 const rubFrames = [bar(0, 0, 400, 50), bar(1920, 0, 400, 250)];
 const rubLayout = (() => {
     let next = 0;
-    return { frames: rubFrames, byTick: framesByTick(rubFrames), reach: 5, newId: () => `p${++next}` };
+    return { part: true, framesAt: () => rubFrames, place: (mark) => placeMark(mark, framesByTick(rubFrames)), reach: 5, newId: () => `p${++next}` };
 })();
 const across = (y, id = "m1") => anchorMark(rubFrames, Array.from({ length: 11 }, (_, i) => ({ x: 100 + i * 20, y, pressure: 0.5 })), { ...style, id });
 
@@ -299,6 +299,15 @@ test("each move of the eraser cuts at once, and a piece cut again is replaced, n
     assert.equal(missed.cut, false, "a move over nothing takes nothing");
     assert.equal(missed.rubbing.pieces.length, 3);
     assert.deepEqual(rubAlong(NO_RUBBING, marks, [], rubLayout), { rubbing: NO_RUBBING, cut: false });
+});
+
+test("without parts a mark the eraser meets goes whole, once, and nothing is left of it (behavior.md, 4.11.9)", () => {
+    const whole = { ...rubLayout, part: false };
+    const first = rubAlong(NO_RUBBING, [across(70), across(270, "far")], [{ x: 200, y: 60 }, { x: 200, y: 80 }], whole);
+    const again = rubAlong(first.rubbing, [across(70), across(270, "far")], [{ x: 240, y: 60 }], whole);
+    assert.deepEqual(again.rubbing.removed.map((mark) => mark.id), ["m1"]);
+    assert.deepEqual(again.rubbing.pieces, []);
+    assert.equal(again.cut, false, "nothing to draw again on the way back");
 });
 
 test("the eraser rubs out between the points it reports, so a fast move leaves no gap (BUG-05)", () => {

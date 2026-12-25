@@ -34,7 +34,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
   `PlaybackAnswer`,
   `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
-  `VersionHead`, `LargerNotesAnswer`), `PhraseAnswers.swift` (the musician's own phrases and two places side by side:
+  `VersionHead`), `LinesAnswer.swift` (`LinesAnswer`, `LinesNumbersAnswer`, [the lines](workspace-lines.md)), `PhraseAnswers.swift` (the musician's own phrases and two places side by side:
   `PhrasesAnswer`, `PhraseState`, `PhraseNeighbourAnswer`, `PlacesCompareAnswer`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
   `GuitarChoice.swift` (the piece's «Инструмент» choice kept on the device, `motiff.guitar.<id>`, its Pro part, and
   `GuitarPlay`, what of it sounds), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
@@ -59,17 +59,25 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written
   by `PieceDetailsFile.write`, and a failed write puts the written ones back; the piece on the screen takes
   `labels.edit` and the app's save), and `undo(_:open:language:write:)` with the `Step` it returned (its `restoring`
-  is the redo). No screen calls it yet (PR 8). `Before20Copies.swift` (2.0, Andrei's answer 3 of 22.12): each project file a build before 2.0 wrote
-  (version 24 or earlier, read from the file's head) copied once to the projects folder's "Before 2.0" before 2.0 can
-  save it (`keepAll(in:)`, called by `LibraryModel.reload` and `CloudSync.run`; `keep`, `isBefore20`); a copy there is
-  never written again. `OriginalSounds.swift`: a recording's
+  is the redo). No screen calls it yet (PR 8). `EarlierCopies.swift` (Andrei's answers of 22.12 and 25.12): each project file an earlier build wrote
+  (by the version in the file's head) copied once, before this build can save it, to the projects folder's "Before 2.0"
+  (version 24 or earlier) or "Before 1.28" (25 or 26), a `Step` for each (`keepAll(in:)`, called by
+  `LibraryModel.reload` and `CloudSync.run`; `keep`, `step(of:)`); a copy there is never written again. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once (`Picked.addition`, its fields of
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for
   Sources, the intake and the walk's seed: added, its sound kept, taken out again when the sound could not be), and `request`, the one request of the calls that see the sources as this iPad has them; `kept`, this environment's folder of a kind of sound kept on the device. `TakesStore.swift` (2.0 stage 3, brief 4.9.6): `Take` and the musician's takes kept on this iPad only, `Takes/<environment>/<piece>/index.json` with each take's `<id>.m4a`, read by piece and by the place's start, `add`, `remove`, `removeAll` (with a deleted piece, `LibraryModel.delete`); never in the project file, never sent. Test: `TakesStoreTests`. `ScanReview.swift`: a scan's Check bars kept on
   this iPad (`ScanReviewStore`), `ScanVariant`. `ChordCard.swift` (the Assistant links): `ChordCardRequest` and the environment's `chordCard`, the one chord card the Workspace gives (Reference's `ChordGlance`) to the answers that name a chord. `ReferenceStart.swift`: where the Reference opens when an answer opens it. `KeyArc.swift` (v1.19): a note's move on the keys, from one key to the one it went to, the map's move card's keys (`HarmonyScheme.Keys`) drawn by the Reference's `MiniKeyboard` marks. `BackgroundReading.swift`: the library's recognition as a piece's
   screens see it (built by `Workspace/PieceScreen` from `Import/RecognitionQueue`). `EngineKeeper` (every sound's
   pauses; under the app's own tests, `silent`, nothing reaches the speakers), `Engraver` (the A4
-  page's options `a4`, and `larger` for «Ноты крупнее», v1.7 e-6).
+  page's options `a4`; `Notation`, what music-core wrote of a piece for it).
+- `PieceLines.swift` (1.28, decision record 0047): a piece's notes on its own lines, whichever way the iPad is held.
+  `LinesAnswer` (`lines`, `lines.set`; `PieceCore.linesHere`, `setLinesHere` on the core's thread); `PieceSheet`, the page
+  they are laid out on, made for the iPad upright: 1900 of Verovio's units wide (Für Elise's 19 lines), 2100 for the lines
+  of before 1.28 («Как сейчас»), for a PDF's lines the width at which the notes are as large a part of the page as on
+  paper; `holding`, the sheet lines that run over the foot fit on (closer first, then every page higher);
+  `PieceLayout.engrave`, which `Engraver.engrave` calls with no options: lines not kept yet are laid out by Verovio, those
+  of «Обычно» with even bars, and written into the piece, the kept ones are laid out as they are (`breaks: encoded`), in
+  another key and with dense bars too. Test: `PieceLinesTests`.
 - `LabelAnswers.swift` (2.0 PR 8): music-core's answers about the labels, typed, no words: `PieceLabelsAnswer`
   (`labels`, `labels.edit`, `project.labels`: the labelled places with their bars, the phrase's name, the labels in
   order, `draft`; `place(at:)`, `names(at:)` by exact span; `read(_:of:)` with the `state` and `previous`),
@@ -102,7 +110,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2», `afterWords` «такта 4, доли 2» after «после»). The address of a stretch
   of time, and the time of an address, are `BarBeats`' (Playback). The page's copy of `BarSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
   bar's number in words, each VoiceOver's.
-  `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)` take the interface's measures; the old interface's are
+  `PageTurnKey(typing:)` takes the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
 - `ConversationFiles.swift` (v2.0 A2): where a piece's conversations with the assistant are kept on this iPad, and that
   they go with it (`removeAll`), read and written on its one `queue`; what is in a file is `Assistant/AssistantStore`'s.
@@ -113,8 +121,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PageControlsShown.forget`, run once on launch: the two kept switches of «Управление на листе» go (v1.7 e-1).
   `PageViewSettings.swift` (v1.7 e-3): «Вид страницы» kept on this iPad (`motiff.pageView.*`), its one owner
   `PageViewModel.shared`, which also holds concert mode for the piece open, never kept (brief 4.2.11; its cover over the pages is the piece screen's `PolkaSightReading`); `PageTurnInput.swift` (e-4): the keys and gestures that turn both views' pages
-  ([`workspace-paging.md`](workspace-paging.md)); `ScreenPage.swift` (e-6): the page «Ноты крупнее» lays the notes out
-  on, from the screen and its scene ([`workspace-larger-notes.md`](workspace-larger-notes.md)); `PieceRoom.swift`: the
+  ([`workspace-paging.md`](workspace-paging.md)); `PieceLines.swift`, `PieceSheet.swift`, `BarWidths.swift`, `EngravedStaff.swift`: a piece
+  laid out on its own lines ([`workspace-lines.md`](workspace-lines.md)); `ScreenDensity.swift`: the
+  screen's points to a millimetre, by its pixels (E-polka-panel-7); `PieceRoom.swift`: the
   room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
   library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:

@@ -6,6 +6,7 @@
 const TOKENS = {
     "--h-touch": "44px", "--polka-behavior-tap-slop": "10px", "--polka-size-paper-margin": "44px", "--polka-size-hit-place-edge": "48px",
     "--polka-size-hit-cursor": "48px", "--polka-size-hit-staff": "14px", "--polka-size-hit-notehead": "14px",
+    "--polka-measure-stylus-sign": "24px", "--polka-measure-stylus-page-waits": "2000ms", "--polka-measure-stylus-palm": "500ms",
 };
 
 /** An element just big enough for the page's modules: its listeners, looks and children; it is under no mark of the page's. */
@@ -44,9 +45,10 @@ export class Element {
     removeAttribute() {}
 }
 
-/** The page's body, its document (`page`) and the document's root, in a view 400 by 800. */
+/** The page's body, as high as its document, its document (`page`) and the document's root, in a view 400 by 800. */
 export const body = new Element();
-const root = Object.assign(new Element(), { clientWidth: 400, scrollWidth: 400, scrollHeight: 800 });
+const root = Object.assign(new Element(), { clientWidth: 400, clientHeight: 800, scrollWidth: 400, scrollHeight: 800 });
+body.getBoundingClientRect = () => ({ left: 0, right: root.scrollWidth, top: -window.scrollY, bottom: root.scrollHeight - window.scrollY, width: root.scrollWidth, height: root.scrollHeight });
 /** What the page told the app, in order. */
 export const posted = [];
 export const page = Object.assign(new Element(), { body, documentElement: root, fonts: { status: "loaded" }, createElement: () => new Element(), createElementNS: () => new Element(), getElementById: () => new Element() });

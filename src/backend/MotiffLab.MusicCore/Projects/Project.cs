@@ -103,6 +103,12 @@ public sealed partial record Project(
     public PageMap? DocumentPages { get; init; }
 
     /// <summary>
+    /// The lines and pages the notes stand on (project file 27, decision record 0047), as they were written down; null while
+    /// they are not (<see cref="PieceLayout.Of"/> says which the notes take then).
+    /// </summary>
+    public PieceLayout? Layout { get; init; }
+
+    /// <summary>
     /// For notes read from a PDF piece into a separate piece, as between 2026-11-05 and 2026-11-07, that piece and where its
     /// pages start in these notes (0023); null otherwise. Nothing new is written that way.
     /// </summary>
@@ -130,8 +136,8 @@ public sealed partial record Project(
     public int? PlayerTempo { get; init; }
 
     /// <summary>
-    /// The «Ноты крупнее» step the player chose for the piece (version 1.7, project file 19, <see cref="Projects.LargerNotes"/>):
-    /// 0, the A4 layout as it is, to <see cref="Projects.LargerNotes.MaxStep"/>. A file before version 19 has none.
+    /// The «Размер нот» step an earlier version kept for the piece (project file 19, <see cref="Projects.LargerNotes"/>), 0 for
+    /// none; only read since 1.28, and gone once the piece's lines are written down, unless they are «Как сейчас» (<see cref="Layout"/>).
     /// </summary>
     public int LargerNotes { get; init; }
 

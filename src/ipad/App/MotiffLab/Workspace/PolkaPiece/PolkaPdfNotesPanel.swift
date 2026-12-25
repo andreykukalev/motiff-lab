@@ -9,10 +9,9 @@ struct PolkaPdfNotesPanel: View {
     let layout: PolkaPiecePanelLayout
     let text: UIText
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPdf.notes.get"], icon: .note, text: text, close: close, resize: resize) {
+        PolkaPiecePanelHost(layout: layout, title: text["polkaPdf.notes.get"], icon: .note, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) { content }
                 .foregroundStyle(PolkaColor.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)

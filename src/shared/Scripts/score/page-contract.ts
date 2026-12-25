@@ -183,7 +183,7 @@ export interface PageOutline extends TickRange {
     image: string;
 }
 
-/** What the eraser did: the marks it cut and the pieces left of them. */
+/** What the eraser did: the marks it took and the pieces left of them. */
 export interface Rubbed<Removed> {
     removed: readonly Removed[];
     added: readonly PencilMark[];
@@ -191,17 +191,14 @@ export interface Rubbed<Removed> {
 
 /** The functions of `window.motiff`, the app's PageCommand. */
 export interface PageCommands {
-    /**
-     * The pages and their timemap; `screen` when they are laid out for the screen («Ноты крупнее», the spec score-reading
-     * section 4.3): pages of the room's shape, one whole to a view, however they go by.
-     */
-    show(shown: { pages: string[]; timemap: TimemapEntry[]; screen?: boolean }): LaidOut;
+    /** The pages and their timemap. */
+    show(shown: { pages: string[]; timemap: TimemapEntry[] }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     erase(path: { points: PagePoint[] }): string[];
     eraseAlong(path: { points?: PagePoint[] }): Rubbed<string>;
-    rub(path: { points?: PagePoint[] }): number;
-    rubEnd(): Rubbed<PencilMark> & { uncoloured: TickRange[] };
+    rub(path: { points?: PagePoint[]; part?: boolean }): number;
+    rubEnd(): Rubbed<PencilMark>;
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
     frames(): BarFrame[];
@@ -226,7 +223,9 @@ export interface PageCommands {
     firstTickOn(on: { page: number }): number | null;
     placeAt(line: { y: number }): ViewAnchor | null;
     lineAt(place: unknown): number | null;
+    standAt(place: unknown): boolean;
     reveal(shown: { start: number }): boolean;
+    showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
     /** The bars read with doubts and the pages of the PDF not read (page-doubts.ts, page-unread.ts). */
     checks(given: { doubtful?: PageDoubt[]; unread?: PageUnread[] }): number;
@@ -256,6 +255,10 @@ export interface PageCommands {
     mode(chosen: { name: string | null | undefined }): void;
     playheads(model: PagePlayheads | null | undefined): void;
     writing(stroke: { on: boolean }): void;
+    /** The stylus lifted where it came down: a sign there is pressed as by a finger (page-stylus.ts); whether one was. */
+    pressSign(at: PagePoint): boolean;
+    /** The first of the boxes that stands over no margin note's sign and no bookmark (page-stylus.ts); 0 when each does. */
+    freeSpot(asked: { spots: Rect[] }): number;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */

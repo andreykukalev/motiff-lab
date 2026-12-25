@@ -70,7 +70,7 @@ final class PdfHalves {
 
 extension BarPdfView {
     /// Whether the half page ahead comes before a turn: only where the player keeps it on, with one page on the screen, whole.
-    private var aheadComes: Bool { aheadOn && paging == .page && enlarged == 1 && room.below == 0 }
+    private var aheadComes: Bool { aheadOn && paging == .page && enlarged == 1 }
 
     /// Where the first page of the view lies in it, in the screen's points.
     private var sheet: CGRect? {

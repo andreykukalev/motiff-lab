@@ -66,25 +66,24 @@ body[data-turning="pages"][data-size="two"] #pages {
   --turn-gap: calc((100vw - var(--page-w) * 2) / 3);
   --turn-side: var(--turn-gap);
 }
-body[data-screen]:not([data-turning="pages"]) #pages {
-  grid-template-columns: auto;
-  --page-w: min(calc(100vw - var(--polka-space-lg) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
-}
-@media (orientation: portrait) {
-  body[data-screen]:not([data-turning="pages"]) #pages { --page-w: calc(100vw - var(--polka-space-lg) * 2); }
-}
 .page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-page); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }
 /* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются светлым значением ink»): Verovio's
    picture names black as its own colour (`color="black"` on `svg.definition-scale`) and leaves the fill to the default,
    black too. */
 .page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
-#ink, #ahead .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+#ink, .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+/* A mark under the eraser, until it lifts (canvas ST-16). */
+#ink .fading { opacity: var(--polka-measure-stylus-eraser-fades); }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */
 #ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-page); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
+
+/* The notes on their way to another size beside a panel (page-motion.ts), over all of them. */
+#moving { position: absolute; z-index: 5; overflow: hidden; background: var(--polka-color-page); pointer-events: none; }
+#moving > div { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 
 /* The clean paper over a system cut at the view's foot while the panels are away (page-cut-line.ts), over every mark. */
 .cut-line { position: absolute; z-index: 4; background: var(--polka-color-page); }
@@ -355,7 +354,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 :is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
-:is(#ink, #ahead .ink) { visibility: hidden; }
+:is(#ink, .ink) { visibility: hidden; }
 
 /* «Счёт над нотами» (brief 4.4.14, canvas B-43; page-count.ts): the count over the top staff of the place, the app's
    layer in the app's colour, never engraved; a mark stands over its tick, its foot a small space above the staff. */

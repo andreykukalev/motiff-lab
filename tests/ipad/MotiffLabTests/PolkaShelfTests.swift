@@ -95,7 +95,7 @@ final class PolkaShelfTests: XCTestCase {
     }
 
     func testThePlacesHandlesShowOnlyWhileThePageIsToldSo() {
-        var rules = InputRules(stylus: false, tool: .select)
+        var rules = InputRules()
         XCTAssertEqual(rules.page["placeHandles"] as? Bool, true, "as before, where no panel decides")
         rules.placeHandles = false
         XCTAssertEqual(rules.page["placeHandles"] as? Bool, false, "the place's panel is closed")

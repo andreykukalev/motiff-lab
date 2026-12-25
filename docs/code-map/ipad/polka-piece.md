@@ -11,7 +11,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   never the library's or the intake's (`dependencies`).
 - The way in: the library of «Полка» opens the piece on this screen and its «Библиотека» comes back to it
   ([polka-library](polka-library.md), `PolkaLibraryRoot`, which also passes `-ml-polka-panel`'s sample panel).
-- `PolkaPieceSession.swift`: the open piece's `ScoreController` (`mode: .select, gestures: .kit`, one web view while
+- `PolkaPieceSession.swift`: the open piece's `ScoreController` (`mode: .select`, one web view while
   the piece is open, `Web/score.html`) and `Player`, wired as the playback model asks (`wire`: a tap sets the
   sound's position, the place is what plays, the page's one cursor follows: `syncPlayheads` sends what sounds, the bar
   before the place while it sounds (`PlayheadsShown.lead`) and the held cursor's words, `heldWords`); the one cursor (17.12, C-03): the model gets how the
@@ -19,15 +19,19 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`tellNewPlace`, `newPlaceDetail`, the notice's (i): from the bar before while «Такт до места» sounds it), which brings back the place
   and the cursor where it stood (`bringBack`, `Notice.cursor`), a place cleared too; a notice whose way back would take
   back another place goes as the place changes (`Notice.made`); the notice over the shelf (`show`, kept by `told`, the shared `PolkaTold`, which the notices' view observes), «Такт до места»'s
-  switch (`leadBar`, `toggleLeadBar`, beside its one writer), the words of a place for every panel (`address(of:)`), the bar moves that stand for the gestures (`moveEdge` by the rule `moved`,
+  switch (`leadBar`, `toggleLeadBar`, beside its one writer), the words of a place for every panel (`address(of:)`), the bar moves that stand for the gestures (`moveEdge` by the rule `PolkaPlaceEdge.moved`,
   `moveSound`, `chooseSoundBar`, `chooseBar`: a new place as a double tap makes it, `turn`), the probe's ` tick= loop=
   playing= sounds=` (`ScreensProbe.sound`, Debug), the
   stretch in view for the strip, the strip's opening (`strip`, the shared `PolkaStripModel`: the session tells it of the
   piece opened with own phrases, a jump from the strip, `jump(to:)`, the cursor out of sight, Play and a place chosen), and the player's state the shelf shows (`ready`, `repeating`, `hands`, `handsApart`;
   the shelf does not observe the player's position reports).
+- `PolkaPlaceEdge.swift`: `PolkaPlaceEdge.moved`, where an edge of the place goes by whole bars (`moveEdge`).
 - `PolkaCursorReturn.swift`: `PolkaCursorReturn`, a value the session holds: the cursor «Вернуть» puts back after a
   new place (`bringBack(to:)`, `takeReturning`) and the last tap on the notes (`tapped`, `forgetTap`), which a double
-  tap's new place goes back before (`before`, the pure rule `cursorBefore`, `doubleTapAnswer`).
+  tap's new place goes back before (`before`, the pure rule `cursorBefore`, `doubleTapAnswer`); whether a touch of the
+  sheet moved the cursor (`stands`, `placed`, `moved`).
+- `PolkaPalm.swift`: `PolkaPalm`, the cursor beside the stylus: held by a touch (`leads`), and put back with the place the
+  palm chose (`cursorStands`, for `PalmTouches`).
 - `PolkaPiecePhrases.swift`: `PolkaPiecePhrases`, the musician's phrases on the screen, a type of its own that the
   session holds as `phrases` and serves through `PolkaPhrasesHost` (`playing`, `play`, `show`, `closeNotice`); the one
   owner of where the strip last jumped (`jumpedTo`, `jumped(to:)`, `jumpedAway` while that has the cursor out of sight), the pencil's first-open line (`pencilHint`) and
@@ -67,7 +71,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   at the piece's end and at `ScoreSelection.mostBars`, told with «Убрать такт N»), `soundWaits`, the ramp (`TempoSetting`, `Player.startRamp`), and their notices (the ramp's
   steps and its stop).
 - `PolkaPieceReading.swift`: the reading: the pinch's zoom (KVO on the web view's `zoomScale`) and «Обычный размер»,
-  «Вернуться к курсору» (`returnToPlay`), the bars even or dense (`score.evenBars`, engraved again at the place in view), half a page
+  «Вернуться к курсору» (`returnToPlay`), «Тактов в строке» and «Ровные | Плотные» ([`workspace-lines.md`](workspace-lines.md), engraved again at the place in view), half a page
   turned (`ScoreController.aheadArea`), sight-reading on and off (`PageViewModel`'s concert mode).
 - `PolkaPieceResume.swift`: `PolkaPieceResume`, the resume point of a visit as music-core keeps it, the one owner of
   which point the visit keeps and of when: `read` (`resume`), `now`, `follow` (from the opening on: as the sound stops, soon after the
@@ -119,6 +123,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   owner of the bars in view VoiceOver has, which the phrases' numbers and the boundaries stand on: read from the page's
   `frames` once for each `DrawnPlaces.layouts`, moved with the scroll and the zoom without asking it, nothing while
   VoiceOver is off, #1227),
+  `PolkaStylusMargin.swift` (over the notes: «назад», «вперёд» and the eraser's sign on the margin; the rules are `Workspace/StylusMargin`),
   `PolkaPieceOverNotes.swift` (`PolkaPieceLine`, the one strip of paper on the
   strip's line close over the shelf (E-notice-2), laid by `PolkaPieceFoot` and a PDF's screen: what the session tells
   (`PolkaPieceTells`, the notice itself), else what lasts, `lasting`: the zoom's, «Звук загружается» (B-14), the trace's, else the observation;
@@ -304,12 +309,13 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceSpeed.swift` (the notes' `extra` of the shared `PolkaSpeedControl`, B-65: the ramp
   «Ускорять по кругу» with its four numbers, `PolkaRampNumbers.swift`, in a row while they fit, E-ramp-10, and the lap and the next step in its line, `rampLine`; the piece's tempo on one line in the note the meter counts, `pieceLine` with
   `TempoReading.countedText`, «Темп пьесы: ♪ = 144 · в нотах ♩ = 72», and «Изменить»), `PolkaTempoDialog.swift` (the dialog with one number field, the docked keyboard on its digits when touched, for «Свой темп» in the meter's beat, its percent or the bound it passed beside it, `OwnTempo`, and for «Темп пьесы» in the note its own is written in, `TempoReading.printed`),
-  `PolkaPiecePlaceLine.swift` (the bars and systems from the
-  page's `frames`; the system with the place, which the high panel leaves above it and the notes scroll to their top; over the normal one they do where that system would not show whole, `cuts`; read again as the names and digits at its notes come or go).
+  `PolkaPieceBarFrame.swift` (the bars and their systems from the page's `frames`, for VoiceOver and the line at the
+  cursor), `PolkaOpenPanel.swift` (`PolkaOpenPanel`: the panel `kept`, whether it is `behind` the notes, the one `shown`;
+  `press` for the shelf's buttons, `leave` for a window's way back, E-polka-panel-8).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
   `ml-tools-takes`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome`, `ml-lead-bar-chip` (in the slot), `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
-  `ml-hidden-again`, `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-page` (the pages in view,
+  `ml-hidden-again`, `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-panel-back` (a window's way back), `ml-page` (the pages in view,
   in the open strip only; the notes' value says them always), the sources' rows `ml-materials-notes`
   and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
@@ -385,9 +391,8 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
 
 The session: the notice, the stretch in view, whether the strip is open and why (`strip`, `PolkaStripModel`), whether the sound plays or failed, «Такт до места»
 (`leadBar`, never kept: Andrei's answer 4 of 17.12), the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
-shown over the notes. The screen: the open panel (the place's, `Panel.place`, in the frame only in portrait; while it is open the place's
-edges show their handles, `ScoreController.placeHandles`, the page's `input.placeHandles`), its portrait height as chosen (kept
-through a turn), the place's system height last read and which dialog shows (`Dialog`); the header: whether «Ещё»
+shown over the notes. The screen: the open panel (`open`, a `PolkaOpenPanel`, kept through a turn; the place's, `Panel.place`, is the shelf's popover, never in the frame; while it is open the place's
+edges show their handles, `ScoreController.placeHandles`, the page's `input.placeHandles`) and which dialog shows (`Dialog`); the header: whether «Ещё»
 is open. Sight-reading is `PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and
 the ramp `TempoSetting`'s. The place, the sound's position and the pages stay their models' (`SelectionModel`,
 `Player`, `ScoreController.pages`).

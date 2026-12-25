@@ -15,15 +15,14 @@ struct PolkaPdfAwayScreen: View {
     @StateObject private var told = PolkaTold()
     @State private var picking = false
     @State private var finding = false
-    /// The metronome's panel is open, and how high it stands upright.
+    /// The metronome's panel is open.
     @State private var metronome = false
-    @State private var panelHeight = PolkaPanelHeight.normal
 
     private var text: UIText { .current }
     private var pages: Int { away.pdf?.pages ?? 0 }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: metronome, panelHeight: panelHeight, hasStrip: true) { _ in
+        PolkaPieceFrame(panelOpen: metronome, leave: PolkaAction(title: text["polkaPdf.toPages"]) { metronome = false }, hasStrip: true) { _ in
             header
         } content: { _, _ in
             ViewThatFits(in: .vertical) {
@@ -39,10 +38,10 @@ struct PolkaPdfAwayScreen: View {
                 }
             }
         } panel: { layout in
-            PolkaPdfMetronomePanel(layout: layout, text: text, close: { metronome = false }, resize: { panelHeight = $0 })
+            PolkaPdfMetronomePanel(layout: layout, text: text, close: { metronome = false })
         } strip: {
             line
-        } shelf: { _ in
+        } shelf: {
             shelf
         } over: {
             EmptyView()

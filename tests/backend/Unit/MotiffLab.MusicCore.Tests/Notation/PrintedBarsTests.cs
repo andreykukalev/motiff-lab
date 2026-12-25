@@ -431,7 +431,7 @@ public class PrintedBarsTests
         var half = new VectorEvent { X = 20, Staff = 0, Glyph = MusicGlyph.NoteheadHalf, Right = 21, Onset = 960, Ticks = 960, Voice = 2, Pitches = { new VectorPitch('A', 0, 4) } };
         var bar = new VectorBar { Staves = [[Eighth(0, 0, 'C'), Eighth(5, 240, 'D'), Eighth(10, 480, 'E'), Eighth(15, 720, 'F'), half]] };
 
-        MusicXmlImport read = MusicXmlImporter.Import(VectorMusicXml.Write([bar], 1, ([VectorClef.Treble], 0, new VectorMeter(4, 4))));
+        MusicXmlImport read = MusicXmlImporter.Import(VectorMusicXml.Write([bar], 1, ([VectorClef.Treble], 0, new VectorMeter(4, 4)), new PrintedPaper(595, 842, 5, 1) { Margins = default }));
 
         Assert.Equal([MusicXmlBeam.Begin, MusicXmlBeam.Continue, MusicXmlBeam.Continue, MusicXmlBeam.End], read.WrittenNotes.Where(note => note.Voice == "1").OrderBy(note => note.Span.Onset).Select(note => note.Writing.Beam));
         Assert.Equal(new TickSpan(Tick.Zero, 960), read.Spaces.Single(space => space.Voice == "2").Span);

@@ -51,29 +51,18 @@ final class PlaceSelectionTests: XCTestCase {
         XCTAssertNil(ScoreSelection(answer: both)?.hand)
     }
 
-    func testThePageIsToldTheSwitchOnTheNotesOnly() {
-        var rules = InputRules(stylus: true, tool: .select)
-        XCTAssertEqual(rules.page["places"] as? Bool, true, "always on the notes, since v0.6.5")
-        XCTAssertEqual(rules.selectStart(.stylus), .now, "the rules of who selects stay as they are")
-        XCTAssertEqual(rules.selectStart(.finger), .longPress)
-        rules.surface = .pdf
-        XCTAssertEqual(rules.page["places"] as? Bool, false)
-    }
-
-    func testTheKitsGesturesGoTheSameForTheFingerAndTheStylus() {
-        for stylus in [true, false] {
-            let rules = InputRules(stylus: stylus, tool: .select, gestures: .kit)
-            for pointer in InputRules.Pointer.allCases {
-                XCTAssertEqual(rules.selectStart(pointer), .touch, "2.0: one gesture table for every pointer")
-                XCTAssertTrue(rules.taps(pointer), "a tap sets the sound's place")
-                XCTAssertTrue(rules.takesHandles(pointer))
-                XCTAssertTrue(rules.scrolls(pointer))
-                XCTAssertFalse(rules.holdsPlayhead(pointer), "a hold chooses a bar")
-            }
-            XCTAssertEqual(rules.scrollFingers, 1)
-            XCTAssertEqual((rules.page["touch"] as? [String: Any])?["select"] as? String, "touch")
+    func testTheKitsGesturesGoTheSameForTheFingerAndTheStylusThatDoesNotWrite() {
+        let rules = InputRules()
+        for pointer in InputRules.Pointer.allCases {
+            XCTAssertTrue(rules.choosesPlaces(pointer), "2.0: one gesture table for every pointer")
+            XCTAssertTrue(rules.taps(pointer), "a tap sets the sound's place")
+            XCTAssertTrue(rules.takesHandles(pointer))
+            XCTAssertTrue(rules.scrolls(pointer))
         }
-        XCTAssertEqual(InputRules(stylus: false, tool: .select).scrollFingers, 2, "the modes stay as they are")
+        XCTAssertEqual(rules.scrollFingers, 1)
+        XCTAssertEqual((rules.page["touch"] as? [String: Any])?["select"] as? String, "touch")
+        XCTAssertEqual(rules.page["places"] as? Bool, true)
+        XCTAssertEqual(InputRules(surface: .pdf).page["places"] as? Bool, false)
     }
 
     func testThePagesMessagesSayAReplaceAndWhereToZoom() {
@@ -96,19 +85,6 @@ final class PlaceSelectionTests: XCTestCase {
         let one = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece, "select", SelectionSpan.picking([note]))))
         XCTAssertEqual(one.noteIds, [note])
         XCTAssertLessThan(one.onset, one.end)
-    }
-
-    func testThePencilsSwitchToPreviousTakesSelectAndTheToolBeforeItInTurns() {
-        let fromPen = StylusRules.selectTurn(current: .pen, before: nil)
-        XCTAssertEqual(fromPen.chosen, .select)
-        XCTAssertEqual(fromPen.before, .pen)
-        let back = StylusRules.selectTurn(current: .select, before: fromPen.before)
-        XCTAssertEqual(back.chosen, .pen)
-        XCTAssertNil(back.before)
-        let fromNavigate = StylusRules.selectTurn(current: .navigate, before: nil)
-        XCTAssertEqual(fromNavigate.chosen, .select)
-        XCTAssertEqual(StylusRules.selectTurn(current: .select, before: fromNavigate.before).chosen, .navigate, "back to Navigate, not the Pen")
-        XCTAssertEqual(StylusRules.selectTurn(current: .select, before: nil).chosen, .pen, "with no tool before, the Pen, as before")
     }
 
     func testTheSelectionKeptOnTheDeviceKeepsItsNotesAndReadsWhatWasKeptBefore() throws {

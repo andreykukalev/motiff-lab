@@ -22,6 +22,9 @@ internal sealed record VectorSystem(IReadOnlyList<VectorStaff> Staves, IReadOnly
     public double Right => Staves.Max(staff => staff.Right);
 
     public double Space => Staves[0].Space;
+
+    /// <summary>Whether the staves run on past the last bar line: a bar is there with no line at its end.</summary>
+    public bool IsOpen => Right - BarLines.DefaultIfEmpty(Left).Max() > 4 * Space;
 }
 
 /// <summary>Finds the staves of a page from its staff lines, the systems from the lines that join them, and the bar lines.</summary>

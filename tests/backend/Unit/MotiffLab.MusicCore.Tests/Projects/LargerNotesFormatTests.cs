@@ -6,12 +6,12 @@ using MotiffLab.MusicCore.Projects;
 namespace MotiffLab.MusicCore.Tests.Projects;
 
 /// <summary>
-/// The «Ноты крупнее» step in the project file (version 1.7, project file 19, the score-reading spec 4.3;
-/// docs/project-file.md, "Workspace"): "workspace"."largerNotes", left out at 0, brought into 0 to 10 on reading.
+/// The «Размер нот» step of the versions before 1.28 in the project file (project file 19; docs/project-file.md,
+/// "Workspace"): "workspace"."largerNotes", left out at 0, brought into 0 to 10 on reading.
 /// </summary>
 public class LargerNotesFormatTests
 {
-    private static JsonObject Worked() => JsonNode.Parse(GoldenFiles.Kept("v26-worked.motiff.json"))!.AsObject();
+    private static JsonObject Worked() => JsonNode.Parse(GoldenFiles.Kept("v27-worked.motiff.json"))!.AsObject();
 
     private static Project Read(JsonObject file) => ProjectFile.Read(Encoding.UTF8.GetBytes(file.ToJsonString()));
 
@@ -28,7 +28,7 @@ public class LargerNotesFormatTests
         List<string> fields = [.. workspace.Select(static field => field.Key)];
         Assert.Equal(fields.IndexOf("motifs") - 1, fields.IndexOf("largerNotes"));
         Assert.Equal(7, ProjectFile.Read(ProjectFile.Write(project)).LargerNotes);
-        Assert.Equal(26, Written(project)["version"]!.GetValue<int>());
+        Assert.Equal(27, Written(project)["version"]!.GetValue<int>());
     }
 
     [Fact]
@@ -74,7 +74,7 @@ public class LargerNotesFormatTests
 
     /// <summary>
     /// A later version's file opens read-only: its step reads into 0 to 10 here (0 when it is not a whole number) and is
-    /// written back as the file held it, as its other fields are (0026 S6), until the player sets one here.
+    /// written back as the file held it, as its other fields are (0026 S6), until the piece's lines are written down here.
     /// </summary>
     [Theory]
     [InlineData("25", 10)]
@@ -82,7 +82,7 @@ public class LargerNotesFormatTests
     [InlineData("\"big\"", 0)]
     public void A_later_versions_step_is_read_into_range_and_written_back_as_its_file_held_it(string value, int read)
     {
-        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v27-future.motiff.json"))!.AsObject();
+        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v28-future.motiff.json"))!.AsObject();
         file["workspace"]!["largerNotes"] = JsonNode.Parse(value);
 
         Project project = Read(file);
@@ -90,8 +90,7 @@ public class LargerNotesFormatTests
         Assert.True(project.IsReadOnly);
         Assert.Equal(read, project.LargerNotes);
         Assert.Equal(value, Written(project)["workspace"]!["largerNotes"]!.ToJsonString());
-        Assert.Equal("3", Written(project.WithLargerNotes(3))["workspace"]!["largerNotes"]!.ToJsonString());
-        Assert.False(Written(project.WithLargerNotes(0))["workspace"]!.AsObject().ContainsKey("largerNotes"));
+        Assert.False(Written(project.WithoutLargerNotes())["workspace"]!.AsObject().ContainsKey("largerNotes"));
     }
 
     /// <summary>A file of version 18 or earlier has no step: it opens at 100 %, as the build that wrote it showed it.</summary>
@@ -108,10 +107,6 @@ public class LargerNotesFormatTests
         Assert.Equal(FieldClass.Bookkeeping, MergeRules.Class("workspace.largerNotes"));
 
     [Fact]
-    public void The_steps_go_by_ten_per_cent_from_the_a4_layout_to_twice_its_size()
-    {
-        Assert.Equal((100, 170, 200), (LargerNotes.Percent(0), LargerNotes.Percent(7), LargerNotes.Percent(LargerNotes.MaxStep)));
-        Assert.True(LargerNotes.IsValid(0) && LargerNotes.IsValid(10));
-        Assert.False(LargerNotes.IsValid(-1) || LargerNotes.IsValid(11));
-    }
+    public void The_steps_go_by_ten_per_cent_to_twice_the_usual_size() =>
+        Assert.Equal((100, 170, 200), (LargerNotes.Percent(0), LargerNotes.Percent(7), LargerNotes.Percent(10)));
 }

@@ -119,6 +119,23 @@ public class RecordingFrameFacadeTests
         Assert.Equal("badRequest", Error(facade, "sources.notes.frame", """{"id": "n_2", "reference": "n_2"}"""));
     }
 
+    /// <summary>Lines written down stood in the bars before: with the bars written again the choice stays, and its lines are counted anew.</summary>
+    [Fact]
+    public void Lines_chosen_for_a_recording_are_counted_again_when_its_bars_are_written_again()
+    {
+        (MusicCoreFacade facade, _) = Heard(""", "reference": "n_1", "entered": {"quarterNotesPerMinute": 66}""");
+        Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
+        Call(facade, "lines.set", """{"choice": "bars", "barsInLine": 4, "spacing": "even"}""");
+
+        Call(facade, "sources.notes.frame", """{"id": "n_2", "reference": null, "entered": {"quarterNotesPerMinute": 132}}""");
+
+        Assert.Empty(Saved(facade).Layout!.Kept);
+        JsonElement lines = Call(facade, "lines");
+        int[] starts = [.. lines.GetProperty("starts").EnumerateArray().Select(static bar => bar.GetInt32())];
+        Assert.Equal(("bars", 4, "even"), (lines.GetProperty("choice").GetString(), lines.GetProperty("barsInLine").GetInt32(), lines.GetProperty("spacing").GetString()));
+        Assert.All(starts.Skip(1).Zip(starts.Skip(2)), static pair => Assert.Equal(4, pair.Second - pair.First));
+    }
+
     /// <summary>Notes heard with the player's corrections keep their bars, and the player is told why in their language (lead, з-5).</summary>
     [Theory]
     [InlineData("en", "The bars and rhythm cannot change here: you corrected these notes, and your corrections belong to the bars they were made in.")]

@@ -73,6 +73,7 @@ public sealed partial record Project
         Project changed = this with
         {
             Transcription = origin,
+            Layout = Layout?.InOtherBars(),
             Check = [],
             ResumePoints = [.. ResumePoints.Select(point => point with { At = Tick.Zero, Passage = null, Focused = false, Loop = false })],
         };

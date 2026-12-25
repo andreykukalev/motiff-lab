@@ -19,12 +19,12 @@ extension ScoreController {
         await marksModel.changeMarks(piece, call, request, draws: draws)
     }
 
-    /// The musician's own fingers as the marks have them (`PenScore`: a change of them is made against these).
+    /// The musician's own fingers as the marks have them (`FingerScore`: a change of them is made against these).
     var ownFingers: [String: Int] { marksModel.marks.fingers }
 
     /// Sets the musician's own fingers as `change` says (`fingering.remove` for each finger taken away, then one
     /// `fingering.set` with the list), tells the page, which draws them over the notes as they are
-    /// (`PenScore`: the Pen's Undo and Redo send their steps here). Changes the marks' fingers.
+    /// (`FingerScore`). Changes the marks' fingers.
     func changeFingers(_ change: FingerChange) async {
         guard let piece else { return }
         let set = change.set

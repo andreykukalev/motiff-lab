@@ -69,7 +69,7 @@ internal sealed class ScanEvidence
             && page.TryGetProperty("width", out JsonElement width) && page.TryGetProperty("height", out JsonElement height)
             ? new ScanImage(width.GetInt32(), height.GetInt32(), page.TryGetProperty("rotated", out JsonElement rotated) && rotated.ValueKind == JsonValueKind.Number ? rotated.GetInt32() : 0)
             : null;
-        return new ScanEvidence([.. bars.Select(bar => new ScanEvidenceBar(bar.Spaces, bar.Symbols) { Box = bar.Box })], image);
+        return new ScanEvidence([.. bars.Select(bar => new ScanEvidenceBar(bar.Spaces, bar.Symbols) { Box = bar.Box, System = bar.System })], image);
     }
 
     /// <summary>The <paramref name="count"/> numbers of a list named <paramref name="name"/>; null when there is no such list.</summary>
@@ -92,6 +92,9 @@ internal sealed record ScanBox(double Left, double Top, double Right, double Bot
 internal sealed record ScanEvidenceBar(IReadOnlyDictionary<int, double> Spaces, IReadOnlyList<ScanSymbol> Symbols)
 {
     public ScanBox? Box { get; init; }
+
+    /// <summary>The system it stands in, from 0 at the top of the page.</summary>
+    public int System { get; init; }
 }
 
 /// <summary>

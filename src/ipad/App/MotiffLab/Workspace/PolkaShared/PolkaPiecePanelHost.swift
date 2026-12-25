@@ -1,73 +1,47 @@
 import SwiftUI
 
-/// The panel's height in portrait as the musician chose it (kit rules, «Панель в книжной, кнопка «Выше или ниже»»): the
-/// normal one, the high one, or where a drag of its edge left it. The screen keeps the choice through a turn of the iPad.
-enum PolkaPanelHeight: Equatable {
-    case normal
-    case high
-    case dragged(CGFloat)
-}
-
-/// Where the side panel stands (kit rules, «Области»: one at a time, it moves the notes aside and never covers them):
-/// in landscape on the right, 376 wide, between the top bar and the strip (B-65); in portrait from the bottom over the full
-/// width, its height the musician's: «Выше или ниже» in its header goes between the normal height (`size.panel-portrait`,
-/// P-02: the notes and the panel share the screen about in half, so in a lower room, a half or a third of the screen or a
-/// mini, the panel takes no more than half of it, E-polka-panel-6) and the high one, which leaves above it one system of
-/// notes, the one with the current place. A drag of its grab handle sets any height between its header and the notes'
-/// header-high least.
+/// Where a piece screen's panel stands, one at a time, however the iPad is held (kit rules, «Боковая панель и страница» and
+/// «Другие iPad», 25.12; canvas NE-02, NE-24, NE-26): at the right side from under the top bar to the piece's line, the
+/// notes beside it, while they keep `size.notes-width-min` of the screen's glass; else, on a mini upright or in half of the
+/// screen, a window over the whole width, in the place of the top bar and the notes, which stay as they are under it. The
+/// screen's width decides, never the piece.
 struct PolkaPiecePanelLayout: Equatable {
     /// The room between the top bar and the strip.
     let room: CGSize
     let landscape: Bool
-    var chosen = PolkaPanelHeight.normal
-    /// The height of the system of notes with the current place, in the notes' view as the page drew it
-    /// (`PolkaPiecePlaceLineReader`); nil until it is read.
-    var line: CGFloat?
+    /// The panel's width at the side; nil where it is a window.
+    let side: CGFloat?
 
-    /// The panel's height in portrait.
-    var height: CGFloat {
-        let wanted = switch chosen {
-        case .normal: normal
-        case .high: high
-        case .dragged(let height): height
-        }
-        return min(max(wanted, least), most)
+    /// `density`: how many points the screen has to a millimetre (`ScreenDensity`).
+    init(room: CGSize, landscape: Bool, density: CGFloat) {
+        self.room = room
+        self.landscape = landscape
+        let width = room.width >= PolkaMeasure.panelWideFrom ? PolkaSize.panelWidth : PolkaSize.panelWidthNarrow
+        side = room.width - width >= PolkaSize.notesWidthMin.points(density) ? width : nil
     }
 
-    /// The normal height: the kit's where it leaves the notes what they have over it on the kit's iPad (`notesPortrait`);
-    /// in a room a little lower the notes keep that and the panel gives; in one lower than twice that each has half.
-    /// The high one: the room less the system with the place, never under the normal one (E-polka-panel-2); the normal one
-    /// until the system is read.
-    var normal: CGFloat { min(PolkaSize.panelPortrait, room.height - min(Self.notesPortrait, room.height / 2)) }
-    var high: CGFloat { line.map { max(room.height - $0, normal) } ?? normal }
-    var least: CGFloat { PolkaSize.panelHeader + PolkaSize.panelContext }
-    var most: CGFloat { max(room.height - PolkaSize.panelHeader, least) }
+    /// Whether a `panel` that is seen lies over the content: it is a window.
+    func covers(panel seen: Bool) -> Bool { seen && side == nil }
 
-    /// The iPad's own bars on the kit's iPad upright: the status bar's 32 and the home indicator's 20.
-    static let ownBars: CGFloat = 32 + 20
-    /// The notes' height over the kit's panel on the kit's iPad upright (834×1194): its screen less the iPad's own bars,
-    /// the piece screen's and the panel.
-    static let notesPortrait = PolkaSize.screenPortrait.height - ownBars - PolkaSize.topbar - PolkaSize.stripRest
-        - PolkaSize.shelfPortrait - PolkaSize.panelPortrait
+    /// What a panel at the side takes of the notes' room.
+    var notesInset: EdgeInsets { EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: side ?? 0) }
+}
 
-    /// What «Выше или ниже» chooses: the other of the two; after a drag, the high one from below their middle
-    /// (E-polka-panel-3).
-    var toggled: PolkaPanelHeight {
-        switch chosen {
-        case .normal: .high
-        case .high: .normal
-        case .dragged(let height): height < (normal + high) / 2 ? .high : .normal
-        }
-    }
+private struct PolkaPanelLeaveKey: EnvironmentKey {
+    static let defaultValue: PolkaAction? = nil
+}
 
-    /// The notes' room the panel leaves: its width beside it in landscape, its height above it in portrait.
-    var notesInset: EdgeInsets {
-        landscape ? EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: PolkaSize.panelWidth)
-            : EdgeInsets(top: 0, leading: 0, bottom: height, trailing: 0)
+extension EnvironmentValues {
+    /// The way from a panel that is a window back to what it covers, the notes by their word, with the panel kept behind them
+    /// (PolkaPieceFrame sets it): the window's own button, and what in a panel shows something in the notes. nil at the
+    /// side, where they are in view.
+    var polkaPanelLeave: PolkaAction? {
+        get { self[PolkaPanelLeaveKey.self] }
+        set { self[PolkaPanelLeaveKey.self] = newValue }
     }
 }
 
-/// A panel in its place, with what portrait adds: the grab handle on its top edge and «Выше или ниже» in its header.
+/// A panel in its place: at the side under its header with the ×, in a window under the bar with the way back.
 /// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for). `footer` holds the buttons
 /// at its foot, which stay in view while its content scrolls («Звук записи», B-147); `row` is what stands under the
 /// header: the place the panel is about, or a row of the panel's own (the assistant's).
@@ -81,68 +55,49 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     let row: Row
     let text: UIText
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
+    /// What the panel does as the window's own button leaves it.
+    var left: () -> Void = {}
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
-    @State private var dragFrom: CGFloat?
+    @Environment(\.polkaPanelLeave) private var leave
 
     var body: some View {
-        PolkaPanel(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, row: row, edge: layout.landscape ? .leading : .top,
-                   close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close)) { narrow in
-            if !layout.landscape { higherOrLower(narrow: narrow) }
+        PolkaPanel(name: titleSpoken ?? title, row: row, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
+            if let leave {
+                PolkaWindowHeader(title: title, titleSpoken: titleSpoken, back: PolkaAction(title: leave.title, perform: goBack))
+            } else {
+                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon,
+                                 close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close))
+            }
         } content: {
             content
         } footer: {
             footer
         }
         .accessibilityIdentifier("ml-panel")
-        .frame(width: layout.landscape ? PolkaSize.panelWidth : nil, height: layout.landscape ? nil : layout.height)
-        .overlay(alignment: .top) { if !layout.landscape { grab } }
+        .accessibilityAction(.escape) { if leave == nil { close() } else { goBack() } }
     }
 
-    private func higherOrLower(narrow: Bool) -> some View {
-        let words = text["polkaPiece.higherLower"]
-        return Button(narrow ? words.polkaInTwo : words) { resize(layout.toggled) }
-            .buttonStyle(.polka(.normal, place: .panel))
-            .accessibilityLabel(text["polkaPiece.higherLower.spoken"])
-    }
-
-    /// The grab handle (P-02: 40×5 in `control-border` over the panel's top edge), taken within a touch target.
-    private var grab: some View {
-        Capsule()
-            .fill(PolkaColor.controlBorder)
-            .frame(width: PolkaMeasure.grabWidth, height: PolkaMeasure.grabHeight)
-            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            .contentShape(Rectangle())
-            .offset(y: -PolkaSize.touchMin / 2)
-            .gesture(
-                DragGesture()
-                    .onChanged { drag in
-                        let from = dragFrom ?? layout.height
-                        dragFrom = from
-                        resize(.dragged(from - drag.translation.height))
-                    }
-                    .onEnded { _ in dragFrom = nil }
-            )
-            .accessibilityHidden(true)
+    private func goBack() {
+        left()
+        leave?.perform()
     }
 }
 
 extension PolkaPiecePanelHost where Row == PolkaPanelPlaceRow? {
     /// A panel about a `place`, in its row under the header; nil for a panel about none, which has no row.
     init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
-         text: UIText, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void,
-         @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+         text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
         self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, row: place.map { PolkaPanelPlaceRow(place: $0) },
-                  text: text, close: close, resize: resize, content: content, footer: footer)
+                  text: text, close: close, content: content, footer: footer)
     }
 }
 
 extension PolkaPiecePanelHost where Row == PolkaPanelPlaceRow?, Footer == EmptyView {
     /// The same with nothing at its foot.
     init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
-         text: UIText, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void, @ViewBuilder content: () -> Content) {
-        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, text: text, close: close, resize: resize,
+         text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, text: text, close: close,
                   content: content, footer: { EmptyView() })
     }
 }

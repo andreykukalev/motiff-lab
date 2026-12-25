@@ -22,6 +22,9 @@ import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
 import { goTo } from "./page-top.js";
 import { reachOf, viewTaller } from "./page-view-reach.js";
+import { heldOver, layOutWithoutOver, releaseOver } from "./page-kept-line.js";
+import { firstAt } from "./page-pair.js";
+import { stopMoving } from "./page-motion.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -65,17 +68,20 @@ export function viewAtSize(): { first: number; size: PageSize; count: number } |
 export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     hideAhead();
     const next = pageViewOf(given);
-    const kept = turningPages() ? first : Math.max(1, inView().first);
+    const kept = turningPages() ? firstAt(first, chosen?.size, next.size) : Math.max(1, inView().first);
     const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size;
     chosen = next;
     if (!same) {
         releaseFoot();
+        releaseOver();
+        stopMoving();
         document.body.dataset.turning = next.turning;
         document.body.dataset.size = next.size;
         layout();
     }
     if (turningPages()) {
-        showView(kept);
+        // Told again as a panel comes or goes: the page stays where it is.
+        showView(kept, same ? window.scrollY : 0);
     } else if (!same) {
         showPage({ page: kept, instant: true });
     }
@@ -89,6 +95,8 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
 export function showView(page: number, top = 0): boolean {
     if (turningPages() && page !== first) {
         releaseFoot();
+        // A page taller than the room begins at its top; one whole in it stands where the one before stood.
+        top = viewTaller(viewFrom(page)) ? layOutWithoutOver(top) : top;
     }
     const placed = placeView(page, top);
     hideAhead();
@@ -214,7 +222,7 @@ export function aheadPart(page: number): AheadPart | null {
     if (chosen === null || !chosen.ahead || chosen.size === "two" || element === undefined || page >= all.length || zoomed()) {
         return null;
     }
-    return partOn(element, page, roomInView(), chosen.size === "width" ? lowestTop(page) : null);
+    return partOn(element, page, roomInView(), chosen.size === "width" ? lowestTop(page) : null, heldOver());
 }
 
 /** The next page's top half over the view's page as `part` parts it; a tap on it shows the next page whole, as a turn by hand. */

@@ -16,11 +16,6 @@ enum ExpandEntry: Equatable, Sendable {
 }
 
 enum ExpandRules {
-    /// Whether Expand opens (#521 19.1): only on a selection, which it is then bound to; never while the Pen writes.
-    static func opens(selected: Bool, penOn: Bool) -> Bool {
-        selected && !penOn
-    }
-
     /// Where Play in Expand starts (#521 19.4): at the playhead while it is inside the passage, else at the passage's start.
     static func playStart(at tick: Double, in passage: Range<Double>) -> Double {
         passage.contains(tick) ? tick : passage.lowerBound
@@ -29,11 +24,6 @@ enum ExpandRules {
     /// Where the playhead moved on the roll in Expand goes: inside the passage, never past it (#521 19.2).
     static func place(_ tick: Double, in passage: Range<Double>) -> Double {
         Player.place(tick, inside: passage)
-    }
-
-    /// What Undo and Redo act on in Expand: nothing, as the selection is the passage and nothing there is edited (#521 19.3).
-    static func undoOwner(focused: Bool, otherwise owner: StylusRules.UndoOwner) -> StylusRules.UndoOwner {
-        focused ? .nothing : owner
     }
 
     /// The playback model as Expand holds a drag (#533 2): the passage as a selection that always loops, so the playhead

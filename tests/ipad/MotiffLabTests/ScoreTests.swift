@@ -4,9 +4,10 @@ import XCTest
 
 /// Opening a piece as the app does: music-core's MEI laid out by Verovio on A4 pages in Leland.
 final class ScoreTests: XCTestCase {
-    /// Three pages with the web app's A4 options (Engraver.a4Leland = A4_LAYOUT: scale 50, 20 mm margins at the top and the
-    /// bottom, the systems spread down each page and closer together, #521 section 14), so a page holds one system more.
-    func testTheExampleOpensOnThreeA4Pages() async throws {
+    /// Four pages of the usual sheet (`PieceSheet`): the web app's A4 options (Engraver.a4Leland = A4_LAYOUT: scale 50, 20 mm
+    /// margins at the top and the bottom, the systems spread down each page and closer together, #521 section 14) on a page
+    /// 1900 wide, whose notes are a tenth larger than on A4's 2100.
+    func testTheExampleOpensOnFourPages() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let clock = ContinuousClock()
         let start = clock.now
@@ -15,7 +16,7 @@ final class ScoreTests: XCTestCase {
         let piece = try result.get()
         defer { _ = MusicCore.close(piece: piece.id) }
         XCTAssertEqual(piece.title, "Für Elise")
-        XCTAssertEqual(piece.pages.count, 3)
+        XCTAssertEqual(piece.pages.count, 4)
         XCTAssertTrue(piece.pages.allSatisfy { $0.contains("<svg") })
         XCTAssertNotNil(piece.appWrittenBars, "a MusicXML file is the notes' record, so the engraving counts the bars the app wrote")
         print("OPEN-AND-ENGRAVE \(elapsed)")
@@ -38,9 +39,10 @@ final class ScoreTests: XCTestCase {
         XCTAssertEqual(byName.title, "Bagatelle", "no title in the score: the file's name")
     }
 
-    /// Even bars (Settings · Notes, testing item 35) add Verovio's spacing by length to the A4 page; off, its own by the notes.
+    /// «Ровные» bars (testing item 35) have Verovio's spacing by length on the A4 page, «Плотные» its own by the notes, and
+    /// between them the notes that would touch take their part of each.
     func testEvenBarsSpaceTheBarsByTheirLength() throws {
-        let even = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.a4(evenBars: true).utf8)) as? [String: Any])
+        let even = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.a4(evenness: 1).utf8)) as? [String: Any])
         XCTAssertEqual((even["spacingLinear"] as? NSNumber)?.doubleValue, 0.08)
         XCTAssertEqual((even["spacingNonLinear"] as? NSNumber)?.doubleValue, 0.9)
         // The music starts just below the floating bar (#479 item 12): the paper's top margin, not the web screen's 500.
@@ -49,8 +51,11 @@ final class ScoreTests: XCTestCase {
         XCTAssertEqual((even["pageMarginBottom"] as? NSNumber)?.intValue, 200)
         XCTAssertEqual(even["justifyVertically"] as? Bool, true)
         XCTAssertEqual((even["scale"] as? NSNumber)?.intValue, 50)
-        let byNotes = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.a4(evenBars: false).utf8)) as? [String: Any])
+        let byNotes = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.a4(evenness: 0).utf8)) as? [String: Any])
         XCTAssertEqual((byNotes["spacingNonLinear"] as? NSNumber)?.doubleValue, 0.6)
+        let half = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(Engraver.a4(evenness: 0.5).utf8)) as? [String: Any])
+        XCTAssertEqual(try XCTUnwrap(half["spacingLinear"] as? NSNumber).doubleValue, 0.165, accuracy: 0.0001)
+        XCTAssertEqual(try XCTUnwrap(half["spacingNonLinear"] as? NSNumber).doubleValue, 0.75, accuracy: 0.0001)
     }
 
     /// Testing log item 26 (2026-11-06): the example is Für Elise whole, one piano part, as on the web.

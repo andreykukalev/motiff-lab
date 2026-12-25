@@ -71,6 +71,8 @@ struct PolkaPopoverLayer: View {
     /// The keyboard's top edge at the window's foot, nil while none is there, and where the layer starts in the window.
     @State private var keyboard: CGFloat?
     @State private var start: CGFloat = 0
+    /// A list of the content is open over it (PolkaList): VoiceOver reads the list alone.
+    @State private var listOpen = false
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -82,8 +84,11 @@ struct PolkaPopoverLayer: View {
             }
             bubble
                 .offset(x: left, y: top)
+                .accessibilityHidden(listOpen)
         }
         .frame(width: room.width, height: room.height, alignment: .topLeading)
+        .onPreferenceChange(PolkaListOpenKey.self) { listOpen = $0 }
+        .polkaListHost()
         .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { start = $0 }
         .onPolkaKeyboard { keyboard = $0 }
     }

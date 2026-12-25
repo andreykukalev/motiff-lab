@@ -115,7 +115,9 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
     assert.match(swift, /static let placeSwatch = CGSize\(width: 12, height: 20\)/);
     assert.match(swift, /static let guessDash: \[CGFloat\] = \[8, 5\]\n {4}static let guessDashCap: CGLineCap = \.butt/);
     assert.match(swift, /static let shelfPortrait: CGFloat = 152\n/);
-    assert.match(swift, /static let panelPortrait: CGFloat = 482\n/);
+    assert.match(swift, /static let panelWidthNarrow: CGFloat = 320\n/);
+    assert.match(swift, /static let notesWidthMin = PolkaMillimetres\(90\)\n/, "a length of the glass, not of points");
+    assert.doesNotMatch(css, /notes-width-min/);
     assert.match(swift, /static let screenPortrait = CGSize\(width: 834, height: 1194\)/);
     assert.match(css, /--polka-size-guess-dash: 8px 5px;\n {2}--polka-size-guess-dash-cap: butt;/);
     assert.match(css, /--polka-size-place-swatch-width: 12px;\n {2}--polka-size-place-swatch-height: 20px;/);
@@ -214,7 +216,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];

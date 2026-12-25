@@ -29,8 +29,7 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// screen's own split.
     @Published var family = PieceFamily()
 
-    /// The bar's Pen: while it is on, the Pencil writes; on an iPad without a stylus one finger writes and two scroll
-    /// (InputRules, #479 item 18). A finger always scrolls while the iPad is used with a stylus.
+    /// Whether the stylus writes on the pages now (InputRules); not yet on any screen of 2.0 (#1304).
     @Published var penOn = false { didSet { applyInput() } }
     /// Whether the pages take ink: not on a PDF linked in Files, whose marks would be kept nowhere (version 0.3).
     var inkable = true
@@ -42,8 +41,6 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     @Published var canUndo = false
     /// Whether a step Undo took back can be done again (#533 9), as on the score.
     @Published var canRedo = false
-    /// The pencil palette, opened by the Pencil's double tap or squeeze (#479 item 8); nil while it is closed.
-    @Published var pencilPalette: PencilPaletteCall?
     /// The strokes on the pages, as music-core answered the last call.
     @Published private(set) var strokes: [DocumentStroke] = []
 

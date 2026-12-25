@@ -20,9 +20,8 @@ internal sealed partial class OpenPiece
         BarRange bars = BarRange.Of(Piece.Meter, selection.Span);
         // E-signs-3: the opening bar after a pickup shares its line, where the time signature stands.
         bool atStart = bars.FirstBar <= Piece.Meter.FirstBarNumber + (Piece.Meter.HasPickup ? 1 : 0);
-        GeneratedNotation notation = Generate(
-            view, view.Notes, Piece.End, "", Transcribed.IsHeard(Piece), readable: true,
-            atStart ? bars : new BarRange(bars.FirstBar - 1, bars.LastBar), recording: true);
+        var style = new NotationStyle("", Transcribed.IsHeard(Piece), Readable: true) { Bars = atStart ? bars : new BarRange(bars.FirstBar - 1, bars.LastBar) };
+        GeneratedNotation notation = PieceNotation.Whole(Piece, view, style, changed: true);
         return DrawnSigns.Of(notation.Mei, bars.FirstBar, bars.LastBar, atStart, Words);
     }
 }

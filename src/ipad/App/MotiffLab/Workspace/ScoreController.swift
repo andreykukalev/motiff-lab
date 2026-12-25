@@ -7,14 +7,13 @@ import WebKit
 /// and to draw the marks. The pen writes through InkInput, which draws the stroke as it is written with the outline and
 /// grain the page keeps it with (#479 item 7): when a stroke ends, its points go to the page to be kept against the bar
 /// they start in, music-core saves the stroke in the project file (`ink.add`, `marks.ink` in project file version 12),
-/// and the marks are drawn again from what music-core answers, so a mark lives only in the project file and shows in
-/// the same place in the web app. Who writes, selects and scrolls with a finger or the Pencil is InputRules' (#479
-/// item 18): the stylus follows the tool, a finger moves around the music. The composition root over the models (ADR
+/// and the marks are drawn again from what music-core answers, so a mark lives only in the project file. Who takes a touch is
+/// InputRules' (#479 item 18): the stylus writes (ScoreStylus), a finger does the rest. The composition root over the models (ADR
 /// 0031): this file holds its state, the page's events and the render; its parts by concern are extensions beside it
 /// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
 @MainActor
-final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore, LabelSignsScore {
+final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
         case highlighter
@@ -28,7 +27,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         case graphite, carmine, forest, ochre
     }
 
-    /// The mode the bar chose (version 0.5; the only model since v0.6.5), other than the Pen.
+    /// How the page answers a tap (`InteractionMode`): `.select` on 2.0's piece screen.
     @Published var mode: InteractionMode {
         didSet {
             guard mode != oldValue else { return }
@@ -50,7 +49,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let focusModel: FocusModel
     /// The other versions, the version's words, the marker tapped and the score as last engraved (Sources/SourcesModel.swift).
     let sourcesModel: SourcesModel
-    /// The pen, the bar's Pen, the pencil palette, the Pen's Undo and Redo, the eraser and the ink queue (Ink/PenModel.swift).
+    /// The pen's tool, whether the stylus writes, the Pen's Undo and Redo, the eraser and the ink queue (Ink/PenModel.swift).
     let penModel: PenModel
     /// The marks drawn and changed, the note being written, the layers hidden and what the page hides, the piece's own
     /// settings and the bookmarks drawn and gone to (Marks/MarksModel.swift, through `MarksScore`).
@@ -75,8 +74,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     let labelSigns = LabelSignsModel()
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
-    /// The tool the Pencil's «switch to previous» left for Select, which its next one goes back to (StylusRules.selectTurn).
-    var toolBeforeSelect: InteractionMode?
     /// A short tap of the empty paper round the notes (Scripts/score/sheet-taps.ts): it hides the panels or brings them
     /// back (PolkaPieceTools); the selection and the sound stay.
     var blankTapped: (@MainActor () -> Void)?
@@ -93,8 +90,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// The pages under the reading line, for the bar: "p. 2 of 4", or "pp. 1–2 of 4" with two to a row.
     @Published private(set) var pages = PagesInView()
-    /// «Ноты крупнее»: the piece's step and the layouts it gives for the screen (ScoreLargerNotes.swift).
-    let largerNotes = LargerNotesModel()
+    /// «Тактов в строке» and «Такты» of the piece.
+    let lines = PieceLinesModel()
     /// Piano fingering on the score: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
     let fingering = ScoreFingering()
     /// «Помощь в чтении» on the score: the reference notes' names and the signs explained (ScoreReading.swift).
@@ -111,13 +108,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         var first = 0
         var last = 0
         var count = 0
-        /// Of which layout: 0 for the A4 pages, else the one for the screen (`LargerNotesModel.layout`).
+        /// Of which render (`RenderQueue.drawn`): the lines may stand elsewhere on as many pages.
         var layout = 0
     }
 
     let webView: WKWebView
-    /// Whose gesture table the page follows (InputRules.Gestures).
-    let gestures: InputRules.Gestures
     /// Whether the place's edges show their handles (`InputRules.placeHandles`): the kit «Полка»'s piece screen turns
     /// them off but while the place's panel is open. The page is told as it changes.
     var placeHandles = true {
@@ -129,6 +124,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     var scorePage: ScorePage
     /// The pen, and who writes and who scrolls (#479 items 7 and 18; ScoreInput.swift).
     let ink = InkInput()
+    /// The stylus: whether it writes on the notes now, what it wrote and the hand beside it (ScoreStylus.swift).
+    let stylus = ScoreStylus()
     private(set) var piece: OpenPiece?
     private var pageReady = false
     /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`. Published for
@@ -183,9 +180,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     }
 
     /// `mode` is the bar's mode the screen opens with, known before the screen's first frame (v0.6.4 spec section 13).
-    init(mode: InteractionMode = .navigate, gestures: InputRules.Gestures = .modes) {
+    init(mode: InteractionMode = .navigate) {
         _mode = Published(initialValue: mode)
-        self.gestures = gestures
         ProbeCounts.shared.add("score")
         ProbeCounts.shared.mark("made")
         // The spare page, loaded before the piece opened, else one made now (ScorePageSpare).
@@ -195,7 +191,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         webView = turning
         scorePage = WebScorePage(webView)
         let selecting = SelectionModel()
-        let sourcing = SourcesModel(evenBars: DeviceSettings.shared.isOn("score.evenBars"))
+        let sourcing = SourcesModel()
         selectionModel = selecting
         focusModel = FocusModel(selection: selecting)
         sourcesModel = sourcing
@@ -221,16 +217,12 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
         // The pen's gesture and the stroke being written lie over the web view; the rules say which pointers they take.
         ink.attach(to: webView, pan: webView.scrollView.panGestureRecognizer)
-        ink.style = { [weak self] point in self?.liveStyle(at: point) }
-        ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
-        ink.rubs = { [weak self] in self?.penModel.tool == .eraser }
-        ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
+        stylus.follow(self)
         ink.handles = { [weak self] in self.map { $0.inView($0.handleSpots) } ?? [] }
         ink.heads = { [weak self] in self.map { $0.inView($0.drawnPlaces.grips) } ?? [] }
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
-        ink.penDown = { [weak self] down in self?.penDown(down) }
         pageTurns.attach(to: webView, swipes: false)
-        pageTurns.restores = { [weak self] in self?.turnsPages ?? false }
+        pageTurns.restores = { [weak self] in self.map { $0.turnsPages && !$0.stylus.hand.rests } ?? false }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, focused: $0.focusModel.focused) != nil } ?? false }
         turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.focused ? $0.focusModel.placeKey(by) : $0.turn(by) } }
@@ -238,6 +230,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }
         turning.played = { [weak self] in self?.playPressed?() }
+        turning.steps.keeper = stylus
         applyInput()
 
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
@@ -286,13 +279,14 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
             // The pages wait out of sight for the place they land on (#533 6), so the top of the first one never shows first.
             webView.alpha = Landing.holdsTheNotes(piece.landing) ? 0 : 1
             selectionModel.open(piece)
-            largerNotes.open()
+            lines.open()
+            keyModel.pages.forget()
             fingering.model.open()
             reading.model.open()
             keyModel.open(piece.shownOnly ? nil : piece.own?.id)
             Task { await readKey() }
             rendered = false
-            sourcesModel.open(evenBars: DeviceSettings.shared.isOn("score.evenBars"), appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
+            sourcesModel.open(appWrittenBars: piece.appWrittenBars, greyNotes: piece.greyNotes)
             focusModel.forgetVersionNotes()
         }
         // Every update of the web view came here until the first render had shown the pages, and each started another
@@ -311,7 +305,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
 
     /// Acts on one thing the page reported.
     func handle(_ event: PageEvent) {
-        if !handleSelection(event) {
+        if !stylus.palm.takes(event), !handleSelection(event) {
             handleMarks(event)
         }
     }
@@ -362,7 +356,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
     private func handleMarks(_ event: PageEvent) {
         switch event {
         case let .pages(first, last, count):
-            pages = PagesInView(first: first, last: last, count: count, layout: largerNotes.layout)
+            pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .bookmark, .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
             markEvent(event)
@@ -472,16 +466,15 @@ final class ScoreController: NSObject, ObservableObject, PenScore, CheckScore, S
         renders.notesEngraved()
         let id = piece.id
         let title = piece.title
-        let even = DeviceSettings.shared.isOn("score.evenBars")
-        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title, evenBars: even) }
+        let engraved = await MusicCore.run { Engraver.engrave(piece: id, title: title) }
         switch engraved {
         case .success(let engraving):
             var shown = piece.engraved(engraving)
             // A title that came while this was engraved (`retitle`) stays, for the engraving it asks for.
             shown.title = self.piece?.title ?? shown.title
             self.piece = shown
-            sourcesModel.keepEngraved(SourcesModel.Engraved(even: even, appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
-            largerNotes.forgetLayouts()
+            sourcesModel.keepEngraved(SourcesModel.Engraved(appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
+            keyModel.pages.forget()
             await render()
             await focusModel.engraveCard()
         case .failure:

@@ -4,8 +4,8 @@ import XCTest
 /// The piece screen of the kit «Полка» (Workspace/PolkaPiece), launched on a library
 /// cleared by the walk: Für Elise, the starter piece, opened from the library's first-launch page (PolkaLibraryUITests). In landscape and in portrait the frame is there (the
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
-/// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
-/// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
+/// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place, beside the notes
+/// however the iPad is held, and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», the arrows that say «Своих фраз нет»
 /// without an own phrase, the place's panel with «+1 перед местом» and «+1 после места» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its exit slider is slid to its end (D-01…D-03; a tap or a drag halfway does not leave) and «Что делает касание» opens over the piece (B-70);
@@ -26,11 +26,11 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Закрыть панель"), "the sample panel", timeout: 20)
         walk.shot("polka-piece-panel-land")
         XCUIDevice.shared.orientation = .portrait
-        try walk.need(walk.button("Панель выше или ниже: перетащите край или коснитесь"), "«Выше или ниже» in portrait")
-        XCTAssertTrue(walk.button("Закрыть панель").exists, "the panel stays open through a turn")
+        let panel = try walk.settled(walk.element(id: "ml-panel"), "the panel open through a turn").frame
+        let notes = walk.element(id: "ml-notes").frame, screen = walk.app.windows.firstMatch.frame
+        XCTAssertEqual(panel.maxX, screen.maxX, accuracy: 1, "at the side upright too")
+        XCTAssertEqual(notes.maxX, panel.minX, accuracy: 1, "the notes beside it")
         walk.shot("polka-piece-panel-port")
-        try walk.press(walk.button("Панель выше или ниже: перетащите край или коснитесь"), "«Выше или ниже»")
-        walk.shot("polka-piece-panel-port-higher")
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
         XCTAssertFalse(walk.button("Закрыть панель").exists, "the panel goes")
     }
@@ -71,7 +71,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.42 : 0.6)
-        // The place's panel, from its block: a popover in landscape, the screen's panel from the bottom in portrait.
+        // The place's panel, from its block: a popover over the shelf's middle.
         let block = walk.element(id: "ml-place")
         try walk.press(block, "the place's block")
         try walk.need(walk.element(id: "ml-place-panel"), "the place's panel")

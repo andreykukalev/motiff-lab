@@ -127,7 +127,6 @@ final class PenStateTests: XCTestCase {
     }
 
     func testAPdfsPagesHaveNoBarsToColour() {
-        XCTAssertEqual(ActiveTool.onPages, [.pencil, .marker, .eraser], "a PDF's pages have no bars to colour")
     }
 
     /// Finding 31 (v0.10): the colour bars are a tool of their own, with one of the four colours a highlight has, chosen

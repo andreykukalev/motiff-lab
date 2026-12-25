@@ -3,6 +3,7 @@ using System.Text;
 using System.Xml;
 using System.Xml.Linq;
 
+using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
 
@@ -14,7 +15,8 @@ namespace MotiffLab.MusicCore.Import.Vector;
 /// backup between them, each note's beam as read, and the time a voice skips, up to the bar's end, as a
 /// <c>&lt;forward&gt;</c> in that voice, so that every voice adds up to the bar. The
 /// first bar holds the clefs, key and meter in force, so the page stands on its own and <see cref="ScanJoin"/> joins it
-/// with the others.
+/// with the others. The first bar of each line begins with <c>&lt;print new-system="yes"/&gt;</c>, and the page's size, its margins and
+/// the height of a staff stand in <c>defaults</c>, so the notes can stand on the lines of the paper (decision record 0047).
 /// </summary>
 internal static class VectorMusicXml
 {
@@ -24,7 +26,8 @@ internal static class VectorMusicXml
     /// <param name="bars">The page's bars, timed.</param>
     /// <param name="staves">How many staves the part has.</param>
     /// <param name="opening">The clefs, key and meter in force where the page starts.</param>
-    public static byte[] Write(IReadOnlyList<VectorBar> bars, int staves, (IReadOnlyList<VectorClef> Clefs, int Fifths, VectorMeter? Meter) opening)
+    /// <param name="paper">The size of the page and of its notes.</param>
+    public static byte[] Write(IReadOnlyList<VectorBar> bars, int staves, (IReadOnlyList<VectorClef> Clefs, int Fifths, VectorMeter? Meter) opening, PrintedPaper paper)
     {
         var part = new XElement("part", new XAttribute("id", "P1"));
         for (int index = 0; index < bars.Count; index++)
@@ -34,6 +37,7 @@ internal static class VectorMusicXml
 
         var score = new XElement("score-partwise", new XAttribute("version", "4.0"),
             new XElement("identification", new XElement("encoding", new XElement("software", VectorReader.EngineAndVersion))),
+            paper.Defaults(),
             new XElement("part-list", new XElement("score-part", new XAttribute("id", "P1"), new XElement("part-name", "Piano"))),
             part);
         using var stream = new MemoryStream();
@@ -47,7 +51,7 @@ internal static class VectorMusicXml
 
     private static XElement Measure(VectorBar bar, int number, int staves, (IReadOnlyList<VectorClef> Clefs, int Fifths, VectorMeter? Meter)? opening)
     {
-        var measure = new XElement("measure", new XAttribute("number", Text(number)));
+        var measure = new XElement("measure", new XAttribute("number", Text(number)), bar.StartsLine ? PrintedPaper.LineStart() : null);
         XElement? attributes = Attributes(bar, staves, opening);
         if (attributes is not null)
         {

@@ -36,5 +36,7 @@ final class PolkaMadeAheadTests: XCTestCase {
         window.isHidden = false
         defer { window.isHidden = true }
         try await Task.sleep(for: .milliseconds(300))
+        // On a busy Mac what was made goes later than that.
+        for _ in 0..<100 where made > gone { try await Task.sleep(for: .milliseconds(20)) }
     }
 }

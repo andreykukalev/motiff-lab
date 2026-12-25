@@ -27,10 +27,7 @@ extension ScoreController {
         webView.scrollView.isDirectionalLockEnabled = view.turning == .pages
         if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
-        Task {
-            await sendPageViewNow()
-            await layOutAgain()
-        }
+        Task { await sendPageViewNow() }
         focusPage()
     }
 
@@ -51,12 +48,13 @@ extension ScoreController {
     /// turns pages nobody sees, whoever asks it to take them meanwhile (a render's end, a field that let the keyboard
     /// go, «Вид страницы» told again); shown again, it takes them back as `focusPage` says.
     func coverChanged() {
+        stylus.look()
         if covered { webView.resignFirstResponder() } else { focusPage() }
     }
 
     func sendPageViewNow() async {
         guard let pageViewWanted else { return }
-        await scorePage.send(.pageView, pageViewWanted.onScreenPages(largerNotes.shown != nil).page)
+        await scorePage.send(.pageView, pageViewWanted.page)
     }
 
     /// Whether a turn from Swift (a key, a pedal, VoiceOver) turns now: in «По страницам», outside Expand, which
@@ -112,9 +110,13 @@ final class TurningWebView: WKWebView {
     var left: () -> Void = {}
     var plays: () -> Bool = { false }
     var played: () -> Void = {}
+    /// The stylus's steps for the iPad's own gestures, three fingers to the left and to the right, and for the keyboard.
+    let steps = StepsUndo()
+    override var undoManager: UndoManager? { steps }
 
     override var keyCommands: [UIKeyCommand]? {
         var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        turns += pageKeys.stepCommands(back: #selector(backKey), again: #selector(againKey))
         if plays() { turns += pageKeys.playCommand(#selector(playKey(_:))) }
         return leaves() ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
@@ -129,5 +131,13 @@ final class TurningWebView: WKWebView {
 
     @objc private func playKey(_ command: UIKeyCommand) {
         played()
+    }
+
+    @objc private func backKey() {
+        if steps.canUndo { steps.undo() }
+    }
+
+    @objc private func againKey() {
+        if steps.canRedo { steps.redo() }
     }
 }

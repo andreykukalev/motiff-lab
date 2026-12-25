@@ -1,14 +1,15 @@
 // Finding places on the iPad's score page: the Contents drawer's Pages tab shows the pages as small pictures (`outline`),
 // and a page or a bookmark chosen there is brought into view (`showPage`, `reveal`); PDF | Notes leads between a PDF's
 // pages and the notes (0023: `firstTickOn`, `showTick`) and keeps the view's place across a new layout (#511 section 10:
-// `placeAt`, `lineAt`).
+// `placeAt`, `lineAt`, `standAt`).
 import { anchorAt, anchorOf, lineOf, systemSpans, type ViewAnchor } from "../view-anchor.js";
-import type { PageCommands, PageOutline } from "../page-contract.js";
+import type { PageCommands, PageOutline, PagePoint } from "../page-contract.js";
 import { pictureHeight } from "../page-shape.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { engravedPages, inView } from "./page-layout.js";
-import { showPlace, showView, turningPages } from "./page-turning.js";
+import { besideView, showPlace, showView, turningPages, zoomed } from "./page-turning.js";
 import { goThere, goTo } from "./page-top.js";
+import { layOutWithoutOver } from "./page-kept-line.js";
 import { drawn } from "./page-pictures.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
@@ -91,6 +92,25 @@ function showBar(start: number): void {
     }
 }
 
+/**
+ * The bar of a step the stylus takes back or does again, at `start`: brought into view (`reveal`) unless its staves are there.
+ * Answers whether the sheet goes there; zoomed in, where a scroll of the page's own moves nothing, the bar's middle in the
+ * document's pixels unless that is in view, for Swift to move the sheet to.
+ */
+export function showStep({ start }: Parameters<PageCommands["showStep"]>[0]): boolean | PagePoint {
+    const bar = state.geometry?.barAt(start);
+    const view = window.visualViewport;
+    if (bar !== undefined && view && zoomed()) {
+        const middle = { x: (bar.left + bar.right) / 2, y: (bar.top + bar.bottom) / 2 };
+        const inView = middle.x >= view.pageLeft && middle.x <= view.pageLeft + view.width
+            && middle.y >= view.pageTop && middle.y <= view.pageTop + view.height;
+        return inView ? false : middle;
+    }
+    const seen = bar !== undefined && bar.top >= window.scrollY && bar.bottom <= window.scrollY + window.innerHeight
+        && !besideView([{ x: (bar.left + bar.right) / 2, page: bar.page, top: bar.top }]);
+    return !seen && reveal({ start });
+}
+
 /** Where the notes on a page (from 1) start: its first bar's tick, or null. PDF | Notes leads from it to the PDF's page (0023). */
 export function firstTickOn({ page }: Parameters<PageCommands["firstTickOn"]>[0]): number | null {
     const ticks = (state.geometry?.bars ?? []).filter((bar) => bar.page === page).map((bar) => bar.tick);
@@ -123,3 +143,22 @@ export function lineAt(place: unknown): number | null {
     return geometry && anchor ? lineOf(systemSpans(geometry.systems, geometry.bars), anchor) : null;
 }
 
+/**
+ * «По страницам»: the notes laid out again come back with the bar the view began at still at its top, a place kept by
+ * `placeAt`: on the same line where that was, else the line that holds the bar now whole, a page's first line from the page's
+ * own top; only a view taller than the room scrolls so. False where the notes have no such bar.
+ */
+export function standAt(place: unknown): boolean {
+    // The clean paper over the pages was for a line of the former ones.
+    layOutWithoutOver(0);
+    const geometry = state.geometry;
+    const anchor = anchorOf(place);
+    const bar = anchor === null ? undefined : geometry?.barAt(anchor.key);
+    if (geometry === null || anchor === null || bar === undefined) {
+        return false;
+    }
+    const lines = systemSpans(geometry.systems, geometry.bars, { first: bar.page, last: bar.page });
+    const same = lines.some((line) => line.key === anchor.key);
+    const begins = bar.top <= Math.min(...lines.map((line) => line.top));
+    return showView(bar.page, same ? (lineOf(lines, anchor) ?? 0) : begins ? 0 : lineAround(bar, bar.page).top);
+}

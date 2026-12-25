@@ -172,7 +172,6 @@ final class PolkaAssistantUITests: XCTestCase {
     private func open(_ piece: WorkedPiece) throws {
         try piece.walk.press(piece.walk.element(id: "ml-ask"), "«Спросить»")
         try piece.walk.need(piece.walk.element(id: "ml-assistant"), "the assistant's panel")
-        try piece.raise("ml-assistant")
     }
 
     private func ask(_ question: String, _ piece: WorkedPiece) throws {

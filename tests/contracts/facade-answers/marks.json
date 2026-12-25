@@ -3282,18 +3282,6 @@
       "scope": "device"
      },
      {
-      "id": "score.evenBars",
-      "section": "score",
-      "kind": "switch",
-      "choices": [
-       "on",
-       "off"
-      ],
-      "default": "on",
-      "presets": null,
-      "scope": "device"
-     },
-     {
       "id": "layers.ink",
       "section": "marksAndLayers",
       "kind": "switch",
@@ -3675,23 +3663,275 @@
    }
   },
   {
-   "call": "largerNotes",
-   "request": null,
+   "call": "lines.set",
+   "request": {
+    "starts": [
+     0,
+     6,
+     12
+    ],
+    "pages": [
+     0,
+     12
+    ]
+   },
    "answer": {
-    "step": 0,
-    "percent": 100,
-    "maxStep": 10
+    "choice": "usual",
+    "barsInLine": null,
+    "spacing": null,
+    "starts": [
+     0,
+     6,
+     12
+    ],
+    "pages": [
+     0,
+     12
+    ],
+    "settled": true,
+    "source": null,
+    "from": null,
+    "now": false,
+    "size": null,
+    "usual": {
+     "least": 6,
+     "most": 6
+    },
+    "former": null
    }
   },
   {
-   "call": "largerNotes.set",
-   "request": {
-    "step": 7
-   },
+   "call": "lines",
+   "request": null,
    "answer": {
-    "step": 7,
-    "percent": 170,
-    "maxStep": 10
+    "choice": "usual",
+    "barsInLine": null,
+    "spacing": null,
+    "starts": [
+     0,
+     6,
+     12
+    ],
+    "pages": [
+     0,
+     12
+    ],
+    "settled": true,
+    "source": null,
+    "from": null,
+    "now": false,
+    "size": null,
+    "usual": {
+     "least": 6,
+     "most": 6
+    },
+    "former": null
+   }
+  },
+  {
+   "call": "lines.numbers",
+   "request": null,
+   "answer": {
+    "numbers": [
+     {
+      "barsInLine": 2,
+      "starts": [
+       0,
+       3,
+       5,
+       7,
+       9,
+       11,
+       13,
+       15,
+       17,
+       19,
+       21,
+       23,
+       25,
+       27,
+       29,
+       31,
+       33,
+       35,
+       37,
+       39,
+       41,
+       43,
+       45,
+       47,
+       49,
+       51,
+       53,
+       55,
+       57,
+       59,
+       61,
+       63,
+       65,
+       67,
+       69,
+       71,
+       73,
+       75,
+       77,
+       79,
+       81,
+       83,
+       85,
+       87,
+       89,
+       91,
+       93,
+       95,
+       97,
+       99,
+       101,
+       103,
+       105
+      ]
+     },
+     {
+      "barsInLine": 3,
+      "starts": [
+       0,
+       4,
+       7,
+       10,
+       13,
+       16,
+       19,
+       22,
+       25,
+       28,
+       31,
+       34,
+       37,
+       40,
+       43,
+       46,
+       49,
+       52,
+       55,
+       58,
+       61,
+       64,
+       67,
+       70,
+       73,
+       76,
+       79,
+       82,
+       85,
+       88,
+       91,
+       94,
+       97,
+       100,
+       103
+      ]
+     },
+     {
+      "barsInLine": 4,
+      "starts": [
+       0,
+       5,
+       9,
+       13,
+       17,
+       21,
+       25,
+       29,
+       33,
+       37,
+       41,
+       45,
+       49,
+       53,
+       57,
+       61,
+       65,
+       69,
+       73,
+       77,
+       81,
+       85,
+       89,
+       93,
+       97,
+       101,
+       105
+      ]
+     },
+     {
+      "barsInLine": 5,
+      "starts": [
+       0,
+       6,
+       11,
+       16,
+       21,
+       26,
+       31,
+       36,
+       41,
+       46,
+       51,
+       56,
+       61,
+       66,
+       71,
+       76,
+       81,
+       86,
+       91,
+       96,
+       101
+      ]
+     },
+     {
+      "barsInLine": 6,
+      "starts": [
+       0,
+       7,
+       13,
+       19,
+       25,
+       31,
+       37,
+       43,
+       49,
+       55,
+       61,
+       67,
+       73,
+       79,
+       85,
+       91,
+       97,
+       103
+      ]
+     },
+     {
+      "barsInLine": 8,
+      "starts": [
+       0,
+       9,
+       17,
+       25,
+       33,
+       41,
+       49,
+       57,
+       65,
+       73,
+       81,
+       89,
+       97,
+       105
+      ]
+     }
+    ]
    }
   },
   {

@@ -3,9 +3,9 @@ import SwiftUI
 /// «Вид страницы» (ADR 0036 section 3, spec score-reading §4): how the pages turn and how large they show, chosen on this
 /// iPad for every piece (the version plan's decision 4), never in the project file or online. «По страницам» is the
 /// default (answer 1а); the size is kept for each shape of the screen, as the roll's drawer keeps its height
-/// (RollDrawerHeight): «По ширине» in portrait (the kit «Полка», «Книжная ориентация»: upright the notes take the screen's
-/// width; a page whole there is a thumbnail over a panel), «Две рядом» in landscape, which portrait does not offer; the
-/// player chooses it in «Ещё», «Размер» (`PolkaPieceMore`; Andrei, 2026-12-17). The score's page applies it
+/// (RollDrawerHeight): «По ширине» in both until the player chooses another (the kit «Полка», «Книжная ориентация»; in
+/// landscape Andrei, 2026-12-25), «Две рядом» in landscape alone, one of the two beside a panel; the player chooses it in
+/// «Ещё», «Размер» (`PolkaPieceMore`; Andrei, 2026-12-17). The score's page applies it
 /// (Scripts/score/page-turn.ts, ipad-page/page-turning.ts); «Половина страницы заранее» (spec §4.1, v1.7 e-5) is one
 /// choice for both shapes, off until the player turns it on (Andrei, 2026-11-29, v1.7.1: a page turns whole), and works
 /// with a page whole and across the width, not with two side by side (Andrei, 2026-12-17).
@@ -36,12 +36,6 @@ struct PageViewSettings: Equatable, Sendable {
 
         var page: [String: Any] { ["turning": turning.rawValue, "size": size.rawValue, "ahead": ahead] }
 
-        /// As the page is told it over pages laid out for the screen («Ноты крупнее», spec §4.3): one page shows whatever size
-        /// was chosen, which the menu dims meanwhile (E-score-19): across the width at «По ширине», else whole.
-        func onScreenPages(_ screen: Bool) -> Shown {
-            screen ? Shown(turning: turning, size: turning == .pages && size == .width ? .width : .page, ahead: ahead) : self
-        }
-
         /// Whether a half page ahead can come in this view: the pages turning one view at a time, one page to a view, so
         /// at «Целиком» and «По ширине», never «Лентой» or «Две рядом» (the page's rule, page-turning.ts `aheadPart`).
         var aheadComes: Bool { turning == .pages && size != .two }
@@ -49,7 +43,7 @@ struct PageViewSettings: Equatable, Sendable {
 
     var turning: Turning = .pages
     var portraitSize: Size = .width
-    var landscapeSize: Size = .two
+    var landscapeSize: Size = .width
     /// «Половина страницы заранее»: off by default since 1.7.1, a page turning whole, never by halves (Andrei, 2026-11-29).
     var ahead = false
 
@@ -75,26 +69,10 @@ struct PageViewSettings: Equatable, Sendable {
         landscape ? landscapeSize : portraitSize
     }
 
-    /// What «Ноты крупнее» lays the notes out by in a view: how many points wide an A4 page stands there at 100 %, which the
-    /// per cent is of (E-score-30), and the page the larger notes are laid out on.
-    struct LargerPage: Equatable, Sendable {
-        var sheet: CGFloat
-        var page: CGSize
-    }
-
-    /// The larger notes' page in `room` (`ScreenPage`) by the view chosen. The A4 page at 100 % is as score.css shows it
-    /// (`--page-w`): across the room («По ширине», «Лентой» upright), else whole in its height, two side by side too, as
-    /// every iPad's landscape room is wide enough for them. The page is the room's shape; in landscape across the width it
-    /// is A4's, higher than the room as at 100 %, as a page as low as that room has no place for a system.
-    func largerPage(in room: CGSize) -> LargerPage {
-        let landscape = room.width > room.height
-        let across = turning == .scroll ? !landscape : size(landscape: landscape) == .width
-        guard across else { return LargerPage(sheet: min(room.width, room.height * 210 / 297), page: room) }
-        return LargerPage(sheet: room.width, page: landscape ? CGSize(width: room.width, height: room.width * 297 / 210) : room)
-    }
-
-    func shown(landscape: Bool) -> Shown {
-        Shown(turning: turning, size: size(landscape: landscape), ahead: ahead)
+    /// What the page is told; `beside` a panel two pages have no room, and one shows, as large as each of them.
+    func shown(landscape: Bool, beside panel: Bool = false) -> Shown {
+        let size = size(landscape: landscape)
+        return Shown(turning: turning, size: panel && size == .two ? .page : size, ahead: ahead)
     }
 
     /// The choices kept on the device, each one it does not know as its default.

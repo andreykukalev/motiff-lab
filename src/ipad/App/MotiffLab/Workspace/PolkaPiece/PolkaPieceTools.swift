@@ -95,11 +95,15 @@ final class PolkaPieceTools: PolkaOwnRepeat {
     }
 
     /// The empty paper round the notes, in «Крупно» round the lanes, or round two places side by side, touched by a finger
-    /// (PolkaPanelsAway.paperTouched). None of the panels goes while the finger writes with a tool of the pencil.
+    /// (PolkaPanelsAway.paperTouched). None of the panels goes while the finger writes with a tool of the pencil, nor by the
+    /// palm beside the stylus, and what the palm did just before the stylus came is put back (StylusHand).
     func paperTouched() {
+        guard !score.stylus.hand.rests else { return }
         let tool = PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking)
         guard panels.away || !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred) else { return }
+        let away = panels.away
         panels.paperTouched()
+        if panels.away != away { score.stylus.hand.did { [panels] in away ? panels.hide() : panels.bringBack() } }
     }
 
     var ownRepeat: Bool? { largeRepeat.before }

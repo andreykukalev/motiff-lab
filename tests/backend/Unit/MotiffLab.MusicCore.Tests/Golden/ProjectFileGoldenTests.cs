@@ -282,10 +282,11 @@ public partial class ProjectFileGoldenTests
     }
 
     /// <summary>
-    /// Versions 17 to 26 keep the layout of version 16: the version 16 to 25 files read and are written as the version 26
+    /// Versions 17 to 27 keep the layout of version 16: the version 16 to 26 files read and are written as the version 27
     /// file, which is each with the version raised, "minReader", without the piece's phrase level (version 18) and with the
     /// musician's own phrases in place of the found ones' boundaries (version 25); a file before 19 has no «Ноты крупнее»
-    /// step, one before 22 no path memory and one before 26 no reading of the musician's own, and the file written has none.
+    /// step, one before 22 no path memory, one before 26 no reading of the musician's own and one before 27 no lines of the
+    /// notes, and the file written has none.
     /// </summary>
     [Theory]
     [InlineData(Worked16, 16)]
@@ -298,7 +299,8 @@ public partial class ProjectFileGoldenTests
     [InlineData(Worked23, 23)]
     [InlineData(Worked24, 24)]
     [InlineData(Worked25, 25)]
-    public void The_version_16_to_25_files_read_and_are_written_as_the_version_26_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
+    [InlineData(Worked26, 26)]
+    public void The_version_16_to_26_files_read_and_are_written_as_the_version_27_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
     {
         byte[] earlier = File(golden);
 
@@ -306,14 +308,14 @@ public partial class ProjectFileGoldenTests
 
         AssertWritten(written, Worked);
         Assert.Equal(version, Node(earlier)["version"]!.GetValue<int>());
-        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 26 file is the earlier file with version 26, minReader, no phrase level and the phrases of version 25");
+        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 27 file is the earlier file with version 27, minReader, no phrase level and the phrases of version 25");
         Assert.Equal(0, ProjectFile.Read(earlier).LargerNotes);
         Assert.Empty(ProjectFile.Read(earlier).PathPlaces);
         Assert.True(ProjectFile.Read(earlier).OwnReading.IsEmpty);
     }
 
     [Fact]
-    public void The_version_26_file_reads_opens_and_is_written_back_unchanged()
+    public void The_version_27_file_reads_opens_and_is_written_back_unchanged()
     {
         byte[] golden = File(Worked);
 

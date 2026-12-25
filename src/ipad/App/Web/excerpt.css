@@ -7,4 +7,4 @@ body { --frame-pad: var(--polka-space-xs); --frame-radius: var(--polka-radius-sm
 body > svg { display: block; width: 100%; height: auto; overflow: visible; }
 /* As the notes' page: Verovio gives black as its own colour. */
 svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); overflow: visible; }
-rect.differs { fill: none; stroke: var(--polka-color-ink); stroke-width: var(--polka-measure-compare-frame); vector-effect: non-scaling-stroke; }
+rect.differs { fill: none; stroke: var(--polka-color-ink); stroke-width: var(--polka-size-compare-frame); vector-effect: non-scaling-stroke; }

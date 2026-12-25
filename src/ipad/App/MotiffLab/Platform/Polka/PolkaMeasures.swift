@@ -33,10 +33,8 @@ enum PolkaMeasure {
     static let aheadSeam: CGFloat = 2
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): курсор звука, красная линия 2.5 pt
     static let soundLine: CGFloat = 2.5
-    /// canvas P-02: ручка края панели 40×5
-    static let grabWidth: CGFloat = 40
-    /// canvas P-02: ручка края панели 40×5
-    static let grabHeight: CGFloat = 5
+    /// kit rules, «Боковая панель и страница» (25.12) and size.panel-width: панель 376 от 1024 pt ширины окна, уже 320
+    static let panelWideFrom: CGFloat = 1024
     /// canvas B-26, B-139: диалог «Добавить пьесу», «Добавлены не все файлы» 718–720 шириной
     static let dialogWidth: CGFloat = 720
     /// canvas B-61: диалог «Сведения о пьесе» 560 шириной
@@ -263,8 +261,6 @@ enum PolkaMeasure {
     static let capsuleToolBorder: CGFloat = 2
     /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
     static let capsuleToolHeight: CGFloat = 40
-    /// canvas F-07, B-21: такт, где два места расходятся, обведён рамкой ink 2.5
-    static let compareFrame: CGFloat = 2.5
     /// canvas F-07, B-21: кнопка «Слушать» у места, круг 56 в рамке ink
     static let comparePlay: CGFloat = 56
     /// canvas F-04, F-12: «Фразы», колонка номера фразы 30 (номер почерком 28)
@@ -397,4 +393,8 @@ enum PolkaMeasure {
     static let conversationMenu: CGFloat = 230
     /// canvas B-24b: первый столбец сравнения 66
     static let answerTableNames: CGFloat = 66
+    /// canvas NE-31: раскрытый список «Тактов в строке» 318 шириной
+    static let listWidth: CGFloat = 318
+    /// canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44
+    static let listButtonWidth: CGFloat = 210
 }
