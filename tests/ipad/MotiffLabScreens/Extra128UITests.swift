@@ -132,8 +132,7 @@ final class Extra128UITests: XCTestCase {
             let four = try lines(walk, "four")
             for bar in four.known { XCTAssertEqual(four.starts.contains(bar), bar % 4 == 1, "bar \(bar), four in a line") }
             walk.shot("y-four-2")
-            try walk.press(walk.button("Библиотека"), "«Библиотека»")
-            try walk.openNotes("К Элизе")
+            try openAgain(walk, "four bars in a line")
             same(four, try lines(walk, "four, opened again"), "four after the piece was closed")
             try choose(walk, "Обычно")
             same(usual, try lines(walk, "usual again"), "«Обычно» again")
@@ -142,7 +141,18 @@ final class Extra128UITests: XCTestCase {
                 same(usual, try lines(walk, spacing), "«\(spacing)»")
                 walk.shot("y-four-3-" + (spacing == "Ровные" ? "even" : "dense"))
             }
+            try openAgain(walk, "«Обычно»")
         }
+    }
+
+    /// Left for the library and opened again, timed from the touch of its line (the walk looks four times a second).
+    private func openAgain(_ walk: Walk, _ what: String) throws {
+        let piece = walk.probe()?.int("piece")
+        try walk.press(walk.button("Библиотека"), "«Библиотека»")
+        try walk.press(walk.button(beginning: "К Элизе"), "the piece in the library", timeout: 10)
+        let touched = Date().addingTimeInterval(-0.5)
+        let open = try walk.until("the piece open again", timeout: 30) { $0.screen == "score" && $0.ready && $0.int("piece") != piece }
+        print("X128 TIME open again with \(what): \(String(format: "%.1f", Date().timeIntervalSince(touched))) s, \(open.line)")
     }
 
     // MARK: - Tests 4, 13
@@ -502,6 +512,13 @@ final class Extra128UITests: XCTestCase {
         if let picture { walk.shot(picture) }
         let drawn = renders(walk)
         try walk.press(walk.button(row), "«\(row)»")
+        let touched = Date().addingTimeInterval(-0.5)
+        // Timed while «Ещё» is still open, where the probe can be read under it.
+        while let probe = walk.probe(), Date().timeIntervalSince(touched) < wait {
+            guard (probe.int("renders") ?? 0) > drawn, probe.ready else { walk.pause(0.1); continue }
+            print("X128 TIME «\(row)» drawn: \(String(format: "%.1f", Date().timeIntervalSince(touched))) s, \(probe.line)")
+            break
+        }
         try walk.see("the list says «\(row)»", timeout: wait) { list.value as? String == row }
         walk.outside()
         try walk.see("«Ещё» closed") { !list.exists }
