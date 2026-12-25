@@ -76,12 +76,10 @@ struct PieceControls {
         try walk.see("«\(percent) %» between − and +") { walk.tempo().value as? String == "\(percent) %" }
     }
 
-    /// The chosen phrase named by «Назвать» of the place's panel, which goes as the name is asked. A panel from the bottom
-    /// of half the screen shows «Назвать» only once it is scrolled; the popover of a wide screen holds it whole.
+    /// The chosen phrase named by «Назвать» of the place's panel, which goes as the name is asked.
     func name(_ name: String) throws {
         try walk.press(walk.element(id: "ml-place"), "the place in the middle of the shelf")
         let naming = try walk.need(walk.element(id: "ml-place-panel").buttons["Назвать"], "«Назвать» in the place's panel")
-        if walk.element(id: "ml-panel").exists { try WorkedPiece.show(naming, walk) }
         try walk.press(naming, "«Назвать» of the place's panel")
         let field = walk.app.textFields["Имя"]
         try walk.press(field, "the name's field")
@@ -117,6 +115,25 @@ struct PieceControls {
         XCTAssertLessThanOrEqual(back.maxY, shelf.minY + 1, "«Вернуть» is over the shelf, not on it")
         XCTAssertGreaterThan(back.minY, shelf.minY - 50, "and close over it, on the strip's line")
         try walk.press(walk.button("Вернуть"), "the new place's «Вернуть»")
+    }
+
+    /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at
+    /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
+    /// leaves.
+    func leaveSightReading() throws {
+        let exit = walk.button("Выйти из игры с листа")
+        let slider = try walk.settled(exit, "the exit slider at the top").frame
+        let origin = walk.app.coordinate(withNormalizedOffset: .zero)
+        let handle = origin.withOffset(CGVector(dx: slider.minX + slider.height / 2, dy: slider.midY))
+        handle.tap()
+        walk.pause(1)
+        XCTAssertTrue(exit.exists, "a tap on the slider does not leave")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.midX, dy: slider.midY)))
+        walk.pause(1)
+        XCTAssertTrue(exit.exists, "a drag halfway springs back")
+        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.maxX + 20, dy: slider.midY)))
+        try walk.see("sight-reading left after the slider was slid to its end", timeout: 6) { !exit.exists }
+        try walk.need(walk.button("Библиотека"), "the screen back after it")
     }
 
     func takePencil() throws {

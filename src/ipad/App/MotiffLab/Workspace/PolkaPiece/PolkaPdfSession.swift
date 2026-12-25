@@ -2,16 +2,25 @@ import Combine
 import os
 import SwiftUI
 
-/// A piece that is only a PDF, open on its screen (PolkaPdfScreen; kit rules, «Полка „Место в центре“, PDF и скрытие
-/// панелей»): the pages (`pdf`, which keeps the page on this iPad), whether the panels are away, the notice, and the
-/// metronome at the piece's own tempo. It holds them and wires them; what each knows is its own.
+/// A PDF's pages open on a screen, of a piece that is only a PDF (PolkaPdfScreen; kit rules, «Полка „Место в центре“, PDF и
+/// скрытие панелей») or over the notes of one that has both (PolkaPiecePdfScreen, PolkaPdfBeside): the pages (`pdf`, which
+/// keeps the page on this iPad), whether the panels are away and the notice, the notes' own beside them, and, with no
+/// notes, the metronome at the piece's own tempo. It holds them and wires them; what each knows is its own.
 @MainActor
 final class PolkaPdfSession: ObservableObject {
     let piece: OpenPiece
     let text = UIText.current
     let pdf = PdfController()
-    let panels = PolkaPanelsAway()
-    let told = PolkaTold()
+    let panels: PolkaPanelsAway
+    let told: PolkaTold
+    /// The notes these pages stand over; nil for a piece that is only a PDF.
+    let notes: PolkaPieceSession?
+    /// Their sound with these pages; nil with no notes.
+    let sound: PolkaPdfSound?
+    /// All the pages at once, in place of those in view.
+    let contents = PolkaPdfContents()
+    /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
+    var openNotes: () -> Void = {}
     private var asked = false
     /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?
@@ -19,10 +28,18 @@ final class PolkaPdfSession: ObservableObject {
 
     init(piece: OpenPiece) {
         self.piece = piece
+        (panels, told, notes, sound) = (PolkaPanelsAway(), PolkaTold(), nil, nil)
     }
 
-    /// The pages read, back at the page left, and the metronome given the piece's tempo. The screen's `.task`; once,
-    /// though SwiftUI runs it again when the screen comes back into view.
+    /// The PDF kept in a piece with notes, whose bars are on its `pages`, with the notes' notices and panels.
+    init(over notes: PolkaPieceSession, pages: PageMap) {
+        piece = notes.piece
+        (panels, told, self.notes) = (notes.tools.panels, notes.told, notes)
+        sound = PolkaPdfSound(notes, pdf, pages)
+    }
+
+    /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
+    /// piece's tempo. The screen's `.task`; once, though it runs again each time the pages come back into view.
     func appeared() async {
         guard !asked else { return }
         asked = true
@@ -35,48 +52,76 @@ final class PolkaPdfSession: ObservableObject {
         // as the notes do.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
             .sink { [pdf] _ in pdf.focusPages() }.store(in: &following)
-        await pdf.load(piece: piece.id, text: text)
-        Metronome.shared.load(piece: pdf.projectId)
+        await pdf.load(piece: piece.id, beside: notes != nil, text: text)
+        if notes == nil { Metronome.shared.load(piece: pdf.projectId) }
         if pdf.document == nil { PolkaSpeed.endOpening() }
     }
 
     /// The screen goes: the page is kept on this iPad, the metronome stops, and the project file is written, which says when
-    /// the piece was opened last («По дате открытия»); then `saved` is told the file, as after the notes' screen.
-    func disappeared(saved: @escaping @MainActor (URL) -> Void) {
+    /// the piece was opened last («По дате открытия»); then `saved` is told the file, as after the notes' screen. `ended`:
+    /// the screen writes the file no more.
+    func disappeared(saved: @escaping @MainActor (URL) -> Void, ended: @escaping @MainActor () -> Void) {
         pdf.keepView()
         Metronome.shared.stop()
         let id = piece.id
         guard let file = piece.file else { return }
         Task {
-            guard (try? await ProjectFiles.save(piece: id, to: file)) != nil else { return }
-            saved(file)
+            let written = (try? await ProjectFiles.save(piece: id, to: file)) != nil
+            ended()
+            if written { saved(file) }
         }
-    }
-
-    /// How a PDF shows until its «Ещё» can choose: the pages turning, two side by side in landscape, one whole in portrait.
-    nonisolated static func shown(landscape: Bool) -> PageViewSettings.Shown {
-        PageViewSettings.Shown(turning: .pages, size: landscape ? .two : .page)
     }
 
     // MARK: - The pages
 
-    /// The page an arrow brings into view, and whether there is one.
-    nonisolated static func next(forward: Bool, first: Int, last: Int, count: Int) -> Int? {
+    /// The page an arrow brings into view, and whether there is one. With the last one's top `ahead` over the first, forward
+    /// brings it whole and back the first (canvas PD-11).
+    nonisolated static func next(forward: Bool, first: Int, last: Int, count: Int, ahead: Bool = false) -> Int? {
+        if ahead { return forward ? last : first }
         let page = forward ? last + 1 : first - 1
         return (1...max(count, 1)).contains(page) ? page : nil
     }
 
-    /// Turns by the shelf's arrows or VoiceOver; at an end it is said that there is nothing further (E-pdf-12). A page
-    /// enlarged by a pinch comes back to its size first, at an end too.
-    func turn(forward: Bool) {
-        let nowhere = Self.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount) == nil
-        if nowhere, !pdf.zoomed { return told.show(PolkaSessionNotice(text: text["polkaPdf.nowhere"])) }
-        turning = nowhere ? nil : PolkaSpeed.begin(PolkaSpeed.pageTurn)
-        pdf.turn(forward ? 1 : -1)
+    /// The page an arrow brings now.
+    func next(forward: Bool) -> Int? {
+        Self.next(forward: forward, first: pdf.page, last: pdf.lastPage, count: pdf.pageCount, ahead: pdf.ahead)
     }
 
-    /// The pages are at rest: a turn under way has its answer.
+    /// The pages in view once `page` is chosen: it first, or as they are where it is in view already; the last page shows
+    /// with the one before it where two are in view. «Лентой», its row of `rows` pages.
+    nonisolated static func landing(on page: Int, shown: ClosedRange<Int>, count: Int, rows: Int? = nil) -> ClosedRange<Int> {
+        if shown.contains(page) { return shown }
+        if let rows { return PdfTurn.row(of: page, across: rows, count: count) }
+        let first = max(min(page, count - shown.count + 1), 1)
+        return first...(first + shown.count - 1)
+    }
+
+    /// The pages in view once `page` is chosen now.
+    func landing(on page: Int) -> ClosedRange<Int> {
+        Self.landing(on: page, shown: pdf.inWhole, count: pdf.pageCount, rows: pdf.rows)
+    }
+
+    /// Opens the pages with `page` among them, chosen on the line of pages.
+    func go(to page: Int) {
+        let pages = landing(on: page)
+        guard pdf.page > 0, pages != pdf.inView else { return }
+        turning = PolkaSpeed.begin(PolkaSpeed.pageTurn)
+        pdf.turn(to: pages.lowerBound)
+    }
+
+    /// Turns by the shelf's arrows or VoiceOver; nothing at an end (E-pdf-12), but a page enlarged by a pinch comes back to
+    /// its size first, at an end too.
+    func turn(forward: Bool) {
+        let page = next(forward: forward)
+        if page == nil, !pdf.zoomed { return }
+        turning = page == nil ? nil : PolkaSpeed.begin(PolkaSpeed.pageTurn)
+        if pdf.rows != nil, let page { return pdf.turn(to: page) }
+        pdf.turn(forward ? 1 : -1, whole: true)
+    }
+
+    /// The pages are at rest: a turn under way has its answer, and the way here from the notes.
     private func turned() {
+        PolkaSpeed.endOpening()
         guard let turning else { return }
         PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
         self.turning = nil
@@ -87,14 +132,31 @@ final class PolkaPdfSession: ObservableObject {
         first < last ? "\(first)–\(last)" : "\(first)"
     }
 
+    // MARK: - Sight-reading
+
+    /// «Игра с листа» (canvas PD-14; brief 4.2.11): the metronome and the notes' sound stop, a pinch's size goes and only
+    /// the pages show, until its exit slider is slid to the end or Esc or Cmd+. is pressed.
+    func startSightReading() {
+        Metronome.shared.stop()
+        pdf.restoreSize()
+        if let notes { return notes.startSightReading() }
+        PageViewModel.shared.choose(concert: true)
+    }
+
+    func endSightReading() {
+        PageViewModel.shared.choose(concert: false)
+    }
+
     // MARK: - The panels
 
-    /// Whether the panels may go: only with pages on the screen, whose touch brings them back.
-    var mayHidePanels: Bool { pdf.document != nil }
+    /// Whether the panels may go, sight-reading too: only with pages on the screen, whose touch brings them back.
+    var mayHidePanels: Bool { pdf.document != nil && !contents.open }
 
-    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back.
+    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back. In sight-reading
+    /// its cover has every touch, so this is Escape, which leaves it.
     func paperTouched() {
-        if panels.away { panels.bringBack() } else { panels.hide() }
+        if PageViewModel.shared.concert { return endSightReading() }
+        panels.paperTouched()
     }
 
     #if DEBUG

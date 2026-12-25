@@ -1,6 +1,6 @@
 namespace MotiffLab.MusicCore.Projects;
 
-/// <summary>The three-way merge of a list both copies key the same way and that never conflicts (0026 S4): the path memory, the labels.</summary>
+/// <summary>The three-way merge of a list both copies key the same way (0026 S4): the path memory, the labels, the musician's own reading; what one on both sides becomes, and whether that is a conflict, is the caller's.</summary>
 internal static class ThreeWay
 {
     /// <summary>

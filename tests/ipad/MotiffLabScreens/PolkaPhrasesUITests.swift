@@ -19,6 +19,10 @@ final class PolkaPhrasesUITests: XCTestCase {
     func testThePlacesPanelDark() throws { try placePanel(.dark) }
     func testThePlacesPanelPortrait() throws { try placePanel(.lightPortrait) }
 
+    func testTheWholePiece() throws { try whole(.light) }
+    func testTheWholePieceDark() throws { try whole(.dark) }
+    func testTheWholePiecePortrait() throws { try whole(.lightPortrait) }
+
     func testTheFirstBoundaryByThePencil() throws { try pencil(.light) }
     func testTheFirstBoundaryByThePencilDark() throws { try pencil(.dark) }
 
@@ -55,7 +59,6 @@ final class PolkaPhrasesUITests: XCTestCase {
             walk.shot("phrases-7-divided", settle: 0)
 
             try walk.touchInStrip("Фразы")
-            try piece.raise()
             try walk.need(piece.inPanel("Выбрать часть 2б"), "the new part's row")
             walk.shot("phrases-8-panel")
             try piece.pressInPanel("Выбрать фразу 4")
@@ -68,7 +71,6 @@ final class PolkaPhrasesUITests: XCTestCase {
         try WorkedPiece.journey("compare", look, of: self) { piece in
             let walk = piece.walk
             try walk.touchInStrip("Фразы")
-            try piece.raise()
             try piece.pressInPanel("Имя фразы 2")
             let field = walk.app.textFields["Имя"]
             try walk.press(field, "the name's field")
@@ -87,9 +89,57 @@ final class PolkaPhrasesUITests: XCTestCase {
             walk.shot("compare-4-beside", settle: 2)
             try walk.press(walk.button("Слушать фразу 4"), "Play of the theme's return", timeout: 30)
             try walk.until("the return sounds and is the place", timeout: 10) { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
+            try besideAlone(walk)
             try piece.pause()
             try walk.press(walk.button("К нотам"), "«К нотам»")
             try walk.see("the notes again") { !walk.button("Слушать фразу 4").exists }
+        }
+    }
+
+    /// П4 of milestone 01, steps 4 and 5: a touch of the margin leaves the two phrases with their names, the sound going on;
+    /// the next brings everything back.
+    private func besideAlone(_ walk: Walk) throws {
+        let paper = SheetPaper(walk: walk), beside = walk.element(id: "ml-compare").frame
+        let margin = paper.point(beside.minX + SheetPaper.edge, beside.midY)
+        let name = try walk.need(walk.said("Фраза 1"), "the first phrase's name").frame
+        let play = try walk.need(walk.button("Слушать фразу 1"), "the first phrase's Play").frame
+        paper.point(beside.midX, name.maxY + 60).tap()
+        try paper.stay(away: false, after: "a touch of its notes")
+        try paper.hide(margin)
+        try walk.need(walk.said("Фраза 1"), "the first phrase's name")
+        try walk.until("the return sounds on") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
+        walk.shot("compare-5-alone")
+        // Where a Play was is paper: put away, it stays in the tree.
+        try paper.show(paper.point(play.midX, play.midY))
+        try walk.until("the return sounds on still") { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
+    }
+
+    /// «Вся пьеса» from the open strip with the piece's phrases and place on it, the sound over it, its margin touched
+    /// twice, a bar of its first line touched, and the way back.
+    private func whole(_ look: ScreensLook) throws {
+        try WorkedPiece.journey("whole", look, of: self) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            try piece.chooseTheme()
+            try walk.touchInStrip("Вся пьеса")
+            let whole = try walk.need(walk.element(id: "ml-whole-piece"), "the whole piece over the notes")
+            try walk.need(walk.said("ваши фразы"), "what the marks mean", timeout: 10)
+            walk.shot("whole-1-opened", settle: 2)
+            try walk.press(walk.button("Слушать место"), "Play of the place")
+            try walk.until("the place sounds", timeout: 10) { $0.on("playing") }
+            walk.shot("whole-2-sounds", settle: 0)
+            try piece.pause()
+            let margin = paper.point(whole.frame.minX + SheetPaper.margin, whole.frame.midY)
+            try paper.hide(margin)
+            walk.shot("whole-3-alone")
+            try paper.show(margin)
+            // The first line lies a little under the top bar; past the clef and the theme's first bars.
+            paper.point(whole.frame.midX, whole.frame.minY + 70).tap()
+            try walk.until("a bar is the place") { $0.span("sel").map { $0 != WorkedPiece.theme } == true }
+            try walk.see("the notes again") { !whole.exists }
+            walk.shot("whole-4-bar")
+            try walk.touchInStrip("Вся пьеса")
+            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.see("the notes once more") { !whole.exists }
         }
     }
 
@@ -110,12 +160,12 @@ final class PolkaPhrasesUITests: XCTestCase {
                 probe.span("sel") == WorkedPiece.second && (probe.span("sounds")?.lowerBound ?? .max) < WorkedPiece.second.lowerBound
             }
             walk.shot("place-2-bar-before")
-            // Silent, «Метка» stands left of the arrow; sounding, «+1 перед местом» (Andrei, 23.12).
-            XCTAssertFalse(walk.element(id: "ml-lead-bar-chip").exists)
+            // On, its sign stands left of the arrow, silent and sounding alike (issue #1293).
+            try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf in silence")
             try walk.press(walk.button("Слушать место"), "the sound with the bar before the place")
             try walk.need(walk.element(id: "ml-lead-bar-chip"), "its sign on the shelf while it sounds")
             try piece.pause()
-            try walk.see("the sign gone in silence") { !walk.element(id: "ml-lead-bar-chip").exists }
+            XCTAssertTrue(walk.element(id: "ml-lead-bar-chip").exists, "the sign stays in silence")
             try walk.press(walk.element(id: "ml-place"), "the place's block again")
             try walk.see("the place's panel gone") { !walk.element(id: "ml-place-panel").exists }
             try walk.press(walk.button("Снять место"), "«Снять место»")

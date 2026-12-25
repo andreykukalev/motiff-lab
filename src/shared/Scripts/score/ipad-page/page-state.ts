@@ -7,7 +7,6 @@ import type { InteractionMode } from "../score-modes.js";
 import type { BarFrame } from "../pencil-marks.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { ScoreTimeline } from "../score-timeline.js";
-import type { PaintedBand } from "../colour-bars.js";
 import type { InputRules, PageMessage, PagePlayheads, PagePoint, PointerRules } from "../page-contract.js";
 
 /** The reading line, this far below the top of the view: the pages it crosses are the ones the bar names, as on the web. */
@@ -21,8 +20,6 @@ export interface PageState {
     geometry: ScoreGeometry | null;
     frames: BarFrame[];
     byTick: Map<number, BarFrame>;
-    /** The highlights' bands as drawn, where the eraser takes the colour. */
-    painted: PaintedBand[];
     /** The bar's Pen on: before Swift's input rules, a finger writes. */
     pen: boolean;
     /** Phrase focus (Expand): the page under the veil. */
@@ -33,9 +30,11 @@ export interface PageState {
     /** The playback model under the modes; null draws the playhead of before the modes. */
     heads: PagePlayheads | null;
     input: InputRules | null;
+    /** A finger on the page: what moves under it does not come to rest. */
+    touching: boolean;
 }
 
-export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), painted: [], pen: false, focus: false, beats: null, mode: null, heads: null, input: null };
+export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), pen: false, focus: false, beats: null, mode: null, heads: null, input: null, touching: false };
 
 /** Posts a message to the app (`webkit.messageHandlers.score`); nothing outside the app. */
 export function post(message: PageMessage): void {

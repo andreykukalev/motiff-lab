@@ -38,8 +38,10 @@ extension PolkaPieceSession {
         return text.format(page, String(pages.first), String(pages.count))
     }
 
-    /// Half of the next page shows over this one (B-103): the next turn shows it whole.
+    /// Half of the next page shows over this one (B-103): the next turn shows it whole. Not told over the notes alone while
+    /// the piece plays: the page follows the sound by itself then, and the halves have their names.
     private func tellHalfTurned() {
+        guard !(tools.panels.away && playing) else { return }
         show(PolkaSessionNotice(text: text["polkaPiece.halfTurned"], detail: text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))))
     }
 
@@ -83,9 +85,11 @@ extension PolkaPieceSession {
     /// is slid to the end, or Esc or Cmd+. is pressed. The mode is never kept: the piece closed or the app opened again is in the normal view (brief 4.2.11,
     /// `PageViewModel.pieceClosed`). The pencil is put away, whichever tool it had: its boundaries are not shown
     /// there, so no touch may set or take one (review of #1072, MUST 1), nor a notehead's a digit (review of #1081).
-    /// Changes the transport, the pencil's tools and PageViewModel's concert mode.
+    /// A take being recorded is kept as it is: nothing there would say that the microphone is on (E-takes-3).
+    /// Changes the transport, the microphone, the pencil's tools and PageViewModel's concert mode.
     func startSightReading() {
         if player.state == .playing { player.apply(.press) }
+        tools.takes.leave()
         PolkaPencil(self).putAway()
         score.restoreSize()
         PageViewModel.shared.choose(concert: true)

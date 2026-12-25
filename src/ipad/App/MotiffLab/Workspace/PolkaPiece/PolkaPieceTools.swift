@@ -76,6 +76,14 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .store(in: &following)
         trace.wire()
         score.blankTapped = { [weak self] in self?.paperTouched() }
+        rhythm.falling.roll.blankTapped = { [weak self] in
+            // The touch gave the lanes the keyboard's keys: the notes' page takes them back, for Escape.
+            self?.score.focusPage()
+            self?.paperTouched()
+        }
+        // With the panels away no system is cut at the foot of the notes (BP-11); told again to a page that shows anew.
+        panels.$away.removeDuplicates().combineLatest(score.$shown.removeDuplicates()).filter { $1 }
+            .sink { [weak self] away, _ in Task { await self?.score.scorePage.send(.onlyWholeLines, ["on": away]) } }.store(in: &following)
         score.focusModel.placeKeys = stepPlace
         rhythm.$open.removeDuplicates().filter { $0 }.sink { [panels] _ in
             large()
@@ -86,18 +94,16 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .sink { [weak self] _ in Task { [weak self] in self?.holdRepeat() } }.store(in: &following)
     }
 
-    /// The empty paper round the notes touched: the panels go or are back. None goes while a tool of the pencil is on,
-    /// which has the sheet to itself (kit rules, «Скрыть панели»).
-    private func paperTouched() {
-        if panels.away { return panels.bringBack() }
-        guard PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking) == nil else { return }
-        hidePanels()
-    }
-
-    /// The panels put away, by the paper or without it («Спрятать панели» in «Ещё», VoiceOver's and Switch Control's
-    /// action on the sheet). Not in «Крупно», which has bars of its own.
-    func hidePanels() {
-        if !rhythm.open { panels.hide() }
+    /// The empty paper round the notes, in «Крупно» round the lanes, or round two places side by side, touched by a finger
+    /// (PolkaPanelsAway.paperTouched). None of the panels goes while the finger writes with a tool of the pencil, nor by the
+    /// palm beside the stylus, and what the palm did just before the stylus came is put back (StylusHand).
+    func paperTouched() {
+        guard !score.stylus.hand.rests else { return }
+        let tool = PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking)
+        guard panels.away || !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred) else { return }
+        let away = panels.away
+        panels.paperTouched()
+        if panels.away != away { score.stylus.hand.did { [panels] in away ? panels.hide() : panels.bringBack() } }
     }
 
     var ownRepeat: Bool? { largeRepeat.before }

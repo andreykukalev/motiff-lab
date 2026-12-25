@@ -14,19 +14,16 @@ struct PolkaRhythmPanel: View {
     @ObservedObject var selection: SelectionModel
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     /// Opens «Ритм места» in this panel's place.
     let facts: () -> Void
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, facts: @escaping () -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, facts: @escaping () -> Void) {
         self.session = session
         rhythm = session.tools.rhythm
         findings = session.tools.findings
         selection = session.score.selectionModel
         self.layout = layout
         self.close = close
-        self.resize = resize
         self.facts = facts
     }
 
@@ -38,7 +35,7 @@ struct PolkaRhythmPanel: View {
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm"], icon: .rhythm,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if selection.selection == nil { PolkaNoPlaceLine(session: session) }
                 PolkaPanelHeading(title: text["polkaPiece.rhythm.hear"])

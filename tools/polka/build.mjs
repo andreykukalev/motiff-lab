@@ -1,11 +1,12 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
 // canvas state that tokens.json has no token for (kit-measures.json beside this file, each a size with its source; a
-// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 81 icons of
+// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 82 icons of
 // design/polka/icons and the signs the canvas draws that the icons lack (canvas-signs.json, each with its source). This
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
 //   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
-//   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way
+//   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way,
+//   …/PolkaPdfMeasures.swift, …/PolkaStylusMeasures.swift      and those of a PDF's screens (`pdf-…`) and of the stylus (`stylus-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -35,6 +36,10 @@ export const SWIFT_SIZE_TOKENS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaSiz
 export const SWIFT_TOKEN_FILES = [SWIFT_TOKENS, SWIFT_TYPE_TOKENS, SWIFT_SIZE_TOKENS];
 /** The measures apart from the tokens, so neither file outgrows the size the quality checks allow a file. */
 export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift";
+/** and those of a PDF's screens, which `pdf-` begins the name of. */
+export const SWIFT_PDF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaPdfMeasures.swift";
+/** and those of the stylus, `stylus-`. */
+export const SWIFT_STYLUS_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaStylusMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -68,7 +73,7 @@ function entries(group) {
 
 /**
  * A token's value with its references followed: `{color.dark.text-2}` is the value of that token (DTCG aliases; the kit's
- * state, dark pen and dark marker colours name others so).
+ * state colours name others so).
  */
 export function resolve(tokens, value) {
     const alias = typeof value === "string" ? /^\{([\w.-]+)\}$/.exec(value) : null;
@@ -101,6 +106,12 @@ export function swiftColour(value) {
     if (!rgba) throw new Error(`not a colour the generator reads: ${value}`);
     const rgb = rgba.slice(1, 4).map((c) => Number(c).toString(16).padStart(2, "0").toUpperCase()).join("");
     return `PolkaRGBA(0x${rgb}, alpha: ${Number(rgba[4])})`;
+}
+
+/** `90mm` → `90`: a length of the glass itself, which is another number of points on each iPad; null for any other value. */
+export function millimetres(value) {
+    const match = /^([\d.]+)mm$/.exec(value);
+    return match ? Number(match[1]) : null;
 }
 
 /** `44px` → `44`, `16.5px` → `16.5`. */
@@ -161,14 +172,9 @@ function palette(tokens) {
     return lines;
 }
 
-/** A palette the musician picks from (`color.pen`, `color.marker`), each with its value on the dark page (`color.dark.*`). */
-function swatches(tokens, group, dark) {
-    return pairs(tokens, group, dark).flatMap(([, swift, description, value]) => [...doc(description), `    static let ${swift} = ${value}`]);
-}
-
-/** The colours that fill bars (`color.fill`): one value in both themes. */
-function fills(tokens, group) {
-    return colourValues(tokens, group).map(([name, value]) => `    static let ${swiftName(name)} = ${swiftColour(value)}`);
+/** What is laid on the page (`color.pen`, `color.marker`, `color.fill`): one value in both themes, the page being white in both. */
+function pageColours(tokens, group) {
+    return colourValues(tokens, group).flatMap(([name, value]) => [...doc(group[name].$description), `    static let ${swiftName(name)} = ${swiftColour(value)}`]);
 }
 
 /** The `Color`s the views use, one per pair, each resolved by the theme the view is drawn in. */
@@ -205,6 +211,8 @@ function dimensions(group) {
             const parts = Object.entries(value).filter(([part, v]) => !(sized && (part === "width" || part === "height")) && !/^\{.*\}$/.test(v));
             lines = [...(sized ? [`    static let ${id} = CGSize(width: ${points(value.width)}, height: ${points(value.height)})`] : []),
                 ...parts.map(([part, v]) => `    static let ${swiftName(`${name}-${part}`)}: CGFloat = ${points(v)}`)];
+        } else if (millimetres(value) !== null) {
+            lines = [`    static let ${id} = PolkaMillimetres(${millimetres(value)})`];
         } else if (size) {
             lines = [`    static let ${id} = CGSize(width: ${size[1]}, height: ${size[2]})`];
         } else {
@@ -314,11 +322,10 @@ export function swiftTokens(tokens) {
         swiftEnum("PolkaPalette", "The colours (`color`, `color.state`): each light value with its dark one (`color.dark`); nil where none.",
             palette(tokens)),
         swiftEnum("PolkaColor", "The colours as SwiftUI resolves them in the theme a view is drawn in.", colours(tokens)),
-        swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from, each with its value on the dark page "
-            + "(`color.dark.pen`).", swatches(tokens, c.pen, c.dark.pen)),
-        swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), each with its value on the dark page (`color.dark.marker`).",
-            swatches(tokens, c.marker, c.dark.marker)),
-        swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`).", fills(tokens, c.fill)),
+        swiftEnum("PolkaPen", "The pen's colours (`color.pen`), the musician's to choose from: the same in both themes, as the page is.",
+            pageColours(tokens, c.pen)),
+        swiftEnum("PolkaMarker", "The marker's colours (`color.marker`), the same in both themes.", pageColours(tokens, c.marker)),
+        swiftEnum("PolkaFill", "The colours that fill bars (`color.fill`), the same in both themes.", pageColours(tokens, c.fill)),
     ]).replace(/ = PolkaColorPair\(light: (.*), dark: nil\)/g, " = PolkaColorPair(light: $1)");
 }
 
@@ -344,16 +351,28 @@ export function swiftSizeTokens(tokens) {
     ]);
 }
 
-/** The Swift file of the kit's measures (kit-measures.json). */
-export function swiftMeasures(measures) {
+/** A Swift file of the kit's measures (kit-measures.json): the enum `name` of those `about` tells of. */
+function swiftMeasureFile(name, about, measures) {
     return [
         `// ${HEADER}`,
-        "// What the kit «Полка» gives in its rules or on the canvas, not in tokens.json (tools/polka/kit-measures.json): each",
-        "// moves to PolkaTokens.swift when a kit has a token for it.",
+        `// What the kit «Полка» gives ${about} in its rules or on the canvas, not in tokens.json`,
+        "// (tools/polka/kit-measures.json): each moves to PolkaSizeTokens.swift when a kit has a token for it.",
         "import SwiftUI",
-        ...swiftEnum("PolkaMeasure", "What the kit's rules or the canvas give in words, not in tokens.json (tools/polka/kit-measures.json).", dimensions(measures)),
+        ...swiftEnum(name, `What the kit's rules or the canvas give ${about} in words, not in tokens.json (tools/polka/kit-measures.json).`, dimensions(measures)),
         "",
     ].join("\n");
+}
+
+/** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`) and the stylus' (`stylus-…`), named without it, and the rest. */
+export function swiftMeasures(measures) {
+    const all = Object.entries(measures);
+    const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus)-/.test(name)));
+    return {
+        [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
+        [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
+        [SWIFT_STYLUS_MEASURES]: swiftMeasureFile("PolkaStylusMeasure", "for the stylus", those("stylus-")),
+    };
 }
 
 /** The canvas's signs the icons lack (canvas-signs.json): name → { viewBox, strokeWidth, drawing }. */
@@ -433,9 +452,6 @@ function cssColours(tokens, colour, prefix = []) {
     return colourValues(tokens, colour).map(([name, value]) => `  ${cssName("color", ...prefix, name)}: ${value};`);
 }
 
-/** The colour groups each theme has under its own names: in the dark theme their dark values take the same names. */
-const COLOUR_GROUPS = ["state", "pen", "marker"];
-
 /** Sizes as CSS: a dimension; a width and a height as two (`-width`, `-height`), with any other part; a stroke style as its dash and its cap. */
 function cssSizes(group) {
     return entries(group).flatMap(([name, t]) => {
@@ -469,7 +485,7 @@ function cssIcon(name, drawing) {
 }
 
 /**
- * The notes page's tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark"; and the
+ * The web pages' tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark"; and the notes
  * page's own icons of the kit (`icons`, name → drawing; PAGE_ICONS of them).
  */
 export function css(tokens, measures, faces, icons = {}) {
@@ -477,15 +493,15 @@ export function css(tokens, measures, faces, icons = {}) {
     const quote = (family) => (/[\s]/.test(family) && !family.includes("-apple") ? `"${family}"` : family);
     const lines = [
         `/* ${HEADER} */`,
-        "/* The kit «Полка»'s values for the notes page (WKWebView): the light theme on :root; the dark one where the app sets",
-        "   data-polka-theme=\"dark\" on <html>, which it does for the dark theme with its notes on a dark page (brief 4.15.2).",
+        "/* The kit «Полка»'s values for the app's web pages (WKWebView): the light theme on :root; the dark one where the app",
+        "   sets data-polka-theme=\"dark\" on <html>, which only the falling notes' page has: the notes stay on a white page.",
         "   The faces are the app's own (the page runs in another process, which the app's registered fonts do not reach). */",
         ...faces.map((face) => `@font-face { font-family: "${tokens.font.family[face.family].$value[0]}"; font-weight: ${face.weight}; `
             + `src: url("../${FONTS.split("/").pop()}/${face.file}"); }`),
         "",
         ":root {",
         ...cssColours(tokens, c),
-        ...[...COLOUR_GROUPS, "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
+        ...["state", "pen", "marker", "fill"].flatMap((group) => cssColours(tokens, c[group], [group])),
         ...entries(tokens.font.family).map(([name, t]) => `  ${cssName("font", name)}: ${t.$value.map(quote).join(", ")};`),
         ...entries(tokens.typography).map(([name, t]) =>
             `  ${cssName("type", name)}: ${t.$value.fontWeight} ${t.$value.fontSize}/${t.$value.lineHeight ?? 1} var(${cssName("font", familyOf(t))});`),
@@ -506,7 +522,7 @@ export function css(tokens, measures, faces, icons = {}) {
         ':root[data-polka-theme="dark"] {',
         ...cssColours(tokens, c.dark),
         ...cssAliasDark(tokens),
-        ...COLOUR_GROUPS.flatMap((group) => cssColours(tokens, c.dark[group], [group])),
+        ...cssColours(tokens, c.dark.state, ["state"]),
         "}",
         "",
     ];
@@ -524,7 +540,7 @@ export function outputs() {
         [SWIFT_TOKENS]: swiftTokens(tokens),
         [SWIFT_TYPE_TOKENS]: swiftTypeTokens(tokens, faces),
         [SWIFT_SIZE_TOKENS]: swiftSizeTokens(tokens),
-        [SWIFT_MEASURES]: swiftMeasures(measures),
+        ...swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
         [CSS]: css(tokens, measures, faces, icons),
     };
@@ -539,5 +555,5 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         mkdirSync(dirname(`${root}${path}`), { recursive: true });
         writeFileSync(`${root}${path}`, content);
     }
-    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
+    console.log(`${Object.keys(files).length} files written: ${SWIFT_TOKEN_FILES.join(", ")}, ${SWIFT_MEASURES}, ${SWIFT_PDF_MEASURES}, ${SWIFT_STYLUS_MEASURES}, ${SWIFT_ICONS}, ${CSS}, ${CATALOGUE}`);
 }

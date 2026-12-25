@@ -1,26 +1,21 @@
 import SwiftUI
 
-/// The pencil's line at the foot of the clean paper the first time the panels go, «Коснитесь пустой бумаги, чтобы
-/// вернуть» (kit rules, «Скрыть панели»; brief 4.2.16): for `paperHint` seconds, then never again on this iPad
+/// The notice at the foot of the clean paper the first time the panels go, «Коснитесь пустой бумаги, чтобы вернуть
+/// панели» (kit rules, «Скрыть панели»; canvas BP-15; brief 4.2.16): for `paperHint` seconds, then never again on this iPad
 /// (`ViewStates.takePaperHint`), though the panels came back sooner. Built as they go and gone with them; a touch goes
 /// through it to the paper. VoiceOver is told that the panels are away in its own words (PolkaPanelsFollow) and brings them
-/// back by the sheet's first action, so it does not read this line.
+/// back by the sheet's first action, so it does not read this one.
 struct PolkaPaperHint: View {
     let text: UIText
     @State private var shown = false
 
     var body: some View {
-        VStack {
-            Spacer()
+        // The task runs from the first moment, so the notice's place is there before the notice.
+        ZStack {
             if shown {
-                Text(text["polkaPiece.panels.hint"]).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(PolkaSpace.xl)
-                    .accessibilityHidden(true)
+                PolkaNotice(text: text["polkaPiece.panels.hint"]).accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity)
         .allowsHitTesting(false)
         .task {
             guard ViewStates.takePaperHint() else { return }

@@ -4,15 +4,17 @@ import SwiftUI
 /// frame, 52 high, on `paper`, of segments 44 high in the `label` style; the chosen one white in an `ink` outline of
 /// `selected-border` («Весь холст в виде «Лист на пюпитре»», 21.12: «выбранный сегмент белый с чернильным контуром»; no
 /// dark fill, whatever the canvas still draws on B-96, B-102, B-147) and read by VoiceOver as selected. The group is
-/// named for VoiceOver («Какая рука звучит»).
+/// named for VoiceOver («Какая рука звучит»). `oval`, it stands in a row of ovals (canvas L2-01, `PolkaOvalStyle`): as
+/// high as they are, 44, each segment touched on all of that height and drawn a little inside it.
 struct PolkaSegments<Value: Hashable>: View {
     let name: String
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
+    var oval = false
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        PolkaSegmentsRow(spacing: PolkaSpace.xxs) {
+        let shape = RoundedRectangle(cornerRadius: oval ? PolkaSize.controlCompact : PolkaRadius.md)
+        PolkaSegmentsRow(spacing: oval ? 0 : PolkaSpace.xxs) {
             ForEach(options) { option in
                 let chosen = option.value == selection
                 Button { selection = option.value } label: {
@@ -20,18 +22,18 @@ struct PolkaSegments<Value: Hashable>: View {
                     // The room beside the title gives way before the title does: seven steps of «Скорость» share a
                     // popover's width, and «100» was cut to «…» between its sides (screens of 16 December).
                     ViewThatFits(in: .horizontal) {
-                        title.padding(.horizontal, PolkaSpace.md)
+                        title.padding(.horizontal, oval ? PolkaSpace.lg : PolkaSpace.md)
                         title
                     }
                     .frame(maxWidth: .infinity, minHeight: PolkaSize.segment)
                 }
-                .buttonStyle(PolkaSegmentStyle(chosen: chosen))
+                .buttonStyle(PolkaSegmentStyle(chosen: chosen, oval: oval))
                 .polkaSelected(chosen)
                 .accessibilityLabel(option.spoken ?? option.title)
             }
         }
-        .padding(PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.segmentGroup)
+        .padding(oval ? 0 : PolkaSpace.xs)
+        .frame(minHeight: oval ? PolkaSize.controlCompact : PolkaSize.segmentGroup)
         .background(PolkaColor.paper, in: shape)
         .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .contain)
@@ -78,20 +80,43 @@ struct PolkaSegmentsRow: Layout {
 /// One segment's colours in each state.
 struct PolkaSegmentStyle: ButtonStyle {
     let chosen: Bool
+    var oval = false
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(chosen: chosen, state: state) { configuration.label }
+            Self.look(chosen: chosen, oval: oval, state: state) { configuration.label }
         }
     }
 
-    static func look<Label: View>(chosen: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
+    static func look<Label: View>(chosen: Bool, oval: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+        let radius = oval ? PolkaSize.controlCompact : PolkaRadius.sm
+        let shape = RoundedRectangle(cornerRadius: radius).inset(by: oval ? PolkaSpace.xs : 0)
         return label()
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
             .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-            .contentShape(shape)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
+            .contentShape(Rectangle())
+            .polkaFocusRing(state.focused, cornerRadius: radius)
+    }
+}
+
+/// One of a few side by side on a plate of `surface-2` (PS-01's three hands, PS-12's «PDF | Ноты»), as large as its label:
+/// chosen, on `paper` in an `ink` frame, which stays where the choice cannot be changed; pressed, `line`, which shows on
+/// the plate.
+struct PolkaPlateStyle: ButtonStyle {
+    let chosen: Bool
+    let cornerRadius: CGFloat
+
+    func makeBody(configuration: Configuration) -> some View {
+        PolkaStateReader(pressed: configuration.isPressed) { state in
+            let shape = RoundedRectangle(cornerRadius: cornerRadius)
+            let ink = state.enabled ? PolkaColor.ink : PolkaColor.nodata
+            configuration.label
+                .foregroundStyle(ink)
+                .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.line : Color.clear, in: shape)
+                .overlay { shape.strokeBorder(chosen ? ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+                .contentShape(shape)
+                .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
+        }
     }
 }

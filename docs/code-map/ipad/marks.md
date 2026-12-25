@@ -26,7 +26,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   `SelectionModel` and is given the device's settings resolved for a piece (`DeviceSettings.resolved`). Since v1.6
   i-10b it draws and changes the marks (`draw`, `changeMarks`), the bookmarks and margin notes, the layers and the
   settings followed, and what the page hides (`applyLayers`), through `MarksScore` (what Marks may not name: Check's
-  drawer, slate, Expand, the versions). The lists of layers and of the kinds of extra information (`layers`,
+  drawer, Expand, the versions). The lists of layers and of the kinds of extra information (`layers`,
   `extra`) are here, which `tests/shared/i18n.test.mjs` reads. Tests: `MotiffLabTests/MarksModelTests` (fake score);
   the baseline calls `score.marksModel`.
 
@@ -36,15 +36,13 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   accepted or undone as corrections, and `editsKept`. It reads `SelectionModel` (the editor's bar), is given
   `ScanServer.jobs` (Import's) as `scanJobs`, calls music-core itself (`check`, `check.resolve`, `check.mark`,
   `check.unmark`, `corrections.*`; the three Check changes through `changeCheck`) and asks the root, through `CheckScore`,
-  for the page's part: `showSpan`, `selectBars` (a mark's bars: `showMark`, and `showCheckBar` on a mark's flag),
-  `drawChecks` (its `flags`, the marks «что не так» among them at their first bar,
-  `adding` joining a bar's labels, E-scan-1 and E-scan-12, with the unread pages of `Workspace/ScoreUnreadPages`),
-  `applyLayers`, `notesDidChange`, `showNotice`, `showProblem`. Since v1.6 c-14b3 it keeps where the bars start
-  (`barStarts`, from `playback`) while the notes have marks, which name bars only, for their flags' ticks. Tests:
+  for the page's part: `showSpan`, `selectBars` (a mark's bars: `showMark`), `drawChecks` (the shelf's `doubtful` bars, drawn by
+  `Workspace/ScoreDoubts`; the marks «что не так» and a recording's doubts are not drawn on the notes until milestone 10),
+  `applyLayers`, `notesDidChange`, `showNotice`, `showProblem`. Tests:
   `MotiffLabTests/CheckModelTests` (the fake score of `MotiffLabTests/FakeCheckScore`, shared with
   `ReadingMarksTests`); the protected baseline reads it as `score.checkModel`.
 
-- `Check.swift`: `CheckShelf` (`check`: the flags, a recording's note lengths to check, #352, the marks «что не так»;
+- `Check.swift`: `CheckShelf` (`check`: the flags, a recording's note lengths to check, #352, the marks «что не так», `doubtful`: the bars of notes read from a PDF that may be wrong;
   `hasEntries`, which More offers Check for, `takesMarks`, `reviewed`: the reasons `enginesDisagree` and `readAgain` whose
   bar shows `ScanReviewBlock`, and the drawer's `heading` and `how`, E-sheets-1), the Check
   drawer (observes `CheckModel`; generic over what reads the marked pages again, which Workspace builds, and told by
@@ -75,7 +73,7 @@ again with the selection it gave lifts into focus, but with the Pen on.
 
 ## The state it owns
 
-`CheckModel`: the Check shelf (with the marks «что не так» music-core keeps), where the bars start while there are marks, the drawer open, the scan's review and crops, the variant chosen, the bar listed to correct,
+`CheckModel`: the Check shelf (with the marks «что не так» music-core keeps), the drawer open, the scan's review and crops, the variant chosen, the bar listed to correct,
 `EditsLayerState`, the note editor (`NoteEditorState`, Platform). `MarksModel`: the marks (`MarksShelf`, `markCount`), the note being written (`noteDraft`), the
 layers hidden, the piece's own settings, whether the phrases' marks are hidden (`phraseMarksHidden`, kept on the device,
 `motiff.phraseMarks.hidden`; the old `motiff.phrases.hidden` is not read) and the player's fingering

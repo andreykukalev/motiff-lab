@@ -9,13 +9,11 @@ struct PolkaPieceCompare: View {
     @ObservedObject var selection: SelectionModel
     /// The two, in the piece's order.
     let places: [PhrasePlace]
-    let dark: Bool
 
-    init(session: PolkaPieceSession, places: [PhrasePlace], dark: Bool) {
+    init(session: PolkaPieceSession, places: [PhrasePlace]) {
         self.session = session
         selection = session.score.selectionModel
         self.places = places
-        self.dark = dark
     }
 
     var body: some View {
@@ -25,7 +23,8 @@ struct PolkaPieceCompare: View {
             let semitones = session.score.keyModel.shown
             PolkaPlacesCompare(places: places.map { Self.shown($0, beats: beats, text: text, piece: piece.id, semitones: semitones) }, pickupBeat: beats.pickupBeat,
                                chosen: places.firstIndex { $0 == session.phrases.place }, playing: session.playing,
-                               unavailable: session.soundWaits, dark: dark, text: text,
+                               unavailable: session.soundWaits, text: text,
+                               panels: session.tools.panels, paper: session.tools.paperTouched,
                                listen: { session.phrases.listen(places[$0]) })
         }
     }

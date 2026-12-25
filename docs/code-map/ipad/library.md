@@ -30,9 +30,9 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 - `LabelCatalogue.swift` (2.0 PR 8, decision record 0044): `LabelCatalogue`, the labels of приёмы across the library,
   owned by the library's root: `listed` (music-core's `library.labels`, read again as `LibraryModel.entries` change),
   worked out each time from `pieces` (the library's files in order with `PieceSummary.labels`, or for the piece on the
-  screen what it has now: `keep`, until `saved`); `search`, `places(of:order:)`, `spelled`, `files(with:)`,
+  screen what it has now: `keep`, until `saved`, which keeps the words too) and the labels' `words` (`Platform/LabelWordsRecord`); `search`, `places(of:order:)`, `spelled`, `files(with:)`,
   `next(of:order:after:)`, `file(of:)` (a place's piece by its key, the file's path), `places(in:language:)` (`project.labels`
-  of a file not on the screen). Nothing is stored. `LabelNotes.swift`: `LabelNotes`, the pieces not on the screen read
+  of a file not on the screen). `LabelNotes.swift`: `LabelNotes`, the pieces not on the screen read
   for their labelled places and opened in music-core beside it only to engrave bars from (`want`, each file once;
   `close` closes them all).
 - `LibraryShelf.swift`: the shelf's values and rules: tabs («Пьесы», «Плейлисты»), sort, query, `LibraryEntry` (and
@@ -65,8 +65,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 
 - Every way of opening a piece goes through the model: `open(_:)` (Files, Add piece), `openStarter` (Für Elise and the other pieces the app carries), `openDownloaded`
   (Get it here, the download run inside the opening), `openProject` (a line, a folder's piece), `openFound`,
-  `openFile(_:at:)` (a screen's file in its place, the language's reopen) and `switchView(from:to:)` (PDF | Notes, only
-  from the screen shown). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.
+  and `reopen(_:)` (the piece on the screen again by itself, its PDF's notes read; only while it is still there and not being
+  deleted). One at a time (`openOnce`, E-library-4): an ask meanwhile does nothing.
 - A piece opened from Files (or the example) is saved as a new project file named by its title, `OpenPiece.title`
   (`ProjectFiles.newURL`; v1.5 r-2b), not by the file it came from: the score's, else since v1.13 the file's name as
   music-core cleans it (`FileNameDetails.CleanTitle`; a recording or a picture too); existing files keep their names. A PDF this iPad
@@ -78,8 +78,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 
 ## PDF | Notes (lifecycle, `../ui-review-2026-11.md`)
 
-- `switchView` → `openFile` → `show`: opens the other view, reads only that file's summary, closes the old piece
-  (`ClosedPieces`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
+- Since #1133 `switchView` and `openFile` are gone with the old interface that used them; `reopen` → `project` → `show` reads
+  only that file's summary, closes the old piece (`ClosedPieces`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
   they ask. The screen's model is set in its `init` (`ScoreController()` in Navigate, the handed `SourcesHandover.layers`),
   never after an await; `sources.reopen` (it holds the screen) is set only while the screen's `.task` is not cancelled,
   and `onDisappear` clears it.
@@ -119,5 +119,5 @@ search's focus, picking to recognise) and the copies online.
 ## Baseline entries that protect it
 
 UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
-the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s three to `Pdf` (`Landing`,
-`OtherView`, `PieceFamily`, moved from the screen).
+the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s two to `Pdf` (`OtherView`,
+`PieceFamily`, moved from the screen).

@@ -154,7 +154,7 @@ final class ScanJobsBaselineTests: XCTestCase {
 
     // MARK: - SCAN-05: a page no engine read, «Повторить»
 
-    /// SCAN-05 (v1.5 i-7): the page's place is marked in the notes with a Check flag, and a bookmark after it moves on by
+    /// SCAN-05 (v1.5 i-7): the page has its block at its place in the notes, and a bookmark after it moves on by
     /// the page once it goes in.
     func testSCAN05TheUnreadPageIsMarkedAtItsPlaceAndABookmarkAfterItMovesOnWithIt() async throws {
         jobsBefore = await ScanSupport.jobsOn()
@@ -166,9 +166,10 @@ final class ScanJobsBaselineTests: XCTestCase {
 
         let starts = try XCTUnwrap(CheckShelf(answer: ScanSupport.called(url, "check"))).pageStarts
         let placed = UnreadPage.of(unread: [2], read: [1, 3], starts: starts)
-        XCTAssertEqual(placed.map { $0.line(russian) }, ["Стр. 2 не распознана · её место перед тактом 2"])
-        let flags = UnreadPage.marked([], placed, russian)
-        XCTAssertEqual(flags.map { $0["bar"] as? Int }, [2], "an amber Check flag at the bar of its place")
+        let places = ScoreDoubts.Unread.placed(placed)
+        XCTAssertEqual(places.map(\.bar), [2], "its block before the bar that comes after it")
+        XCTAssertEqual(places.map(\.after), [false])
+        XCTAssertEqual(places.map { UnreadPage.words($0.pages, russian) }, ["страница 2 не прочитана"])
         try ScanSupport.change(url, "bookmark.add", #"{"bars": {"first": 2, "last": 2}, "title": "Тема", "category": "teacher", "now": "2026-11-27T10:00:00Z"}"#)
 
         StubAPI.reset(newJob("j2", [(2, "E")]))

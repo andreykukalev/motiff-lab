@@ -69,6 +69,9 @@ enum ScreensProbe {
     static var latest = "library"
     static weak var score: ScoreController? { didSet { latest = "score" } }
     static weak var pdf: PdfController? { didSet { latest = "pdf" } }
+    /// The piece whose PDF stands over its notes now, as its screen says it (`PolkaPdfBeside`); nil while none does. The
+    /// notes under it may take the piece after the pages did (a PDF whose notes were just read), and are not what shows.
+    static var pdfOverNotes: (@MainActor () -> Int32?)?
     /// The notes' sound as the piece's session says it (`PolkaPieceSession`, which sets this as it is made), ending the
     /// score's line: ` tick=480 loop=1 playing=0 sounds=0-2400 panels=1` (what the player sounds round, `none` with no
     /// place; 0 while the panels round the notes are put away). A closure, so Platform names no type above it.
@@ -90,12 +93,19 @@ enum ScreensProbe {
     }
 
     static var recording: (@MainActor () -> Recording?)? { didSet { latest = "recording" } }
+
+    /// What is on the screen: the PDF over its piece's notes, else the screen that showed a piece last.
+    private static var shown: String {
+        guard let piece = score?.piece?.id, pdfOverNotes?() == piece else { return latest }
+        return "pdf"
+    }
+
     /// One line for the test: `screen=score ready=1 piece=3 live=score:1,roll:1,pdf:0,player:1 renders=2 core=120/0 mem=210`,
     /// then the score's state (`workspace`), the main thread's longest stall and the files served since the last switch
     /// began (`stall=420 served=96/85`, ProbeCounts.loadLine), and last the phases of that switch; before them, what UIKit
     /// shows over the app's views (`over`).
     static func line() -> String {
-        let screen = latest
+        let screen = shown
         var ready = false
         var piece: Int32 = 0
         var state = workspace()
@@ -146,17 +156,17 @@ enum ScreensProbe {
     }
 
     /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
-    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 tick=480 loop=1 playing=0
+    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 ring=none tick=480 loop=1 playing=0
     /// sounds=0-2400 panels=1`.
     /// The selection and what Play takes for it in ticks (`none` without one), Expand and whether it shows the passage as a
     /// roll, the mode, the Pen, the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture
     /// (`stroke`), the page's scroll in points, down (`scroll`) and along the row of pages that turn (`across`), the key
-    /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), and the sound's
-    /// one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
+    /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), the first
+    /// bars ringed, where the page shows a ring (`ring`), and the sound's one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
     /// there (17.12, `sound`; `none` and 0 before a piece's session says them), so a walk checks the state the notes draw,
     /// not only the picture.
     static func workspace() -> String {
-        guard latest == "score", let score = Self.score else { return "" }
+        guard shown == "score", let score = Self.score else { return "" }
         func span(_ from: Double?, _ to: Double?) -> String {
             guard let from, let to else { return "none" }
             return "\(Int(from))-\(Int(to))"
@@ -174,6 +184,9 @@ enum ScreensProbe {
         let offset = score.webView.scrollView.contentOffset
         line += " scroll=\(Int(offset.y)) across=\(Int(offset.x))"
         line += " key=\(score.keyModel.shown) closed=\(score.closedNotes.hidden.count)"
+        // Only what the page answers that it draws: places kept and not seen are none.
+        let ringed = (ProbeCounts.shared.snapshot()["rings"] ?? 0) > 0 ? score.ringed.first : nil
+        line += " ring=\(span(ringed?.onset, ringed?.end))"
         return line + (Self.sound?() ?? " tick=none loop=0 playing=0 sounds=none panels=0")
     }
 

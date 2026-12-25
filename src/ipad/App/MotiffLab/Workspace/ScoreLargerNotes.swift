@@ -6,16 +6,16 @@ import UIKit
 /// notes are laid out again by Verovio with the A4 page's options but a page of the room's shape for the screen's
 /// orientation (`Engraver.larger`, `ScreenPage`). The same options always give the same layout (the lead's decision 2), so
 /// one made is kept here, by the piece, the step and the orientation, and the layout never changes by itself (rule 3):
-/// only the step, a turn of the iPad or new notes change it. Notes shown over the piece open on a screen of their own,
-/// whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need nothing: each is kept
-/// against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
+/// only the step, a turn of the iPad, another «Вид страницы» or new notes change it. Notes shown over the piece open on a
+/// screen of their own, whose model has no step: they keep the A4 pages (lead decision 27). The pencil's marks need
+/// nothing: each is kept against its bar (the lead's decision 1). The notes in another key (v1.10, `KeyViewModel`) are laid out the same way,
 /// each layout kept by its options and semitones.
 @MainActor
 final class LargerNotesModel: ObservableObject {
     /// The piece's step as music-core last answered it; nil on notes only shown over the piece, and before it is read.
     @Published private(set) var answer: LargerNotesAnswer?
     /// The options of the layout shown (`Engraver.larger`); nil for the A4 pages. The one fact of whether the notes are
-    /// laid out for the screen: the menu dims the sizes by it and the page is told one page whole by it (E-score-19).
+    /// laid out for the screen: the menu dims the sizes by it and the page is told one page to a view by it (E-score-19).
     @Published private(set) var shown: String?
     /// Which layout is shown, for the pages in view (`PagesInView.layout`): 0 for the A4 pages, else a number of its own
     /// for each layout for the screen shown, so the strip says «крупно» and the Contents' pages follow a new layout.
@@ -109,10 +109,10 @@ final class LargerNotesModel: ObservableObject {
     }
 
     /// The options of the layout wanted for a page of `page`'s size (`ScreenPage`); nil for the A4 pages: at step 0, on
-    /// notes with no step, or before the screen's room is known.
+    /// notes with no step, or before the screen's room is known. The per cent is of the A4 page as «Вид страницы» shows it.
     func options(page: CGSize?, evenBars: Bool) -> String? {
         guard let answer, answer.step > 0, let page else { return nil }
-        return Engraver.larger(percent: answer.percent, page: page, evenBars: evenBars)
+        return Engraver.larger(percent: answer.percent, on: PageViewModel.shared.settings.largerPage(in: page), evenBars: evenBars)
     }
 
     /// Whether `options` could not be laid out, for the notes `semitones` from the written ones, since the notes last
@@ -209,9 +209,9 @@ extension ScoreController {
         Task { await layOutAgain() }
     }
 
-    /// The pages laid out again when the layout wanted is not the one shown, landing on the page that holds the first bar
-    /// of the page in view, so the player keeps the place (E-score-17).
-    private func layOutAgain() async {
+    /// The pages laid out again when the layout wanted is not the one shown (another step, room or «Вид страницы»), landing
+    /// on the page that holds the first bar of the page in view, so the player keeps the place (E-score-17).
+    func layOutAgain() async {
         guard shown, let piece else { return }
         let wanted = largerNotes.options(page: screenPage, evenBars: DeviceSettings.shared.isOn("score.evenBars"))
         guard wanted != largerNotes.shown, !(wanted.map { largerNotes.hasFailed($0, semitones: keyModel.shown) } ?? false) else { return }

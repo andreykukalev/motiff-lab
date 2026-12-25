@@ -17,20 +17,23 @@ struct PolkaFingeringPanel: View {
     @ObservedObject var fingering: FingeringModel
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     /// Opens the way to mark a phrase (the pencil's boundary tool); nil where the screen has none yet.
     let markPhrase: (() -> Void)?
+    /// Brings this panel back over the notes from behind them.
+    let show: () -> Void
     @State private var basisShown = false
+    /// From a window back to the notes, where a note to pin a finger at is touched.
+    @Environment(\.polkaPanelLeave) private var leave
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void, markPhrase: (() -> Void)?) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?,
+         show: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         self.layout = layout
         self.close = close
-        self.resize = resize
         self.markPhrase = markPhrase
+        self.show = show
     }
 
     private var text: UIText { session.text }
@@ -45,7 +48,7 @@ struct PolkaFingeringPanel: View {
     var body: some View {
         let place = selection.selection
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.fingers"], icon: .hand,
-                            place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
+                            place: place.map { session.panelPlace($0) }, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if place == nil {
                     PolkaNoPlaceLine(session: session)
@@ -61,6 +64,8 @@ struct PolkaFingeringPanel: View {
         }
         // The place's fingers change with the musician's own marks too: asked again by the controller (`ScoreFingering.choose(finger:)`).
         .task(id: place.map { [$0.onset, $0.end] }) { score.fingering.suggest() }
+        // Its digits are here: a note touched in the notes the window was left for brings it back (E-polka-panel-8).
+        .onChange(of: fingering.picked?.noteId) { _, note in if note != nil, fingering.taking == .pinning { show() } }
         .onDisappear { score.fingering.close() }
     }
 
@@ -94,7 +99,10 @@ struct PolkaFingeringPanel: View {
         PolkaCard {
             VStack(alignment: .leading, spacing: 0) {
                 PolkaToggle(title: text["polkaPiece.fingers.pin"], detail: text["polkaPiece.fingers.pin.detail"],
-                            isOn: Binding(get: { fingering.taking == .pinning }, set: { score.fingering.take($0 ? .pinning : nil) }))
+                            isOn: Binding(get: { fingering.taking == .pinning }, set: { on in
+                                score.fingering.take(on ? .pinning : nil)
+                                if on { leave?.perform() }
+                            }))
                     .accessibilityIdentifier("ml-fingers-pin")
                 if fingering.taking == .pinning {
                     PolkaFingerDigits(score: score, text: text).padding(.bottom, PolkaSpace.md)

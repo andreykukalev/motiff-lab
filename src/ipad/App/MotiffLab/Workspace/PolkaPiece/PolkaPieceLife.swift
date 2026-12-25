@@ -20,13 +20,16 @@ extension PolkaPieceSession {
         // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
         // start with no place has it thin). A label's walk opens it with its own ways on.
         if walk == nil { offers.asLeft.opened() }
-        phrases.offerPencilHint()
+        // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.
+        var observed = false
+        if walk == nil { observed = await offers.observation.offer() }
+        if !observed { phrases.offerPencilHint() }
         await labels.read()
         if let walk { await labels.arrive(at: walk) }
         await tools.assistant.conversations.load(piece: piece.own?.id)
     }
 
-    /// The screen goes: the sound stops, the resume point and the project file are written (no file for a piece
+    /// The screen goes: the sound stops, the last stroke, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
@@ -37,9 +40,13 @@ extension PolkaPieceSession {
         tools.takes.leave()
         tools.assistant.desk.leave()
         player.shutdown()
+        score.stylus.leave()
         let id = piece.id
         let file = piece.file
+        // Held until the last stroke is kept: the pen and the page are the score's.
+        let score = score
         Task {
+            await score.penModel.keepLast()
             await point.allKept()
             guard let file else { return }
             if ClosedPieces.take(id) {
@@ -52,18 +59,18 @@ extension PolkaPieceSession {
         }
     }
 
-    /// A recording of the piece covers the notes, or they show again (the screen, by what the piece's materials show):
-    /// covered, the notes' sound stops, one sound at a time, hidden notes show again (brief 4.9.1), a take stops, and
-    /// the page gives the keyboard's keys up
-    /// (`ScoreController.covered`, written here alone); shown again, the page takes the keys back and nothing sounds
-    /// by itself.
-    func coverNotes(_ covered: Bool) {
-        if covered {
-            stopSound()
+    /// A recording of the piece or its PDF covers the notes, or they show again (nil; the screen, by what the piece's
+    /// materials show). Covered by a recording, the notes' sound stops, one sound at a time; the PDF's sound is the notes'
+    /// (PS-12), so it goes on. Hidden notes show again (brief 4.9.1), a take stops, and the page gives the keyboard's keys
+    /// up (`ScoreController.cover`, written here alone); shown again, the page takes the keys back and nothing starts to
+    /// sound by itself.
+    func coverNotes(_ cover: ScoreController.Cover?) {
+        if let cover {
+            if cover == .recording { stopSound() }
             PolkaPencil(self).putAway()
             tools.endForCover()
         }
-        score.covered = covered
+        score.cover = cover
     }
 
     /// The notes' sound stops where it is; the place, the tempo and the repeat stay.
@@ -80,10 +87,9 @@ extension PolkaPieceSession {
     }
 
     /// The app is no longer the active one (in a window it may stay in view and be closed from there) or has left the
-    /// screen: where the musician is is kept, and iPadOS gives the time to write every change made; back, the iPad's
-    /// setting «Only draw with Apple Pencil» may have changed.
+    /// screen: where the musician is is kept, and iPadOS gives the time to write every change made.
     func scenePhaseChanged(_ phase: ScenePhase) {
-        guard phase != .active else { return score.applyInput() }
+        guard phase != .active else { return }
         if phase == .background { tools.takes.leave() }
         let id = piece.id
         BackgroundTime.run {

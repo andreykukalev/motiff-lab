@@ -17,18 +17,15 @@ struct PolkaTakesPanel: View {
     @ObservedObject var takes: PolkaTakes
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     @Environment(\.openURL) private var openURL
     @State private var keptShown = false
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         takes = session.tools.takes
         self.layout = layout
         self.close = close
-        self.resize = resize
     }
 
     private var text: UIText { session.text }
@@ -68,7 +65,7 @@ struct PolkaTakesPanel: View {
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.takes"], icon: .mic,
                             place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close, resize: resize) {
+                            close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 if PolkaTakes.saysNoPlace(chosen: selection.selection, recording: takes.recording, keepsTakes: waits == nil) {
                     PolkaNoPlaceLine(session: session)
@@ -128,8 +125,7 @@ struct PolkaTakesPanel: View {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(text["polkaPiece.takes.recording"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                 TimelineView(.periodic(from: since, by: 1)) { moment in
-                    Text(SourceLayers.duration(Int(moment.date.timeIntervalSince(since)) * RecordingWaveRows.second))
-                        .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+                    PolkaTakeTime(since: since, now: moment.date).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 }
                 .accessibilityHidden(true)
             }
@@ -150,7 +146,7 @@ struct PolkaTakesPanel: View {
     /// that is not allowed.
     private func problemLine(_ problem: PolkaTakes.Problem) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(text["polkaPiece.takes.problem.\(problem.words)"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+            Text(problem.said(text)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
             if problem == .denied, let settings = URL(string: UIApplication.openSettingsURLString) {
                 Button(text["polkaPiece.takes.openSettings"]) { openURL(settings) }
@@ -212,7 +208,7 @@ struct PolkaTakesPanel: View {
 }
 
 /// What the record card invites to: «Записать фразу 2», or while the metronome clicks «Сыграйте место под метроном» with
-/// what comes first and the tempo of the click (B-48). For the eye: the button has its own words for VoiceOver, but not
+/// what comes first and the tempo of the click (B-48), its own though the notes play now: they stop for the take. For the eye: the button has its own words for VoiceOver, but not
 /// the click's tempo, which it reads here.
 private struct PolkaTakeInvitation: View {
     let title: String
@@ -222,7 +218,7 @@ private struct PolkaTakeInvitation: View {
     @ObservedObject private var countIn = CountInSwitch.shared
 
     var body: some View {
-        let mark = TempoReading.mark(metronome.note.sign, String(metronome.bpm))
+        let mark = TempoReading.mark(metronome.note.sign, String(metronome.byItself))
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             Text(metronome.running ? text["polkaPiece.takes.withClick"] : title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
             if metronome.running {
@@ -234,7 +230,7 @@ private struct PolkaTakeInvitation: View {
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel([first, text.format("polkaPiece.takes.clickAt", text.perMinute(metronome.bpm, metronome.note))]
+        .accessibilityLabel([first, text.format("polkaPiece.takes.clickAt", text.perMinute(metronome.byItself, metronome.note))]
             .compactMap { $0 }.joined(separator: " "))
         .accessibilityHidden(!metronome.running)
     }
@@ -245,9 +241,12 @@ private struct PolkaTakeInvitation: View {
     }
 }
 
-private extension PolkaTakes.Problem {
+extension PolkaTakes.Problem {
+    /// What the musician is told of it.
+    func said(_ text: UIText) -> String { text["polkaPiece.takes.problem.\(words)"] }
+
     /// The end of the problem's key in the words.
-    var words: String {
+    private var words: String {
         switch self {
         case .denied: "denied"
         case .failed: "failed"

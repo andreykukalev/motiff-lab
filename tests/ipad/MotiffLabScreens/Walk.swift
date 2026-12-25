@@ -76,21 +76,12 @@ final class Walk {
 
     // MARK: - Launching
 
-    /// The half page ahead as a launch's arguments say it (`PageViewSettings.aheadKey`).
-    static let halfAhead = "-motiff.pageView.halfAhead"
-
-    /// The app launched again with `arguments`, in Russian unless they name a language, and the walk's appearance. «Вид страницы»'s turning, sizes and
-    /// half page ahead (PageViewSettings) and «Отсчёт» (CountInSwitch), which a test changes and the iPad keeps, are read as
-    /// their defaults at every launch (the launch's arguments come before what is kept), the half page unless `arguments`
-    /// say it themselves.
+    /// The app launched again with `arguments`, in the walk's appearance and with every setting a test changes at its default
+    /// (WalkLaunch).
     func launch(_ arguments: [String]) {
         app.terminate()
         app = XCUIApplication()
-        let half = arguments.contains(Self.halfAhead) ? [] : [Self.halfAhead, "<false/>"]
-        let language = arguments.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
-        app.launchArguments = language + ["-motiff.settings", "{\"appearance.theme\" = \"\(theme)\";}",
-                               "-motiff.pageView.turning", "pages", "-motiff.polka.pageSize.portrait", "width",
-                               "-motiff.polka.pageSize.landscape", "two", "-motiff.countIn", "<false/>", "-ml-screens"] + half + arguments
+        app.launchArguments = WalkLaunch.arguments(theme: theme, arguments)
         app.launch()
     }
 
@@ -221,7 +212,7 @@ final class Walk {
     @discardableResult
     func settled(_ element: XCUIElement, _ what: String, timeout: TimeInterval = 4, standing: TimeInterval = 3) throws -> XCUIElementSnapshot {
         try need(element, what, timeout: timeout)
-        let window = app.windows.firstMatch.frame
+        var window = app.windows.firstMatch.frame
         let start = Date()
         var last: CGPoint?
         repeat {
@@ -234,6 +225,8 @@ final class Walk {
                 last = middle
             } else {
                 last = nil
+                // The iPad may have been turning when the window was read.
+                window = app.windows.firstMatch.frame
             }
             pause(0.25)
         } while Date().timeIntervalSince(start) < standing || (last != nil && Date().timeIntervalSince(start) < 2 * standing)

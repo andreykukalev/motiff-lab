@@ -2,8 +2,7 @@ import Foundation
 
 /// The modes of version 0.5 (product spec
 /// interaction-modes, «Правила выделения по режимам»): one group in the bar, as on the web, without Edit notes on the iPad
-/// (`inBar`, #479 item 23). Who writes, selects and scrolls on the iPad in each mode is InputRules' (#479 item 18). The
-/// Pen is the bar's Pen being on (`PenModel.penOn`).
+/// (`inBar`, #479 item 23). 2.0 has no bar: its piece screen's page is always in `select`, and whose a touch is is InputRules'.
 enum InteractionMode: String, CaseIterable, Sendable {
     case navigate, select, edit, pen
 

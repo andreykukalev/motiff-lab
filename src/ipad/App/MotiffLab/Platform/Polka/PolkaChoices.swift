@@ -118,13 +118,16 @@ extension View {
 struct PolkaTitleAndDetail: View {
     let title: String
     let detail: String?
+    /// The detail is the musician's own words, a label's name, in their hand.
+    var byHand = false
     var enabled = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             Text(title).polkaText(PolkaType.label).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
             if let detail {
-                Text(detail).polkaText(PolkaType.caption).foregroundStyle(enabled ? PolkaColor.textMuted : PolkaColor.nodata)
+                Text(detail).polkaText(byHand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.caption)
+                    .foregroundStyle(!enabled ? PolkaColor.nodata : byHand ? PolkaColor.pencil : PolkaColor.textMuted)
             }
         }
         .multilineTextAlignment(.leading)
@@ -216,16 +219,14 @@ extension View {
     }
 }
 
-/// A drop-down list (kit rules, «Компоненты и состояния»; canvas B-57, B-59): 48 high in a `control-border` frame, its
+/// A drop-down list (kit rules, «Компоненты и состояния»; canvas B-57, B-65): 48 high in a `control-border` frame, its
 /// caption over the value, which stands large; open, the system's menu lists the options with the chosen one ticked.
-/// `marked` shows a choice that narrows what is listed (a filter set) with the kit's selected look on paper. With
-/// `fitsAll` the closed list is as wide as its widest option, so a short list of fixed words is never cut and does not
+/// With `fitsAll` the closed list is as wide as its widest option, so a short list of fixed words is never cut and does not
 /// change its width with the choice; a list of the musician's own words (composers, tags) takes the room it is given.
 struct PolkaDropdown<Value: Hashable>: View {
     let caption: String
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
-    var marked = false
     var fitsAll = false
     /// Four side by side in the speed's popover (B-65): less room round the words, which are never cut nor broken
     /// (E-ramp-10).
@@ -239,8 +240,7 @@ struct PolkaDropdown<Value: Hashable>: View {
                 }
             }
         } label: {
-            PolkaDropdownFace(caption: caption, value: title, marked: marked, widest: fitsAll ? options.map(\.title) : [],
-                              tight: tight)
+            PolkaDropdownFace(caption: caption, value: title, widest: fitsAll ? options.map(\.title) : [], tight: tight)
         }
         .menuIndicator(.hidden)
         .tint(PolkaColor.ink)
@@ -253,11 +253,40 @@ struct PolkaDropdown<Value: Hashable>: View {
     }
 }
 
+/// A row of a panel with a drop-down list (canvas PD-12): its name, and at its end the value that stands, which a touch
+/// anywhere in the row changes in the system's menu.
+struct PolkaMenuRow<Value: Hashable>: View {
+    let name: String
+    let options: [PolkaOption<Value>]
+    @Binding var selection: Value
+
+    var body: some View {
+        let value = options.first { $0.value == selection }?.title ?? ""
+        Menu {
+            Picker(name, selection: $selection) {
+                ForEach(options) { option in Text(option.title).tag(option.value) }
+            }
+        } label: {
+            HStack(spacing: PolkaSpace.sm) {
+                Text(name).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2)
+                Spacer(minLength: 0)
+                Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.trailing)
+                PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+            }
+            .frame(minHeight: PolkaSize.control)
+            .contentShape(Rectangle())
+        }
+        .menuIndicator(.hidden)
+        .tint(PolkaColor.ink)
+        .accessibilityLabel(name)
+        .accessibilityValue(value)
+    }
+}
+
 /// What the closed list shows.
 struct PolkaDropdownFace: View {
     let caption: String
     let value: String
-    let marked: Bool
     /// The values the face makes room for, whichever shows (`PolkaDropdown.fitsAll`).
     var widest: [String] = []
     var tight = false
@@ -281,11 +310,8 @@ struct PolkaDropdownFace: View {
         .padding(.horizontal, tight ? PolkaSpace.sm : PolkaSpace.md)
         .padding(.vertical, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
-        .background(marked ? PolkaColor.surfaceSelected : PolkaColor.paper, in: shape)
-        .overlay {
-            shape.strokeBorder(marked ? PolkaColor.ink : PolkaColor.controlBorder,
-                               lineWidth: marked ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
-        }
+        .background(PolkaColor.paper, in: shape)
+        .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .contentShape(shape)
     }
 }

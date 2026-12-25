@@ -12,9 +12,9 @@ protocol CheckScore: AnyObject {
     func showSpan(_ span: Range<Double>)
     /// Whole bars selected through music-core, as the roll picks them (a mark «что не так» names its bars only).
     func selectBars(_ first: Int, _ last: Int, extend: Bool, gesture: String?)
-    /// The open bars drawn on the score as amber flags (`CheckModel.flags`).
+    /// What of the notes read is in doubt, drawn on the score (`ScoreDoubts`).
     func drawChecks() async
-    /// The page hides what it should now: Check's flags show while its drawer is open (`CheckModel.drawerOpen`).
+    /// The page hides the layers it should now (`CheckModel.drawerOpen`).
     func applyLayers() async
     /// The notes changed: the player and the roll take them, and the score is engraved again and drawn with its marks.
     func notesDidChange() async
@@ -81,9 +81,6 @@ final class CheckModel: ObservableObject {
     private let selection: SelectionModel
     /// Whether scans go as jobs to the server's engines on this iPad (`ScanServer.jobs`, Import's).
     private let scanJobs: @MainActor () -> Bool
-    /// Where each bar starts, by the playback score, read while the notes have marks «что не так»: a mark names its bars
-    /// only, and its flag needs where it lies (`readBars`).
-    private var barStarts: [Int: Double] = [:]
 
     /// `scanJobs`: whether this iPad sends scans as jobs, so it keeps their bars' variants and crops (`ScanServer.jobs`).
     init(selection: SelectionModel, scanJobs: @escaping @MainActor () -> Bool) {
@@ -97,20 +94,13 @@ final class CheckModel: ObservableObject {
     }
 
     /// Reads Check for the piece (`check`), the scan's variants and crops when the notes or the choice of jobs changed, and
-    /// draws the flags.
+    /// draws what is in doubt (`ScoreDoubts`).
     func load(in piece: Int32) async {
         let before = check.fingerprint
         check = CheckShelf(answer: await MusicCore.run { PieceCore(piece: piece).send(.check) }) ?? CheckShelf()
         variantChoice.notesRead(check.fingerprint)
         if check.fingerprint != before || scanJobs() != (scanReview != nil) { await loadScanReview() }
-        await readBars(of: piece, marks: check.marks)
         await score?.drawChecks()
-    }
-
-    /// Where the bars start, from the playback score, while the notes have `marks`; nothing is read without one.
-    private func readBars(of piece: Int32, marks: [ReadingMarkEntry]) async {
-        guard !marks.isEmpty, let playback = await PieceCore(piece: piece).playback().value else { return }
-        barStarts = Dictionary(playback.bars.map { ($0.number, $0.onset) }, uniquingKeysWith: { first, _ in first })
     }
 
     /// What this iPad kept of the working notes' scan and its crops, read from the device off the main thread (v1.3 i-2).
@@ -128,38 +118,6 @@ final class CheckModel: ObservableObject {
         }.value
         scanReview = kept.0 ?? ScanReview(fingerprint: fingerprint ?? "", bars: [])
         scanCrops = kept.1.compactMapValues { UIImage(data: $0) }
-    }
-
-    /// The open bars as amber flags on the score, each labelled with its reasons, as the page draws them, and each mark
-    /// «что не так» at its first bar the same way, in music-core's words (v1.6 c-14b3, E-scan-12).
-    func flags(_ text: UIText) -> [[String: Any]] {
-        let open: [[String: Any]] = check.openBars.compactMap { bar in
-            guard let span = bar.span else { return nil }
-            return ["bar": bar.bar, "tick": span.lowerBound, "label": text.format("check.flagLabel", String(bar.bar), Self.reasonNames(bar.flags, language: text.language))]
-        }
-        return Self.adding(check.marks.compactMap { mark in barStarts[mark.bar].map { (bar: mark.bar, tick: $0, label: mark.text) } }, to: open)
-    }
-
-    /// "Bar too long, grace notes": a bar's reasons in music-core's words, each once.
-    nonisolated static func reasonNames(_ flags: [CheckFlagEntry], language: String) -> String {
-        var names: [String] = []
-        for flag in flags where !names.contains(flag.name) { names.append(flag.name) }
-        let locale = Locale(identifier: language)
-        return names.enumerated().map { $0.offset == 0 ? $0.element : $0.element.lowercased(with: locale) }.joined(separator: ", ")
-    }
-
-    /// `flags` with a flag at each bar of `marks`: its own, or its words added to the label of the flag that bar has
-    /// already, so two never lie on one another (E-scan-1, E-scan-12). A tap opens Check, which lists both.
-    nonisolated static func adding(_ marks: [(bar: Int, tick: Double, label: String)], to flags: [[String: Any]]) -> [[String: Any]] {
-        var all = flags
-        for mark in marks {
-            if let index = all.firstIndex(where: { $0["bar"] as? Int == mark.bar }) {
-                all[index]["label"] = "\(all[index]["label"] as? String ?? "") · \(mark.label)"
-            } else {
-                all.append(["bar": mark.bar, "tick": mark.tick, "label": mark.label])
-            }
-        }
-        return all
     }
 
     // MARK: - Check
@@ -211,8 +169,6 @@ final class CheckModel: ObservableObject {
         Task {
             let answer = await MusicCore.run { PieceCore(piece: piece).send(call, request) }
             guard let shelf = CheckShelf(answer: answer) else { return }
-            // The bars first, so a mark shows with its flag.
-            await readBars(of: piece, marks: shelf.marks)
             check = shelf
             await score?.drawChecks()
         }

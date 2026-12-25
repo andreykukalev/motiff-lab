@@ -2,10 +2,12 @@ import SwiftUI
 
 /// The lanes under the place's notes (brief 4.4.9; canvas B-08): what the colours mean, what the lanes show and their
 /// scale in one row, and the notes falling onto the keyboard, or the two hands' rhythm as one strip (B-42). The right hand
-/// is `ink` and the left the lane's brass, named in words too, so no hand is told by colour alone.
+/// is `ink` and the left the lane's brass, named in words too, so no hand is told by colour alone. While the panels are
+/// away the lanes, the keyboard and what the colours mean stay (BP-06), and a touch of that row brings the panels back.
 struct PolkaLanes: View {
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var roll: RollController
+    @ObservedObject var panels: PolkaPanelsAway
     let player: Player
     let text: UIText
     let moveSound: (_ bars: Int) -> Void
@@ -18,6 +20,7 @@ struct PolkaLanes: View {
             if roll.failed { failure } else { lanes }
         }
         .background(PolkaColor.paper)
+        .preference(key: PolkaThemedEnds.self, value: .bottom)
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-lanes")
     }
@@ -64,6 +67,7 @@ struct PolkaLanes: View {
         .padding(.horizontal, PolkaSpace.lg)
         .padding(.vertical, PolkaSpace.xs)
         .frame(maxWidth: .infinity, minHeight: PolkaMeasure.laneLegend, alignment: .leading)
+        .overlay { if panels.away { PolkaCleanPaper(touched: panels.bringBack) } }
     }
 
     private var controls: some View {
@@ -76,6 +80,7 @@ struct PolkaLanes: View {
                 .accessibilityIdentifier("ml-lanes-what")
             if rhythm.lanes == .keyboard, !roll.failed { PolkaLanesScaleButton(roll: roll, text: text) }
         }
+        .polkaAway(panels.away)
     }
 }
 

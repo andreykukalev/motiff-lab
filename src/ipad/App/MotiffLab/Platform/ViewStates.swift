@@ -138,6 +138,9 @@ enum ViewStates {
         defaults.set(true, forKey: pencilHintOverKey)
     }
 
+    /// The one observation about the piece has shown (canvas B-01; PolkaPieceObservation): once for a piece, on this iPad.
+    static func observationKey(_ id: String) -> String { "motiff.hint.beginning.\(id)" }
+
     /// The line «Коснитесь пустой бумаги, чтобы вернуть» (brief 4.2.16) shows once on this iPad, as the panels go for the
     /// first time in any piece.
     static let paperHintKey = "motiff.hint.paper"
@@ -175,17 +178,6 @@ enum ViewStates {
 
     static func keepRecordingPlace(_ milliseconds: Int, _ project: String, _ original: String, in defaults: UserDefaults = .standard) {
         defaults.set(milliseconds, forKey: recordingPlaceKey(project, original))
-    }
-
-    /// Where a piece opened from its other view lands: as the player left this view, when it was kept on the device, else at
-    /// the landing on the same stretch of music (the first switch). Opened from the library, with no landing, it opens as
-    /// before.
-    static func landing(_ landing: Landing?, for piece: OpenPiece, in defaults: UserDefaults = .standard) -> Landing? {
-        guard let landing, let id = piece.own?.id else { return landing }
-        let kept = piece.isDocument
-            ? defaults.data(forKey: pdfKey(id)) != nil
-            : notes(id, in: defaults) != nil
-        return kept ? .kept : landing
     }
 
     private static func read<T: Decodable>(_ data: Data?) -> T? {

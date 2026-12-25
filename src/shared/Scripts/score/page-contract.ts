@@ -10,13 +10,14 @@ import type { CardOssia } from "./phrase-card.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
-import type { PageCountMark, PageDifferBar, PageRoundChord } from "./page-tool-marks.js";
+import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
 import type { FootLine } from "./strip-foot.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
+import type { WholePiece } from "./whole-piece.js";
 
 /** A stretch of the piece in ticks, [start, end). */
 export interface TickRange {
@@ -116,13 +117,6 @@ export interface PageHighlight extends TickRange {
     ink: string;
 }
 
-/** A bar Check asks about. */
-export interface PageCheck {
-    bar: number;
-    tick: number;
-    label: string;
-}
-
 /**
  * A label over a bar: another version's, a draft's place (`place`), a приём's number (`technique`, its key) or a seam's
  * diamond (`seam`, its key), with its `state` (v1.1, ADR 0034), or an anchor's amber mark (`anchor`, its key, v1.2).
@@ -176,7 +170,7 @@ export interface PageOssia extends Pick<CardOssia, "staves" | "label"> {
     added?: string[];
 }
 
-/** A place of a fact chosen in Insights: its stretch of time and its notes, none for a phrase or a silence. */
+/** A place the app shows (page-rings.ts): its stretch of time and its notes, none for a phrase or a silence. */
 export interface FactPlace {
     onset: number;
     end: number;
@@ -189,7 +183,7 @@ export interface PageOutline extends TickRange {
     image: string;
 }
 
-/** What the eraser did: the marks it cut and the pieces left of them. */
+/** What the eraser did: the marks it took and the pieces left of them. */
 export interface Rubbed<Removed> {
     removed: readonly Removed[];
     added: readonly PencilMark[];
@@ -201,13 +195,13 @@ export interface PageCommands {
      * The pages and their timemap; `screen` when they are laid out for the screen («Ноты крупнее», the spec score-reading
      * section 4.3): pages of the room's shape, one whole to a view, however they go by.
      */
-    show(shown: { pages: string[]; timemap: TimemapEntry[]; dark?: boolean; screen?: boolean }): LaidOut;
+    show(shown: { pages: string[]; timemap: TimemapEntry[]; screen?: boolean }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     erase(path: { points: PagePoint[] }): string[];
     eraseAlong(path: { points?: PagePoint[] }): Rubbed<string>;
-    rub(path: { points?: PagePoint[] }): number;
-    rubEnd(): Rubbed<PencilMark> & { uncoloured: TickRange[] };
+    rub(path: { points?: PagePoint[]; part?: boolean }): number;
+    rubEnd(): Rubbed<PencilMark>;
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
     frames(): BarFrame[];
@@ -226,14 +220,17 @@ export interface PageCommands {
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
+    wholePicture(engraved: { svg: string; timemap: TimemapEntry[]; width: number; scale: number }): Promise<WholePiece & { picture: string }>;
     showPage(shown: { page: number; instant?: boolean }): boolean;
     showTick(shown: { tick: number; instant?: boolean }): boolean;
     firstTickOn(on: { page: number }): number | null;
     placeAt(line: { y: number }): ViewAnchor | null;
     lineAt(place: unknown): number | null;
     reveal(shown: { start: number }): boolean;
+    showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
-    checks(given: { flags?: PageCheck[] }): number;
+    /** The bars read with doubts and the pages of the PDF not read (page-doubts.ts, page-unread.ts). */
+    checks(given: { doubtful?: PageDoubt[]; unread?: PageUnread[] }): number;
     /**
      * The musician's phrases drawn as pencil signs, and `end`, where the piece ends (the last barline, where a boundary
      * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar with its printed number
@@ -249,15 +246,21 @@ export interface PageCommands {
     stripFoot(strip: { height: number }): boolean;
     /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
     wholeLine(of: { line: number }): FootLine | null;
+    /** Whether the panels are away, so that no system is cut at the view's foot: clean paper lies over one that is (page-cut-line.ts). */
+    onlyWholeLines(given: { on: boolean }): void;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
-    layers(given: { hidden?: string[]; slate?: boolean }): string[];
+    layers(given: { hidden?: string[] }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
     returnToPlayhead(): boolean;
     mode(chosen: { name: string | null | undefined }): void;
     playheads(model: PagePlayheads | null | undefined): void;
     writing(stroke: { on: boolean }): void;
+    /** The stylus lifted where it came down: a sign there is pressed as by a finger (page-stylus.ts); whether one was. */
+    pressSign(at: PagePoint): boolean;
+    /** The first of the boxes that stands over no margin note's sign and no bookmark (page-stylus.ts); 0 when each does. */
+    freeSpot(asked: { spots: Rect[] }): number;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */
@@ -324,7 +327,9 @@ export interface PageEvents {
     handles: PagePoint[];
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */
     playheadAway: number;
+    /** The number of a bar read with doubts touched: the bar's printed number; or the button of pages not read: the first. */
     checkFlag: number;
+    unreadPage: number;
     /** A bar's «сыграл иначе» mark touched: the bar's printed number. */
     differBar: number;
     /** A label over a bar tapped: its bar, with where it is (`MarkerTap`). */

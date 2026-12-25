@@ -7,9 +7,10 @@ import SwiftUI
 /// станет 0.3–5», and the button that names the result, «До 5.» (brief 4.3.13); at the piece's end or at the longest
 /// place there is no button and the second line says why (E-addbar-1, E-addbar-2). VoiceOver has the row's name on its
 /// control, with the bars in words in the hints (kit, «Такты числами»). «Отсчёт», one switch for every piece
-/// (PolkaCountInRow). «Назвать», only for a place that is the musician's own phrase or part (`name`), which
+/// (PolkaCountInRow). «Метка приёма», the way to the place's first label, with the labels it has under its name (`label`).
+/// «Назвать», only for a place that is the musician's own phrase or part (`name`), which
 /// asks its name in the kit's dialog, and «Снять место». The hand that sounds and the metronome are on the shelf, not
-/// here. In landscape it is a popover over the shelf's middle, in portrait the kit's panel from the bottom (PolkaPieceScreen); while it
+/// here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
 /// is open the place's edges in the notes show their handles (`ScoreController.placeHandles`).
 struct PolkaPlacePanel: View {
     /// How far from the middle of the screen its popover, over the middle of the shelf, reaches to either side
@@ -18,17 +19,19 @@ struct PolkaPlacePanel: View {
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    /// In a popover it has the kit's panel's width, or the screen's where that is narrower; in a panel the panel's.
-    let popover: Bool
+    @ObservedObject var labels: PolkaPieceLabelsModel
     /// «Назвать»: asks the name of the own phrase or part the place is.
     var name: ((PhrasePlace) -> Void)?
+    /// «Поставить» of «Метка приёма»: opens it over the shelf in place of this panel.
+    let label: () -> Void
     @Environment(\.polkaPopoverWidth) private var room
 
-    init(session: PolkaPieceSession, popover: Bool, name: ((PhrasePlace) -> Void)? = nil) {
+    init(session: PolkaPieceSession, name: ((PhrasePlace) -> Void)? = nil, label: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        self.popover = popover
+        labels = session.labels
         self.name = name
+        self.label = label
     }
 
     private var text: UIText { session.text }
@@ -45,6 +48,10 @@ struct PolkaPlacePanel: View {
             addBarRow
             PolkaRule(colour: PolkaColor.hair)
             PolkaCountInRow(tempo: session.player.tempo, text: text)
+            if labels.catalogue != nil {
+                PolkaRule(colour: PolkaColor.hair)
+                labelRow
+            }
             if let chosen = selection.selection {
                 PolkaRule(colour: PolkaColor.hair)
                 HStack(spacing: PolkaSpace.sm) {
@@ -57,7 +64,8 @@ struct PolkaPlacePanel: View {
                 .padding(.top, PolkaSpace.md)
             }
         }
-        .frame(width: popover ? min(PolkaSize.panelWidth, room ?? .infinity) : nil)
+        // The kit's panel's width, or the screen's where that is narrower.
+        .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
         // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-place-panel")
@@ -114,6 +122,26 @@ struct PolkaPlacePanel: View {
         }
     }
 
+    /// «Метка приёма»: «своё слово об этом месте», or the labels the place has, and «Поставить». It needs no sound.
+    private var labelRow: some View {
+        let title = text["polkaPiece.label.title"]
+        let put = text["polkaPiece.label.put"]
+        let names = labels.places.names(at: session.labels.placeTicks)
+        let detail = names.isEmpty ? text["polkaPiece.label.own"] : PolkaLabelWords.sign(names)
+        return PolkaPlacePanelRow(sign: .icon(.mtag), title: title, detail: detail, byHand: !names.isEmpty) {
+            Button(put) {
+                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+                label()
+            }
+            .buttonStyle(.polka(.normal))
+            .fixedSize()
+            .accessibilityLabel(title)
+            .accessibilityInputLabels([title, put])
+            .accessibilityHint(names.isEmpty ? detail : names.joined(separator: ", "))
+            .accessibilityIdentifier("ml-place-label")
+        }
+    }
+
     /// Why «+1 после места» cannot act on a place that cannot grow: on the screen with bars in numerals, to VoiceOver in
     /// words.
     private func cannotAdd(_ growth: PolkaPieceSession.Growth?, _ place: ScoreSelection?) -> (shown: String, spoken: String)? {
@@ -159,6 +187,8 @@ struct PolkaPlacePanelRow<Control: View>: View {
     let sign: PolkaMoreItem.Sign
     let title: String
     var detail: String?
+    /// The detail is the musician's own words.
+    var byHand = false
     var note: String?
     var enabled = true
     @ViewBuilder let control: () -> Control
@@ -198,7 +228,7 @@ struct PolkaPlacePanelRow<Control: View>: View {
     private var words: some View {
         HStack(spacing: PolkaSpace.md) {
             sign.drawn(PolkaMeasure.iconLarge).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
-            PolkaTitleAndDetail(title: title, detail: detail, enabled: enabled).accessibilityHidden(true)
+            PolkaTitleAndDetail(title: title, detail: detail, byHand: byHand, enabled: enabled).accessibilityHidden(true)
             if let note { PolkaInfoButton(detail: note, shown: $noteShown) }
         }
     }

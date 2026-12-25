@@ -48,22 +48,22 @@ internal static partial class Answer
     }
 
     /// <summary>
-    /// "returns" (v1.17, «Где ещё звучит эта гармония»): written as a fact ({"id": "harmony.returns", "lens", "certainty", "text",
-    /// "basis", "places"}), or null where the selection holds fewer than two clear chords in a row.
+    /// A field that is one fact or null: understand's "returns" (v1.17, «Где ещё звучит эта гармония»: null where the selection
+    /// holds fewer than two clear chords in a row) and "beginning" (<see cref="BeginningAnswer"/>).
     /// </summary>
-    public static void Returns(Utf8JsonWriter json, MotifFact? returns, Words words)
+    public static void FactOrNull(Utf8JsonWriter json, string name, MotifFact? fact, Words words)
     {
-        if (returns is null)
+        if (fact is null)
         {
-            json.WriteNull("returns");
+            json.WriteNull(name);
             return;
         }
 
-        json.WritePropertyName("returns");
-        Fact(json, returns, null, words);
+        json.WritePropertyName(name);
+        Fact(json, fact, null, words);
     }
 
-    /// <summary>A fact as an element of a list or a field's value: {"id", "lens", "certainty", "text", "brief", "basis", "doubt", "doubtSpoken" (only where set), "places", "tryChips" (with <paramref name="chips"/>)}.</summary>
+    /// <summary>A fact as an element of a list or a field's value: {"id", "lens", "certainty", "text", "brief", "basis", "doubt", "doubtSpoken" (only where set), "supports" (only where set, <see cref="Supports"/>), "places", "tryChips" (with <paramref name="chips"/>)}.</summary>
     private static void Fact(Utf8JsonWriter json, MotifFact fact, Func<MotifFact, IReadOnlyList<TryChip>>? chips, Words words)
     {
         json.WriteStartObject();
@@ -83,6 +83,7 @@ internal static partial class Answer
             json.WriteString("doubtSpoken", spoken);
         }
 
+        Supports(json, fact.Supports);
         json.WriteStartArray("places");
         foreach (FactPlace place in fact.Places)
         {
@@ -96,6 +97,33 @@ internal static partial class Answer
         }
 
         json.WriteEndObject();
+    }
+
+    /// <summary>"supports": what the musician gave that a fact stands on, each {"kind" ("chord", "key", "sections", "tempo"), "text", "spoken", "onset" and "end" (a chord's place)}; left out for none.</summary>
+    internal static void Supports(Utf8JsonWriter json, IReadOnlyList<FactSupport> supports)
+    {
+        if (supports.Count == 0)
+        {
+            return;
+        }
+
+        json.WriteStartArray("supports");
+        foreach (FactSupport support in supports)
+        {
+            json.WriteStartObject();
+            json.WriteString("kind", JsonWrite.Name(support.Kind));
+            json.WriteString("text", support.Text);
+            json.WriteString("spoken", support.Spoken);
+            if (support.Span is { } place)
+            {
+                json.WriteNumber("onset", place.Onset.Value);
+                json.WriteNumber("end", place.End.Value);
+            }
+
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
     }
 
     /// <summary>"facts": each {"id", "text", "spoken" (only where set), "places"}, as the guitar's and the fingering's answers write them.</summary>
@@ -277,7 +305,7 @@ internal static partial class Answer
             json.WriteNumber("bass", chord.Bass.MidiNumber);
             json.WriteNumber("inversion", chord.Inversion);
             json.WriteNumber("confidence", chord.Confidence);
-            json.WriteString("certainty", JsonWrite.Name(chord.IsUncertain ? FactCertainty.Uncertain : FactCertainty.Inferred));
+            json.WriteString("certainty", JsonWrite.Name(chord.Certainty));
             Doubt(json, chord.Doubt);
             JsonWrite.Texts(json, "alternatives", chord.Alternatives.Select(alternative => alternative.Symbol(spelling, chord.Bass.PitchClass)));
             JsonWrite.Texts(json, "noteIds", chord.NoteIds);

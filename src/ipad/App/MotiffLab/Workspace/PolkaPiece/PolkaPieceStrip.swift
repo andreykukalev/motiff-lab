@@ -12,8 +12,8 @@ import SwiftUI
 /// (PolkaStripOffer: «С начала пьесы» and «Вернуть прежнее» as the piece opened, «Выбрать фразу N» or «Выбрать строку
 /// N–M» for «Место не выбрано», else what the phrases offer: «Выбрать часть 3б», «Разделить здесь»). A touch or
 /// a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and lights the phrase under the
-/// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view and «Фразы», which opens the
-/// phrases' panel (canvas C-07; PolkaPhrasesPanel). «Вся пьеса» comes with its stage. The page is told how far the open
+/// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view, «Фразы», which opens the
+/// phrases' panel (canvas C-07; PolkaPhrasesPanel), and «Вся пьеса» (PolkaWholePiece). The page is told how far the open
 /// strip covers the notes, and keeps the cursor's line out from under it (ipad-page/page-foot.ts).
 /// While a label is walked and the place is the walk's (kit «Метки приёмов», «Идти по метке»; canvas T-04;
 /// `PolkaPieceLabelsModel.heldWalk`), the line is the label by hand and the place's bars, «К списку» stands before it and
@@ -32,17 +32,22 @@ struct PolkaPieceStrip: View {
     /// The piece as it was left and its way back, and what «Место не выбрано» offers.
     @ObservedObject var asLeft: PolkaPieceAsLeft
     @ObservedObject var noPlace: PolkaNoPlaceOffer
+    /// What of the notes read from a PDF is in doubt.
+    @ObservedObject var doubts: ScoreDoubts
     @ObservedObject private var pageViews = PageViewModel.shared
     /// «Фразы»: opens the panel of the musician's phrases.
     let phrases: () -> Void
+    /// «Вся пьеса»: shows the whole piece over the notes.
+    let whole: () -> Void
     /// The ways out of the piece a label's walk gives: its list, a place of another piece; nil with no library behind.
     let links: PolkaLabelLinks?
     /// The phrase under the finger while it drags along the open track, by its number; nil while none is touched.
     @State private var touched: Int?
 
-    init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void, whole: @escaping () -> Void) {
         self.session = session
         self.phrases = phrases
+        self.whole = whole
         self.links = links
         labels = session.labels
         player = session.player
@@ -52,6 +57,7 @@ struct PolkaPieceStrip: View {
         ownPhrases = session.phrases
         asLeft = session.offers.asLeft
         noPlace = session.offers.noPlace
+        doubts = session.score.doubts
     }
 
     private var text: UIText { session.text }
@@ -65,7 +71,8 @@ struct PolkaPieceStrip: View {
                    hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
                    line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line),
                    leading: walk.map(toList), pages: pages, cue: cue, actions: walk.map(walkActions) ?? actions(offer),
-                   last: PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases),
+                   last: [PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases),
+                          PolkaStripAction(title: text["polkaPiece.whole"], symbol: .icon(.whole), look: .quiet, perform: whole)],
                    step: { later in session.turn(later ? 1 : -1) }, covers: covers) { open in
             GeometryReader { proxy in
                 Canvas { context, size in draw(in: &context, size: size, open: open) }
@@ -198,7 +205,7 @@ struct PolkaPieceStrip: View {
     }
 
     /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По
-    /// страницам» with the buttons that turn them, which are what a swipe or a tap at the edge does; none before the
+    /// страницам» with the buttons that turn them, which are what a swipe does; none before the
     /// pages are drawn.
     private var pages: PolkaStripPages? {
         let pages = score.pages
@@ -274,6 +281,9 @@ struct PolkaPieceStrip: View {
                 context.fill(Path(roundedRect: window, cornerRadius: window.height / 2), with: .color(PolkaColor.viewportFill))
             }
         }
+        // Open, the rings stand on the cells' upper edge, clear of the numbers in them.
+        PolkaStripDoubts(bars: doubts.bars, unread: doubts.unread)
+            .draw(in: &context, line: y, ringsAt: y - (open ? PolkaMeasure.stripCell / 2 : PolkaPdfMeasure.doubtStripAbove), width: width) { x($0, width) }
         // The cursor whole at the piece's ends too, where half of it would fall off the track.
         let half = PolkaMeasure.soundLine / 2
         let at = min(max(x(player.tick, width), half), width - half)

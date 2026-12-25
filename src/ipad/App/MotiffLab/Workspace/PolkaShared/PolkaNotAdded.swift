@@ -14,12 +14,15 @@ struct PolkaNotAdded: Equatable {
     struct File: Identifiable, Equatable {
         let name: String
         let reason: Reason
+        var bytes: Int64?
         var id: String { name }
     }
 
     /// How many files were picked.
     let picked: Int
     let files: [File]
+    /// The one PDF picked, when it asks for a password or is damaged: told on its own (canvas PD-01, PD-02).
+    var pdf: File? { picked == 1 ? files.first { $0.reason == .locked || $0.reason == .unreadablePdf } : nil }
 
     /// Why a recording made no piece or did not get into one, as the musician is told it.
     @MainActor

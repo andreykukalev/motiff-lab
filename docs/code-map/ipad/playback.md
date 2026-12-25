@@ -11,7 +11,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 `ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
 `PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
-`TempoRamp` (`.swift`).
+`TempoRamp`, `TempoTaps` (`.swift`).
 
 - «Отсчёт» (brief 4.4.16; PS-06): one bar counted before the notes or a take. `CountIn.swift`: which beats, how long
   before the start and at what level, pure, from music-core's bars (`origin`, `countTicks`): a full bar of the meter
@@ -66,7 +66,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 - `Metronome.swift`, `ClickClock.swift` (its own clock on the audio thread, a count before its bars too), `ClickPattern.swift`
   (brief 4.4.8, B-44; 2.0 stage 3): the one metronome (`Metronome.shared`), its
   tempo (the meter's beats at the speed the notes sound at, ♩ = 72 in 3/8 at 70 % is «♪ = 101», until the musician gives it
-  one of its own, a step of 1; `note`, a `CountedNote`, says which note a beat is), beats and click pattern (`ClickPattern`: what of the
+  one of its own, a step of 1, or taps it, `TempoTaps`; the notes' again while they play, `locked`; `note`, a `CountedNote`, says which note a beat is), beats and click pattern (`ClickPattern`: what of the
   bar clicks, bars of clicks and of silence) kept per piece on the device (`MetronomeTempo.kept`, `keptText`; a value
   kept before the pattern reads as every beat). Where a pattern clicks is music-core's one rule
   (`Playback/ClickPattern.cs`), never worked out here: a bar of it for the metronome's own clock (`metronome.clicks`,

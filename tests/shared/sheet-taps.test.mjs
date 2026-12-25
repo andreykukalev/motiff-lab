@@ -132,7 +132,7 @@ test("the place's edge, the cursor and the empty part of the place win over the 
 });
 
 test("only a short tap of one finger is a tap of the paper", () => {
-    const at = (clientX, timeStamp, more = {}) => ({ isPrimary: true, pointerId: 1, clientX, clientY: 50, timeStamp, ...more });
+    const at = (clientX, timeStamp, more = {}) => ({ isPrimary: true, pointerType: "touch", pointerId: 1, clientX, clientY: 50, timeStamp, ...more });
     const press = (...steps) => {
         const short = new ShortPress(() => 10);
         for (const [name, event] of steps) {
@@ -143,8 +143,15 @@ test("only a short tap of one finger is a tap of the paper", () => {
     assert.equal(press(["down", at(5, 0)], ["moved", at(14, 40)], ["lifted", at(14, 90)]), true, "a finger that trembles still taps");
     assert.equal(press(["down", at(5, 0)], ["moved", at(15, 40)], ["lifted", at(5, 90)]), false, "a drag that came back");
     assert.equal(press(["down", at(5, 0)], ["lifted", at(5, 2000)]), false, "a hold");
-    assert.equal(press(["down", at(5, 0)], ["cancelled"]), false, "a swipe the browser took");
+    assert.equal(press(["down", at(5, 0)], ["cancelled", at(5, 20)]), false, "a swipe the browser took");
     const second = { isPrimary: false, pointerId: 2 };
     assert.equal(press(["down", at(5, 0)], ["down", at(80, 10, second)], ["lifted", at(80, 60, second)], ["lifted", at(5, 90)]), false, "two fingers");
-    assert.equal(press(["down", at(5, 0)], ["cancelled"], ["down", at(5, 900)], ["lifted", at(5, 960)]), true, "the next press is its own");
+    assert.equal(press(["down", at(5, 0)], ["cancelled", at(5, 20)], ["down", at(5, 900)], ["lifted", at(5, 960)]), true, "the next press is its own");
+    const mouse = { pointerType: "mouse", pointerId: 3 };
+    assert.equal(press(["down", at(5, 0)], ["lifted", at(5, 52)], ["lifted", at(5, 52, mouse)]), true, "a click as WebKit tells it: a finger's press, and a mouse lifted that never came down");
+    assert.equal(press(["down", at(5, 0)], ["moved", at(300, 20, mouse)], ["lifted", at(5, 52)]), true, "a mouse resting elsewhere");
+    const pen = { pointerType: "pen" };
+    assert.equal(press(["down", at(5, 0, pen)], ["lifted", at(5, 90, pen)]), false, "the stylus writes there");
+    const writing = { ...pen, pointerId: 4 };
+    assert.equal(press(["down", at(200, 0, writing)], ["down", at(5, 10)], ["moved", at(230, 40, writing)], ["lifted", at(5, 90)]), false, "a palm beside the stylus that writes");
 });

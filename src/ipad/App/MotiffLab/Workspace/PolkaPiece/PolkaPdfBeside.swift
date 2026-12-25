@@ -1,0 +1,95 @@
+import Combine
+import Foundation
+
+/// The PDF of a piece with notes, shown over them (kit rules, «У пьесы есть и PDF, и ноты, открыт PDF (PS-12)»; brief 4.2.1):
+/// its pages' session, kept read while the piece is open, where each view opens after the other, and what brings the notes
+/// back by itself. The PDF opens at the page with what the notes show, the notes at the page its pages were turned to; where
+/// none was turned, each is as it was left. As rough as what is known of the pages: the bar each one starts with (`PageMap`). A
+/// bar in doubt or a page not read, touched in the notes, opens the PDF at its own page.
+@MainActor
+final class PolkaPdfBeside: ObservableObject {
+    /// The pages; nil for a piece with no PDF.
+    @Published private(set) var session: PolkaPdfSession?
+    /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound came to in
+    /// both.
+    private(set) var met: Int?
+    /// The page the PDF is being opened at from what is in doubt in the notes (`ScoreDoubts`).
+    private var asked: Int?
+    /// The piece opened on its PDF, and the notes have not shown yet: they come at the page in view, turned or not.
+    private var apart = false
+    private var following: AnyCancellable?
+
+    /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
+    func wire(_ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials) {
+        guard session == nil, let pages = materials.pages else { return }
+        let session = PolkaPdfSession(over: notes, pages: pages)
+        self.session = session
+        apart = materials.on == .pdf
+        #if DEBUG
+        ScreensProbe.pdfOverNotes = { [weak materials] in materials?.on == .pdf ? materials?.piece.id : nil }
+        #endif
+        session.sound?.came = { [weak self] page in self?.met = page }
+        materials.opensPdf = { [weak self, weak notes] in
+            guard let self, let notes else { return }
+            let place = notes.score.selectionModel.selection.map { $0.onset..<$0.end }
+            met = asked ?? Self.page(pages, sound: notes.playing ? notes.player.tick : nil, place: place, view: notes.inView, met: met)
+            session.sound?.opens()
+            // Else at the pages last on the screen; not read yet, where they were left.
+            if let page = met ?? (session.pdf.page > 0 ? session.pdf.page : nil) { session.pdf.open(at: page) }
+        }
+        session.openNotes = { [weak materials] in materials?.showNotes() }
+        materials.leavesPdf = { [weak self, weak notes] in
+            // «Открыть ноты» is done, whichever way they come.
+            if let told = notes?.told, told.notice?.offer == .openNotes { told.close() }
+            guard let self, let notes, !notes.playing, session.pdf.page > 0 else { return }
+            let pdf = session.pdf
+            guard let tick = Self.tick(pages, turned: pdf.turned || apart, shown: pdf.inView, of: pdf.pageCount, met: met) else { return }
+            (met, apart) = (pdf.page, false)
+            await notes.score.reveal(tick)
+        }
+        notes.score.doubts.reach(ScoreDoubts.Pdf(page: { pages.page(of: $0) }, open: { [weak self, weak materials] page in
+            self?.asked = page
+            materials?.showPdf()
+            self?.asked = nil
+        }, pictures: { [piece = notes.piece.id] pages in
+            await PdfPictures.urls(ofPages: pages, in: piece, width: PolkaPdfMeasure.unreadLineLeast * 2)
+        }))
+        let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
+        notes.tools.acts.toNotes = back
+        // What only the notes can show, chosen in a panel beside the pages: a new place, «Крупно», hidden notes. The place a
+        // piece opens with is no change (`PolkaPieceAsLeft.leaving`).
+        let tools = notes.tools
+        following = Publishers.Merge3(
+            notes.score.selectionModel.$selection.removeDuplicates().dropFirst().filter { [weak notes] in $0 != nil && notes?.offers.asLeft.leaving != nil }.map { _ in },
+            tools.rhythm.$open.filter { $0 }.map { _ in },
+            tools.hiding.closed.objectWillChange.receive(on: DispatchQueue.main).filter { [weak tools] in tools?.hiding.hidden == true }.map { _ in })
+            .sink { _ in back() }
+    }
+
+    /// The notes show again where their change took them, not at the page of the PDF.
+    private func showChange(_ materials: PolkaPieceMaterials) {
+        guard materials.on == .pdf, let session else { return }
+        met = session.pdf.page
+        materials.showNotes()
+    }
+
+    /// The page the PDF opens at from the notes: with the sound while it plays, else with the place while the notes show
+    /// it, else the page last `met` while the notes still show its start, else with the first bar they show. nil: as it was
+    /// left, where nothing is known of its pages or of the notes' view.
+    nonisolated static func page(_ pages: PageMap, sound: Double?, place: Range<Double>?, view: Range<Double>?, met: Int?) -> Int? {
+        guard pages.starts.count > 1 else { return nil }
+        if let sound { return pages.page(of: sound) }
+        guard let view else { return nil }
+        if let place, place.overlaps(view) { return pages.page(of: place.lowerBound) }
+        if let met, view.contains(pages.start(of: met)) { return met }
+        return pages.page(of: view.lowerBound)
+    }
+
+    /// Where the notes come back from the pages `shown` of `count`: the start of the first, once a page was `turned`; nil:
+    /// where they were, with none turned, with the view the two `met` in again (or met now, `showChange`; the last page
+    /// shows with the one before it), or with nothing known of the pages.
+    nonisolated static func tick(_ pages: PageMap, turned: Bool, shown: ClosedRange<Int>, of count: Int, met: Int?) -> Double? {
+        let start = met.map { min($0, count - shown.count + 1) }
+        return turned && shown.lowerBound != start && pages.starts.count > 1 ? pages.start(of: shown.lowerBound) : nil
+    }
+}

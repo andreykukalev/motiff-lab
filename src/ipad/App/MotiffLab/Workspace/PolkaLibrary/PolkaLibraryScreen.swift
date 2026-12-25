@@ -90,7 +90,8 @@ struct PolkaLibraryScreen: View {
     private func main(wide: Bool) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if !wide {
-                PolkaLibraryPortraitBar(title: title, count: browser.listsPieces ? browser.shownCount : nil, text: text,
+                PolkaLibraryPortraitBar(browser: browser, title: title, count: browser.listsPieces ? browser.shownCount : nil,
+                                        looks: listsAll && !narrowScreen, text: text,
                                         sections: { sectionsOpen = true }, add: { choosingWay = true })
             }
             if !library.entries.isEmpty, browser.listsPieces {
@@ -122,7 +123,7 @@ struct PolkaLibraryScreen: View {
                 .padding(.vertical, PolkaSpace.lg)
             }
         } else if browser.recentShown {
-            PolkaLibraryRecent(items: library.continuing, layout: layout, text: text, open: open, more: more)
+            PolkaLibraryRecent(items: library.continuing, layout: whole, text: text, open: open, more: more)
         } else if browser.list.found == 0 && library.query.narrows {
             PolkaLibraryNothingFound(query: library.query, withoutFilters: browser.list.withoutFilters, text: text,
                                      clearFilters: browser.clearFilters)
@@ -138,10 +139,14 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// How the cards lay out: «Кратко» as chosen, else whole, compact under 640 (kit rules, «Ширины»).
-    private var layout: PolkaLibraryCardLayout {
-        browser.look == .brief ? .brief : narrowScreen ? .narrow : .wide
-    }
+    /// Whether the list is of the pieces, which can be looked at «Кратко»; «Недавние» has no look of its own (B-12).
+    private var listsAll: Bool { browser.listsPieces && !browser.recentShown && !library.entries.isEmpty }
+
+    /// How the cards lay out: «Кратко» as chosen, else whole.
+    private var layout: PolkaLibraryCardLayout { browser.look == .brief ? .brief : whole }
+
+    /// The whole card, compact under 640 (kit rules, «Ширины»).
+    private var whole: PolkaLibraryCardLayout { narrowScreen ? .narrow : .wide }
 
     /// What a card's «⋯» offers (kit rules, «Справа»): «Сведения о пьесе», «Добавить в плейлист» while the playlists can
     /// change, «Поставить тег», «Удалить пьесу…», each the dialog it opens from elsewhere.
@@ -196,6 +201,12 @@ struct PolkaLibraryScreen: View {
                 way = chosen
                 picking = true
             }
+        } else if let pdf = adding.notAdded?.pdf {
+            PolkaPdfNotAddedDialog(file: pdf, text: text, another: {
+                adding.notAdded = nil
+                way = .pdf
+                picking = true
+            }, close: { adding.notAdded = nil })
         } else if let report = adding.notAdded {
             PolkaNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
         } else if let entry = details {
@@ -283,11 +294,12 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// After an opening: a PDF that is not on this iPad (E-pdf-14), or a failure, is said.
+    /// After an opening: a PDF that cannot be read now, or a failure, is said; one not on this iPad has its screen (PD-03).
     private func settled(_ title: String) {
         if let away = library.away {
+            guard !away.reason.isAway else { return }
             library.away = nil
-            tell(.pdfAway(title, away.reason))
+            tell(.pdfUnread(title))
         } else if let problem = library.failure {
             library.showProblem(nil)
             tell(.notOpened(PolkaNotAdded.reason(problem, nil)))

@@ -1,94 +1,86 @@
 import XCTest
 @testable import MotiffLab
 
-/// The panel's height in portrait (kit rules, «Панель в книжной, кнопка «Выше или ниже»»; PolkaPiecePanelLayout): normal
-/// is `size.panel-portrait` (482, P-02), in a lower room half of it (E-polka-panel-6); high leaves one system of notes, the one with the place, above it; «Выше или
-/// ниже» goes between the two, and the choice, not a height, is what a turn of the iPad keeps.
+/// Where a panel stands (kit rules, «Боковая панель и страница» and «Другие iPad», 25.12; PolkaPiecePanelLayout): at the
+/// side while the notes keep 90 mm of the screen's glass, else a window over the whole width; and what the notes' screen
+/// keeps of a panel the musician went back from (PolkaOpenPanel).
 final class PolkaPanelLayoutTests: XCTestCase {
-    /// Portrait on the canvas's iPad: the screen less the top bar, the thin strip and the shelf's two rows there
-    /// (PolkaShelfLayout).
-    private let room = CGSize(width: PolkaSize.screenPortrait.width,
-                              height: PolkaSize.screenPortrait.height - PolkaSize.topbar - PolkaSize.stripRest
-                                  - PolkaSize.shelfPortrait)
-
-    private func layout(_ chosen: PolkaPanelHeight, line: CGFloat? = nil) -> PolkaPiecePanelLayout {
-        PolkaPiecePanelLayout(room: room, landscape: false, chosen: chosen, line: line)
+    /// A screen by its width in points, its short side in pixels and its pixels to a point.
+    private func side(_ width: CGFloat, short: CGFloat, scale: CGFloat = 2) -> CGFloat? {
+        PolkaPiecePanelLayout(room: CGSize(width: width, height: 900), landscape: false,
+                              density: ScreenDensity.of(shortSide: short, scale: scale)).side
     }
 
-    func testTheNormalHeightIsTheKits() {
-        XCTAssertEqual(layout(.normal).height, PolkaSize.panelPortrait)
-        XCTAssertEqual(layout(.normal).notesInset.bottom, PolkaSize.panelPortrait)
-    }
-
-    /// The kit's 482 on the 834×1194 iPad with its own bars too (the status bar's 32, the home indicator's 20).
-    func testTheKitsIPadKeepsTheKitsHeightUnderItsOwnBars() {
-        let own = PolkaPiecePanelLayout(room: CGSize(width: room.width, height: room.height - PolkaPiecePanelLayout.ownBars), landscape: false)
-        XCTAssertEqual(own.height, PolkaSize.panelPortrait)
-    }
-
-    /// Half and a third of the screen, a third with the largest text, a mini and a 10.2-inch iPad upright: the run of 1.26
-    /// had 482 there, so 102 and 30 points of notes were left.
-    func testInALowerRoomThePanelTakesNoMoreThanHalf() {
-        for height in [584, 512, 404, 845, 812] as [CGFloat] {
-            let low = PolkaPiecePanelLayout(room: CGSize(width: 590, height: height), landscape: false)
-            XCTAssertEqual(low.height, height / 2, "\(height)")
-            XCTAssertEqual(low.notesInset.bottom, height / 2, "\(height)")
+    func testThePanelStandsAtTheSideOnEveryWholeScreenButAMinisUpright() {
+        let wide = PolkaSize.panelWidth, narrow = PolkaSize.panelWidthNarrow
+        let screens: [(name: String, short: CGFloat, upright: CGFloat, flat: CGFloat, uprightSide: CGFloat?)] = [
+            ("13″", 2064, 1032, 1376, wide), ("12,9″", 2048, 1024, 1366, wide), ("11″", 1668, 834, 1194, narrow),
+            ("10,9″", 1640, 820, 1180, narrow), ("10,2″", 1620, 810, 1080, narrow), ("mini", 1488, 744, 1133, nil),
+            ("the older mini", 1536, 768, 1024, nil),
+        ]
+        for screen in screens {
+            XCTAssertEqual(side(screen.upright, short: screen.short), screen.uprightSide, "\(screen.name) upright")
+            XCTAssertEqual(side(screen.flat, short: screen.short), wide, "\(screen.name) on its side")
         }
     }
 
-    /// Between the kit's iPad and half, an iPad of 820×1180 with its own bars: the notes keep what they have on the kit's.
-    func testInARoomALittleLowerTheNotesKeepTheirHeight() {
-        let own = PolkaPiecePanelLayout(room: CGSize(width: 820, height: 892), landscape: false)
-        XCTAssertEqual(own.height, 892 - PolkaPiecePanelLayout.notesPortrait)
-        XCTAssertEqual(own.height, 468)
+    func testBesideAnotherAppThePanelIsAWindow() {
+        XCTAssertNil(side(590, short: 1668), "half of an 11-inch iPad")
+        XCTAssertNil(side(375, short: 1668), "a third of it")
+        XCTAssertNil(side(683, short: 2048), "half of a large iPad")
     }
 
-    func testHigherOrLowerStillLeavesOneSystemInALowerRoom() {
-        let low = PolkaPiecePanelLayout(room: CGSize(width: 590, height: 584), landscape: false, chosen: .high, line: 140)
-        XCTAssertEqual(low.height, 584 - 140)
-        XCTAssertEqual(low.toggled, .normal)
+    /// The glass decides, not the points: «More Space» gives the same screen more of them.
+    func testTheRoomOfTheNotesIsMeasuredInMillimetres() {
+        XCTAssertEqual(ScreenDensity.of(shortSide: 1668, scale: 2) * 25.4, 132, accuracy: 0.01)
+        XCTAssertEqual(ScreenDensity.of(shortSide: 1488, scale: 2) * 25.4, 163, accuracy: 0.01)
+        let least = PolkaSize.notesWidthMin.points(ScreenDensity.of(shortSide: 1668, scale: 2)) + PolkaSize.panelWidthNarrow
+        XCTAssertEqual(side(least.rounded(.up), short: 1668), PolkaSize.panelWidthNarrow)
+        XCTAssertNil(side(least.rounded(.down), short: 1668))
+        XCTAssertNil(side(least.rounded(.up), short: 1668, scale: 1.6), "as many points of smaller size are less glass")
     }
 
-    /// The system with the place comes above the normal panel only where it would not show whole there.
-    func testTheNotesMoveOnlyForASystemThatWouldNotShowWhole() {
-        let room = CGSize(width: 590, height: 584)
-        func cuts(_ top: CGFloat, _ bottom: CGFloat, left: CGFloat = 0) -> Bool {
-            PolkaPiecePlaceLineReader.cuts(CGRect(x: left, y: top, width: 590, height: bottom - top), room: room, notes: 292)
+    func testAWindowCoversTheNotesAndTakesNothingOfTheirRoom() {
+        let room = CGSize(width: PolkaSize.screenPortrait.width, height: 900)
+        func layout(_ short: CGFloat) -> PolkaPiecePanelLayout {
+            PolkaPiecePanelLayout(room: room, landscape: false, density: ScreenDensity.of(shortSide: short, scale: 2))
         }
-        XCTAssertFalse(cuts(60, 200), "whole above the panel")
-        XCTAssertTrue(cuts(200, 340), "its low notes under the panel")
-        XCTAssertTrue(cuts(400, 540), "all of it under the panel")
-        XCTAssertTrue(cuts(-10, 130), "cut at the view's top")
-        XCTAssertFalse(cuts(700, 840), "scrolled out of the room by the musician")
-        XCTAssertFalse(cuts(200, 340, left: 600), "on the page beside the view")
+        XCTAssertEqual(layout(1668).notesInset.trailing, PolkaSize.panelWidthNarrow)
+        XCTAssertFalse(layout(1668).covers(panel: true))
+        XCTAssertEqual(layout(1488).notesInset.trailing, 0)
+        XCTAssertTrue(layout(1488).covers(panel: true), "the notes are not in view: the stylus's keys do not act on them")
+        XCTAssertFalse(layout(1488).covers(panel: false), "behind the notes, or with no panel")
     }
 
-    func testHighLeavesTheSystemWithThePlaceAboveThePanel() {
-        let system: CGFloat = 180
-        XCTAssertEqual(layout(.high, line: system).height, room.height - system)
-        XCTAssertEqual(room.height - layout(.high, line: system).notesInset.bottom, system, "the notes keep exactly the system")
+    /// NE-24: «К нотам» and an address leave the conversation behind the notes, and «Спросить» brings it back.
+    func testAPanelLeftForTheNotesComesBackByWhatOpenedIt() {
+        var open = PolkaOpenPanel()
+        open.leave()
+        XCTAssertFalse(open.behind, "nothing is behind the notes with no panel open")
+        open.press(.assistant)
+        open.leave()
+        XCTAssertNil(open.shown)
+        XCTAssertEqual(open.kept, .assistant)
+        open.press(.assistant)
+        XCTAssertEqual(open.shown, .assistant)
+        open.press(.assistant)
+        XCTAssertNil(open.kept, "the same button closes the panel it shows")
     }
 
-    func testHighIsTheNormalHeightUntilTheSystemIsReadAndNeverLower() {
-        XCTAssertEqual(layout(.high).height, PolkaSize.panelPortrait)
-        XCTAssertEqual(layout(.high, line: room.height - 100).height, PolkaSize.panelPortrait, "a system taller than half the room")
-    }
-
-    func testHigherOrLowerGoesBetweenTheTwo() {
-        XCTAssertEqual(layout(.normal).toggled, .high)
-        XCTAssertEqual(layout(.high, line: 180).toggled, .normal)
-        XCTAssertEqual(layout(.dragged(PolkaSize.panelPortrait + 10), line: 180).toggled, .high, "dragged below the middle")
-        XCTAssertEqual(layout(.dragged(room.height - 200), line: 180).toggled, .normal, "dragged above the middle")
-    }
-
-    func testADraggedHeightStaysWithinTheHeaderAndTheNotesLeast() {
-        XCTAssertEqual(layout(.dragged(0)).height, PolkaSize.panelHeader + PolkaSize.panelContext)
-        XCTAssertEqual(layout(.dragged(room.height * 2)).height, room.height - PolkaSize.panelHeader)
-    }
-
-    func testTheChoiceOutlivesATurn() {
-        let wide = PolkaPiecePanelLayout(room: CGSize(width: room.height, height: room.width), landscape: true, chosen: .high, line: 180)
-        XCTAssertEqual(wide.notesInset.trailing, PolkaSize.panelWidth, "beside the notes in landscape")
-        XCTAssertEqual(PolkaPiecePanelLayout(room: room, landscape: false, chosen: wide.chosen, line: 180).height, room.height - 180)
+    func testToolsBringsBackTheToolLeftForTheNotes() {
+        var open = PolkaOpenPanel(.fingering)
+        open.leave()
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .fingering)
+        open.leave()
+        open.press(.assistant)
+        XCTAssertEqual(open.shown, .assistant, "another panel opens in its place")
+        open.leave()
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .tools)
+        open.leave()
+        open.shown = nil
+        XCTAssertNil(open.kept)
+        XCTAssertFalse(open.behind)
     }
 }

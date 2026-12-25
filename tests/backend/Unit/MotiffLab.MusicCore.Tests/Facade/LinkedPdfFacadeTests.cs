@@ -55,6 +55,23 @@ public class LinkedPdfFacadeTests
     }
 
     [Fact]
+    public void Notes_read_from_a_linked_pdf_keep_it_in_the_file_so_both_open()
+    {
+        var facade = new MusicCoreFacade();
+        JsonElement opened = FacadeCalls.Json(facade.Open("Prelude.motiff.json", Encoding.UTF8.GetBytes(LinkedFile(facade)), $$"""{"pdf": "{{Convert.ToBase64String(s_pdf)}}"}"""));
+        string musicXml = Convert.ToBase64String(File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, "Experiments", "Fixtures", "fur-elise-original.musicxml")));
+
+        JsonElement read = FacadeCalls.Json(facade.Call(opened.GetProperty("piece").GetInt32(), "document.read", $$"""{"musicXml": "{{musicXml}}", "engine": "vector 2", "pages": 2}"""));
+
+        Assert.True(read.GetProperty("project").GetProperty("document").GetBoolean(), read.ToString());
+        Project project = ProjectFile.Read(Encoding.UTF8.GetBytes(read.GetProperty("file").GetString()!));
+        Assert.Equal(s_pdf, project.Document);
+        Assert.Equal(2, project.DocumentPages!.Pages);
+        PieceOriginal pdf = project.FindOriginal(PieceOriginal.DocumentId)!;
+        Assert.Equal((OriginalKept.File, "Бах/ХТК"), (pdf.Kept, pdf.Folder));
+    }
+
+    [Fact]
     public void Open_refuses_another_file_by_its_fingerprint()
     {
         var facade = new MusicCoreFacade();

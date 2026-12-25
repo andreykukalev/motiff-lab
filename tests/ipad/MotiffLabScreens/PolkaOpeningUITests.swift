@@ -3,7 +3,7 @@ import XCTest
 
 /// Back at the instrument (canvas F-08, F-13, PS-07), by a musician's task: a piece opened again as it was left, begun
 /// from its start instead and put back, and what «Повтор» offers when no place is chosen, on «К Элизе» worked at
-/// (WorkedPiece) and on one with no phrases of one's own.
+/// (WorkedPiece) and on one with no phrases of one's own; and the one thing a new piece says of itself (B-01, B-02).
 @MainActor
 final class PolkaOpeningUITests: XCTestCase {
     func testThePieceAsOneLeftIt() throws { try opening(.light) }
@@ -14,6 +14,31 @@ final class PolkaOpeningUITests: XCTestCase {
 
     /// The line's offer in light and landscape, and its touch, are PolkaMissingUITests'.
     func testRepeatOffersTheLineDark() throws { try line(.dark) }
+
+    func testTheBeginningComesBack() throws { try beginning(.landscapeLeft) }
+    func testTheBeginningComesBackPortrait() throws { try beginning(.portrait) }
+
+    /// The first opening of a new piece (B-01, B-02): one observation on the strip's line; «Показать» marks the beginning
+    /// and its returns in the notes, and its × takes the words and the marks away. The pencil's first-open line, due too, waits
+    /// for the next opening (brief 4.2.14).
+    private func beginning(_ orientation: UIDeviceOrientation) throws {
+        XCUIDevice.shared.orientation = orientation
+        defer { XCUIDevice.shared.orientation = .portrait }
+        let walk = Walk(tag: "opening-beginning-" + (orientation.isLandscape ? "land" : "port"), dark: false, test: self)
+        walk.launch(["-ml-screens-reset", WalkLaunch.noObservation, "<false/>", "-motiff.hint.pencil.over", "<false/>"])
+        defer { walk.app.terminate() }
+        try walk.openFurElise()
+        try walk.need(walk.said("Начало, похоже, ещё вернётся."), "the observation", timeout: 30)
+        XCTAssertFalse(walk.said("фразы ставят карандашом").exists, "one hint at a time")
+        walk.shot("opening-3-beginning")
+        try walk.press(walk.button("Показать"), "«Показать»")
+        // The page's own answer that it draws the marks (ScreensHook), not only the app's word that it asked for them.
+        try walk.until("the beginning's marks seen in the notes") { $0.span("ring") != nil }
+        walk.shot("opening-4-beginning-shown")
+        try walk.press(walk.button(beginning: "Скрыть."), "the observation's ×")
+        try walk.until("the marks gone") { $0.span("ring") == nil }
+        XCTAssertFalse(walk.button("Показать").exists)
+    }
 
     /// The second phrase left by the left hand alone and slower: all of it is there again, silent, with one way to the
     /// piece's start and then one way back.

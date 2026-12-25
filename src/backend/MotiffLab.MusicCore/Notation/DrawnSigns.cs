@@ -129,7 +129,7 @@ internal static class DrawnSigns
         return key;
     }
 
-    /// <summary>What stands at a bar's lines and over it: an ending's bracket, the repeat signs.</summary>
+    /// <summary>What stands at a bar's lines and over it: an ending's bracket, the repeat signs, a double or final bar line.</summary>
     private static void AtBarLines(Found found, XElement measure, int bar)
     {
         if (bar < found.First || bar > found.Last)
@@ -147,9 +147,17 @@ internal static class DrawnSigns
             found.Add("repeatStart", SignCatalogue.RepeatStart(found.W), bar);
         }
 
-        if (Attribute(measure, "right") == "rptend")
+        switch (Attribute(measure, "right"))
         {
-            found.Add("repeatEnd", SignCatalogue.RepeatEnd(found.W), bar);
+            case "rptend":
+                found.Add("repeatEnd", SignCatalogue.RepeatEnd(found.W), bar);
+                break;
+            case "dbl":
+                found.Add("doubleLine", SignCatalogue.DoubleLine(found.W), bar);
+                break;
+            case "end":
+                found.Add("finalLine", SignCatalogue.FinalLine(found.W), bar);
+                break;
         }
     }
 

@@ -16,7 +16,6 @@ struct PolkaAssistantPanel: View {
     /// «Переименовать»: the screen asks the conversation's name.
     let rename: (AssistantChat) -> Void
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
     /// The list of conversations is shown in the conversation's place.
     @State private var listing = false
     @EnvironmentObject private var player: Account
@@ -25,7 +24,7 @@ struct PolkaAssistantPanel: View {
     private static let top = "top"
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, account: @escaping (_ signingIn: Bool) -> Void, details: (() -> Void)?,
-         rename: @escaping (AssistantChat) -> Void, close: @escaping () -> Void, resize: @escaping (PolkaPanelHeight) -> Void) {
+         rename: @escaping (AssistantChat) -> Void, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         desk = session.tools.assistant.desk
@@ -34,7 +33,6 @@ struct PolkaAssistantPanel: View {
         self.details = details
         self.rename = rename
         self.close = close
-        self.resize = resize
     }
 
     /// Who is signed in; nil too while their sign-in has expired, so that the same player signed in again is a change.
@@ -54,7 +52,7 @@ struct PolkaAssistantPanel: View {
     var body: some View {
         ScrollViewReader { scroll in
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: .ask, brassIcon: true, row: row, text: text,
-                                close: close, resize: resize) {
+                                close: close, left: assistant.clearShown) {
                 content(scroll).id(Self.top)
             } footer: {
                 foot
@@ -67,7 +65,6 @@ struct PolkaAssistantPanel: View {
             if now == nil { check() } else { Task { await desk.opened(player.assistant) } }
         }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
-        .onDisappear(perform: assistant.clearShown)
         // A container of its own, else its id takes the place of the panel's (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-assistant")

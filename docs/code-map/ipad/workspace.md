@@ -19,14 +19,15 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
   `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`, and beside them the recording screen's rules
   `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`
-  and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at, and its takes `WorkedTakesSeed`.
-- Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreFocus`, `ScoreInput`,
-  `ScoreMarks`, `ScorePageLayout`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `ScorePlayheads`, `ScorePractice`,
-  `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
+  and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at, and its takes `WorkedTakesSeed`, and `WalkMicrophone`, a microphone that
+  hears a tone for the walk (`-ml-screens-microphone`).
+- Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreDoubts`, `ScoreFocus`, `ScoreInput`,
+  `ScoreMarks`, `ScorePageLayout`, `PalmTouches`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `ScorePlayheads`, `ScorePractice`,
+  `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `StylusMargin`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
 - Drafts ([drafts](workspace-drafts.md)): `DraftVisitPieces`, `DraftPlaceChanges`, `ScoreDraftPlaces`.
 - Paging ([paging](workspace-paging.md), [half page ahead](workspace-paging-ahead.md)): `ScorePaging`, `ScoreConcert`;
   [larger notes](workspace-larger-notes.md): `ScoreLargerNotes`; [key](workspace-key.md): `ScoreKey`;
-  [fingering](workspace-fingering.md): `ScoreFingering`. The guitar's view is gone ([guitar](workspace-guitar.md): its
+  [fingering](workspace-fingering.md): `ScoreFingering`, `FingerChanges`. The guitar's view is gone ([guitar](workspace-guitar.md): its
   data only).
 
 ## The contract others may rely on

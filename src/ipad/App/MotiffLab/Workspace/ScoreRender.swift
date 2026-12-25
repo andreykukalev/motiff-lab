@@ -64,7 +64,7 @@ extension ScoreController {
             // A page with nothing on it yet is told its view first, so its first pages are laid out once, as they will
             // show, not first as «Лентой»; one that shows pages knows it.
             if !shown { await sendPageViewNow() }
-            let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap, "dark": dark, "screen": shownPages.screen]) as? [String: Any]
+            let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap, "screen": shownPages.screen]) as? [String: Any]
             if let space = (laid?["space"] as? NSNumber)?.doubleValue, space > 0 {
                 staffSpace = space
             }
@@ -98,7 +98,7 @@ extension ScoreController {
                 await scorePage.send(.showTick, ["tick": tick, "instant": true])
             }
             if Landing.notesShowOnRender(piece.landing) { land() }
-            await scorePage.send(.pen, penModel.penOn)
+            stylus.look()
             applyInput()
             await sendModeNow()
             await sendPlayheadsNow()

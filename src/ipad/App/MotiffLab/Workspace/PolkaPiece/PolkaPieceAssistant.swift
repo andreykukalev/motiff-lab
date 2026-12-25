@@ -53,9 +53,15 @@ struct PolkaPieceAssistant {
         BackgroundTime.run { await desk.send(about: ask) }
     }
 
-    /// A place an answer names, ringed in the notes and brought into view; the musician's own place stays.
+    /// A place an answer names, ringed in the notes and brought into view, over the piece's PDF and in
+    /// place of what stands over the notes (PolkaPlacesBeside, «Крупно») the notes with it; the musician's own place
+    /// stays. The whole piece's sound stops.
     func show(_ place: BarSpan) {
         session.score.ring(place, beats: session.player.barBeats)
+        // After the place: under «Крупно» the page goes to it at once, and keeps it in the room its closing gives (page-top.ts).
+        session.tools.rhythm.leave()
+        session.tools.acts.beside?.leave(in: session)
+        session.tools.acts.toNotes()
     }
 
     /// An answer's action `id`: the place it names heard once as written, and then with `draft` in their place where it
@@ -76,9 +82,20 @@ struct PolkaPieceAssistant {
         }
     }
 
-    /// The panel closed: nothing it ringed stays in the notes.
+    /// The panel closed, not gone from over the PDF to the notes: nothing it ringed stays in them.
     func clearShown() {
         session.score.highlight([], scroll: false)
+    }
+
+    /// The panel put away with the others: what it ringed goes with it, given back for its return (`bringBackShown`).
+    func hideShown() -> [Fact.Place] {
+        let shown = session.score.ringed
+        clearShown()
+        return shown
+    }
+
+    func bringBackShown(_ places: [Fact.Place]) {
+        session.score.highlight(places, scroll: false)
     }
 
     /// «Удалить разговор», told above the shelf with «Вернуть».

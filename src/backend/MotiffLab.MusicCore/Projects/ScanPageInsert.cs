@@ -18,7 +18,7 @@ internal static class ScanPageInsert
     /// checked bars and Check flags after it move on by its bars, its own bars get the scan's flags, the page's report goes in
     /// at its place when the notes keep reports (with no <paramref name="report"/>, a page read again without one, the notes keep
     /// none from then on: one report per page or none, v1.5 i-7), the PDF's
-    /// <paramref name="documentPages"/> pages are mapped again as <c>document.read</c> maps them, and the player's work at or after
+    /// <paramref name="documentPages"/> pages are mapped again (<see cref="PageMap.Of(ImportedPiece, int)"/>), and the player's work at or after
     /// the page (bookmarks, resume points, phrases, ideas, motifs, marks) moves on by its length (<see cref="FollowedWork.Inserted"/>,
     /// v1.5 i-7 and r-2b). Refused, with why, while <see cref="Project.CanInsertPage"/> is false or when the corrections, the bars
     /// or what names a note cannot be carried over exactly: nothing is dropped.

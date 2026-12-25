@@ -49,6 +49,23 @@ test("across systems it goes «as text»: from the upper corner on the top syste
     assert.deepEqual(rectPassage({ x: 180, y: 560 }, { x: 620, y: 150 }, systems, REACH), { start: 10 * BEAT, end: 14 * BEAT }, "upper right to lower left");
 });
 
+test("across two pages side by side it goes from the corner on the left page to the one on the right, not over all the systems between", () => {
+    const aside = (box) => ({ ...box, left: box.left + 800, right: box.right + 800, lines: box.lines.map((line) => ({ ...line, x: line.x + 800 })) });
+    const pages = [...systems, aside(system(100, 24 * BEAT)), aside(system(500, 36 * BEAT))];
+    const foot = { x: 560, y: 600 }, head = { x: 1040, y: 150 };
+    assert.deepEqual(rectPassage(foot, head, pages, REACH), { start: 21 * BEAT, end: 27 * BEAT }, "from the left page's foot to the right page's head");
+    assert.deepEqual(rectPassage(head, foot, pages, REACH), { start: 21 * BEAT, end: 27 * BEAT }, "the same led back");
+    assert.deepEqual(rectPassage({ x: 560, y: 150 }, { x: 1040, y: 600 }, pages, REACH), { start: 9 * BEAT, end: 39 * BEAT }, "from the head to the foot: all between");
+    assert.deepEqual(rectPassage({ x: 880, y: 600 }, { x: 715, y: 150 }, pages, REACH), { start: 12 * BEAT, end: 36 * BEAT }, "a corner in the margin between the pages is its nearest page's");
+    assert.deepEqual(rectPassage({ x: 1040, y: 150 }, { x: 1240, y: 600 }, pages, REACH), { start: 26 * BEAT, end: 43 * BEAT }, "within the right page as on one page");
+    const below = pages.map((box) => ({ ...box, top: box.top + 800, bottom: box.bottom + 800, lines: box.lines.map((line) => ({ tick: line.tick + 48 * BEAT, x: line.x })) }));
+    const grid = [...pages, ...below];
+    const corner = { x: 1360, y: 600 }, next = { x: 240, y: 950 };
+    for (const [from, to] of [[corner, next], [next, corner]]) {
+        assert.deepEqual(rectPassage(from, to, grid, REACH), { start: 45 * BEAT, end: 51 * BEAT }, "scrolled: from the right page's foot to the next page, to the left a row down");
+    }
+});
+
 test("from the margin or the gap between systems it selects what it reaches; reaching no system, nothing", () => {
     assert.deepEqual(rectPassage({ x: 20, y: 140 }, { x: 260, y: 150 }, systems, REACH), { start: 0, end: 4 * BEAT }, "from the left margin, from the system's start");
     assert.deepEqual(rectPassage({ x: 300, y: 400 }, { x: 420, y: 550 }, systems, REACH), { start: 16 * BEAT, end: 19 * BEAT }, "from between the systems down into the next");

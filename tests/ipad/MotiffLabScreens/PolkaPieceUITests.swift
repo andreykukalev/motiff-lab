@@ -4,8 +4,8 @@ import XCTest
 /// The piece screen of the kit «Полка» (Workspace/PolkaPiece), launched on a library
 /// cleared by the walk: Für Elise, the starter piece, opened from the library's first-launch page (PolkaLibraryUITests). In landscape and in portrait the frame is there (the
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
-/// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place (beside the notes in
-/// landscape, under them in portrait with «Выше или ниже»), and a turn of the iPad keeps the place and the panel. With a
+/// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place, beside the notes
+/// however the iPad is held, and a turn of the iPad keeps the place and the panel. With a
 /// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», the arrows that say «Своих фраз нет»
 /// without an own phrase, the place's panel with «+1 перед местом» and «+1 после места» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its exit slider is slid to its end (D-01…D-03; a tap or a drag halfway does not leave) and «Что делает касание» opens over the piece (B-70);
@@ -26,11 +26,11 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Закрыть панель"), "the sample panel", timeout: 20)
         walk.shot("polka-piece-panel-land")
         XCUIDevice.shared.orientation = .portrait
-        try walk.need(walk.button("Панель выше или ниже: перетащите край или коснитесь"), "«Выше или ниже» in portrait")
-        XCTAssertTrue(walk.button("Закрыть панель").exists, "the panel stays open through a turn")
+        let panel = try walk.settled(walk.element(id: "ml-panel"), "the panel open through a turn").frame
+        let notes = walk.element(id: "ml-notes").frame, screen = walk.app.windows.firstMatch.frame
+        XCTAssertEqual(panel.maxX, screen.maxX, accuracy: 1, "at the side upright too")
+        XCTAssertEqual(notes.maxX, panel.minX, accuracy: 1, "the notes beside it")
         walk.shot("polka-piece-panel-port")
-        try walk.press(walk.button("Панель выше или ниже: перетащите край или коснитесь"), "«Выше или ниже»")
-        walk.shot("polka-piece-panel-port-higher")
         try walk.press(walk.button("Закрыть панель"), "the panel's close")
         XCTAssertFalse(walk.button("Закрыть панель").exists, "the panel goes")
     }
@@ -71,7 +71,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.42 : 0.6)
-        // The place's panel, from its block: a popover in landscape, the screen's panel from the bottom in portrait.
+        // The place's panel, from its block: a popover over the shelf's middle.
         let block = walk.element(id: "ml-place")
         try walk.press(block, "the place's block")
         try walk.need(walk.element(id: "ml-place-panel"), "the place's panel")
@@ -91,26 +91,9 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.settled(walk.element("Игра с листа"), "the sight-reading cover")
         XCTAssertFalse(walk.button("Библиотека").exists, "only the notes show while sight-reading")
         walk.shot(name + "-sight")
-        try sightReadingExit(walk)
+        try PieceControls(walk: walk).leaveSightReading()
         try touchGuide(walk, name)
         try details(walk, name)
-    }
-
-    /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at
-    /// rest, as a finger would: a tap and a drag halfway spring back and the pages stay (E-sight-1); a drag past its end
-    /// leaves.
-    private func sightReadingExit(_ walk: Walk) throws {
-        let slider = try walk.settled(walk.button("Выйти из игры с листа"), "the exit slider at the top").frame
-        let origin = walk.app.coordinate(withNormalizedOffset: .zero)
-        let handle = origin.withOffset(CGVector(dx: slider.minX + slider.height / 2, dy: slider.midY))
-        handle.tap()
-        walk.pause(1)
-        XCTAssertFalse(walk.button("Библиотека").exists, "a tap on the slider does not leave")
-        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.midX, dy: slider.midY)))
-        walk.pause(1)
-        XCTAssertFalse(walk.button("Библиотека").exists, "a drag halfway springs back")
-        handle.press(forDuration: 0.1, thenDragTo: origin.withOffset(CGVector(dx: slider.maxX + 20, dy: slider.midY)))
-        try walk.need(walk.button("Библиотека"), "the screen back after the slider was slid to its end", timeout: 6)
     }
 
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state

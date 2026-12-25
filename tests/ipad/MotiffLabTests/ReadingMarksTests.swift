@@ -88,15 +88,7 @@ final class ReadingMarksTests: XCTestCase {
         XCTAssertFalse(try XCTUnwrap(CheckShelf(answer: #"{"flags": [], "open": 0, "origin": "imported"}"#)).takesMarks, "only notes read from a PDF")
     }
 
-    func testAMarkIsFlaggedAtItsFirstBarAndJoinsTheFlagThatBarHas() {
-        // E-scan-12, as E-scan-1: one flag a bar, its label telling both.
-        let flags = CheckModel.adding([(bar: 3, tick: 3840, label: "Hands swapped, bars 3–4"), (bar: 6, tick: 9600, label: "Read badly, bar 6")], to: [["bar": 3, "tick": 3840, "label": "Check bar 3: notes"]])
-
-        XCTAssertEqual(flags.count, 2)
-        XCTAssertEqual(flags[0]["label"] as? String, "Check bar 3: notes · Hands swapped, bars 3–4")
-        XCTAssertEqual(flags[1]["bar"] as? Int, 6)
-        XCTAssertEqual(flags[1]["tick"] as? Double, 9600)
-        XCTAssertEqual(CheckModel.adding([], to: []).count, 0)
+    func testTheToastOfNotesReadAgainTellsWhatBecameOfTheMarks() {
         // The toast of the notes read again tells what became of the marks as it tells the corrections carried.
         let marked: [String: Any] = ["used": 1, "unfit": 0, "text": "1 mark used"]
         XCTAssertEqual(SourcesController.toastText("Read again", adding: ["text": "2 corrections carried over"] as [String: Any], marked), "Read again · 2 corrections carried over · 1 mark used")
@@ -199,10 +191,6 @@ final class ReadingMarksTests: XCTestCase {
         try await ScanSupport.wait("the mark kept") { !model.check.marks.isEmpty }
 
         XCTAssertEqual(model.check.marks.map(\.kind), ["badlyRead"])
-        let flag = try XCTUnwrap(model.flags(english).first { $0["bar"] as? Int == second.bar }, "flagged like a Check flag")
-        XCTAssertEqual(flag["tick"] as? Double, second.tick)
-        let words = model.check.marks[0].text
-        XCTAssertTrue((flag["label"] as? String)?.hasSuffix(words) == true, "in music-core's words: \(flag)")
         model.showMark(model.check.marks[0])
         XCTAssertEqual(fake.selected, [second.bar...second.bar], "its bar selected, as the roll selects bars")
         if model.check.flags.allSatisfy({ $0.bar != second.bar }) && model.check.lengths.allSatisfy({ $0.bar != second.bar }) {
@@ -213,7 +201,6 @@ final class ReadingMarksTests: XCTestCase {
 
         model.unmark(model.check.marks[0])
         try await ScanSupport.wait("the mark taken away") { model.check.marks.isEmpty }
-        XCTAssertFalse(model.flags(english).contains { ($0["label"] as? String)?.contains(words) == true }, "its flag goes")
     }
 
     func testABarReadAgainShowsItsCropAndReadingsAsOneTheEnginesDisagreeOn() throws {

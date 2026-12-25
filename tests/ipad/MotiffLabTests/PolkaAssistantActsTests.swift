@@ -27,7 +27,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         let session = PolkaPieceSession(piece: piece)
         opened = session
         session.score.scorePage = RecordingScorePage()
-        session.score.show(piece, dark: false)
+        session.score.show(piece)
         await session.player.load(piece: piece.id)
         session.wire()
         await session.score.selectionModel.loadPhrases(of: piece.id)
@@ -220,6 +220,32 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(beside.shown, .phrases(places))
     }
 
+    /// Over the whole piece, which gives way to the notes, what plays stops as by «К нотам» (E-whole-10); a Play of the same
+    /// answer starts it, and «Вернуть как было» brings both back.
+    func testLeavingTheWholePieceStopsTheSound() async throws {
+        let (session, _) = try await open()
+        beside.showWhole(in: session)
+        session.play()
+        await until { session.player.state == .playing }
+        try await ask(session, "app.goTo", #"{"place": \#(phrase(2))}"#)
+        XCTAssertNil(beside.shown)
+        XCTAssertEqual(session.player.state, .stopped)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(beside.shown, .whole)
+        await until { session.player.state == .playing }
+        XCTAssertEqual(session.player.state, .playing)
+
+        try await ask(session, "app.choose", #"{"place": \#(phrase(3))}"#, question: "q2")
+        XCTAssertEqual(session.player.state, .stopped)
+        try await ask(session, "app.play", question: "q2")
+        XCTAssertEqual(session.player.state, .playing)
+
+        beside.showWhole(in: session)
+        try await ask(session, "app.sideBySide", #"{"one": \#(phrase(1)), "other": \#(phrase(3))}"#, question: "q3")
+        XCTAssertEqual(session.player.state, .stopped)
+    }
+
     func testTheCursorGoesToAPlaceAndBack() async throws {
         let (session, units) = try await open()
         try await ask(session, "app.goTo", #"{"place": \#(phrase(3))}"#)
@@ -270,11 +296,33 @@ final class PolkaAssistantActsTests: XCTestCase {
 
     func testUnderARecordingNothingHappens() async throws {
         let (session, _) = try await open()
-        session.coverNotes(true)
+        session.coverNotes(.recording)
         let done = try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
         XCTAssertFalse(done)
         XCTAssertNil(chosen(session))
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Ничего не изменилось: открыта запись, а не ноты.")
+    }
+
+    /// Over the piece's PDF (PS-12) the assistant does as over the notes, and the notes show again for what only they show.
+    func testOverThePdfTheNotesComeBackForAPlaceAndNotForTheSpeed() async throws {
+        let (session, _) = try await open()
+        session.coverNotes(.pdf)
+        var back = 0
+        session.tools.acts.toNotes = { back += 1 }
+        let slower = try await ask(session, "app.speed", #"{"percent": 70, "change": null}"#)
+        XCTAssertTrue(slower)
+        XCTAssertEqual(back, 0)
+        let chose = try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
+        XCTAssertTrue(chose)
+        XCTAssertEqual(back, 1)
+        try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
+        XCTAssertEqual(back, 2, "chosen already, it is still seen in the notes alone")
+        let went = try await ask(session, "app.goTo", #"{"place": \#(phrase(2))}"#)
+        XCTAssertTrue(went)
+        XCTAssertEqual(back, 3, "the bars gone to")
+        PolkaPieceAssistant(session).show(BarSpan(bars: 1...2))
+        XCTAssertEqual(back, 4, "the bars of an answer touched")
+        XCTAssertEqual(session.score.ringed.count, 1, "ringed in the notes that come back")
     }
 
     /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.

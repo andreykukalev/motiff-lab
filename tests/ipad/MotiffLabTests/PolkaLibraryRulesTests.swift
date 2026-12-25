@@ -205,38 +205,50 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryBrowser(library: library, defaults: defaults).look, .brief)
     }
 
-    /// S5 of the 1.22 screen check: a saved selection's title counts the pieces it finds, as the column does, not the
-    /// library's.
+    /// S5 of the 1.22 screen check: the title of a saved selection, as of a tag (B-60), counts the pieces it finds, as the
+    /// column does, not the library's, and none while nothing is found (B-143). What is found is told on its line, unless
+    /// the title says it all or there is nothing to tell (B-59, E-polka-library-7).
     @MainActor
-    func testASelectionsTitleCountsItsPieces() async throws {
+    func testTheTitleCountsWhatItNames() async throws {
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaLibrarySelectionCount"))
         defaults.removePersistentDomain(forName: "PolkaLibrarySelectionCount")
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
         let library = LibraryModel(language: "en", folder: { folder }, defaults: defaults)
-        for id in ["petzold-minuet-g", "bach-prelude-c"] {
+        for (id, tag) in [("petzold-minuet-g", "Dance"), ("bach-prelude-c", "Classical")] {
             let starter = try XCTUnwrap(StarterPieces.all.first { $0.id == id }, "\(id) is in the app")
-            await library.openStarter(starter, tag: "Classical")
+            await library.openStarter(starter, tag: tag)
             let piece = try XCTUnwrap(library.piece, library.failure.map { "\($0)" } ?? "not opened")
             library.piece = nil
             _ = await MusicCore.run { MusicCore.close(piece: piece.id) }
         }
         let browser = PolkaLibraryBrowser(library: library, defaults: defaults)
         browser.section = .pieces
-        library.query = LibraryQuery(search: "minuet")
-        browser.saveSelection("Minuet")
-        for _ in 0..<100 where browser.list.found != 1 || browser.list.total != 2 {
-            try await Task.sleep(for: .milliseconds(20))
+        func ask(_ query: LibraryQuery, finds: Int) async throws {
+            library.query = query
+            for _ in 0..<100 where browser.list.found != finds || browser.list.total != 2 {
+                try await Task.sleep(for: .milliseconds(20))
+            }
+            XCTAssertEqual(browser.list.found, finds)
         }
+        try await ask(LibraryQuery(search: "minuet"), finds: 1)
+        XCTAssertEqual(browser.shownCount, 2, "a search of all the pieces")
+        XCTAssertTrue(browser.tellsFound)
+        browser.saveSelection("Minuet")
         XCTAssertEqual(browser.shownSelection?.name, "Minuet")
         XCTAssertEqual(browser.shownCount, 1, "the selection's one piece, not the library's two")
-        library.query = LibraryQuery()
-        for _ in 0..<100 where browser.list.found != 2 {
-            try await Task.sleep(for: .milliseconds(20))
-        }
+        XCTAssertTrue(browser.tellsFound, "a selection's search is cleared from its line")
+        try await ask(LibraryQuery(search: "sonata"), finds: 0)
+        XCTAssertNil(browser.shownCount)
+        XCTAssertFalse(browser.tellsFound)
+        try await ask(LibraryQuery(tag: "Dance"), finds: 1)
+        XCTAssertEqual(browser.shownCount, 1, "the tag's one piece")
+        XCTAssertFalse(browser.tellsFound, "the title names the tag and counts its pieces")
+        try await ask(LibraryQuery(), finds: 2)
         XCTAssertNil(browser.shownSelection)
         XCTAssertEqual(browser.shownCount, 2, "all the pieces")
+        XCTAssertFalse(browser.tellsFound)
     }
 
     // MARK: - Tags of several pieces
@@ -284,7 +296,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
     /// Kit, «Весь холст в виде «Лист на пюпитре»»: a notice is two to four words, and what explains them is in its (i).
     @MainActor
     func testALibraryNoticeIsTwoToFourWordsWithTheRestInItsInfo() {
-        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .pdfAway("Вальс", .elsewhere), .pdfAway("Вальс", .offline), .notPicked,
+        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .noNotes("Вальс"), .pdfUnread("Вальс"), .notPicked,
                                                 .notOpened(.locked), .notOpened(.unread(nil))]
         for text in [russian, UIText.of("en")] {
             for what in whats {

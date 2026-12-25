@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 81 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 82 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 81);
+    assert.equal(Object.keys(icons).length, 82);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {
@@ -77,9 +77,9 @@ test("the notes page's CSS has every colour of both themes and every measure", (
     }
 });
 
-// The kit of 15 December (kit rules, «Нажатие и включение», «Перья и маркер на тёмной странице», «Размеры, которых не было
-// в таблице»): the states and the dark page's pens name other tokens, and the sizes the canvas alone gave are tokens now.
-test("the pressed and on states and the dark page's pens and markers are the tokens they name, in both themes", () => {
+// The kit of 15 December (kit rules, «Нажатие и включение», «Размеры, которых не было в таблице»): the states name other
+// tokens, and the sizes the canvas alone gave are tokens now.
+test("the pressed and on states are the tokens they name, in both themes", () => {
     const tokens = readJson(TOKENS);
     assert.equal(resolve(tokens, "{color.dark.text-2}"), tokens.color.dark["text-2"].$value);
     assert.throws(() => resolve(tokens, "{color.none}"), /no token/);
@@ -89,13 +89,21 @@ test("the pressed and on states and the dark page's pens and markers are the tok
     assert.match(swift, /static let statePrimaryPressed = PolkaColorPair\(light: PolkaRGBA\(0x3F3B34\), dark: PolkaRGBA\(0xD8D1C3\)\)/);
     assert.match(swift, /static let stateToggleOn = PolkaColorPair\(light: PolkaRGBA\(0x141414\), dark: PolkaRGBA\(0xE3B65B\)\)/);
     assert.match(swift, /static let stateToggleThumb = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\), dark: PolkaRGBA\(0x0E0D0A\)\)/);
-    assert.match(swift, /static let graphite = PolkaColorPair\(light: PolkaRGBA\(0x555A63\), dark: PolkaRGBA\(0xB9BEC7\)\)/, "graphite: dark.pencil on the dark page");
-    assert.match(swift, /static let yellow = PolkaColorPair\(light: PolkaRGBA\(0xF2CB2E\), dark: PolkaRGBA\(0x716020\)\)/);
     assert.match(light, /--polka-color-state-play-pressed: #A87820;/);
     assert.match(dark, /--polka-color-state-play-pressed: #C99A3C;/);
-    assert.match(dark, /--polka-color-pen-graphite: #B9BEC7;/);
-    assert.match(dark, /--polka-color-marker-green: #405F45;/);
     assert.doesNotMatch(css, /\{color\./, "no reference is left unresolved");
+});
+
+// The kit of 24 December, revision 168 (kit rules, «Белая страница и тёплая бумага»; #1284): the page is white in both
+// themes, so the pens and the markers laid on it have one value.
+test("the page, the pens and the markers are the same in both themes", () => {
+    const swift = SWIFT_TOKEN_FILES.map(read).join("");
+    const [light, dark] = read(CSS).split(':root[data-polka-theme="dark"]');
+    assert.match(swift, /static let page = PolkaColorPair\(light: PolkaRGBA\(0xFFFFFF\)\)/);
+    assert.match(swift, /static let graphite = PolkaRGBA\(0x555A63\)/);
+    assert.match(light, /--polka-color-page: #FFFFFF;/);
+    assert.match(light, /--polka-color-pen-graphite: #555A63;/);
+    assert.doesNotMatch(dark, /--polka-color-(page|pen-|marker)/);
 });
 
 test("the sizes the kit gives as tokens come from tokens.json, and no measure repeats one", () => {
@@ -107,7 +115,9 @@ test("the sizes the kit gives as tokens come from tokens.json, and no measure re
     assert.match(swift, /static let placeSwatch = CGSize\(width: 12, height: 20\)/);
     assert.match(swift, /static let guessDash: \[CGFloat\] = \[8, 5\]\n {4}static let guessDashCap: CGLineCap = \.butt/);
     assert.match(swift, /static let shelfPortrait: CGFloat = 152\n/);
-    assert.match(swift, /static let panelPortrait: CGFloat = 482\n/);
+    assert.match(swift, /static let panelWidthNarrow: CGFloat = 320\n/);
+    assert.match(swift, /static let notesWidthMin = PolkaMillimetres\(90\)\n/, "a length of the glass, not of points");
+    assert.doesNotMatch(css, /notes-width-min/);
     assert.match(swift, /static let screenPortrait = CGSize\(width: 834, height: 1194\)/);
     assert.match(css, /--polka-size-guess-dash: 8px 5px;\n {2}--polka-size-guess-dash-cap: butt;/);
     assert.match(css, /--polka-size-place-swatch-width: 12px;\n {2}--polka-size-place-swatch-height: 20px;/);
@@ -206,7 +216,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];

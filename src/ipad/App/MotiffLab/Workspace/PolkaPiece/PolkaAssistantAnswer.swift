@@ -13,6 +13,8 @@ struct PolkaAssistantAnswer: View {
     let isWhole: Bool
     /// «Указать композитора»; nil where the screen has no way to it.
     let details: (() -> Void)?
+    /// From a window back to the notes, where what was touched shows.
+    @Environment(\.polkaPanelLeave) private var leave
 
     private var text: UIText { session.text }
     private var words: PolkaAnswerWords { PolkaAnswerWords(answer: answer, text: text) }
@@ -95,6 +97,7 @@ struct PolkaAssistantAnswer: View {
 
     private func show(_ place: BarSpan) {
         PolkaPieceAssistant(session).show(place)
+        leave?.perform()
     }
 }
 

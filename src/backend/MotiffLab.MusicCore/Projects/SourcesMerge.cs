@@ -173,8 +173,10 @@ internal static class SourcesMerge
             OtherNotes? before = @base?.Sources.Notes.FirstOrDefault(each => each.Id == mine.Id);
             if (theirs is null)
             {
-                // Removed on the other side since the base, and not changed here, they go; else they stay.
-                if (before is not null && before.Equals(mine) && loser.NotesId != mine.Id)
+                // Removed on the other side since the base, and not changed here, they go; else they stay, also when a chord,
+                // a key or a section the musician set on them since waits with them.
+                bool waitedFor = merged.OwnReading.Waiting.Except(@base?.OwnReading.Waiting ?? []).Any(word => word.Home!.Notes == mine.Id);
+                if (before is not null && before.Equals(mine) && loser.NotesId != mine.Id && !waitedFor)
                 {
                     removed.Add(mine.Id);
                 }

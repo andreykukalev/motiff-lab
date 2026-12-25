@@ -34,7 +34,8 @@ struct PolkaLibraryLabelAskingDialog: View {
         case .delete(let name):
             let places = catalogue.listed.labels.first { $0.name == name }?.places ?? 0
             PolkaLibraryConfirm(title: text.format("polkaLibrary.labels.remove.title", name),
-                                line: text.format("polkaLibrary.labels.remove.line", text.count("polkaLibrary.labels.placesFrom", places)),
+                                line: places == 0 ? text["polkaLibrary.labels.remove.line.none"]
+                                    : text.format("polkaLibrary.labels.remove.line", text.count("polkaLibrary.labels.placesFrom", places)),
                                 action: text["polkaLibrary.labels.remove"], text: text, confirm: { edit(.delete(name)) },
                                 close: { ask(.all) })
         case let .merge(name, other):
@@ -56,8 +57,10 @@ struct PolkaLibraryLabelAskingDialog: View {
 }
 
 /// A label renamed or deleted in every piece at once, and that step taken back (brief 4.11.10; decision record 0044):
-/// the files of the pieces that carry it are changed together or not at all (`LabelFiles`), and the library is read
-/// again. No piece is on the screen while the library shows, so none takes the step on itself.
+/// the files of the pieces that carry it are changed together or not at all (`LabelFiles`), its word with them
+/// (`LabelWordsRecord`), and the library is read again. A words' file that cannot be changed stops only the edit of a label
+/// no place carries, which is nothing but its word. No piece is on the screen while the library shows, so none takes the
+/// step on itself.
 @MainActor
 enum PolkaLibraryLabelEdit {
     /// The edit made; throws music-core's or the disk's refusal, with nothing changed.
@@ -67,16 +70,37 @@ enum PolkaLibraryLabelEdit {
         case .rename(let from, _): name = from
         case .delete(let deleted): name = deleted
         }
-        let step = try await LabelFiles.apply(edit, to: await catalogue.files(with: name), language: catalogue.library.language)
-        await read(catalogue)
-        return step
+        let files = await catalogue.files(with: name)
+        let record = catalogue.words()
+        let words = await record.edit(edit)
+        guard words != nil || !files.isEmpty else { throw listKept }
+        do {
+            var step = try await LabelFiles.apply(edit, to: files, language: catalogue.library.language)
+            step.words = words
+            await read(catalogue)
+            return step
+        } catch {
+            if let words { _ = record.undo(words) }
+            throw error
+        }
     }
 
     /// «Вернуть»: the step undone in every file it changed; throws when their labels have changed since.
     static func undo(_ step: LabelFiles.Step, in catalogue: LabelCatalogue) async throws {
-        _ = try await LabelFiles.undo(step, language: catalogue.library.language)
+        let record = catalogue.words()
+        let words = step.words.flatMap { record.undo($0) }
+        guard words != nil || !step.files.isEmpty else { throw listKept }
+        do {
+            _ = try await LabelFiles.undo(step, language: catalogue.library.language)
+        } catch {
+            if let words { _ = record.undo(words) }
+            throw error
+        }
         await read(catalogue)
     }
+
+    /// The words' file could not be changed, and nothing else was to be.
+    private static var listKept: ProjectError { ProjectError(message: UIText.current["polkaLibrary.told.labelsKept.list"]) }
 
     private static func read(_ catalogue: LabelCatalogue) async {
         await catalogue.library.reload()

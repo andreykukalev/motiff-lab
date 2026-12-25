@@ -1,10 +1,11 @@
+using System.Globalization;
 using System.Text.Json;
 
 namespace MotiffLab.MusicCore.Projects;
 
 /// <summary>
 /// What the files the library keeps beside the project files share (the playlists, docs/playlists-file.md; the musician's
-/// own observations, docs/observations-file.md): the envelope "format", "version" and "minReader", written and read by one
+/// own observations, docs/observations-file.md; the labels' words, docs/labels-file.md): the envelope "format", "version" and "minReader", written and read by one
 /// rule, a file of a later version read-only when its "minReader" is met and refused when it is not (0026 S6), and how a
 /// file that is not one, or is damaged, is refused. What stands in the envelope is each file's own.
 /// </summary>
@@ -95,6 +96,10 @@ internal sealed record LibraryFile(string Format, string Name, string RussianNam
 
     public string Text(JsonElement parent, string name) =>
         parent.TryGetProperty(name, out JsonElement value) && value.ValueKind == JsonValueKind.String ? value.GetString()! : throw Damaged(name);
+
+    /// <summary>A time as the files write it, ISO 8601.</summary>
+    public DateTimeOffset Time(JsonElement entry, string name) =>
+        DateTimeOffset.TryParse(Text(entry, name), CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset time) ? time : throw Damaged(name);
 
     public ProjectFileException Damaged(string what) => new($"This {Name} file is damaged: its {what} cannot be read.");
 

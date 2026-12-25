@@ -27,7 +27,7 @@ internal sealed partial class OpenPiece
         [
             new("sources.document", static (piece, request) => piece.KeepDocument(request)),
             new("sources.documentNotes", static (piece, request) => piece.AddDocumentNotes(request)),
-            new("sources.pdf", static (piece, request) => KeptFileAnswer(request.Text("id") is { } id && id != PieceOriginal.DocumentId ? SourcesSession.Original(piece.State, id) : SourcesSession.Document(piece.State))),
+            new("sources.pdf", static (piece, request) => OpenDocument.Kept(piece.State, request.Text("id"))),
             new("sources.relink", static (piece, request) => piece.RelinkDocument(request)),
             new("sources.held", static (piece, request) => piece.MarkHeld(request)),
             new("sources.notes.recognise", static (piece, request) => piece.RecogniseAgain(request)),
@@ -66,13 +66,6 @@ internal sealed partial class OpenPiece
 
     /// <summary>The sources answer (<see cref="SourceRequest.Sources"/>) of this piece; <paramref name="more"/> writes what a call adds first.</summary>
     private string SourcesAnswer(Action<Utf8JsonWriter>? more = null) => SourceRequest.Sources(Project, Words, more);
-
-    /// <summary>A PDF or photos kept in the file: "fileName" and "pdf" (base64, the bytes as added).</summary>
-    private static string KeptFileAnswer(KeptFile file) => Answer.Write(json =>
-    {
-        json.WriteString("fileName", file.FileName);
-        json.WriteBase64String("pdf", file.Bytes);
-    });
 
     /// <summary>"pdf" (base64) and "pages" (how many it has, else counted from the PDF): the PDF kept inside this piece (<see cref="SourcesSession.WithDocument"/>).</summary>
     private string KeepDocument(Request request)

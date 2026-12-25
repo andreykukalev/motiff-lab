@@ -1,12 +1,11 @@
 // The player's marks over the bars on the iPad's score page: margin notes as numbered amber markers at the top right of
 // their first bar, and highlights as translucent bands in an ink behind the staves (`notes`), cut where they start and end
-// inside a bar; a tap on a marker gives the note to Swift (page-taps.ts). The bars a scan or a transcription is unsure of
-// carry an amber "?" at their top right (`checks`), the notes on the same bar to its left. Each layer of marks can be
-// hidden for a clean page (`layers`).
+// inside a bar; a tap on a marker gives the note to Swift (page-taps.ts). Each layer of marks can be hidden for a clean
+// page (`layers`).
 import type { Rect } from "../page-reader.js";
 import type { Run, ScoreGeometry } from "../score-geometry.js";
 import type { ScoreTimeline } from "../score-timeline.js";
-import type { PageCheck, PageCommands, PageHighlight, PageNote } from "../page-contract.js";
+import type { PageCommands, PageHighlight, PageNote } from "../page-contract.js";
 import { state } from "./page-state.js";
 import { selection } from "./page-selection.js";
 import { type MarkFlag, placePerformance, placeTaken } from "./page-versions.js";
@@ -25,7 +24,6 @@ const LAYERS = ["ink", "notes", "bookmarks", "analysis", "check", "phrases", "fi
 
 let notesShown: PageNote[] = [];
 let highlightsShown: PageHighlight[] = [];
-let checksShown: PageCheck[] = [];
 
 /**
  * The margin notes, each { id, tick, number, label }, as amber markers numbered in score order at the top right of the
@@ -37,13 +35,6 @@ export function notes({ notes, highlights }: Parameters<PageCommands["notes"]>[0
     highlightsShown = highlights ?? [];
     placeNotes();
     return document.querySelectorAll("body > .marker").length + document.querySelectorAll("body > .hl").length;
-}
-
-/** The bars Check asks about, each { bar, tick, label }: an amber "?" above the bar's top right; none draws none. */
-export function checks({ flags }: Parameters<PageCommands["checks"]>[0]): number {
-    checksShown = flags ?? [];
-    placeNotes();
-    return document.querySelectorAll("body > .check-flag").length;
 }
 
 /**
@@ -87,9 +78,9 @@ export function highlightBand(run: Rect, className: string): HTMLElement {
     return band;
 }
 
-/** Draws the marks over the bars again where the bars are now: a version's taken bars, highlights, Check flags, notes, labels. */
+/** Draws the marks over the bars again where the bars are now: a version's taken bars, highlights, notes, labels. */
 export function placeNotes(): void {
-    for (const old of document.querySelectorAll("body > .marker, body > .hl, body > .check-flag, body > .perf-marker, body > .taken-bar")) {
+    for (const old of document.querySelectorAll("body > .marker, body > .hl, body > .perf-marker, body > .taken-bar")) {
         old.remove();
     }
     const geometry = state.geometry;
@@ -97,52 +88,19 @@ export function placeNotes(): void {
         return;
     }
     placeTaken(geometry);
-    state.painted = highlightsShown.map((highlight) => ({ start: highlight.start, end: highlight.end, runs: highlightRuns(geometry, highlight.start, highlight.end) }));
-    highlightsShown.forEach((highlight, index) => {
-        for (const run of state.painted[index].runs) {
+    for (const highlight of highlightsShown) {
+        for (const run of highlightRuns(geometry, highlight.start, highlight.end)) {
             highlightBand(run, `hl ink-${highlight.ink}`).dataset.highlight = highlight.id;
         }
-    });
-    // A Check flag sits at the bar's top right; notes on the same bar sit side by side to its left.
-    const onBar = placeChecks(geometry);
-    const flags: MarkFlag[] = [];
-    for (const check of checksShown) {
-        const place = geometry.flag(check.tick);
-        if (place !== undefined) {
-            flags.push({ left: place.x - NOTE_OFFSET_X - 24, top: place.y - NOTE_OFFSET_Y, system: geometry.barAt(check.tick)?.system ?? -1 });
-        }
     }
-    placeMarkers(geometry, onBar, flags);
+    const flags: MarkFlag[] = [];
+    placeMarkers(geometry, flags);
     placePerformance(geometry, flags);
 }
 
-/** The Check flags at their bars' top right; answers how many marks stand on each bar (by its tick) so far. */
-function placeChecks(geometry: ScoreGeometry): Map<number, number> {
+/** The margin notes' markers, side by side at the bar's top right; each joins the flags. */
+function placeMarkers(geometry: ScoreGeometry, flags: MarkFlag[]): void {
     const onBar = new Map<number, number>();
-    for (const check of checksShown) {
-        const place = geometry.flag(check.tick);
-        if (place === undefined) {
-            continue;
-        }
-        onBar.set(geometry.barAt(check.tick)?.tick ?? check.tick, 1);
-        const flag = document.createElement("button");
-        flag.type = "button";
-        flag.className = "check-flag";
-        flag.dataset.bar = String(check.bar);
-        flag.setAttribute("aria-label", check.label);
-        const square = document.createElement("span");
-        square.setAttribute("aria-hidden", "true");
-        square.textContent = "?";
-        flag.append(square);
-        flag.style.left = `${place.x - NOTE_OFFSET_X - 24}px`;
-        flag.style.top = `${place.y - NOTE_OFFSET_Y}px`;
-        document.body.append(flag);
-    }
-    return onBar;
-}
-
-/** The margin notes' markers, side by side left of what stands on their bar already; each joins the flags. */
-function placeMarkers(geometry: ScoreGeometry, onBar: Map<number, number>, flags: MarkFlag[]): void {
     for (const note of notesShown) {
         const place = geometry.flag(note.tick);
         if (place === undefined) {
@@ -165,21 +123,18 @@ function placeMarkers(geometry: ScoreGeometry, onBar: Map<number, number>, flags
 }
 
 /**
- * Hides the layers named, for a clean page; the others show. With `slate`, Night stand shows light notes on a dark page. Returns what is hidden.
+ * Hides the layers named, for a clean page; the others show. Returns what is hidden.
  */
-export function layers({ hidden, slate }: Parameters<PageCommands["layers"]>[0]): string[] {
+export function layers({ hidden }: Parameters<PageCommands["layers"]>[0]): string[] {
     const names = hidden ?? [];
-    const phrasesHidden = document.body.classList.contains("hide-phrases");
+    const isHidden = (layer: string): boolean => document.body.classList.contains(`hide-${layer}`);
+    const [phrasesHidden, digitsHidden] = [isHidden("phrases"), isHidden("fingering")];
     for (const layer of LAYERS) {
         document.body.classList.toggle(`hide-${layer}`, names.includes(layer));
     }
-    // Hidden signs have no width to be placed by, and the labels' signs stand clear of those that show.
-    if (names.includes("phrases") !== phrasesHidden) {
+    // Hidden signs and digits have no size to be placed by, and the rest stands clear of those that show.
+    if (names.includes("phrases") !== phrasesHidden || names.includes("fingering") !== digitsHidden) {
         placePhrases();
-    }
-    document.documentElement.toggleAttribute("data-page", false);
-    if (slate) {
-        document.documentElement.setAttribute("data-page", "slate");
     }
     return LAYERS.filter((layer) => names.includes(layer));
 }

@@ -23,7 +23,7 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.ink.value(in: .dark), PolkaRGBA(0xF4EFE4))
         XCTAssertEqual(PolkaPalette.ink.value(in: .light), PolkaRGBA(0x141414))
         XCTAssertEqual(PolkaPalette.nodata.value(in: .dark), PolkaPalette.nodata.light, "kit rules: no dark pair, the light value")
-        XCTAssertEqual(PolkaPalette.byName.count, 41, "36 colours, the assistant's two of 22 December among them, and 5 states")
+        XCTAssertEqual(PolkaPalette.byName.count, 43, "38 colours, the page's two of 24 December among them, and 5 states")
         XCTAssertEqual(PolkaPalette.questionBubble.value(in: .dark), PolkaRGBA(0x403A30), "kit revision 103: the dark question bubble")
         XCTAssertEqual(PolkaPalette.sourceReading.value(in: .dark), PolkaRGBA(0xE3B65B), "kit revision 103: the dark «Прочтение»")
         XCTAssertEqual(PolkaPalette.byName["text-2"], PolkaPalette.text2)
@@ -37,8 +37,8 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(rgb(ledge2.resolvedColor(with: light)), rgb(ledge2.resolvedColor(with: dark)))
     }
 
-    /// Kit rules, «Нажатие и включение» and «Перья и маркер на тёмной странице» (15 December).
-    func testThePressedAndOnStatesAndTheDarkPagesPensAreTheKits() {
+    /// Kit rules, «Нажатие и включение» (15 December).
+    func testThePressedAndOnStatesAreTheKits() {
         XCTAssertEqual(PolkaPalette.statePrimaryPressed.light, PolkaPalette.text2.light)
         XCTAssertEqual(PolkaPalette.statePrimaryPressed.dark, PolkaPalette.text2.dark)
         XCTAssertEqual(PolkaPalette.statePlayPressed.dark, PolkaPalette.edge.dark)
@@ -47,9 +47,6 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaPalette.stateToggleOn.dark, PolkaPalette.brass.dark, "a brass track in the dark theme")
         XCTAssertEqual(PolkaPalette.stateToggleThumb.dark, PolkaPalette.ledge.dark)
         XCTAssertEqual(PolkaPalette.byName["state.toggle-thumb"], PolkaPalette.stateToggleThumb)
-        XCTAssertEqual(PolkaPen.graphite.dark, PolkaPalette.pencil.dark, "graphite becomes dark.pencil on the dark page")
-        XCTAssertEqual(PolkaPen.red.dark, PolkaPen.red.light)
-        XCTAssertEqual(PolkaMarker.yellow.dark, PolkaRGBA(0x716020))
     }
 
     func testEveryTextStyleHasAFaceTheAppRegisters() {
@@ -71,7 +68,7 @@ final class PolkaTokensTests: XCTestCase {
     }
 
     func testEveryIconIsInTheAssetCatalogue() {
-        XCTAssertEqual(PolkaIconName.allCases.count, 81)
+        XCTAssertEqual(PolkaIconName.allCases.count, 82)
         for icon in PolkaIconName.allCases {
             XCTAssertNotNil(UIImage(named: icon.assetName), icon.rawValue)
         }

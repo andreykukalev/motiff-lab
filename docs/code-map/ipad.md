@@ -48,7 +48,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
 `tests/ipad/MotiffLabScreens` (the `Screens` scheme; the `iPad` workflow's «Walk the screens» runs all of it but
 `SwitchUITests` and `SpeedUITests`, in the parts of `tools/ipad/parts.mjs`; the speed step runs `SpeedUITests` alone):
 
-- `Walk.swift` drives the app and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
+- `Walk.swift` drives the app (launched with `WalkLaunch.swift`'s arguments) and reads the probe: `ScreensProbe.line()` (`Platform/ScreensHook.swift`, Debug only,
   under `-ml-screens`), one line `screen=… ready=… piece=… sel=a-b …` on the element `ml-screens-probe`; `press`, `pressRow`,
   `need`, `see`, `said(_:)` (words inside a longer label), `openFurElise()`, `openNotes(_:)`, `touchInStrip(_:)`, `turnPage()`, `shot` (`ScreenPicture.swift`
   writes the file), `failed`; `Walk.picturesAsked()`
@@ -58,7 +58,9 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   example's notes with that recording (`RecordingSeed`; `openNotesWithRecording()`, `chooseRecording()`),
   `-ml-screens-worked` «К Элизе» with its musician's own phrases, parts and names (`WorkedPieceSeed`),
   with `-ml-screens-takes` recordings of oneself at its phrases (`WorkedTakesSeed`);
-  `-ml-screens-pdf <n>` adds a PDF of n pages drawn by the app and opens it, as one picked in «Файлы» (`PdfSeed`);
+  `-ml-screens-microphone` a take hears a tone, with nothing to allow (`WalkMicrophone`);
+  `-ml-screens-pdf <n>` adds a PDF of n pages drawn by the app and opens it, as one picked in «Файлы» (`PdfSeed`), `-ml-screens-pdf-file <path>` the PDF at that path,
+  `-ml-screens-pdf-notes <n>` puts the example's notes with such a PDF beside them in the library, «Пьеса с PDF»; `-ml-screens-pdf-away <n>` a piece of a PDF of `n` pages that is not on the iPad;
   `-ml-screens-spoken` keeps VoiceOver's elements over the sheet without it, so a journey finds where to touch a bar;
   `-ml-screens-server <json>` signs a player in to an API pretended on the iPad (`Platform/ScreensServer`), whose answers
   a journey says with `PretendedServer.swift` from `tests/contracts/assistant-answers.json`: no request reaches a network.
@@ -73,6 +75,7 @@ folders' maps do not repeat: `grep '"ipad-folder","file":"src/ipad/App/MotiffLab
   probe), and of milestone 04a `PolkaPlaceInTheMiddleUITests.swift` (the shelf) and `PolkaPanelsAwayUITests.swift` (the
   panels put away, with `SheetPaper.swift`: where the empty paper is; the probe's `panels` says whether they are there);
   `PolkaPdfUITests.swift` a PDF without notes (#1132): its pages, the metronome, the panels put away, the page kept;
+  `PolkaNotesSizeUITests.swift` «Размер нот» step by step in both orientations;
   `PolkaOtherSizesUITests.swift` the notes' screen on the smaller iPads, in a third of the screen, with the largest text
   and in English, pictures only, the app laid out in a part of its window (`-ml-screens-window`);
   `PolkaAssistantUITests.swift` the assistant from its first question to «Мои наблюдения» and

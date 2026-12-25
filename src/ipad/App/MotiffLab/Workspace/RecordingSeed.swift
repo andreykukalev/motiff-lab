@@ -8,7 +8,7 @@ import Foundation
 /// piece's notes with the same tone beside them as a recording, added as Sources adds one (`OriginalSounds.add`, its
 /// sound kept on this iPad), for the walk between the notes and a recording. `-ml-screens-incoming <what>`: once the
 /// library is on the screen, a file comes as from another app (`arrive`): `sound`, the tone as «Урок.wav» in the app's
-/// Inbox; `protected`, a bought track's file, «Autumn-live.m4p»; `video`, the tone shown as a video's sound (the walk
+/// Inbox; `asked`, the same each time the test asks for it (`asks`), in an app that runs already; `protected`, a bought track's file, «Autumn-live.m4p»; `video`, the tone shown as a video's sound (the walk
 /// has no video, and «Звук из видео» reads only the sound). Here, not in ScreensHook: Platform does not use Import.
 enum RecordingSeed {
     static let title = "Этюд на слух"
@@ -41,6 +41,7 @@ enum RecordingSeed {
     static func arrive(arguments: [String] = ProcessInfo.processInfo.arguments) async {
         guard let index = arguments.firstIndex(of: "-ml-screens-incoming"), arguments.indices.contains(index + 1) else { return }
         let what = arguments[index + 1]
+        if what == "asked" { return arriveWhenAsked() }
         let inbox = RecordingIntake.documents.appendingPathComponent("Inbox", isDirectory: true)
         let folder = what == "video" ? FileManager.default.temporaryDirectory.appendingPathComponent("video-seed-\(UUID().uuidString)") : inbox
         let file = folder.appendingPathComponent(what == "protected" ? "Autumn-live.m4p" : what == "video" ? "Концерт.wav" : "Урок.wav")
@@ -54,6 +55,16 @@ enum RecordingSeed {
         } else {
             PolkaIntake.shared.arrived(file)
         }
+    }
+
+    /// The Darwin notification by which a test, another process, asks for the sound (SpeedMore.swift names the same).
+    private static let asks = "lab.motiff.screens.incoming"
+
+    /// Observes `asks` for as long as the app runs.
+    private static func arriveWhenAsked() {
+        CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, _, _, _ in
+            Task { @MainActor in await RecordingSeed.arrive(arguments: ["-ml-screens-incoming", "sound"]) }
+        }, asks as CFString, nil, .deliverImmediately)
     }
 
     /// The example piece opened, given the recording at `picked` as an original whose sound this iPad keeps, titled

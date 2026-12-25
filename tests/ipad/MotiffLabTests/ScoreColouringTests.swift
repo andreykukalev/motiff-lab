@@ -41,7 +41,7 @@ final class ScoreColouringTests: XCTestCase {
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         let score = ScoreController()
         score.scorePage = RecordingScorePage()
-        score.show(piece, dark: false)
+        score.show(piece)
         return (score, piece)
     }
 
@@ -88,7 +88,7 @@ final class ScoreColouringTests: XCTestCase {
         XCTAssertFalse(pen.canUndo)
     }
 
-    /// An older file's highlight names notes: music-core answers them (`MarksShelf`), the eraser's change keeps them with
+    /// An older file's highlight names notes: music-core answers them (`MarksShelf`), a colour's change keeps them with
     /// the highlight it takes, and the Pen's Undo lays it back with them, as music-core kept it.
     func testAHighlightTakenAndPutBackKeepsItsNotes() async throws {
         let (score, piece) = try await opened()
@@ -97,7 +97,7 @@ final class ScoreColouringTests: XCTestCase {
         let older = try XCTUnwrap(score.marksModel.marks.highlights.first, "music-core lays it")
         XCTAssertEqual(older.notes, ["n1", "n2"], "and answers its notes")
 
-        let erased = await score.uncolourBars([0..<1920], draws: true)
+        let erased = await score.colourBars(0..<1920, in: "forest")
         XCTAssertEqual(erased.taken, [Recolouring.Highlight(onset: 0, end: 1920, colour: "forest", notes: ["n1", "n2"])])
         let gone = await settled(score, at: [])
         XCTAssertEqual(gone, [])

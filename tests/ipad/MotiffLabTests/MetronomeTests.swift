@@ -109,4 +109,44 @@ final class MetronomeTests: XCTestCase {
         XCTAssertEqual(metronome.note, .quarter)
         XCTAssertEqual(metronome.pattern, ClickPattern(), "and clicks every beat until its musician says otherwise")
     }
+
+    /// Issue #1334: while the notes play the clicks go with them, so the tempo shown is theirs.
+    @MainActor
+    func testWhileTheNotesPlayTheTempoIsTheirsAndThePlayersOwnComesBackAfter() throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "metronome-playing"))
+        store.removePersistentDomain(forName: "metronome-playing")
+        defer { store.removePersistentDomain(forName: "metronome-playing") }
+        let metronome = Metronome(store: store)
+        metronome.load(piece: "p", tempo: 100, note: .quarter, beats: 4)
+        metronome.pace(70)
+        metronome.change(bpm: 80)
+        metronome.lock(true)
+        XCTAssertEqual(metronome.bpm, 70, "the notes' tempo")
+        metronome.faster()
+        metronome.pace(90)
+        XCTAssertEqual(metronome.bpm, 90, "and their new speed")
+        XCTAssertEqual(metronome.byItself, 80, "a take, which stops the notes, clicks at the player's own")
+        metronome.lock(false)
+        XCTAssertEqual(metronome.bpm, 80, "and is back once they stop")
+    }
+
+    /// PD-12: a PDF has no metre of its own, so its count is the musician's, kept for the piece with its tempo.
+    @MainActor
+    func testTheCountOfAPieceWithoutNotesIsKept() throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "metronome-count"))
+        store.removePersistentDomain(forName: "metronome-count")
+        let metronome = Metronome(store: store)
+        metronome.load(piece: "pdf")
+        metronome.change(beats: 3)
+        metronome.change(bpm: 96)
+        metronome.edit { $0.what = .first }
+        XCTAssertEqual(metronome.pattern, ClickPattern(what: .first))
+        metronome.change(beats: 13)
+        XCTAssertEqual(metronome.beats, 3, "a count no bar has")
+        metronome.load(piece: "other")
+        XCTAssertEqual(metronome.beats, 4)
+        metronome.load(piece: "pdf")
+        XCTAssertEqual(metronome.beats, 3)
+        XCTAssertEqual(metronome.bpm, 96)
+    }
 }

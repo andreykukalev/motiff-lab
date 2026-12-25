@@ -102,7 +102,7 @@ internal sealed partial class OpenPiece
         {
             Answer.Understanding(json, understood.Context, understood.PhraseFacts, understood.Chips);
             ReadingRequest.Signs(json, signs, Piece.Meter);
-            Answer.Returns(json, returns, Words);
+            Answer.FactOrNull(json, "returns", returns, Words);
             Answer.Facts(json, "tryFirst", tryFirst, words: Words);
         });
     }
@@ -118,7 +118,11 @@ internal sealed partial class OpenPiece
     {
         PieceDna dna = Selection.Dna(State, musicalIdeas: request.Text("ideas") == "musical");
         (DnaSection Section, IReadOnlyList<string> Chips)? playNow = Selection.PlayNow(State, dna);
-        return Answer.Write(json => DnaAnswer.Dna(json, dna, Words, Piece.End, Piece.Meter, playNow));
+        return Answer.Write(json =>
+        {
+            DnaAnswer.Dna(json, dna, Words, Piece.End, Piece.Meter, playNow);
+            SectionNoveltyAnswer.Write(json, State);
+        });
     }
 
     private string ClearVariation()

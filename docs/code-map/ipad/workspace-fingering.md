@@ -22,7 +22,7 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   never where the musician's own show), `ownInPassage` (O-01's line), `differ`, `keep`, `close`, `take`, `pick`/`canPick`,
   `noteKept`/`closeKept`, `noteDigit`/`undoneDigit`.
 - `ScoreFingering.swift`: `ScoreFingering` (the controller's `fingering`, a type of its own that holds the `model` and
-  the score, weakly): `suggest` (the chosen place), `choose(way:)`, `keep`, `undoKept` and `undoDigit` (`PenModel.undo(fingers:)`), `kept` (the screen's notice),
+  the score, weakly): `suggest` (the chosen place), `choose(way:)`, `keep`, `undoKept` and `undoDigit` (`Workspace/FingerChanges`), `kept` (the screen's notice),
   `close`, `take` (the tool shows the marks' fingering layer), `notes` and `stepNote` (VoiceOver's «Нота»), `pick(note:)`, `choose(finger:)`, `sendNow` (after each render and each change: `own`, `suggested`,
   `differ`, `notes`, `picked`), `keeping`, `ownShown` (none in another key). The musician's own fingers stay the
   marks': `ScoreController.ownFingers` and `changeFingers` (`ScoreMarks.swift`, `PenScore`: `fingering.remove`s then
@@ -35,8 +35,8 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   `follow` (holds the score and follows its chosen place: the names read for the new one, no sign framed),
   `showAnchors`, `sendNow` (after each render, the switch and the place: `reading.anchors` on the core's thread, then
   the page's `anchors`), `readSigns` (`understand`), `chooseSign` (the page's `signFrame`), `closeSigns`.
-- Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `FingerChange` and `PenModel.setFingers`
-  (`Ink/InkGeometry.swift`, `InkStep.fingers`: the Pen's Undo and Redo); `MarksModel.fingeringHidden` and
+- Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `Workspace/FingerChanges.swift`, `FingerChanges`: the digits set one after another
+  through `FingerScore` and taken back (`takeBack`), a `FingerChange` each, apart from the pen's steps; `MarksModel.fingeringHidden` and
   `fingeringShown` (the page's layer "fingering": the musician's digits). `Engraver.engrave`, `OpenPiece` and
   `LargerNotesModel` carry no fingers.
 
@@ -49,14 +49,15 @@ their view went with the guitar's interface (ADR 0041 decision 5).
 
 `Scripts/score/head-marks.ts` (pure: `placeHeadMarks`, where each digit or name stands from the score's geometry;
 `nearestHead`, the notehead a touch means), `ipad-page/page-head-marks.ts` (`showHeadMarks` by layer, `showHeadPick`,
-`placeMarks` from `layout` and as notes close), `ipad-page/page-fingering.ts` (`fingering`; `fingerNoteAt`, half a
+`placeOwnDigits` and `placeMarks` with the phrases' signs, from `layout` and as notes close), `head-mark-room.ts` (pure:
+the app's marks clear of each other and of what is round them), `ipad-page/page-fingering.ts` (`fingering`; `fingerNoteAt`, half a
 touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/page-reading.ts` (`anchors`,
 `signFrame`), `page-taps.ts` (`finger` posted, followed), `page-marks.ts` (layer `fingering`), `Web/score.css`
 (`.head-mark.own`, `.suggested`, `.anchor`, `[data-differ]`, `.head-pick`, `.sign-frame`).
 
 ## Rules not to break
 
-- The piano's digits are never engraved: a layer over the notes, placed from geometry already read. Showing, keeping,
+- The piano's digits are never engraved: a layer over the notes, placed from geometry and from what is printed round them. Showing, keeping,
   pinning or removing one engraves nothing.
 - The musician's own digits are never changed by a suggestion and are drawn in their hand; the app's are printed in
   its frame, only at the way's points.
@@ -68,5 +69,5 @@ touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/pa
 
 `FingeringTests` (answer, request, ways, the way's points, keep, pinning, the tool, what the page is sent, no fingers
 in the notation, marks, tap, hand), `FingerToolTests` (the capsule's Undo, «Нота»'s steps); the guitar's: `GuitarViewTests`; `PenModelTests` (Undo/Redo of fingers),
-`MarksModelTests` (the layer); node `head-marks`, `sign-frames`, `page-fingering`; music-core `ReadingAnchorsTests`,
+`MarksModelTests` (the layer); node `head-marks`, `head-mark-room`, `sign-frames`, `page-fingering`; music-core `ReadingAnchorsTests`,
 `ReadingFacadeTests`, `FingeringFacadeTests`, `DrawnSignsTests`.

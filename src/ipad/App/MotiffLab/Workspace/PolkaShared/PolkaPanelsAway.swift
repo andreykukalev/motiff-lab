@@ -8,6 +8,19 @@ import SwiftUI
 @MainActor
 final class PolkaPanelsAway: ObservableObject {
     @Published private(set) var away = false
+    /// What lies over the notes and is closed by a touch of the paper before any panel goes: each closes itself if it is
+    /// open and says whether this touch closed it. The notes' screen names them (PolkaPanelsFollow); a menu and the speed's
+    /// window close by a touch beside them of their own (PolkaPopoverLayer), which the paper is not told of.
+    var onTop: [@MainActor () -> Bool] = []
+
+    /// The empty paper touched (kit rules, «Скрыть панели»): the panels are back, or what lies on top closes first
+    /// («Сначала закрывается верхнее»), the keyboard among it, or they go.
+    func paperTouched() {
+        if away { return bringBack() }
+        if Typing.shared.pressedTyping { return Typing.shared.hide() }
+        for closes in onTop where closes() { return }
+        hide()
+    }
 
     /// Hides the panels, and the keyboard with a panel that was typed in.
     func hide() {
@@ -30,15 +43,21 @@ struct PolkaPanelsReader<Content: View>: View {
     var body: some View { content(panels.away) }
 }
 
-/// The clean paper where a panel was: a touch of it brings the panels back.
-struct PolkaCleanPaper: View {
+/// Clean paper, where a panel was or behind two places side by side: what a finger's touch of it does, the stylus's never
+/// (PdfPaper).
+struct PolkaCleanPaper: UIViewRepresentable {
     let touched: () -> Void
 
-    var body: some View {
-        Color.clear
-            .contentShape(Rectangle())
-            .onTapGesture(perform: touched)
-            .accessibilityHidden(true)
+    func makeCoordinator() -> PdfPaper { PdfPaper() }
+
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView()
+        context.coordinator.attach(to: view)
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {
+        context.coordinator.touched = touched
     }
 }
 
@@ -47,16 +66,6 @@ extension View {
     func polkaAway(_ away: Bool) -> some View {
         opacity(away ? 0 : 1).allowsHitTesting(!away).accessibilityHidden(away)
     }
-
-    /// The same for what a panel's place holds beside something that stays while the panels are away (the strip, whose
-    /// line a notice stands on): it follows the frame's word (`polkaPanelsAway`).
-    func polkaAwayWithPanels() -> some View { modifier(PolkaAwayWithPanels()) }
-}
-
-private struct PolkaAwayWithPanels: ViewModifier {
-    @Environment(\.polkaPanelsAway) private var away
-
-    func body(content: Content) -> some View { content.polkaAway(away) }
 }
 
 private struct PolkaPanelsAwayKey: EnvironmentKey {
@@ -64,8 +73,9 @@ private struct PolkaPanelsAwayKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), the strip,
-    /// whose line may hold a notice (PolkaPieceFoot), and the open panel, whose microphone stops (PolkaAssistantFoot).
+    /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), the strip's
+    /// line, whose notice is the clean paper's then (PolkaPieceLine), and the open panel, whose microphone stops
+    /// (PolkaAssistantFoot).
     var polkaPanelsAway: Bool {
         get { self[PolkaPanelsAwayKey.self] }
         set { self[PolkaPanelsAwayKey.self] = newValue }

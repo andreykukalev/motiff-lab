@@ -40,7 +40,8 @@ enum LabelFiles {
         case rename(String, to: String)
         case delete(String)
 
-        fileprivate var fields: [String: Any] {
+        /// The edit as music-core takes it, of the pieces' files and of the words (`LabelWordsRecord`).
+        var fields: [String: Any] {
             switch self {
             case .rename(let from, let to): return ["rename": ["from": from, "to": to]]
             case .delete(let name): return ["delete": name]
@@ -63,6 +64,8 @@ enum LabelFiles {
         }
 
         var files: [File] = []
+        /// The label's word changed with them (`LabelWordsRecord`); nil when it was not kept.
+        var words: LabelWordsRecord.Step?
     }
 
     /// The piece on the screen: its number in music-core and the file it is saved to.

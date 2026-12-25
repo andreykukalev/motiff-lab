@@ -54,6 +54,8 @@ const ALLOWED = new Map([
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars.caption", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPdf.metronome.clicks", "the metronome's own sound, not a mouse's word: the canvas's words (PD-12)"],
+    ["polkaPdf.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (PD-12)"],
     ["polkaPiece.takes.clickAt", "the metronome's own sound, not a mouse's word: the canvas's words (B-48)"],
     ["polkaPiece.takes.click", "the metronome's own sound, not a mouse's word: the brief's words (4.9.6; canvas B-48)"],
 ]);
@@ -109,9 +111,6 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],
     ["closed.differs.off", "the aria-label of the page's mark under a bar"],
-    ["check.flagLabel", "the aria-label of the page's flag on a bar to check"],
-    ["recognition.unreadBefore", "the aria-label of the page's flag for an unread page"],
-    ["recognition.unreadAfter", "the aria-label of the page's flag for an unread page"],
     ["drafts.techniqueLabel", "the aria-label of the page's number of a technique"],
     ["drafts.seamLabel", "the aria-label of the page's mark of a seam"],
     ["drafts.anchorLabel", "the aria-label of the page's mark of an anchor"],

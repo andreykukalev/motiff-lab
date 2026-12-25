@@ -12,10 +12,9 @@ extension ScoreController {
 
     var versionDiffering: [Int] { sourcesModel.versions.differing.map(\.bar) }
 
-    /// In focus the page under the veil stays where it is: it does not scroll and the Pencil does not write on it.
+    /// In focus the page under the veil stays where it is: it does not scroll (nor does the stylus write on it, ScoreStylus).
     func holdPage(still: Bool) {
         webView.scrollView.isScrollEnabled = !still
-        ink.still = still
     }
 
     /// Lifts the selection into focus from the notes (`FocusModel.enter`).

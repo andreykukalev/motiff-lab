@@ -14,7 +14,7 @@ import { placePhrases } from "./page-phrases.js";
 import { placeNotes } from "./page-marks.js";
 import { tintUnheard } from "./page-versions.js";
 import { forgetRings, placeRings } from "./page-rings.js";
-import { placeMarks } from "./page-head-marks.js";
+import { placeHeadPick } from "./page-head-marks.js";
 import { placeSignFrame } from "./page-reading.js";
 import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
@@ -24,28 +24,28 @@ import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
-import { placeChords } from "./page-chords.js";
+import { openRooms } from "./page-unread.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
+import { forgetGone, keepTop, laidOut, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
+import { coverCut } from "./page-cut-line.js";
 
 /** What each engraved page holds, read when it is shown. */
 let engraved: PageGeometry[] = [];
+/** The same as they stand now, the pages of a PDF not read among their systems (page-unread.ts). */
+let standing: PageGeometry[] = [];
 
 /**
  * Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. The pages take the shape
  * Verovio gave them (score.css `--page-ratio`: A4, or the room's for pages laid out for the screen, `screen`).
  */
-export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
-    // The kit «Полка»'s theme (polka-tokens.css).
-    document.documentElement.toggleAttribute("data-polka-theme", false);
-    if (dark) {
-        document.documentElement.setAttribute("data-polka-theme", "dark");
-    }
+export function show({ pages, timemap, screen }: Parameters<PageCommands["show"]>[0]): LaidOut {
     reported = "";
     forgetRings();
+    forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
     // layout for «Ноты крупнее», the notes corrected; E-score-23), not even for the frame before the view is told again.
     forgetMark();
@@ -56,6 +56,7 @@ export function show({ pages, timemap, dark, screen }: Parameters<PageCommands["
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
     state.svgs = pages;
     engraved = pages.map((svg, index) => readPage(svg, index + 1));
+    standing = engraved;
     markPageShape(document.body, host, engraved, screen === true);
     state.timeline = ScoreTimeline.fromTimemap(timemap);
     keepTuplets();
@@ -70,14 +71,20 @@ export function engravedPages(): readonly PageGeometry[] {
     return engraved;
 }
 
+/** What each page shown holds as its systems stand now. */
+export function standingPages(): readonly PageGeometry[] {
+    return standing;
+}
+
 /**
  * Where every bar sits now, in the document's pixels: after showing the pages and whenever the width changes. Tells Swift
  * so (`laid`), whether or not other pages are in view.
  */
 export function layout(): LaidOut {
+    standing = openRooms(engraved);
     const placements: { left: number; top: number; scale: number }[] = [];
     document.querySelectorAll("#pages > .page > svg").forEach((svg, index) => {
-        const page = engraved[index];
+        const page = standing[index];
         if (page === undefined) {
             return;
         }
@@ -91,21 +98,21 @@ export function layout(): LaidOut {
         });
     });
     const timeline = state.timeline;
-    const geometry = new ScoreGeometry(engraved, placements, (id) => timeline?.measureOnset(id));
+    const geometry = new ScoreGeometry(standing, placements, (id) => timeline?.measureOnset(id));
     state.geometry = geometry;
     state.frames = geometry.barFrames();
     state.byTick = framesByTick(state.frames);
+    laidOut();
     redraw();
-    // And the bar before the place, whose words keep clear of them.
+    // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them.
     placePhrases();
     drawPlaceOffer();
     placeBookmarks();
     placeNotes();
     drawDiffers();
-    placeChords();
     placeTrace();
     placeRings();
-    placeMarks();
+    placeHeadPick();
     placeSignFrame();
     markPicked();
     selection.place();
@@ -114,6 +121,7 @@ export function layout(): LaidOut {
         reportPlace(drawHeads());
     }
     placeCount();
+    coverCut();
     reportPages();
     post({ laid: true });
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
@@ -191,6 +199,7 @@ export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut
 export function listenScroll(): void {
     let scrolling = 0;
     window.addEventListener("scroll", () => {
+        noteTop();
         cancelAnimationFrame(scrolling);
         scrolling = requestAnimationFrame(() => {
             reportPages();
@@ -203,7 +212,8 @@ export function listenScroll(): void {
 
 /**
  * Listens to the window's size: the pages, the card in focus and its marks are laid out again, the view turned to stays in
- * view (a turn of the iPad, Split View), and a card follows its mark.
+ * view with its first system the first (a turn of the iPad, Split View, a panel beside the notes), and a card follows its
+ * mark.
  */
 export function listenResize(): void {
     let resizing = 0;
@@ -211,8 +221,9 @@ export function listenResize(): void {
         cancelAnimationFrame(resizing);
         resizing = requestAnimationFrame(() => {
             releaseFoot();
+            const bringBack = keepTop();
             layout();
-            keepView();
+            bringBack();
             placeOssias();
             layoutCard();
             drawCardHeads();

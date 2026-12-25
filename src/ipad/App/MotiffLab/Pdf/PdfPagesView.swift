@@ -22,39 +22,53 @@ extension PDFView {
     var scroll: UIScrollView? { subviews.compactMap { $0 as? UIScrollView }.first }
 }
 
+/// Where the pages of a view rest (BarPdfView).
+private struct PdfRests {
+    /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
+    /// top).
+    var waiting: (page: PDFPage, fraction: CGFloat)?
+    /// The page last brought under the top strip, how far down it, and the view's size then.
+    var placed: (page: PDFPage, fraction: CGFloat, size: CGSize)?
+    /// The zoom and the place across the pages to come back to with the page (PDF | Notes, #511 section 10); nil for none.
+    var returning: (zoom: Double?, left: Double)?
+}
+
 /// PDFKit's view of the pages, between the strips of «Пюпитр» (v1.7 e-2; before, under the bar that floated over them,
 /// #495 UX-12). PDFKit scrolls a page it goes to up to the top of its view, flush with the top strip: this view brings a
 /// page to rest a gap below it itself, at the place the notes bring theirs to, and keeps the place the player left. In «По
 /// страницам» it shows one view at a time and turns it (PdfPaging.swift, v1.7 e-4).
 final class BarPdfView: PDFView {
-    /// «Вид страницы» as the pages show it (PdfPaging.swift): the size while they turn one view at a time, nil while they
-    /// scroll as one document. Written only by `apply`.
+    /// How the pages show (PdfPaging.swift): the size while they turn one view at a time, nil while they scroll as one
+    /// document; and how much larger than whole. Written only by `apply`.
     var paging: PageViewSettings.Size?
+    var enlarged: CGFloat = 1
+    /// The white at the side of every page that goes past the room's edges beside a panel (`PdfWhites`), a share of the page's
+    /// width. Written only by `apply`.
+    var white: CGFloat = 0
     /// The first page of the view shown while the pages turn, from 1. Written only by `showView`.
     var first = 1
+    /// The two pages one takes the place of, and whether the musician turned a page. Written only by `apply` and the turns.
+    var pair = PdfPair()
     /// «Половина страницы заранее» (PdfPaging.swift, v1.7 e-5): whether the player keeps it, and the next page's top half
     /// shown over the page now. Written only by `apply`, and by `showAhead` and `hideAhead`.
     var aheadOn = false
-    var ahead: UIView?
-    /// The pages' bands of ink by page (from 0), for the document they were read from: each read once (`bands(ofPage:)`).
-    var inkBands: (document: PDFDocument?, bands: [Int: [PdfTurn.Span]]) = (nil, [:])
-    /// The hair line between two pages side by side (`divide`).
-    let divider = UIView()
+    var ahead: PdfAheadView?
+    /// What shows of the next pages, made ready while the one in view is at rest (`makeAhead`).
+    let halves = PdfHalves()
+    /// What stands between two pages side by side (`divide`).
+    let divider = PdfDivider()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
     /// the pages take the keys for it, scrolling too.
     let paper = PdfPaper()
     var leaves = false { didSet { if leaves, !oldValue { focusPages() } } }
     /// The pages brought to a place have come to rest there (`place`): a turn is done but for PDFKit's own drawing.
     var rested: () -> Void = {}
+    /// What Space does (the notes' sound of a piece that has them too); nil where nothing plays.
+    var plays: (() -> Void)?
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
-    /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
-    /// top).
-    private var waiting: (page: PDFPage, fraction: CGFloat)?
-    /// The page last brought under the top strip, how far down it, and the view's size then.
-    private var placed: (page: PDFPage, fraction: CGFloat, size: CGSize)?
-    /// The zoom and the place across the pages to come back to with the page (PDF | Notes, #511 section 10); nil for none.
-    private var returning: (zoom: Double?, left: Double)?
+    /// Where the pages rest and are to rest.
+    private var rests = PdfRests()
 
     /// Where a page's top rests, from the top of the view.
     private var pageTop: CGFloat { PageRest.gap }
@@ -72,7 +86,7 @@ final class BarPdfView: PDFView {
     /// Brings `page` to rest under the top strip `fraction` down it (0 its top, 1 its end), once the pages are laid out.
     func rest(on page: PDFPage, at fraction: CGFloat) {
         holdUntilPlaced()
-        waiting = (page, fraction)
+        rests.waiting = (page, fraction)
         setNeedsLayout()
     }
 
@@ -96,13 +110,13 @@ final class BarPdfView: PDFView {
             return
         }
         holdUntilPlaced()
-        returning = (state.zoom, state.left)
-        waiting = (page, CGFloat(state.place.fraction))
+        rests.returning = (state.zoom ?? (enlarged == 1 ? nil : 1), state.left)
+        rests.waiting = (page, CGFloat(state.place.fraction))
         setNeedsLayout()
     }
 
     /// Where the pages are now: the page under the top strip and how far down it, how far across, and the zoom as a share of the
-    /// zoom that fits them (nil while they fit, and while the pages turn, each view at the chosen size); nil before they are
+    /// zoom chosen for them (nil while they are at it, and while the pages turn, each view at the chosen size); nil before they are
     /// laid out. While the pages turn only the view's first page is laid out, so the place is on it.
     func viewState() -> PdfViewState? {
         guard let scroll, let document, scroll.contentSize.height > 0 else { return nil }
@@ -113,8 +127,9 @@ final class BarPdfView: PDFView {
             return AnchorSpan(key: Double(index + 1), top: Double(box.minY), bottom: Double(box.maxY))
         }
         guard let place = ViewAnchor.at(Double(scroll.contentOffset.y + pageTop), in: spans) else { return nil }
-        let fit = scaleFactorForSizeToFit
-        let zoom: Double? = autoScales || fit <= 0 || paging != nil ? nil : Double(scaleFactor / fit)
+        let fit = scaleFactorForSizeToFit * enlarged
+        let kept = autoScales || fit <= 0 || paging != nil || abs(scaleFactor - fit) < fit / 100
+        let zoom: Double? = kept ? nil : Double(scaleFactor / fit)
         return PdfViewState(place: place, left: Double(scroll.contentOffset.x / max(scroll.contentSize.width, 1)), zoom: zoom)
     }
 
@@ -123,26 +138,29 @@ final class BarPdfView: PDFView {
         guard let scroll, bounds.height > 0, scroll.contentSize.height > 0 else { return }
         // A new size (PDFKit fitting the pages as the screen settles, a turn of the iPad) keeps the page brought under the
         // top strip there while it is still the page in view; while the pages turn it always is.
-        if waiting == nil, let placed, placed.size != bounds.size, paging != nil || currentPage == placed.page {
-            waiting = (placed.page, placed.fraction)
+        if rests.waiting == nil, let placed = rests.placed, placed.size != bounds.size, paging != nil || currentPage == placed.page {
+            rests.waiting = (placed.page, placed.fraction)
+        } else if rests.waiting == nil, enlarged != 1, let placed = rests.placed, placed.size != bounds.size, let currentPage {
+            // Enlarged, the pages scrolled on are fitted here too: PDFKit fits only what is not.
+            rests.waiting = (currentPage, 0)
         }
         // A new size shows the page whole (E-score-23): the next page's top half was laid for the old one.
-        if let placed, placed.size != bounds.size { hideAhead() }
-        guard let next = waiting else { return }
-        waiting = nil
+        if let placed = rests.placed, placed.size != bounds.size { hideAhead() }
+        guard let next = rests.waiting else { return }
+        rests.waiting = nil
         // While the pages turn, the view is fitted here, once it has the room's size (opening, PDF | Notes, a turn of the
         // iPad): fitted before, it was fitted to no size at all.
-        if paging != nil { fit() }
+        if paging != nil || rests.returning == nil { fit() }
         let (page, fraction) = (next.page, next.fraction)
         // The zoom the player left first, so the page is placed at that zoom on the next pass.
-        if let zoom = returning?.zoom {
-            returning?.zoom = nil
-            let fit = scaleFactorForSizeToFit
+        if let zoom = rests.returning?.zoom {
+            rests.returning?.zoom = nil
+            let fit = scaleFactorForSizeToFit * enlarged
             if fit > 0 {
                 autoScales = false
                 scaleFactor = min(max(fit * CGFloat(zoom), minScaleFactor), maxScaleFactor)
             }
-            waiting = (page, fraction)
+            rests.waiting = (page, fraction)
             setNeedsLayout()
             return
         }
@@ -167,7 +185,7 @@ final class BarPdfView: PDFView {
     /// The first place is reached a pass after PDFKit lays the pages out, at their first page: until then they stay out of
     /// sight (#533 6), so PDF | Notes never shows page 1 before the page it opens at.
     private func holdUntilPlaced() {
-        if placed == nil { alpha = 0 }
+        if rests.placed == nil { alpha = 0 }
     }
 
     private func place(_ page: PDFPage, fraction: CGFloat) {
@@ -177,18 +195,22 @@ final class BarPdfView: PDFView {
             return
         }
         // At the zoom just fitted (`layoutSubviews`).
-        if paging != nil { layoutIfNeeded() }
+        if paging != nil || enlarged != 1 { layoutIfNeeded() }
+        holdMiddle()
         let y = restOffset(page, at: fraction, in: scroll)
-        // A view of the pages turned starts at its left, wherever a pinch had taken it.
-        var x = paging != nil ? -scroll.adjustedContentInset.left : scroll.contentOffset.x
-        if let left = returning?.left {
-            returning = nil
+        // A view of the pages turned stands at its left, wherever a pinch had taken it; pages enlarged past the room, at their
+        // middle, their margins out of it on both sides.
+        var x = paging != nil || enlarged != 1
+            ? max(-scroll.adjustedContentInset.left, (scroll.contentSize.width - scroll.bounds.width) / 2) : scroll.contentOffset.x
+        if let left = rests.returning?.left {
+            rests.returning = nil
             x = min(max(CGFloat(left) * scroll.contentSize.width, 0), max(0, scroll.contentSize.width - scroll.bounds.width))
         }
         scroll.setContentOffset(CGPoint(x: x, y: y), animated: false)
-        placed = (page, fraction, bounds.size)
+        rests.placed = (page, fraction, bounds.size)
         takeLinksOff()
         divide()
+        makeAhead()
         rested()
     }
 
@@ -197,7 +219,8 @@ final class BarPdfView: PDFView {
     override var canBecomeFirstResponder: Bool { true }
 
     override var keyCommands: [UIKeyCommand]? {
-        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        if plays != nil { turns += pageKeys.playCommand(#selector(playKey(_:))) }
         return leaves ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
@@ -207,6 +230,10 @@ final class BarPdfView: PDFView {
 
     @objc private func leaveKey(_ command: UIKeyCommand) {
         paper.touched()
+    }
+
+    @objc private func playKey(_ command: UIKeyCommand) {
+        plays?()
     }
 
     override func didMoveToWindow() {
@@ -228,7 +255,7 @@ final class BookmarkTab: PDFAnnotation {
         let bounds = CGRect(x: box.maxX - width, y: box.maxY - box.height * 0.06 - height, width: width, height: height)
         super.init(bounds: bounds, forType: .square, withProperties: nil)
         // The page is paper in both appearances, so the tab takes the daylight red of the kit's pen.
-        fill = PolkaPen.red.light.uiColor.cgColor
+        fill = PolkaPen.red.uiColor.cgColor
         radius = min(width / 2, PolkaRadius.xs)
         shouldDisplay = true
         shouldPrint = false
@@ -249,17 +276,22 @@ final class BookmarkTab: PDFAnnotation {
 }
 
 /// The pages on white paper, each at its own proportions and as large as the room lets them be (canvas PS-09, PS-16), as
-/// `shown` says (PdfPaging.swift): one view at a time while they turn, else one continuously scrolling document, one
-/// column in portrait, two to a row in landscape; PDFKit draws pages as they come near and lets go of them when far. A
-/// touch of a page is `touched`'s, as Escape is while the panels round the pages are `away`.
+/// `shown` says (PdfPaging.swift): one view at a time while they turn, else one continuously scrolling document, one page
+/// or two to a row; PDFKit draws pages as they come near and lets go of them when far. A
+/// touch of a page is `touched`'s, as Escape is while the panels round the pages are `away`, and Space is `plays`'s.
 struct PdfPages: UIViewRepresentable {
     let document: PDFDocument
-    /// «Вид страницы» for the screen's shape (PageViewModel), and the shape.
+    /// How the pages show in the room (PdfViewSettings), and how much larger than whole.
     let shown: PageViewSettings.Shown
-    let landscape: Bool
+    let enlarged: CGFloat
+    /// A panel is open beside the pages (`PdfPair`).
+    let beside: Bool
+    /// The white at the side of every page (`PdfWhites`), 0 where it is to stay in the room.
+    var white: CGFloat = 0
     let controller: PdfController
     let away: Bool
     let touched: () -> Void
+    var plays: (() -> Void)?
 
     /// The paper round a page (PS-09, PS-14): the least, so that two side by side are as high as the whole screen.
     static let margins = UIEdgeInsets(top: PolkaSpace.xs, left: PolkaSpace.xs, bottom: PolkaSpace.xs, right: PolkaSpace.xs)
@@ -269,7 +301,7 @@ struct PdfPages: UIViewRepresentable {
     func makeUIView(context: Context) -> BarPdfView {
         let view = BarPdfView()
         view.displayDirection = .vertical
-        view.apply(shown, landscape: landscape)
+        view.apply(shown, beside: beside, enlarged: enlarged, white: white)
         view.displaysPageBreaks = true
         view.pageShadowsEnabled = false
         view.pageBreakMargins = Self.margins
@@ -279,7 +311,6 @@ struct PdfPages: UIViewRepresentable {
         controller.view = view
         controller.attachTurns(to: view)
         view.paper.attach(to: view)
-        view.paper.touched = touched
         context.coordinator.watch(view)
         // Out of SwiftUI's update (#675): attaching the pen puts away the colour bar's tool, a published value; nothing if
         // the screen has gone by then.
@@ -295,9 +326,10 @@ struct PdfPages: UIViewRepresentable {
     func updateUIView(_ view: BarPdfView, context: Context) {
         view.leaves = away
         view.paper.touched = touched
+        view.plays = plays
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
-        view.apply(shown, landscape: landscape)
+        view.apply(shown, beside: beside, enlarged: enlarged, white: white)
     }
 
     @MainActor
@@ -313,6 +345,11 @@ struct PdfPages: UIViewRepresentable {
             self.view = view
             NotificationCenter.default.addObserver(self, selector: #selector(pageChanged), name: .PDFViewPageChanged, object: view)
             NotificationCenter.default.addObserver(self, selector: #selector(pageChanged), name: .PDFViewVisiblePagesChanged, object: view)
+            NotificationCenter.default.addObserver(self, selector: #selector(scaleChanged), name: .PDFViewScaleChanged, object: view)
+        }
+
+        @objc private func scaleChanged() {
+            (view as? BarPdfView)?.holdMiddle()
         }
 
         /// PDFKit says so while SwiftUI updates the view too (a document shown again, the iPad turned: `updateUIView`), so
@@ -328,10 +365,9 @@ struct PdfPages: UIViewRepresentable {
                 controller.shown(first: shown.first, last: shown.last)
                 return
             }
-            let visible = view.visiblePages.map { document.index(for: $0) + 1 }.sorted()
-            let first = view.currentPage.map { document.index(for: $0) + 1 } ?? visible.first ?? 0
-            let last = view.displayMode == .twoUpContinuous ? (visible.filter { $0 >= first }.prefix(2).last ?? first) : first
-            controller.shown(first: first, last: last)
+            guard let page = view.currentPage ?? view.visiblePages.first else { return }
+            let row = PdfTurn.row(of: document.index(for: page) + 1, across: view.displayMode == .twoUpContinuous ? 2 : 1, count: document.pageCount)
+            controller.shown(first: row.lowerBound, last: row.upperBound)
         }
     }
 }

@@ -116,16 +116,15 @@ struct PolkaSignsPanel: View {
     @ObservedObject var reading: ReadingHelpModel
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    let resize: (PolkaPanelHeight) -> Void
+    /// From a window back to the notes, where what was touched shows.
+    @Environment(\.polkaPanelLeave) private var leave
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void,
-         resize: @escaping (PolkaPanelHeight) -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         reading = session.score.reading.model
         self.layout = layout
         self.close = close
-        self.resize = resize
     }
 
     private var text: UIText { session.text }
@@ -134,14 +133,17 @@ struct PolkaSignsPanel: View {
         let place = selection.selection
         let title = PolkaSignWords.title(place.map { session.address(of: $0) }, text)
         PolkaPiecePanelHost(layout: layout, title: title.shown, titleSpoken: title.spoken, icon: .read,
-                            place: place.map { session.panelPlace($0) }, text: text, close: close, resize: resize) {
+                            place: place.map { session.panelPlace($0) }, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 if place == nil {
                     PolkaNoPlaceLine(session: session)
                 } else if let signs = reading.signs {
                     if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]) }
                     ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
-                        row(sign, chosen: reading.chosenSign == index) { session.score.reading.chooseSign(index) }
+                        row(sign, chosen: reading.chosenSign == index) {
+                            session.score.reading.chooseSign(index)
+                            if reading.chosenSign != nil { leave?.perform() }
+                        }
                     }
                 }
             }

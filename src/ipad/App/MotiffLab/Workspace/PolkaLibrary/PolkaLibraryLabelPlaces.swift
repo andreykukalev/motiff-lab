@@ -20,7 +20,6 @@ struct PolkaLibraryLabelPlaces: View {
     @State private var places: [LabelPlaceRef] = []
     /// The places ticked for «Два места рядом»; nil while none are being ticked.
     @State private var ticked: [LabelPlaceRef]?
-    @Environment(\.colorScheme) private var colorScheme
 
     init(label: LabelsAnswer.Label, order: Binding<LabelOrder>, catalogue: LabelCatalogue, text: UIText,
          open: @escaping (PolkaLabelArrival) -> Void) {
@@ -78,7 +77,7 @@ struct PolkaLibraryLabelPlaces: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(alignment: .topLeading) {
-            PolkaPicturesPageView(page: pictures, dark: colorScheme == .dark)
+            PolkaPicturesPageView(page: pictures)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
         .task(id: Asked(label: label.name, order: order, listed: catalogue.listed)) {
@@ -102,33 +101,39 @@ struct PolkaLibraryLabelPlaces: View {
             }
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isHeader)
-            PolkaFlow(spacing: PolkaSpace.md, lineSpacing: PolkaSpace.sm) {
-                PolkaSegments(name: text["polkaLibrary.labels.order"],
-                              options: [PolkaOption(value: LabelOrder.pieces, title: text["polkaLibrary.labels.order.pieces"]),
-                                        PolkaOption(value: LabelOrder.date, title: text["polkaLibrary.labels.order.date"])],
-                              selection: $order)
-                    .fixedSize()
-                if let ticked {
-                    Button(text["polkaLibrary.labels.pair.show"]) { showPair(ticked) }
-                        .buttonStyle(.polka(.main))
-                        .polkaUnavailable(ticked.count == 2 ? nil : text["polkaLibrary.labels.pair.tickTwo"])
-                        .accessibilityIdentifier("ml-labels-pair-show")
-                    Button(text["polkaLibrary.cancel"]) { self.ticked = nil }.buttonStyle(.polka(.normal))
-                } else {
-                    Button(text["polkaLibrary.labels.walk"]) { walk(from: places.first) }
-                        .buttonStyle(.polka(.normal))
-                        .disabled(places.isEmpty)
-                        .accessibilityIdentifier("ml-labels-walk")
-                    // Not offered for a label on one place: an action that gives nothing is not shown (kit «Недоступное», E-rule19-5).
-                    if places.count > 1 {
-                        Button(text["polkaLibrary.labels.pair"]) { ticked = [] }
-                            .buttonStyle(.polka(.normal))
-                            .accessibilityIdentifier("ml-labels-pair")
-                    }
-                }
-            }
+            // A label no place carries has nothing to order, walk or show (kit «Недоступное», E-rule19-5).
+            if label.places > 0 { ways }
             if ticked != nil {
                 Text(text["polkaLibrary.labels.pair.tickTwo"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            }
+        }
+    }
+
+    /// The order of the places and what is done with them.
+    private var ways: some View {
+        PolkaFlow(spacing: PolkaSpace.md, lineSpacing: PolkaSpace.sm) {
+            PolkaSegments(name: text["polkaLibrary.labels.order"],
+                          options: [PolkaOption(value: LabelOrder.pieces, title: text["polkaLibrary.labels.order.pieces"]),
+                                    PolkaOption(value: LabelOrder.date, title: text["polkaLibrary.labels.order.date"])],
+                          selection: $order)
+                .fixedSize()
+            if let ticked {
+                Button(text["polkaLibrary.labels.pair.show"]) { showPair(ticked) }
+                    .buttonStyle(.polka(.main))
+                    .polkaUnavailable(ticked.count == 2 ? nil : text["polkaLibrary.labels.pair.tickTwo"])
+                    .accessibilityIdentifier("ml-labels-pair-show")
+                Button(text["polkaLibrary.cancel"]) { self.ticked = nil }.buttonStyle(.polka(.normal))
+            } else {
+                Button(text["polkaLibrary.labels.walk"]) { walk(from: places.first) }
+                    .buttonStyle(.polka(.normal))
+                    .disabled(places.isEmpty)
+                    .accessibilityIdentifier("ml-labels-walk")
+                // Not offered for a label on one place: an action that gives nothing is not shown (kit «Недоступное», E-rule19-5).
+                if places.count > 1 {
+                    Button(text["polkaLibrary.labels.pair"]) { ticked = [] }
+                        .buttonStyle(.polka(.normal))
+                        .accessibilityIdentifier("ml-labels-pair")
+                }
             }
         }
     }
@@ -200,7 +205,7 @@ struct PolkaLibraryLabelPlaces: View {
                 if let open = read?.open, let span = known?.bars {
                     // As written: the key shown is a choice of the piece's own screen, which the list has not got.
                     PolkaExcerptStart(images: pictures.images, key: PolkaExcerptImages.Key(
-                        piece: open, notes: 0, bars: PolkaExcerptImages.Key.start(of: span), semitones: 0, dark: colorScheme == .dark))
+                        piece: open, notes: 0, bars: PolkaExcerptImages.Key.start(of: span), semitones: 0))
                 }
                 if on == nil { PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted) }
             }

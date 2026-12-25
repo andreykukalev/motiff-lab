@@ -4,10 +4,8 @@
    the marks of stage 1 show: the chosen place, the bar before it while it sounds and the sound's cursor (kit rules,
    «Курсор звука, место и что звучит», 17.12, C-01…C-08); every other mark the score modules
    draw is hidden until its stage gives it the kit's look. The pen and the marker are a later stage's: their colours are
-   `--polka-color-pen-*` and `--polka-color-marker-*`, which polka-tokens.css sets to the dark page's own under
-   data-polka-theme="dark" (kit rules, «Перья и маркер на тёмной странице»: graphite becomes dark.pencil; the dark
-   marker's values are ready, the light colour at 0.40 over dark.paper, so they are laid without further opacity), to be
-   checked on the real dark page when that stage draws them. */
+   `--polka-color-pen-*` and `--polka-color-marker-*`. The page is white in the dark theme too, and all that lies on it
+   takes the light values (kit rules, «Белая страница и тёплая бумага», 24.12), so it knows of no theme. */
 :root {
   --page-gap: var(--polka-space-lg);
   --pad-top: var(--polka-space-lg);
@@ -22,7 +20,7 @@ body {
   box-sizing: border-box;
   min-height: 100vh;
   padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
-  background: var(--polka-color-paper);
+  background: var(--polka-color-page);
   position: relative;
   -webkit-user-select: none;
   user-select: none;
@@ -72,18 +70,26 @@ body[data-screen]:not([data-turning="pages"]) #pages {
   grid-template-columns: auto;
   --page-w: min(calc(100vw - var(--polka-space-lg) * 2), calc((100vh - var(--pad-top) - var(--pad-bottom)) * var(--page-ratio)));
 }
-.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-paper); color: var(--polka-color-ink); }
+@media (orientation: portrait) {
+  body[data-screen]:not([data-turning="pages"]) #pages { --page-w: calc(100vw - var(--polka-space-lg) * 2); }
+}
+.page { position: relative; width: var(--page-w); aspect-ratio: var(--page-ratio); background: var(--polka-color-page); color: var(--polka-color-ink); }
 .page svg { display: block; width: 100%; height: auto; }
-/* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются цветом ink»): Verovio's picture names
-   black as its own colour (`color="black"` on `svg.definition-scale`) and leaves the fill to the default, black too,
-   which the dark page hid. */
+/* The engraved signs in `ink` (kit rules, «Тёмная тема»: «нотные знаки рисуются светлым значением ink»): Verovio's
+   picture names black as its own colour (`color="black"` on `svg.definition-scale`) and leaves the fill to the default,
+   black too. */
 .page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
 #ink, #ahead .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+/* A mark under the eraser, until it lifts (canvas ST-16). */
+#ink .fading { opacity: var(--polka-measure-stylus-eraser-fades); }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */
-#ahead { position: absolute; z-index: 3; overflow: hidden; box-sizing: border-box; background: var(--polka-color-paper); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
+#ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-page); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
+
+/* The clean paper over a system cut at the view's foot while the panels are away (page-cut-line.ts), over every mark. */
+.cut-line { position: absolute; z-index: 4; background: var(--polka-color-page); }
 
 /* The chosen place (17.12; «Лист на пюпитре», 21.12): the band over its bars on each system, the kit's corner bracket
    at the foot of each of its two ends, and, only while the place's panel is open, a ring under each end's foot (an edge
@@ -91,10 +97,10 @@ body[data-screen]:not([data-turning="pages"]) #pages {
    and in a touch target centred on its ring (`edgeRings`, `handleAt`, E-pagecursor-3). The brackets are drawn by a mask
    over one bordered box. */
 .sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
-/* On the light page the band and the lead bar's stripes multiply with what is under them: on the white paper they are the
-   kit's `band` as before, and a note head under them stays `ink`, untinted (kit rules: a mark over the notes never tints
-   them; S10 of the 1.22 screen check). The dark page keeps them as they are, which the dark paper would swallow. */
-:root:not([data-polka-theme="dark"]) :is(.sel-band, .lead-bar) { mix-blend-mode: multiply; }
+/* The band and the lead bar's stripes multiply with what is under them: on the white page they are the kit's `band` as
+   before, and a note head under them stays `ink`, untinted (kit rules: a mark over the notes never tints them; S10 of the
+   1.22 screen check). */
+:is(.sel-band, .lead-bar) { mix-blend-mode: multiply; }
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
 .sel-edge::before {
   --bracket: var(--polka-measure-place-bracket);
@@ -268,24 +274,14 @@ button.phrase-boundary::before { content: ""; position: absolute; left: 50%; top
 button.phrase-boundary::after { content: ""; position: absolute; left: 50%; bottom: 0; box-sizing: border-box; width: var(--polka-measure-phrase-boundary-ring); height: var(--polka-measure-phrase-boundary-ring); border: var(--polka-measure-phrase-boundary-ring-border) solid var(--polka-color-pencil); border-radius: 50%; background: var(--polka-color-paper); transform: translateX(-50%); }
 body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split) { display: none; }
 /* The marks at noteheads (stage 3; kit rules, «Отметки в нотах» and «Работа музыканта как опора», canvas B-22, B-92, B-93,
-   O-01; page-head-marks.ts, placed by head-marks.ts). What the app suggests (a finger, a reference note's name) is printed,
-   in the app's colour and frame, broken where the suggestion's ways give different fingers, clear of its bar's staff and
-   notes, over the staff or `data-at="below"` it, the marks of the notes struck together a row apart (`--row`). The
-   musician's own finger is their hand, `hand-digit` with no frame: `data-at="beside"` its notehead, from its left edge
-   with the column's middle at the notes' middle, else over or under the note, a line of its own apart. They take no touch:
-   a tap is the notehead's (page-fingering.ts). */
-.head-mark {
-  --row-pitch: calc(var(--polka-space-2xl) + var(--polka-space-2xs));
-  position: absolute;
-  z-index: 2;
-  transform: translate(-50%, calc(-100% - var(--row, 0) * var(--row-pitch)));
-  white-space: nowrap;
-  pointer-events: none;
-}
-.head-mark[data-at="below"] { transform: translate(-50%, calc(var(--row, 0) * var(--row-pitch))); }
-.head-mark[data-at="beside"] { transform: translate(0, calc(-50% + var(--row, 0) * var(--row-pitch))); }
-.head-mark.own { --row-pitch: 1lh; color: var(--polka-color-pencil); font: var(--polka-type-hand-digit); }
+   O-01; page-head-marks.ts, placed by head-marks.ts and head-mark-room.ts). What the app suggests (a finger, a reference
+   note's name) is printed, in the app's colour and frame, broken where the suggestion's ways give different fingers, over
+   the sound's cursor, which rests at the place's first note. The musician's own finger is their hand, `hand-digit` with
+   no frame. They take no touch: a tap is the notehead's (page-fingering.ts). */
+.head-mark { position: absolute; z-index: 2; white-space: nowrap; pointer-events: none; }
+.head-mark.own { color: var(--polka-color-pencil); font: var(--polka-type-hand-digit); }
 .head-mark:is(.suggested, .anchor) {
+  z-index: 3;
   padding: var(--polka-space-2xs) var(--polka-space-xs);
   border: var(--polka-size-line-width) solid var(--polka-color-app);
   border-radius: var(--polka-radius-xs);
@@ -311,11 +307,10 @@ body.hide-fingering .head-mark.own { display: none; }
 /* «Аккорды по кругу» (brief 4.4.15, canvas B-49; page-chords.ts): the name of each chord of the round over the bar where
    it is struck, the app's layer in the app's colour, never engraved. A chord the app reads is a guess: a dashed `app`
    outline (kit «Аккорд приложения, предположенный»); the one sounding now is filled; a bar whose chord has no name says
-   so in the grey plate of «Данных нет». Its foot stands a small space above the bar's staves and ink. */
+   so in the grey plate of «Данных нет». Its foot stands a small space above the bar's staves and ink, or where it is clear of the signs there. */
 .round-chord {
   position: absolute;
   z-index: 1;
-  transform: translateY(calc(-100% - var(--polka-space-xs)));
   padding: var(--polka-space-xs) var(--polka-space-sm);
   border: var(--polka-measure-control-border-width) dashed var(--polka-color-app);
   border-radius: var(--polka-radius-xs);
@@ -328,6 +323,22 @@ body.hide-fingering .head-mark.own { display: none; }
 .round-chord[data-now] { border-style: solid; background: var(--polka-color-app); color: var(--polka-color-paper); }
 .round-chord[data-kind="unnamed"] { border: var(--polka-measure-control-border-width) solid var(--polka-color-hair); background: var(--polka-color-surface-2); color: var(--polka-color-text-muted); }
 
+/* Notes from a PDF (kit «PDF: все состояния», «Ноты из PDF»; canvas PD-18). A bar read with doubts (page-doubts.ts): a
+   dashed frame, its number on a plate, a touch target round it. Pages not read (page-unread.ts): in their place among the
+   systems, the PDF's picture beside the words, over them where there is no room beside; what is left of a line's room is the picture's. */
+.check-frame { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-pdf-doubt-line) dashed var(--polka-color-warn); border-radius: var(--polka-radius-sm); pointer-events: none; }
+.check-flag { position: absolute; z-index: 2; box-sizing: border-box; height: var(--polka-measure-pdf-doubt-number); margin: 0; padding: 0 var(--polka-space-sm); border: var(--polka-measure-control-border-width) solid var(--polka-color-warn); border-radius: var(--polka-radius-xs); background: var(--polka-color-page); color: var(--polka-color-warn); font: var(--polka-type-label-sm); line-height: calc(var(--polka-measure-pdf-doubt-number) - var(--polka-measure-control-border-width) * 2); white-space: nowrap; -webkit-tap-highlight-color: transparent; }
+button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 0; min-width: 100%; width: var(--h-touch); height: var(--h-touch); transform: translateX(-50%); }
+.unread { position: absolute; z-index: 1; box-sizing: border-box; display: flex; flex-wrap: wrap; overflow: hidden; border: var(--polka-measure-pdf-doubt-line) dashed var(--polka-color-warn); border-radius: var(--polka-radius-lg); background: var(--polka-color-page); color: var(--polka-color-ink); }
+.unread-lines { flex: 999 1 var(--polka-measure-pdf-unread-lines); display: flex; flex-wrap: wrap; column-gap: var(--polka-space-lg); height: var(--polka-measure-pdf-unread-lines); margin: var(--polka-space-lg); overflow: hidden; opacity: var(--polka-measure-pdf-unread-dim); }
+.unread-line { position: relative; flex: 1 1 var(--polka-measure-pdf-unread-line-least); height: 100%; overflow: hidden; }
+.unread-line img { position: absolute; left: 0; top: 0; width: 100%; transform: translateY(calc(-100% * var(--polka-measure-pdf-unread-top))); }
+.unread-line img[data-line="1"] { transform: translateY(calc(-100% * var(--polka-measure-pdf-unread-top) - var(--polka-measure-pdf-unread-lines))); }
+.unread-words { flex: 1 0 var(--polka-measure-pdf-unread-words); max-width: 100%; box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: var(--polka-space-sm); padding: var(--polka-space-lg) var(--polka-space-xl); background: var(--polka-color-surface-2); font: var(--polka-type-body); }
+.unread-words strong { font: var(--polka-type-answer-lead); }
+.unread-words p { margin: 0; }
+.unread-words button { min-height: var(--polka-measure-pdf-unread-button); margin: 0; padding: 0 var(--polka-space-lg); border: var(--polka-measure-control-border-width) solid var(--polka-color-control-border); border-radius: var(--polka-radius-md); background: var(--polka-color-page); color: var(--polka-color-ink); font: var(--polka-type-label); -webkit-tap-highlight-color: transparent; }
+
 /* The trace of the musician's work (brief 4.3.16, canvas B-106; page-trace.ts): a dotted line under each system of a
    stretch where work went on, only while the musician asks to see it. The kit names no token for it yet: the dashed
    edge's width and `text-muted`, the nearest by name. */
@@ -339,8 +350,11 @@ body.hide-fingering .head-mark.own { display: none; }
   pointer-events: none;
 }
 
+/* The places the app shows in the notes: the beginning's returns, the bars an answer names (canvas B-07b; page-rings.ts). */
+.ring { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-shown-place-line) dashed var(--polka-color-app); border-radius: var(--polka-radius-xs); pointer-events: none; }
+
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .ring, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.check-flag, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
 /* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
    own): kept in the file and laid out, not shown until their stage colours them by the kit. */
 :is(#ink, #ahead .ink) { visibility: hidden; }
@@ -364,11 +378,11 @@ body.hide-fingering .head-mark.own { display: none; }
 #focus {
   position: fixed;
   inset: 0;
-  z-index: 4;
+  z-index: 5;
   box-sizing: border-box;
   padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
   padding-bottom: inherit;
-  background: var(--polka-color-paper);
+  background: var(--polka-color-page);
   overflow: hidden;
 }
 #focus[hidden], #focus .veil { display: none; }
@@ -381,5 +395,7 @@ body.hide-fingering .head-mark.own { display: none; }
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
-body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace) { display: none; }
+body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace, .ring) { display: none; }
+/* The button's room stays, as its page is not laid out again. */
+body[data-concert] .unread-words button { visibility: hidden; }
 body[data-concert] .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

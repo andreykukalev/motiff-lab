@@ -3,7 +3,8 @@ import SwiftUI
 /// The notes' top bar (kit rules, «Лист на пюпитре»; canvas PS-01, P-01; Andrei's answer 7 of 21.12): the way back to
 /// the library, the piece's title, the pencil and «Ещё» (B-102), nothing else. The title is the one of the piece's line
 /// in the library (`details`), so what «Сведения о пьесе» writes while the piece is open shows at once. The notes are
-/// the piece's main source, so no source is named here: a piece's recordings are chosen in «Ещё» (PolkaPieceMore), and
+/// the piece's main source, so none is named here but in a piece with a PDF too, whose «PDF | Ноты» stands before the pencil
+/// (PolkaSourceSwitch, PS-12): a piece's recordings are chosen in «Ещё» (PolkaPieceMore), and
 /// the source's button stands only on a recording's screen (PolkaRecordingHeader). The pencil is always there; a touch
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
 /// (PolkaPencilCapsule) with the phrases' boundary tool, the fingers' tool (B-93), «Отменить» and «Готово»; nothing
@@ -71,6 +72,8 @@ struct PolkaPieceHeader: View {
                 .accessibilityIdentifier("ml-hidden-again")
                 .help(text["polkaPiece.hidden.again"])
             }
+            // Not beside the pencil's capsule, which needs the room.
+            if !lens { PolkaSourceSwitch(materials: materials) }
             Button { pencil(lens ? nil : .boundary) } label: {
                 PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }

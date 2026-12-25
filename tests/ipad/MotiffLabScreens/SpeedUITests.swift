@@ -138,7 +138,7 @@ final class SpeedUITests: XCTestCase {
                 _ = Speed.wait(since: Speed.now()) { strip.value as? String == first }
                 walk.pause(0.5)
             })
-            Speed.gap("page-turn.swipe", .pageTurn, "a swipe, a tap at the edge and a pedal turn the page in the page itself: no mark from their start")
+            Speed.gap("page-turn.swipe", .pageTurn, "a swipe and a pedal turn the page in the page itself: no mark from their start")
         }
     }
 
@@ -349,15 +349,6 @@ final class SpeedUITests: XCTestCase {
             }, back: {
                 try? walk.chooseRecording()
             })
-        }
-    }
-
-    /// A sound's file that came from another app until «Добавить запись» asks where it goes (`intake-choice`: the file
-    /// looked at, the dialog drawn). The file comes as the app is launched (`-ml-screens-incoming`), so each
-    /// repetition launches the app again; the launch itself is outside the mark.
-    func testIncomingSoundToItsChoice() throws {
-        try incoming("sound", SpeedMark(action: "intake.choice", signpost: "intake-choice", budget: .panel)) { walk in
-            walk.element(id: "ml-intake-add").exists
         }
     }
 

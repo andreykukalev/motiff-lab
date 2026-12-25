@@ -11,9 +11,9 @@ struct PolkaActState {
     var player: Player { session.player }
 
     /// The notes are not what the musician looks at, so an action could not be seen: a recording lies over them, or they
-    /// are read at sight.
+    /// are read at sight. Over the piece's PDF they show again for what is done in them (`PolkaAssistantActs.toNotes`).
     var closed: PolkaActTrouble? {
-        if score.covered { return .recordingOpen }
+        if score.cover == .recording { return .recordingOpen }
         return PageViewModel.shared.concert ? .sightReading : nil
     }
 
@@ -61,6 +61,14 @@ struct PolkaActState {
         _ = await settled { sounds || abs(player.tick - start) < 1 }
     }
 
+    /// What stands over the notes gives way (`PolkaPlacesBeside.leave`). The whole piece's sound stops then, and this waits
+    /// until the engine tells it, so that the stop is this action's and a Play after it starts the sound.
+    func leaveBeside(for next: PolkaPlacesBeside.Shown? = nil) async {
+        let whole = beside?.shown == .whole
+        beside?.leave(for: next, in: session)
+        if whole { _ = await settled { player.state == .stopped } }
+    }
+
     // MARK: - Putting back
 
     /// Each part back as it stood (`before`), the marks first, as music-core may refuse them; false when one could not be.
@@ -79,8 +87,10 @@ struct PolkaActState {
         if case .cursor(let at, _)? = before[.cursor] {
             player.apply(.place(at))
             await score.reveal(at)
+            // A sound that goes on after it starts from there, not from where the engine still is.
+            _ = await settled { sounds || !player.ready || abs(player.tick - at) < 1 }
         }
-        if case .sound(true)? = before[.sound], !sounds { session.play() }
+        if case .sound(true)? = before[.sound], !sounds { session.playOn() }
         return true
     }
 

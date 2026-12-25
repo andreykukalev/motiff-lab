@@ -15,13 +15,14 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
   per view, `pageKeys`: whether they turn, `commands` first and ahead of the system's scrolling, the view's own by the
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
   with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
-  the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size;
-  with `edgeTaps` (no view since 2.0: a PDF's page is paper, PS-14; goes after #1236) a tap within `--h-touch` of either edge (`edgeTurn`), not where one finger writes.
+  the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size.
+  No tap turns: a PDF's page is paper (PS-14), and so is the notes' edge.
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while it `takesKeys`: nothing typed in, and the notes not `covered` by
   another screen of the piece; `coverChanged` gives the keys up once and takes them back), `turn`, `restoreSize`,
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`, or while covered). `TurningWebView`,
-  the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`:
+  the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`; Cmd-Z and Shift-Cmd-Z and the iPad's
+  undo gesture go to `steps`, `Platform/StepsUndo.swift`, whose keeper is `ScoreStylus`:
   the controller's `leaving`, the piece screen's: sight-reading, else the panels put away). The controller's `pageTurns` only restore the size: a
   finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
@@ -32,11 +33,12 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 - `Pdf/PdfPaging.swift`: `PdfTurn`, the rules as numbers (PDFKit's layout for the view, `perView`, `viewStart`,
   `turnedTo`, `viewPages`, two side by side as PDFKit's pairs from page 1 or as a book from page 2, `within` for «По
   ширине», `widthFit` for «По ширине» read from PDFKit's own whole fit, a page `shown` as turned); the copies of page-turn.ts's rules are kept equal by one
-  case table, `tests/contracts/page-turn.json` (node test `page-turn`, `PdfPagingTests`). `BarPdfView`'s part: `apply`
+  case table, `tests/contracts/page-turn.json` (node test `page-turn`, `PdfPagingTests`). `BarPdfView`'s part: `apply` (two pages
+  come back after the one that took their place, unless the musician turned a page: `PdfPair`)
   (the view for the shape, the page in view kept), `showView`, `fit` (in `layoutSubviews`, once the view has its size),
   `fitted`, `turn` (measured from where the page rests, `restOffset`), `restoreSize`, `zoomed`, `pagesShown` (the bar's
   pages), `focusPages`; `PdfController`'s: `turn` (none while a stroke is written), `attachTurns`
-  (its `pageTurns`, no edge taps; follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
+  (its `pageTurns`, follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
   `paging` and `first` and takes the keys.
 - In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to
   another page; «Лентой» is the continuous document of before.
@@ -44,10 +46,10 @@ screen shape, one choice for both views. «Ноты крупнее» (e-6), the 
 ## The page
 
 - `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`,
-  `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `edgeTapped` (from
-  `page-taps.ts`, after the marks, the handles and a pointer that writes; never by the kit's gestures, under which the
-  screen's edge is the paper's as anywhere, #1221), `keepView` after a resize; owns the view
-  shown. A finger moves the row (v1.7.1): `score.css` snaps a view into the room, a flick one view, up and down only
+  `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `keepView` after a resize, scrolled so
+  that the system at the top stays there (`page-top.ts`: the view's top noted in the room laid out, `keepTop`; a place gone to under «Крупно» shown again in the new room, `goThere`, `forgetGoneSoon`; room held under
+  a page too short for it by `page-foot.ts`, `holdView`; `tests/pages/panel-beside.mjs`); owns the
+  view shown. No tap turns the page: the screen's edge is the paper's as anywhere (#1221). A finger moves the row (v1.7.1): `score.css` snaps a view into the room, a flick one view, up and down only
   on a view taller than it (`data-taller`, by `placeView`); the row at rest with no finger on it and no stroke written
   (`holdTurningWhileWriting`), it rests on the nearest view only when the player moved it (a finger, a wheel: a turn by
   hand), else on the view shown (`settle`, `restingView` of `page-turn.ts`): a scroll nobody made, as the browser

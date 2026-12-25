@@ -83,6 +83,14 @@ final class PolkaActWordsTests: XCTestCase {
         XCTAssertNil(made.toPutBack([.speed: .speed(70)]))
     }
 
+    /// «Покажи 12», then «сыграй» after the music ended by itself: the first left the sound as it was, so what the second
+    /// changed goes back.
+    func testAPartAnActionLeftAsItWasIsNoneOfItsOwn() {
+        let made = changes([([.sound: .sound(true), .hands: .hands(.both)], [.sound: .sound(true), .hands: .hands(.right)]),
+                            ([.sound: .sound(false)], [.sound: .sound(true)])])
+        XCTAssertEqual(made.toPutBack([.sound: .sound(true), .hands: .hands(.right)]), [.sound: .sound(false), .hands: .hands(.both)])
+    }
+
     /// Once the piece plays its cursor moves by itself, also until the musician paused it; a new place brings it back.
     func testTheCursorOfAPlayingPieceIsNoChangeOfTheMusicians() {
         let jumped = changes([([.cursor: .cursor(0, playing: true)], [.cursor: .cursor(2880, playing: true)])])

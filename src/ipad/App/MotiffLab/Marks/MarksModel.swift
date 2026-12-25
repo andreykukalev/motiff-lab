@@ -2,8 +2,7 @@ import SwiftUI
 
 /// What the marks need of the score they are drawn on (ADR 0031 section 3, v1.6 i-10b), as `PenScore`, `CheckScore`,
 /// `SourcesScore` and `FocusScore`: the page and the piece, whether the pages are drawn and the Pen is on, whether the
-/// Check drawer is open and the page is slate (Check's and the device's, handed in as values), a passage selected, a tick
-/// brought into view, Expand opened, the versions drawn again with the layers, and the problem line. ScoreController, the
+/// Check drawer is open (handed in as a value), a passage selected, a tick brought into view, Expand opened, the versions drawn again with the layers, and the problem line. ScoreController, the
 /// composition root, is it.
 @MainActor
 protocol MarksScore: AnyObject {
@@ -13,12 +12,8 @@ protocol MarksScore: AnyObject {
     var pieceId: Int32? { get }
     /// Whether the pages are drawn, so marks can go on them.
     var shown: Bool { get }
-    /// Whether the bar's Pen is on: a bookmark gone to again does not lift into focus then.
-    var penOn: Bool { get }
     /// Whether the Check drawer is open: its flags show then even with extra information off (`CheckModel.drawerOpen`).
     var checkDrawerOpen: Bool { get }
-    /// Whether the page is drawn in the slate theme (the device's appearance).
-    var slate: Bool { get }
     /// A passage selected through music-core, as a tap selects it.
     func selectPassage(from start: Double, to end: Double) async
     /// The page scrolled smoothly to where a tick is.
@@ -203,7 +198,7 @@ final class MarksModel: ObservableObject {
     @discardableResult
     func goToBookmark(_ id: String) -> Bool {
         guard let score, let span = span(ofBookmark: id) else { return false }
-        if let shownBookmark, shownBookmark.id == id, shownBookmark.selection == selection.selection, !score.penOn {
+        if let shownBookmark, shownBookmark.id == id, shownBookmark.selection == selection.selection {
             score.enterFocus()
             return true
         }
@@ -300,7 +295,7 @@ final class MarksModel: ObservableObject {
         if !extraShown("check") && !score.checkDrawerOpen { hidden.append("check") }
         if phraseMarksHidden { hidden.append("phrases") }
         if !fingeringShown { hidden.append("fingering") }
-        await score.scorePage.send(.layers, ["hidden": hidden, "slate": score.slate])
+        await score.scorePage.send(.layers, ["hidden": hidden])
     }
 
     /// The piece's own choices (`settings` on the piece): its layers. The level an older piece kept

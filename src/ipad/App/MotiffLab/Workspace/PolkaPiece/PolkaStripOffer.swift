@@ -43,17 +43,20 @@ enum PolkaStripOffer: Equatable {
 }
 
 /// What the piece's strip offers beside its phrases, each the one owner of its state: the piece opened as it was left
-/// (PolkaPieceAsLeft) and «Место не выбрано» (PolkaNoPlaceOffer). Made with the session, which holds neither's state.
+/// (PolkaPieceAsLeft), «Место не выбрано» (PolkaNoPlaceOffer) and the one observation at a piece's first opening, on the
+/// thin strip's line (PolkaPieceObservation). Made with the session, which holds none of their state.
 @MainActor
 final class PolkaStripOffers {
     let asLeft: PolkaPieceAsLeft
     let noPlace: PolkaNoPlaceOffer
+    let observation: PolkaPieceObservation
 
-    init(piece: Int32, score: ScoreController, player: Player, strip: PolkaStripModel, atCursor: PolkaPlaceAtCursor,
+    init(piece: OpenPiece, score: ScoreController, player: Player, strip: PolkaStripModel, atCursor: PolkaPlaceAtCursor,
          text: UIText) {
-        asLeft = PolkaPieceAsLeft(point: PolkaPieceResume(piece: piece, score: score, player: player), score: score, player: player,
+        asLeft = PolkaPieceAsLeft(point: PolkaPieceResume(piece: piece.id, score: score, player: player), score: score, player: player,
                                   strip: strip, text: text)
         noPlace = PolkaNoPlaceOffer(score: score, player: player, strip: strip, atCursor: atCursor, text: text)
+        observation = PolkaPieceObservation(piece: piece, score: score, text: text)
     }
 
     /// What follows the player, the strip and the pages. Once, from the session's `wire`; `host` is the session, `repeats` its tools.

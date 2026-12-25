@@ -11,13 +11,13 @@ namespace MotiffLab.MusicCore.Facade;
 internal static class CallRegistry
 {
     /// <summary>The calls on piece 0, with or without a piece open.</summary>
-    public static readonly FrozenDictionary<string, FacadeCall<MusicCoreFacade>> WithoutPiece = Index([.. MusicCoreFacade.CallsWithoutPiece, .. ReferenceRequest.Calls, .. PlaylistsRequest.Calls, .. ObservationsRequest.Calls, .. LabelsRequest.Calls, .. AssistantRequest.CallsWithoutPiece]);
+    public static readonly FrozenDictionary<string, FacadeCall<MusicCoreFacade>> WithoutPiece = Index([.. MusicCoreFacade.CallsWithoutPiece, .. ReferenceRequest.Calls, .. PlaylistsRequest.Calls, .. ObservationsRequest.Calls, .. LabelsRequest.Calls, .. LabelWordsRequest.Calls, .. AssistantRequest.CallsWithoutPiece]);
 
     /// <summary>The calls on an open piece with notes, drafts.* apart (<see cref="OnDrafts"/>).</summary>
     public static readonly FrozenDictionary<string, FacadeCall<PieceCall>> OnPiece = Index(
     [
         .. MusicCoreFacade.CallsOnPiece,
-        .. Lifted([.. OpenPiece.Calls.Piece, .. OpenPiece.Calls.Selection, .. OpenPiece.Calls.Project, .. OpenPiece.Calls.Marks, .. OpenPiece.Calls.Fingering, .. OpenPiece.Calls.Performances, .. OpenPiece.Calls.Sources, .. OpenPiece.Calls.Corrections, .. RhythmRequest.Calls], static (PieceCall call, Request _) => call.Piece),
+        .. Lifted([.. OpenPiece.Calls.Piece, .. OpenPiece.Calls.Selection, .. OpenPiece.Calls.Project, .. OpenPiece.Calls.Marks, .. OpenPiece.Calls.Fingering, .. OpenPiece.Calls.Performances, .. OpenPiece.Calls.Sources, .. OpenPiece.Calls.Corrections, .. RhythmRequest.Calls, .. LabelsRequest.OnPiece, .. OwnReadingRequest.Calls], static (PieceCall call, Request _) => call.Piece),
         .. Lifted([.. SourceRequest.Calls, .. RecordingRequest.Calls], static (PieceCall call, Request _) => call.Piece.HeldSources),
         .. Lifted(AssistantRequest.Calls, static (PieceCall call, Request _) => call.Piece.Assistant),
     ]);

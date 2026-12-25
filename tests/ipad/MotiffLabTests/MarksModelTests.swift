@@ -33,9 +33,7 @@ final class MarksModelTests: XCTestCase {
         /// No piece music-core has open: what the marks keep with the piece is refused there and changes nothing here.
         var pieceId: Int32? = 0
         var shown = true
-        var penOn = false
         var checkDrawerOpen = false
-        var slate = false
         /// The selection a passage selected gives.
         weak var selection: SelectionModel?
         private(set) var lifted = 0
@@ -228,9 +226,6 @@ final class MarksModelTests: XCTestCase {
         XCTAssertTrue(model.isShown("b1"))
         XCTAssertFalse(model.isShown("b2"))
         XCTAssertEqual(selection.selection?.onset, 960)
-        score.penOn = true
-        XCTAssertFalse(model.goToBookmark("b1"), "with the Pen on it is selected again, not lifted")
-        score.penOn = false
         XCTAssertTrue(model.goToBookmark("b1"), "gone to again with the selection it gave: it lifts into focus")
         XCTAssertEqual(score.lifted, 1)
         selection.answered(ScoreSelection(onset: 0, end: 3840, firstBar: 1, lastBar: 2))

@@ -22,9 +22,12 @@ import { post, state } from "./page-state.js";
 import { tint } from "./page-marks.js";
 import { drawHeads, grabs, press, reportPlace } from "./page-playheads.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { forgetGoneSoon } from "./page-top.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding, heard } from "./page-sounding.js";
 import { drawCardClosed } from "./page-closed.js";
+import { ownerOn } from "./page-sheet.js";
+import type { TapOwner } from "../sheet-taps.js";
 
 /** The system the card was last taken to (followCard). */
 const following = new Following();
@@ -123,6 +126,17 @@ export function cardTapped(event: MouseEvent): void {
     }
 }
 
+/** Whose a tap on the card is, by the pages' own zones (../sheet-taps.ts): the notes', the empty paper's or neither's. */
+export function cardOwner(event: MouseEvent): TapOwner {
+    if (card.geometry === null) {
+        return "neither";
+    }
+    const left = cardScore.scrollLeft - cardScore.getBoundingClientRect().left;
+    const view = { left, right: left + document.documentElement.clientWidth };
+    const cursor = state.heads === null ? null : cardPlayhead(shownTick()) ?? null;
+    return ownerOn(card.geometry, { view, place: [], rings: [], cursor }, cardPoint(event));
+}
+
 /** Expand's passage in the card's ticks: the selection it was opened on, as Swift's playheads give it; null without one. */
 function cardPassage(): TickRange | null {
     const chosen = state.heads?.selection ?? null;
@@ -161,15 +175,20 @@ export function layoutCard(): void {
     following.forget();
 }
 
+/** The tick the card's playhead stands at: where the sound is inside the passage, or where it is led. */
+function shownTick(): number {
+    const tick = cardGrabs.drag.heard(heard.tick - card.offset);
+    const view = viewOf({ selection: cardPassage(), loop: true, tick, transport: heard.playing ? "playing" : "stopped" });
+    return view.blue ?? view.black;
+}
+
 /** Draws the card's black playhead (Expand under the playback model), or hides it. */
 export function drawCardHeads(): void {
     if (!state.focus || state.heads === null || card.geometry === null) {
         cardHeads.hide();
         return;
     }
-    const tick = cardGrabs.drag.heard(heard.tick - card.offset);
-    const view = viewOf({ selection: cardPassage(), loop: true, tick, transport: heard.playing ? "playing" : "stopped" });
-    const shown = view.blue ?? view.black;
+    const shown = shownTick();
     cardHeads.place({ global: shown, held: cardGrabs.held !== null });
     if (cardGrabs.held === null) {
         followCard(shown);
@@ -207,6 +226,7 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
     drawLeadBar();
     placeCount();
     if (!state.focus) {
+        forgetGoneSoon();
         cardGrabs.cancel();
         cardHeads.hide();
         cardScore.replaceChildren();

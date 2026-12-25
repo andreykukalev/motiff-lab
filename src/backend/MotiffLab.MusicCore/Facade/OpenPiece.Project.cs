@@ -3,6 +3,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Facade.Sessions;
 using MotiffLab.MusicCore.Import;
+using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Import.Transcription;
 using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
@@ -74,11 +75,15 @@ internal sealed partial class OpenPiece
         return Answer.Write(answer);
     }
 
+    /// <summary>Puts <paramref name="project"/> in the place of the piece's, as a request with a class of its own changed it (<see cref="LabelsRequest"/>, <see cref="OwnReadingRequest"/>).</summary>
+    internal void Keep(Project project) => Project = project;
+
     /// <summary>The Check flags, a recording's uncertain lengths, a scan's pages as its page reports count them (version 0.4) and where they start (v1.5 i-7).</summary>
     private void CheckAnswer(Utf8JsonWriter json)
     {
-        Answer.Check(json, Project, Words, Piece.Meter, Piece.End, HeardLengths.Of(Piece, Notes, CheckFlag.CheckedBars(Project.Check)),
-            Project.Scan is { Pages.Count: > 0 } scan && Piece.MusicXml is not null ? scan.CheckOf(Piece).Pages : []);
+        ScanCheck? scan = Piece.MusicXml is null ? null : Project.Scan?.CheckOf(Piece);
+        Answer.Check(json, Project, Words, Piece.Meter, Piece.End, HeardLengths.Of(Piece, Notes, CheckFlag.CheckedBars(Project.Check)), scan?.Pages ?? []);
+        ScanRequest.Doubtful(json, Project, scan);
         PiecesRequest.Check(json, Project, Piece.Meter);
         ScanRequest.PageStarts(json, Project, Piece);
         // Version 18: the PDF's pages no engine read and those the notes have, kept with the notes (empty when none).

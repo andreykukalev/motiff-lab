@@ -193,10 +193,10 @@ final class InkMark: PDFAnnotation {
         self.outlines = outlines
         // The page is paper in both appearances, so the inks are the daylight ones.
         if highlighter {
-            colour = InkPaint.marker.light.uiColor.cgColor
+            colour = InkPaint.marker.uiColor.cgColor
             layerAlpha = PenSizes.highlighterAlpha
         } else {
-            colour = InkPaint.pen(strokes.first?.colour ?? "graphite").light.uiColor.cgColor
+            colour = InkPaint.pen(strokes.first?.colour ?? "graphite").uiColor.cgColor
             // The page's coordinates run up from its bottom edge: the first tile's bottom is a tile below the top.
             grain = (origin: CGPoint(x: box.minX, y: box.maxY - InkPaint.tile), tile: InkPaint.tile)
         }
@@ -228,7 +228,6 @@ extension PdfController {
         ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
         ink.rubs = { [weak self] in self?.tool == .eraser }
         ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
-        ink.pencil.perform = { [weak self] action, point in self?.pencilGesture(action, at: point) }
         applyInput()
     }
 
@@ -267,12 +266,10 @@ extension PdfController {
         return rubbing?.shown(settled) ?? settled
     }
 
-    /// Who writes and who scrolls, as on the score (InputRules): the stylus follows the tool, a finger scrolls; on an
-    /// iPad without a stylus one finger writes with Pen on and two scroll. Again when the app comes back, as the iPad's
-    /// setting «Only draw with Apple Pencil» may have changed.
+    /// Who writes and who scrolls, as on the score (InputRules): the stylus while `penOn`, a finger scrolls.
     func applyInput() {
-        ink.apply(InputRules(stylus: InkInput.stylusPreferred, tool: .init(mode: .navigate, penOn: penOn), surface: .pdf))
-        // A swipe or a tap at the edge turns the pages by what scrolls them (PdfPaging.swift).
+        ink.apply(InputRules(writers: penOn ? [.stylus] : [], surface: .pdf))
+        // A swipe turns the pages by what scrolls them (PdfPaging.swift).
         if let pan = view?.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
     }
 
@@ -293,13 +290,13 @@ extension PdfController {
         case .pen(let colour):
             let origin = view.convert(CGPoint(x: on.box.minX, y: on.box.maxY), from: on.page)
             return LiveInkView.Style(
-                colour: InkPaint.pen(colour.rawValue).light.uiColor,
+                colour: InkPaint.pen(colour.rawValue).uiColor,
                 radius: max(0.25, PenSizes.pen[pen.pencil.width] * on.space / 2) * scale, followsPressure: true,
                 grain: (origin: origin, tile: InkPaint.tile * CGFloat(scale))
             )
         case .highlighter:
             return LiveInkView.Style(
-                colour: InkPaint.marker.light.uiColor,
+                colour: InkPaint.marker.uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * on.space / 2 * scale, followsPressure: false,
                 alpha: PenSizes.highlighterAlpha
             )

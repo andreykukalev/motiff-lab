@@ -12,7 +12,7 @@ final class PdfPaperTests: XCTestCase {
         let view = BarPdfView()
         view.displaysPageBreaks = true
         view.pageBreakMargins = PdfPages.margins
-        view.apply(PageViewSettings.Shown(turning: turning, size: size), landscape: landscape)
+        view.apply(PageViewSettings.Shown(turning: turning, size: size))
         let data = UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
             for _ in 0..<count { context.beginPage() }
         }
@@ -38,7 +38,7 @@ final class PdfPaperTests: XCTestCase {
         for height in [662, 834] as [CGFloat] {
             view.frame = CGRect(x: 0, y: 0, width: 1_194, height: height)
             view.layoutIfNeeded()
-            let line = { view.divider.convert(view.divider.bounds, to: view) }
+            let line = { view.divider.line.convert(view.divider.line.bounds, to: view) }
             await until {
                 let pages = self.boxes(of: view)
                 guard pages.count == 2, view.divider.superview != nil else { return false }
@@ -49,13 +49,16 @@ final class PdfPaperTests: XCTestCase {
             XCTAssertNotNil(view.divider.superview, "\(height)")
             XCTAssertLessThanOrEqual(pages[0].maxX, line().minX, "\(height)")
             XCTAssertGreaterThanOrEqual(pages[1].minX, line().maxX, "\(height)")
+            let gap = view.divider.convert(view.divider.bounds, to: view)
+            XCTAssertEqual(gap.minX, pages[0].maxX, accuracy: 1, "white from one page to the other, \(height)")
+            XCTAssertEqual(gap.maxX, pages[1].minX, accuracy: 1, "\(height)")
             XCTAssertGreaterThan(pages[0].height, height * 0.95, "as high as the room, \(height)")
             XCTAssertLessThanOrEqual(pages[0].height, height, "whole, \(height)")
         }
-        view.apply(PageViewSettings.Shown(turning: .pages, size: .page), landscape: false)
+        view.apply(PageViewSettings.Shown(turning: .pages, size: .page))
         view.layoutIfNeeded()
         await until { view.divider.superview == nil }
-        XCTAssertNil(view.divider.superview, "no line beside one page")
+        XCTAssertNil(view.divider.superview, "neither beside one page")
         withExtendedLifetime(window) {}
     }
 
@@ -91,22 +94,23 @@ final class PdfPaperTests: XCTestCase {
         withExtendedLifetime(window) {}
     }
 
-    /// With the pen on, the pointer that writes touches no paper: the Pencil, or without «Only draw with Apple Pencil» a
-    /// finger too; beside the Pencil a finger's touch is the paper's, but not while a stroke is being written.
+    /// The Pencil never touches the paper (ST-01); with the pen on, without «Only draw with Apple Pencil», neither does a
+    /// finger, which writes; beside the Pencil a finger's touch is the paper's, but not while a stroke is being written.
     func testAPointerThatWritesTouchesNoPaper() throws {
         let view = try pages(1, .page, landscape: false)
         let controller = PdfController()
         controller.attachTurns(to: view)
-        XCTAssertTrue(view.paper.takes(.direct))
-        XCTAssertTrue(view.paper.takes(.pencil), "with no pen on")
-        controller.ink.apply(InputRules(stylus: true, tool: .pen, surface: .pdf))
-        XCTAssertFalse(view.paper.takes(.pencil))
-        XCTAssertTrue(view.paper.takes(.direct))
+        XCTAssertTrue(view.paper.hears(.direct))
+        XCTAssertTrue(view.paper.hears(.indirectPointer))
+        XCTAssertFalse(view.paper.hears(.pencil), "with no pen on")
+        controller.ink.apply(InputRules(writers: [.stylus], surface: .pdf))
+        XCTAssertFalse(view.paper.hears(.pencil))
+        XCTAssertTrue(view.paper.hears(.direct))
         controller.ink.hold(true, pencil: true)
-        XCTAssertFalse(view.paper.takes(.direct), "beside a stroke")
+        XCTAssertFalse(view.paper.hears(.direct), "beside a stroke")
         controller.ink.hold(false, pencil: true)
-        controller.ink.apply(InputRules(stylus: false, tool: .pen, surface: .pdf))
-        XCTAssertFalse(view.paper.takes(.direct))
+        controller.ink.apply(InputRules(writers: [.finger], surface: .pdf))
+        XCTAssertFalse(view.paper.hears(.direct))
     }
 
     /// E-pdf-9: a link on a page in view is no more than the page, so a touch of it stays in the app.

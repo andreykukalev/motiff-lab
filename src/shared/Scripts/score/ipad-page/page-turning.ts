@@ -2,23 +2,26 @@
 // ../page-turn.ts): the pages stand in one row (score.css, `data-turning`), each view, a page or two side by side, exactly
 // in the room and the next out of sight beside it, so a turn only scrolls the row to the next view at once: nothing is
 // laid out again, however long the piece (the spec's check 8). The view shown is this module's; Swift turns it
-// (`turn`, from a key, a pedal or VoiceOver) and a tap within a finger's width of the screen's edge turns it here. A
+// (`turn`, from a key, a pedal or VoiceOver), and no tap does: the screen's edge is the sheet's (sheet-taps.ts). A
 // finger moves the row itself, one indivisible page under it (Andrei, 2026-11-29, v1.7.1): the browser scrolls it and
 // lets it go on the nearest view (score.css's snapping), and once it rests the view it rests on is the one shown.
 // One page, whole or at its last screen across the width, turns first to the next one's top half over it, where the
 // player keeps that (page-ahead.ts, v1.7 e-5), and a place gone to opens the view that holds it (`showPlace`); while the
 // music plays the view follows it (page-following.ts). While the player has zoomed in, the row is free to look round; at
 // the chosen size it comes back to the nearest view.
-import { aheadStep, edgeTurn, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
+import { aheadStep, nearestView, outOfSight, pageViewOf, placeSeen, restingTop, restingView, type RowPlace, turnedTo, type PageSize, type PageView, viewPages, viewStart, withinView } from "../page-turn.js";
 import type { PageCommands } from "../page-contract.js";
 import { token } from "../../layout/tokens.js";
-import { READING_LINE_PX } from "./page-state.js";
+import { READING_LINE_PX, state } from "./page-state.js";
 import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
-import { clearFoot, footHeld, releaseFoot } from "./page-foot.js";
+import { clearFoot, heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
+import { stepWithin } from "./page-cut-line.js";
+import { goTo } from "./page-top.js";
+import { reachOf, viewTaller } from "./page-view-reach.js";
 
 /** What Swift chose; null while it has said nothing, which is the continuous document as before. */
 let chosen: PageView | null = null;
@@ -41,6 +44,11 @@ export function zoomed(): boolean {
     return (window.visualViewport?.scale ?? 1) > 1.01;
 }
 
+/** The pages of the view shown while the pages turn; undefined in «Лентой», where every page is. */
+export function pagesOfView(): { first: number; last: number } | undefined {
+    return turningPages() && chosen !== null ? viewPages(first, pages().length, chosen.size) : undefined;
+}
+
 /**
  * The view shown while the pages turn at the chosen size: its first page (from 1), the size and how many pages there
  * are; null in «Лентой», with no pages, or zoomed in.
@@ -61,6 +69,7 @@ export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
     const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size;
     chosen = next;
     if (!same) {
+        releaseFoot();
         document.body.dataset.turning = next.turning;
         document.body.dataset.size = next.size;
         layout();
@@ -103,29 +112,40 @@ function placeView(page: number, top: number): boolean {
     }
     first = viewStart(page, all.length, chosen.size);
     placedWidth = window.innerWidth;
-    const { last } = viewPages(first, all.length, chosen.size);
-    const left = all[first - 1].getBoundingClientRect().left;
-    const right = all[last - 1].getBoundingClientRect().right;
-    const taller = viewTaller(all, last);
+    const view = viewFrom(first);
+    const left = view[0].getBoundingClientRect().left;
+    const right = view[view.length - 1].getBoundingClientRect().right;
+    const taller = viewTaller(view);
     // A finger moves the row up and down only on a view taller than the room (score.css `data-taller`).
     document.body.toggleAttribute("data-taller", taller);
     // The view's pages centred in the room: the row's gaps keep its neighbours out of sight (score.css). A row already
     // there is left alone, so the browser's snapping to the same view never meets a scroll of a fraction of a pixel.
-    const to = { left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: taller ? top : 0 };
+    const to = { left: window.scrollX + (left + right) / 2 - window.innerWidth / 2, top: taller ? Math.min(top, lowestTop()) : 0 };
     if (Math.abs(to.left - window.scrollX) >= 1 || Math.abs(to.top - window.scrollY) >= 1) {
         window.scrollTo({ ...to, behavior: "instant" });
     }
     return true;
 }
 
-/**
- * Whether the view shown, its pages from `first` to `last` of `all`, is taller than the room: only then does it scroll
- * within itself. A view whole in the room rests at its top whatever place is asked for on it, though the document may
- * reach below the room (an overlay laid lower, as WebKit showed): else it would show below its pages. With room under it
- * for the open strip (page-foot.ts) it scrolls too.
- */
-function viewTaller(all: readonly HTMLElement[], last: number): boolean {
-    return footHeld() || all.slice(first - 1, last).some((element) => element.getBoundingClientRect().height > roomInView() + 1);
+/** The pages of the view that holds page `from`, while the pages turn. */
+function viewFrom(from: number): HTMLElement[] {
+    const all = pages();
+    const { first: start, last } = viewPages(from, all.length, chosen?.size ?? "page");
+    return all.slice(start - 1, last);
+}
+
+/** How far down the view that begins with page `from` (the one shown) reaches (`reachOf`); «Лентой» it is the document's own end. */
+export function viewReach(from = first): number {
+    const all = pages();
+    if (!turningPages() || all.length === 0) {
+        return Math.max(ownReach(), heldReach());
+    }
+    return reachOf(viewFrom(from), all);
+}
+
+/** The lowest the view that begins with page `from` (the one shown) scrolls to within itself. */
+export function lowestTop(from = first): number {
+    return Math.max(0, viewReach(from) - window.innerHeight);
 }
 
 /**
@@ -166,9 +186,8 @@ function turnView(by: number, count: number, size: PageSize): boolean {
         }
         return true;
     }
-    const end = document.documentElement.scrollHeight - window.innerHeight;
     // A view taller than the room scrolls by what shows above the roll's drawer, when it is open.
-    const step = withinView(window.scrollY, roomInView(), end, half.turn);
+    const step = withinView(window.scrollY, stepWithin(half.turn), lowestTop(), half.turn);
     const next = turnedTo(first, step.turn, count, size);
     if (step.turn !== 0 && next === first) {
         return false;
@@ -177,7 +196,8 @@ function turnView(by: number, count: number, size: PageSize): boolean {
     if (step.turn === 0) {
         placeView(next, step.top);
     } else {
-        showView(next, step.top);
+        // Back goes to the end of the view before, which may be another than this one's.
+        showView(next, step.turn < 0 ? lowestTop(next) : step.top);
     }
     return window.scrollX !== before.x || window.scrollY !== before.y;
 }
@@ -194,7 +214,7 @@ export function aheadPart(page: number): AheadPart | null {
     if (chosen === null || !chosen.ahead || chosen.size === "two" || element === undefined || page >= all.length || zoomed()) {
         return null;
     }
-    return partOn(element, page, roomInView(), chosen.size === "width");
+    return partOn(element, page, roomInView(), chosen.size === "width" ? lowestTop(page) : null);
 }
 
 /** The next page's top half over the view's page as `part` parts it; a tap on it shows the next page whole, as a turn by hand. */
@@ -224,15 +244,14 @@ export function showPlace(page: number, top: number, bottom: number, share = 1):
         showView(page, topFor(place, roomInView(), page));
         return true;
     }
-    if (!viewTaller(all, last)) {
+    if (!viewTaller(viewFrom(first))) {
         return true;
     }
-    const lowest = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
     const line = lineAround(place, page);
     const view = { top: window.scrollY, room: roomInView(), reading: READING_LINE_PX };
-    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowest);
+    const target = Math.min(Math.max(0, restingTop(place, line, view)), lowestTop());
     if (!placeSeen(place, line, view, share) && Math.abs(target - window.scrollY) > 1) {
-        window.scrollTo({ top: target, behavior: "smooth" });
+        goTo(target);
     }
     return true;
 }
@@ -243,33 +262,20 @@ export function besideView(places: readonly RowPlace[]): boolean {
 }
 
 /**
- * A tap within a finger's width (`--h-touch`) of the screen's left or right edge turns back or forward, at the chosen
- * size; true when it did, so the tap goes no further.
+ * After a new layout (a turn of the iPad, Split View, a panel beside the notes that comes or goes): the view shown stays in
+ * view, whole (E-score-23), and where it is taller than the room, as «Лентой» is, scrolled to `top`.
  */
-export function edgeTapped(event: MouseEvent): boolean {
-    if (!turningPages() || zoomed()) {
-        return false;
-    }
-    const by = edgeTurn(event.clientX, window.innerWidth, parseFloat(token("h-touch")) || 0);
-    if (by === 0) {
-        return false;
-    }
-    turn({ by });
-    return true;
-}
-
-/** After a new layout (a turn of the iPad, Split View): the view shown stays in view, whole (E-score-23). */
-export function keepView(): void {
+export function keepView(top = window.scrollY): void {
     if (turningPages()) {
-        showView(first, window.scrollY);
+        showView(first, top);
+    } else if (Math.abs(top - window.scrollY) >= 1) {
+        window.scrollTo({ top, behavior: "instant" });
     }
 }
 
 /** The timer of the row coming to rest on a view and the frame it then waits for (`settleSoon`); no timer, and the row rests. */
 let settling = 0;
 let settlingFrame = 0;
-/** A finger on the page: the row is under it, so it does not come to rest (`listenTurning`). */
-let touching = false;
 /**
  * Whether the player moved the row since it last came to rest (a finger on the page, a wheel or a trackpad): only then
  * does it rest on another view, turned to by hand.
@@ -326,7 +332,7 @@ function stopSettling(): void {
 function settle(): void {
     settling = 0;
     const all = pages();
-    if (!turningPages() || zoomed() || chosen === null || all.length === 0 || touching || writingOn) {
+    if (!turningPages() || zoomed() || chosen === null || all.length === 0 || state.touching || writingOn) {
         return;
     }
     // The room's width changed since the view was placed (the iPad turning, its pages laid out again): the scroll that
@@ -369,9 +375,9 @@ export function listenTurning(): void {
         }
     }, { passive: true });
     const fingers = (event: TouchEvent): void => {
-        touching = event.touches.length > 0;
-        touched ||= touching;
-        if (!touching) {
+        state.touching = event.touches.length > 0;
+        touched ||= state.touching;
+        if (!state.touching) {
             settleSoon();
         }
     };

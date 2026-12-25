@@ -165,7 +165,7 @@ The session: the sound's state, the wave, the notice, `moves`, the last press of
 row's width last drawn, the name asked for (`naming`), the segment being drawn (`drawing`) and what the notice shown
 can bring back or name (`taken`, `removed`, `offered`); the place the musician stopped at, the only writer of
 `motiff.recording.place.<project>.<original>` (the library's card reads it). The keeper: music-core's last answer (`work`) and whether a change waits to be saved. The
-screen: which panel is open and its portrait height. The wave's view: which rows are in view and whether it
+screen: which panel is open. The wave's view: which rows are in view and whether it
 follows the sound. The header: whether «Ещё» is open (`PolkaMoreButton`). Everything that sounds is
 `RecordingPlayer`'s, the speed its `TempoSetting`'s.
 

@@ -22,7 +22,7 @@ thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies i
 
 ## The contract
 
-`page-contract.ts`: `PageCommands` (the 44 functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
+`page-contract.ts`: `PageCommands` (the functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
 `MarkerTap`), `PageMessage`, and the `Window` globals. `page-tool-marks.ts`: what the tools of 2.0 stage 3 lay over
 the notes, as the commands take them (`PageCountMark`, `PageDifferBar`, `PageRoundChord`). The names are `tests/contracts/score-page.json`:
@@ -41,7 +41,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
-- `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing.
+- `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing: a mark
+  met grows pale and goes whole at `rubEnd`, or with `part` is cut where it was met. `placed` says where a mark is shown, for
+  the drawing and the eraser alike: at its bar, moved into its page's room (`../mark-room.ts`, pure; #1354) where its shape
+  reaches past it, except a mark made since the last layout; `framesAt`
+  gives a new stroke the bars of its own page. Tests: `page-ink`, `mark-room`.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
@@ -69,27 +73,39 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   concert mode. One responsibility a module: `page-phrases.ts` takes the page's commands and draws the signs;
   `page-phrase-state.ts` is what the page was last told (`shown`, written by `page-phrases.ts` alone; `phraseToolOn`);
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`, `headings`, `boxesOf`, `systemRight`,
-  `systemBottom`; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
+  `systemBottom`, `stavesOn`, `pageOf`, `roomRound` the room to the systems over and under; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
-- `page-foot.ts`: `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
+- `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system) and `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
   kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
   (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
   as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
-  and the phrases' numbers over it: what the high panel in portrait leaves in view, and `page-foot.ts` keeps above the strip (`lineBox`);
+  the phrases' numbers over it and the marks at its noteheads, which `page-foot.ts` keeps above the strip (`lineBox`);
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
+- `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
+  `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by
+  `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepWithin`, how far a turn within a page goes
+  then, either way; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
-- `page-marks.ts`: margin notes and highlights (`notes`), Check flags (`checks`), `layers`, `tint`, highlight bands.
+- `page-marks.ts`: margin notes and highlights (`notes`), `layers`, `tint`, highlight bands.
+- `page-checks.ts` (canvas PD-18, #1133): `checks`, what a PDF's reading left in doubt, as Swift's `ScoreDoubts` sends it.
+  `page-doubts.ts` draws the doubtful bars over the notes (`drawDoubts`, by `layout` and after the phrases' and labels'
+  signs, which a bar's number keeps clear of; `tapOnDoubt` posts `checkFlag`). `page-unread.ts` lays the pages not read among the
+  systems: `openRooms`, called by `layout`, moves the engraved systems down as they are and makes their page longer
+  (nothing is engraved again), and `standingPages` of `page-layout.ts` is what holds after it, where `engravedPages` is as
+  Verovio drew it; the pure rule is `../unread-room.ts` (`roomPlace`, `shifts`, `withRooms`); `tapOnUnread` posts
+  `unreadPage`. A page with one is longer than the others of its row, so where a view ends is `page-turning.ts`'
+  `viewReach` and `lowestTop` (measured by `page-view-reach.ts`), never the document's height. Tests: `page-doubts`, `unread-room`, `page-reach`.
 - `page-versions.ts`: another version's or a draft's labels, numbers and seams (`performance`), tints, taken bars.
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn
   (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
-- `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`), `gridCell` for the eraser.
+- `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`).
 - `page-playheads.ts`: the sound's one cursor (17.12, kit «Курсор звука, место и что звучит»: `playheads`, `heads`,
   `grabs`, `press`; a red line across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, its words while held from
   `PagePlayheads.words`; no second line held to the selection), the line of before the modes, `returnToPlayhead`, `heads`
@@ -103,7 +119,12 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `placePhrases`): hatched, a dashed edge, its words in a clear spot by it (`../lead-label.ts`, kept until the pages, the
   signs or the bar change); none in focus.
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
-- `page-sounding.ts`: `playing` (notes sounding, following), `writing`, the hand-scroll listener.
+- `page-sounding.ts`: `playing` (notes sounding, following), `writing` (the stylus on the sheet: the page stands, and for the
+  kit's two seconds after), the hand-scroll listener.
+- `page-stylus.ts` (ST-01): `pressSign`, the sign under a stylus lifted where it came down; `freeSpot`, the first box clear of
+  the margin's signs. `page-palm.ts`: `listenPalm`, before
+  every other listener of the page, and `quietHand` (from `writing`): no touch of the hand is heard beside the stylus. Tests:
+  `tests/shared/page-stylus.test.mjs`, `page-palm.test.mjs`.
 - `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a
   drag of the cursor is none, wherever it lands (`grabs.swallowsClick`, E-pagecursor-9). By the kit's
@@ -116,13 +137,18 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
   `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`). It rejects with the reason.
-- `page-rings.ts`: `highlight` (an Insights fact's rings). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
-  `firstTickOn`, `reveal`, `placeAt`, `lineAt`.
+- `page-whole-piece.ts` (brief 4.7.13, B-07): `wholePicture`, the whole piece engraved small on one page as a picture, with where its bars and their time
+  lie in it (`wholePiece` of `../whole-piece.ts`: `ScoreGeometry`, timed by the engraving's own timemap); nothing of the
+  page shown changes, and the notes hidden on it are hidden there too (`page-closed.ts` `closedIn`). Swift's
+  `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
+- `page-rings.ts`: `highlight` (the places the app shows, a dashed frame on each system; it answers how many are to be seen; `placeRings` from `layout` and `closed`; tests: `tests/pages/shown-places.mjs`, `page-closed`). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
+  `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
-  `placeMarks` places them from `state.geometry` (no engraving, no read of the SVG) by `../head-marks.ts`
-  (`placeHeadMarks` with the kit's `hand-digit-*` measures as its `OwnDigitRule`, `nearestHead`), from `layout` and as notes close (`page-closed.ts`). Test: `head-marks`.
+  by `../head-marks.ts` and `../head-mark-room.ts`, engraving nothing: `placeOwnDigits` before the phrases' signs, which
+  keep clear of them (`printedOn`), `placeMarks` the app's after them and the labels, all run by `placePhrases` in
+  `page-phrases.ts`; `headMarkBoxes`, a system's marks, for `lineBox`. Tests: `head-marks`, `head-mark-room`, `page-fingering`.
 - `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, `differ`, whether a
   notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
   `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
@@ -134,7 +160,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
   drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;
-  `isClosed`, which `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`drawRings`: none ringed) read. Tests:
+  `page-closed-state.ts` holds what was closed (`closing`, written by `closed` alone) and
+  `isClosed`, which `page-head-marks.ts`, `page-fingering.ts`, `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`placeRings`: the frame does not grow round them) read. Tests:
   `closed-notes`, `page-closed`.
 - `page-differs.ts` (2.0 stage 3, brief 4.9.4): `differs` (the place's bars while its notes are open after a try,
   each with whether the musician marked it «сыграл иначе», and the word a marked one shows), drawn by `drawDiffers`
@@ -143,8 +170,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-differs`.
 - `page-chords.ts` (2.0 stage 3, brief 4.4.15, B-49): `chords` (the marks of «Аккорды по кругу» while it sounds: a
   chord's name over the bar where it is struck, «без имени» over a bar whose chord has none, the one sounding now
-  told apart), placed by `placeChords` from `layout` at the bar's left, above its staves and its ink; none in focus and
-  in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
+  told apart), at the bar's left, above its staves and its ink, or in the nearest clear spot by the bar
+  (`../lead-label.ts` `spotByBar`; `placeChordsAmongSigns` from `placePhrases`, after every other sign); none in focus
+  and in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
   musician worked at, while asked for), drawn by `placeTrace` from `layout` as one dotted line under each system a
   stretch touches, stretches that meet on a system joined; Swift's `PolkaWorkTrace` owns them. Neither posts a
   message: a touch of a stretch is the notes' own tap. Test: `page-chords`.
@@ -156,7 +184,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the player moved plum (`markMoved`, `moved`, class `guitar-moved`). `pieceNoteId`, the one reader of the
   tablature's ids (`tab-` and the piece note's id, `tab-c_` a group): `page-marks.ts` `tint` tints both copies of a note,
   `page-selection.ts` `noteIdOf` posts the piece's note as `picked` (none for a group); `standsFor` (a note itself, a
-  tied note's later piece, its tablature copy) is what `tint` tints and `page-rings.ts` rings. v1.9 и-3: each chord name
+  tied note's later piece, its tablature copy) is what `tint` tints and `page-rings.ts` frames. v1.9 и-3: each chord name
   is numbered by its place among the answer's chords (`data-chord`, only when the pages hold every one, as the «?»);
   `tabNoteAt` and `chordNameAt` are what a tap finds, which `page-taps.ts` posts as `tabNote` (outside Select) and
   `chordName` (a mark, any mode), with the place, followed (`page-mark-place.ts`). Test: `page-guitar`.
@@ -172,6 +200,9 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
   large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
+- `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other;
+  `tests/pages/round-chords.mjs`: the names of «Аккорды по кругу» likewise;
+  `tests/pages/whole-piece.mjs`: the hidden notes out of the whole piece's picture.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break

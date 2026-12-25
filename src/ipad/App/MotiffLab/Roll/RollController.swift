@@ -24,6 +24,8 @@ final class RollController: NSObject, ObservableObject {
     /// What the musician does on the page.
     var playheadMoved: (@MainActor (_ tick: Double) -> Void)?
     var playheadGestured: (@MainActor (PlayheadGesture) -> Void)?
+    /// The empty paper round the lanes touched, as the notes' (`ScoreController.blankTapped`).
+    var blankTapped: (@MainActor () -> Void)?
     var keyPressed: (@MainActor (_ pitch: Int, _ down: Bool) -> Void)?
     var spacePressed: (@MainActor () -> Void)?
 
@@ -35,9 +37,7 @@ final class RollController: NSObject, ObservableObject {
     private var pageReady = false
     /// What the page shows and is told again on a load.
     private var shown = RollShown()
-    /// What the musician holds on the page: keys pressed, the lanes led.
-    private var keysHeld: Set<Int> = []
-    private var lanesHeld = false
+    private var held = RollHeld()
 
     override init() {
         ProbeCounts.shared.add("roll")
@@ -61,10 +61,9 @@ final class RollController: NSObject, ObservableObject {
     func pageLost() {
         pageReady = false
         loaded = false
-        for pitch in keysHeld { keyPressed?(pitch, false) }
-        keysHeld = []
-        if lanesHeld { playheadGestured?(.release) }
-        lanesHeld = false
+        for pitch in held.keys { keyPressed?(pitch, false) }
+        if held.lanes { playheadGestured?(.release) }
+        held = RollHeld()
     }
 
     deinit {
@@ -132,12 +131,13 @@ final class RollController: NSObject, ObservableObject {
             case .zoom(let read): if read != zoom { zoom = read }
             case .space: spacePressed?()
             case .seek(let tick): playheadMoved?(tick)
+            case .blank: blankTapped?()
             case .drag(let fields):
                 guard let gesture = PlayheadGesture(message: fields) else { continue }
-                lanesHeld = gesture != .release
+                held.lanes = gesture != .release
                 playheadGestured?(gesture)
             case .key(let pitch, let down):
-                if down { keysHeld.insert(pitch) } else { keysHeld.remove(pitch) }
+                if down { held.keys.insert(pitch) } else { held.keys.remove(pitch) }
                 keyPressed?(pitch, down)
             }
         }
@@ -180,6 +180,12 @@ private struct RollShown {
     var passage: Range<Double>?
     var anchors: [ReadingAnchorsAnswer.Anchor] = []
     var position: RollPosition?
+}
+
+/// What the musician holds on the page: the keys pressed, and whether the lanes are led.
+private struct RollHeld {
+    var keys: Set<Int> = []
+    var lanes = false
 }
 
 /// Passes the roll's messages on without the web view keeping the controller alive.

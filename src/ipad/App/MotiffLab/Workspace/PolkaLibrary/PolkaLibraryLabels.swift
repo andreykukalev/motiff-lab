@@ -21,7 +21,7 @@ struct PolkaLibraryLabels: View {
     /// «Открыть «К Элизе»», the piece opened last, which the empty section offers; nil where there is none.
     let last: PolkaAction?
 
-    /// The label whose places show: the one chosen, while a place still carries it, else the first.
+    /// The label whose places show: the one chosen, while there is such a label, else the first.
     static func shown(_ chosen: String?, in labels: [LabelsAnswer.Label]) -> LabelsAnswer.Label? {
         labels.first { $0.name == chosen } ?? labels.first
     }

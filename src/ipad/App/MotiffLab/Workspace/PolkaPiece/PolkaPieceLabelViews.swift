@@ -1,70 +1,67 @@
 import SwiftUI
 
-/// «Метка» on the notes' shelf (kit «Полка», «Метки приёмов»; canvas T-01; Andrei's answer 3 of 21.12): at the left of
-/// the first arrow (PolkaPieceShelfSlot), only while a place is chosen and nothing sounds. It
-/// opens «Метка приёма» above the shelf (PolkaLabelPicker): the place's labels, checked, then the names last used;
-/// a touch puts a label on the place or takes it off. It is lit while the place has a label.
-struct PolkaPieceLabelButton: View {
-    @ObservedObject var session: PolkaPieceSession
-    @ObservedObject var labels: PolkaPieceLabelsModel
-    @ObservedObject var catalogue: LabelCatalogue
-    /// Whether «Метка приёма» is open, and «Найти или написать свою метку», which opens the dialog to type in.
-    @Binding var open: Bool
-    let write: () -> Void
+/// What «Метка приёма» opened over the shelf hangs from: the label's sign that was touched, or the place in the shelf's middle,
+/// from whose panel the first label is put.
+enum PolkaLabelPickerSource {
+    case sign, place
+}
 
-    init(session: PolkaPieceSession, catalogue: LabelCatalogue, open: Binding<Bool>, write: @escaping () -> Void) {
-        self.session = session
-        labels = session.labels
-        self.catalogue = catalogue
-        _open = open
-        self.write = write
-    }
+/// «Метка» on the notes' shelf (kit «Полка», «Метки приёмов»; canvas T-01), at the left of the first arrow
+/// (PolkaPieceShelfSlot), only while the chosen place has a label: a touch opens «Метка приёма» above the shelf. It is lit
+/// only while that is open (Andrei, 25.12: lit after it, it read as a window still open).
+struct PolkaPieceLabelButton: View {
+    let session: PolkaPieceSession
+    let catalogue: LabelCatalogue
+    /// The labels on the chosen place.
+    let names: [String]
+    let width: CGFloat
+    /// Whether «Метка приёма» is open here.
+    @Binding var open: Bool
 
     var body: some View {
         let text = session.text
-        let on = labels.places.names(at: session.labels.placeTicks)
-        PolkaShelfIconButton(icon: .mtag, title: text["polkaPiece.label"],
-                             hint: text[on.isEmpty ? "polkaPiece.label.hint" : "polkaPiece.label.hint.on"], selected: open || !on.isEmpty,
-                             iconSize: PolkaMeasure.iconShelfEdge) {
+        PolkaShelfIconButton(icon: .mtag, title: text["polkaPiece.label"], hint: text["polkaPiece.label.hint"], selected: open,
+                             size: CGSize(width: width, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfEdge) {
             if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
             open.toggle()
         }
-        .accessibilityValue(on.joined(separator: ", "))
+        .accessibilityValue(names.joined(separator: ", "))
         .accessibilityIdentifier("ml-label")
-        // Gone from the shelf (the notes hidden), it takes its popover along: it never opens later by itself.
-        .onDisappear { open = false }
-        .polkaPopover(isPresented: $open, arrowEdge: .bottom) {
-            PolkaLabelPicker(title: PolkaPieceLabelButton.title(session), on: on, recent: catalogue.listed.recent, text: text,
-                             toggle: session.labels.toggle, write: write)
-        }
+        .polkaPopover(isPresented: $open, arrowEdge: .bottom) { PolkaPieceLabelPicker(session: session, catalogue: catalogue) }
+    }
+}
+
+/// «Метка приёма» of the chosen place (PolkaLabelPicker) with the piece's labels and the library's. What is told of the
+/// labels while it is open, «Метка снята» with «Вернуть», stands over its title: the line over the shelf lies under it
+/// (PolkaPieceLine), and it stands on the shelf, so nothing in it moves (E-label-21).
+struct PolkaPieceLabelPicker: View {
+    let session: PolkaPieceSession
+    @ObservedObject var labels: PolkaPieceLabelsModel
+    @ObservedObject var catalogue: LabelCatalogue
+    @ObservedObject private var told: PolkaTold
+    @Environment(\.polkaPopoverWidth) private var room
+
+    init(session: PolkaPieceSession, catalogue: LabelCatalogue) {
+        self.session = session
+        labels = session.labels
+        self.catalogue = catalogue
+        told = session.told
     }
 
-    /// «Метка приёма · 10–13»: the popover's and the dialog's title, for the chosen place.
+    var body: some View {
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            if told.notice?.ofLabels == true { PolkaPieceTells(session: session, openNotes: {}) }
+            PolkaLabelPicker(title: Self.title(session), on: labels.places.names(at: session.labels.placeTicks), recent: catalogue.listed.recent,
+                             text: session.text, search: catalogue.search, toggle: session.labels.toggle)
+        }
+        .frame(width: PolkaLabelPicker.width(in: room), alignment: .leading)
+    }
+
+    /// «Метка приёма · 10–13»: the popover's title, for the chosen place.
     @MainActor
     static func title(_ session: PolkaPieceSession) -> String {
         guard let place = session.score.selectionModel.selection else { return session.text["polkaPiece.label.title"] }
         return session.text.format("polkaPiece.label.title.place", session.address(of: place).text)
-    }
-}
-
-/// «Найти или написать свою метку» over the piece's screen (PolkaLabelWriting), for the chosen place: what is typed is
-/// searched among the library's labels by music-core, and a touch puts a label on the place or takes it off.
-struct PolkaPieceLabelWriting: View {
-    @ObservedObject var session: PolkaPieceSession
-    @ObservedObject var labels: PolkaPieceLabelsModel
-    let catalogue: LabelCatalogue
-    let close: () -> Void
-
-    init(session: PolkaPieceSession, catalogue: LabelCatalogue, close: @escaping () -> Void) {
-        self.session = session
-        labels = session.labels
-        self.catalogue = catalogue
-        self.close = close
-    }
-
-    var body: some View {
-        PolkaLabelWriting(title: PolkaPieceLabelButton.title(session), on: labels.places.names(at: session.labels.placeTicks),
-                          text: session.text, search: catalogue.search, toggle: session.labels.toggle, close: close)
     }
 }
 

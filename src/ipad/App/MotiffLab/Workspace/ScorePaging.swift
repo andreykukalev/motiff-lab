@@ -5,8 +5,8 @@ import WebKit
 /// ScoreController's part of «Вид страницы» (ADR 0036 section 3, spec score-reading §4, v1.7 e-3): the page is told the
 /// view for the screen's shape (`showPageView`), and in «По страницам» it is turned from Swift by a key or a pedal
 /// (`TurningWebView`) and VoiceOver (`turn`); a finger moves the row of pages itself, the page whole under it, and the row
-/// comes to rest on a view (v1.7.1); the page turns itself at a tap at the screen's edge (ipad-page/page-turning.ts) and
-/// keeps which view it shows. A pinch still zooms; two fingers tapped twice or «Вернуть
+/// comes to rest on a view (v1.7.1); the page (ipad-page/page-turning.ts) keeps which view it
+/// shows. A pinch still zooms; two fingers tapped twice or «Вернуть
 /// размер» bring the chosen size back (`restoreSize`); while the music plays a pinch does not change the layout. One page
 /// whole turns first to the next one's top half over it, and while the music plays the page turns itself (page-turning.ts).
 extension ScoreController {
@@ -27,7 +27,10 @@ extension ScoreController {
         webView.scrollView.isDirectionalLockEnabled = view.turning == .pages
         if view.turning != .pages { ink.pinchHeld = false }
         guard shown else { return }
-        Task { await sendPageViewNow() }
+        Task {
+            await sendPageViewNow()
+            await layOutAgain()
+        }
         focusPage()
     }
 
@@ -48,6 +51,7 @@ extension ScoreController {
     /// turns pages nobody sees, whoever asks it to take them meanwhile (a render's end, a field that let the keyboard
     /// go, «Вид страницы» told again); shown again, it takes them back as `focusPage` says.
     func coverChanged() {
+        stylus.look()
         if covered { webView.resignFirstResponder() } else { focusPage() }
     }
 
@@ -109,14 +113,14 @@ final class TurningWebView: WKWebView {
     var left: () -> Void = {}
     var plays: () -> Bool = { false }
     var played: () -> Void = {}
+    /// The stylus's steps for the iPad's own gestures, three fingers to the left and to the right, and for the keyboard.
+    let steps = StepsUndo()
+    override var undoManager: UndoManager? { steps }
 
     override var keyCommands: [UIKeyCommand]? {
         var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
-        if plays(), !Typing.shared.focus.editing {
-            let space = UIKeyCommand(input: " ", modifierFlags: [], action: #selector(playKey(_:)))
-            space.wantsPriorityOverSystemBehavior = true
-            turns.append(space)
-        }
+        turns += pageKeys.stepCommands(back: #selector(backKey), again: #selector(againKey))
+        if plays() { turns += pageKeys.playCommand(#selector(playKey(_:))) }
         return leaves() ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
@@ -130,5 +134,13 @@ final class TurningWebView: WKWebView {
 
     @objc private func playKey(_ command: UIKeyCommand) {
         played()
+    }
+
+    @objc private func backKey() {
+        if steps.canUndo { steps.undo() }
+    }
+
+    @objc private func againKey() {
+        if steps.canRedo { steps.redo() }
     }
 }

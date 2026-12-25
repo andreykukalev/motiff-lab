@@ -123,9 +123,9 @@ final class PageViewTests: XCTestCase {
         let action = try XCTUnwrap(command.action)
         _ = view.perform(action, with: command)
         XCTAssertEqual(played, 1)
-        score.covered = true
+        score.cover = .recording
         XCTAssertNil(space(), "under a recording's screen")
-        score.covered = false
+        score.cover = nil
         score.showConcert(true)
         XCTAssertNil(space(), "sight-reading turns the pages only")
     }
@@ -186,7 +186,7 @@ final class PageViewTests: XCTestCase {
         page.called = { command, _ in asked.append(command) }
         score.scorePage = page
         score.showPageView(PageViewSettings.Shown(turning: .pages, size: .two))
-        score.show(piece, dark: false)
+        score.show(piece)
         await score.render()
         let pages = try XCTUnwrap(asked.firstIndex(of: .show))
         XCTAssertTrue(asked[..<pages].contains(.pageView))
@@ -216,10 +216,10 @@ final class PageViewTests: XCTestCase {
         score.showPageView(PageViewSettings.Shown(turning: .pages, size: .page))
         XCTAssertTrue(score.takesKeys)
         XCTAssertTrue(score.turnsNow)
-        score.covered = true
+        score.cover = .recording
         XCTAssertFalse(score.takesKeys, "covered: the page is asked in vain")
         XCTAssertFalse(score.turnsNow, "no pedal turns a page nobody sees")
-        score.covered = false
+        score.cover = nil
         XCTAssertTrue(score.takesKeys, "the notes show again")
         XCTAssertTrue(score.turnsNow)
         score.showPageView(PageViewSettings.Shown(turning: .scroll, size: .page))
@@ -237,7 +237,7 @@ final class PageViewTests: XCTestCase {
         score.playPressed = {}
         XCTAssertTrue(score.takesKeys, "«Лентой» with Space playing")
         XCTAssertFalse(score.turnsNow, "no key turns a page in «Лентой»")
-        score.covered = true
+        score.cover = .recording
         XCTAssertFalse(score.takesKeys, "covered")
     }
 

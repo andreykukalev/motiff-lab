@@ -1,7 +1,7 @@
 // The falling notes of «Крупно» (Scripts/roll/falling-notes.ts) and the two hands' rhythm (roll-rhythm.ts) in the iPad
 // app. Swift drives the page through window.roll, and what the musician does comes back as a message: the lanes led under
-// the line of the sound (`drag`), a place tapped (`seek`), a key pressed or let go (`key`), how much is in view (`zoom`)
-// and Space (`space`). Swift says where the player is about 30 times a second (`position`); the view goes on between.
+// the line of the sound (`drag`), a place tapped (`seek`), the empty paper touched (`blank`), a key pressed or let go
+// (`key`), how much is in view (`zoom`) and Space (`space`). Swift says where the player is about 30 times a second (`position`); the view goes on between.
 // The contract of both sides: tests/contracts/roll-page.json.
 import { FallingNotes } from "../roll/falling-notes.js";
 import { RollRhythm } from "../roll/roll-rhythm.js";
@@ -15,11 +15,12 @@ const root = document.getElementById("lanes");
 const view = new FallingNotes(root, {
     drag: ({ phase, handle, tick }) => post({ drag: { phase, handle, tick } }),
     seek: (tick) => post({ seek: { tick } }),
+    paper: () => post({ blank: true }),
     key: (pitch, down) => post({ key: { pitch, down } }),
     zoom: (report) => post({ zoom: report }),
 });
 // The two hands' rhythm (B-42), shown in the lanes' place while Swift hands one in; a tap on it moves the sound there.
-const rhythmView = new RollRhythm(document.body, (tick) => post({ seek: { tick } }));
+const rhythmView = new RollRhythm(document.body, { seek: (tick) => post({ seek: { tick } }), paper: () => post({ blank: true }) });
 
 document.addEventListener("keydown", (event) => {
     if (event.code === "Space" && !event.repeat) {

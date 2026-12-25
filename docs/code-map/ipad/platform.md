@@ -17,7 +17,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `.cancelled` itself when its `@GestureState` is put back with no end told (SwiftUI calls no `onEnded` then).
 - `TouchesBegan.swift` (v2.0 «Лист на пюпитре»): `TouchesBegan`, every touch that begins in the view's window told with
   its place and never taken (a recognizer on the window that fails as the touch begins), for what closes by a touch
-  beside it while that touch still acts: the open whole-piece strip (`PolkaStrip`, [polka-shared](polka-shared.md)).
+  beside it while that touch still acts: the whole-piece strip (`PolkaStrip`, [polka-shared](polka-shared.md)).
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.
 - `AccessToken.swift` (v1.8 с-1): what asking MSAL for a token without the player came to (token, signed out, sign in
@@ -80,7 +80,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `LibraryFile.swift`: one of the library's own files beside the project files, read as text, changed by a music-core call
   and written only over the text that call was given (`change`, tried again over a file written meanwhile), never over
   one that cannot be read. `ObservationsRecord.swift` (`Observations.json`, docs/observations-file.md: read, add, edit,
-  delete, restore; `OwnObservation`) and the playlists' record below use it.
+  delete, restore; `OwnObservation`), `LabelWordsRecord.swift` (`Labels.json`, docs/labels-file.md: the labels' words, `keep`,
+  `edit`, `undo`) and the playlists' record below use it.
 - The library's playlists file (v1.7 p-4). `PlaylistsRecord.swift`: `PlaylistsRecord.of(folder)`, one per folder,
   `Playlists.json` beside the project files; its one writer (main actor): `move` (the pieces' old `metadata.playlists`,
   each piece once, by `.Playlists-moved.json` beside it: the library's reading, a copy the sync fetched, «Получить
@@ -101,8 +102,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   (`BarBeat.words` «такт 7, доля 2», `BarSpan.words` «такты 9–12», «с затакта по такт 4, долю 2», `afterWords` «такта 4, доли 2» after «после»). The address of a stretch
   of time, and the time of an address, are `BarBeats`' (Playback). The page's copy of `BarSpan` is `Scripts/score/bar-numerals.ts`; `tests/shared/glossary.test.mjs` lists every text that says a
   bar's number in words, each VoiceOver's.
-  `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)`,
-  `PageTurnGestures.attach(to:swipes:edgeZone:)` take the interface's measures; the old interface's are
+  `ScreenPage.room` (the strips, margins and status bar around the page) and `PageTurnKey(typing:)` take the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
 - `ConversationFiles.swift` (v2.0 A2): where a piece's conversations with the assistant are kept on this iPad, and that
   they go with it (`removeAll`), read and written on its one `queue`; what is in a file is `Assistant/AssistantStore`'s.
@@ -114,7 +114,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PageViewSettings.swift` (v1.7 e-3): «Вид страницы» kept on this iPad (`motiff.pageView.*`), its one owner
   `PageViewModel.shared`, which also holds concert mode for the piece open, never kept (brief 4.2.11; its cover over the pages is the piece screen's `PolkaSightReading`); `PageTurnInput.swift` (e-4): the keys and gestures that turn both views' pages
   ([`workspace-paging.md`](workspace-paging.md)); `ScreenPage.swift` (e-6): the page «Ноты крупнее» lays the notes out
-  on, from the screen and its scene ([`workspace-larger-notes.md`](workspace-larger-notes.md)); `PieceRoom.swift`: the
+  on, from the screen and its scene ([`workspace-larger-notes.md`](workspace-larger-notes.md)); `ScreenDensity.swift`: the
+  screen's points to a millimetre, by its pixels (E-polka-panel-7); `PieceRoom.swift`: the
   room between the strips (`frame`, written by `Strips`) and `picture`, what it shows, for «Продолжить» (spec
   library-on-call §3). `UIText.swift`:
   the shared words, then each folder's `<Folder>/Words/<Folder>.<language>.json`, merged (which key goes where:
@@ -138,7 +139,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `library.first-frame`, `library-search`, and `open-piece`, begun by the library's `open` (`beginOpening`) and ended by
   `PolkaPieceSession.pagesMoved` when the first page is engraved (`endOpening`), or by `PolkaRecordingSession.open` when
   a recording's Play can answer; stage 2's `zoom` (a step of the recording's wave) and `view-switch` (the notes and a
-  recording of the piece changing places: `beginOpening` takes the name of the interval it begins), and `intake-choice`
+  recording of the piece changing places: `beginOpening` takes the name of the interval it begins), `whole-piece.picture` («Вся пьеса» shown to its picture), and `intake-choice`
   and `video.first-wave` of a recording that comes from outside ([polka-intake](polka-intake.md)). It names no screen,
   so every folder may mark them; `SpeedUITests` measures each through `XCTOSSignpostMetric`.
 - `Polka/`: version 2.0's kit «Полка», its generated tokens and icons and its SwiftUI components, mapped in

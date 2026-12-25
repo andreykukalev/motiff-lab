@@ -346,15 +346,15 @@ final class PencilTests: XCTestCase {
         _ = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece.id, "select", "{\"span\": {\"onset\": \(Int(second.selectableOnset)), \"end\": \(Int(second.selectableEnd))}}")))
         let understanding = try XCTUnwrap(Understanding(answer: MusicCore.call(piece: piece.id, "understand")))
 
-        // The motif's returns: every engraved note of every place is ringed, each with its box.
+        // The motif's returns: every place is framed, and the page answers the frames that are to be seen, all of them.
         let returns = try XCTUnwrap(understanding.facts.first { $0.id == "structure.recurrences" })
         let places = returns.places.map { ["onset": $0.onset, "end": $0.end, "noteIds": $0.noteIds] as [String: Any] }
         let ringed = try await call(view, "highlight", ["places": places, "scroll": true]) as? NSNumber
-        XCTAssertGreaterThanOrEqual(ringed?.intValue ?? 0, Set(returns.places.flatMap(\.noteIds)).count)
+        XCTAssertGreaterThanOrEqual(ringed?.intValue ?? 0, returns.places.count)
         let boxes = try await view.evaluateJavaScript("document.querySelectorAll('body > .ring').length") as? NSNumber
         XCTAssertEqual(boxes?.intValue, ringed?.intValue)
 
-        // A place without notes, such as a phrase, rings every note in its stretch of time.
+        // A place without notes, such as a phrase, is framed over its stretch of time.
         let phrases = try XCTUnwrap(understanding.facts.first { $0.places.contains { $0.noteIds.isEmpty } })
         let stretch = try XCTUnwrap(phrases.places.first { $0.noteIds.isEmpty })
         let timed = try await call(view, "highlight", ["places": [["onset": stretch.onset, "end": stretch.end, "noteIds": [String]()]], "scroll": false]) as? NSNumber
@@ -362,7 +362,7 @@ final class PencilTests: XCTestCase {
 
         let cleared = try await call(view, "highlight", ["places": [Any](), "scroll": false]) as? NSNumber
         XCTAssertEqual(cleared?.intValue, 0)
-        let left = try await view.evaluateJavaScript("document.querySelectorAll('body > .ring, .highlight').length") as? NSNumber
+        let left = try await view.evaluateJavaScript("document.querySelectorAll('body > .ring').length") as? NSNumber
         XCTAssertEqual(left?.intValue, 0)
     }
 
@@ -430,7 +430,7 @@ final class PencilTests: XCTestCase {
         XCTAssertEqual(hidden, ["ink", "notes"])
     }
 
-    func testCheckFlagsSitAtTheBarsTopRightBesideItsNotesAndHideAsALayer() async throws {
+    func testABarInDoubtHasAFrameAndItsNumberOnThePage() async throws {
         let view = try await scorePage()
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
@@ -439,24 +439,20 @@ final class PencilTests: XCTestCase {
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
 
         let bar = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece.id, "select", #"{"bars": {"first": 3, "last": 3}}"#)))
-        let drawn = try await call(view, "checks", ["flags": [["bar": 3, "tick": bar.onset, "label": "Check bar 3: Bar too long"]]]) as? NSNumber
+        let drawn = try await call(view, "checks", ["doubtful": [["bar": 3, "tick": bar.onset, "label": "Bar 3 in doubt"]]]) as? NSNumber
         XCTAssertEqual(drawn?.intValue, 1)
-        _ = try await call(view, "notes", ["notes": [["id": "n1", "tick": bar.onset, "number": 1, "label": "Note 1"]], "highlights": [[String: Any]]()])
-        let flagLeft = try await view.evaluateJavaScript("parseFloat(document.querySelector('body > .check-flag').style.left)") as? NSNumber
-        let noteLeft = try await view.evaluateJavaScript("parseFloat(document.querySelector('body > .marker').style.left)") as? NSNumber
-        XCTAssertLessThan(noteLeft?.doubleValue ?? .infinity, flagLeft?.doubleValue ?? 0, "the note sits to the flag's left")
-
-        _ = try await call(view, "layers", ["hidden": ["check"]])
-        let hidden = try await view.evaluateJavaScript("getComputedStyle(document.querySelector('body > .check-flag')).display") as? String
-        XCTAssertEqual(hidden, "none")
-        // The analysis can be hidden, a name the page does not know is left out (the phrase brackets are gone, #479 item
-        // 14), and a slate page shows light notes on a dark page.
-        let hiddenNow = try await call(view, "layers", ["hidden": ["analysis", "brackets"], "slate": true]) as? [String]
+        let number = try await view.evaluateJavaScript("document.querySelector('body > button.check-flag').textContent") as? String
+        XCTAssertEqual(number, "3.")
+        let within = try await view.evaluateJavaScript("""
+        (() => { const frame = document.querySelector('body > .check-frame').getBoundingClientRect(), number = document.querySelector('body > .check-flag').getBoundingClientRect();
+          return frame.width > 0 && number.width > 0 && number.left >= frame.left && number.right <= frame.right && number.top < frame.top; })()
+        """) as? Bool
+        XCTAssertEqual(within, true, "the number on its frame's upper edge")
+        // The analysis can be hidden, a name the page does not know is left out (the phrase brackets are gone, #479 item 14).
+        let hiddenNow = try await call(view, "layers", ["hidden": ["analysis", "brackets"]]) as? [String]
         XCTAssertEqual(hiddenNow, ["analysis"])
-        let page = try await view.evaluateJavaScript("document.documentElement.getAttribute('data-page')") as? String
-        XCTAssertEqual(page, "slate")
-        _ = try await call(view, "checks", ["flags": [[String: Any]]()])
-        let gone = try await view.evaluateJavaScript("document.querySelectorAll('body > .check-flag').length") as? NSNumber
+        _ = try await call(view, "checks", ["doubtful": [[String: Any]]()])
+        let gone = try await view.evaluateJavaScript("document.querySelectorAll('body > :is(.check-flag, .check-frame)').length") as? NSNumber
         XCTAssertEqual(gone?.intValue, 0)
     }
 
@@ -477,11 +473,6 @@ final class PencilTests: XCTestCase {
         XCTAssertEqual(label, "Bar 5 in Cover: +3 · added notes")
         let tinted = try await view.evaluateJavaScript("document.querySelectorAll('#pages .not-heard').length") as? NSNumber
         XCTAssertGreaterThan(tinted?.intValue ?? 0, 0, "the printed note the version does not have is tinted")
-        // A Check flag on the same bar keeps its place: the label stays to its left.
-        _ = try await call(view, "checks", ["flags": [["bar": 5, "tick": bar.onset, "label": "Check bar 5"]]])
-        let labelLeft = try await view.evaluateJavaScript("parseFloat(document.querySelector('body > .perf-marker').style.left)") as? NSNumber
-        let flagLeft = try await view.evaluateJavaScript("parseFloat(document.querySelector('body > .check-flag').style.left)") as? NSNumber
-        XCTAssertLessThan(labelLeft?.doubleValue ?? .infinity, flagLeft?.doubleValue ?? 0)
 
         // A bar taken from the version: a thin plum line under it (testing item 33).
         _ = try await call(view, "performance", ["markers": [[String: Any]](), "unheard": [String](), "taken": [bar.onset]])

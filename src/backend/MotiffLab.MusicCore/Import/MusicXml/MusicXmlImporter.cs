@@ -53,7 +53,8 @@ internal static class MusicXmlImporter
             case "score-timewise":
                 throw new MusicXmlImportException(
                     MusicXmlImportFailure.Unsupported,
-                    "This MusicXML file is arranged measure by measure (timewise), which Motiff Lab cannot read yet. Most notation apps export the usual part-by-part layout.");
+                    "This MusicXML file is arranged measure by measure (timewise), which Motiff Lab cannot read yet. Most notation apps export the usual part-by-part layout.",
+                    "Этот файл MusicXML записан по тактам (timewise), а такие Motiff Lab пока не читает. Обычно нотные редакторы сохраняют по партиям.");
             default:
                 throw NotMusicXml();
         }
@@ -78,7 +79,7 @@ internal static class MusicXmlImporter
 
         if (parts.Count == 0 || parts.All(part => part.Measures.Count == 0))
         {
-            throw new MusicXmlImportException(MusicXmlImportFailure.Damaged, "This MusicXML file has no parts or measures, so there is nothing to import.");
+            throw new MusicXmlImportException(MusicXmlImportFailure.Damaged, "This MusicXML file has no parts or measures, so there is nothing to import.", "В этом файле MusicXML нет ни партий, ни тактов.");
         }
 
         return ScoreBuilder.Build(root, parts, issues);
@@ -123,7 +124,8 @@ internal static class MusicXmlImporter
         {
             throw new MusicXmlImportException(
                 MusicXmlImportFailure.Damaged,
-                $"This MusicXML file is damaged: its XML breaks off or is malformed near line {e.LineNumber}. Try exporting it again.");
+                $"This MusicXML file is damaged: its XML breaks off or is malformed near line {e.LineNumber}. Try exporting it again.",
+                $"Этот файл MusicXML повреждён: он обрывается или испорчен около строки {e.LineNumber}.");
         }
     }
 

@@ -49,31 +49,101 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 6: the place's panel and «Инструменты» go with the rest and are open again, in landscape by the margin and in
-    /// portrait by a gap between two systems.
+    /// П1 of milestone 01: «Инструменты» go with the rest and are open again, at the row they were scrolled to, by
+    /// the margin in landscape and in portrait; the notes have the panel's room meanwhile, wider, and are as they were after it. That no line is cut at the foot is the picture's (`tests/pages/cut-line.mjs`).
     func testTheOpenPanelComesBack() throws {
         try WorkedPiece.untouched("away-panel", of: self) { walk in
             try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
             for (landscape, side) in [(true, "land"), (false, "port")] {
-                XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
-                try walk.see("the iPad turned") {
-                    let window = walk.app.windows.firstMatch.frame
-                    return (window.width > window.height) == landscape
-                }
-                for (button, panel) in [("ml-place", "ml-place-panel"), ("ml-tools", "ml-tools-panel")] {
-                    try walk.press(walk.element(id: button), "«\(button)»")
-                    let open = try walk.settled(walk.element(id: panel), "«\(panel)» open").frame
-                    let paper = SheetPaper(walk: walk)
-                    let spot = landscape ? paper.left() : try paper.gap(under: [3, 10])
-                    try paper.hide(spot)
-                    walk.shot("away-panel-\(panel)-\(side)")
-                    try paper.show(spot)
-                    XCTAssertEqual(try walk.settled(walk.element(id: panel), "«\(panel)» open again").frame, open)
-                    try walk.press(walk.element(id: button), "«\(button)» again")
-                    try walk.see("«\(panel)» closed by its button") { !walk.element(id: panel).exists }
-                    try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 && $0.on("panels") }
-                }
+                try turn(walk, landscape: landscape)
+                let (button, panel) = ("ml-tools", "ml-tools-panel")
+                try walk.press(walk.element(id: button), "«\(button)»")
+                walk.element(id: "ml-panel").swipeUp(velocity: .slow)
+                let open = try walk.settled(walk.element(id: panel), "«\(panel)» open").frame
+                let notes = walk.element(id: "ml-notes").frame, line = walk.element("такт 6").frame.minY
+                let paper = SheetPaper(walk: walk)
+                try paper.hide()
+                let alone = try walk.settled(walk.element(id: "ml-notes"), "the notes alone").frame
+                XCTAssertEqual(alone.width, walk.app.windows.firstMatch.frame.width, accuracy: 1)
+                XCTAssertGreaterThanOrEqual(alone.height, notes.height)
+                try walk.settled(walk.element("такт 6"), "the chosen bar still in view")
+                walk.shot("away-panel-\(panel)-\(side)")
+                try paper.show()
+                XCTAssertEqual(try walk.settled(walk.element(id: panel), "«\(panel)» open again").frame, open)
+                let back = try walk.settled(walk.element("такт 6"), "the chosen bar with the panel again").frame
+                XCTAssertEqual(back.minY, line, accuracy: 2, "the notes as they were")
+                try walk.press(walk.element(id: button), "«\(button)» again")
+                try walk.see("«\(panel)» closed by its button") { !walk.element(id: panel).exists }
+                try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 && $0.on("panels") }
             }
+        }
+    }
+
+    private func turn(_ walk: Walk, landscape: Bool) throws {
+        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        try walk.see("the iPad turned") {
+            let window = walk.app.windows.firstMatch.frame
+            return (window.width > window.height) == landscape
+        }
+    }
+
+    /// П2 of milestone 01: what lies on top closes with the first touch, the panels go with the next and are back without
+    /// it: the place's panel, landscape and portrait, the speed's window and the open strip. The stylus is a hand's step.
+    func testWhatLiesOnTopClosesFirst() throws {
+        try WorkedPiece.untouched("away-top", of: self) { walk in
+            let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            for landscape in [true, false] {
+                try turn(walk, landscape: landscape)
+                try walk.press(walk.element(id: "ml-place"), "the place's numbers")
+                try walk.settled(walk.element(id: "ml-place-panel"), "the place's panel")
+                paper.left().tap()
+                try walk.see("the place's panel closed") { !walk.element(id: "ml-place-panel").exists }
+                try paper.stay(away: false, after: "the panel closed")
+                try walk.until("the place as it was") { $0.span("sel") == Self.bars6to7 }
+                walk.shot("away-top-\(landscape ? "land" : "port")")
+                try paper.hide()
+                try paper.show()
+                XCTAssertFalse(walk.element(id: "ml-place-panel").exists, "it stays closed")
+            }
+            try walk.press(walk.tempo(), "the speed")
+            try walk.settled(walk.button("50 %"), "the speed's window")
+            paper.left().tap()
+            try walk.see("the speed's window closed") { !walk.button("50 %").exists }
+            try paper.stay(away: false, after: "the window closed")
+
+            // Touched at once by a place found before: open by a touch, the strip closes by itself after 3 seconds.
+            let thin = strip.frame.height, margin = paper.left()
+            try walk.press(strip, "the piece's strip")
+            margin.tap()
+            try walk.see("the strip thin") { strip.frame.height == thin }
+            try paper.stay(away: false, after: "the strip closed")
+            try paper.hide()
+        }
+    }
+
+    /// П4 of milestone 01, steps 1 and 2: over the lanes the panels go with a touch of the empty margin beside them, the notes,
+    /// the lanes and the sound staying, and are back with a touch of the margin beside the notes.
+    func testThePanelsGoOverTheLanes() throws {
+        try WorkedPiece.journey("away-lanes", .light, of: self) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            try piece.next(WorkedPiece.second)
+            try piece.tools()
+            try piece.pressInPanel("Полосы на клавиатуре")
+            try walk.see("the lanes drawn", timeout: 20) { walk.button("Масштаб").isEnabled }
+            try piece.play()
+            let lanes = try walk.settled(walk.element(id: "ml-lanes"), "the lanes").frame
+            try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))
+            try walk.until("the place still sounds round") { $0.on("playing") && $0.span("sel") == WorkedPiece.second }
+            XCTAssertEqual(walk.element(id: "ml-lanes").frame, lanes, "the lanes where they were")
+            walk.shot("away-lanes-alone")
+            // Where the row's controls were is paper: they are put away and stay in the tree.
+            try paper.show(paper.point(lanes.midX, lanes.minY + 24))
+            try paper.hide()
+            try paper.show()
+            try walk.until("it sounds on") { $0.on("playing") }
+            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try piece.pause()
         }
     }
 
@@ -111,6 +181,25 @@ final class PolkaPanelsAwayUITests: XCTestCase {
                 if away { try paper.show() }
                 try walk.press(walk.button("Снять место"), "«Снять место»")
             }
+        }
+    }
+
+    /// Test П5 of milestone 01: with the panels away the answer to an edge moved stands in the middle of the screen's foot;
+    /// its «Вернуть» brings the place back and not the panels.
+    func testTheAnswerIsSeenWithThePanelsAway() throws {
+        try WorkedPiece.untouched("away-told", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            try PieceControls(walk: walk).choose(6, 7, Self.bars6to7)
+            try paper.hide()
+            try WorkedPiece.spot(of: 7, at: 1, walk).press(forDuration: 0.1, thenDragTo: WorkedPiece.spot(of: 8, at: 0.98, walk))
+            try walk.until("the edge a bar further") { $0.span("sel") == Self.bars6to8 }
+            let back = try walk.settled(walk.button(beginning: "Вернуть"), "the answer's «Вернуть»").frame
+            let screen = walk.app.windows.firstMatch.frame
+            XCTAssertGreaterThan(back.minY, screen.maxY - 160, "at the screen's foot")
+            XCTAssertTrue((screen.width * 0.3...screen.width * 0.8).contains(back.midX), "in its middle")
+            walk.shot("away-told", settle: 0)
+            try walk.press(walk.button(beginning: "Вернуть"), "«Вернуть»")
+            try walk.until("the place before, the panels away") { $0.span("sel") == Self.bars6to7 && $0["panels"] == "0" }
         }
     }
 
@@ -178,6 +267,35 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
+    /// Test П3 of milestone 01: a take goes on with the panels away, its sign with the time and «Стоп» at the foot of the
+    /// notes; stopped there, the panels stay away and the take is in its panel. The walk's microphone hears a tone: what was
+    /// played is heard on the iPad.
+    func testATakeIsStoppedWithThePanelsAway() throws {
+        try WorkedPiece.journey("away-take", .light, of: self, ["-ml-screens-microphone"]) { piece in
+            let walk = piece.walk, paper = SheetPaper(walk: walk)
+            try piece.next(WorkedPiece.second)
+            try piece.tool("Записать себя")
+            try walk.press(walk.element(id: "ml-takes-record"), "the record button")
+            try walk.need(piece.inPanel("Остановить запись"), "the take recorded", timeout: 10)
+            let sign = walk.element(id: "ml-takes-sign")
+            XCTAssertFalse(sign.exists, "with its panel in view the panel says so")
+            try paper.hide()
+            let place = try walk.settled(sign, "the sign of the take").frame
+            let screen = walk.app.windows.firstMatch.frame
+            XCTAssertEqual(place.midX, screen.midX, accuracy: 1)
+            XCTAssertGreaterThanOrEqual(place.height, 56)
+            let first = sign.label
+            try walk.see("the time goes on", timeout: 5) { sign.label != first }
+            walk.shot("away-take-1-sign", settle: 0)
+            try walk.press(sign, "«Стоп»")
+            try walk.see("the sign gone with the microphone") { !sign.exists }
+            try paper.stay(away: true, after: "«Стоп»")
+            try paper.show()
+            try walk.need(piece.inPanel("Слушать: Сегодня"), "the take kept", timeout: 10)
+            walk.shot("away-take-2-kept")
+        }
+    }
+
     /// Test 6, steps 6–8: a piece opens with its panels, whether the app was closed with them away or they were put away and brought
     /// back before. The app closed by the musician's own hand is #1116's.
     func testAPieceOpensWithItsPanels() throws {
@@ -192,6 +310,22 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button("Продолжить: Für Elise"), "«Продолжить» on «Недавние»", timeout: 10)
             try walk.until("the piece with its panels again", timeout: 30) { $0.screen == "score" && $0.ready && $0.on("panels") }
+        }
+    }
+
+    /// Test 6 of 1.26: a touch of the clean paper where a panel was, in either orientation, brings the panels back.
+    func testTheCleanPaperBringsThePanelsBack() throws {
+        try WorkedPiece.untouched("away-clean", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            for landscape in [true, false] {
+                try turn(walk, landscape: landscape)
+                let strip = try walk.settled(walk.element(id: "ml-strip"), "the piece's strip").frame
+                let library = walk.button("Библиотека").frame, screen = walk.app.windows.firstMatch.frame
+                for place in [CGPoint(x: screen.midX, y: library.midY), CGPoint(x: strip.midX, y: strip.midY), CGPoint(x: screen.midX, y: screen.maxY - 40)] {
+                    try paper.hide()
+                    try paper.show(paper.point(place.x, place.y))
+                }
+            }
         }
     }
 

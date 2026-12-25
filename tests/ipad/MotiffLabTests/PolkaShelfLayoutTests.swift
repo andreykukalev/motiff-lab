@@ -71,6 +71,21 @@ final class PolkaShelfLayoutTests: XCTestCase {
         }
     }
 
+    /// Issue #1293: two signs take the room free at the slot's left, on every iPad with one row or two, and nothing else moves.
+    func testTheSignsLeftOfTheArrowTakeOnlyFreeRoom() {
+        for (width, room) in [(1_366, 128), (1_194, 115), (1_133, 84), (834, 128), (744, 128)] as [(CGFloat, CGFloat)] {
+            var wide = sizes()
+            wide.slotMost = 2 * reach
+            let plan = PolkaShelfLayout.plan(width: width, sizes: wide)
+            XCTAssertEqual(plan[.slot].width, room, accuracy: 1, "\(width)")
+            XCTAssertEqual(plan[.slot].maxX, notes(width)[.slot].maxX, "\(width)")
+            for group in [PolkaShelfLayout.Group.left, .middle, .right, .edge] {
+                XCTAssertEqual(plan[group], notes(width)[group], "\(width) \(group)")
+                XCTAssertFalse(plan[group].intersects(plan[.slot]), "\(width) \(group)")
+            }
+        }
+    }
+
     /// 152 high: portrait, half the screen, and in landscape the 10.2- and the 9.7-inch iPad (Andrei, 23.12: «две строки,
     /// кнопки не меньше»); over the place and the side, under them the sound and the tempo.
     func testInPortraitInHalfTheScreenAndOnTheSmallerIPadsItIsTwoRows() {
@@ -85,6 +100,13 @@ final class PolkaShelfLayoutTests: XCTestCase {
         }
         XCTAssertEqual(notes(834)[.middle].midX, 417, accuracy: 1, "P-01")
         XCTAssertEqual(notes(834)[.left].minX, PolkaSpace.xxl, "P-01")
+    }
+
+    /// The page of the larger notes takes the shelf as high as it stands on each iPad, either way round (#1332).
+    func testTheLargerNotesPageLeavesTheShelfItsHeight() {
+        for width in [1_376, 1_366, 1_210, 1_194, 1_180, 1_133, 1_112, 1_080, 1_024, 1_032, 834, 820, 810, 768, 744] as [CGFloat] {
+            XCTAssertEqual(PolkaPieceShelf.height(width: width), notes(width).size.height, "\(width)")
+        }
     }
 
     /// A third of the screen (Andrei, 23.12): the place with its arrows; the sound, the repeat and the hands; the tempo
@@ -156,6 +178,26 @@ final class PolkaShelfLayoutTests: XCTestCase {
         let upright = PolkaShelfLayout.plan(width: 834, sizes: pdf)
         XCTAssertEqual(upright[.right].maxX, 834 - PolkaSpace.sm, "PS-16")
         XCTAssertEqual(upright[.middle].midX, 834 / 2, accuracy: PolkaSpace.xxl, "as near the middle as the tempo leaves it")
+    }
+
+    /// PD-09 and PD-10: in half the screen a PDF's shelf is one row still, its middle narrower; in a third two rows, the
+    /// tempo under the pages.
+    func testAPdfsShelfInHalfAndInAThirdOfTheScreen() {
+        let whole = sizes(), narrow = middle(long: false) - PolkaSize.shelfPlace + PolkaMeasure.shelfPagesNarrow
+        let pdf = PolkaShelfLayout.Sizes(left: .zero, middle: { CGSize(width: max(whole.middle($0).width, narrow), height: PolkaSize.reach) },
+                                         right: whole.right, edge: .zero)
+        let half = PolkaShelfLayout.plan(width: 590, sizes: pdf)
+        XCTAssertEqual(half.size.height, PolkaSize.shelf)
+        XCTAssertEqual(half[.middle].width, narrow)
+        XCTAssertEqual(590 / 2 - half[.middle].midX, 121, accuracy: 1, "the kit's «сдвиг 121»")
+        XCTAssertEqual(half[.right].width, whole.right(nil).width, "no target is smaller")
+        XCTAssertEqual(744 / 2 - PolkaShelfLayout.plan(width: 744, sizes: pdf)[.middle].midX, 66, accuracy: 1, "a mini upright")
+        let third = PolkaShelfLayout.plan(width: 375, sizes: pdf)
+        XCTAssertEqual(third.size.height, PolkaSize.shelfPortrait)
+        XCTAssertEqual(third[.middle].width, middle(long: false))
+        XCTAssertEqual(third[.middle].midX, 375 / 2, accuracy: 1)
+        XCTAssertEqual(third[.right].midX, 375 / 2, accuracy: 1)
+        XCTAssertGreaterThan(third[.right].minY, third[.middle].maxY)
     }
 
     /// At every width of a window, also with the words of the place grown by the text size.

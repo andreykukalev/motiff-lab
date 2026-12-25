@@ -63,6 +63,17 @@ public class VectorReaderTests
         Assert.Equal([76, 75, 76, 75, 76, 71, 74, 72], FirstPitches(piece, 8));
     }
 
+    /// <summary>The PDF the iPad's walk reads for a bar in doubt and a page not read (canvas PD-18).</summary>
+    [Fact]
+    public void A_page_that_is_a_picture_is_not_read_and_a_sharp_with_no_note_leaves_its_bar_in_doubt()
+    {
+        IReadOnlyList<VectorPageReading> pages = VectorReader.Read(Fixture("fur-elise-doubts-a4.pdf"));
+
+        Assert.Equal([VectorPageKind.Read, VectorPageKind.Scan, VectorPageKind.Read], pages.Select(page => page.Kind));
+        Assert.Equal([0, 0, 1], pages.Select(page => page.Doubtful.Count));
+        Assert.Equal([2], pages[2].Doubtful);
+    }
+
     [Fact]
     public void The_same_pdf_is_read_the_same_way()
     {

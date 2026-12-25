@@ -78,10 +78,20 @@ struct WorkedPiece {
         walk.launch(["-ml-screens-reset", "-ml-screens-spoken"] + look.arguments + arguments)
         defer { walk.app.terminate() }
         do {
+            try turned(walk, look)
             try body(walk)
         } catch {
             walk.failed(name)
             throw error
+        }
+    }
+
+    /// The app fills the screen as the iPad is held: it may still be turning as its launch ends, and a touch goes by place
+    /// (run 51657650050: «Ещё» touched 175 pt off).
+    private static func turned(_ walk: Walk, _ look: ScreensLook) throws {
+        try walk.see("the app turned as the iPad is held", timeout: 10) {
+            let window = walk.app.windows.firstMatch.frame
+            return window.origin == .zero && (window.width > window.height) == look.landscape
         }
     }
 
@@ -122,39 +132,16 @@ struct WorkedPiece {
 
     // MARK: - The panels
 
-    /// Bar `number`, and so its system's staves, stands whole in the notes' room above the panel open from the bottom: a
-    /// panel moves the notes up and covers none of the place (kit rules, «Книжная ориентация»; run 51501117254 in half the
-    /// screen). The panel's edge is its host's: the ids of what it holds begin under its header.
-    static func wholeAboveThePanel(bar number: Int, _ walk: Walk) throws {
-        let bar = walk.element("такт \(number)"), notes = walk.element(id: "ml-notes"), panel = walk.element(id: "ml-panel")
-        try walk.see("bar \(number) whole above the panel") {
-            guard bar.exists else { return false }
-            let frame = bar.frame
-            return frame.minY >= notes.frame.minY && frame.maxY <= panel.frame.minY
-        }
-    }
-
-    /// «Инструменты» open; in portrait raised by «Выше или ниже», so that its rows show.
+    /// «Инструменты» open.
     func tools() throws {
         try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
         try walk.need(walk.element(id: "ml-tools-panel"), "the tools")
-        try raise()
     }
 
     /// A tool opened from «Инструменты» by the name of its row.
     func tool(_ name: String) throws {
         try tools()
         try pressInPanel(name)
-    }
-
-    /// The open panel at its high height in portrait, once: the screen keeps it.
-    func raise(_ id: String = "ml-panel") throws {
-        guard !look.wide else { return }
-        let panel = walk.element(id: id)
-        let low = try walk.settled(panel, "the panel").frame
-        guard low.height < walk.app.frame.height / 2 else { return }
-        try walk.press(walk.button(beginning: "Панель выше или ниже"), "«Выше или ниже»")
-        try walk.settled(panel, "the panel at its other height")
     }
 
     /// A button of the open panel, by the start of its name; the sheet has its phrases' buttons by the same names.

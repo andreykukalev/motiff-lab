@@ -43,25 +43,34 @@ struct PolkaPopoverItem {
     let content: AnyView
 }
 
-/// The popover open inside a view, for its host; one at a time, the first.
+/// The popover open inside a view, for its host; one at a time, the first, but a modal one before the place's panel, which
+/// is back as that closes.
 struct PolkaPopoverKey: PreferenceKey {
     static var defaultValue: PolkaPopoverItem? { nil }
 
     static func reduce(value: inout PolkaPopoverItem?, nextValue: () -> PolkaPopoverItem?) {
-        value = value ?? nextValue()
+        let next = nextValue()
+        if nextShows(before: value?.modal, next: next?.modal) { value = next }
     }
+
+    /// Whether the next popover shows and not the one before it; each by whether it is modal, nil where there is none.
+    static func nextShows(before: Bool?, next: Bool?) -> Bool { before == nil || (before == false && next == true) }
 }
 
 /// The popover over the screen: a touch anywhere outside it closes it (a modal one); it stands below its control (above it with its
 /// tip at the bottom), within the screen by the kit's small spacing, its tip at the control's middle. Content taller
 /// than the room on its side scrolls inside it, so the popover never leaves the screen (the speed's, with the notes'
-/// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`).
+/// ramp, in a short window; E-speed-3); its content may read how wide it can be (`polkaPopoverWidth`). While a field in it
+/// is typed in it stands over the keyboard, without its tip where that takes it from its control (E-label-4).
 struct PolkaPopoverLayer: View {
     let item: PolkaPopoverItem
     let source: CGRect
     let room: CGSize
     /// The content's own size, as it lays itself out: the one measure the popover's size and place come from.
     @State private var content = CGSize.zero
+    /// The keyboard's top edge at the window's foot, nil while none is there, and where the layer starts in the window.
+    @State private var keyboard: CGFloat?
+    @State private var start: CGFloat = 0
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -75,9 +84,23 @@ struct PolkaPopoverLayer: View {
                 .offset(x: left, y: top)
         }
         .frame(width: room.width, height: room.height, alignment: .topLeading)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { start = $0 }
+        .onPolkaKeyboard { keyboard = $0 }
     }
 
-    private var below: Bool { item.edge != .bottom }
+    /// The lowest line a popover's plate may reach that would stand down to `line`: over the keyboard by the kit's small
+    /// spacing where one is in the way.
+    static func foot(_ line: CGFloat, keyboard: CGFloat?) -> CGFloat {
+        keyboard.map { min(line, $0 - PolkaSpace.sm) } ?? line
+    }
+
+    private var below: Bool { Self.below(item.edge, source: source, height: room.height) }
+
+    /// Whether the popover stands below its control: by its `edge`, but above one at the screen's foot, where under it is not
+    /// even a row's height.
+    static func below(_ edge: Edge, source: CGRect, height: CGFloat) -> Bool {
+        edge != .bottom && (height - source.maxY >= PolkaSize.reach || source.minY < PolkaSize.reach)
+    }
     private var tip: CGSize { CGSize(width: PolkaSpace.lg, height: PolkaSpace.sm) }
     /// The plate's size: the content, no taller than its room, and the plate's padding round it.
     private var size: CGSize {
@@ -86,14 +109,17 @@ struct PolkaPopoverLayer: View {
     private var left: CGFloat {
         min(max(source.midX - size.width / 2, PolkaSpace.sm), max(room.width - size.width - PolkaSpace.sm, PolkaSpace.sm))
     }
-    private var top: CGFloat { below ? source.maxY + tip.height : source.minY - tip.height - size.height }
+    /// Where a popover above its control ends by its tip, and where it ends now.
+    private var tipped: CGFloat { source.minY - tip.height }
+    private var foot: CGFloat { Self.foot(tipped, keyboard: keyboard.map { $0 - start }) }
+    private var top: CGFloat { below ? source.maxY + tip.height : foot - size.height }
 
     /// The most the content may take: the screen's width, and the room on the popover's side of its control, less the
     /// screen's margin and the plate's padding.
     private var fits: CGSize {
         let inset = 2 * PolkaSpace.sm
-        let side = below ? room.height - source.maxY : source.minY
-        return CGSize(width: max(room.width - inset - inset, 0), height: max(side - tip.height - PolkaSpace.sm - inset, 0))
+        let side = below ? room.height - source.maxY - tip.height : foot
+        return CGSize(width: max(room.width - inset - inset, 0), height: max(side - PolkaSpace.sm - inset, 0))
     }
 
     private var bubble: some View {
@@ -115,6 +141,7 @@ struct PolkaPopoverLayer: View {
                 .fill(PolkaColor.paper)
                 .frame(width: tip.width, height: tip.height)
                 .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
+                .opacity(below || foot == tipped ? 1 : 0)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)
@@ -153,19 +180,22 @@ struct PolkaPopoverTip: Shape {
 
 /// A notice (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12): a light strip of paper in a hairline frame,
 /// above the shelf, two to four words and its action («Вернуть», «Отменить») as a button with an outline; no dark plate
-/// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it under them, the pointer's
-/// hover names it and VoiceOver reads it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
+/// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it in a popover under the strip, over
+/// the shelf, so the strip neither grows nor moves (Andrei, 25.12; E-notice-2), the pointer's hover names it and VoiceOver reads
+/// it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
 /// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it; `detailToggled` tells it that the (i)
 /// was opened or closed, for a screen that keeps the notice while its explanation is read. `spoken` and `actionSpoken`
 /// are VoiceOver's words where the notice or its action writes bars in numerals (kit, «Такты числами»). The action's words
 /// are never cut (E-notice-1): where one line is too narrow the notice's words wrap, and where they would have less than
-/// `wordsLeast` the action goes under them.
+/// `wordsLeast` the action goes under them. With `dismiss` it is the app's own remark, which stays until its × (canvas
+/// B-01): the frame is the app's dashed line, as round all that the app guesses.
 struct PolkaNotice: View {
     let text: String
     var detail: String?
     var spoken: String?
     var action: PolkaAction?
     var actionSpoken: String?
+    var dismiss: PolkaAction?
     var detailToggled: (Bool) -> Void = { _ in }
     @State private var detailShown = false
     /// The least width the words wrap to beside the action, grown with the text size: about one long word.
@@ -200,14 +230,16 @@ struct PolkaNotice: View {
                     info
                 }
             }
-            if detailShown, let detail { PolkaInfoText(detail: detail).padding(.bottom, PolkaSpace.sm) }
         }
         .padding(.leading, PolkaSpace.md)
         .padding(.trailing, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
+        .overlay { edge }
         .accessibilityElement(children: .contain)
+        .polkaPopover(isPresented: $detailShown) {
+            if let detail { PolkaNoticeDetail(detail: detail) }
+        }
         .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }
 
@@ -222,15 +254,44 @@ struct PolkaNotice: View {
         if let detail { PolkaInfoButton(detail: detail, shown: $detailShown) }
     }
 
+    @ViewBuilder private var edge: some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        if dismiss == nil {
+            shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth)
+        } else {
+            shape.strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap,
+                                                                  dash: PolkaSize.guessDash))
+        }
+    }
+
     private func button(_ action: PolkaAction) -> some View {
-        Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
-            .accessibilityLabel(actionSpoken ?? action.title)
+        HStack(spacing: 0) {
+            Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
+                .accessibilityLabel(actionSpoken ?? action.title)
+            if let dismiss { PolkaSmallClose(title: dismiss.title, close: dismiss.perform) }
+        }
     }
 
     /// How long a notice stays: the kit's 4 s, or nil (until it is closed) while VoiceOver or Switch Control runs (kit
     /// rules, «Имена и объявления»).
     static var shownFor: TimeInterval? {
         UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning ? nil : PolkaMotion.toast
+    }
+}
+
+/// The small × of what the app says by itself over or under the notes (canvas B-01): the touch at least 44 pt.
+struct PolkaSmallClose: View {
+    let title: String
+    let close: () -> Void
+
+    var body: some View {
+        Button(action: close) {
+            PolkaIcon(.x, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
+                .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
+        .accessibilityLabel(title)
+        .help(title)
     }
 }
 

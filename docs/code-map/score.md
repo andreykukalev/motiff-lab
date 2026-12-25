@@ -28,7 +28,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `ipad-page/page-closed.ts`. `closed-beams.ts`: a beam's bar cut to its open notes (`cutBar`, `openSpans`), whole again
   from the points it keeps. Test: `closed-notes` (its page: `closed-page.mjs`).
 - `lead-label.ts` (DOM-free): `placeLeadLabel`, the clear spot for the words of the bar before the place, or none
-  (E-leadbar-5); `ipad-page/page-lead-bar.ts` tells it what is printed there. Test: `lead-label`.
+  (E-leadbar-5), and `clearSpot`, the first clear spot up or down; `ipad-page/page-lead-bar.ts` tells it what is printed there. Test: `lead-label`.
 - `chord-legend.ts` (v1.9 и-1, ADR 0038, DOM-free): a guitar version's chord legend, each shape once as a small diagram
   (× and ○, four frets, the fret it starts from, under a capo the chord it sounds) under a caption; `legendLayout` fits
   it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.
@@ -36,15 +36,21 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   notes, `runs`, `band`, `bracket`, `barNear`, `edgeNear`, `playhead`, `tickAt`, `ring`, `barFrames`), `placeInBar`,
   `tickInBar`, `BRACKET_LIFT`, `BAND_PADDING`; a note has its notehead's box, the room right of it and its stem's end.
   Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
+- `whole-piece.ts`: `wholePiece`, the piece engraved small on one page as `ScoreGeometry` reads it: each bar's box, time and
+  the line its time takes across it (`ScoreGeometry.timeLine`), for «Вся пьеса»
+  (`ipad-page/page-whole-piece.ts` draws its picture). Tests: `whole-piece`.
 - `bookmark-levels.ts`: `bookmarkLevels`, the levels overlapping bookmarks stack on. Test: `score-bookmarks`.
 - `head-marks.ts`: `placeHeadMarks` (where the marks at noteheads stand, pure, from the geometry: the musician's own
   digit beside its notehead or beyond the note by `OwnDigitRule`, a chord's digits a column; the app's digits and
   names clear of the staff and the bar's notes, a row beyond an own digit there), `nearestHead`. Test: `head-marks`.
+- `head-mark-room.ts` (DOM-free, issue #1256): `homeBox`, a mark's box at that place by its size; `settleHeadMarks`, the
+  app's marks clear of each other and of all round them, none for one with no room by its note (E-fingers-23, 24); looks
+  by `lead-label.ts` `clearSpot`. Test: `head-mark-room`.
 
 ## Turning the pages
 
 - `page-turn.ts` (v1.7 e-3, ADR 0036 section 3): «Вид страницы»'s rules, pure: `pageViewOf`, the views and the turns
-  (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), the edge zone (`edgeTurn`), a view
+  (`viewStart`, `turnedTo` one page at a time also for two side by side, `viewPages`), a view
   taller than the room (`withinView`), the view nearest after a pinch (`nearestView`); the half page ahead (v1.7 e-5:
   `halfLine`, `aheadCut`, `aheadStep`; `aheadHalves`, the two over what shows, the page or the room of a page across
   the width), the view following the music (`followed`), where the view rests for a place gone to or played
@@ -61,7 +67,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
   `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
-  WebKit the stylus' touches while on and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
+  WebKit the stylus' touches while on (on a sign too, `OWN_TARGETS`, whose click is then the layer's) and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
   click, to the page (`PlaceHost.tapped`: a click at its point); where a press landed is `selection-place-press.ts`
   (`pressedPlace`, `ringAt`, their `PressHost`; by the kit's gestures, `onNotes`, a tap off the notes is the page's by any pointer, and
   never takes the place away); `handleAt` (only an edge's
@@ -71,9 +77,9 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `sheet-taps.ts` (kit rules, «Скрыть панели»; 2.0): `tapOwner`, pure: whose a point of the sheet is, `notes` (the place
   whole, its edges, the cursor's strip, a system with its slack, a notehead with its own), `paper` (a margin or a gap of at
   least `polka-size-paper-margin`; the slack gives way to it along the view's sides) or `neither` (a narrower gap). The one
-  owner of the zones: the page's taps and the place layer (`PressHost.onNotes`) both ask it through
+  owner of the zones: the page's taps, «Крупно»'s card (`cardOwner`) and the place layer (`PressHost.onNotes`) ask it through
   `ipad-page/page-sheet.ts`, and nobody measures a zone beside it. `short-press.ts`: `ShortPress`, whether the last press
-  was a short tap of one finger, and `tapSlop`, how far a tap may move, which the place layer goes by too. Tests:
+  was a short tap of one finger, never the stylus's (`follow` listens; the lanes' page has its own), and `tapSlop`, how far a tap may move, which the place layer goes by too. Tests:
   `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app, over
   the shared stand-in `tests/shared/page-stand-in.mjs`).
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
@@ -81,7 +87,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   iPad its strips, v1.7 e-1; else the web's bar, `MENU_TOP`).
 - `colour-bars.ts` (v0.10 d-5): the pen's colour bars. `page-colouring.ts` builds a second `PlaceLayer` for them (no
   selection, `edges: false`), so they colour exactly as Select selects; it posts `coloured` {start, end} and never
-  changes the selection. The eraser takes the colour from the grid's cells under it (`rubbedColour`, `mergedSpans`).
+  changes the selection.
   Highlights draw cut where they start and end inside a bar (`highlightRuns`, `ScoreBeats.cutEdges`).
 
 ## Phrases

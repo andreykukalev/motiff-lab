@@ -4,8 +4,11 @@
 // would give them) and with the pointer events the replayer makes, as the WKWebView replay presses
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
-// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and looks that the
-// phrases' words keep off the endings' figures (endings.mjs).
+// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs), looks that the phrases'
+// words keep off the endings' figures (endings.mjs) and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
+// round-chords.mjs), puts a panel beside the notes (panel-beside.mjs), looks that the places the app shows
+// are to be seen (shown-places.mjs) and that the picture of the whole piece hides what the pages hide
+// (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
 // `fixture.mjs --check` makes the fixtures again and fails the run when a committed one is not what the code makes now.
@@ -16,8 +19,14 @@ import { basename, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
+import { besideFaults } from "./panel-beside.mjs";
 import { endingFaults } from "./endings.mjs";
+import { headMarkFaults } from "./head-marks.mjs";
+import { roundChordFaults } from "./round-chords.mjs";
+import { shownPlaceFaults } from "./shown-places.mjs";
 import { paperFaults } from "./paper.mjs";
+import { cutFaults } from "./cut-line.mjs";
+import { wholePieceFaults } from "./whole-piece.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
 const scenarios = join(repo, "tests/contracts/page-scenarios");
@@ -55,24 +64,33 @@ const MOUSE = { pen: "pen", mouse: "mouse" };
  * A pointer step pressed with the browser's own input as the replayer's `stroke` says: the pen and the mouse as mouse
  * events of that kind, a finger as touches. Every wait is the page's, as the replayer's are: a hold on the page's clock,
  * the first moves with the press until the pointer has left the page's hold, then a frame between moves and after the
- * lifting.
+ * lifting. A press with no hold is sent whole up to there, a tap with its lifting, without waiting for the page to answer
+ * each event: on a slow machine those answers together took longer than the page's hold (#1282).
  */
 async function press(page, cdp, step, { down, moves, atOnce, up }) {
     const frame = () => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve())));
     const touch = (type, point) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: point === null ? [] : [{ x: point.x, y: point.y, radiusX: 10, radiusY: 10, force: 0.5 }] });
     const mouse = (type, point, buttons) => cdp.send("Input.dispatchMouseEvent", { type, x: point.x, y: point.y, button: "left", buttons, clickCount: 1, pointerType: MOUSE[step.pointer] });
     const finger = step.pointer === "touch";
-    await (finger ? touch("touchStart", down) : mouse("mousePressed", down, 1));
+    const start = () => finger ? touch("touchStart", down) : mouse("mousePressed", down, 1);
+    const move = (point) => finger ? touch("touchMove", point) : mouse("mouseMoved", point, 1);
+    const lift = () => finger ? touch("touchEnd", null) : mouse("mouseReleased", up, 0);
+    const together = step.hold ? 0 : atOnce;
+    const tap = !step.hold && moves.length === 0;
+    await Promise.all([start(), ...moves.slice(0, together).map(move), ...(tap ? [lift()] : [])]);
     if (step.hold) {
         await page.evaluate((ms) => new Promise((resolve) => setTimeout(resolve, ms)), step.hold);
     }
-    for (const [index, move] of moves.entries()) {
-        await (finger ? touch("touchMove", move) : mouse("mouseMoved", move, 1));
-        if (index + 1 >= atOnce) {
-            await frame();
-        }
+    if (together > 0) {
+        await frame();
     }
-    await (finger ? touch("touchEnd", null) : mouse("mouseReleased", up, 0));
+    for (const point of moves.slice(together)) {
+        await move(point);
+        await frame();
+    }
+    if (!tap) {
+        await lift();
+    }
     await frame();
 }
 
@@ -170,8 +188,14 @@ try {
     });
     const opened = (page) => open(page, base, { page: "score" });
     const looks = [
-        { says: "the empty paper answers a touch to the edges of the room (E-paper-14) · paper.mjs", faults: paperFaults },
+        { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
+        { says: "the first system stays the first as a panel beside the notes goes and comes (E-paper-15) · panel-beside.mjs", faults: besideFaults },
+        { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
+        { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
+        { says: "the round's chords lie on no number, sign or note (E-chords-14) · round-chords.mjs", faults: roundChordFaults },
+        { says: "the places the app shows are framed on the notes and the first is on the screen (E-beginning-5, E-links-3) · shown-places.mjs", faults: shownPlaceFaults },
+        { says: "the picture of the whole piece leaves out the hidden notes and nothing else (E-whole-7) · whole-piece.mjs", faults: wholePieceFaults },
     ];
     for (const { says, faults } of looks) {
         const found = await faults(browser, opened);
