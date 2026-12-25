@@ -30,6 +30,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   `PdfHalves.swift`: `PdfHalves`, the next pages' tops made ready off the main thread while a page is at rest, and
   `BarPdfView`'s part that shows one.
 - `PdfPair.swift`: `PdfPair`, the two pages one takes the place of beside a panel (`beside`), and whether a page was turned by hand.
+- `PdfWhites.swift` (PD-13): `PdfWhites`, the white sides of the pages and how much larger a page shows without them beside a
+  panel; `PdfPictures.whites` reads them once upright (`PolkaPdfSheet`), `BarPdfView.fitted` uses them.
 - `PdfPictures.swift`: small pictures of the printed pages, drawn off the main thread and kept (`PolkaPdfAllPages`), and a page's as a
   data URL for the notes' page (`urls(ofPages:in:width:)`, PD-18).
 - `PdfContents.swift`: the Contents' bookmarked pages (`PdfContents`, `PdfBookmarkRow`). `PdfMore.swift`: More,

@@ -182,6 +182,9 @@ private struct PolkaPdfSheet: View {
     /// Sight-reading: its cover has every touch and the pages' element for VoiceOver.
     let sight: Bool
     @ObservedObject private var view = PdfViewModel.shared
+    /// The white at the side of every page (`PdfWhites`), read once the pages stand upright: there a panel leaves them less
+    /// than their width.
+    @State private var white: CGFloat = 0
 
     /// How the pages show in the room: beside a panel the first of the two; in sight-reading turned, whatever was chosen, as
     /// a tap or a swipe turns them there.
@@ -195,9 +198,15 @@ private struct PolkaPdfSheet: View {
         ZStack {
             PolkaColor.paper
             if let document = pdf.document {
-                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside, controller: pdf, away: away,
+                PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside,
+                         white: pdf.strokes.isEmpty ? white : 0, controller: pdf, away: away,
                          touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
                     .accessibilityHidden(true)
+                    .task(id: layout.landscape ? nil : ObjectIdentifier(document), priority: .utility) {
+                        guard !layout.landscape, let pictures = PdfPictures(document) else { return }
+                        let read = await pictures.whites()
+                        if !Task.isCancelled { white = read }
+                    }
                 if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else if !sight { spoken }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)
