@@ -229,25 +229,6 @@ public partial class LinesFacadeTests
         Assert.Equivalent(("now", new[] { 1, 2 }, new[] { 1 }, true), Shown(Call(again, "lines.set", """{"choice": "now"}""")));
     }
 
-    /// <summary>The size stays while «Как сейчас» is a choice of other Notes of the piece: made the working ones again, they stand at it.</summary>
-    [Fact]
-    public void The_size_stays_while_other_notes_of_the_piece_stood_at_it()
-    {
-        MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
-        Call(facade, "lines.set", """{"starts": [1, 4], "pages": [1]}""");
-        JsonElement kept = Json(Encoding.UTF8.GetString(SavedFile(facade)));
-        (string? before, string? pdf) = (kept.GetProperty("notes")[0].GetProperty("id").GetString(), kept.GetProperty("originals")[0].GetProperty("id").GetString());
-        Call(facade, "sources.notes.recognise", JsonSerializer.Serialize(new { original = pdf, musicXml = Convert.ToBase64String(PrintedScore.Xml(8, [])), engine = VectorReader.EngineAndVersion, pages = 1, now = "2026-12-25T11:00:00Z" }));
-        string? read = Json(Encoding.UTF8.GetString(SavedFile(facade))).GetProperty("notes").EnumerateArray().Select(static notes => notes.GetProperty("id").GetString()).Single(id => id != before);
-        Call(facade, "sources.makeWorking", JsonSerializer.Serialize(new { id = read }));
-        Assert.False(Call(facade, "lines").GetProperty("now").GetBoolean());
-
-        Call(facade, "lines.set", """{"starts": [1, 5], "pages": [1]}""");
-        Call(facade, "sources.makeWorking", JsonSerializer.Serialize(new { id = before }));
-
-        Assert.Equal(130, Call(facade, "lines").GetProperty("former").GetInt32());
-    }
-
     /// <summary>
     /// «Как в PDF» for a piece an earlier version read: only the lines are read again, on the bars the piece has. Its notes,
     /// phrases, bookmarks and marks stay to the letter, and so does the choice, until the musician makes another; «Как сейчас» comes back.
@@ -329,5 +310,24 @@ public partial class LinesFacadeTests
     {
         Assert.Equal("unavailable", Error(Opened(PrintedScore.Xml(8, [])), "lines.read", "{}"));
         Assert.Equal("badRequest", Error(Opened(ReadBefore(), "p_lines" + ProjectFile.Extension), "lines.read", """{"musicXml": "%"}"""));
+    }
+
+    /// <summary>The size stays while «Как сейчас» is a choice of other Notes of the piece: made the working ones again, they stand at it.</summary>
+    [Fact]
+    public void The_size_stays_while_other_notes_of_the_piece_stood_at_it()
+    {
+        MusicCoreFacade facade = Opened(ReadBefore(), "p_lines" + ProjectFile.Extension);
+        Call(facade, "lines.set", """{"starts": [1, 4], "pages": [1]}""");
+        JsonElement kept = Json(Encoding.UTF8.GetString(SavedFile(facade)));
+        (string? before, string? pdf) = (kept.GetProperty("notes")[0].GetProperty("id").GetString(), kept.GetProperty("originals")[0].GetProperty("id").GetString());
+        Call(facade, "sources.notes.recognise", JsonSerializer.Serialize(new { original = pdf, musicXml = Convert.ToBase64String(PrintedScore.Xml(8, [])), engine = VectorReader.EngineAndVersion, pages = 1, now = "2026-12-25T11:00:00Z" }));
+        string? read = Json(Encoding.UTF8.GetString(SavedFile(facade))).GetProperty("notes").EnumerateArray().Select(static notes => notes.GetProperty("id").GetString()).Single(id => id != before);
+        Call(facade, "sources.makeWorking", JsonSerializer.Serialize(new { id = read }));
+        Assert.False(Call(facade, "lines").GetProperty("now").GetBoolean());
+
+        Call(facade, "lines.set", """{"starts": [1, 5], "pages": [1]}""");
+        Call(facade, "sources.makeWorking", JsonSerializer.Serialize(new { id = before }));
+
+        Assert.Equal(130, Call(facade, "lines").GetProperty("former").GetInt32());
     }
 }

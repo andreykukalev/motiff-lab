@@ -125,7 +125,7 @@ through the facade; the API references it.
   `MarksSession` (no state: ink, margin notes, highlights, fingering, the bookmarks and their categories, the Structure
   bookmarks, a bookmark's default title by its bars, each answering the project it makes, the time taken as `now`); its
   adapter `OpenPiece.Marks` (`Calls.Marks`; the resume points, ideas, settings and Check stay in `OpenPiece.Project`);
-  «Тактов в строке»: `lines`, `lines.set`, `lines.numbers`, `lines.read` in `LinesRequest`, its own class (0047);
+  «Тактов в строке»: `lines`, `lines.set`, `lines.read`, `lines.numbers` in `LinesRequest`, its own class (0047);
   «Другая тональность» (v1.10): `OpenPiece.Key` reads "semitones" once (`SemitonesOf`, `InKey`: a `KeyView` of the notes,
   keys and spelling moved by `Transposition.By`) for notation, playback, roll and guitar.view, and answers notation's
   "key"; a draft open to be shown writes its moved notes by `DraftMusic.Spelling` (`OpenPiece.ShownSpelling`); the
