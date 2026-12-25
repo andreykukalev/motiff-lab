@@ -25,6 +25,18 @@ final class PageViewTests: XCTestCase {
         )
     }
 
+    /// E-sight-5: upright a page across the width stands whole at sight, so one tap turns one page; in landscape the size
+    /// chosen stays, and the pages turn even where «Лентой» was chosen.
+    func testAtSightAPageStandsWholeUpright() {
+        typealias Shown = PageViewSettings.Shown
+        var settings = PageViewSettings(turning: .scroll, portraitSize: .width, landscapeSize: .two)
+        XCTAssertEqual(settings.atSight(landscape: false), Shown(turning: .pages, size: .page))
+        XCTAssertEqual(settings.atSight(landscape: true), Shown(turning: .pages, size: .two))
+        settings.landscapeSize = .width
+        XCTAssertEqual(settings.atSight(landscape: true), Shown(turning: .pages, size: .width))
+        XCTAssertEqual(settings.shown(landscape: false), Shown(turning: .scroll, size: .width), "the choice is kept")
+    }
+
     func testTwoSideBySideAreOfferedOnlyInLandscape() {
         XCTAssertEqual(PageViewSettings.sizes(landscape: true), [.page, .width, .two])
         XCTAssertEqual(PageViewSettings.sizes(landscape: false), [.page, .width])

@@ -2785,6 +2785,12 @@ Format: id · the case · what the app does · source · tests.
   strip over the notes, and 24 pt under the screen's edge over a PDF, where the status bar is hidden: iPadOS 26 takes a drag that begins in the top 30 points for one of the
   app's window, and the pages went into a window in place of the slider's way out · the kit's 24 pt; Apple's window
   dragging · `PolkaPdfUITests.testAPdfIsReadAtSight`
+- `E-sight-5` · The number of the page under notes that reach the screen's foot (a 13″ iPad upright, a page across the
+  width in landscape, the largest text) · the words «страница 1 из 4» have paper of their own under the notes, which end
+  above them. Upright a page «По ширине» stands whole in sight-reading, a little smaller where it is higher than the
+  room (about a tenth on a 13″ iPad), and one tap turns one page; the size chosen is back once sight-reading is left ·
+  nothing covers the notes; canvas D-01, PD-14 (the pages over the whole screen, the number under them) ·
+  `PageViewTests.testAtSightAPageStandsWholeUpright`, `PolkaPageTests.testTheNotesEndAboveTheNumberOfThePageAtSight`
 
 ## The cursor, the place and the bar before it on the page, of 2.0 «Полка» (lane P2 of 17 December)
 

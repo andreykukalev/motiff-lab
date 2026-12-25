@@ -97,6 +97,16 @@ struct PageViewSettings: Equatable, Sendable {
         Shown(turning: turning, size: size(landscape: landscape), ahead: ahead)
     }
 
+    /// What sight-reading shows: the pages turn one view at a time, whatever was chosen, as its cover turns them by a tap or
+    /// a swipe, and upright a page «По ширине» stands whole over the words under it, so one tap is one page (E-sight-5). In
+    /// landscape a page across the width stays so: whole it would be half as large.
+    func atSight(landscape: Bool) -> Shown {
+        var view = shown(landscape: landscape)
+        view.turning = .pages
+        if !landscape { view.size = .page }
+        return view
+    }
+
     /// The choices kept on the device, each one it does not know as its default.
     static func saved(in defaults: UserDefaults = .standard) -> PageViewSettings {
         var settings = PageViewSettings()

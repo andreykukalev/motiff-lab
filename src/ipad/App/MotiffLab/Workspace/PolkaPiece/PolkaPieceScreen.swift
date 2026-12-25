@@ -189,6 +189,7 @@ struct PolkaPieceScreen: View {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
+                    .modifier(PolkaSightPages(session: session, on: sight))
                     .overlay { overNotes(sight: sight, covered: covered) }
                     .overlay {
                         if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
@@ -353,12 +354,10 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// «Вид страницы» for the screen's shape; sight-reading turns the pages one at a time, whatever was chosen, as its cover
-    /// turns them by a tap or a swipe.
+    /// «Вид страницы» for the screen's shape, or sight-reading's (`PageViewSettings.atSight`).
     private func showPageView() {
-        var shown = pageViews.settings.shown(landscape: landscape ?? true)
-        if atSight { shown.turning = .pages }
-        session.score.showPageView(shown)
+        let wide = landscape ?? true, settings = pageViews.settings
+        session.score.showPageView(atSight ? settings.atSight(landscape: wide) : settings.shown(landscape: wide))
     }
 }
 
