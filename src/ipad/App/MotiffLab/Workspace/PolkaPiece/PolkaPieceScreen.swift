@@ -42,8 +42,8 @@ struct PolkaPieceScreen: View {
         case assistant
         case sample(String)
 
-        /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show.
-        var standsOverPdf: Bool { [.tools, .metronome, .takes, .assistant].contains(self) }
+        /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show or sound.
+        var standsOverPdf: Bool { [.tools, .metronome, .assistant].contains(self) }
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -153,9 +153,11 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// The open panel, beside or over the notes or the PDF's pages.
+    /// The open panel, beside or over the notes or the PDF's pages, where «Метроном» is a PDF's.
     @ViewBuilder private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
-        if let framePanel {
+        if framePanel == .metronome, materials.on == .pdf {
+            PolkaPdfMetronomePanel(layout: layout, text: text, metreKnown: true) { panel = nil }
+        } else if let framePanel {
             PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
                              marked: $marked, name: askName, pencil: turnPencil, compare: compare, assistant: assistant, details: details,
                              rename: { dialog = .conversation($0) })
@@ -242,7 +244,7 @@ struct PolkaPieceScreen: View {
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
-        // Marking two rows of «Фразы» ends with its panel; a panel of what only the notes show brings them back.
+        // Marking two rows of «Фразы» ends with its panel; a panel of what only the notes show or sound brings them back.
         .onChange(of: open.kept) { _, kept in
             if kept != .phrases { marked = nil }
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }

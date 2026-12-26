@@ -36,10 +36,15 @@ struct PolkaPieceShelfMiddle: View {
     private var text: UIText { session.text }
     private var beats: BarBeats { session.player.barBeats }
 
-    var body: some View {
-        let hasLongName = PolkaPlaceBlock.hasLongName((selection.phrases?.units ?? []).flatMap { unit in
+    /// Whether the middle is as wide as a long name of the piece's phrases asks, over its PDF too.
+    static func hasLongName(_ selection: SelectionModel, _ text: UIText) -> Bool {
+        PolkaPlaceBlock.hasLongName((selection.phrases?.units ?? []).flatMap { unit in
             [PhrasePlace(unit: unit)] + unit.parts.map { PhrasePlace(unit: unit, part: $0) }
         }.map { $0.title(text) })
+    }
+
+    var body: some View {
+        let hasLongName = Self.hasLongName(selection, text)
         PolkaShelfMiddle(hasLongName: hasLongName) {
             arrow(.back, text["polkaPiece.previous"], arrows.before)
         } place: {

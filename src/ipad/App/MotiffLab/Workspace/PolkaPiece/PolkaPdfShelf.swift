@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The shelf of a piece that is only a PDF (kit rules, «PDF без нот (PS-09)»; canvas PS-09, PS-16): the piece screens' one
-/// shelf without what needs a sound, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
+/// The shelf of a piece that is only a PDF (kit rules, «PDF без нот (PS-09)»; canvas PS-09,
+/// PS-16): the piece screens' one shelf without what needs notes, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
 /// «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings; then the
 /// metronome and its tempo in beats a minute. One row in portrait and in half the screen too, two in a third (PD-09, PD-10;
 /// PolkaShelfLayout). The middle opens all the pages, the tempo's number the metronome's panel (PD-12), or closes it.
@@ -32,25 +32,27 @@ struct PolkaPdfShelf: View {
     }
 }
 
-/// The middle of the shelf while a PDF's pages are on the screen, of a piece with notes too (PS-12): the pages in view between
-/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04).
+/// The middle of the shelf while a PDF's pages are on the screen, over the piece's notes too (PS-12): the pages in view between
+/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). It is as wide as the
+/// notes' place (`PolkaPlaceBlock`, `hasLongName` as there), so the arrows stand still.
 struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
     @ObservedObject private var contents: PolkaPdfContents
-    @ScaledMetric(relativeTo: .body) private var width = PolkaSize.shelfPlace
-    @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
+    /// Whether the piece has a long name, over its notes; nil for a piece that is only a PDF.
+    private let hasLongName: Bool?
 
-    init(session: PolkaPdfSession, pdf: PdfController) {
+    init(session: PolkaPdfSession, pdf: PdfController, hasLongName: Bool? = nil) {
         self.session = session
         self.pdf = pdf
+        self.hasLongName = hasLongName
         contents = session.contents
     }
 
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfMiddle {
+        PolkaShelfMiddle(hasLongName: hasLongName == true) {
             arrow(.back, text["polkaPdf.back"])
         } place: {
             pages
@@ -93,24 +95,51 @@ struct PolkaPdfShelfMiddle: View {
             }
         }
         .lineLimit(1)
-        .frame(minWidth: narrow, idealWidth: width, maxWidth: width)
-        .frame(minHeight: PolkaSize.reach)
+        .modifier(PolkaPdfPagesRoom(hasLongName: hasLongName))
+    }
+}
+
+/// The room of the pages in view. Over the notes it is their place's in every width and at every size of text
+/// (`PolkaPlaceBlock`), its numbers no larger than leaves it as high; of a PDF alone it narrows to `shelf-pages-narrow` (PD-09).
+/// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
+private struct PolkaPdfPagesRoom: ViewModifier {
+    let hasLongName: Bool?
+    @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
+    @ScaledMetric(relativeTo: .body) private var longRoom = PolkaSize.shelfPlaceLong - PolkaPlaceBlock.sides
+    @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
+
+    func body(content: Content) -> some View {
+        let overNotes = hasLongName != nil
+        let width = (hasLongName == true ? longRoom : room) + PolkaPlaceBlock.sides
+        return content
+            .dynamicTypeSize(...(overNotes ? DynamicTypeSize.xxLarge : .accessibility1))
+            .frame(minWidth: overNotes ? PolkaPlaceBlock.leastWidth : narrow, idealWidth: width, maxWidth: width)
+            .frame(minHeight: PolkaSize.reach)
     }
 }
 
 /// The metronome's own tempo where the notes have their speed (PS-09): «80» over «в минуту». It alone observes the
-/// metronome, so the shelf is not drawn again as a held + steps.
+/// metronome, so the shelf is not drawn again as a held + steps. In a third of the screen the number is alone where the
+/// speed's is (PolkaSpeedControl); its panel has − and +.
 struct PolkaPdfTempo: View {
     let text: UIText
     let open: () -> Void
     @ObservedObject var metronome = Metronome.shared
 
     var body: some View {
+        ViewThatFits(in: .horizontal) {
+            tempo(compact: false)
+            tempo(compact: true)
+        }
+    }
+
+    private func tempo(compact: Bool) -> some View {
         let bpm = String(metronome.bpm)
-        PolkaTempo(value: bpm, caption: text["polkaPdf.perMinute"], name: text["polkaPiece.tempo.name"],
+        return PolkaTempo(value: bpm, caption: text["polkaPdf.perMinute"], name: text["polkaPiece.tempo.name"],
                    slower: PolkaAction(title: text["polkaPiece.slower"]) { metronome.slower() },
                    faster: PolkaAction(title: text["polkaPiece.faster"]) { metronome.faster() },
                    canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm,
-                   open: PolkaAction(title: text["polkaPdf.metronome.open"], perform: open), accelerates: true, shelf: true, spoken: text.format("polkaPiece.metronome.perMinute", bpm))
+                   open: PolkaAction(title: text["polkaPdf.metronome.open"], perform: open), accelerates: true, shelf: true, compact: compact,
+                   spoken: text.format("polkaPiece.metronome.perMinute", bpm))
     }
 }

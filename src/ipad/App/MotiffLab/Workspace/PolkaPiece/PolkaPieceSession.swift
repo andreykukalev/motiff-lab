@@ -48,9 +48,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     var addingBar = false
     /// The piece opened as it was left, and «Место не выбрано» (PolkaStripOffers): what the strip offers of them.
     let offers: PolkaStripOffers
-    /// Over the piece's PDF with no place chosen, the start of the first page in view, for what is looked at to sound
-    /// (PolkaPdfSound); nil: from the cursor.
-    var playsFrom: () -> Double? = { nil }
     /// The ramp turned off by its switch, which needs no notice that it stopped.
     var rampTurnedOff = false
     var following: Set<AnyCancellable> = []
@@ -159,18 +156,11 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.stylus.hand.did { [weak self] in self?.player.apply(.place(stood)) }
     }
 
-    /// Play or pause: the place, or the piece from the sound's position when nothing is chosen (`playsFrom`).
-    func play() { press(from: playsFrom) }
-
-    /// Play from the sound's position whatever is in view: a sound that was stopped goes on where it was.
-    func playOn() { press { nil } }
-
-    /// Play or pause, a start taken from `start` when it gives one.
-    private func press(from start: () -> Double?) {
+    /// Play or pause: the place, or the piece from the sound's position when nothing is chosen.
+    func play() {
         // Play shows Stop while a take is counted: a touch lets the count go, and nothing sounds or records.
         if tools.takes.counting { return tools.takes.toggleRecording() }
         if player.state == .stopped {
-            if let start = start() { player.apply(.place(start)) }
             let state = PolkaSpeed.begin(PolkaSpeed.playSound)
             player.$state.first { $0 == .playing }.sink { _ in PolkaSpeed.end(PolkaSpeed.playSound, state) }.store(in: &following)
         }

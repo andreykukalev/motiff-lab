@@ -45,6 +45,8 @@ struct PolkaPlaceBlock: View {
 
     /// «^» on the left and the cross on the right, or their empty places.
     static let sides = PolkaMeasure.placeOpenWidth + PolkaMeasure.placeClearWidth
+    /// Narrower than the usual only where the whole shelf is (a window of 320).
+    static let leastWidth = sides + PolkaSize.touchMin
     private var width: CGFloat { (hasLongName ? longRoom : room) + Self.sides }
 
     /// Whether a piece whose places have these names takes the long form (Andrei, 23.12: one width for the whole piece).
@@ -75,8 +77,7 @@ struct PolkaPlaceBlock: View {
                 offered { lines(name, detail, own: own) }
             }
         }
-        // Narrower than the usual only where the whole shelf is (a window of 320).
-        .frame(minWidth: Self.sides + PolkaSize.touchMin, idealWidth: width, maxWidth: width)
+        .frame(minWidth: Self.leastWidth, idealWidth: width, maxWidth: width)
         .frame(minHeight: PolkaSize.reach)
     }
 

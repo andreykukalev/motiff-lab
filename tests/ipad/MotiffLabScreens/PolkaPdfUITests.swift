@@ -212,58 +212,70 @@ final class PolkaPdfUITests: XCTestCase {
         }
     }
 
-    /// #1134: the PDF's pages turned bring the notes to the bar they start with; two bars chosen and heard there open the
-    /// PDF at their page, whose shelf plays them, and are chosen still as the notes come back. With no place «Повтор» on
-    /// the PDF says where one is chosen.
+    /// #1134, #1385, #1386: the PDF's pages turned bring the notes to the bar they start with; two bars chosen and sounding
+    /// there open the PDF at their page, where nothing sounds and nothing plays, and are chosen still as the notes come back.
+    /// The title, the switch and what both shelves have stand where they were, and a held finger selects nothing.
     func testAPieceWithAPdfAndNotesShowsTheSamePlaceInBoth() throws {
         try WorkedPiece.launched("pdf-notes", .light, of: self, ["-ml-screens-pdf-notes", "5"]) { walk in
             try walk.openNotes("Пьеса с PDF")
             try WorkedPiece.soundReady(walk)
             let pdf = walk.element(id: "ml-source-pdf"), notes = walk.element(id: "ml-source-notes")
-            try walk.press(pdf, "«PDF»")
+            let still = [walk.app.staticTexts["Пьеса с PDF"].firstMatch, pdf, notes]
+                + ["ml-metronome", "ml-tools", "ml-ask"].map { walk.element(id: $0) }
+            // Where Play stands on the notes the PDF has an empty place, and a touch of it plays nothing.
+            var play = CGRect.zero
+            for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
+                XCUIDevice.shared.orientation = orientation
+                try walk.settled(pdf, "«PDF | Ноты»")
+                play = walk.button("Слушать пьесу").frame
+                let stood = still.map(\.frame)
+                try walk.press(pdf, "«PDF»")
+                try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
+                XCTAssertEqual(still.map(\.frame), stood, "what both views have stands still")
+                if orientation == .portrait {
+                    try walk.press(notes, "«Ноты»")
+                    try walk.until("the notes", timeout: 10) { $0.screen == "score" && $0.ready }
+                }
+            }
             try pages(walk, "1-2", "«PDF»")
-            try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place")
-            try walk.need(walk.said("Чтобы повторять, выберите место в нотах"), "where the place is chosen")
-            try walk.press(walk.button("Открыть ноты"), "«Открыть ноты»")
-            try walk.until("the notes", timeout: 10) { $0.screen == "score" && $0.ready }
-            try walk.press(pdf, "«PDF» after them")
-            try pages(walk, "1-2", "«PDF» after them")
+            walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: play.midX, dy: play.midY)).tap()
+            // The one word printed on the first page is its number, at its foot (PdfSeed).
+            let sheet = walk.element(id: "ml-pdf").frame, number = CGVector(dx: sheet.midX - sheet.height * 595 / 842 / 2, dy: sheet.minY + sheet.height * 816 / 842)
+            walk.app.coordinate(withNormalizedOffset: .zero).withOffset(number).press(forDuration: 2)
+            walk.shot("pdf-held-finger")
+            XCTAssertEqual(walk.app.menuItems.count, 0, "no menu of the system's")
+            try pages(walk, "1-2", "a held finger turns nothing")
             for shown in ["2-3", "3-4", "4-5"] {
                 try walk.press(walk.button("Вперёд"), "the arrow forward")
                 try pages(walk, shown, "the arrow forward")
             }
             walk.shot("pdf-4-with-notes")
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try walk.need(walk.element(id: "ml-tools-panel"), "the tools beside the page")
+            try walk.press(walk.button("Закрыть панель"), "the tools' close")
+            try walk.press(walk.tempo(), "the tempo's number")
             try pages(walk, "4-4", "the first of the two beside the panel")
             walk.shot("pdf-6-beside-a-panel")
             XCUIDevice.shared.orientation = .portrait
-            try walk.settled(walk.element(id: "ml-tools-panel"), "the panel beside the page")
+            try walk.settled(walk.element(id: "ml-metronome-panel"), "the panel beside the page")
             try pages(walk, "4-4", "the page beside the panel upright")
             walk.shot("pdf-7-beside-a-panel-upright")
             XCUIDevice.shared.orientation = .landscapeLeft
             try walk.press(walk.button("Закрыть панель"), "the panel's close")
             try pages(walk, "4-5", "both pages back")
-            try walk.press(walk.button("Слушать пьесу"), "Play with no place")
-            try walk.press(walk.button("Пауза"), "‖ with no place", timeout: 10)
-            try pages(walk, "4-5", "Play from the pages in view")
 
             try walk.press(notes, "«Ноты»")
-            try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
+            try walk.until("the notes back, silent", timeout: 10) { $0.screen == "score" && $0.ready && !$0.on("playing") }
             let from = try WorkedPiece.spot(of: 64, at: 0.12, walk), to = try WorkedPiece.spot(of: 65, at: 0.9, walk)
             from.press(forDuration: 1, thenDragTo: to)
             let place = try walk.until("bars 64–65 the place") { $0.span("sel")?.count == 1440 }.span("sel")
             try walk.press(walk.button("Слушать место"), "Play")
             try walk.until("the place sounds") { $0.on("playing") }
-            try walk.press(walk.button("Пауза"), "‖")
-            try walk.until("no sound") { !$0.on("playing") }
-
-            try walk.press(pdf, "«PDF» again")
+            try walk.press(pdf, "«PDF» while it sounds")
             try pages(walk, "4-5", "«PDF» with bars 64–65 chosen")
-            try walk.press(walk.button("Слушать место"), "Play on the PDF")
-            try walk.press(walk.button("Пауза"), "‖ on the PDF", timeout: 10)
-            try walk.need(walk.button("Слушать место"), "the sound stopped")
             try walk.press(notes, "«Ноты» again")
-            try walk.until("the same bars chosen", timeout: 10) { $0.screen == "score" && $0.span("sel") == place }
+            try walk.until("the same bars chosen, silent", timeout: 10) { $0.screen == "score" && $0.span("sel") == place && !$0.on("playing") }
+            try walk.need(walk.button("Слушать место"), "Play is there again")
         }
     }
 

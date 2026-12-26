@@ -24,11 +24,12 @@ struct PolkaPieceLine: View {
     }
 
     /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's, whose button has no
-    /// other place; over a PDF only the sound's, the rest being the notes'.
+    /// other place; over a PDF none, all being the notes'.
     nonisolated static func lasting(_ under: Under, zoomed: String?, loading: Bool, trace: Bool) -> Lasting? {
-        if under != .pdf, let zoomed { return .zoomed(zoomed) }
+        if under == .pdf { return nil }
+        if let zoomed { return .zoomed(zoomed) }
         if under == .fingers { return nil }
-        return loading ? .soundLoading : trace && under == .notes ? .trace : nil
+        return loading ? .soundLoading : trace ? .trace : nil
     }
 
     @ObservedObject var session: PolkaPieceSession
@@ -65,7 +66,7 @@ struct PolkaPieceLine: View {
                 if !(labelling && notice.ofLabels) {
                     PolkaOnLine(besidePopover: besidePopover) { PolkaPieceTells(session: session, openNotes: openNotes) }
                 }
-            } else if under == .pdf || !strip.isOpen {
+            } else if !strip.isOpen {
                 if let lasting = Self.lasting(under, zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown) {
                     PolkaOnLine(besidePopover: besidePopover) { notice(lasting) }
                 } else if under == .notes, !besidePopover {

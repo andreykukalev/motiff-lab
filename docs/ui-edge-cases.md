@@ -243,6 +243,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-9` · A touch of a link printed in a PDF (a shop's address, a contents page) · it is a touch of the page, as
   anywhere: no browser opens over the music and no page is jumped to; the file itself is not changed · PS-14, the whole
   page is paper · `PdfPaperTests.testAPageInViewHasNoLinks`, `testAPageScrolledIntoViewHasNoLinks`
+- `E-pdf-53` · A finger held on a PDF's page, or tapped twice on a printed word · no word is selected and no menu of iPadOS's opens;
+  the swipes, the pinch and the stylus are as ever · Andrei, 26.12, № 23 · `PolkaPdfBesideTests.testAHeldFingerSelectsNothingOnAPage`
 - `E-pdf-10` · A PDF's shelf upright, where the tempo leaves the middle no room in the middle of the screen (834 and
   narrower; PS-16 draws them 17 pt over each other) · one row of 88 still: the tempo at the right side, the pages beside
   it, some 21 pt left of the screen's middle at 834, 66 at 744 and 121 in half the screen (590), where the pages take 160
@@ -260,9 +262,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-22` · A finger led along the line of pages · the pages it would open stand over it, and open as it is lifted, wherever
   it is by then; a page in view already, and the last one of two, change nothing or show with the one before · PD-07; a
   hundred pages under a finger are not drawn on the way · `PolkaPdfTests.testAFingerOnTheLineOpensThePageUnderIt`
-- `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, wherever the notes'
-  sound was paused, and both come back as it closes, after the sound went from one of the two to the other as well; the
-  sound still brings its page while it plays, Play goes on from the pause on either of the two, and after a turn by hand, or by the sound to a third page, the pages stay
+- `E-pdf-23` · A panel open with a PDF's pages · beside them the first of the two stays at its size, and both come back as it closes; after a turn by hand the pages stay
   where they are (a page wider than it is high takes the room the panel leaves); upright, the page's
   white sides go past the room's edges and its print reaches across it, all pages as much as the one with the least white, none
   higher than the room; it stands in the middle, moved across by no finger until pinched, and a bookmark's tab at its
@@ -375,21 +375,24 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-18` · «PDF | Ноты» where the page turned to, the sound, the place and what the notes show are not the same bars ·
   to the PDF: the sound while it plays, else the place while the notes show it, else the first bar in view; back to the
   notes: the page's first bar, only where the pages were turned away from where the two views last met (the page the PDF
-  opened at, or the one the sound last came to) and nothing sounds (while it sounds the notes are with the sound); nothing
+  opened at); nothing
   moves where the pages' bars are not known; «Лентой», a scroll by the finger counts as a turn. Since #1352 only where the lines
   are not known (E-pdf-51) · #1134:
   the same place in both; `PolkaPdfBesideTests`, `PolkaPdfTests`
-- `E-pdf-19` · «Повтор» on the PDF of a piece with notes · with no place dimmed, a touch says «Чтобы повторять,
-  выберите место в нотах» with «Открыть ноты», the switch's way to them (E-pdf-18); with a place taken in the notes it works as there · PS-12, PD-20; `PolkaPdfUITests`
-- `E-pdf-20` · A tool opened over the PDF whose work only the notes show («Ритм», «Аккорды по кругу», «Помощь в чтении»,
-  «Крупно», hidden notes, a new place, a mark set by the assistant's words, bars it shows or an answer names) · the notes come back with it; «Инструменты»,
-  the metronome, «Записать себя» and «Спросить» open beside the pages · an action's answer is seen at once;
-  `PolkaPdfBesideTests`, `PolkaAssistantActsTests`
-- `E-pdf-21` · The notes' sound while the PDF's pages are on the screen · a page not in view comes as the sound comes to it or
-  starts on it; turned away by hand, the pages stay until the sound's next page; one page in place of
-  two, as the iPad is turned upright, is the one that sounds, or that the sound was paused on, if it was in view; a sound brought back by «Вернуть как было» goes on where it was; Play (Space, the assistant's words) with no place and the
-  cursor on none of the pages in view starts from the first of them, for a page has no cursor to put elsewhere · PS-12,
-  «страницы листаются сами»; as the notes follow the sound; `PolkaPdfBesideTests`
+- `E-pdf-19` · The notes sound as «PDF» is pressed, or a take is counted or recorded · the PDF opens at the line that sounds and the
+  sound stops there, a take ends and is kept: a PDF is never played, whether or not the piece has notes, so on its shelf the places of
+  the sound, the repeat and the hands are empty, the pages stand in the place's room, their numbers no larger than leaves it as high, and the metronome's own tempo in the speed's; its panel asks no count
+  (the notes have their metre), and Space does nothing. What both shelves have stands still (at the accessibility sizes of text a row may be higher over one of them). Back in the notes nothing sounds by itself, the cursor
+  stands where the sound was stopped · Andrei, 26.12, № 28 and the assignment of 26.12 (IN-04, IN-12), in place of PS-12's sound over the pages ·
+  `PolkaPdfBesideTests`, `PolkaPdfUITests`
+- `E-pdf-20` · A tool opened over the PDF whose work only the notes show or sound («Ритм», «Аккорды по кругу», «Помощь в чтении», «Записать себя»,
+  «Крупно», hidden notes, a new place, a mark set or Play pressed by the assistant's words, bars it shows, lets hear or an answer names) · the notes come back with it; «Инструменты»,
+  the metronome and «Спросить» open beside the pages · an action's answer is seen at once, and a PDF is never played;
+  `PolkaPdfBesideTests`, `PolkaAssistantActsTests`, `PolkaAssistantUITests`
+- `E-pdf-21` · The title and «PDF | Ноты» as the switch is pressed · neither moves: the title is in the middle of the whole bar, not of what
+  the controls leave, and where the notes have the pencil the PDF has as much empty room; a title too wide for the middle moves only as far
+  as the controls ask, then is cut (E-pupitr-top-1) · Andrei, 26.12, № 8, 26 · `PolkaPdfBesideTests.testTheTitleAndTheSwitchStandStillInBothViews`,
+  `PolkaPdfUITests`
 - `E-rec-1` · The recording view's strips (spec §2) · the recording's player lies on the bottom shelf, where the notes'
   shelf has Play, on the shelf's surface with no capsule of its own; without its sound on this iPad the shelf stays,
   empty; its slider narrows from five fingertips to two where the shelf is narrow (a narrow Split View); Sources' toast

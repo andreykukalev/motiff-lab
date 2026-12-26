@@ -107,7 +107,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   field, what music-core's search finds, then «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
-  pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), between it and the controls, with
+  pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), in the middle of the whole bar (`PolkaTopBarRow`; E-pdf-21), with
   `plate`, the screen's state on a light plate («Крупно», «Запись», «Фраза 3 спрятана»); the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   recording in its screen. While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the

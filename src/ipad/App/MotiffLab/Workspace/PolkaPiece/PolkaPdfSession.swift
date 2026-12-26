@@ -15,8 +15,6 @@ final class PolkaPdfSession: ObservableObject {
     let told: PolkaTold
     /// The notes these pages stand over; nil for a piece that is only a PDF.
     let notes: PolkaPieceSession?
-    /// Their sound with these pages; nil with no notes.
-    let sound: PolkaPdfSound?
     /// All the pages at once, in place of those in view.
     let contents = PolkaPdfContents()
     /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
@@ -28,14 +26,13 @@ final class PolkaPdfSession: ObservableObject {
 
     init(piece: OpenPiece) {
         self.piece = piece
-        (panels, told, notes, sound) = (PolkaPanelsAway(), PolkaTold(), nil, nil)
+        (panels, told, notes) = (PolkaPanelsAway(), PolkaTold(), nil)
     }
 
-    /// The PDF kept in a piece with notes, whose bars are on its `pages`, with the notes' notices and panels.
-    init(over notes: PolkaPieceSession, pages: PageMap) {
+    /// The PDF kept in a piece with notes, with the notes' notices and whether the panels are away.
+    init(over notes: PolkaPieceSession) {
         piece = notes.piece
         (panels, told, self.notes) = (notes.tools.panels, notes.told, notes)
-        sound = PolkaPdfSound(notes, pdf, pages)
     }
 
     /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
@@ -140,7 +137,7 @@ final class PolkaPdfSession: ObservableObject {
 
     // MARK: - Sight-reading
 
-    /// «Игра с листа» (canvas PD-14; brief 4.2.11): the metronome and the notes' sound stop, a pinch's size goes and only
+    /// «Игра с листа» (canvas PD-14; brief 4.2.11): the metronome stops, a pinch's size goes and only
     /// the pages show, until its exit slider is slid to the end or Esc or Cmd+. is pressed.
     func startSightReading() {
         Metronome.shared.stop()

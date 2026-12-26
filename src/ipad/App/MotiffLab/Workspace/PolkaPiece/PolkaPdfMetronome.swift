@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// «Метроном» of a piece that is only a PDF (canvas PD-12, PD-13), opened by the tempo's number on its shelf. With no notes
-/// to take them from the musician sets the tempo in beats a minute, or taps it, and the count; what clicks and the bars of
+/// «Метроном» of a PDF (canvas PD-12, PD-13), opened by the tempo's number on its shelf. The musician sets the tempo in beats a
+/// minute, or taps it, and the count, which with notes is their metre's and is not asked (`metreKnown`); what clicks and the bars of
 /// silence are the notes' own (PolkaMetronomePanel), each chosen in its row. All of it is the metronome's, kept for the
 /// piece on the device. «Отсчёт перед записью» comes with recording oneself over a PDF.
 struct PolkaPdfMetronomePanel: View {
     let layout: PolkaPiecePanelLayout
     let text: UIText
+    var metreKnown = false
     let close: () -> Void
     @ObservedObject private var metronome = Metronome.shared
     @State private var taps = TempoTaps()
@@ -18,11 +19,11 @@ struct PolkaPdfMetronomePanel: View {
             VStack(spacing: PolkaSpace.md) {
                 if layout.side != nil || PdfViewSettings.narrow(layout.room.width) || typeSize.isAccessibilitySize {
                     tempo
-                    count
+                    if !metreKnown { count }
                 } else {
                     HStack(spacing: PolkaSpace.md) {
                         tempo
-                        count
+                        if !metreKnown { count }
                     }
                     .fixedSize(horizontal: false, vertical: true)
                 }
