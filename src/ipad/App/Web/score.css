@@ -193,7 +193,7 @@ body[data-turning="pages"][data-size="two"] #pages {
 .ph-black.raised::after { bottom: calc(100% + var(--polka-space-sm) + var(--rise)); }
 .ph-black.grip { pointer-events: auto; touch-action: none; }
 .ph-black.grip::before { content: ""; position: absolute; left: 50%; top: calc((var(--polka-measure-playhead-head-height) + var(--polka-size-touch-min)) / -2); bottom: 0; width: calc(2 * var(--polka-size-hit-cursor)); transform: translateX(-50%); }
-.ph-black.raised.grip::before { top: calc((var(--polka-measure-playhead-head-height) + var(--polka-size-touch-min)) / -2 - var(--rise)); }
+.ph-black.raised.grip::before { top: calc((var(--polka-measure-playhead-head-height) + var(--polka-size-touch-min)) / -2 - var(--rise) - var(--polka-space-sm)); }
 .ph-black .words {
   position: absolute;
   left: calc(100% + var(--polka-space-md));

@@ -33,7 +33,7 @@ struct PolkaRecordingTouches: ViewModifier {
             guard let at = place(point) else { return }
             from = point
             finger = point
-            session.beginDraw(session.taken(at: at.x, in: at.row, of: rows), at: at.moment)
+            session.beginDraw(session.taken(at: at.x, over: at.over, in: at.row, of: rows), at: at.moment)
         case .moved:
             guard let from, let at = place(point) else { return }
             finger = point
@@ -45,12 +45,13 @@ struct PolkaRecordingTouches: ViewModifier {
         }
     }
 
-    /// The row a place in this space falls in, the place's points from that row's left and the moment there.
-    private func place(_ point: CGPoint) -> (row: Int, x: Double, moment: Int)? {
+    /// The row a place in this space falls in, the place's points from that row's left, whether it is over its bars, and
+    /// the moment there.
+    private func place(_ point: CGPoint) -> (row: Int, x: Double, over: Bool, moment: Int)? {
         let laid = bars.mapValues { Double($0.minY)...Double($0.maxY) }
         guard let row = RecordingWaveTouch.row(at: point.y, bars: laid), let frame = bars[row] else { return nil }
         let x = Double(point.x - frame.minX)
-        return (row, x, rows.moment(at: x, in: row))
+        return (row, x, point.y < frame.minY, rows.moment(at: x, in: row))
     }
 
     /// The loupe over the finger while an edge is dragged, within the wave's width; under the finger where there is no

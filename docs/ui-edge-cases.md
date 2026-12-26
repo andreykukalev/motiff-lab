@@ -2545,7 +2545,7 @@ Format: id · the case · what the app does · source · tests.
   again · a scrubbed timeline (Voice Memos, GarageBand) · polish 18.12
   (`PolkaRecordingTouchTests.testWhatAGestureSounds`; the grain's end, `RecordingPlayer.heard(aside:of:)`, the iPad's check)
 - `E-reccursor-16` · The cursor taken by the knob on its top, which stands over the wave · as by its line: a touch target wide and
-  up to the lowest name over the wave; a name there keeps its own touch; a tap on the knob does nothing · #1388 · by hand on the iPad
+  up to the lowest name over the wave; a name there keeps its own touch; over the bars it wins over an edge at the same moment (the cursor of a segment just drawn); a tap on the knob does nothing · #1388 · `PolkaRecordingTouchTests`; the reach by hand on the iPad
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
@@ -2706,8 +2706,8 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
   «Добавить») · both show their two lines, the card as high as they need · self-decided, 25.12 ·
   `PolkaLibraryTopTests.testALongTitleIsNotCutInANarrowCard`
 - `E-polka-library-13` · «Сведения о пьесе» of a piece whose title the player gave and which is its file's name too · the title
-  in the file never takes the field, so «Сохранить» with nothing changed keeps the player's · #1377 ·
-  `PolkaLibraryDetailsTests.testThePlayersTitleIsNeverTakenForTheFiles`
+  in the file never takes the field, and «Сохранить» with the title untouched keeps the player's · #1377 ·
+  `PolkaLibraryDetailsTests`
 
 ## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
 

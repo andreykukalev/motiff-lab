@@ -38,8 +38,7 @@ struct PolkaAccountPage: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The plan and the profile a sleeping API has not given yet.
-        .task(id: syncOn) { await sync.askUntilAnswered(account, library, syncOn: syncOn) }
+        .modifier(PolkaAccountAsked(library: library))
     }
 
     // MARK: - The sign-in

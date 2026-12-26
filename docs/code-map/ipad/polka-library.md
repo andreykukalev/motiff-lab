@@ -89,7 +89,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 - «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by
   `PolkaAccountWindows.openSettings` ([polka-shared](polka-shared.md)) and laid over every screen by `PolkaAccountWindowsHost`,
   as are the small windows of the account over them (brief 4.1.20; kit rules, «Вход и учётная запись»): `PolkaAccountWindow.swift`
-  (AC-06, who is signed in; `PolkaWindowStepHeader`), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
+  (AC-06, who is signed in; `PolkaWindowStepHeader`; `PolkaAccountAsked`, the API asked until it answers, the settings' page too), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
   scrolling fields, the main button in view; `PolkaSignInShape`, the pure rule of its width and of what a low room leaves;
   `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
   what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`, `PolkaFormField`). Tests:

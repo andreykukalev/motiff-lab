@@ -17,8 +17,10 @@ export async function cursorHeadFaults(browser, open) {
             window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
             window.motiff.pageView({ turning: "pages", size: "width" });
             window.motiff.show({ pages, timemap });
-            window.motiff.phraseMarks({ phrases: [{ number: 1, tick: 0, end: 7680, name: "тема", label: "1" }], end: 7680 });
             window.motiff.playheads({ selection: null, rests: true });
+            window.motiff.playing({ tick: 0, playing: false });
+            // The phrase is told last, as on a piece just opened: the head standing there keeps off its sign too.
+            window.motiff.phraseMarks({ phrases: [{ number: 1, tick: 0, end: 7680, name: "тема", label: "1" }], end: 7680 });
             const line = () => document.querySelector(".ph-black");
             const head = () => {
                 const [box, drawn] = [line().getBoundingClientRect(), getComputedStyle(line(), "::after")];
@@ -35,7 +37,7 @@ export async function cursorHeadFaults(browser, open) {
             const signs = () => [...document.querySelectorAll("body > .phrase-sign")].map((sign) => sign.getBoundingClientRect());
             // The first note is under the tempo; the cursor on the first tick after it that is clear of it has its head at its place.
             const seen = [0, 120].map((tick) => {
-                window.motiff.playing({ tick, playing: false });
+                if (tick > 0) window.motiff.playing({ tick, playing: false });
                 return { tick, on: number !== undefined && lies(head(), number), line: number !== undefined && lies(line().getBoundingClientRect(), number), signs: signs().some((sign) => lies(head(), sign)) };
             });
             window.motiff.playing({ tick: 0, playing: true });

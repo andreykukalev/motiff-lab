@@ -25,8 +25,7 @@ struct PolkaAccountWindow: View {
                 }
             }
         }
-        // The plan and the profile a sleeping API has not given yet.
-        .task { await sync.askUntilAnswered(account, library, syncOn: syncOn) }
+        .modifier(PolkaAccountAsked(library: library))
         // Asking for them may be what finds the sign-in expired: the window is then the sign-in's (AC-23).
         .onChange(of: account.signInExpired) { _, expired in if expired { windows.open(account) } }
     }
@@ -118,5 +117,20 @@ struct PolkaWindowStepHeader: View {
         .padding(.leading, back == nil ? PolkaSpace.xxxl : PolkaSpace.md)
         .padding(.trailing, PolkaSpace.md)
         .padding(.top, PolkaSpace.md)
+    }
+}
+
+/// Asks for what a sleeping API has not given of the account yet, as long as this shows (`LibrarySync.askUntilAnswered`), and
+/// anew for another sign-in.
+struct PolkaAccountAsked: ViewModifier {
+    @EnvironmentObject private var account: Account
+    @EnvironmentObject private var sync: LibrarySync
+    @AppStorage(CloudSync.onKey) private var syncOn = true
+    let library: LibraryModel
+
+    func body(content: Content) -> some View {
+        content.task(id: [account.accountId, String(account.signInExpired), String(syncOn)]) {
+            await sync.askUntilAnswered(account, library, syncOn: syncOn)
+        }
     }
 }

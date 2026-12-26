@@ -11,9 +11,11 @@ enum RecordingWaveTouch: Equatable, Sendable {
 
     /// What a finger that went down `x` points from a row's left takes: the nearer handle within half a touch target of
     /// it (`handles`, nil where an edge is not in the row), else the cursor within that reach (nil where it is not in
-    /// the row), else the cursor when the moment is inside the segment, else a new segment (E-reccursor-3).
-    static func taken(at x: Double, handles: (start: Double?, end: Double?), cursor: Double?, inside: Bool) -> RecordingWaveTouch {
+    /// the row), else the cursor when the moment is inside the segment, else a new segment (E-reccursor-3). `over` the
+    /// row's bars there is only the cursor's knob, the handles hang under them (E-reccursor-16).
+    static func taken(at x: Double, over: Bool = false, handles: (start: Double?, end: Double?), cursor: Double?, inside: Bool) -> RecordingWaveTouch {
         let reach = Double(PolkaSize.touchMin) / 2
+        if over, let cursor, abs(cursor - x) <= reach { return .cursor }
         let near = [(RecordingSegment.Edge.start, handles.start), (.end, handles.end)]
             .compactMap { edge, at in at.map { (edge, abs($0 - x)) } }
             .filter { $0.1 <= reach }

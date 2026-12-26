@@ -103,15 +103,16 @@ final class LibrarySync: ObservableObject {
     /// While the account is on the screen: what the API has not answered yet, the plan and the pieces saved online, is asked
     /// again by itself until it does (#1389). Ends with the task, once all is known, and where only a sign-in helps.
     func askUntilAnswered(_ account: Account, _ library: LibraryModel, syncOn: Bool) async {
+        await account.refreshIfMissing()
         for turn in 0... {
-            await account.refreshIfMissing()
-            let listed = { if case .pieces = self.kept { true } else { false } }
+            let listed: () -> Bool = { if case .pieces = self.kept { true } else { false } }
             if syncOn, !syncing, !listed(), !Task.isCancelled {
                 // A task of its own: the pass goes on when the screen closes.
                 await Task { await refresh(account, library, syncOn: syncOn) }.value
             }
             guard account.player != nil, !account.signInExpired, !account.planAnswered || syncOn && !listed() else { return }
-            guard (try? await Task.sleep(for: .seconds(Self.waits[min(turn, Self.waits.count - 1)]))) != nil else { return }
+            guard (try? await Task.sleep(for: .seconds(Self.waits[min(turn, Self.waits.count - 1)]))) != nil, account.player != nil else { return }
+            await account.refreshIfMissing()
         }
     }
 
