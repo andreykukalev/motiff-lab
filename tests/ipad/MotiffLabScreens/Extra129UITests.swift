@@ -309,10 +309,24 @@ final class Extra129UITests: XCTestCase {
             try walk.press(walk.button("ИИ"), "«ИИ»")
             walk.shot("x-model-1-motiff", settle: 1.5)
             let claude = walk.element(id: "ml-settings-model-claude")
-            guard claude.exists else { throw XCTSkip("the choice of a model is not in this build") }
+            // The choice stays on the simulator: the journeys after this one ask the app's own model.
+            defer { try? walk.press(walk.element(id: "ml-settings-model-motiff"), "«Motiff Lab»") }
             try walk.press(claude, "«Claude по вашему ключу»")
             try walk.need(walk.element(id: "ml-settings-key"), "the key's field")
             walk.shot("x-model-2-claude", settle: 1)
+        }
+    }
+
+    /// Claude chosen and no key kept: the assistant says so and leads to the settings.
+    func testTheAssistantAsksForAKey() throws {
+        try WorkedPiece.journey("x-key", .light, of: self, ["-ml-assistant-model", "claude"] + PretendedServer().arguments()) { piece in
+            let walk = piece.walk
+            try walk.press(walk.element(id: "ml-ask"), "«Спросить»")
+            try walk.settled(walk.element(id: "ml-assistant"), "the assistant's panel")
+            walk.shot("x-key-1-asked", settle: 3)
+            try walk.need(walk.said("ключа для него нет"), "that a key is wanted", timeout: 10)
+            try walk.press(walk.button("Открыть настройки"), "«Открыть настройки»")
+            walk.shot("x-key-2-settings", settle: 1.5)
         }
     }
 
