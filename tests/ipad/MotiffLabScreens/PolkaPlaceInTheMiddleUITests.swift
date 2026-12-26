@@ -101,6 +101,8 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.openNotes("К Элизе")
             try walk.until("the piece again", timeout: 30) { $0.screen == "score" && $0.ready }
+            // The line stands open as the piece was left, without the choice, until a place is chosen (E-leaf-9).
+            try piece.next(WorkedPiece.third)
             try walk.see("«Фразы» kept for the piece") { phrases.isSelected }
         }
     }

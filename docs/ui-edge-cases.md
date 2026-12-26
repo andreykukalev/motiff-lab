@@ -3142,7 +3142,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-leaf-3` · Another piece, or the piece opened again · each keeps its own choice, on this iPad only, not in the piece's file · kit ·
   `PolkaPieceLeafingTests.testTheChoiceIsKeptForThePiece`
 - `E-leaf-4` · A page turned by an arrow, or by a finger on the line, while the notes play · the sound goes on and the page stays, as after a turn by
-  hand; the next Play brings the cursor's page back · kit, the arrow is the musician's · `tests/pages/by-hand.mjs`
+  hand, until the next Play; «Лентой», as after a scroll by hand, for 4 s · kit, the arrow is the musician's · `tests/pages/by-hand.mjs`
 - `E-leaf-5` · An arrow while the notes scroll («Лентой»), while a wide page shows half of itself, or zoomed in by a pinch · it brings the top of the page it
   names, whole; zoomed in, the size comes back first · as a PDF's arrow (E-pdf-12, 26) · `PolkaPieceLeafingTests.testThePagesAreReadAndBrought`
 - `E-leaf-6` · Two pages side by side · the arrows name the pages next to both, and both numbers are bold on the line · as a PDF ·
@@ -3151,10 +3151,11 @@ Format: id · the case · what the app does · source · tests.
   pages; a number with no room is left out, never of a page in view · PD-07 · `PolkaPieceLeafingTests.testNoNumberStandsOnAnother`
 - `E-leaf-8` · A finger on the thin line · a touch opens the line, in «Стр.» too; led along it in «Стр.», the pages it would open stand over it and
   open as it is lifted; in «Фразы» leading does nothing more than a touch · assumption, may change · none (device check)
-- `E-leaf-9` · The line opened · it is the open line of before, of phrases, whichever is chosen; the choice is on the thin line alone · IN-19 draws
+- `E-leaf-9` · The line opened · it is the open line of before, of phrases, whichever is chosen; the choice is on the thin line alone, so a piece opened
+  with a place, its line open as it was left, has it once the line closes (Play, a place, a panel) · IN-19 draws
   no choice there · none (layout)
 - `E-leaf-10` · «Крупно» open · the arrows go by phrases, whatever is chosen: there are no pages to turn · E-large-12 · none (device check)
-- `E-leaf-11` · Pages just laid out anew, their starts not read yet · the plain line of the piece until they are; an answer about the pages of
+- `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the thin line of the phrases until they are; an answer about the pages of
   before is left out · nothing false on the line · none
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)

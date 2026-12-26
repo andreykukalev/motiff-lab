@@ -6,7 +6,7 @@ import XCTest
 /// top bar's way back, the notes, the strip, the shelf's place and Play) and pictured; a double tap on the notes chooses
 /// a bar and the place's block names it; with `-ml-polka-panel` a sample panel stands in its place, beside the notes
 /// however the iPad is held, and a turn of the iPad keeps the place and the panel. With a
-/// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», the arrows that say «Своих фраз нет»
+/// place, the shelf's items act once the sound has loaded (B-62 to B-65, C-04, C-05: «Повтор», the arrows, by pages
 /// without an own phrase, the place's panel with «+1 перед местом» and «+1 после места» with «Убрать такт N», the tempo's popover), the overview strip scrolls the notes and leaves the place and the cursor (C-07), the one cursor follows a new place and «Вернуть» as the probe says (C-03), «Ещё» offers how to read (B-102, with «Полстраницы вперёд»), sight-reading shows only the notes until
 /// its exit slider is slid to its end (D-01…D-03; a tap or a drag halfway does not leave) and «Что делает касание» opens over the piece (B-70);
 /// portrait and the dark theme are pictured when the pictures are asked for (SCREENS_DIR).

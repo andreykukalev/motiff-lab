@@ -85,6 +85,11 @@ final class PolkaPieceLeafingTests: XCTestCase {
         session.turn(toPage: 2)
         await until { page.shown == [2] }
         XCTAssertEqual(page.shown, [2])
+
+        page.starts = [0, 4_800]
+        session.score.handle(.pages(first: 1, last: 1, count: 4))
+        await until { session.phrases.leafing.starts.isEmpty }
+        XCTAssertEqual(session.phrases.leafing.starts, [], "laid out anew, the third page not told yet: none of the former ones")
     }
 
     /// Canvas IN-20 to the point: five pages, each as long as its music, 5 between two; the short last one keeps its number.
