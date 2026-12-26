@@ -134,6 +134,8 @@ final class PolkaPdfSameLineTests: XCTestCase {
         let view = try await shown(pdf, whole: true)
         for (by, page) in [(1, 2), (-1, 1)] {
             view.turn(by)
+            // A test's window has no scene, so no pass of UIKit's lays it out.
+            view.layoutIfNeeded()
             try await until("page \(page) placed") { view.first == page && view.rests.waiting == nil && view.rests.placed?.page === view.document?.page(at: page - 1) }
             XCTAssertEqual(view.atStart, page == 1)
         }
