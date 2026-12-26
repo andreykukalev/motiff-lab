@@ -24,7 +24,8 @@ final class InkOnPageTests: XCTestCase {
         let web = try XCTUnwrap(shown.window.subviews.compactMap { $0 as? WKWebView }.first)
         let timemap = try JSONSerialization.jsonObject(with: Data(kit.session.piece.timemap.utf8))
         try await shown.page.call(.show, ["pages": kit.session.piece.pages, "timemap": timemap])
-        let bar = try XCTUnwrap((try await shown.page.call(.frames) as? [[String: Any]])?.first)
+        let bars = try await shown.page.call(.frames) as? [[String: Any]]
+        let bar = try XCTUnwrap(bars?.first)
         let space = try XCTUnwrap(bar["space"] as? NSNumber).doubleValue, top = try XCTUnwrap(bar["top"] as? NSNumber).doubleValue
 
         // A wave over the clean paper above the first line, in the web view's points.
@@ -44,15 +45,17 @@ final class InkOnPageTests: XCTestCase {
             return ["x": at.x / zoom, "y": at.y / zoom, "pressure": sample.pressure]
         }
         let stroke: [String: Any] = ["points": points, "tool": "pen", "colour": "carmine", "width": 2]
-        let mark = try XCTUnwrap(try await shown.page.call(.anchor, stroke) as? [String: Any])
+        let answer = try await shown.page.call(.anchor, stroke)
+        let mark = try XCTUnwrap(answer as? [String: Any])
         try await shown.page.call(.draw, ["marks": [mark]])
         let says = try await shown.page.call(.strokeShown, ["id": mark["id"] as? String ?? ""]) as? Bool
         XCTAssertEqual(says, true)
         let snapshot = WKSnapshotConfiguration()
         snapshot.rect = room
-        let taken = try XCTUnwrap(await withCheckedContinuation { (done: CheckedContinuation<UIImage?, Never>) in
+        let answered: UIImage? = await withCheckedContinuation { done in
             web.takeSnapshot(with: snapshot) { image, _ in done.resume(returning: image) }
-        })
+        }
+        let taken = try XCTUnwrap(answered)
         let kept = picture(of: CGRect(origin: .zero, size: room.size)) { taken.draw(in: CGRect(origin: .zero, size: room.size)) }
         for (name, image) in [("written", written), ("kept", kept)] {
             let attachment = XCTAttachment(image: image)
