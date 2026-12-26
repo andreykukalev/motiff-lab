@@ -127,17 +127,30 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
                 rub(recognizer, lifted: true)
                 return
             }
-            guard let writing else { return }
-            self.writing = nil
-            live.show(recognizer.samples, style: writing)
-            live.finish()
-            ended(recognizer.samples)
+            written(recognizer.samples)
+        case .cancelled where writing != nil && Self.stays(recognizer.samples, byPencil: recognizer.byPencil):
+            written(recognizer.samples)
         default:
             // A touch let go (a second finger came) keeps what the eraser took: the page already shows it so.
             if rubbing { rub(recognizer, lifted: true) }
             writing = nil
             live.clear()
         }
+    }
+
+    /// Whether a stroke whose touch the iPad took back is kept (E-stylus-25): the stylus's, once it is a line. A finger's goes,
+    /// as a second finger beside it scrolls, and so does a dot, which nobody lifted.
+    static func stays(_ samples: [InkSample], byPencil: Bool) -> Bool {
+        byPencil && !InkSample.isDot(samples, within: PolkaStylusMeasure.stroke)
+    }
+
+    /// The stroke is written: it stays over the page while the host keeps it.
+    private func written(_ samples: [InkSample]) {
+        guard let writing else { return }
+        self.writing = nil
+        live.show(samples, style: writing)
+        live.finish()
+        ended(samples)
     }
 
     /// A gesture belongs to one tool (#521 10): while the Pencil writes or rubs out, the music under it stays still. The

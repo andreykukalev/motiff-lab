@@ -4,13 +4,14 @@ import SwiftUI
 /// «Ответы разработчику об ассистенте, 23.12»): the rest come at stage 10, each as a case with its name, its icon and
 /// its page in `PolkaSettings`.
 enum PolkaSettingsSection: CaseIterable {
-    /// «Учётная запись и тариф», «ИИ».
-    case account, ai
+    /// «Учётная запись и тариф», «ИИ», «О приложении».
+    case account, ai, about
 
     var icon: PolkaIconName {
         switch self {
         case .account: .user
         case .ai: .spark
+        case .about: .info
         }
     }
 
@@ -18,6 +19,7 @@ enum PolkaSettingsSection: CaseIterable {
         switch self {
         case .account: text["polkaSettings.account"]
         case .ai: text["polkaSettings.ai"]
+        case .about: text["polkaSettings.about"]
         }
     }
 }
@@ -114,6 +116,7 @@ struct PolkaSettings: View {
             switch section {
             case .account: PolkaAccountPage(library: library, text: text) { asking = $0 }
             case .ai: PolkaAssistantPage(text: text)
+            case .about: PolkaAboutPage(text: text)
             }
         }
     }

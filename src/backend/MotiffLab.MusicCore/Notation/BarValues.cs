@@ -29,6 +29,10 @@ internal static class BarValues
         return pulses >= 4 && pulses % 2 == 0 ? signature.BarTicks / 2 : 0;
     }
 
+    /// <summary>
+    /// The values of a span, one after another. A span of a bar off the grid, as one read wrong may be, is written too: from a
+    /// place no value may start at, the longest that fits, and the last value takes the crumb left after it (<see cref="IsCrumb"/>).
+    /// </summary>
     public static IEnumerable<(long Start, long Ticks, int Dur, int Dots)> Decompose(long from, long to, ValueGrid grid)
     {
         for (long position = from; position < to;)
@@ -39,13 +43,17 @@ internal static class BarValues
                 && (grid.Middle == 0 || offset == 0 || offset >= grid.Middle || offset + value.Ticks <= grid.Middle));
             if (ticks == 0)
             {
-                throw new InvalidOperationException($"No note value fits at {position}t before {to}t.");
+                (ticks, dur, dots) = s_values.FirstOrDefault(value => value.Ticks <= to - position, s_values[^1]);
             }
 
-            yield return (position, ticks, dur, dots);
-            position += ticks;
+            long next = IsCrumb(to - position - ticks) ? to : position + ticks;
+            yield return (position, next - position, dur, dots);
+            position = next;
         }
     }
+
+    /// <summary>Whether a time is under a 32nd and no value or sum of values lasts as long: what is left at the end of a bar off the grid.</summary>
+    private static bool IsCrumb(long ticks) => ticks < NotationGenerator.Grid && ticks % s_values[^1].Ticks != 0;
 
     /// <summary>
     /// Whether a value is a common syncopation a reader takes in at a glance, written as one value rather than tied across
@@ -78,8 +86,9 @@ internal static class BarValues
     public static IEnumerable<Element> Fill(long from, long to, ValueGrid grid, bool space) =>
         Decompose(from, to, grid with { Beat = 0 }).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space));
 
-    public static IEnumerable<Element> Fill(long from, long to, ValueGrid grid, bool space, TupletSpan[] tuplets) =>
-        Pieces(from, to, grid with { Beat = 0 }, tuplets).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space) { Tuplet = value.Tuplet });
+    /// <summary>The same with triplet beats; a crumb alone (<see cref="IsCrumb"/>) is left empty.</summary>
+    public static IEnumerable<Element> Fill(long from, long to, ValueGrid grid, bool space, TupletSpan[] tuplets) => IsCrumb(to - from) ? []
+        : Pieces(from, to, grid with { Beat = 0 }, tuplets).Select(value => new Rest(value.Start, value.Ticks, value.Dur, value.Dots, space) { Tuplet = value.Tuplet });
 
     /// <summary>
     /// Note values from one tick to another, as <see cref="Decompose"/> writes them, except inside a triplet

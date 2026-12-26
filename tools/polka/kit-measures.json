@@ -247,6 +247,7 @@
   "stylus-back-stays": { "$type": "duration", "$value": "10000ms", "$source": "behavior.md, 4.11.9: «назад» уходит через 10 с после последнего штриха" },
   "stylus-eraser-border": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Стилус без панелей»: рамка знака ластика 2 edge" },
   "stylus-eraser-fades": { "$type": "number", "$value": 0.28, "$source": "canvas ST-16: штрих под ластиком бледнеет до 0,28, пока стилус не поднят" },
+  "stylus-marker-layer": { "$type": "number", "$value": 0.42, "$source": "tokens.json, color.fill.yellow: маркер на странице прозрачен, как жёлтая закраска, одним слоем (#479, п. 9)" },
   "stylus-eraser-ring": { "$type": "dimension", "$value": "22px", "$source": "canvas ST-16: кружок под кончиком ластика 22, рамка 1.5 control-border" },
   "stylus-back-goes": { "$type": "duration", "$value": "300ms", "$source": "behavior.md, 4.11.9: если отменяемого не видно, лист сначала переходит туда; 0,3 с, чтобы увидеть, что уйдёт (без Андрея, 24.12)" },
   "list-width": { "$type": "dimension", "$value": "318px", "$source": "canvas NE-31: раскрытый список «Тактов в строке» 318 шириной" },

@@ -23,6 +23,10 @@ final class ScoreStylus: StepsKeeper {
     var notesAway = false {
         didSet { look() }
     }
+    /// A line the musician wrote could not be kept, and is gone.
+    var lost: () -> Void = {}
+    /// The stroke being written, for «О приложении».
+    private var writing: LastStroke?
     /// The score written on; set once, by the controller that holds this.
     private weak var score: ScoreController?
     private var following: Set<AnyCancellable> = []
@@ -154,6 +158,14 @@ final class ScoreStylus: StepsKeeper {
         if down, let gesture = score?.ink.gesture, gesture.byPencil {
             margin.writes(leaning: gesture.lean)
             UserDefaults.standard.set(true, forKey: Self.usedKey)
+            if score?.penModel.tool != .eraser {
+                writing = LastStroke()
+                writing?.came(to: .began)
+            }
+        } else if !down {
+            // Not handed over (`wrote`) before the stylus was gone.
+            writing?.came(to: .letGo)
+            writing = nil
         }
         guard let score, score.shown else { return }
         Task { await score.scorePage.send(.writing, ["on": down]) }
@@ -162,12 +174,16 @@ final class ScoreStylus: StepsKeeper {
     /// A stroke written, its points in the web view's coordinates: in the page's pixels, then kept as a mark, in the margins
     /// too (`anchorMark` and `placeMark` in pencil-marks.ts). Lifted where it came down on a sign (the page's `pressSign`), it
     /// pressed the sign and leaves nothing. The stroke stays over the page until the page draws it as kept, and drawings hidden
-    /// in the notes show again with it.
+    /// in the notes show again with it. A stroke that could not be kept is told (`lost`).
     func wrote(_ samples: [InkSample]) {
-        guard let score, let piece = score.piece, score.shown, !samples.isEmpty else {
-            score?.ink.live.dropOldest()
-            return
+        let stroke = writing
+        writing = nil
+        let ended: @MainActor (LastStroke.Step) -> Void = { [weak self] step in
+            self?.score?.ink.live.dropOldest()
+            stroke?.came(to: step)
+            if step.isLost { self?.lost() }
         }
+        guard let score, let piece = score.piece, score.shown, !samples.isEmpty else { return ended(.noBar) }
         let points: [[String: Double]] = samples.map { sample in
             var point = pagePoint(sample.point)
             point["pressure"] = sample.pressure
@@ -178,7 +194,7 @@ final class ScoreStylus: StepsKeeper {
             if let dot, (try? await score?.scorePage.call(.pressSign, dot)) as? Bool == true { return true }
             self.showDrawings()
             return false
-        }, then: { [weak score] in score?.ink.live.dropOldest() })
+        }, then: ended)
     }
 
     /// Drawings hidden in the notes show again; whether they were hidden.

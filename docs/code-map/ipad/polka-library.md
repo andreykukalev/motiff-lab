@@ -89,7 +89,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
 - «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by
   `PolkaAccountWindows.openSettings` ([polka-shared](polka-shared.md)) and laid over every screen by `PolkaAccountWindowsHost`,
   as are the small windows of the account over them (brief 4.1.20; kit rules, «Вход и учётная запись»): `PolkaAccountWindow.swift`
-  (AC-06, who is signed in; `PolkaWindowStepHeader`), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
+  (AC-06, who is signed in; `PolkaWindowStepHeader`; `PolkaAccountAsked`, the API asked until it answers, the settings' page too), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
   scrolling fields, the main button in view; `PolkaSignInShape`, the pure rule of its width and of what a low room leaves;
   `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
   what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`, `PolkaFormField`). Tests:
@@ -101,6 +101,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
   until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
   `PolkaAssistantPage.swift`: «ИИ» (B-98, B-160) over the root's `AssistantConsent` ([assistant](assistant.md)).
+  `PolkaAboutPage.swift`: «О приложении» (B-138): the build (`BuildInfo`) and the stylus's last stroke (`LastStroke`).
   Tests: `PolkaAccountTests.swift`, `AssistantConsentTests.swift`. What waits for the sign-in tenant: `infra/README.md`, «What the account pages wait for».
 - «Метки приёмов» (2.0 PR 8; canvas T-03; brief 4.11.10, 4.11.11, 6.8.2 item 10): `PolkaLibrarySections` has «Места»
   apart from the tags with «Метки приёмов», no number; `PolkaLibraryBrowser.Section.labels`, `label`, `labelOrder`,

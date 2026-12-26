@@ -1,3 +1,4 @@
+using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
@@ -24,6 +25,13 @@ internal sealed class WrittenBars(Bar[] bars, int firstIndex, int lastIndex)
 
     public bool Holds(int index) => index >= firstIndex && index <= lastIndex;
 
+    /// <summary>A note as it is written before the voices are told: on the grid of its bars (<see cref="Snap"/>).</summary>
+    public ShownNote Shown(Note note)
+    {
+        long onset = Snap(bars, note.Span.Onset.Value);
+        return new ShownNote(note, onset, Snap(bars, note.Span.End.Value)) { BarEnd = bars[ControlPlan.BarIndex(bars, onset)].Span.End.Value };
+    }
+
     /// <summary>The bars up to <paramref name="last"/>, and the ones in <paramref name="bars"/> written, or all of them when it is null.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The piece has none of the bars asked for.</exception>
     public static WrittenBars Of(MeterMap meter, long last, BarRange? bars)
@@ -41,5 +49,28 @@ internal sealed class WrittenBars(Bar[] bars, int firstIndex, int lastIndex)
         }
 
         return new WrittenBars(allBars, firstIndex, lastIndex);
+    }
+
+    /// <summary>Where the bars reach: to the <paramref name="end"/> given, or to the last of <paramref name="notes"/> as it is written (<see cref="Shown"/>).</summary>
+    public static long LastTick(MeterMap meter, Tick end, IReadOnlyList<Note> notes)
+    {
+        long sounding = notes.Select(static note => note.Span.End.Value).Append(end.Value).Max();
+        Bar[] bars = [.. meter.BarsBefore(new Tick(sounding + NotationGenerator.Grid))];
+        return notes.Select(note => Math.Max(Snap(bars, note.Span.End.Value), Snap(bars, note.Span.Onset.Value) + 1)).Append(end.Value).Append(1).Max();
+    }
+
+    /// <summary>
+    /// A tick on the display grid of its bar (<see cref="NotationGenerator.Grid"/>), or on its bar line where that is nearer: a
+    /// pickup may begin off the grid, and a bar shorter than its meter, as one read wrong may be, may end off it, and the bars
+    /// after it then stand off the grid of the first.
+    /// </summary>
+    private static long Snap(Bar[] bars, long tick)
+    {
+        Bar bar = bars[ControlPlan.BarIndex(bars, tick)];
+        long start = bar.Span.Onset.Value, end = bar.Span.End.Value;
+        long snapped = bar.Origin + NotationGenerator.SnapTo(tick - bar.Origin, NotationGenerator.Grid);
+        return tick >= end || snapped > end || end - tick < Math.Abs(tick - snapped) ? end
+            : snapped < start || tick - start < Math.Abs(tick - snapped) ? start
+            : snapped;
     }
 }

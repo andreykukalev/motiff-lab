@@ -103,8 +103,7 @@ final class MarksModel: ObservableObject {
     /// Draws the marks music-core answered (`marks`, `ink.add`, `ink.remove`, a note or a highlight changed), and keeps
     /// them with how many strokes of ink the piece has; a refusal changes nothing.
     func draw(_ answer: String) async {
-        guard let object = facadeObject(answer) else { return }
-        if object["error"] != nil { return }
+        guard let object = Self.taken(answer) else { return }
         let ink = object["ink"] as? [Any] ?? []
         let shelf = MarksShelf(object: object)
         markCount = ink.count
@@ -119,11 +118,18 @@ final class MarksModel: ObservableObject {
     }
 
     /// A change to the marks through music-core; the answer is drawn unless `draws` is false, for the first of two calls
-    /// that make one change, so the page never shows it half done.
-    func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool = true) async {
+    /// that make one change, so the page never shows it half done. Whether music-core took it.
+    @discardableResult
+    func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool = true) async -> Bool {
         let text = facadeRequest(request)
         let answer = await MusicCore.run { PieceCore(piece: piece).send(call, text) }
         if draws { await draw(answer) }
+        return Self.taken(answer) != nil
+    }
+
+    /// The marks music-core answers a change with; nil where it refused it.
+    private static func taken(_ answer: String) -> [String: Any]? {
+        facadeObject(answer).flatMap { $0["error"] == nil ? $0 : nil }
     }
 
     // MARK: - Margin notes

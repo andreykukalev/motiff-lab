@@ -94,7 +94,6 @@ final class AccountTests: XCTestCase {
         await account.refreshIfMissing()
         await account.refreshPlan()
         XCTAssertNil(account.plan)
-        XCTAssertFalse(account.planAsking)
         XCTAssertFalse(account.planFailed)
         XCTAssertGreaterThanOrEqual(Account.coldStartTimeout, 60)
     }

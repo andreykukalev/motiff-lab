@@ -27,6 +27,7 @@
     "outline",
     "excerptPicture",
     "wholePicture",
+    "strokeShown",
     "showPage",
     "showTick",
     "firstTickOn",
