@@ -150,8 +150,8 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
 
 - `fur-elise-score.json`: the first A4 page as Verovio engraves it with the app's options (`A4_LAYOUT` and
   `NOTE_SPACING` of `score-page.ts`), its timemap, and the piece's beat lines; and under `card`, bars 5–20 as the app
-  engraves them for Expand's card (`Engraver.engraveCard`, with `cardLayout` of `phrase-card.ts` at the card's width on
-  a page of 1024 × 1366, 964 px), their pages and timemap;
+  engraves them for the place shown large, as wide as the card on a page of 1024 × 1366 (964 px), their pages and
+  timemap (`tests/pages/fixture.mjs` makes both);
 - `fur-elise-roll.json`: music-core's roll payload.
 
 They are made by music-core and Verovio. Remake them after a change to either, or to the engraving options, and review
