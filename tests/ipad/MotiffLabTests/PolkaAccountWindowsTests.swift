@@ -40,7 +40,7 @@ final class PolkaAccountWindowsTests: XCTestCase {
         let account = Account(options: nil)
         windows.openSettings()
         windows.open(account)
-        XCTAssertTrue(windows.settingsOpen, "«Войти» of the settings opens its window over them")
+        XCTAssertEqual(windows.settings, .account, "«Войти» of the settings opens its window over them")
         guard case .signIn(let forms)? = windows.window else { return XCTFail("nobody is signed in: the sign-in's window") }
         XCTAssertEqual(forms.form, .signIn)
         forms.mail = "anna@example.com"
@@ -48,10 +48,21 @@ final class PolkaAccountWindowsTests: XCTestCase {
         service.answers = [.password, .signedIn]
         await forms.go()
         XCTAssertNil(windows.window)
-        XCTAssertTrue(windows.settingsOpen)
+        XCTAssertEqual(windows.settings, .account)
         XCTAssertNotNil(windows.welcome)
         XCTAssertEqual(PolkaAccountWindows.Welcome(name: "Ирина Смирнова").words(russian), "Вы вошли: Ирина Смирнова")
         XCTAssertEqual(PolkaAccountWindows.Welcome(name: "").words(russian), "Вы вошли")
+    }
+
+    func testTheSettingsOpenOnThePartAskedFor() {
+        let windows = PolkaAccountWindows { _ in FakeSignIn() }
+        windows.openSettings(on: .ai)
+        XCTAssertEqual(windows.settings, .ai, "«Открыть настройки» of a question with no key")
+        XCTAssertTrue(windows.isOpen)
+        windows.closeSettings()
+        XCTAssertFalse(windows.isOpen)
+        windows.openSettings()
+        XCTAssertEqual(windows.settings, .account)
     }
 
     func testTheButtonOpensWhoIsSignedInOnlyWhileTheSignInHolds() {

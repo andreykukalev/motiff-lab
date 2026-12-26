@@ -1679,10 +1679,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   where a mark or playing is asked for, beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the
   whole answer to the assistant's question. «На 60» beside anything else («метроном на 60», «убавь с 80 на 60», «сыграй с 5
   по 8, на 60») is no bar; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
-- **E-assistant-23** · Claude on the musician's own key: no key, a key Anthropic refuses, an account with no money left or
-  at its limit · each said in words of its own, the question stays in the field; for a key «Открыть настройки», for the
-  account «Спросить ещё раз». The app's model never answers in its place: its company was not chosen. Build 1.29
-  (`AssistantModelChoiceTests`, the API's `OwnKeyTests`).
+- **E-assistant-23** · Claude on the musician's own key: no key, a key Anthropic refuses or gives no access to the model, an
+  account with no money left or at its limit, too many requests in a short time · each said in words of its own, the
+  question stays in the field; for a key «Открыть настройки», which opens «ИИ», for the rest «Отправить ещё раз». The
+  app's model never answers in its place: its company was not chosen. Build 1.29 (`AssistantModelChoiceTests`, the API's
+  `OwnKeyTests`).
 - **E-assistant-24** · Claude chosen and a server from before 2026-12-26 · «ИИ-модель ассистента не подключена», nothing
   goes: that server would answer with the app's model. Build 1.29 (`AssistantModelChoiceTests`).
 - **E-assistant-25** · Another model chosen while a question is on its way · the question goes on to the model it was asked of,

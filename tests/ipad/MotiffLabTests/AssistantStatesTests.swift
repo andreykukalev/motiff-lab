@@ -28,7 +28,7 @@ final class AssistantStatesTests: XCTestCase {
 
     func testEveryStateAndProblemIsSaidInBothLanguages() {
         let problems: [RelayProblem] = [.notSignedIn, .offline, .unreachable, .notAllowed, .pro, .consent, .tooLarge, .dailyCap, .refused, .server, .closed, .noKey]
-        let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "noCredit", nil].map { AssistantReply.note(unanswered: $0) }
+        let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "modelNotAllowed", "noCredit", "rateLimit", nil].map { AssistantReply.note(unanswered: $0) }
         let notes = problems.map(\.note) + reasons + ["mentor.notConfigured", "mentor.tooManyBars", "mentor.noNotes", "mentor.outdated"]
         let lines = notes.flatMap { [AssistantStanding.line($0, question: true), AssistantStanding.line($0, question: false)] }.compactMap { $0 }
         let keys = notes + notes.map(AssistantBrokenOff.line) + lines + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)

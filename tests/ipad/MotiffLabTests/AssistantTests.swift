@@ -170,7 +170,7 @@ final class AssistantTests: XCTestCase {
 
     /// No answer says why in words, and the conversation stays as it was; a reason this iPad does not know, in general ones.
     func testAQuestionWithNoAnswerSaysWhyInBothLanguages() async throws {
-        let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "noCredit"]
+        let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "modelNotAllowed", "noCredit", "rateLimit"]
         var notes: [String] = []
         for reason in reasons + ["somethingNew"] {
             let turns = AssistantTurns(consent: AssistantAgreement(version: "2.0"), send: { _, _ in (.unanswered(reason: reason), nil) }, run: { _ in .null })

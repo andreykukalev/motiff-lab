@@ -1,10 +1,16 @@
 import Foundation
 
-/// What the piece's screen gives its assistant's panel from outside the piece: the app's one consent, and over the piece the
-/// window to sign in (`signingIn`) or «Учётная запись и тариф» with what Pro has.
+/// What the piece's screen gives its assistant's panel from outside the piece: the app's one consent, and what opens over
+/// the piece.
 struct PolkaAssistantLinks {
+    /// The window to sign in, or a part of «Настройки»: «Учётная запись и тариф» with what Pro has, «ИИ» with the model and its key.
+    enum Way: Equatable {
+        case signIn
+        case settings(PolkaSettingsSection)
+    }
+
     let consent: AssistantConsent
-    let account: (_ signingIn: Bool) -> Void
+    let open: (Way) -> Void
 }
 
 /// The open piece's assistant with the piece's own words and notes (brief 4.14; canvas B-24): what a question is asked

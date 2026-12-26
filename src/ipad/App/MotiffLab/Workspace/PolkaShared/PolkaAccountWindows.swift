@@ -25,8 +25,8 @@ final class PolkaAccountWindows: ObservableObject {
     }
 
     @Published private(set) var window: Window?
-    /// «Настройки» are open, on «Учётная запись и тариф».
-    @Published private(set) var settingsOpen = false
+    /// The part «Настройки» were opened on; nil while they are closed.
+    @Published private(set) var settings: PolkaSettingsSection?
     @Published private(set) var welcome: Welcome?
     private let service: @MainActor (Account) -> SignInService
 
@@ -35,7 +35,7 @@ final class PolkaAccountWindows: ObservableObject {
     }
 
     /// Anything of these is over the screen.
-    var isOpen: Bool { window != nil || settingsOpen }
+    var isOpen: Bool { window != nil || settings != nil }
 
     /// The account's button: who is signed in, or the sign-in while nobody is or it has expired.
     func open(_ account: Account) {
@@ -59,12 +59,12 @@ final class PolkaAccountWindows: ObservableObject {
         window = nil
     }
 
-    func openSettings() {
+    func openSettings(on section: PolkaSettingsSection = .account) {
         closeWindow()
-        settingsOpen = true
+        settings = section
     }
 
     func closeSettings() {
-        settingsOpen = false
+        settings = nil
     }
 }

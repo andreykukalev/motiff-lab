@@ -78,7 +78,7 @@ struct PolkaPiecePanels: View {
             PolkaFingeringPanel(session: session, layout: layout, close: { panel = nil },
                                 markPhrase: { pencil(.boundary) }, show: { panel = .fingering })
         case .assistant:
-            PolkaAssistantPanel(session: session, layout: layout, account: { assistant?.account($0) }, details: details?.open, rename: rename,
+            PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: rename,
                                 close: { panel = nil })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
