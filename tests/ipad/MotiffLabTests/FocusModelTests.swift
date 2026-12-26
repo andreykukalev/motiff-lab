@@ -20,7 +20,7 @@ final class FocusModelTests: XCTestCase {
             func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
                 commands.append(command)
                 guard command == .focus else { return nil }
-                return ["options": ["scale": 42, "pageWidth": 2600, "adjustPageHeight": true, "breaks": "auto"]]
+                return CardFixture.answer(height: 900)
             }
 
             func post(_ command: PageCommand, _ argument: Any) {
@@ -186,11 +186,9 @@ final class FocusModelTests: XCTestCase {
         score.semitonesShown = 0
         await focus.updateVersion()
         XCTAssertEqual(focus.version?.notes.map(\.pitch), version.notes.map(\.pitch), "and as written again")
-        let options = try XCTUnwrap(focus.cardOptions, "the card's options as the page gave them")
         focus.leave()
         XCTAssertNil(focus.version, "out of focus no version is shown for the phrase")
         XCTAssertTrue(focus.asRoll, "Notes | Piano roll is kept while the piece is open")
-        XCTAssertEqual(focus.cardOptions, options, "the card's options are the page's until it gives others")
         focus.enter()
         XCTAssertEqual(focus.entry, .notes)
         focus.leave()

@@ -261,6 +261,8 @@
   "polkaPiece.lanes.octave.9": "{0}8",
   "polkaPiece.zoom.time": "Time",
   "polkaPiece.zoom.keys": "Keys",
+  "polkaPiece.zoom.notes": "Size of the notes",
+  "polkaPiece.zoom.lines": "Lines: {0}",
   "polkaPiece.zoom.smaller": "{0}: smaller",
   "polkaPiece.zoom.larger": "{0}: larger",
   "polkaPiece.zoom.auto": "Auto",

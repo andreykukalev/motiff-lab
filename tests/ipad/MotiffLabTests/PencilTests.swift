@@ -268,17 +268,14 @@ final class PencilTests: XCTestCase {
         let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece.id, "phrases")))
         let second = try XCTUnwrap(shown.unit(2))
 
-        // The page gives the web app's card layout at the card's width, and the phrase's bars engrave with it.
+        // The page gives the web app's card layout and the card's room, and the phrase's bars engrave for it.
         let opened = try await call(view, "focus", ["open": true, "label": "In focus", "back": "Back to page"])
-        let options = try XCTUnwrap((opened as? [String: Any])?["options"] as? [String: Any])
-        XCTAssertEqual(options["font"] as? String, "Leland")
-        XCTAssertGreaterThan((options["pageWidth"] as? NSNumber)?.intValue ?? 0, 0)
-        let layout = String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
+        let layout = try XCTUnwrap(CardLayout(opened), "the card's options and its room")
+        XCTAssertEqual(facadeObject(layout.options)?["font"] as? String, "Leland")
         let id = piece.id
         let first = second.firstBar
         let last = second.lastBar
-        let engraved = await MusicCore.run { Engraver.engraveCard(piece: id, firstBar: first, lastBar: last, options: layout) }
-        let card = try engraved.get()
+        let card = try await MusicCore.run { Result { try CardFixture.engraved(Engraver.cardNotation(piece: id, firstBar: first, lastBar: last), on: layout) } }.get()
         XCTAssertEqual(card.pages.count, 1, "one page as tall as the phrase needs")
         let cardMap = try JSONSerialization.jsonObject(with: Data(card.timemap.utf8))
         let notes = try await call(view, "card", ["pages": card.pages, "timemap": cardMap, "start": second.onset]) as? NSNumber
@@ -293,8 +290,7 @@ final class PencilTests: XCTestCase {
         let understanding = try XCTUnwrap(Understanding(answer: MusicCore.call(piece: piece.id, "understand")))
         let way = try XCTUnwrap(understanding.facts.first { !$0.tries.isEmpty }?.tries.first)
         XCTAssertNil(facadeObject(MusicCore.call(piece: piece.id, "try", "{\"chip\": \"\(way.id)\"}"))?["error"])
-        let withOssia = await MusicCore.run { Engraver.engraveCard(piece: id, firstBar: first, lastBar: last, options: layout, ossia: true) }
-        let ossiaCard = try withOssia.get()
+        let ossiaCard = try await MusicCore.run { Result { try CardFixture.engraved(Engraver.cardNotation(piece: id, firstBar: first, lastBar: last, ossia: true), on: layout) } }.get()
         let ossias = ossiaCard.ossias.map { ["staves": $0.staves, "prefix": $0.prefix, "label": "Ossia · \(way.label)"] as [String: Any] }
         XCTAssertFalse(ossias.isEmpty)
         let ossiaMap = try JSONSerialization.jsonObject(with: Data(ossiaCard.timemap.utf8))

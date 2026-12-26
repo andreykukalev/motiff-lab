@@ -237,7 +237,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   pairs only takes of the place's own start and end, E-rule19-1),
   `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
   «Крупно», the lanes and the place's rhythm, `PolkaPieceTools.rhythm`: `open` reads `FocusModel.focused`, `large` notes or
-  lanes, `lanes` keyboard or the two hands, `alone` reads `PlayerSound.rhythm`, `counting`; it holds
+  lanes, `sizing` how large the notes are (`LargeNotesModel`), `lanes` keyboard or the two hands, `alone` reads `PlayerSound.rhythm`, `counting`; it holds
   the falling notes (`falling`) and the strip in their place (`RollRhythmStrip`), and tells both the place; `enter`, `enterLanes`, `leave`, `soundAlone`, `count`; a place
   taken away turns the rhythm alone and the count off; `rhythm.hands` and `rhythm.count` are read off the main
   thread; `PolkaLargeWords` is the card's words),

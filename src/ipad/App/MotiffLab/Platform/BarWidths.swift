@@ -21,19 +21,6 @@ struct BarWidths: Sendable {
     /// What a line has before its first note that a bar inside a line does not: the clefs, the key and the meter.
     let opening: Double
 
-    init(page: String) {
-        var bars: [Bar] = [], leads: [Double] = []
-        for staves in Dictionary(grouping: EngravedStaff.all(in: page), by: \.bar).sorted(by: { $0.key < $1.key }).map(\.value) {
-            guard let top = staves.first else { continue }
-            let first = staves.flatMap(\.signs).filter { $0.head != nil }.map(\.left).min()
-            leads.append((first ?? top.left) - top.left)
-            bars.append(Bar(width: (top.right - top.left) / Self.units, closest: staves.map(Self.closest).max() ?? 0))
-        }
-        self.bars = bars
-        let inside = leads.dropFirst().sorted()
-        opening = max(0, ((leads.first ?? 0) - (inside.isEmpty ? 0 : inside[inside.count / 2])) / Self.units)
-    }
-
     /// The bars parted into lines that begin with the bars `starts` (from 0): each line without the page's sides.
     func lines(from starts: [Int]) -> Lines {
         let ends = starts.dropFirst() + [bars.count]
@@ -92,11 +79,24 @@ struct BarWidths: Sendable {
 }
 
 extension BarWidths {
+    /// Read from the `page` that has them on one long line.
+    init(page: String) {
+        var bars: [Bar] = [], leads: [Double] = []
+        for staves in Dictionary(grouping: EngravedStaff.all(in: page), by: \.bar).sorted(by: { $0.key < $1.key }).map(\.value) {
+            guard let top = staves.first else { continue }
+            let first = staves.flatMap(\.signs).filter { $0.head != nil }.map(\.left).min()
+            leads.append((first ?? top.left) - top.left)
+            bars.append(Bar(width: (top.right - top.left) / Self.units, closest: staves.map(Self.closest).max() ?? 0))
+        }
+        let inside = leads.dropFirst().sorted()
+        self.init(bars: bars, opening: max(0, ((leads.first ?? 0) - (inside.isEmpty ? 0 : inside[inside.count / 2])) / Self.units))
+    }
+
     /// The widths of the bars of music-core's `notation`, as even as `evenness` says, whatever lines it stands on; those of
     /// the last few asked for are kept, so choosing another number of bars in a line measures nothing again. Nil when
     /// Verovio cannot lay it out. Call it through `MusicCore.run`.
     static func of(_ notation: Engraver.Notation, evenness: Double) -> BarWidths? {
-        let mei = ["<sb />", "<pb />"].reduce(notation.mei) { $0.replacingOccurrences(of: $1, with: "") }
+        let mei = notation.unbroken
         if let kept = Kept.shared.widths(of: mei, evenness: evenness) { return kept }
         let options = Engraver.a4(evenness: evenness, changed: [
             "breaks": "none", "adjustPageWidth": true, "adjustPageHeight": true, "justifyVertically": false, "header": "none",

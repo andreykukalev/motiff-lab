@@ -26,6 +26,16 @@ export interface CardOssia {
     label: string;
 }
 
+/**
+ * How the place in focus is laid out: Verovio's options for a card as wide as this one (`cardLayout`), and its room in
+ * CSS pixels. `widest` is the page, in Verovio's units, on which the notes are as large as on the piece's own pages: Swift
+ * chooses the lines and never takes a wider one (LargeNotes).
+ */
+export interface CardLayout {
+    options: Record<string, unknown>;
+    room: { width: number; height: number; widest: number };
+}
+
 /** What sounds now, so only its staves light up: the original, the variation (the ossia), or both. */
 export type Sounding = "original" | "variation" | "both";
 
@@ -46,7 +56,10 @@ const FRAME_PAD_Y = 8;
 
 const PLAYING_CLASS = "playing";
 
-/** Verovio's options for a card this many pixels wide: one page as tall as the phrase needs, broken into systems at the width. */
+/**
+ * Verovio's options for a card this many pixels wide: one page as tall as the phrase needs, broken into systems at the
+ * width. On the iPad Swift parts the place into its lines itself, by the card's height too (LargeNotes).
+ */
 export function cardLayout(width: number): Record<string, unknown> {
     return {
         font: "Leland",

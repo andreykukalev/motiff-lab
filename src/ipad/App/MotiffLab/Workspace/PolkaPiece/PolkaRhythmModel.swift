@@ -34,6 +34,8 @@ final class PolkaRhythmModel: ObservableObject {
     @Published private(set) var handsInferred = false
     /// The notes falling onto the keyboard.
     let falling: PolkaLanesModel
+    /// How large the place's notes are.
+    var sizing: LargeNotesModel { score.focusModel.large }
     /// The two hands' rhythm in the falling notes' place, told to their page again on each load.
     private let strip: RollRhythmStrip
 

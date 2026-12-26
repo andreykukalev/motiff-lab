@@ -134,7 +134,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the margin's signs. `page-palm.ts`: `listenPalm`, before
   every other listener of the page, and `quietHand` (from `writing`): no touch of the hand is heard beside the stylus. Tests:
   `tests/shared/page-stylus.test.mjs`, `page-palm.test.mjs`.
-- `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
+- `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout` with the card's room
+  (`cardRoom`: its size, and the page on which the notes are as large as the piece's own) as it opens and as the room
+  changes, `leave`. Test: `tests/pages/card-room.mjs`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a
   drag of the cursor is none, wherever it lands (`grabs.swallowsClick`, E-pagecursor-9). By the kit's
   gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is

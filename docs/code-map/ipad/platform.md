@@ -78,6 +78,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PieceLayout.engrave`, which `Engraver.engrave` calls with no options: lines not kept yet are laid out by Verovio, those
   of «Обычно» with even bars, and written into the piece, the kept ones are laid out as they are (`breaks: encoded`), in
   another key and with dense bars too. Test: `PieceLinesTests`.
+- `LargeNotes.swift` (1.30, canvas IN-11): the place's notes in «Ноты крупно». `CardLayout`, the card's options and room as
+  the page tells them; `LargeSize`, fitted («Авто») or held at a scale; `LargeLines`, the sizes a place can have, pure:
+  each number of lines on the narrowest page its bars stand on, from the piece's own size to one bar in a line;
+  `LargeNotes.engrave`, on the core's thread: `Engraver.cardNotation` laid out on the lines on which the notes are largest
+  with the whole place in view, and `Fit`, the scale shown with those next to it. Test: `LargeNotesTests`.
 - `LabelAnswers.swift` (2.0 PR 8): music-core's answers about the labels, typed, no words: `PieceLabelsAnswer`
   (`labels`, `labels.edit`, `project.labels`: the labelled places with their bars, the phrase's name, the labels in
   order, `draft`; `place(at:)`, `names(at:)` by exact span; `read(_:of:)` with the `state` and `previous`),

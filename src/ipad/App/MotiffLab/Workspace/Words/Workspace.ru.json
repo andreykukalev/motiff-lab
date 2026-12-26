@@ -265,6 +265,8 @@
   "polkaPiece.lanes.octave.9": "{0} пятой октавы",
   "polkaPiece.zoom.time": "Время",
   "polkaPiece.zoom.keys": "Клавиши",
+  "polkaPiece.zoom.notes": "Размер нот",
+  "polkaPiece.zoom.lines": "Строк: {0}",
   "polkaPiece.zoom.smaller": "{0}: мельче",
   "polkaPiece.zoom.larger": "{0}: крупнее",
   "polkaPiece.zoom.auto": "Авто",

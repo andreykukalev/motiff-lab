@@ -180,7 +180,8 @@ enum PageEvent {
     case drag(PlayheadGesture)
     case blank
     case leave
-    case cardLayout([String: Any])
+    /// The card in focus has another room: how the place on it is laid out now.
+    case cardLayout(CardLayout)
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
     case coloured(start: Double, end: Double)
     /// A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, and where it is, for its card.
@@ -339,7 +340,7 @@ enum PageEvent {
         case .leave:
             return .leave
         case .cardLayout:
-            return fields.map { .cardLayout($0) }
+            return CardLayout(value).map { .cardLayout($0) }
         case .coloured:
             return span(fields).map { .coloured(start: $0.start, end: $0.end) }
         case .markMoved:

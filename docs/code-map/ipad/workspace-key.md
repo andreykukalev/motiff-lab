@@ -18,7 +18,7 @@ cases: `docs/ui-edge-cases.md` E-key-1 to 22. The 2.0 cutover deleted its contro
   or key), `sendInkHiddenNow` (page `inkHidden` after each render). Guitar and key drafts:
   `SourcesController.saveInKey` (`drafts.newInKey`).
 - Pages: `pagesToShow`; `MovedPages` (`pages`) keeps the layouts of other keys, on the piece's own lines
-  ([`workspace-lines.md`](workspace-lines.md)); `Engraver.engrave` / `engraveCard(semitones:)`.
+  ([`workspace-lines.md`](workspace-lines.md)); `Engraver.engrave` / `cardNotation(semitones:)`.
 - Guitar drafts in another key: `SourcesController.saveForGuitar(_:semitones:)`, `placeGuitarNoteFromPiece(…semitones:)`.
 
 ## The page

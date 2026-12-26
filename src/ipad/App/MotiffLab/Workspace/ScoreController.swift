@@ -372,8 +372,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             blankTapped?()
         case .leave:
             focusModel.leave()
-        case .cardLayout(let options):
-            focusModel.engraveCard(options: facadeRequest(options))
+        case .cardLayout(let card):
+            focusModel.large.take(card)
         case let .coloured(start, end):
             penModel.colour(start, end)
         case .markMoved, .markAway:

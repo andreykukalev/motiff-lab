@@ -6,7 +6,7 @@
 import type { DragMessage } from "../playback/playhead-drag.js";
 import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
-import type { CardOssia } from "./phrase-card.js";
+import type { CardLayout, CardOssia } from "./phrase-card.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
@@ -208,7 +208,7 @@ export interface PageCommands {
     menuClosed(): void;
     pen(on: boolean): void;
     beats(given: { lines?: number[] | null }): void;
-    focus(shown: { open?: boolean; label?: string; back?: string }): { options?: Record<string, unknown> };
+    focus(shown: { open?: boolean; label?: string; back?: string }): Partial<CardLayout>;
     card(engraved: { pages?: string[]; timemap?: TimemapEntry[]; start: number; ossias?: PageOssia[] }): number;
     inset(room: { bottom: number }): LaidOut;
     highlight(fact: { places?: FactPlace[]; scroll?: boolean }): number;
@@ -348,7 +348,7 @@ export interface PageEvents {
     drag: DragMessage;
     blank: true;
     leave: true;
-    cardLayout: Record<string, unknown>;
+    cardLayout: CardLayout;
     coloured: TickRange;
     /** A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, with where it is (`MarkPlace`). */
     tabNote: string;

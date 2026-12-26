@@ -36,8 +36,38 @@ struct PolkaLargeHeader<Usual: View>: View {
     }
 }
 
-/// The place's notes with their lanes under them while «Крупно» shows lanes (B-08): the notes' view stays the same view,
-/// at the top, with a lower room. The panels away, both stay where they are (BP-06).
+/// The size of the place's notes (canvas IN-11): smaller, larger and «Авто», which fits them to the screen. The panels
+/// away, the row stays as clean paper, so the notes never move, and a touch of it brings the panels back.
+private struct PolkaLargeSize: View {
+    @ObservedObject var sizing: LargeNotesModel
+    @ObservedObject var panels: PolkaPanelsAway
+    let text: UIText
+
+    var body: some View {
+        let name = text["polkaPiece.zoom.notes"]
+        HStack(spacing: PolkaSpace.sm) {
+            PolkaZoomSteps(sign: .horiz, name: name,
+                           smaller: PolkaAction(title: text.format("polkaPiece.zoom.smaller", name)) { sizing.shrink() },
+                           larger: PolkaAction(title: text.format("polkaPiece.zoom.larger", name)) { sizing.grow() },
+                           canShrink: sizing.fit?.smaller != nil, canGrow: sizing.fit?.larger != nil,
+                           value: sizing.fit.map { text.format("polkaPiece.zoom.lines", $0.lines.formatted(.number.locale(text.locale))) } ?? "")
+                .accessibilityIdentifier("ml-zoom-notes")
+            PolkaAutoButton(title: text["polkaPiece.zoom.auto"], hint: text["polkaPiece.zoom.auto.hint"], isOn: sizing.size == .auto) {
+                sizing.fitAgain()
+            }
+            .accessibilityIdentifier("ml-zoom-auto")
+        }
+        .polkaAway(panels.away)
+        .padding(.horizontal, PolkaSpace.lg)
+        .padding(.vertical, PolkaSpace.xs)
+        .frame(maxWidth: .infinity, minHeight: PolkaSize.zoomRow, alignment: .trailing)
+        .background(PolkaColor.paper)
+        .overlay { if panels.away { PolkaCleanPaper(touched: panels.bringBack) } }
+    }
+}
+
+/// The place's notes with their size over them, or with their lanes under them while «Крупно» shows lanes (B-08): the
+/// notes' view stays the same view, with a lower room. The panels away, all stay where they are (BP-06).
 struct PolkaLanesUnder<Notes: View>: View {
     @ObservedObject var rhythm: PolkaRhythmModel
     let panels: PolkaPanelsAway
@@ -51,7 +81,8 @@ struct PolkaLanesUnder<Notes: View>: View {
         let shown = rhythm.open && rhythm.large == .lanes
         GeometryReader { room in
             VStack(spacing: 0) {
-                notes.frame(height: shown ? room.size.height * PolkaLaneMeasure.notesShare : room.size.height)
+                if rhythm.open, !shown { PolkaLargeSize(sizing: rhythm.sizing, panels: panels, text: text) }
+                notes.frame(height: shown ? room.size.height * PolkaLaneMeasure.notesShare : nil).frame(maxHeight: shown ? nil : .infinity)
                 if shown { PolkaLanes(rhythm: rhythm, roll: rhythm.falling.roll, panels: panels, player: player, text: text, moveSound: moveSound) }
             }
         }

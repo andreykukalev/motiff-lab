@@ -1,13 +1,13 @@
 // Phrase focus on the iPad's score page (0018 section 4): the selection lifted into a card across the screen with the
-// page dimmed behind it (`focus`, `card`). Swift engraves the phrase's bars with Verovio at the card's width, with the web
-// app's own card layout (Scripts/score/phrase-card.ts), and the page shows the SVG. A tap on the dimmed page goes back to
+// page dimmed behind it (`focus`, `card`). Swift engraves the phrase's bars with Verovio for the card's room (`cardRoom`),
+// with the web app's own card layout (Scripts/score/phrase-card.ts), and the page shows the SVG. A tap on the dimmed page goes back to
 // it (`leave`). A variation being tried is engraved above the phrase as an ossia, in the kit's dashed plum frame named by
 // an overline, and its added notes are plum. In Expand the card has the page's black playhead too, dragged inside the
 // passage (v0.6.4, spec 8: `drawCardHeads`), and a tap on a bar of the card puts it on the beat tapped (`place`). The
 // phrases' marks stand over its bars as over the pages (page-phrases.ts), only to read, with each motif's small comma,
 // which a tap selects (page-taps.ts).
 import { Following } from "../../layout/in-view.js";
-import { cardLayout } from "../phrase-card.js";
+import { cardLayout, type CardLayout } from "../phrase-card.js";
 import { readPage, staffFrames, type PageGeometry } from "../page-reader.js";
 import { ScoreGeometry, type Playhead } from "../score-geometry.js";
 import { ScoreTimeline } from "../score-timeline.js";
@@ -32,8 +32,11 @@ import type { TapOwner } from "../sheet-taps.js";
 /** The system the card was last taken to (followCard). */
 const following = new Following();
 
-/** Only a change of the card's width beyond this engraves it again, as in the web app. */
+/** Only a change of the card's width or height beyond this engraves it again, as in the web app. */
 const RELAYOUT_THRESHOLD_PX = 24;
+
+/** The room between two lines of a staff in Verovio's units (`unit` 9, twice). */
+const STAFF_SPACE = 18;
 
 /** Room round the ossia's staves inside its frame, in pixels, as on the web. */
 const FRAME_PAD_X = 10;
@@ -47,8 +50,8 @@ const veil = focusLayer.querySelector(".veil") as HTMLElement;
 const cardSection = focusLayer.querySelector(".card") as HTMLElement;
 export const cardScore = focusLayer.querySelector(".card-score") as HTMLElement;
 
-/** The phrase on the card: its timeline, where its first bar is in the piece, its width, ossias, pages and bars. */
-export const card: { timeline: ScoreTimeline | null; offset: number; width: number; ossias: PageOssia[]; pages: PageGeometry[]; geometry: ScoreGeometry | null } = { timeline: null, offset: 0, width: 0, ossias: [], pages: [], geometry: null };
+/** The phrase on the card: its timeline, where its first bar is in the piece, its room, ossias, pages and bars. */
+export const card: { timeline: ScoreTimeline | null; offset: number; room: { width: number; height: number }; ossias: PageOssia[]; pages: PageGeometry[]; geometry: ScoreGeometry | null } = { timeline: null, offset: 0, room: { width: 0, height: 0 }, ossias: [], pages: [], geometry: null };
 
 /**
  * The black playhead on the card in Expand (v0.6.4, spec 8): the page's line across the staves (Scripts/score/playheads.ts), at the position held inside the passage, Expand's selection that always loops (Swift's
@@ -209,7 +212,7 @@ function followCard(tick: number): void {
 
 /**
  * Lifts the selection into focus, or puts it back: the page dimmed behind an empty card, which `card` fills. Returns
- * Verovio's options for a card as wide as this one, for Swift to engrave the phrase with.
+ * how the card is laid out (`CardLayout`), for Swift to engrave the phrase with.
  */
 export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0]): ReturnType<PageCommands["focus"]> {
     state.focus = Boolean(open);
@@ -237,8 +240,19 @@ export function focus({ open, label, back }: Parameters<PageCommands["focus"]>[0
     }
     veil.setAttribute("aria-label", back ?? "");
     cardSection.setAttribute("aria-label", label ?? "");
-    card.width = cardScore.clientWidth;
-    return { options: cardLayout(card.width) };
+    return cardRoom();
+}
+
+/**
+ * The room the card has now, kept to tell a new one by. The notes on the piece's pages are as large as their staves are
+ * drawn, whichever view shows them and whatever the pinch, which scales no CSS pixel.
+ */
+function cardRoom(): CardLayout {
+    const { clientWidth: width, clientHeight: height } = cardScore;
+    card.room = { width, height };
+    const options = cardLayout(width);
+    const space = Math.max(0, ...(state.geometry?.bars[0]?.staves ?? []).map((staff) => staff.space));
+    return { options, room: { width, height, widest: space === 0 ? Number(options.pageWidth) : (width * STAFF_SPACE) / space } };
 }
 
 /**
@@ -298,11 +312,11 @@ export function placeOssias(): void {
     }
 }
 
-/** In focus, a new width for the card goes to Swift, which engraves it again at that width. */
-export function reportCardWidth(): void {
-    if (!state.focus || Math.abs(cardScore.clientWidth - card.width) < RELAYOUT_THRESHOLD_PX) {
+/** In focus, a new room for the card goes to Swift, which engraves it again for that room. */
+export function reportCardRoom(): void {
+    const { width, height } = card.room;
+    if (!state.focus || Math.max(Math.abs(cardScore.clientWidth - width), Math.abs(cardScore.clientHeight - height)) < RELAYOUT_THRESHOLD_PX) {
         return;
     }
-    card.width = cardScore.clientWidth;
-    post({ cardLayout: cardLayout(card.width) });
+    post({ cardLayout: cardRoom() });
 }

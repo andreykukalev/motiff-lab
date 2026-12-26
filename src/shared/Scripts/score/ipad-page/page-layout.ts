@@ -20,7 +20,7 @@ import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding } from "./page-sounding.js";
-import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
+import { drawCardHeads, layoutCard, placeOssias, reportCardRoom } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
@@ -191,6 +191,7 @@ export function inset({ bottom }: Parameters<PageCommands["inset"]>[0]): LaidOut
     const laid = layout();
     if (covered !== before) {
         keepView();
+        reportCardRoom();
     }
     return laid;
 }
@@ -228,7 +229,7 @@ export function listenResize(): void {
         placeOssias();
         layoutCard();
         drawCardHeads();
-        reportCardWidth();
+        reportCardRoom();
         tellMarkMoved(false);
     };
     window.addEventListener("resize", () => {

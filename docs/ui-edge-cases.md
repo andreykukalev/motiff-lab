@@ -3863,6 +3863,29 @@ Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: нот�
   ниже» and «На октаву выше» as actions of «Клавиатура», and «Авто» brings the place back to the middle · every gesture
   has another way · in the designer's list
 
+## «Ноты крупно» by the screen's height, of 2.0 «Полка» (build 1.30, #1417)
+
+Kit's `behavior.ru.md`, «Ноты крупно»; canvas IN-11. The rule is `LargeNotes.swift`, the room the page's
+(`page-card.ts`).
+
+- `E-large-1` · The room changes while the notes are large (a turn, a panel, the lanes) · from 24 pixels on they are laid
+  out again for it, and those shown stay until the new are ready · 1.30 plan · `card-room.mjs`, `LargeNotesTests`
+- `E-large-2` · Two numbers of lines give notes nearly as large (within 15 %), and only the more lines fill the screen ·
+  the more lines · «заполнить весь экран» · self-decided · `LargeNotes.swift` (`nearly`)
+- `E-large-3` · The lines leave some of the height free · they stand further apart, up to 2.5 times the usual; a place on
+  one line leaves the foot empty · self-decided · `LargeNotes.swift` (`widestGap`)
+- `E-large-4` · The place does not go in whole even at the piece's own size · that size on the fewest lines, scrolled, the
+  sound's line brought into view · test 10 · `testALongPlaceIsNoSmallerThanTheNotesAndScrolls`
+- `E-large-5` · «+» and «−» where one line more gives no larger notes (four like bars on three lines) · the next number of
+  lines that does, at least 5 % larger, so each touch is seen; at the end the button is off · self-decided ·
+  `testTheSizesGoFromThePiecesOwnToOneBarInALine`
+- `E-large-6` · Another place while a size is held («Авто» off) · the same size, within what that place can have; «Авто»
+  is back with the next piece · 1.30 plan · `testTheNextSizeIsLargerAndAnotherPlaceKeepsIt`
+- `E-large-7` · A bar wider than the page by itself · alone on its line, pressed to it, as on the piece's pages ·
+  self-decided · `testTheSizesGoFromThePiecesOwnToOneBarInALine`
+- `E-large-8` · The panels away · the row of the size stays as clean paper, so the notes do not move; a touch of it brings
+  the panels back · BP-06, as over the lanes · self-decided · `PolkaLargeViews.swift`
+
 ## «Мои наблюдения», of 2.0 «Полка» (assistant step A6)
 
 Brief 4.14.9 and rule 20; decision record 0045, section 7; canvas B-155; kit «Ассистент в полную силу»; rule 19 for what is

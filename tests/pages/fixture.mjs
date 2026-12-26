@@ -4,7 +4,7 @@
 // NOTE_SPACING of Scripts/score/score-page.ts, which tests/shared/score-pdf.test.mjs keeps equal to Engraver.swift), with
 // the beat lines of music-core's playback score the app always sends it (SelectionTools.setBeatLines); the roll gets
 // music-core's `roll` answer. Expand's card gets bars 5–20 engraved on their own with the card's options at the card's
-// width on the scenarios' page (Engraver.engraveCard with `cardLayout` of Scripts/score/phrase-card.ts). Run after
+// width on the scenarios' page (`cardLayout` of Scripts/score/phrase-card.ts, its lines Verovio's own). Run after
 // `dotnet build src/shared`, and only to change a fixture, which changes what the scenarios see:
 // `node tests/pages/fixture.mjs`. With `--check` it writes nothing and fails when a committed
 // fixture is not what it makes now (run.mjs runs it beside every run): a change to the engraving options, music-core's

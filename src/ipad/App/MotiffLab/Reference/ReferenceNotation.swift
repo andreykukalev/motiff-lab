@@ -29,18 +29,8 @@ struct ReferenceEngraving: Equatable, Sendable {
         engraver.setOptions(options(width: width, stretch: stretch))
         guard engraver.load(mei), engraver.pageCount > 0 else { return nil }
         let svg = engraver.svg(page: 1)
-        guard let size = viewBox(svg) else { return nil }
+        guard let size = Engraver.viewBox(svg) else { return nil }
         return ReferenceEngraving(svg: svg, width: size.width, height: size.height)
-    }
-
-    /// The width and height of the first view box in an SVG: Verovio gives the music's size only so.
-    static func viewBox(_ svg: String) -> (width: Double, height: Double)? {
-        guard let start = svg.range(of: "viewBox=\"") else { return nil }
-        let rest = svg[start.upperBound...]
-        guard let end = rest.firstIndex(of: "\"") else { return nil }
-        let numbers = rest[..<end].split(whereSeparator: { $0 == " " || $0 == "," }).compactMap { Double($0) }
-        guard numbers.count == 4, numbers[2] > 0, numbers[3] > 0 else { return nil }
-        return (numbers[2], numbers[3])
     }
 
     /// The height the music takes at a width: a progression stretched to it, a chord or scale at most its own size.

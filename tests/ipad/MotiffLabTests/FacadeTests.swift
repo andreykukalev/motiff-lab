@@ -116,7 +116,7 @@ final class FacadeTests: XCTestCase {
         let heard = try XCTUnwrap(PlaybackScore.read(MusicCore.call(piece: piece, "playback", #"{"of": "inPlace"}"#)))
         XCTAssertFalse(heard.notes.isEmpty, "the piece with the variation in place")
 
-        let card = try Engraver.engraveCard(piece: piece, firstBar: 4, lastBar: 12, options: #"{"scale": 42, "pageWidth": 2600, "adjustPageHeight": true, "breaks": "auto"}"#, ossia: true).get()
+        let card = try CardFixture.engraved(Engraver.cardNotation(piece: piece, firstBar: 4, lastBar: 12, ossia: true))
         let ossia = try XCTUnwrap(card.ossias.first, "the variation above the original")
         XCTAssertFalse(ossia.staves.isEmpty)
         XCTAssertFalse(ossia.prefix.isEmpty)
@@ -293,7 +293,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(shelf.entries.map(\.name), ["Urtext"])
 
         // The version above the phrase in focus, and the version to hear.
-        let card = try Engraver.engraveCard(piece: piece, firstBar: 4, lastBar: 8, options: #"{"scale": 42, "pageWidth": 2600, "adjustPageHeight": true, "breaks": "auto"}"#, version: id).get()
+        let card = try CardFixture.engraved(Engraver.cardNotation(piece: piece, firstBar: 4, lastBar: 8, version: id))
         XCTAssertEqual(card.ossias.count, 1)
         let heard = try XCTUnwrap(PlaybackScore.read(MusicCore.call(piece: piece, "playback", #"{"of": "version", "id": "\#(id)"}"#)))
         XCTAssertFalse(heard.notes.isEmpty)

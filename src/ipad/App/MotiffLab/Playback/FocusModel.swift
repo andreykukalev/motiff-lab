@@ -55,7 +55,7 @@ protocol FocusCardWords {
 }
 
 /// Expand and what plays for the selection (ADR 0031 section 3, S3): where Expand was opened from (#521 17), whether the
-/// card shows the phrase as a roll (testing item 12), the card's options as the page gives them, the variation tried as
+/// card shows the phrase as a roll (testing item 12), the variation tried as
 /// the card's ossia, the version shown for the phrase in focus (0022 section 5), and the span Play and Loop take for the
 /// selection (#533 3). It owns this state and the rules of its own that need only the selection (SelectionModel, which it
 /// reads): the play range, the phrase the card is, and where it is (`place`, which the interface's `words` say); since S4b
@@ -98,8 +98,8 @@ final class FocusModel: ObservableObject {
     @Published private(set) var playRange: PlayRange?
     /// The version shown for the phrase in focus; nil out of focus or without a version.
     @Published private(set) var version: Version?
-    /// Verovio's options for the card at its width now, as the page gives them.
-    private(set) var cardOptions: String?
+    /// How large the card's notes are, and its room as the page gives it.
+    let large = LargeNotesModel()
     /// The name of the variation being tried, which the card in focus shows as an ossia above the phrase; nil for none.
     private var ossia: String?
     /// The version's notes as music-core gives them to play (`playback` of `version`), for the version they are of.
@@ -112,6 +112,7 @@ final class FocusModel: ObservableObject {
     init(selection: SelectionModel, words: (any FocusCardWords)? = nil) {
         self.selection = selection
         self.words = words
+        large.changed = { [weak self] in Task { await self?.engraveCard() } }
     }
 
     /// Notes | Piano roll on the card.
@@ -186,9 +187,9 @@ final class FocusModel: ObservableObject {
         score.holdPage(still: true)
         let request: [String: Any] = ["open": true, "label": words?.cardLabel(place) ?? "", "back": words?.back(to: entry) ?? ""]
         Task {
-            let answer = try? await score.scorePage.call(.focus, request) as? [String: Any]
-            if let options = answer?["options"] as? [String: Any] { cardOptions = facadeRequest(options) }
+            let answer = try? await score.scorePage.call(.focus, request)
             updatePlayRange()
+            if let card = CardLayout(answer) { large.open(card) }
             await engraveCard()
             await updateVersion()
         }
@@ -232,36 +233,43 @@ final class FocusModel: ObservableObject {
         if focused { Task { await engraveCard() } }
     }
 
-    /// The card's options at its width now, as the page gives them, and the card engraved again at that width.
-    func engraveCard(options: String) {
-        cardOptions = options
-        Task { await engraveCard() }
+    /// What the card is engraved of and for.
+    private struct CardAsk: Equatable {
+        let piece: Int32
+        let selected: ScoreSelection
+        let card: CardLayout
+        let size: LargeSize
+        /// The variation above the place, by its name.
+        let ossia: String?
+        /// Without a variation, another version of the piece stands above as the performer has it (0022, section 5).
+        let version: VersionEntry?
+        let semitones: Int
     }
 
-    /// Engraves the selection's bars at the card's width and shows them on the card.
+    /// What the card would be engraved of now; nil out of focus.
+    private var cardAsk: CardAsk? {
+        guard focused, let score, let piece = score.pieceId, let selected = selection.selection, let card = large.card else { return nil }
+        return CardAsk(piece: piece, selected: selected, card: card, size: large.size, ossia: ossia,
+                       version: ossia == nil ? score.versionShown : nil, semitones: score.semitonesShown)
+    }
+
+    /// Engraves the selection's bars for the card's room and shows them on the card; until they are ready the card keeps
+    /// the notes it has.
     func engraveCard() async {
-        guard focused, let score, let piece = score.pieceId, let selected = selection.selection, let options = cardOptions else { return }
-        let first = selected.firstBar
-        let last = selected.lastBar
-        let name = ossia
-        let withOssia = name != nil
-        // Without a variation, another version of the piece stands above as the performer has it (0022, section 5).
-        let other = withOssia ? nil : score.versionShown
-        let semitones = score.semitonesShown
+        guard let ask = cardAsk else { return }
         let engraved = await MusicCore.run {
-            Engraver.engraveCard(piece: piece, firstBar: first, lastBar: last, options: options, ossia: withOssia, version: other?.id, semitones: semitones)
+            Engraver.cardNotation(piece: ask.piece, firstBar: ask.selected.firstBar, lastBar: ask.selected.lastBar,
+                                  ossia: ask.ossia != nil, version: ask.version?.id, semitones: ask.semitones)
+                .flatMap { LargeNotes.engrave($0, on: ask.card, size: ask.size, language: AppLanguage.current) }
         }
-        // Stepped on, left, or the variation or the version changed while it engraved: the newer call shows its own.
-        guard focused, selection.selection == selected, ossia == name, withOssia || score.versionShown == other else { return }
-        switch engraved {
-        case .success(let card):
-            let timemap = (try? JSONSerialization.jsonObject(with: Data(card.timemap.utf8))) ?? []
-            let label = name.flatMap { words?.ossiaLabel(variation: $0) } ?? other.flatMap { words?.ossiaLabel(version: $0.name) } ?? ""
-            let ossias = card.ossias.map { ["staves": $0.staves, "prefix": $0.prefix, "label": label, "added": $0.added] as [String: Any] }
-            await score.scorePage.send(.card, ["pages": card.pages, "timemap": timemap, "start": selected.onset, "ossias": ossias])
-        case .failure:
-            break
-        }
+        // Stepped on, left, or anything of it changed while it engraved: the newer call shows its own.
+        guard ask == cardAsk, case .success(let notes) = engraved else { return }
+        let card = notes.engraving
+        let timemap = (try? JSONSerialization.jsonObject(with: Data(card.timemap.utf8))) ?? []
+        let label = ask.ossia.flatMap { words?.ossiaLabel(variation: $0) } ?? ask.version.flatMap { words?.ossiaLabel(version: $0.name) } ?? ""
+        let ossias = card.ossias.map { ["staves": $0.staves, "prefix": $0.prefix, "label": label, "added": $0.added] as [String: Any] }
+        large.show(notes.fit)
+        await score?.scorePage.send(.card, ["pages": card.pages, "timemap": timemap, "start": ask.selected.onset, "ossias": ossias])
     }
 
     /// The version for the phrase in focus: its notes to hear, and the bars of the phrase it has otherwise.

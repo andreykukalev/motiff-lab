@@ -106,19 +106,14 @@ final class Engraver {
         PieceLayout.engrave(piece: piece, title: title, former: former, semitones: semitones, language: language)
     }
 
-    /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt
-    /// (`notation` with `bars`, 0021) and Verovio lays it out with the card's options, which the score page gives as
-    /// the web app's phrase card has them (Scripts/score/phrase-card.ts, `cardLayout`). Call it through `MusicCore.run`.
+    /// The notation of the bars of a phrase in focus on their own (0018 section 4), the excerpt music-core writes
+    /// (`notation` with `bars`, 0021), which `LargeNotes` lays out for the card's room. Call it through `MusicCore.run`.
     /// With `ossia` the variation being tried is engraved above the original, bar for bar (0021); with `version` instead,
     /// another version of the piece as the performer has it (0022, section 5). With `semitones`, all moved as the pages are.
-    static func engraveCard(piece: Int32, firstBar: Int, lastBar: Int, options: String, ossia: Bool = false, version: String? = nil, semitones: Int = 0) -> Result<Engraving, EngraveError> {
+    static func cardNotation(piece: Int32, firstBar: Int, lastBar: Int, ossia: Bool = false, version: String? = nil, semitones: Int = 0) -> Result<Notation, EngraveError> {
         let above = ossia ? ", \"ossia\": \"variation\"" : version.map { ", \"ossia\": \(jsonString($0))" } ?? ""
         let moved = semitones == 0 ? "" : ", \"semitones\": \(semitones)"
-        return layOut(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)\(moved)}", options: options, language: AppLanguage.current)
-    }
-
-    private static func layOut(piece: Int32, request: String, options: String, language: String) -> Result<Engraving, EngraveError> {
-        notation(piece: piece, request: request, language: language).flatMap { layOut($0, options: options, language: language) }
+        return notation(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)\(moved)}", language: AppLanguage.current)
     }
 
     /// A piece's whole notation, `semitones` from the written notes, headed by `title`.
@@ -148,9 +143,7 @@ final class Engraver {
 
     /// The notation laid out by Verovio with `options`.
     static func layOut(_ notation: Notation, options: String, language: String) -> Result<Engraving, EngraveError> {
-        layOut(mei: notation.mei, options: options, language: language).map { plain in
-            Engraving(pages: plain.pages, timemap: plain.timemap, ossias: notation.ossias, appWrittenBars: notation.appWrittenBars, greyNotes: notation.greyNotes)
-        }
+        layOut(mei: notation.mei, options: options, language: language).map(notation.engraving)
     }
 
     /// MEI music-core wrote laid out by Verovio with `options`: its pages and timemap (the notation's, and a guitar
@@ -172,6 +165,16 @@ final class Engraver {
         return engraver.load(mei) ? engraver.svg(page: 1) : nil
     }
 
+    /// The width and height of the first view box in an SVG: Verovio gives the music's size only so.
+    static func viewBox(_ svg: String) -> (width: Double, height: Double)? {
+        guard let start = svg.range(of: "viewBox=\"") else { return nil }
+        let rest = svg[start.upperBound...]
+        guard let end = rest.firstIndex(of: "\"") else { return nil }
+        let numbers = rest[..<end].split(whereSeparator: { $0 == " " || $0 == "," }).compactMap { Double($0) }
+        guard numbers.count == 4, numbers[2] > 0, numbers[3] > 0 else { return nil }
+        return (numbers[2], numbers[3])
+    }
+
     private static func jsonString(_ text: String) -> String {
         let data = (try? JSONSerialization.data(withJSONObject: [text])) ?? Data("[\"\"]".utf8)
         return String(decoding: data, as: UTF8.self).dropFirst().dropLast().description
@@ -189,6 +192,30 @@ extension Engraver {
         /// The number of its first bar: 0 for a pickup, else 1; the bars after it are numbered one by one.
         var firstBar: Int {
             mei.range(of: "<measure n=\"").flatMap { Int(mei[$0.upperBound...].prefix { $0 != "\"" }) } ?? 1
+        }
+
+        /// Its MEI with no line or page begun anywhere.
+        var unbroken: String {
+            ["<sb />", "<pb />"].reduce(mei) { $0.replacingOccurrences(of: $1, with: "") }
+        }
+
+        /// Its MEI on the lines that begin with the bars `starts` (from 0), and on no others.
+        func parted(at starts: [Int]) -> String {
+            var parts = unbroken.components(separatedBy: Self.bar)
+            // Part n ends where bar n begins. The line begins before a new key or meter and an ending's sign, as music-core has it.
+            for start in starts where start > 0 && start < parts.count - 1 {
+                let part = parts[start]
+                let past = ["</measure>", "</ending>"].compactMap { part.range(of: $0, options: .backwards)?.upperBound }.max()
+                parts[start].insert(contentsOf: "<sb />", at: past ?? part.endIndex)
+            }
+            return parts.joined(separator: Self.bar)
+        }
+
+        private static let bar = "<measure "
+
+        /// The pages and the timemap Verovio made of it, with what music-core told of it.
+        func engraving(_ plain: Engraving) -> Engraving {
+            Engraving(pages: plain.pages, timemap: plain.timemap, ossias: ossias, appWrittenBars: appWrittenBars, greyNotes: greyNotes)
         }
     }
 }

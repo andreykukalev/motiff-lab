@@ -50,7 +50,7 @@ struct PolkaNotesExcerpt: Equatable, Sendable {
         engraver.setOptions(options(layout))
         guard engraver.load(mei), engraver.pageCount > 0 else { return nil }
         let svg = engraver.svg(page: 1)
-        guard let size = ReferenceEngraving.viewBox(svg) else { return nil }
+        guard let size = Engraver.viewBox(svg) else { return nil }
         return PolkaNotesExcerpt(svg: svg, width: size.width, height: size.height)
     }
 

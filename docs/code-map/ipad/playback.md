@@ -8,7 +8,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `LargeNotesModel`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
 `PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
 `TempoRamp`, `TempoTaps` (`.swift`).
@@ -102,13 +102,16 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 - `PlaybackScore.swift`: music-core's playback score (`playback`) as the player and the Reference read it.
 
 - `FocusModel.swift` (S3, ADR 0031 section 3): Expand's state (whether it is open, the way back, the card as a roll,
-  its options and ossia, the version in focus) and the play range, reading `SelectionModel`; the views observe it (S7b,
+  its ossia, the version in focus) and the play range, reading `SelectionModel`; the views observe it (S7b,
   S7c). Since v1.6 i-10b it opens and leaves Expand on the page (`enter`, `expandRoll`, `leave`), steps (`step`), engraves
   the card (`engraveCard`, `showOssia`) and keeps the version in focus (`updateVersion`) through `FocusScore` (the page,
   the piece, the Pen on, the version shown as a `VersionEntry`, the page held still, a passage selected and revealed,
   the problem line); where the card is, `place` (`FocusPlace`), said by the `FocusCardWords` it is made with. Tests:
   `MotiffLabTests/FocusModelTests` (fake score); the protected baseline drives it as
   `score.focusModel`.
+- `LargeNotesModel.swift` (1.30, canvas IN-11): how large the place's notes are, `FocusModel.large`: fitted to the screen
+  or held (`size`; `shrink`, `grow`, `fitAgain`), the card's room as the page tells it (`open`, `take`) and what the card
+  shows (`fit`); `changed` has the card engraved again. Test: `LargeNotesTests`.
 - `PositionTransport.swift`: `PlaybackScope` (the pill's one Play is `PositionTransportView.swift`): the one model everywhere (the modes,
   `ScoreController.mode` never nil since v0.6.5), Expand over its passage (`expandPassage`); the page's selection and
   Цикл only out of it (`holdsSelection`). The card's black playhead: `ipad-page/page-card.ts` `drawCardHeads`/`cardGrabs` (v0.6.4 spec 8);
@@ -165,7 +168,7 @@ back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes
 engine keeps one set of samples, the last sent (`EngineMessage.samples`).
 
 `FocusModel`: its state changes only through its methods (`enter`, `expandRoll`, `leave`, `showAsRoll`, `showOssia`,
-`engraveCard(options:)`, `updateVersion`, `updatePlayRange`); it opens only on a selection, on pages drawn and with the Pen
+`engraveCard`, `updateVersion`, `updatePlayRange`); it opens only on a selection, on pages drawn and with the Pen
 off (`ExpandRules.opens`), and holds the page still until the way back; the play range is the selection's span, nil without one; `unit` is the phrase that is
 selected exactly, or the one that holds the selection's start.
 
@@ -181,7 +184,7 @@ roll's taps stay `seek` (T12, Цикл off outside the selection). The rest: not
 
 ## The state it owns
 
-`FocusModel`: whether Expand is open (`focused`, since S7c), `entry`, `asRoll`, the card's options and ossia, `version`,
+`FocusModel`: whether Expand is open (`focused`, since S7c), `entry`, `asRoll`, the card's ossia, `version`,
 `playRange` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the notes
 of S3 and S7c).
 

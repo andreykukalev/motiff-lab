@@ -26,7 +26,7 @@ final class BarsInLineTests: FacadeFixturesCase {
     }
 
     private func width(_ pages: [String]) throws -> Double {
-        try Double(XCTUnwrap(ReferenceEngraving.viewBox(XCTUnwrap(pages.first))).width)
+        try Double(XCTUnwrap(Engraver.viewBox(XCTUnwrap(pages.first))).width)
     }
 
     private func saved(_ id: Int32) throws -> [String: Any] {
