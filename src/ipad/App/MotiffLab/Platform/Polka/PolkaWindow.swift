@@ -5,7 +5,7 @@ import SwiftUI
 // comes back.
 
 /// The window's bar, 60 high: the grip at the top, what the window has in the middle, and the ×. A finger pulls the window
-/// anywhere on it, over its buttons too (PolkaWindowed).
+/// anywhere on it, over its buttons too, which it then does not press (`PolkaWindowPull.carries`).
 struct PolkaWindowBar<Middle: View>: View {
     let close: PolkaAction
     @ViewBuilder let middle: Middle
@@ -37,6 +37,9 @@ final class PolkaWindowPull: ObservableObject {
     private var top: CGFloat = 0
     private var screen: CGFloat = 0
     private var leaving = false
+    /// Pulled farther than a finger may go from a button: one of the bar's that it came down on, and that goes along under it, is
+    /// not pressed.
+    var carries: Bool { down > PolkaBehavior.touchHold - PolkaMeasure.dragStart }
 
     /// Whether a window let go with its top edge at `edge` of a screen so high closes.
     nonisolated static func closes(at edge: CGFloat, of screen: CGFloat) -> Bool {
@@ -124,7 +127,7 @@ private struct PolkaWindowPullKey: EnvironmentKey {
     static let defaultValue: PolkaWindowPull? = nil
 }
 
-private extension EnvironmentValues {
+extension EnvironmentValues {
     /// The window the bar is of; nil where it is of none that moves.
     var polkaWindowPull: PolkaWindowPull? {
         get { self[PolkaWindowPullKey.self] }
