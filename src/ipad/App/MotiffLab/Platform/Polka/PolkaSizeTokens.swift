@@ -117,16 +117,16 @@ enum PolkaSize {
     static let basisTagHit: CGFloat = 44
     /// Место в центре полки; длинное имя 232; слева «^» 40, справа «×» 48 (PS-01…PS-08)
     static let shelfPlace: CGFloat = 204
-    /// Место в центре полки, имя длиннее девяти знаков
+    /// Место в центре полки, имя длиннее девяти знаков; горизонтально рядом с кнопкой возврата остаётся 204
     static let shelfPlaceLong: CGFloat = 232
     /// Стрелка у места с номером фразы или страницы, к которой ведёт
     static let shelfStep: CGFloat = 70
     /// Одна из трёх рук на полке, высота 64, в общей плашке
     static let shelfHand: CGFloat = 46
-    /// − и + у темпа на полке
-    static let shelfTempoStep: CGFloat = 54
+    /// − и + у темпа на полке, высота 64 (NE-06)
+    static let shelfTempoStep: CGFloat = 48
     /// Число темпа на полке и доли под ним
-    static let shelfTempo: CGFloat = 78
+    static let shelfTempo: CGFloat = 72
     /// Поле листа слева и справа, которое всегда пустая бумага: касание прячет и возвращает панели (PS-15)
     static let paperMargin: CGFloat = 44
     /// Зона края выбранного места, старше всех остальных
@@ -141,12 +141,8 @@ enum PolkaSize {
     static let panelWidthNarrow: CGFloat = 320
     /// Наименьшая ширина, которая остаётся нотам рядом с боковой панелью (решает экран, а не пьеса); меньше, панель открывается окном во всю ширину (25.12)
     static let notesWidthMin = PolkaMillimetres(90)
-    /// Ширина кнопки возврата справа от места; высота 64, скругление 18, рамка 1,5 (NE-06)
-    static let backButton: CGFloat = 108
-    /// Кнопка возврата, когда рядом включён «+1 перед местом»: только стрелка
-    static let backButtonNarrow: CGFloat = 44
-    /// Знак «+1 перед местом» рядом с кнопкой возврата; промежуток 6 (NE-27)
-    static let leadSignNarrow: CGFloat = 50
+    /// Ширина кнопки возврата справа от места; высота 64, скругление 18, рамка 1,5 (NE-06). С «+1 перед местом» не сужается
+    static let backButton: CGFloat = 70
     /// Прежнее место на линии пьесы: пустая рамка, скругление 4, обводка edge 2
     static let backFrame: CGFloat = 8
     /// Метроном на полке слева, сразу за руками: значок и «^» настроек 44; высота 64
@@ -209,6 +205,12 @@ enum PolkaSize {
     static let zoomRow: CGFloat = 52
     /// Знак заметки из чата на поле, цель 44 (CH-27)
     static let chatNote: CGFloat = 28
+    /// Полка в один ряд от этой ширины окна; уже два ряда (NE-32, NE-33)
+    static let shelfOneRow: CGFloat = 1172
+    /// Самая короткая полоса при «Авто» в «Падающих нотах» не ниже; место длиннее открывается с начала (IN-06). Проверить за инструментом
+    static let fallBarMin: CGFloat = 8
+    /// Строка «‹ Инструменты» под шапкой панели (IN-29)
+    static let toolsBackRow: CGFloat = 44
 }
 
 /// The two shadows (`shadow`).
@@ -289,4 +291,6 @@ enum PolkaBehavior {
     static let eraserSize: CGFloat = 12
     /// Ластик, когда стирают пальцем: диаметр на экране; проверить за инструментом
     static let eraserSizeFinger: CGFloat = 24
+    /// В «Падающих нотах» сдвиг, с которого касание становится ведением; возврата нет. Проверить за инструментом
+    static let fallDrag: CGFloat = 10
 }
