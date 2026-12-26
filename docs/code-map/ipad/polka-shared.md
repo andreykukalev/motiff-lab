@@ -156,7 +156,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   top bar, the library's card and the speed popover's heading; the mark's text itself is `TempoReading.mark`.
 - `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
-  `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
+  `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
   asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
   a field's frame (`paper`, `control-border`, `ink` while typed in, `danger` when refused, at least 44 high).

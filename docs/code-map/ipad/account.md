@@ -72,7 +72,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   read; the account's state stays `Account`'s.
 - `ProfileController.swift`: the profile being edited, from the account's profile: the name (cut at `longestName`, none
   when only spaces), the photo (`choosePhoto`: its middle square; the latest choice or removal wins, E-settings-3) and
-  `save` (one at a time, E-settings-2; true once kept, else `message`). `ProfileEditor.swift` shows it; the photo
+  `save` (one at a time, E-settings-2; then `kept`, else `message`; the next is edited from it). `PolkaProfileDialog` shows it; the photo
   picker's selection is cleared after each pick, so the same photo picked again is read again.
 - `Environments.swift` (`EnvironmentPanel`, Main | Test), `About.swift` (`BuildInfo`), `AboutPanel.swift` (`AboutPanel`, `TestingSection`), `TestLibrary.swift`:
   the sheet's other panels of this folder. `AboutPanel` holds «Для проверки» (v1.13): what the sheet hands it, shown by a

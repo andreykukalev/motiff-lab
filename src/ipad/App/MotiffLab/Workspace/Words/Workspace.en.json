@@ -807,6 +807,7 @@
   "polkaLibrary.details.newPlaylist": "New playlist",
   "polkaLibrary.details.playlistName": "Playlist name",
   "polkaLibrary.details.playlistsLocked": "Playlists cannot be changed now: their file was written by a newer version or is damaged.",
+  "polkaLibrary.saved": "Saved",
   "polkaLibrary.details.notSaved": "The details were not saved. Try again.",
   "polkaLibrary.details.playlistsFailed": "The playlists did not change. Try again.",
   "polkaLibrary.cancel": "Cancel",

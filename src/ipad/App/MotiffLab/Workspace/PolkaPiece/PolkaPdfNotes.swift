@@ -11,10 +11,14 @@ struct PolkaPdfNotes {
 }
 
 /// Follows the reading on the piece's screen: the notes read, the piece opens again with them, still on its PDF, once
-/// nothing is going on that it would break (`Quiet`). Until then «Ноты» in the top bar shows them. A reading that failed is told.
+/// nothing is going on that it would break (`Quiet`). Until then «Ноты» in the top bar shows them. A reading that failed is
+/// told, unless «Получить ноты» is there to say it.
 struct PolkaPdfNotesFollow: ViewModifier {
     let session: PolkaPdfSession
     let notes: PolkaPdfNotes?
+    /// «Получить ноты» is open, which breaks nothing: it waits for these notes.
+    let asking: Bool
+    /// Another panel is.
     let panelOpen: Bool
 
     /// What the piece opened again would break, none of it going on.
@@ -31,7 +35,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             if let notes {
-                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, panelOpen: panelOpen)
+                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, asking: asking, panelOpen: panelOpen)
             }
         }
     }
@@ -42,6 +46,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
         @ObservedObject var reading: PdfNotesReading
         @ObservedObject var contents: PolkaPdfContents
         @ObservedObject var panels: PolkaPanelsAway
+        let asking: Bool
         let panelOpen: Bool
         @ObservedObject private var metronome = Metronome.shared
         @ObservedObject private var pageViews = PageViewModel.shared
@@ -56,7 +61,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
                 .onAppear { reading.opened(session.piece.id) }
                 .onChange(of: reading.step == .ready && quiet, initial: true) { _, may in if may { notes.show(false) } }
                 .onChange(of: reading.step, initial: true) { _, step in
-                    guard step == .failed else { return }
+                    guard step == .failed, !asking || panels.away else { return }
                     let text = session.text
                     session.told.show(PolkaSessionNotice(text: text["polkaPdf.notes.failed"], detail: text["polkaPdf.notes.failed.more"]))
                     reading.told()
@@ -102,10 +107,23 @@ struct PolkaPdfNotesSwitch: View {
         .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text.format("polkaPdf.notes.progress.spoken", String(reading.page), String(reading.count)))
         .accessibilityIdentifier("ml-notes-progress")
-        .polkaPopover(isPresented: $open) { told }
+        .polkaPopover(isPresented: $open) {
+            PolkaPdfNotesProgress(reading: reading, text: text, stopped: { open = false })
+                .foregroundStyle(PolkaColor.ink)
+                .padding(PolkaSpace.sm)
+                .frame(width: PolkaPdfMeasure.notesPopover)
+        }
     }
+}
 
-    private var told: some View {
+/// How far the reading of the notes is, what may be done meanwhile and «Остановить» (canvas PD-16): behind the top bar's
+/// progress and in «Получить ноты».
+struct PolkaPdfNotesProgress: View {
+    @ObservedObject var reading: PdfNotesReading
+    let text: UIText
+    var stopped: () -> Void = {}
+
+    var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             Text(text.format("polkaPdf.notes.reading", String(reading.page), String(reading.count))).polkaText(PolkaType.cardTitle)
                 .accessibilityAddTraits(.isHeader)
@@ -113,7 +131,7 @@ struct PolkaPdfNotesSwitch: View {
                 .fixedSize(horizontal: false, vertical: true)
             if reading.step == .reading {
                 Button {
-                    open = false
+                    stopped()
                     reading.stop()
                 } label: {
                     Text(text["polkaPdf.notes.stop"]).frame(maxWidth: .infinity)
@@ -122,9 +140,6 @@ struct PolkaPdfNotesSwitch: View {
                 .accessibilityIdentifier("ml-notes-stop")
             }
         }
-        .foregroundStyle(PolkaColor.ink)
-        .padding(PolkaSpace.sm)
-        .frame(width: PolkaPdfMeasure.notesPopover)
     }
 }
 

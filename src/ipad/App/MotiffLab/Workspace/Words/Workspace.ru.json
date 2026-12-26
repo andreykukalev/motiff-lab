@@ -823,6 +823,7 @@
   "polkaLibrary.details.newPlaylist": "Новый плейлист",
   "polkaLibrary.details.playlistName": "Название плейлиста",
   "polkaLibrary.details.playlistsLocked": "Плейлисты сейчас не меняются: их файл записан более новой версией или повреждён.",
+  "polkaLibrary.saved": "Сохранено",
   "polkaLibrary.details.notSaved": "Сведения не сохранились. Попробуйте ещё раз.",
   "polkaLibrary.details.playlistsFailed": "Плейлисты не изменились. Попробуйте ещё раз.",
   "polkaLibrary.cancel": "Отмена",

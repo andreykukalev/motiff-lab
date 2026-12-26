@@ -165,7 +165,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   reaches from the shelf's middle, for the notices beside it),
   `PolkaPhrasesPanel.swift` («Фразы», F-04, F-06, F-12, `Panel.phrases`, opened by the strip's last action:
   `PolkaPhraseMap`, the pure rules: `rows`, every phrase then its parts, never the unmarked rest; `marked` and `pair`,
-  the two rows marked; `PolkaPhrasesPanel`, the rows in a lazy stack: number by hand, name, bars, the start in notes
+  the two rows marked, `still`, those of them there are yet (they stay with the panel closed); `PolkaPhrasesPanel`, the rows in a lazy stack: number by hand, name, bars, the start in notes
   (`PolkaExcerptStart`, a picture made once, [polka-shared](polka-shared.md); rows keyed by the place's number), a touch brings the notes there (`showInNotes`), «Выбрать»
   (`choose`) and «Назвать» (the screen's `Dialog.name`, the panel stays), part rows behind a `line` stripe, with no
   phrases «Своих фраз нет» and the pencil; `PolkaPhrasesFooter`, «Две фразы рядом», then «Показать рядом 2 и 5» and
@@ -351,7 +351,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `PdfNotesReadings`, the root's: the readings by the piece's file and project, which go on while it is left and stay until the notes
   that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
   piece for the one with notes (`PolkaPdfNotesFollow`), «PDF | Ноты: 3 из 5» (`PolkaPdfNotesSwitch`).
-  `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё».
+  `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё», open while they are read (`PolkaPdfNotesProgress`, shared
+  with the switch; E-pdf-54).
 - Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 

@@ -330,8 +330,10 @@ final class PolkaPieceUITests: XCTestCase {
         }
         title.typeText(" 2")
         try walk.press(walk.button("Сохранить сведения"), "«Сохранить сведения» of the details")
+        try walk.need(walk.element("Сохранено"), "that they are saved, in the button's place", timeout: 10)
+        XCTAssertFalse(walk.button("Сохранить сведения").exists, "nothing more to save")
+        try walk.press(walk.button("Закрыть"), "the details' ×")
         try walk.need(walk.said("Für Elise 2"), "the new title in the top bar", timeout: 10)
-        XCTAssertFalse(walk.button("Сохранить сведения").exists, "the details closed")
         try walk.need(walk.button("Библиотека"), "the piece still on the screen")
         walk.shot(name + "-retitled", settle: 2)
 

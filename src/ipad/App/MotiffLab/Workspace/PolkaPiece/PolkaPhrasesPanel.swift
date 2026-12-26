@@ -15,6 +15,11 @@ enum PolkaPhraseMap {
         return Array((marked + [place]).suffix(2))
     }
 
+    /// The rows marked before as they are among `rows` now, named or numbered anew; one whose place is no row any more is gone.
+    static func still(_ marked: [PhrasePlace], in rows: [PhrasePlace]) -> [PhrasePlace] {
+        marked.compactMap { mark in rows.first { $0.ticks == mark.ticks && ($0.part == nil) == (mark.part == nil) } }
+    }
+
     /// The two marked rows in the piece's order, a phrase before its own parts; nil until two are marked.
     static func pair(_ marked: [PhrasePlace]) -> [PhrasePlace]? {
         guard marked.count == 2 else { return nil }
@@ -247,6 +252,10 @@ struct PolkaPhrasesPanelHost: View {
             PolkaPhrasesPanel(session: session, marked: $marked, name: name, pencil: pencil)
         } footer: {
             PolkaPhrasesFooter(phrases: selection.phrases, marked: $marked, text: text, show: show)
+        }
+        // Marked rows stay with the panel closed too, while the phrases may change (E-phrase-map-5).
+        .onChange(of: selection.phrases, initial: true) { _, phrases in
+            marked = marked.map { PolkaPhraseMap.still($0, in: PolkaPhraseMap.rows(phrases)) }
         }
     }
 

@@ -76,6 +76,18 @@ struct PolkaDialogCard<Content: View>: View {
     }
 }
 
+/// «Сохранено» where a dialog's saving button was: that button leaves the dialog open, and is back once something is changed.
+struct PolkaDialogSaved: View {
+    let text: UIText
+
+    var body: some View {
+        Text(text["polkaLibrary.saved"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.touchMin)
+            .onAppear { UIAccessibility.post(notification: .announcement, argument: text["polkaLibrary.saved"]) }
+    }
+}
+
 /// A dialog's buttons at its foot, at the end, over a `line` rule.
 struct PolkaDialogButtons<Buttons: View>: View {
     @ViewBuilder let buttons: Buttons

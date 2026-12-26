@@ -21,6 +21,12 @@ struct PolkaLibraryDetails: View {
 
     private enum Field: Hashable { case title, composer, playlist }
 
+    /// What the fields hold, to know it from what was saved.
+    private struct Typed: Equatable {
+        var title, composer: String
+        var tags, playlists: [String]
+    }
+
     @State private var title: String
     @State private var fileTitle: String
     @State private var composer: String
@@ -31,6 +37,8 @@ struct PolkaLibraryDetails: View {
     @State private var newPlaylist = ""
     @State private var addingPlaylist = false
     @State private var saving = false
+    /// What «Сохранить сведения» kept last here; nil before it.
+    @State private var saved: Typed?
     @State private var problem: String?
     @State private var lines: LinesAnswer?
     @FocusState private var focus: Field?
@@ -60,9 +68,14 @@ struct PolkaLibraryDetails: View {
 
     var body: some View {
         PolkaDialog(title: text["polkaLibrary.details"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
-            Button(text["polkaLibrary.details.save"]) { Task { await save() } }
-                .buttonStyle(.polka(.text))
-                .disabled(saving)
+            if saved == typed, newTag.isEmpty, newPlaylist.isEmpty {
+                PolkaDialogSaved(text: text)
+            } else {
+                Button(text["polkaLibrary.details.save"]) { Task { await save() } }
+                    .buttonStyle(.polka(.text))
+                    .disabled(saving)
+            }
+            PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.lg) {
                 titleField
@@ -89,6 +102,8 @@ struct PolkaLibraryDetails: View {
         .task { await readFile() }
         .task { lines = await LinesAnswer.read(entry.url, open: open) }
     }
+
+    private var typed: Typed { Typed(title: title, composer: composer, tags: tags, playlists: playlists) }
 
     private func caption(_ key: String) -> some View {
         Text(text[key]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted).accessibilityAddTraits(.isHeader)
@@ -212,28 +227,30 @@ struct PolkaLibraryDetails: View {
     }
 
     /// «Сохранить сведения»: the title, composer and tags into the file, the playlists into the library's playlists file, the
-    /// library read again; a step that fails says so and the dialog stays.
+    /// library read again; the dialog stays and says «Сохранено», or which step failed.
     private func save() async {
         saving = true
         problem = nil
         defer { saving = false }
-        let kept = LibraryShelf.adding(newTag, to: tags, library: library.tags)
+        tags = LibraryShelf.adding(newTag, to: tags, library: library.tags)
+        newTag = ""
         addTypedPlaylist()
+        let kept = typed
         do {
-            try await PieceDetailsFile.save(entry.url, open: open, title: Self.kept(title, players: players, file: fileTitle),
-                                            composer: LibraryShelf.clean(composer), tags: kept)
+            try await PieceDetailsFile.save(entry.url, open: open, title: Self.kept(kept.title, players: players, file: fileTitle),
+                                            composer: LibraryShelf.clean(kept.composer), tags: kept.tags)
         } catch {
             problem = text["polkaLibrary.details.notSaved"]
             return
         }
         var listed = true
-        if library.playlistsEditable { listed = await library.keepPlaylists(of: entry.url, playlists) }
+        if library.playlistsEditable { listed = await library.keepPlaylists(of: entry.url, kept.playlists) }
         await library.reload()
         guard listed else {
             problem = text["polkaLibrary.details.playlistsFailed"]
             return
         }
-        close()
+        saved = kept
     }
 }
 

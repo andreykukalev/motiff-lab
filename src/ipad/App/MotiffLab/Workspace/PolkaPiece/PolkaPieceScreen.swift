@@ -249,9 +249,8 @@ struct PolkaPieceScreen: View {
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
         .onChange(of: open.behind) { _, behind in if behind { Typing.shared.hide() } }
-        // Marking two rows of «Фразы» ends with its panel; a panel of what only the notes show or sound brings them back.
+        // A panel of what only the notes show or sound brings them back.
         .onChange(of: open.kept) { _, kept in
-            if kept != .phrases { marked = nil }
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.

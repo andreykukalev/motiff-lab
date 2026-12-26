@@ -14,14 +14,13 @@ struct PolkaProfileDialog: View {
     init(account: Account, text: UIText, close: @escaping () -> Void) {
         self.text = text
         self.close = close
-        let opened = account.profile
-        _profile = StateObject(wrappedValue: ProfileController(profile: opened, keep: { name, photo in
+        _profile = StateObject(wrappedValue: ProfileController(profile: account.profile, keep: { edited, opened in
             let words = PolkaAccountWords(text: text)
             // The API keeps the name and the photo whole, so they are read again first: another device may have changed the
             // one not touched here (E-account-11).
             if account.writes, await !account.refreshProfile() { return words.notSaved(.failed) }
-            let edited = PlayerProfile(name: name, photo: photo).over(account.profile, since: opened)
-            return await account.saveProfile(name: edited.name, photo: edited.photo).map { words.notSaved($0) }
+            let whole = edited.over(account.profile, since: opened)
+            return await account.saveProfile(name: whole.name, photo: whole.photo).map { words.notSaved($0) }
         }))
     }
 
@@ -60,9 +59,13 @@ struct PolkaProfileDialog: View {
             }
         } footer: {
             PolkaDialogButtons {
-                Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal))
-                Button(text["polkaSettings.profile.save"], action: save).buttonStyle(.polka(.main))
-                    .disabled(profile.saving)
+                if profile.kept == profile.edited {
+                    PolkaDialogSaved(text: text)
+                } else {
+                    Button(text["polkaLibrary.cancel"], action: close).buttonStyle(.polka(.normal))
+                    Button(text["polkaSettings.profile.save"], action: save).buttonStyle(.polka(.main))
+                        .disabled(profile.saving)
+                }
             }
         }
         .photosPicker(isPresented: $picking, selection: $picked, matching: .images)
@@ -75,6 +78,6 @@ struct PolkaProfileDialog: View {
     }
 
     private func save() {
-        Task { if await profile.save() { close() } }
+        Task { await profile.save() }
     }
 }

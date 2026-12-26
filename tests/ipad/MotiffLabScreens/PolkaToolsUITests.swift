@@ -137,8 +137,9 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try piece.tool("Спрятать ноты")
-            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
+            try walk.need(piece.inPanel("Показать ноты"), "the panel still open, its row the way back")
             try piece.closePanel()
+            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
             // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
             try walk.see("bar 6 says its notes are hidden") { walk.element("такт 6").value as? String == "Ноты спрятаны" }
             walk.shot("hidden-1")
