@@ -77,6 +77,30 @@ test("the eraser takes what is under it as it moves and leaves the rest, drawn a
     assert.deepEqual(rubEnd(), { removed: [], added: [] }, "a press over nothing");
 });
 
+test("the eraser held still, or trembling, takes nothing more, and what is left of the line does not slide", () => {
+    // A bar whose width no thousandth of it falls on a point.
+    const odd = { ...frame, right: 331.7, lineRight: 331.7 };
+    state.frames = [odd];
+    state.byTick = new Map([[0, odd]]);
+    draw({ marks: [anchor({ points: line(70), tool: "pen", colour: "graphite" })] });
+    const at = (tremor) => ({ points: [{ x: 187.3 + tremor, y: 70 }], reach: 11 });
+    assert.equal(rub(at(0)), 2);
+    const left = paths();
+    for (let i = 0; i < 40; i++) {
+        rub(at(0));
+    }
+    assert.deepEqual(paths(), left, "held still it cuts once");
+    const end = (path) => Math.max(...path.d.match(/-?[\d.]+/g).map(Number));
+    const far = Math.max(...left.map(end));
+    for (let i = 0; i < 40; i++) {
+        rub(at(i % 2 === 0 ? 0.3 : -0.3));
+    }
+    assert.equal(Math.max(...paths().map(end)), far, "its far end stands");
+    rubEnd();
+    state.frames = [frame];
+    state.byTick = new Map([[0, frame]]);
+});
+
 test("the eraser takes as much as its ring shows, near and far", () => {
     const gap = (reach) => {
         draw({ marks: [anchor({ points: line(70), tool: "pen", colour: "graphite" })] });

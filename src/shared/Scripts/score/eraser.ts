@@ -63,7 +63,7 @@ function lengthOf(points: readonly InkPoint[]): number {
  * What is left of a stroke after the eraser passed along `path` (the iPad, #479 item 7, #1398): the runs of its centre line
  * farther from the path than the eraser's reach and the stroke's own half-thickness, as a real eraser leaves a line in
  * pieces. Each run keeps the stroke's own points and ends at the eraser's very edge, wherever between two points that is, so
- * its round end touches the ring and the line beside it does not change. A crumb shorter than the line is thick goes too.
+ * its round end touches the ring and the line beside it does not change. A crumb shorter than half the line's thickness goes too.
  * Null when the eraser missed the stroke; an empty list when it took all of it. The iPad's PDF pages cut theirs in short
  * steps (InkSplit in src/ipad/App/MotiffLab/Ink/InkGeometry.swift).
  */
@@ -147,13 +147,21 @@ export function rubbedMarks(rubbing: Rubbing, marks: readonly PencilMark[]): Pen
 /**
  * The eraser moved on to `points` (content pixels) from where it was: what it has cut now. A mark it cuts is replaced by
  * what is left of it, each piece in the mark's tool, ink and size; a piece cut again is replaced in turn, and only a saved
- * mark goes to `removed`. `place` says where a mark is shown; what is left of it is kept there, against the bars `framesAt` its start. `cut` says whether this move took anything.
+ * mark goes to `removed`. `place` says where a mark is shown; what is left of it is kept there, against the bars `framesAt` its
+ * start, and `hold` is told that very place, for `place` to answer: a piece placed again from its rounded numbers would slide
+ * a little at each cut, and creep under an eraser held still. `cut` says whether this move took anything.
  */
 export function rubAlong(
     rubbing: Rubbing,
     marks: readonly PencilMark[],
     points: ReadonlyArray<{ x: number; y: number }>,
-    layout: { framesAt: (start: { x: number; y: number }) => readonly BarFrame[]; place: (mark: PencilMark) => ReturnType<typeof placeMark>; reach: number; newId: () => string },
+    layout: {
+        framesAt: (start: { x: number; y: number }) => readonly BarFrame[];
+        place: (mark: PencilMark) => ReturnType<typeof placeMark>;
+        hold: (piece: PencilMark, place: NonNullable<ReturnType<typeof placeMark>>) => void;
+        reach: number;
+        newId: () => string;
+    },
 ): { rubbing: Rubbing; cut: boolean } {
     if (points.length === 0) {
         return { rubbing, cut: false };
@@ -166,7 +174,7 @@ export function rubAlong(
     for (const mark of rubbedMarks(rubbing, marks)) {
         const place = layout.place(mark);
         const left = place === null ? null : eraseAlong(place.points, place.radius, path, layout.reach);
-        if (left === null) {
+        if (place === null || left === null) {
             continue;
         }
         cut = true;
@@ -175,7 +183,13 @@ export function rubAlong(
         } else {
             removed.push(mark);
         }
-        pieces.push(...left.flatMap((run) => anchorMark(layout.framesAt(run[0]), run, { ...mark, id: layout.newId() }) ?? []));
+        for (const points of left) {
+            const piece = anchorMark(layout.framesAt(points[0]), points, { ...mark, id: layout.newId() });
+            if (piece !== null) {
+                layout.hold(piece, { points, radius: place.radius });
+                pieces.push(piece);
+            }
+        }
     }
     return { rubbing: { removed, pieces, last: { x: last.x, y: last.y } }, cut };
 }

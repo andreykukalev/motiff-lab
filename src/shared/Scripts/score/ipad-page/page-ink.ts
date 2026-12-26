@@ -51,7 +51,7 @@ function madeMarkId(): string {
  * a real eraser leaves a line in pieces (BUG-05, #1398), and only what changed is drawn. Answers how many marks the page shows.
  */
 export function rub({ points, reach }: Parameters<PageCommands["rub"]>[0]): number {
-    const moved = rubAlong(rubbing, marks, points ?? [], { framesAt, place: placed, reach, newId: madeMarkId });
+    const moved = rubAlong(rubbing, marks, points ?? [], { framesAt, place: placed, hold, reach, newId: madeMarkId });
     rubbing = moved.rubbing;
     const shown = rubbedMarks(rubbing, marks);
     if (moved.cut) {
@@ -153,6 +153,11 @@ function placed(mark: PencilMark): ReturnType<typeof placeMark> {
         places.set(mark, place);
     }
     return place;
+}
+
+/** A piece the eraser left stays exactly where it was cut until the pages are laid out again. */
+function hold(piece: PencilMark, place: NonNullable<ReturnType<typeof placeMark>>): void {
+    roomsNow().places.set(piece, place);
 }
 
 /** The marks' paths, each with its mark; one drawn before where its mark still stands is the same one, not made again. */

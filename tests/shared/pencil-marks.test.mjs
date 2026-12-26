@@ -130,6 +130,16 @@ test("laid out again, a stroke in a margin stays at the edge of its bar's line, 
     assert.deepEqual(placeMark(oldRight, wider), placeMark(right, wider));
 });
 
+/** The eraser's layout over `frames`: pieces it cuts stay where they were cut, as the page holds them. */
+const rubOver = (frames) => {
+    let next = 0;
+    const held = new Map();
+    return {
+        framesAt: () => frames, reach: 5, newId: () => `p${++next}`,
+        place: (mark) => held.get(mark) ?? placeMark(mark, framesByTick(frames)), hold: (piece, place) => held.set(piece, place),
+    };
+};
+
 /**
  * A line whose first bar's notes reach lower than the second's: under the line, just right of the bar line between them,
  * the first bar is the nearer.
@@ -152,8 +162,7 @@ test("a stroke begun beside the nearest bar's notes, within its line, is kept ag
 
 test("the eraser drawn along a stroke begun there takes all of it, the pieces it leaves as it moves kept where they are (INK-01)", () => {
     const frames = lowFirst();
-    let next = 0;
-    const layout = { framesAt: () => frames, place: (mark) => placeMark(mark, framesByTick(frames)), reach: 5, newId: () => `p${++next}` };
+    const layout = rubOver(frames);
     const points = Array.from({ length: 9 }, (_, i) => ({ x: 203 + i * 1.5, y: 148 + i * 6, pressure: 0.5 }));
     const marks = [anchorMark(frames, points, style)];
     // The moves as the iPad reports them: the point pressed, then a point or two at a time (InkInput, PenModel.rub).
@@ -261,10 +270,7 @@ test("the eraser cuts a stroke where it passes and leaves the rest (#479 item 7)
 
 // The eraser rubs out as it moves (BUG-05): each move cuts at once from where the last left off, and the press is one step.
 const rubFrames = [bar(0, 0, 400, 50), bar(1920, 0, 400, 250)];
-const rubLayout = (() => {
-    let next = 0;
-    return { framesAt: () => rubFrames, place: (mark) => placeMark(mark, framesByTick(rubFrames)), reach: 5, newId: () => `p${++next}` };
-})();
+const rubLayout = rubOver(rubFrames);
 const across = (y, id = "m1") => anchorMark(rubFrames, Array.from({ length: 11 }, (_, i) => ({ x: 100 + i * 20, y, pressure: 0.5 })), { ...style, id });
 
 test("each move of the eraser cuts at once, and a piece cut again is replaced, not counted twice (BUG-05)", () => {

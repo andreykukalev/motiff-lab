@@ -9,7 +9,7 @@ import XCTest
 /// run as pictures. The kit's colours and the hidden drawings are tests/pages/ink.mjs'.
 @MainActor
 final class InkOnPageTests: XCTestCase {
-    /// The points of a picture that are the red pen's: how many, down which middle in each column, and their colour.
+    /// The points of a picture that are the red pen's: how many, down which middle in each column, and how much ink.
     private struct Ink {
         var count = 0
         var middles: [Int: Double] = [:]
