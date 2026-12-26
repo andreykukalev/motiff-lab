@@ -88,7 +88,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             XCTAssertTrue(walk.button("Назад. Дальше некуда").exists, "the first page")
             let line = walk.element(id: "ml-strip")
             try walk.press(line, "the piece's line")
-            try walk.need(walk.said("Страница"), "the pages in view on the open line (IN-20b)")
+            try walk.need(walk.said("Страницы 1–2 из"), "the pages in view on the open line (IN-20b)")
             line.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
             try walk.see("the last page, touched on the line") { walk.button("Вперёд. Дальше некуда").exists }
             walk.shot("middle-6-pages-open")

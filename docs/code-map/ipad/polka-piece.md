@@ -136,7 +136,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27, PD-14: `PolkaNotesSightReading` and `PolkaPdfSightReading` over the one cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaPieceStrip.swift` (the whole-piece strip, kit «Лист на пюпитре», PS-01…PS-03, in the shared
-  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, `PolkaPieceLine.swift`, its line thin or open, by the pages (`PolkaPagesLine`) or the phrases, and what a finger on it does (`PolkaLeafedLine`), on one canvas (`PolkaPieceTrack.swift`, its drawing alone) with the piece's line to its end, the
+  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, `PolkaPieceStripLine.swift`, its line thin or open, by the pages (`PolkaPagesLine`) or the phrases, and what a finger on it does (`PolkaLeafedLine`), on one canvas (`PolkaPieceTrack.swift`, its drawing alone) with the piece's line to its end, the
   own phrases as pencil segments with their numbers (`PolkaPieceSession.ownPhrases`), the place as an `edge` line, the
   stretch in view and the one red cursor; open, `strip`, the same x with the phrases as cells, and over them the line
   (the place's bars, the cursor's bar), the pages in view with the turn buttons while the pages turn, and «Вернуться к
@@ -320,7 +320,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
   `ml-tools-takes`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome` with `ml-metronome-settings` («^»), `ml-falling`, `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
   `ml-hidden-again`, `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-strip` (the strip's track; its value begins with the stretch in view), `ml-panel`, `ml-panel-back` (a window's way back), `ml-page` (the pages in view,
-  in the open strip only; the notes' value says them always), the sources' rows `ml-materials-notes`
+  in the open strip only, where its line does not say them; the notes' value says them always), the sources' rows `ml-materials-notes`
   and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
   and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).

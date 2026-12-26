@@ -34,7 +34,6 @@ final class PolkaPhrasesUITests: XCTestCase {
             try piece.chooseTheme()
             try walk.need(walk.said("тема"), "the theme's own name on the shelf")
             walk.shot("phrases-2-theme")
-            try PieceControls(walk: walk).byPhrases()
             try walk.press(walk.element(id: "ml-strip"), "the thin strip")
             walk.shot("phrases-3-strip")
 

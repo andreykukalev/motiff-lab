@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A line over the shelf that leafs, a PDF's (PolkaPdfStrip) or the notes' (PolkaPieceLine): a finger led along it has over it the pages
+/// A line over the shelf that leafs, a PDF's (PolkaPdfStrip) or the notes' (PolkaPieceStripLine): a finger led along it has over it the pages
 /// it would open, and opens them as it is lifted: none is drawn on the way (kit rules, the gestures; canvas PD-07). A finger that
 /// went no further than `behavior.touch-slop` has touched the line: what that does is `touch`'s, and with none it opens the page under it too.
 struct PolkaLeafedLine<Drawn: View>: View {
@@ -43,7 +43,11 @@ struct PolkaLeafedLine<Drawn: View>: View {
         DragGesture(minimumDistance: least)
             .updating($finger) { drag, finger, _ in finger = Finger(x: drag.location.x, leads: leads(drag)) }
             .onEnded { drag in
-                if let map, leads(drag) { go(map.page(at: drag.location.x)) } else { touch?(drag.location.x, width) }
+                if !leads(drag) {
+                    touch?(drag.location.x, width)
+                } else if let map {
+                    go(map.page(at: drag.location.x))
+                }
             }
     }
 
