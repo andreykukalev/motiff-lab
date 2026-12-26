@@ -165,7 +165,10 @@ struct PolkaPieceScreen: View {
                                  rename: { dialog = .conversation($0) })
             }
         }
-        .environment(\.polkaPanelBack, framePanel?.isTool == true ? PolkaAction(title: text["polkaPiece.tools"]) { panel = .tools } : nil)
+        .environment(\.polkaPanelBack, framePanel?.stepBack.map { step -> PolkaPanelBack in
+            let name = text[step.backTitle]
+            return PolkaPanelBack(title: name, spoken: text.format("polkaPiece.panelBack.spoken", name)) { panel = step }
+        })
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
@@ -210,9 +213,10 @@ struct PolkaPieceScreen: View {
                             .polkaAway(away)
                     }
                 }
-                // The takes' window left for the notes records on (E-polka-panel-8): that is seen, as with the panels away.
+                // A take goes on with its window left for the notes (E-polka-panel-8) or another tool open: that is seen, as with
+                // the panels away.
                 .overlay(alignment: .bottom) {
-                    if open.behind, open.kept == .takes, !away { PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm) }
+                    if open.shown != .takes, !away { PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm) }
                 }
                 // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
@@ -258,8 +262,7 @@ struct PolkaPieceScreen: View {
             if kept != .phrases { marked = nil }
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
-        // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
-        .onChange(of: open.kept == .takes) { _, open in if !open { session.tools.takes.leave() } }
+        .modifier(PolkaToolsGoOn(session: session, open: $open.shown, kept: open.kept, overPdf: materials.on == .pdf))
         // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }

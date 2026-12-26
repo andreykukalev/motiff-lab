@@ -311,8 +311,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `TempoReading.countedText`, «Темп пьесы: ♪ = 144 · в нотах ♩ = 72», and «Изменить»), `PolkaTempoDialog.swift` (the dialog with one number field, the docked keyboard on its digits when touched, for «Свой темп» in the meter's beat, its percent or the bound it passed beside it, `OwnTempo`, and for «Темп пьесы» in the note its own is written in, `TempoReading.printed`),
   `PolkaPieceBarFrame.swift` (the bars and their systems from the page's `frames`, for VoiceOver and the line at the
   cursor), `PolkaOpenPanel.swift` (`PolkaOpenPanel`: the panel `kept`, whether its window is `behind` the notes, the one `shown`,
-  the tool «Инструменты» brings back; `press` and `shows` for the shelf's buttons, `leave` for a window's way back, E-polka-panel-8, 22; which panels
-  are tools, `isTool`, and which are of the place, `isAboutPlace`).
+  the tool «Инструменты» brings back; `press` and `shows` for the shelf's buttons, `leave` for a window's way back, E-polka-panel-8, 22; `Panel.stepBack`,
+  where a tool's «‹» leads, and `isAboutPlace`, whether a panel is of the place), `PolkaToolsGoOn.swift` (what a tool does goes on in the
+  list and in another tool and ends as they are closed, E-polka-panel-24).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
   `ml-tools-takes`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome`, `ml-lead-bar-chip` (in the slot), `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,

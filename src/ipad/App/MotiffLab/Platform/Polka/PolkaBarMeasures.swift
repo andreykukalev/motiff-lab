@@ -13,6 +13,8 @@ enum PolkaBarMeasure {
     static let gripWidth: CGFloat = 44
     /// kit rules, «Окно над нотами» (IN-05) and «Панель окном во всю ширину» (IN-47): ручка 44×5
     static let gripHeight: CGFloat = 5
-    /// kit rules, «Верхняя строка» (26.12, IN-03): стрелка только со словом, «‹ Справка» 17/600
-    static let back: CGFloat = 17
+    /// kit rules, ««‹ Инструменты»» (26.12, B-03, IN-29): слово 16/600
+    static let back: CGFloat = 16
+    /// kit rules, ««‹ Инструменты»» (26.12, B-03, IN-29): отступ слева 10
+    static let backLead: CGFloat = 10
 }

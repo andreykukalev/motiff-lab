@@ -124,14 +124,15 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands: `side`, its width beside the notes (376,
   or 320 under `panelWideFrom`), nil where they would keep less than `PolkaSize.notesWidthMin` of the glass and it is a window
   (E-polka-panel-7). `EnvironmentValues.polkaPanelLeave`: takes a window away from what it covers, set by the frame, nil at
-  the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `EnvironmentValues.polkaPanelBack`: the way to the list
-  a panel was opened from, set by the notes' screen for every tool (`Panel.isTool`) and drawn as `PolkaPanelBackRow` (E-polka-panel-20). `PolkaPiecePanelHost`: the kit's panel with its
+  the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `EnvironmentValues.polkaPanelBack`: the way to the panel
+  this one was opened from, set by the notes' screen for every tool (`Panel.stepBack`) and drawn in the row of the place or a window's
+  bar (E-polka-panel-20). `PolkaPiecePanelHost`: the kit's panel with its
   header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPanelsMemory.swift`: how an open piece's panels were left (IN-02, E-polka-panel-21). `PolkaPanelsMemory`: one for a piece, put
   over its screen by the library's root (`PolkaRemembersPanels`), so the notes, the PDF and the recordings share it; `PolkaPanelLeft`, one panel's: its
-  scroll, what is opened out in it, what it showed last. A screen gives a panel its own by `polkaPanelLeft(_:at:)`, with the place if it is about one; `@PolkaLeftOpen("name")`
+  scroll, what is opened out in it, what it showed last. A screen gives a panel its own by `polkaPanelLeft(_:at:)`, with the place if it is about one (one seen stands as the place changes); `@PolkaLeftOpen("name")`
   is a panel's flag kept there, in place of a `@State`; `PolkaPanelScroll`, under the content in `PolkaPiecePanelHost`, keeps the scroll and brings it back.
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor

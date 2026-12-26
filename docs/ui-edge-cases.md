@@ -2152,10 +2152,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   button at the right · IN-03 · #1412 · the walk's `PolkaRecordingUITests`
 - `E-polka-panel-19` · The top bar narrower than 800 (a mini upright, half of the screen) · the books without the word, named
   for VoiceOver · kit, «Верхняя строка» · #1412 · the walk's `PolkaPanelWindowUITests`
-- `E-polka-panel-20` · From one tool to another · «‹ Инструменты» in a row under the header of every tool, one opened from another
-  too («Знаки», «Подсказка пальцев», «Ритм места»), leads to their list; no board draws it, and without it a tool would be the
-  last that opens, since «Инструменты» closes it and brings it back · IN-02, IN-03 · #1411 · `PolkaPanelLayoutTests`
-  (`testEveryToolLeadsBackToTheirList`), the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-20` · From one tool to another · «‹ Инструменты» in the row of the place under a tool's header, in a window in its
+  bar, leads to their list; from «Ритм места» «‹ Ритм», from «Знаки» and «Подсказка пальцев» «‹ Помощь в чтении», a step back. The
+  list and the metronome have none, so «Инструменты» does not open the metronome as the tool left: it would close the way to the
+  list. In a large text the place stands under the way back · B-03, B-45, IN-29, IN-47 · #1411 · `PolkaPanelLayoutTests`
+  (`testEveryToolLeadsAStepBack`), `PolkaNarrowRowsTests`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-21` · A panel closed, by whatever, and opened again while the piece is open · as it was left: as far scrolled, with
   what was opened out in it («Как подобрано», the list of the assistant's conversations), its question half written; what it holds
   coming later than the panel, it is brought back as that comes, unless the musician scrolls first, and as far as what it holds now
@@ -2165,6 +2166,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-22` · «Инструменты» with a tool open · it is lit and closes the tool, and pressed again brings the same one; over the
   piece's PDF, where a tool that only the notes show would take the PDF away, it opens their list, and at the notes the tool again · IN-02, PS-12 · #1411 ·
   `PolkaPanelLayoutTests`
+- `E-polka-panel-24` · To the list or another tool while a tool does something · it goes on: the suggested fingers and the sign framed
+  stay in the notes, a take is recorded on with its sign and «Стоп» over the notes' foot, and the tool opens again as it was. It ends
+  as the tools are closed or the PDF covers the notes; the fingers go with their place, too · behavior, «‹ Инструменты» («Переход
+  ничего не отменяет») · #1411 · `PolkaPanelLayoutTests.testWhatAToolDoesGoesOnInTheirList`, device check
 
 ## A piece's own lines, of 2.0 «Полка» (build 1.28)
 

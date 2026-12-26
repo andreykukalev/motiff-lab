@@ -59,29 +59,49 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
 
 /// The panel's row of the place: a swatch of the selected place (`band` between `edge` lines), the name, the bars, and
 /// the (i) of its footnote, whose words a touch shows under the row and VoiceOver reads with it. Its words grow as the
-/// header's do, and the row with them (E-shelf26-12).
+/// header's do, and the row with them (E-shelf26-12). The way `back` begins it and the place is at its end (kit rules,
+/// «‹ Инструменты»), under it in a large text, which leaves no room for both. A tool with no place has the way alone.
 struct PolkaPanelPlaceRow: View {
-    let place: PolkaPanelPlace
+    let place: PolkaPanelPlace?
+    var back: PolkaPanelBack?
     @State private var noteShown = false
+    @Environment(\.dynamicTypeSize) private var size
+
+    /// The way back and the place, one after another or, in a large text, one under another.
+    private var line: AnyLayout {
+        size.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0)) : AnyLayout(HStackLayout(spacing: PolkaSpace.sm))
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: PolkaSpace.sm) {
-                PolkaPanelPlaceWords(place: place)
-                Spacer(minLength: 0)
-                if let note = place.note { PolkaInfoButton(detail: note, shown: $noteShown) }
+            line {
+                if let back { PolkaPanelBackButton(back: back) }
+                if back != nil, !size.isAccessibilitySize { Spacer(minLength: 0) }
+                said
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .frame(minHeight: PolkaSize.panelContext)
+            .frame(maxWidth: .infinity, minHeight: PolkaSize.panelContext, alignment: .leading)
             // A low panel would otherwise take the row's height back from words higher than 44.
             .fixedSize(horizontal: false, vertical: true)
-            if noteShown, let note = place.note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.sm) }
+            if noteShown, let note = place?.note { PolkaInfoText(detail: note).padding(.bottom, PolkaSpace.sm) }
         }
-        .padding(.horizontal, PolkaSpace.lg)
+        .padding(.leading, back == nil ? PolkaSpace.lg : PolkaBarMeasure.backLead)
+        .padding(.trailing, PolkaSpace.lg)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(place.said)
+    }
+
+    /// The place and its (i), one element for VoiceOver.
+    @ViewBuilder private var said: some View {
+        if let place {
+            HStack(spacing: PolkaSpace.sm) {
+                PolkaPanelPlaceWords(place: place)
+                if back == nil { Spacer(minLength: 0) }
+                if let note = place.note { PolkaInfoButton(detail: note, shown: $noteShown) }
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(place.said)
+        }
     }
 }
 

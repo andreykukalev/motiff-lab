@@ -57,7 +57,7 @@ final class ScoreFingering {
         Task { await sendNow() }
     }
 
-    /// «Убрать», the panel closed, or a view where it no longer belongs: the suggested digits go.
+    /// «Убрать», the tools closed, or a view where it no longer belongs: the suggested digits go.
     func close() {
         _ = model.close()
         Task { await sendNow() }

@@ -68,7 +68,7 @@ final class ScoreReading {
         Task { await score?.scorePage.send(.signFrame, ["kind": sign?.kind as Any? ?? NSNull(), "tick": tick as Any? ?? NSNull()]) }
     }
 
-    /// The signs' panel closed: no sign stays framed.
+    /// The tools closed: no sign stays framed.
     func closeSigns() {
         model.forgetSigns()
         Task { await score?.scorePage.send(.signFrame, [String: Any]()) }
