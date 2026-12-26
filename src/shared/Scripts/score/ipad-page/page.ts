@@ -35,6 +35,7 @@ import { excerptPicture } from "./page-pictures.js";
 import { wholePicture } from "./page-whole-piece.js";
 import { listenTurning, pageView, turn } from "./page-turning.js";
 import { listenMoving } from "./page-motion.js";
+import { listenLateClicks, touched } from "./page-touch.js";
 import { concert } from "./page-concert.js";
 import { guitar } from "./page-guitar.js";
 import { fingering } from "./page-fingering.js";
@@ -48,6 +49,7 @@ import { trace } from "./page-trace.js";
 // The page's own listeners first, then the layers', each pointer's press reaching them in this order.
 listenPalm();
 listenPointerKind();
+listenLateClicks();
 listenMarkPress();
 listenScroll();
 installSelection();
@@ -73,5 +75,5 @@ function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Give
     };
 }
 
-window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture, strokeShown } satisfies PageCommands;
+window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture, strokeShown, touched } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

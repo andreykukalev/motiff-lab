@@ -34,7 +34,7 @@ import {
 } from "../selection/selection-places.js";
 import { type RectSystem, rectPassage } from "../selection/selection-rect.js";
 import { tapSlop } from "./short-press.js";
-import { PlaceTouches } from "./selection-place-touches.js";
+import { type PlacePress, PlaceTouches } from "./selection-place-touches.js";
 import { clearOverlays, drawEdges, drawOverlays } from "./selection-place-draw.js";
 import { type PressHost, pressedPlace, ringAt } from "./selection-place-press.js";
 
@@ -158,9 +158,9 @@ export class PlaceLayer {
 
     /**
      * A press another layer took and let go where it was taken (the black playhead's line, a strip a fingertip wide, v1.11
-     * E-shelf-5): this layer's tap at its point, as if the press had come here; its click is swallowed as a tap's is.
+     * E-shelf-5), or that slipped (page-touch.ts): this layer's tap at its point, as if the press had come here; its click is swallowed as a tap's is.
      */
-    tapped(event: PointerEvent): void {
+    tapped(event: PlacePress): void {
         this.onDown(event);
         this.onUp(event);
     }
@@ -210,7 +210,7 @@ export class PlaceLayer {
         return beats !== null ? keyLines(beats, geometry.bars) : barlines(geometry.bars);
     }
 
-    private readonly onDown = (event: PointerEvent): void => {
+    private readonly onDown = (event: PlacePress): void => {
         // A click that comes after this press is this press's own, never the last gesture's.
         this.swallowNextClick = false;
         if (this.drag !== null && staleGesture(this.drag, event)) {
@@ -359,7 +359,7 @@ export class PlaceLayer {
         }
     };
 
-    private readonly onUp = (event: PointerEvent): void => {
+    private readonly onUp = (event: PlacePress): void => {
         const drag = this.drag;
         if (drag === null || event.pointerId !== drag.pointerId) {
             return;

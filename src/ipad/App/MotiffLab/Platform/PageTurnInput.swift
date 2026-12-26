@@ -115,6 +115,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     var restored: () -> Void = {}
     /// The finger, a wheel or a trackpad begins to scroll the pages.
     var scrolled: () -> Void = {}
+    /// The finger on the pages now has turned them already.
+    private var swept = false
 
     /// Over `view`: the two fingers' double tap; with `swipes`, the swipes.
     func attach(to view: UIView, swipes: Bool) {
@@ -143,7 +145,15 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
+        swept = true
         turned(recognizer.direction == .left ? 1 : -1)
+    }
+
+    /// The pages flicked at a finger's `speed` (SheetTouch): a flick turns from any distance (kit rules, «Зоны касания и
+    /// жесты»), a shorter one than UIKit's swipe too.
+    func flicked(_ speed: CGVector) {
+        guard !swept, abs(speed.dx) > abs(speed.dy), swipes() else { return }
+        turned(speed.dx < 0 ? 1 : -1)
     }
 
     @objc func panned(_ pan: UIPanGestureRecognizer) {
@@ -156,7 +166,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
 
     /// A swipe takes no touch the view refuses (`refuses`).
     func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
-        gestureRecognizer === restore || !refuses(touch.location(in: gestureRecognizer.view))
+        swept = false
+        return gestureRecognizer === restore || !refuses(touch.location(in: gestureRecognizer.view))
     }
 
     func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {

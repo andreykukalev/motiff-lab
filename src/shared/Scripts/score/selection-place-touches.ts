@@ -10,6 +10,9 @@
 
 import { tapSlop } from "./short-press.js";
 
+/** What the layer reads of a press as it comes down and lifts. */
+export type PlacePress = Pick<PointerEvent, "pointerId" | "pointerType" | "isPrimary" | "button" | "clientX" | "clientY" | "timeStamp" | "target">;
+
 /** What the touches ask of the layer. */
 export interface TouchHost {
     /** Whether the rule takes the presses now. */

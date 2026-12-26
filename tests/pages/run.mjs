@@ -4,7 +4,7 @@
 // would give them) and with the pointer events the replayer makes, as the WKWebView replay presses
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
-// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs), looks that the phrases'
+// Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
 // words keep off the endings' figures (endings.mjs) and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
 // round-chords.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
 // are to be seen (shown-places.mjs) that the musician's strokes are (ink.mjs) and that the picture of the whole piece has the pages' lines
@@ -29,6 +29,7 @@ import { roundChordFaults } from "./round-chords.mjs";
 import { shownPlaceFaults } from "./shown-places.mjs";
 import { paperFaults } from "./paper.mjs";
 import { cutFaults } from "./cut-line.mjs";
+import { slippedTouchFaults } from "./slipped-touch.mjs";
 import { wholePieceFaults } from "./whole-piece.mjs";
 
 const repo = fileURLToPath(new URL("../../", import.meta.url));
@@ -192,6 +193,7 @@ try {
     const opened = (page) => open(page, base, { page: "score" });
     const looks = [
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
+        { says: "a finger that slipped or was held touches the notes and the paper all the same (E-touch-1) · slipped-touch.mjs", faults: slippedTouchFaults },
         { says: "the line worked on keeps its height, or the first system stays the first, as a panel beside the notes comes and goes (#1351, E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "the bar the view began at stays at its top on other lines (E-lines-15) · new-lines.mjs", faults: newLineFaults },
         { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },

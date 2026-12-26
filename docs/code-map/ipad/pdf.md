@@ -25,7 +25,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   pages were `moved` (#1352).
 - `PdfPrintedLines.swift` (which bars each printed line has, from music-core's `paper`) and `PdfStaves.swift` (where the lines lie on
   a page, read from its picture; `PdfPictures.lines`). Tests: `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`.
-- `PdfPaper.swift` (PS-14, PS-15; no touch goes deeper than the scroll view, `BarPdfView.hitTest`, and PDFKit's own holds are off, `takeHoldsOff`, E-pdf-53): `PdfPaper`, a short touch of one finger, never the stylus, that moved less than `drag-start`; `BarPdfView`'s
+- `PdfPaper.swift` (PS-14, PS-15; no touch goes deeper than the scroll view, `BarPdfView.hitTest`, and PDFKit's own holds are off, `takeHoldsOff`, E-pdf-53): the pages as paper; the touch itself is `BarPdfView.paper`, a `Platform/SheetTouch`. `BarPdfView`'s
   `divide` (`PdfDivider`: the hair line between two pages, on the white that joins them) and `takeLinksOff` (E-pdf-9).
 - `PdfViewSettings.swift` (PD-06): `PdfViewSettings`, how every PDF shows on this iPad, apart from the notes' choices, and
   its owner `PdfViewModel`. `PdfAheadView.swift` (PD-11): the next page's top, the dashed line and the parts' names.
@@ -34,7 +34,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
 - `PdfAhead.swift` (v1.7 e-5): `PdfAhead`, the half page ahead's rules and where the ink of a page lies.
   `PdfHalves.swift`: `PdfHalves`, the next pages' tops made ready off the main thread while a page is at rest, and
   `BarPdfView`'s part that shows one.
-- `PdfPair.swift`: `PdfPair`, the two pages one takes the place of beside a panel (`beside`), and whether a page was turned by hand.
+- `PdfPair.swift`: `PdfPair`, the two pages one takes the place of beside a panel (`beside`), and whether a page was turned by hand (`cameBack` where the finger only touched).
 - `PdfWhites.swift` (PD-13): `PdfWhites`, the white sides of the pages and how much larger a page shows without them beside a
   panel; `PdfPictures.whites` reads them once upright (`PolkaPdfSheet`), `BarPdfView.fitted` uses them, and
   `holdMiddle` keeps such a page in the middle.

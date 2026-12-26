@@ -62,22 +62,13 @@ final class PdfPaperTests: XCTestCase {
         withExtendedLifetime(window) {}
     }
 
-    /// A short touch of a page is the paper's; a swipe, however quick, and a hold are not.
-    func testOnlyAShortTouchThatStayedInItsPlaceIsThePapers() {
-        let start = CGPoint(x: 400, y: 300)
-        XCTAssertTrue(PdfPaper.isTouch(from: start, to: CGPoint(x: 409, y: 300), seconds: 0.1))
-        XCTAssertFalse(PdfPaper.isTouch(from: start, to: CGPoint(x: 390, y: 300), seconds: 0.1), "moved ten points")
-        XCTAssertFalse(PdfPaper.isTouch(from: start, to: CGPoint(x: 360, y: 300), seconds: 0.05), "a quick swipe")
-        XCTAssertFalse(PdfPaper.isTouch(from: start, to: start, seconds: PdfPaper.hold), "held")
-    }
-
     /// Escape brings the panels back as a touch does, and is the pages' key only while they are away.
     func testEscapeIsThePagesOnlyWhileThePanelsAreAway() throws {
         let view = try pages(2, .page, landscape: false)
         let escapes = { (view.keyCommands ?? []).filter { $0.input == UIKeyCommand.inputEscape } }
         XCTAssertTrue(escapes().isEmpty)
         var touches = 0
-        view.paper.touched = { touches += 1 }
+        view.paper.touched = { _ in touches += 1 }
         view.leaves = true
         let command = try XCTUnwrap(escapes().first)
         _ = view.perform(try XCTUnwrap(command.action), with: command)

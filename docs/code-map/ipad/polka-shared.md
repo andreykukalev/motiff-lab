@@ -48,7 +48,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'
   screen named in `onTop`, closes before any panel goes, BP-01); `PolkaPanelsReader`, which draws a screen by it without telling its session;
-  `PolkaCleanPaper`, the paper where a panel was (a `PdfPaper` hears it, so the stylus does not touch it); `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
+  `PolkaCleanPaper`, the paper where a panel was (a `SheetTouch` hears it, so the stylus does not touch it); `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
   leaves only the count. Test: `PolkaPanelsAwayTests`.
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),

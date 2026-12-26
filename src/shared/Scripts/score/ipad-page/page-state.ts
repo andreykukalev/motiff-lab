@@ -59,8 +59,14 @@ export function byKit(pointerType: string): boolean {
     return tapRules(pointerType)?.select === "touch";
 }
 
+/** From the document's pixels to the window's. */
+export function windowShift(): PagePoint {
+    const view = document.body.getBoundingClientRect();
+    return { x: view.left - document.body.scrollLeft, y: view.top - document.body.scrollTop };
+}
+
 /** A pointer's place in the document's pixels, as the geometry places the bars. */
 export function documentPoint(event: MouseEvent): PagePoint {
-    const view = document.body.getBoundingClientRect();
-    return { x: event.clientX - view.left + document.body.scrollLeft, y: event.clientY - view.top + document.body.scrollTop };
+    const by = windowShift();
+    return { x: event.clientX - by.x, y: event.clientY - by.y };
 }
