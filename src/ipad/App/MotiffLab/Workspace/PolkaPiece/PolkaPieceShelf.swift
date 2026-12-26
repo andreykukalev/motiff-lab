@@ -76,7 +76,7 @@ struct PolkaPieceShelf: View {
         } edge: {
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: rhythm.lanesOpen) {
                 pages?.openNotes() // They are of the notes, which come back for them.
-                session.pressFalling()
+                pressFalling()
             }
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
@@ -125,6 +125,18 @@ struct PolkaPieceShelf: View {
                 close() // E-speed-5: no popover under the dialog
                 askTempo(.piece)
             }
+        }
+    }
+
+    /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place the strip says what
+    /// to choose first, as «Повтор» does.
+    private func pressFalling() {
+        if rhythm.lanesOpen {
+            rhythm.leave()
+        } else if selection.selection == nil {
+            session.offers.noPlace.ask()
+        } else {
+            rhythm.enterLanes(.keyboard)
         }
     }
 

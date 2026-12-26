@@ -105,7 +105,7 @@ final class PolkaShelfLayoutTests: XCTestCase {
     /// Issue #1413: what a view has not leaves its place empty, so the shelf of a PDF alone has the places of the notes', but upright, where
     /// it is one row (PS-16), and in a third of the screen, where its second row is the metronome, its tempo and «Инструменты» (PD-10).
     func testAPdfAloneHasThePlacesOfTheNotes() {
-        for width in [1_376, 1_194, 1_180, 744, 590] as [CGFloat] { XCTAssertEqual(plan(width, alone: true), plan(width), "\(width)") }
+        for width in [1_376, 1_194, 1_180, 590] as [CGFloat] { XCTAssertEqual(plan(width, alone: true), plan(width), "\(width)") }
 
         let upright = plan(834, alone: true)
         XCTAssertEqual(upright.size.height, PolkaSize.shelf, "PS-16")
@@ -113,6 +113,12 @@ final class PolkaShelfLayoutTests: XCTestCase {
         XCTAssertLessThan(upright[.speed].maxX, upright[.middle].minX)
         stands(upright, .edge, 724, 776, "PS-16")
         XCTAssertEqual(upright[.edge].midX, plan(834)[.edge].midX, "«Инструменты» where the notes have them")
+
+        for width in [820, 768, 744] as [CGFloat] {
+            let plan = plan(width, alone: true)
+            XCTAssertEqual(rows(plan), 1, "\(width), one row on every iPad upright")
+            XCTAssertEqual(plan[.edge].midX, self.plan(width)[.edge].midX, "\(width)")
+        }
 
         let third = plan(375, alone: true)
         XCTAssertEqual(third.size.height, PolkaSize.shelfPortrait, "PD-10")

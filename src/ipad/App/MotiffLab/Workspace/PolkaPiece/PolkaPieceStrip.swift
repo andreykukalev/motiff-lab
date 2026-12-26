@@ -83,7 +83,7 @@ struct PolkaPieceStrip: View {
                    step: { later in session.turn(later ? 1 : -1) }, covers: covers,
                    inset: leafing.choosable ? PolkaPieceLeafToggle.room : PolkaSpace.xxl) { open in
             let track = drawing
-            if !open, leafing.by == .pages {
+            if !open, leafing.by == .pages, !leafing.starts.isEmpty, score.pages.count == leafing.starts.count {
                 pagesLine(track)
             } else {
                 GeometryReader { proxy in
@@ -245,11 +245,10 @@ struct PolkaPieceStrip: View {
                         inView: session.inView, cursor: player.tick, doubts: PolkaStripDoubts(bars: doubts.bars, unread: doubts.unread), touched: touched)
     }
 
-    /// The thin line by the pages (canvas IN-20): a touch opens it as ever, a finger led along it turns the pages.
+    /// The thin line by the pages, once they have told where they start (canvas IN-20): a touch opens it as ever, a finger led along it turns the pages.
     private func pagesLine(_ track: PolkaPieceTrack) -> some View {
         PolkaPagesLine(map: { width in
-            guard !leafing.starts.isEmpty, score.pages.count == leafing.starts.count else { return nil }
-            return PolkaPagesLineMap(starts: (leafing.starts + [end]).map { track.x($0, width) }, shown: score.pages.first...score.pages.last)
+            PolkaPagesLineMap(starts: (leafing.starts + [end]).map { track.x($0, width) }, shown: score.pages.first...score.pages.last)
         }, foot: PolkaPieceTrack.foot, least: PolkaBehavior.touchSlop, landing: { leafing.landing(on: $0) }, go: { page in
             if !(score.pages.first...score.pages.last).contains(page) { session.turn(toPage: page) }
         }, over: track.over)

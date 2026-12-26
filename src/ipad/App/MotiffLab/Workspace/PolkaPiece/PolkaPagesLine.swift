@@ -81,7 +81,7 @@ struct PolkaPagesLine: View {
     /// The line with a tick where each page starts, the round pages' longer, and the pages in view over it.
     private static func rule(_ map: PolkaPagesLineMap, y: CGFloat, _ rest: Color, in context: inout GraphicsContext) {
         var path = Path()
-        path.move(to: CGPoint(x: map.start, y: y))
+        path.move(to: CGPoint(x: map.line(1).lowerBound, y: y))
         path.addLine(to: CGPoint(x: map.line(map.count).upperBound, y: y))
         func tick(_ page: Int, _ high: CGFloat) {
             let x = map.line(page).lowerBound

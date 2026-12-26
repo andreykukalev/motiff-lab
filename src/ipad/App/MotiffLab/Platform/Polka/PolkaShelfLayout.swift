@@ -160,15 +160,18 @@ struct PolkaShelfLayout: Layout {
     }
 
     /// One row of a PDF alone upright (PS-16): the metronome and its tempo at the left, the pages as near the screen's middle as these
-    /// leave them, and «Инструменты», in the middle of the edge, where two rows have it; nil where they do not fit.
+    /// leave them, and «Инструменты», in the middle of the edge, where two rows have it; the metronome narrow and at the least margin
+    /// where it does not fit otherwise (a mini upright); nil where that does not either.
     private static func inOneRowAlone(width: CGFloat, middle: CGSize, speed: CGSize) -> Plan? {
-        let click = target(PolkaShelfMeasure.metronome)
-        let tempo = PolkaSpace.md + click.width + gap
-        let place = max((width - middle.width) / 2, tempo + speed.width + gap)
         let tools = width - gap - (edge.width + PolkaShelfMeasure.edgeWidth) / 2
-        guard place + middle.width + gap <= tools else { return nil }
-        return Plan(rows: [Row(sizes: [(.metronome, PolkaSpace.md, click), (.speed, tempo, speed), (.middle, place, middle),
-                                       (.edge, tools, target(PolkaShelfMeasure.edgeWidth))])], width: width, least: PolkaSize.shelf)
+        for (margin, click) in [(PolkaSpace.md, target(PolkaShelfMeasure.metronome)), (gap, narrow.metronome)] {
+            let tempo = margin + click.width + gap
+            let place = max((width - middle.width) / 2, tempo + speed.width + gap)
+            guard place + middle.width + gap <= tools else { continue }
+            return Plan(rows: [Row(sizes: [(.metronome, margin, click), (.speed, tempo, speed), (.middle, place, middle),
+                                           (.edge, tools, target(PolkaShelfMeasure.edgeWidth))])], width: width, least: PolkaSize.shelf)
+        }
+        return nil
     }
 
     // MARK: - More rows
