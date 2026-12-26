@@ -39,7 +39,9 @@ internal static class TupletBeats
             long origin = bar.Origin;
             for (long start = origin; start + beat <= bar.Span.End.Value; start += beat)
             {
-                if (Candidate(onsets, start, beat) is { } candidate)
+                // A pickup may begin inside a beat: only on a step of its triplet can its first note stand on it.
+                if (Candidate(onsets, start, beat) is { } candidate
+                    && (start >= bar.Span.Onset.Value || (bar.Span.Onset.Value - start) % candidate.Span.Step == 0))
                 {
                     candidates.Add(candidate);
                 }
@@ -73,9 +75,11 @@ internal static class TupletBeats
     /// A tick on its triplet beat's grid, or on <paramref name="grid"/> outside triplets; a tick just before a
     /// triplet beat's end that <paramref name="grid"/> would put inside it goes on the triplets' grid too.
     /// </summary>
-    public static long SnapIn(long tick, TupletSpan[] tuplets, long grid)
+    public static long SnapIn(long tick, TupletSpan[] tuplets, long grid) => InTuplet(tick, tuplets, NotationGenerator.SnapTo(tick, grid));
+
+    /// <summary>A tick on its triplet beat's grid, or where it stands <paramref name="snapped"/> outside triplets (<see cref="SnapIn"/>).</summary>
+    private static long InTuplet(long tick, TupletSpan[] tuplets, long snapped)
     {
-        long snapped = NotationGenerator.SnapTo(tick, grid);
         TupletSpan? around = TupletAround(tick, tuplets) ?? (tuplets.FirstOrDefault(span => span.Start < snapped && snapped < span.End) is { Length: > 0 } inside ? inside : null);
         return around is { } span ? span.Start + NotationGenerator.SnapTo(tick - span.Start + span.Length, span.Step) - span.Length : snapped;
     }
@@ -94,9 +98,10 @@ internal static class TupletBeats
 
         return [.. notes.Select(note =>
         {
-            long onset = SnapIn(note.Note.Span.Onset.Value, tuplets, Grid);
-            long end = Math.Max(SnapIn(note.Note.Span.End.Value, tuplets, Grid), onset + StepAt(onset, tuplets));
-            return note with { Onset = onset, RawEnd = end };
+            long onset = InTuplet(note.Note.Span.Onset.Value, tuplets, note.Onset);
+            // Outside a triplet the least length is the note's own (ShownNote.End).
+            long least = StepAt(onset, tuplets) is > Grid and var step ? onset + step : onset;
+            return note with { Onset = onset, RawEnd = Math.Max(InTuplet(note.Note.Span.End.Value, tuplets, note.RawEnd), least) };
         })];
     }
 
