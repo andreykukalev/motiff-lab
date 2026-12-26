@@ -31,6 +31,7 @@ struct PolkaFingersRow: View {
                     HStack(spacing: PolkaSpace.md) { rest }
                 }
             }
+            .background(alignment: .topLeading) { PolkaFingerNote(score: score, text: text) }
             if hintShown { PolkaInfoText(detail: text["polkaPiece.fingers.row.hint"]) }
         }
         .padding(.horizontal, PolkaSpace.lg)
@@ -58,8 +59,8 @@ struct PolkaFingersRow: View {
     }
 }
 
-/// 1 to 5 and «Убрать цифру» for the note picked (B-93), in the fingers' row and under «Закрепить свой палец» of a
-/// suggestion (PolkaFingeringPanel): the finger the note has now is the chosen one; until a note is picked, and where
+/// 1 to 5 and «Убрать цифру» for the note picked (B-93), in the fingers' row and, once a digit in the
+/// notes is touched, in «Пальцы» of «Помощь в чтении» (PolkaReadingFingers): the finger the note has now is the chosen one; until a note is picked, and where
 /// the musician's fingers cannot be set, they cannot act and say why. On two lines where one is too narrow.
 struct PolkaFingerDigits: View {
     @ObservedObject var fingering: FingeringModel
@@ -74,7 +75,7 @@ struct PolkaFingerDigits: View {
 
     /// Why a digit cannot be chosen: here the musician's fingers cannot be set, or no note is picked.
     private var waits: String? {
-        if fingering.taking == .tool, let why = score.fingering.keeping.why { return text[why] }
+        if let why = score.fingering.keeping.why { return text[why] }
         return fingering.picked == nil ? text["polkaPiece.fingers.row.pickFirst"] : nil
     }
 
@@ -89,25 +90,6 @@ struct PolkaFingerDigits: View {
                 remove
             }
         }
-        .background(alignment: .topLeading) { noteElement }
-    }
-
-    /// VoiceOver's one element for choosing the note without a touch of the sheet (kit: no action is a gesture alone;
-    /// review of #1081): «Нота», a swipe up or down goes to the next or the previous note, from the chosen place's
-    /// start; its value is the note picked, where it stands and its finger. The digit is then one of the buttons
-    /// after it. Nothing of it is seen, and it takes no touch.
-    private var noteElement: some View {
-        Color.clear
-            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            .allowsHitTesting(false)
-            .accessibilityElement()
-            .accessibilityLabel(text["polkaPiece.fingers.note"])
-            .accessibilityValue(PolkaFingerNoteWords.value(score.fingering.notes.note(fingering.picked?.noteId), finger: fingering.picked?.finger,
-                                                           beats: score.phraseSigns.barBeats, text: text))
-            .accessibilityHint(text["polkaPiece.fingers.note.hint"])
-            .accessibilityAdjustableAction { direction in score.fingering.stepNote(forward: direction == .increment) }
-            .accessibilitySortPriority(1)
-            .accessibilityIdentifier("ml-finger-note")
     }
 
     private var digits: some View {
@@ -135,6 +117,36 @@ struct PolkaFingerDigits: View {
         .buttonStyle(.polka(.normal, place: .panel))
         .polkaUnavailable(fingering.picked?.removable == true ? nil : text["polkaPiece.fingers.row.nothingToRemove"])
         .accessibilityIdentifier("ml-finger-remove")
+    }
+}
+
+/// VoiceOver's one element for choosing the note without a touch of the sheet (kit: no action is a gesture alone;
+/// review of #1081): «Нота», a swipe up or down goes to the next or the previous note that takes a digit, from the chosen
+/// place's start; its value is the note picked, where it stands and its finger. The digit is then one of the buttons
+/// after it (PolkaFingerDigits). Nothing of it is seen, and it takes no touch.
+struct PolkaFingerNote: View {
+    @ObservedObject var fingering: FingeringModel
+    let score: ScoreController
+    let text: UIText
+
+    init(score: ScoreController, text: UIText) {
+        fingering = score.fingering.model
+        self.score = score
+        self.text = text
+    }
+
+    var body: some View {
+        Color.clear
+            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            .allowsHitTesting(false)
+            .accessibilityElement()
+            .accessibilityLabel(text["polkaPiece.fingers.note"])
+            .accessibilityValue(PolkaFingerNoteWords.value(score.fingering.notes.note(fingering.picked?.noteId), finger: fingering.picked?.finger,
+                                                           beats: score.phraseSigns.barBeats, text: text))
+            .accessibilityHint(text["polkaPiece.fingers.note.hint"])
+            .accessibilityAdjustableAction { direction in score.fingering.stepNote(forward: direction == .increment) }
+            .accessibilitySortPriority(1)
+            .accessibilityIdentifier("ml-finger-note")
     }
 }
 

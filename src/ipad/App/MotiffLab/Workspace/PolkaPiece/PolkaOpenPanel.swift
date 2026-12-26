@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The notes' screen's open panel, one at a time, and whether the musician went back from its window to the notes
 /// (kit rules, «Боковая панель и страница», 25.12; canvas NE-24): then it is kept behind them as it was, unseen, and what
-/// opened it brings it back at the same place, the conversation or a finger being pinned with it.
+/// opened it brings it back at the same place, the conversation or the section of «Помощь в чтении» with it.
 struct PolkaOpenPanel: Equatable {
     /// The panel open, seen or behind the notes.
     private(set) var kept: PolkaPieceScreen.Panel?
@@ -37,7 +37,7 @@ private extension PolkaPieceScreen.Panel {
     /// Whether «Инструменты» opens it, by itself or by another of them.
     var isOfTools: Bool {
         switch self {
-        case .metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading, .signs, .fingering: true
+        case .metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading: true
         case .place, .phrases, .tools, .assistant, .sample: false
         }
     }

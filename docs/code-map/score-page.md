@@ -161,8 +161,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   by `../head-marks.ts` and `../head-mark-room.ts`, engraving nothing: `placeOwnDigits` before the phrases' signs, which
   keep clear of them (`printedOn`), `placeMarks` the app's after them and the labels, all run by `placePhrases` in
   `page-phrases.ts`; `headMarkBoxes`, a system's marks, for `lineBox`. Tests: `head-marks`, `head-mark-room`, `page-fingering`.
-- `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, `differ`, whether a
-  notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
+- `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, whether a
+  notehead's tap names its note, the notes whose `digits` do, the note `picked`); `fingerNoteAt` (the notehead, or the digit
+  with no notehead nearer, within half a touch target), which
   `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
   `page-fingering`.
 - `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and

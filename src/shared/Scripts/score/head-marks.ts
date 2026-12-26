@@ -15,8 +15,6 @@ export interface HeadMark {
     id: string;
     text: string;
     kind: HeadMarkKind;
-    /** A suggested finger where the suggestion's ways give different ones: drawn with a broken frame. */
-    differ?: boolean;
 }
 
 /**

@@ -110,18 +110,16 @@ final class PolkaToolsUITests: XCTestCase {
             try piece.tool("Помощь в чтении")
             try piece.turn("Подписи опорных нот", on: true)
             walk.shot("reading-1-anchors", settle: 2)
-            try piece.pressInPanel("Объяснить знаки в этих тактах")
+            try piece.pressInPanel("Знаки")
             let signs = walk.element(id: "ml-panel").buttons.matching(NSPredicate(format: "label CONTAINS %@", "такт"))
             try walk.need(signs.firstMatch, "the signs of the place", timeout: 10)
             walk.shot("reading-2-signs")
-            try piece.closePanel()
 
-            try piece.tool("Помощь в чтении")
-            try piece.pressInPanel("Подсказка пальцев")
+            try piece.pressInPanel("Пальцы")
             try walk.need(walk.said("Меньше перемещений"), "the ways to finger the place", timeout: 15)
             walk.shot("reading-3-fingers", settle: 2)
-            try walk.press(walk.button("Оставить как свои"), "«Оставить как свои»")
-            try walk.need(walk.said("Цифры теперь ваши"), "the digits kept as the musician's")
+            try walk.press(walk.element(id: "ml-fingers-make"), "«Сделать моими»")
+            try walk.need(walk.element(id: "ml-fingers-back"), "the digits made the musician's, with the way back, the panel where it was")
             walk.shot("reading-4-own-digits", settle: 0)
         }
     }

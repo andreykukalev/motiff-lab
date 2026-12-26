@@ -1,48 +1,65 @@
 import SwiftUI
 
-/// «Помощь в чтении» (canvas B-22; brief 4.5.7 to 4.5.9), opened from «Инструменты» for the chosen place, the content
-/// of its panel (the screen's PolkaPiecePanels gives it the panel's frame): «Подписи
-/// опорных нот», a switch that writes the names of the few reference notes music-core picks (the first in each hand,
-/// the one after a leap, those on ledger lines) at them in the notes; «Объяснить знаки в этих тактах» and «Подсказка
-/// пальцев», each opening its panel in this one's place; «Свои цифры пальцев», which takes the pencil with its fingers' tool
-/// (PolkaPencil; the row of digits is PolkaFingersRow); and «Как отличить»: what the app writes is printed, in its
-/// colour and frame, and the musician's marks stay their hand. Every row needs a place: with none they cannot act, and
-/// the panel's first line says so with the way to choose one (PolkaNoPlaceLine). No row says how the musician reads
-/// (brief 7.1 rule 19).
+/// «Помощь в чтении» (canvas IN-29; brief 4.5.7 to 4.5.9), opened from «Инструменты» for the chosen place: its three
+/// sections, «Названия» (PolkaReadingNames), «Пальцы» (PolkaReadingFingers) and «Знаки» (PolkaReadingSigns), one shown at a time,
+/// chosen in the row under the panel's header (PolkaReadingTabs). The screen's PolkaPiecePanels gives it the panel's frame. No
+/// section says how the musician reads (brief 7.1 rule 19).
 struct PolkaReadingPanel: View {
+    let session: PolkaPieceSession
+    @ObservedObject var reading: ReadingHelpModel
+    /// Opens the pencil with its boundary tool.
+    let markPhrase: () -> Void
+    /// Brings this panel back over the notes from behind them.
+    let show: () -> Void
+
+    var body: some View {
+        Group {
+            switch reading.section {
+            case .names: PolkaReadingNames(session: session, selection: session.score.selectionModel, reading: reading)
+            case .fingers: PolkaReadingFingers(session: session, markPhrase: markPhrase, show: show)
+            case .signs: PolkaReadingSigns(session: session, selection: session.score.selectionModel, reading: reading)
+            }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ml-reading-panel")
+    }
+}
+
+/// «Названия | Пальцы | Знаки», the row under the header of «Помощь в чтении».
+struct PolkaReadingTabs: View {
+    @ObservedObject var reading: ReadingHelpModel
+    let text: UIText
+
+    var body: some View {
+        PolkaSegments(name: text["polkaPiece.reading"],
+                      options: ReadingHelpModel.Section.allCases.map { PolkaOption(value: $0, title: text["polkaPiece.reading.section.\($0.rawValue)"]) },
+                      selection: $reading.section)
+            .padding(.horizontal, PolkaSpace.md)
+            .padding(.vertical, PolkaSpace.sm)
+            .background(PolkaColor.paper)
+            .overlay(alignment: .bottom) { PolkaRule() }
+    }
+}
+
+/// «Названия» of «Помощь в чтении» (canvas B-22): «Подписи опорных нот», a switch that writes the names of the few reference
+/// notes music-core picks (the first in each hand, the one after a leap, those on ledger lines) at them in the notes; and «Как
+/// отличить»: what the app writes is printed, in its colour and frame, and the musician's marks stay their hand. The switch
+/// needs a place: with none it cannot act, and the first line says so with the way to choose one (PolkaNoPlaceLine).
+struct PolkaReadingNames: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var reading: ReadingHelpModel
-    let close: () -> Void
-    /// Opens another panel in this one's place.
-    let open: (PolkaPieceScreen.Panel) -> Void
 
     private var text: UIText { session.text }
-
-    /// Why a row cannot act: there is no place.
-    private var waits: String? { PolkaNoPlaceLine.waits(selection.selection, text) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             if selection.selection == nil { PolkaNoPlaceLine(session: session) }
-            PolkaMoreHeading(words: text["polkaPiece.reading.show"])
-            PolkaCard {
-                VStack(alignment: .leading, spacing: 0) {
-                    PolkaToggle(title: text["polkaPiece.reading.anchors"], detail: text["polkaPiece.reading.anchors.detail"],
-                                isOn: Binding(get: { reading.anchorsOn }, set: { session.score.reading.showAnchors($0) }),
-                                unavailable: waits)
-                        .accessibilityIdentifier("ml-reading-anchors")
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaReadingRow(title: text["polkaPiece.reading.signs"], detail: text["polkaPiece.reading.signs.detail"], waits: waits) {
-                        open(.signs)
-                    }
-                    .accessibilityIdentifier("ml-reading-signs")
-                    PolkaRule(colour: PolkaColor.hair)
-                    PolkaReadingRow(title: text["polkaPiece.fingers"], detail: text["polkaPiece.fingers.detail"], waits: waits) {
-                        open(.fingering)
-                    }
-                    .accessibilityIdentifier("ml-reading-fingers")
-                }
+            PolkaCard(row: true) {
+                PolkaToggle(title: text["polkaPiece.reading.anchors"], detail: text["polkaPiece.reading.anchors.detail"],
+                            isOn: Binding(get: { reading.anchorsOn }, set: { session.score.reading.showAnchors($0) }),
+                            unavailable: PolkaNoPlaceLine.waits(selection.selection, text), framed: true)
+                    .accessibilityIdentifier("ml-reading-anchors")
             }
             PolkaMoreHeading(words: text["polkaPiece.reading.tell"])
             PolkaCard {
@@ -53,7 +70,6 @@ struct PolkaReadingPanel: View {
                 }
             }
         }
-        .accessibilityIdentifier("ml-reading-panel")
     }
 
     /// A line of «Как отличить»: the mark as it looks in the notes and what it is; the mark is a picture, the words say it.
@@ -67,7 +83,7 @@ struct PolkaReadingPanel: View {
 }
 
 /// What the app writes in the notes, as it looks there (kit rules, «Отметки в нотах»): printed in `app-label`, in the
-/// `app` colour and frame; score.css `.head-mark.suggested` is the same look on the page.
+/// `app` colour and frame; score.css `.head-mark.anchor` is the same look on the page.
 struct PolkaAppMark: View {
     let words: String
 
@@ -81,74 +97,39 @@ struct PolkaAppMark: View {
     }
 }
 
-/// A row of a tool's panel that opens what it names: its name with a caption under it and an arrow at its end (B-22);
-/// while it cannot act (`waits`) it is `nodata` and says why.
-struct PolkaReadingRow: View {
-    let title: String
-    let detail: String?
-    let waits: String?
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: PolkaSpace.md) {
-                PolkaTitleAndDetail(title: title, detail: detail, enabled: waits == nil)
-                Spacer(minLength: 0)
-                PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(waits == nil ? PolkaColor.ink : PolkaColor.nodata)
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
-            .padding(.vertical, PolkaSpace.sm)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-        .polkaUnavailable(waits, hint: detail ?? "")
-    }
-}
-
-/// «Знаки в 1–8» (canvas B-107; brief 4.5.7): the signs drawn in the chosen place's bars, as music-core lists them
+/// «Знаки» of «Помощь в чтении» (canvas B-107; brief 4.5.7), under «Знаки в 1–8»: the signs drawn in the chosen place's bars, as music-core lists them
 /// in the order they first appear, each with its one line and where it stands, in numerals («9.»; VoiceOver hears
 /// music-core's words, «такт 9»; `PolkaSignWords`). A row chosen frames its sign in the
-/// notes and brings it into view; chosen again, or the panel closed, the frame goes. The list is music-core's
-/// (`understand`'s "signs"), read off the main thread: the panel's first frame does not wait for it.
-struct PolkaSignsPanel: View {
-    @ObservedObject var session: PolkaPieceSession
+/// notes and brings it into view; chosen again, or the section left, the frame goes. The list is music-core's
+/// (`understand`'s "signs"), read off the main thread: its first frame does not wait for it.
+struct PolkaReadingSigns: View {
+    let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var reading: ReadingHelpModel
-    let layout: PolkaPiecePanelLayout
-    let close: () -> Void
     /// From a window back to the notes, where what was touched shows.
     @Environment(\.polkaPanelLeave) private var leave
-
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
-        self.session = session
-        selection = session.score.selectionModel
-        reading = session.score.reading.model
-        self.layout = layout
-        self.close = close
-    }
 
     private var text: UIText { session.text }
 
     var body: some View {
         let place = selection.selection
         let title = PolkaSignWords.title(place.map { session.address(of: $0) }, text)
-        PolkaPiecePanelHost(layout: layout, title: title.shown, titleSpoken: title.spoken, icon: .read,
-                            place: place.map { session.panelPlace($0) }, text: text, close: close) {
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                if place == nil {
-                    PolkaNoPlaceLine(session: session)
-                } else if let signs = reading.signs {
-                    if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]) }
-                    ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
-                        row(sign, chosen: reading.chosenSign == index) {
-                            session.score.reading.chooseSign(index)
-                            if reading.chosenSign != nil { leave?.perform() }
-                        }
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            PolkaPanelHeading(title: title.shown, spoken: title.spoken)
+            if place == nil {
+                PolkaNoPlaceLine(session: session)
+            } else if let signs = reading.signs {
+                if signs.isEmpty { PolkaMissingLine(words: text["polkaPiece.signs.none"]) }
+                ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
+                    row(sign, chosen: reading.chosenSign == index) {
+                        session.score.reading.chooseSign(index)
+                        if reading.chosenSign != nil { leave?.perform() }
                     }
                 }
             }
-            .accessibilityIdentifier("ml-signs-panel")
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ml-signs-panel")
         .task(id: place.map { [$0.onset, $0.end] }) { await session.score.reading.readSigns() }
         .onDisappear { session.score.reading.closeSigns() }
     }
@@ -175,10 +156,10 @@ struct PolkaSignsPanel: View {
     }
 }
 
-/// What the signs' panel writes of bars (kit «Такты числами»; canvas B-107): numerals on the screen, words for
+/// What «Знаки» writes of bars (kit «Такты числами»; canvas B-107): numerals on the screen, words for
 /// VoiceOver.
 enum PolkaSignWords {
-    /// The panel's title: «Знаки в 1–8», said «Знаки, такты 1–8»; with no place chosen, «Знаки».
+    /// The section's heading: «Знаки в 1–8», said «Знаки, такты 1–8»; with no place chosen, «Знаки».
     static func title(_ place: BarSpan?, _ text: UIText) -> (shown: String, spoken: String) {
         guard let place else { return (text["polkaPiece.signs"], text["polkaPiece.signs"]) }
         return (text.format("polkaPiece.signs.in", place.text), text.format("polkaPiece.signs.in.spoken", place.words(text)))

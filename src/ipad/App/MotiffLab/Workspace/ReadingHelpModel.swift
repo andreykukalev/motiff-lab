@@ -7,6 +7,13 @@ import SwiftUI
 /// leaves the piece. Free (on the device).
 @MainActor
 final class ReadingHelpModel: ObservableObject {
+    /// The panel's sections, in the order of its row (canvas IN-29).
+    enum Section: String, CaseIterable, Sendable {
+        case names, fingers, signs
+    }
+
+    /// The section shown, kept while the piece is open.
+    @Published var section = Section.names
     /// «Подписи опорных нот» is on.
     @Published private(set) var anchorsOn = false
     /// The names drawn now, for the place they were read for; none while off or before music-core answered.
@@ -19,6 +26,7 @@ final class ReadingHelpModel: ObservableObject {
 
     /// Another piece: nothing of the last one's.
     func open() {
+        section = .names
         anchorsOn = false
         anchors = []
         forgetSigns()
@@ -56,7 +64,7 @@ final class ReadingHelpModel: ObservableObject {
         return chosenSign.flatMap { signs?.indices.contains($0) == true ? signs?[$0] : nil }
     }
 
-    /// The place changed or the signs' panel closed: its signs are read again when next asked, and none is chosen.
+    /// The place changed or «Знаки» left: its signs are read again when next asked, and none is chosen.
     func forgetSigns() {
         signs = nil
         chosenSign = nil

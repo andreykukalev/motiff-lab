@@ -206,7 +206,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         marksModel.score = self
         phraseSigns.score = self
         labelSigns.score = self
-        fingering.score = self
+        fingering.follow(self)
         reading.follow(self)
         closedNotes.read = { [weak self] in await self?.readClosedNotes() ?? [] }
         webView.configuration.userContentController.add(MessageRelay(self), name: "score")
@@ -409,7 +409,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case .differBar(let bar):
             toggleDiffers(bar)
         case let .finger(id, _, _, _):
-            // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
+            // A notehead or a digit while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             fingering.pick(note: id)
         default:
             if !phraseSigns.tapped(event), !labelSigns.took(event) { pickMarker(event) }
@@ -446,8 +446,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// marks.
     func notesDidChange() async {
         focusModel.forgetVersionNotes()
-        // A suggestion was for the notes as they were: their ids may have changed (E-fingering-6).
-        _ = fingering.model.close()
+        fingering.notesChanged()
         notesChanged?()
         await engraveScore()
     }

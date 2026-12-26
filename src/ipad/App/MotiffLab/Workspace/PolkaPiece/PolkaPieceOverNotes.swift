@@ -109,8 +109,8 @@ struct PolkaOnLine<Content: View>: View {
     }
 }
 
-/// The notice of the notes' session with its button. The digits just kept as the musician's are told so, and «Место не
-/// выбрано» while a panel is open.
+/// The notice of the notes' session with its button. «Место не
+/// выбрано» is told while a panel is open.
 struct PolkaPieceTells: View {
     let session: PolkaPieceSession
     @ObservedObject private var told: PolkaTold
@@ -140,7 +140,6 @@ struct PolkaPieceTells: View {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
-        case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
         case .openNotes:
             return PolkaAction(title: title) {
                 told.close()

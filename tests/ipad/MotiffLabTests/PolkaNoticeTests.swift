@@ -48,11 +48,10 @@ final class PolkaNoticeTests: XCTestCase {
             XCTAssertNil(inPhrase.detail)
             XCTAssertNil(PolkaSessionNotice.noPlace(text, choose: nil).offer, "nothing to choose: the words alone")
         }
-        // One action a notice, each with its own words: the three ways back keep theirs.
+        // One action a notice, each with its own words: the ways back keep theirs.
         let russian = UIText.of("ru")
         XCTAssertEqual(PolkaSessionNotice.Offer.undoPhrases.title(russian), "Отменить")
         XCTAssertEqual(PolkaSessionNotice.Offer.putLabelBack.title(russian), "Вернуть")
-        XCTAssertEqual(PolkaSessionNotice.Offer.undoKeptFingers.title(russian), "Вернуть")
         XCTAssertNil(PolkaSessionNotice(text: "Место снято").offer)
     }
 

@@ -76,6 +76,13 @@ export function headMarkBoxes(system: number): Rect[] {
     return boxesOf(document.querySelectorAll(`body > .${MARK}[data-system="${system}"]`));
 }
 
+/** The boxes of the digits drawn at the notes `ids`, the musician's own and a suggestion's; a hidden layer's has none. */
+export function digitBoxes(ids: readonly string[]): (Rect & { id: string })[] {
+    const digits = [...document.querySelectorAll<HTMLElement>(`body > .${MARK}:is(.own, .suggested)`)]
+        .filter((mark) => ids.includes(mark.dataset.note ?? "") && mark.getClientRects().length > 0);
+    return boxesOf(digits).map((box, index) => ({ ...box, id: digits[index].dataset.note ?? "" }));
+}
+
 function measure(name: string): number {
     return Number.parseFloat(token(`polka-${name}`)) || 0;
 }
@@ -115,7 +122,6 @@ function elementOf(mark: PlacedHeadMark, system: number): HTMLElement {
     element.textContent = mark.text;
     element.dataset.note = mark.id;
     element.dataset.system = String(system);
-    element.toggleAttribute("data-differ", mark.differ === true);
     element.hidden = false;
     document.body.append(element);
     return element;

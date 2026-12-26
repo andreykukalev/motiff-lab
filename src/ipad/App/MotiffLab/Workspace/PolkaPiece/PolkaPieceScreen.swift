@@ -33,11 +33,8 @@ struct PolkaPieceScreen: View {
         case rhythmFacts
         case takes
         case chords
-        /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
-        /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
+        /// «Помощь в чтении» (PolkaReadingPanel, IN-29).
         case reading
-        case signs
-        case fingering
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
         case sample(String)

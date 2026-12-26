@@ -292,22 +292,19 @@ button.phrase-boundary::before { content: ""; position: absolute; left: 50%; top
 button.phrase-boundary::after { content: ""; position: absolute; left: 50%; bottom: 0; box-sizing: border-box; width: var(--polka-measure-phrase-boundary-ring); height: var(--polka-measure-phrase-boundary-ring); border: var(--polka-measure-phrase-boundary-ring-border) solid var(--polka-color-pencil); border-radius: 50%; background: var(--polka-color-paper); transform: translateX(-50%); }
 body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split) { display: none; }
 /* The marks at noteheads (stage 3; kit rules, «Отметки в нотах» and «Работа музыканта как опора», canvas B-22, B-92, B-93,
-   O-01; page-head-marks.ts, placed by head-marks.ts and head-mark-room.ts). What the app suggests (a finger, a reference
-   note's name) is printed, in the app's colour and frame, broken where the suggestion's ways give different fingers, over
-   the sound's cursor, which rests at the place's first note. The musician's own finger is their hand, `hand-digit` with
-   no frame. They take no touch: a tap is the notehead's (page-fingering.ts). */
+   O-01; page-head-marks.ts, placed by head-marks.ts and head-mark-room.ts). What the app suggests is
+   printed in the app's colour, over the sound's cursor, which rests at the place's first note: a finger with no frame
+   (canvas IN-29), a reference note's name in the app's frame. The musician's own finger is their hand, `hand-digit` with
+   no frame. They take no touch of their own: the page finds the digit or the notehead a tap means (page-fingering.ts). */
 .head-mark { position: absolute; z-index: 2; white-space: nowrap; pointer-events: none; }
 .head-mark.own { color: var(--polka-color-pencil); font: var(--polka-type-hand-digit); }
-.head-mark:is(.suggested, .anchor) {
-  z-index: 3;
+.head-mark:is(.suggested, .anchor) { z-index: 3; color: var(--polka-color-app); font: var(--polka-type-app-label); }
+.head-mark.anchor {
   padding: var(--polka-space-2xs) var(--polka-space-xs);
   border: var(--polka-size-line-width) solid var(--polka-color-app);
   border-radius: var(--polka-radius-xs);
   background: var(--polka-color-paper);
-  color: var(--polka-color-app);
-  font: var(--polka-type-app-label);
 }
-.head-mark.suggested[data-differ] { border-style: dashed; }
 /* The notehead waiting for its digit (B-93), and the sign whose explanation is chosen (B-107; page-reading.ts). */
 .head-pick, .sign-frame {
   position: absolute;

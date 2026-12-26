@@ -270,9 +270,9 @@ export interface PageCommands {
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
     /** Piano fingering (ADR 0039, 2.0 stage 3; page-fingering.ts), drawn over the notes: whether a tap on a notehead names
-     * its note (the fingers' tool on, a finger being pinned), the musician's `own` digits and the `suggested` ones by note,
-     * the notes whose digits the suggestion's ways give differently, `differ`, and the note `picked` for a digit. */
-    fingering(shown: { notes: boolean; own?: NoteText[]; suggested?: NoteText[]; differ?: string[]; picked?: string | null }): void;
+     * its note (the fingers' tool on), the notes whose `digits` name them when tapped (the fingers' panel open), the musician's
+     * `own` digits and the `suggested` ones by note, and the note `picked` for a digit. */
+    fingering(shown: { notes: boolean; digits?: string[]; own?: NoteText[]; suggested?: NoteText[]; picked?: string | null }): void;
     /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
      * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
     inkHidden(chosen: { on: boolean }): void;

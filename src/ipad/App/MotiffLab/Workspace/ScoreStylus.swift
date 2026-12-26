@@ -68,7 +68,7 @@ final class ScoreStylus: StepsKeeper {
     var opens: Bool {
         guard let score, score.shown, let piece = score.piece, !piece.shownOnly, piece.draft == nil else { return false }
         return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.focusModel.focused && !score.phraseSigns.tool
-            && score.fingering.model.taking == nil
+            && score.fingering.model.taking != .tool
     }
 
     /// Looks again whether the stylus writes (`opens`), and turns the pen on or off as it does.

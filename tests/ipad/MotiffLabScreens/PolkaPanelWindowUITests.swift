@@ -26,7 +26,7 @@ final class PolkaPanelWindowUITests: XCTestCase {
             XCTAssertEqual(walk.element(id: "ml-notes").frame, notes, "the notes as they were")
             try notesTake(6, in: WorkedPiece.second, walk)
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
-            try walk.see("the tool left for the notes, at once") { piece.inPanel("Объяснить знаки").exists }
+            try walk.see("the tool left for the notes, at once") { piece.inPanel("Знаки").exists }
             try piece.turn("Подписи опорных нот", on: true)
         }
     }

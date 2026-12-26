@@ -12,12 +12,12 @@ final class FingerToolTests: XCTestCase {
     }
 
     /// «Отменить» has the tool's digits, the last one first; none are left once the tool is put away, and a digit
-    /// pinned in a suggestion is not the tool's.
+    /// changed from the panel's «Пальцы» is not the tool's.
     func testTheCapsuleUndoTakesTheToolsLastDigitBack() {
         let model = FingeringModel()
         model.noteDigit(change("n1", 2))
         XCTAssertTrue(model.digits.isEmpty, "the tool is not on: no step of its own")
-        model.take(.tool)
+        model.take(tool: true)
         model.noteDigit(change("n1", 2))
         model.noteDigit(change("n2", 3))
         XCTAssertTrue(PolkaPencil.canUndo(.fingers, digits: model.digits.count, phraseSteps: false))
@@ -27,7 +27,7 @@ final class FingerToolTests: XCTestCase {
         XCTAssertFalse(PolkaPencil.canUndo(.fingers, digits: model.digits.count, phraseSteps: true), "the phrases' steps are the boundary tool's")
         XCTAssertTrue(PolkaPencil.canUndo(.boundary, digits: 0, phraseSteps: true))
         model.noteDigit(change("n1", 2))
-        model.take(nil)
+        model.take(tool: false)
         XCTAssertTrue(model.digits.isEmpty, "put away: the capsule's steps go with it")
     }
 
@@ -48,8 +48,7 @@ final class FingerToolTests: XCTestCase {
         XCTAssertEqual(notes.note("c")?.name, "E4")
     }
 
-    /// Only a note that can take a digit is stepped to: while a finger is pinned, the passage's notes without the
-    /// musician's own digit.
+    /// Only a note that can take a digit is stepped to: from the panel's «Пальцы», the passage's notes with a digit.
     func testTheNoteElementSkipsNotesThatTakeNoDigit() {
         let notes = FingerNotes([
             .init(id: "a", onset: 0, pitch: 60, name: "C4"), .init(id: "b", onset: 480, pitch: 62, name: "D4"),
@@ -60,7 +59,7 @@ final class FingerToolTests: XCTestCase {
         XCTAssertNil(notes.step(from: nil, forward: true, at: 0) { _ in false })
         let model = FingeringModel()
         XCTAssertFalse(model.canPick("a", own: [:], ownEditable: true), "no tool: no note waits for a digit")
-        model.take(.tool)
+        model.take(tool: true)
         XCTAssertTrue(model.canPick("a", own: [:], ownEditable: true))
         XCTAssertFalse(model.canPick("a", own: [:], ownEditable: false), "in another key the musician's fingers are not set")
     }

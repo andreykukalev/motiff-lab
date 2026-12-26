@@ -68,10 +68,10 @@ final class PolkaPanelLayoutTests: XCTestCase {
     }
 
     func testToolsBringsBackTheToolLeftForTheNotes() {
-        var open = PolkaOpenPanel(.fingering)
+        var open = PolkaOpenPanel(.reading)
         open.leave()
         open.press(.tools)
-        XCTAssertEqual(open.shown, .fingering)
+        XCTAssertEqual(open.shown, .reading)
         open.leave()
         open.press(.assistant)
         XCTAssertEqual(open.shown, .assistant, "another panel opens in its place")

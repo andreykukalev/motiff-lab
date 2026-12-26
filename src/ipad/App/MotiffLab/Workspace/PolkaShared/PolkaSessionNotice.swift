@@ -13,9 +13,6 @@ struct PolkaSessionNotice: Equatable {
         case putLabelBack
         /// A conversation with the assistant deleted: «Вернуть» (brief 4.14.5).
         case putConversationBack
-        /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
-        /// back (`ScoreFingering.undoKept`).
-        case undoKeptFingers
         /// «Место не выбрано» with what the cursor stands in, in the words the screen gives (`title`): «Выбрать фразу N»
         /// or «Выбрать строку N–M», which makes these ticks the place. The one button that notice has (Andrei's answer 6
         /// of 23.12).
@@ -27,7 +24,7 @@ struct PolkaSessionNotice: Equatable {
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putLabelBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
+            case .putLabelBack, .putConversationBack: text["polkaPiece.bringBack"]
             case .choosePlace(_, let title): title
             case .openNotes: text["polkaPdf.openNotes"]
             }

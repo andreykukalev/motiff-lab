@@ -35,6 +35,11 @@ final class SelectionModel: ObservableObject {
     /// The piece as its selection's history knows it (SelectionHistories.key).
     private var historyKey: String?
 
+    /// The chosen place became another, or none: told before `selection` is set, so a reader looks on the main actor's next turn.
+    var placeMoved: AnyPublisher<Void, Never> {
+        $selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst().map { _ in }.eraseToAnyPublisher()
+    }
+
     /// The selection as music-core answered it (a select, a clear), or none.
     func answered(_ selection: ScoreSelection?) {
         self.selection = selection

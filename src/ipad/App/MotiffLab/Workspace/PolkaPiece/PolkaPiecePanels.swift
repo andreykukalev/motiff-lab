@@ -64,19 +64,13 @@ struct PolkaPiecePanels: View {
         case .chords:
             PolkaChordsPanel(session: session, layout: layout, close: { panel = nil })
         case .reading:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read, place: place, text: text,
-                                close: { panel = nil }) {
-                PolkaReadingPanel(session: session, selection: selection, reading: session.score.reading.model, close: { panel = nil }) { next in
-                    PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                    panel = next
-                }
+            let reading = session.score.reading.model
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read, row: PolkaReadingTabs(reading: reading, text: text),
+                                text: text, close: { panel = nil }) {
+                PolkaReadingPanel(session: session, reading: reading, markPhrase: { pencil(.boundary) }, show: { panel = .reading })
+            } footer: {
+                EmptyView()
             }
-        case .signs:
-            PolkaSignsPanel(session: session, layout: layout, close: { panel = nil })
-        case .fingering:
-            // «Поставить границу», where the place is no own phrase: the pencil with its boundary tool.
-            PolkaFingeringPanel(session: session, layout: layout, close: { panel = nil },
-                                markPhrase: { pencil(.boundary) }, show: { panel = .fingering })
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, account: { assistant?.account($0) }, details: details?.open, rename: rename,
                                 close: { panel = nil })

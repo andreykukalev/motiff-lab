@@ -215,16 +215,14 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place while hidden: `PolkaHiddenHintsButton`, «Подсказки», with its popover `PolkaHiddenHints`, the hidden hand and the rhythm in sound over the
   hints; after a try «Спрятать снова» is in the top bar; `PolkaBrassButtonStyle` of «Показать ноты»; what VoiceOver says of the hiding on a bar, «Ноты спрятаны» and «сыграл иначе», `PolkaHidingBar`),
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfTools`, the shelf's side: the quiet icons «Инструменты» and
-  «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
-  signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`),
+  «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (IN-29 «Помощь в чтении»: its sections in the row under the header, `PolkaReadingTabs`;
+  `PolkaReadingNames`, «Подписи опорных нот» and «Как отличить», B-22; `PolkaReadingSigns`, B-107; `PolkaAppMark`),
   `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано», with «Выбрать фразу N» only while the cursor stands in an own phrase, `PolkaPlaceAtCursor`, kit rules 108, the first
   line of every panel whose rows are the place's, tools, rhythm, reading, signs, chords, takes, fingers; `waits`, the
   one reason a row of the place gives while there is none, the shelf's and the place's panel's too),
-  `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
-  digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
-  свои», told by the session's notice), `PolkaFingersRow.swift` (B-93: the pencil's tool
-  «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), 1–5 and «Убрать цифру», in the row
-  and under «Закрепить свой палец»; the models: [workspace-fingering](workspace-fingering.md)),
+  `PolkaReadingFingers.swift` (IN-29, IN-30 «Пальцы»: «Показывать подсказку», the ways, «Сделать моими» with what it
+  changes and then «Вернуть», one digit touched in the notes, «Как подобрано»), `PolkaFingersRow.swift` (B-93: the pencil's tool
+  «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, 1–5 and «Убрать цифру», in the row and in «Пальцы»; `PolkaFingerNote`, VoiceOver's «Нота»; the models: [workspace-fingering](workspace-fingering.md)),
   `PolkaToolsPanel.swift` (B-06: the rows built so far, «Полосы на клавиатуре», which opens «Крупно» with the lanes and waits for a place, «Ритм», the metronome's, «Спрятать ноты», «Записать себя», «Аккорды по кругу» and «Помощь в чтении»; `open` opens another panel in its place; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
   phrase, «10–13» for any other), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `rhythm`,
   `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,

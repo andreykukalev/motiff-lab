@@ -35,7 +35,7 @@ struct PolkaPencil {
     /// on, whichever was (review of #1081). Changes `PhraseSignsModel.tool` and what takes a notehead's tap.
     func putAway() {
         phrases.putPencilAway()
-        if score.fingering.model.taking == .tool { score.fingering.take(nil) }
+        score.fingering.take(tool: false)
     }
 
     /// «Отменить» of the capsule: the last digit while the fingers' tool is on (B-93), else the last edit of the
@@ -50,15 +50,11 @@ struct PolkaPencil {
     }
 
     /// The pencil taken with `tool`, or put away (nil). Changes `PhraseSignsModel.tool`, what takes a notehead's tap
-    /// (`ScoreFingering.take`) and the pencil's first-open line; a finger being pinned in a suggestion is not the
+    /// (`ScoreFingering.take`) and the pencil's first-open line; what «Пальцы» of the open panel takes is not the
     /// pencil's and stays.
     func take(_ tool: PolkaPencilTool?) {
         phrases.setPencil(tool == .boundary)
-        if tool == .fingers {
-            phrases.closePencilHint()
-            score.fingering.take(.tool)
-        } else if score.fingering.model.taking == .tool {
-            score.fingering.take(nil)
-        }
+        if tool == .fingers { phrases.closePencilHint() }
+        score.fingering.take(tool: tool == .fingers)
     }
 }

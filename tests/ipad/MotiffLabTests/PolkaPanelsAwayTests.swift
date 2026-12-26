@@ -206,10 +206,10 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away, "the boundary's tool")
         session.score.phraseSigns.tool = false
-        session.score.fingering.model.take(.tool)
+        session.score.fingering.model.take(tool: true)
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away, "the fingers'")
-        session.score.fingering.model.take(nil)
+        session.score.fingering.model.take(tool: false)
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
     }
@@ -257,11 +257,11 @@ final class PolkaPanelsAwayTests: XCTestCase {
     /// page tells of it with the boundary's tool on too: tests/shared/page-paper-tap.test.mjs.
     func testThePaperBringsThePanelsBackWithAToolOfThePencilOn() {
         let session = session()
-        session.score.fingering.model.take(.tool)
+        session.score.fingering.model.take(tool: true)
         session.tools.panels.hide()
         session.score.handle(.blank)
         XCTAssertFalse(session.tools.panels.away, "the fingers'")
-        session.score.fingering.model.take(nil)
+        session.score.fingering.model.take(tool: false)
         session.score.phraseSigns.tool = true
         session.tools.panels.hide()
         session.score.handle(.blank)

@@ -1,22 +1,21 @@
 import SwiftUI
 
-/// Piano fingering on the score (ADR 0039 with its note of 22 Dec 2026; 2.0 stage 3, canvas B-92, O-01, B-93): the
-/// suggestion asked for the chosen place («Подсказка пальцев», `fingering.suggest`, both hands, the hand size this iPad
-/// keeps), the way chosen, the fingers the musician pinned while it shows (each a condition the rest is worked out again
-/// around), the fingers' tool of the pencil and the note picked for a digit of the 1–5 row. The digits are a layer the
-/// page draws over the notes, never engraved (`ScoreFingering.sendNow`): the musician's own in their hand, a
-/// suggestion's printed in the app's frame and only at the way's points (`FingeringAnswer.Finger.key`). Nothing here is
-/// saved: «Оставить как свои» and the tool make the musician's own fingering through the controller (`fingering.set`,
-/// `fingering.remove`, one step of the Pen's history each). Free (on the device).
+/// Piano fingering on the score (ADR 0039 with its note of 22 Dec 2026; canvas IN-05…IN-11, IN-29, IN-30, B-93): the
+/// suggestion asked for the chosen place («Пальцы» of «Помощь в чтении», `fingering.suggest`, both hands, the hand size this
+/// iPad keeps), the way chosen, whether its digits show («Показывать подсказку»), what takes a tap for a digit of the 1–5 row
+/// and the note picked for it. The digits are a layer the page draws over the notes, never engraved
+/// (`ScoreFingering.sendNow`): the musician's own in their hand, a suggestion's printed in the app's colour and only at the
+/// way's points (`FingeringAnswer.Finger.key`). Nothing here is saved: «Сделать моими», a digit changed and the tool make the
+/// musician's own fingering through the controller (`fingering.set`, `fingering.remove`). Free (on the device).
 @MainActor
 final class FingeringModel: ObservableObject {
-    /// Whether «Оставить» keeps the suggestion here: on the piece's own notes as written; a draft (no marks without a
+    /// Whether «Сделать моими» keeps the suggestion here: on the piece's own notes as written; a draft (no marks without a
     /// format change, the 1.10 plan) and notes only shown over the piece show it alone; in another key the player's
     /// fingers belong to the written notes, so the draft in this key is saved first (the plan's decision 5).
     enum Keeping: Equatable, Sendable {
         case keeps, draft, shownOnly, otherKey
 
-        /// The line said in place of «Оставить»; nil where it keeps.
+        /// Why the suggestion cannot be made the musician's; nil where it keeps.
         var why: String? {
             switch self {
             case .keeps: nil
@@ -27,7 +26,7 @@ final class FingeringModel: ObservableObject {
         }
     }
 
-    /// The passage a suggestion is asked for: its span, its notes, what «Оставить» does there and the semitones shown.
+    /// The passage a suggestion is asked for: its span, its notes, what «Сделать моими» does there and the semitones shown.
     struct Passage: Equatable, Sendable {
         let onset: Double
         let end: Double
@@ -36,11 +35,10 @@ final class FingeringModel: ObservableObject {
         let semitones: Int
     }
 
-    /// What music-core answered for the passage, the way shown and the fingers the player fixed while it shows.
+    /// What music-core answered for the passage and the way shown.
     struct Suggestion: Equatable, Sendable {
         var answer: FingeringAnswer
         var strategy: String
-        var fixed: [String: Int]
 
         /// The way shown: the one chosen, else the first answered.
         var way: FingeringAnswer.Way? { answer.strategies.first { $0.strategy == strategy } ?? answer.strategies.first }
@@ -49,10 +47,10 @@ final class FingeringModel: ObservableObject {
     /// The fingers a digit names: 1, the thumb, to 5 (music-core's `fingering.set` takes no other).
     static let fingers = 1...5
 
-    /// What takes a notehead's tap for a digit: the pencil's fingers' tool (B-93: the musician's own digits), or
-    /// «Закрепить свой палец» of an open suggestion (B-92: a finger pinned, the rest worked out again around it).
+    /// What takes a tap for a digit: the pencil's fingers' tool, which takes a notehead's (B-93), or «Пальцы» of the open
+    /// panel, which takes a digit's (IN-29: «Нужна одна цифра? Коснитесь её в нотах.»). The tool goes first.
     enum Taking: Equatable, Sendable {
-        case tool, pinning
+        case tool, hint
     }
 
     /// The note picked for a digit of the 1–5 row: the note, its finger now (nil for none) and whether «Убрать цифру»
@@ -63,79 +61,83 @@ final class FingeringModel: ObservableObject {
         let removable: Bool
     }
 
-    /// What a digit chosen does: ask again with the fingers pinned, or change the musician's own fingering.
-    enum DigitChoice: Equatable {
-        case askAgain
-        case own(FingerChange)
-    }
-
     /// A call asked: its request and its number; an answer to an older one is left (`answered`).
     struct Ask: Sendable {
         let request: String
         let number: Int
     }
 
-    /// The passage whose card is open; nil while none is.
+    /// The passage the suggestion is for; nil while there is none.
     @Published private(set) var passage: Passage?
-    /// The suggestion shown for it; nil until music-core answered.
+    /// The suggestion for it; nil until music-core answered.
     @Published private(set) var suggestion: Suggestion?
     /// Whether a call is under way.
     @Published private(set) var asking = false
-    /// What takes a notehead's tap now; nil while nothing does.
+    /// What takes a tap for a digit now; nil while nothing does.
     @Published private(set) var taking: Taking?
     @Published private(set) var picked: Picked?
-    /// The change «Оставить как свои» made last, which the notice's «Вернуть» takes back (`closeKept`); the notice
-    /// and how long it stays are the screen's (the piece's session).
-    private(set) var kept: FingerChange?
+    /// «Показывать подсказку» as the musician left it, for every place of the piece.
+    @Published private var wanted = true
+    /// «Сделать моими» took the suggestion's digits off the notes, for this place: they are the musician's there.
+    @Published private var taken = false
+    /// The change «Сделать моими» made last in this place, which «Вернуть» under it takes back; nil once a digit of it is
+    /// another.
+    @Published private(set) var kept: FingerChange?
     /// The digits the musician set or took away with the pencil's tool since it was taken, the last one last: what the
     /// capsule's «Отменить» takes back, one at a time (`undoneDigit`).
     @Published private(set) var digits: [FingerChange] = []
+    /// «Пальцы» of «Помощь в чтении» is open, before the notes or behind them.
+    private(set) var panelOpen = false
     private var asked = 0
     private let defaults: UserDefaults
+
+    /// Whether the suggestion's digits show in the notes: «Показывать подсказку».
+    var hintOn: Bool { wanted && !taken }
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
     }
 
-    /// `fingering.suggest`'s fields for a passage: its span, the hand this iPad keeps, the fingers fixed and the semitones
-    /// shown; both hands and every way, music-core's defaults.
-    static func request(_ passage: Passage, hand: HandSize, fixed: [String: Int]) -> [String: Any] {
-        var fields: [String: Any] = ["span": ["onset": Int(passage.onset), "end": Int(passage.end)], "handSize": hand.rawValue]
-        if !fixed.isEmpty { fields["fixed"] = fixed.sorted { $0.key < $1.key }.map { FingerPick(noteId: $0.key, finger: $0.value).fields } }
-        return KeyChoice.fields(fields, moved: passage.semitones)
+    /// `fingering.suggest`'s fields for a passage: its span, the hand this iPad keeps and the semitones shown; both hands and
+    /// every way, music-core's defaults. The musician's own fingers there are its conditions already.
+    static func request(_ passage: Passage, hand: HandSize) -> [String: Any] {
+        KeyChoice.fields(["span": ["onset": Int(passage.onset), "end": Int(passage.end)], "handSize": hand.rawValue], moved: passage.semitones)
     }
 
     /// Another piece, or a view shown over it: nothing of the last one's.
     func open() {
         _ = close()
-        take(nil)
-        kept = nil
+        take(tool: false)
+        wanted = true
     }
 
-    /// The card opens for `passage` (another passage drops the fingers fixed for the last one) and the call to ask:
-    /// with the fingers fixed so far, for the hand kept on this iPad now.
+    /// The call to ask for `passage`, for the hand kept on this iPad now. Another passage drops what was the last one's.
     func ask(for passage: Passage) -> Ask {
-        if self.passage != passage {
-            suggestion = nil
-            picked = nil
-        }
+        if self.passage != passage { leave() }
         self.passage = passage
         asking = true
         asked += 1
-        let fields = Self.request(passage, hand: HandSize.saved(in: defaults), fixed: suggestion?.fixed ?? [:])
-        return Ask(request: facadeRequest(fields), number: asked)
+        return Ask(request: facadeRequest(Self.request(passage, hand: HandSize.saved(in: defaults))), number: asked)
+    }
+
+    /// Drops the last passage's suggestion, the note picked in it and what «Сделать моими» did there.
+    private func leave() {
+        suggestion = nil
+        if taking == .hint { picked = nil }
+        kept = nil
+        taken = false
     }
 
     /// music-core's answer to `ask`: the suggestion shown, its way kept where it still came out; true when
     /// what the page shows changed. On a refusal the suggestion before it stays; an answer to an older call, or
-    /// one after the card closed, is left.
+    /// one after the suggestion closed, is left.
     func answered(_ answer: PieceCore.Answer<FingeringAnswer>, to ask: Ask) -> Bool {
         guard ask.number == asked, passage != nil else { return false }
         asking = false
         guard let value = answer.value else { return false }
         let before = suggestion
         let strategy = before.map(\.strategy).flatMap { kept in value.strategies.contains(where: { $0.strategy == kept }) ? kept : nil }
-        suggestion = Suggestion(answer: value, strategy: strategy ?? value.strategies.first?.strategy ?? "", fixed: before?.fixed ?? [:])
+        suggestion = Suggestion(answer: value, strategy: strategy ?? value.strategies.first?.strategy ?? "")
         return suggestion != before
     }
 
@@ -146,108 +148,116 @@ final class FingeringModel: ObservableObject {
         return true
     }
 
-    /// The suggestion closed («Убрать», its panel closed, the notes changed): true when a suggestion was on the page.
-    /// A finger being pinned goes with it; the pencil's tool stays.
+    /// «Показывать подсказку» turned. On, the suggestion is asked again by the caller, around the digits that are the
+    /// musician's by now.
+    func show(hint on: Bool) {
+        wanted = on
+        taken = false
+        if taking == .hint { picked = nil }
+    }
+
+    /// The suggestion closed (another place, the notes changed): true when a suggestion was there.
     func close() -> Bool {
         let shown = suggestion != nil
         passage = nil
-        suggestion = nil
+        leave()
         asking = false
-        if taking == .pinning { take(nil) }
         asked += 1
         return shown
     }
 
     /// The suggestion's digits the page draws: the way's at its points (`key`: where a hand starts, shifts, passes the
-    /// thumb, crosses over or stretches; brief 4.10.22) and where the musician pinned a finger, but never where their
-    /// own finger shows (`own`, none in another key, where they are not on the page).
+    /// thumb, crosses over or stretches; brief 4.10.22), but never where the musician's own finger shows (`own`, none in
+    /// another key, where they are not on the page); none while «Показывать подсказку» is off.
     func shown(own: [String: Int]) -> [FingerPick] {
-        let fixed = suggestion?.fixed ?? [:]
-        return (suggestion?.way?.fingers ?? []).filter { own[$0.noteId] == nil && ($0.key || fixed[$0.noteId] != nil) }
-            .map { FingerPick(noteId: $0.noteId, finger: $0.finger) }
+        guard hintOn else { return [] }
+        return (suggestion?.way?.fingers ?? []).filter { $0.key && own[$0.noteId] == nil }.map { FingerPick(noteId: $0.noteId, finger: $0.finger) }
     }
 
-    /// The musician's own digits in the passage, in the order of its notes: what O-01's line «Ваши цифры не тронуты»
-    /// shows; none while they have none there, and then no word about them.
-    var ownInPassage: [Int] {
-        (suggestion?.way?.fingers ?? []).filter(\.own).map(\.finger)
+    /// How many notes of the passage have a finger of the musician's own (`own`).
+    func ownCount(_ own: [String: Int]) -> Int {
+        own.keys.filter { passage?.notes.contains($0) == true }.count
     }
 
-    /// The notes of the digits shown whose finger the ways give differently.
-    func differ(own: [String: Int]) -> [String] {
-        let drawn = Set(shown(own: own).map(\.noteId))
-        return (suggestion?.answer.differ ?? []).filter(drawn.contains)
+    /// The notes whose digit takes a tap: the passage's with a digit shown, while the panel's «Пальцы» takes them and the
+    /// musician's fingers can be set there (`ownEditable`).
+    func tappable(own: [String: Int], ownEditable: Bool) -> [String] {
+        guard taking == .hint, ownEditable, let passage else { return [] }
+        return (shown(own: own).map(\.noteId) + own.keys.filter(passage.notes.contains)).sorted()
     }
 
-    /// «Оставить»: the fingers shown as the player's own (`own` before), one change; nil where it does not keep here or
-    /// would change nothing (every digit shown the player's already), which turns «Оставить» off.
+    /// «Сделать моими»: the digits shown as the musician's own (`own` before), one change; nil where they cannot be here or
+    /// it would change nothing (no digit shown is not theirs yet).
     func keep(own: [String: Int]) -> FingerChange? {
-        guard passage?.keeping == .keeps, suggestion != nil else { return nil }
+        guard passage?.keeping == .keeps else { return nil }
         let fingers = Dictionary(shown(own: own).map { ($0.noteId, Optional($0.finger)) }) { first, _ in first }
         let change = FingerChange(setting: fingers, from: own)
         return change.isEmpty ? nil : change
     }
 
-    /// The pencil's fingers' tool turned on or off, or a finger of the suggestion begun or stopped being pinned: what
-    /// takes a notehead's tap now. The note picked is let go.
-    func take(_ taking: Taking?) {
-        self.taking = taking
-        picked = nil
+    /// The pencil's fingers' tool taken or put away: what takes a tap for a digit now. The note picked is let go.
+    func take(tool: Bool) {
+        takes(tool ? .tool : panelOpen ? .hint : nil)
         if !digits.isEmpty { digits = [] }
     }
 
-    /// A notehead tapped (`id`): the note waits for its digit, where the tool may set the musician's own finger there
-    /// (`ownEditable`) or a finger is being pinned on a note of the suggestion's passage without one of their own; false
-    /// otherwise. `own`: the musician's fingers shown.
+    /// «Пальцы» of «Помощь в чтении» opened or closed: while it is open a tap on a digit picks its note, unless the pencil's
+    /// tool takes the taps. The suggestion stays in the notes as it closes.
+    func show(panel: Bool) {
+        panelOpen = panel
+        if taking != .tool { takes(panel ? .hint : nil) }
+    }
+
+    private func takes(_ next: Taking?) {
+        taking = next
+        picked = nil
+    }
+
+    /// A note tapped (`id`), its head with the tool or its digit with the panel: it waits for its digit (`canPick`); false
+    /// where it cannot. `own`: the musician's fingers shown.
     @discardableResult
     func pick(_ id: String, own: [String: Int], ownEditable: Bool) -> Bool {
         guard canPick(id, own: own, ownEditable: ownEditable) else { return false }
-        if taking == .tool {
-            picked = Picked(noteId: id, finger: own[id], removable: own[id] != nil)
-        } else {
-            let fixed = suggestion?.fixed[id]
-            picked = Picked(noteId: id, finger: fixed ?? suggestion?.way?.fingers.first { $0.noteId == id }?.finger, removable: fixed != nil)
-        }
+        let suggested = taking == .hint ? shown(own: own).first { $0.noteId == id }?.finger : nil
+        picked = Picked(noteId: id, finger: own[id] ?? suggested, removable: own[id] != nil)
         return true
     }
 
-    /// Whether the note `id` can wait for a digit now (`pick`'s rule).
+    /// Whether the note `id` can wait for a digit now: any with the tool, one with a digit with the panel (`tappable`), where
+    /// the musician's own fingers can be set (`ownEditable`).
     func canPick(_ id: String, own: [String: Int], ownEditable: Bool) -> Bool {
         switch taking {
         case .tool: ownEditable
-        case .pinning: passage?.notes.contains(id) == true && own[id] == nil
+        case .hint: tappable(own: own, ownEditable: ownEditable).contains(id)
         case nil: false
         }
     }
 
-    /// A finger (1–5) or «Убрать цифру» (nil) chosen for the note picked, which is let go: with the tool a change of the
-    /// musician's own fingering (`own`, theirs now); while pinning, the finger pinned (or a pinned one let go) and the
-    /// rest asked again. Nil when nothing changes.
-    func choose(_ finger: Int?, own: [String: Int]) -> DigitChoice? {
+    /// A finger (1–5) or «Убрать цифру» (nil) chosen for the note picked, which is let go: the change of the musician's own
+    /// fingering (`own`, theirs now); nil when it changes nothing.
+    func choose(_ finger: Int?, own: [String: Int]) -> FingerChange? {
         guard let picked else { return nil }
         self.picked = nil
-        switch taking {
-        case .tool:
-            guard finger != own[picked.noteId] else { return nil }
-            return .own(FingerChange(setting: [picked.noteId: finger], from: own))
-        case .pinning:
-            guard suggestion != nil, finger != suggestion?.fixed[picked.noteId] else { return nil }
-            suggestion?.fixed[picked.noteId] = finger
-            return .askAgain
-        case nil:
-            return nil
-        }
+        return finger == own[picked.noteId] ? nil : FingerChange(setting: [picked.noteId: finger], from: own)
     }
 
-    /// «Оставить как свои» made `change`: kept for the notice's way back.
+    /// «Сделать моими» made `change`: its digits are the musician's, and the suggestion is off here until they turn it on. Nothing
+    /// more once another place was chosen meanwhile.
     func noteKept(_ change: FingerChange) {
+        guard passage?.notes.isSuperset(of: change.notes) == true else { return }
         kept = change
+        taken = true
     }
 
-    /// The toast put away (✕, or its «Отменить»): the change it showed, nil with none.
-    func closeKept() -> FingerChange? {
-        defer { kept = nil }
+    /// «Вернуть»: the change to take back, with the suggestion on again; nil with none.
+    func undoneKept() -> FingerChange? {
+        defer { if kept != nil { (kept, taken) = (nil, false) } }
         return kept
+    }
+
+    /// The musician's own fingers changed otherwise: «Вернуть» goes once a digit it would take back is another.
+    func ownChanged(_ change: FingerChange) {
+        if kept?.notes.isDisjoint(with: change.notes) == false { kept = nil }
     }
 
     /// The pencil's tool made `change` of the musician's own digits: the capsule's «Отменить» can take it back.

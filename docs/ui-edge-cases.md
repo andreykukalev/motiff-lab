@@ -2118,11 +2118,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   as one and has its panels where its own density puts them; «More Space», which draws smaller points, keeps the same
   glass, so a panel there may be a window sooner · kit, `size.notes-width-min` · #1350 · `PolkaPanelLayoutTests`
 - `E-polka-panel-8` · «К нотам» in a window, or a touch of what shows something in the notes there (an address or bars of an
-  answer, a row of «Фразы» and its «Выбрать», a row of «Знаки», a finding of «Ритм места», «Спрятать ноты», «Закрепить
-  свой палец»)
+  answer, a row of «Фразы» and its «Выбрать», a row of «Знаки», a finding of «Ритм места», «Спрятать ноты»)
   · the panel goes behind the notes as it is, with its scroll and the words typed, and what opened it brings it back;
-  «Инструменты» brings back the tool left, not their list; the fingers' panel, which holds the digits, comes back by itself as
-  a note to pin one at is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
+  «Инструменты» brings back the tool left, not their list; «Пальцы», which holds the 1–5 row, comes back by itself as
+  a digit in the notes is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
   it behind. The bars of an answer stay framed after an address, and go with «К нотам» · canvas NE-24 for the conversation, the rest as it ·
   #1350 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-9` · The window's way back over a PDF or a recording · it says what is under it, «К PDF», «К записи», and closes
@@ -3450,8 +3449,8 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 ## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
 
 Brief 4.5.7–4.5.9, 4.10.22, 4.10.23, 7.1 rules 17–19; kit rules, «Отметки в нотах» and «Работа музыканта как опора»;
-canvas B-22, B-107, B-92, O-01, B-93. Built by the plan's recommendations for questions 10–13 while Andrei's answers
-are pending; each is listed in the pull request.
+canvas B-22, B-107, B-93, and since 1.30 IN-29 and IN-30, one panel of three sections, «Названия», «Пальцы» and «Знаки»
+(#1188).
 
 - `E-reading-1` · «Помощь в чтении» with no place chosen · its switch and rows cannot act and say what to do («Сначала
   выберите место…») · rule 19's missing context · none (layout)
@@ -3465,37 +3464,46 @@ are pending; each is listed in the pull request.
   `sign-frames`
 - `E-reading-5` · A sign every line starts with (a clef, the key signature in force) · framed on the line of the
   place's start · B-107 · node `sign-frames`
-- `E-reading-6` · The signs' panel closes, or the place changes with it open · no frame stays in the notes; the list is
-  read again for the new place · `ScoreReading.swift` (by review)
+- `E-reading-6` · «Знаки» is left (another section, the panel closed), or the place changes with it open · no frame stays in
+  the notes; the list is read again for the new place · `ScoreReading.swift` (by review)
+- `E-reading-8` · «Помощь в чтении» opened again · the section left last, until another piece is opened; the names stay on in
+  the other sections · canvas IN-29 · by review
 - `E-reading-7` · Sight-reading (B-27) with names, a suggestion or a frame on the page · only the musician's own digits
   stay: what the app writes is hidden there · B-27 «only the pages and the musician's own marks» · none (score.css, by review)
-- `E-fingers-1` · The place has digits of the musician's own · the first card shows them in their hand with «Ваши цифры
-  не тронуты»; no suggested digit is drawn at those notes, and they are the suggestion's fixed conditions · brief
-  4.10.22, O-01 · `FingeringTests`, `FingeringFacadeTests`
-- `E-fingers-2` · The place has none of the musician's digits · no card and no word about digits · rule 19 (no
-  «unlock by doing») · `FingeringTests`
-- `E-fingers-3` · The musician has marked no phrases · «По фразам» is not among the ways; a grey line says «Своих фраз
-  нет», with «Поставить границу» under it once the pencil's boundary tool is on the screen · plan question 11 ·
+- `E-fingers-1` · The place has digits of the musician's own · no suggested digit is drawn at those notes, and they are the
+  suggestion's fixed conditions; «Сделать моими» says «ваши 3 останутся» · brief 4.10.22, IN-29 · `FingeringTests`,
   `FingeringFacadeTests`
-- `E-fingers-4` · The suggested digits · printed, in the app's frame, only at the way's points (where a hand starts,
-  shifts, passes the thumb, crosses over, stretches) and at a pinned finger; broken frame where the ways differ ·
-  brief 4.10.22 · `FingeringFacadeTests`, `FingeringTests`, node `page-fingering`
-- `E-fingers-5` · A draft, notes only shown over the piece, or another key · the suggestion is shown; «Оставить как
-  свои» cannot act and says why; the tool's digits cannot be set there and say why; in another key the musician's own
-  digits are not drawn · ADR 0039 decision 9, plan decision 5 · `FingeringTests`
-- `E-fingers-6` · «Оставить как свои» where every digit shown is already the musician's · it cannot act and says so ·
+- `E-fingers-2` · The place has none of the musician's digits · no word about them · rule 19 (no «unlock by doing») ·
   `FingeringTests`
-- `E-fingers-7` · «Оставить как свои» · the digits shown become the musician's in one step; a notice over the notes
-  says «Цифры теперь ваши» with «Вернуть» for the notice's time, which is the Pen's Undo of that step while it is the
-  last · kit «Уведомление» · `PenModelTests`, `FingeringTests`
-- `E-fingers-8` · A tap beside a notehead while the tool or pinning is on · the notehead within half a touch target
+- `E-fingers-3` · The musician has marked no phrases · «По фразам» is not among the ways; «Как подобрано», unfolded, says
+  «Своих фраз нет» with «Поставить границу» · plan question 11, IN-29 · `FingeringFacadeTests`
+- `E-fingers-4` · The suggested digits · printed in the app's colour with no frame, only at the way's points (where a hand
+  starts, shifts, passes the thumb, crosses over, stretches) · brief 4.10.22, IN-29 · `FingeringFacadeTests`,
+  `FingeringTests`, node `page-fingering`
+- `E-fingers-5` · A draft, notes only shown over the piece, or another key · the suggestion is shown; «Сделать моими»
+  cannot act and says why on its second line; no digit takes a touch, and the tool's digits cannot be set there and say
+  why; in another key the musician's own digits are not drawn · ADR 0039 decision 9, plan decision 5 · `FingeringTests`
+- `E-fingers-6` · «Сделать моими» with every digit shown already the musician's, or with the suggestion off · it cannot act
+  and says so · `FingeringTests`
+- `E-fingers-7` · «Сделать моими» · the digits shown become the musician's in one step, the suggestion goes off in this place
+  and the panel stays: in the button's place «14 цифр стали вашими» with «Вернуть», told to VoiceOver. «Вернуть» puts them
+  back and the suggestion on. A digit of them changed otherwise takes «Вернуть» away, for it would undo that too; another
+  place has the suggestion on again. Another way chosen turns it on too, around the digits that are theirs by now ·
+  IN-30 · `FingeringTests`
+- `E-fingers-8` · A tap beside a notehead while the tool is on · the notehead within half a touch target
   (the nearest of several) is picked and ringed; farther, the tap is the music's (the cursor); a closed note and a
   tablature's are never picked · kit «Зоны касания» (44 pt) · node `head-marks`, `page-fingering`
+- `E-fingers-26` · A tap beside a digit, blue or the musician's own, with «Пальцы» open · the digit within half a touch target
+  is picked, its note ringed and the 1–5 row opened under «Нужна одна цифра?»; where a notehead is nearer the tap is the
+  music's. The digit chosen is the musician's own at once, and the rest is worked out again around it. With the pencil's
+  tool on, the tool takes the taps; a hidden layer's digits take none · IN-29 · node `page-fingering`, `FingeringTests`
+- `E-fingers-27` · «Показывать подсказку» · off, the blue digits go and the musician's stay; the switch keeps for every place
+  of the piece, and another piece begins with it on · IN-29 · `FingeringTests`
 - `E-fingers-9` · A digit before a note is picked · 1–5 and «Убрать цифру» cannot act and say «Сначала коснитесь
   ноты»; «Убрать цифру» on a note without a digit says so · kit «Недоступное» · by review
-- `E-fingers-10` · The panel closes, the place changes, or the notes change with a suggestion shown · the suggested
-  digits go (the place changed with the panel open: asked again for the new place); pinning goes with the suggestion,
-  the tool stays · `FingeringTests`
+- `E-fingers-10` · The panel or «Пальцы» closes with a suggestion shown · its digits stay in the notes, and it is there
+  when the section opens again; the place changes, the digits go, and with the section open the new place's are asked
+  for; the notes change, or are shown in another key, the same; the tool stays · `FingeringTests`
 - `E-fingers-11` · A chord of more than five keys in a hand · its notes get no digit, and a grey line says so ·
   ADR 0039 · `FingeringFacadeTests`
 - `E-fingers-12` · Digits of a chord, or a digit and a reference note's name on one note · the app's marks are
@@ -3509,21 +3517,19 @@ are pending; each is listed in the pull request.
 - `E-fingers-16` · The pencil's two tools, the phrases' boundary and «пальцы» · one is on at a time: the boundary tool
   takes every tap on the sheet, so taking the fingers' tool puts it away and the other way round; «Готово» of the
   capsule puts the pencil away (the row has none, and «Помощь в чтении» no row of its own for the tool: review of
-  #1081); «Поставить границу» of «Подсказка пальцев» takes the pencil with that tool; «Крупно», sight-reading and a
-  cover over the notes put away whichever tool is on (`PolkaPencil.putAway`); a finger being pinned in a suggestion is not the pencil's and
-  shows no capsule · canvas B-17, B-93 · `FingeringTests.testThePencilHasOneToolOnAtATime`
+  #1081); «Поставить границу» of «Как подобрано» takes the pencil with that tool; «Крупно», sight-reading and a
+  cover over the notes put away whichever tool is on (`PolkaPencil.putAway`); the taps «Пальцы» of the open panel takes are not the pencil's and
+  show no capsule · canvas B-17, B-93 · `FingeringTests.testThePencilHasOneToolOnAtATime`
 - `E-fingers-17` · «Отменить» of the capsule while the fingers' tool is on · takes back the last digit set or taken
   away with the tool, one at a time; unavailable with none; the tool put away, its steps are the Pen's history only ·
   canvas B-93 · `FingerToolTests.testTheCapsuleUndoTakesTheToolsLastDigitBack`
-- `E-fingers-18` · VoiceOver, where a notehead cannot be touched · one element «Нота» before the digits (the row and
-  «Закрепить свой палец»): a swipe up or down picks the next or the previous note that can take a digit, from the
+- `E-fingers-18` · VoiceOver, where a notehead cannot be touched · one element «Нота» before the digits (the row) and
+  on «Нужна одна цифра?» of the panel: a swipe up or down picks the next or the previous note that can take a digit, from the
   chosen place's start, in the order the notes sound and a chord from its lowest note; its value is the note's name,
   bar and beat and finger; at the piece's end it stays; nothing of it is seen · kit: no action is a gesture alone ·
   `FingerToolTests` (the steps), VoiceOver on the iPad by review
 - `E-fingers-19` · The fingers' tool taken with «Показывать свои» off · the layer is turned on, so a digit set is seen
   · review of #1081 · by review
-- `E-fingers-20` · «Оставить как свои» · the session's notice says so with «Отменить» (announced by VoiceOver, kept
-  while it is read), not a toast of its own · rule: one notice · `FingeringTests.testTheToastAfterKeepHoldsTheChangeItCanTakeBack`
 - `E-fingers-21` · Two signs of one class in a bar (an accent and a staccato dot, two hairpins, two words) · an
   explanation frames its own sign: the accent by its glyph, a hairpin by the way it opens, a word by its text; a
   hairpin cut by the line's end, or a sign not told apart, frames nothing · brief 4.5.7 · node `sign-frames`

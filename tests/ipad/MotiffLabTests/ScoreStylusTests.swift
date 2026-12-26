@@ -66,7 +66,7 @@ final class ScoreStylusTests: XCTestCase {
 
         let elsewhere: [(String, (Bool) -> Void)] = [
             ("a phrase's boundary waits for its place", { score.phraseSigns.tool = $0 }),
-            ("a digit waits for its note", { score.fingering.take($0 ? .tool : nil) }),
+            ("a digit waits for its note", { score.fingering.take(tool: $0) }),
             ("sight-reading", { score.showConcert($0) }),
             ("the PDF covers the notes", { score.cover = $0 ? .pdf : nil }),
         ]

@@ -14,8 +14,7 @@ final class ScoreReading {
     /// Holds `score` and from now follows its chosen place (`placeChanged`). Once, by the controller that holds this.
     func follow(_ score: ScoreController) {
         self.score = score
-        following = score.selectionModel.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()
-            .sink { [weak self] _ in self?.placeChanged() }
+        following = score.selectionModel.placeMoved.sink { [weak self] in self?.placeChanged() }
     }
 
     /// «Подписи опорных нот» turned on or off: the names of the chosen place's reference notes drawn, or taken away.
@@ -48,7 +47,7 @@ final class ScoreReading {
         await score.scorePage.send(.anchors, ["names": model.anchors.map { ["id": $0.noteId, "text": $0.name] }])
     }
 
-    /// «Объяснить знаки в этих тактах»: music-core's list of the signs drawn in the chosen place's bars, in the key
+    /// «Знаки»: music-core's list of the signs drawn in the chosen place's bars, in the key
     /// shown (`understand`'s "signs"), read on its thread. An answer that comes after the place changed is left.
     func readSigns() async {
         guard let score, let piece = score.piece, let place = score.selectionModel.selection else { return model.show(signs: []) }
@@ -68,7 +67,7 @@ final class ScoreReading {
         Task { await score?.scorePage.send(.signFrame, ["kind": sign?.kind as Any? ?? NSNull(), "tick": tick as Any? ?? NSNull()]) }
     }
 
-    /// The signs' panel closed: no sign stays framed.
+    /// «Знаки» left: no sign stays framed.
     func closeSigns() {
         model.forgetSigns()
         Task { await score?.scorePage.send(.signFrame, [String: Any]()) }
