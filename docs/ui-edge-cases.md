@@ -2121,7 +2121,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   «Спрятать ноты», «Закрепить свой палец») · the panel goes behind the notes as it is, since what it shows is in the notes it
   covered: the suggested digits, a sign, a take that goes on; the shelf's button brings it back. The fingers' panel, which holds the digits, comes back by itself as
   a note to pin one at is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
-  it behind. The bars of an answer stay framed after an address, and go with the window closed by its bar · kit, IN-02, IN-47 ·
+  it behind. A take recorded in it goes on, and its sign with «Стоп» stands over the notes' foot, as with the panels away (BP-05).
+  The bars of an answer stay framed after an address, and go with the window closed by its bar · kit, IN-02, IN-47 ·
   #1350, #1412, #1411 · `PolkaPanelLayoutTests.testAWindowIsKeptBehindTheNotes`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-9` · A window's × over a PDF or a recording · «Закрыть панель», as everywhere (IN-03), and it closes
   the panel, which opens again as it was left (E-polka-panel-21); a piece's own panel over its PDF stays behind the pages · #1350, #1412 ·

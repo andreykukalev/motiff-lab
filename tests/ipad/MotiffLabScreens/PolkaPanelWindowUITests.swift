@@ -29,6 +29,8 @@ final class PolkaPanelWindowUITests: XCTestCase {
 
             pull(window, by: screen.height / 8, walk)
             XCTAssertEqual(try walk.settled(walk.element(id: "ml-panel"), "the window let go too soon").frame, window, "back in its place")
+            pull(window, by: screen.height / 8, walk, from: walk.button("Закрыть панель").frame.midX)
+            XCTAssertEqual(try walk.settled(walk.element(id: "ml-panel"), "the window pulled by its ×").frame, window, "no press of it")
             pull(window, by: screen.height / 2, walk)
             try notesTake(7, in: WorkedPiece.second, walk)
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
@@ -50,9 +52,9 @@ final class PolkaPanelWindowUITests: XCTestCase {
         }
     }
 
-    /// A finger draws the window down by its bar, over its title.
-    private func pull(_ window: CGRect, by way: CGFloat, _ walk: Walk) {
-        let bar = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: window.midX, dy: window.minY + 30))
+    /// A finger draws the window down by its bar, over its title, or at `from` across the screen.
+    private func pull(_ window: CGRect, by way: CGFloat, _ walk: Walk, from: CGFloat? = nil) {
+        let bar = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: from ?? window.midX, dy: window.minY + 30))
         bar.press(forDuration: 0.05, thenDragTo: bar.withOffset(CGVector(dx: 0, dy: way)), withVelocity: .slow, thenHoldForDuration: 0.2)
         walk.pause(0.5)
     }

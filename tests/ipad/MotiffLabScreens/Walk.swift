@@ -309,13 +309,13 @@ final class Walk {
     func chooseRecording() throws {
         try press(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
         try press(element(id: "ml-materials-recording"), "the recording among the sources in «Ещё»")
+        try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
     /// From the piece's recording back to its notes, by the source's button in the top bar.
     func chooseNotes() throws {
         try press(element(id: "ml-materials"), "the source's button on the recording's screen")
         try press(element(id: "ml-materials-notes"), "the notes among the sources")
-        try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
     /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). Whether the page
