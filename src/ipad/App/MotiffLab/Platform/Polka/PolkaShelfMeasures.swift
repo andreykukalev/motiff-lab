@@ -15,6 +15,10 @@ enum PolkaShelfMeasure {
     static let showNotes: CGFloat = 129
     /// canvas NE-06…NE-09: место возврата 70, есть кнопка или нет (токен again-button 108 на 11″ не входит; решено в разработке 26.12, Андрей ещё может поменять)
     static let back: CGFloat = 70
+    /// kit rules, «Кнопка возврата (NE-06)»: имя рукой 21 pencil
+    static let backHand: CGFloat = 21
+    /// kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600
+    static let backBars: CGFloat = 16
     /// canvas NE-06, NE-19: плашка метронома с «^», 108
     static let metronome: CGFloat = 108
     /// canvas NE-09: в половине экрана плашка метронома 96

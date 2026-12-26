@@ -114,14 +114,12 @@ struct PieceControls {
         }
     }
 
-    /// «Вернуть» of the notice of a new place, which stands on the strip's line, close over the shelf, and not on the notes
-    /// over it (E-notice-2): it reaches over the strip only by what it is higher than the strip.
-    func bringPlaceBack() throws {
-        let back = try walk.settled(walk.button("Вернуть"), "the new place's «Вернуть»").frame
-        let shelf = walk.element(id: "ml-shelf").frame
-        XCTAssertLessThanOrEqual(back.maxY, shelf.minY + 1, "«Вернуть» is over the shelf, not on it")
-        XCTAssertGreaterThan(back.minY, shelf.minY - 50, "and close over it, on the strip's line")
-        try walk.press(walk.button("Вернуть"), "the new place's «Вернуть»")
+    /// The way back to the place left, on the shelf beside the arrow (canvas NE-06), one size whatever it says.
+    func goBack() throws {
+        let back = try walk.settled(walk.button(beginning: "Вернуться: "), "the way back").frame
+        XCTAssertTrue(walk.element(id: "ml-shelf").frame.contains(back), "on the shelf")
+        XCTAssertEqual(back.width, 70, accuracy: 1)
+        try walk.press(walk.button(beginning: "Вернуться: "), "the way back")
     }
 
     /// Sight-reading's exit slider (kit «Игра с листа: выход сдвигом», D-01…D-03), touched by place from its handle at

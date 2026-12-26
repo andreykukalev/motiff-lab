@@ -7,6 +7,8 @@ struct PolkaPieceTrack {
     let end: Double
     let units: [PhraseUnit]
     let place: Range<Double>?
+    /// The place the shelf's way back leads to (PolkaWayBack).
+    let back: Range<Double>?
     let inView: Range<Double>?
     let cursor: Double
     let doubts: PolkaStripDoubts
@@ -49,13 +51,18 @@ struct PolkaPieceTrack {
         marks(y: y, ringsAt: y - PolkaPdfMeasure.doubtStripAbove, reach: PolkaMeasure.stripMark / 2, width: size.width, in: &context)
     }
 
-    /// The phrases as pencil lines with their numbers, the place and the stretch in view.
+    /// The phrases as pencil lines with their numbers, the place left as an empty frame (canvas NE-07), the place and the stretch in view.
     private func phrases(y: CGFloat, width: CGFloat, in context: inout GraphicsContext) {
         for unit in units {
             let span = band(Self.ticks(unit), y: y, high: PolkaMeasure.stripPhraseLine, width: width)
             stroke(span, PolkaColor.pencil, in: &context)
             divisions(unit, y: y, high: PolkaMeasure.stripMark, width: width, in: &context)
             context.draw(number(unit.number, PolkaMeasure.stripNumber), at: CGPoint(x: span.midX, y: y - PolkaSpace.xs), anchor: .bottom)
+        }
+        if let back {
+            let frame = Path(roundedRect: band(back, y: y, high: PolkaSize.backFrame, width: width), cornerRadius: PolkaSize.backFrame / 2)
+            context.fill(frame, with: .color(PolkaColor.paper))
+            context.stroke(frame, with: .color(PolkaColor.edge), lineWidth: PolkaMeasure.placeEdge)
         }
         if let place { stroke(band(place, y: y, high: PolkaMeasure.stripPlaceLine, width: width), PolkaColor.edge, in: &context) }
         if let inView {

@@ -6,8 +6,6 @@ import Foundation
 enum PolkaStripOffer: Equatable {
     /// The piece stands as it was opened: «С начала пьесы».
     case fromStart
-    /// After it: «Вернуть прежнее».
-    case bringBack
     /// «Повтор» touched with no place: «Выбрать фразу N» or «Выбрать строку N–M».
     case place(PolkaPlaceAtCursor.Place)
     /// What the musician's phrases offer.
@@ -15,17 +13,15 @@ enum PolkaStripOffer: Equatable {
 
     /// The offer for the `strip` as it is open:
     /// - for «Место не выбрано», what `noPlace` found to choose, or nothing;
-    /// - after «С начала пьесы» (`bringsBack`), the way back;
     /// - as the piece opened, «С начала пьесы» while that would change anything (`awayFromStart`); but once the notes went
     ///   elsewhere by a touch of the strip (`jumped`), the phrase they went to, if there is one to choose;
     /// - else what the phrases offer (`cue`).
-    static func of(strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found?, bringsBack: Bool, awayFromStart: Bool,
-                   jumped: Bool, cue: PolkaPhraseCue?) -> PolkaStripOffer? {
+    static func of(strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found?, awayFromStart: Bool, jumped: Bool,
+                   cue: PolkaPhraseCue?) -> PolkaStripOffer? {
         if strip == .held(.noPlace) {
             if case .place(let place)? = noPlace { return .place(place) }
             return nil
         }
-        if bringsBack { return .bringBack }
         if strip == .held(.opening), awayFromStart, !jumped || cue == nil { return .fromStart }
         return cue.map(PolkaStripOffer.phrase)
     }

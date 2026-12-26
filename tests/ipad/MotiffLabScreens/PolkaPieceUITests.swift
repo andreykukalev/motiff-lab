@@ -98,7 +98,7 @@ final class PolkaPieceUITests: XCTestCase {
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
     /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
     /// double tap on another bar of the first system (at `x` across the screen, on its staves: past its end is empty paper)
-    /// makes it the place and takes the cursor to its start, playing on; «Вернуть» brings the place before back and the
+    /// makes it the place and takes the cursor to its start, playing on; the shelf's way back brings the place before back and the
     /// cursor into it, still playing; then the sound pauses.
     private func oneCursor(_ walk: Walk, otherBarAt x: CGFloat) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
@@ -114,7 +114,7 @@ final class PolkaPieceUITests: XCTestCase {
             guard let now = probe.span("sel"), now != place else { return false }
             return probe.on("playing") && cursor(in: now, probe)
         }
-        try PieceControls(walk: walk).bringPlaceBack()
+        try PieceControls(walk: walk).goBack()
         try walk.until("the place before, the cursor back in it, playing on", timeout: 6) { probe in
             probe.span("sel") == place && probe.on("playing") && cursor(in: place, probe)
         }

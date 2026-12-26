@@ -13,17 +13,15 @@ final class PolkaStripOfferTests: XCTestCase {
         return .choose(PhrasePlace(unit: try XCTUnwrap(phrases.units.last)))
     }
 
-    private func offer(_ strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found? = nil, bringsBack: Bool = false,
-                       awayFromStart: Bool = true, jumped: Bool = false, cue: PolkaPhraseCue? = nil) -> PolkaStripOffer? {
-        PolkaStripOffer.of(strip: strip, noPlace: noPlace, bringsBack: bringsBack, awayFromStart: awayFromStart, jumped: jumped, cue: cue)
+    private func offer(_ strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found? = nil, awayFromStart: Bool = true,
+                       jumped: Bool = false, cue: PolkaPhraseCue? = nil) -> PolkaStripOffer? {
+        PolkaStripOffer.of(strip: strip, noPlace: noPlace, awayFromStart: awayFromStart, jumped: jumped, cue: cue)
     }
 
-    func testThePieceOpenedOffersItsStartAndThenTheWayBack() throws {
+    func testThePieceOpenedOffersItsStart() throws {
         let cue = try cue()
         XCTAssertEqual(offer(.held(.opening)), .fromStart)
         XCTAssertEqual(offer(.held(.opening), cue: cue), .fromStart, "never «Продолжить с фразы N», nor the phrase at the cursor")
-        XCTAssertEqual(offer(.held(.opening), bringsBack: true, awayFromStart: false, cue: cue), .bringBack)
-        XCTAssertEqual(offer(.touched, bringsBack: true, cue: cue), .bringBack, "also once the strip was closed and opened again")
         XCTAssertNil(offer(.held(.opening), awayFromStart: false), "at the start with no place there is nothing to do")
         XCTAssertEqual(offer(.held(.opening), jumped: true, cue: cue), .phrase(cue), "the notes went to a phrase by the strip")
         XCTAssertEqual(offer(.held(.opening), jumped: true), .fromStart)
@@ -37,7 +35,7 @@ final class PolkaStripOfferTests: XCTestCase {
 
     func testNoPlaceOffersWhatTheCursorStandsInOrNothing() throws {
         let line = PolkaPlaceAtCursor.Place.line(15_360..<32_640)
-        XCTAssertEqual(offer(.held(.noPlace), noPlace: .place(line), bringsBack: true), .place(line))
+        XCTAssertEqual(offer(.held(.noPlace), noPlace: .place(line)), .place(line))
         let cue = try cue()
         XCTAssertNil(offer(.held(.noPlace), noPlace: .reading, cue: cue))
         XCTAssertNil(offer(.held(.noPlace), noPlace: .nothing), "a PDF with no notes: the words say how to choose")

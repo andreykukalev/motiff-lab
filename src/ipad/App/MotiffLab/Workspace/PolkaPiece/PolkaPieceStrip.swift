@@ -30,6 +30,8 @@ struct PolkaPieceStrip: View {
     @ObservedObject var labels: PolkaPieceLabelsModel
     /// Observed for what the strip offers of the phrases, which follows where it last jumped (`PolkaPiecePhrases.cue`).
     @ObservedObject var ownPhrases: PolkaPiecePhrases
+    /// Whose place left the thin line frames.
+    @ObservedObject var wayBack: PolkaWayBack
     /// Whether the thin line shows the pages or the phrases.
     @ObservedObject var leafing: PolkaPieceLeafing
     /// The piece as it was left and its way back, and what «Место не выбрано» offers.
@@ -59,6 +61,7 @@ struct PolkaPieceStrip: View {
         opening = session.strip
         ownPhrases = session.phrases
         leafing = session.phrases.leafing
+        wayBack = session.wayBack
         asLeft = session.offers.asLeft
         noPlace = session.offers.noPlace
         doubts = session.score.doubts
@@ -114,7 +117,7 @@ struct PolkaPieceStrip: View {
 
     /// What the right slot offers now.
     private var offer: PolkaStripOffer? {
-        PolkaStripOffer.of(strip: opening.opening, noPlace: noPlace.offer, bringsBack: asLeft.before != nil, awayFromStart: asLeft.awayFromStart,
+        PolkaStripOffer.of(strip: opening.opening, noPlace: noPlace.offer, awayFromStart: asLeft.awayFromStart,
                            jumped: ownPhrases.jumpedAway != nil, cue: ownPhrases.cue)
     }
 
@@ -145,8 +148,6 @@ struct PolkaPieceStrip: View {
         switch offer {
         case .fromStart?:
             return [PolkaStripAction(title: text["polkaPiece.fromStart"], symbol: .icon(.prev), perform: asLeft.toStart)]
-        case .bringBack?:
-            return [PolkaStripAction(title: text["polkaPiece.label.bringBack"], symbol: .icon(.undo), perform: asLeft.bringBack)]
         case .place(let place)?:
             let symbol: PolkaStripAction.Symbol = if case .line = place { .sign(.chooseLine) } else { .icon(.phrase) }
             return [PolkaStripAction(title: noPlace.title(place), spoken: noPlace.spoken(place), symbol: symbol) { noPlace.choose(place.ticks) }]
@@ -178,15 +179,10 @@ struct PolkaPieceStrip: View {
                          symbol: .icon(.left), look: .quiet) { links?.list(walk.label) }
     }
 
-    /// A label's walk in the strip's right slot: «Вернуть прежнее» while there is a place to bring back (kit «Метки
-    /// приёмов»; brief 4.11.11: the place opened by a label is a new place), then «Следующее место с меткой» with
-    /// where it is («27–30», for VoiceOver «такты 27–30», another piece's title before its bars); no next after the label's last place.
+    /// A label's walk in the strip's right slot: «Следующее место с меткой» with where it is («27–30», for VoiceOver «такты 27–30», another
+    /// piece's title before its bars); nothing after the label's last place. The way back to the place before is the shelf's.
     private func walkActions(_ walk: PolkaLabelWalk) -> [PolkaStripAction] {
         var actions: [PolkaStripAction] = []
-        if session.labels.walkBringsBack {
-            actions.append(PolkaStripAction(title: text["polkaPiece.label.bringBack"], symbol: .icon(.undo), look: .quiet,
-                                            perform: session.labels.bringBackFromWalk))
-        }
         if let links, let next = labels.next {
             // Another piece's beats are not read here: its place goes by its bars.
             let address = next.bars.map { next.otherPiece == nil ? player.barBeats.address(of: next.place.ticks, bars: $0) : BarSpan(bars: $0) }
@@ -245,6 +241,7 @@ struct PolkaPieceStrip: View {
 
     private var drawing: PolkaPieceTrack {
         PolkaPieceTrack(end: end, units: selection.phrases?.units ?? [], place: selection.selection.map { $0.onset..<$0.end },
+                        back: wayBack.leads?.place?.ticks,
                         inView: session.inView, cursor: player.tick, doubts: PolkaStripDoubts(bars: doubts.bars, unread: doubts.unread), touched: touched)
     }
 

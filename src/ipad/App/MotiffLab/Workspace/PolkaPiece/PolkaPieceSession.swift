@@ -53,9 +53,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     var following: Set<AnyCancellable> = []
     /// Whether `wire` ran.
     var wired: Bool { !following.isEmpty }
-    /// The cursor «Вернуть» puts back after a new place, and the last tap on the notes it may go back before
-    /// (PolkaCursorReturn).
-    var cursorReturn = PolkaCursorReturn()
+    /// The way back to the place left (PolkaWayBack), and where the cursor stood before a tap on the notes.
+    let wayBack: PolkaWayBack
     private var turning: OSSignpostIntervalState?
 
     /// `consent`: the app's one consent to the assistant; its own where no library is behind the screen.
@@ -74,6 +73,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         offers = PolkaStripOffers(piece: piece, score: score, player: player, strip: strip, atCursor: phrases.atCursor, text: text)
         labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
         tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
+        wayBack = PolkaWayBack(score: score, player: player)
         phrases.host = self
         labels.host = self
         #if DEBUG
@@ -105,7 +105,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         player.$handsHeld.map(\.canSeparate).removeDuplicates().assign(to: &$handsApart)
         player.$cycle.removeDuplicates().sink { [weak self] _ in self?.syncPlayheads() }.store(in: &following)
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
-        score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
+        score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] _ in self?.placeLeft() }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
         // The open strip stays with «Вернуться к курсору» while a jump from it has the cursor out of sight (answer 6 of 21.12).
         score.$playheadAway.map { $0 != nil }.removeDuplicates().sink { [weak self] away in
@@ -129,6 +129,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases.wire()
         labels.wire()
         offers.wire(host: self, repeats: tools)
+        wayBack.repeats = tools
+        wayBack.leadBar = { [weak self] in self?.leadBar == true }
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
@@ -151,7 +153,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         tools.trace.touched(at: beat.lowerBound)
         let stood = player.tick
-        cursorReturn.tapped(from: stood, beat: beat, at: .now)
+        wayBack.cursor.tapped(from: stood, beat: beat, at: .now)
         player.apply(.place(beat.lowerBound))
         score.stylus.hand.did { [weak self] in self?.player.apply(.place(stood)) }
     }
@@ -204,37 +206,40 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     private func playerStateChanged(to state: TransportState) {
         playing = state == .playing
         if playing {
-            offers.asLeft.played()
+            offers.asLeft.ends()
             strip.take(.play)
         }
         score.playhead(player.tick, playing: state == .playing, follow: state == .playing)
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
-    /// the one cursor goes (17.12); a new place and an edge moved are told with the way back, but «+1 после места», which
-    /// tells its own (`tellAdded`). A notice whose way back takes back another
-    /// place than this one goes (`Notice.made`). A place chosen closes the strip; one the strip's «Вернуть прежнее» brings
-    /// back does not (`PolkaPieceAsLeft.takesBack`), nor a place cleared.
+    /// the one cursor goes (17.12). An edge moved is told with its way back, but «+1 после места», which tells its own (`tellAdded`); a
+    /// new place is said to VoiceOver alone, since the shelf shows it and the way back (kit behaviour, «Сообщения»). A notice whose way
+    /// back takes back another place than this one goes (`Notice.made`). A place chosen closes the strip, a place cleared does not.
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         if let made = notice?.made, range?.range != made { told.close() }
-        let returns = offers.asLeft.takesBack(range?.range)
-        if range != nil, !returns { strip.take(.chose) }
-        let kind = score.selectionModel.changed
-        let change = cursorReturn.takeReturning().map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
+        offers.asLeft.ends()
+        if range != nil { strip.take(.chose) }
+        let chosen = score.selectionModel.selection
+        let back = wayBack.arrives(at: chosen)
+        if let back { leadBar = back.leadBar }
+        let change = (back?.cursor ?? wayBack.cursor.takeReturning()).map(PlaybackModel.PlaceChange.back)
+            ?? Self.placeChange(score.selectionModel.changed)
         let before = player.tick
         let after = player.apply(.select(sounding(range?.range), change))
-        cursorReturn.placed(from: before, to: after.tick)
+        wayBack.cursor.placed(from: before, to: after.tick)
         syncPlayheads()
-        if change == .new, let place = score.selectionModel.selection, kind == .replace || after.tick != before {
-            tellNewPlace(place, cursor: cursorReturn.before(place.onset..<place.end, standing: before, now: .now))
+        if let back { wayBack.bring(back) }
+        if let place = chosen, change == .new || back != nil {
+            if change == .new { wayBack.chose(place.onset..<place.end) }
+            say(placeWords.chosen(address(of: place)))
         }
-        if change == .edge, !addingBar, let place = score.selectionModel.selection, notice?.made != place.onset..<place.end,
+        if change == .edge, !addingBar, let place = chosen, notice?.made != place.onset..<place.end,
            let moved = placeWords.moved(score.selectionModel.steps.done.last, to: place, beats: player.barBeats) {
             show(moved)
         }
-        if change != .kept { cursorReturn.forgetTap() }
+        if change != .kept { wayBack.cursor.forgetTap() }
         labels.menuFollows(pagesMoved: false)
-        if returns { offers.asLeft.returned() }
     }
 
     /// How a step of the place's history moves the one cursor (17.12, kit «Курсор звука, место и что звучит», brief 6.8.4
@@ -285,35 +290,27 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         Task { await score.select(edges.lowerBound, edges.upperBound) }
     }
 
-    /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
-    /// (PolkaNotice.shownFor); none for «С начала пьесы», whose way back is the strip's. A place replaced
-    /// is a new place, told as the model has taken it (`tellNewPlace`).
-    private func placeLeft(_ toast: SelectionModel.Toast) {
-        guard !toast.replaced, !offers.asLeft.clearing, let before = score.selectionModel.selection else { return }
-        show(placeWords.cleared(address(of: before)))
+    /// The musician takes the place off or puts another in its stead, before the player follows: the way back has it
+    /// (PolkaWayBack), and VoiceOver is told of a place taken off. «С начала пьесы» leaves it by itself (`leavesForStart`).
+    private func placeLeft() {
+        guard !offers.asLeft.clearing, let step = score.selectionModel.steps.done.last else { return }
+        wayBack.left(by: step)
+        if step.after == nil, let before = score.selectionModel.selection { say(placeWords.cleared(address(of: before))) }
     }
 
-    /// A new place (C-03), told as the model has taken it (PolkaPlaceWords: where it is, what sounds where that starts
-    /// before the place, that the cursor is at its start), with the way back to the place before and the cursor where
-    /// it stood (`cursor`).
-    private func tellNewPlace(_ place: ScoreSelection, cursor: Double) {
-        let sounds = player.selection.flatMap { $0.lowerBound < place.onset ? player.barBeats.address(of: $0) : nil }
-        var told = placeWords.newPlace(address(of: place), sounds: sounds, playing: player.state == .playing)
-        told.cursor = cursor
-        told.made = place.onset..<place.end
-        show(told)
+    func leavesForStart(cursor: Double) {
+        wayBack.leftForStart(cursor: cursor)
     }
 
-    /// «Вернуть»: the place before comes back, and after a new place the cursor where it stood, playing on if it
-    /// played (the lead's decision of 17.12).
-    func bringBack() {
-        bringPlaceBack(cursor: notice?.cursor)
+    /// What VoiceOver alone is told, since the screen shows it where it changed.
+    private func say(_ words: String) {
+        UIAccessibility.post(notification: .announcement, argument: words)
     }
 
-    /// The place before comes back, and the cursor to `cursor`, where it stood (the notice's, or the one a label's
-    /// walk kept for the strip's «Вернуть прежнее»). Changes the place, the cursor and the notice.
-    func bringPlaceBack(cursor: Double?) {
-        cursorReturn.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
+    /// The way back of an edge moved or a bar added: the place before comes back, and the cursor to `cursor` where one is given (the
+    /// assistant's). Changes the place, the cursor and the notice.
+    func bringPlaceBack(cursor: Double? = nil) {
+        wayBack.cursor.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
         told.close()
         score.undoSelection()
     }

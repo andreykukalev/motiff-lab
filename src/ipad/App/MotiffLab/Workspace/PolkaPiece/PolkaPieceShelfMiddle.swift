@@ -157,21 +157,3 @@ struct PolkaPieceShelfMiddle: View {
         placePanel.toggle()
     }
 }
-
-/// The place kept after the last arrow for the way back (kit rules, «Полка»; canvas NE-06): while the place's notes are hidden their hints
-/// stand there (PolkaHiddenHintsButton, B-09); else it is empty, and nothing beside it moves.
-struct PolkaPieceShelfBack: View {
-    let session: PolkaPieceSession
-    @ObservedObject private var hiding: PolkaHiddenNotes
-
-    init(session: PolkaPieceSession) {
-        self.session = session
-        hiding = session.tools.hiding
-    }
-
-    var body: some View {
-        if hiding.hidden {
-            PolkaHiddenHintsButton(hiding: hiding, rhythm: session.tools.rhythm, text: session.text, soundWaits: session.soundWaits)
-        }
-    }
-}
