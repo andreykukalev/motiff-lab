@@ -146,6 +146,15 @@ and the date. Withdrawn, no question goes; the conversations stay on the iPad.
 list (`AssistantConsent.Provider`), when the model is chosen, before the release; until then the consent names none. When
 it changes, the consent is asked again.
 
+**Claude on the musician's own key** (Andrei, 2026-12-26: a choice between the app's model and Claude, for the testing stage;
+the app's model stays as it is). On the page «ИИ» the musician chooses whose model answers. For Claude they give a key of
+their own Claude Console account, which is only in the iPad's keychain and goes with each question, in the header
+`Motiff-Assistant-Key`, to the Motiff Lab API; the API asks Claude with it, never keeps it and never logs it. Everything
+else is as with the app's model: the way through the API, who may ask, the day's limit, what goes, the tools and the
+checks of the answer. The company is then Anthropic (`AssistantConsent.Claude`), with a consent of its own that the API
+checks too, so neither consent covers the other. A question to Claude is never answered by the app's model instead, nor the
+other way round.
+
 **New sending and the new consent arrive in one version, never apart.** Each turn carries the version agreed to, and the
 API, reading the same list from music-core, refuses a turn that holds a part this version does not name: a second lock
 behind the app's.

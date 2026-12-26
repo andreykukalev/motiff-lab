@@ -121,6 +121,8 @@ struct PolkaAssistantObstacle: View {
             button("polkaSettings.account.signIn", .user, .main) { account(true) }
         case .pro:
             button("polkaPiece.assistant.whatPro", .info, .normal) { account(false) }
+        case .key:
+            button("padAssistant.key.settings", .gear, .normal) { account(false) }
         case .checkAgain:
             button("polkaPiece.assistant.checkAgain", .loop, .normal, action: check).disabled(desk.checking)
         case .retry:

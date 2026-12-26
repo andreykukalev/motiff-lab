@@ -113,9 +113,11 @@ enum AssistantEvents {
 final class AssistantStub: URLProtocol {
     /// Set at the start of each test, which forgets what was asked before.
     static var answers: [String: (Int, Data)] = [:] {
-        didSet { (asked, sent) = ([], []) }
+        didSet { (asked, sent, keys) = ([], [], []) }
     }
     static var asked: [String] = []
+    /// The musician's own key each request came with, nil without one.
+    static var keys: [String?] = []
     /// The bodies of the turns asked for.
     static var sent: [JSONValue] = []
     /// A checked answer as the API sends it, in one line.
@@ -143,6 +145,7 @@ final class AssistantStub: URLProtocol {
         let held = path == "turn" && Self.turns.isEmpty ? Self.begun : nil
         if path == "turn" { Self.sent.append(Self.body(of: request)) }
         Self.asked.append(path)
+        Self.keys.append(request.value(forHTTPHeaderField: AssistantRelay.keyHeader))
         if let begun = held, let url = request.url {
             respond(200, url)
             client?.urlProtocol(self, didLoad: begun)

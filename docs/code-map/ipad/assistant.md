@@ -9,10 +9,15 @@ stands in the way, the conversations, the consent and its card. The panel that d
 
 - `AssistantConsent.swift` (v2.0 A2, 0045 section 4): `AssistantConsent`, the one consent on this iPad: `list` is
   music-core's (`assistant.consent`, read again by `refresh`) against the `agreement` kept in the settings
-  (`ml-assistant-consent`; a word kept by 1.x counts as version "1"); `covering()`, the agreement a question goes under or
-  nil; `agree`, `withdraw`. `AssistantConsentList`: what the card and the page «ИИ» show, `added` («Новое»), `asBefore`
+  (`ml-assistant-consent`; a word kept by 1.x counts as version "1"); `covering`, the agreement a question goes under or
+  nil, by the model it is asked of; `stands`, asked before each of its turns; `agree`, `withdraw`. `AssistantConsentList`: what the card and the page «ИИ» show, `added` («Новое»), `asBefore`
   («Как и раньше»), `goes` (with the company once chosen); every key of its words starts with `AssistantConsentList.words`.
   `AssistantAgreement`: the version, the company and the days, as each turn names it (`json`).
+- `AssistantModelChoice.swift` (0045 section 4, 2026-12-26): `AssistantModelSource` (the app's model, or Claude on the musician's
+  own key, with the company its consent names) and `AssistantModelChoice`, `AssistantConsent.model`: what was chosen
+  (`ml-assistant-model`), the key in a `KeySafe` ([platform](platform.md)), of which only the end is shown, and `route`, what a
+  question goes with (`AssistantRelay.answered(by:)`). `AssistantConsent` keeps an agreement for each company. The card on
+  the page «ИИ» is `Workspace/PolkaLibrary/PolkaAssistantModelCard`.
 - `AssistantConsentStatus.swift`: how the consent stands as the page «ИИ» says it (never, given, withdrawn, outdated),
   its words, pure. `AssistantConsentViews.swift`: the list's look, shared by that page
   (`Workspace/PolkaLibrary/PolkaAssistantPage.swift`) and the card of the first question, `AssistantConsentCard` (B-24d),
@@ -76,13 +81,13 @@ stands in the way, the conversations, the consent and its card. The panel that d
 
 ## The contract others may rely on
 
-- Nothing goes to the assistant without `AssistantConsent.covering()`; the API refuses a turn under another list or company
+- Nothing goes to the assistant without `AssistantConsent.covering`; the API refuses a turn under another list or company
   (`RelayProblem.consent`). What is sent is music-core's alone: the app adds nothing to the context.
 - A conversation stays until the musician deletes it or its piece (`LibraryModel.delete`); closing the assistant keeps it.
 
 ## The state it owns
 
-`AssistantConsent`: the agreement and the list. `AssistantDesk`: the scope, the question on its way, what stands in the way,
+`AssistantConsent`: the agreement and the list. `AssistantModelChoice`: the model chosen and the end of its key. `AssistantDesk`: the scope, the question on its way, what stands in the way,
 whether the account has Pro; `AssistantQuestion`: the words in the field. `AssistantConversations`: the piece's
 conversations, the one open and the one deleted last. `AssistantObservationCards`: which cards are being written and why
 the last touch of one did nothing. `AssistantDraftTalk`: the place, its conversation and what is typed
@@ -91,5 +96,5 @@ there. `AssistantStore`: the conversations kept by piece.
 ## Baseline entries that protect it
 
 ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
-`AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantActionsTests`,
+`AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantModelChoiceTests`, `AssistantActionsTests`,
 `DraftAssistantTests`, `AnswerLinksTests`, `AssistantActingTests`, `AssistantObservationTests`, over `AssistantFixture`. Quality ratchet: none.

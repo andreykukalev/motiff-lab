@@ -92,6 +92,12 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-settings-ai-2` · The page with no consent given yet, or with one to an earlier list or another company (neither is
   drawn) · B-160's card without a day: «Согласие не дано»; «Нужно новое согласие», with the list as B-24d has it, «Новое»
   and «Как и раньше» · canvas B-160, B-24d · `AssistantConsentTests.testThePageAsksAConsentOf1xAgain`
+- `E-settings-ai-3` · Something else than a Claude Console key in the key's field (a subscription's sign-in token, another
+  company's key, a key with a gap in it), or a keychain that does not take or let go of it · not kept, and the line under
+  the field says which; what is typed stays; a key not deleted is still shown · Andrei, 2026-12-26 · `AssistantModelChoiceTests`
+- `E-settings-ai-4` · Another model chosen · each company keeps a consent of its own: going back to one agreed to asks
+  nothing again; the key stays when the app's model is chosen and goes nowhere, and stays in the keychain when the app
+  is deleted, so «Удалить ключ» is the way to take it off the iPad · ADR 0045 section 4 · `AssistantModelChoiceTests`
 
 ## Score and selection
 
@@ -1668,6 +1674,15 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   where a mark or playing is asked for, beside the mark asked for («метка на 7», «пометь 5–8», «фразы: 1–8, 9–16») or as the
   whole answer to the assistant's question. «На 60» beside anything else («метроном на 60», «убавь с 80 на 60», «сыграй с 5
   по 8, на 60») is no bar; in doubt it asks which bars. v2.0 A5 (`NamedNumbersTests`, `AssistantActionsTests`).
+- **E-assistant-23** · Claude on the musician's own key: no key, a key Anthropic refuses, an account with no money left or
+  at its limit · each said in words of its own, the question stays in the field; for a key «Открыть настройки», for the
+  account «Спросить ещё раз». The app's model never answers in its place: its company was not chosen. Build 1.29
+  (`AssistantModelChoiceTests`, the API's `OwnKeyTests`).
+- **E-assistant-24** · Claude chosen and a server from before 2026-12-26 · «ИИ-модель ассистента не подключена», nothing
+  goes: that server would answer with the app's model. Build 1.29 (`AssistantModelChoiceTests`).
+- **E-assistant-25** · Another model chosen while a question is on its way · the question goes on to the model it was asked of,
+  under that company's consent; that consent withdrawn, no further turn goes, whatever is agreed to for the model chosen
+  since, and the question is back in the field. Build 1.29 (`AssistantModelChoiceTests`).
 
 ## Assistant links (2026-12-09)
 

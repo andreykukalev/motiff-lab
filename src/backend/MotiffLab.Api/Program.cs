@@ -47,11 +47,8 @@ builder.Services.AddSingleton<IProjectStore>(_ =>
     return new CosmosProjectStore(client.GetContainer(config["Cosmos:Database"] ?? "motifflab", config["Cosmos:Container"] ?? "projects"));
 });
 
-// The assistant's relay (0028 section 4): the model, if any (none until a provider's adapter is added), its gates and counts.
-builder.Services.AddSingleton(services => AssistantModels.Create(config, services.GetRequiredService<ILoggerFactory>().CreateLogger("MotiffLab.Api.Assistant")));
-builder.Services.AddSingleton(_ => AssistantOptions.From(config));
+builder.Services.AddAssistant(config);
 builder.Services.AddSingleton(TimeProvider.System);
-builder.Services.AddSingleton<AssistantUsage>();
 
 WebApplication app = builder.Build();
 app.UseCors();

@@ -19,13 +19,14 @@ internal static class AssistantRequest
     private static string Tools() => Answer.Write(AssistantTools.WriteCatalogue);
 
     /// <summary>
-    /// assistant.consent {"agreed"?: {"version", "provider"}}: the consent the assistant asks for now and what is new since the
-    /// one agreed to (<see cref="AssistantConsent.Write"/>).
+    /// assistant.consent {"agreed"?: {"version", "provider"}, "provider"?}: the consent the assistant asks for now, for the model of
+    /// the company "provider" where the musician chose one of their own, and what is new since the one agreed to
+    /// (<see cref="AssistantConsent.Write"/>).
     /// </summary>
     private static string Consent(Request request)
     {
         Request? agreed = request.Has("agreed") ? request.Object("agreed") : null;
-        return Answer.Write(json => AssistantConsent.Write(json, agreed is null ? null : new ConsentGiven(agreed.Required("version"), agreed.Text("provider"))));
+        return Answer.Write(json => AssistantConsent.Write(json, agreed is null ? null : new ConsentGiven(agreed.Required("version"), agreed.Text("provider")), request.Text("provider")));
     }
 
     /// <summary>The assistant's calls on piece 0 (<see cref="CallRegistry.WithoutPiece"/>).</summary>

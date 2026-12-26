@@ -50,10 +50,14 @@ public static class AssistantConsent
     public const string FirstVersion = "1";
 
     /// <summary>
-    /// The company whose model answers, named in the consent before the release; null until it is chosen (Andrei's answers of
-    /// 2026-12-22). Changing it asks every musician again.
+    /// The company whose model answers for the app, named in the consent before the release; null until it is chosen (Andrei's
+    /// answers of 2026-12-22). Changing it asks every musician again. A musician who chose a model on a key of their own
+    /// agrees to that model's company instead (<see cref="Claude"/>), as "company" below.
     /// </summary>
     public static string? Provider => null;
+
+    /// <summary>The company of Claude, which answers on the musician's own key (0045, section 4, of 2026-12-26).</summary>
+    public const string Claude = "Anthropic";
 
     private static readonly Dictionary<string, ConsentItem[]> s_lists = new(StringComparer.Ordinal)
     {
@@ -64,8 +68,9 @@ public static class AssistantConsent
     /// <summary>What a question sends, in the list's order.</summary>
     public static IReadOnlyList<ConsentItem> Items => s_lists[Version];
 
-    /// <summary>Whether <paramref name="given"/> is consent to what a question sends now.</summary>
-    public static bool Covers(ConsentGiven? given) => given is not null && given.Version == Version && given.Provider == Provider;
+    /// <summary>Whether <paramref name="given"/> is consent to what a question sends now, to <paramref name="company"/>'s model (null: the app's).</summary>
+    public static bool Covers(ConsentGiven? given, string? company = null) =>
+        given is not null && given.Version == Version && given.Provider == (company ?? Provider);
 
     /// <summary>The items that are not on the list <paramref name="given"/> agreed to; none for a first consent, which has nothing to compare with.</summary>
     public static IReadOnlyList<ConsentItem> NewSince(ConsentGiven? given) =>
@@ -76,15 +81,16 @@ public static class AssistantConsent
 
     /// <summary>
     /// {"version", "provider", "state": "given" (it covers a question now), "again" (another list or company was agreed to) or
-    /// "first", "items": [{"id", "new"}]}, "new" for an item added since the list agreed to.
+    /// "first", "items": [{"id", "new"}]}, "new" for an item added since the list agreed to; asked for <paramref name="company"/>'s
+    /// model (null: the app's).
     /// </summary>
-    public static void Write(Utf8JsonWriter json, ConsentGiven? given)
+    public static void Write(Utf8JsonWriter json, ConsentGiven? given, string? company = null)
     {
         ArgumentNullException.ThrowIfNull(json);
         IReadOnlyList<ConsentItem> added = NewSince(given);
         json.WriteString("version", Version);
-        json.WriteString("provider", Provider);
-        json.WriteString("state", Covers(given) ? "given" : given is null ? "first" : "again");
+        json.WriteString("provider", company ?? Provider);
+        json.WriteString("state", Covers(given, company) ? "given" : given is null ? "first" : "again");
         json.WriteStartArray("items");
         foreach (ConsentItem item in Items)
         {

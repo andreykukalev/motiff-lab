@@ -82,10 +82,13 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
         return buffer.ToArray();
     }
 
-    /// <summary>The request in <paramref name="json"/>, or null with the reason it is refused, in English (the server's log and error code read it).</summary>
-    public static TurnRequest? Read(JsonElement json, out string? refusal)
+    /// <summary>
+    /// The request in <paramref name="json"/>, or null with the reason it is refused, in English (the server's log and error code
+    /// read it). Its consent names <paramref name="company"/>, whose model will answer it (null: the app's).
+    /// </summary>
+    public static TurnRequest? Read(JsonElement json, out string? refusal, string? company = null)
     {
-        refusal = Shape(json);
+        refusal = Shape(json, company);
         if (refusal is not null)
         {
             return null;
@@ -100,6 +103,7 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
 
         var request = new TurnRequest(json.GetProperty("language").GetString()!, json.GetProperty("context").Clone(), [.. entries.OfType<TurnEntry>()])
         {
+            Consent = ConsentOf(json)!,
             LeftOut = json.TryGetProperty("leftOut", out JsonElement left) && left.TryGetInt32(out int count) ? Math.Max(0, count) : 0,
         };
         refusal = Order(request.History) ?? (request.ToolCallsInQuestion > OfferedTools.MostToolCalls ? $"A question takes at most {OfferedTools.MostToolCalls} tool calls." : null);
@@ -113,14 +117,14 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
             ? new ConsentGiven(version.GetString()!, consent.TryGetProperty("provider", out JsonElement provider) && provider.ValueKind == JsonValueKind.String ? provider.GetString() : null)
             : null;
 
-    private static string? Shape(JsonElement json)
+    private static string? Shape(JsonElement json, string? company)
     {
         if (json.ValueKind != JsonValueKind.Object || !json.TryGetProperty("version", out JsonElement version) || version.ValueKind != JsonValueKind.Number || version.GetInt32() != Version)
         {
             return $"The request is not version {Version} of the turn format.";
         }
 
-        if (!AssistantConsent.Covers(ConsentOf(json)))
+        if (!AssistantConsent.Covers(ConsentOf(json), company))
         {
             return "The consent is not the one the assistant asks for now.";
         }

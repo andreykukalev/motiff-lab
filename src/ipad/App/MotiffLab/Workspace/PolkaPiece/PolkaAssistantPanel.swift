@@ -9,6 +9,8 @@ struct PolkaAssistantPanel: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var desk: AssistantDesk
+    /// Whose model answers: chosen in «Настройки», which open over the panel.
+    @ObservedObject var model: AssistantModelChoice
     let layout: PolkaPiecePanelLayout
     let account: (_ signingIn: Bool) -> Void
     /// «Указать композитора»: «Сведения о пьесе»; nil with no library behind the screen.
@@ -29,6 +31,7 @@ struct PolkaAssistantPanel: View {
         self.session = session
         selection = session.score.selectionModel
         desk = session.tools.assistant.desk
+        model = session.tools.assistant.consent.model
         self.layout = layout
         self.account = account
         self.details = details
@@ -44,6 +47,7 @@ struct PolkaAssistantPanel: View {
     private var text: UIText { session.text }
     private var assistant: PolkaPieceAssistant { PolkaPieceAssistant(session) }
     private var parts: AssistantController { session.tools.assistant }
+    private var relay: AssistantRelay { player.assistant.answered(by: model.route) }
 
     /// What stands between the question and its answer now; nil while the list is shown.
     private var gate: AssistantRecovery? {
@@ -59,14 +63,15 @@ struct PolkaAssistantPanel: View {
                 foot
             }
         }
-        .task { await desk.opened(player.assistant) }
-        .task { await parts.consent.refresh() }
+        .task { await desk.opened(relay) }
+        .task(id: model.source) { await parts.consent.refresh() }
         .task { await assistant.loadConversations() }
         .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
-            if now == nil { check() } else { Task { await desk.opened(player.assistant) } }
+            if now == nil { check() } else { Task { await desk.opened(relay) } }
         }
         // The same account signed in again, where the API refused the sign-in the iPad held: the account did not change.
-        .onChange(of: windows.welcome) { _, _ in Task { await desk.opened(player.assistant) } }
+        .onChange(of: windows.welcome) { _, _ in Task { await desk.opened(relay) } }
+        .onChange(of: model.standing) { _, _ in Task { await desk.opened(relay) } }
         .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
         // A container of its own, else its id takes the place of the panel's (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
@@ -103,11 +108,11 @@ struct PolkaAssistantPanel: View {
     }
 
     private func check() {
-        Task { await desk.check(player.assistant) }
+        Task { await desk.check(relay) }
     }
 
     private func send() {
-        assistant.send(through: player.assistant)
+        assistant.send(through: relay)
     }
 }
 

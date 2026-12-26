@@ -260,6 +260,11 @@ public class AssistantFacadeTests
         Assert.Equal(["title", "questionNotes", "named", "work", "observations"],
             again.GetProperty("items").EnumerateArray().Where(static item => item.GetProperty("new").GetBoolean()).Select(static item => item.GetProperty("id").GetString()));
         Assert.Equal(("again", "given"), (again.GetProperty("state").GetString(), given.GetProperty("state").GetString()));
+
+        JsonElement claude = Json(facade.Call(0, "assistant.consent", """{"provider": "Anthropic"}"""));
+        JsonElement toClaude = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "2.0", "provider": "Anthropic"}, "provider": "Anthropic"}"""));
+        Assert.Equal(("first", "Anthropic"), (claude.GetProperty("state").GetString(), claude.GetProperty("provider").GetString()));
+        Assert.Equal("given", toClaude.GetProperty("state").GetString());
     }
 
     [Fact]

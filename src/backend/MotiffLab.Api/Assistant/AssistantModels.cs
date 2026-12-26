@@ -10,8 +10,11 @@ using OpenAI.Responses;
 
 namespace MotiffLab.Api.Assistant;
 
-/// <summary>The model the relay uses, or none; the tests put their own in its place.</summary>
-public sealed record AssistantModelChoice(IAssistantModel? Model);
+/// <summary>
+/// The model the relay uses, or none; the tests put their own in its place. <paramref name="Company"/> is the one the consent
+/// must name for it: null for the app's model (<see cref="MotiffLab.MusicCore.Assistant.Context.AssistantConsent.Provider"/>).
+/// </summary>
+public sealed record AssistantModelChoice(IAssistantModel? Model, string? Company = null);
 
 /// <summary>
 /// Chooses the model from the settings (infra/README.md, "The assistant's model"): Assistant:Provider names the provider,
