@@ -83,8 +83,7 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertEqual(lasting(.notes, zoomed: "160 %", loading: true, trace: true), .zoomed("160 %"))
         XCTAssertEqual(lasting(.fingers, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
         XCTAssertNil(lasting(.fingers, loading: true, trace: true))
-        XCTAssertEqual(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), .soundLoading)
-        XCTAssertNil(lasting(.pdf, zoomed: "160 %", trace: true), "the notes', which the PDF covers")
+        XCTAssertNil(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), "the notes', which the PDF covers")
     }
 
     /// A notice's explanation opens under it, over the shelf; over the clean paper's foot, where nothing is under it, above.

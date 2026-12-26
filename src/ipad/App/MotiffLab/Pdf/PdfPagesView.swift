@@ -52,8 +52,6 @@ final class BarPdfView: PDFView {
     var leaves = false { didSet { if leaves, !oldValue { focusPages() } } }
     /// The pages brought to a place have come to rest there (`place`): a turn is done but for PDFKit's own drawing.
     var rested: () -> Void = {}
-    /// What Space does (the notes' sound of a piece that has them too); nil where nothing plays.
-    var plays: (() -> Void)?
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
     /// Where the pages rest and are to rest (PdfRests.swift).
@@ -126,6 +124,7 @@ final class BarPdfView: PDFView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        takeHoldsOff()
         guard let scroll, bounds.height > 0, scroll.contentSize.height > 0 else { return }
         // A new size (PDFKit fitting the pages as the screen settles, a turn of the iPad) keeps the page brought under the
         // top strip there while it is still the page in view; while the pages turn it always is.
@@ -211,8 +210,7 @@ final class BarPdfView: PDFView {
     override var canBecomeFirstResponder: Bool { true }
 
     override var keyCommands: [UIKeyCommand]? {
-        var turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
-        if plays != nil { turns += pageKeys.playCommand(#selector(playKey(_:))) }
+        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
         return leaves ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
@@ -224,13 +222,17 @@ final class BarPdfView: PDFView {
         paper.touched()
     }
 
-    @objc private func playKey(_ command: UIKeyCommand) {
-        plays?()
-    }
-
     override func didMoveToWindow() {
         super.didMoveToWindow()
         focusPages()
+    }
+
+    // Every gesture of the app is on this view or on its scroll view, so a touch goes no deeper: PDFKit's own view of the
+    // document would select the words printed on the page (`takeHoldsOff`).
+    override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        let hit = super.hitTest(point, with: event)
+        guard let hit, let scroll, hit.isDescendant(of: scroll) else { return hit }
+        return scroll
     }
 }
 
@@ -270,7 +272,7 @@ final class BookmarkTab: PDFAnnotation {
 /// The pages on white paper, each at its own proportions and as large as the room lets them be (canvas PS-09, PS-16), as
 /// `shown` says (PdfPaging.swift): one view at a time while they turn, else one continuously scrolling document, one page
 /// or two to a row; PDFKit draws pages as they come near and lets go of them when far. A
-/// touch of a page is `touched`'s, as Escape is while the panels round the pages are `away`, and Space is `plays`'s.
+/// touch of a page is `touched`'s, as Escape is while the panels round the pages are `away`.
 struct PdfPages: UIViewRepresentable {
     let document: PDFDocument
     /// How the pages show in the room (PdfViewSettings), and how much larger than whole.
@@ -283,7 +285,6 @@ struct PdfPages: UIViewRepresentable {
     let controller: PdfController
     let away: Bool
     let touched: () -> Void
-    var plays: (() -> Void)?
 
     /// The paper round a page (PS-09, PS-14): the least, so that two side by side are as high as the whole screen.
     static let margins = UIEdgeInsets(top: PolkaSpace.xs, left: PolkaSpace.xs, bottom: PolkaSpace.xs, right: PolkaSpace.xs)
@@ -317,7 +318,6 @@ struct PdfPages: UIViewRepresentable {
     func updateUIView(_ view: BarPdfView, context: Context) {
         view.leaves = away
         view.paper.touched = touched
-        view.plays = plays
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
         view.apply(shown, beside: beside, enlarged: enlarged, white: white)

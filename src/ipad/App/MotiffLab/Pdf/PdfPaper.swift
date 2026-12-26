@@ -80,6 +80,18 @@ extension BarPdfView {
         }
     }
 
+    /// PDFKit's own holds go: a held finger selected the words printed on the page, opened the system's menu of them and let them
+    /// be dragged out, and the page is paper (Andrei, 26.12, № 23). As the view is laid out, for PDFKit sets them up itself. A
+    /// scroll indicator's hold is of a class of its own and stays.
+    func takeHoldsOff() {
+        for host in [self, scroll].compactMap({ $0 }) {
+            for case let drag as UIDragInteraction in host.interactions where drag.isEnabled { drag.isEnabled = false }
+            for hold in host.gestureRecognizers ?? [] where type(of: hold) == UILongPressGestureRecognizer.self && hold.isEnabled {
+                hold.isEnabled = false
+            }
+        }
+    }
+
     /// The hair line between two pages side by side, `sm` short of their ends (canvas PS-09, PS-14), on the page's white
     /// that joins them, whatever the theme (PS-17); none with one page. In
     /// PDFKit's document view, as the page ahead is, so it zooms and scrolls with the pages.

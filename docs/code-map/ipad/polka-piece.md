@@ -357,7 +357,7 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 ## The PDF of a piece with notes
 
 Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourceSwitch`) puts the PDF's pages over the notes' screen, as a recording's
-screen, so the notes, their place and their sound live on under it (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
+screen, so the notes and their place live on under it, silent (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
 
 - `PolkaPieceLanding.swift`: `PolkaPieceLanding`, what a piece with notes shows first in place of them (a recording just
   added, or the PDF its notes were just read from), and `PolkaPieceLands`, which reads the piece's materials, shows it and
@@ -372,10 +372,9 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
   `ScoreLines`: the page's `placeAt`, `lineAt`, `standAt`), the PDF's `Pdf/PdfRests.swift`; which bars a printed line has, `Pdf/PdfPrintedLines.swift`; where it is on
   the paper, `Pdf/PdfStaves.swift`. The PDF is read as the notes land (`PolkaPdfSession.appeared`), so the first switch knows it. Tests:
   `PolkaPdfSameLineTests`.
-- `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, whose middle is the pages
-  (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`). The dialogs are the screen's, over either (`PolkaPieceDialogView`).
-- `PolkaPdfSound.swift`: `PolkaPdfSound`, the notes' sound over the pages: they turn after it, and give Play its start on
-  the pages in view (`PolkaPieceSession.playsFrom`; E-pdf-21). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
+- `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, which over the pages leaves the places of
+  what sounds empty (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`, `PolkaPdfTempo`): a PDF is never played (E-pdf-19). «Метроном» there is a PDF's
+  (`PolkaPdfMetronomePanel`). The dialogs are the screen's, over either (`PolkaPieceDialogView`). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
 
 ## The contract others may rely on
 

@@ -7,8 +7,9 @@ import SwiftUI
 /// metronome and the speed (PolkaSpeedControl: its number opens the speed's popover); at the side «Инструменты» and
 /// «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
-/// place it plays the piece from the cursor. Over the notes' PDF (`pages`; PS-12) its middle is the pages in view, with
-/// nothing at its left.
+/// place it plays the piece from the cursor. Over the notes' PDF (`pages`; PS-12, IN-12), which is never played, what sounds
+/// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the speed does, so
+/// what both shelves have stands in one place.
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -51,22 +52,31 @@ struct PolkaPieceShelf: View {
 
     var body: some View {
         PolkaShelfRows {
-            soundButton
-            repeatButton
-            PolkaPieceHands(session: session, chords: session.tools.chords)
-        } slot: {
-            if pages == nil {
-                PolkaPieceShelfSlot(session: session, leadBar: leadBarShown, labelPicker: $labelPicker) { placePanel = true }
+            Group {
+                soundButton
+                repeatButton
+                PolkaPieceHands(session: session, chords: session.tools.chords)
             }
+            .polkaAway(pages != nil)
+        } slot: {
+            PolkaPieceShelfSlot(session: session, leadBar: leadBarShown, labelPicker: $labelPicker) { placePanel = true }
+                .polkaAway(pages != nil)
         } middle: {
             if let pages {
-                PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf)
+                PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf, hasLongName: PolkaPieceShelfMiddle.hasLongName(selection, text))
             } else {
                 PolkaPieceShelfMiddle(session: session, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
             }
         } right: {
             PolkaPieceMetronomeButton(text: text)
-            tempoControl
+            if pages == nil {
+                tempoControl
+            } else {
+                PolkaPdfTempo(text: text) {
+                    if panel.shown != .metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+                    panel.press(.metronome)
+                }
+            }
         } edge: {
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }
@@ -90,7 +100,7 @@ struct PolkaPieceShelf: View {
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound; over the PDF the touch says that the place is chosen in the notes. In «Крупно» the place always
+    /// waits for the sound. In «Крупно» the place always
     /// repeats (brief 4.4.10; canvas B-08b), so there it is lit, and a touch says why it cannot be turned off
     /// (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
@@ -102,9 +112,7 @@ struct PolkaPieceShelf: View {
     }
 
     private func pressRepeat() {
-        if selection.selection != nil { return session.toggleRepeat() }
-        if pages == nil { return session.offers.noPlace.ask() }
-        session.show(PolkaSessionNotice(text: text["polkaPdf.repeat.inNotes"], offer: .openNotes))
+        if selection.selection == nil { session.offers.noPlace.ask() } else { session.toggleRepeat() }
     }
 
     /// The speed: «70 %» over the beat it is heard at, «♪ = 101», or over «до 100 %» while the ramp has not come to its

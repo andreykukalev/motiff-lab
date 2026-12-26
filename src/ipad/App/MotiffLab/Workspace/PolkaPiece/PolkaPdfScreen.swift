@@ -98,11 +98,10 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                 if sight {
                     PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                 } else if away {
-                    PolkaAwayFoot(text: session.text, takes: session.notes?.tools.takes) {
+                    PolkaAwayFoot(text: session.text, takes: nil) {
                         if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes) } else { PolkaPdfTells(session: session) }
                     }
                     .polkaOnPage()
-                    if let counting = session.notes?.tools.counting { PolkaPdfCount(counting: counting).polkaOnPage() }
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -115,18 +114,6 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
         .task { await session.appeared() }
         .onDisappear(perform: session.contents.close)
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.pdf.keepView() } }
-    }
-}
-
-/// The count before the notes' sound while the pages take the whole screen, over the top bar's place too: at the top, as
-/// in that bar (brief 4.2.16: the count is seen with the panels away). A touch goes through it to the pages.
-private struct PolkaPdfCount: View {
-    let counting: PolkaCounting
-
-    var body: some View {
-        PolkaCountCover(notes: counting.notes, take: counting.take)
-            .frame(maxHeight: .infinity, alignment: .top)
-            .allowsHitTesting(false)
     }
 }
 
@@ -147,19 +134,21 @@ struct PolkaPdfHeader: View {
     /// «Получить ноты» of «Ещё».
     var notes: PolkaPdfNotes?
     var getNotes: () -> Void = {}
-    /// The count before the notes' sound, seen here too.
-    var counting: PolkaCounting?
     /// Opens «Настройки»; nil where they cannot be shown.
     let settings: (() -> Void)?
-    /// Opens «Записи себя», with the notes'.
+    /// Opens «Записи себя», in the notes.
     var takes: (() -> Void)?
     let back: () -> Void
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: details?.title ?? session.piece.title, counting: counting,
+        PolkaPieceTopBar(title: details?.title ?? session.piece.title,
                          back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
-            if let materials { PolkaSourceSwitch(materials: materials) }
+            if let materials {
+                PolkaSourceSwitch(materials: materials)
+                // The pencil's place on the notes, left empty, so the switch stands still under the finger (Andrei, 26.12, № 26).
+                Color.clear.frame(width: PolkaSize.control, height: PolkaSize.control).accessibilityHidden(true)
+            }
             if let notes { PolkaPdfNotesSwitch(reading: notes.reading, text: text, narrow: room.narrow, showNotes: { notes.show(true) }) }
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPdfMore(session: session, room: room, materials: materials, getNotes: notes?.reading.mayAsk == true ? getNotes : nil,
@@ -206,7 +195,7 @@ private struct PolkaPdfSheet: View {
             if let document = pdf.document {
                 PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside,
                          white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away,
-                         touched: session.paperTouched, plays: sight ? nil : session.notes.map { notes in { notes.play() } })
+                         touched: session.paperTouched)
                     .accessibilityHidden(true)
                     .task(id: layout.landscape ? nil : ObjectIdentifier(document), priority: .utility) {
                         guard !layout.landscape, white?.of != ObjectIdentifier(document), let pictures = PdfPictures(document) else { return }
