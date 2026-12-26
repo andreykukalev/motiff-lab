@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the piece's strip draws of the piece (PolkaPieceLine), as things stand when it is drawn, thin or open: the phrases, a line or
+/// What the piece's strip draws of the piece (PolkaPieceStripLine), as things stand when it is drawn, thin or open: the phrases, a line or
 /// cells (canvas PS-01…PS-03, IN-19), and the marks, which stand over the pages too (`marks`; canvas IN-20, IN-20b).
 struct PolkaPieceTrack {
     /// Where the piece ends, in ticks, more than 0.

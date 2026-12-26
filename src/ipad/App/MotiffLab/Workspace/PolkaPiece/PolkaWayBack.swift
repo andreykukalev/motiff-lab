@@ -127,7 +127,7 @@ final class PolkaWayBack: ObservableObject {
             way.cleared = nil
             player.apply(.place(to.cursor))
             bring(to)
-            Task { await score.reveal(to.cursor) }
+            Task { await show(to.cursor) }
             return
         }
         going = (to, chosen)
@@ -135,12 +135,13 @@ final class PolkaWayBack: ObservableObject {
             await score.restore(place)
             // Refused, as by notes with fewer bars now, or taken: nothing waits for it. Pressed again meanwhile, the next one is.
             if going?.to == to { going = nil }
-            await score.reveal(place.ticks.contains(to.cursor) ? to.cursor : place.onset)
+            await show(place.ticks.contains(to.cursor) ? to.cursor : place.onset)
         }
     }
 
+<<<<<<< HEAD
     /// Everything as it stood at `before`, with its `way`, once what a touch of the palm's chose has landed; a place taken off is taken off
-    /// again. Changes the place, the player and `way`.
+    /// again. The notes stay where they are, under the stylus. Changes the place, the player and `way`.
     func putBack(_ before: (stood: Stood, way: Way)) async {
         await MusicCore.run {}
         await score.showSelection()
@@ -155,12 +156,18 @@ final class PolkaWayBack: ObservableObject {
             bring(before.stood)
         }
         takeBack(to: before.way)
-        await score.reveal(before.stood.cursor)
     }
 
     /// How everything stands now, for `putBack`.
     var stands: (stood: Stood, way: Way) { (stood(at: chosen, cursor: player.tick), way) }
 
+=======
+    /// Brings the notes to `tick`, but not under the stylus, which writes on the bars it came down at.
+    private func show(_ tick: Double) async {
+        if !score.ink.down { await score.reveal(tick) }
+    }
+
+>>>>>>> claude/v20-way-back
     /// The place changed to `place`, before the player has it: how the piece stood there, if this brought it back, for the player to
     /// take (`bring`). Changes `way`.
     func arrives(at place: ScoreSelection?) -> Stood? {

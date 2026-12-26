@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// How the pages are drawn on the line over the shelf, a PDF's (PolkaPdfStrip) and the notes' in «Стр.» (PolkaPieceLine): thin, lines with
+/// How the pages are drawn on the line over the shelf, a PDF's (PolkaPdfStrip) and the notes' in «Стр.» (PolkaPieceStripLine): thin, lines with
 /// numbers, those in view in `ink` (canvas PS-09, IN-20); open, a cell for each (canvas IN-20b).
 enum PolkaPagesLine {
     /// The line at `y` with its numbers, pale where no page can be shown.
