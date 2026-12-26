@@ -11,12 +11,12 @@ import WebKit
 
 /// The functions of `window.motiff`; the only place that names them.
 enum PageCommand: String, CaseIterable {
-    case show, layout, anchor, erase, eraseAlong, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
+    case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
     case anchors, signFrame, placeOffer, stripFoot, wholeLine, onlyWholeLines
-    case chords, trace, wholePicture
+    case chords, trace, wholePicture, strokeShown
 }
 
 /// Calls the page's functions. `run` waits for the answer; `post` does not (the playhead, many times a second).

@@ -41,11 +41,12 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
-- `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing: a mark
-  met grows pale and goes whole at `rubEnd`, or with `part` is cut where it was met. `placed` says where a mark is shown, for
+- `page-ink.ts`: the pencil (`anchor`, `rub`, `rubEnd`, `draw`, `strokeShown`), owns the marks and the rubbing: a mark met is cut
+  under the eraser as it moves (`../eraser.ts`, pure), and only the paths that changed are drawn (`pathsOf`). `placed` says where a mark is shown, for
   the drawing and the eraser alike: at its bar, moved into its page's room (`../mark-room.ts`, pure; #1354) where its shape
   reaches past it, except a mark made since the last layout; `framesAt`
-  gives a new stroke the bars of its own page. Tests: `page-ink`, `mark-room`.
+  gives a new stroke the bars of its own page. `strokeShown`: whether a kept mark is to be seen. The look is `score.css`'s and the grain `score.html`'s
+  (`#grain`), the same as the live line's (`Ink/LiveInkView`, `InkPaint`). Tests: `page-ink`, `mark-room`.
 - `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
@@ -209,6 +210,7 @@ loads, and the objects with listeners are `let`s made by their `install…`.
   the body fills the room and is as wide as the row, so the paper under a short page is the page's).
 - `tests/pages/endings.mjs`, run with them: a phrase's number and name keep off an ending's figure; at its two
   large sizes the words stand beside the figures, at the three small ones over them, watched for a change of height.
+- `tests/pages/ink.mjs`, run with them: what the stylus wrote is seen in the kit's colours, and not while hidden.
 - `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other;
   `tests/pages/round-chords.mjs`: the names of «Аккорды по кругу» likewise;
   `tests/pages/whole-piece.mjs`: the hidden notes out of the whole piece's picture.

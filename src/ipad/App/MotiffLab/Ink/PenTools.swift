@@ -13,7 +13,7 @@ enum PenSizes {
     /// kit's yellow fill (`color.fill.yellow`). Highlighter strokes are drawn opaque as one layer and the layer is laid on
     /// the page once at this alpha (#479 item 9: overlapping strokes showed darker blotches), live (InkInput) and on the
     /// page after.
-    static var highlighterAlpha: CGFloat { CGFloat(PolkaFill.yellow.alpha) }
+    static var highlighterAlpha: CGFloat { PolkaStylusMeasure.markerLayer }
 }
 
 /// The pen on the score and on a PDF's pages: its state (one tool and each tool's settings, PenState, #495 UX-06), whether

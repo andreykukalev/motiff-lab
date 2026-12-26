@@ -4,13 +4,15 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 
 ## Files
 
-`InkGeometry`, `InkGesture`, `InkInput`, `InkJournal`, `InkQueue`, `InkSteps`, `InputRules`, `InteractionMode`, `LiveInkView`, `PdfInk`, `PenModel`, `PenPalette`, `PenState`,
+`InkGeometry`, `InkGesture`, `InkInput`, `InkJournal`, `InkQueue`, `InkSteps`, `InputRules`, `InteractionMode`, `LastStroke`, `LiveInkView`, `PdfInk`, `PenModel`, `PenPalette`, `PenState`,
 `PenTools`, `PencilGestures`, `StylusHand` (`.swift`).
 
 - `PenModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `PenModel`, the score's pen (a `PenHolder`, as `PdfController`
   is for a PDF's pages), and `PenScore`, what it needs of the score (`ScoreController`): the page as it is now, the piece,
   `changeMarks`, `penTurned`, the strokes' ids (`inkIds`) and a step shown before it goes (`showStep`). Tests: `MotiffLabTests/PenModelTests` (a fake score).
 
+- `LastStroke.swift` (#1381): the stylus's last stroke and the step it came to, kept in the iPad's defaults for «О приложении».
+  Written by `Workspace/ScoreStylus` alone, from what `PenModel.keep` answers; `isLost` is what the musician is told of.
 - `InputRules.swift`: whose a touch is, the one place that decides it (kit ST-01): `writers` are the pointers that write (the
   stylus where the notes are open for it, `Workspace/ScoreStylus`; no finger until #1135), every other pointer does what a finger
   does by the kit's one gesture table. `InkInput.swift` follows it with the pen's gesture (`InkGesture.swift`; a stroke ends at the
@@ -28,12 +30,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 - `InkSteps.swift`: `InkStep`, one step, and `InkHistory`, the steps for «назад» and «вперёд»; `fitting`, those a piece still
   shows. `InkJournal.swift`: the notes' steps on the iPad's disk while the piece is open, a line as each is made
   (`Application Support/InkSteps/notes.jsonl`), gone with the piece's screen. Tests: `InkJournalTests`, `SelectionHistoryTests`.
-- `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke, as `Scripts/score/pencil-marks.ts` does it.
+- `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke on a PDF's page, in short steps (on the notes `Scripts/score/eraser.ts` cuts, at the ring's very edge; to be the same with #1304).
 
 ## The contract others may rely on
 
-`PenModel`: `keep` anchors a finished stroke on the page (`anchor`) and keeps it (`ink.add`) as one step; `rub` sends
-the eraser's points as it moves (`rub`) and, when it lifts, saves the press as one step (`rubEnd`, `ink.add` for the
+`PenModel`: `keep` anchors a finished stroke on the page (`anchor`), keeps it (`ink.add`) as one step only once music-core took it, and answers how far it came (`LastStroke.Step`; `strokeShown` asks the page); `rub` sends
+the eraser's points as it moves, with its ring's reach in the page's pixels (`rub`), and, when it lifts, saves the press as one step (`rubEnd`, `ink.add` for the
 pieces left without drawing, then `ink.remove`); `undo` and `redo` go through `InkStep`; all of it in one queue
 (`InkQueue`), whose end `keepLast` waits for before the piece's file is settled (`PieceWorkKeeping`). Setting `penOn` calls `PenScore.penTurned`, where the root applies the input rules. A change of `PenState.colouring` calls `PenScore.colouringChanged`; `colour`
 (a passage the page coloured) goes through the queue to `PenScore.colourBars`, which answers the change made

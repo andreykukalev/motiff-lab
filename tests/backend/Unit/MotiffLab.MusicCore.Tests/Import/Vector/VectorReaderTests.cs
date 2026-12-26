@@ -128,7 +128,7 @@ public class VectorReaderTests
         using JsonDocument answer = JsonDocument.Parse(facade.Call(0, "scan.vector", request));
 
         JsonElement root = answer.RootElement;
-        Assert.Equal("vector 2", root.GetProperty("engine").GetString());
+        Assert.Equal("vector 3", root.GetProperty("engine").GetString());
         JsonElement[] pages = [.. root.GetProperty("pages").EnumerateArray()];
         Assert.Equal(["read", "read"], pages.Select(page => page.GetProperty("kind").GetString()));
         Assert.All(pages, page => Assert.Equal(page.GetProperty("bars").GetInt32(), page.GetProperty("report").GetProperty("measures").GetInt32()));

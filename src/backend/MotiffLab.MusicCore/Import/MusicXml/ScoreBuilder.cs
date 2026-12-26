@@ -63,6 +63,7 @@ internal static class ScoreBuilder
         {
             Endings = ScoreMarks.Endings(parts, starts),
             Barlines = ScoreMarks.Barlines(parts, starts),
+            Clefs = ScoreMarks.Clefs(parts, at),
             Texts = ScoreMarks.Texts(parts, at),
             WrittenNotes = written,
             Spaces = ScoreMarks.Spaces(parts, at),

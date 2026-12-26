@@ -4,21 +4,16 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { NO_RUBBING, eraseAlong, rubAlong, rubbedMarks } from "../../src/shared/wwwroot/js/score/eraser.js";
 import {
     anchorBar,
     anchorMark,
-    densify,
-    eraseAlong,
     framesByTick,
-    NO_RUBBING,
     nearestBar,
     outlinePath,
     placeMark,
     radiusAt,
     readMarks,
-    rubAlong,
-    rubbedMarks,
-    touches,
     writeMarks,
 } from "../../src/shared/wwwroot/js/score/pencil-marks.js";
 
@@ -135,6 +130,16 @@ test("laid out again, a stroke in a margin stays at the edge of its bar's line, 
     assert.deepEqual(placeMark(oldRight, wider), placeMark(right, wider));
 });
 
+/** The eraser's layout over `frames`: pieces it cuts stay where they were cut, as the page holds them. */
+const rubOver = (frames) => {
+    let next = 0;
+    const held = new Map();
+    return {
+        framesAt: () => frames, reach: 5, newId: () => `p${++next}`,
+        place: (mark) => held.get(mark) ?? placeMark(mark, framesByTick(frames)), hold: (piece, place) => held.set(piece, place),
+    };
+};
+
 /**
  * A line whose first bar's notes reach lower than the second's: under the line, just right of the bar line between them,
  * the first bar is the nearer.
@@ -157,8 +162,7 @@ test("a stroke begun beside the nearest bar's notes, within its line, is kept ag
 
 test("the eraser drawn along a stroke begun there takes all of it, the pieces it leaves as it moves kept where they are (INK-01)", () => {
     const frames = lowFirst();
-    let next = 0;
-    const layout = { part: true, framesAt: () => frames, place: (mark) => placeMark(mark, framesByTick(frames)), reach: 5, newId: () => `p${++next}` };
+    const layout = rubOver(frames);
     const points = Array.from({ length: 9 }, (_, i) => ({ x: 203 + i * 1.5, y: 148 + i * 6, pressure: 0.5 }));
     const marks = [anchorMark(frames, points, style)];
     // The moves as the iPad reports them: the point pressed, then a point or two at a time (InkInput, PenModel.rub).
@@ -214,11 +218,12 @@ test("a stroke's outline is a closed path round both edges; one point is a dot",
 
 test("the eraser takes a stroke it comes within reach of, the stroke's thickness included", () => {
     const points = [{ x: 0, y: 0, pressure: 0.5 }, { x: 100, y: 0, pressure: 0.5 }];
-    assert.equal(touches(points, 2, 50, 11, 10), true);
-    assert.equal(touches(points, 2, 50, 13, 10), false);
-    assert.equal(touches(points, 2, 108, 0, 10), true);
-    assert.equal(touches([{ x: 0, y: 0, pressure: 0.5 }], 1, 4, 4, 6), true);
-    assert.equal(touches([{ x: 0, y: 0, pressure: 0.5 }], 1, 5, 5, 6), false);
+    const takes = (stroke, radius, x, y, reach) => eraseAlong(stroke, radius, [{ x, y }], reach) !== null;
+    assert.equal(takes(points, 2, 50, 11, 10), true);
+    assert.equal(takes(points, 2, 50, 13, 10), false);
+    assert.equal(takes(points, 2, 108, 0, 10), true);
+    assert.equal(takes([{ x: 0, y: 0, pressure: 0.5 }], 1, 4, 4, 6), true);
+    assert.equal(takes([{ x: 0, y: 0, pressure: 0.5 }], 1, 5, 5, 6), false);
 });
 
 test("marks read back as written, in the project file's shape, and anything damaged is left out", () => {
@@ -251,13 +256,6 @@ test("the iPad app's pen sizes are the web app's, thin to thick", async () => {
     assert.equal(Number(swift.match(/static let defaultWidth = (\d+)/)[1]), DEFAULT_WIDTH);
 });
 
-test("the line is walked in short steps, its pressure taken along it", () => {
-    const walked = densify([{ x: 0, y: 0, pressure: 0 }, { x: 10, y: 0, pressure: 1 }], 2.5);
-    assert.deepEqual(walked.map((p) => p.x), [0, 2.5, 5, 7.5, 10]);
-    assert.deepEqual(walked.map((p) => p.pressure), [0, 0.25, 0.5, 0.75, 1]);
-    assert.deepEqual(densify([], 1), []);
-});
-
 test("the eraser cuts a stroke where it passes and leaves the rest (#479 item 7)", () => {
     const line = Array.from({ length: 11 }, (_, i) => ({ x: i * 10, y: 0, pressure: 0.5 }));
     const pieces = eraseAlong(line, 1, [{ x: 50, y: -20 }, { x: 50, y: 20 }], 5);
@@ -272,10 +270,7 @@ test("the eraser cuts a stroke where it passes and leaves the rest (#479 item 7)
 
 // The eraser rubs out as it moves (BUG-05): each move cuts at once from where the last left off, and the press is one step.
 const rubFrames = [bar(0, 0, 400, 50), bar(1920, 0, 400, 250)];
-const rubLayout = (() => {
-    let next = 0;
-    return { part: true, framesAt: () => rubFrames, place: (mark) => placeMark(mark, framesByTick(rubFrames)), reach: 5, newId: () => `p${++next}` };
-})();
+const rubLayout = rubOver(rubFrames);
 const across = (y, id = "m1") => anchorMark(rubFrames, Array.from({ length: 11 }, (_, i) => ({ x: 100 + i * 20, y, pressure: 0.5 })), { ...style, id });
 
 test("each move of the eraser cuts at once, and a piece cut again is replaced, not counted twice (BUG-05)", () => {
@@ -301,13 +296,21 @@ test("each move of the eraser cuts at once, and a piece cut again is replaced, n
     assert.deepEqual(rubAlong(NO_RUBBING, marks, [], rubLayout), { rubbing: NO_RUBBING, cut: false });
 });
 
-test("without parts a mark the eraser meets goes whole, once, and nothing is left of it (behavior.md, 4.11.9)", () => {
-    const whole = { ...rubLayout, part: false };
-    const first = rubAlong(NO_RUBBING, [across(70), across(270, "far")], [{ x: 200, y: 60 }, { x: 200, y: 80 }], whole);
-    const again = rubAlong(first.rubbing, [across(70), across(270, "far")], [{ x: 240, y: 60 }], whole);
-    assert.deepEqual(again.rubbing.removed.map((mark) => mark.id), ["m1"]);
-    assert.deepEqual(again.rubbing.pieces, []);
-    assert.equal(again.cut, false, "nothing to draw again on the way back");
+test("a cut ends at the ring's edge, wherever the stroke's own points are, and the line beside it stays as it was (#1398)", () => {
+    // A quick stroke: three points far apart, the eraser's crossing between two of them.
+    const quick = [{ x: 0, y: 0, pressure: 0.4 }, { x: 90, y: 0, pressure: 0.6 }, { x: 180, y: 0, pressure: 0.6 }];
+    const [left, right] = eraseAlong(quick, 1, [{ x: 40, y: -30 }, { x: 40, y: 30 }], 11);
+    assert.deepEqual([left.length, right.length], [2, 3], "no points but its own and the two edges");
+    assert.ok(Math.abs(left[1].x - 28) < 0.05 && Math.abs(right[0].x - 52) < 0.05, `the ring's 22 and the line's own round ends, not ${left[1].x} and ${right[0].x}`);
+    assert.deepEqual(right.slice(1), quick.slice(1));
+    // The eraser led slowly along the line takes it up to where it is, however often it reports.
+    let rest = [quick];
+    for (let x = -20; x <= 60; x += 3) {
+        rest = rest.flatMap((run) => eraseAlong(run, 1, [{ x, y: 0 }, { x: x + 3, y: 0 }], 11) ?? [run]);
+    }
+    assert.equal(rest.length, 1);
+    assert.ok(Math.abs(rest[0][0].x - (61 + 12)) < 0.1, `${rest[0][0].x}`);
+    assert.deepEqual(eraseAlong([{ x: 0, y: 0, pressure: 0.5 }], 1, [{ x: 5, y: 0 }], 11), [], "a dot goes whole");
 });
 
 test("the eraser rubs out between the points it reports, so a fast move leaves no gap (BUG-05)", () => {

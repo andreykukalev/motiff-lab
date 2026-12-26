@@ -5621,7 +5621,8 @@
      "piece": {
       "perMinute": 72,
       "source": "notated",
-      "beatsPerMinute": 72
+      "beatsPerMinute": 72,
+      "from": null
      },
      "player": null
     },

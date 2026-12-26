@@ -83,8 +83,11 @@ internal sealed class VectorEvent
     /// <summary>The beam nearest its stem's tip, by its place in the page's filled shapes; -1 when unbeamed.</summary>
     public int Beam { get; set; } = -1;
 
+    /// <summary>The fermatas printed over it and under it.</summary>
+    public List<MusicGlyph> Fermatas { get; init; } = [];
+
     /// <summary>A whole rest alone in the bar: it lasts the bar, whatever the meter.</summary>
-    public bool WholeBar { get; init; }
+    public bool WholeBar => Rest && Glyph == MusicGlyph.RestWhole;
 
     /// <summary>The noteheads of a note or chord, lowest first; of a rest, those it was printed as (<see cref="BarCheck"/>).</summary>
     public List<PlacedGlyph> Heads { get; init; } = [];
@@ -115,7 +118,16 @@ internal readonly record struct VectorMeter(int Beats, int BeatType)
 }
 
 /// <summary>A clef printed in a bar: on which staff, where, and which.</summary>
-internal readonly record struct ClefChange(int Staff, double X, VectorClef Clef);
+/// <param name="Before">The note or rest it stands before where its place on the line does not tell (<see cref="TornBars"/>); null elsewhere.</param>
+internal readonly record struct ClefChange(int Staff, double X, VectorClef Clef, VectorEvent? Before = null)
+{
+    /// <summary>The first note or rest of its staff after it; null when it stands after them all.</summary>
+    public VectorEvent? Next(VectorBar bar)
+    {
+        double x = X;
+        return Before ?? bar.Staves[Staff].Where(item => item.X >= x).OrderBy(item => item.X).ThenBy(item => item.Voice).FirstOrDefault();
+    }
+}
 
 /// <summary>One bar of a system, every staff of it: what it holds and what is printed at its start.</summary>
 internal sealed class VectorBar
@@ -136,6 +148,9 @@ internal sealed class VectorBar
 
     /// <summary>Clefs printed in the bar.</summary>
     public List<ClefChange> Clefs { get; } = [];
+
+    /// <summary>Metronome marks printed over the bar, each with the note or rest it stands at.</summary>
+    public List<(VectorEvent At, PrintedTempo Tempo)> Tempos { get; } = [];
 
     /// <summary>The meter in force: the printed one or the last before it.</summary>
     public VectorMeter? InForce { get; set; }
