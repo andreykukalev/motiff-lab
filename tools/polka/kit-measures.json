@@ -250,5 +250,7 @@
   "stylus-eraser-ring": { "$type": "dimension", "$value": "22px", "$source": "canvas ST-16: кружок под кончиком ластика 22, рамка 1.5 control-border" },
   "stylus-back-goes": { "$type": "duration", "$value": "300ms", "$source": "behavior.md, 4.11.9: если отменяемого не видно, лист сначала переходит туда; 0,3 с, чтобы увидеть, что уйдёт (без Андрея, 24.12)" },
   "list-width": { "$type": "dimension", "$value": "318px", "$source": "canvas NE-31: раскрытый список «Тактов в строке» 318 шириной" },
-  "list-button-width": { "$type": "dimension", "$value": "210px", "$source": "canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44" }
+  "list-button-width": { "$type": "dimension", "$value": "210px", "$source": "canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44" },
+  "whole-piece-columns": { "$type": "number", "$value": 3, "$source": "kit rules, «Вся пьеса» (25.12, B-07): горизонтально три столбца" },
+  "whole-piece-columns-upright": { "$type": "number", "$value": 2, "$source": "kit rules, «Вся пьеса» (25.12, P-06): вертикально два" }
 }

@@ -7,8 +7,8 @@
 // Swift's, never decided here.
 import type { PageCommands } from "../page-contract.js";
 import { CLOSED, closeNotes, type ClosedStretch, type EngravedElement, type EngravedPage } from "../closed-notes.js";
-import { readPage, type PageGeometry } from "../page-reader.js";
-import { ScoreTimeline, type TimemapEntry } from "../score-timeline.js";
+import type { PageGeometry } from "../page-reader.js";
+import type { ScoreTimeline } from "../score-timeline.js";
 import { state } from "./page-state.js";
 import { closing, isClosed } from "./page-closed-state.js";
 import { card, cardScore } from "./page-card.js";
@@ -16,7 +16,7 @@ import { putCountAway } from "./page-count.js";
 import { placeRings } from "./page-rings.js";
 import { placeHeadPick } from "./page-head-marks.js";
 import { placePhrases } from "./page-phrases.js";
-import { standingPages } from "./page-layout.js";
+import { engravedPages, standingPages } from "./page-layout.js";
 
 /**
  * The notes `notes` (the piece's note ids) hidden in the stretch [start, end), or none (no notes). Every part hidden before
@@ -52,15 +52,14 @@ export function drawCardClosed(): void {
     }
 }
 
-/** The piece engraved on one other page (`svg`, for a picture, which has none of the page's styles) with the notes closed here left out of it. */
-export function closedIn(svg: string, timemap: readonly TimemapEntry[]): string {
+/** `copies` of the pages shown (for a picture, which has none of the page's styles) with the notes closed here left out of them; false where none are. */
+export function closeIn(copies: readonly Element[]): boolean {
     if (closing.now === null) {
-        return svg;
+        return false;
     }
-    const engraved = new DOMParser().parseFromString(svg, "image/svg+xml").documentElement;
-    closeNotes([{ svg: engraved as unknown as EngravedElement, read: readPage(svg, 1) }], stretch(ScoreTimeline.fromTimemap(timemap), 0));
-    engraved.querySelectorAll(`.${CLOSED}`).forEach((part) => part.setAttribute("visibility", "hidden"));
-    return new XMLSerializer().serializeToString(engraved);
+    closeNotes(engravedPages().map((read, index) => ({ svg: copies[index] as unknown as EngravedElement, read })), stretch(state.timeline, 0));
+    copies.forEach((copy) => copy.querySelectorAll(`.${CLOSED}`).forEach((part) => part.setAttribute("visibility", "hidden")));
+    return true;
 }
 
 /** The pages marked as `closing` says; how many engraved notes hide. */

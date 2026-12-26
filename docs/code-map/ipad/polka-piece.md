@@ -176,9 +176,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaWholePiece.swift` («Вся пьеса», B-07, B-16, P-06; `PolkaPlacesBeside.Shown.whole`, shown by the open strip's «Вся
   пьеса» through `showWhole`: the view over the notes' place, `header`, a touch of a bar and of the margin
   (`PolkaPieceTools.paperTouched`), the sound's line, which alone follows the player, and the bars for VoiceOver),
-  `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: engraved by `PolkaWholeEngraving`
-  ([polka-shared](polka-shared.md)), drawn once by the score's page, `wholePicture`, without the notes `ClosedNotes`
-  hides), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
+  `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: the lines of the notes on
+  the screen in three columns or two (`Sheet`; #1353), drawn once by the score's page, `wholePicture`, without the notes
+  `ClosedNotes` hides; beside a panel it is shown smaller as a whole, `PolkaWholePiece.fit`), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
   `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture and what the marks mean); tests `PolkaWholePieceTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `told`, `bars`, `bringPlaceBack(cursor:)`),

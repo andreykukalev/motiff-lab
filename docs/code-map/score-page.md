@@ -145,11 +145,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
-  `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`). It rejects with the reason.
-- `page-whole-piece.ts` (brief 4.7.13, B-07): `wholePicture`, the whole piece engraved small on one page as a picture, with where its bars and their time
-  lie in it (`wholePiece` of `../whole-piece.ts`: `ScoreGeometry`, timed by the engraving's own timemap); nothing of the
-  page shown changes, and the notes hidden on it are hidden there too (`page-closed.ts` `closedIn`). Swift's
-  `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
+  `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`); `painted`, `canvasOf`, `pngOf`, `pageInk`, what both and
+  the whole piece's picture are made with. It rejects with the reason.
+- `page-whole-piece.ts` (brief 4.7.13, B-07; #1353): `wholePicture`, the lines of the pages shown, small in columns, as one
+  picture, with where the bars and their time lie in it (`wholePiece` of `../whole-piece.ts`): each page is drawn once, small,
+  and its lines taken from it, each as high as its ink. Nothing is laid out for it and nothing of the page shown changes; the
+  notes hidden on it are hidden there too (`page-closed.ts` `closeIn`). Swift's `PolkaWholePicture` asks. Tests:
+  `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
 - `page-rings.ts`: `highlight` (the places the app shows, a dashed frame on each system; it answers how many are to be seen; `placeRings` from `layout` and `closed`; tests: `tests/pages/shown-places.mjs`, `page-closed`). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`, `standAt` (the bar the view
   began at back at its top once the notes stand on other lines; with `y`, a line at the height the PDF had it, #1352; `tests/pages/new-lines.mjs`).
@@ -213,7 +215,7 @@ loads, and the objects with listeners are `let`s made by their `install…`.
 - `tests/pages/ink.mjs`, run with them: what the stylus wrote is seen in the kit's colours, and not while hidden.
 - `tests/pages/head-marks.mjs`, run with them: names and digits at noteheads clear of notes, signs and each other;
   `tests/pages/round-chords.mjs`: the names of «Аккорды по кругу» likewise;
-  `tests/pages/whole-piece.mjs`: the hidden notes out of the whole piece's picture.
+  `tests/pages/whole-piece.mjs`: the whole piece's picture, its lines whole in their columns and the hidden notes out of it.
 - `score-page-contract.test.mjs`, `score-page-state.test.mjs`; the shared layers' own node tests.
 
 ## Rules not to break
