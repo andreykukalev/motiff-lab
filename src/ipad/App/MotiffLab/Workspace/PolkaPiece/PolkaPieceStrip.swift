@@ -10,7 +10,7 @@ import SwiftUI
 /// of 22.12; brief 4.3.18); over them
 /// the place's name and bars and the cursor's bar (or «Вернуться к курсору · такт N» in their place while the cursor
 /// is out of sight), the pages in view with the buttons that turn them, and one action in the right slot
-/// (PolkaStripOffer: «С начала пьесы» and «Вернуть прежнее» as the piece opened, «Выбрать фразу N» or «Выбрать строку
+/// (PolkaStripOffer: «С начала пьесы» as the piece opened, «Выбрать фразу N» or «Выбрать строку
 /// N–M» for «Место не выбрано», else what the phrases offer: «Выбрать часть 3б», «Разделить здесь»). A touch or
 /// a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and lights the phrase under the
 /// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view, «Фразы», which opens the

@@ -130,8 +130,8 @@ final class PolkaWayBack: ObservableObject {
         going = (to, chosen)
         Task {
             await score.restore(place)
-            // Refused, as by notes with fewer bars now, or taken: nothing waits for it.
-            going = nil
+            // Refused, as by notes with fewer bars now, or taken: nothing waits for it. Pressed again meanwhile, the next one is.
+            if going?.to == to { going = nil }
             await score.reveal(place.ticks.contains(to.cursor) ? to.cursor : place.onset)
         }
     }
