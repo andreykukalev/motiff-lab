@@ -15,14 +15,18 @@ import SwiftUI
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: TempoSetting
+    /// The piece's notes have a phrase with a long name: the middle is as wide as theirs, so nothing moves between the two views.
+    let hasLongName: Bool
     /// The panel open, and what a press of a panel's button does with it.
     let panel: PolkaRecordingScreen.Panel?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaRecordingSession, panel: PolkaRecordingScreen.Panel?, toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
+    init(session: PolkaRecordingSession, hasLongName: Bool, panel: PolkaRecordingScreen.Panel?,
+         toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
         self.session = session
+        self.hasLongName = hasLongName
         tempo = session.player.tempo
         self.panel = panel
         self.toggle = toggle
@@ -45,7 +49,7 @@ struct PolkaRecordingShelf: View {
             .frame(width: PolkaShelfMeasure.hands)
         } metronome: {
         } middle: {
-            PolkaShelfMiddle {
+            PolkaShelfMiddle(hasLongName: hasLongName) {
                 arrow(.back, text["polkaRecording.segment.previous"], session.previousSegment)
             } place: {
                 place
@@ -68,7 +72,7 @@ struct PolkaRecordingShelf: View {
 
     @ViewBuilder private var place: some View {
         if let waits = session.soundWaits {
-            PolkaPlaceBlock(place: .words(waits), spoken: waits)
+            PolkaPlaceBlock(place: .words(waits), spoken: waits, hasLongName: hasLongName)
         } else if session.segmentOpen {
             // It grows behind the cursor (R-06): its words follow the sound as the wave's band does.
             PolkaRecordingFollowing(session: session) { heard in
@@ -78,13 +82,14 @@ struct PolkaRecordingShelf: View {
             segmentBlock(words)
         } else {
             let none = text["polkaRecording.segment.unset"]
-            PolkaPlaceBlock(place: .words(none), spoken: none)
+            PolkaPlaceBlock(place: .words(none), spoken: none, hasLongName: hasLongName)
         }
     }
 
     private func segmentBlock(_ words: (name: String, detail: String, spoken: String, named: Bool)) -> some View {
         PolkaPlaceBlock(place: words.named ? .phrase(name: words.name, bars: words.detail) : .bars(name: words.name, bars: words.detail),
-                        spoken: words.spoken, clear: PolkaAction(title: text["polkaPiece.clear"], perform: session.clearSegment))
+                        spoken: words.spoken, clear: PolkaAction(title: text["polkaPiece.clear"], perform: session.clearSegment),
+                        hasLongName: hasLongName)
     }
 
     /// An arrow to a saved segment: always there, dimmed with none saved.
