@@ -134,9 +134,9 @@ internal sealed class DrawnPage
             {
                 Page.Numbers.Add(new PlacedNumber(words[index] - '0', at, at + 4, Y(step), 8, "Times"));
             }
-            else
+            else if (words[index] != ' ')
             {
-                Page.Text.Add(new PlacedLetter(words[index], at, Y(step), 8));
+                Page.Text.Add(new PlacedLetter(words[index], at, Y(step), 8, at + 4));
             }
         }
     }

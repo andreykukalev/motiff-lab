@@ -38,7 +38,7 @@ internal static class TornBars
         for (int clef = 0; clef < bar.Clefs.Count; clef++)
         {
             // One that ends the first line stands before the notes of the next.
-            bar.Clefs[clef] = bar.Clefs[clef] with { Before = bar.Clefs[clef].Next(bar) ?? bar.Clefs[clef].Next(rest) ?? rest.Staves[bar.Clefs[clef].Staff].MinBy(static item => item.X) };
+            bar.Clefs[clef] = bar.Clefs[clef] with { Before = bar.Clefs[clef].Next(bar) ?? rest.Staves[bar.Clefs[clef].Staff].MinBy(static item => item.X) };
         }
 
         for (int staff = 0; staff < bar.Staves.Length; staff++)

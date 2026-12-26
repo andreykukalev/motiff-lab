@@ -393,8 +393,13 @@ internal static partial class MeiWriter
         clefs.WriteBefore(xml, element);
         switch (element)
         {
-            case MeasureRest:
+            case MeasureRest rest:
                 xml.WriteStartElement("mRest", MeiNamespace);
+                if (rest.Id is { } held)
+                {
+                    WriteId(xml, held, 0);
+                }
+
                 xml.WriteEndElement();
                 break;
 

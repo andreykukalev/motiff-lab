@@ -196,7 +196,7 @@ internal sealed class VectorPage
             }
             else if (!char.IsWhiteSpace(shown[index]))
             {
-                Text.Add(new PlacedLetter(shown[index], x, y, size));
+                Text.Add(new PlacedLetter(shown[index], x, y, size, x + width));
             }
         }
     }

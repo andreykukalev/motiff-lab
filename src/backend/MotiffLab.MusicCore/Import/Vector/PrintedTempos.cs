@@ -21,7 +21,10 @@ internal static partial class PrintedTempos
     public static IEnumerable<PrintedTempo> Over(VectorPage page, VectorSystem system, IReadOnlyList<VectorStaff> pageStaves)
     {
         double top = system.Staves[0].Top;
-        List<PlacedLetter> signs = [.. page.Text, .. page.Numbers.Where(static number => !number.OctaveSign).Select(static number => new PlacedLetter((char)('0' + number.Value), number.X, number.Y, number.Size))];
+        List<PlacedLetter> signs = [.. page.Text,
+            .. page.Numbers.Where(static number => !number.OctaveSign).Select(static number => new PlacedLetter((char)('0' + number.Value), number.X, number.Y, number.Size, number.Right)),
+            // A music font prints the dot of the mark's note as it prints every other.
+            .. page.Glyphs.Where(static glyph => glyph.Glyph == MusicGlyph.AugmentationDot).Select(static dot => new PlacedLetter(MetronomeNotes.Dot, dot.X, dot.Y, dot.Size, dot.Right))];
         foreach (PlacedLetter note in page.Text.Where(letter => MetronomeNotes.Unit(letter.Value) is not null && letter.Y < top
             && letter.X >= system.Left - (4 * system.Space) && letter.X <= system.Right && !pageStaves.Any(staff => staff.Top > letter.Y && staff.Top < top)))
         {
@@ -43,7 +46,7 @@ internal static partial class PrintedTempos
             last++;
         }
 
-        if (Mark().Match(string.Concat(line[(at + 1)..(last + 1)].Select(static sign => sign.Value))) is not { Success: true } mark
+        if ((at > 0 && IsOfWord(line[at - 1], note)) || Mark().Match(string.Concat(line[(at + 1)..(last + 1)].Select(static sign => sign.Value))) is not { Success: true } mark
             || !decimal.TryParse(mark.Groups["number"].Value, NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal perMinute) || perMinute is < Slowest or > Fastest)
         {
             return null;
@@ -61,10 +64,14 @@ internal static partial class PrintedTempos
             perMinute * quarters * (2 - (1m / (1 << dots))));
     }
 
+    /// <summary>Whether a sign is the letter right before another of one word: a legacy text font prints words with the same letters as the notes ("note = 72").</summary>
+    private static bool IsOfWord(PlacedLetter before, PlacedLetter letter) =>
+        (char.IsLetter(before.Value) || MetronomeNotes.Unit(before.Value) is not null) && letter.X - before.Right < 0.15 * letter.Size;
+
     /// <summary>Whether two signs of a line are of one text, a word space or two between them at most.</summary>
     private static bool GoOn(PlacedLetter one, PlacedLetter next) => next.X - one.X < 2 * Math.Max(one.Size, next.Size);
 
-    /// <summary>What follows the note, its spaces left out: its dots (SMuFL's metAugmentationDot too), "=", "c." or "ca." perhaps, the number, and the one it may go up to.</summary>
+    /// <summary>What follows the note, its spaces left out: its dots, "=", "c." or "ca." perhaps, the number, and the one it may go up to.</summary>
     [GeneratedRegex(@"^(?<dots>[.\uECB7]{0,2})=(?<about>ca?\.?|≈|~)?(?<number>\d{2,3}(\.\d+)?)(?<to>[-\u2013\u2014]\d{2,3})?", RegexOptions.ExplicitCapture | RegexOptions.CultureInvariant)]
     private static partial Regex Mark();
 }

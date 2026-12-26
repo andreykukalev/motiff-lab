@@ -106,7 +106,9 @@ public class SignReadingTests
     [InlineData("", Quarter, "=72", "quarter=72@72")]
     [InlineData("", Quarter, "=c.60–66", "quarter=c. 60–66@60")]
     [InlineData("", Quarter, ".=60", "quarter.=60@90")]
-    [InlineData("Andante", Eighth, "=100", "eighth=100@50")]
+    [InlineData("Andante ", Eighth, "=100", "eighth=100@50")]
+    [InlineData("(", Quarter, "=100)", "quarter=100@100")]
+    [InlineData("Quarter not", Eighth, " = 72", "")]
     [InlineData("", Quarter, "=7", "")]
     [InlineData("", "q", "=72", "")]
     [InlineData("", Quarter, "72", "")]
@@ -116,6 +118,16 @@ public class SignReadingTests
         page.Words(words + note + mark, 60, 14);
 
         Assert.Equal(read, Tempos(page));
+    }
+
+    [Fact]
+    public void A_dot_printed_in_a_music_font_dots_the_marks_note()
+    {
+        DrawnPage page = Quarters();
+        page.Words(Quarter + "  =60", 60, 14);
+        page.Glyph(MusicGlyph.AugmentationDot, 65, 14);
+
+        Assert.Equal("quarter.=60@90", Tempos(page));
     }
 
     [Fact]

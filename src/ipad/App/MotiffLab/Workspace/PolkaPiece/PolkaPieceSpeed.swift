@@ -56,37 +56,36 @@ struct PolkaPieceSpeed: View {
 
     /// The piece's tempo: its line, and after it, muted, the notes' own mark or where the tempo comes from.
     private func pieceTempo(_ reading: TempoReading) -> some View {
-        let isPdf = session.score.lines.answer?.from == .pdf
-        let line = Self.pieceLine(reading, isPdf: isPdf, text: text)
+        let line = Self.pieceLine(reading, text: text)
         return (Text(PolkaTempoMark.line(line.tempo, PolkaType.label)).foregroundStyle(PolkaColor.ink)
             + Text(PolkaTempoMark.line(" · " + line.from, PolkaType.label)).foregroundStyle(PolkaColor.textMuted))
             .polkaText(PolkaType.label)
             .fixedSize(horizontal: false, vertical: true)
-            .accessibilityLabel(Self.spokenPieceLine(reading, isPdf: isPdf, text: text))
+            .accessibilityLabel(Self.spokenPieceLine(reading, text: text))
     }
 
     /// The tempo 100 % plays at in the note the meter counts, and what it rests on: «Темп пьесы: ♪ = 144» with «в нотах
     /// ♩ = 72» where the notes' mark is in longer notes, else «из нот» («из PDF» for notes read from one, #1382), «ваш» for
     /// one the player set, «по записи» for one a recording gave (Andrei, 18.12, answer 2), «в нотах не указан» for the
     /// default of a piece without a tempo.
-    static func pieceLine(_ reading: TempoReading, isPdf: Bool = false, text: UIText) -> (tempo: String, from: String) {
+    static func pieceLine(_ reading: TempoReading, text: UIText) -> (tempo: String, from: String) {
         (text.format("polkaPiece.speed.piece", reading.countedText),
-         reading.printedText.map { text.format("polkaPiece.speed.printed", $0) } ?? text[sourceKey(reading.source, isPdf: isPdf)])
+         reading.printedText.map { text.format("polkaPiece.speed.printed", $0) } ?? text[sourceKey(reading)])
     }
 
     /// The same for VoiceOver, which reads no note signs.
-    static func spokenPieceLine(_ reading: TempoReading, isPdf: Bool = false, text: UIText) -> String {
-        [text.format("polkaPiece.speed.piece", text.perMinute(reading.heard(), reading.counted)), text[sourceKey(reading.source, isPdf: isPdf)]]
+    static func spokenPieceLine(_ reading: TempoReading, text: UIText) -> String {
+        [text.format("polkaPiece.speed.piece", text.perMinute(reading.heard(), reading.counted)), text[sourceKey(reading)]]
             .joined(separator: ", ")
     }
 
     /// Where the tempo comes from, in words.
-    static func sourceKey(_ source: String, isPdf: Bool) -> String {
-        switch source {
+    static func sourceKey(_ reading: TempoReading) -> String {
+        switch reading.source {
         case "player": "polkaPiece.speed.fromPlayer"
         case "inferred": "polkaPiece.speed.inferred"
         case "default": "polkaPiece.speed.byDefault"
-        default: isPdf ? "polkaPiece.speed.fromPdf" : "polkaPiece.speed.fromNotes"
+        default: reading.isFromPdf ? "polkaPiece.speed.fromPdf" : "polkaPiece.speed.fromNotes"
         }
     }
 }

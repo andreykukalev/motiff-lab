@@ -53,12 +53,23 @@ internal sealed class MeiClefs(StaffMeasure staff, int number)
         }
     }
 
-    /// <summary>The layer that shows the clef: the first with a note that starts where it stands, where its place in the layer is its place in time; else the first written.</summary>
+    /// <summary>
+    /// The layer that shows the clef: one with a note or a rest that starts where it stands, where its place in the layer is its
+    /// place in time; else the first written.
+    /// </summary>
     private int Shown(MusicXmlClef clef)
     {
-        int struck = staff.Layers.FindIndex(layer => layer.SelectMany(MeiWriter.Pieces).Any(piece => piece.Start == clef.At.Value));
+        int struck = staff.Layers.FindIndex(layer => layer.Exists(element => StartsAt(element, clef.At.Value)));
         return struck >= 0 ? struck : staff.Layers.FindIndex(layer => layer.Count > 0);
     }
+
+    private static bool StartsAt(Element element, long at) => element switch
+    {
+        Beamed beam => beam.Elements.Any(inner => StartsAt(inner, at)),
+        TupletGroup tuplet => tuplet.Elements.Any(inner => StartsAt(inner, at)),
+        MeasureRest => false,
+        _ => element.Start == at,
+    };
 
     private static void WriteAttributes(XmlWriter xml, MusicXmlClef clef, string named)
     {

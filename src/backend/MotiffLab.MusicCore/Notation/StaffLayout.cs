@@ -12,7 +12,8 @@ namespace MotiffLab.MusicCore.Notation;
 internal static class StaffLayout
 {
     /// <param name="index">The bar's index among the piece's bars.</param>
-    public static StaffMeasure LayOut(StaffPlan staff, Bar bar, int index, int fifths, TransposedSpelling? spelling)
+    /// <param name="fermatas">The part's fermatas in the bar.</param>
+    public static StaffMeasure LayOut(StaffPlan staff, Bar bar, int index, int fifths, TransposedSpelling? spelling, List<FermataPlan> fermatas)
     {
         var grid = new ValueGrid(bar.Origin, FeltPulse.Ticks(bar.Signature), BarValues.Middle(bar.Signature), staff.IsRecording ? bar.Signature.BeatTicks : 0);
         long beamGroup = Beaming.BeamGroup(bar.Signature);
@@ -20,6 +21,11 @@ internal static class StaffLayout
             ? PrintedLayout.Layers(staff, cell, bar, grid, beamGroup)
             : Generated(staff, bar, grid, beamGroup);
         BarAccidentals.Write(layers, fifths, spelling);
+        if (fermatas.Exists(fermata => fermata.Staff == staff.Number) && layers.SelectMany(static layer => layer).OfType<MeasureRest>().FirstOrDefault() is { } rest)
+        {
+            rest.Id = $"rest-{MeiWriter.Number(staff.Number)}-{MeiWriter.Number(bar.Number)}";
+        }
+
         return new StaffMeasure(layers) { Tab = staff.Tab, Hand = staff.Hand, Clefs = [.. staff.ClefChanges.Where(clef => clef.At > bar.Span.Onset && clef.At <= bar.Span.End)] };
     }
 

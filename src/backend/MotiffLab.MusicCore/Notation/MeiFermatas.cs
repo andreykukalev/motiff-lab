@@ -4,7 +4,10 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Notation;
 
-/// <summary>Writes a bar's fermatas (<see cref="ControlEvents.Fermatas"/>): over the note itself, a whole note's middle too; over a rest, which has no id, at its beat.</summary>
+/// <summary>
+/// Writes a bar's fermatas (<see cref="ControlEvents.Fermatas"/>): over the note itself, a whole note's middle too, and over
+/// the rest of a whole bar; over another rest, which has no id, at its beat.
+/// </summary>
 internal static class MeiFermatas
 {
     public static void Write(XmlWriter xml, Bar bar, PartMeasure part)
@@ -14,11 +17,14 @@ internal static class MeiFermatas
             xml.WriteStartElement("fermata", MeiWriter.MeiNamespace);
             xml.WriteAttributeString("staff", MeiWriter.Number(fermata.Staff));
             xml.WriteAttributeString("place", fermata.Below ? "below" : "above");
-            ChordPiece? held = part.Staves[fermata.Staff - part.FirstStaff].Layers.SelectMany(static layer => layer).SelectMany(MeiWriter.Pieces)
-                .FirstOrDefault(piece => piece.Start == fermata.At && !piece.IsGrace);
-            if (held is not null)
+            Element[] layers = [.. part.Staves[fermata.Staff - part.FirstStaff].Layers.SelectMany(static layer => layer)];
+            if (layers.SelectMany(MeiWriter.Pieces).FirstOrDefault(piece => piece.Start == fermata.At && !piece.IsGrace) is { } note)
             {
-                xml.WriteAttributeString("startid", "#" + MeiWriter.PieceId(held.Chord, held.Index));
+                xml.WriteAttributeString("startid", "#" + MeiWriter.PieceId(note.Chord, note.Index));
+            }
+            else if (layers.OfType<MeasureRest>().FirstOrDefault()?.Id is { } rest)
+            {
+                xml.WriteAttributeString("startid", "#" + rest);
             }
             else
             {

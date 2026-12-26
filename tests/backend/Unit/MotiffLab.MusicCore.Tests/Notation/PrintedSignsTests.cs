@@ -107,6 +107,15 @@ public class PrintedSignsTests
     }
 
     [Fact]
+    public void A_clef_before_a_rest_of_the_lower_voice_is_drawn_there()
+    {
+        XElement mei = Mei(Piece(Treble + Note(6, length: 4) + Back + Note(4, voice: 2, length: 2) + Bass
+            + "<note><rest/><duration>1</duration><voice>2</voice><type>quarter</type></note>" + Note(5, voice: 2)));
+
+        Assert.Equal("6 = / 4 F4 r 5", Drawn(mei));
+    }
+
+    [Fact]
     public void An_excerpt_starts_with_the_clef_in_force_there()
     {
         ImportedPiece piece = Piece(Low + s_four, Note(4) + Tenor + Note(4) + Note(4) + Note(4), s_four);
@@ -134,6 +143,16 @@ public class PrintedSignsTests
 
         XElement fermata = Assert.Single(Named(mei, "fermata"));
         Assert.Equal(("3", "above"), ((string?)fermata.Attribute("tstamp"), (string?)fermata.Attribute("place")));
+    }
+
+    [Fact]
+    public void A_fermata_over_a_whole_bars_rest_stands_over_the_rest()
+    {
+        XElement mei = Mei(Piece(Treble + s_four, $"""<note><rest measure="yes"/><duration>4</duration><voice>1</voice>{Over}</note>""", """<note><rest measure="yes"/><duration>4</duration><voice>1</voice></note>"""));
+
+        XElement[] rests = [.. Named(mei, "mRest")];
+        Assert.Equal("#" + (string?)rests[0].Attribute(XNamespace.Xml + "id"), (string?)Assert.Single(Named(mei, "fermata")).Attribute("startid"));
+        Assert.Null(rests[1].Attribute(XNamespace.Xml + "id"));
     }
 
     [Fact]

@@ -65,6 +65,9 @@ public class LegacyFontsTests
     {
         Assert.Equal('\uECA5', MetronomeNotes.Of("Opus", MusicFonts.Family.Legacy, 'q'));
         Assert.Equal('\uECA3', MetronomeNotes.Of("ABCDEF+OpusText", MusicFonts.Family.None, 0xF068));
+        // A SMuFL music font prints SMuFL's own note.
+        Assert.Equal('\uECA7', MetronomeNotes.Of("Bravura", MusicFonts.Family.Smufl, 0xECA7));
+        Assert.Null(MetronomeNotes.Of("Bravura", MusicFonts.Family.Smufl, 0xE0A4));
         Assert.Null(MetronomeNotes.Of("Times", MusicFonts.Family.None, 'q'));
         Assert.Null(MetronomeNotes.Of("Opus", MusicFonts.Family.Legacy, 'x'));
     }

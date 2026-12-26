@@ -95,6 +95,7 @@ struct PlaybackAnswer: Decodable, Sendable {
         let perMinute: Int?
         let source: String?
         let beatsPerMinute: Int?
+        let from: String?
     }
 
     let end: Double
