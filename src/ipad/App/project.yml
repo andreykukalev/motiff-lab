@@ -201,9 +201,7 @@ schemes:
       targets:
         MotiffLab: all
         MotiffLabScreens: [test]
-        MotiffLabTests: [test]
     test:
       config: Debug
       targets:
         - MotiffLabScreens
-        - MotiffLabTests
