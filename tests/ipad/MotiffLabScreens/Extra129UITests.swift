@@ -340,7 +340,8 @@ final class Extra129UITests: XCTestCase {
             try walk.press(walk.element(id: "ml-recording-segments"), "«Отрезки»")
             try walk.need(walk.element(id: "ml-panel"), "«Отрезки записи»")
             walk.pause(1)
-            try segment(walk, "поздний", 0.6, 0.85)
+            // Past the red line, which the knob left at about 0.62 of the row beside the panel.
+            try segment(walk, "поздний", 0.72, 0.95)
             try segment(walk, "ранний", 0.1, 0.35)
             let rows = walk.element(id: "ml-panel").buttons
             let early = try walk.need(rows.matching(NSPredicate(format: "label BEGINSWITH %@", "Открыть отрезок «ранний»")).firstMatch, "the early one's row")
