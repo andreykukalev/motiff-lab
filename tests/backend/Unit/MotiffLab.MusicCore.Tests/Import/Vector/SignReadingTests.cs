@@ -190,29 +190,45 @@ public class SignReadingTests
     }
 
     [Fact]
+    public void A_dot_drawn_on_the_line_of_the_words_counts_once_and_nothing_of_the_marks_note_is_left()
+    {
+        DrawnPage page = Quarters();
+        (int glyphs, int stems) = (page.Page.Glyphs.Count, page.Page.Vertical.Count);
+        page.Note(60, up: true, [14]);
+        page.Glyph(MusicGlyph.AugmentationDot, 67, 14);
+        page.Words("=96", 71, 14);
+
+        Assert.Equal("quarter.=96@144", Tempos(page));
+        Assert.Equal((glyphs, stems), (page.Page.Glyphs.Count, page.Page.Vertical.Count));
+    }
+
+    [Fact]
     public void A_flag_makes_a_marks_drawn_note_an_eighth()
     {
         DrawnPage page = Quarters();
         string notes = page.Notes();
+        int glyphs = page.Page.Glyphs.Count;
         Stroke stem = page.Note(60, up: true, [15], size: 0.9);
         page.Page.Glyphs.Add(new PlacedGlyph(MusicGlyph.Flag8thUp, stem.X0, stem.Y0, 18, stem.X0 + 4));
         page.Words("=69", 72, 14);
 
         Assert.Equal("eighth=69@34.5", Tempos(page));
+        Assert.Equal(glyphs, page.Page.Glyphs.Count);
         Assert.Equal(notes, page.Notes());
     }
 
     [Theory]
-    [InlineData(10, true)]
-    [InlineData(9, false)]
-    public void A_note_over_the_staff_with_a_number_beside_it_stays_music(int step, bool ledger)
+    [InlineData(10, 68.0)]
+    [InlineData(10, 65.8)]
+    [InlineData(9, null)]
+    public void A_note_over_the_staff_with_a_number_beside_it_stays_music(int step, double? ledgerTo)
     {
         DrawnPage page = DrawnPage.TwoBars();
         page.Quarters(60, 28, [step, 3, 4, 5]);
         page.Quarters(180, 28, [2, 3, 4, 5]);
-        if (ledger)
+        if (ledgerTo is { } end)
         {
-            page.Page.Horizontal.Add(new Stroke(58, page.Y(step), 68, page.Y(step)));
+            page.Page.Horizontal.Add(new Stroke(58, page.Y(step), end, page.Y(step)));
         }
 
         string notes = page.Notes();

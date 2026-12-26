@@ -78,6 +78,7 @@ internal static class DrawnMetronomeNotes
     {
         double width = head.Right - head.X;
         return staves.Any(staff => head.Y > staff.Top - (0.75 * staff.Space) && head.Y < staff.Bottom + (0.75 * staff.Space) && head.Right > staff.Left && head.X < staff.Right)
-            || page.Horizontal.Exists(line => line.X0 < head.X && line.X1 > head.Right && line.Length < 3 * width && Math.Abs(line.Y0 - head.Y) < width);
+            // A ledger line is cut short between two close notes.
+            || page.Horizontal.Exists(line => line.X0 < head.Right - (0.3 * width) && line.X1 > head.X + (0.3 * width) && line.Length < 3 * width && Math.Abs(line.Y0 - head.Y) < width);
     }
 }
