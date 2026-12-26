@@ -107,7 +107,7 @@ facade; the pencil and «Получить ноты из записи» are later
   order: the sound, «Повтор», then the icon buttons «Отсюда» and «Досюда» where the notes have the hands (18.12 and 22.12;
   no pointer hint, their words VoiceOver's; «Досюда» lit while the end is open); in the middle the segment
   (`PolkaPlaceBlock`, one width in all its states, E-recscreen-31, no «^») between the arrows to the saved segments, with no numbers; the
-  speed (`PolkaSpeedControl`, through the keeper) after the metronome's empty room (`PolkaShelfRows.hole`); at the side the bookmark, then the
+  speed (`PolkaSpeedControl`, through the keeper), the metronome's and the way back's places empty; at the side the bookmark, then the
   icons «Отрезки» and «Звук записи» (each opens and closes its panel).
 - Outside the folder, because they hold numbers of time and the folder holds none but 0, 1 and 2:
   `Workspace/RecordingWaveRows.swift` (the rows' arithmetic: seconds a row, a moment's row and place, a touch's

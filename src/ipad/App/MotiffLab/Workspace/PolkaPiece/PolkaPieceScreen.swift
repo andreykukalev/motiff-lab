@@ -72,8 +72,8 @@ struct PolkaPieceScreen: View {
     @StateObject private var beside = PolkaPlacesBeside()
     /// The piece's PDF, shown over the notes by «PDF | Ноты».
     @StateObject private var pdf = PolkaPdfBeside()
-    /// What «Метка приёма» of the chosen place, the shelf's popover, hangs from; nil while it is closed.
-    @State private var labelPicker: PolkaLabelPickerSource?
+    /// Whether «Метка приёма» of the chosen place, the shelf's popover, is open.
+    @State private var labelling = false
     @State private var landscape: Bool?
     /// A panel stands beside the notes.
     @State private var besidePanel = false
@@ -147,7 +147,7 @@ struct PolkaPieceScreen: View {
         case .recording:
             session.coverNotes(.recording)
         case .pdf:
-            labelPicker = nil
+            labelling = false
             if open.kept?.standsOverPdf == false { panel = nil }
             session.coverNotes(.pdf)
         }
@@ -168,7 +168,7 @@ struct PolkaPieceScreen: View {
     private func shelf(pages: PolkaPdfSession? = nil) -> some View {
         PolkaPieceShelf(session: session, pages: pages,
                         placePanel: $open.shown.place,
-                        labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
+                        labelling: Binding(get: { labelling }, set: label),
                         panel: $open, askTempo: askTempo, name: askName)
     }
 
@@ -220,7 +220,7 @@ struct PolkaPieceScreen: View {
         } panel: { layout in
             panels(layout)
         } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelPicker != nil, phrases: openPhrases) {
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, phrases: openPhrases) {
                 panel = nil
                 beside.showWhole(in: session)
             }
@@ -240,7 +240,7 @@ struct PolkaPieceScreen: View {
         // Under a recording its screen tells it (PolkaRecordingScreen): one notice, said to VoiceOver once.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: $open.shown.place, answer: open.kept == .assistant,
-                                    open: [panel != nil, labelPicker != nil, comparing]))
+                                    open: [panel != nil, labelling, comparing]))
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
@@ -286,7 +286,7 @@ struct PolkaPieceScreen: View {
             instead
         } else if !covered {
             PolkaPieceOverNotes(session: session).polkaOnPage()
-            PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { openLabelPicker(.place) })
+            PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { label(true) })
         }
     }
 
@@ -297,11 +297,11 @@ struct PolkaPieceScreen: View {
         dialog = .name(place)
     }
 
-    /// «Метка» on the shelf, «Метка приёма» of the place's panel or «Ещё метка этому месту»: «Метка приёма» opens over the
-    /// shelf, in place of the place's panel (one popover at a time), or closes (nil).
-    private func openLabelPicker(_ source: PolkaLabelPickerSource?) {
-        if source != nil, panel == .place { panel = nil }
-        labelPicker = source
+    /// «Метка приёма» of the place's panel or «Ещё метка этому месту»: it opens over the shelf, in place of the place's panel (one
+    /// popover at a time), or closes.
+    private func label(_ on: Bool) {
+        if on, panel == .place { panel = nil }
+        labelling = on
     }
 
     /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes

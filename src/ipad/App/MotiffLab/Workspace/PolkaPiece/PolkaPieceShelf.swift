@@ -1,15 +1,13 @@
 import SwiftUI
 
-/// The notes' shelf (kit rules, «Полка „Место в центре“», 23.12; Andrei's design of 23.12; canvas PS-01…PS-08, P-01):
+/// The notes' shelf (kit rules, «Полка „Место в центре“»; canvas NE-06, NE-09, NE-19, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
-/// repeat and the three hands (PolkaPieceHands); in the middle the place between its arrows (PolkaPieceShelfMiddle), and
-/// at its left the signs of «+1 перед местом» and of the place's labels, or the hidden notes' hints (PolkaPieceShelfSlot); then the
-/// metronome and the speed (PolkaSpeedControl: its number opens the speed's popover); at the side «Инструменты» and
-/// «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
+/// repeat and the three hands (PolkaPieceHands), then the metronome with «^» to its settings (PolkaShelfMetronome); in the middle the place
+/// between its arrows (PolkaPieceShelfMiddle); after it the hidden notes' hints (PolkaPieceShelfBack) and the speed (PolkaSpeedControl: its
+/// number opens the speed's popover); at the side «Падающие ноты», «Инструменты» and «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
-/// place it plays the piece from the cursor. Over the notes' PDF (`pages`; PS-12, IN-12), which is never played, what sounds
-/// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the speed does, so
-/// what both shelves have stands in one place.
+/// place it plays the piece from the cursor. Over the notes' PDF (`pages`; IN-12, IN-14), which is never played, what sounds
+/// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the speed does.
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -28,12 +26,12 @@ struct PolkaPieceShelf: View {
     let askTempo: (PolkaTempoDialog.Asked) -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
     let name: (PhrasePlace) -> Void
-    /// What «Метка приёма» hangs from; nil while it is closed.
-    @Binding var labelPicker: PolkaLabelPickerSource?
+    /// Whether «Метка приёма» stands over the place.
+    @Binding var labelling: Bool
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
+    init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelling: Binding<Bool>,
          panel: Binding<PolkaOpenPanel>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
@@ -41,7 +39,7 @@ struct PolkaPieceShelf: View {
         rhythm = session.tools.rhythm
         self.pages = pages
         _placePanel = placePanel
-        _labelPicker = labelPicker
+        _labelling = labelling
         _panel = panel
         take = session.tools.takes.run
         self.askTempo = askTempo
@@ -52,39 +50,40 @@ struct PolkaPieceShelf: View {
 
     var body: some View {
         PolkaShelfRows {
-            Group {
+            if pages == nil {
                 soundButton
+                Spacer(minLength: 0)
                 repeatButton
+                Spacer(minLength: 0)
                 PolkaPieceHands(session: session, chords: session.tools.chords)
             }
-            .polkaAway(pages != nil)
-        } slot: {
-            PolkaPieceShelfSlot(session: session, leadBar: leadBarShown, labelPicker: $labelPicker) { placePanel = true }
-                .polkaAway(pages != nil)
+        } metronome: {
+            PolkaShelfMetronome(text: text, settingsOpen: panel.shown == .metronome, settings: pressMetronome)
         } middle: {
             if let pages {
                 PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf, hasLongName: PolkaPieceShelfMiddle.hasLongName(selection, text))
             } else {
-                PolkaPieceShelfMiddle(session: session, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
+                PolkaPieceShelfMiddle(session: session, leadBar: leadBar, placePanel: $placePanel, labelling: $labelling, name: name)
             }
-        } right: {
-            PolkaPieceMetronomeButton(text: text)
+        } back: {
+            if pages == nil { PolkaPieceShelfBack(session: session) }
+        } speed: {
             if pages == nil {
                 tempoControl
             } else {
-                PolkaPdfTempo(text: text) {
-                    if panel.shown != .metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-                    panel.press(.metronome)
-                }
+                PolkaPdfTempo(text: text, open: pressMetronome)
             }
         } edge: {
-            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
+            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: rhythm.lanesOpen) {
+                pages?.openNotes() // They are of the notes, which come back for them.
+                session.pressFalling()
+            }
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
         .onChange(of: selection.selection == nil) { _, none in
             guard none else { return }
             placePanel = false
-            labelPicker = nil
+            labelling = false
         }
     }
 
@@ -129,32 +128,17 @@ struct PolkaPieceShelf: View {
         }
     }
 
-    private var leadBarShown: Bool {
-        Self.leadBarShown(on: session.leadBar, placeStart: selection.selection?.firstBar, beats: session.player.barBeats)
+    private func pressMetronome() {
+        if panel.shown != .metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+        panel.press(.metronome)
     }
 
-    /// Whether «+1 перед местом» sounds a bar: on, with a place that has a bar before it.
-    nonisolated static func leadBarShown(on: Bool, placeStart: Int?, beats: BarBeats) -> Bool {
-        on && placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } != nil
-    }
-}
-
-/// The metronome on the notes' shelf (Andrei's design of 23.12; canvas PS-01): a touch turns it on and off at once,
-/// with or without a place and while the sound still loads (it clicks on its own); lit while it runs. Its settings are in
-/// «Инструменты» (PolkaMetronomePanel). It alone observes the metronome, so the shelf is not drawn again when it changes.
-struct PolkaPieceMetronomeButton: View {
-    let text: UIText
-    @ObservedObject private var metronome = Metronome.shared
-
-    init(text: UIText) {
-        self.text = text
+    private var leadBar: Int? {
+        Self.leadBar(on: session.leadBar, placeStart: selection.selection?.firstBar, beats: session.player.barBeats)
     }
 
-    var body: some View {
-        PolkaShelfIconButton(icon: .metro, title: text["polkaPiece.metronome"], selected: metronome.running) {
-            PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-            metronome.toggle()
-        }
-        .accessibilityIdentifier("ml-metronome")
+    /// The bar that «+1 перед местом» sounds: while it is on, with a place that has a bar before it; else nil.
+    nonisolated static func leadBar(on: Bool, placeStart: Int?, beats: BarBeats) -> Int? {
+        on ? placeStart.flatMap { PolkaPieceSession.leadBar(before: $0, in: beats) } : nil
     }
 }

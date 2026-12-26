@@ -323,11 +323,19 @@
   --polka-measure-shelf-long-least: 768px;
   --polka-measure-place-name-long: 11;
   --polka-measure-shelf-edge-width: 52px;
-  --polka-measure-shelf-edge-narrow: 48px;
+  --polka-measure-shelf-edge-gap: 2px;
+  --polka-measure-shelf-show-notes: 129px;
+  --polka-measure-shelf-back: 70px;
+  --polka-measure-shelf-metronome: 108px;
+  --polka-measure-shelf-metronome-narrow: 96px;
+  --polka-measure-shelf-speed-step: 48px;
+  --polka-measure-shelf-speed: 72px;
+  --polka-measure-shelf-speed-number: 23px;
   --polka-measure-shelf-gap: 6px;
   --polka-measure-shelf-beside: 14px;
   --polka-measure-shelf-step-number: 14px;
   --polka-measure-shelf-page-number: 19px;
+  --polka-measure-shelf-hands: 138px;
   --polka-measure-shelf-hands-radius: 16px;
   --polka-measure-icon-shelf-quiet: 24px;
   --polka-measure-icon-shelf-edge: 28px;
@@ -354,7 +362,6 @@
   --polka-measure-strip-page-line: 2px;
   --polka-measure-strip-page-shown: 4.5px;
   --polka-measure-strip-pages-numbered: 12;
-  --polka-measure-shelf-pages-narrow: 160px;
   --polka-measure-pdf-pages-row: 5;
   --polka-measure-pdf-pages-across: 8;
   --polka-measure-pdf-pages-large: 196px;

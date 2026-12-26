@@ -11,6 +11,12 @@ struct PolkaPlaceWords {
         bar == 0 ? text["polkaPiece.fromPickup"] : text.format("polkaPiece.fromBar", String(bar))
     }
 
+    /// «+1 перед местом» on, for the place it sounds `bar` before (NE-27…NE-29): «+1 · с 21.», and in words «включён «+1 перед местом»,
+    /// звучит с такта 21».
+    func leadBar(_ bar: Int) -> (shown: String, spoken: String) {
+        (text.format("polkaPiece.leadBar.shown", BarSpan(bar, bar).text), text.format("polkaPiece.leadBar.spoken", spokenFrom(bar)))
+    }
+
     /// A new place (C-03): «Место: 12.», and behind its (i) that the cursor is at the start of what sounds, playing on
     /// from there if it `playing`; where what `sounds` starts a bar before the place («+1 перед местом» on), the cursor is
     /// there, and the words say what sounds: «Звучит: 9–13. Курсор в начале…» (E-leadbar-4; behaviour 4.4.3).

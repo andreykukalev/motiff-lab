@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// «Подсказки» on the shelf while the place's notes are hidden (brief 4.9.3; canvas B-09), at the left of the first arrow
-/// (PolkaPieceShelfSlot): the hints in a popover over it, taken one at a time, with which hand is hidden. The way out
+/// «Подсказки» on the shelf while the place's notes are hidden (brief 4.9.3; canvas B-09), after the last arrow
+/// (PolkaPieceShelfBack): the hints in a popover over it, taken one at a time, with which hand is hidden. The way out
 /// of the hiding, «Показать ноты», is at the shelf's side (PolkaPieceShelfTools), and the way back after a try, «Спрятать
 /// снова», in the top bar (PolkaPieceHeader). It goes as the notes show, and its popover with it.
 struct PolkaHiddenHintsButton: View {

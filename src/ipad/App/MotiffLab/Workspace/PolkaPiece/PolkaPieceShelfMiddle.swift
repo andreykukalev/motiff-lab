@@ -6,9 +6,10 @@ import SwiftUI
 /// cross; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
 /// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound. While «Аккорды по кругу» or «Ритм без
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the name, which VoiceOver hears after the place; with
-/// both on the chords sound (`PlayerSound.request`), so it says them. It alone observes what follows the cursor, so a
+/// both on the chords sound (`PlayerSound.request`), so it says them; else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
+/// in the bars' place (NE-27…NE-29). It alone observes what follows the cursor, so a
 /// phrase passed draws the middle again and not the rest of the shelf. The place's panel (PolkaPlacePanel) opens over it, a
-/// popover (`placePanel`, the screen's); so does «Метка приёма» opened from that panel or from a sign's menu (`labelPicker`).
+/// popover (`placePanel`, the screen's); so does «Метка приёма» opened from that panel or from a sign's menu (`labelling`).
 struct PolkaPieceShelfMiddle: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -16,11 +17,13 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var chords: PolkaChordRound
+    /// The bar that sounds before the place; nil for none.
+    let leadBar: Int?
     @Binding var placePanel: Bool
-    @Binding var labelPicker: PolkaLabelPickerSource?
+    @Binding var labelling: Bool
     let name: (PhrasePlace) -> Void
 
-    init(session: PolkaPieceSession, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
+    init(session: PolkaPieceSession, leadBar: Int?, placePanel: Binding<Bool>, labelling: Binding<Bool>,
          name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
@@ -28,8 +31,9 @@ struct PolkaPieceShelfMiddle: View {
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
         chords = session.tools.chords
+        self.leadBar = leadBar
         _placePanel = placePanel
-        _labelPicker = labelPicker
+        _labelling = labelling
         self.name = name
     }
 
@@ -54,7 +58,7 @@ struct PolkaPieceShelfMiddle: View {
                     if labelling, let catalogue = session.labels.catalogue {
                         PolkaPieceLabelPicker(session: session, catalogue: catalogue)
                     } else {
-                        PolkaPlacePanel(session: session, name: name) { labelPicker = .place }
+                        PolkaPlacePanel(session: session, name: name) { labelling = true }
                     }
                 }
         } forward: {
@@ -62,12 +66,9 @@ struct PolkaPieceShelfMiddle: View {
         }
     }
 
-    /// «Метка приёма» stands over the place.
-    private var labelling: Bool { labelPicker == .place }
-
     /// The popover over the place closed.
     private func closeOver() {
-        if labelling { labelPicker = nil } else { placePanel = false }
+        if labelling { labelling = false } else { placePanel = false }
     }
 
     /// An arrow with the number of the phrase it leads to; with none to go to it is dimmed and its touch says why. It waits
@@ -89,8 +90,10 @@ struct PolkaPieceShelfMiddle: View {
             let words = session.phrases.words(of: chosen, titled: true)
             let state = chords.on ? text["polkaPiece.chords.chip"] : rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
             let spoken = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: beats, text) ?? session.address(of: chosen).words(text))
-            PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: words.bars) : .bars(name: words.name, bars: words.bars),
-                            spoken: [spoken, state].compactMap { $0 }.joined(separator: ", "),
+            let lead = leadBar.map { session.placeWords.leadBar($0) }
+            let bars = lead?.shown ?? words.bars
+            PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: bars) : .bars(name: words.name, bars: bars),
+                            spoken: [spoken, lead?.spoken, state].compactMap { $0 }.joined(separator: ", "),
                             clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                             panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
                             panelOpen: placePanel, state: state, hasLongName: hasLongName)
@@ -131,92 +134,20 @@ struct PolkaPieceShelfMiddle: View {
     }
 }
 
-/// What stands at the left of the first arrow (kit rules, «Полка»: «знак «+1 перед местом», пока он включён, и значок метки, если
-/// у выбранного места метка уже есть; пусто, если их нет»; canvas PS-04, T-01), silent and sounding alike, in one room as
-/// wide empty as full, so nothing beside it ever moves (PolkaShelfLayout). «+1 перед местом» opens the place's panel, where it
-/// is turned off, «Метка» the place's labels (PolkaPieceLabelButton). While the place's notes are hidden their hints stand
-/// there alone (PolkaHiddenHintsButton, B-09).
-struct PolkaPieceShelfSlot: View {
-    enum Item: Equatable {
-        case hints, leadBar, label
-    }
-
-    /// What stands there for a place chosen (`placed`), in order; nothing with none.
-    nonisolated static func items(placed: Bool, hidden: Bool, leadBar: Bool, labelled: Bool) -> [Item] {
-        guard placed else { return [] }
-        if hidden { return [.hints] }
-        return (leadBar ? [.leadBar] : []) + (labelled ? [.label] : [])
-    }
-
-    /// What stands in each place of `room` from the left, nil where one is empty, and how wide a place is: «+1 перед местом» and
-    /// at the arrow the label, each in a place of its own, so neither moves as the other comes or goes: whole, or a touch
-    /// target wide where the room is narrow. Narrower still there is one place, of the bar before, which is heard, as the
-    /// labels are in the place's panel too (E-shelf26-13), but of the label while «Метка приёма» hangs from it (`open`).
-    nonisolated static func places(_ items: [Item], in room: CGFloat, open: Bool) -> (signs: [Item?], width: CGFloat) {
-        if items == [.hints] { return ([.hints], PolkaSize.reach) }
-        for width in [PolkaSize.reach, PolkaSize.touchMin] where 2 * width <= room {
-            return ([Item.leadBar, .label].map { items.contains($0) ? $0 : nil }, width)
-        }
-        return ([open ? .label : items.first], PolkaSize.reach)
-    }
-
+/// The place kept after the last arrow for the way back (kit rules, «Полка»; canvas NE-06): while the place's notes are hidden their hints
+/// stand there (PolkaHiddenHintsButton, B-09); else it is empty, and nothing beside it moves.
+struct PolkaPieceShelfBack: View {
     let session: PolkaPieceSession
-    @ObservedObject var hiding: PolkaHiddenNotes
-    @ObservedObject var labels: PolkaPieceLabelsModel
-    @ObservedObject var selection: SelectionModel
-    let leadBar: Bool
-    @Binding var labelPicker: PolkaLabelPickerSource?
-    let openPlace: () -> Void
-    /// The room the shelf gives it, the same whatever stands there.
-    @State private var room = PolkaSize.reach
+    @ObservedObject private var hiding: PolkaHiddenNotes
 
-    init(session: PolkaPieceSession, leadBar: Bool, labelPicker: Binding<PolkaLabelPickerSource?>, openPlace: @escaping () -> Void) {
+    init(session: PolkaPieceSession) {
         self.session = session
         hiding = session.tools.hiding
-        labels = session.labels
-        selection = session.score.selectionModel
-        self.leadBar = leadBar
-        _labelPicker = labelPicker
-        self.openPlace = openPlace
     }
-
-    private var text: UIText { session.text }
-    /// «Метка приёма» hangs from the label's sign, which then stays though its last label is taken off.
-    private var open: Bool { labelPicker == .sign }
-    private var names: [String] { labels.places.names(at: session.labels.placeTicks) }
 
     var body: some View {
-        let labelled = labels.catalogue != nil && (open || !names.isEmpty)
-        let items = Self.items(placed: selection.selection != nil, hidden: hiding.hidden, leadBar: leadBar, labelled: labelled)
-        let places = Self.places(items, in: room, open: open)
-        HStack(spacing: 0) {
-            ForEach(places.signs.indices, id: \.self) { sign(places.signs[$0], width: places.width).frame(width: places.width) }
-        }
-        .frame(minWidth: PolkaSize.reach, idealWidth: PolkaSize.reach, maxWidth: 2 * PolkaSize.reach, alignment: .trailing)
-        .frame(height: PolkaSize.reach)
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { room = $0 }
-        // Gone from the shelf as the notes are hidden, the sign takes its popover along: it never opens later by itself.
-        .onChange(of: hiding.hidden) { _, hidden in if hidden, open { labelPicker = nil } }
-    }
-
-    @ViewBuilder private func sign(_ item: Item?, width: CGFloat) -> some View {
-        switch item {
-        case .hints:
-            PolkaHiddenHintsButton(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits)
-        case .leadBar:
-            PolkaShelfIconButton(icon: .ctx, title: text["polkaPiece.leadBar.chip"], hint: text["polkaPiece.place.open"], selected: true,
-                                 pointerHint: text["polkaPiece.leadBar"], size: CGSize(width: width, height: PolkaSize.reach)) {
-                PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                openPlace()
-            }
-            .accessibilityIdentifier("ml-lead-bar-chip")
-        case .label:
-            if let catalogue = labels.catalogue {
-                PolkaPieceLabelButton(session: session, catalogue: catalogue, names: names, width: width,
-                                      open: Binding(get: { open }, set: { labelPicker = $0 ? .sign : nil }))
-            }
-        case nil:
-            Color.clear
+        if hiding.hidden {
+            PolkaHiddenHintsButton(hiding: hiding, rhythm: session.tools.rhythm, text: session.text, soundWaits: session.soundWaits)
         }
     }
 }

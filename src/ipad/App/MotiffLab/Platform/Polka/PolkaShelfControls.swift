@@ -143,12 +143,12 @@ struct PolkaShelfArrow: View {
             HStack(spacing: PolkaSpace.xs) {
                 if way == .back { PolkaIcon(.left, size: PolkaMeasure.iconShelf) }
                 Text(why == nil && unavailable == nil ? leads?.number ?? "" : "")
-                    .polkaText(printed ? PolkaType.label.sized(PolkaMeasure.shelfPageNumber) : PolkaType.handMark)
+                    .polkaText(printed ? PolkaType.label.sized(PolkaShelfMeasure.pageNumber) : PolkaType.handMark)
                     .foregroundStyle(printed ? PolkaColor.textMuted : PolkaColor.pencil)
                     .lineLimit(1)
                     .fixedSize()
                     // The number's room stays without one and the target keeps its width, so nothing moves.
-                    .frame(minWidth: PolkaMeasure.shelfStepNumber)
+                    .frame(minWidth: PolkaShelfMeasure.stepNumber)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelf) }
             }
