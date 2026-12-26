@@ -13,16 +13,10 @@ enum PolkaShelfMeasure {
     static let edgeGap: CGFloat = 2
     /// canvas B-09: «Показать ноты» 129 на месте трёх кнопок справа
     static let showNotes: CGFloat = 129
-    /// canvas NE-06…NE-09: место возврата 70, есть кнопка или нет (токен again-button 108 на 11″ не входит; решено в разработке 26.12, Андрей ещё может поменять)
-    static let back: CGFloat = 70
     /// canvas NE-06, NE-19: плашка метронома с «^», 108
     static let metronome: CGFloat = 108
     /// canvas NE-09: в половине экрана плашка метронома 96
     static let metronomeNarrow: CGFloat = 96
-    /// canvas NE-06: «−» и «+» скорости по 48 (токен shelf-tempo-step 54 на 11″ не входит; решено в разработке 26.12, Андрей ещё может поменять)
-    static let speedStep: CGFloat = 48
-    /// canvas NE-06: число скорости 72 (токен shelf-tempo 78; решено в разработке 26.12, Андрей ещё может поменять)
-    static let speed: CGFloat = 72
     /// canvas NE-06: число скорости на полке 23/700, «150 %» входит в 72
     static let speedNumber: CGFloat = 23
     /// canvas PS-01: 6 между кнопками левой группы полки

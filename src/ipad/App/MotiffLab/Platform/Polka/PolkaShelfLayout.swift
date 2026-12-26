@@ -43,7 +43,7 @@ struct PolkaShelfLongerKey: LayoutValueKey {
 /// Where the shelf's groups stand (PolkaShelfRows gives them in the order of `Group`). It works by the screen's width and by
 /// how wide the text size makes the place and the speed, never by what is chosen, sounds or is there at all, so nothing
 /// moves with it:
-/// - one row of `size.shelf` from 1172 pt on (every 11-inch iPad in landscape): the middle exactly in the middle of the screen,
+/// - one row of `size.shelf` from `size.shelf-one-row` on, 1172, which is what its groups need (every 11-inch iPad in landscape): the middle exactly in the middle of the screen,
 ///   the way back after its last arrow (NE-06);
 /// - two rows, `size.shelf-portrait` (portrait, a mini and a 10.2-inch iPad in landscape, half the screen): over the middle, the
 ///   way back and the edge; under them what sounds with the metronome, and the speed at the other side (P-01, NE-32, NE-33). Where the
@@ -85,7 +85,7 @@ struct PolkaShelfLayout: Layout {
         target(2 * PolkaSize.reach + PolkaShelfMeasure.hands + 2 * between)
     }
 
-    private static let back = target(PolkaShelfMeasure.back)
+    private static let back = target(PolkaSize.backButton)
     /// Three buttons, of which a PDF alone has the middle one.
     private static let edge = target(PolkaShelfMeasure.edgeWidth + 2 * (PolkaShelfMeasure.edgeGap + PolkaShelfMeasure.edgeWidth))
 

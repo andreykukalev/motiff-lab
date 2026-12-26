@@ -10,8 +10,8 @@ import SwiftUI
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
 /// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). The number is never cut in any
 /// form: the group is at least as wide as it, and what stands beside the group gives way (E-metro-11). `shelf`, it is the light
-/// shelf's speed (kit rules, «Полка „Место в центре“»; canvas NE-06): no frame, − and + `shelf-speed-step` wide and
-/// as high as the shelf's targets, and the number, in `speed-value` of `shelf-speed-number`, `shelf-speed` wide whatever it reads, so nothing
+/// shelf's speed (kit rules, «Полка „Место в центре“»; canvas NE-06): no frame, − and + `size.shelf-tempo-step` wide and
+/// as high as the shelf's targets, and the number, in `speed-value` of `shelf-speed-number`, `size.shelf-tempo` wide whatever it reads, so nothing
 /// beside it moves; `mark` is its caption with a sign of the music face («♪ = 101»), whose words for VoiceOver are the caller's.
 /// `compact`, it is the number alone, which opens the popover (a third of the screen); VoiceOver's element is the same,
 /// adjustable as before.
@@ -33,7 +33,7 @@ struct PolkaTempo: View {
     var spoken: String?
     /// The number's one width on the shelf, whatever it reads, grown with the text size as its `speed-value` words are, so a
     /// larger text never cuts «150 %» (CLAUDE.md: Dynamic Type).
-    @ScaledMetric(relativeTo: .body) private var valueWidth = PolkaShelfMeasure.speed
+    @ScaledMetric(relativeTo: .body) private var valueWidth = PolkaSize.shelfTempo
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
@@ -110,7 +110,7 @@ struct PolkaTempo: View {
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
         let look = PolkaPressStyle(cornerRadius: PolkaRadius.md)
         let face = PolkaIcon(icon, size: shelf ? PolkaMeasure.iconShelf : PolkaMeasure.iconMedium)
-            .frame(width: shelf ? PolkaShelfMeasure.speedStep : PolkaSize.touchMin, height: height)
+            .frame(width: shelf ? PolkaSize.shelfTempoStep : PolkaSize.touchMin, height: height)
         Group {
             if accelerates {
                 PolkaHeldStep(look: look, step: action.perform) { face }
