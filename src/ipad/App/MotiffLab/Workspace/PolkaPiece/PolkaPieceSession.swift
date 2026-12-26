@@ -22,7 +22,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// The musician's phrases on the screen (PolkaPiecePhrases): what the strip offers of them, their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
-    /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes, the chords'
+    /// Stage 3's tools, each the one owner of its state: «Ноты крупно» and the rhythm, hidden notes, takes, the chords'
     /// round, the work's trace, the assistant (PolkaPieceTools).
     let tools: PolkaPieceTools
     /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
@@ -125,14 +125,14 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire()
         labels.wire()
-        offers.wire(host: self, repeats: tools)
-        wayBack.repeats = tools
+        offers.wire(host: self, repeats: tools.repeats)
+        wayBack.repeats = tools.repeats
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
-        tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
+        tools.wire(to: piece, atCursor: phrases.atCursor, cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
-                   // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
-                   large: { [weak self] in self.map { PolkaPencil($0).putAway() } },
+                   // The pencil's lens has the notes to itself: it goes as the window opens.
+                   opened: { [weak self] in self.map { PolkaPencil($0).putAway() } },
                    stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) })
         // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
         phrases.arrows.choosing = { [weak self] on in
@@ -189,7 +189,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     func applyModel() {
         score.setBeatLines(player.beatLines)
         score.phraseSigns.setBarBeats(player.barBeats)
-        tools.rhythm.nameBars(by: player.barBeats)
+        tools.window.nameBars(by: player.barBeats)
         pieceEnd = player.barBeats.marks.last?.at ?? 0
         if score.holdsSelection { player.hold(selection: whatSounds) }
         syncPlayheads()

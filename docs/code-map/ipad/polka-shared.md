@@ -32,7 +32,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content however
   the iPad is held, or a window over the top bar and the content, the same view in both; the content keeps `strip-rest` of room for the strip, which is laid over its foot
   above the shelf, so the strip opening moves nothing), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
-  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
+  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). With `behind` (`PolkaNotesBehind.swift`: the picture of the notes
+  as they stood) the top bar and the content are one window over the notes (`PolkaWindowOverNotes`). `covered`, it builds the
   content alone, where it stands. Beside it, the one place
   of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
   corner, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
@@ -108,7 +109,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way out (`PolkaTopBarWay`, IN-03: the books and
   «Библиотека» at the left on the notes, a PDF and a recording, the word from 800 wide; or the × at the right of what stands in the notes' place), the title, which alone is cut when long (whole for VoiceOver and a pointer), in the middle of the whole bar (`PolkaTopBarRow`; E-pdf-21), with
-  `plate`, the screen's state on a light plate («Крупно», «Запись», «Фраза 3 спрятана»); the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  `plate`, the screen's state on a light plate («Запись», «Фраза 3 спрятана»); the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   recording in its screen. While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
   sounding one on brass, where they do not fit the bar counted or that beat alone; hidden from VoiceOver, no animation. It observes `CountInBeats` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.

@@ -199,6 +199,20 @@ test("led while the sound goes, the lanes go on with it from where they were let
     assert.deepEqual(fall.told, [["seek", 2880]], "the place at the line is the player's, already past the one let go at");
 });
 
+test("with no place chosen the notes fall from the cursor to the end, and never come round", () => {
+    const fall = opened({ tick: 1920 });
+    fall.view.setPassage({ start: 0, end: 3840 }, true);
+    page.frame();
+    fall.told.length = 0;
+    fall.view.position({ tick: 3840, playing: false, at: 10 });
+    page.frame();
+    fall.down(1, fall.over(60), 200);
+    fall.up(1, fall.over(60), 200);
+    assert.deepEqual(fall.told, [["paper"]], "over the end there is no lane to come to");
+    fall.view.tellAgain();
+    assert.deepEqual(fall.told.slice(1).map(([kind]) => kind), ["zoom"], "told again to who showed the rhythm meanwhile");
+});
+
 test("the place stays whole in the view after a turn of the iPad, until the musician sets the scale", () => {
     const fall = opened();
     const told = () => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1];

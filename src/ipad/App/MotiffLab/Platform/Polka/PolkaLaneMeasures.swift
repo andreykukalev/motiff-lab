@@ -31,6 +31,8 @@ enum PolkaLaneMeasure {
     static let swatchHeight: CGFloat = 18
     /// canvas IN-05…IN-08: светлая черта в знаке левой руки 1.6×10
     static let swatchMark: CGFloat = 10
-    /// canvas B-08: ноты места над полосами занимают 34 % высоты между верхней полосой и полкой
-    static let notesShare: CGFloat = 0.34
+    /// canvas IN-05: вертикально обычный лист нот занимает 402 из 950 между шапкой окна и полосой пьесы
+    static let sheetTall: CGFloat = 0.42
+    /// canvas IN-06, IN-10: горизонтально обычный лист нот занимает 31 % высоты между шапкой окна и полосой пьесы
+    static let sheetWide: CGFloat = 0.31
 }

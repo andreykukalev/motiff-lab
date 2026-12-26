@@ -1,7 +1,7 @@
 // A finger's touch that slipped, or was held, on the iPad's score page (kit «Полка», «Зоны касания и жесты»; IN-01). On the
 // music stand a finger always slips a little, and from 10 pixels on iPadOS scrolls: the browser lets the pointer go and makes
 // no click of it. Swift, which hears the whole of the finger's way (SheetTouch), says that it was a touch all the same
-// (`touched`), and the page takes it as the click that never came: on a note, a mark, the paper or in «Крупно». What a short
+// (`touched`), and the page takes it as the click that never came: on a note, a mark, the paper or in «Ноты крупно». What a short
 // tap's own click has done, or a gesture took (a hold that chose bars, an edge, the sound's line), is not done again.
 import type { PageCommands, PagePoint } from "../page-contract.js";
 import { cardGrabs } from "./page-card.js";

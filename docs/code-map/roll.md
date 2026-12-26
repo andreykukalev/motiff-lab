@@ -1,6 +1,6 @@
 # Code map: the falling notes (`src/shared/Scripts/roll`)
 
-«Полосы» of «Крупно» (brief 4.4.9; kit rules «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas B-08, B-08b):
+The window «Падающие ноты» (brief 4.4.9; kit rules «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas IN-05 to IN-10):
 the keyboard at the bottom, the pitches from left to right, the place's notes coming down onto their keys. The folder
 keeps its old name, `roll`, as the facade's call and the page do. Until 2026-12-23 it was a horizontal piano roll.
 Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view over the fake page of
@@ -18,7 +18,8 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `fall-zoom.ts`: `FallZoom`, the one owner of how much is in view: the scale (pixels a tick), the range of keys, the
   steps of the buttons (`ZoomStep`), whether «Авто» fits the place by itself, and what Swift is told (`ZoomReport`).
   `autoScale` is the whole rule of what «Авто» shows, a long place's part of it included.
-- `fall-scene.ts`: `fallScene`, pure: the lanes and the bar lines of a moment, the next laps of the place over it.
+- `fall-scene.ts`: `fallScene`, pure: the lanes and the bar lines of a moment, the next laps of the place over it; of a piece
+  that falls `once`, with no place chosen, none.
 - `fall-painter.ts`: `FallPainter`: three canvases, the keyboard with the key columns (drawn when the view's shape
   changes), the lanes (each frame), the marked keys with the line of the sound (when they change).
 - `fall-input.ts`: `FallInput`: one finger leads the lanes or presses a key, two change the scale by the direction they
@@ -27,7 +28,8 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `roll-model.ts`: `RollModel`, the notes and bars of music-core's packed payload (`PianoRollData.cs`): `inRange`.
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
 - `roll-rhythm.ts` (B-42): `RollRhythm`, the two hands' rhythm as one strip in the lanes' place: music-core's
-  `rhythm.hands` laid out in rows of bars (`rhythmRows`, `xOfTick`, `tickAt`, pure) on one canvas; a tap on them posts `seek`, beside them `blank`.
+  `rhythm.hands` laid out in rows of bars (`rhythmRows`, `xOfTick`, `tickAt`, pure) on one canvas, as many
+  bars in a row as `rhythm-zoom.ts` says (`RhythmZoom`: 8, 4, 2 or 1, by the buttons or «Авто»); a tap on them posts `seek`, beside them `blank`.
 
 The musician leading the lanes is the playhead dragged (`playback/playhead-drag.ts`: the grid, the place kept until the
 player says it).
@@ -37,7 +39,7 @@ player says it).
 - `Web/roll.js`: `window.roll` and the messages it posts, over `FallingNotes` and `RollRhythm`. The contract:
   `tests/contracts/roll-page.json`, checked against roll.js and `ZoomStep` by `tests/shared/roll-page-contract.test.mjs`
   and against Swift by `RollPageContractTests`.
-- Swift's side: [`ipad/roll.md`](ipad/roll.md); the view in «Крупно»: [`ipad/polka-piece.md`](ipad/polka-piece.md).
+- Swift's side: [`ipad/roll.md`](ipad/roll.md); the window: [`ipad/polka-piece.md`](ipad/polka-piece.md).
 
 ## Rules not to break
 

@@ -7,12 +7,16 @@
 import type { Span } from "../playback/playback-model.js";
 import { FEWEST_WHITES, type KeyRange, MOST_WHITES, openingRange, rangeFor, rangeOf, shifted, whitesOf } from "./fall-keys.js";
 
-/** The place the view shows: its stretch of time, a bar's length in it and the ends of its notes' pitches. */
+/**
+ * The place the view shows: its stretch of time, a bar's length in it and the ends of its notes' pitches; `once` for the
+ * piece itself, with no place chosen, which has nothing to show whole.
+ */
 export interface Place {
     span: Span;
     barTicks: number;
     lowest: number;
     highest: number;
+    once: boolean;
 }
 
 /** What is in view, for the controls Swift draws: how many bars and octaves, whether «Авто» is on, and which steps are left. */
@@ -34,6 +38,8 @@ export type ZoomStep = "timeIn" | "timeOut" | "keysIn" | "keysOut" | "lower" | "
 /** The bars in view the steps stop at; past the last each step doubles them. */
 const BAR_STEPS = [0.5, 1, 2, 3, 4, 6, 8, 12, 16];
 const MOST_BARS = 16;
+/** The bars «Авто» shows of a piece with no place chosen (canvas IN-08). */
+const PIECE_BARS = 2;
 /** The largest scale, in pixels a tick: a sixteenth takes two touch targets and more. */
 const LARGEST_SCALE = 1;
 const OCTAVE = 7;
@@ -153,7 +159,8 @@ export class FallZoom {
         }
         this.shownRange = openingRange(this.place.lowest, this.place.highest);
         if (this.height > 0) {
-            this.shownScale = autoScale(this.height, this.place.span, this.sixteenth());
+            const { once, barTicks, span } = this.place;
+            this.shownScale = once ? Math.min(LARGEST_SCALE, this.height / (PIECE_BARS * barTicks)) : autoScale(this.height, span, this.sixteenth());
         }
     }
 
@@ -169,9 +176,9 @@ export class FallZoom {
             : BAR_STEPS.filter((bars) => bars < now * 0.95).at(-1) ?? BAR_STEPS[0];
     }
 
-    /** Sixteen bars in view, or the whole of a longer place. */
+    /** Sixteen bars in view, or the whole of a longer place; of a piece with no place chosen never more. */
     private smallestScale(): number {
         const place = this.place;
-        return place === null ? 0 : this.height / Math.max(MOST_BARS * place.barTicks, place.span.end - place.span.start);
+        return place === null ? 0 : this.height / Math.max(MOST_BARS * place.barTicks, place.once ? 0 : place.span.end - place.span.start);
     }
 }

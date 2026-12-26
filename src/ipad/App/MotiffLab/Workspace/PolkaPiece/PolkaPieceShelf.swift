@@ -12,8 +12,8 @@ struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
-    /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
-    @ObservedObject var rhythm: PolkaRhythmModel
+    /// The window «Падающие ноты»: open, its place always repeats, so «Повтор» cannot be turned off (`repeatButton`).
+    @ObservedObject var window: PolkaFallingWindow
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
     let pages: PolkaPdfSession?
     /// Whether the place's panel is open.
@@ -36,7 +36,7 @@ struct PolkaPieceShelf: View {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
-        rhythm = session.tools.rhythm
+        window = session.tools.window
         self.pages = pages
         _placePanel = placePanel
         _labelling = labelling
@@ -74,9 +74,9 @@ struct PolkaPieceShelf: View {
                 PolkaPdfTempo(text: text, open: pressMetronome)
             }
         } edge: {
-            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: rhythm.lanesOpen) {
-                pages?.openNotes() // They are of the notes, which come back for them.
-                session.pressFalling()
+            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: window.open) {
+                // Over the PDF the notes come back for them, and the PDF as they close.
+                if let pages { pages.openFalling() } else { session.pressFalling() }
             }
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
@@ -99,13 +99,13 @@ struct PolkaPieceShelf: View {
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound. In «Крупно» the place always
-    /// repeats (brief 4.4.10; canvas B-08b), so there it is lit, and a touch says why it cannot be turned off
+    /// waits for the sound. In the window «Падающие ноты» the place always
+    /// repeats (brief 4.4.10; canvas IN-05), so there it is lit, and a touch says why it cannot be turned off
     /// (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
         let none = selection.selection == nil
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
+                                    hint: window.repeats ? text["polkaPiece.falling.repeats"] : "",
                                     selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
                                     action: pressRepeat)
     }

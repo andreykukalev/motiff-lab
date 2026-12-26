@@ -8,7 +8,7 @@ const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fix
 
 /**
  * The notes' room on an 11-inch iPad with a panel open beside them and with it gone (`size.panel-width`,
- * `size.panel-width-narrow`), and one that only its height changes (the lanes of «Крупно» under them).
+ * `size.panel-width-narrow`), and one that only its height changes (the lanes of «Ноты крупно» under them).
  */
 const ROOMS = {
     landscape: { open: { width: 1194 - 376, height: 662 }, gone: { width: 1194, height: 662 } },
@@ -209,7 +209,7 @@ async function motionFaults(page, { open, gone }) {
         .filter((page) => { const box = page.getBoundingClientRect(); return box.right > 0 && box.left < innerWidth && box.top < innerHeight * 2; }).length }));
     return [
         ...(grown.pages > 0 && grown.pages <= grown.seen ? [] : [`${grown.pages} pages are on their way to grow, and ${grown.seen} are there`]),
-        ...(large.shown ? ["the notes move over «Крупно»"] : []),
+        ...(large.shown ? ["the notes move over «Ноты крупно»"] : []),
         ...(left ? ["the copy of the notes on their way stays over them"] : []),
         ...(way.shown && way.moving > way.page && way.moving <= before + 1 ? [] : [`on the way from ${before} the page is ${way.moving} high, and ${way.page} under it`]),
         ...(pressed.shown ? ["a finger on the notes finds their copy"] : []),

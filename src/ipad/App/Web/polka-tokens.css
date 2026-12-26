@@ -478,7 +478,8 @@
   --polka-measure-lane-swatch-width: 13px;
   --polka-measure-lane-swatch-height: 18px;
   --polka-measure-lane-swatch-mark: 10px;
-  --polka-measure-lane-notes-share: 0.34;
+  --polka-measure-lane-sheet-tall: 0.42;
+  --polka-measure-lane-sheet-wide: 0.31;
   --polka-measure-keyboard-height: 92px;
   --polka-measure-key-dash: 6px;
   --polka-measure-lacking-sign: 16px;

@@ -167,9 +167,8 @@ trace's step «listen» (`PolkaWorkTrace.listens`: only while it plays `whole` a
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The
 engine keeps one set of samples, the last sent (`EngineMessage.samples`).
 
-`FocusModel`: its state changes only through its methods (`enter`, `expandRoll`, `leave`, `showAsRoll`, `showOssia`,
-`engraveCard`, `updateVersion`, `updatePlayRange`); it opens only on a selection, on pages drawn and with the Pen
-off (`ExpandRules.opens`), and holds the page still until the way back; the play range is the selection's span, nil without one; `unit` is the phrase that is
+`FocusModel`: its state changes only through its methods (`enter`, `lift`, `leave`, `showOssia`,
+`engraveCard`, `updateVersion`, `updatePlayRange`); it opens only on a selection or on the passage it is given for want of one (`lift`), on pages drawn, and holds the page still until the way back; the play range is the selection's span, nil without one; `unit` is the phrase that is
 selected exactly, or the one that holds the selection's start.
 
 `PlaybackModel` follows the shared case file above, but for the iPad's own cases (`Golden/playback-model-ipad.json`): a

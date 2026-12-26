@@ -48,7 +48,7 @@ screen shape, one choice for both views. The lines the notes stand on, the same 
 
 - `ipad-page/page-turning.ts`: `pageView` (the row's layout, `data-turning`, `data-size` in `Web/score.css`), `turn`,
   `showView` (for `showPage` in `page-navigation.ts`), `showPlace` (a place gone to), `keepView` after a resize, scrolled so
-  that the line worked on stays at its height, else the system at the top there (#1351; `page-top.ts`: the view's top noted in the room laid out, `keepTop`; a place gone to under «Крупно» shown again in the new room, `goThere`, `forgetGoneSoon`; room held under
+  that the line worked on stays at its height, else the system at the top there (#1351; `page-top.ts`: the view's top noted in the room laid out, `keepTop`; a place gone to under «Ноты крупно» shown again in the new room, `goThere`, `forgetGoneSoon`; room held under
   a page too short for it by `page-foot.ts`, `holdView`; `tests/pages/panel-beside.mjs`); owns the
   view shown. No tap turns the page: the screen's edge is the paper's as anywhere (#1221). A finger moves the row (v1.7.1): `score.css` snaps a view into the room, a flick one view, up and down only
   on a view taller than it (`data-taller`, by `placeView`); the row at rest with no finger on it and no stroke written

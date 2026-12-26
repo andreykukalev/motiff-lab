@@ -1,6 +1,6 @@
 // The empty paper of the iPad's score page takes a finger's touch wherever it shows, to the edges of the room (kit rules,
 // «Скрыть панели»; E-paper-14, #1241): over and under a page shorter than the room, on the first page and on a later one of
-// the row; and in «Крупно» the paper round the place engraved large (E-paper-21). What a page's stylesheet leaves outside
+// the row; and in «Ноты крупно» the paper round the place engraved large (E-paper-21). What a page's stylesheet leaves outside
 // the body hears no touch, which only a browser can show. Run by run.mjs.
 import { readFileSync } from "node:fs";
 
@@ -23,7 +23,7 @@ async function told(page, { x, y }) {
     return heard.flatMap(Object.keys).filter((kind) => ANSWERS.includes(kind)).join(", ") || "nothing";
 }
 
-/** Opens «Крупно» at the fixture's place; where the note `at` in it is, the first or, as `at` counts, -1 the last. */
+/** Opens «Ноты крупно» at the fixture's place; where the note `at` in it is, the first or, as `at` counts, -1 the last. */
 export async function openLarge(page, at = 0) {
     const { pages, timemap } = fixture.card;
     await page.evaluate(({ pages, timemap, lines }) => {
@@ -38,7 +38,7 @@ export async function openLarge(page, at = 0) {
     }, at);
 }
 
-/** The touches in «Крупно» that told another thing than they should: the sides and the room under the bars are paper, a note is not. */
+/** The touches in «Ноты крупно» that told another thing than they should: the sides and the room under the bars are paper, a note is not. */
 async function largeFaults(page) {
     const note = await openLarge(page);
     const { width, height } = page.viewportSize();
@@ -47,7 +47,7 @@ async function largeFaults(page) {
     for (const [name, at, answer] of wanted) {
         const heard = await told(page, at);
         if (heard !== answer) {
-            faults.push(`${width} × ${height}, «Крупно», a touch of ${name} told: ${heard}`);
+            faults.push(`${width} × ${height}, «Ноты крупно», a touch of ${name} told: ${heard}`);
         }
     }
     return faults;

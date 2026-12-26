@@ -13,19 +13,18 @@ const { RollRhythm, rhythmRows, rowOfTick, scrollToRow, tickAt, xOfTick } = awai
 
 const bars = [1, 2, 3, 4, 5].map((number) => ({ number, onset: (number - 1) * 1920, end: number * 1920 }));
 
-test("the bars go in rows of as many as keep a bar four touch targets wide", () => {
-    const wide = rhythmRows(bars, 1500, 44, 80);
-    assert.deepEqual(wide.rows.map((row) => row.bars.map((bar) => bar.number)), [[1, 2, 3, 4, 5]], "eight would fit: one row");
-    const narrow = rhythmRows(bars, 500, 44, 80);
+test("the bars go in rows of as many as they are given", () => {
+    const wide = rhythmRows(bars, 1500, 44, 80, 5);
+    assert.deepEqual(wide.rows.map((row) => row.bars.map((bar) => bar.number)), [[1, 2, 3, 4, 5]]);
+    const narrow = rhythmRows(bars, 500, 44, 80, 2);
     assert.deepEqual(narrow.rows.map((row) => row.bars.map((bar) => bar.number)), [[1, 2], [3, 4], [5]]);
     assert.equal(narrow.rows[1].top, narrow.rowHeight);
     assert.equal(narrow.height, narrow.rowHeight * 3);
-    assert.equal(rhythmRows(bars, 200, 44, 80).rows.length, 5, "a narrow window: a bar a row");
-    assert.equal(rhythmRows([], 500, 44, 80).rows.length, 0);
+    assert.equal(rhythmRows([], 500, 44, 80, 1).rows.length, 0);
 });
 
 test("a tick is across the bar that holds it, and a tap names the tick under it", () => {
-    const layout = rhythmRows(bars, 500, 44, 80);
+    const layout = rhythmRows(bars, 500, 44, 80, 2);
     const [first, second] = layout.rows;
     assert.equal(xOfTick(layout, first, 0), 80);
     assert.equal(xOfTick(layout, first, 1920), 80 + layout.barWidth);
@@ -38,7 +37,7 @@ test("a tick is across the bar that holds it, and a tap names the tick under it"
 });
 
 test("the row that holds the sound is scrolled into view when it is not wholly seen", () => {
-    const layout = rhythmRows(bars, 500, 44, 80);
+    const layout = rhythmRows(bars, 500, 44, 80, 2);
     assert.deepEqual([0, 1919, 3840, 7680, 9600].map((tick) => rowOfTick(layout, tick)), [0, 0, 1, 2, 2], "the last bar's end is its row's");
     assert.equal(rowOfTick(layout, -1), -1);
     assert.equal(rowOfTick(layout, 9601), -1, "past the place: no row");
@@ -52,14 +51,15 @@ test("the row that holds the sound is scrolled into view when it is not wholly s
 });
 
 test("the sound moving moves the cursor alone and brings its row into view", () => {
-    const strip = new RollRhythm(page.host, { seek() {}, paper() {} });
+    const told = [];
+    const strip = new RollRhythm(page.host, { seek() {}, paper() {}, zoom: (report) => told.push(report) });
     const scroller = page.host.children.at(-1);
     const [canvas, cursor] = scroller.children[0].children;
     scroller.clientWidth = 500;
     scroller.clientHeight = 200;
     scroller.scrollTop = 0;
     strip.show({ bars, beats: [], right: [{ onset: 0, end: 480 }], left: [], together: [] }, { right: "правая", left: "левая", aria: "ритм" });
-    const layout = rhythmRows(bars, 500, 44, 80);
+    const layout = rhythmRows(bars, 500, 44, 80, 2);
     assert.equal(cursor.hidden, false);
     assert.equal(scroller.scrollTop, 0);
     canvas.log.length = 0;
@@ -75,13 +75,17 @@ test("the sound moving moves the cursor alone and brings its row into view", () 
     assert.equal(scroller.scrollTop, 0, "the same row: what the musician scrolled to stays");
     strip.position(99_999);
     assert.equal(cursor.hidden, true, "outside the place: no cursor");
+    assert.deepEqual(told.map(({ bars: shown, auto }) => [shown, auto]), [[2, true]], "how much a row holds, once");
+    strip.step("timeIn");
+    assert.deepEqual(told.slice(1).map(({ bars: shown, auto }) => [shown, auto]), [[1, false]]);
+    assert.equal(canvas.style.height, `${layout.rowHeight * 5}px`, "a bar a row");
     strip.show(null);
 });
 
 test("the strip draws the right hand in ink, the left in brass and the cursor over them, and a tap seeks", () => {
     const sought = [];
     let papers = 0;
-    const strip = new RollRhythm(page.host, { seek: (tick) => sought.push(tick), paper: () => papers++ });
+    const strip = new RollRhythm(page.host, { seek: (tick) => sought.push(tick), paper: () => papers++, zoom() {} });
     const scroller = page.host.children.at(-1);
     const [canvas, cursor] = scroller.children[0].children;
     assert.equal(scroller.hidden, true, "nothing shown before a rhythm is given");

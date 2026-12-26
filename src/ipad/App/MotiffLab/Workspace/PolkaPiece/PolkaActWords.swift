@@ -34,8 +34,8 @@ enum PolkaActTrouble: Equatable {
     case unknown
     case recordingOpen
     case sightReading
-    /// «Крупно» shows the chosen place alone.
-    case largeOpen
+    /// The window «Падающие ноты» stands over the notes.
+    case windowOpen
     case alwaysRepeats
     case noPlaceToRepeat
     /// In the words the shelf says it.
@@ -58,7 +58,7 @@ enum PolkaActTrouble: Equatable {
         case .soundWaits(let why): return same(text.format("polkaPiece.assistant.couldNot.play.why", why))
         case .fastest(let percent): return same(text.format("polkaPiece.assistant.couldNot.fastest", text.percent(percent)))
         case .slowest(let percent): return same(text.format("polkaPiece.assistant.couldNot.slowest", text.percent(percent)))
-        case .alwaysRepeats: return same(text["polkaPiece.large.repeats"])
+        case .alwaysRepeats: return same(text["polkaPiece.falling.repeats"])
         case .notLabelled(let name): return same(text.format("polkaPiece.assistant.couldNot.label", name))
         case .tooLong(let place): return place.words.map { text.format("polkaPiece.assistant.couldNot.tooLong", $0, text.count("polkaPiece.barCount", ScoreSelection.mostBars)) }
         case .notChosen(let place): return place.words.map { text.format("polkaPiece.assistant.couldNot.choose", $0) }
@@ -71,7 +71,7 @@ enum PolkaActTrouble: Equatable {
         switch self {
         case .recordingOpen: "polkaPiece.assistant.couldNot.recording"
         case .sightReading: "polkaPiece.assistant.couldNot.sight"
-        case .largeOpen: "polkaPiece.assistant.couldNot.large"
+        case .windowOpen: "polkaPiece.assistant.couldNot.window"
         case .noPlaceToRepeat: "polkaPiece.assistant.couldNot.repeat"
         case .away: "polkaPiece.assistant.couldNot.away"
         case .notPlayed: "polkaPiece.assistant.couldNot.play"

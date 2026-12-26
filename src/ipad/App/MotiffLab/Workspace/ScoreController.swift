@@ -222,8 +222,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         ink.heads = { [weak self] in self.map { $0.inView($0.drawnPlaces.grips) } ?? [] }
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         ScoreTouches.follow(self)
-        turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, focused: $0.focusModel.focused) != nil } ?? false }
-        turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.focused ? $0.focusModel.placeKey(by) : $0.turn(by) } }
+        turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, places: $0.focusModel.placeKeys != nil) != nil } ?? false }
+        turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.placeKeys != nil ? $0.focusModel.placeKey(by) : $0.turn(by) } }
         turning.leaves = { [weak self] in self?.leaving() != nil }
         turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }

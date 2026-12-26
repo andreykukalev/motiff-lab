@@ -1,7 +1,8 @@
 // What falls onto the keyboard at one moment (brief 4.4.9; kit rules, «Полосы на клавиатуре: ноты падают сверху на
 // клавиши»): each note of the stretch that sounds as a lane over its key, its lower edge at the line of the sound as the
 // note starts and its upper one as it ends, the bar lines with their numbers, and the keys the lanes touch. After the
-// stretch's end its start follows without a gap, as the sound repeats it. A note held past the stretch's end is cut there,
+// stretch's end its start follows without a gap, as the sound repeats it; one that sounds `once`, the piece with no place
+// chosen, ends there. A note held past the stretch's end is cut there,
 // and one that started before it does not sound, so it is not shown (E-fall-3). Pure geometry: the painter draws it, Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
@@ -16,8 +17,9 @@ export interface LaneMeasures {
 }
 
 export interface FallView {
-    /** The stretch that sounds, round and round. */
+    /** The stretch that sounds, round and round, or `once`. */
     span: Span;
+    once: boolean;
     /** The tick at the line. */
     tick: number;
     /** Pixels a tick. */
@@ -64,7 +66,7 @@ export function fallScene(model: RollModel, view: FallView): FallScene {
     }
     const last = tick + line / scale;
     // Each lap that reaches into the view, the one that sounds first.
-    for (let lap = 0; span.start + lap < last; lap += length) {
+    for (let lap = 0; span.start + lap < last; lap += view.once ? Infinity : length) {
         const from = Math.max(span.start, tick - lap);
         const to = Math.min(span.end, last - lap);
         addLanes(scene.lanes, model, view, lap, { start: from, end: to });

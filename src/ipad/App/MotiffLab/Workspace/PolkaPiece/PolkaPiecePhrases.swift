@@ -200,7 +200,7 @@ final class PolkaPiecePhrases: ObservableObject {
         score.phraseSigns.tool = on
     }
 
-    /// The pencil put away by what takes the notes («Крупно»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
+    /// The pencil put away by what takes the notes («Ноты крупно»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
     func putPencilAway() {
         if score.phraseSigns.tool { score.phraseSigns.tool = false }
     }

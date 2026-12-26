@@ -197,7 +197,7 @@ try {
         { says: "the empty paper answers a touch to the edges of the room (E-paper-14, E-paper-21) · paper.mjs", faults: paperFaults },
         { says: "a finger that slipped or was held touches the notes and the paper all the same (E-touch-1) · slipped-touch.mjs", faults: slippedTouchFaults },
         { says: "the line worked on keeps its height, or the first system stays the first, as a panel beside the notes comes and goes (#1351, E-paper-15) · panel-beside.mjs", faults: besideFaults },
-        { says: "the room of the place shown large is told as it opens and changes (E-large-1) · card-room.mjs", faults: cardRoomFaults },
+        { says: "the room of the place shown large is told as it opens and changes (E-size-1) · card-room.mjs", faults: cardRoomFaults },
         { says: "the bar the view began at stays at its top on other lines (E-lines-15) · new-lines.mjs", faults: newLineFaults },
         { says: "a page brought by hand stays while the notes play, until the next Play (E-leaf-4) · by-hand.mjs", faults: byHandFaults },
         { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },

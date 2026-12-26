@@ -1,4 +1,4 @@
-/* The falling notes of «Крупно» (kit «Полка», canvas B-08, B-42): three canvases, one over another, fill the room Swift
+/* The falling notes of the window «Падающие ноты» (kit «Полка», canvas B-08, B-42): three canvases, one over another, fill the room Swift
    gives the page. Every value is a token of polka-tokens.css. */
 /* The page never scrolls or zooms itself: a finger leads the lanes. */
 html, body { height: 100%; overflow: hidden; }

@@ -22,7 +22,7 @@ let moving: { copy: HTMLElement; motion: Animation } | null = null;
 export function moveFrom(from: PageOnScreen): void {
     stopMoving();
     const now = document.querySelector(`#pages > .page[data-page="${from.page}"]`)?.getBoundingClientRect();
-    // «Крупно» hides the notes: nobody sees them move.
+    // «Ноты крупно» hides the notes: nobody sees them move.
     if (state.focus || now === undefined || now.height <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
         return;
     }

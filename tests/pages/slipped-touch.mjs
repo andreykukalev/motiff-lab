@@ -84,8 +84,8 @@ export async function slippedTouchFaults(browser, open) {
     await wants("the paper scrolled from by 20", "nothing", paper, { by: 20, says: false });
     // Not the first note, where the sound's line stands: a slip there leads the line.
     const large = await openLarge(page, -1);
-    await wants("a note in «Крупно» touched with a slip of 20", "place", large, { by: 20 });
-    await wants("the paper in «Крупно» touched with a slip of 20", "blank", { x: 4, y: large.y }, { by: 20 });
+    await wants("a note in «Ноты крупно» touched with a slip of 20", "place", large, { by: 20 });
+    await wants("the paper in «Ноты крупно» touched with a slip of 20", "blank", { x: 4, y: large.y }, { by: 20 });
     await page.close();
     return faults;
 }

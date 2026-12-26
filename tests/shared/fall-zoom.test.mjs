@@ -7,7 +7,7 @@ import { test } from "node:test";
 
 import { autoScale, FallZoom } from "../../src/shared/wwwroot/js/roll/fall-zoom.js";
 
-const place = { span: { start: 0, end: 5760 }, barTicks: 720, lowest: 40, highest: 76 };
+const place = { span: { start: 0, end: 5760 }, barTicks: 720, lowest: 40, highest: 76, once: false };
 const opened = (height = 400) => {
     const zoom = new FallZoom(() => 8);
     zoom.resize(height);
@@ -88,6 +88,16 @@ test("a place longer than sixteen bars is stepped out to its whole", () => {
         zoom.step("timeOut");
     }
     assert.deepEqual([bars(zoom), zoom.report().timeOut], [40, false]);
+});
+
+test("a piece with no place chosen opens on two bars, and is stepped out to sixteen", () => {
+    const zoom = opened();
+    zoom.show({ ...place, span: { start: 0, end: 72_000 }, once: true });
+    assert.deepEqual([bars(zoom), zoom.report().auto], [2, true]);
+    while (zoom.report().timeOut) {
+        zoom.step("timeOut");
+    }
+    assert.equal(bars(zoom), 16);
 });
 
 test("nothing to tell before there is a place and a height", () => {

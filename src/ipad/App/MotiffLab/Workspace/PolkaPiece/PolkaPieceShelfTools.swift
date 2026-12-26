@@ -51,15 +51,11 @@ struct PolkaPieceShelfTools: View {
 }
 
 extension PolkaPieceSession {
-    /// «Падающие ноты» on the shelf: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place the strip says what to
-    /// choose first, as «Повтор» does.
+    /// «Падающие ноты» on the shelf: the window over the notes, with a place or without one, in the view it was left in; open
+    /// already, it closes. What stands over the notes gives way to it.
     func pressFalling() {
-        if tools.rhythm.lanesOpen {
-            tools.rhythm.leave()
-        } else if score.selectionModel.selection == nil {
-            offers.noPlace.ask()
-        } else {
-            tools.rhythm.enterLanes(.keyboard)
-        }
+        if tools.window.open { return tools.window.close() }
+        tools.acts.beside?.leave(in: self)
+        tools.window.present()
     }
 }

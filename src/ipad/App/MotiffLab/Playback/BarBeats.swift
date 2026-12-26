@@ -51,6 +51,12 @@ struct BarBeats: Equatable, Sendable {
         self.bars = bars.isEmpty ? Self.bars(of: marks) : bars
     }
 
+    /// The piece's stretch of time; nil before the beats are read.
+    var whole: Range<Double>? {
+        guard let first = bars.first, let last = bars.last, first.start < last.end else { return nil }
+        return first.start..<last.end
+    }
+
     /// The piece's last bar, as the beats number it (`SelectionNext`, v1.15 «Дальше»); nil before the beats are read.
     var lastBar: Int? { marks.last?.place.bar }
 

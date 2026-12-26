@@ -12,8 +12,8 @@ const ROOMS = [
     { width: 600, height: 700, turning: "scroll", size: "page", colorScheme: "dark" },
 ];
 
-/** Under the falling notes of «Крупно» the notes have this share of the room (`PolkaLaneMeasure.notesShare`). */
-const LANES_SHARE = 0.34;
+/** Over the falling notes the sheet of notes has this share of the room held wide (`PolkaLaneMeasure.sheetWide`). */
+const LANES_SHARE = 0.31;
 
 /** The fixture's page and, as the page after it, the same again with ids of its own: a place can be off the screen. */
 function twoPages() {
@@ -43,16 +43,16 @@ export async function shownPlaceFaults(browser, open) {
         await page.close();
         for (const how of ["highlight", "reveal"]) {
             const seen = await seenAfterLanes(browser, open, { width, height, turning, size }, how);
-            faults.push(...(seen ? [] : [`${width} × ${height}, ${turning}: «Крупно» closed by \`${how}\`, the place is not on the screen`]));
+            faults.push(...(seen ? [] : [`${width} × ${height}, ${turning}: «Падающие ноты» closed by \`${how}\`, the place is not on the screen`]));
         }
     }
     const [before, beside] = await topsAfterLarge(browser, open);
-    faults.push(...(Math.abs(before - beside) <= 1 ? [] : [`a panel under the notes long after «Крупно» moves them from ${before} to ${beside}`]));
+    faults.push(...(Math.abs(before - beside) <= 1 ? [] : [`a panel under the notes long after «Ноты крупно» moves them from ${before} to ${beside}`]));
     return faults;
 }
 
 /**
- * The view's top after a place in view already was shown under «Крупно» as its notes, whose closing changes no room, and
+ * The view's top after a place in view already was shown under «Ноты крупно» as its notes, whose closing changes no room, and
  * again once a panel under the notes came and went: it moves nothing (E-paper-15).
  */
 async function topsAfterLarge(browser, open) {
@@ -83,21 +83,20 @@ async function topsAfterLarge(browser, open) {
     return [before, after];
 }
 
-/** Whether a place far down, gone to under «Крупно» with its lanes, is on the screen once the notes have the whole room again. */
+/** Whether a place far down, gone to on the sheet over the falling notes, is on the screen once their window has closed. */
 async function seenAfterLanes(browser, open, { width, height, turning, size }, how) {
     const page = await browser.newPage({ viewport: { width, height: Math.round(height * LANES_SHARE) }, hasTouch: true });
     await open(page);
     await page.evaluate(({ pages, timemap, end, view, how: way }) => {
         const { motiff } = window;
         window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
-        motiff.pageView(view);
+        motiff.pageView({ turning: "scroll", size: "width" });
         motiff.show({ pages, timemap });
-        motiff.focus({ open: true });
         motiff.highlight({ places: [{ onset: 1.5 * end, end: 1.5 * end + 1440, noteIds: [] }], scroll: way === "highlight" });
         if (way === "reveal") {
             motiff.reveal({ start: 1.5 * end });
         }
-        motiff.focus({ open: false });
+        motiff.pageView(view);
     }, { ...twoPages(), view: { turning, size }, how });
     await page.setViewportSize({ width, height });
     await page.waitForTimeout(600);

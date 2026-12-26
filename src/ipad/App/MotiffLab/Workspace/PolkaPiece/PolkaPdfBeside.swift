@@ -44,6 +44,9 @@ final class PolkaPdfBeside: ObservableObject {
             if let self, let notes { await opens(session, from: notes, pages) }
         }
         session.openNotes = { [weak materials] in materials?.showNotes() }
+        session.openFalling = { [weak session, weak notes, weak materials] in
+            if let session, let notes, let materials { Self.openFalling(from: session.pdf, notes, materials, pages) }
+        }
         materials.leavesPdf = { [weak self, weak notes] in
             // «Открыть ноты» is done, whichever way they come.
             if let told = notes?.told, told.notice?.offer == .openNotes { told.close() }
@@ -68,14 +71,23 @@ final class PolkaPdfBeside: ObservableObject {
         }))
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
         notes.tools.acts.toNotes = back
-        // What only the notes can show, chosen in a panel beside the pages: a new place, «Крупно», hidden notes. The place a
+        // What only the notes can show, chosen in a panel beside the pages: a new place, hidden notes. The place a
         // piece opens with is no change (`PolkaPieceAsLeft.leaving`).
         let tools = notes.tools
-        Publishers.Merge3(
+        Publishers.Merge(
             notes.score.selectionModel.$selection.removeDuplicates().dropFirst().filter { [weak notes] in $0 != nil && notes?.offers.asLeft.leaving != nil }.map { _ in },
-            tools.rhythm.$open.filter { $0 }.map { _ in },
             tools.hiding.closed.objectWillChange.receive(on: DispatchQueue.main).filter { [weak tools] in tools?.hiding.hidden == true }.map { _ in })
             .sink { _ in back() }.store(in: &following)
+    }
+
+    /// The window «Падающие ноты» opened over the pages: over the notes, which come back for it, from the page in view where no
+    /// place is chosen and the sound's line stands on another page, and closed it leads back to the pages. Moves the cursor there.
+    private static func openFalling(from pdf: PdfController, _ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials, _ pages: PageMap) {
+        if notes.score.selectionModel.selection == nil, pages.starts.count > 1, pdf.page > 0, pages.page(of: notes.player.tick) != pdf.page {
+            notes.player.apply(.place(pages.start(of: pdf.page)))
+        }
+        materials.showNotes()
+        notes.tools.window.present { [weak materials] in materials?.showPdf() }
     }
 
     /// The PDF comes: at the page asked for, else at the line in view, else at the page, by its first bar.

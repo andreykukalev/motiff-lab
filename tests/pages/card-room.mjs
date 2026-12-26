@@ -1,5 +1,5 @@
 // The room of the place in «Ноты крупно» as the score's page tells it to Swift, which chooses the lines by it (LargeNotes;
-// E-large-1): the card as it opens and in another height or width, with the page on which the notes are as large as the
+// E-size-1): the card as it opens and in another height or width, with the page on which the notes are as large as the
 // piece's own. Only a browser's layout has these numbers. Run by run.mjs.
 import { readFileSync } from "node:fs";
 

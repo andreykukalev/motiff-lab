@@ -1,7 +1,7 @@
 // The rhythm of two hands as one strip (brief 4.4.13; canvas B-42; kit rules, «Весь холст в виде «Лист на пюпитре»»:
 // «ритм двух рук на бумаге: правая рука чернилами, левая латунью»): what stands in the falling notes' place when the
 // musician asks for the rhythm. Two lines, the right hand over the left, with the beats between them and a bridge where
-// the hands strike together; the place's bars run in rows, as many to a row as stay readable. It is the written notes
+// the hands strike together; the place's bars run in rows, as many to a row as the scale says (rhythm-zoom.ts). It is the written notes
 // shown another way, no analysis: every stroke, beat and meeting comes from music-core (`rhythm.hands`), and this only
 // lays them out and draws them, with the sound's cursor where the player is. The strokes are laid out and drawn only
 // when the rhythm, the width or the theme changes; the cursor is an element of its own over them, so the sound moving
@@ -9,6 +9,8 @@
 // is in is kept in view. The layout (`rhythmRows`, `tickAt`, `rowOfTick`, `scrollToRow`) is pure, so it is tested
 // without a canvas. Colours and measures are the page's palette (roll-palette.ts).
 
+import type { ZoomReport, ZoomStep } from "./fall-zoom.js";
+import { RhythmZoom } from "./rhythm-zoom.js";
 import { measures, palette, prepare, readPalette } from "./roll-palette.js";
 import { scrollToShow } from "../layout/in-view.js";
 import { token } from "../layout/tokens.js";
@@ -41,10 +43,11 @@ export interface RhythmLabels {
     aria: string;
 }
 
-/** What the strip tells its host: the tick a tap names, and the empty paper touched (kit rules, «Скрыть панели»). */
+/** What the strip tells its host: the tick a tap names, the empty paper touched (kit rules, «Скрыть панели»), and its scale. */
 export interface RhythmHost {
     seek(tick: number): void;
     paper(): void;
+    zoom(report: ZoomReport): void;
 }
 
 /** A row of the strip: its bars side by side from `left`, each `barWidth` wide, its top at `top`. */
@@ -63,20 +66,22 @@ export interface RhythmLayout {
     height: number;
 }
 
-/** How many bars a row may hold, the most first: a bar is never narrower than four touch targets, else one bar a row. */
-const BARS_A_ROW = [8, 4, 2, 1];
-const NARROWEST_BAR_TOUCHES = 4;
+/** The touch targets a row is high. */
+const ROW_TOUCHES = 4;
+
+/** The width the bars of a row have, beside the hands' names. */
+export function barsRoom(width: number, touch: number, gutter: number): number {
+    return Math.max(width - gutter - touch / 4, 1);
+}
 
 /**
- * Lays the bars out in rows: as many to a row as keep a bar readable, each row a line of bar numbers, the right hand's
- * lane, the beats' line and the left hand's lane, the lanes a touch target high.
+ * Lays the bars out in rows of `perRow`, each row a line of bar numbers, the right hand's lane, the beats' line and the
+ * left hand's lane, the lanes a touch target high.
  */
-export function rhythmRows(bars: readonly RhythmBar[], width: number, touch: number, gutter: number): RhythmLayout {
-    const room = Math.max(width - gutter - touch / 4, 1);
-    const fits = BARS_A_ROW.find((count) => room / count >= touch * NARROWEST_BAR_TOUCHES) ?? 1;
-    const perRow = Math.max(1, Math.min(fits, bars.length));
+export function rhythmRows(bars: readonly RhythmBar[], width: number, touch: number, gutter: number, perRow: number): RhythmLayout {
+    const room = barsRoom(width, touch, gutter);
     const lane = touch;
-    const rowHeight = lane * 4;
+    const rowHeight = lane * ROW_TOUCHES;
     const rows: RhythmRow[] = [];
     for (let at = 0; at < bars.length; at += perRow) {
         rows.push({ bars: bars.slice(at, at + perRow), top: rows.length * rowHeight });
@@ -141,10 +146,13 @@ export class RollRhythm {
     /** The row the cursor stands in, so the strip scrolls only when the sound comes to another. */
     private row = -1;
 
+    private readonly zoom = new RhythmZoom();
+    /** The scale last told, so that it is again only when it changes. */
+    private told = "";
     private readonly press = new ShortPress(tapSlop);
 
-    /** `host` is where the strip stands; `told` is told what a tap on it means. */
-    constructor(private readonly host: HTMLElement, private readonly told: RhythmHost) {
+    /** `host` is where the strip stands; `tells` is told what a tap on it means and how much a row holds. */
+    constructor(private readonly host: HTMLElement, private readonly tells: RhythmHost) {
         this.scroller.className = "roll-rhythm";
         this.scroller.hidden = true;
         this.sheet.className = "roll-rhythm-sheet";
@@ -171,6 +179,14 @@ export class RollRhythm {
         this.scroller.hidden = data === null;
         this.canvas.setAttribute("aria-label", this.labels.aria);
         this.row = -1;
+        this.told = "";
+        this.draw();
+    }
+
+    /** A step of the scale: more or fewer bars a row, or «Авто»; the row of the sound is in view again. */
+    step(step: ZoomStep): void {
+        this.zoom.step(step);
+        this.row = -1;
         this.draw();
     }
 
@@ -196,7 +212,10 @@ export class RollRhythm {
         const measuring = this.canvas.getContext("2d")!;
         measuring.font = text("caption");
         const gutter = Math.ceil(Math.max(measuring.measureText(this.labels.right).width, measuring.measureText(this.labels.left).width)) + measures.fitMargin * 2;
-        const layout = rhythmRows(data.bars, width, measures.touch, gutter);
+        const { touch } = measures;
+        const rows = Math.floor(this.scroller.clientHeight / (touch * ROW_TOUCHES));
+        this.zoom.fit({ bars: data.bars.length, width: barsRoom(width, touch, gutter), touch, rows });
+        const layout = rhythmRows(data.bars, width, touch, gutter, this.zoom.perRow);
         this.layout = layout;
         const drawing = prepare(this.canvas, width, layout.height);
         drawing.clearRect(0, 0, width, layout.height);
@@ -204,6 +223,16 @@ export class RollRhythm {
             this.drawRow(drawing, layout, row, data, { caption: text("caption"), number: text("label-sm") });
         }
         this.placeCursor();
+        this.tellZoom();
+    }
+
+    private tellZoom(): void {
+        const report = this.zoom.report();
+        const told = JSON.stringify(report);
+        if (told !== this.told) {
+            this.told = told;
+            this.tells.zoom(report);
+        }
     }
 
     /**
@@ -308,9 +337,9 @@ export class RollRhythm {
         const box = this.canvas.getBoundingClientRect();
         const tick = tickAt(this.layout, event.clientX - box.left, event.clientY - box.top);
         if (tick !== undefined) {
-            this.told.seek(tick);
+            this.tells.seek(tick);
         } else if (this.press.wasTap()) {
-            this.told.paper();
+            this.tells.paper();
         }
     }
 }

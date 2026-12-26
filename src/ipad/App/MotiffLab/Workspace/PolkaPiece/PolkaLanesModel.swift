@@ -2,10 +2,10 @@ import Combine
 import Foundation
 import QuartzCore
 
-/// The falling notes of «Крупно» (brief 4.4.9; canvas B-08): what sounds, coming down onto the keyboard. It owns the
+/// The falling notes of the window «Падающие ноты» (brief 4.4.9; canvas B-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
-/// tells it what the player does: the stretch that sounds round and round, and the place with the time it was there. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
-/// the lanes show is PolkaRhythmModel's.
+/// tells it what the player does: the stretch that sounds, round and round for a place, and where the sound is with the time it was there. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
+/// the lanes show is PolkaFallingWindow's.
 @MainActor
 final class PolkaLanesModel {
     let roll = RollController()
@@ -20,8 +20,10 @@ final class PolkaLanesModel {
     private var prepared = false
     /// The semitones from the written notes the lanes were last loaded with.
     private var keyLoaded = 0
-    /// The place «Крупно» shows as lanes; nil while it shows none.
-    private var place: Range<Double>?
+    /// The stretch shown; nil while the lanes show none.
+    private var stretch: Range<Double>?
+    /// It is the piece with no place chosen, which falls once.
+    private var once = false
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player) {
@@ -41,7 +43,7 @@ final class PolkaLanesModel {
         player.$selection.removeDuplicates().sink { [weak self] sounding in self?.fall(sounding) }.store(in: &following)
         // Told before the key changes: read on the next turn of the main queue.
         score.keyModel.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.keyChanged() }.store(in: &following)
-        roll.playheadMoved = { [weak self] tick in _ = self?.player.apply(.seekInLoop(tick)) }
+        roll.playheadMoved = { [weak self] tick in _ = self.map { $0.player.apply($0.once ? .place(tick) : .seekInLoop(tick)) } }
         roll.playheadGestured = { [weak self] gesture in
             self?.player.handle(gesture)
             moved()
@@ -56,10 +58,11 @@ final class PolkaLanesModel {
         load()
     }
 
-    /// Shows a place's lanes, or none (nil).
-    func show(_ place: Range<Double>?) {
-        self.place = place
-        guard place != nil else { return roll.bind(nil) }
+    /// Shows the lanes of a place, or of the piece with none chosen, which fall `once`; or none (nil).
+    func show(_ stretch: Range<Double>?, once: Bool = false) {
+        self.stretch = stretch
+        self.once = once
+        guard stretch != nil else { return roll.bind(nil) }
         prepare()
         tell(player.tick, playing: player.state == .playing)
         fall(player.selection)
@@ -89,13 +92,13 @@ final class PolkaLanesModel {
     }
 
     private func tell(_ tick: Double, playing: Bool) {
-        guard place != nil else { return }
+        guard stretch != nil else { return }
         roll.position(RollPosition(tick: tick, playing: playing, at: CACurrentMediaTime()))
     }
 
     /// The stretch that sounds comes down: the place with the bar before it where that sounds too («+1 перед местом»).
     private func fall(_ sounding: Range<Double>?) {
-        guard let place else { return }
-        roll.bind(sounding ?? place)
+        guard let stretch else { return }
+        roll.bind(sounding ?? stretch, once: once && sounding == nil)
     }
 }

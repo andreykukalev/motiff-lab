@@ -43,6 +43,8 @@ export class FallingNotes implements LaneTarget {
     private keyC = "";
     private names: ReadonlyMap<string, string> = new Map();
     private span: Span | null = null;
+    /** The stretch falls once, and is no place to repeat. */
+    private once = false;
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken. */
     private takenAt = 0;
@@ -71,12 +73,16 @@ export class FallingNotes implements LaneTarget {
         this.arrange();
     }
 
-    /** The stretch that falls, round and round; none hides the view's notes and lets go of what is held. */
-    setPassage(span: Span | null): void {
+    /**
+     * The stretch that falls, round and round, or `once`: the piece with no place chosen. None hides the view's notes and
+     * lets go of what is held.
+     */
+    setPassage(span: Span | null, once = false): void {
         this.input.cancel();
         this.glide = null;
         this.span = span;
-        this.clock.repeat(span ?? { start: 0, end: 0 });
+        this.once = once;
+        this.clock.repeat(span === null || once ? { start: 0, end: 0 } : span);
         this.zoom.show(this.placeOf(span));
         this.arrange();
     }
@@ -201,6 +207,7 @@ export class FallingNotes implements LaneTarget {
             barTicks: Math.max(1, ...bars.map((bar) => bar.end - bar.onset)),
             lowest: pitches.length > 0 ? Math.min(...pitches) : 60,
             highest: pitches.length > 0 ? Math.max(...pitches) : 60,
+            once: this.once,
         };
     }
 
@@ -228,6 +235,12 @@ export class FallingNotes implements LaneTarget {
         }
     }
 
+    /** What is in view told again, after the host showed something else in the lanes' place. */
+    tellAgain(): void {
+        this.told = "";
+        this.arrange();
+    }
+
     private wake(): void {
         if (this.frame === 0) {
             this.frame = requestAnimationFrame(() => {
@@ -242,7 +255,7 @@ export class FallingNotes implements LaneTarget {
         const lane = { gap: measures.laneGap, width: LANE_WIDTH };
         return this.span === null
             ? { lanes: [], bars: [] }
-            : fallScene(this.model, { span: this.span, tick: this.tickNow(), scale: this.scale, line, keys, lane });
+            : fallScene(this.model, { span: this.span, once: this.once, tick: this.tickNow(), scale: this.scale, line, keys, lane });
     }
 
     /** Whether a point is a lane's, with the slack round it; never in the margins beside the keys. */

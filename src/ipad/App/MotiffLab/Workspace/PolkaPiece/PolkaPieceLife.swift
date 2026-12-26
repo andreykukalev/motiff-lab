@@ -16,7 +16,7 @@ extension PolkaPieceSession {
         applyModel()
         await offers.asLeft.resume(landed: piece.landing != nil)
         offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
-        tools.rhythm.falling.prepare()
+        tools.window.falling.prepare()
         // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
         // start with no place has it thin). A label's walk opens it with its own ways on.
         if walk == nil { offers.asLeft.opened() }
@@ -100,11 +100,11 @@ extension PolkaPieceSession {
 
     /// Where the musician is now, to keep as the place the piece was left at; nil while the piece still opens
     /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
-    /// was left (kit «Метки приёмов»; brief 4.11.11). «Крупно» open repeats the place whatever the musician's «Повтор» is,
+    /// was left (kit «Метки приёмов»; brief 4.11.11). The window «Падающие ноты» repeats the place whatever the musician's «Повтор» is,
     /// so theirs is kept (E-large-9).
     func leavingNow() -> ResumePlace.Now? {
         guard !labels.walking, var now = offers.asLeft.leaving else { return nil }
-        now.loop = tools.ownRepeat ?? now.loop
+        now.loop = tools.repeats.ownRepeat ?? now.loop
         return now
     }
 }

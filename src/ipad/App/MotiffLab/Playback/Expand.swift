@@ -5,16 +5,8 @@ import Foundation
 /// the Loop, and no arrow steps to another phrase; the lanes show only the passage (Scripts/roll/falling-notes.ts
 /// setPassage); Play plays the passage round and round, with no Loop to turn off; the playhead on the roll, and since v0.6.4
 /// (spec 8) the black playhead on the notes card as on the page, is taken and dragged inside the passage, the notes it
-/// passes sounding, and let go playback goes on from there. The way back is the
-/// way in: from the score «К странице», from the roll «Свернуть», and either brings back the workspace as it was. The
-/// rules, apart from the views so that they are tested.
-enum ExpandEntry: Equatable, Sendable {
-    /// From the score: the selection menu's Expand (or a bookmark or a phrase chosen again, or the resume point).
-    case notes
-    /// From the roll's drawer: its Expand.
-    case roll
-}
-
+/// passes sounding, and let go playback goes on from there. The way back brings back the workspace as it was. The rules,
+/// apart from the views so that they are tested.
 enum ExpandRules {
     /// Where Play in Expand starts (#521 19.4): at the playhead while it is inside the passage, else at the passage's start.
     static func playStart(at tick: Double, in passage: Range<Double>) -> Double {

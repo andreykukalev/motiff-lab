@@ -51,7 +51,7 @@ final class PolkaWayBack: ObservableObject {
     @Published private(set) var way = Way()
     /// Where the cursor stood before a double tap's first tap moved it.
     var cursor = PolkaCursorReturn()
-    /// «Повтор» as the musician has it, also in «Крупно»; set once, by the session.
+    /// «Повтор» as the musician has it, also in «Ноты крупно»; set once, by the session.
     weak var repeats: PolkaOwnRepeat?
     /// Whether «+1 перед местом» is on; set once, by the session, which owns it.
     var leadBar: () -> Bool = { false }

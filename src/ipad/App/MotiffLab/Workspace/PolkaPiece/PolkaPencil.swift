@@ -31,7 +31,7 @@ struct PolkaPencil {
         tool != nil && !pencilOnly
     }
 
-    /// The pencil put away by what takes the notes («Крупно», sight-reading, another view over them): neither tool is
+    /// The pencil put away by what takes the notes («Ноты крупно», sight-reading, another view over them): neither tool is
     /// on, whichever was (review of #1081). Changes `PhraseSignsModel.tool` and what takes a notehead's tap.
     func putAway() {
         phrases.putPencilAway()

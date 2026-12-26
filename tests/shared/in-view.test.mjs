@@ -1,4 +1,4 @@
-// What the page scrolls to as the sound goes on (Scripts/layout/in-view.ts): the system of «Крупно» the cursor is in, and
+// What the page scrolls to as the sound goes on (Scripts/layout/in-view.ts): the system of «Ноты крупно» the cursor is in, and
 // the row of the two hands' rhythm.
 //   node --test tests/shared   (after a build: the module is the compiled wwwroot/js)
 

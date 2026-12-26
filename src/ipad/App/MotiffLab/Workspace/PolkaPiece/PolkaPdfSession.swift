@@ -19,6 +19,8 @@ final class PolkaPdfSession: ObservableObject {
     let contents = PolkaPdfContents()
     /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
     var openNotes: () -> Void = {}
+    /// «Падающие ноты» over the pages: the window opens over the notes, and its closing leads back here (PolkaPdfBeside).
+    var openFalling: () -> Void = {}
     private var reading: Task<Void, Never>?
     /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?

@@ -151,7 +151,6 @@ final class FocusModelTests: XCTestCase {
         score.shown = true
         focus.enter()
         XCTAssertTrue(focus.focused)
-        XCTAssertEqual(focus.entry, .notes)
         XCTAssertEqual(score.still, [true], "the page under the veil held still")
         await until { self.score.page.commands.contains(.card) }
         XCTAssertEqual(Array(score.page.commands.prefix(2)), [.focus, .card], "the card opens, then shows the bars engraved at its options")
@@ -163,7 +162,24 @@ final class FocusModelTests: XCTestCase {
         XCTAssertEqual(score.still, [true, false], "closed once")
     }
 
-    func testTheWayBackTakesTheVersionAwayAndTheRollIsKept() async throws {
+    /// With nothing chosen the card lifts the passage it is given, and goes to the next one; the choice comes first.
+    func testWithoutASelectionTheCardLiftsWhatItIsGiven() async throws {
+        focus.lift(ScoreSelection(onset: 0, end: 1920, firstBar: 0, lastBar: 0))
+        focus.enter()
+        XCTAssertTrue(focus.focused)
+        XCTAssertEqual(focus.place?.passage.lastBar, 0)
+        XCTAssertNil(focus.playRange, "what plays is the piece, not what is shown")
+        focus.lift(ScoreSelection(onset: 1920, end: 3840, firstBar: 1, lastBar: 1))
+        XCTAssertEqual(focus.place?.passage.firstBar, 1, "the card open, it goes on to the next")
+        let chosen = try await select(0, 1920)
+        XCTAssertEqual(focus.place?.passage, chosen)
+        focus.leave()
+        selection.answered(nil)
+        focus.enter()
+        XCTAssertFalse(focus.focused, "closed, it is given anew")
+    }
+
+    func testTheWayBackTakesTheVersionAway() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let request = facadeRequest(["name": "Urtext", "file": example.data.base64EncodedString(), "fileName": example.fileName])
         var shelf = VersionShelf()
@@ -171,9 +187,7 @@ final class FocusModelTests: XCTestCase {
         score.versionShown = try XCTUnwrap(shelf.shown)
         score.versionDiffering = [1, 99]
         _ = try await select(0, 1920)
-        focus.expandRoll()
-        XCTAssertEqual(focus.entry, .roll, "the way back is the roll's")
-        XCTAssertTrue(focus.asRoll)
+        focus.enter()
         await until { self.focus.version != nil }
         let version = try XCTUnwrap(focus.version, "the version shown is the one in focus")
         XCTAssertEqual(version.name, "Urtext")
@@ -188,9 +202,5 @@ final class FocusModelTests: XCTestCase {
         XCTAssertEqual(focus.version?.notes.map(\.pitch), version.notes.map(\.pitch), "and as written again")
         focus.leave()
         XCTAssertNil(focus.version, "out of focus no version is shown for the phrase")
-        XCTAssertTrue(focus.asRoll, "Notes | Piano roll is kept while the piece is open")
-        focus.enter()
-        XCTAssertEqual(focus.entry, .notes)
-        focus.leave()
     }
 }

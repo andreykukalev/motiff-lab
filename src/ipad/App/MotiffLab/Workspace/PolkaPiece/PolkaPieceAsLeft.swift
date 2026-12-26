@@ -11,12 +11,13 @@ protocol PolkaAsLeftHost: AnyObject {
     func leavesForStart(cursor: Double)
 }
 
-/// «Повтор» as the musician has it (PolkaPieceTools is it): the player's, but in «Крупно», where the place always repeats.
+/// «Повтор» as the musician has it (PolkaPlaceRepeat is it): the player's, but in the window «Падающие ноты», where the
+/// place always repeats.
 @MainActor
 protocol PolkaOwnRepeat: AnyObject {
-    /// The musician's while «Крупно» holds the repeat on; nil outside «Крупно», where the player's is theirs.
+    /// The musician's while the window holds the repeat on; nil outside it, where the player's is theirs.
     var ownRepeat: Bool? { get }
-    /// «Повтор» as it was comes back: the player's, or in «Крупно» what it is again as that closes. Moves no cursor there.
+    /// «Повтор» as it was comes back: the player's, or in the window what it is again as that closes. Moves no cursor there.
     func takeRepeat(_ on: Bool)
 }
 
@@ -96,7 +97,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     }
 
     /// Back where the musician stopped (#327): the project's latest resume point, with its place, repeat, speed, hand and
-    /// cursor, in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`); nothing with `landed`, a piece
+    /// cursor, in «Ноты крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`); nothing with `landed`, a piece
     /// opened at a place of its own. Nothing starts playing. A place the notes no longer hold is said to be gone. Changes
     /// the place, the player, `left` and `back`.
     func resume(landed: Bool = false) async {

@@ -9,7 +9,7 @@ import { fallScene, placeNames, placeNumbers } from "../../src/shared/wwwroot/js
 import { rollOf } from "./roll-notes.mjs";
 
 const keys = new KeyLayout({ low: 36, high: 79 }, 32, 1162);
-const view = (more) => ({ span: { start: 0, end: 3840 }, tick: 0, scale: 0.2, line: 400, keys, lane: { gap: 3, width: 0.62 }, ...more });
+const view = (more) => ({ span: { start: 0, end: 3840 }, once: false, tick: 0, scale: 0.2, line: 400, keys, lane: { gap: 3, width: 0.62 }, ...more });
 const lane = (scene, id) => scene.lanes.find((each) => each.note.id === id);
 
 test("pitch goes across as the keys do, time comes down: a note's lower edge is at the line as it starts, its height its length", () => {
@@ -53,6 +53,12 @@ test("a short place comes again as often as the height holds", () => {
     const roll = rollOf([{ id: "a", onset: 0, length: 240, pitch: 60 }]);
     const scene = fallScene(roll, view({ span: { start: 0, end: 480 } }));
     assert.deepEqual(scene.lanes.map((each) => each.bottom), [400, 304, 208, 112, 16]);
+});
+
+test("the piece with no place chosen comes once: nothing after its end", () => {
+    const roll = rollOf([{ id: "a", onset: 0, length: 240, pitch: 60 }]);
+    const scene = fallScene(roll, view({ span: { start: 0, end: 480 }, once: true }));
+    assert.deepEqual([scene.lanes.length, scene.bars.length], [1, 1]);
 });
 
 test("a place from the middle of a bar has a line at its start without a number", () => {

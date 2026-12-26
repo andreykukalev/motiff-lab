@@ -69,9 +69,9 @@ final class RollPage {
         await send(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
     }
 
-    /// The stretch that falls round and round, or none (nil).
-    func passage(_ span: Range<Double>?) async {
-        await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound] as Any } ?? NSNull())
+    /// The stretch that falls, round and round or `once`; or none (nil).
+    func passage(_ span: Range<Double>?, once: Bool) async {
+        await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound, "once": once] as [String: Any] as Any } ?? NSNull())
     }
 
     func zoom(_ step: RollZoomStep) async {

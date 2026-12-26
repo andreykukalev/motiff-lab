@@ -17,7 +17,8 @@ import SwiftUI
 /// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover, which the
 /// place's panel opens too; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
 /// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
-/// (PolkaPieceLabelCompare).
+/// (PolkaPieceLabelCompare). The window «Падающие ноты» (PolkaFallingWindow) takes the top bar's and the notes' places,
+/// the same web view in it, the strip and the shelf staying; what stands over the notes in their place closes it.
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel, a popover over the shelf's middle), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
     /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
@@ -106,7 +107,9 @@ struct PolkaPieceScreen: View {
         ZStack {
             // Under a recording or the PDF only the notes' own view is built (`PolkaPieceFrame.covered`): it keeps its
             // place, and no control of the notes' screen is left under the other's.
-            PolkaPanelsReader(panels: session.tools.panels) { away in notes(covered: covered, away: away) }
+            PolkaPanelsReader(panels: session.tools.panels) { away in
+                PolkaFallingReader(window: session.tools.window) { notes(covered: covered, away: away, falling: $0) }
+            }
                 .allowsHitTesting(!covered)
             cover
             if let dialog { PolkaPieceDialogView(dialog: dialog, session: session) { self.dialog = nil } }
@@ -169,23 +172,15 @@ struct PolkaPieceScreen: View {
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
-    /// with the panels round them `away`, clean paper in their places.
-    private func notes(covered: Bool, away: Bool) -> some View {
+    /// with the panels round them `away`, clean paper in their places; `falling`, what the window over them shows.
+    private func notes(covered: Bool, away: Bool, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: leavePanel, hasStrip: true, away: away, bringBack: session.tools.panels.bringBack, turned: turned) { wide in
-            // In «Крупно» its own bar stands here (B-08): the place, «Ноты крупно | Полосы» and the ×.
-            PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel,
-                             beats: session.player.barBeats, counting: session.tools.counting, text: text) {
-                if let instead {
-                    instead.header(title: details?.title ?? session.piece.title)
-                } else {
-                    PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
-                                     settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
-                }
-            }
+                               leave: leavePanel, hasStrip: true, away: away, bringBack: session.tools.panels.bringBack,
+                               behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
+            PolkaFallingBar(session: session) { topBar(wide: wide) }
         } content: { layout, panelBeside in
-            PolkaLanesUnder(rhythm: session.tools.rhythm, panels: session.tools.panels, player: session.player, text: text) { session.moveSound(by: $0, inPlace: true) } notes: {
+            PolkaFallingContent(shown: falling, session: session) {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
@@ -253,12 +248,25 @@ struct PolkaPieceScreen: View {
             PolkaPieceAssistant(session).clearShown()
         }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
-        .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.falling.dark = scheme == .dark }
+        .onChange(of: falling) { _, _ in showPageView() }
+        // Two places side by side, the whole piece and sight-reading take the notes' whole room.
+        .onChange(of: comparing || sight) { _, on in if on { session.tools.window.leave() } }
+        .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.window.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in
             guard materials.on != .pdf else { return }
             session.score.showConcert(on)
             showPageView()
             if on { PolkaPieceAssistant(session).clearShown() }
+        }
+    }
+
+    /// The top bar with no window over the notes: the notes' own, or of what stands in their place.
+    @ViewBuilder private func topBar(wide: Bool) -> some View {
+        if let instead {
+            instead.header(title: details?.title ?? session.piece.title)
+        } else {
+            PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
+                             settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
         }
     }
 
@@ -368,9 +376,10 @@ struct PolkaPieceScreen: View {
     }
 
     /// «Вид страницы» for the screen's shape and the room a panel leaves; sight-reading turns the pages one at a time, whatever was chosen, as its cover
-    /// turns them by a tap or a swipe.
+    /// turns them by a tap or a swipe; over the falling notes they are one sheet across the width.
     private func showPageView() {
         var shown = pageViews.settings.shown(landscape: landscape ?? true, beside: besidePanel)
+        if session.tools.window.showsLanes { (shown.turning, shown.size) = (.scroll, .width) }
         if atSight { shown.turning = .pages }
         session.score.showPageView(shown)
     }

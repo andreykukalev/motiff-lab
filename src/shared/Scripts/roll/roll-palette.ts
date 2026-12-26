@@ -129,11 +129,14 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.nameFont = t("type-label-sm");
 }
 
-/** Sizes a canvas for the device's pixel ratio and returns a context drawing in CSS pixels. */
+/** The most pixels WebKit gives a canvas on an iPad; past it the canvas stays blank. */
+const MOST_PIXELS = 4096 * 4096;
+
+/** Sizes a canvas for the device's pixel ratio, less for one too large for it, and returns a context drawing in CSS pixels. */
 export function prepare(canvas: HTMLCanvasElement, width: number, height: number): CanvasRenderingContext2D {
-    const ratio = window.devicePixelRatio || 1;
-    const pixelWidth = Math.round(width * ratio);
-    const pixelHeight = Math.round(height * ratio);
+    const ratio = Math.min(window.devicePixelRatio || 1, Math.sqrt(MOST_PIXELS / Math.max(width * height, 1)));
+    const pixelWidth = Math.floor(width * ratio);
+    const pixelHeight = Math.floor(height * ratio);
     if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
         canvas.width = pixelWidth;
         canvas.height = pixelHeight;

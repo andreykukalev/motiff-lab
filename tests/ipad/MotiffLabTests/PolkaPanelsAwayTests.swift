@@ -300,7 +300,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
-    /// «Крупно» opens with its panels; there the paper round the notes and round the lanes hides them as anywhere (BP-06).
+    /// «Ноты крупно» opens with its panels; there the paper round the notes and round the lanes hides them as anywhere (BP-06).
     func testThePaperOfLargeAndOfTheLanesHidesThePanels() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
@@ -312,17 +312,17 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertEqual(session.player.selection, second.span, "a place to show large")
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
-        session.tools.rhythm.enter(.notes)
-        for _ in 0..<50 where !session.tools.rhythm.open { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertTrue(session.tools.rhythm.open)
+        session.tools.window.show(.notes)
+        for _ in 0..<50 where !session.tools.window.open { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(session.tools.window.open)
         XCTAssertFalse(session.tools.panels.away, "back as it opens")
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
-        session.tools.rhythm.falling.roll.received([.blank])
+        session.tools.window.falling.roll.received([.blank])
         XCTAssertFalse(session.tools.panels.away)
-        session.tools.rhythm.falling.roll.received([.blank])
+        session.tools.window.falling.roll.received([.blank])
         XCTAssertTrue(session.tools.panels.away)
-        XCTAssertTrue(session.tools.rhythm.open, "«Крупно» stays")
+        XCTAssertTrue(session.tools.window.open, "«Ноты крупно» stays")
     }
 
     func testOnlyWhatOpensBringsThePanelsBack() {

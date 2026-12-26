@@ -65,8 +65,8 @@ extension ScoreController {
     func clearSelection(gesture: String? = nil, step: Bool = true) {
         guard selectionModel.selection != nil else { return }
         if step { selectionModel.record(from: selectionModel.selection, to: nil, gesture: gesture) }
-        // Nothing to lift: focus goes with the selection.
-        focusModel.leave()
+        // With nothing else to lift, focus goes with the selection.
+        if focusModel.passage == nil { focusModel.leave() }
         selectionModel.answered(nil)
         Task {
             await showSelection()

@@ -96,27 +96,47 @@ private struct PolkaPullsWindow: ViewModifier {
     }
 }
 
-/// The window's place on the screen and its way down with the finger; `on` false: a panel at the side, which does not move.
+/// The window's place on the screen and its way down with the finger, over what is seen `under` it; `on` false: a panel at the
+/// side or a screen with no window, which does not move and is not cut.
 /// While it is `seen` the first swipe from the screen's top is its own, not iPadOS's (`defersSystemGestures`), for its bar
 /// starts under the clock.
-private struct PolkaWindowed: ViewModifier {
+private struct PolkaWindowed<Under: View>: ViewModifier {
     let on: Bool
     let seen: Bool
     let top: CGFloat
     let screen: CGFloat
+    @ViewBuilder let under: () -> Under
     @StateObject private var pull = PolkaWindowPull()
 
     func body(content: Content) -> some View {
         let corner = pull.down > 0 ? PolkaRadius.xl : 0
-        let shape = UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner)
+        let shape = PolkaWindowShape(corner: corner, beyond: on ? 0 : screen)
         content
             .environment(\.polkaWindowPull, on ? pull : nil)
             .clipShape(shape)
             .background { if pull.down > 0 { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover.upward) } }
             .offset(y: on ? pull.down : 0)
+            .background { if on, pull.down > 0 { under() } }
             .defersSystemGestures(on: on && seen ? .top : [])
             .onChange(of: [top, screen], initial: true) { pull.stands(at: top, of: screen) }
             .onChange(of: seen, initial: true) { pull.rest() }
+    }
+}
+
+/// The window's edge, with its upper corners rounded while it is pulled down; `beyond` its place where it cuts nothing.
+private struct PolkaWindowShape: Shape {
+    var corner: CGFloat
+    let beyond: CGFloat
+
+    var animatableData: CGFloat {
+        get { corner }
+        set { corner = newValue }
+    }
+
+    func path(in rect: CGRect) -> Path {
+        // A plain rectangle at rest: cut by the layer's bounds, with no mask drawn over the scrolling notes.
+        guard corner > 0 else { return Path(rect.insetBy(dx: -beyond, dy: -beyond)) }
+        return UnevenRoundedRectangle(topLeadingRadius: corner, topTrailingRadius: corner).path(in: rect)
     }
 }
 
@@ -133,8 +153,10 @@ private extension EnvironmentValues {
 }
 
 extension View {
-    /// A window its bar (PolkaWindowBar) pulls down, with its top edge at `top` of a screen `screen` high (PolkaWindowed).
-    func polkaWindow(_ on: Bool = true, seen: Bool = true, top: CGFloat, screen: CGFloat) -> some View {
-        modifier(PolkaWindowed(on: on, seen: seen, top: top, screen: screen))
+    /// A window its bar (PolkaWindowBar) pulls down, with its top edge at `top` of a screen `screen` high, over what is
+    /// `under` it where that is not on the screen already (PolkaWindowed).
+    func polkaWindow<Under: View>(_ on: Bool, seen: Bool, top: CGFloat, screen: CGFloat,
+                                  @ViewBuilder under: @escaping () -> Under) -> some View {
+        modifier(PolkaWindowed(on: on, seen: seen, top: top, screen: screen, under: under))
     }
 }

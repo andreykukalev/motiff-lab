@@ -97,12 +97,13 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.position(place) }
     }
 
-    /// The stretch that sounds round and round, which falls onto the keys; nil for none.
-    func bind(_ span: Range<Double>?) {
-        guard span != shown.passage else { return }
+    /// The stretch that sounds, round and round or `once`, which falls onto the keys; nil for none.
+    func bind(_ span: Range<Double>?, once: Bool = false) {
+        guard span != shown.passage || once != shown.once else { return }
         shown.passage = span
+        shown.once = once
         guard loaded else { return }
-        Task { await page.passage(span) }
+        Task { await page.passage(span, once: once) }
     }
 
     func step(_ step: RollZoomStep) {
@@ -158,7 +159,7 @@ final class RollController: NSObject, ObservableObject {
     }
 
     private func tellAgain() async {
-        await page.passage(shown.passage)
+        await page.passage(shown.passage, once: shown.once)
         if let position = shown.position { await page.position(position) }
     }
 }
@@ -169,6 +170,7 @@ private struct RollShown {
     var semitones = 0
     var dark = false
     var passage: Range<Double>?
+    var once = false
     var position: RollPosition?
 }
 

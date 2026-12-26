@@ -46,17 +46,15 @@ struct FocusPlace: Equatable {
 protocol FocusCardWords {
     /// The card's label, where the selection is; nil without one.
     func cardLabel(_ place: FocusPlace?) -> String
-    /// The way back's name, by where Expand was opened from (#521 17).
-    func back(to entry: ExpandEntry) -> String
+    /// The way back's name (#521 17).
+    var back: String { get }
     /// The ossia's label above the phrase: the variation being tried, by its name.
     func ossiaLabel(variation name: String) -> String
     /// The ossia's label above the phrase: another version of the piece, by its name (0022, section 5).
     func ossiaLabel(version name: String) -> String
 }
 
-/// Expand and what plays for the selection (ADR 0031 section 3, S3): where Expand was opened from (#521 17), whether the
-/// card shows the phrase as a roll (testing item 12), the variation tried as
-/// the card's ossia, the version shown for the phrase in focus (0022 section 5), and the span Play and Loop take for the
+/// Expand and what plays for the selection (ADR 0031 section 3, S3): the variation tried as the card's ossia, the version shown for the phrase in focus (0022 section 5), and the span Play and Loop take for the
 /// selection (#533 3). It owns this state and the rules of its own that need only the selection (SelectionModel, which it
 /// reads): the play range, the phrase the card is, and where it is (`place`, which the interface's `words` say); since S4b
 /// the version's notes to hear, read for the version id the root hands in; since S7c whether Expand is open (`focused`);
@@ -89,11 +87,8 @@ final class FocusModel: ObservableObject {
 
     /// Whether Expand is open (0018 section 4, #521 19): the selection lifted into a card, the page dimmed behind it.
     @Published private(set) var focused = false
-    /// Where Expand was opened from, which names the way back (#521 17): the score's «К странице», the roll's «Свернуть».
-    @Published private(set) var entry = ExpandEntry.notes
-    /// Whether the card in focus shows the phrase as a roll (testing item 12): Notes | Piano roll in the focus bar, kept while
-    /// the piece is open.
-    @Published private(set) var asRoll = false
+    /// What the card shows with nothing selected (`lift`); nil: with the selection it goes too.
+    private(set) var passage: ScoreSelection?
     /// What Play and Loop take for the selection: its span (Lead-in went in v0.5.6, #533 3).
     @Published private(set) var playRange: PlayRange?
     /// The version shown for the phrase in focus; nil out of focus or without a version.
@@ -113,11 +108,6 @@ final class FocusModel: ObservableObject {
         self.selection = selection
         self.words = words
         large.changed = { [weak self] in Task { await self?.engraveCard() } }
-    }
-
-    /// Notes | Piano roll on the card.
-    func showAsRoll(_ roll: Bool) {
-        asRoll = roll
     }
 
     /// The notes of the version (`id`) in the piece in the score's time, as music-core gives them to play, kept until the
@@ -152,12 +142,12 @@ final class FocusModel: ObservableObject {
         return phrases.unit(selected: selected) ?? phrases.unit(at: selected.onset)
     }
 
-    /// A page-turn key or pedal pressed while the place is in focus (behavior.md, «Педаль и клавиатура», 4.2.3: there
-    /// the pedal goes to the next and the previous place), told +1 or -1 to who owns the places' arrows (the piece's
-    /// session); nil where none does, and the keys then do nothing in focus.
+    /// A page-turn key or pedal pressed while the window over the notes is open (behavior.md, «Педаль и клавиатура», 4.2.3:
+    /// there the pedal goes to the next and the previous place), told +1 or -1 to who owns the places' arrows (the piece's
+    /// session); nil while the keys turn the pages.
     var placeKeys: (@MainActor (Int) -> Void)?
 
-    /// A page-turn key or pedal pressed in focus: forward (1) or back (-1), told to `placeKeys`.
+    /// A page-turn key or pedal pressed for the places: forward (1) or back (-1), told to `placeKeys`.
     func placeKey(_ by: Int) {
         placeKeys?(by)
     }
@@ -166,10 +156,13 @@ final class FocusModel: ObservableObject {
 
     var canStepOn: Bool { unit.map { $0.number < (selection.phrases?.units.count ?? 0) } ?? false }
 
-    /// Where the selection is ("bars 9–16 · phrase 3 of 16" in words), the bars alone for a passage that is not a unit; nil
-    /// without a selection.
+    /// What the card lifts: the selection, else `passage`.
+    private var lifted: ScoreSelection? { selection.selection ?? passage }
+
+    /// Where the lifted passage is ("bars 9–16 · phrase 3 of 16" in words), the bars alone for one that is not a unit; nil
+    /// without any.
     var place: FocusPlace? {
-        guard let selected = selection.selection else { return nil }
+        guard let selected = lifted else { return nil }
         let phrase = selection.phrases.flatMap { phrases in
             phrases.unit(selected: selected).map { FocusPlace.Phrase(name: $0.name, number: $0.number, count: phrases.units.count) }
         }
@@ -178,14 +171,20 @@ final class FocusModel: ObservableObject {
 
     // MARK: - On the page (v1.6 i-10b, from ScoreController)
 
+    /// What the card shows with nothing selected from now on; in focus so, the card goes to it.
+    func lift(_ passage: ScoreSelection) {
+        guard passage != self.passage else { return }
+        self.passage = passage
+        if focused, selection.selection == nil { Task { await engraveCard() } }
+    }
+
     /// Lifts the selection into focus (Expand, #521 19): the page dims, the card shows the selection's bars on their own, and
-    /// the page neither scrolls nor takes the Pencil until the way back, which `entry` names (#521 17).
-    func enter(from entry: ExpandEntry = .notes) {
-        guard let score, score.shown, selection.selection != nil, !focused else { return }
-        self.entry = entry
+    /// the page neither scrolls nor takes the Pencil until the way back.
+    func enter() {
+        guard let score, score.shown, lifted != nil, !focused else { return }
         focused = true
         score.holdPage(still: true)
-        let request: [String: Any] = ["open": true, "label": words?.cardLabel(place) ?? "", "back": words?.back(to: entry) ?? ""]
+        let request: [String: Any] = ["open": true, "label": words?.cardLabel(place) ?? "", "back": words?.back ?? ""]
         Task {
             let answer = try? await score.scorePage.call(.focus, request)
             updatePlayRange()
@@ -195,17 +194,10 @@ final class FocusModel: ObservableObject {
         }
     }
 
-    /// Expand on the roll drawer: the selection in focus as a roll, its way back Collapse (#521 17). Only with a selection
-    /// (#521 19.1): without one the button says so instead (`showNotice`).
-    func expandRoll() {
-        guard selection.selection != nil else { return }
-        showAsRoll(true)
-        enter(from: .roll)
-    }
-
     /// Back to the page, with the selection as it is: Back, a tap on the dimmed page, or Escape. No version for a phrase in
     /// focus any more.
     func leave() {
+        passage = nil
         guard focused else { return }
         focused = false
         version = nil
@@ -248,7 +240,7 @@ final class FocusModel: ObservableObject {
 
     /// What the card would be engraved of now; nil out of focus.
     private var cardAsk: CardAsk? {
-        guard focused, let score, let piece = score.pieceId, let selected = selection.selection, let card = large.card else { return nil }
+        guard focused, let score, let piece = score.pieceId, let selected = lifted, let card = large.card else { return nil }
         return CardAsk(piece: piece, selected: selected, card: card, size: large.size, ossia: ossia,
                        version: ossia == nil ? score.versionShown : nil, semitones: score.semitonesShown)
     }

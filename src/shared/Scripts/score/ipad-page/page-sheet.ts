@@ -17,7 +17,7 @@ function zones(): TapZones {
     return { paper: size("paper-margin"), edge: size("hit-place-edge"), cursor: size("hit-cursor"), staff: size("hit-staff"), head: size("hit-notehead") };
 }
 
-/** Whose a tap at a point of `sheet` is, by the kit's zones: the pages' or «Крупно»'s card, each in its own pixels. */
+/** Whose a tap at a point of `sheet` is, by the kit's zones: the pages' or «Ноты крупно»'s card, each in its own pixels. */
 export function ownerOn(geometry: ScoreGeometry, sheet: SheetNow, { x, y }: PagePoint): TapOwner {
     return tapOwner(geometry, sheet, zones(), x, y);
 }

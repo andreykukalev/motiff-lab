@@ -15,7 +15,7 @@
     },
     "theme": true,
     "position": { "tick": 960, "playing": true, "at": 125000 },
-    "passage": { "start": 720, "end": 2160 },
+    "passage": { "start": 720, "end": 2160, "once": false },
     "zoom": "timeOut",
     "rhythm": {
       "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [0, 240, 480], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },

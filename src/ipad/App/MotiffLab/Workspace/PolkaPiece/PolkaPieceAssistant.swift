@@ -60,12 +60,12 @@ struct PolkaPieceAssistant {
     }
 
     /// A place an answer names, ringed in the notes and brought into view, over the piece's PDF and in
-    /// place of what stands over the notes (PolkaPlacesBeside, «Крупно») the notes with it; the musician's own place
+    /// place of what stands over the notes (PolkaPlacesBeside, the window «Падающие ноты») the notes with it; the musician's own place
     /// stays. The whole piece's sound stops.
     func show(_ place: BarSpan) {
         session.score.ring(place, beats: session.player.barBeats)
-        // After the place: under «Крупно» the page goes to it at once, and keeps it in the room its closing gives (page-top.ts).
-        session.tools.rhythm.leave()
+        // After the place: under the notes shown large the page goes to it at once, and keeps it in the room its closing gives (page-top.ts).
+        session.tools.window.leave()
         session.tools.acts.beside?.leave(in: session)
         session.tools.acts.toNotes()
     }

@@ -2,8 +2,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// «Крупно», the lanes and the place's rhythm (2.0 stage 3; PolkaRhythmModel, PolkaRhythmPanel): what the player is
-/// asked to sound for «Ритм без высоты», what the card of «Крупно» says, and the place a panel names.
+/// The place's rhythm (2.0 stage 3; PolkaRhythmModel, PolkaRhythmPanel): what the player is
+/// asked to sound for «Ритм без высоты», what the card of «Ноты крупно» says, and the place a panel names.
 @MainActor
 final class PolkaRhythmTests: XCTestCase {
     private func fields(_ request: String?) throws -> [String: Any] {
@@ -26,14 +26,14 @@ final class PolkaRhythmTests: XCTestCase {
         XCTAssertEqual(guitar["of"] as? String, "guitar")
     }
 
-    /// The card of «Крупно» names the place's bars for a screen reader, and its way back is the ×.
+    /// The card of «Ноты крупно» names the place's bars for a screen reader, and its way back is the ×.
     func testTheLargeCardSaysItsBars() {
         let text = UIText.current
         let words = PolkaLargeWords(text: text, beats: BarBeats())
         let label = words.cardLabel(FocusPlace(passage: ScoreSelection(onset: 0, end: 480, firstBar: 9, lastBar: 16), phrase: nil))
         XCTAssertEqual(label, text.format("polkaPiece.large.spoken", barsText(9, 16, text)))
         XCTAssertTrue(label.contains("9"))
-        XCTAssertEqual(words.back(to: .notes), text["polkaLibrary.close"])
+        XCTAssertEqual(words.back, text["polkaLibrary.close"])
     }
 
     /// The count goes to the notes' page mark by mark, as music-core wrote it.
@@ -57,25 +57,6 @@ final class PolkaRhythmTests: XCTestCase {
         XCTAssertEqual(PolkaRhythmFindings.wholeBars(1200..<1440, beats: BarBeats()), 1200..<1440)
     }
 
-    /// In «Крупно» the place always repeats (brief 4.4.10): with «Повтор» off it goes on as «Крупно» opens, goes on
-    /// again when it is turned off there, and is off again as «Крупно» closes; a repeat that was on is left alone.
-    func testTheLargePlaceRepeatsWhateverRepeatWas() {
-        var off = PolkaLargeRepeat()
-        XCTAssertFalse(off.toggles(open: false, cycle: false), "outside «Крупно» «Повтор» is the musician's")
-        XCTAssertTrue(off.toggles(open: true, cycle: false), "«Повтор» off: on as «Крупно» opens")
-        XCTAssertEqual(off.before, false)
-        XCTAssertFalse(off.toggles(open: true, cycle: true), "on now: nothing more")
-        XCTAssertTrue(off.toggles(open: true, cycle: false), "turned off in «Крупно»: on again")
-        XCTAssertEqual(off.before, false, "what it was before «Крупно» is kept")
-        XCTAssertTrue(off.toggles(open: false, cycle: true), "«Крупно» closed: off again, as the musician had it")
-        XCTAssertNil(off.before)
-        XCTAssertFalse(off.toggles(open: false, cycle: false))
-
-        var on = PolkaLargeRepeat()
-        XCTAssertFalse(on.toggles(open: true, cycle: true))
-        XCTAssertFalse(on.toggles(open: false, cycle: true), "it was on: it stays on")
-    }
-
     /// A count's answer is drawn only for what it was asked for (E-large-3): the count still on and the place the same.
     func testALateCountIsNotDrawnOverAnotherPlace() {
         let asked = PolkaCountAsk(on: true, place: 0..<1920)
@@ -83,14 +64,5 @@ final class PolkaRhythmTests: XCTestCase {
         XCTAssertNotEqual(asked, PolkaCountAsk(on: true, place: 1920..<3840), "another place chosen while music-core answered")
         XCTAssertNotEqual(asked, PolkaCountAsk(on: false, place: 0..<1920), "the count turned off meanwhile")
         XCTAssertNotEqual(asked, PolkaCountAsk(on: true, place: nil), "the place taken away")
-    }
-
-    /// The page keys and pedals (behavior.md, 4.2.3): in «Крупно» they go from place to place however the pages turn;
-    /// outside it they turn the page in «По страницам» and are not the notes' in «Лентой».
-    func testThePedalGoesFromPlaceToPlaceInLarge() {
-        XCTAssertEqual(PageKeyUse.of(turnsPages: true, focused: true), .place)
-        XCTAssertEqual(PageKeyUse.of(turnsPages: false, focused: true), .place)
-        XCTAssertEqual(PageKeyUse.of(turnsPages: true, focused: false), .turn)
-        XCTAssertNil(PageKeyUse.of(turnsPages: false, focused: false))
     }
 }

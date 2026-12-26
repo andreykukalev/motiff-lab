@@ -314,7 +314,7 @@ final class PencilTests: XCTestCase {
         let view = try await webPage("Web/roll.html", ready: "window.roll")
         let page = RollPage(view)
         try await page.load(roll, dark: false)
-        await page.passage(0..<5760)
+        await page.passage(0..<5760, once: false)
         await page.position(RollPosition(tick: 0, playing: false, at: 0))
         try await Task.sleep(nanoseconds: 300_000_000)
         let inked = """

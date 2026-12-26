@@ -20,10 +20,12 @@ interface Room {
 let top = 0;
 let left = 0;
 let laid: Room = { width: 0, height: 0 };
-/** The new room of the notes comes with the closing of «Крупно»; one this much later, in ms, is another matter (a panel, a turn). */
+/** The new room of the notes comes with the closing of «Ноты крупно»; one this much later, in ms, is another matter (a panel, a turn). */
 const CLOSING_MS = 1000;
-/** The place gone to under «Крупно» and where that left the view; null once the page was scrolled from there or «Крупно» is long closed. */
+/** The place gone to under «Ноты крупно» and where that left the view; null once the page was scrolled from there or «Ноты крупно» is long closed. */
 let gone: { show: () => void; x: number; y: number } | null = null;
+/** The place the page goes to smoothly, on its way until `until`: another room meanwhile (the falling notes' window closed for it) stops the scroll. */
+let going: { show: () => void; until: number } | null = null;
 /** Whether the page goes to a place at once now, not smoothly. */
 let atOnce = false;
 
@@ -58,37 +60,40 @@ export function noteTop(): void {
     }
 }
 
-/** The page scrolls to `to`: smoothly, or at once while a place gone to under «Крупно» is shown (`goThere`). */
+/** The page scrolls to `to`: smoothly, or at once while a place gone to under «Ноты крупно» is shown (`goThere`). */
 export function goTo(to: number): void {
     window.scrollTo({ top: to, behavior: atOnce ? "instant" : "smooth" });
 }
 
 /**
- * A place is gone to, `show` bringing it into view. Under «Крупно», which hides the notes, at once, and again in the room
- * that closing it gives them (its lanes leave them a third of it), until the page is scrolled elsewhere.
- * `forgetGone` ends it.
+ * A place is gone to, `show` bringing it into view. Under «Ноты крупно», which hides the notes, at once, and again in the room
+ * that closing it gives them, until the page is scrolled elsewhere; else smoothly,
+ * and at once again in another room that comes on its way. `forgetGone` ends both.
  */
 export function goThere(show: () => void): void {
     gone = null;
+    going = null;
     if (state.focus) {
         showAtOnce(show);
     } else {
+        going = { show, until: performance.now() + CLOSING_MS };
         show();
     }
 }
 
-/** Other pages are there: the place gone to under «Крупно» is not shown again, and there is no way back to how the former ones stood. */
+/** Other pages are there: the place gone to under «Ноты крупно» is not shown again, and there is no way back to how the former ones stood. */
 export function forgetGone(): void {
     gone = null;
+    going = null;
     stood = null;
 }
 
-/** «Крупно» closed: a timer forgets the place gone to under it once the room its closing gives must be there. */
+/** «Ноты крупно» closed: a timer forgets the place gone to under it once the room its closing gives must be there. */
 export function forgetGoneSoon(): void {
     const closing = gone;
     if (closing !== null) {
         setTimeout(() => {
-            // Under «Крупно» opened again meanwhile another place may have been gone to.
+            // Under «Ноты крупно» opened again meanwhile another place may have been gone to.
             if (gone?.show === closing.show) {
                 gone = null;
             }
@@ -146,6 +151,9 @@ export function keepTop(within = false): () => void {
         keepView(to);
         if (gone !== null) {
             showAtOnce(gone.show);
+        } else if (going !== null && performance.now() < going.until) {
+            showAtOnce(going.show);
+            gone = null;
         }
         top = window.scrollY;
         left = window.scrollX;
