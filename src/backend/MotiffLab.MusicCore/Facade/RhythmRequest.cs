@@ -19,11 +19,11 @@ namespace MotiffLab.MusicCore.Facade;
 /// </summary>
 internal static class RhythmRequest
 {
-    /// <summary>The rhythm's calls on an open piece, each answered for its selection.</summary>
+    /// <summary>The rhythm's calls on an open piece, each answered for its selection; rhythm.hands for a "span" too.</summary>
     public static readonly FacadeCall<OpenPiece>[] Calls =
     [
         new("rhythm.count", static (piece, _) => Count(piece.State, piece.Selection.Required())),
-        new("rhythm.hands", static (piece, _) => Hands(piece.State, piece.Selection.Required())),
+        new("rhythm.hands", static (piece, request) => Hands(piece, request.Span("span"))),
         new("rhythm.place", static (piece, _) => Place(piece.State, piece.Selection.Required())),
     ];
 
@@ -50,10 +50,16 @@ internal static class RhythmRequest
     /// <summary>
     /// {"bars": [{"number", "onset", "end"}], "beats": [ticks], "right": [{"onset", "end"}], "left": the same,
     /// "together": [ticks where both hands strike], "inferred": whether a hand of the notes was inferred}.
+    /// Of <paramref name="asked"/>, the notes that start in it, where it is given: with no place chosen the rhythm goes on from the
+    /// red line to the piece's end.
     /// </summary>
-    public static string Hands(SessionPiece state, MotifSelection selection)
+    private static string Hands(OpenPiece piece, TickSpan? asked)
     {
-        Note[] chosen = MotifAnalyzer.Chosen(state.Notes, selection);
+        SessionPiece state = piece.State;
+        TickSpan span = asked ?? piece.Selection.Required().Span;
+        Note[] chosen = asked is null
+            ? MotifAnalyzer.Chosen(state.Notes, piece.Selection.Required())
+            : [.. state.Notes.Where(note => note.Span.Onset >= span.Onset && note.Span.Onset < span.End)];
         IReadOnlyList<Note> strokes = RhythmSound.Of(chosen);
         Note[] left = [.. strokes.Where(static stroke => stroke.Pitch.MidiNumber == RhythmSound.LeftPitch)];
         Note[] right = [.. strokes.Where(static stroke => stroke.Pitch.MidiNumber == RhythmSound.RightPitch)];
@@ -62,7 +68,7 @@ internal static class RhythmRequest
         return Answer.Write(json =>
         {
             json.WriteStartArray("bars");
-            for (Bar bar = meter.BarAt(selection.Span.Onset); bar.Span.Onset < selection.Span.End; bar = meter.GetBar(bar.Number + 1))
+            for (Bar bar = meter.BarAt(span.Onset); bar.Span.Onset < span.End; bar = meter.GetBar(bar.Number + 1))
             {
                 json.WriteStartObject();
                 json.WriteNumber("number", bar.Number);
@@ -73,7 +79,7 @@ internal static class RhythmRequest
 
             json.WriteEndArray();
             json.WriteStartArray("beats");
-            foreach (CountedBeat beat in BeatCount.Beats(meter, selection.Span).Where(beat => beat.Start >= beat.Bar.Span.Onset.Value))
+            foreach (CountedBeat beat in BeatCount.Beats(meter, span).Where(beat => beat.Start >= beat.Bar.Span.Onset.Value))
             {
                 json.WriteNumberValue(beat.Start);
             }
