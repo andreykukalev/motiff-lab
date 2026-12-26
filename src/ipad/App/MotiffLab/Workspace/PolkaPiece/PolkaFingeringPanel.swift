@@ -10,7 +10,7 @@ import SwiftUI
 /// digit of the row under it (PolkaFingerDigits) pin a finger the rest is worked out again around; «Как подобрано», who chose the fingers for
 /// which hand; and at the foot «Убрать» and «Оставить как свои». The suggested digits are drawn in the notes printed,
 /// in the app's frame, only at the way's points, broken where the ways differ. Asked off the main thread as the panel
-/// opens and as the place changes; closed, the suggestion goes. No row counts or rates anything.
+/// opens and as the place changes; the suggestion stays through the other tools and goes as they are closed (PolkaToolsGoOn). No row counts or rates anything.
 struct PolkaFingeringPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -19,21 +19,17 @@ struct PolkaFingeringPanel: View {
     let close: () -> Void
     /// Opens the way to mark a phrase (the pencil's boundary tool); nil where the screen has none yet.
     let markPhrase: (() -> Void)?
-    /// Brings this panel back over the notes from behind them.
-    let show: () -> Void
     @State private var basisShown = false
     /// From a window back to the notes, where a note to pin a finger at is touched.
     @Environment(\.polkaPanelLeave) private var leave
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?,
-         show: @escaping () -> Void) {
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         self.layout = layout
         self.close = close
         self.markPhrase = markPhrase
-        self.show = show
     }
 
     private var text: UIText { session.text }
@@ -64,9 +60,6 @@ struct PolkaFingeringPanel: View {
         }
         // The place's fingers change with the musician's own marks too: asked again by the controller (`ScoreFingering.choose(finger:)`).
         .task(id: place.map { [$0.onset, $0.end] }) { score.fingering.suggest() }
-        // Its digits are here: a note touched in the notes the window was left for brings it back (E-polka-panel-8).
-        .onChange(of: fingering.picked?.noteId) { _, note in if note != nil, fingering.taking == .pinning { show() } }
-        .onDisappear { score.fingering.close() }
     }
 
     @ViewBuilder private func content(_ suggestion: FingeringModel.Suggestion) -> some View {

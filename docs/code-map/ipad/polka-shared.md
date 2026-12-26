@@ -124,8 +124,9 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands: `side`, its width beside the notes (376,
   or 320 under `panelWideFrom`), nil where they would keep less than `PolkaSize.notesWidthMin` of the glass and it is a window
   (E-polka-panel-7). `EnvironmentValues.polkaPanelLeave`: takes a window away from what it covers, set by the frame, nil at
-  the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `EnvironmentValues.polkaPanelBack`: the way to the list
-  a panel was opened from, set by the notes' screen for every tool (`Panel.isTool`) and drawn as `PolkaPanelBackRow` (E-polka-panel-20). `PolkaPiecePanelHost`: the kit's panel with its
+  the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `EnvironmentValues.polkaPanelBack`: the way to the panel
+  this one was opened from, set by the notes' screen for every tool (`Panel.stepBack`) and drawn in the row of the place or a window's
+  bar (E-polka-panel-20). `PolkaPiecePanelHost`: the kit's panel with its
   header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».

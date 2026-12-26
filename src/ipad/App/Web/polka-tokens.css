@@ -264,7 +264,8 @@
   --polka-measure-bar-library-word-from: 800px;
   --polka-measure-bar-grip-width: 44px;
   --polka-measure-bar-grip-height: 5px;
-  --polka-measure-bar-back: 17px;
+  --polka-measure-bar-back: 16px;
+  --polka-measure-bar-back-lead: 10px;
   --polka-measure-more-piece-width: 300px;
   --polka-measure-more-icon-tile: 28px;
   --polka-measure-more-icon: 16px;

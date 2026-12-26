@@ -44,8 +44,9 @@ final class ReadingHelpModel: ObservableObject {
         return true
     }
 
-    /// The signs read for the place.
+    /// The signs read for the place; the same ones, as the panel is opened again on them, keep the one chosen.
     func show(signs: [Understanding.Sign]) {
+        guard signs != self.signs else { return }
         self.signs = signs
         chosenSign = nil
     }
@@ -56,7 +57,7 @@ final class ReadingHelpModel: ObservableObject {
         return chosenSign.flatMap { signs?.indices.contains($0) == true ? signs?[$0] : nil }
     }
 
-    /// The place changed or the signs' panel closed: its signs are read again when next asked, and none is chosen.
+    /// The place changed or the tools closed: its signs are read again when next asked, and none is chosen.
     func forgetSigns() {
         signs = nil
         chosenSign = nil

@@ -84,10 +84,24 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(open.behind)
     }
 
-    /// «‹ Инструменты» stands in every tool, those opened from another tool too, and in nothing else.
-    func testEveryToolLeadsBackToTheirList() {
-        let tools: [PolkaPieceScreen.Panel] = [.metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading, .signs, .fingering]
-        for tool in tools { XCTAssertTrue(tool.isTool, "\(tool)") }
-        for panel in [PolkaPieceScreen.Panel.place, .phrases, .tools, .assistant] { XCTAssertFalse(panel.isTool, "\(panel)") }
+    /// «‹ Инструменты» leads from every tool to their list, «‹ Ритм» and «‹ Помощь в чтении» from what those open a step back; the
+    /// list, the metronome and what is no tool have no such way.
+    func testEveryToolLeadsAStepBack() {
+        let steps: [(PolkaPieceScreen.Panel, PolkaPieceScreen.Panel, String)] = [
+            (.takes, .tools, "Инструменты"), (.rhythm, .tools, "Инструменты"), (.chords, .tools, "Инструменты"), (.reading, .tools, "Инструменты"),
+            (.rhythmFacts, .rhythm, "Ритм"), (.signs, .reading, "Помощь в чтении"), (.fingering, .reading, "Помощь в чтении"),
+        ]
+        for (tool, back, name) in steps {
+            XCTAssertEqual(tool.stepBack, back, "\(tool)")
+            XCTAssertEqual(UIText.of("ru")[back.backTitle], name)
+            XCTAssertTrue(tool.isAmongTools, "\(tool)")
+        }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
+    }
+
+    /// «Переход ничего не отменяет»: the suggested fingers, a sign framed and a take go on in the list and at the metronome.
+    func testWhatAToolDoesGoesOnInTheirList() {
+        for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .assistant] { XCTAssertFalse(panel.isAmongTools, "\(panel)") }
     }
 }

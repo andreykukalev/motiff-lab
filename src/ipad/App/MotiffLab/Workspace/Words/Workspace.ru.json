@@ -79,6 +79,7 @@
   "polkaPiece.cleared": "Снято: {0}",
   "polkaPiece.bringBack": "Вернуть",
   "polkaPiece.closePanel": "Закрыть панель",
+  "polkaPiece.panelBack.spoken": "Назад: {0}",
   "polkaPiece.previous": "Предыдущая фраза",
   "polkaPiece.next": "Следующая фраза",
   "polkaPiece.noOwnPhrases": "Своих фраз нет",
