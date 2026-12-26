@@ -30,17 +30,19 @@ final class PolkaToolsUITests: XCTestCase {
             walk.shot("tools")
             try piece.pressInPanel("Полосы на клавиатуре")
             try walk.need(walk.button("К нотам"), "«Крупно» with its way back", timeout: 10)
-            try walk.see("the lanes drawn", timeout: 20) { walk.button("Масштаб").isEnabled }
+            try walk.see("the lanes drawn", timeout: 20) { walk.button("Авто").isEnabled && walk.button("Авто").isSelected }
             walk.shot("lanes-1-keyboard", settle: 2)
             try piece.play()
             walk.shot("lanes-2-playing", settle: 1)
             try Rounds(walk: walk, place: WorkedPiece.second).unbroken(2)
             try piece.pause()
             try leadLanes(walk)
-            try walk.press(walk.button("Масштаб"), "«Масштаб»")
-            try walk.need(walk.button("Показать место целиком"), "its buttons")
+            try walk.press(walk.button("Время: крупнее"), "the time's +")
+            try walk.press(walk.button("Клавиши: крупнее"), "the keys' +")
+            try walk.see("«Авто» off", timeout: 4) { !walk.button("Авто").isSelected }
             walk.shot("lanes-3-scale")
-            walk.outside()
+            try walk.press(walk.button("Авто"), "«Авто»")
+            try walk.see("«Авто» on again", timeout: 4) { walk.button("Авто").isSelected }
             try walk.press(walk.button("Что показывают полосы"), "«Что показывают полосы»")
             try walk.press(walk.button("Ритм двух рук"), "«Ритм двух рук»")
             try walk.need(walk.said("руки вместе"), "the two hands' rhythm")

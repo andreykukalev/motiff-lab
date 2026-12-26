@@ -12,7 +12,7 @@ const ROOMS = [
     { width: 600, height: 700, turning: "scroll", size: "page", colorScheme: "dark" },
 ];
 
-/** Under the falling notes of «Крупно» the notes have this share of the room (`PolkaMeasure.laneNotesShare`). */
+/** Under the falling notes of «Крупно» the notes have this share of the room (`PolkaLaneMeasure.notesShare`). */
 const LANES_SHARE = 0.34;
 
 /** The fixture's page and, as the page after it, the same again with ids of its own: a place can be off the screen. */

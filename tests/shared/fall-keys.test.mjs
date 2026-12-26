@@ -25,12 +25,13 @@ test("an opening holds every note, ends on white keys and never leaves the piano
 
 test("another place keeps the keys while they hold its notes, else moves them the least that does", () => {
     const range = openingRange(E2, E5);
-    assert.equal(rangeFor(range, 48, 72, false).low, range.low);
-    const up = rangeFor(range, 60, 85, false);
+    assert.equal(rangeFor(range, 48, 72).low, range.low);
+    const up = rangeFor(range, 60, 85);
     assert.equal(up.high, 86, "up to the white key over c♯³");
     assert.equal(whitesOf(up), OPENING_WHITES);
-    assert.deepEqual(rangeFor(range, 21, 108, false), { low: 21, high: 108 }, "all the keys where so many are needed");
-    assert.equal(whitesOf(rangeFor(rangeOf(range, 14), 21, 108, true)), 14, "the number the musician chose stays");
+    const few = rangeFor(rangeOf(range, 14), 21, 108);
+    assert.equal(whitesOf(few), 14, "the number the musician chose stays");
+    assert.ok(few.low > 50 && few.high < 80, "round the notes' middle where so many cannot hold them");
 });
 
 test("the musician's number of keys stays round the middle, and the keys stop at the piano's ends", () => {

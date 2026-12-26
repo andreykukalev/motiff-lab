@@ -1,6 +1,6 @@
 {
   "note": "The roll page's contract (decision record 0031, step 12; the v0.7 blueprint's B7): the functions of window.roll in src/ipad/App/Web/roll.js, the app's RollCommand; the keys of the messages the page posts, the app's RollEvent.Kind (its first message, the string \"ready\", is no event); an example of each function's argument and of each message, with exactly the fields roll.js reads (at any depth) or posts, except the arrays of music-core's payload and the rhythm, which roll.js passes on whole; and the steps of the scale (fall-zoom.ts, ZoomStep), the app's RollZoomStep. No function answers anything. Checked by tests/shared/roll-page-contract.test.mjs and tests/ipad/MotiffLabTests/RollPageContractTests.swift.",
-  "commands": ["load", "theme", "position", "passage", "names", "zoom", "rhythm"],
+  "commands": ["load", "theme", "position", "passage", "zoom", "rhythm"],
   "events": ["zoom", "space", "seek", "blank", "drag", "key"],
   "arguments": {
     "load": {
@@ -9,22 +9,22 @@
         "notes": [0, 240, 76, 0, 0, 0, 1, 240, 240, 75, 0, 0, 0, 1],
         "bars": [0, 720, 0, 1]
       },
-      "middleC": "C4",
+      "names": ["E", "D♯"],
+      "keyC": "C",
       "dark": false
     },
     "theme": true,
     "position": { "tick": 960, "playing": true, "at": 125000 },
     "passage": { "start": 720, "end": 2160 },
-    "names": [{ "id": "n_0001", "name": "E5" }],
     "zoom": "timeOut",
     "rhythm": {
       "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [0, 240, 480], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },
       "labels": { "right": "right", "left": "left", "aria": "The rhythm of bar 1 in two lines" }
     }
   },
-  "zoomSteps": ["timeIn", "timeOut", "keysIn", "keysOut", "lower", "higher", "place", "opening"],
+  "zoomSteps": ["timeIn", "timeOut", "keysIn", "keysOut", "lower", "higher", "auto"],
   "messages": [
-    { "zoom": { "bars": 2.5, "octaves": 3, "timeIn": true, "timeOut": false, "keysIn": true, "keysOut": true, "lower": true, "higher": false } },
+    { "zoom": { "bars": 2.5, "octaves": 3, "auto": false, "timeIn": true, "timeOut": false, "keysIn": true, "keysOut": true, "lower": true, "higher": false } },
     { "space": true },
     { "seek": { "tick": 1920 } },
     { "blank": true },

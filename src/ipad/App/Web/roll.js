@@ -29,10 +29,10 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-/** Shows a piece: music-core's `roll` answer, the name of the middle C's key as the notes are named now, the appearance. */
-function load({ roll, middleC, dark }) {
+/** Shows a piece: music-core's `roll` answer, its notes' names as they are named now, a C's key's name, the appearance. */
+function load({ roll, names, keyC, dark }) {
     theme(dark);
-    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars }, middleC);
+    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars }, names, keyC);
 }
 
 function theme(dark) {
@@ -56,11 +56,6 @@ function passage(span) {
     view.setPassage(span ? { start: span.start, end: span.end } : null);
 }
 
-/** The reference notes' names (brief 4.5.9), written beside their lanes: [{ id, name }]. */
-function names(anchors) {
-    view.setNames(new Map(anchors.map(({ id, name }) => [id, name])));
-}
-
 /** A step of Swift's scale controls (fall-zoom.ts, `ZoomStep`). */
 function zoom(step) {
     view.step(step);
@@ -75,5 +70,5 @@ function rhythm({ hands, labels }) {
     rhythmView.show(hands ?? null, labels);
 }
 
-window.roll = { load, theme, position, passage, names, zoom, rhythm };
+window.roll = { load, theme, position, passage, zoom, rhythm };
 post("ready");

@@ -5,7 +5,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Roll`: `RollC
 [`../roll.md`](../roll.md); who shows it, `PolkaLanesModel` and `PolkaLanes`, in [`polka-piece.md`](polka-piece.md).
 
 - `RollController.swift`: the web view, the piece's notes loaded into it (`show(_:semitones:dark:)`, typed from
-  `PieceCore.roll`), what it is told and keeps for a load again (`position`, `bind`, `name`, the appearance), the steps
+  `PieceCore.roll`), what it is told and keeps for a load again (`position`, `bind`, the appearance), the steps
   of the scale (`step`) and what comes back (`zoom`, `playheadMoved`, `playheadGestured`, `blankTapped`, `keyPressed`, `spacePressed`).
   A load that failed and showed nothing is `failed`; `retry` asks again (`RollLoadTests`). `notes` are those shown, for
   what sounds at a place (`RollAnswer.sounding(at:)`, `Platform/RollPage.swift`).

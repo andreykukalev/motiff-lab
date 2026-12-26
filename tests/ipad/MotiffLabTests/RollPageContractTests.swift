@@ -59,7 +59,6 @@ final class RollPageContractTests: XCTestCase {
         await page.theme(dark: true)
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
         await page.passage(720..<2160)
-        await page.names([.init(noteId: "n_0001", name: "E5", hand: "right", reasons: [])])
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
             bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
@@ -75,9 +74,9 @@ final class RollPageContractTests: XCTestCase {
         XCTAssertEqual(reported, [])
     }
 
-    /// The contract's two notes, with the names music-core writes of every key (the middle C's is the keyboard's).
+    /// The contract's two notes, with the names music-core writes of every key (a C's without its octave is the keyboard's).
     private static var roll: RollAnswer {
-        let keys = (0..<128).map { $0 == 60 ? "C4" : "" }
+        let keys = (0..<128).map { $0 == 60 ? "C" : "" }
         let names = RollAnswer.Names(notes: ["E5", "D♯5"], keyTicks: [0], rows: [keys], short: ["E", "D♯"], shortRows: [keys], octaves: [], voices: [])
         return RollAnswer(ids: ["n_0001", "n_0002"], notes: [0, 240, 76, 0, 0, 0, 1, 240, 240, 75, 0, 0, 0, 1], bars: [0, 720, 0, 1], end: 720, names: names)
     }
@@ -102,6 +101,7 @@ final class RollPageContractTests: XCTestCase {
         let events = messages.flatMap(RollEvent.events(in:))
         guard case let .zoom(zoom)? = events.first(where: { Self.kind($0) == .zoom }) else { return XCTFail("a scale") }
         XCTAssertEqual(zoom.bars, 2.5)
+        XCTAssertFalse(zoom.auto)
         XCTAssertEqual(RollZoomStep.allCases.filter { !zoom.can($0) }, [.timeOut, .higher])
         guard case let .drag(fields)? = events.first(where: { Self.kind($0) == .drag }) else { return XCTFail("a drag") }
         XCTAssertEqual(PlayheadGesture(message: fields), .move(2400), "the lanes led are Playback's to read")

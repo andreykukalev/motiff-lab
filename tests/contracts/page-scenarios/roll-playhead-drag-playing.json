@@ -15,7 +15,8 @@
       "call": "load",
       "with": {
         "roll": "$fixture.roll",
-        "middleC": "C4",
+        "names": "$fixture.roll.names.short",
+        "keyC": "C",
         "dark": false
       },
       "note": "the lanes open on the piece (RollController.load)"
@@ -27,6 +28,26 @@
         "end": 6480
       },
       "note": "four bars fall round and round"
+    },
+    {
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "six bars in view"
+    },
+    {
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "four"
+    },
+    {
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "three"
+    },
+    {
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "two, as the musician set it"
     },
     {
       "call": "position",

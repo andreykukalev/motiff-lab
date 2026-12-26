@@ -1,11 +1,11 @@
-// How much the falling notes show (brief 4.4.9): the time in the view's height and the keys across it. Both are the
-// musician's: on opening the view takes about two bars and the place's keys, and after that nothing but the musician's own
-// step or pinch changes them, not a turn of the iPad and not another place, which only moves the keys to hold its notes.
-// FallZoom is the one owner of both. Pure, so Node tests it.
+// How much the falling notes show (brief 4.4.9; kit rules, «Падающие ноты», «Масштаб»; canvas IN-05 to IN-08): the time in
+// the view's height and the keys across it. While «Авто» is on, the place fits both by itself: another place, a turn of the
+// iPad and another size of the view fit them anew. The musician's own − or + or pinch switches it off, and from then on
+// nothing but the next one changes them; another place only moves the keys to hold its notes. FallZoom is the one owner of
+// it all. Pure, so Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 import { FEWEST_WHITES, type KeyRange, MOST_WHITES, openingRange, rangeFor, rangeOf, shifted, whitesOf } from "./fall-keys.js";
-import { openingScale } from "./fall-scene.js";
 
 /** The place the view shows: its stretch of time, a bar's length in it and the ends of its notes' pitches. */
 export interface Place {
@@ -15,10 +15,11 @@ export interface Place {
     highest: number;
 }
 
-/** What is in view, for the controls Swift draws: how many bars and octaves, and which steps are left. */
+/** What is in view, for the controls Swift draws: how many bars and octaves, whether «Авто» is on, and which steps are left. */
 export interface ZoomReport {
     bars: number;
     octaves: number;
+    auto: boolean;
     timeIn: boolean;
     timeOut: boolean;
     keysIn: boolean;
@@ -27,10 +28,10 @@ export interface ZoomReport {
     higher: boolean;
 }
 
-/** A step of a control: fewer or more bars, fewer or more octaves, the keys lower or higher, the whole place, the opening's. */
-export type ZoomStep = "timeIn" | "timeOut" | "keysIn" | "keysOut" | "lower" | "higher" | "place" | "opening";
+/** A step of a control: the notes longer or shorter, the keys wider or narrower, the keys lower or higher, «Авто». */
+export type ZoomStep = "timeIn" | "timeOut" | "keysIn" | "keysOut" | "lower" | "higher" | "auto";
 
-/** The bars in view the steps stop at. */
+/** The bars in view the steps stop at; past the last each step doubles them. */
 const BAR_STEPS = [0.5, 1, 2, 3, 4, 6, 8, 12, 16];
 const MOST_BARS = 16;
 /** The largest scale, in pixels a tick: a sixteenth takes two touch targets and more. */
@@ -38,16 +39,24 @@ const LARGEST_SCALE = 1;
 const OCTAVE = 7;
 const TICKS_PER_SIXTEENTH = 120;
 
+/**
+ * The scale «Авто» gives a stretch of time in a view this high: the whole of it, from the line of the sound to the top. A
+ * place so long that its sixteenths would be lower than `sixteenth` pixels opens from its start with as much as goes in at
+ * that, and the rest comes down (the plan of 1.30, our rule until Andrei says otherwise): this function is the whole rule.
+ */
+export function autoScale(height: number, span: Span, sixteenth: number): number {
+    return Math.min(LARGEST_SCALE, Math.max(height / (span.end - span.start), sixteenth / TICKS_PER_SIXTEENTH));
+}
+
 export class FallZoom {
     private place: Place | null = null;
     private height = 0;
     private shownScale = 0;
     private shownRange: KeyRange = openingRange(60, 60);
-    private choseTime = false;
-    private choseKeys = false;
+    private auto = true;
 
-    /** `sixteenth` is the lowest a sixteenth's lane opens at and `gap` the room over it, in pixels. */
-    constructor(private readonly lane: () => { sixteenth: number; gap: number }) {}
+    /** `sixteenth` is the lowest «Авто» lets a sixteenth be, in pixels. */
+    constructor(private readonly sixteenth: () => number) {}
 
     /** Pixels a tick; 0 before there is a place and a height. */
     get scale(): number {
@@ -58,32 +67,22 @@ export class FallZoom {
         return this.shownRange;
     }
 
-    /** Shows a place, or none; the first after none is an opening, which starts anew from what the musician did not choose. */
+    /** Shows a place, or none. */
     show(place: Place | null): void {
-        const opens = this.place === null;
         this.place = place;
-        if (place === null) {
-            return;
+        if (this.auto) {
+            this.fit();
+        } else if (place !== null) {
+            this.shownRange = rangeFor(this.shownRange, place.lowest, place.highest);
         }
-        if (opens && !this.choseTime) {
-            this.shownScale = 0;
-        }
-        this.shownRange = opens && !this.choseKeys
-            ? openingRange(place.lowest, place.highest)
-            : rangeFor(this.shownRange, place.lowest, place.highest, this.choseKeys);
-        this.openTime();
     }
 
-    /**
-     * The lanes' height: the scale stays, and only an opening takes its own from it: one not measured yet, or one still
-     * `opening`, whose view is only now given its size, unless the musician chose the scale.
-     */
-    resize(height: number, opening = false): void {
-        if (opening && !this.choseTime && height !== this.height) {
-            this.shownScale = 0;
-        }
+    /** The lanes' height, from the line of the sound to the view's top. */
+    resize(height: number): void {
         this.height = height;
-        this.openTime();
+        if (this.auto) {
+            this.fit();
+        }
     }
 
     step(step: ZoomStep): void {
@@ -104,34 +103,27 @@ export class FallZoom {
             case "higher":
                 this.shift(step === "higher" ? OCTAVE : -OCTAVE);
                 break;
-            case "place":
-                this.scaleTo(this.height / (place.span.end - place.span.start));
-                this.shownRange = rangeFor(this.shownRange, place.lowest, place.highest, false);
-                break;
-            case "opening":
-                this.choseTime = false;
-                this.choseKeys = false;
-                this.shownScale = 0;
-                this.shownRange = openingRange(place.lowest, place.highest);
-                this.openTime();
+            case "auto":
+                this.auto = true;
+                this.fit();
                 break;
         }
     }
 
     /** The musician's scale, within the most and the least the view shows. */
     scaleTo(scale: number): void {
-        this.choseTime = true;
+        this.auto = false;
         this.shownScale = Math.min(LARGEST_SCALE, Math.max(this.smallestScale(), scale));
     }
 
-    /** The musician's number of white keys, round those in view; the keys' place stays theirs from then on. */
+    /** The musician's number of white keys, round those in view. */
     keysTo(whites: number, from: KeyRange = this.shownRange): void {
-        this.choseKeys = true;
+        this.auto = false;
         this.shownRange = rangeOf(from, whites);
     }
 
     shift(whites: number, from: KeyRange = this.shownRange): void {
-        this.choseKeys = true;
+        this.auto = false;
         this.shownRange = shifted(from, whites);
     }
 
@@ -144,6 +136,7 @@ export class FallZoom {
         return {
             bars: this.bars(),
             octaves: whites / OCTAVE,
+            auto: this.auto,
             timeIn: this.shownScale < LARGEST_SCALE,
             timeOut: this.shownScale > this.smallestScale() * 1.001,
             keysIn: whites > FEWEST_WHITES,
@@ -151,6 +144,17 @@ export class FallZoom {
             lower: !same(shifted(this.shownRange, -1)),
             higher: !same(shifted(this.shownRange, 1)),
         };
+    }
+
+    /** What «Авто» gives the place in the view as it is. */
+    private fit(): void {
+        if (this.place === null) {
+            return;
+        }
+        this.shownRange = openingRange(this.place.lowest, this.place.highest);
+        if (this.height > 0) {
+            this.shownScale = autoScale(this.height, this.place.span, this.sixteenth());
+        }
     }
 
     private bars(): number {
@@ -161,7 +165,7 @@ export class FallZoom {
     private nextBars(more: boolean): number {
         const now = this.bars();
         return more
-            ? BAR_STEPS.find((bars) => bars > now * 1.05) ?? Math.max(MOST_BARS, now)
+            ? BAR_STEPS.find((bars) => bars > now * 1.05) ?? now * 2
             : BAR_STEPS.filter((bars) => bars < now * 0.95).at(-1) ?? BAR_STEPS[0];
     }
 
@@ -169,13 +173,5 @@ export class FallZoom {
     private smallestScale(): number {
         const place = this.place;
         return place === null ? 0 : this.height / Math.max(MOST_BARS * place.barTicks, place.span.end - place.span.start);
-    }
-
-    private openTime(): void {
-        if (this.shownScale > 0 || this.height <= 0 || this.place === null) {
-            return;
-        }
-        const { sixteenth, gap } = this.lane();
-        this.shownScale = openingScale(this.height, this.place.barTicks, sixteenth, gap, TICKS_PER_SIXTEENTH);
     }
 }

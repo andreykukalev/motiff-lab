@@ -52,6 +52,8 @@ export interface FallScene {
 
 /** A lane is never drawn lower than this, in pixels, however short its note. */
 const LOWEST_LANE = 4;
+/** A bar line this near the view's top is not in view yet: a place shown whole ends there, and its start again is above. */
+const EDGE = 1;
 
 export function fallScene(model: RollModel, view: FallView): FallScene {
     const scene: FallScene = { lanes: [], bars: [] };
@@ -91,7 +93,7 @@ function addBars(bars: FallBar[], model: RollModel, view: FallView, lap: number)
     const { span, tick, scale, line } = view;
     const add = (at: number, number: number | null): void => {
         const y = line - (at + lap - tick) * scale;
-        if (y >= 0 && y <= line) {
+        if (y >= EDGE && y <= line) {
             bars.push({ y, number });
         }
     };
@@ -141,11 +143,12 @@ export interface PlacedName {
 }
 
 /**
- * The reference notes' names (brief 4.4.9, 4.5.9: only theirs) beside their lanes' lower ends: on the right, or on the left
- * where another lane or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
+ * The notes' names (kit rules, «Масштаб»; canvas IN-07) beside their lanes' lower ends: on the right, or on the left where
+ * another lane, another name or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
  */
 export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, string>, room: { left: number; right: number; line: number; gap: number; height: number; width: (text: string) => number }): PlacedName[] {
     const placed: PlacedName[] = [];
+    const taken: { left: number; right: number; y: number }[] = [];
     for (const lane of lanes) {
         const text = names.get(lane.note.id);
         const y = Math.min(lane.bottom, room.line);
@@ -154,16 +157,13 @@ export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, st
         }
         const width = room.width(text);
         const free = (x: number): boolean => x >= room.left && x + width <= room.right
-            && !lanes.some((other) => other !== lane && other.left < x + width && other.left + other.width > x && other.top < y && other.bottom > y - room.height);
+            && !lanes.some((other) => other !== lane && other.left < x + width && other.left + other.width > x && other.top < y && other.bottom > y - room.height)
+            && !taken.some((other) => other.left < x + width && other.right > x && Math.abs(other.y - y) < room.height);
         const x = [lane.left + lane.width + room.gap, lane.left - room.gap - width].find(free);
         if (x !== undefined) {
             placed.push({ text, x, y });
+            taken.push({ left: x, right: x + width, y });
         }
     }
     return placed;
-}
-
-/** The scale the lanes open at: about two bars in view, a sixteenth's lane never lower than `sixteenth` pixels. */
-export function openingScale(height: number, barTicks: number, sixteenth: number, gap: number, ticksPerSixteenth: number): number {
-    return Math.max(height / (2 * Math.max(1, barTicks)), (sixteenth + gap) / ticksPerSixteenth);
 }

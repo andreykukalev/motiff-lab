@@ -120,6 +120,7 @@ struct PolkaGalleryShelf: View {
 
 struct PolkaGalleryChoices: View {
     @State private var ramp = true
+    @State private var fits = true
     @State private var phrases = false
     @State private var bars = "dense"
     @State private var turning = "pages"
@@ -127,6 +128,13 @@ struct PolkaGalleryChoices: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
+            PolkaGallerySample(name: "Масштаб с «Авто»") {
+                HStack(spacing: PolkaSpace.sm) {
+                    PolkaZoomSteps(sign: .vert, name: "Время", smaller: PolkaAction(title: "Время: мельче") { fits = false },
+                                   larger: PolkaAction(title: "Время: крупнее") { fits = false }, canGrow: false)
+                    PolkaAutoButton(title: "Авто", hint: "Размер подбирает приложение", isOn: fits) { fits = true }
+                }
+            }
             PolkaGallerySample(name: "Переключатель: вкл, выкл, недоступно") {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                     PolkaToggle(title: "Ускорять по кругу", detail: "Включает повтор места", isOn: $ramp)

@@ -3,7 +3,7 @@
   "protects": [
     "ROLL-01"
   ],
-  "says": "How much the falling notes show is the musician's: another place, playing, leading the lanes and a repeat leave it as it is; only the scale's own controls change it.",
+  "says": "«Авто» shows a place whole, or as much of a long one as goes in, and another place anew; once the musician sets the scale, another place, playing, leading the lanes and a repeat leave it as it is, until «Авто» is touched again.",
   "page": "roll",
   "fixture": "fur-elise-roll.json",
   "viewport": {
@@ -15,7 +15,8 @@
       "call": "load",
       "with": {
         "roll": "$fixture.roll",
-        "middleC": "C4",
+        "names": "$fixture.roll.names.short",
+        "keyC": "C",
         "dark": false
       },
       "note": "the lanes open on the piece (RollController.load)"
@@ -26,7 +27,7 @@
         "start": 720,
         "end": 6480
       },
-      "note": "four bars fall round and round"
+      "note": "eight bars fall round and round"
     },
     {
       "call": "position",
@@ -40,11 +41,31 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 2,
+            "bars": 7.6,
             "octaves": 3.71
           }
         },
-        "note": "the view as it opens: two bars",
+        "note": "under «Авто» a long place opens on as much as goes in with a sixteenth 8 high",
+        "tolerance": 0.02
+      }
+    },
+    {
+      "call": "passage",
+      "with": {
+        "start": 720,
+        "end": 3600
+      },
+      "note": "four bars"
+    },
+    {
+      "expect": {
+        "marks": {
+          "zoom": {
+            "bars": 4,
+            "octaves": 3.71
+          }
+        },
+        "note": "another place under «Авто»: whole",
         "tolerance": 0.02
       }
     },
@@ -52,6 +73,11 @@
       "call": "zoom",
       "with": "timeIn",
       "note": "fewer bars"
+    },
+    {
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "fewer still"
     },
     {
       "call": "zoom",
@@ -69,7 +95,7 @@
         },
         "marks": {
           "zoom": {
-            "bars": 1,
+            "bars": 2,
             "octaves": 4.71
           }
         },
@@ -130,7 +156,7 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 1,
+            "bars": 2,
             "octaves": 4.71
           }
         },
@@ -140,18 +166,18 @@
     },
     {
       "call": "zoom",
-      "with": "opening",
-      "note": "the button that brings back the opening's"
+      "with": "auto",
+      "note": "«Авто» touched"
     },
     {
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 2,
+            "bars": 4,
             "octaves": 3.71
           }
         },
-        "note": "the opening's again",
+        "note": "the place whole again",
         "tolerance": 0.02
       }
     }

@@ -245,8 +245,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   thread; `PolkaLargeWords` is the card's words),
   `PolkaLanesModel.swift` (brief 4.4.9: the owner of the falling notes' page, `RollController` ([roll](roll.md)), made
   with the session and loaded by `prepare()` once the piece is open, so «Полосы» never waits for a web view: it tells
-  the page the stretch that sounds, the player's position with its time, the reference notes' names
-  (`PieceCore.anchors`) and the key shown, and gives the player what is led, tapped (`seekInLoop`) and pressed;
+  the page the stretch that sounds, the player's position with its time
+  and the key shown, and gives the player what is led, tapped (`seekInLoop`) and pressed;
   `sounding`, VoiceOver's words of the sound's position),
   `PolkaRhythmFindings.swift` (brief 4.6.9, B-45: the one owner of how the place's rhythm is made,
   `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;
@@ -281,8 +281,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesUnder`, the place's notes in the
   upper third with the lanes under them; the notes stay the same view),
   `PolkaLanes.swift` (B-08, B-42: `PolkaLanes`, the row with the hands' colours in words, «Что показывают полосы» and
-  «Масштаб», both away with the panels, whose popover has a button for every gesture on the lanes, over the falling notes or the hands' strip;
-  a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element),
+  the scale, both away with the panels: `PolkaLanesZoom`, «− ↕ +», «− ↔ +» and «Авто» (`PolkaZoom.swift`), over the falling notes or the hands' strip;
+  a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element, the keyboard as one that moves the keys an octave, E-fall-9),
   `PolkaRhythmPanel.swift` (B-41, B-43: «Ритм» under «Услышать», «Увидеть», «Считать», «Разобрать»; the last only
   where `rhythm.place` has a finding; its headings are `PolkaPanelHeading`, [polka-shared](polka-shared.md)), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that
   shows it in the notes and a round Play that sounds its bars as their rhythm alone; nothing where there is nothing
