@@ -29,8 +29,8 @@ enum PolkaStylusMeasure {
     static let eraserBorder: CGFloat = 2
     /// tokens.json, color.fill.yellow: маркер на странице прозрачен, как жёлтая закраска, одним слоем (#479, п. 9)
     static let markerLayer: CGFloat = 0.42
-    /// canvas ST-16: кружок под кончиком ластика 22, рамка 1.5 control-border
-    static let eraserRing: CGFloat = 22
+    /// canvas ST-16, B-73: кружок ластика залит белым на 0,75, рамка 1.5 control-border; размер в tokens.json, behavior.eraser-size
+    static let eraserFill: CGFloat = 0.75
     /// behavior.md, 4.11.9: если отменяемого не видно, лист сначала переходит туда; 0,3 с, чтобы увидеть, что уйдёт (без Андрея, 24.12)
     static let backGoes: TimeInterval = 0.3
 }

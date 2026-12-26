@@ -14,11 +14,16 @@ final class ScoreStylusTests: XCTestCase {
         /// No bar is found for a stroke.
         var noBars = false
         private(set) var commands: [PageCommand] = []
+        /// How far round the eraser's points its press reaches, in the page's pixels.
+        private(set) var reach: CGFloat?
 
         func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
             commands.append(command)
             switch command {
             case .pressSign: return signs
+            case .rub:
+                reach = (argument as? [String: Any])?["reach"] as? CGFloat
+                return nil
             case .anchor where noBars: return [String: Any]()
             case .anchor: return ["id": "s\(commands.count)", "tool": "pen", "colour": "graphite", "size": 0.16, "bar": 0, "u": 0.1, "v": 1.0,
                                   "points": [2.0, 0.0, 0.5], "pressure": 0.5]
@@ -135,6 +140,7 @@ final class ScoreStylusTests: XCTestCase {
         score.stylus.rubbed([CGPoint(x: 60, y: 10)], lifted: true)
         await comes { self.page.commands.contains(.rubEnd) }
         XCTAssertEqual(page.commands.filter { $0 == .rubEnd }.count, 1, "the press after it rubs")
+        XCTAssertEqual(try XCTUnwrap(page.reach), PolkaBehavior.eraserSize / 2, accuracy: 0.01, "as much as its ring shows (ST-16)")
     }
 
     func testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays() async throws {

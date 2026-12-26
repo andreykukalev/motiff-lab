@@ -211,7 +211,7 @@ final class ScoreStylus: StepsKeeper {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows else { return }
-        score?.penModel.rub(points.map(pagePoint), reach: PolkaStylusMeasure.eraserRing / 2 / pageZoom, lifted: lifted, in: score?.piece?.id)
+        score?.penModel.rub(points.map(pagePoint), reach: PolkaBehavior.eraserSize / 2 / pageZoom, lifted: lifted, in: score?.piece?.id)
     }
 
     /// A point of the web view in the page's pixels, as the page measures its bars and marks.

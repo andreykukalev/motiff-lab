@@ -4303,9 +4303,9 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   window among them (#1350) · ST-03 ·
   `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
 - `E-stylus-16` · The eraser over a mark · what is under its ring goes as it moves, and the rest of the line stays as it was, in
-  pieces; as much as the ring shows, zoomed in or not, and a quick pass leaves no gap. Across a marker's band the whole width
+  pieces; as much as the ring shows (`behavior.eraser-size`, 12 pt on the screen, so finer on a sheet zoomed in), and a quick pass leaves no gap. Across a marker's band the whole width
   goes where the ring meets it. A crumb shorter than half its thickness goes too, and held still it takes nothing more. A phrase, a digit, a note, a bookmark and the
-  bars' colour stay · Andrei, 2026-12-26 (#1398), in place of ST-16's whole stroke that pales first; the ring before the touch
+  bars' colour stay · Andrei, 2026-12-26 (#1398), ST-16, B-73 and 4.11.9 of the same day; the ring before the touch
   comes with the hover (#1303) · `pencil-marks.test.mjs`, `page-ink.test.mjs`, `EraserTests.swift`
 - `E-stylus-17` · The eraser with the drawings hidden in the notes · the first press shows them and rubs nothing, so nothing unseen
   goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
