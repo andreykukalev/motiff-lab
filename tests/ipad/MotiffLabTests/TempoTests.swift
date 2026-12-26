@@ -110,12 +110,14 @@ final class TempoTests: XCTestCase {
     /// The piece's tempo in the speed's popover (B-65; Andrei, 18.12, answer 2): the beat the meter counts and its number,
     /// then the notes' own mark in 3/8, else where the tempo comes from.
     func testThePiecesTempoIsOneLineInTheNoteTheMeterCounts() throws {
-        func line(_ reading: TempoReading, _ language: String = "ru") -> String {
-            let line = PolkaPieceSpeed.pieceLine(reading, text: UIText(language: language))
+        func line(_ reading: TempoReading, _ language: String = "ru", isPdf: Bool = false) -> String {
+            let line = PolkaPieceSpeed.pieceLine(reading, isPdf: isPdf, text: UIText(language: language))
             return line.tempo + " · " + line.from
         }
         XCTAssertEqual(line(try tempo(countTicks: 240)), "Темп пьесы: ♪ = 144 · в нотах ♩ = 72")
         XCTAssertEqual(line(try tempo()), "Темп пьесы: ♩ = 72 · из нот")
+        XCTAssertEqual(line(try tempo(), isPdf: true), "Темп пьесы: ♩ = 72 · из PDF")
+        XCTAssertEqual(line(try tempo("default", perMinute: 80), isPdf: true), "Темп пьесы: ♩ = 80 · в нотах не указан")
         XCTAssertEqual(line(try tempo(perMinute: 90, countTicks: 720)), "Темп пьесы: ♩. = 60 · из нот")
         XCTAssertEqual(line(try tempo(perMinute: 144, countTicks: 960)), "Темп пьесы: 𝅗𝅥 = 72 · из нот")
         XCTAssertEqual(line(try tempo("player", countTicks: 240, player: "72")), "Темп пьесы: ♪ = 144 · ваш")

@@ -1,4 +1,5 @@
 using MotiffLab.MusicCore.Events;
+using MotiffLab.MusicCore.Pieces;
 
 namespace MotiffLab.MusicCore.Notation;
 
@@ -20,6 +21,12 @@ internal sealed record StaffPlan(int Number, int Track, Clef Clef, Hand? Hand, b
 
     /// <summary>The bars written as the score prints them («Как напечатано», <see cref="PrintedBars"/>), by bar index.</summary>
     public Dictionary<int, PrintedCell> Printed { get; set; } = [];
+
+    /// <summary>The clef the score prints in force where the bars written begin; null where it prints none, and the staff takes <see cref="Clef"/>.</summary>
+    public MusicXmlClef? PrintedClef { get; init; }
+
+    /// <summary>The clefs the score prints further on in the bars written, in order.</summary>
+    public MusicXmlClef[] ClefChanges { get; init; } = [];
 
     /// <summary>For a tablature staff, the strings and frets its notes are played at; null for a staff of notes.</summary>
     public FrettedNotation? Tab { get; init; }

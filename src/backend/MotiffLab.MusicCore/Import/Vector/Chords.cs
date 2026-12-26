@@ -41,7 +41,6 @@ internal sealed class Chords(VectorPage page, VectorStaff staff, int index, IRea
                 Glyph = rest.Glyph,
                 Right = rest.Right,
                 RestY = rest.Y,
-                WholeBar = rest.Glyph == MusicGlyph.RestWhole,
             });
         }
 

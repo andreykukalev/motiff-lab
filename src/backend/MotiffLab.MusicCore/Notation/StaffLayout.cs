@@ -20,7 +20,7 @@ internal static class StaffLayout
             ? PrintedLayout.Layers(staff, cell, bar, grid, beamGroup)
             : Generated(staff, bar, grid, beamGroup);
         BarAccidentals.Write(layers, fifths, spelling);
-        return new StaffMeasure(layers) { Tab = staff.Tab, Hand = staff.Hand };
+        return new StaffMeasure(layers) { Tab = staff.Tab, Hand = staff.Hand, Clefs = [.. staff.ClefChanges.Where(clef => clef.At > bar.Span.Onset && clef.At <= bar.Span.End)] };
     }
 
     /// <summary>The staff's voices in the bar as the generator writes them.</summary>

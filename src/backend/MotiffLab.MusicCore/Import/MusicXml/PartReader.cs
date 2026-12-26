@@ -52,6 +52,8 @@ internal sealed partial class PartReader(int index, string id, string? name, str
 
     public PartBarlines Barlines { get; } = new(index, issues);
 
+    public PartClefs Clefs { get; } = new();
+
     public List<PartText> Texts { get; } = [];
 
     public List<Timed<decimal>> Tempos { get; } = [];

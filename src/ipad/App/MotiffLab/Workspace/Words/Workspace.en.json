@@ -340,6 +340,7 @@
   "polkaPiece.speed.change": "Change",
   "polkaPiece.speed.byDefault": "not given in the notes",
   "polkaPiece.speed.fromNotes": "from the notes",
+  "polkaPiece.speed.fromPdf": "from the PDF",
   "polkaPiece.speed.fromPlayer": "yours",
   "polkaPiece.speed.inferred": "from the recording",
   "polkaPiece.speed.own": "Enter your own",

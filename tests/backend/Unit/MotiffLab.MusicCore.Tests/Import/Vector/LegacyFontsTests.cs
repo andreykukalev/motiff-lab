@@ -54,6 +54,22 @@ public class LegacyFontsTests
     }
 
     [Fact]
+    public void Fermatas_are_told_in_every_layout()
+    {
+        Assert.Equal((MusicGlyph.FermataAbove, MusicGlyph.FermataBelow), (MusicFonts.ByCodePoint(MusicFonts.Family.Smufl, 0xE4C0), MusicFonts.ByCodePoint(MusicFonts.Family.Smufl, 0xE4C1)));
+        Assert.Equal((MusicGlyph.FermataAbove, MusicGlyph.FermataBelow), (MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 'U'), MusicFonts.ByCodePoint(MusicFonts.Family.Legacy, 0xF075)));
+    }
+
+    [Fact]
+    public void A_metronome_marks_note_is_a_letter_of_a_music_font_and_no_letter_of_words()
+    {
+        Assert.Equal('\uECA5', MetronomeNotes.Of("Opus", MusicFonts.Family.Legacy, 'q'));
+        Assert.Equal('\uECA3', MetronomeNotes.Of("ABCDEF+OpusText", MusicFonts.Family.None, 0xF068));
+        Assert.Null(MetronomeNotes.Of("Times", MusicFonts.Family.None, 'q'));
+        Assert.Null(MetronomeNotes.Of("Opus", MusicFonts.Family.Legacy, 'x'));
+    }
+
+    [Fact]
     public void An_octave_sign_drawn_as_a_glyph_is_read_as_what_it_shows()
     {
         Assert.Equal("8", OctaveSigns.Of(MusicFonts.Family.LegacySpecial, 0xF0D2, macRoman: false));

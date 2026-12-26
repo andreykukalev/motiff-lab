@@ -31,5 +31,5 @@ internal sealed record PlacedNumber(int Value, double X, double Right, double Y,
     }
 }
 
-/// <summary>A letter or sign, no digit, printed in a text font: its left edge and baseline.</summary>
-internal readonly record struct PlacedLetter(char Value, double X, double Y);
+/// <summary>A letter or sign, no digit, printed in a text font: its left edge, baseline and size; or a metronome mark's note (<see cref="MetronomeNotes"/>).</summary>
+internal readonly record struct PlacedLetter(char Value, double X, double Y, double Size = 0);
