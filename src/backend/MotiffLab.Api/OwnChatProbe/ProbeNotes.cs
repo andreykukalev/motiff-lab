@@ -7,7 +7,7 @@ internal sealed record ProbeNote(string Code, string Place, string Text, string 
 
 /// <summary>
 /// The notes the chat suggested, in memory. The chat only suggests; a note is saved by its one-time code, which goes to the
-/// card alone (kit, «Кто сохраняет»): one code saves one note, a repeat changes nothing, and a note suggested anew replaces
+/// card alone (Andrei's assignment of 2026-12-26, second edition, section 3): one code saves one note, a repeat changes nothing, and a note suggested anew replaces
 /// the one that waits, whose code then saves nothing.
 /// </summary>
 internal sealed class ProbeNotes

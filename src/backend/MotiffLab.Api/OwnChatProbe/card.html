@@ -33,7 +33,7 @@
   // The chat's side is reached by JSON-RPC over postMessage (MCP Apps 2026-01-26, "Communication Protocol").
   const el = id => document.getElementById(id);
   const waiting = new Map();
-  let last = 0, code = null, host = {}, context = {}, shown = false;
+  let last = 0, code = null, host = {}, context = {}, shown = false, answered = false;
 
   const post = message => window.parent.postMessage({ jsonrpc: "2.0", ...message }, "*");
   const ask = (method, params) => new Promise((resolve, reject) => {
@@ -73,17 +73,20 @@
     el("place").textContent = note.place;
     el("text").textContent = note.text;
     for (const id of ["title", "place", "text"]) el(id).hidden = false;
-    if (code === null) el("line").textContent = "Проба: код до карточки не дошёл, сохранить отсюда нельзя.";
+    // The buttons do not wait for the server: whether they are seen is the probe's first question.
+    if (code === null) el("line").textContent = "Проба: код до карточки не дошёл, сохранить отсюда нельзя."; else stand("waiting");
     try {
-      const answer = await call("card_shown", { code: code ?? "", host: host.name ?? "", platform: context.platform ?? "" });
-      if (code !== null) stand(answer.structuredContent?.state);
+      const answer = await call("card_shown", { code: code ?? "", host: host.name ?? "", platform: `${context.platform ?? ""} ${navigator.userAgent}` });
+      // An answer to a button pressed meanwhile stands.
+      if (code !== null && !answered) stand(answer.structuredContent?.state);
     } catch {
-      el("line").textContent = "Проба: карточка не смогла связаться с сервером.";
+      if (!answered) el("line").textContent = "Проба: карточка не смогла связаться с сервером.";
     }
   }
 
   for (const [id, tool] of [["save", "save_note"], ["dismiss", "dismiss_note"]]) {
     el(id).addEventListener("click", async () => {
+      answered = true;
       for (const one of ["save", "dismiss"]) el(one).disabled = true;
       try {
         stand((await call(tool, { code })).structuredContent?.state);

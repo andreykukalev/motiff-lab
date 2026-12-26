@@ -1,6 +1,10 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text.Json;
+
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace MotiffLab.Api.Tests;
 
@@ -9,18 +13,37 @@ public sealed class OwnChatProbeTests : IDisposable
 {
     private const string Card = "ui://motiff-lab/note-card.html";
 
-    // Its notes are the server's, so each test has a server of its own.
-    private readonly TestResetTests.DevelopApi _develop = new();
+    private const string Probe = "/own-chat-probe/the-word";
 
-    public void Dispose() => _develop.Dispose();
+    // Its notes are the server's, so each test has a server of its own.
+    private readonly TestResetTests.DevelopApi _server = new();
+    private readonly WebApplicationFactory<Program> _develop;
+
+    public OwnChatProbeTests() => _develop = WithWord(_server);
+
+    public void Dispose()
+    {
+        _develop.Dispose();
+        _server.Dispose();
+    }
 
     [Fact]
     public async Task On_the_players_api_there_is_no_probe()
     {
         using var main = new TestResetTests.MainApi();
-        HttpClient client = main.CreateClient();
-        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync("/own-chat-probe", new { })).StatusCode);
-        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync("/own-chat-probe/log")).StatusCode);
+        using WebApplicationFactory<Program> worded = WithWord(main);
+        HttpClient client = worded.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync(Probe, new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"{Probe}/log")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Without_its_word_the_probe_is_not_found()
+    {
+        const string path = "/own-chat-probe/another-word";
+        HttpClient client = _develop.CreateClient();
+        Assert.Equal(HttpStatusCode.NotFound, (await client.PostAsJsonAsync(path, new { })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await client.GetAsync($"{path}/log")).StatusCode);
     }
 
     [Fact]
@@ -71,11 +94,14 @@ public sealed class OwnChatProbeTests : IDisposable
         await Call("suggest_note", new { text = $"Код {code}" });
         Assert.True((await Call("suggest_note", new { text = "Нет такой фразы", phrase = 9 })).GetProperty("isError").GetBoolean());
 
-        string log = await _develop.CreateClient().GetStringAsync("/own-chat-probe/log");
+        string log = await _develop.CreateClient().GetStringAsync($"{Probe}/log");
         Assert.DoesNotContain("Тайные", JsonDocument.Parse(log).RootElement.ToString(), StringComparison.Ordinal);
         Assert.DoesNotContain(code, log, StringComparison.Ordinal);
         Assert.Equal([false, true, false], JsonDocument.Parse(log).RootElement.EnumerateArray().Select(static call => call.GetProperty("codeLeaked").GetBoolean()));
     }
+
+    private static WebApplicationFactory<Program> WithWord(WebApplicationFactory<Program> server) =>
+        server.WithWebHostBuilder(static web => web.UseSetting("OwnChatProbe:WordHash", Convert.ToHexString(SHA256.HashData("the-word"u8))));
 
     private static string Code(JsonElement suggested) => suggested.GetProperty("_meta").GetProperty("code").GetString()!;
 
@@ -87,7 +113,7 @@ public sealed class OwnChatProbeTests : IDisposable
 
     private async Task<JsonElement> Ask(string method, object parameters)
     {
-        using var request = new HttpRequestMessage(HttpMethod.Post, "/own-chat-probe")
+        using var request = new HttpRequestMessage(HttpMethod.Post, Probe)
         {
             Content = JsonContent.Create(new { jsonrpc = "2.0", id = 1, method, @params = parameters }),
         };
