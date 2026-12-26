@@ -1646,7 +1646,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   of one that came at once, its point and, broken off, why. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`,
   `PolkaAssistantTests`).
 - **E-assistant-15** · The assistant's panel closed while an answer is on its way · the answer is written to its end, as with
-  the panels hidden, and what it asks the app to do is done; the panel opened again shows it as far as it has come. Only the
+  the panels hidden, and what it asks the app to do is done, but the notes are not
+  played over a take being recorded; the panel opened again shows it as far as it has come. Only the
   piece's closing stops it (E-assistant-13). v2.0 1.30 (`PolkaAssistantUITests`).
 - **E-assistant-16** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
   nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and

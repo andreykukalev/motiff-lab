@@ -11,6 +11,8 @@ struct PolkaPlayAct: PolkaAct {
         // The musician is in another app by now: nothing starts to sound there.
         guard UIApplication.shared.applicationState != .background else { return .couldNot(.away) }
         let tools = piece.session.tools
+        // An answer goes on with its panel closed: the musician may be recording by the time it comes.
+        guard tools.takes.run.stage == .none else { return .couldNot(.notPlayed) }
         if piece.player.hearingAlone {
             piece.session.stopSound()
             _ = await settled { !piece.player.hearingAlone && tools.answersSound.sounding == nil && tools.findings.alone.sounding == nil }
