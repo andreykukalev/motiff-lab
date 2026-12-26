@@ -55,6 +55,7 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
     /// SwiftUI lets it go also when the touch is taken away, and then nothing is done.
     @GestureState private var held = false
     @Environment(\.isEnabled) private var enabled
+    @Environment(\.polkaWindowPull) private var window
 
     var body: some View {
         Button(configuration)
@@ -69,10 +70,14 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
 
     private func press(_ face: CGRect) -> some Gesture {
         DragGesture(minimumDistance: 0)
-            .updating($held) { touch, held, _ in held = PolkaCatchField.holds(touch.location, face) }
+            .updating($held) { touch, held, _ in held = holds(touch.location, face) }
             .onEnded { touch in
-                if PolkaCatchField.holds(touch.location, face) { configuration.trigger() }
+                if holds(touch.location, face) { configuration.trigger() }
             }
+    }
+
+    private func holds(_ place: CGPoint, _ face: CGRect) -> Bool {
+        window?.carries != true && PolkaCatchField.holds(place, face)
     }
 }
 
