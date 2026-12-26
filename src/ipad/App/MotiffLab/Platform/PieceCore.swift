@@ -98,9 +98,9 @@ struct PieceCore: Sendable {
         await typed("rhythm.count", nil)
     }
 
-    /// `rhythm.hands`: the chosen place's rhythm hand by hand («Ритм двух рук одной полосой»).
-    func rhythmHands(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmHandsAnswer> {
-        await typed("rhythm.hands", nil)
+    /// `rhythm.hands`: a stretch's rhythm hand by hand («Ритм двух рук»), the chosen place's where none is given.
+    func rhythmHands(of stretch: Range<Double>? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmHandsAnswer> {
+        await typed("rhythm.hands", stretch.map { facadeRequest(["span": ["onset": Int($0.lowerBound), "end": Int($0.upperBound)]]) })
     }
 
     /// `rhythm.place`: how the chosen place's rhythm is made («Как устроен ритм этого места»).
