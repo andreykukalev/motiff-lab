@@ -72,7 +72,8 @@ struct PolkaActState {
     // MARK: - Putting back
 
     /// Each part back as it stood (`before`), the marks first, as music-core may refuse them; false when one could not be.
-    /// A sound the actions started stops before the rest and one they stopped goes on after it, from `cursor`'s place.
+    /// A sound the actions started stops before the rest and one they stopped goes on after it, from `cursor`'s place,
+    /// in the notes: the piece's PDF is never played.
     func putBack(_ before: [PolkaActPart: PolkaActValue], cursor: Double) async -> Bool {
         if case .place(let span)? = before[.place], !canBringPlace(to: span) { return false }
         if case .sound(false)? = before[.sound] { session.stopSound() }
@@ -90,7 +91,10 @@ struct PolkaActState {
             // A sound that goes on after it starts from there, not from where the engine still is.
             _ = await settled { sounds || !player.ready || abs(player.tick - at) < 1 }
         }
-        if case .sound(true)? = before[.sound], !sounds { session.play() }
+        if case .sound(true)? = before[.sound], !sounds {
+            session.tools.acts.toNotes()
+            session.play()
+        }
         return true
     }
 

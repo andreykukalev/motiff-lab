@@ -128,6 +128,8 @@ final class PolkaPieceTools: PolkaOwnRepeat {
     /// and the trace's showing.
     func endForCover() {
         hiding.end()
+        answersSound.forget()
+        findings.alone.forget()
         takes.leave()
         trace.show(false)
         panels.bringBack()

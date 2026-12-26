@@ -39,12 +39,10 @@ struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
     @ObservedObject private var contents: PolkaPdfContents
-    private let hasLongName: Bool
-    @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
-    @ScaledMetric(relativeTo: .body) private var longRoom = PolkaSize.shelfPlaceLong - PolkaPlaceBlock.sides
-    @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
+    /// Whether the piece has a long name, over its notes; nil for a piece that is only a PDF.
+    private let hasLongName: Bool?
 
-    init(session: PolkaPdfSession, pdf: PdfController, hasLongName: Bool = false) {
+    init(session: PolkaPdfSession, pdf: PdfController, hasLongName: Bool? = nil) {
         self.session = session
         self.pdf = pdf
         self.hasLongName = hasLongName
@@ -54,7 +52,7 @@ struct PolkaPdfShelfMiddle: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfMiddle(hasLongName: hasLongName) {
+        PolkaShelfMiddle(hasLongName: hasLongName == true) {
             arrow(.back, text["polkaPdf.back"])
         } place: {
             pages
@@ -88,8 +86,7 @@ struct PolkaPdfShelfMiddle: View {
     }
 
     private var numbers: some View {
-        let width = (hasLongName ? longRoom : room) + PolkaPlaceBlock.sides
-        return VStack(spacing: PolkaSpace.xs) {
+        VStack(spacing: PolkaSpace.xs) {
             if pdf.page > 0 {
                 Text(PolkaPdfSession.numbers(first: pdf.page, last: pdf.lastPage)).polkaText(PolkaType.speedValue).monospacedDigit()
                     .foregroundStyle(PolkaColor.ink)
@@ -98,8 +95,26 @@ struct PolkaPdfShelfMiddle: View {
             }
         }
         .lineLimit(1)
-        .frame(minWidth: narrow, idealWidth: width, maxWidth: width)
-        .frame(minHeight: PolkaSize.reach)
+        .modifier(PolkaPdfPagesRoom(hasLongName: hasLongName))
+    }
+}
+
+/// The room of the pages in view. Over the notes it is their place's in every width and at every size of text
+/// (`PolkaPlaceBlock`), its numbers no larger than leaves it as high; of a PDF alone it narrows to `shelf-pages-narrow` (PD-09).
+/// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
+private struct PolkaPdfPagesRoom: ViewModifier {
+    let hasLongName: Bool?
+    @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
+    @ScaledMetric(relativeTo: .body) private var longRoom = PolkaSize.shelfPlaceLong - PolkaPlaceBlock.sides
+    @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
+
+    func body(content: Content) -> some View {
+        let overNotes = hasLongName != nil
+        let width = (hasLongName == true ? longRoom : room) + PolkaPlaceBlock.sides
+        return content
+            .dynamicTypeSize(...(overNotes ? DynamicTypeSize.xxLarge : .accessibility1))
+            .frame(minWidth: overNotes ? PolkaPlaceBlock.leastWidth : narrow, idealWidth: width, maxWidth: width)
+            .frame(minHeight: PolkaSize.reach)
     }
 }
 

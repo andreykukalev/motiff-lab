@@ -326,6 +326,10 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertTrue(PolkaPlayAct().seenInNotes, "a PDF is never played")
         PolkaPieceAssistant(session).hear("a", AssistantAnswer.Place(from: 1, to: 2), against: nil)
         XCTAssertEqual(back, 5, "nor are the bars of an answer heard over it")
+        let acts = PolkaActState(session: session, beside: nil)
+        let sounds = await acts.putBack([.sound: .sound(true)], cursor: 0)
+        XCTAssertTrue(sounds)
+        XCTAssertEqual(back, 6, "nor does a sound put back go on over it")
     }
 
     /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.

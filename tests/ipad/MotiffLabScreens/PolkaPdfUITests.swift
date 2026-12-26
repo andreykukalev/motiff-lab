@@ -222,9 +222,12 @@ final class PolkaPdfUITests: XCTestCase {
             let pdf = walk.element(id: "ml-source-pdf"), notes = walk.element(id: "ml-source-notes")
             let still = [walk.app.staticTexts["Пьеса с PDF"].firstMatch, pdf, notes]
                 + ["ml-metronome", "ml-tools", "ml-ask"].map { walk.element(id: $0) }
+            // Where Play stands on the notes the PDF has an empty place, and a touch of it plays nothing.
+            var play = CGRect.zero
             for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
                 XCUIDevice.shared.orientation = orientation
                 try walk.settled(pdf, "«PDF | Ноты»")
+                play = walk.button("Слушать пьесу").frame
                 let stood = still.map(\.frame)
                 try walk.press(pdf, "«PDF»")
                 try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
@@ -235,9 +238,7 @@ final class PolkaPdfUITests: XCTestCase {
                 }
             }
             try pages(walk, "1-2", "«PDF»")
-            for played in ["Слушать пьесу", "Повтор места. Место не выбрано", "Правая рука"] {
-                XCTAssertFalse(walk.button(played).exists, "\(played) on a PDF")
-            }
+            walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: play.midX, dy: play.midY)).tap()
             // The one word printed on the first page is its number, at its foot (PdfSeed).
             let sheet = walk.element(id: "ml-pdf").frame, number = CGVector(dx: sheet.midX - sheet.height * 595 / 842 / 2, dy: sheet.minY + sheet.height * 816 / 842)
             walk.app.coordinate(withNormalizedOffset: .zero).withOffset(number).press(forDuration: 2)
@@ -264,7 +265,7 @@ final class PolkaPdfUITests: XCTestCase {
             try pages(walk, "4-5", "both pages back")
 
             try walk.press(notes, "«Ноты»")
-            try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
+            try walk.until("the notes back, silent", timeout: 10) { $0.screen == "score" && $0.ready && !$0.on("playing") }
             let from = try WorkedPiece.spot(of: 64, at: 0.12, walk), to = try WorkedPiece.spot(of: 65, at: 0.9, walk)
             from.press(forDuration: 1, thenDragTo: to)
             let place = try walk.until("bars 64–65 the place") { $0.span("sel")?.count == 1440 }.span("sel")
