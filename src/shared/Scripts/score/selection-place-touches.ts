@@ -1,6 +1,7 @@
 // The touches the place rule's layer (selection-place-layer.ts) keeps from WebKit's own scrolling, zoom and click, while
 // the rule is on: the stylus' (v0.6.3, #608: it selects and never moves the page), on what is pressed for its own sake
-// too (a label's sign, a bookmark; #1330); and a finger's on an edge of the place under the kit's `touch` rule,
+// too (a label's sign, a bookmark; #1330), but never where it writes: WebKit lets no gesture over the web view take a touch
+// the page kept from its start, the pen's own (InkInput) among them (#1381); and a finger's on an edge of the place under the kit's `touch` rule,
 // which moves at once, so WebKit must not start to scroll the page from it (its first move would cancel the pointer before
 // the edge is taken). A finger's other touches stay the page's. A touch kept from its start brings no click, so the layer
 // asks as the pointer lifts (`liftedClickless`) and hands a tap to the page itself (E-pagecursor-7); the stylus' tap on what
@@ -13,6 +14,8 @@ import { tapSlop } from "./short-press.js";
 export interface TouchHost {
     /** Whether the rule takes the presses now. */
     on(): boolean;
+    /** Whether the rule takes the stylus' presses now: not where the stylus writes. */
+    takesStylus(): boolean;
     /** Whether what is touched is pressed for its own sake. */
     own(target: EventTarget | null): boolean;
     /** Whether a finger at this point of the window lands on an edge that it moves at once. */
@@ -59,7 +62,8 @@ export class PlaceTouches {
 
     private readonly onStart = (event: TouchEvent): void => {
         const stylus = stylusTouch(event);
-        const kept = event.cancelable && this.host.on() && (stylus !== undefined || (this.edgeTouch(event) && !this.host.own(event.target)));
+        const taken = stylus !== undefined ? this.host.takesStylus() : this.host.on() && this.edgeTouch(event) && !this.host.own(event.target);
+        const kept = event.cancelable && taken;
         if (kept) {
             event.preventDefault();
         }
@@ -90,7 +94,7 @@ export class PlaceTouches {
     }
 
     private readonly onMove = (event: TouchEvent): void => {
-        if (event.cancelable && (this.host.fingerHolds() || (this.host.on() && stylusTouch(event) !== undefined))) {
+        if (event.cancelable && (this.host.fingerHolds() || (this.host.takesStylus() && stylusTouch(event) !== undefined))) {
             event.preventDefault();
         }
     };

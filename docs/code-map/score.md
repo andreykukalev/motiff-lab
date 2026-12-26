@@ -66,7 +66,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
   `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
-  WebKit the stylus' touches while on (on a sign too, `OWN_TARGETS`, whose click is then the layer's) and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
+  WebKit the stylus' touches while on, never where it writes (`takesStylus`: a touch kept from its start reaches no gesture over the
+  web view, the pen's `InkGesture` neither, #1381) (on a sign too, `OWN_TARGETS`, whose click is then the layer's) and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
   click, to the page (`PlaceHost.tapped`: a click at its point); where a press landed is `selection-place-press.ts`
   (`pressedPlace`, `ringAt`, their `PressHost`; by the kit's gestures, `onNotes`, a tap off the notes is the page's by any pointer, and
   never takes the place away); `handleAt` (only an edge's
