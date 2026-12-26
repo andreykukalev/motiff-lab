@@ -4,7 +4,7 @@ import XCTest
 /// «Ассистент» over «К Элизе» worked at (WorkedPiece), answered by a pretended API (PretendedServer): a first question with
 /// its consent, an answer as it is written, stopped and asked again, whole with what it stands on, what the assistant cannot
 /// say, no network (canvas B-24, B-24c, B-24d, B-24i, B-15); what the app does by words with the way back, and an
-/// observation kept (B-24e, B-24h, B-155); it waits under the PDF; and with nobody signed in, the way to sign in (B-24k, AC-04, AC-05).
+/// observation kept (B-24e, B-24h, B-155); its bars over a PDF; and with nobody signed in, the way to sign in (B-24k, AC-04, AC-05).
 @MainActor
 final class PolkaAssistantUITests: XCTestCase {
     func testAQuestionAndItsAnswer() throws { try answered(.light) }
@@ -16,26 +16,27 @@ final class PolkaAssistantUITests: XCTestCase {
     func testAQuestionWithNobodySignedIn() throws { try signedOut(.light) }
     func testAQuestionWithNobodySignedInDark() throws { try signedOut(.dark) }
 
-    /// The answer is of the notes (E-pdf-20): the piece's PDF shows without it, and it is there again with the notes, whose
-    /// bars touched in it show ringed; the panel closed, the ring goes.
-    func testAnAnswerWaitsUnderThePdfAndRingsItsBarsInTheNotes() throws {
+    /// Over the piece's PDF (PS-12, E-pdf-20): bars touched in an answer show ringed in the notes, which come back with the
+    /// panel as it was; the panel closed, the ring goes.
+    func testBarsOfAnAnswerOverThePdfShowInTheNotes() throws {
         var server = try PretendedServer()
         try server.answers("whatIsThis")
         try WorkedPiece.launched("assistant-pdf", .light, of: self, ["-ml-screens-pdf-notes", "5"] + server.arguments()) { walk in
             let piece = WorkedPiece(walk: walk, look: .light)
             try walk.openNotes("Пьеса с PDF")
             let start = try walk.until("the notes at their start") { $0.int("scroll") != nil }
+            try walk.press(walk.element(id: "ml-source-pdf"), "«PDF»")
+            try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
+            // Turned to the last pages: the notes come back at the bars all the same, not at the page's.
+            for page in ["2-3", "3-4", "4-5"] {
+                try walk.press(walk.button("Вперёд"), "the arrow forward")
+                try walk.until("pages \(page)") { $0["page"] == page }
+            }
             try open(piece)
             try ask(server.question("whatIsThis"), piece)
             try agree(piece) {}
             try send(piece)
-            try walk.need(walk.said("приложение нашло ход"), "the answer's first part", timeout: 15)
-            try walk.press(walk.element(id: "ml-source-pdf"), "«PDF»")
-            try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
-            XCTAssertFalse(walk.element(id: "ml-assistant").exists, "the notes' panel over the PDF")
-            try walk.press(walk.element(id: "ml-source-notes"), "«Ноты»")
-            try walk.until("the notes", timeout: 10) { $0.screen == "score" && $0.ready }
-            let words = try walk.need(walk.said("приложение нашло ход"), "the answer again").frame
+            let words = try walk.need(walk.said("приложение нашло ход"), "the answer's first part", timeout: 15).frame
             // «1–8», the second word of the paragraph's first line.
             walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: words.minX + 28, dy: words.minY + 11)).tap()
             let ring = try walk.until("the notes with bars 1–8 ringed", timeout: 10) { $0.screen == "score" && $0.span("ring") != nil }.span("ring")

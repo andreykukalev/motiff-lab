@@ -71,11 +71,13 @@ struct PolkaPieceAssistant {
     }
 
     /// An answer's action `id`: the place it names heard once as written, and then with `draft` in their place where it
-    /// compares the two; the chosen place stays. A draft that no longer fits the notes says so. Starts or stops the sound.
+    /// compares the two; the chosen place stays. A draft that no longer fits the notes says so. Starts or stops the sound; over the
+    /// piece's PDF, which is never played, the notes show again.
     func hear(_ id: String, _ place: AssistantAnswer.Place, against draft: AssistantComparedDraft?) {
         guard let span = place.address.flatMap(session.player.barBeats.ticks(of:)) else { return }
         let semitones = session.player.sound.semitones
         let core = PieceCore(piece: session.piece.id)
+        session.tools.acts.toNotes()
         session.tools.answersSound.press(id, over: span) { [weak session] in
             guard let written = await core.playback(PlayerSound(semitones: semitones).request).value else { return [] }
             guard let draft else { return [PlaybackScore(written).notes] }

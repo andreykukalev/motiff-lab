@@ -58,7 +58,8 @@ struct PolkaPdfScreen: View {
 struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     let session: PolkaPdfSession
     let panelOpen: Bool
-    /// Back to the pages from the panel's window, which closes.
+    var panelBehind = false
+    /// Back to the pages from the panel's window: it is closed, or kept behind them (`panelBehind`).
     let leavePanel: () -> Void
     @ViewBuilder let header: (PolkaPdfRoom) -> Header
     @ViewBuilder let panel: (PolkaPiecePanelLayout) -> Panel
@@ -74,7 +75,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
             // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(panelOpen: panelOpen,
+            PolkaPieceFrame(panelOpen: panelOpen, panelBehind: panelBehind,
                             leave: PolkaAction(title: session.text["polkaPdf.toPages"], perform: leavePanel), hasStrip: true, away: away, fills: true,
                             clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))

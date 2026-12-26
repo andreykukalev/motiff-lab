@@ -7,13 +7,17 @@ import SwiftUI
 /// metronome and the speed (PolkaSpeedControl: its number opens the speed's popover); at the side «Инструменты» and
 /// «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
-/// place it plays the piece from the cursor.
+/// place it plays the piece from the cursor. Over the notes' PDF (`pages`; PS-12, IN-12), which is never played, what sounds
+/// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the speed does, so
+/// what both shelves have stands in one place.
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var tempo: TempoSetting
     /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
     @ObservedObject var rhythm: PolkaRhythmModel
+    /// The pages of the piece's PDF while they are on the screen; nil over the notes.
+    let pages: PolkaPdfSession?
     /// Whether the place's panel is open.
     @Binding var placePanel: Bool
     /// The screen's open panel, for what opens «Инструменты» and «Ассистент».
@@ -29,12 +33,13 @@ struct PolkaPieceShelf: View {
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
-    init(session: PolkaPieceSession, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
+    init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelPicker: Binding<PolkaLabelPickerSource?>,
          panel: Binding<PolkaOpenPanel>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         tempo = session.player.tempo
         rhythm = session.tools.rhythm
+        self.pages = pages
         _placePanel = placePanel
         _labelPicker = labelPicker
         _panel = panel
@@ -47,16 +52,31 @@ struct PolkaPieceShelf: View {
 
     var body: some View {
         PolkaShelfRows {
-            soundButton
-            repeatButton
-            PolkaPieceHands(session: session, chords: session.tools.chords)
+            Group {
+                soundButton
+                repeatButton
+                PolkaPieceHands(session: session, chords: session.tools.chords)
+            }
+            .polkaAway(pages != nil)
         } slot: {
             PolkaPieceShelfSlot(session: session, leadBar: leadBarShown, labelPicker: $labelPicker) { placePanel = true }
+                .polkaAway(pages != nil)
         } middle: {
-            PolkaPieceShelfMiddle(session: session, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
+            if let pages {
+                PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf, hasLongName: PolkaPieceShelfMiddle.hasLongName(selection, text))
+            } else {
+                PolkaPieceShelfMiddle(session: session, placePanel: $placePanel, labelPicker: $labelPicker, name: name)
+            }
         } right: {
             PolkaPieceMetronomeButton(text: text)
-            tempoControl
+            if pages == nil {
+                tempoControl
+            } else {
+                PolkaPdfTempo(text: text) {
+                    if panel.shown != .metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+                    panel.press(.metronome)
+                }
+            }
         } edge: {
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel)
         }

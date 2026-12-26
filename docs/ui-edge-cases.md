@@ -380,13 +380,15 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   are not known (E-pdf-51) · #1134:
   the same place in both; `PolkaPdfBesideTests`, `PolkaPdfTests`
 - `E-pdf-19` · The notes sound as «PDF» is pressed, or a take is counted or recorded · the PDF opens at the line that sounds and the
-  sound stops there, a take ends and is kept: a PDF is never played, whether or not the piece has notes, so its shelf has the pages and
-  the metronome alone, whose panel asks no count (the notes have their metre), and Space does nothing. Back in the notes nothing sounds by itself, the cursor stands where the sound was stopped ·
-  Andrei, 26.12, № 28, in place of PS-12's sound over the pages · `PolkaPdfBesideTests`, `PolkaPdfUITests`
-- `E-pdf-20` · A panel of the notes open as «PDF» is pressed · it is not seen over the pages, whose own is the metronome's, and is there as it was with the
-  notes; an answer being written goes on. What an answer's words do meanwhile that the notes alone show or sound (Play, a new place, «Крупно», hidden notes, a mark) brings the
-  notes back; «Записи себя» of the PDF's «Ещё» opens in the notes · Andrei, 26.12, № 28: each view has its own set; self-decided ·
-  `PolkaAssistantActsTests`, `PolkaAssistantUITests`
+  sound stops there, a take ends and is kept: a PDF is never played, whether or not the piece has notes, so on its shelf the places of
+  the sound, the repeat and the hands are empty, the pages stand in the place's room and the metronome's own tempo in the speed's; its panel asks no count
+  (the notes have their metre), and Space does nothing. What both shelves have stands still. Back in the notes nothing sounds by itself, the cursor
+  stands where the sound was stopped · Andrei, 26.12, № 28 and the assignment of 26.12 (IN-04, IN-12), in place of PS-12's sound over the pages ·
+  `PolkaPdfBesideTests`, `PolkaPdfUITests`
+- `E-pdf-20` · A tool opened over the PDF whose work only the notes show or sound («Ритм», «Аккорды по кругу», «Помощь в чтении», «Записать себя»,
+  «Крупно», hidden notes, a new place, a mark set or Play pressed by the assistant's words, bars it shows, lets hear or an answer names) · the notes come back with it; «Инструменты»,
+  the metronome and «Спросить» open beside the pages · an action's answer is seen at once, and a PDF is never played;
+  `PolkaPdfBesideTests`, `PolkaAssistantActsTests`, `PolkaAssistantUITests`
 - `E-pdf-21` · The title and «PDF | Ноты» as the switch is pressed · neither moves: the title is in the middle of the whole bar, not of what
   the controls leave, and where the notes have the pencil the PDF has as much empty room; a title too wide for the middle moves only as far
   as the controls ask, then is cut (E-pupitr-top-1) · Andrei, 26.12, № 8, 26 · `PolkaPdfBesideTests.testTheTitleAndTheSwitchStandStillInBothViews`,

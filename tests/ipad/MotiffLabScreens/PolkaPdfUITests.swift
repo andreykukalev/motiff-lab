@@ -214,20 +214,21 @@ final class PolkaPdfUITests: XCTestCase {
 
     /// #1134, #1385, #1386: the PDF's pages turned bring the notes to the bar they start with; two bars chosen and sounding
     /// there open the PDF at their page, where nothing sounds and nothing plays, and are chosen still as the notes come back.
-    /// The title and the switch stand where they were, and a held finger selects nothing.
+    /// The title, the switch and what both shelves have stand where they were, and a held finger selects nothing.
     func testAPieceWithAPdfAndNotesShowsTheSamePlaceInBoth() throws {
         try WorkedPiece.launched("pdf-notes", .light, of: self, ["-ml-screens-pdf-notes", "5"]) { walk in
             try walk.openNotes("Пьеса с PDF")
             try WorkedPiece.soundReady(walk)
             let pdf = walk.element(id: "ml-source-pdf"), notes = walk.element(id: "ml-source-notes")
-            let title = walk.app.staticTexts["Пьеса с PDF"].firstMatch
+            let still = [walk.app.staticTexts["Пьеса с PDF"].firstMatch, pdf, notes]
+                + ["ml-metronome", "ml-tools", "ml-ask"].map { walk.element(id: $0) }
             for orientation in [UIDeviceOrientation.portrait, .landscapeLeft] {
                 XCUIDevice.shared.orientation = orientation
                 try walk.settled(pdf, "«PDF | Ноты»")
-                let stood = [title.frame, pdf.frame, notes.frame]
+                let stood = still.map(\.frame)
                 try walk.press(pdf, "«PDF»")
                 try walk.until("the PDF", timeout: 20) { $0.screen == "pdf" && $0.ready }
-                XCTAssertEqual([title.frame, pdf.frame, notes.frame], stood, "the title and the switch stand still")
+                XCTAssertEqual(still.map(\.frame), stood, "what both views have stands still")
                 if orientation == .portrait {
                     try walk.press(notes, "«Ноты»")
                     try walk.until("the notes", timeout: 10) { $0.screen == "score" && $0.ready }
@@ -237,7 +238,6 @@ final class PolkaPdfUITests: XCTestCase {
             for played in ["Слушать пьесу", "Повтор места. Место не выбрано", "Правая рука"] {
                 XCTAssertFalse(walk.button(played).exists, "\(played) on a PDF")
             }
-            XCTAssertFalse(walk.element(id: "ml-tools").exists)
             // The one word printed on the first page is its number, at its foot (PdfSeed).
             let sheet = walk.element(id: "ml-pdf").frame, number = CGVector(dx: sheet.midX - sheet.height * 595 / 842 / 2, dy: sheet.minY + sheet.height * 816 / 842)
             walk.app.coordinate(withNormalizedOffset: .zero).withOffset(number).press(forDuration: 2)
@@ -249,6 +249,9 @@ final class PolkaPdfUITests: XCTestCase {
                 try pages(walk, shown, "the arrow forward")
             }
             walk.shot("pdf-4-with-notes")
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try walk.need(walk.element(id: "ml-tools-panel"), "the tools beside the page")
+            try walk.press(walk.button("Закрыть панель"), "the tools' close")
             try walk.press(walk.tempo(), "the tempo's number")
             try pages(walk, "4-4", "the first of the two beside the panel")
             walk.shot("pdf-6-beside-a-panel")

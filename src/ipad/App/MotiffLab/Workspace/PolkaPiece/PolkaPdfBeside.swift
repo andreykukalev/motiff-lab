@@ -68,7 +68,7 @@ final class PolkaPdfBeside: ObservableObject {
         }))
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
         notes.tools.acts.toNotes = back
-        // What only the notes can show, done by the Assistant's answer over the pages: a new place, «Крупно», hidden notes. The place a
+        // What only the notes can show, chosen in a panel beside the pages: a new place, «Крупно», hidden notes. The place a
         // piece opens with is no change (`PolkaPieceAsLeft.leaving`).
         let tools = notes.tools
         Publishers.Merge3(
