@@ -40,7 +40,20 @@ extension EnvironmentValues {
     }
 }
 
-/// A panel in its place: at the side under its header with the ×, in a window under the bar that pulls it down.
+private struct PolkaPanelBackKey: EnvironmentKey {
+    static let defaultValue: PolkaAction? = nil
+}
+
+extension EnvironmentValues {
+    /// To the list a panel was opened from, by its name («‹ Инструменты»); nil for a panel that no list opens.
+    var polkaPanelBack: PolkaAction? {
+        get { self[PolkaPanelBackKey.self] }
+        set { self[PolkaPanelBackKey.self] = newValue }
+    }
+}
+
+/// A panel in its place: at the side under its header with the ×, in a window under the bar that pulls it down; one opened from a
+/// list has the way back to it in a row under that (`EnvironmentValues.polkaPanelBack`).
 /// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for). `footer` holds the buttons
 /// at its foot, which stay in view while its content scrolls («Звук записи», B-147); `row` is what stands under the
 /// header: the place the panel is about, or a row of the panel's own (the assistant's).
@@ -59,6 +72,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @Environment(\.polkaPanelLeave) private var leave
+    @Environment(\.polkaPanelBack) private var back
 
     var body: some View {
         PolkaPanel(name: titleSpoken ?? title, row: row, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
@@ -68,6 +82,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
             } else {
                 PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, close: away)
             }
+            if let back { PolkaPanelBackRow(list: back) }
         } content: {
             content
         } footer: {

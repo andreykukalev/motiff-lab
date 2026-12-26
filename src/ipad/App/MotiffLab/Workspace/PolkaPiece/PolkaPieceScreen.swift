@@ -153,14 +153,17 @@ struct PolkaPieceScreen: View {
     }
 
     /// The open panel, beside or over the notes or the PDF's pages, where «Метроном» is a PDF's.
-    @ViewBuilder private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
-        if framePanel == .metronome, materials.on == .pdf {
-            PolkaPdfMetronomePanel(layout: layout, text: text, metreKnown: true) { panel = nil }
-        } else if let framePanel {
-            PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
-                             marked: $marked, name: askName, pencil: turnPencil, compare: compare, assistant: assistant, details: details,
-                             rename: { dialog = .conversation($0) })
+    private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
+        Group {
+            if framePanel == .metronome, materials.on == .pdf {
+                PolkaPdfMetronomePanel(layout: layout, text: text, metreKnown: true) { panel = nil }
+            } else if let framePanel {
+                PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
+                                 marked: $marked, name: askName, pencil: turnPencil, compare: compare, assistant: assistant, details: details,
+                                 rename: { dialog = .conversation($0) })
+            }
         }
+        .environment(\.polkaPanelBack, framePanel?.isTool == true ? PolkaAction(title: text["polkaPiece.tools"]) { panel = .tools } : nil)
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.

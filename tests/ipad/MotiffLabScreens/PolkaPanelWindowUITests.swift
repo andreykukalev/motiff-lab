@@ -34,6 +34,8 @@ final class PolkaPanelWindowUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
             XCTAssertEqual(try walk.settled(walk.element(id: "ml-panel"), "the window opened again").frame, window, "in its place")
             try piece.turn("Подписи опорных нот", on: true)
+            try walk.press(walk.element(id: "ml-panel-back"), "«‹ Инструменты»")
+            try walk.need(walk.element(id: "ml-tools-panel"), "the list of the tools, from one of them")
         }
     }
 

@@ -25,7 +25,7 @@ struct PolkaOpenPanel: Equatable {
     /// «Инструменты» or «Спросить» on the shelf: opens its panel, or closes it. One behind the notes comes back first, one of the
     /// tools by «Инструменты», where it was opened.
     mutating func press(_ wanted: PolkaPieceScreen.Panel) {
-        if behind, let kept, kept == wanted || wanted == .tools && kept.isOfTools {
+        if behind, let kept, kept == wanted || wanted == .tools && kept.isTool {
             behind = false
         } else {
             shown = shown == wanted ? nil : wanted
@@ -33,9 +33,10 @@ struct PolkaOpenPanel: Equatable {
     }
 }
 
-private extension PolkaPieceScreen.Panel {
-    /// Whether «Инструменты» opens it, by itself or by another of them.
-    var isOfTools: Bool {
+extension PolkaPieceScreen.Panel {
+    /// One of the tools, which «Инструменты» opens by itself or by another of them, and from which «‹ Инструменты» leads back to
+    /// their list.
+    var isTool: Bool {
         switch self {
         case .metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading, .signs, .fingering: true
         case .place, .phrases, .tools, .assistant, .sample: false

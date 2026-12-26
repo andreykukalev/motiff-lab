@@ -2153,6 +2153,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   button at the right · IN-03 · #1412 · the walk's `PolkaRecordingUITests`
 - `E-polka-panel-19` · The top bar narrower than 800 (a mini upright, half of the screen) · the books without the word, named
   for VoiceOver · kit, «Верхняя строка» · #1412 · the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-20` · From one tool to another · «‹ Инструменты» in a row under the header of every tool, one opened from another
+  too («Знаки», «Подсказка пальцев», «Ритм места»), leads to their list; no board draws it, and without it a tool would be the
+  last that opens, since «Инструменты» closes it and brings it back · IN-02, IN-03 · #1411 · `PolkaPanelLayoutTests`
+  (`testEveryToolLeadsBackToTheirList`), the walk's `PolkaPanelWindowUITests`
 
 ## A piece's own lines, of 2.0 «Полка» (build 1.28)
 

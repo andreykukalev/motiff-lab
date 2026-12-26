@@ -83,4 +83,11 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertNil(open.kept)
         XCTAssertFalse(open.behind)
     }
+
+    /// «‹ Инструменты» stands in every tool, those opened from another tool too, and in nothing else.
+    func testEveryToolLeadsBackToTheirList() {
+        let tools: [PolkaPieceScreen.Panel] = [.metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading, .signs, .fingering]
+        for tool in tools { XCTAssertTrue(tool.isTool, "\(tool)") }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .tools, .assistant] { XCTAssertFalse(panel.isTool, "\(panel)") }
+    }
 }

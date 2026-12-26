@@ -84,6 +84,31 @@ struct PolkaPanelWindowBar: View {
     }
 }
 
+/// The way back from a panel to the list it was opened from, in a row of 44 under its header: «‹» with the word where it leads
+/// (kit rules, «Верхняя строка», IN-03: «‹ Справка» 17/600).
+struct PolkaPanelBackRow: View {
+    let list: PolkaAction
+
+    var body: some View {
+        Button(action: list.perform) {
+            HStack(spacing: PolkaSpace.xs) {
+                PolkaIcon(.left, size: PolkaMeasure.iconMedium)
+                Text(list.title).polkaText(PolkaType.label.sized(PolkaBarMeasure.back)).lineLimit(1)
+            }
+            .foregroundStyle(PolkaColor.ink)
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.panelContext)
+        }
+        .buttonStyle(PolkaPressStyle())
+        .padding(.horizontal, PolkaSpace.sm)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .background(PolkaColor.paper)
+        .overlay(alignment: .bottom) { PolkaRule() }
+        .accessibilityIdentifier("ml-panel-back")
+    }
+}
+
 /// The title in a panel's bar: whole on its line or two, as large as fits, a heading for VoiceOver.
 private struct PolkaBarTitle: View {
     let title: String
