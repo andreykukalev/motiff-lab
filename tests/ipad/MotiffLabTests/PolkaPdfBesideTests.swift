@@ -77,7 +77,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         session.play()
         try await until("the notes sound") { session.player.state == .playing }
         materials.showPdf()
-        XCTAssertEqual(materials.on, .pdf)
+        try await until("the PDF") { materials.on == .pdf }
         XCTAssertNil(materials.shown, "no recording")
         session.coverNotes(.pdf)
         XCTAssertTrue(session.score.covered)
@@ -98,16 +98,17 @@ final class PolkaPdfBesideTests: XCTestCase {
         await doubts.show([CheckShelf.DoubtfulBar(bar: 9, span: starts[3]..<starts[3] + 480)],
                           [UnreadPage(page: 2, bar: 4, tick: starts[1], after: false)], on: RecordingScorePage())
         doubts.took(.checkFlag(9))
-        XCTAssertEqual(materials.on, .pdf)
+        try await until("the PDF") { materials.on == .pdf }
         XCTAssertEqual([pdf.startPage, beside.met], [4, 4])
         materials.showNotes()
         try await until("the notes") { materials.on == .notes }
         doubts.took(.unreadPage(2))
-        XCTAssertEqual(materials.on, .pdf)
+        try await until("the PDF again") { materials.on == .pdf }
         XCTAssertEqual(pdf.startPage, 2)
         materials.showNotes()
         try await until("the notes again") { materials.on == .notes }
         materials.showPdf()
+        try await until("the PDF by the switch") { materials.on == .pdf }
         XCTAssertNil(beside.met, "the page asked for once is not asked for again: nothing is known of the notes' view")
         let pictures = await PdfPictures.urls(ofPages: [2, 9], in: session.piece.id, width: 100)
         XCTAssertEqual(Array(pictures.keys), [2], "none for a page the PDF has not")
@@ -215,7 +216,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(view.first, 3, "the page it was paused on, where Play goes on")
 
         try await turn(landscape: true)
-        materials.opensPdf()
+        await materials.opensPdf()
         view.showView(1)
         pages.pdf.open(at: 1)
         try await Task.sleep(for: .milliseconds(200))
@@ -285,6 +286,7 @@ final class PolkaPdfBesideTests: XCTestCase {
     func testTheWayToTheNotesIsNoLongerOfferedOverThem() async throws {
         let (session, materials, _) = try await opened()
         materials.showPdf()
+        try await until("the PDF") { materials.on == .pdf }
         session.show(PolkaSessionNotice(text: "Choose a place", offer: .openNotes))
         materials.showNotes()
         try await until("the notes back") { materials.on == .notes }

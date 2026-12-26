@@ -168,6 +168,23 @@ public partial class LinesFacadeTests
         Assert.Equal((7.03m, 189.82m), (lines.GetProperty("size").GetProperty("staff").GetDecimal(), lines.GetProperty("size").GetProperty("line").GetDecimal()));
     }
 
+    /// <summary>Where the PDF's own lines begin is told whichever lines the notes stand on, for the switch «PDF | Ноты» to go to the same one.</summary>
+    [Fact]
+    public void Where_the_lines_of_the_pdf_begin_is_told_whatever_the_choice()
+    {
+        MusicCoreFacade facade = Opened(Pdf("fur-elise-a4.pdf"), "fur-elise.pdf");
+        Call(facade, "document.read", ReadHere("fur-elise-a4.pdf"));
+        facade = Again(facade);
+        long[] paper = [.. Call(facade, "lines").GetProperty("paper").EnumerateArray().Select(static start => start.GetInt64())];
+
+        JsonElement four = Call(facade, "lines.set", """{"choice": "bars", "barsInLine": 4}""");
+
+        // The seventh line begins with bar 32: after a pickup of an eighth, 30 bars of three eighths and one that gives an eighth to the repeat.
+        Assert.Equal((19, 0L, 240 + (30 * 720L) + 480), (paper.Length, paper[0], paper[6]));
+        Assert.Equal(paper, four.GetProperty("paper").EnumerateArray().Select(static start => start.GetInt64()));
+        Assert.Equal(0, Call(Opened(PrintedScore.Xml(8, [4], [6], defaults: PrintedScore.A4)), "lines").GetProperty("paper").GetArrayLength());
+    }
+
     /// <summary>The file version 1.27 (project file 26) saved of a piece whose eight bars it had read from a PDF, with none of the paper's lines.</summary>
     private static byte[] ReadBefore()
     {
