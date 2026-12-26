@@ -13,7 +13,8 @@ final class InkOnPageTests: XCTestCase {
     private struct Ink {
         var count = 0
         var middles: [Int: Double] = [:]
-        var colour = [0.0, 0.0, 0.0]
+        /// How much of the paper's white it took, in red, green and blue, its edges and the grain's speckles too.
+        var laid = [0.0, 0.0, 0.0]
     }
 
     func testTheStrokeKeptIsTheOneThatWasWritten() async throws {
@@ -68,7 +69,8 @@ final class InkOnPageTests: XCTestCase {
         XCTAssertGreaterThan(other.middles.count, one.middles.count * 9 / 10, "as long")
         let apart = one.middles.compactMap { column, middle in other.middles[column].map { abs($0 - middle) } }.max()
         XCTAssertLessThan(try XCTUnwrap(apart), 3, "in the same place, in pixels at two to a point")
-        for (was, now) in zip(one.colour, other.colour) { XCTAssertEqual(was, now, accuracy: 12, "in the same colour") }
+        // As much ink in all: the page's grain may be drawn a little softer than the live line's, never lighter as a whole.
+        for (was, now) in zip(one.laid, other.laid) { XCTAssertEqual(now / was, 1, accuracy: 0.12, "in the same colour") }
     }
 
     /// What the web view shows in `room`.
@@ -130,13 +132,15 @@ final class InkOnPageTests: XCTestCase {
         var ink = Ink(), rows: [Int: [Int]] = [:]
         // The pen's green is 50 of the paper's 255: more than half of it is there, and nothing black.
         try pixels(of: image) { x, y, colour in
+            // Red, not the grey of the notes' edges.
+            if colour[0] - colour[1] > 10 {
+                for part in 0..<3 { ink.laid[part] += 255 - colour[part] }
+            }
             guard colour[0] > 150, colour[1] < 140 else { return }
             ink.count += 1
             rows[x, default: []].append(y)
-            for part in 0..<3 { ink.colour[part] += colour[part] }
         }
         ink.middles = rows.mapValues { Double($0.reduce(0, +)) / Double($0.count) }
-        ink.colour = ink.colour.map { $0 / Double(max(ink.count, 1)) }
         return ink
     }
 }
