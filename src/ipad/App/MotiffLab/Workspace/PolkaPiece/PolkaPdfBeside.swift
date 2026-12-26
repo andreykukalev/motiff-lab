@@ -15,7 +15,8 @@ final class PolkaPdfBeside: ObservableObject {
     private(set) var met: Int?
     /// The page the PDF is being opened at from what is in doubt in the notes (`ScoreDoubts`).
     private var asked: Int?
-    /// The piece opened on its PDF, and the notes have not shown yet: they come at the page in view, turned or not.
+    /// The piece opened on its PDF, and the notes have not shown yet: they come at the line in view, moved or not, but from
+    /// their beginning where the pages stand at theirs.
     private var apart = false
     /// The notes come back for a change made in them: where it took them they stay.
     private var changed = false
@@ -94,11 +95,12 @@ final class PolkaPdfBeside: ObservableObject {
     }
 
     /// The notes come back from `pdf`, where the sound has them if the Assistant's answer plays it: at the line in the middle of its view, else at
-    /// the page turned to; as they were where nobody moved the pages, and where a change made in the notes took them.
+    /// the page turned to; as they were where nobody moved the pages, and where a change made in the notes took them. Notes not shown
+    /// yet stand at their beginning, and stay there under pages at theirs.
     private func leaves(_ pdf: PdfController, to notes: PolkaPieceSession, _ pages: PageMap) async {
         defer { (apart, changed) = (false, false) }
         guard !notes.playing, pdf.page > 0 else { return }
-        if !changed, pdf.moved || apart {
+        if !changed, pdf.moved || (apart && !pdf.atStart) {
             if await line?.bringNotes() == true {
                 met = pdf.page
             } else if let tick = Self.tick(pages, turned: pdf.turned || apart, shown: pdf.inView, of: pdf.pageCount, met: met) {

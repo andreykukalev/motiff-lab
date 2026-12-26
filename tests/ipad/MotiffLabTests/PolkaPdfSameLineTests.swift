@@ -24,12 +24,12 @@ final class PolkaPdfSameLineTests: XCTestCase {
     private let notes = StandingNotes()
 
     /// The example's notes with a PDF of five pages, two staves to a line, five lines to a page, whose bars music-core knows.
-    private func opened() async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, pdf: PdfController, line: PolkaPdfSameLine) {
+    private func opened(on source: PolkaPieceMaterials.Source = .notes) async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, pdf: PdfController, line: PolkaPdfSameLine) {
         let saved = await PdfSeed.saveWithNotes(pages: 5, language: "en")
         let file = try XCTUnwrap(saved)
         addTeardownBlock { try? FileManager.default.removeItem(at: file) }
         let piece = try await OpenPiece.open(fileName: file.lastPathComponent, data: Data(contentsOf: file), language: "en").get()
-        let session = PolkaPieceSession(piece: piece), materials = PolkaPieceMaterials(piece: piece)
+        let session = PolkaPieceSession(piece: piece), materials = PolkaPieceMaterials(piece: piece, on: source)
         var line: PolkaPdfSameLine?
         let beside = PolkaPdfBeside { [notes] _, pdf, pages in
             let made = PolkaPdfSameLine(notes, pdf, pages: pages) { Self.lines(of: pages.starts) }
@@ -42,6 +42,8 @@ final class PolkaPdfSameLineTests: XCTestCase {
             _ = MusicCore.close(piece: piece.id)
         }
         beside.wire(session, materials)
+        // As its screen reads it, which the piece begins with.
+        if source == .pdf { await beside.session?.appeared() }
         return try (session, materials, XCTUnwrap(beside.session?.pdf), XCTUnwrap(line))
     }
 
@@ -104,6 +106,25 @@ final class PolkaPdfSameLineTests: XCTestCase {
         try await turn(materials, to: .notes)
         let brought = try XCTUnwrap(notes.brought.first)
         XCTAssertEqual(brought.tick, Self.lines(of: starts)[12] + (starts[3] - starts[2]) / 10, accuracy: 1, "the third line, by its middle")
+    }
+
+    /// Notes just read, shown for the first time (PD-17): from their beginning under a PDF nobody moved from its own, else at the
+    /// line in view, the PDF not moved either; straight back the PDF is as it was.
+    func testNotesJustReadBeginWhereTheirPdfDoes() async throws {
+        for (page, down, brought) in [(1, 0.0, 0), (1, 0.4, 1), (3, 0.0, 1)] {
+            let (_, materials, pdf, _) = try await opened(on: .pdf)
+            notes.now = ScoreLineStand(tick: 0, y: 300)
+            pdf.open(at: .left(PdfViewState(place: ViewAnchor(key: Double(page), fraction: down))))
+            let view = try await shown(pdf), left = try XCTUnwrap(view.viewState()), before = notes.brought.count
+            XCTAssertFalse(view.moved)
+            XCTAssertEqual(view.atStart, brought == 0, "page \(page), \(down) down it")
+            try await turn(materials, to: .notes)
+            XCTAssertEqual(notes.brought.count - before, brought, "page \(page), \(down) down it")
+            // `part` keeps how both stand a moment after.
+            try await Task.sleep(for: .milliseconds(100))
+            try await turn(materials, to: .pdf)
+            XCTAssertEqual(pdf.start, .left(left), "page \(page), \(down) down it")
+        }
     }
 
     /// The change was seen while the sound had the notes: the pages turned after it bring the notes with them again.

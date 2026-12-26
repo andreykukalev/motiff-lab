@@ -69,6 +69,12 @@ extension BarPdfView {
         return pair.turned || abs(scroll.contentOffset.y - restOffset(placed.page, at: placed.fraction, in: scroll)) > 1
     }
 
+    /// Whether nobody took the pages from where they were brought to and that is where they begin: the first page from its top.
+    var atStart: Bool {
+        guard let scroll, let placed = rests.placed, placed.page === document?.page(at: 0), !moved else { return false }
+        return abs(restOffset(placed.page, at: placed.fraction, in: scroll) - restOffset(placed.page, at: 0, in: scroll)) <= 1
+    }
+
     /// Of the lines `parts` of the pages (from 1), as shares of a page's height, the one nearest the middle of the view, by
     /// its number on its page; nil with none.
     func lineInMiddle(of parts: [Int: [PdfAhead.Span]]) -> (stand: PdfLineStand, number: Int)? {
@@ -90,6 +96,9 @@ extension BarPdfView {
 extension PdfController {
     /// Whether the musician took the pages from where they were opened (`BarPdfView.moved`).
     var moved: Bool { (view as? BarPdfView)?.moved ?? false }
+
+    /// Whether the pages stand at their beginning, as they were opened (`BarPdfView.atStart`).
+    var atStart: Bool { (view as? BarPdfView)?.atStart ?? false }
 
     /// Where the pages are now, to open them there again; nil before they are laid out.
     var place: PdfViewState? { (view as? BarPdfView)?.viewState() }

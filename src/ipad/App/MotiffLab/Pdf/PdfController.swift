@@ -111,6 +111,7 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
         self.piece = piece
         #if DEBUG
         ScreensProbe.pdf = self
+        if !beside { ScreensProbe.latest = "pdf" }
         #endif
         let answer = await MusicCore.run { Self.answer(piece, beside: beside) }
         ProbeCounts.shared.mark("document")
