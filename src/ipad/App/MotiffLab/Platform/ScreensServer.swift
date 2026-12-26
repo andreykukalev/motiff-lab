@@ -61,7 +61,7 @@ final class ScreensServer: URLProtocol {
         case "profile":
             return (200, Self.json(["name": Self.player ?? ""]))
         case "status":
-            return (200, Self.json(["configured": true, "allowed": true, "pro": Self.pro, "left": 5] as [String: Any]))
+            return (200, Self.json(["configured": true, "ownKey": true, "allowed": true, "pro": Self.pro, "left": 5] as [String: Any]))
         case "projects":
             let ids = Self.lock.withLock { Self.saved.keys.sorted() }
             return (200, Self.json(ids.map { ["id": $0, "fileName": $0, "savedAt": "2026-12-23T10:00:00Z"] }))
