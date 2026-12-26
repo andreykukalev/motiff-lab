@@ -71,6 +71,7 @@
   "polkaPiece.edgeMoved": "The place is now {0}",
   "polkaPiece.edgeMoved.back": "Back to {0}",
   "polkaPiece.wayBack": "Go back: {0}",
+  "polkaPiece.wayBack.corner": "Go back to the place before",
   "polkaPiece.cleared": "Cleared: {0}",
   "polkaPiece.bringBack": "Bring back",
   "polkaPiece.closePanel": "Close the panel",

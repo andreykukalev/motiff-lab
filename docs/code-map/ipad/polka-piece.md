@@ -29,7 +29,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   repeat, hand, speed, «+1 перед местом»): `Way`, the pure rule of where the way leads through a chain of places (`leave`, `leads`); told by the
   session (`left(by:)`, `leftForStart`, `chose`, `takeBack` for the palm); `go` (the button), then `arrives` and `bring` as the place is back.
   Ends with the screen, never in the file. Its readers: `PolkaPieceShelfBack.swift` (the button and its words, or the hidden notes' hints; the kit's
-  `PolkaShelfBackButton`), the empty frame on `PolkaPieceTrack`. Tests `PolkaWayBackTests.swift`.
+  `PolkaShelfBackButton`), the empty frame on `PolkaPieceTrack`, and `PolkaWayBackCorners.swift` (`wayBack.corners`, the page's two corners while the
+  panels are away; a touch comes by `ScoreController.paperTapped`, taken by `PolkaPieceTools`) and the sheet's action for VoiceOver. Tests `PolkaWayBackTests.swift`.
 - `PolkaCursorReturn.swift`: `PolkaCursorReturn`, a value `wayBack.cursor` holds: the cursor handed to the next change of the place
   (`bringBack(to:)`, `takeReturning`) and the last tap on the notes (`tapped`, `forgetTap`), which a double
   tap's new place goes back before (`before`, the pure rule `cursorBefore`, `doubleTapAnswer`); whether a touch of the
@@ -385,7 +386,7 @@ screen, so the notes and their place live on under it, silent (`PolkaPieceScreen
 ## The contract others may rely on
 
 - The panels go and come back by `PolkaPieceTools.panels` alone ([polka-shared](polka-shared.md), `PolkaPanelsAway`): a
-  touch of the empty paper, which the notes' page tells and in «Крупно» the lanes' (`blankTapped` of either), or two places side by side (`PolkaPlacesCompare.paper`), not while a finger writes with a pencil's
+  touch of the empty paper, which the notes' page tells and in «Крупно» the lanes' (`paperTapped`, `blankTapped`), or two places side by side (`PolkaPlacesCompare.paper`), not while a finger writes with a pencil's
   tool (`PolkaPencil.takesPaper`) and only once what lies on top is closed (`PolkaPanelsFollow` names it, BP-01), or
   `hide` («Ещё», the sheet's action of `PolkaSheetElement`, the notes' one element for VoiceOver and Switch Control); Esc and Cmd+. bring them back (`PolkaPieceSession.leaving`, asked by `TurningWebView`).
   `PolkaAwayFoot` is what stands at the foot of the screen meanwhile, over the notes and over a PDF: what is told now

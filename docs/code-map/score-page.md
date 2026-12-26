@@ -78,6 +78,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
 - `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
+- `page-way-back.ts`: `wayBack`, the two corners of the place left while the panels are away (NE-08), drawn again by `layout` (`drawWayBack`);
+  `tapOnMark` posts `wayBack` for a touch of one.
 - `page-kept-line.ts` (#1351): the line that keeps its height as the notes get another room (`keptLine`: the place's, else the
   cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
   `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.

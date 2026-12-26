@@ -15,7 +15,7 @@ enum PageCommand: String, CaseIterable {
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
-    case anchors, signFrame, placeOffer, stripFoot, wholeLine, onlyWholeLines
+    case anchors, signFrame, placeOffer, wayBack, stripFoot, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown
 }
 
@@ -129,7 +129,7 @@ enum PageEvent {
         case pages, laid, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
-        case place, heads, drag, blank
+        case place, heads, drag, blank, wayBack
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
 
@@ -179,6 +179,8 @@ enum PageEvent {
     case heads([HeadGrip])
     case drag(PlayheadGesture)
     case blank
+    /// A corner of the place left touched, on the paper while the panels are away (page-way-back.ts).
+    case wayBack
     case leave
     case cardLayout([String: Any])
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
@@ -336,6 +338,8 @@ enum PageEvent {
             return PlayheadGesture(message: value).map { .drag($0) }
         case .blank:
             return .blank
+        case .wayBack:
+            return .wayBack
         case .leave:
             return .leave
         case .cardLayout:

@@ -92,6 +92,8 @@
   "shelf-back": { "$type": "dimension", "$value": "70px", "$source": "canvas NE-06…NE-09: место возврата 70, есть кнопка или нет (токен again-button 108 на 11″ не входит; решено в разработке 26.12, Андрей ещё может поменять)" },
   "shelf-back-hand": { "$type": "dimension", "$value": "21px", "$source": "kit rules, «Кнопка возврата (NE-06)»: имя рукой 21 pencil" },
   "shelf-back-bars": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600" },
+  "way-back-corner": { "$type": "dimension", "$value": "14px", "$source": "kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки, стороны 14" },
+  "way-back-corner-width": { "$type": "dimension", "$value": "2.5px", "$source": "kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки pencil 2,5" },
   "shelf-metronome": { "$type": "dimension", "$value": "108px", "$source": "canvas NE-06, NE-19: плашка метронома с «^», 108" },
   "shelf-metronome-narrow": { "$type": "dimension", "$value": "96px", "$source": "canvas NE-09: в половине экрана плашка метронома 96" },
   "shelf-speed-step": { "$type": "dimension", "$value": "48px", "$source": "canvas NE-06: «−» и «+» скорости по 48 (токен shelf-tempo-step 54 на 11″ не входит; решено в разработке 26.12, Андрей ещё может поменять)" },

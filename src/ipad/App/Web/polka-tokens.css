@@ -328,6 +328,8 @@
   --polka-measure-shelf-back: 70px;
   --polka-measure-shelf-back-hand: 21px;
   --polka-measure-shelf-back-bars: 16px;
+  --polka-measure-way-back-corner: 14px;
+  --polka-measure-way-back-corner-width: 2.5px;
   --polka-measure-shelf-metronome: 108px;
   --polka-measure-shelf-metronome-narrow: 96px;
   --polka-measure-shelf-speed-step: 48px;

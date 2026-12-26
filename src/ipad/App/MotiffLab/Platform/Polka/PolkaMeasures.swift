@@ -175,6 +175,10 @@ enum PolkaMeasure {
     static let placeNameWide: Int = 9
     /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
     static let placeNameLong: Int = 11
+    /// kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки, стороны 14
+    static let wayBackCorner: CGFloat = 14
+    /// kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки pencil 2,5
+    static let wayBackCornerWidth: CGFloat = 2.5
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28

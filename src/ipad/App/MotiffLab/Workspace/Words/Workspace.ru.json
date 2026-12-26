@@ -73,6 +73,7 @@
   "polkaPiece.edgeMoved": "Место теперь {0}",
   "polkaPiece.edgeMoved.back": "Вернуть {0}",
   "polkaPiece.wayBack": "Вернуться: {0}",
+  "polkaPiece.wayBack.corner": "Вернуться к прежнему месту",
   "polkaPiece.cleared": "Снято: {0}",
   "polkaPiece.bringBack": "Вернуть",
   "polkaPiece.closePanel": "Закрыть панель",

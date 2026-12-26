@@ -49,6 +49,8 @@ final class PolkaWayBack: ObservableObject {
     }
 
     @Published private(set) var way = Way()
+    /// The place left on the paper while the panels are away.
+    let corners: PolkaWayBackCorners
     /// Where the cursor stood before a double tap's first tap moved it.
     var cursor = PolkaCursorReturn()
     /// «Повтор» as the musician has it, also in «Крупно»; set once, by the session.
@@ -65,6 +67,7 @@ final class PolkaWayBack: ObservableObject {
     init(score: ScoreController, player: Player) {
         self.score = score
         self.player = player
+        corners = PolkaWayBackCorners(score: score)
     }
 
     /// Where the button leads now.
@@ -115,7 +118,7 @@ final class PolkaWayBack: ObservableObject {
 
     // MARK: - Going back
 
-    /// The button: the place left comes back with all that stood with it, and the notes go to it; the sound
+    /// The button, and a corner on the paper: the place left comes back with all that stood with it, and the notes go to it; the sound
     /// goes on if it played. The way then leads to the place this left. Changes the place, or the cursor alone.
     func go() {
         guard going == nil, let to = leads else { return }

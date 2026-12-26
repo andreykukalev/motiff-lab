@@ -51,6 +51,14 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertNil(way(through: [phrase, nil, phrase]).leads(from: phrase), "nothing was left for it")
     }
 
+    /// NE-08: on the paper only while the panels are away, and only a place, never the cursor alone.
+    func testThePlaceLeftStandsOnThePaperWhileThePanelsAreAway() {
+        let left = way(through: [phrase, episodes[0]])
+        XCTAssertEqual(PolkaWayBackCorners.shown(left, from: episodes[0], away: true), phrase)
+        XCTAssertNil(PolkaWayBackCorners.shown(left, from: episodes[0], away: false))
+        XCTAssertNil(PolkaWayBackCorners.shown(Way(cleared: stood(nil)), from: nil, away: true))
+    }
+
     // MARK: - On the piece
 
     private func opened() async throws -> (kit: OpenedKitSession, session: PolkaPieceSession, phrase: PhrasePlace, cursor: Double) {
@@ -110,6 +118,21 @@ final class PolkaWayBackTests: XCTestCase {
         }
         XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrase.span)
         XCTAssertEqual(session.wayBack.leads?.cursor ?? -1, cursor, accuracy: 1)
+    }
+
+    /// A corner touched on the paper goes back and leaves the panels away; the corners then stand at the place this left.
+    func testACornerTouchedGoesBackWithThePanelsAway() async throws {
+        let (kit, session, phrase, _) = try await opened()
+        defer { kit.close() }
+        session.chooseBar(12)
+        await until { self.chosen(session) != phrase.span && session.wayBack.leads != nil }
+        let bar = try XCTUnwrap(chosen(session))
+        session.tools.panels.hide()
+        session.score.handle(.wayBack)
+        await until { self.chosen(session) == phrase.span }
+        XCTAssertEqual(chosen(session), phrase.span)
+        XCTAssertTrue(session.tools.panels.away)
+        XCTAssertEqual(PolkaWayBackCorners.shown(session.wayBack.way, from: chosen(session), away: true), bar)
     }
 
     /// A touch that was the palm's leaves no way back behind it.

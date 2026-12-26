@@ -238,6 +238,8 @@ export interface PageCommands {
     phraseSplit(given: { tick?: number | null }): boolean;
     /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
     placeOffer(given: { start: number; end: number } | null | undefined): boolean;
+    /** The place left, its two corners on the paper while the panels are away (page-way-back.ts), a touch of one posting `wayBack`; null takes them away. */
+    wayBack(given: { start: number; end: number } | null | undefined): boolean;
     /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
      * scrolled for the line with the cursor to stand above it. */
     stripFoot(strip: { height: number }): boolean;
@@ -347,6 +349,7 @@ export interface PageEvents {
     heads: Grip[];
     drag: DragMessage;
     blank: true;
+    wayBack: true;
     leave: true;
     cardLayout: Record<string, unknown>;
     coloured: TickRange;

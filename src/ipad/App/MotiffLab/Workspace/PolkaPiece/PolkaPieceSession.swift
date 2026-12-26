@@ -131,12 +131,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         offers.wire(host: self, repeats: tools)
         wayBack.repeats = tools
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
+        wayBack.corners.follow(wayBack, panels: tools.panels)
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
                    large: { [weak self] in self.map { PolkaPencil($0).putAway() } },
-                   stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) })
+                   stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) }, goBack: { [weak wayBack] in wayBack?.go() })
         // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
         phrases.arrows.choosing = { [weak self] on in
             self.map { $0.tools.hiding.carries = on && $0.tools.hiding.closed.span != nil }

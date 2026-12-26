@@ -272,8 +272,9 @@ final class PolkaPanelsAwayTests: XCTestCase {
     /// The sheet's actions for VoiceOver and Switch Control (brief 4.2.16): «Показать панели» first while they are away.
     func testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway() {
         let turns: [PolkaSheetElement.Action] = [.nextPage, .previousPage, .chooseBar]
-        XCTAssertEqual(PolkaSheetElement.actions(away: true), [.showPanels] + turns)
-        XCTAssertEqual(PolkaSheetElement.actions(away: false), turns + [.hidePanels])
+        XCTAssertEqual(PolkaSheetElement.actions(away: true, back: false), [.showPanels] + turns)
+        XCTAssertEqual(PolkaSheetElement.actions(away: true, back: true), [.showPanels, .goBack] + turns, "the shelf's button is away too")
+        XCTAssertEqual(PolkaSheetElement.actions(away: false, back: true), turns + [.hidePanels])
         XCTAssertEqual(UIText(language: "ru")[PolkaSheetElement.Action.showPanels.name], "Показать панели")
     }
 
