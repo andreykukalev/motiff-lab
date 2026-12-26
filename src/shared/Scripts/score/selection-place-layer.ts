@@ -120,7 +120,7 @@ export class PlaceLayer {
         root.addEventListener("pointerup", this.onUp);
         root.addEventListener("pointercancel", this.onCancel);
         this.touches = new PlaceTouches(root, {
-            on: () => host.on(), own: ownTarget, onEdge: (x, y) => this.onEdge(x, y), pressed: (touch) => host.tapped?.(touch),
+            on: () => host.on(), takesStylus: () => host.on() && host.rule("pen") !== "none", own: ownTarget, onEdge: (x, y) => this.onEdge(x, y), pressed: (touch) => host.tapped?.(touch),
             fingerHolds: () => this.active() && this.drag?.pointerType === "touch",
         });
         window.addEventListener("scroll", this.onScroll, { passive: true });

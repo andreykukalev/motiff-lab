@@ -2,10 +2,11 @@ import Foundation
 
 /// Whose a touch is on the notes and on a PDF's pages: the one place that decides it (kit «Полка»: canvas ST-01;
 /// design/polka/behavior.ru.md, 4.11.9). There are no modes. Where a pointer writes (`writers`), its touches are the pen's
-/// (InkInput) and the page never hears them; every other pointer does what a finger does: it scrolls, turns, pinches and
-/// taps by the kit's gesture table (a tap puts the sound's place, a double tap or a hold chooses a bar, a drag after the
-/// hold chooses bars, an edge moves at once). The stylus writes where the notes are open for writing (ScoreStylus); a
-/// finger writes nowhere yet: only the pencil's capsule will let it (#1135), and then two fingers scroll.
+/// (InkInput) and the page keeps none of them, or WebKit would let the pen have none (#1381); every other pointer does what
+/// a finger does: it scrolls, turns, pinches and taps by the kit's gesture table (a tap puts the sound's place, a double tap
+/// or a hold chooses a bar, a drag after the hold chooses bars, an edge moves at once). The stylus writes where the notes are
+/// open for writing (ScoreStylus); a finger writes nowhere yet: only the pencil's capsule will let it (#1135), and then two
+/// fingers scroll.
 struct InputRules: Equatable, Sendable {
     enum Pointer: String, CaseIterable, Sendable {
         case finger, stylus
