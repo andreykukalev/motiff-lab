@@ -191,7 +191,7 @@ enum AssistantReply: Equatable, Sendable {
 
     /// The UI text key that says why the model gave no answer; a reason this iPad does not know, in general words.
     static func note(unanswered reason: String?) -> String {
-        let known = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError"]
+        let known = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "noCredit"]
         return "mentor.reason.\(reason.flatMap { known.contains($0) ? $0 : nil } ?? "other")"
     }
 }

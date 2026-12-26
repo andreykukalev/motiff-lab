@@ -1,14 +1,15 @@
 import SwiftUI
 
-/// «ИИ» of «Настройки» (brief 4.14.6, 4.15.9; canvas B-98, B-160): how the assistant's consent stands with the one button
-/// that gives or withdraws it, and what the assistant gets and never gets, seen before the consent is given. The
-/// conversations are not touched by either.
+/// «ИИ» of «Настройки» (brief 4.14.6, 4.15.9; canvas B-98, B-160): whose model answers (`PolkaAssistantModelCard`), how
+/// the assistant's consent stands with the one button that gives or withdraws it, and what the assistant gets and never
+/// gets, seen before the consent is given. The conversations are not touched by any of them.
 struct PolkaAssistantPage: View {
     @EnvironmentObject private var consent: AssistantConsent
     let text: UIText
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.lg) {
+            PolkaAssistantModelCard(model: consent.model, text: text) { Task { await consent.refresh() } }
             // Nothing is said of the consent until music-core's list is read, which takes a moment.
             if let list = consent.list, let status = consent.status {
                 PolkaCard { standing(status) }

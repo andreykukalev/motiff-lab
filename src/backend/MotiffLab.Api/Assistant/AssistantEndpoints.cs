@@ -18,7 +18,9 @@ namespace MotiffLab.Api.Assistant;
 /// A turn goes only under the consent music-core asks for now, and holds only what it covers (0045, section 4).
 /// Gates: signed in with the API's scope, on the allow-list (Assistant:Allowed), Pro, a turn of at most
 /// <see cref="TurnRequest.MaxBytes"/>, at most Assistant:DailyRequests turns a day. With no model configured it answers
-/// "not configured" before reading the turn. It logs the outcome, counts and timing, never the turn's content.
+/// "not configured" before reading the turn. A turn with a key of the musician's own is answered on it instead of the app's
+/// model (<see cref="OwnKeyModels"/>), behind the same gates and under a consent that names that model's company. It logs the
+/// outcome, counts and timing, never the turn's content or a key.
 /// </summary>
 internal static class AssistantEndpoints
 {
@@ -26,13 +28,15 @@ internal static class AssistantEndpoints
     {
         RouteGroupBuilder assistant = app.MapGroup("/assistant").RequireAuthorization(Player.Policy);
 
-        // {"configured": bool, "allowed": bool, "pro": bool, "left": n}: what the app needs before it sends anything.
+        // {"configured": bool, "ownKey": true, "allowed": bool, "pro": bool, "left": n}: what the app needs before it sends
+        // anything; "ownKey": this API answers on a musician's own key, which one before 2026-12-26 does not say.
         assistant.MapGet("/status", (HttpContext http, AssistantModelChoice choice, AssistantOptions options, AssistantUsage usage) =>
         {
             string player = Player.Id(http.User);
             return Results.Ok(new
             {
                 configured = choice.Model is not null,
+                ownKey = true,
                 allowed = options.Allowed.Contains(player),
                 pro = Player.Plan(http).Allows(ProFeature.Assistant),
                 left = usage.Left(player, options.DailyRequests),
@@ -42,7 +46,7 @@ internal static class AssistantEndpoints
         assistant.MapPost("/turn", TurnAsync);
     }
 
-    private static async Task<IResult> TurnAsync(HttpContext http, AssistantModelChoice choice, AssistantOptions options, AssistantUsage usage, ILoggerFactory loggers, CancellationToken cancel)
+    private static async Task<IResult> TurnAsync(HttpContext http, AssistantModelChoice appsModel, OwnKeyModels ownKeys, AssistantOptions options, AssistantUsage usage, ILoggerFactory loggers, CancellationToken cancel)
     {
         ILogger logger = loggers.CreateLogger("MotiffLab.Api.Assistant");
         string player = Player.Id(http.User);
@@ -56,13 +60,14 @@ internal static class AssistantEndpoints
             return ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The assistant is part of Pro.", "pro");
         }
 
+        AssistantModelChoice choice = ownKeys.Of(http.Request) ?? appsModel;
         if (choice.Model is not { } model)
         {
             await new TurnResponse(http).EndAsync(TurnReply.NotConfigured, cancel);
             return Results.Empty;
         }
 
-        (TurnRequest? request, IResult? problem) = await ReadAsync(http, cancel);
+        (TurnRequest? request, IResult? problem) = await ReadAsync(http, choice.Company, cancel);
         if (request is null)
         {
             return problem!;
@@ -102,7 +107,7 @@ internal static class AssistantEndpoints
     }
 
     /// <summary>The turn in the body, or the problem with it: too large, not JSON, under another consent, or not a turn the format allows.</summary>
-    private static async Task<(TurnRequest? Request, IResult? Problem)> ReadAsync(HttpContext http, CancellationToken cancel)
+    private static async Task<(TurnRequest? Request, IResult? Problem)> ReadAsync(HttpContext http, string? company, CancellationToken cancel)
     {
         if (http.Request.ContentLength > TurnRequest.MaxBytes)
         {
@@ -124,12 +129,12 @@ internal static class AssistantEndpoints
         try
         {
             using JsonDocument json = JsonDocument.Parse(body.ToArray());
-            if (!AssistantConsent.Covers(TurnRequest.ConsentOf(json.RootElement)))
+            if (!AssistantConsent.Covers(TurnRequest.ConsentOf(json.RootElement), company))
             {
                 return (null, ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The player agreed to another list, or to none.", "consent"));
             }
 
-            return TurnRequest.Read(json.RootElement, out string? refusal) is { } request
+            return TurnRequest.Read(json.RootElement, out string? refusal, company) is { } request
                 ? (request, null)
                 : (null, ProjectEndpoints.Problem(StatusCodes.Status400BadRequest, refusal!, "badRequest"));
         }
