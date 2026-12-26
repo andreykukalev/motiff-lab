@@ -256,12 +256,8 @@ struct PolkaPieceScreen: View {
         }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
         .onChange(of: open.kept == .takes) { _, open in if !open { session.tools.takes.leave() } }
-        // An answer is written for who reads it: its panel closed, the model stops, and no bars of an answer stay ringed.
-        .onChange(of: open.kept == .assistant) { _, open in
-            guard !open else { return }
-            session.tools.assistant.desk.stop()
-            PolkaPieceAssistant(session).clearShown()
-        }
+        // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
+        .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in

@@ -7,7 +7,7 @@ import Foundation
 /// `session` is the app's own and there is no player. Only `Account` is pretended to: scanning and transcribing
 /// (`Import/`) have sessions of their own and would reach their server. The JSON: {"player": the name, "pro": false for
 /// the free plan, "turns": what the assistant answers, turn by turn, each {"events": [the replies of
-/// docs/assistant-answer.md], "ends": false for one that never comes to its end}}; a turn past the last finds no
+/// docs/assistant-answer.md], "then": those that come a while after them}}; a turn past the last finds no
 /// network. The pieces saved online are kept for the launch, as the sync reads back what it sent.
 final class ScreensServer: URLProtocol {
     static let player = said?["player"] as? String
@@ -32,7 +32,11 @@ final class ScreensServer: URLProtocol {
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
-    override func stopLoading() {}
+    override func stopLoading() { rest?.cancel() }
+    /// What of a turn comes later.
+    private var rest: DispatchWorkItem?
+    /// How much later, in seconds: time to close the assistant's panel and open it again.
+    private static let later = 6.0
 
     override func startLoading() {
         guard let url = request.url else { return }
@@ -46,9 +50,22 @@ final class ScreensServer: URLProtocol {
             client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
             return
         }
-        let events = (turn["events"] as? [Any] ?? []).map { Data("data: ".utf8) + Self.json($0) + Data("\n\n".utf8) }
-        send(200, events.reduce(Data(), +), url)
-        if turn["ends"] as? Bool != false { client?.urlProtocolDidFinishLoading(self) }
+        send(200, Self.events(turn["events"]), url)
+        guard let then = turn["then"] else {
+            client?.urlProtocolDidFinishLoading(self)
+            return
+        }
+        let rest = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            client?.urlProtocol(self, didLoad: Self.events(then))
+            client?.urlProtocolDidFinishLoading(self)
+        }
+        self.rest = rest
+        DispatchQueue.global().asyncAfter(deadline: .now() + Self.later, execute: rest)
+    }
+
+    private static func events(_ said: Any?) -> Data {
+        (said as? [Any] ?? []).map { Data("data: ".utf8) + json($0) + Data("\n\n".utf8) }.reduce(Data(), +)
     }
 
     /// What the API answers at `url`, but for a turn.

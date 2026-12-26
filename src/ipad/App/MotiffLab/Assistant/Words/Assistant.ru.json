@@ -67,7 +67,7 @@
   "padAssistant.brokenOff.tools": "Ответ оборвался: модель искала в нотах дольше, чем можно на один вопрос.",
   "padAssistant.brokenOff.model": "Ответ оборвался: сервис ИИ-модели ответил ошибкой.",
   "padAssistant.brokenOff.connection": "Ответ оборвался: пропала связь с ассистентом.",
-  "padAssistant.brokenOff.closed": "Ответ остановлен: ассистент был закрыт.",
+  "padAssistant.brokenOff.closed": "Ответ остановлен: пьеса была закрыта.",
   "padAssistant.brokenOff.other": "Ответ оборвался на середине.",
   "padAssistant.offline.line": "Свой вопрос ассистенту можно будет задать, когда она появится. Ничего не отправлено.",
   "padAssistant.chats.unreadable": "Прежние разговоры пока не прочитаны",

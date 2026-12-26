@@ -1645,8 +1645,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   shows that answer from its start. VoiceOver says once that the answer has begun and once that it is whole or broke off;
   of one that came at once, its point and, broken off, why. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`,
   `PolkaAssistantTests`).
-- **E-assistant-15** · The assistant's panel closed while an answer is on its way · the model is stopped; the parts shown stay
-  in the conversation, and with none shown the question is in the field again. v2.0 A3 (`AssistantDeskTests`).
+- **E-assistant-15** · The assistant's panel closed while an answer is on its way · the answer is written to its end, as with
+  the panels hidden, and what it asks the app to do is done; the panel opened again shows it as far as it has come. Only the
+  piece's closing stops it (E-assistant-13). v2.0 1.30 (`PolkaAssistantUITests`).
 - **E-assistant-16** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
   nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and
   neither is the cursor of a piece that plays, which moves by itself, or one that a new place, the sound or «Повтор» only
@@ -1658,13 +1659,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - **E-assistant-18** · A step of the speed («ещё медленнее») · from the speed there is, which only the iPad knows, up to the
   end of the range; «Повтор», the way back and the line of a chosen place are those of the place there is. v2.0 A5
   (`PolkaAssistantActsTests`).
-- **E-assistant-19** · The app did what was asked and then the answer was lost, or the panel was closed · the question stays in the conversation with
-  the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would do it twice; where
-  nothing was done, it waits in the field as any question without an answer. Closed while the app is still doing it, the
-  line joins the question once it is done, beside the parts and the card already shown; a question sent meanwhile is
-  shown and waits for that, in one conversation with it; the same one does not go, unless the line was there already when
-  the panel closed; and a refused action takes no question away. No action is
-  done once the piece has closed. v2.0 A5 (`AssistantActingTests`).
+- **E-assistant-19** · The app did what was asked and then the answer was lost, or the piece was closed · the question stays
+  in the conversation with the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would
+  do it twice; where nothing was done, it waits in the field as any question without an answer. The piece closed while the app
+  is still doing it, the line joins the question once it is done, beside the parts and the card already shown; a refused
+  action adds nothing. No action is begun once the piece has closed. v2.0 A5 (`AssistantActingTests`).
 - **E-assistant-20** · The piece closed and opened again · the line of what was done stays in the conversation, «Вернуть как
   было» does not: the place, the speed and the sound of the last session are not there to go back to. v2.0 A5.
 - **E-assistant-21** · Two places side by side, or a place to be shown, while «Крупно» is open · not done, and the line says

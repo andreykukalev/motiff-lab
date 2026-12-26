@@ -67,7 +67,7 @@
   "padAssistant.brokenOff.tools": "The answer broke off: the model looked in the score longer than one question allows.",
   "padAssistant.brokenOff.model": "The answer broke off: the AI model's service answered with an error.",
   "padAssistant.brokenOff.connection": "The answer broke off: the connection to the assistant was lost.",
-  "padAssistant.brokenOff.closed": "The answer was stopped: the assistant was closed.",
+  "padAssistant.brokenOff.closed": "The answer was stopped: the piece was closed.",
   "padAssistant.brokenOff.other": "The answer broke off midway.",
   "padAssistant.offline.line": "You can ask the assistant your own question once it is back. Nothing was sent.",
   "padAssistant.chats.unreadable": "Earlier conversations not read yet",
