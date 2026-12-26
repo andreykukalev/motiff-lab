@@ -37,12 +37,13 @@ final class BarsInLineTests: FacadeFixturesCase {
         try await OpenPiece.open(fileName: "again.motiff.json", data: JSONSerialization.data(withJSONObject: file), language: "en").get()
     }
 
-    /// Eight bars a line of Für Elise would run its notes together; every smaller number is there to choose.
+    /// Six bars a line of Für Elise would run its notes together where its clef changes in the bar (from bar 32 on), as
+    /// eight would; every smaller number is there to choose.
     func testANumberAtWhichTheNotesRunTogetherIsNotOffered() async {
         let id = piece.id
         let numbers = await MusicCore.run { PieceLayout.numbers(piece: id, title: "", language: "en") }
         XCTAssertEqual(numbers.map(\.bars), [2, 3, 4, 5, 6, 8])
-        XCTAssertEqual(numbers.map(\.fits), [true, true, true, true, true, false])
+        XCTAssertEqual(numbers.map(\.fits), [true, true, true, true, false, false])
     }
 
     /// Each number: as many bars in every line but the first, which has the pickup too, and the last; the fewer, the larger

@@ -108,20 +108,20 @@
               "edge": "start",
               "x": 326,
               "top": 176,
-              "bottom": 309,
+              "bottom": 313,
               "handle": {
                 "x": 327,
-                "y": 321
+                "y": 323
               }
             },
             {
               "edge": "end",
               "x": 572,
               "top": 176,
-              "bottom": 309,
+              "bottom": 313,
               "handle": {
                 "x": 572,
-                "y": 321
+                "y": 323
               }
             }
           ],
