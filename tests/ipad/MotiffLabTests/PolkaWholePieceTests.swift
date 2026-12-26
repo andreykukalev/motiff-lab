@@ -150,6 +150,8 @@ final class PolkaWholePieceTests: XCTestCase {
         XCTAssertEqual(drawn.bars.runs(of: kit.units[1].onset..<kit.units[1].end).first?.opens, true)
         XCTAssertEqual(try ink(atTheEdgeOf: drawn), 0, "no brace and no bar's number is cut at the picture's edge (E-whole-13)")
 
+        XCTAssertGreaterThanOrEqual(drawn.bars.bars.map(\.above).min() ?? 0, PolkaSpace.md + PolkaSpace.lg, "a phrase's name on the first line's bracket is whole")
+
         let frames = try await shown.page.call(.frames) as? [[String: Any]] ?? []
         await picture.make(key(kit.session.piece, landscape: false), page: shown.page)
         withExtendedLifetime(shown.window) {}

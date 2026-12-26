@@ -12,7 +12,7 @@ import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-mo
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
 const FUR_ELISE = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
-const SHEET = { page: 300, columns: 3, gap: 28, between: 12, over: 12, under: 8 };
+const SHEET = { page: 300, columns: 3, gap: 28, between: 12, over: 12, under: 8, above: 16 };
 /** The ink of a line beyond its staves, in the page's units. */
 const INK = 200;
 
@@ -43,7 +43,7 @@ test("the lines are the pages' own, in three columns or in two, and only the col
         bars.forEach((bar, index) => {
             const left = Math.floor(bar.system / inColumn) * (across + SHEET.gap);
             assert.ok(bar.left >= left && bar.right <= left + across && bar.left < bar.right, `bar ${index} in its column`);
-            assert.ok(bar.top >= SHEET.over - 0.001 && bar.bottom + SHEET.under <= height + 0.001 && bar.above <= bar.top && bar.bottom <= bar.below, `bar ${index} down`);
+            assert.ok(bar.above >= SHEET.over + SHEET.above - 0.001 && bar.bottom + SHEET.under <= height + 0.001 && bar.above <= bar.top && bar.bottom <= bar.below, `bar ${index} down`);
             const before = bars[index - 1];
             if (before !== undefined) {
                 assert.equal(before.end, bar.tick);

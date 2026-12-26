@@ -28,10 +28,11 @@ final class PolkaWholePicture: ObservableObject {
             columns = landscape ? PolkaMeasure.wholePieceColumns : PolkaMeasure.wholePieceColumnsUpright
         }
 
-        /// The sheet as the page takes it: over a line there is room for a phrase's bracket, under it for the dots of the work.
+        /// The sheet as the page takes it: over a line there is room for a phrase's bracket, over a column's first one for the name
+        /// that stands on it too, under a line for the dots of the work.
         var fields: [String: Any] {
             ["page": page, "columns": columns, "gap": Double(PolkaSize.wholePieceGap), "between": Double(PolkaSpace.md),
-             "over": Double(PolkaSpace.md), "under": Double(PolkaSpace.sm)]
+             "over": Double(PolkaSpace.md), "under": Double(PolkaSpace.sm), "above": Double(PolkaSpace.lg)]
         }
     }
 

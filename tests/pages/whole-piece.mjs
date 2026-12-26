@@ -22,7 +22,7 @@ export async function wholePieceFaults(browser, open) {
 
 /**
  * In the page: the piece's lines in three columns and in two, the same lines in both, each column's ink on its own: none in
- * the gap between two columns, none between two lines, none cut at the picture's edge.
+ * the gap between two columns, none cut at the picture's edge.
  */
 async function inColumns(shown) {
     const { motiff } = window;
@@ -30,7 +30,7 @@ async function inColumns(shown) {
     const faults = [];
     const firsts = [];
     for (const columns of [3, 2]) {
-        const sheet = { page: 300, columns, gap: 28, between: 12, over: 12, under: 8, scale: 2 };
+        const sheet = { page: 300, columns, gap: 28, between: 12, over: 12, under: 8, above: 16, scale: 2 };
         const { picture, bars, width, height } = await motiff.wholePicture(sheet);
         const image = new Image();
         image.src = picture;
@@ -65,7 +65,7 @@ async function looked({ svg, timemap }) {
     motiff.show({ pages: [svg], timemap });
     const [page, scale] = [1000, 2];
     const draw = async () => {
-        const { picture, bars, width } = await motiff.wholePicture({ page, columns: 1, gap: 0, between: 12, over: 12, under: 8, scale });
+        const { picture, bars, width } = await motiff.wholePicture({ page, columns: 1, gap: 0, between: 12, over: 12, under: 8, above: 16, scale });
         const image = new Image();
         image.src = picture;
         await image.decode();

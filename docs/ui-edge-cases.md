@@ -4185,7 +4185,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `whole-piece.test.mjs`, browser `whole-piece.mjs`
 - `E-whole-2` · A phrase whose name has no room on its own first line · its number instead, and nothing where that has
   none either; its bracket stays, and VoiceOver says the name. The name stands on the bracket, on the page's paper, as two lines
-  are too near for it to go over the bracket (B-07) · self-decided ·
+  are too near for it to go over the bracket (B-07); a column's first line has more room over it, so it is whole there too · self-decided ·
   `PolkaWholePieceTests.testAPhraseHasItsNameItsNumberOrNothingByTheRoom`
 - `E-whole-3` · A phrase or a place that starts or ends inside a bar · its bracket and its band start and end at the note
   there · as in the notes, E-edge-1 · `PolkaWholePieceTests.testAStretchInsideABarStartsAndEndsAtItsNotes`
@@ -4219,7 +4219,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-whole-13` · The piano's brace and the number of a line's first bar, which stand before the line's start, and words over or
   under it · whole: a line takes all its ink from its page · self-decided, 25.12 ·
   `PolkaWholePieceTests.testThePieceIsDrawnOnItsOwnLinesWithEveryBar`, browser `whole-piece.mjs`
-- `E-whole-14` · A panel beside the whole piece, half the screen, or a piece with larger notes («Размер нот»), whose columns have no room ·
+- `E-whole-14` · A panel beside the whole piece, a narrow window (a window higher than wide has two columns, as the iPad upright), or a piece with larger notes («Размер нот»), whose columns have no room ·
   all of it smaller as a whole, its lines and columns the same; a touch and VoiceOver find the bars where they are seen; nothing is
   made again · #1353 test 1 step 3 · `PolkaWholePieceTests.testBesideAPanelThePictureIsSmallerAsAWhole`, `testThePapersLeastMarginGoesOnIntoThePicture`
 

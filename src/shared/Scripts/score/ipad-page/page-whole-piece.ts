@@ -8,21 +8,22 @@ import { engravedPages } from "./page-layout.js";
 import { canvasOf, pageInk, painted, pngOf } from "./page-pictures.js";
 import { state } from "./page-state.js";
 
-/** The most pixels WebKit on an iPad gives a canvas; a longer piece's picture has fewer to a point. */
+/** The most pixels WebKit on an iPad gives a canvas, and the most all the pages take while they are drawn; a longer piece has fewer to a point. */
 const MOST_PIXELS = 16_000_000;
 
 /** The picture at `scale` pixels to a point, in the page's ink with nothing under the notes, the notes closed on the page left out. Rejects where it cannot be drawn. */
 export async function wholePicture({ scale, ...sheet }: Parameters<PageCommands["wholePicture"]>[0]): ReturnType<PageCommands["wholePicture"]> {
     const pages = engravedPages();
-    const { timeline } = state;
+    const { timeline, svgs } = state;
     if (timeline === null || pages.length === 0 || !(sheet.page > 0 && sheet.columns >= 1 && scale > 0)) {
         throw new Error("no pages to show whole");
     }
+    const fine = Math.min(scale, Math.sqrt(MOST_PIXELS / pages.reduce((all, page) => all + sheet.page ** 2 * page.height / page.width, 0)));
     // Words measured before their font has come are of another height.
     await document.fonts.ready;
-    const copies = state.svgs.map((svg) => new DOMParser().parseFromString(svg, "image/svg+xml").documentElement);
+    const copies = svgs.map((svg) => new DOMParser().parseFromString(svg, "image/svg+xml").documentElement);
     const boxes = lineBoxes(copies, pages);
-    const small = await paintedPages(copies, pages, sheet.page * scale);
+    const small = await paintedPages(copies, pages, sheet.page * fine);
     // Hidden notes hold their room: the lines stand as with them.
     const { lines, ...piece } = wholePiece(pages, timeline, (bar) => {
         const at = pages.findIndex((page) => page.number === bar.page);
@@ -31,10 +32,10 @@ export async function wholePicture({ scale, ...sheet }: Parameters<PageCommands[
     if (!(piece.width > 0 && piece.height > 0)) {
         throw new Error("a piece with no size");
     }
-    const shown = closeIn(copies) ? await paintedPages(copies, pages, sheet.page * scale) : small;
+    const shown = closeIn(copies) ? await paintedPages(copies, pages, sheet.page * fine) : small;
     const dense = Math.min(scale, Math.sqrt(MOST_PIXELS / (piece.width * piece.height)));
     const { canvas, context } = canvasOf(Math.round(piece.width * dense), Math.round(piece.height * dense));
-    lines.forEach((line) => drawLine(context, shown[pages.findIndex((page) => page.number === line.page)], line, scale, dense));
+    lines.forEach((line) => drawLine(context, shown[pages.findIndex((page) => page.number === line.page)], line, fine, dense));
     return { ...piece, picture: pngOf(canvas) };
 }
 

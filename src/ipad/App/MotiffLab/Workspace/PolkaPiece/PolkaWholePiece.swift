@@ -163,7 +163,7 @@ private struct PolkaWholeCursor: View {
                 .frame(width: PolkaMeasure.soundLine, height: bar.frame.height + PolkaSpace.sm)
                 .offset(x: bar.x(of: player.tick) - PolkaMeasure.soundLine / 2, y: bar.frame.minY - PolkaSpace.xs)
                 .accessibilityHidden(true)
-                .task { follow(bar.line) }
+                .task(id: bars) { follow(bar.line) }
                 .onChange(of: bar.line) { _, line in if player.state == .playing { follow(line) } }
         }
     }

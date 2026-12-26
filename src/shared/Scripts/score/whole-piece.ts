@@ -6,7 +6,7 @@ import type { PageGeometry, Rect } from "./page-reader.js";
 import { type ScoreBar, ScoreGeometry } from "./score-geometry.js";
 import type { ScoreTimeline } from "./score-timeline.js";
 
-/** How the lines stand, in points: how wide a page of them is, in how many columns, the gap between two columns and `between` two lines, and the room for the marks `over` a line's notes and `under` them. */
+/** How the lines stand, in points: how wide a page of them is, in how many columns, the gap between two columns and `between` two lines, the room for the marks `over` a line's notes and `under` them, and more of it `above` a column's first line. */
 export interface WholeSheet {
     page: number;
     columns: number;
@@ -14,6 +14,7 @@ export interface WholeSheet {
     between: number;
     over: number;
     under: number;
+    above: number;
 }
 
 /** The piece shown so: its size, its bars in the piece's order, and what each line takes of its page. */
@@ -67,7 +68,7 @@ export function wholePiece(pages: readonly PageGeometry[], timeline: ScoreTimeli
     let below = 0;
     found.forEach((line, index) => {
         const column = Math.floor(index / inColumn);
-        const top = index % inColumn === 0 ? 0 : below + sheet.between;
+        const top = index % inColumn === 0 ? sheet.above : below + sheet.between;
         const [right, down] = [column * (across + sheet.gap) - start, top - line.top];
         below = line.bottom + down;
         piece.width = (column + 1) * across + column * sheet.gap;
