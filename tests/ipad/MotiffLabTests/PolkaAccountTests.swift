@@ -9,7 +9,7 @@ final class PolkaAccountTests: XCTestCase {
     private let english = PolkaAccountWords(text: UIText(language: "en"))
 
     func testTheListHoldsOnlyThePartsThatAreDone() {
-        XCTAssertEqual(PolkaSettingsSection.allCases.map { $0.title(UIText(language: "ru")) }, ["Учётная запись и тариф", "ИИ"])
+        XCTAssertEqual(PolkaSettingsSection.allCases.map { $0.title(UIText(language: "ru")) }, ["Учётная запись и тариф", "ИИ", "О приложении"])
     }
 
     func testThePlayerIsNamedOverTheirEmail() {

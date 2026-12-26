@@ -201,6 +201,7 @@ export interface PageCommands {
     rubEnd(): Rubbed<PencilMark>;
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
+    strokeShown(mark: { id: string }): boolean;
     frames(): BarFrame[];
     inView(): PagesInView;
     select(chosen: PageSelection | null | undefined): number;
