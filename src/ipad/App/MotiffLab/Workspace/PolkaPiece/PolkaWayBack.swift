@@ -124,7 +124,7 @@ final class PolkaWayBack: ObservableObject {
             way.cleared = nil
             player.apply(.place(to.cursor))
             bring(to)
-            Task { await score.reveal(to.cursor) }
+            Task { await show(to.cursor) }
             return
         }
         going = (to, chosen)
@@ -132,8 +132,13 @@ final class PolkaWayBack: ObservableObject {
             await score.restore(place)
             // Refused, as by notes with fewer bars now, or taken: nothing waits for it. Pressed again meanwhile, the next one is.
             if going?.to == to { going = nil }
-            await score.reveal(place.ticks.contains(to.cursor) ? to.cursor : place.onset)
+            await show(place.ticks.contains(to.cursor) ? to.cursor : place.onset)
         }
+    }
+
+    /// Brings the notes to `tick`, but not under the stylus, which writes on the bars it came down at.
+    private func show(_ tick: Double) async {
+        if !score.ink.down { await score.reveal(tick) }
     }
 
     /// The place changed to `place`, before the player has it: how the piece stood there, if this brought it back, for the player to
