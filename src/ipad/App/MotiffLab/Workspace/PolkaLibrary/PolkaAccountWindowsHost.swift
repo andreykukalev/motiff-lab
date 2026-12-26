@@ -21,7 +21,7 @@ struct PolkaAccountWindowsHost: ViewModifier {
             }
             switch windows.window {
             case .signIn(let forms): PolkaSignInWindow(forms: forms, text: text, close: windows.closeWindow)
-            case .account: PolkaAccountWindow(text: text)
+            case .account: PolkaAccountWindow(library: library, text: text)
             case nil: EmptyView()
             }
         }

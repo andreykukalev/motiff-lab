@@ -36,6 +36,11 @@ function same(one: Room, other: Room): boolean {
     return one.width === other.width && one.height === other.height;
 }
 
+/** Whether the pages have another room than they were laid out in; not before they are first laid out. */
+export function newRoom(): boolean {
+    return laid.width > 0 && !same(room(), laid);
+}
+
 /** The pages were laid out in the room they have now. */
 export function laidOut(): void {
     laid = room();

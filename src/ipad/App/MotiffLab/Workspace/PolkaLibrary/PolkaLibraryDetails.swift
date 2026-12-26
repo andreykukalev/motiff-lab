@@ -188,11 +188,27 @@ struct PolkaLibraryDetails: View {
         addingPlaylist = false
     }
 
-    /// What the file itself says of its title: the field still holding what it was thought to say takes it.
+    /// Whether the title in the field is what the file was `thought` to say, and none of the player's own.
+    static func isFiles(_ title: String, thought: String, players: String?) -> Bool {
+        players == nil && title == thought
+    }
+
+    /// What the file itself says of its title: the field takes it only where it holds what the file was thought to say, never
+    /// a title of the player's, which may be the file's name too (#1377).
     private func readFile() async {
         guard let file = await PieceDetailsFile.fromFile(entry.url), file.titleFrom == "file", let named = file.title else { return }
-        if title == fileTitle { title = named }
+        if Self.isFiles(title, thought: fileTitle, players: players) { title = named }
         fileTitle = named
+    }
+
+    /// The title the player gave the piece before; nil: the file's own.
+    private var players: String? { library.summaries[entry.url]?.playersTitle }
+
+    /// The player's title to keep: the one they gave before while the field still holds it, whatever the file is thought to
+    /// say (a file with no title of its own is called by the project's name, which may be the player's; #1377).
+    static func kept(_ title: String, players: String?, file: String) -> String? {
+        if let players, LibraryShelf.clean(title) == players { return players }
+        return LibraryShelf.playersTitle(title, file: file)
     }
 
     /// «Сохранить сведения»: the title, composer and tags into the file, the playlists into the library's playlists file, the
@@ -204,7 +220,7 @@ struct PolkaLibraryDetails: View {
         let kept = LibraryShelf.adding(newTag, to: tags, library: library.tags)
         addTypedPlaylist()
         do {
-            try await PieceDetailsFile.save(entry.url, open: open, title: LibraryShelf.playersTitle(title, file: fileTitle),
+            try await PieceDetailsFile.save(entry.url, open: open, title: Self.kept(title, players: players, file: fileTitle),
                                             composer: LibraryShelf.clean(composer), tags: kept)
         } catch {
             problem = text["polkaLibrary.details.notSaved"]

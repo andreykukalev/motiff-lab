@@ -31,8 +31,10 @@ export function moveFrom(from: PageOnScreen): void {
         return;
     }
     const move = { x: from.left - now.left * scale, y: from.top - now.top * scale };
-    const seen = (box: DOMRect): boolean => [{ x: 0, y: 0, scale: 1 }, { ...move, scale }].some(({ x, y, scale: by }) =>
-        box.right * by + x > 0 && box.left * by + x < window.innerWidth && box.bottom * by + y > 0 && box.top * by + y < window.innerHeight);
+    // Across, only what is in view once they are there: the page beside this one stands just out of sight, and smaller, on the
+    // way to grow, would look in from the side.
+    const seen = (box: DOMRect): boolean => box.right > 0 && box.left < window.innerWidth
+        && [{ y: 0, scale: 1 }, { y: move.y, scale }].some(({ y, scale: by }) => box.bottom * by + y > 0 && box.top * by + y < window.innerHeight);
     const copy = document.createElement("div");
     copy.id = "moving";
     copy.setAttribute("aria-hidden", "true");
