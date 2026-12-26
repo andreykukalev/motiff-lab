@@ -1,5 +1,6 @@
 // A page an arrow of the shelf or a finger on the piece's line brings while the notes play (`showPage`, `byHand`, #1414) is the
-// player's, as after a turn by hand: what plays leaves it there, in either view, until the next Play. Run by run.mjs.
+// player's: what plays leaves it there as after a turn by hand, until the next Play, or, while the notes scroll, as after a scroll by
+// hand, for a while. Run by run.mjs.
 import { laid } from "./new-lines.mjs";
 
 /** Where the notes play on from page 1 with page `to` brought: what went wrong. */

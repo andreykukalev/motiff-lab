@@ -71,8 +71,10 @@ final class PolkaPieceLeafing: ObservableObject {
         return Next(back: next(false), forward: next(true))
     }
 
-    /// Where the pages start, asked of the page once for each layout. Changes `starts`; an answer of a layout gone meanwhile is left out.
+    /// Where the pages start, asked of the page once for each layout. Changes `starts`,
+    /// empty until then; an answer of a layout gone meanwhile is left out.
     private func readStarts() async {
+        if !starts.isEmpty { starts = [] }
         let pages = score.pages
         guard score.shown, pages.count > 0 else { return }
         // The first page starts with the piece.
@@ -82,6 +84,6 @@ final class PolkaPieceLeafing: ObservableObject {
             read.append(start)
         }
         guard score.pages.count == pages.count, score.pages.layout == pages.layout else { return }
-        if starts != read { starts = read }
+        starts = read
     }
 }

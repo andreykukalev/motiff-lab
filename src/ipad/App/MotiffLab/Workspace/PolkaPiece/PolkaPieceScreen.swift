@@ -126,6 +126,7 @@ struct PolkaPieceScreen: View {
             EmptyView()
         case .recording(let recording):
             PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials,
+                                 hasLongName: PolkaPieceShelfMiddle.hasLongName(session.score.selectionModel, session.text),
                                  back: materials.showNotes)
                 .id(recording)
         case .pdf:
