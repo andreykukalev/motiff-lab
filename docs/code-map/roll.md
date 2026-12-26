@@ -9,14 +9,15 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 
 ## Modules
 
-- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `setNames`, `setPassage`, `position`, `step`,
+- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `setPassage`, `position`, `step`,
   and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`. Draws a frame only while
   something moves.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):
   `hear`, `at`, `repeat` (the place goes over its end into its start and never back).
 - `fall-keys.ts`: `KeyLayout`, where each key stands across the view, and the range of white keys (`openingRange`, `KeyRange`).
 - `fall-zoom.ts`: `FallZoom`, the one owner of how much is in view: the scale (pixels a tick), the range of keys, the
-  steps of the buttons (`ZoomStep`) and what Swift is told (`ZoomReport`). Another place never changes the scale.
+  steps of the buttons (`ZoomStep`), whether «Авто» fits the place by itself, and what Swift is told (`ZoomReport`).
+  `autoScale` is the whole rule of what «Авто» shows, a long place's part of it included.
 - `fall-scene.ts`: `fallScene`, pure: the lanes and the bar lines of a moment, the next laps of the place over it.
 - `fall-painter.ts`: `FallPainter`: three canvases, the keyboard with the key columns (drawn when the view's shape
   changes), the lanes (each frame), the marked keys with the line of the sound (when they change).
@@ -42,5 +43,6 @@ player says it).
 
 - No horizontal grid with a keyboard at its left anywhere, the note editing of B-31 (stage 5) included: it is built on
   this view.
-- The scale changes only by the musician; the lanes never roll back at a repeat; the line of the sound never moves.
+- «Авто» alone fits the scale by itself, to another place or another size, never as the sound goes; once it is off the scale
+  changes only by the musician. The lanes never roll back at a repeat; the line of the sound never moves.
 - The lanes show the place alone; nothing is selected on them.

@@ -3,7 +3,7 @@ import WebKit
 
 /// The falling notes on the keyboard (brief 4.4.9; Scripts/roll/falling-notes.ts) on canvas in a web view of its own
 /// (Web/roll.html), as the score is, and in their place the two hands' rhythm (RollRhythmStrip). music-core gives the
-/// notes (`roll`). Swift tells the page where the player is, which stretch sounds and the reference notes' names; what the
+/// notes (`roll`). Swift tells the page where the player is and which stretch sounds; what the
 /// musician does on it comes back here: the lanes led under the line of the sound, a place tapped, a key pressed, Space,
 /// and how much is in view, which `zoom` keeps for the controls Swift draws. What it is told is kept and told again when
 /// the page loads, the first time or after iPadOS ended its process.
@@ -105,14 +105,6 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.passage(span) }
     }
 
-    /// The reference notes' names, written beside their lanes.
-    func name(_ anchors: [ReadingAnchorsAnswer.Anchor]) {
-        guard anchors != shown.anchors else { return }
-        shown.anchors = anchors
-        guard loaded else { return }
-        Task { await page.names(anchors) }
-    }
-
     func step(_ step: RollZoomStep) {
         guard loaded else { return }
         Task { await page.zoom(step) }
@@ -166,7 +158,6 @@ final class RollController: NSObject, ObservableObject {
     }
 
     private func tellAgain() async {
-        await page.names(shown.anchors)
         await page.passage(shown.passage)
         if let position = shown.position { await page.position(position) }
     }
@@ -178,7 +169,6 @@ private struct RollShown {
     var semitones = 0
     var dark = false
     var passage: Range<Double>?
-    var anchors: [ReadingAnchorsAnswer.Anchor] = []
     var position: RollPosition?
 }
 
