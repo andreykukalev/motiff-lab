@@ -3,10 +3,9 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The eraser on the score (behavior.md, 4.11.9): the score page fades the marks under it at each move (`motiff.rub`), from
-/// where the move before left off, or with `part` cuts them as it moves (BUG-05), and hands the press over as one step when
-/// it lifts (`motiff.rubEnd`). The geometry is pencil-marks.ts `rubAlong` (tests/shared/pencil-marks.test.mjs); the PDF's
-/// pages are StylusTests' PageEraser.
+/// The eraser on the score (canvas ST-16, #1398): the score page cuts the marks under it at each move (`motiff.rub`, BUG-05),
+/// from where the move before left off, and hands the press over as one step when it lifts (`motiff.rubEnd`). The geometry is
+/// eraser.ts `rubAlong` (tests/shared/pencil-marks.test.mjs); the PDF's pages are StylusTests' PageEraser.
 @MainActor
 final class EraserTests: XCTestCase {
     private var window: UIWindow?
@@ -39,21 +38,10 @@ final class EraserTests: XCTestCase {
         _ = try await run(page, "draw(data)", ["marks": marks])
         let middle = left + width / 2
 
-        // Whole marks: those it moves down across fade, and go when it lifts.
-        _ = try await run(page, "rub(data)", ["points": [["x": middle, "y": top - 6 * space], ["x": middle, "y": top + 5 * space]]])
-        let fading = try await run(page, "document.querySelectorAll('#ink path.mark.fading').length", [:]) as? NSNumber
-        XCTAssertEqual(fading?.intValue, 2, "both are there still, faded")
-        let whole = try await run(page, "rubEnd()", [:]) as? [String: Any]
-        XCTAssertEqual((whole?["removed"] as? [Any])?.count, 2)
-        XCTAssertEqual((whole?["added"] as? [Any])?.count, 0)
-        let gone = try await run(page, "document.querySelectorAll('#ink path.mark').length", [:]) as? NSNumber
-        XCTAssertEqual(gone?.intValue, 0)
-        _ = try await run(page, "draw(data)", ["marks": marks])
-
-        // By parts. Coming down above both takes nothing; moving down across both takes them from the page at once, in pieces.
-        let above = try await run(page, "rub(data)", ["points": [["x": middle, "y": top - 6 * space]], "part": true]) as? NSNumber
+        // Coming down above both takes nothing; moving down across both takes them from the page at once, in pieces.
+        let above = try await run(page, "rub(data)", ["points": [["x": middle, "y": top - 6 * space]], "reach": 11]) as? NSNumber
         XCTAssertEqual(above?.intValue, 2)
-        let across = try await run(page, "rub(data)", ["points": [["x": middle, "y": top + 5 * space]], "part": true]) as? NSNumber
+        let across = try await run(page, "rub(data)", ["points": [["x": middle, "y": top + 5 * space]], "reach": 11]) as? NSNumber
         XCTAssertEqual(across?.intValue, 4, "each stroke is cut in two while the eraser is still down")
         let drawn = try await run(page, "document.querySelectorAll('#ink path.mark').length", [:]) as? NSNumber
         XCTAssertEqual(drawn?.intValue, 4, "the page shows the pieces, with nothing drawn for the eraser")
@@ -69,7 +57,7 @@ final class EraserTests: XCTestCase {
         XCTAssertEqual(after?.intValue, 4, "nothing comes back when it lifts")
 
         // The next press starts afresh: coming down far below takes nothing, and nothing joins it to the last press.
-        let fresh = try await run(page, "rub(data)", ["points": [["x": middle, "y": top + 40 * space]], "part": true]) as? NSNumber
+        let fresh = try await run(page, "rub(data)", ["points": [["x": middle, "y": top + 40 * space]], "reach": 11]) as? NSNumber
         XCTAssertEqual(fresh?.intValue, 4)
         let second = try await run(page, "rubEnd()", [:])
         XCTAssertEqual(((second as? [String: Any])?["removed"] as? [Any])?.count, 0)

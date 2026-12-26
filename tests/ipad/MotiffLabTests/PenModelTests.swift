@@ -281,8 +281,8 @@ final class PenModelTests: XCTestCase {
     func testAPressOfTheEraserIsSentAsItMovesAndSavedAsOneStepWhenItLifts() async {
         let (model, score) = made()
         score.page.rubbed = ["removed": [["id": "a"]], "added": [["id": "b"]]]
-        model.rub([["x": 1, "y": 2]], lifted: false, in: 7)
-        model.rub([["x": 3, "y": 4]], lifted: true, in: 7)
+        model.rub([["x": 1, "y": 2]], reach: 5.5, lifted: false, in: 7)
+        model.rub([["x": 3, "y": 4]], reach: 5.5, lifted: true, in: 7)
         await changes(score, 2)
         XCTAssertEqual(score.page.commands, [.rub, .rubEnd])
         XCTAssertEqual(score.page.rubPoints, [[["x": 1, "y": 2], ["x": 3, "y": 4]]], "points that come while a send waits go with it")
@@ -291,6 +291,17 @@ final class PenModelTests: XCTestCase {
             FakeScore.Change(piece: 7, call: "ink.remove", request: facadeRequest(["ids": ["a"]]), draws: true),
         ], "the pieces left, then the marks cut, drawn once both are done")
         XCTAssertTrue(model.canUndo)
+    }
+
+    /// Pieces that cannot be kept take no mark with them (#1398).
+    func testPiecesNotTakenLeaveTheMarkTheEraserCut() async {
+        let (model, score) = made()
+        score.page.rubbed = ["removed": [["id": "a"]], "added": [["id": "b"]]]
+        score.takes = false
+        model.rub([["x": 1, "y": 2]], reach: 5.5, lifted: true, in: 7)
+        await changes(score, 2)
+        XCTAssertEqual(score.changes.last, FakeScore.Change(piece: 7, call: "ink.remove", request: facadeRequest(["ids": [String]()]), draws: true), "drawn as it was")
+        XCTAssertFalse(model.canUndo)
     }
 
     func testTheColourBarsColourInTheirColourAndOnlyWhileTheyAreTheTool() async {

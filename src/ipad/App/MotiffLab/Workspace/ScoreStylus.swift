@@ -205,21 +205,24 @@ final class ScoreStylus: StepsKeeper {
         return true
     }
 
-    /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels (PenModel.rub).
+    /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels, with how far round them its ring
+    /// reaches there, which is what it takes, zoomed in or not (PenModel.rub).
     func rubbed(_ points: [CGPoint], lifted: Bool) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows else { return }
-        score?.penModel.rub(points.map(pagePoint), lifted: lifted, in: score?.piece?.id)
+        score?.penModel.rub(points.map(pagePoint), reach: PolkaStylusMeasure.eraserRing / 2 / pageZoom, lifted: lifted, in: score?.piece?.id)
     }
 
     /// A point of the web view in the page's pixels, as the page measures its bars and marks.
     private func pagePoint(_ point: CGPoint) -> [String: Double] {
         guard let web = score?.webView else { return [:] }
-        let zoom = max(web.scrollView.zoomScale, 0.01)
         let inPage = web.scrollView.convert(point, from: web)
-        return ["x": inPage.x / zoom, "y": inPage.y / zoom]
+        return ["x": inPage.x / pageZoom, "y": inPage.y / pageZoom]
     }
+
+    /// How large the page is shown.
+    private var pageZoom: CGFloat { max(score?.webView.scrollView.zoomScale ?? 1, 0.01) }
 
     /// How the stroke beginning now looks while it is written, at the page's zoom and in its colours (PenModel.liveStyle).
     private var liveStyle: LiveInkView.Style? {

@@ -4302,9 +4302,11 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   they are not on the screen; not while a field is typed in and not where the stylus does not write, under a panel's
   window among them (#1350) · ST-03 ·
   `ScoreStylusTests.testThePencilsGestureAndTheIPadsOwnTakeBackWhereItWritesAlone`
-- `E-stylus-16` · The eraser over a mark · the mark grows pale under it and goes whole when the stylus lifts; a phrase, a digit, a
-  note, a bookmark and the bars' colour stay. Its ring is seen while it rubs · ST-16; the ring before the touch comes with the
-  hover (#1303) · `page-ink.test.mjs`
+- `E-stylus-16` · The eraser over a mark · what is under its ring goes as it moves, and the rest of the line stays as it was, in
+  pieces; as much as the ring shows, zoomed in or not, and a quick pass leaves no gap. Across a marker's band the whole width
+  goes where the ring meets it. A crumb shorter than the line is thick goes too. A phrase, a digit, a note, a bookmark and the
+  bars' colour stay · Andrei, 2026-12-26 (#1398), in place of ST-16's whole stroke that pales first; the ring before the touch
+  comes with the hover (#1303) · `pencil-marks.test.mjs`, `page-ink.test.mjs`, `EraserTests.swift`
 - `E-stylus-17` · The eraser with the drawings hidden in the notes · the first press shows them and rubs nothing, so nothing unseen
   goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
 - `E-stylus-18` · The piece left, or the app, right after a stroke · the stroke is in the piece's file: it is kept before the file
@@ -4315,7 +4317,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-20` · A stroke drawn from one page over onto the page beside or under it, or past the middle of the paper between them · it
   stays where it was drawn until the pages are laid out again, and is then inside the page it was begun on · self-decided: the
   saved stroke does not tell it from one whose bars parted · `page-ink.test.mjs`
-- `E-stylus-21` · The eraser over a stroke moved inside the page · it is met where it is seen; with «Частью» what is left stays
+- `E-stylus-21` · The eraser over a stroke moved inside the page · it is met where it is seen; what is left stays
   where it is seen and is kept against the bars there, so the former lines do not put these pieces back · self-decided ·
   `page-ink.test.mjs`
 - `E-stylus-22` · A stroke on the clean foot of a short page, nearer to a bar of the page beside · it is kept against its own
@@ -4335,3 +4337,11 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   musician is told «Изменение не сохранилось»; Settings · «О приложении» says when the stylus last wrote and how
   far that stroke came, without the piece, the place or the drawing · Andrei, 2026-12-26 (#1381); the words are those of a piece that cannot be
   saved · `PenModelTests.swift`, `ScoreStylusTests.swift`
+- `E-stylus-27` · A press of the eraser over many marks · one step of «назад», which puts every mark back whole; pieces that cannot
+  be kept leave the marks as they were · self-decided · `PenModelTests.swift`
+- `E-stylus-28` · A mark cut on one iPad while the other wrote · what was erased does not come back, and the new strokes come.
+  The same mark cut on both before they met: the pieces of both stay, as each is a stroke of its own, so a part one iPad erased
+  may be seen again · self-decided: nothing is lost · `InkMergeTests.cs`
+- `E-stylus-29` · The stylus lifts in the page's busy moment, or the app goes away just then · the live line stays until the page's
+  picture has the kept one, a tenth of a second at the most, so there is neither a gap nor a dark moment of both; the kept line
+  lies within half a pixel of the written one · Andrei, 2026-12-26 («плавненько») · `page-ink.test.mjs`, `InkThinningTests.cs`

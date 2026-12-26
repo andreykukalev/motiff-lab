@@ -30,12 +30,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 - `InkSteps.swift`: `InkStep`, one step, and `InkHistory`, the steps for «назад» and «вперёд»; `fitting`, those a piece still
   shows. `InkJournal.swift`: the notes' steps on the iPad's disk while the piece is open, a line as each is made
   (`Application Support/InkSteps/notes.jsonl`), gone with the piece's screen. Tests: `InkJournalTests`, `SelectionHistoryTests`.
-- `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke, as `Scripts/score/pencil-marks.ts` does it.
+- `InkGeometry.swift`: `InkSplit`, the eraser's cut of a stroke on a PDF's page, in short steps (on the notes `Scripts/score/eraser.ts` cuts, at the ring's very edge; to be the same with #1304).
 
 ## The contract others may rely on
 
 `PenModel`: `keep` anchors a finished stroke on the page (`anchor`), keeps it (`ink.add`) as one step only once music-core took it, and answers how far it came (`LastStroke.Step`; `strokeShown` asks the page); `rub` sends
-the eraser's points as it moves (`rub`) and, when it lifts, saves the press as one step (`rubEnd`, `ink.add` for the
+the eraser's points as it moves, with its ring's reach in the page's pixels (`rub`), and, when it lifts, saves the press as one step (`rubEnd`, `ink.add` for the
 pieces left without drawing, then `ink.remove`); `undo` and `redo` go through `InkStep`; all of it in one queue
 (`InkQueue`), whose end `keepLast` waits for before the piece's file is settled (`PieceWorkKeeping`). Setting `penOn` calls `PenScore.penTurned`, where the root applies the input rules. A change of `PenState.colouring` calls `PenScore.colouringChanged`; `colour`
 (a passage the page coloured) goes through the queue to `PenScore.colourBars`, which answers the change made

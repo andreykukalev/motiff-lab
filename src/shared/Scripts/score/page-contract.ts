@@ -183,9 +183,9 @@ export interface PageOutline extends TickRange {
     image: string;
 }
 
-/** What the eraser did: the marks it took and the pieces left of them. */
-export interface Rubbed<Removed> {
-    removed: readonly Removed[];
+/** What the eraser did: the marks it cut, whole, and the pieces left of them. */
+export interface Rubbed {
+    removed: readonly PencilMark[];
     added: readonly PencilMark[];
 }
 
@@ -195,13 +195,11 @@ export interface PageCommands {
     show(shown: { pages: string[]; timemap: TimemapEntry[] }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
-    erase(path: { points: PagePoint[] }): string[];
-    eraseAlong(path: { points?: PagePoint[] }): Rubbed<string>;
-    rub(path: { points?: PagePoint[]; part?: boolean }): number;
-    rubEnd(): Rubbed<PencilMark>;
+    rub(path: { points?: PagePoint[]; reach: number }): number;
+    rubEnd(): Rubbed;
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
-    strokeShown(mark: { id: string }): boolean;
+    strokeShown(mark: { id: string }): Promise<boolean>;
     frames(): BarFrame[];
     inView(): PagesInView;
     select(chosen: PageSelection | null | undefined): number;
