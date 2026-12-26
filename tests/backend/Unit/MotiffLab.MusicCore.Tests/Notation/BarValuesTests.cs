@@ -1,5 +1,10 @@
+using System.Text;
+using System.Xml.Linq;
+
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Notation;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Notation;
@@ -111,5 +116,53 @@ public class BarValuesTests
         Rest space = Assert.IsType<Rest>(Assert.Single(BarValues.Fill(0, 480, Grid(TimeSignature.CommonTime), space: true, [])));
 
         Assert.Equal((4, false, true), (rest.Dur, rest.IsSpace, space.IsSpace));
+    }
+
+    [Fact]
+    public void A_span_off_the_grid_is_written_whole()
+    {
+        ValueGrid common = Grid(TimeSignature.CommonTime);
+
+        // A bar of 1280 ticks: from the last 32nd before its end, and from a third of a beat.
+        Assert.Equal([(1260L, 128, 0)], Values(1260, 1280, common));
+        Assert.Equal([(1261L, 128, 0)], Values(1261, 1266, common));
+        Assert.Equal([(1200L, 32, 0)], Values(1200, 1280, common));
+        Assert.Equal(1280 - 160, BarValues.Decompose(160, 1280, common).Sum(static value => value.Ticks));
+    }
+
+    /// <summary>Bars that begin or end off the grid of 32nds, as "step length" by bar, and what is written of them (#1384).</summary>
+    [Theory]
+    // A bar read too short for its meter, in the middle of a piece: the next one stands on its own beats.
+    [InlineData("C1920|C160 C160 C160 C160 C160 C160 C160 C160|D480 E480 F480 G480", "c1|c8 c8 c8 c8 c8 c8 c16 c32 c32 c32|d4 e4 f4 g4")]
+    // The piece ends where its last bar does: no empty bar comes after it.
+    [InlineData("C1920|C160 C160 C160 C160 C160 C160 C160|D480 E480 F480 G480|C1920", "c1|c8 c8 c8 c8 c8 c8 c16|d4 e4 f4 g4|c1")]
+    // The last note of such a bar ends at its line.
+    [InlineData("C1920|C160 C160 C160 C160 E120 E120 E120 F60 A60|D480 E480 F480 G480", null)]
+    // A pickup of a length off the grid keeps its note, at its start.
+    [InlineData("C30|D480 E480 F480 G480|C1920", "c64|d4 e4 f4 g4|c1")]
+    [InlineData("C90|D480 E480 F480 G480|C1920", null)]
+    [InlineData("C160|D480 E480 F480 G480|C1920", null)]
+    public void Bars_off_the_grid_keep_their_notes(string piece, string? written)
+    {
+        string[][] bars = [.. piece.Split('|').Select(static bar => bar.Split(' '))];
+        string xml = $"""
+            <score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">
+            {string.Concat(bars.Select(static (bar, index) => $"<measure number=\"{index + 1}\">{(index > 0 ? "" : "<attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>")}{string.Concat(bar.Select(static note => $"<note><pitch><step>{note[0]}</step><octave>5</octave></pitch><duration>{note[1..]}</duration><voice>1</voice></note>"))}</measure>"))}
+            </part></score-partwise>
+            """;
+        MusicXmlImport import = MusicXmlImporter.Import(Encoding.UTF8.GetBytes(xml));
+
+        XElement mei = XDocument.Parse(NotationGenerator.Generate(import.Notes, import.Meter, [], import.End, "").Mei).Root!;
+
+        static IEnumerable<XElement> Named(XElement within, string name) => within.Descendants().Where(element => element.Name.LocalName == name);
+        XElement[] measures = [.. Named(mei, "measure")];
+        // Each note begins in its own bar, once, and what is tied over is ended.
+        Assert.Equal(bars.Select(static bar => string.Concat(bar.Select(static note => char.ToLowerInvariant(note[0])))),
+            measures.Select(measure => string.Concat(Named(measure, "note").Where(static note => (string?)note.Attribute("tie") is null or "i").Select(static note => (string?)note.Attribute("pname")))));
+        Assert.All(measures, measure => Assert.Equal(Named(measure, "note").Count(static note => (string?)note.Attribute("tie") == "i"), Named(measure, "note").Count(static note => (string?)note.Attribute("tie") == "t")));
+        if (written is not null)
+        {
+            Assert.Equal(written, string.Join('|', measures.Select(measure => string.Join(' ', Named(measure, "note").Select(static note => (string?)note.Attribute("pname") + (string?)note.Attribute("dur"))))));
+        }
     }
 }
