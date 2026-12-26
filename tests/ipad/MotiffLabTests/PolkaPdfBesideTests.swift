@@ -1,4 +1,5 @@
 import PDFKit
+import SwiftUI
 import XCTest
 @testable import MotiffLab
 
@@ -175,6 +176,27 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(PolkaTopBarRow.title(550, middle: 400, from: 50, to: 600), 50, "as wide as its room")
     }
 
+    /// Controls with a long name (a recording's) are cut before they take the title's room or the way back's.
+    func testLongControlsLeaveTheTitleAndTheWayBackTheirRoom() async throws {
+        final class Seen { var title = CGRect.zero, controls = CGRect.zero }
+        let seen = Seen()
+        let bar = PolkaTopBarRow {
+            Color.clear.frame(width: 44, height: 44)
+            Text("К Элизе").onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { seen.title = $0 }
+            ZStack {}
+            Text(String(repeating: "Очень длинное название записи ", count: 6)).lineLimit(1)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { seen.controls = $0 }
+        }
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 200))
+        window.rootViewController = UIHostingController(rootView: bar.frame(width: 600, height: 52))
+        window.isHidden = false
+        window.layoutIfNeeded()
+        try await until("the bar laid out") { seen.title.width > 0 && seen.controls.width > 0 }
+        XCTAssertGreaterThanOrEqual(seen.title.minX, 44)
+        XCTAssertGreaterThanOrEqual(seen.controls.minX, seen.title.maxX)
+        XCTAssertLessThanOrEqual(seen.controls.maxX, 600.5)
+    }
+
     /// Andrei, 26.12, № 23: a held finger selected the words printed on the page. A touch of a page goes no deeper than the
     /// scroll view, and nothing there or above it waits for a hold.
     func testAHeldFingerSelectsNothingOnAPage() async throws {
@@ -188,8 +210,10 @@ final class PolkaPdfBesideTests: XCTestCase {
         view.layoutIfNeeded()
         let scroll = try XCTUnwrap(view.scroll)
         for y in stride(from: 100.0, to: 1000, by: 200) { XCTAssertIdentical(view.hitTest(CGPoint(x: 400, y: y), with: nil), scroll, "\(y)") }
-        let holds = [view, scroll].flatMap { $0.gestureRecognizers ?? [] }.filter { $0 is UILongPressGestureRecognizer && $0.isEnabled }
-        XCTAssertEqual(holds, [])
+        // What a hold or a tap and a half begins; the scroll view's own is its indicator's knob.
+        let holds = [view, scroll].flatMap { $0.gestureRecognizers ?? [] }.filter(\.isEnabled)
+            .filter { $0 is UILongPressGestureRecognizer || "\(type(of: $0))".contains("TapAndAHalf") }.map { "\(type(of: $0))" }
+        XCTAssertEqual(holds.filter { !$0.contains("Knob") }, [])
     }
 
     func testTheWayToTheNotesIsNoLongerOfferedOverThem() async throws {

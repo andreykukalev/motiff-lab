@@ -238,7 +238,9 @@ final class PolkaPdfUITests: XCTestCase {
                 XCTAssertFalse(walk.button(played).exists, "\(played) on a PDF")
             }
             XCTAssertFalse(walk.element(id: "ml-tools").exists)
-            walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.25, dy: 0.3)).press(forDuration: 2)
+            // The one word printed on the first page is its number, at its foot (PdfSeed).
+            let sheet = walk.element(id: "ml-pdf").frame, number = CGVector(dx: sheet.midX - sheet.height * 595 / 842 / 2, dy: sheet.minY + sheet.height * 816 / 842)
+            walk.app.coordinate(withNormalizedOffset: .zero).withOffset(number).press(forDuration: 2)
             walk.shot("pdf-held-finger")
             XCTAssertEqual(walk.app.menuItems.count, 0, "no menu of the system's")
             try pages(walk, "1-2", "a held finger turns nothing")

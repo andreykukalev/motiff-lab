@@ -381,7 +381,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the same place in both; `PolkaPdfBesideTests`, `PolkaPdfTests`
 - `E-pdf-19` · The notes sound as «PDF» is pressed, or a take is counted or recorded · the PDF opens at the line that sounds and the
   sound stops there, a take ends and is kept: a PDF is never played, whether or not the piece has notes, so its shelf has the pages and
-  the metronome alone and Space does nothing. Back in the notes nothing sounds by itself, the cursor stands where the sound was stopped ·
+  the metronome alone, whose panel asks no count (the notes have their metre), and Space does nothing. Back in the notes nothing sounds by itself, the cursor stands where the sound was stopped ·
   Andrei, 26.12, № 28, in place of PS-12's sound over the pages · `PolkaPdfBesideTests`, `PolkaPdfUITests`
 - `E-pdf-20` · A panel of the notes open as «PDF» is pressed · it is not seen over the pages, whose own is the metronome's, and is there as it was with the
   notes; an answer being written goes on. What an answer's words do meanwhile that the notes alone show or sound (Play, a new place, «Крупно», hidden notes, a mark) brings the

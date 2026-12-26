@@ -18,7 +18,7 @@ struct PolkaPiecePdfScreen: View {
         PolkaPdfFrame(session: pages, panelOpen: metronome, leavePanel: { metronome = false }) { room in
             PolkaPdfHeader(session: pages, room: room, details: details, materials: materials, settings: settings, takes: takes, back: back)
         } panel: { layout in
-            PolkaPdfMetronomePanel(layout: layout, text: pages.text, close: { metronome = false })
+            PolkaPdfMetronomePanel(layout: layout, text: pages.text, metreKnown: true, close: { metronome = false })
         } shelf: {
             PolkaPdfShelf(session: pages, pdf: pages.pdf) {
                 if !metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
