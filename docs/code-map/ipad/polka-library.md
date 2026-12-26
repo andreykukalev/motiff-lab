@@ -94,7 +94,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
   what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`, `PolkaFormField`). Tests:
   `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, the walk `PolkaAccountUITests.swift`.
-  `PolkaSettings.swift`: `PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
+  `PolkaSettings.swift`: over `PolkaShared/PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
   its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы».
   `PolkaSettingsPage`: a page's header and its scrolling content.
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);

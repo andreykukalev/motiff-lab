@@ -22,7 +22,7 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaPanelHeading.swift`: a section's name before a rule in a panel (the rhythm's, the metronome's, the chords', the
   takes'), with how many stand under it (`count`) and its words for VoiceOver where it writes bars (`spoken`).
 - `PolkaAccountWindows.swift`: `PolkaAccountWindows`, the one owner of what stands over the app about the account: the small
-  window (`window`: the sign-in's forms or who is signed in, by `open`), «Настройки» (`openSettings`) and who has just signed in
+  window (`window`: the sign-in's forms or who is signed in, by `open`), «Настройки» (`openSettings(on:)`, the part they open on, a `PolkaSettingsSection`) and who has just signed in
   (`welcome`, told by the screen shown). The library's root makes it, every screen reads it from the environment, and
   `PolkaAccountWindowsHost` ([polka-library](polka-library.md)) draws it. `PolkaAccountButton.swift`: `PolkaAccountStanding`, the
   button's words and what VoiceOver says (nobody, signed in, expired), and `PolkaMoreFoot`, the foot of «Ещё» of the notes and of

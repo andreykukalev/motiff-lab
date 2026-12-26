@@ -107,6 +107,9 @@ final class AssistantConsent: ObservableObject {
         source == .motiff ? key : "\(key)-\(source.rawValue)"
     }
 
+    /// Where the agreements are kept, each model's own.
+    static var keys: [String] { AssistantModelSource.allCases.map(key(for:)) }
+
     private static func kept(for source: AssistantModelSource, in defaults: UserDefaults) -> AssistantAgreement? {
         if let kept = defaults.data(forKey: key(for: source)) { return try? JSONDecoder().decode(AssistantAgreement.self, from: kept) }
         return defaults.string(forKey: key(for: source)).map { _ in AssistantAgreement(version: firstVersion) }

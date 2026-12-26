@@ -77,7 +77,7 @@ struct PolkaAssistantObstacle: View {
     @ObservedObject var question: AssistantQuestion
     @ObservedObject var consent: AssistantConsent
     let text: UIText
-    let account: (_ signingIn: Bool) -> Void
+    let open: (PolkaAssistantLinks.Way) -> Void
     let check: () -> Void
     let send: () -> Void
 
@@ -118,11 +118,11 @@ struct PolkaAssistantObstacle: View {
     @ViewBuilder private func way(_ recovery: AssistantRecovery) -> some View {
         switch recovery {
         case .signIn:
-            button("polkaSettings.account.signIn", .user, .main) { account(true) }
+            button("polkaSettings.account.signIn", .user, .main) { open(.signIn) }
         case .pro:
-            button("polkaPiece.assistant.whatPro", .info, .normal) { account(false) }
+            button("polkaPiece.assistant.whatPro", .info, .normal) { open(.settings(.account)) }
         case .key:
-            button("padAssistant.key.settings", .gear, .normal) { account(false) }
+            button("padAssistant.key.settings", .gear, .normal) { open(.settings(.ai)) }
         case .checkAgain:
             button("polkaPiece.assistant.checkAgain", .loop, .normal, action: check).disabled(desk.checking)
         case .retry:

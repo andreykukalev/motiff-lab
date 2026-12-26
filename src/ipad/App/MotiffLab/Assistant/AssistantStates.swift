@@ -55,7 +55,7 @@ enum AssistantRecovery: Equatable, Sendable {
         case "mentor.signIn": .signIn
         case "mentor.pro": .pro
         case "mentor.noConsent": .consent
-        case "mentor.noKey", "mentor.reason.keyRefused": .key
+        case "mentor.noKey", "mentor.reason.keyRefused", "mentor.reason.modelNotAllowed": .key
         case "mentor.offline", "mentor.unreachable", "mentor.notConfigured": .checkAgain
         case "padAssistant.serverError": .retry
         case "mentor.reason.declined": .nothing
