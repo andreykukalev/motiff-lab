@@ -209,6 +209,8 @@ enum PolkaMeasure {
     static let stripCell: CGFloat = 40
     /// canvas PS-03: номер фразы в ячейке раскрытой полосы, Caveat 22
     static let stripCellNumber: CGFloat = 22
+    /// kit rules, «Линия, раскрытая в «Стр.» (IN-20b)»: число страницы в доле 17/500, у открытой 700
+    static let stripPageCellNumber: CGFloat = 17
     /// canvas PS-03: ячейка выбранного места в раскрытой полосе, рамка edge 2.5
     static let stripCellChosen: CGFloat = 2.5
     /// canvas R-01: тонкая линия волны в полосе записи, столбики через 3

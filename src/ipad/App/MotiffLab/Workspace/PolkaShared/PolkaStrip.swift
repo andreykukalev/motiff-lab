@@ -33,7 +33,8 @@ struct PolkaStripLine: Equatable {
 /// The pages in view in the open strip («стр. 1 из 4»), with the buttons that turn them where the pages turn (kit
 /// rules, «Обязательно для реализации»: «кроме смахивания и педали есть видимые кнопки»).
 struct PolkaStripPages {
-    let words: String
+    /// Nil where the strip's line says them.
+    let words: String?
     /// Whether the pages turn, so the buttons stand there: off at an end, never gone, so nothing jumps.
     let turns: Bool
     /// «Предыдущая страница» and «Следующая страница», and whether there is a page on that side.
@@ -268,8 +269,8 @@ struct PolkaStrip<Track: View>: View {
     private func turner(_ pages: PolkaStripPages, words: Bool) -> some View {
         HStack(spacing: 0) {
             if pages.turns { turn(.left, pages.previous, enabled: pages.hasPrevious) }
-            if words {
-                Text(pages.words).polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
+            if words, let words = pages.words {
+                Text(words).polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted).monospacedDigit()
                     .lineLimit(1)
                     .fixedSize()
                     .accessibilityIdentifier("ml-page")

@@ -105,6 +105,26 @@ final class PolkaPieceLeafingTests: XCTestCase {
         XCTAssertEqual([0, 200, 298, 300, 700, 900].map { map.page(at: $0) }, [1, 1, 1, 2, 4, 5])
     }
 
+    /// Canvas IN-20b to the point: open, each page's cell goes from where its music starts to where the next page's does, and a finger opens the
+    /// page of the cell under it, past the ends too.
+    func testTheOpenLineIsDividedIntoThePages() {
+        let map = PolkaPagesLineMap(starts: [24, 209.4, 365.1, 543.1, 750.7, 810], shown: 1...1, open: true)
+        XCTAssertEqual(map.line(1).upperBound, 209.4, accuracy: 0.1)
+        XCTAssertEqual(map.line(5).upperBound, 810, accuracy: 0.1)
+        XCTAssertEqual(map.marks.map(\.words), ["1", "2", "3", "4", "5"])
+        XCTAssertEqual(map.marks.map { $0.x.rounded() }, [117, 287, 454, 647, 780])
+        XCTAssertEqual([0, 209, 210, 600, 760, 830].map { map.page(at: $0) }, [1, 1, 2, 4, 5, 5])
+    }
+
+    /// The pages in view first on the open line, in full words, one or two.
+    func testTheOpenLineSaysThePagesInView() {
+        let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_804, title: "None", pages: [], timemap: ""))
+        session.score.handle(.pages(first: 1, last: 1, count: 5))
+        XCTAssertEqual(session.openedPages, session.text.format("polkaPiece.strip.page", "1", "5"))
+        session.score.handle(.pages(first: 3, last: 4, count: 5))
+        XCTAssertEqual(session.openedPages, session.text.format("polkaPiece.strip.pages", "3", "4", "5"))
+    }
+
     /// Pages too short for a number between their neighbours' go without it, never those in view.
     func testNoNumberStandsOnAnother() {
         let map = PolkaPagesLineMap(starts: [0, 100, 106, 112, 300], shown: 2...2)

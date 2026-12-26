@@ -1,66 +1,8 @@
 import SwiftUI
 
-/// The pages on the line over the shelf, a PDF's (PolkaPdfStrip) and the notes' (PolkaPieceStrip, «Стр.»; canvas IN-20), those in view in
-/// `ink`. A finger led along it has over it the pages it would open, and opens them as it is lifted: none is drawn on the way.
-struct PolkaPagesLine: View {
-    /// Where the pages stand on a line as wide as this; nil before there are any.
-    let map: (CGFloat) -> PolkaPagesLineMap?
-    /// How far over its foot the line is drawn.
-    let foot: CGFloat
-    /// How far a finger goes before it leads: a shorter move is a touch, which where it is 0 opens the page under it too.
-    let least: CGFloat
-    /// The pages that come into view with one of them, and what brings them.
-    let landing: (Int) -> ClosedRange<Int>
-    let go: (Int) -> Void
-    /// What is drawn over the pages, the line at `y`.
-    var over: (_ context: inout GraphicsContext, _ size: CGSize, _ y: CGFloat) -> Void = { _, _, _ in }
-    /// The page under the finger; nil while none leads.
-    @GestureState private var touched: Int?
-
-    var body: some View {
-        GeometryReader { proxy in
-            let map = self.map(proxy.size.width)
-            Canvas { context, size in
-                let y = size.height - foot
-                if let map { Self.draw(map, y: y, in: &context) }
-                over(&context, size, y)
-            }
-            .contentShape(PolkaStripReach())
-            .gesture(map.map(leading))
-            .overlay(alignment: .topLeading) {
-                if let touched, let map {
-                    let pages = landing(touched)
-                    bubble(PolkaPdfSession.numbers(first: pages.lowerBound, last: pages.upperBound))
-                        .offset(x: Self.bubble(at: map.middle(pages), width: proxy.size.width),
-                                y: -PolkaMeasure.stripBubbleHeight - PolkaSpace.sm)
-                }
-            }
-        }
-    }
-
-    private func leading(_ map: PolkaPagesLineMap) -> some Gesture {
-        DragGesture(minimumDistance: least)
-            .updating($touched) { drag, touched, _ in touched = map.page(at: drag.location.x) }
-            .onEnded { drag in go(map.page(at: drag.location.x)) }
-    }
-
-    /// The pages a finger on the line would open (canvas PD-07).
-    private func bubble(_ words: String) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return Text(words).font(PolkaType.labelSm.bolder.sized(PolkaMeasure.stripBubbleNumber).fixedFont).monospacedDigit()
-            .foregroundStyle(PolkaColor.ink)
-            .frame(width: PolkaMeasure.stripBubbleWidth, height: PolkaMeasure.stripBubbleHeight)
-            .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) }
-            .overlay { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
-            .allowsHitTesting(false)
-    }
-
-    /// Where the bubble starts for its middle to be at `x`, whole on the screen.
-    nonisolated static func bubble(at x: CGFloat, width: CGFloat) -> CGFloat {
-        let half = PolkaMeasure.stripBubbleWidth / 2
-        return max(min(x - half, width - PolkaMeasure.stripBubbleWidth - PolkaSpace.sm), PolkaSpace.sm)
-    }
-
+/// How the pages are drawn on the line over the shelf, a PDF's (PolkaPdfStrip) and the notes' in «Стр.» (PolkaPieceLine): thin, lines with
+/// numbers, those in view in `ink` (canvas PS-09, IN-20); open, a cell for each (canvas IN-20b).
+enum PolkaPagesLine {
     /// The line at `y` with its numbers, pale where no page can be shown.
     static func draw(_ map: PolkaPagesLineMap, y: CGFloat, in context: inout GraphicsContext) {
         let rest = map.shown == nil ? PolkaColor.line : PolkaColor.controlBorder
@@ -75,6 +17,24 @@ struct PolkaPagesLine: View {
             let words = Text(mark.words).font((mark.inView ? PolkaType.labelSm.bolder : PolkaType.pageNumber).fixedFont)
                 .foregroundStyle(mark.inView ? PolkaColor.ink : numbers)
             context.draw(words, at: CGPoint(x: mark.x, y: y - PolkaSpace.xs), anchor: .bottom)
+        }
+    }
+
+    /// The open line's cells about `y`, the pages in view framed in `ink`.
+    static func cells(_ map: PolkaPagesLineMap, y: CGFloat, in context: inout GraphicsContext) {
+        for page in 1...map.count {
+            let shown = map.shown?.contains(page) == true
+            let line = map.line(page)
+            let frame = CGRect(x: line.lowerBound, y: y - PolkaMeasure.stripCell / 2, width: line.upperBound - line.lowerBound,
+                               height: PolkaMeasure.stripCell)
+            let shape = Path(roundedRect: frame.insetBy(dx: PolkaSpace.xxs / 2, dy: 0), cornerRadius: PolkaRadius.xs)
+            context.fill(shape, with: .color(shown ? PolkaColor.surface2 : PolkaColor.paper))
+            context.stroke(shape, with: .color(shown ? PolkaColor.ink : PolkaColor.controlBorder),
+                           lineWidth: shown ? PolkaMeasure.stripCellChosen : PolkaMeasure.controlBorderWidth)
+        }
+        for mark in map.marks {
+            let style = (mark.inView ? PolkaType.labelSm.bolder : PolkaType.sliderScale).sized(PolkaMeasure.stripPageCellNumber)
+            context.draw(Text(mark.words).font(style.fixedFont).foregroundStyle(PolkaColor.ink), at: CGPoint(x: mark.x, y: y))
         }
     }
 

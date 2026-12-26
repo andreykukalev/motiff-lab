@@ -30,9 +30,11 @@ struct PolkaPagesLineMap {
         self.init(starts: (0...count).map { start + CGFloat($0) * step }, gap: gap, shown: shown)
     }
 
-    /// The notes' pages, each as long as its music: `starts` across, and where the last one ends (canvas IN-20).
-    init(starts: [CGFloat], shown: ClosedRange<Int>?) {
-        self.init(starts: starts, gap: starts.count - 1 > PolkaMeasure.stripPagesNumbered ? 0 : PolkaMeasure.stripMusicPageGap, shown: shown)
+    /// The notes' pages, each as long as its music: `starts` across, and where the last one ends (canvas IN-20); the open line's cells
+    /// have each its whole length (canvas IN-20b).
+    init(starts: [CGFloat], shown: ClosedRange<Int>?, open: Bool = false) {
+        let apart = !open && starts.count - 1 <= PolkaMeasure.stripPagesNumbered
+        self.init(starts: starts, gap: apart ? PolkaMeasure.stripMusicPageGap : 0, shown: shown)
     }
 
     /// `starts` are where each page starts and where one after the last would.

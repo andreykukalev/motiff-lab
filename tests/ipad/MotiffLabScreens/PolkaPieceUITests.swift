@@ -180,7 +180,7 @@ final class PolkaPieceUITests: XCTestCase {
     private func strip(_ walk: Walk, _ name: String) throws {
         let before = try walk.until("the place chosen, the sound paused") { $0.span("sel") != nil && !$0.on("playing") }
         let strip = try walk.need(walk.element(id: "ml-strip"), "the whole-piece strip")
-        let pages = walk.element(id: "ml-page")
+        let pages = walk.button("Следующая страница")
         XCTAssertFalse(pages.exists, "thin at rest: no words and no buttons")
         let shown = strip.value as? String
         try walk.press(strip, "the thin strip")

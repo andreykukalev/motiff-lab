@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The shelf's button back to the place left (kit rules, «Кнопка возврата (NE-06)»; canvas NE-05…NE-09, NE-27…NE-29): the undo arrow and the
+/// The shelf's button back to the place left (kit rules, «Кнопка возврата (NE-06)»; canvas NE-05…NE-09, NE-27…NE-29): the undo arrow over the
 /// place's name in the musician's hand or its bars in print, on `paper` in a `control-border` frame. One size whatever it says: a
 /// longer name is drawn smaller, then cut, and VoiceOver has it whole (`title`).
 struct PolkaShelfBackButton: View {
@@ -13,7 +13,7 @@ struct PolkaShelfBackButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: PolkaSpace.xs) {
+            VStack(spacing: PolkaSpace.xs) {
                 PolkaIcon(.undo, size: PolkaMeasure.iconSmall)
                 Text(name)
                     .polkaText(own ? PolkaType.handMark.sized(PolkaShelfMeasure.backHand) : PolkaType.label.sized(PolkaShelfMeasure.backBars))
@@ -37,7 +37,7 @@ private struct PolkaShelfBackStyle: ButtonStyle {
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
             configuration.label
                 .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-                .frame(width: PolkaShelfMeasure.back, height: PolkaSize.reach)
+                .frame(width: PolkaSize.backButton, height: PolkaSize.reach)
                 .background(state.pressed ? PolkaColor.surface2 : PolkaColor.paper, in: shape)
                 .overlay { shape.strokeBorder(state.enabled ? PolkaColor.controlBorder : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) }
                 .contentShape(shape)

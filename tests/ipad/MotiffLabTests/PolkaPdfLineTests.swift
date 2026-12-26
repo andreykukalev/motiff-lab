@@ -56,7 +56,7 @@ final class PolkaPdfLineTests: XCTestCase {
         XCTAssertEqual(PolkaPdfSession.landing(on: 48, shown: 1...2, count: 48), 47...48, "the last page with the one before it")
         XCTAssertEqual(PolkaPdfSession.landing(on: 18, shown: 17...18, count: 48), 17...18, "in view already")
         XCTAssertEqual(PolkaPdfSession.landing(on: 48, shown: 3...3, count: 48), 48...48)
-        XCTAssertEqual(PolkaPagesLine.bubble(at: 430, width: 1_194), 370, accuracy: 0.1)
-        XCTAssertEqual(PolkaPagesLine.bubble(at: 30, width: 1_194), 8, accuracy: 0.1, "whole on the screen at an end")
+        XCTAssertEqual(PolkaLeafBubble.start(over: 430, width: 1_194), 370, accuracy: 0.1)
+        XCTAssertEqual(PolkaLeafBubble.start(over: 30, width: 1_194), 8, accuracy: 0.1, "whole on the screen at an end")
     }
 }
