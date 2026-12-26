@@ -66,7 +66,7 @@ internal static partial class PrintedTempos
 
     /// <summary>Whether a sign is the letter right before another of one word: a legacy text font prints words with the same letters as the notes ("note = 72").</summary>
     private static bool IsOfWord(PlacedLetter before, PlacedLetter letter) =>
-        (char.IsLetter(before.Value) || MetronomeNotes.Unit(before.Value) is not null) && letter.X - before.Right < 0.15 * letter.Size;
+        (char.IsLetter(before.Value) || MetronomeNotes.Unit(before.Value) is not null) && letter.X - before.Right < 0.15 * Math.Min(before.Size, letter.Size);
 
     /// <summary>Whether two signs of a line are of one text, a word space or two between them at most.</summary>
     private static bool GoOn(PlacedLetter one, PlacedLetter next) => next.X - one.X < 2 * Math.Max(one.Size, next.Size);

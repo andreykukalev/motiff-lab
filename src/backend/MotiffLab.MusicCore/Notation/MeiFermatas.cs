@@ -22,7 +22,7 @@ internal static class MeiFermatas
             {
                 xml.WriteAttributeString("startid", "#" + MeiWriter.PieceId(note.Chord, note.Index));
             }
-            else if (layers.OfType<MeasureRest>().FirstOrDefault()?.Id is { } rest)
+            else if (fermata.At == bar.Span.Onset.Value && layers.OfType<MeasureRest>().FirstOrDefault()?.Id is { } rest)
             {
                 xml.WriteAttributeString("startid", "#" + rest);
             }

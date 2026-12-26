@@ -121,6 +121,17 @@ public class SignReadingTests
     }
 
     [Fact]
+    public void A_note_much_larger_than_the_words_before_it_is_still_a_marks()
+    {
+        DrawnPage page = Quarters();
+        page.Words("Allegro", 60, 14);
+        page.Page.Text.Add(new PlacedLetter(Quarter[0], 90, page.Y(14), 20, 96));
+        page.Words("=120", 98, 14);
+
+        Assert.Equal("quarter=120@120", Tempos(page));
+    }
+
+    [Fact]
     public void A_dot_printed_in_a_music_font_dots_the_marks_note()
     {
         DrawnPage page = Quarters();
