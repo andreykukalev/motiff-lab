@@ -70,7 +70,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).
 - `PolkaWindow.swift`: a window over the notes (IN-05, IN-47). `PolkaWindowBar`: 60 high, the grip, any middle and the ×
-  (`PolkaCloseButton`, in `PolkaPanelHeader.swift` with `PolkaPanelWindowBar`, a panel's title in it, and `PolkaPanelBackRow`, «‹» with the list's name); a drag anywhere on it
+  (`PolkaCloseButton`, in `PolkaPanelHeader.swift` with `PolkaPanelWindowBar`, a panel's title in it, and `PolkaPanelBackButton`, «‹» with the name of the panel it leads to, `PolkaPanelBack`, in a window's bar or the row of the place); a drag anywhere on it
   moves the window. `polkaWindow(_:seen:top:screen:)` on the whole window owns where it is (`PolkaWindowPull`), draws its corners
   and shadow while it is down, and has the first swipe from the screen's top. Let go below `window-close` of the screen, it goes
   down and the bar's `close` is performed, else it comes back. The notes under it are the screen's to keep built. `PolkaWindowTests.swift`.

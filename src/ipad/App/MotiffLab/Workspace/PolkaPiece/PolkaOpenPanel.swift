@@ -39,7 +39,10 @@ struct PolkaOpenPanel: Equatable {
     /// A button of the shelf: closes the panel it shows, else opens its own.
     mutating func press(_ button: PolkaPieceScreen.Panel) {
         if !shows(button) {
+            let last = tool
             shown = button == .tools && (!overPdf || tool.standsOverPdf) ? tool : button
+            // The list in the place of a tool that cannot stand over the PDF: at the notes it is the tool again.
+            if overPdf { tool = last }
         } else if isWindow {
             leave()
         } else {
@@ -49,12 +52,29 @@ struct PolkaOpenPanel: Equatable {
 }
 
 extension PolkaPieceScreen.Panel {
-    /// One of the tools, which «Инструменты» opens by itself or by another of them, and from which «‹ Инструменты» leads back to
-    /// their list.
-    var isTool: Bool {
+    /// What a tool's «‹» leads to: the list of the tools, or the tool it was opened from (behavior.ru.md, «‹ Инструменты»). nil for
+    /// what opens by itself, the list and the metronome, which has its own button on the shelf.
+    var stepBack: Self? {
         switch self {
-        case .metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading, .signs, .fingering: true
-        case .place, .phrases, .tools, .assistant, .sample: false
+        case .rhythm, .takes, .chords, .reading: .tools
+        case .rhythmFacts: .rhythm
+        case .signs, .fingering: .reading
+        case .place, .phrases, .tools, .metronome, .assistant, .sample: nil
+        }
+    }
+
+    /// One of the tools, which «Инструменты» opens by itself or by another of them.
+    var isTool: Bool { stepBack != nil }
+
+    /// Where what a tool does goes on: in every tool and between them, in their list and at the metronome.
+    var isAmongTools: Bool { isTool || self == .tools || self == .metronome }
+
+    /// The words' key of its name on the way back to it.
+    var backTitle: String {
+        switch self {
+        case .rhythm: "polkaPiece.rhythm"
+        case .reading: "polkaPiece.reading"
+        default: "polkaPiece.tools"
         }
     }
 

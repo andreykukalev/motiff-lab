@@ -122,6 +122,18 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertGreaterThan(OfferedSize.of(row, width: nil, at: .accessibility5).height, PolkaSize.panelContext, "the row grows with its words")
     }
 
+    /// Kit, «‹ Инструменты»: the way back and the place share the one row of 44, at the largest text they stand one under another.
+    func testTheWayBackAndThePlaceShareARow() {
+        let back = PolkaPanelBack(title: ru["polkaPiece.reading"], spoken: "") {}
+        let place = PolkaPanelPlace(name: "Фраза 1", handwritten: true, bars: "0.3–4.2", swatch: false)
+        let row = PolkaPanelPlaceRow(place: place, back: back), alone = PolkaPanelPlaceRow(place: nil, back: back)
+        XCTAssertEqual(OfferedSize.of(row, width: PolkaSize.panelWidthNarrow).height, PolkaSize.toolsBackRow, accuracy: 1)
+        XCTAssertEqual(OfferedSize.of(alone, width: PolkaSize.panelWidthNarrow).height, PolkaSize.toolsBackRow, accuracy: 1)
+        XCTAssertLessThanOrEqual(OfferedSize.of(row, width: nil).width, PolkaSize.panelWidthNarrow, "no word of either is cut")
+        XCTAssertGreaterThan(OfferedSize.of(row, width: PolkaSize.panelWidthNarrow, at: .accessibility5).height,
+                             OfferedSize.of(alone, width: PolkaSize.panelWidthNarrow, at: .accessibility5).height + PolkaSpace.sm)
+    }
+
     func testATakesRowGrowsWithItsWords() {
         let click = TakeClick(bpm: 144, beats: 3, pattern: ClickPattern().kept, offset: 0)
         let take = Take(id: "a", onset: 0, end: 720, recorded: Date(), milliseconds: 9_000, click: click)
