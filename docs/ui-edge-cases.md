@@ -4312,3 +4312,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-22` · A stroke on the clean foot of a short page, nearer to a bar of the page beside · it is kept against its own
   page's nearest bar and stays on its page, unless the page has no bars at all; one kept before 1.28 against the page beside
   goes to that page · self-decided · `mark-room.test.mjs`, `page-ink.test.mjs`
+- `E-stylus-23` · A stroke begun anywhere on the page, a place chosen or not · the page keeps none of the touches of a stylus that
+  writes, as WebKit then lets no gesture over the web view take them, the pen's among them (#1381). A palm that lay on the very
+  edge of the place before the stylus may still take its first stroke · Andrei, 2026-12-26; the palm not tried on an iPad ·
+  `selection-place-layer.test.mjs`

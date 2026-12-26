@@ -355,6 +355,30 @@ test("while the rule is on the stylus' touches never move the page; a finger's d
     assert.equal(navigate.defaultPrevented, false, "in Navigate the stylus scrolls");
 });
 
+// #1381: WebKit lets no gesture over the web view take a touch the page kept, so the pen's own never began: on an iPad the
+// stylus wrote nothing. The rule for a stylus that writes is Swift's (InputRules.page): it chooses nothing.
+test("where the stylus writes the page keeps none of its touches, on the place's edge and on a sign too; a finger's on the edge stays kept", () => {
+    const { root, said } = page({ rule: (type) => (type === "pen" ? "none" : "touch") });
+    const at = (type, clientX, target) => {
+        const event = touch(type, target);
+        Object.assign(event.changedTouches[0], { identifier: 1, target: event.target, clientX, clientY: 140 });
+        return event;
+    };
+    for (const [where, x, target] of [["the notes", 750], ["the place's edge", 305], ["a sign", 750, new FakeElement(true)]]) {
+        const kept = ["touchstart", "touchmove"].filter((name) => {
+            const event = at("stylus", x, target);
+            root.listeners[name](event);
+            return event.defaultPrevented;
+        });
+        root.listeners.touchend({ ...at("stylus", x, target), type: "touchend" });
+        assert.deepEqual(kept, [], where);
+    }
+    assert.equal(said.some((step) => step.tapped !== undefined), false, "a sign it presses is the pen's to tell (pressSign)");
+    const finger = at("direct", 305);
+    root.listeners.touchstart(finger);
+    assert.equal(finger.defaultPrevented, true);
+});
+
 // #1330: WebKit sends no click once a move of the touch is kept, and the stylus never lifts without a move. The touch alone
 // tells the tap: the next page's half (`#ahead`) keeps its pointer's events to itself.
 test("a sign pressed by the stylus (a label's, a phrase's number, the next page's half) is the page's tap, a trembling hand's too; a finger's click stays the browser's", () => {
@@ -384,7 +408,6 @@ test("a sign pressed by the stylus (a label's, a phrase's number, the next page'
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]]), tapped);
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { palm: true }), tapped, "the hand coming down meanwhile takes nothing from it");
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { together: true }), tapped, "nor both in one event");
-    assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { rule: () => "none" }), tapped, "where the stylus chooses nothing too");
     assert.deepEqual(press("stylus", [[400, 140], [410, 140]]).tapped, [], "moved by the kit's tap-slop: no tap");
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { ends: "touchcancel" }).tapped, [], "taken by the system: no tap");
     assert.deepEqual(press("direct", [[305, 140], [308, 140]]), { kept: false, tapped: [], swallows: false }, "a finger, over the place's edge too");
