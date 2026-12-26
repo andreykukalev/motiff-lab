@@ -6,7 +6,7 @@ using MotiffLab.MusicCore.Playback;
 
 namespace MotiffLab.MusicCore.Tests.Import.Vector;
 
-/// <summary>The signs beside the notes read from a drawn page: fermatas, clefs that change on the way and metronome marks (#1382).</summary>
+/// <summary>The signs beside the notes read from a drawn page: fermatas, clefs that change on the way and metronome marks (#1382, #1407).</summary>
 public class SignReadingTests
 {
     private const string Quarter = "\uECA5", Eighth = "\uECA7";
@@ -155,6 +155,71 @@ public class SignReadingTests
 
         Assert.Equal("960:F4/240 1200:G4/240", page.Notes());
         Assert.Equal("quarter=60@60", Tempos(page));
+    }
+
+    [Theory]
+    [InlineData("Allegro (", nameof(MusicGlyph.NoteheadBlack), 0, "=108)", "quarter=108@108")]
+    [InlineData("", nameof(MusicGlyph.NoteheadBlack), 0, "=c.60–66", "quarter=c. 60–66@60")]
+    [InlineData("", nameof(MusicGlyph.NoteheadBlack), 1, "=96", "quarter.=96@144")]
+    [InlineData("(", nameof(MusicGlyph.NoteheadHalf), 1, "=96)", "half.=96@288")]
+    [InlineData("", nameof(MusicGlyph.NoteheadWhole), 0, "=40", "whole=40@160")]
+    public void A_marks_note_drawn_as_music_is_the_marks_and_no_music(string words, string head, int dots, string mark, string read)
+    {
+        DrawnPage page = Quarters();
+        string notes = page.Notes();
+        double x = 60 + (4 * words.Length) + 2;
+        page.Words(words, 60, 14);
+        if (head == nameof(MusicGlyph.NoteheadWhole))
+        {
+            page.Whole(x, 15);
+        }
+        else
+        {
+            page.Note(x, up: true, [15], Enum.Parse<MusicGlyph>(head), size: 0.9);
+        }
+
+        for (int dot = 0; dot < dots; dot++)
+        {
+            page.Glyph(MusicGlyph.AugmentationDot, x + 7, 15);
+        }
+
+        page.Words(mark, x + 11, 14);
+
+        Assert.Equal(read, Tempos(page));
+        Assert.Equal(notes, page.Notes());
+    }
+
+    [Fact]
+    public void A_flag_makes_a_marks_drawn_note_an_eighth()
+    {
+        DrawnPage page = Quarters();
+        string notes = page.Notes();
+        Stroke stem = page.Note(60, up: true, [15], size: 0.9);
+        page.Page.Glyphs.Add(new PlacedGlyph(MusicGlyph.Flag8thUp, stem.X0, stem.Y0, 18, stem.X0 + 4));
+        page.Words("=69", 72, 14);
+
+        Assert.Equal("eighth=69@34.5", Tempos(page));
+        Assert.Equal(notes, page.Notes());
+    }
+
+    [Theory]
+    [InlineData(10, true)]
+    [InlineData(9, false)]
+    public void A_note_over_the_staff_with_a_number_beside_it_stays_music(int step, bool ledger)
+    {
+        DrawnPage page = DrawnPage.TwoBars();
+        page.Quarters(60, 28, [step, 3, 4, 5]);
+        page.Quarters(180, 28, [2, 3, 4, 5]);
+        if (ledger)
+        {
+            page.Page.Horizontal.Add(new Stroke(58, page.Y(step), 68, page.Y(step)));
+        }
+
+        string notes = page.Notes();
+        page.Words("=108", 70, step - 1);
+
+        Assert.Equal("", Tempos(page));
+        Assert.Equal(notes, page.Notes());
     }
 
     [Fact]

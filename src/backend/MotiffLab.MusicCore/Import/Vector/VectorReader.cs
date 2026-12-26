@@ -75,7 +75,7 @@ internal static class VectorReader
     public const string Engine = "vector";
 
     /// <summary>The reader's version: raised when it reads the same page differently.</summary>
-    public const string Version = "4";
+    public const string Version = "5";
 
     /// <summary>The engine and version, as a scan's provenance names them ("homr 0.7.1").</summary>
     public const string EngineAndVersion = Engine + " " + Version;
@@ -129,6 +129,7 @@ internal static class VectorReader
                 : new(page.Number, VectorPageKind.Blank, null, 0, 0, ["no staves were found"]);
         }
 
+        DrawnMetronomeNotes.MoveToText(page, [.. systems.SelectMany(static system => system.Staves)]);
         if (page.UnknownMusicGlyphs > page.MusicGlyphs || page.Glyphs.Count(glyph => glyph.Glyph.IsNotehead()) == 0)
         {
             return Left(page, VectorPageReason.Font, "the music is printed in a font the reader does not know");
