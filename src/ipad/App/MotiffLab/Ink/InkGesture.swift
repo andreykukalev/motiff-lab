@@ -11,7 +11,12 @@ final class InkGesture: UIGestureRecognizer {
     private var tracked: UITouch?
 
     /// Whether the stroke is the Pencil's.
-    var byPencil: Bool { tracked?.type == .pencil }
+    var byPencil: Bool {
+        #if DEBUG
+        if ScreensHook.finger != nil, tracked != nil { return true }
+        #endif
+        return tracked?.type == .pencil
+    }
 
     /// How the Pencil leans in the hand: its barrel to the right of its tip above 0, to the left under it, from -1 lying to 1;
     /// 0 upright, and for a finger.

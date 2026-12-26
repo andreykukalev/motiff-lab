@@ -25,6 +25,14 @@ enum ScreensHook {
     /// Library/ being above this folder).
     static let resets = ProcessInfo.processInfo.arguments.contains("-ml-screens-reset")
 
+    /// Throwaway, for the full run of 1.29: `-ml-screens-finger pen` or `eraser`: a finger writes and erases on the notes where
+    /// the stylus does, as the simulator has no stylus. What only a real stylus shows stays for the hand.
+    static let finger: String? = {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard let index = arguments.firstIndex(of: "-ml-screens-finger"), arguments.indices.contains(index + 1) else { return nil }
+        return arguments[index + 1]
+    }()
+
     /// `-ml-screens-window <width>x<height>`: the app laid out in that much of its window, from the top left, as in a part of
     /// the screen or on a smaller iPad; nil fills the window.
     static let window: CGSize? = {
@@ -43,6 +51,11 @@ enum ScreensHook {
         if let index = arguments.firstIndex(of: "-ml-screens-copies"), arguments.indices.contains(index + 1),
            let copies = Int(arguments[index + 1]) {
             await fill(copies)
+        }
+        // Throwaway, for the full run of 1.29: a project file of the repository put into the library as it is.
+        if let index = arguments.firstIndex(of: "-ml-screens-file"), arguments.indices.contains(index + 1),
+           let file = try? Data(contentsOf: URL(fileURLWithPath: arguments[index + 1])) {
+            try? file.write(to: ProjectFiles.newURL(for: "x129"), options: .atomic)
         }
     }
 

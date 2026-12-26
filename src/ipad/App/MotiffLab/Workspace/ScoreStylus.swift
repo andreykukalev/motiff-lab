@@ -43,6 +43,9 @@ final class ScoreStylus: StepsKeeper {
         // The colour of the bars has no sign on the screen yet that it is in hand; the eraser has, and stays in it (ST-20).
         score.penModel.pen.leaveColourBars()
         if !UserDefaults.standard.bool(forKey: Self.usedKey) { score.penModel.pen.writeOnChoosing() }
+        #if DEBUG
+        if let tool = ScreensHook.finger { score.penModel.pen.choose(tool == "eraser" ? .eraser : .pencil) }
+        #endif
         score.penModel.stepped = { [margin] in Task { await margin.show() } }
         margin.clear = { [weak self] in await self?.clear(of: $0) ?? 0 }
         score.ink.pencil.perform = { [weak self] in self?.gestured($0) }

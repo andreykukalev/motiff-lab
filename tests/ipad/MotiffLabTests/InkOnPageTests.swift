@@ -61,6 +61,11 @@ final class InkOnPageTests: XCTestCase {
             attachment.name = "stroke-\(name)"
             attachment.lifetime = .keepAlways
             add(attachment)
+            // Throwaway, for the full run of 1.29: the two pictures among the walk's.
+            if let folder = ProcessInfo.processInfo.environment["SCREENS_DIR"], !folder.isEmpty {
+                try image.pngData()?.write(to: URL(fileURLWithPath: folder).appendingPathComponent("ink-stroke-\(name).png"))
+                print("SCREEN ink-stroke-\(name)")
+            }
         }
 
         let (one, other) = (try ink(of: written), try ink(of: kept))
