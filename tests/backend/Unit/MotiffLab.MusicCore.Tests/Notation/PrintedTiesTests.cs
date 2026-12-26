@@ -85,4 +85,49 @@ public class PrintedTiesTests
         Assert.Equal(ids.Distinct(), ids);
         Assert.All(score.Notes, note => Assert.Contains(note.Id, ids));
     }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_note_held_on_in_two_voices_at_once_leaves_the_bar_to_the_rules_with_every_id_once(bool overTheBarLine)
+    {
+        // One head of two voices, each of which holds the G struck before it.
+        string both = N("G4", 12, "quarter", more: Tie("stop") + Tie("start")) + N("G4", 12, "quarter", more: Tie("stop"));
+        string struck = N("G4", 12, "quarter", voice: "2", more: Tie("start")), held = N("G4", 12, "quarter", voice: "2", more: Tie("stop")) + N("C4", 12, "quarter", voice: "2");
+        MusicXmlImport score = overTheBarLine
+            ? Score(1, "2/4", N("C5", 24, "half") + Back(24) + N("C4", 12, "quarter", voice: "2") + struck, both + Back(24) + held)
+            : Score(1, "3/4", struck + held + Back(24) + both);
+
+        GeneratedNotation notation = NotationGenerator.FromMusicXml(score);
+
+        Assert.Equal(1, notation.AppWrittenBarCount);
+        XDocument mei = XDocument.Parse(notation.Mei);
+        string[] ids = Ids(mei.Root!);
+        Assert.Equal(ids.Distinct(), ids);
+        Assert.All(mei.Descendants(s_mei + "tie").SelectMany(static tie => new[] { (string)tie.Attribute("startid")!, (string)tie.Attribute("endid")! }), end => Assert.Contains(end[1..], ids));
+    }
+
+    [Fact]
+    public void A_note_added_beside_a_held_one_keeps_the_bar_as_printed()
+    {
+        // The upper voice has room at the bar's end, but writes a note the lower one holds.
+        MusicXmlImport score = Score(1, "3/4",
+            Forward(12, "1") + N("G4", 12, "quarter", more: Tie("stop")) + Forward(12, "1") + Back(36) + N("G4", 12, "quarter", voice: "2", more: Tie("start")) + N("C4", 24, "half", voice: "2"));
+        Note added = score.Notes[0] with { Id = "added", Pitch = new Pitch(79), Span = new TickSpan(new Tick(960), 480), Source = null, Attribution = Attribution.UserEdited };
+
+        GeneratedNotation notation = NotationGenerator.Generate([.. score.Notes, added], score.Meter, [], score.End, printed: PrintedNotation.Of(score));
+
+        Assert.Equal(0, notation.AppWrittenBarCount);
+        Assert.Contains("added", Ids(XDocument.Parse(notation.Mei).Root!));
+    }
+
+    [Fact]
+    public void A_tie_between_voices_is_one_of_the_signs_drawn()
+    {
+        MusicXmlImport score = Score(1, "2/4",
+            N("C5", 24, "half") + Back(24) + N("G4", 24, "half", voice: "2", more: Tie("start")),
+            N("G4", 24, "half", more: Tie("stop")) + Back(24) + N("C4", 24, "half", voice: "2"));
+
+        Assert.Equal(["timeSignature", "treble", "tie"], DrawnSigns.Of(NotationGenerator.FromMusicXml(score).Mei, 1, 2, atStart: true, Words.English).Select(static sign => sign.Kind));
+    }
 }

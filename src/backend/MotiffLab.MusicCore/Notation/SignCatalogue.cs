@@ -96,12 +96,13 @@ internal static class SignCatalogue
         "Endings, the numbered brackets: play the bars under 1 the first time, and on the repeat skip them for the bars under 2",
         "Вольты, скобки с цифрами: в первый раз играть такты под цифрой 1, при повторе вместо них такты под цифрой 2");
 
-    /// <summary>The sign an element of a bar is by itself: a rest, a tuplet, a slur, a hairpin, an accent, a fermata, the pedal, a metronome mark, a finger, a chord name; null for another.</summary>
+    /// <summary>The sign an element of a bar is by itself: a rest, a tuplet, a slur, a tie between voices (<see cref="LayerTies"/>), a hairpin, an accent, a fermata, the pedal, a metronome mark, a finger, a chord name; null for another.</summary>
     public static (string Kind, string Text)? Element(XElement element, Words w) => element.Name.LocalName switch
     {
         "rest" or "mRest" => ("rest", w.T("Rest: silence for as long as that note would last", "Пауза: молчать столько, сколько длилась бы такая нота")),
         "tuplet" => Tuplet(DrawnSigns.Attribute(element, "num"), DrawnSigns.Attribute(element, "numbase"), w),
         "slur" => ("slur", w.T("Slur, an arc over different notes: play them smoothly joined", "Лига — дуга над разными нотами: играть их связно")),
+        "tie" => ("tie", Tie(w)),
         "hairpin" => DrawnSigns.Attribute(element, "form") == "dim"
             ? ("diminuendo", w.T("Hairpin >: gradually softer", "Вилка >: постепенно тише"))
             : ("crescendo", w.T("Hairpin <: gradually louder", "Вилка <: постепенно громче")),

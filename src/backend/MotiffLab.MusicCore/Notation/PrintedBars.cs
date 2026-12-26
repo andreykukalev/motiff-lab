@@ -98,19 +98,20 @@ internal static class PrintedBars
 
         foreach (ShownNote note in added.OrderBy(note => note.Note.Span.Onset))
         {
-            PrintedVoicePlan room = voices.Values.FirstOrDefault(voice => !voice.Sounds(note)) ?? Voice("+" + (voices.Count + 1).ToString(CultureInfo.InvariantCulture));
+            PrintedVoicePlan room = voices.Values.FirstOrDefault(voice => !voice.Shares && !voice.Sounds(note)) ?? Voice("+" + (voices.Count + 1).ToString(CultureInfo.InvariantCulture));
             room.Generated.Add(note);
         }
 
         return Written(voices.Values, bar);
     }
 
-    /// <summary>Adds a note's written notes in the bar to their voice; false when one crosses the bar or the staff.</summary>
+    /// <summary>Adds a note's written notes in the bar to their voice; false when one crosses the bar or the staff, or two sound at once (one head held on in two voices).</summary>
     private static bool AddPieces(Func<string, PrintedVoicePlan> voice, ShownNote note, MusicXmlWrittenNote[] written, int sourceStaff, long start, long stop)
     {
         int[] inBar = [.. Enumerable.Range(0, written.Length).Where(index => written[index].Span.Onset.Value < stop && written[index].Span.End.Value > start)];
         if (inBar.Length == 0 || inBar.Any(index => written[index] is var piece
-            && (piece.Staff != sourceStaff || piece.Span.Onset.Value < start || piece.Span.End.Value > stop)))
+            && (piece.Staff != sourceStaff || piece.Span.Onset.Value < start || piece.Span.End.Value > stop))
+            || inBar.Zip(inBar.Skip(1)).Any(pair => written[pair.Second].Span.Onset < written[pair.First].Span.End))
         {
             return false;
         }
