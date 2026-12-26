@@ -2572,6 +2572,9 @@ Format: id · the case · what the app does · source · tests.
   (`PolkaRecordingTouchTests.testWhatAGestureSounds`; the grain's end, `RecordingPlayer.heard(aside:of:)`, the iPad's check)
 - `E-reccursor-16` · The cursor taken by the knob on its top, which stands over the wave · as by its line: a touch target wide and
   up to the lowest name over the wave; a name there keeps its own touch; over the bars it wins over an edge at the same moment (the cursor of a segment just drawn); a tap on the knob does nothing · #1388 · `PolkaRecordingTouchTests`; the reach by hand on the iPad
+- `E-reccursor-17` · The finger lifted from the cursor while the sound stands · «звук идёт за пальцем» goes at once: the screen
+  is told of the finger itself, for the player has nothing to tell · found by the walk of 1.29 (F-5) ·
+  `PolkaRecordingTouchTests.testTheScreenIsToldThatTheFingerLeftTheCursor`
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
