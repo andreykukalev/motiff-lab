@@ -132,8 +132,8 @@ final class PolkaPhrasesUITests: XCTestCase {
             try paper.hide(margin)
             walk.shot("whole-3-alone")
             try paper.show(margin)
-            // The first line lies a little under the top bar; past the clef and the theme's first bars.
-            paper.point(whole.frame.minX + whole.frame.width * 0.43, whole.frame.minY + 70).tap()
+            // The first line lies a little under the top bar; past its clef, inside the first of the two columns or of the three.
+            paper.point(whole.frame.minX + whole.frame.width * 0.3, whole.frame.minY + 70).tap()
             try walk.until("a bar is the place") { $0.span("sel").map { $0 != WorkedPiece.theme } == true }
             try walk.see("the notes again") { !whole.exists }
             walk.shot("whole-4-bar")

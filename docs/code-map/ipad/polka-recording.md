@@ -162,7 +162,7 @@ facade; the pencil and «Получить ноты из записи» are later
 ## The state it owns
 
 The session: the sound's state, the wave, the notice, `moves`, the last press of «Отсюда» or «Досюда» and of «Метка», `zoom`, whether the strip is open (`strip`, `PolkaStripModel`), the rows in view (`rowsInView`) and the moment the strip asked to see (`wanted`), the
-row's width last drawn, the name asked for (`naming`), the segment being drawn (`drawing`) and what the notice shown
+row's width last drawn, the name asked for (`naming`), what a finger on the wave does (`drawing`) and what the notice shown
 can bring back or name (`taken`, `removed`, `offered`); the place the musician stopped at, the only writer of
 `motiff.recording.place.<project>.<original>` (the library's card reads it). The keeper: music-core's last answer (`work`) and whether a change waits to be saved. The
 screen: which panel is open. The wave's view: which rows are in view and whether it

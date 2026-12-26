@@ -74,6 +74,8 @@
   "padAssistant.chats.damaged": "The earlier conversations' file is damaged",
   "padAssistant.kept": "The question is still here.",
   "mentor.reason.keyRefused": "Anthropic did not take your key. Check it in the settings, on the page “AI”. Your question is still here.",
+  "mentor.reason.modelNotAllowed": "Your key gives no access to the Claude model that answers here. Check the key in the settings, on the page “AI”. Your question is still here.",
   "mentor.reason.noCredit": "The account of your key has run out of money or reached its limit. Check it in the Claude Console. Your question is still here.",
+  "mentor.reason.rateLimit": "Too many requests went on your key in a short time. Your question is still here, ask it again in a minute.",
   "mentor.noKey": "Claude is chosen, but there is no key for it. Add one in the settings, on the page “AI”."
 }

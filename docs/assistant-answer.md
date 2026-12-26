@@ -47,6 +47,10 @@ never reads the markup.
 | `toolLimit` | the model only asked for tools, past the 8 a question may take |
 | `timeout` | the model did not answer in the turn's time |
 | `modelError` | the model's provider failed |
+| `keyRefused` | Anthropic does not take the musician's own key |
+| `modelNotAllowed` | that key is not allowed the model that answers |
+| `noCredit` | that key's account has no money left, or reached the limit set for it |
+| `rateLimit` | more went on that key in a short time than its account may send |
 
 Nothing of an answer is shown before it is checked.
 

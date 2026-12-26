@@ -110,10 +110,8 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     func load(piece: Int32, beside: Bool = false, text: UIText) async {
         self.piece = piece
         #if DEBUG
-        // Pages read ahead beside the notes are not the screen shown last.
-        let showed = ScreensProbe.latest
         ScreensProbe.pdf = self
-        if beside { ScreensProbe.latest = showed }
+        if !beside { ScreensProbe.latest = "pdf" }
         #endif
         let answer = await MusicCore.run { Self.answer(piece, beside: beside) }
         ProbeCounts.shared.mark("document")

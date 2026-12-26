@@ -81,7 +81,8 @@ enum ScreensProbe {
     /// The screen that showed a piece last: "score", "pdf" or "recording", as its controller or session took the piece.
     static var latest = "library"
     static weak var score: ScoreController? { didSet { latest = "score" } }
-    static weak var pdf: PdfController? { didSet { latest = "pdf" } }
+    /// The PDF read last: a piece's own, whose screen it is (`latest`), or one read ahead beside its notes (`pdfOverNotes`).
+    static weak var pdf: PdfController?
     /// The piece whose PDF stands over its notes now, as its screen says it (`PolkaPdfBeside`); nil while none does. The
     /// notes under it may take the piece after the pages did (a PDF whose notes were just read), and are not what shows.
     static var pdfOverNotes: (@MainActor () -> Int32?)?

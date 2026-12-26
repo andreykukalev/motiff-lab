@@ -15,8 +15,8 @@ struct PolkaAccountWindowsHost: ViewModifier {
     private var over: some View {
         let text = UIText.of(library.language)
         return ZStack {
-            if windows.settingsOpen {
-                PolkaSettings(section: .account, library: library, text: text, close: windows.closeSettings)
+            if let section = windows.settings {
+                PolkaSettings(section: section, library: library, text: text, close: windows.closeSettings)
                     .accessibilityHidden(windows.window != nil)
             }
             switch windows.window {

@@ -44,6 +44,17 @@ internal static class MetronomeNotes
         _ => MusicFonts.IsLegacyText(fontName) ? Letter(codePoint) : null,
     };
 
+    /// <summary>The note a head drawn with so many flags is; null for one no mark has.</summary>
+    public static char? Of(MusicGlyph head, int flags) => (head, flags) switch
+    {
+        (MusicGlyph.NoteheadWhole, 0) => '\uECA2',
+        (MusicGlyph.NoteheadHalf, 0) => '\uECA3',
+        (MusicGlyph.NoteheadBlack, 0) => '\uECA5',
+        (MusicGlyph.NoteheadBlack, 1) => '\uECA7',
+        (MusicGlyph.NoteheadBlack, 2) => '\uECA9',
+        _ => null,
+    };
+
     private static char? Letter(int codePoint) => s_letters.TryGetValue(LegacyCharacters.Code(codePoint, macRoman: false), out char note) ? note : null;
 
     /// <summary>What MusicXML calls the note and how many quarters it lasts; null for a character that is no such note.</summary>

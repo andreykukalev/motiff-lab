@@ -44,11 +44,17 @@ public enum UnansweredReason
     /// <summary>The model's provider failed the turn.</summary>
     ModelError,
 
-    /// <summary>The provider does not take the musician's own key: mistyped, deleted or not allowed the model.</summary>
+    /// <summary>The provider does not take the musician's own key: mistyped, deleted or not allowed to ask.</summary>
     KeyRefused,
+
+    /// <summary>The musician's own key is not allowed the model that answers.</summary>
+    ModelNotAllowed,
 
     /// <summary>The account of the musician's own key has no money left, or reached the limit set for it.</summary>
     NoCredit,
+
+    /// <summary>More went on the musician's own key in a short time than its account may send.</summary>
+    RateLimit,
 }
 
 /// <summary>

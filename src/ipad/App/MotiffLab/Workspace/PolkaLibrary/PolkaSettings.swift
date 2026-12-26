@@ -1,29 +1,5 @@
 import SwiftUI
 
-/// The parts of «Настройки», in the order of their list (canvas B-97). Only those that are done are here (kit rules,
-/// «Ответы разработчику об ассистенте, 23.12»): the rest come at stage 10, each as a case with its name, its icon and
-/// its page in `PolkaSettings`.
-enum PolkaSettingsSection: CaseIterable {
-    /// «Учётная запись и тариф», «ИИ», «О приложении».
-    case account, ai, about
-
-    var icon: PolkaIconName {
-        switch self {
-        case .account: .user
-        case .ai: .spark
-        case .about: .info
-        }
-    }
-
-    func title(_ text: UIText) -> String {
-        switch self {
-        case .account: text["polkaSettings.account"]
-        case .ai: text["polkaSettings.ai"]
-        case .about: text["polkaSettings.about"]
-        }
-    }
-}
-
 /// «Настройки» (brief 4.15, 6.8.8; canvas B-97, B-156): a sheet over the library, its parts in a column on the left and the
 /// one chosen beside it, under its name and the close. In portrait and in a narrow window the column waits behind
 /// «Разделы», as the library's does (P-05). What a part asks (the profile, the deleting) stands over the sheet.

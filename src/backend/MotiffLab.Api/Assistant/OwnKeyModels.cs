@@ -60,6 +60,8 @@ internal sealed class OwnKeyModels(IConfiguration config, ILoggerFactory loggers
         // An empty balance and a limit the musician set come as a bad request, told apart only by its words.
         AnthropicBadRequestException refused when Says(refused, "credit balance") || Says(refused, "usage limits") => UnansweredReason.NoCredit,
         AnthropicUnauthorizedException or AnthropicForbiddenException => UnansweredReason.KeyRefused,
+        AnthropicApiException { StatusCode: HttpStatusCode.NotFound } => UnansweredReason.ModelNotAllowed,
+        AnthropicApiException { StatusCode: HttpStatusCode.TooManyRequests } => UnansweredReason.RateLimit,
         _ => null,
     };
 

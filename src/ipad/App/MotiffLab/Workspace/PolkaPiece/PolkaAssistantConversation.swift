@@ -9,7 +9,7 @@ struct PolkaAssistantConversation: View {
     @ObservedObject var conversations: AssistantConversations
     let consent: AssistantConsent
     let observationCards: AssistantObservationCards
-    let account: (_ signingIn: Bool) -> Void
+    let open: (PolkaAssistantLinks.Way) -> Void
     let details: (() -> Void)?
     /// «Проверить ещё раз».
     let check: () -> Void
@@ -32,11 +32,11 @@ struct PolkaAssistantConversation: View {
             }
             if desk.askedHere != nil, let phase = desk.phase.key { PolkaAssistantWaiting(words: text[phase]).id(Self.waiting) }
             if let note = desk.standing {
-                PolkaAssistantObstacle(note: note, desk: desk, question: desk.question, consent: consent, text: text, account: account,
+                PolkaAssistantObstacle(note: note, desk: desk, question: desk.question, consent: consent, text: text, open: open,
                                        check: check, send: send)
                     .id(Self.obstacle)
             } else if exchanges.isEmpty, desk.askedHere == nil {
-                PolkaAssistantEmpty(pro: desk.hasPro == true, text: text) { account(false) }
+                PolkaAssistantEmpty(pro: desk.hasPro == true, text: text) { open(.settings(.account)) }
                 if let unread = conversations.unread { PolkaMissingLine(words: text[unread]) }
             }
         }

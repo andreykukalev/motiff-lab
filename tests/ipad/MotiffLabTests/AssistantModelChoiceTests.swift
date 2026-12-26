@@ -96,7 +96,8 @@ final class AssistantModelChoiceTests: AssistantTestCase {
         XCTAssertEqual(turn.1, .noKey)
         XCTAssertEqual(AssistantStub.asked, ["status"], "no question went")
         XCTAssertEqual(AssistantRecovery.of("mentor.noKey"), .key)
-        XCTAssertEqual(AssistantRecovery.of("mentor.reason.keyRefused"), .key)
+        for reason in ["keyRefused", "modelNotAllowed"] { XCTAssertEqual(AssistantRecovery.of("mentor.reason.\(reason)"), .key, reason) }
+        for reason in ["noCredit", "rateLimit"] { XCTAssertEqual(AssistantRecovery.of("mentor.reason.\(reason)"), .retry, reason) }
     }
 
     /// Claude needs no model of the app's, but a server that knows of keys.
@@ -140,6 +141,12 @@ final class AssistantModelChoiceTests: AssistantTestCase {
         model.choose(.claude)
         await later.refresh()
         XCTAssertFalse(later.isGiven, "withdrawn, kept over the app closed")
+
+        AssistantConsent.keys.forEach(defaults.removeObject(forKey:))
+        for source in AssistantModelSource.allCases {
+            model.choose(source)
+            XCTAssertNil(AssistantConsent(defaults: defaults, model: model).agreement, "the walk's fresh library: nothing left of \(source)")
+        }
     }
 
     /// A desk with a question in its field, both models agreed to and the app's chosen, and the question's way to Claude.

@@ -327,6 +327,7 @@ final class Extra129UITests: XCTestCase {
             try walk.need(walk.said("ключа для него нет"), "that a key is wanted", timeout: 10)
             try walk.press(walk.button("Открыть настройки"), "«Открыть настройки»")
             walk.shot("x-key-2-settings", settle: 1.5)
+            try walk.need(walk.button("Сохранить ключ"), "the page «ИИ» with the key's field")
         }
     }
 

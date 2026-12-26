@@ -1,3 +1,4 @@
+import Combine
 import XCTest
 @testable import MotiffLab
 
@@ -231,6 +232,23 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         session.endDraw(cancelled: true)
         XCTAssertEqual(session.player.heard, 500, "a drag taken away puts the cursor back")
         XCTAssertEqual(session.player.state, .stopped, "it did not play, and does not now")
+    }
+
+    /// E-reccursor-17: with the sound standing the player tells of no change as the finger lifts, and the screen is still
+    /// told, so «звук идёт за пальцем» goes with the finger.
+    func testTheScreenIsToldThatTheFingerLeftTheCursor() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        session.beginDraw(.cursor, at: 1_000)
+        session.draw(to: 2_000, moved: far)
+        var moves = 0, told = 0
+        let player = session.player.objectWillChange.sink { moves += 1 }
+        let screen = session.objectWillChange.sink { told += 1 }
+        defer { [player, screen].forEach { $0.cancel() } }
+        session.endDraw()
+        XCTAssertNil(session.drawing)
+        XCTAssertEqual(moves, 0, "the player told nothing")
+        XCTAssertGreaterThan(told, 0)
     }
 
     /// R-03: an edge's handle moves its edge as far as the finger, from where the edge stood (a spread handle is beside
