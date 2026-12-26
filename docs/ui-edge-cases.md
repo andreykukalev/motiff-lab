@@ -382,7 +382,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-19` · The notes sound as «PDF» is pressed, or a take is counted or recorded · the PDF opens at the line that sounds and the
   sound stops there, a take ends and is kept: a PDF is never played, whether or not the piece has notes, so on its shelf the places of
   the sound, the repeat and the hands are empty, the pages stand in the place's room, their numbers no larger than leaves it as high, and the metronome's own tempo in the speed's; its panel asks no count
-  (the notes have their metre), and Space does nothing. What both shelves have stands still. Back in the notes nothing sounds by itself, the cursor
+  (the notes have their metre), and Space does nothing. What both shelves have stands still (at the accessibility sizes of text a row may be higher over one of them). Back in the notes nothing sounds by itself, the cursor
   stands where the sound was stopped · Andrei, 26.12, № 28 and the assignment of 26.12 (IN-04, IN-12), in place of PS-12's sound over the pages ·
   `PolkaPdfBesideTests`, `PolkaPdfUITests`
 - `E-pdf-20` · A tool opened over the PDF whose work only the notes show or sound («Ритм», «Аккорды по кругу», «Помощь в чтении», «Записать себя»,

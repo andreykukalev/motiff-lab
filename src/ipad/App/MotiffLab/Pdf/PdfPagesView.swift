@@ -124,6 +124,7 @@ final class BarPdfView: PDFView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        takeHoldsOff()
         guard let scroll, bounds.height > 0, scroll.contentSize.height > 0 else { return }
         // A new size (PDFKit fitting the pages as the screen settles, a turn of the iPad) keeps the page brought under the
         // top strip there while it is still the page in view; while the pages turn it always is.
@@ -227,8 +228,7 @@ final class BarPdfView: PDFView {
     }
 
     // Every gesture of the app is on this view or on its scroll view, so a touch goes no deeper: PDFKit's own view of the
-    // document would select the words printed on the page and open the system's menu of them, and the page is paper
-    // (PdfPaper; Andrei, 26.12, № 23).
+    // document would select the words printed on the page (`takeHoldsOff`).
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         let hit = super.hitTest(point, with: event)
         guard let hit, let scroll, hit.isDescendant(of: scroll) else { return hit }

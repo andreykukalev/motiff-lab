@@ -183,6 +183,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         let pages = try XCTUnwrap(beside.session)
         await pages.appeared()
         pages.pdf.shown(first: 1, last: 2)
+        session.player.tempo.reading = TempoReading(perMinute: 72, source: "notated", piecePerMinute: 72, pieceSource: "notated")
         func shelf(_ pages: PolkaPdfSession?) -> PolkaPieceShelf {
             PolkaPieceShelf(session: session, pages: pages, placePanel: .constant(false), labelPicker: .constant(nil),
                             panel: .constant(PolkaOpenPanel()), askTempo: { _ in }, name: { _ in })
@@ -205,7 +206,8 @@ final class PolkaPdfBesideTests: XCTestCase {
             for width in [nil, 1_194, 834, 507, 375, 320] as [CGFloat?] {
                 let notes = OfferedSize.of(shelf(nil), width: width, at: size), pdf = OfferedSize.of(shelf(pages), width: width, at: size)
                 XCTAssertEqual(notes.width, pdf.width, accuracy: 0.5, "\(String(describing: width)) at \(size)")
-                XCTAssertEqual(notes.height, pdf.height, accuracy: 0.5, "\(String(describing: width)) at \(size)")
+                // At the accessibility sizes a row is as high as the words under the tempo, which are not the same.
+                if size == .large { XCTAssertEqual(notes.height, pdf.height, accuracy: 0.5, "\(String(describing: width))") }
             }
             let speed = PolkaSpeedControl(percent: .constant(70), text: session.text) { _ in EmptyView() }
             for width in [nil, 0] as [CGFloat?] {
@@ -249,10 +251,13 @@ final class PolkaPdfBesideTests: XCTestCase {
         view.layoutIfNeeded()
         let scroll = try XCTUnwrap(view.scroll)
         for y in stride(from: 100.0, to: 1000, by: 200) { XCTAssertIdentical(view.hitTest(CGPoint(x: 400, y: y), with: nil), scroll, "\(y)") }
-        // What a hold or a tap and a half begins; the scroll view's own is its indicator's knob.
-        let holds = [view, scroll].flatMap { $0.gestureRecognizers ?? [] }.filter(\.isEnabled)
-            .filter { $0 is UILongPressGestureRecognizer || "\(type(of: $0))".contains("TapAndAHalf") }.map { "\(type(of: $0))" }
-        XCTAssertEqual(holds.filter { !$0.contains("Knob") }, [])
+        // What a hold or a tap and a half begins; the scroll view's own is its indicator's knob, a drag's is its interaction's.
+        for (name, host) in [("the pages", view), ("their scroll view", scroll)] as [(String, UIView)] {
+            XCTAssertFalse(host.interactions.contains { ($0 as? UIDragInteraction)?.isEnabled == true }, "a drag from \(name)")
+            let holds = (host.gestureRecognizers ?? []).filter(\.isEnabled)
+                .filter { $0 is UILongPressGestureRecognizer || "\(type(of: $0))".contains("TapAndAHalf") }.map { "\(type(of: $0))" }
+            XCTAssertEqual(holds.filter { !$0.contains("Knob") && !$0.contains("DragLift") }, [], name)
+        }
     }
 
     func testTheWayToTheNotesIsNoLongerOfferedOverThem() async throws {
