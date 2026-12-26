@@ -74,6 +74,7 @@ internal static partial class MeiWriter
             xml.WriteEndElement();
 
             xml.WriteStartElement("section", MeiNamespace);
+            var ties = new LayerTies(measures);
             MeasurePlan? previous = null;
             foreach (MeasurePlan measure in measures)
             {
@@ -89,7 +90,7 @@ internal static partial class MeiWriter
                 }
 
                 MeiRepeats.WriteEndingStart(xml, previous, measure);
-                WriteMeasure(xml, measure, fingers);
+                WriteMeasure(xml, measure, ties, fingers);
                 previous = measure;
             }
 
@@ -134,7 +135,7 @@ internal static partial class MeiWriter
         }
     }
 
-    private static void WriteMeasure(XmlWriter xml, MeasurePlan measure, IReadOnlyDictionary<string, WrittenFinger>? fingers)
+    private static void WriteMeasure(XmlWriter xml, MeasurePlan measure, LayerTies ties, IReadOnlyDictionary<string, WrittenFinger>? fingers)
     {
         xml.WriteStartElement("measure", MeiNamespace);
         xml.WriteAttributeString("n", Number(measure.Bar.Number));
@@ -162,7 +163,7 @@ internal static partial class MeiWriter
                     xml.WriteAttributeString("n", Number(layer + 1));
                     foreach (Element element in layers[layer])
                     {
-                        WriteElement(xml, element, part.Staves[staff].Tab);
+                        WriteElement(xml, element, part.Staves[staff].Tab, ties);
                     }
 
                     xml.WriteEndElement();
@@ -175,6 +176,7 @@ internal static partial class MeiWriter
         foreach (PartMeasure part in measure.Parts)
         {
             WriteDirections(xml, measure.Bar, part);
+            ties.Write(xml, part);
         }
 
         WriteTempos(xml, measure);
@@ -199,9 +201,9 @@ internal static partial class MeiWriter
         for (int staff = 0; staff < part.Staves.Length; staff++)
         {
             string prefix = part.Staves[staff].Tab is null ? "" : FrettedNotation.TabIdPrefix;
-            foreach (ChordPiece piece in part.Staves[staff].Layers.SelectMany(static layer => layer).SelectMany(Pieces).Where(piece => piece.Index == 0 && (prefix.Length == 0 || !piece.IsGrace)))
+            foreach (ChordPiece piece in part.Staves[staff].Layers.SelectMany(static layer => layer).SelectMany(Pieces).Where(piece => prefix.Length == 0 || !piece.IsGrace))
             {
-                foreach (ShownNote shown in piece.Chord.Notes)
+                foreach (ShownNote shown in piece.Chord.Notes.Where((_, index) => piece.Notes[index].Index == 0))
                 {
                     if (fingers.TryGetValue(shown.Note.Id, out WrittenFinger finger) && (prefix.Length == 0 || finger.Finger > 0))
                     {
@@ -226,7 +228,7 @@ internal static partial class MeiWriter
     }
 
     /// <summary>The notes and chords an element writes, within beams and tuplets.</summary>
-    private static IEnumerable<ChordPiece> Pieces(Element element) => element switch
+    internal static IEnumerable<ChordPiece> Pieces(Element element) => element switch
     {
         ChordPiece piece => [piece],
         Beamed beam => beam.Elements.SelectMany(Pieces),
@@ -366,7 +368,7 @@ internal static partial class MeiWriter
     }
 
     /// <summary>An element on a staff of notes, or in the tablature when <paramref name="tab"/> is given.</summary>
-    private static void WriteElement(XmlWriter xml, Element element, FrettedNotation? tab)
+    private static void WriteElement(XmlWriter xml, Element element, FrettedNotation? tab, LayerTies ties)
     {
         if (tab is not null)
         {
@@ -394,7 +396,7 @@ internal static partial class MeiWriter
                 xml.WriteAttributeString("num.format", "count");
                 foreach (Element inner in tuplet.Elements)
                 {
-                    WriteElement(xml, inner, null);
+                    WriteElement(xml, inner, null, ties);
                 }
 
                 xml.WriteEndElement();
@@ -404,7 +406,7 @@ internal static partial class MeiWriter
                 xml.WriteStartElement("beam", MeiNamespace);
                 foreach (Element inner in beam.Elements)
                 {
-                    WriteElement(xml, inner, null);
+                    WriteElement(xml, inner, null, ties);
                 }
 
                 xml.WriteEndElement();
@@ -420,7 +422,7 @@ internal static partial class MeiWriter
 
                 WriteDuration(xml, piece);
                 WriteStem(xml, piece);
-                WritePitch(xml, piece, 0);
+                WritePitch(xml, piece, 0, ties);
                 WriteAccent(xml, piece);
                 xml.WriteEndElement();
                 break;
@@ -434,8 +436,8 @@ internal static partial class MeiWriter
                 for (int i = 0; i < piece.Chord.Notes.Length; i++)
                 {
                     xml.WriteStartElement("note", MeiNamespace);
-                    WriteId(xml, piece.Chord.Notes[i].Note.Id, piece.Index);
-                    WritePitch(xml, piece, i);
+                    WriteId(xml, piece.Chord.Notes[i].Note.Id, piece.Notes[i].Index);
+                    WritePitch(xml, piece, i, ties);
                     xml.WriteEndElement();
                 }
 
@@ -447,10 +449,13 @@ internal static partial class MeiWriter
         }
     }
 
-    private static void WriteId(XmlWriter xml, string id, int piece)
+    private static void WriteId(XmlWriter xml, string id, int piece) => xml.WriteAttributeString("xml", "id", null, ElementId(id, piece));
+
+    /// <summary>The id of a note's or a chord's piece: its own for the first, then with "-2", "-3", ….</summary>
+    internal static string ElementId(string id, int piece)
     {
         string name = XmlConvert.EncodeLocalName(id)!;
-        xml.WriteAttributeString("xml", "id", null, piece == 0 ? name : $"{name}-{Number(piece + 1)}");
+        return piece == 0 ? name : $"{name}-{Number(piece + 1)}";
     }
 
     private static void WriteDuration(XmlWriter xml, Element element)
@@ -471,7 +476,7 @@ internal static partial class MeiWriter
         }
     }
 
-    private static void WritePitch(XmlWriter xml, ChordPiece piece, int index)
+    private static void WritePitch(XmlWriter xml, ChordPiece piece, int index, LayerTies ties)
     {
         SpelledPitch spelled = piece.Spellings[index];
         xml.WriteAttributeString("pname", s_stepNames[spelled.Step]);
@@ -485,9 +490,10 @@ internal static partial class MeiWriter
             xml.WriteAttributeString("accid.ges", Accidental(spelled.Alter));
         }
 
-        if (piece.TieIn || piece.TieOut)
+        (bool tieIn, bool tieOut) = ties.Within(piece.Chord.Notes[index].Note.Id, piece.Notes[index]);
+        if (tieIn || tieOut)
         {
-            xml.WriteAttributeString("tie", (piece.TieIn, piece.TieOut) switch
+            xml.WriteAttributeString("tie", (tieIn, tieOut) switch
             {
                 (false, true) => "i",
                 (true, true) => "m",

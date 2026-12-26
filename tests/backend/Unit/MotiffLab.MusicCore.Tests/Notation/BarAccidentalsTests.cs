@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Tests.Notation;
 public class BarAccidentalsTests
 {
     private static ChordPiece Piece(string id, int pitch, long start, bool tieIn = false) =>
-        new(start, 480, 4, 0, new Chord(start, start + 480, [Shown(id, pitch, start, 480)]), tieIn ? 1 : 0, tieIn, tieOut: false);
+        new(start, 480, 4, 0, new Chord(start, start + 480, [Shown(id, pitch, start, 480)]), [new NotePiece(tieIn ? 1 : 0, tieIn, false)]);
 
     [Fact]
     public void An_accidental_shows_once_in_a_bar_and_a_natural_shows_when_the_note_returns()

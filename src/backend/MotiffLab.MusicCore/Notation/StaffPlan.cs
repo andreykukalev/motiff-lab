@@ -28,19 +28,14 @@ internal sealed record StaffPlan(int Number, int Track, Clef Clef, Hand? Hand, b
     public HashSet<string> AsPrinted { get; set; } = [];
 
     /// <summary>
-    /// Takes the piece number of the next element that writes <paramref name="notes"/>, in the order the bars are laid out:
-    /// 0 for a note's first piece (its id as it is), then 1, 2, … (its id with "-2", "-3", …), so no two elements share an id
+    /// Takes the piece number of the next element that writes <paramref name="note"/>, in the order the bars are laid out:
+    /// 0 for its first piece (its id as it is), then 1, 2, … (its id with "-2", "-3", …), so no two elements share an id
     /// whichever way each bar is written.
     /// </summary>
-    public int TakePiece(IEnumerable<ShownNote> notes)
+    public int TakePiece(ShownNote note)
     {
-        string[] ids = [.. notes.Select(note => note.Note.Id)];
-        int piece = ids.Max(id => _pieces.GetValueOrDefault(id));
-        foreach (string id in ids)
-        {
-            _pieces[id] = piece + 1;
-        }
-
+        int piece = _pieces.GetValueOrDefault(note.Note.Id);
+        _pieces[note.Note.Id] = piece + 1;
         return piece;
     }
 }
