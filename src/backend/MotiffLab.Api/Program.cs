@@ -7,6 +7,7 @@ using Microsoft.Azure.Cosmos;
 
 using MotiffLab.Api;
 using MotiffLab.Api.Assistant;
+using MotiffLab.Api.OwnChatProbe;
 
 // The Motiff Lab API (decision record 0014): a signed-in player's projects, with their sessions and sources,
 // saved in Cosmos DB. Players sign in through Microsoft Entra External ID; every document is the player's own.
@@ -49,6 +50,7 @@ builder.Services.AddSingleton<IProjectStore>(_ =>
 
 builder.Services.AddAssistant(config);
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddOwnChatProbe();
 
 WebApplication app = builder.Build();
 app.UseCors();
@@ -59,6 +61,7 @@ app.MapProjects();
 app.MapAccount();
 app.MapProfile();
 app.MapAssistant();
+app.MapOwnChatProbe();
 app.Run();
 
 // The web app, and its pull request previews by pattern; a native app sends no origin.
