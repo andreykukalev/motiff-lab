@@ -119,7 +119,15 @@ internal static partial class MeiWriter
             {
                 xml.WriteStartElement("staffDef", MeiNamespace);
                 xml.WriteAttributeString("n", Number(staff.Number));
-                WriteClef(xml, staff.Clef);
+                if (staff.PrintedClef is { } printed)
+                {
+                    MeiClefs.WriteFirst(xml, printed);
+                }
+                else
+                {
+                    WriteClef(xml, staff.Clef);
+                }
+
                 if (scale is not null)
                 {
                     xml.WriteAttributeString("scale", scale);
@@ -152,6 +160,7 @@ internal static partial class MeiWriter
                 xml.WriteStartElement("staff", MeiNamespace);
                 xml.WriteAttributeString("n", Number(part.FirstStaff + staff));
                 List<List<Element>> layers = part.Staves[staff].Layers;
+                var clefs = new MeiClefs(part.Staves[staff], part.FirstStaff + staff);
                 for (int layer = 0; layer < layers.Count; layer++)
                 {
                     if (layers[layer].Count == 0)
@@ -161,11 +170,9 @@ internal static partial class MeiWriter
 
                     xml.WriteStartElement("layer", MeiNamespace);
                     xml.WriteAttributeString("n", Number(layer + 1));
-                    foreach (Element element in layers[layer])
-                    {
-                        WriteElement(xml, element, part.Staves[staff].Tab, ties);
-                    }
-
+                    clefs.Start(layer);
+                    WriteElements(xml, layers[layer], part.Staves[staff].Tab, clefs, ties);
+                    clefs.WriteRest(xml);
                     xml.WriteEndElement();
                 }
 
@@ -333,15 +340,7 @@ internal static partial class MeiWriter
             xml.WriteEndElement();
         }
 
-        foreach (long held in part.Controls.Fermatas)
-        {
-            xml.WriteStartElement("fermata", MeiNamespace);
-            xml.WriteAttributeString("staff", top);
-            xml.WriteAttributeString("place", "above");
-            xml.WriteAttributeString("tstamp", Beat(held));
-            xml.WriteEndElement();
-        }
-
+        MeiFermatas.Write(xml, bar, part);
         foreach ((long at, bool down, int staff) in part.Controls.Pedals)
         {
             xml.WriteStartElement("pedal", MeiNamespace);
@@ -354,8 +353,17 @@ internal static partial class MeiWriter
     }
 
     /// <summary>The id of a chord's first piece, as <see cref="WriteElement"/> writes it.</summary>
-    private static string ChordId(Chord chord) =>
-        XmlConvert.EncodeLocalName(chord.Notes.Length == 1 ? chord.Notes[0].Note.Id : "c_" + chord.Notes[0].Note.Id)!;
+    private static string ChordId(Chord chord) => PieceId(chord, 0);
+
+    /// <summary>The id of the note or chord written for a chord's piece.</summary>
+    internal static string PieceId(Chord chord, int piece) => ElementId(chord.Notes.Length == 1 ? chord.Notes[0].Note.Id : "c_" + chord.Notes[0].Note.Id, piece);
+
+    /// <summary>The id of a note's or a chord's piece: its own for the first, then with "-2", "-3", ….</summary>
+    internal static string ElementId(string id, int piece)
+    {
+        string name = XmlConvert.EncodeLocalName(id)!;
+        return piece == 0 ? name : $"{name}-{Number(piece + 1)}";
+    }
 
     private static void WriteAccent(XmlWriter xml, ChordPiece piece)
     {
@@ -367,8 +375,16 @@ internal static partial class MeiWriter
         }
     }
 
+    private static void WriteElements(XmlWriter xml, IEnumerable<Element> elements, FrettedNotation? tab, MeiClefs clefs, LayerTies ties)
+    {
+        foreach (Element element in elements)
+        {
+            WriteElement(xml, element, tab, clefs, ties);
+        }
+    }
+
     /// <summary>An element on a staff of notes, or in the tablature when <paramref name="tab"/> is given.</summary>
-    private static void WriteElement(XmlWriter xml, Element element, FrettedNotation? tab, LayerTies ties)
+    private static void WriteElement(XmlWriter xml, Element element, FrettedNotation? tab, MeiClefs clefs, LayerTies ties)
     {
         if (tab is not null)
         {
@@ -376,10 +392,16 @@ internal static partial class MeiWriter
             return;
         }
 
+        clefs.WriteBefore(xml, element);
         switch (element)
         {
-            case MeasureRest:
+            case MeasureRest rest:
                 xml.WriteStartElement("mRest", MeiNamespace);
+                if (rest.Id is { } held)
+                {
+                    WriteId(xml, held, 0);
+                }
+
                 xml.WriteEndElement();
                 break;
 
@@ -394,21 +416,13 @@ internal static partial class MeiWriter
                 xml.WriteAttributeString("num", Number(tuplet.Span.Num));
                 xml.WriteAttributeString("numbase", Number(tuplet.Span.NumBase));
                 xml.WriteAttributeString("num.format", "count");
-                foreach (Element inner in tuplet.Elements)
-                {
-                    WriteElement(xml, inner, null, ties);
-                }
-
+                WriteElements(xml, tuplet.Elements, null, clefs, ties);
                 xml.WriteEndElement();
                 break;
 
             case Beamed beam:
                 xml.WriteStartElement("beam", MeiNamespace);
-                foreach (Element inner in beam.Elements)
-                {
-                    WriteElement(xml, inner, null, ties);
-                }
-
+                WriteElements(xml, beam.Elements, null, clefs, ties);
                 xml.WriteEndElement();
                 break;
 
@@ -450,13 +464,6 @@ internal static partial class MeiWriter
     }
 
     private static void WriteId(XmlWriter xml, string id, int piece) => xml.WriteAttributeString("xml", "id", null, ElementId(id, piece));
-
-    /// <summary>The id of a note's or a chord's piece: its own for the first, then with "-2", "-3", ….</summary>
-    internal static string ElementId(string id, int piece)
-    {
-        string name = XmlConvert.EncodeLocalName(id)!;
-        return piece == 0 ? name : $"{name}-{Number(piece + 1)}";
-    }
 
     private static void WriteDuration(XmlWriter xml, Element element)
     {

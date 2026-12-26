@@ -75,6 +75,7 @@ internal static class NotationPlan
         staves = Rhythm(staves, input, asHeard, recording ? HeardPlaces.Of(bars, places) : null, recording, Within(pedal, bars[^1].Span.End), heard);
         if (printed is not null && !asHeard)
         {
+            staves = [.. staves.Select(staff => printed.WithClefs(staff, written))];
             staves.ForEach(staff => (staff.Printed, staff.AsPrinted) = PrintedBars.Plan(staff, written, printed));
         }
 
@@ -86,6 +87,11 @@ internal static class NotationPlan
         HashSet<string> shortened = GiveVoices(staves, marks);
         staves.ForEach(staff => shortened.ExceptWith(staff.AsPrinted));
         (ControlEvents[] controls, int slurCount, int pedalCount) = ControlPlan.Of(staves, written, marks, pedal, significant);
+        if (printed is not null && !asHeard)
+        {
+            ControlPlan.AddFermatas(controls, staves.SelectMany(staff => printed.Fermatas(staff, written.Start, written.End)), written);
+        }
+
         return new PartPlan(staves, controls, marks, heard, shortened, approximated, slurCount, pedalCount);
     }
 

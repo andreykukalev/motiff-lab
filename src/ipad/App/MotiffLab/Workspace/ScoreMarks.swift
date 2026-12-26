@@ -15,7 +15,8 @@ extension ScoreController {
         await marksModel.applyLayers()
     }
 
-    func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async {
+    @discardableResult
+    func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async -> Bool {
         await marksModel.changeMarks(piece, call, request, draws: draws)
     }
 

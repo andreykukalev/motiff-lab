@@ -6,7 +6,7 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Projects;
 
-/// <summary>Stroke points thinned before the marks keep them (v0.4): the same shape to a twentieth of a staff space, in fewer bytes.</summary>
+/// <summary>Stroke points thinned before the marks keep them (v0.4): the same shape to a fiftieth of a staff space (#1398: no jump as the stylus lifts), in fewer bytes.</summary>
 public class InkThinningTests
 {
     private static InkStroke Stroke(string id, IEnumerable<(double X, double Y, double Pressure)> points, double pressure = 0.5) =>
@@ -57,7 +57,7 @@ public class InkThinningTests
     }
 
     [Fact]
-    public void A_curve_keeps_its_shape_to_a_twentieth_of_a_staff_space_in_a_third_of_the_bytes_or_less()
+    public void A_curve_keeps_its_shape_to_a_fiftieth_of_a_staff_space_in_a_third_of_the_bytes_or_less()
     {
         InkStroke written = Written();
         InkStroke thinned = written.Thinned();
@@ -67,7 +67,7 @@ public class InkThinningTests
         Assert.True(before >= 3 * after, $"{before} bytes thinned to {after}");
 
         List<(double X, double Y, double Pressure)> line = Line(thinned);
-        Assert.All(Line(written), point => Assert.True(DistanceToLine(line, point) <= InkThinning.Tolerance + 1e-9, $"{point} is off the line"));
+        Assert.All(Line(written), point => Assert.True(DistanceToLine(line, point) <= 0.02 + 1e-9, $"{point} is off the line"));
         // The first point and the last stay; every point kept is one written, as it was.
         Assert.Equal(written.Points.TakeLast(3), thinned.Points.TakeLast(3));
         Assert.All(thinned.Points.Chunk(3), point => Assert.Contains(written.Points.Chunk(3), each => each.SequenceEqual(point)));

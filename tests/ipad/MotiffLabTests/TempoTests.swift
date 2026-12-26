@@ -36,11 +36,11 @@ final class TempoTests: XCTestCase {
     }
 
     /// A playback answer whose tempo is `perMinute` quarters, counted in beats of `countTicks`.
-    private func tempo(_ source: String = "notated", perMinute: Int = 72, countTicks: Int = 480, player: String = "null") throws -> TempoReading {
+    private func tempo(_ source: String = "notated", perMinute: Int = 72, countTicks: Int = 480, player: String = "null", from: String = "null") throws -> TempoReading {
         try XCTUnwrap(reading("""
             {"tempos": [{"at": 0, "microsecondsPerQuarter": \(60_000_000 / perMinute), "source": "\(source)"}],
              "tempo": {"perMinute": \(perMinute), "source": "\(source)", "countTicks": \(countTicks),
-                       "piece": {"perMinute": \(perMinute), "source": "\(source)"}, "player": \(player)}}
+                       "piece": {"perMinute": \(perMinute), "source": "\(source)", "from": \(from)}, "player": \(player)}}
             """))
     }
 
@@ -116,6 +116,9 @@ final class TempoTests: XCTestCase {
         }
         XCTAssertEqual(line(try tempo(countTicks: 240)), "Темп пьесы: ♪ = 144 · в нотах ♩ = 72")
         XCTAssertEqual(line(try tempo()), "Темп пьесы: ♩ = 72 · из нот")
+        XCTAssertEqual(line(try tempo(from: "\"pdf\"")), "Темп пьесы: ♩ = 72 · из PDF")
+        XCTAssertEqual(line(try tempo(from: "\"scan\"")), "Темп пьесы: ♩ = 72 · из нот", "a scan's notes are read by a server")
+        XCTAssertEqual(line(try tempo("default", perMinute: 80, from: "\"pdf\"")), "Темп пьесы: ♩ = 80 · в нотах не указан")
         XCTAssertEqual(line(try tempo(perMinute: 90, countTicks: 720)), "Темп пьесы: ♩. = 60 · из нот")
         XCTAssertEqual(line(try tempo(perMinute: 144, countTicks: 960)), "Темп пьесы: 𝅗𝅥 = 72 · из нот")
         XCTAssertEqual(line(try tempo("player", countTicks: 240, player: "72")), "Темп пьесы: ♪ = 144 · ваш")

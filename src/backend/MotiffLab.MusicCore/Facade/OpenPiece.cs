@@ -444,7 +444,7 @@ internal sealed partial class OpenPiece
             "chords" => ChordRound.Strokes(ChordRoundRequest.Bars(State, view, request)),
             _ => throw FacadeException.BadRequest("\"of\" is \"piece\", \"heard\", \"inPlace\", \"version\", \"guitar\", \"rhythm\", \"chords\" or \"draft\"."),
         };
-        return PlaybackRequest.Write(request, Piece, hand is { } alone ? notes!.Where(SelectionFilter.ForHand(alone).Matches) : notes, PlaybackHands.Of(Notes));
+        return PlaybackRequest.Write(request, Piece, hand is { } alone ? notes!.Where(SelectionFilter.ForHand(alone).Matches) : notes, PlaybackHands.Of(Notes), Project.Scan);
     }
 
     /// <summary>The piece's notes with the variation's in place of the ones it changed or removed.</summary>

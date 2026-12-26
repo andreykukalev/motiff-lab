@@ -75,7 +75,7 @@ internal static class VectorReader
     public const string Engine = "vector";
 
     /// <summary>The reader's version: raised when it reads the same page differently.</summary>
-    public const string Version = "2";
+    public const string Version = "3";
 
     /// <summary>The engine and version, as a scan's provenance names them ("homr 0.7.1").</summary>
     public const string EngineAndVersion = Engine + " " + Version;

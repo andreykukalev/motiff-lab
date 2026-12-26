@@ -89,8 +89,11 @@ public sealed record InkStroke(string Id, InkTool Tool, InkColour Colour, double
 /// </summary>
 internal static class InkThinning
 {
-    /// <summary>How far, in staff spaces, a point left out may lie from the line drawn without it: a twentieth of a space.</summary>
-    public const double Tolerance = 0.05;
+    /// <summary>
+    /// How far, in staff spaces, a point left out may lie from the line drawn without it: a fiftieth of a space, less than half
+    /// a pixel of an iPad's screen, so the stroke kept takes the place of the one just written without a visible jump (#1398).
+    /// </summary>
+    public const double Tolerance = 0.02;
 
     /// <summary>How far a point's pressure left out may differ from the pressure along the line drawn without it.</summary>
     public const double PressureTolerance = 0.1;

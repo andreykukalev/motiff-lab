@@ -85,18 +85,13 @@ final class PencilTests: XCTestCase {
         let paths = try await view.evaluateJavaScript("document.querySelectorAll('#ink path.mark.pen.carmine').length") as? NSNumber
         XCTAssertEqual(paths?.intValue, 1)
 
-        // The eraser takes it where it passes over it, and nothing elsewhere.
-        let erased = try await call(view, "erase", ["points": [["x": x + 20, "y": y + 4]]]) as? [String]
-        XCTAssertEqual(erased, [mark["id"] as? String ?? "?"])
-        let missed = try await call(view, "erase", ["points": [["x": x, "y": y + 400]]]) as? [String]
-        XCTAssertEqual(missed, [])
-
         // The eraser cuts along its path (#479 item 7): a pass across the middle leaves both ends, each kept again
         // against its bar in the stroke's own ink.
         let across = [["x": x + 20, "y": y - 20], ["x": x + 20, "y": y + 24]]
-        let answered = try await call(view, "eraseAlong", ["points": across])
+        _ = try await call(view, "rub", ["points": across, "reach": 11])
+        let answered = try await view.callAsyncJavaScript("return motiff.rubEnd()", contentWorld: .page)
         let cut = try XCTUnwrap(answered as? [String: Any])
-        XCTAssertEqual(cut["removed"] as? [String], [mark["id"] as? String ?? "?"])
+        XCTAssertEqual((cut["removed"] as? [[String: Any]])?.compactMap { $0["id"] as? String }, [mark["id"] as? String ?? "?"])
         let pieces = try XCTUnwrap(cut["added"] as? [[String: Any]])
         XCTAssertEqual(pieces.count, 2, "the stroke is left in two pieces")
         XCTAssertEqual(pieces.compactMap { $0["colour"] as? String }, ["carmine", "carmine"])

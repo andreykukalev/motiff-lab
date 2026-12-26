@@ -60,6 +60,15 @@ public class DrawnSignsTests
     }
 
     [Fact]
+    public void A_clef_that_changes_in_a_bar_is_listed_there_once()
+    {
+        string changed = Excerpt.Replace("""<measure n="5"><staff n="1"><layer n="1">""", """<measure n="5"><staff n="1"><layer n="1"><clef sameas="#c"/></layer><layer n="2"><clef xml:id="c" shape="G" line="2" dis="8" dis.place="below"/>""", StringComparison.Ordinal);
+
+        DrawnSign clef = Assert.Single(DrawnSigns.Of(changed, 5, 5, atStart: false, Words.English), static sign => sign.Kind == "trebleOctave");
+        Assert.Equal(5, clef.Bar);
+    }
+
+    [Fact]
     public void A_key_change_in_the_selection_is_new_and_the_opening_time_signature_is_drawn_at_the_start()
     {
         IReadOnlyList<DrawnSign> fromStart = DrawnSigns.Of(Excerpt, 4, 7, atStart: true, Words.English);

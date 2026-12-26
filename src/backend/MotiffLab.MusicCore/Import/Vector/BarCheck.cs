@@ -185,10 +185,16 @@ internal static class BarCheck
         }
 
         Write(events => events.Select(static item => IsBreve(item)
-            ? new VectorEvent { X = item.X, Staff = item.Staff, Rest = true, Glyph = MusicGlyph.RestHalf, Anchor = item.X, Right = item.Right, RestY = item.Heads[0].Y, Heads = item.Heads }
+            ? new VectorEvent { X = item.X, Staff = item.Staff, Rest = true, Glyph = MusicGlyph.RestHalf, Anchor = item.X, Right = item.Right, RestY = item.Heads[0].Y, Heads = item.Heads, Fermatas = item.Fermatas }
             : item));
         if (Agree(BarTiming.Place(bar, space), out int length) && length == wanted)
         {
+            for (int mark = 0; mark < bar.Tempos.Count; mark++)
+            {
+                (VectorEvent at, PrintedTempo tempo) = bar.Tempos[mark];
+                bar.Tempos[mark] = (bar.Staves[at.Staff][printed[at.Staff].IndexOf(at)], tempo);
+            }
+
             return true;
         }
 

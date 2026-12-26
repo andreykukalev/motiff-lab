@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
 /// scan.vector on piece 0 (within contract 12, a call added; decision record 0029, «Авто»): {"pdf": base64} → {"engine":
-/// "vector 2", "pages": [{"page" (from 1), "kind": "read", "scan" or "blank", "notes", "bars", "issues": [English],
+/// "vector 3", "pages": [{"page" (from 1), "kind": "read", "scan" or "blank", "notes", "bars", "issues": [English],
 /// "musicxml" (a page read here, the scan server's shape, for scan.join), "report" (its page report as the server writes
 /// one)}]}. A page of kind "scan" goes to the scan server; a blank one has no music. Pure: nothing is kept or sent.
 /// Within contract 18 (milestone 01, #1133; fields added): "reason", why a page was not read: "image" (a scan or a

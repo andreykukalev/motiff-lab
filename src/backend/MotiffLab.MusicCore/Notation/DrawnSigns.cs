@@ -72,7 +72,7 @@ internal static class DrawnSigns
                     pending = (Attribute(element, "meter.count"), Attribute(element, "meter.unit"), Attribute(element, "keysig"));
                     break;
                 case "staffDef" when bar is null:
-                    Clef(found, element);
+                    Clef(found, element, "clef.", null);
                     break;
                 case "measure":
                     bar = Number(Attribute(element, "n") ?? "0");
@@ -161,20 +161,21 @@ internal static class DrawnSigns
         }
     }
 
-    /// <summary>A staff's clef, drawn at the start of every line.</summary>
-    private static void Clef(Found found, XElement staff)
+    /// <summary>A staff's clef, drawn at the start of every line, or one that takes its place in a bar.</summary>
+    /// <param name="named">What its attributes' names start with: "clef." on a staff's definition, nothing on a clef.</param>
+    private static void Clef(Found found, XElement element, string named, int? bar)
     {
-        string kind = (Attribute(staff, "clef.shape"), Attribute(staff, "clef.dis")) switch
+        string kind = (Attribute(element, named + "shape"), Attribute(element, named + "line"), Attribute(element, named + "dis"), Attribute(element, named + "dis.place")) switch
         {
-            ("TAB", _) => "tablature",
-            ("G", "8") => "trebleOctave",
-            ("G", _) => "treble",
-            ("F", _) => "bass",
+            ("TAB", _, _, _) => "tablature",
+            ("G", "2", "8", "below") => "trebleOctave",
+            ("G", "2", null, _) => "treble",
+            ("F", "4", null, _) => "bass",
             _ => "",
         };
         if (kind.Length > 0)
         {
-            found.Add(kind, SignCatalogue.Clef(kind, found.W), null);
+            found.Add(kind, SignCatalogue.Clef(kind, found.W), bar);
         }
     }
 
@@ -184,6 +185,11 @@ internal static class DrawnSigns
         if (element.Name.LocalName is "note" or "chord" or "rest")
         {
             Attributes(found, element, bar);
+        }
+
+        if (element.Name.LocalName == "clef")
+        {
+            Clef(found, element, "", bar);
         }
 
         if (SignCatalogue.Element(element, found.W) is { } sign)

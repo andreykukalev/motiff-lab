@@ -32,6 +32,9 @@ internal sealed record PartSpace(int MeasureIndex, QuarterFraction Offset, Quart
 /// <summary>A slur start or stop on a note, at the note's onset.</summary>
 internal sealed record PartSlurMark(int MeasureIndex, QuarterFraction Offset, int Number, bool IsStart);
 
+/// <summary>A clef written on a staff, at the cursor (<see cref="MusicXmlClef"/>).</summary>
+internal sealed record PartClef(int MeasureIndex, QuarterFraction Offset, int Staff, char Sign, int Line, int Octave);
+
 /// <summary>A repeat sign on the left (start) or right (end) bar line of a measure.</summary>
 internal sealed record PartRepeat(int MeasureIndex, bool IsAtEnd, MusicXmlRepeatDirection Direction);
 

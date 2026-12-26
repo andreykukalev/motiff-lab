@@ -58,6 +58,7 @@ internal static class VectorMusicXml
             measure.Add(attributes);
         }
 
+        (ILookup<VectorEvent, XElement> before, ILookup<int, XElement> after) = Signs(bar);
         int position = 0;
         // The bar ends where its longest voice does.
         int end = bar.Staves.SelectMany(events => events).Where(item => !item.Grace).Select(item => item.Onset + item.Ticks).DefaultIfEmpty(0).Max();
@@ -69,23 +70,17 @@ internal static class VectorMusicXml
                 position = 0;
             }
 
-            List<ClefChange> clefs = [.. bar.Clefs.Where(clef => clef.Staff == voice.First().Staff && clef.X > voice.Min(item => item.X) && (voice.Key - 1) % 4 == 0)];
             VectorEvent[] ordered = [.. voice.OrderBy(item => item.Onset).ThenBy(item => item.Grace ? 0 : 1).ThenBy(item => item.X)];
             Dictionary<VectorEvent, string> beams = Beams(ordered);
             foreach (VectorEvent item in ordered)
             {
-                foreach (ClefChange clef in clefs.Where(clef => clef.X <= item.X).ToList())
-                {
-                    measure.Add(new XElement("attributes", Clef(clef.Clef, clef.Staff + 1)));
-                    clefs.Remove(clef);
-                }
-
                 if (item.Onset > position)
                 {
                     measure.Add(Forward(item.Onset - position, item));
                     position = item.Onset;
                 }
 
+                measure.Add(before[item]);
                 measure.Add(Notes(item, beams.GetValueOrDefault(item)));
                 position += item.Ticks;
             }
@@ -95,6 +90,8 @@ internal static class VectorMusicXml
                 measure.Add(Forward(end - position, ordered[0]));
                 position = end;
             }
+
+            measure.Add(after[voice.Key]);
         }
 
         if (bar.HasGraceNotes && !bar.HasSmallNotesOfTheirOwn)
@@ -109,6 +106,25 @@ internal static class VectorMusicXml
 
         return measure;
     }
+
+    /// <summary>
+    /// The clefs and metronome marks among the bar's notes: those before a note or rest, and, by voice, the clefs after the last
+    /// of their staff, which its first voice writes.
+    /// </summary>
+    private static (ILookup<VectorEvent, XElement> Before, ILookup<int, XElement> After) Signs(VectorBar bar)
+    {
+        var clefs = bar.Clefs.Select(clef => (At: clef.Next(bar), Voice: bar.Staves[clef.Staff].Select(static item => item.Voice).DefaultIfEmpty(0).Min(), Sign: new XElement("attributes", Clef(clef.Clef, clef.Staff + 1)))).ToList();
+        IEnumerable<(VectorEvent At, XElement Sign)> tempos = bar.Tempos.Select(static tempo => (tempo.At, Metronome(tempo.Tempo)));
+        return (clefs.Where(static clef => clef.At is not null).Select(static clef => (At: clef.At!, clef.Sign)).Concat(tempos).ToLookup(static sign => sign.At, static sign => sign.Sign),
+            clefs.Where(static clef => clef.At is null).ToLookup(static clef => clef.Voice, static clef => clef.Sign));
+    }
+
+    /// <summary>A metronome mark as printed, with the tempo it plays at.</summary>
+    private static XElement Metronome(PrintedTempo tempo) => new("direction", new XAttribute("placement", "above"),
+        new XElement("direction-type", new XElement("metronome",
+            new XElement("beat-unit", tempo.Unit), Enumerable.Range(0, tempo.Dots).Select(static _ => new XElement("beat-unit-dot")), new XElement("per-minute", tempo.PerMinute))),
+        new XElement("staff", Text(1)),
+        new XElement("sound", new XAttribute("tempo", tempo.QuartersPerMinute.ToString("0.###", CultureInfo.InvariantCulture))));
 
     /// <summary>Time the voice of <paramref name="item"/> skips, in that voice and on its staff.</summary>
     private static XElement Forward(int duration, VectorEvent item) =>
@@ -198,18 +214,19 @@ internal static class VectorMusicXml
     {
         if (item.Rest)
         {
-            yield return Note(item, null, false, null);
+            yield return Note(item, null, 0, null);
             yield break;
         }
 
         for (int index = 0; index < item.Pitches.Count; index++)
         {
-            yield return Note(item, item.Pitches[index], index > 0, index == 0 ? beam : null);
+            yield return Note(item, item.Pitches[index], index, index == 0 ? beam : null);
         }
     }
 
+    /// <param name="index">Which note of its chord it is; a fermata is written on the first.</param>
     /// <param name="beam">Where the note stands under its beam, written on a chord's first note; null for none.</param>
-    private static XElement Note(VectorEvent item, VectorPitch? pitch, bool chord, string? beam)
+    private static XElement Note(VectorEvent item, VectorPitch? pitch, int index, string? beam)
     {
         var note = new XElement("note");
         if (item.Grace)
@@ -217,7 +234,7 @@ internal static class VectorMusicXml
             note.Add(new XElement("grace", new XAttribute("slash", "yes")));
         }
 
-        if (chord)
+        if (index > 0)
         {
             note.Add(new XElement("chord"));
         }
@@ -247,9 +264,10 @@ internal static class VectorMusicXml
             note.Add(new XElement("beam", new XAttribute("number", "1"), beam));
         }
 
-        if (pitch is { TieStop: true } or { TieStart: true })
+        XElement[] notations = [.. Ties(pitch, "tied"), .. (index == 0 ? item.Fermatas : []).Select(static fermata => new XElement("fermata", new XAttribute("type", fermata == MusicGlyph.FermataBelow ? "inverted" : "upright")))];
+        if (notations.Length > 0)
         {
-            note.Add(new XElement("notations", Ties(pitch, "tied")));
+            note.Add(new XElement("notations", notations));
         }
 
         return note;

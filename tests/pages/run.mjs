@@ -7,7 +7,7 @@
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs), looks that the phrases'
 // words keep off the endings' figures (endings.mjs) and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
 // round-chords.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
-// are to be seen (shown-places.mjs) and that the picture of the whole piece hides what the pages hide
+// are to be seen (shown-places.mjs) that the musician's strokes are (ink.mjs) and that the picture of the whole piece hides what the pages hide
 // (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
 // The browser is Playwright's Chromium, or with PAGES_CHANNEL=chrome the Chrome installed on the machine (CI). Meanwhile
@@ -21,6 +21,7 @@ import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 import { besideFaults } from "./panel-beside.mjs";
 import { cursorHeadFaults } from "./cursor-head.mjs";
+import { inkFaults } from "./ink.mjs";
 import { newLineFaults } from "./new-lines.mjs";
 import { endingFaults } from "./endings.mjs";
 import { headMarkFaults } from "./head-marks.mjs";
@@ -199,6 +200,7 @@ try {
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
         { says: "the round's chords lie on no number, sign or note (E-chords-14) · round-chords.mjs", faults: roundChordFaults },
         { says: "the places the app shows are framed on the notes and the first is on the screen (E-beginning-5, E-links-3) · shown-places.mjs", faults: shownPlaceFaults },
+        { says: "the musician's strokes are to be seen on the notes in the kit's colours, and not where they are hidden (E-stylus-24) · ink.mjs", faults: inkFaults },
         { says: "the picture of the whole piece leaves out the hidden notes and nothing else (E-whole-7) · whole-piece.mjs", faults: wholePieceFaults },
     ];
     for (const { says, faults } of looks) {

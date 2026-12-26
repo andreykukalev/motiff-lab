@@ -1,6 +1,7 @@
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Playback;
+using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.MusicCore.Facade;
 
@@ -22,9 +23,9 @@ internal static class PlaybackRequest
     /// <summary>
     /// The piece's playback score, with <paramref name="notes"/> in place of its own where there are any: they hold the
     /// piece's pedal but as the guitar version, the rhythm without pitch or the chords' round, which have none. The answer
-    /// says which hands the piece's notes carry and whether any was inferred (<paramref name="hands"/>, "hands").
+    /// says which hands the piece's notes carry and whether any was inferred (<paramref name="hands"/>, "hands"), and what they were read from (<paramref name="scan"/>).
     /// </summary>
-    public static string Write(Request request, ImportedPiece piece, IEnumerable<Note>? notes, PlaybackHands hands)
+    public static string Write(Request request, ImportedPiece piece, IEnumerable<Note>? notes, PlaybackHands hands, ScanOrigin? scan)
     {
         PlaybackScore score = PlaybackScore.FromPiece(piece);
         if (notes is not null)
@@ -34,7 +35,7 @@ internal static class PlaybackRequest
 
         return Answer.Write(json =>
         {
-            Answer.Playback(json, score);
+            Answer.Playback(json, score, scan);
             Answer.Hands(json, hands);
         });
     }

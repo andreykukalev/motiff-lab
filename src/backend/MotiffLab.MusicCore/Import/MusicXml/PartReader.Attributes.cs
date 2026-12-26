@@ -52,6 +52,8 @@ internal sealed partial class PartReader
         {
             ReadTime(time);
         }
+
+        Clefs.Read(attributes, _measureIndex, _cursor);
     }
 
     private void ReadKey(XElement key)

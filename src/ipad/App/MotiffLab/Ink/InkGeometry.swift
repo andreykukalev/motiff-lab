@@ -119,8 +119,8 @@ enum InkOutline {
 
 /// What is left of a stroke after the eraser passed along a path (#479 item 7): the runs of its centre line farther from
 /// the path than the eraser's reach and the stroke's own half-thickness, as a real eraser leaves a line in pieces. The
-/// line is first walked in short steps, so a cut can fall between two of its points. The same as the score page's
-/// `eraseAlong` (Scripts/score/pencil-marks.ts), for a PDF's pages.
+/// line is first walked in short steps, so a cut can fall between two of its points. For a PDF's pages; on the notes the
+/// score page cuts (`eraseAlong`, Scripts/score/eraser.ts), at the ring's very edge.
 enum InkSplit {
     /// The pieces left, each two points or more; nil when the eraser missed the stroke, empty when it took all of it.
     static func pieces(_ samples: [InkSample], radius: Double, path: [CGPoint], reach: Double) -> [[InkSample]]? {

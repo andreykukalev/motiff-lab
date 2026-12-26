@@ -25,7 +25,7 @@ internal sealed partial class OpenPiece
         // The character facts speak of the tempo.
         Selection.ForgetUnderstanding();
         PlaybackScore score = PlaybackScore.FromPiece(Piece);
-        return Answer.Write(json => Answer.PlaybackTempoAnswer(json, score));
+        return Answer.Write(json => Answer.PlaybackTempoAnswer(json, score, Project.Scan));
     }
 
     /// <summary>playback.clicks: the metronome's pattern over the bars the piece plays (<see cref="ClickRequest.Piece"/>).</summary>
