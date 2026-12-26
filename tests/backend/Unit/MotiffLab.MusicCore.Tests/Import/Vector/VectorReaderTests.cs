@@ -5,6 +5,7 @@ using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Import.Vector;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Playback;
 
 using UglyToad.PdfPig.Content;
 using UglyToad.PdfPig.Core;
@@ -78,6 +79,18 @@ public class VectorReaderTests
         Assert.Equal(3, piece.Notes.Count(note => note.Pitch.MidiNumber % 12 == 11));
     }
 
+    [Fact]
+    public void Lilyponds_metronome_mark_is_the_pieces_tempo_and_its_note_no_music()
+    {
+        VectorPageReading page = VectorReader.Read(Fixture("prelude-tempo-a4.pdf"))[0];
+
+        Assert.Empty(page.Doubtful);
+        ImportedPiece piece = Joined([page]);
+        Assert.Equal([(0L, 555_556)], PlaybackScore.FromPiece(piece).Tempos.Select(static tempo => (tempo.At.Value, tempo.MicrosecondsPerQuarter)));
+        // The mark's note stood over the staff as C8; the page goes no higher than B♭5.
+        Assert.Equal(82, piece.Notes.Max(static note => note.Pitch.MidiNumber));
+    }
+
     /// <summary>The PDF the iPad's walk reads for a bar in doubt and a page not read (canvas PD-18).</summary>
     [Fact]
     public void A_page_that_is_a_picture_is_not_read_and_a_sharp_with_no_note_leaves_its_bar_in_doubt()
@@ -144,7 +157,7 @@ public class VectorReaderTests
         using JsonDocument answer = JsonDocument.Parse(facade.Call(0, "scan.vector", request));
 
         JsonElement root = answer.RootElement;
-        Assert.Equal("vector 4", root.GetProperty("engine").GetString());
+        Assert.Equal("vector 5", root.GetProperty("engine").GetString());
         JsonElement[] pages = [.. root.GetProperty("pages").EnumerateArray()];
         Assert.Equal(["read", "read"], pages.Select(page => page.GetProperty("kind").GetString()));
         Assert.All(pages, page => Assert.Equal(page.GetProperty("bars").GetInt32(), page.GetProperty("report").GetProperty("measures").GetInt32()));
