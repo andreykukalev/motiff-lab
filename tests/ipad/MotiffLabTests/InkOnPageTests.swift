@@ -21,6 +21,9 @@ final class InkOnPageTests: XCTestCase {
         defer { kit.close() }
         let shown = try await ScorePageOnScreen.offering(.strokeShown)
         defer { shown.window.isHidden = true }
+        // Only a window of a scene is on the screen, and only what is there has a picture.
+        shown.window.windowScene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        shown.window.windowLevel = .alert
         let web = try XCTUnwrap(shown.window.subviews.compactMap { $0 as? WKWebView }.first)
         let timemap = try JSONSerialization.jsonObject(with: Data(kit.session.piece.timemap.utf8))
         try await shown.page.call(.show, ["pages": kit.session.piece.pages, "timemap": timemap])
@@ -30,7 +33,7 @@ final class InkOnPageTests: XCTestCase {
 
         // A wave over the clean paper above the first line, in the web view's points.
         let scroll = web.scrollView, zoom = scroll.zoomScale
-        let from = max(web.convert(CGPoint(x: 0, y: top * zoom), from: scroll).y - 60, 30)
+        let staff = web.convert(CGPoint(x: 0, y: top * zoom), from: scroll).y, from = max(staff - 60, 30)
         let samples = (0...80).map { InkSample(CGPoint(x: 200 + Double($0) * 4, y: Double(from) + 12 * sin(Double($0) / 8)), pressure: 0.5) }
         let style = LiveInkView.Style(colour: InkPaint.pen("carmine").uiColor, radius: PenSizes.pen[2] * space * Double(zoom) / 2, followsPressure: true,
                                       grain: (origin: scroll.convert(CGPoint.zero, to: web), tile: InkPaint.tile * zoom))
@@ -50,6 +53,7 @@ final class InkOnPageTests: XCTestCase {
         try await shown.page.call(.draw, ["marks": [mark]])
         let says = try await shown.page.call(.strokeShown, ["id": mark["id"] as? String ?? ""]) as? Bool
         XCTAssertEqual(says, true)
+        try await pictured(web, in: CGRect(x: 180, y: staff, width: 360, height: 60))
         let kept = try await seen(web, in: room)
         for (name, image) in [("written", written), ("kept", kept)] {
             let attachment = XCTAttachment(image: image)
@@ -60,7 +64,6 @@ final class InkOnPageTests: XCTestCase {
 
         let (one, other) = (try ink(of: written), try ink(of: kept))
         XCTAssertGreaterThan(one.count, 300, "the line being written")
-        if other.count == 0 { print("INK", try await whatThePageHas(web, in: room)) }
         XCTAssertEqual(Double(other.count) / Double(max(one.count, 1)), 1, accuracy: 0.25, "as thick")
         XCTAssertGreaterThan(other.middles.count, one.middles.count * 9 / 10, "as long")
         let apart = one.middles.compactMap { column, middle in other.middles[column].map { abs($0 - middle) } }.max()
@@ -79,23 +82,14 @@ final class InkOnPageTests: XCTestCase {
         return picture(of: CGRect(origin: .zero, size: room.size)) { taken.draw(in: CGRect(origin: .zero, size: room.size)) }
     }
 
-    private func whatThePageHas(_ web: WKWebView, in room: CGRect) async throws -> String {
-        var said: [String] = []
-        func look(_ name: String, _ script: String) async throws {
-            let answer = try? await web.evaluateJavaScript(script)
-            try await Task.sleep(for: .milliseconds(300))
-            said.append("\(name): \(try ink(of: try await seen(web, in: room)).count) red; \(answer ?? "-")")
+    /// Waits until the page is in the picture, its first line's notes in `room` the sign of it; says so where it never is.
+    private func pictured(_ web: WKWebView, in room: CGRect) async throws {
+        for _ in 0..<20 {
+            let notes = try await seen(web, in: room)
+            if try dark(notes) > 300 { return }
+            try await Task.sleep(for: .milliseconds(250))
         }
-        try await look("later", """
-            (() => { const path = document.querySelector("#ink path"), box = path.getBoundingClientRect(), look = getComputedStyle(path);
-              return JSON.stringify([box.x, box.y, box.width, box.height, look.fill, look.opacity, scrollX, scrollY, innerWidth, path.getAttribute("d").slice(0, 80), getComputedStyle(document.querySelector("#grain rect.carmine")).fill]); })()
-            """)
-        try await look("no mask", ##"document.querySelectorAll("#grain rect").forEach((rect) => rect.removeAttribute("mask")); "" "##)
-        try await look("plain", ##"document.querySelector("#ink path").style.fill = "rgb(199, 50, 60)"; "" "##)
-        try await look("on top", ##"document.getElementById("ink").style.zIndex = 9; "" "##)
-        let all = try await seen(web, in: web.bounds)
-        said.append("picture: " + (all.preparingThumbnail(of: CGSize(width: 512, height: 683))?.jpegData(compressionQuality: 0.5)?.base64EncodedString() ?? "-"))
-        return said.joined(separator: "\n")
+        XCTFail("the simulator gives no picture of the page: scene \(String(describing: web.window?.windowScene))")
     }
 
     /// `room` of what `draw` draws, on white paper, at two pixels to a point.
@@ -110,22 +104,36 @@ final class InkOnPageTests: XCTestCase {
         }
     }
 
-    private func ink(of image: UIImage) throws -> Ink {
+    /// Every pixel of a picture: its place, red, green and blue.
+    private func pixels(of image: UIImage, _ each: (_ x: Int, _ y: Int, _ colour: [Double]) -> Void) throws {
         let picture = try XCTUnwrap(image.cgImage), space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
         let context = try XCTUnwrap(CGContext(data: nil, width: picture.width, height: picture.height, bitsPerComponent: 8, bytesPerRow: picture.width * 4,
                                               space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
         context.draw(picture, in: CGRect(x: 0, y: 0, width: picture.width, height: picture.height))
-        let pixels = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
-        var ink = Ink(), rows: [Int: [Int]] = [:]
+        let bytes = try XCTUnwrap(context.data).assumingMemoryBound(to: UInt8.self)
         for y in 0..<picture.height {
             for x in 0..<picture.width {
                 let at = (y * picture.width + x) * 4
-                // The pen's green is 50 of the paper's 255: more than half of it is there, and nothing black.
-                guard pixels[at] > 150, pixels[at + 1] < 140 else { continue }
-                ink.count += 1
-                rows[x, default: []].append(y)
-                for part in 0..<3 { ink.colour[part] += Double(pixels[at + part]) }
+                each(x, y, [Double(bytes[at]), Double(bytes[at + 1]), Double(bytes[at + 2])])
             }
+        }
+    }
+
+    /// How much of a picture is as dark as the notes.
+    private func dark(_ image: UIImage) throws -> Int {
+        var count = 0
+        try pixels(of: image) { _, _, colour in count += colour[0] < 100 ? 1 : 0 }
+        return count
+    }
+
+    private func ink(of image: UIImage) throws -> Ink {
+        var ink = Ink(), rows: [Int: [Int]] = [:]
+        // The pen's green is 50 of the paper's 255: more than half of it is there, and nothing black.
+        try pixels(of: image) { x, y, colour in
+            guard colour[0] > 150, colour[1] < 140 else { return }
+            ink.count += 1
+            rows[x, default: []].append(y)
+            for part in 0..<3 { ink.colour[part] += colour[part] }
         }
         ink.middles = rows.mapValues { Double($0.reduce(0, +)) / Double($0.count) }
         ink.colour = ink.colour.map { $0 / Double(max(ink.count, 1)) }
