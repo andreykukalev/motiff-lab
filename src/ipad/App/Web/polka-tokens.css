@@ -186,17 +186,15 @@
   --polka-size-shelf-place-long: 232px;
   --polka-size-shelf-step: 70px;
   --polka-size-shelf-hand: 46px;
-  --polka-size-shelf-tempo-step: 54px;
-  --polka-size-shelf-tempo: 78px;
+  --polka-size-shelf-tempo-step: 48px;
+  --polka-size-shelf-tempo: 72px;
   --polka-size-paper-margin: 44px;
   --polka-size-hit-place-edge: 48px;
   --polka-size-hit-cursor: 24px;
   --polka-size-hit-staff: 14px;
   --polka-size-hit-notehead: 22px;
   --polka-size-panel-width-narrow: 320px;
-  --polka-size-back-button: 108px;
-  --polka-size-back-button-narrow: 44px;
-  --polka-size-lead-sign-narrow: 50px;
+  --polka-size-back-button: 70px;
   --polka-size-back-frame: 8px;
   --polka-size-metronome-group: 108px;
   --polka-size-metronome-group-half: 96px;
@@ -236,6 +234,9 @@
   --polka-size-window-bar: 60px;
   --polka-size-zoom-row: 52px;
   --polka-size-chat-note: 28px;
+  --polka-size-shelf-one-row: 1172px;
+  --polka-size-fall-bar-min: 8px;
+  --polka-size-tools-back-row: 44px;
   --polka-measure-icon-small: 18px;
   --polka-measure-icon-medium: 20px;
   --polka-measure-icon-large: 22px;
@@ -508,6 +509,7 @@
   --polka-behavior-onset-snap-drag: 14px;
   --polka-behavior-eraser-size: 12px;
   --polka-behavior-eraser-size-finger: 24px;
+  --polka-behavior-fall-drag: 10px;
   --polka-opacity-exit-slider-rest: 0.85;
   --polka-icon-mtag: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h8l8%208-8%208-8-8z%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228.5%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E");
 }

@@ -70,6 +70,11 @@ and `tuning-hint`, and the sizes `line-toggle`, `window-bar`, `zoom-row`, `ear-r
 `chat-note`. Icons: 16 new (`library`, `fall`, `phrases`, `keyboard`, `vert`, `horiz`, `again`, `hold`, `sound` and others), and
 `loopout` looks the other way. Nothing of it is built with these copies; it comes with builds 1.30 to 1.33. Until then a tap
 still slips by 10 points, `drag-start` in `tools/polka/kit-measures.json`, where a hold and a drag begin (Andrei, 2026-12-26).
+Rules revision 270 (2026-12-26, evening; revisions 262–269 included; the tokens' page is 1798313584-b907) adds Andrei's
+answers before build 1.30: the row «‹ Инструменты» of a tool, the shelf in one row from 1172, the open line of «Стр.», what
+a touch and a drag do in the falling notes. Tokens: `size.shelf-tempo-step` 48 (was 54), `shelf-tempo` 72 (was 78) and
+`back-button` 70 (was 108); new `size.shelf-one-row`, `fall-bar-min`, `tools-back-row` and `behavior.fall-drag`;
+`back-button-narrow` and `lead-sign-narrow` are gone. The icons did not change.
 
 | File | What it is |
 | --- | --- |
