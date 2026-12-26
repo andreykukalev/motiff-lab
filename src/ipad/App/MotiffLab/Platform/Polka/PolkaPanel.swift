@@ -45,6 +45,7 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(narrow ? PolkaSpace.lg : PolkaSpace.xl)
+                    .probeList(name)
             }
             footer
         }

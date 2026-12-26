@@ -168,10 +168,10 @@ struct PolkaMoreItem: View {
     private var ink: Color { !enabled ? PolkaColor.nodata : danger ? PolkaColor.danger : PolkaColor.ink }
 
     var body: some View {
-        Button {
+        ProbeButton(action: {
             close()
             action()
-        } label: {
+        }) {
             HStack(spacing: PolkaSpace.md) {
                 if let sign { tile(sign) }
                 Text(title).polkaText(PolkaType.label).foregroundStyle(ink).multilineTextAlignment(.leading)

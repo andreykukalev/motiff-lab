@@ -28,6 +28,7 @@ struct PolkaLibraryRecent: View {
                 }
             }
             .padding(.vertical, PolkaSpace.sm)
+            .probeList("Недавние")
         }
         .scrollDismissesKeyboard(.immediately)
     }
@@ -60,7 +61,7 @@ struct PolkaLibraryContinue: View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         let left = stopped
         let shown = left.map { PolkaLibraryFactsWords.continuing($0.place) }
-        Button(action: open) {
+        ProbeButton(action: open) {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(.play, size: PolkaMeasure.iconLarge)
                     .foregroundStyle(PolkaColor.onBrass)

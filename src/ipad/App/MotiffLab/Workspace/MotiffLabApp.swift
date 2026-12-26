@@ -40,9 +40,12 @@ struct MotiffLabApp: App {
     }
 
     private var app: some View {
-        PolkaLibraryRoot()
-            // Built again in the language the player picks.
-            .id(language.id)
+        VStack(spacing: 0) {
+            PolkaLibraryRoot()
+                // Built again in the language the player picks.
+                .id(language.id)
+            TouchProbeBar()
+        }
             #if DEBUG
             // What the UI tests read (ScreensProbe), over whichever screen shows.
             .overlay(alignment: .topLeading) { if ScreensHook.active { ScreensProbeView() } }

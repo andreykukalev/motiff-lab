@@ -87,7 +87,7 @@ struct PolkaPhrasesPanel: View {
         let chosen = session.phrases.place == place
         let isMarked = marked?.contains(place) == true
         return HStack(alignment: .center, spacing: PolkaSpace.xs) {
-            Button { touch(place) } label: { face(place, marked: marked == nil ? nil : isMarked) }
+            ProbeButton(action: { touch(place) }) { face(place, marked: marked == nil ? nil : isMarked) }
                 .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
                 .accessibilityLabel(place.spoken(in: session.player.barBeats, text))
                 .accessibilityHint(text[marked == nil ? "polkaPiece.phrases.row.hint" : "polkaPiece.phrases.mark.hint"])
@@ -136,14 +136,14 @@ struct PolkaPhrasesPanel: View {
     /// «Выбрать» and «Назвать», each a touch target of its own (brief 4.3.18).
     private func buttons(_ place: PhrasePlace) -> some View {
         VStack(spacing: 0) {
-            Button(text["polkaPiece.phrases.choose"]) {
+            ProbeButton(action: {
                 session.phrases.choose(place)
                 leave?.perform()
-            }
+            }) { Text(text["polkaPiece.phrases.choose"]) }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel(place.chooseTitle(text))
                 .accessibilityIdentifier("ml-phrases-choose")
-            Button { name(place) } label: {
+            ProbeButton(action: { name(place) }) {
                 HStack(spacing: PolkaSpace.xs) {
                     PolkaIcon(.pencil, size: PolkaMeasure.iconSmall)
                     Text(text["polkaPiece.name"]).polkaText(PolkaType.labelSm).lineLimit(1)

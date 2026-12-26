@@ -44,6 +44,7 @@ struct PolkaLibraryPieces<Footer: View>: View {
                     footer.padding(.vertical, PolkaSpace.xxl)
                 }
                 .padding(.trailing, index.isEmpty ? 0 : PolkaSize.touchMin)
+                .probeList("Библиотека")
             }
             .scrollDismissesKeyboard(.immediately)
             .accessibilityIdentifier("ml-library-list")

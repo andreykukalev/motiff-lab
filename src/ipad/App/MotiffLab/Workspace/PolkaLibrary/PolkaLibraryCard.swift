@@ -147,7 +147,7 @@ struct PolkaLibraryCardFrame<Content: View, Side: View>: View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         let ticked = chosen == true
         HStack(alignment: sideOnTop ? .top : .center, spacing: 0) {
-            Button(action: open) {
+            ProbeButton(action: open) {
                 HStack(spacing: PolkaMeasure.cardInset) {
                     if let chosen { PolkaLibraryCheck(on: chosen) }
                     // As high as its words are: offered less, a stack cuts the second line of the first of them.
