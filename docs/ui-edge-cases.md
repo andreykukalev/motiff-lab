@@ -4316,3 +4316,13 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   writes, as WebKit then lets no gesture over the web view take them, the pen's among them (#1381). A palm that lay on the very
   edge of the place before the stylus may still take its first stroke · Andrei, 2026-12-26; the palm not tried on an iPad ·
   `selection-place-layer.test.mjs`
+- `E-stylus-24` · The stylus lifts · the line it wrote gives way to the one the page keeps, in the same place, colour, thickness
+  and grain; with the drawings hidden, or in the other key, it goes from the screen and stays in the file · Andrei, 2026-12-26
+  (#1381) · `tests/pages/ink.mjs`, `InkOnPageTests.swift`
+- `E-stylus-25` · The iPad takes the stylus's touch back in the middle of a line (a system gesture, a notification) · the line
+  written so far is kept as a stroke; a finger's goes, as a second finger beside it scrolls, and so does a dot · self-decided ·
+  `ScoreStylusTests.swift`
+- `E-stylus-26` · A stroke that cannot be kept (no bar found for it, or music-core does not take it) · it goes and leaves no step to take back, and the
+  musician is told «Изменение не сохранилось»; Settings · «О приложении» says when the stylus last wrote and how
+  far that stroke came, without the piece, the place or the drawing · Andrei, 2026-12-26 (#1381); the words are those of a piece that cannot be
+  saved · `PenModelTests.swift`, `ScoreStylusTests.swift`

@@ -11,8 +11,9 @@ protocol PenScore: AnyObject {
     /// The piece open in music-core; nil while none is.
     var pieceId: Int32? { get }
     /// A change to the marks through music-core; the answer is drawn unless `draws` is false, for the first of two calls
-    /// that make one change, so the page never shows it half done.
-    func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async
+    /// that make one change, so the page never shows it half done. Whether music-core took it.
+    @discardableResult
+    func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async -> Bool
     /// The stylus writes now, or no longer (`PenModel.penOn`).
     func penTurned(_ on: Bool)
     /// The pen's tool became or stopped being the colour bars, or their colour changed (`PenState.colouring`): who
@@ -150,24 +151,23 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
 
     /// A stroke the pen finished, its points in the page's pixels with their pressure, kept as a mark in the queue's turn
     /// with the tool it was written with, unless it was a press of a sign on the page (`pressed`); `kept` runs after it, in the
-    /// same turn (the stroke drawn live is dropped).
+    /// same turn, with how far the stroke came (the stroke drawn live is dropped).
     func keep(_ points: [[String: Double]], in piece: Int32, unless pressed: @escaping @MainActor () async -> Bool = { false },
-              then kept: @escaping @MainActor () -> Void) {
+              then kept: @escaping @MainActor (LastStroke.Step) -> Void) {
         let pen = pen
         inkQueue.then { [weak self] in
             guard let self else { return }
-            if await pressed() { return kept() }
+            if await pressed() { return kept(.sign) }
             switch pen.stroke {
             case .pen(let colour):
-                await self.add(piece, points, tool: "pen", colour: colour.rawValue, width: pen.pencil.width)
+                kept(await self.add(piece, points, tool: "pen", colour: colour.rawValue, width: pen.pencil.width))
             case .highlighter:
-                await self.add(piece, points, tool: "highlighter", colour: "amber", width: pen.marker.width)
+                kept(await self.add(piece, points, tool: "highlighter", colour: "amber", width: pen.marker.width))
             case .colour, .eraser:
                 // The eraser rubs out as it moves (`rub`) and the colour bars colour through the page (`colour`); a stroke
                 // written before either was chosen is not kept.
-                break
+                kept(.noTool)
             }
-            kept()
         }
     }
 
@@ -224,15 +224,15 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         return InkStep(added: pieces.compactMap { $0["id"] as? String }, removed: removed, strokes: pieces)
     }
 
-    /// The mark `motiff.anchor` makes goes to `ink.add` as it is, its `margin` (v0.4) with it when the page sets one.
-    private func add(_ piece: Int32, _ points: [[String: Double]], tool: String, colour: String, width: Int) async {
-        guard let score else { return }
+    /// The mark `motiff.anchor` makes goes to `ink.add` as it is, its `margin` (v0.4) with it when the page sets one; a mark
+    /// music-core takes is one step. Answers how far it came, to the page's own word that it is to be seen.
+    private func add(_ piece: Int32, _ points: [[String: Double]], tool: String, colour: String, width: Int) async -> LastStroke.Step {
         let request: [String: Any] = ["points": points, "tool": tool, "colour": colour, "width": width]
-        guard let mark = try? await score.scorePage.call(.anchor, request) as? [String: Any],
-              let id = mark["id"] as? String
-        else { return }
+        guard let score, let mark = try? await score.scorePage.call(.anchor, request) as? [String: Any], let id = mark["id"] as? String
+        else { return .noBar }
+        guard await score.changeMarks(piece, .inkAdd, ["strokes": [mark]], draws: true) else { return .refused }
         record(InkStep(added: [id], strokes: [mark]))
-        await score.changeMarks(piece, .inkAdd, ["strokes": [mark]], draws: true)
+        return (try? await score.scorePage.call(.strokeShown, ["id": id])) as? Bool == true ? .shown : .hidden
     }
 
     /// How the stroke beginning now looks while it is written: as the page will draw it at this zoom (InkOutline), the

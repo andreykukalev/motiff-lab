@@ -108,6 +108,16 @@ export function draw(drawn: Parameters<PageCommands["draw"]>[0]): number {
     return marks.length;
 }
 
+/** Whether a mark kept is to be seen: drawn, with a size, and hidden by no rule of the page (E-stylus-24). */
+export function strokeShown({ id }: Parameters<PageCommands["strokeShown"]>[0]): boolean {
+    const path = [...document.querySelectorAll<SVGElement>("#ink path")].find((drawn) => drawn.dataset.id === id);
+    if (path === undefined) {
+        return false;
+    }
+    const { width, height } = path.getBoundingClientRect();
+    return width > 0 && height > 0 && getComputedStyle(path).visibility === "visible";
+}
+
 function roomsIn(frames: readonly BarFrame[], pages: Rect[]) {
     return { frames, pages, places: new WeakMap<PencilMark, ReturnType<typeof placeMark>>(), made: new Set<string>() };
 }

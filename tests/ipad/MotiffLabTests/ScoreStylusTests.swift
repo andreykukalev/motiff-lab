@@ -11,12 +11,15 @@ final class ScoreStylusTests: XCTestCase {
     @MainActor
     private final class Page: ScorePage {
         var signs = false
+        /// No bar is found for a stroke.
+        var noBars = false
         private(set) var commands: [PageCommand] = []
 
         func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
             commands.append(command)
             switch command {
             case .pressSign: return signs
+            case .anchor where noBars: return [String: Any]()
             case .anchor: return ["id": "s\(commands.count)", "tool": "pen"]
             default: return nil
             }
@@ -153,6 +156,44 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertTrue(score.marksModel.hiddenLayers.contains("ink"))
         score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
         await comes { !score.marksModel.hiddenLayers.contains("ink") }
+    }
+
+    /// #1381: a line that goes says so, and «О приложении» says how far the last one came.
+    func testAStrokeThatCouldNotBeKeptIsTold() async throws {
+        let before = UserDefaults.standard.data(forKey: LastStroke.key)
+        defer { UserDefaults.standard.set(before, forKey: LastStroke.key) }
+        let score = try await notes()
+        var lost = 0
+        score.stylus.lost = { lost += 1 }
+        page.noBars = true
+        score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
+        await comes({ lost == 1 }, "not kept")
+        page.signs = true
+        score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10))])
+        await score.penModel.keepLast()
+        XCTAssertEqual(lost, 1, "a sign pressed loses nothing")
+
+        let first = LastStroke(at: Date(timeIntervalSince1970: 1_800_000_000)), second = LastStroke(at: first.at + 1)
+        UserDefaults.standard.removeObject(forKey: LastStroke.key)
+        let text = UIText(language: "ru")
+        XCTAssertEqual(PolkaAboutPage.line(LastStroke.saved, text), "Стилус на этом iPad ещё не писал.")
+        first.came(to: .began)
+        XCTAssertEqual(LastStroke.saved, first)
+        second.came(to: .hidden)
+        first.came(to: .shown)
+        XCTAssertEqual(LastStroke.saved?.step, .hidden, "the later stroke's word stays")
+        XCTAssertTrue(PolkaAboutPage.line(LastStroke.saved, text).hasSuffix(": сохранён, но на странице не виден"), PolkaAboutPage.line(LastStroke.saved, text))
+        for step in LastStroke.Step.allCases {
+            let key = "polkaSettings.about.stroke.\(step.rawValue)"
+            XCTAssertNotEqual(text[key], key, "each step has its words")
+        }
+    }
+
+    func testALineWhoseTouchTheIPadTookBackStays() {
+        let line = [InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))]
+        XCTAssertTrue(InkInput.stays(line, byPencil: true))
+        XCTAssertFalse(InkInput.stays(line, byPencil: false), "a second finger scrolls")
+        XCTAssertFalse(InkInput.stays([line[0]], byPencil: true), "a dot nobody lifted")
     }
 
     // MARK: - The hand

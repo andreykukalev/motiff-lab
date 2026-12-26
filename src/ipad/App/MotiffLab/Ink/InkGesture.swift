@@ -65,6 +65,7 @@ final class InkGesture: UIGestureRecognizer {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
         super.touchesCancelled(touches, with: event)
+        if let tracked, !touches.contains(tracked) { return }
         state = state == .began || state == .changed ? .cancelled : .failed
     }
 

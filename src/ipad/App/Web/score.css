@@ -73,6 +73,23 @@ body[data-turning="pages"][data-size="two"] #pages {
    black too. */
 .page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
 #ink, .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
+/* The musician's strokes (page-ink.ts) in the kit's pens and yellow marker, exactly as Swift draws the one being written
+   (InkPaint in LiveInkView.swift), which they follow as the stylus lifts (E-stylus-24): the pencil through its grain
+   (score.html `#grain`), the marker's strokes opaque in one layer, the layer as light as the kit's yellow fill; a note under it
+   stays `ink`, as under the place. */
+.mark.pen.graphite { fill: url(#pencil-graphite) var(--polka-color-pen-graphite); }
+.mark.pen.carmine { fill: url(#pencil-carmine) var(--polka-color-pen-red); }
+.mark.pen.forest { fill: url(#pencil-forest) var(--polka-color-pen-green); }
+.mark.pen.ochre { fill: url(#pencil-ochre) var(--polka-color-pen-orange); }
+#grain { position: absolute; width: 0; height: 0; overflow: hidden; }
+#grain rect.graphite { fill: var(--polka-color-pen-graphite); }
+#grain rect.carmine { fill: var(--polka-color-pen-red); }
+#grain rect.forest { fill: var(--polka-color-pen-green); }
+#grain rect.ochre { fill: var(--polka-color-pen-orange); }
+.mark.highlighter { fill: var(--polka-color-marker-yellow); }
+:is(#ink, .ink) .highlights { opacity: var(--polka-measure-stylus-marker-layer); mix-blend-mode: multiply; }
+/* Hidden in «Видно в нотах», or on notes that are not the written ones (page-ink-hidden.ts): kept, not shown. */
+body.hide-ink :is(#ink, .ink), body[data-ink-hidden] :is(#ink, .ink) { display: none; }
 /* A mark under the eraser, until it lifts (canvas ST-16). */
 #ink .fading { opacity: var(--polka-measure-stylus-eraser-fades); }
 
@@ -358,9 +375,6 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
 :is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
-/* The pen's and the marker's strokes of a piece's file likewise (page-ink.ts draws them as paths with no look of their
-   own): kept in the file and laid out, not shown until their stage colours them by the kit. */
-:is(#ink, .ink) { visibility: hidden; }
 
 /* «Счёт над нотами» (brief 4.4.14, canvas B-43; page-count.ts): the count over the top staff of the place, the app's
    layer in the app's colour, never engraved; a mark stands over its tick, its foot a small space above the staff. */

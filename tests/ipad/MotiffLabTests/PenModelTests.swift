@@ -15,6 +15,8 @@ final class PenModelTests: XCTestCase {
         final class Page: ScorePage {
             var anchored: [String: Any] = ["id": "s1", "tool": "pen"]
             var rubbed: [String: Any] = [:]
+            /// The mark kept is to be seen.
+            var shows = false
             private(set) var commands: [PageCommand] = []
             private(set) var rubPoints: [[[String: Double]]] = []
 
@@ -23,6 +25,7 @@ final class PenModelTests: XCTestCase {
                 switch command {
                 case .anchor: return anchored
                 case .rubEnd: return rubbed
+                case .strokeShown: return shows
                 case .rub:
                     rubPoints.append((argument as? [String: Any])?["points"] as? [[String: Double]] ?? [])
                     return nil
@@ -55,10 +58,13 @@ final class PenModelTests: XCTestCase {
         /// What the colour bars changed, as the score answers it: nothing when it is empty, else the span laid in its colour.
         var colourChanges = true
         var changed: (() -> Void)?
+        /// Whether music-core takes what is sent.
+        var takes = true
 
-        func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async {
+        func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async -> Bool {
             changes.append(Change(piece: piece, call: call.rawValue, request: facadeRequest(request), draws: draws))
             changed?()
+            return takes
         }
 
         func penTurned(_ on: Bool) {
@@ -147,17 +153,46 @@ final class PenModelTests: XCTestCase {
     func testAStrokeIsAnchoredOnThePageAndKeptAsOneStep() async {
         let (model, score) = made()
         let dropped = expectation(description: "the live stroke dropped")
-        model.keep(points, in: 7) { dropped.fulfill() }
+        model.keep(points, in: 7) { _ in dropped.fulfill() }
         await fulfillment(of: [dropped], timeout: 5)
-        XCTAssertEqual(score.page.commands, [.anchor])
+        XCTAssertEqual(score.page.commands, [.anchor, .strokeShown], "kept, and looked for on the page")
         XCTAssertEqual(score.changes, [FakeScore.Change(piece: 7, call: "ink.add", request: facadeRequest(["strokes": [score.page.anchored]]), draws: true)])
         XCTAssertTrue(model.canUndo)
         XCTAssertFalse(model.canRedo)
     }
 
+    /// «О приложении» says how far the last stroke came, and one that is lost leaves no step to take back.
+    func testAStrokeTellsHowFarItCame() async {
+        let (model, score) = made()
+        var came: [LastStroke.Step] = []
+        func write(_ pressed: Bool = false) async {
+            let ended = expectation(description: "the stroke ended")
+            model.keep(points, in: 7, unless: { pressed }, then: {
+                came.append($0)
+                ended.fulfill()
+            })
+            await fulfillment(of: [ended], timeout: 5)
+        }
+        await write(true)
+        score.takes = false
+        await write()
+        score.page.anchored = [:]
+        await write()
+        XCTAssertFalse(model.canUndo, "nothing was kept")
+        (score.takes, score.page.anchored) = (true, ["id": "s1", "tool": "pen"])
+        await write()
+        XCTAssertTrue(model.canUndo)
+        score.page.shows = true
+        await write()
+        model.pen.choose(.eraser)
+        await write()
+        XCTAssertEqual(came, [.sign, .refused, .noBar, .hidden, .shown, .noTool])
+        XCTAssertEqual(LastStroke.Step.allCases.filter(\.isLost), [.noBar, .refused])
+    }
+
     func testUndoTakesTheStrokeAwayAndRedoBringsItBack() async {
         let (model, score) = made()
-        model.keep(points, in: 7) {}
+        model.keep(points, in: 7) { _ in }
         model.undo()
         await changes(score, 2)
         XCTAssertEqual(score.changes[1], FakeScore.Change(piece: 7, call: "ink.remove", request: facadeRequest(["ids": ["s1"]]), draws: true))
@@ -176,7 +211,7 @@ final class PenModelTests: XCTestCase {
         var told = 0
         model.stepped = { told += 1 }
         score.page.anchored = ["id": "s1", "bar": 1920]
-        model.keep(points, in: 7) {}
+        model.keep(points, in: 7) { _ in }
         model.undo()
         model.undo()
         await changes(score, 2)
@@ -192,7 +227,7 @@ final class PenModelTests: XCTestCase {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
         let (model, score) = made()
         model.open(InkJournal(piece: "p", file: file))
-        model.keep(points, in: 7) {}
+        model.keep(points, in: 7) { _ in }
         await changes(score, 1)
         let written = InkJournal(piece: "p", file: file)
         await written.settled()
@@ -207,7 +242,7 @@ final class PenModelTests: XCTestCase {
         XCTAssertTrue(again.canRedo)
         let left = expectation(description: "left")
         again.close()
-        again.keep(points, in: 7, unless: { true }, then: { left.fulfill() })
+        again.keep(points, in: 7, unless: { true }, then: { _ in left.fulfill() })
         await fulfillment(of: [left], timeout: 5)
         XCTAssertFalse(again.canUndo || again.canRedo)
         await journal.settled()
@@ -222,7 +257,7 @@ final class PenModelTests: XCTestCase {
         model?.score = score
         model?.pen.choose(.pencil)
         model?.open(journal)
-        model?.keep(points, in: 7) {}
+        model?.keep(points, in: 7) { _ in }
         await changes(score, 1)
         await journal.settled()
         XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
@@ -236,7 +271,7 @@ final class PenModelTests: XCTestCase {
         let (model, score) = made()
         model.pen.choose(.eraser)
         let dropped = expectation(description: "the live stroke dropped")
-        model.keep(points, in: 7) { dropped.fulfill() }
+        model.keep(points, in: 7) { _ in dropped.fulfill() }
         await fulfillment(of: [dropped], timeout: 5)
         XCTAssertEqual(score.page.commands, [], "the eraser rubs out as it moves")
         XCTAssertEqual(score.changes, [])
@@ -275,7 +310,7 @@ final class PenModelTests: XCTestCase {
     /// the one history with the strokes, newest first, and its buttons follow.
     func testUndoAndRedoTakeBackAndDoAgainWhatTheColourBarsColoured() async {
         let (model, score) = made()
-        model.keep(points, in: 7) {}
+        model.keep(points, in: 7) { _ in }
         model.pen.choose(.colour)
         model.pen.setBarColour(.forest)
         model.colour(480, 960)
@@ -312,7 +347,7 @@ final class PenModelTests: XCTestCase {
         model.colour(0, 1920)
         await coloured(score, 1)
         let settled = expectation(description: "the queue's turn is over")
-        model.keep(points, in: 7) { settled.fulfill() }
+        model.keep(points, in: 7) { _ in settled.fulfill() }
         await fulfillment(of: [settled], timeout: 5)
         XCTAssertFalse(model.canUndo, "nothing to take back: nothing was coloured, and a stroke written with the colour bars is not kept")
     }
