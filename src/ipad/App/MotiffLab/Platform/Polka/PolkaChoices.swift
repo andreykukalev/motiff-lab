@@ -185,15 +185,13 @@ struct PolkaChoiceMark: View {
 }
 
 /// The choice row's fill and frame in each state.
-struct PolkaChoiceRowStyle: ButtonStyle {
+struct PolkaChoiceRowStyle: PolkaPressable {
     let chosen: Bool
     /// Not framed, only a press fills the row: the card round it has the fill and the frame (`polkaChoiceCard`).
     var framed = true
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(chosen: chosen, framed: framed, state: state) { configuration.label }
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(chosen: chosen, framed: framed, state: state) { label }
     }
 
     static func look<Label: View>(chosen: Bool, framed: Bool = true, state: PolkaControlState,
@@ -203,7 +201,6 @@ struct PolkaChoiceRowStyle: ButtonStyle {
             .frame(minHeight: PolkaSize.control)
             .background(state.pressed && !chosen ? PolkaColor.surface2 : Color.clear, in: shape)
             .polkaChoiceCard(chosen: chosen, framed: framed)
-            .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }

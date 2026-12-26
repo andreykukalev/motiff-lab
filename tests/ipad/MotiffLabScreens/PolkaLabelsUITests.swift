@@ -45,7 +45,8 @@ final class PolkaLabelsUITests: XCTestCase {
             try walk.need(walk.button(beginning: "Выбрать место: "), "the two places side by side", timeout: 30)
             walk.shot("labels-5-beside", settle: 2)
 
-            try walk.press(walk.button(beginning: "К списку"), "«К списку»")
+            try walk.press(walk.button("Закрыть"), "the ×")
+            try walk.touchInStrip("К списку")
             try walk.press(walk.button("Идти по метке с первого места"), "«Идти по метке с первого места»", timeout: 10)
             try walk.until("the piece at the label's first place", timeout: 30) { $0.ready && $0.span("sel") == WorkedPiece.second }
             try walk.need(walk.button("Следующее место с меткой"), "the walk's way on in the open strip", timeout: 10)

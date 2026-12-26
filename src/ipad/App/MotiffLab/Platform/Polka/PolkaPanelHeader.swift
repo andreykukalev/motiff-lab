@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A panel's header (PolkaPanel; kit rules, «Компоненты и состояния»): on `paper`, 60 high, the icon of what it holds as an
 /// outline (21.12: no black tile behind it; canvas B-147, B-148), the assistant's alone on a brass disc (`brassIcon`; B-24),
-/// the title in `title-panel` and a close button of 44. No word of it is cut and no
+/// the title in `title-panel` and the ×. No word of it is cut and no
 /// target is made smaller where the panel is narrow or its text large (E-shelf26-11): first the parts stand closer, then
 /// the title goes on two lines; a word still wider than the panel is as large as fits. Its words grow to the first
 /// accessibility size, as the shelf's (PolkaShelfMiddle): larger, they would leave the panel no room for what it holds
@@ -24,6 +24,7 @@ struct PolkaPanelHeader: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
+        .polkaCatches()
     }
 
     private func bar(_ title: String, spacing: CGFloat) -> some View {
@@ -36,11 +37,7 @@ struct PolkaPanelHeader: View {
             }
             PolkaBarTitle(title: title, spoken: titleSpoken ?? self.title, style: PolkaType.titlePanel)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Button(action: close.perform) {
-                PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-            .accessibilityLabel(close.title)
+            PolkaCloseButton(title: close.title, close: close.perform)
         }
         .padding(.leading, PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.sm)
@@ -48,45 +45,42 @@ struct PolkaPanelHeader: View {
     }
 }
 
-/// The bar of a panel that is a window over the whole width (canvas NE-24), in the top bar's place and as high: the way back
-/// by its word («К нотам») at its left, and the title in the middle of the rest. Its words keep whole as a panel's
-/// header's do.
-struct PolkaWindowHeader: View {
+/// The × of a panel, a window or a dialog, at its right (kit rules, «Верхняя строка», IN-03).
+struct PolkaCloseButton: View {
     let title: String
-    var titleSpoken: String?
-    let back: PolkaAction
+    let close: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            bar(title)
-            bar(title.polkaInTwo)
+        Button(action: close) {
+            PolkaIcon(.x, size: PolkaBarMeasure.icon).frame(width: PolkaSize.control, height: PolkaSize.control)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.control / 2))
+        .accessibilityLabel(title)
+        .help(title)
+    }
+}
+
+/// The bar of a panel that is a window over the whole width (IN-47): its title in the middle of the window, and the ×. Its
+/// words keep whole as a panel's header's do.
+struct PolkaPanelWindowBar: View {
+    let title: String
+    var titleSpoken: String?
+    let close: PolkaAction
+
+    var body: some View {
+        PolkaWindowBar(close: close) {
+            ViewThatFits(in: .horizontal) {
+                words(title)
+                words(title.polkaInTwo)
+            }
+            // As much at its left as the × takes at its right.
+            .padding(.leading, PolkaSize.control + PolkaSpace.sm)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .foregroundStyle(PolkaColor.ink)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
     }
 
-    private func bar(_ title: String) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            Button(action: back.perform) {
-                HStack(spacing: PolkaSpace.xxs) {
-                    PolkaIcon(.left, size: PolkaMeasure.iconLarge).accessibilityHidden(true)
-                    Text(back.title).polkaText(PolkaType.label).lineLimit(1)
-                }
-                .padding(.trailing, PolkaSpace.sm)
-                .frame(minHeight: PolkaSize.touchMin)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .fixedSize()
-            .accessibilityIdentifier("ml-panel-back")
-            PolkaBarTitle(title: title, spoken: titleSpoken ?? self.title, style: PolkaType.titlePage)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-        }
-        .padding(.leading, PolkaSpace.sm)
-        .padding(.trailing, PolkaSpace.md)
-        .frame(minHeight: PolkaSize.topbar)
+    private func words(_ title: String) -> some View {
+        PolkaBarTitle(title: title, spoken: titleSpoken ?? self.title, style: PolkaType.titlePage).multilineTextAlignment(.center)
     }
 }
 

@@ -179,14 +179,11 @@ struct PolkaPlaceBlock: View {
 }
 
 /// A part of the place's frame as a button: `surface-2` while pressed.
-struct PolkaPlaceBlockStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            configuration.label
-                .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.xl))
-                .contentShape(Rectangle())
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
-        }
+struct PolkaPlaceBlockStyle: PolkaPressable {
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        label
+            .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.xl))
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
     }
 }
 

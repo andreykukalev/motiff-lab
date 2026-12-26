@@ -23,8 +23,8 @@ async function told(page, { x, y }) {
     return heard.flatMap(Object.keys).filter((kind) => ANSWERS.includes(kind)).join(", ") || "nothing";
 }
 
-/** The touches in «Крупно» that told another thing than they should: the sides and the room under the bars are paper, a note is not. */
-async function largeFaults(page) {
+/** Opens «Крупно» at the fixture's place; where the note `at` in it is, the first or, as `at` counts, -1 the last. */
+export async function openLarge(page, at = 0) {
     const { pages, timemap } = fixture.card;
     await page.evaluate(({ pages, timemap, lines }) => {
         window.motiff.beats({ lines });
@@ -32,11 +32,16 @@ async function largeFaults(page) {
         window.motiff.card({ pages, timemap, start: 0 });
         window.motiff.playheads({ selection: null, loop: false });
     }, { pages, timemap, lines: fixture.beats });
-    const { width, height } = page.viewportSize();
-    const note = await page.evaluate(() => {
-        const { x, y, width, height } = document.querySelector("#focus g.note g.notehead").getBoundingClientRect();
+    return page.evaluate((at) => {
+        const { x, y, width, height } = [...document.querySelectorAll("#focus g.note g.notehead")].at(at).getBoundingClientRect();
         return { x: x + width / 2, y: y + height / 2 };
-    });
+    }, at);
+}
+
+/** The touches in «Крупно» that told another thing than they should: the sides and the room under the bars are paper, a note is not. */
+async function largeFaults(page) {
+    const note = await openLarge(page);
+    const { width, height } = page.viewportSize();
     const wanted = [["the side", { x: 4, y: note.y }, "blank"], ["under the bars", { x: width / 2, y: height - 4 }, "blank"], ["a note", note, "place"]];
     const faults = [];
     for (const [name, at, answer] of wanted) {

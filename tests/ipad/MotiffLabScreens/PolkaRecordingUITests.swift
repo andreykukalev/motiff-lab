@@ -12,8 +12,8 @@ import XCTest
 /// change what the probe hears, «Сбросить» takes the pitch back alone and «Вернуть как в записи» all, and a speed left
 /// set is there when the piece opens again (B-147); and «Библиотека»
 /// comes back. On a piece with notes and a recording (`-ml-screens-materials`): the materials button of the notes' top
-/// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, «К нотам»
-/// and the menu bring the notes back where they were (B-10).
+/// bar opens the recording inside the same piece, a page key pressed under it turns no page of the notes, and the
+/// button's menu brings the notes back where they were (B-10).
 /// Each asserts by the probe (`screen=recording … at= sel= loop= playing= tempo= wave= zoom= pause= pitch=`) and the
 /// screen's names. Landscape and portrait always; the dark theme, and the pictures, when the pictures are asked for
 /// (SCREENS_DIR).
@@ -231,8 +231,8 @@ final class PolkaRecordingUITests: XCTestCase {
 
     // MARK: - Notes and a recording in one piece
 
-    /// B-10: from the notes to the piece's recording by its row in «Ещё», back by «К нотам» and by the top bar's source
-    /// picker, which stands there only while a source that is not the main one is open (Andrei's answer 7 of 21.12),
+    /// B-10: from the notes to the piece's recording by its row in «Ещё», back by the top bar's source picker,
+    /// which stands there only while a source that is not the main one is open (Andrei's answer 7 of 21.12),
     /// the notes where they were each time.
     private func switchViews(_ orientation: UIDeviceOrientation) throws {
         XCUIDevice.shared.orientation = orientation
@@ -247,7 +247,7 @@ final class PolkaRecordingUITests: XCTestCase {
             walk.shot("materials-notes")
 
             try walk.chooseRecording()
-            try walk.need(walk.button("К нотам"), "the way back to the notes")
+            try walk.need(walk.button("Библиотека"), "the way to the library, as on every screen of a piece")
             try walk.need(walk.element(id: "ml-wave"), "the recording's wave")
             try walk.need(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
             try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
@@ -258,7 +258,7 @@ final class PolkaRecordingUITests: XCTestCase {
             try walk.until("the recording playing") { $0.on("playing") }
             walk.shot("materials-recording", settle: 0)
 
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.chooseNotes()
             let back = try walk.until("the notes back", timeout: 10) { $0.screen == "score" && $0.ready }
             try walk.see("the recording's screen gone") { !walk.element(id: "ml-wave").exists }
             XCTAssertEqual(back["scroll"], notes["scroll"], "the notes are where they were")
@@ -267,10 +267,8 @@ final class PolkaRecordingUITests: XCTestCase {
             try walk.need(walk.button("Библиотека"), "the notes' way back")
 
             try walk.chooseRecording()
-            try walk.press(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
-            try walk.press(walk.element(id: "ml-materials-notes"), "the notes in the materials' menu")
-            try walk.until("the notes back by the menu", timeout: 10) { $0.screen == "score" && $0.ready }
-            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.press(walk.button("Библиотека"), "«Библиотека» of the recording")
+            try walk.need(walk.button(beginning: "Продолжить"), "the library, the piece left from its recording", timeout: 10)
         } catch {
             walk.failed("materials")
             throw error

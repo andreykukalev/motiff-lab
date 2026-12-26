@@ -279,7 +279,7 @@ extension PdfController {
 
     /// What turns the pages' view (PageTurnGestures, the keys): only while the pages turn, the swipes at the chosen size
     /// and while no stroke is being written; two fingers tapped twice bring the size back. A tap turns nowhere: the whole
-    /// page is paper (PdfPaper; canvas PS-14). On a PDF linked in Files too, which takes no ink (E-pdf-5).
+    /// page is paper (canvas PS-14). On a PDF linked in Files too, which takes no ink (E-pdf-5).
     func attachTurns(to view: BarPdfView) {
         pageTurns.attach(to: view, swipes: true)
         pageTurns.swipes = { [weak self, weak view] in
@@ -288,10 +288,12 @@ extension PdfController {
         }
         pageTurns.restores = { [weak view] in view?.paging != nil }
         pageTurns.turned = { [weak self] by in self?.turn(by, whole: true) }
-        // The pages scrolled away from are left as by a turn (E-pdf-18).
+        // The pages scrolled away from are left as by a turn (E-pdf-18), but not those a touch slipped on.
         pageTurns.scrolled = { [weak view] in if view?.paging == nil { view?.pair.turnedByHand() } }
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         view.paper.takes = { [weak self] type in self?.ink.leaves(type) ?? true }
+        view.paper.flicked = { [weak self] speed in self?.pageTurns.flicked(speed) }
+        view.paper.returned = { [weak view] in if view?.paging == nil { view?.pair.cameBack() } }
         // No stroke begins on the next page's top half shown over the page.
         ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }

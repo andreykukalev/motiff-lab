@@ -107,7 +107,7 @@ not run yet either: `panel.recording-sound` (`testRecordingSoundPanel`: the shel
 (`testRecordingZoom`: «Растянуть запись» to the wave drawn at the new scale, mark `zoom`, 100 ms; the pinch is no
 scroll view and has no hitch marks, a `SPEED-GAP` line, the iPad's check), `view-switch.to-recording`
 (`testNotesToRecording`: a recording chosen among the materials to its Play able to answer, mark `view-switch`,
-1000 ms) and `view-switch.to-notes` (`testRecordingToNotes`: «К нотам» to the notes back on the screen, the same mark
+1000 ms) and `view-switch.to-notes` (`testRecordingToNotes`: the notes chosen to the notes back on the screen, the same mark
 and budget; the notes' page lives under the recording, so nothing is engraved again).
 
 The saved segments (lane segments) add two, not run yet either: `panel.recording-segments`

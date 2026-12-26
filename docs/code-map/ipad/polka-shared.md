@@ -48,7 +48,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'
   screen named in `onTop`, closes before any panel goes, BP-01); `PolkaPanelsReader`, which draws a screen by it without telling its session;
-  `PolkaCleanPaper`, the paper where a panel was (a `PdfPaper` hears it, so the stylus does not touch it); `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
+  `PolkaCleanPaper`, the paper where a panel was (a `SheetTouch` hears it, so the stylus does not touch it); `polkaAway` and the environment's `polkaPanelsAway`, by which the top bar
   leaves only the count. Test: `PolkaPanelsAwayTests`.
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
@@ -66,7 +66,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   touch now lifted closed it; the time is not counted while
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
-  a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
+  a button that takes a touch `line-catch` over it too (`PolkaReach`); open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
   between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
   `PolkaStripAction`s (the one offered: a title, what it makes, an icon or a sign), and after the pages the one `last` action that always ends the line («Фразы»); it watches
   the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)) and tells how far it covers the
@@ -106,8 +106,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; typed in its
   field, what music-core's search finds, then «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
-- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way back as an icon with its name for VoiceOver and a
-  pointer, the title, which alone is cut when long (whole for VoiceOver and a pointer), in the middle of the whole bar (`PolkaTopBarRow`; E-pdf-21), with
+- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way out (`PolkaTopBarWay`, IN-03: the books and
+  «Библиотека» at the left on the notes, a PDF and a recording, the word from 800 wide; or the × at the right of what stands in the notes' place), the title, which alone is cut when long (whole for VoiceOver and a pointer), in the middle of the whole bar (`PolkaTopBarRow`; E-pdf-21), with
   `plate`, the screen's state on a light plate («Крупно», «Запись», «Фраза 3 спрятана»); the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   recording in its screen. While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
@@ -123,9 +123,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   Words: `PolkaMissingWordsTests.swift`.
 - `PolkaPiecePanelHost.swift`: `PolkaPiecePanelLayout`: where a panel stands: `side`, its width beside the notes (376,
   or 320 under `panelWideFrom`), nil where they would keep less than `PolkaSize.notesWidthMin` of the glass and it is a window
-  (E-polka-panel-7). `EnvironmentValues.polkaPanelLeave`: the way from a window back to what it covers, set by the frame, nil at
+  (E-polka-panel-7). `EnvironmentValues.polkaPanelLeave`: takes a window away from what it covers, set by the frame, nil at
   the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `PolkaPiecePanelHost`: the kit's panel with its
-  header or, in a window, `PolkaWindowHeader`; `left` is what the panel does by that button; `row`, the line under the header (the place's by default);
+  header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
@@ -151,7 +151,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   top bar, the library's card and the speed popover's heading; the mark's text itself is `TempoReading.mark`.
 - `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
-  `PolkaCloseButton`, `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
+  `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
   asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
   a field's frame (`paper`, `control-border`, `ink` while typed in, `danger` when refused, at least 44 high).

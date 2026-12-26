@@ -50,6 +50,8 @@
   and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
   `PalmTouches.swift` (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back
   should it be the palm's);
+  `ScoreTouches.swift` (wires the two fingers' double tap and `Platform/SheetTouch`, whose touches the page is told of, `touched`;
+  `WKWebView.pagePoint`, a point in the page's pixels);
   `ScoreRender.swift` (`RenderQueue`, one render at a time; `scheduleRender`, `render`, v1.7 e-6);
   `ScorePageLayout.swift` (room for drawers and the menu, the outline, a page or a tick in view, Insights' rings);
   `ScorePlayheads.swift` (where the player is, the playback position drawn); `ScoreVersions.swift` (the root's side of

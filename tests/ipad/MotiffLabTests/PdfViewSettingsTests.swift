@@ -136,6 +136,8 @@ final class PdfViewSettingsTests: XCTestCase {
         XCTAssertFalse(pdf.turned)
         pdf.pageTurns.panned(Pan(.began))
         XCTAssertTrue(pdf.turned)
+        view.paper.returned()
+        XCTAssertFalse(pdf.turned, "a touch that slipped: the pages came back")
         let whole = PdfController()
         let (_, other) = try await laidOut(whole, PdfViewSettings().shown(landscape: false))
         defer { other.isHidden = true }

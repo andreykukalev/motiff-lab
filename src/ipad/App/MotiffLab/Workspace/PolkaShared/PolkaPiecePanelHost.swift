@@ -28,20 +28,19 @@ struct PolkaPiecePanelLayout: Equatable {
 }
 
 private struct PolkaPanelLeaveKey: EnvironmentKey {
-    static let defaultValue: PolkaAction? = nil
+    static let defaultValue: (() -> Void)? = nil
 }
 
 extension EnvironmentValues {
-    /// The way from a panel that is a window back to what it covers, the notes by their word, with the panel kept behind them
-    /// (PolkaPieceFrame sets it): the window's own button, and what in a panel shows something in the notes. nil at the
-    /// side, where they are in view.
-    var polkaPanelLeave: PolkaAction? {
+    /// Takes a panel that is a window away from what it covers, for it to come back as it was left (PolkaPieceFrame sets it):
+    /// the window's × and pull, and what in a panel shows something in the notes. nil at the side, where they are in view.
+    var polkaPanelLeave: (() -> Void)? {
         get { self[PolkaPanelLeaveKey.self] }
         set { self[PolkaPanelLeaveKey.self] = newValue }
     }
 }
 
-/// A panel in its place: at the side under its header with the ×, in a window under the bar with the way back.
+/// A panel in its place: at the side under its header with the ×, in a window under the bar that pulls it down.
 /// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for). `footer` holds the buttons
 /// at its foot, which stay in view while its content scrolls («Звук записи», B-147); `row` is what stands under the
 /// header: the place the panel is about, or a row of the panel's own (the assistant's).
@@ -55,7 +54,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     let row: Row
     let text: UIText
     let close: () -> Void
-    /// What the panel does as the window's own button leaves it.
+    /// What the panel does as the window's own bar leaves it.
     var left: () -> Void = {}
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
@@ -63,11 +62,11 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
 
     var body: some View {
         PolkaPanel(name: titleSpoken ?? title, row: row, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
-            if let leave {
-                PolkaWindowHeader(title: title, titleSpoken: titleSpoken, back: PolkaAction(title: leave.title, perform: goBack))
+            let away = PolkaAction(title: text["polkaPiece.closePanel"], perform: goAway)
+            if leave == nil {
+                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, close: away)
             } else {
-                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon,
-                                 close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close))
+                PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, close: away)
             }
         } content: {
             content
@@ -75,12 +74,14 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
             footer
         }
         .accessibilityIdentifier("ml-panel")
-        .accessibilityAction(.escape) { if leave == nil { close() } else { goBack() } }
+        .accessibilityAction(.escape, goAway)
     }
 
-    private func goBack() {
+    /// By its ×, its pull or VoiceOver's escape.
+    private func goAway() {
+        guard let leave else { return close() }
         left()
-        leave?.perform()
+        leave()
     }
 }
 

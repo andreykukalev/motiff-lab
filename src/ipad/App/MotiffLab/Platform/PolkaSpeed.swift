@@ -30,7 +30,7 @@ enum PolkaSpeed {
     /// A step of the recording's wave closer or farther (a button, «Вся запись») to the wave drawn at the new scale.
     static let zoom: StaticString = "zoom"
     /// The piece's notes and one of its recordings changed places: a recording chosen among the materials to its Play
-    /// able to answer (`beginOpening`, `endOpening` in `PolkaRecordingSession.appeared`), or «К нотам» to the notes back
+    /// able to answer (`beginOpening`, `endOpening` in `PolkaRecordingSession.appeared`), or the notes chosen to the notes back
     /// on the screen; «PDF | Ноты» to the PDF's pages at rest (`PolkaPdfSession`) or to the notes back.
     static let viewSwitch: StaticString = "view-switch"
     /// «Вся пьеса» shown, or its room or notes changed, to its picture on the screen: engraved whole and drawn.

@@ -145,6 +145,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   or back (Swift's `PolkaPanelsAway`), a narrow gap nothing; it never turns the page. A mouse's click goes by the finger's
   gestures where the place layer leaves it to the page: on the paper. A click on the
   black line's strip is on what lies beneath it, none after a drag of the line (`tapTarget`, E-shelf-5).
+- `page-touch.ts` (E-touch-1): `touched`, a finger that slipped or was held, of which the browser makes no click: Swift's
+  `SheetTouch` says it touched, and the page makes the click, unless a short tap's own was one or a gesture took the press
+  (each `swallowsClick`); `listenLateClicks` takes the browser's click of such a finger away, so nothing acts twice. Test:
+  `tests/pages/slipped-touch.mjs`.
 - `page-pictures.ts`: engraved notes as PNG pictures, Verovio's SVG drawn on a canvas in the page's ink: `drawn` (for
   `outline`'s pages) and `excerptPicture` (the start of a place for a list's row, nothing under the notes;
   `PolkaExcerptImages`, checked in WebKit by `PolkaExcerptImagesTests`); `painted`, `canvasOf`, `pngOf`, `pageInk`, what both and

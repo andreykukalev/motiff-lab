@@ -52,7 +52,7 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(layout(1488).covers(panel: false), "behind the notes, or with no panel")
     }
 
-    /// NE-24: «К нотам» and an address leave the conversation behind the notes, and «Спросить» brings it back.
+    /// IN-47: a window's × or pull and an address leave the conversation behind the notes, and «Спросить» brings it back.
     func testAPanelLeftForTheNotesComesBackByWhatOpenedIt() {
         var open = PolkaOpenPanel()
         open.leave()

@@ -3,6 +3,7 @@
 // asks here (`pressSign`), and where on the margin «назад» stands clear of the signs there (`freeSpot`).
 import { token } from "../../layout/tokens.js";
 import type { PageCommands, PagePoint } from "../page-contract.js";
+import { windowShift } from "./page-state.js";
 import { tapOnMark } from "./page-taps.js";
 
 /** The signs the stylus presses: a phrase's number, a part's letter, a label's words, a note's sign and a bookmark's title. */
@@ -16,7 +17,7 @@ const MARGIN_SIGNS = "body > .marker, body > .bmb";
  * is pressed as by a finger. Answers whether one was.
  */
 export function pressSign({ x, y }: Parameters<PageCommands["pressSign"]>[0]): boolean {
-    const by = shift();
+    const by = windowShift();
     const at = { x: x + by.x, y: y + by.y };
     // The kit's size is the screen's, whatever the zoom.
     const least = (Number.parseFloat(token("polka-measure-stylus-sign")) || 0) / (window.visualViewport?.scale ?? 1);
@@ -26,17 +27,11 @@ export function pressSign({ x, y }: Parameters<PageCommands["pressSign"]>[0]): b
 
 /** The first of the boxes that stands over no margin note's sign and no bookmark; the first when each does. */
 export function freeSpot({ spots }: Parameters<PageCommands["freeSpot"]>[0]): number {
-    const by = shift();
+    const by = windowShift();
     const signs = [...document.querySelectorAll(MARGIN_SIGNS)].map((shown) => shown.getBoundingClientRect()).filter((box) => box.width > 0);
     const free = spots.findIndex((spot) => !signs.some((box) => box.left < spot.right + by.x && box.right > spot.left + by.x
         && box.top < spot.bottom + by.y && box.bottom > spot.top + by.y));
     return Math.max(free, 0);
-}
-
-/** From the document's pixels to the window's. */
-function shift(): PagePoint {
-    const view = document.body.getBoundingClientRect();
-    return { x: view.left - document.body.scrollLeft, y: view.top - document.body.scrollTop };
 }
 
 /** Whether a point is on a box, taken `least` wide and high about its middle where it is smaller; on none that does not show. */

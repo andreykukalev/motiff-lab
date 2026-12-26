@@ -24,8 +24,10 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   - `PolkaMeasures.swift`: `PolkaMeasure`, what the kit's rules or the canvas give that is no token yet
     (`tools/polka/kit-measures.json`), and `PolkaPdfMeasures.swift`: `PolkaPdfMeasure`, those of a PDF's screens (`pdf-…`),
     `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), `PolkaLaneMeasures.swift`:
-    `PolkaLaneMeasure`, those of the falling notes (`lane-…`), and `PolkaSigninMeasures.swift`:
-    `PolkaSigninMeasure`, those of the account's windows (`signin-…`).
+    `PolkaLaneMeasure`, those of the falling notes (`lane-…`), `PolkaSigninMeasures.swift`:
+    `PolkaSigninMeasure`, those of the account's windows (`signin-…`), `PolkaTouchMeasures.swift`: `PolkaTouchMeasure`,
+    those of a touch and of the dialog of what touches do (`touch-…`), and `PolkaBarMeasures.swift`: `PolkaBarMeasure`, those of
+    the bars over the screens and the windows (`bar-…`).
   - `PolkaIconName.swift`: the 98 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
@@ -39,6 +41,12 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle` (every control stands on paper, the light shelf included: `surface-2` while pressed), the focus ring (the
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
+- `PolkaPress.swift`: every button's touch (IN-01). A style of the kit is a `PolkaPressable`, which only says how the button
+  looks (`face`); `PolkaPress` is its touch. In a bar (`polkaCatches()`: the shelf, the top bar, the open line, a panel's and a
+  dialog's header, a dialog's foot; never round what scrolls) the button takes a touch `touch-catch` beside it up to the middle to the next
+  one (`PolkaCatchField.reach`, by the frames the bar's buttons tell) and holds until `touch-hold` from its edge (`holds`);
+  elsewhere it is the system's button. `PolkaReach`: a control's place and what it takes past it, the line's `line-catch` too. A
+  style sets no `contentShape` of its own. `PolkaPressTests.swift`.
 - `PolkaPage.swift`: the page of notes is white in both themes (`color.page`, #1284): `polkaOnPage`, what lies on it drawn in the light
   theme; `polkaNotesCard`, a panel's notes on a white card in the dark one.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
@@ -62,6 +70,11 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   the kit's on colours, given its binding's value only when that value is new to it, `Coordinator.takes`, so an update of the screen while a touch turns it does not turn it back, and `polkaSwitchFrame`, the `control-border` frame a switch has in a panel's row or card (`PolkaToggle.framed`); choice row, and `polkaChoiceCard` for a row with what it holds besides in one card; dropdown), `PolkaCards.swift` (card, `row` for one that holds a panel's one row, answer card with its ground), `PolkaInfo.swift` (`PolkaInfoButton` and `PolkaInfoText`: a footnote folded into an (i), for a notice, in a popover as `PolkaNoticeDetail`, a panel's row, heading or place row; VoiceOver gets the words from the caller, E-pupitr-rest-2), `PolkaPanel.swift` (its header `PolkaPanelHeader.swift`: the icon an outline, no word cut in a narrow panel, `polkaInTwo`, E-shelf26-11; the place's row with no «о месте» and its footnote `note` in an (i); `PolkaPanelPlaceWords`, the place's words in any panel's row; with `PolkaPlaceSwatch`, the swatch of a place, for the panel's place row and a list of places), `PolkaKeyboardRoom.swift` (`polkaAboveKeyboard`: a panel's foot rises over a docked keyboard, the notes keep their size; `onPolkaKeyboard`, its top edge, which the popover rises over too), `PolkaFloating.swift` (the notice, a light strip of paper as wide as its words with its outlined action and its (i), which opens a popover under it, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).
+- `PolkaWindow.swift`: a window over the notes (IN-05, IN-47). `PolkaWindowBar`: 60 high, the grip, any middle and the ×
+  (`PolkaCloseButton`, in `PolkaPanelHeader.swift` with `PolkaPanelWindowBar`, a panel's title in it); a drag anywhere on it
+  moves the window. `polkaWindow(_:seen:top:screen:)` on the whole window owns where it is (`PolkaWindowPull`), draws its corners
+  and shadow while it is down, and has the first swipe from the screen's top. Let go below `window-close` of the screen, it goes
+  down and the bar's `close` is performed, else it comes back. The notes under it are the screen's to keep built. `PolkaWindowTests.swift`.
 - `PolkaFlow.swift`: `PolkaFlow`, a layout that puts its subviews in rows and wraps them (the library card's materials
   and tags, the gallery's rows).
 - Debug only: `PolkaGallery.swift`, `PolkaGalleryControls.swift`, `PolkaGalleryPages.swift`: every component in its

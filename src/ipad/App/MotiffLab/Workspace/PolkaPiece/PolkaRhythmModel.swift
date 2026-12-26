@@ -79,7 +79,7 @@ final class PolkaRhythmModel: ObservableObject {
         if open { showLarge() } else { score.focusModel.enter() }
     }
 
-    /// «К нотам»: back to the pages, the place as it is.
+    /// Back to the pages, the place as it is.
     func leave() {
         score.focusModel.leave()
     }
@@ -167,7 +167,7 @@ final class PolkaRhythmModel: ObservableObject {
 }
 
 /// What the card of «Крупно» says to a screen reader (`FocusCardWords`): «Крупно: такты 9–16»; the way back is the top
-/// bar's «К нотам», and no variation or version stands over the place in this stage.
+/// bar's ×, and no variation or version stands over the place in this stage.
 struct PolkaLargeWords: FocusCardWords {
     let text: UIText
     let beats: BarBeats
@@ -177,7 +177,7 @@ struct PolkaLargeWords: FocusCardWords {
     }
 
     func back(to entry: ExpandEntry) -> String {
-        text["polkaPiece.large.back"]
+        text["polkaLibrary.close"]
     }
 
     func ossiaLabel(variation name: String) -> String {

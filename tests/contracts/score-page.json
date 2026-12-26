@@ -51,6 +51,7 @@
     "playheads",
     "writing",
     "pressSign",
+    "touched",
     "freeSpot",
     "markForgotten",
     "pageView",

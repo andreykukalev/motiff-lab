@@ -91,7 +91,7 @@ extension BarPdfView {
 
     /// Shows the next page's top half over the page down to `part`'s line, cut where its ink parts above the line
     /// (PdfAheadView). No stroke begins on it (`aheadCovers`, PdfController.attachTurns); a touch of it is one of the paper,
-    /// as anywhere on the page (PdfPaper).
+    /// as anywhere on the page (`BarPdfView.paper`).
     func showAhead(_ part: PdfHalf) {
         hideAhead()
         guard let sheet, let host = documentView else { return }

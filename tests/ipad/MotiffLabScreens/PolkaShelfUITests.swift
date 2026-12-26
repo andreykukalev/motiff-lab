@@ -36,6 +36,32 @@ final class PolkaShelfUITests: XCTestCase {
         XCTAssertEqual(try walk.settled(offer, "the line to take again", timeout: 6).frame, middle)
     }
 
+    /// Test 2 of build 1.30 (IN-01): a touch a little beside a button is that button's; a finger that slides to its edge
+    /// still presses it and one led away does nothing; the piece's line takes a touch a little over it.
+    func testATouchBesideAButtonIsTheButtons() throws {
+        try WorkedPiece.untouched("near-touch", of: self) { walk in
+            let paper = SheetPaper(walk: walk)
+            let sound = try walk.settled(walk.button("Слушать пьесу"), "Play").frame
+            let over = paper.point(sound.midX, sound.minY - 8)
+            over.tap()
+            try walk.until("8 points over Play it plays") { $0.on("playing") }
+            over.tap()
+            try walk.until("and pauses") { !$0.on("playing") }
+
+            let play = paper.point(sound.midX, sound.midY)
+            play.press(forDuration: 0.1, thenDragTo: paper.point(sound.midX, sound.minY - 30))
+            try walk.until("the finger 30 points from Play's edge still presses it") { $0.on("playing") }
+            play.press(forDuration: 0.1, thenDragTo: paper.point(sound.midX, sound.minY - 60))
+            walk.pause(1)
+            try walk.until("60 points away it presses nothing") { $0.on("playing") }
+            try walk.press(walk.button("Пауза"), "Pause")
+
+            let strip = walk.element(id: "ml-strip"), thin = strip.frame
+            paper.point(thin.midX, thin.minY - 8).tap()
+            try walk.see("the line open by a touch 8 points over it") { strip.frame.height > thin.height }
+        }
+    }
+
     private func hands(_ walk: Walk) throws {
         try walk.see("the hands ready with the sound", timeout: 30) { PieceControls(walk: walk).hand("both").isEnabled }
         XCTAssertTrue(PieceControls(walk: walk).hand("both").isSelected)

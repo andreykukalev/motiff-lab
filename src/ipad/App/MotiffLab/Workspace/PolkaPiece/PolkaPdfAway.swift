@@ -22,7 +22,7 @@ struct PolkaPdfAwayScreen: View {
     private var pages: Int { away.pdf?.pages ?? 0 }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: metronome, leave: PolkaAction(title: text["polkaPdf.toPages"]) { metronome = false }, hasStrip: true) { _ in
+        PolkaPieceFrame(panelOpen: metronome, leave: { metronome = false }, hasStrip: true) { _ in
             header
         } content: { _, _ in
             ViewThatFits(in: .vertical) {
@@ -58,7 +58,7 @@ struct PolkaPdfAwayScreen: View {
     }
 
     private var header: some View {
-        PolkaPieceTopBar(title: details?.title ?? away.title, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
+        PolkaPieceTopBar(title: details?.title ?? away.title, way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 let foot = PolkaMoreFoot(text: text, openSettings: settings, close: close)
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {

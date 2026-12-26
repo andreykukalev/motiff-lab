@@ -95,17 +95,14 @@ struct PolkaAssistantFoot: View {
 }
 
 /// «Отправить вопрос»: an `ink` disc of 40 in a touch target of 44, a `hair` ring while there is nothing to send.
-private struct PolkaAssistantSendStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            configuration.label
-                .foregroundStyle(state.enabled ? PolkaColor.paper : PolkaColor.nodata)
-                .frame(width: PolkaMeasure.assistantSend, height: PolkaMeasure.assistantSend)
-                .background(!state.enabled ? PolkaColor.paper : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
-                .overlay { if !state.enabled { Circle().strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) } }
-                .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                .contentShape(Circle())
-                .polkaFocusRing(state.focused, cornerRadius: PolkaSize.touchMin / 2)
-        }
+private struct PolkaAssistantSendStyle: PolkaPressable {
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        label
+            .foregroundStyle(state.enabled ? PolkaColor.paper : PolkaColor.nodata)
+            .frame(width: PolkaMeasure.assistantSend, height: PolkaMeasure.assistantSend)
+            .background(!state.enabled ? PolkaColor.paper : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
+            .overlay { if !state.enabled { Circle().strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) } }
+            .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaSize.touchMin / 2)
     }
 }

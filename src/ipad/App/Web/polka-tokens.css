@@ -258,6 +258,11 @@
   --polka-measure-touch-guide-row: 62px;
   --polka-measure-touch-sign-width: 60px;
   --polka-measure-touch-sign-height: 44px;
+  --polka-measure-touch-flick: 300px;
+  --polka-measure-bar-icon: 24px;
+  --polka-measure-bar-library-word-from: 800px;
+  --polka-measure-bar-grip-width: 44px;
+  --polka-measure-bar-grip-height: 5px;
   --polka-measure-more-piece-width: 300px;
   --polka-measure-more-icon-tile: 28px;
   --polka-measure-more-icon: 16px;

@@ -18,7 +18,7 @@ struct PolkaEdgeKnob: View {
     @State private var dragFrom: Int?
 
     var body: some View {
-        let drag = DragGesture()
+        let drag = DragGesture(minimumDistance: PolkaMeasure.dragStart)
             .onChanged { drag in
                 let from = dragFrom ?? moment
                 dragFrom = from

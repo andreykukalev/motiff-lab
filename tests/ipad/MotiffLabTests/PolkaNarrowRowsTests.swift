@@ -43,17 +43,17 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// A panel's bar whole in one line, no word of it cut: with the × at the side of the notes, 320 wide (NE-02), and with
-    /// the way back in a window, a third of the screen the narrowest (NE-24; the run of 1.26 had «Инструме…»); with a larger
+    /// A panel's bar whole in one line, no word of it cut: at the side of the notes, 320 wide (NE-02), and in a
+    /// window, a third of the screen the narrowest (IN-47; the run of 1.26 had «Инструме…»); with a larger
     /// text it never goes past the panel.
     func testAPanelsBarCutsNoWord() {
         for text in [ru, UIText.of("en")] {
-            let close = PolkaAction(title: text["polkaPiece.closePanel"]) {}, back = PolkaAction(title: text["polkaPiece.materials.toNotes"]) {}
+            let close = PolkaAction(title: text["polkaPiece.closePanel"]) {}
             for key in ["polkaPiece.tools", "polkaPiece.reading", "polkaPiece.chords", "polkaPiece.takes", "polkaPiece.assistant"] {
                 let beside = PolkaPanelHeader(title: text[key], icon: .tools, close: close)
-                let window = PolkaWindowHeader(title: text[key], back: back)
+                let window = PolkaPanelWindowBar(title: text[key], close: close)
                 XCTAssertEqual(OfferedSize.of(beside, width: PolkaSize.panelWidthNarrow).height, PolkaSize.panelHeader, accuracy: 1, text[key])
-                XCTAssertEqual(OfferedSize.of(window, width: third).height, PolkaSize.topbar, accuracy: 1, text[key])
+                XCTAssertEqual(OfferedSize.of(window, width: third).height, PolkaSize.windowBar, accuracy: 1, text[key])
                 for size in sizes {
                     XCTAssertLessThanOrEqual(OfferedSize.of(beside, width: PolkaSize.panelWidthNarrow, at: size).width,
                                              PolkaSize.panelWidthNarrow + 1, "\(text[key]) at \(size)")
@@ -108,7 +108,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
         let close = PolkaAction(title: "") {}
         let header = PolkaPanelHeader(title: ru["polkaPiece.tools"], titleSpoken: nil, icon: nil, close: close)
         let row = PolkaPanelPlaceRow(place: PolkaPanelPlace(name: "Фраза 1", handwritten: true, bars: "0.3–4.2"))
-        let bar = PolkaPieceTopBar(title: "К Элизе", back: close) { EmptyView() }
+        let bar = PolkaPieceTopBar(title: "К Элизе", way: .library(close)) { EmptyView() }
         func same(_ view: some View, _ what: String) {
             let first = OfferedSize.of(view, width: nil, at: .accessibility1), largest = OfferedSize.of(view, width: nil, at: .accessibility5)
             XCTAssertEqual(largest.width, first.width, accuracy: 1, what)

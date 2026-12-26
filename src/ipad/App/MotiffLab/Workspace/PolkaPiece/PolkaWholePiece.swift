@@ -35,10 +35,10 @@ struct PolkaWholePiece: View {
 
     private var text: UIText { session.text }
 
-    /// The top bar over the whole piece: «К нотам», the plate and the piece's title.
-    static func header(piece: String, text: UIText, back: @escaping () -> Void) -> some View {
+    /// The top bar over the whole piece: the plate, the piece's title and the ×.
+    static func header(piece: String, text: UIText, close: @escaping () -> Void) -> some View {
         PolkaPieceTopBar(title: piece, plate: text["polkaPiece.whole"],
-                         back: PolkaAction(title: text["polkaPiece.compare.back"], perform: back)) { EmptyView() }
+                         way: .close(PolkaAction(title: text["polkaLibrary.close"], perform: close))) { EmptyView() }
     }
 
     var body: some View {

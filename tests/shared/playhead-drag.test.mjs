@@ -12,6 +12,10 @@ import { ScoreGrab, scoreDragTick } from "../../src/shared/wwwroot/js/score/play
 const bar = { tick: 1920, end: 3840, left: 100, right: 500, top: 0, bottom: 80 };
 const onsets = [{ tick: 1920, x: 120 }, { tick: 2400, x: 200 }, { tick: 2880, x: 360 }, { tick: 3360, x: 420 }];
 
+// The page's `drag-start`, a finger's (short-press.ts).
+globalThis.document ??= { documentElement: null };
+globalThis.getComputedStyle ??= () => ({ getPropertyValue: () => "10px" });
+
 test("the tick at an x is the playhead's place the other way round, along the bar's onsets", () => {
     for (const tick of [1920, 2000, 2400, 2700, 3000, 3500, 3800]) {
         assert.ok(Math.abs(tickInBar(bar, onsets, placeInBar(bar, onsets, tick)) - tick) < 1e-9, `tick ${tick}`);
@@ -281,6 +285,33 @@ test("a press on a handle let go where it was taken is a tap at its point; the c
     grab.begin("black", pointer(line, { x: 175, type: "pointerdown" }));
     assert.equal(grab.swallowsClick(), false, "a drag that brought no click (a finger) swallows no later press's");
     line.fire("pointerup", pointer(line, { x: 175, type: "pointerup" }));
+    delete globalThis.HTMLElement;
+});
+
+test("a finger that slips on a handle still taps it, up to `drag-start`; the stylus drags from 4 pixels on (IN-01)", () => {
+    globalThis.HTMLElement = FakeElement;
+    const geometry = fakeGeometry();
+    const sent = [];
+    const grab = new ScoreGrab({
+        geometry: () => geometry,
+        onsetOf: () => undefined,
+        selection: () => null,
+        takes: () => true,
+        point: (event) => ({ x: event.x, y: event.y }),
+        moved: () => {},
+    }, new PlayheadDrag((message) => sent.push(message.phase), (run) => run()));
+    const line = new FakeElement();
+    const slipped = (pointerType, by) => {
+        sent.length = 0;
+        grab.begin("black", pointer(line, { x: 160, pointerType, type: "pointerdown" }));
+        line.fire("pointermove", pointer(line, { x: 160 + by, pointerType }));
+        line.fire("pointerup", pointer(line, { x: 160 + by, pointerType, type: "pointerup" }));
+        return sent.includes("move");
+    };
+    assert.equal(slipped("touch", 9), false);
+    assert.equal(slipped("touch", 10), true);
+    assert.equal(slipped("pen", 3), false);
+    assert.equal(slipped("pen", 4), true);
     delete globalThis.HTMLElement;
 });
 

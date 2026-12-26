@@ -130,4 +130,7 @@ struct PolkaShadowToken: Equatable, Sendable {
     let blur: CGFloat
     let spread: CGFloat
     let colour: PolkaRGBA
+
+    /// The same thrown up, under a window that comes from the screen's foot.
+    var upward: PolkaShadowToken { PolkaShadowToken(x: x, y: -y, blur: blur, spread: spread, colour: colour) }
 }
