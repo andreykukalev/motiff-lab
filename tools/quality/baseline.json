@@ -163,7 +163,6 @@
     {"tool":"dotnet","rule":"CA1506","file":"tests/backend/Unit/MotiffLab.MusicCore.Tests/Projects/ProjectFileTests.cs","symbol":"Every_saved_operation_round_trips_with_its_parameters_and_scope","value":41,"why":"existing before #332"},
     {"tool":"dotnet","rule":"CA1506","file":"tests/backend/Unit/MotiffLab.MusicCore.Tests/Projects/ProjectFileTests.cs","symbol":"ProjectFileTests","value":109,"why":"existing before #332"},
     {"tool":"dotnet","rule":"CA1502","file":"tests/backend/Unit/MotiffLab.MusicCore.Tests/Variations/ExplanationAuditTests.cs","symbol":"Audit","value":56,"why":"existing before #332"},
-    {"tool":"eslint","rule":"max-lines","file":"src/shared/Scripts/score/pencil-marks.ts","symbol":"","value":547,"why":"over the limits of 2026-12-22 when they came (400 lines a file and a type, 15 stored properties a class; clean-code rules): may only shrink"},
     {"tool":"eslint","rule":"max-lines","file":"src/shared/Scripts/score/score-geometry.ts","symbol":"","value":458,"why":"over the limits of 2026-12-22 when they came (400 lines a file and a type, 15 stored properties a class; clean-code rules): may only shrink"},
     {"tool":"eslint","rule":"sonarjs/cognitive-complexity","file":"src/shared/Scripts/score/score-timeline.ts","symbol":"highlightedIds","value":19,"why":"existing before #332"},
     {"tool":"eslint","rule":"sonarjs/cognitive-complexity","file":"src/shared/Scripts/score/selection-layer.ts","symbol":"SelectionLayer.draw","value":18,"why":"existing before #332"},

@@ -6,7 +6,7 @@ import UIKit
 /// InputRules': the gesture takes only the pointers that write, the scroll view's pan only those that scroll, and a finger
 /// on a handle of the place or on the cursor is left to it (the stylus writes there, ST-01). A stroke ends where it leaves the
 /// host: at the shelf's, a panel's or the page's edge. The eraser shows its ring under the tip (canvas ST-16): its points go to
-/// the host as they come, which fades the marks under it and saves the press when it lifts (BUG-05).
+/// the host as they come, which cuts the marks under it and saves the press when it lifts (BUG-05).
 @MainActor
 final class InkInput: NSObject, UIGestureRecognizerDelegate {
     let gesture = InkGesture()

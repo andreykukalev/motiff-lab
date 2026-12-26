@@ -90,8 +90,6 @@ body[data-turning="pages"][data-size="two"] #pages {
 :is(#ink, .ink) .highlights { opacity: var(--polka-measure-stylus-marker-layer); mix-blend-mode: multiply; }
 /* Hidden in «Видно в нотах», or on notes that are not the written ones (page-ink-hidden.ts): kept, not shown. */
 body.hide-ink :is(#ink, .ink), body[data-ink-hidden] :is(#ink, .ink) { display: none; }
-/* A mark under the eraser, until it lifts (canvas ST-16). */
-#ink .fading { opacity: var(--polka-measure-stylus-eraser-fades); }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */

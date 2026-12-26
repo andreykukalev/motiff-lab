@@ -41,8 +41,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
-- `page-ink.ts`: the pencil (`anchor`, `erase`, `eraseAlong`, `rub`, `rubEnd`, `draw`), owns the marks and the rubbing: a mark
-  met grows pale and goes whole at `rubEnd`, or with `part` is cut where it was met. `placed` says where a mark is shown, for
+- `page-ink.ts`: the pencil (`anchor`, `rub`, `rubEnd`, `draw`, `strokeShown`), owns the marks and the rubbing: a mark met is cut
+  under the eraser as it moves (`../eraser.ts`, pure), and only the paths that changed are drawn (`pathsOf`). `placed` says where a mark is shown, for
   the drawing and the eraser alike: at its bar, moved into its page's room (`../mark-room.ts`, pure; #1354) where its shape
   reaches past it, except a mark made since the last layout; `framesAt`
   gives a new stroke the bars of its own page. `strokeShown`: whether a kept mark is to be seen. The look is `score.css`'s and the grain `score.html`'s

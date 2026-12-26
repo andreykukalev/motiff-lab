@@ -69,9 +69,11 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     var stepped: () -> Void = {}
     /// The page's ink changes, one after another: strokes kept, the eraser's moves and saves, Undo.
     private let inkQueue = InkQueue()
-    /// The eraser's points not yet sent to the page, in the page's pixels, and whether a send is waiting in the queue.
-    private var rubPoints: [[String: Double]] = []
-    private var rubQueued = false
+    /// The eraser's points not yet sent to the page, in the page's pixels: their send waits in the queue.
+    private final class RubSend {
+        var points: [[String: Double]] = []
+    }
+    private var rubSend: RubSend?
 
     /// Goes on with the steps `journal` kept of the piece, those the piece still shows, and keeps them there from now on.
     func open(_ journal: InkJournal) {
@@ -183,26 +185,28 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         }
     }
 
-    /// The eraser moved (InkInput, BUG-05), its points in the page's pixels: the marks under it fade on the page at once
-    /// (`motiff.rub`), to go whole when it lifts (canvas ST-16); then the press is saved as one step in `piece`. Points that come while the page is still busy go together in the next
-    /// send, so a fast eraser never queues up.
-    func rub(_ points: [[String: Double]], lifted: Bool, in piece: Int32?) {
-        rubPoints += points
-        if !rubQueued, !rubPoints.isEmpty {
-            rubQueued = true
-            inkQueue.then { [weak self] in await self?.sendRub() }
+    /// The eraser moved (InkInput, BUG-05), its points in the page's pixels: what lies within `reach` of them goes from the page
+    /// at once (`motiff.rub`, #1398), and when it lifts the press is saved as one step in `piece`. Points that come while the
+    /// page is still busy go together in the next send, so a fast eraser never queues up,
+    /// but never with those of the press before: between two presses nothing goes.
+    func rub(_ points: [[String: Double]], reach: Double, lifted: Bool, in piece: Int32?) {
+        if let rubSend {
+            rubSend.points += points
+        } else if !points.isEmpty {
+            let send = RubSend()
+            send.points = points
+            rubSend = send
+            inkQueue.then { [weak self] in await self?.rub(send, reach: reach) }
         }
         if lifted {
+            rubSend = nil
             inkQueue.then { [weak self] in await self?.endRub(piece) }
         }
     }
 
-    private func sendRub() async {
-        rubQueued = false
-        let points = rubPoints
-        rubPoints = []
-        guard !points.isEmpty, let score else { return }
-        await score.scorePage.send(.rub, ["points": points])
+    private func rub(_ send: RubSend, reach: Double) async {
+        if rubSend === send { rubSend = nil }
+        await score?.scorePage.send(.rub, ["points": send.points, "reach": reach])
     }
 
     /// The eraser lifted: what the press did is saved as one step (`ink.add` for the pieces left, `ink.remove` for the
@@ -214,11 +218,12 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     }
 
     /// The marks a press of the eraser took and the pieces it left, saved and drawn once both are done; answers them as the
-    /// press's step.
+    /// press's step. Pieces music-core did not take leave the marks as they were: nothing goes that the eraser did not pass.
     private func saveRub(_ removed: [[String: Any]], _ pieces: [[String: Any]], in piece: Int32) async -> InkStep {
         guard let score, !removed.isEmpty else { return InkStep() }
-        if !pieces.isEmpty {
-            await score.changeMarks(piece, .inkAdd, ["strokes": pieces], draws: false)
+        if !pieces.isEmpty, !(await score.changeMarks(piece, .inkAdd, ["strokes": pieces], draws: false)) {
+            await score.changeMarks(piece, .inkRemove, ["ids": [String]()], draws: true)
+            return InkStep()
         }
         await score.changeMarks(piece, .inkRemove, ["ids": removed.compactMap { $0["id"] as? String }], draws: true)
         return InkStep(added: pieces.compactMap { $0["id"] as? String }, removed: removed, strokes: pieces)
