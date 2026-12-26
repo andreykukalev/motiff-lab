@@ -27,7 +27,7 @@ import { drawDiffers } from "./page-differs.js";
 import { openRooms } from "./page-unread.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
-import { forgetGone, keepTop, laidOut, noteTop } from "./page-top.js";
+import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
@@ -213,22 +213,36 @@ export function listenScroll(): void {
 /**
  * Listens to the window's size: the pages, the card in focus and its marks are laid out again, the view turned to stays in
  * view with its first system the first (a turn of the iPad, Split View, a panel beside the notes), and a card follows its
- * mark.
+ * mark. `resize` comes only after a frame with the pages in their new size and none of this done (#1387: a staff flashed as a
+ * panel opened), so a new room is seen by an element of its size (score.css `.room`), before that frame is painted.
  */
 export function listenResize(): void {
     let resizing = 0;
+    let done = false;
+    const relay = (): void => {
+        cancelAnimationFrame(resizing);
+        releaseFoot();
+        const bringBack = keepTop();
+        layout();
+        bringBack();
+        placeOssias();
+        layoutCard();
+        drawCardHeads();
+        reportCardWidth();
+        tellMarkMoved(false);
+    };
     window.addEventListener("resize", () => {
         cancelAnimationFrame(resizing);
-        resizing = requestAnimationFrame(() => {
-            releaseFoot();
-            const bringBack = keepTop();
-            layout();
-            bringBack();
-            placeOssias();
-            layoutCard();
-            drawCardHeads();
-            reportCardWidth();
-            tellMarkMoved(false);
-        });
+        resizing = done ? 0 : requestAnimationFrame(relay);
+        done = false;
     });
+    const room = document.createElement("div");
+    room.className = "room";
+    document.body.append(room);
+    new ResizeObserver(() => {
+        if (newRoom()) {
+            relay();
+            done = true;
+        }
+    }).observe(room);
 }

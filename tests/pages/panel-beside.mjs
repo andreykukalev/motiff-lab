@@ -203,7 +203,12 @@ async function motionFaults(page, { open, gone }) {
     await resized(page, open);
     const large = await copy();
     await page.evaluate(() => window.motiff.focus({ open: false }));
+    // The page beside this one, just out of sight, is not seen beside a page on its way to grow.
+    await resized(page, gone);
+    const grown = await page.evaluate(() => ({ pages: document.querySelectorAll("#moving .page").length, seen: [...document.querySelectorAll("#pages > .page")]
+        .filter((page) => { const box = page.getBoundingClientRect(); return box.right > 0 && box.left < innerWidth && box.top < innerHeight * 2; }).length }));
     return [
+        ...(grown.pages > 0 && grown.pages <= grown.seen ? [] : [`${grown.pages} pages are on their way to grow, and ${grown.seen} are there`]),
         ...(large.shown ? ["the notes move over «Крупно»"] : []),
         ...(left ? ["the copy of the notes on their way stays over them"] : []),
         ...(way.shown && way.moving > way.page && way.moving <= before + 1 ? [] : [`on the way from ${before} the page is ${way.moving} high, and ${way.page} under it`]),

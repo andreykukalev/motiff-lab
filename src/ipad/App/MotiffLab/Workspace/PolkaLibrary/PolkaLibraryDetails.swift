@@ -188,10 +188,16 @@ struct PolkaLibraryDetails: View {
         addingPlaylist = false
     }
 
-    /// What the file itself says of its title: the field still holding what it was thought to say takes it.
+    /// Whether the title in the field is what the file was `thought` to say, and none of the player's own.
+    static func isFiles(_ title: String, thought: String, players: String?) -> Bool {
+        players == nil && title == thought
+    }
+
+    /// What the file itself says of its title: the field takes it only where it holds what the file was thought to say, never
+    /// a title of the player's, which may be the file's name too (#1377).
     private func readFile() async {
         guard let file = await PieceDetailsFile.fromFile(entry.url), file.titleFrom == "file", let named = file.title else { return }
-        if title == fileTitle { title = named }
+        if Self.isFiles(title, thought: fileTitle, players: library.summaries[entry.url]?.playersTitle) { title = named }
         fileTitle = named
     }
 

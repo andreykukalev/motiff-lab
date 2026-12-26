@@ -76,6 +76,34 @@ struct PolkaRecordingBarsKey: PreferenceKey {
     }
 }
 
+/// What the wave's one gesture finds of a row: where its bars are laid out, and the knob on the cursor's top, taken as the
+/// line is (#1388): a touch target wide, over the bars up to the lowest flag's name.
+struct PolkaRecordingRowReach: ViewModifier {
+    let session: PolkaRecordingSession
+    let rows: RecordingWaveRows
+    let row: Int
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .topLeading) {
+                PolkaRecordingFollowing(session: session) { heard in
+                    if rows.holds(heard, in: row) { knob(at: rows.x(of: heard, in: row)) }
+                }
+            }
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: PolkaRecordingBarsKey.self, value: [row: proxy.frame(in: .named(PolkaRecordingTouches.space))])
+                }
+            }
+    }
+
+    private func knob(at x: Double) -> some View {
+        Color.clear.contentShape(Rectangle())
+            .frame(width: PolkaSize.touchMin, height: PolkaRecordingFlags.clearance)
+            .offset(x: x - PolkaSize.touchMin / 2, y: -PolkaRecordingFlags.clearance)
+    }
+}
+
 /// The loupe over the finger that drags an edge (kit rules, 18.12; canvas R-03): 360×160 on `paper` in an `ink` frame,
 /// the wave large about the edge (a second `wave-loupe-second` wide) with the segment's fill, the edge's line and the
 /// second that goes round underlined in red, and under it the edge's time to the tenth and what sounds: «Конец 1:06,3 ·
