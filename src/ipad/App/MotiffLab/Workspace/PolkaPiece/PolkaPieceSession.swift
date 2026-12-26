@@ -137,7 +137,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
                    // «Крупно» takes no pencil (brief 4.4.10): its lens goes as «Крупно» opens.
                    large: { [weak self] in self.map { PolkaPencil($0).putAway() } },
-                   stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) }, goBack: { [weak wayBack] in wayBack?.go() })
+                   stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) }, goBack: { [weak self] in self.map { PolkaPalm($0).goesBack() } })
         // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
         phrases.arrows.choosing = { [weak self] on in
             self.map { $0.tools.hiding.carries = on && $0.tools.hiding.closed.span != nil }

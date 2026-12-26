@@ -1,6 +1,6 @@
 // The place left on the paper while the panels are away (kit rules, «Кнопка возврата (NE-06)»; canvas NE-08; ipad-page/page-way-back.ts):
 // a corner at the foot of its start and one at the foot of its end, drawn again with the pages. How a touch of one goes to
-// Swift: tests/pages/way-back.mjs. Run in Node on the compiled module:
+// Swift: tests/pages/paper.mjs. Run in Node on the compiled module:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";

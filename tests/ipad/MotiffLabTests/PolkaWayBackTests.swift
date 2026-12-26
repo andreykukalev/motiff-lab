@@ -147,6 +147,32 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertEqual(session.wayBack.way, PolkaWayBack.Way())
     }
 
+    /// A corner touched by the palm just before the stylus: all that the touch brought is put back, the way too; beside the stylus the
+    /// palm goes nowhere (E-back-14).
+    func testACornerUnderThePalmLeavesEverythingAsItStood() async throws {
+        let (kit, session, phrase, _) = try await opened()
+        defer { kit.close() }
+        session.chooseBar(12)
+        await until { self.chosen(session) != phrase.span && session.wayBack.leads != nil }
+        let bar = try XCTUnwrap(chosen(session)), way = session.wayBack.way
+        session.player.sound.hands = .both
+        session.player.tempoPercent = 100
+
+        PolkaPalm(session).goesBack()
+        session.score.stylus.hand.stylus(down: true)
+        await until { self.chosen(session) == bar && session.wayBack.way == way && session.player.tempoPercent == 100 }
+        // What the touch chose has had its time to land.
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(chosen(session), bar)
+        XCTAssertEqual(session.wayBack.way, way)
+        XCTAssertEqual(session.player.sound.hands, .both)
+        XCTAssertEqual(session.player.tempoPercent, 100)
+
+        PolkaPalm(session).goesBack()
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(chosen(session), bar, "the hand rests beside the stylus")
+    }
+
     /// NE-05…NE-08: an own phrase by its name or its number alone, another place by its bars; VoiceOver has it in full.
     func testTheButtonSaysWhereItLeads() async throws {
         let (kit, session, phrase, _) = try await opened()

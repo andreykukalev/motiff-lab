@@ -139,6 +139,28 @@ final class PolkaWayBack: ObservableObject {
         }
     }
 
+    /// Everything as it stood at `before`, with its `way`, once what a touch of the palm's chose has landed; a place taken off is taken off
+    /// again. Changes the place, the player and `way`.
+    func putBack(_ before: (stood: Stood, way: Way)) async {
+        await MusicCore.run {}
+        await score.showSelection()
+        if let place = before.stood.place {
+            going = (before.stood, chosen)
+            await score.restore(place)
+            going = nil
+        } else {
+            score.clearSelection(step: false)
+            score.focusModel.updatePlayRange()
+            player.apply(.place(before.stood.cursor))
+            bring(before.stood)
+        }
+        takeBack(to: before.way)
+        await score.reveal(before.stood.cursor)
+    }
+
+    /// How everything stands now, for `putBack`.
+    var stands: (stood: Stood, way: Way) { (stood(at: chosen, cursor: player.tick), way) }
+
     /// The place changed to `place`, before the player has it: how the piece stood there, if this brought it back, for the player to
     /// take (`bring`). Changes `way`.
     func arrives(at place: ScoreSelection?) -> Stood? {

@@ -27,6 +27,21 @@ struct PolkaPalm {
         session.syncPlayheads()
     }
 
+    /// A corner of the place left touched on the paper: back to it, as the shelf's button goes. The palm beside the stylus goes nowhere, and
+    /// where it went just before the stylus is put back. Changes what `PolkaWayBack.go` does.
+    func goesBack() {
+        let hand = session.score.stylus.hand
+        guard !hand.rests else { return }
+        let before = session.wayBack.stands
+        session.wayBack.go()
+        hand.did { [weak session] in
+            Task { [weak session] in
+                await session?.wayBack.putBack(before)
+                if let session, session.leadBar != before.stood.leadBar { session.toggleLeadBar() }
+            }
+        }
+    }
+
     /// Before a touch chooses `place` (nil: not known): what brings the cursor back where the touch moved it, with the
     /// place before when that comes back too (true), and takes the touch's notice and the way back it left away. Changes the cursor, the notice
     /// and the way back.

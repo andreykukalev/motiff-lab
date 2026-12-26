@@ -3185,7 +3185,9 @@ Format: id · the case · what the app does · source · tests.
   other half. A phrase's number, a label's words and a margin note's sign come before it · kit, zone 44; assumption · `tests/pages/paper.mjs`
 - `E-back-13` · The place left goes over several systems, or a part of it is out of sight · one corner on its first system, one on its last;
   what is not on the screen is not brought · kit, «если оно на экране» · `page-way-back.test.mjs`
-- `E-back-14` · The stylus on a corner, or the palm beside it · the stylus writes, the palm goes nowhere · ST-01 · none (device check)
+- `E-back-14` · The stylus on a corner, or the palm beside it · the stylus writes, the palm goes nowhere, and where it went just before the
+  stylus came is put back: the place, all that stood with it and the way · ST-01, behavior 4.11.9 ·
+  `PolkaWayBackTests.testACornerUnderThePalmLeavesEverythingAsItStood`; the stylus none (device check)
 - `E-back-15` · VoiceOver with the panels away · «Вернуться к прежнему месту» among the sheet's actions, after «Показать панели» · as the other
   gestures of the sheet · `PolkaPanelsAwayTests.testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway`
 

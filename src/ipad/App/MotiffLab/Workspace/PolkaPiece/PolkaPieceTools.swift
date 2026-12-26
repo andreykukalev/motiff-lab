@@ -77,12 +77,7 @@ final class PolkaPieceTools: PolkaOwnRepeat {
             .store(in: &following)
         trace.wire()
         score.paperTapped = { [weak self] touched in
-            if case .wayBack = touched {
-                // The palm beside the stylus goes nowhere.
-                if self?.score.stylus.hand.rests == false { goBack() }
-            } else {
-                self?.paperTouched()
-            }
+            if case .wayBack = touched { goBack() } else { self?.paperTouched() }
         }
         rhythm.falling.roll.blankTapped = { [weak self] in
             // The touch gave the lanes the keyboard's keys: the notes' page takes them back, for Escape.
