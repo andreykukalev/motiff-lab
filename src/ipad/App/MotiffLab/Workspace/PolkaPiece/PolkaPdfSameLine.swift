@@ -48,13 +48,12 @@ final class PolkaPdfSameLine {
     }
 
     /// The notes come back from the PDF, with the `place` chosen in them in view or nil: how both stand is kept, the notes'
-    /// a moment later, as the web view tells its scroll only with its next frame.
+    /// once they are at rest.
     func part(place: Double?) {
         parted = nil
         guard let left = pdf.place else { return }
         Task { [weak self] in
-            try? await Task.sleep(for: .milliseconds(100))
-            guard let self, let seen = await notes.inView(holding: place) else { return }
+            guard let self, let seen = await notes.atRest(holding: place) else { return }
             parted = (left, seen, place)
         }
     }

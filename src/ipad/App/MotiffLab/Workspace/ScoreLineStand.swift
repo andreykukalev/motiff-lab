@@ -25,6 +25,13 @@ struct ScoreLines {
         return await line(holding: place.key)
     }
 
+    /// The line in view (`inView`) once the notes have come where they were brought: the web view tells its scroll only with a
+    /// frame after it.
+    func atRest(holding tick: Double?) async -> ScoreLineStand? {
+        try? await Task.sleep(for: .milliseconds(100))
+        return await inView(holding: tick)
+    }
+
     private func line(holding tick: Double) async -> ScoreLineStand? {
         guard let middle = try? await score.scorePage.call(.lineAt, ViewAnchor(key: tick, fraction: 0.5).page) as? NSNumber else { return nil }
         return ScoreLineStand(tick: tick, y: scroll.convert(CGPoint(x: 0, y: CGFloat(middle.doubleValue) * scroll.zoomScale), to: nil).y)
