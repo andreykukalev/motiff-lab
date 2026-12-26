@@ -235,4 +235,8 @@ enum PolkaBehavior {
     static let labelHold: TimeInterval = 0.4
     /// Масштаб строк во «Всей пьесе» на iPad 11″
     static let wholePieceScale: Double = 0.36
+    /// Ластик у стилуса: диаметр на экране, от увеличения листа не зависит; проверить за инструментом
+    static let eraserSize: CGFloat = 12
+    /// Ластик, когда стирают пальцем: диаметр на экране; проверить за инструментом
+    static let eraserSizeFinger: CGFloat = 24
 }
