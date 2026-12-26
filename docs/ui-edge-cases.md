@@ -252,7 +252,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-53` · A finger held on a PDF's page, or tapped twice on a printed word · no word is selected and no menu of iPadOS's opens;
   the swipes, the pinch and the stylus are as ever · Andrei, 26.12, № 23 · `PolkaPdfBesideTests.testAHeldFingerSelectsNothingOnAPage`
 - `E-pdf-10` · The shelf of a PDF alone (no notes beside it) in a window of any width · one row in landscape, the metronome,
-  the pages and the tempo where the notes have them; upright at 834 one row of 88 too, the metronome and the tempo at the
+  the pages and the tempo where the notes have them; upright on every iPad one row of 88 too, the metronome and the tempo at the
   left and the pages after them; narrower two rows, the tempo under the pages; the pages take the place's own width
   everywhere (PD-09 draws 160 in half the screen: the same place wins), and no target is smaller · PS-09, PS-16,
   PD-10 · `PolkaShelfLayoutTests.testAPdfAloneHasThePlacesOfTheNotes`
@@ -3030,7 +3030,8 @@ Format: id · the case · what the app does · source · tests.
   `PolkaPlaceAtCursorTests.testTheArrowsCountFromThePhraseOfferedAndFromThePlace`
 - `E-pupitr-5` · «+1 перед местом» is on · the place itself says it in place of its bars, «+1 · с 21.», VoiceOver «Включён
   «+1 перед местом», звучит с такта 21»; nothing on the shelf moves; not with a place at the piece's start, nor with no
-  place · NE-27…NE-29 of 26.12, issue #1413 · `PolkaShelfTests.testTheLeadBarIsInThePlaceOnlyWhileItSoundsABar`
+  place; while «звучат аккорды» or «звучит только ритм» stands there, that stays, and «+1» is in the place's panel and heard by
+  VoiceOver · NE-27…NE-29 of 26.12, issue #1413 · `PolkaShelfTests.testTheLeadBarIsInThePlaceOnlyWhileItSoundsABar`
 - `E-pupitr-6` · One hand sounds and no place is chosen · the three hands stand on the shelf as always, the one that
   sounds framed · the hands are the piece's, not the place's; issue #1200 · `PolkaShelfUITests`
 - `E-pupitr-7` · The place taken off while its panel is open · the panel closes with it · «Снять место» is the way back
@@ -3105,7 +3106,8 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
 - `E-shelf26-7` · The sound could not be loaded · the sound, the repeat, the hands and the tempo cannot act and say why; the
   arrows and the place still can, since they choose in the notes · B-14 · none (device check)
 - `E-shelf26-8` · A recording's or a PDF's shelf · what they have not (the metronome, the way back, the hands, the sound)
-  leaves its place empty, so the same button stands at the same place on every view · R-01, PS-09, issue #1413 ·
+  leaves its place empty, so the same button stands at the same place on every view; the middle of a recording is as wide as that of its
+  piece's notes, a long name of theirs too · R-01, PS-09, issue #1413 ·
   `PolkaShelfLayoutTests.testAPdfAloneHasThePlacesOfTheNotes`, `PolkaPlaceInTheMiddleUITests.testARecordingsShelfStandsAsTheNotes`
 - `E-shelf26-9` · A recording's segment · no «^» in its frame: a segment has no settings to open, though R-01 draws the sign
   (a question for the owner) · a button that opens nothing is worse than none · none (layout)

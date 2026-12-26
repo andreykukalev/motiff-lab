@@ -49,17 +49,3 @@ struct PolkaPieceShelfTools: View {
         }
     }
 }
-
-extension PolkaPieceSession {
-    /// «Падающие ноты» on the shelf: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place the strip says what to
-    /// choose first, as «Повтор» does.
-    func pressFalling() {
-        if tools.rhythm.lanesOpen {
-            tools.rhythm.leave()
-        } else if score.selectionModel.selection == nil {
-            offers.noPlace.ask()
-        } else {
-            tools.rhythm.enterLanes(.keyboard)
-        }
-    }
-}

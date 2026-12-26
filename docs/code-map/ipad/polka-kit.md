@@ -43,9 +43,10 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   theme; `polkaNotesCard`, a panel's notes on a white card in the dark one.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a
   screen or in a panel), `PolkaShelfLayout.swift` (`PolkaShelfRows`, the light shelf itself of either
-  piece screen, in five groups: `left`, `slot`, `middle`, `right`, `edge`; `PolkaShelfLayout`, where they stand, its pure
-  `plan` by their measured sizes: one row with the middle in the screen's middle, else two, `size.shelf-portrait`, else three;
-  `hole`, the room kept for the metronome on a recording; `slotMost`, the free room the slot may take beside it; the middle's longer form, `PolkaShelfLongerKey`, only where there
+  piece screen, in six groups: `left`, `metronome`, `middle`, `back`, `speed`, `edge`, each with its place whether or not a view has
+  it; `PolkaShelfLayout`, where they stand, its pure `plan` by the widths of the two whose words grow: one row with the middle in the
+  screen's middle, else two, `size.shelf-portrait`, else three; `alone`, a PDF without notes, leaves the empty places out where there
+  is no room for them; the middle's longer form, `PolkaShelfLongerKey`, only where there
   is the room; the tempo's lesser form only in the narrowest window; nothing leaves the shelf),
   `PolkaShelfControls.swift` (`PolkaShelfIconButton`, an icon alone in a target of `size.reach` or the edge's narrower one, named for VoiceOver and the pointer, `selected` in `band` with an `edge` frame, `quiet` in `text-muted`, `dimmed` when it only says why; `PolkaShelfArrow`, an arrow with the pencil number it leads to, a dimmed one's `name` saying why, «Предыдущая фраза. Своих фраз нет»; `PolkaPlayButton`, the round Play of the video dialog alone, `play-circle`), `PolkaTempo.swift` (`shelf`: the light shelf's speed, no frame, − and + `size.shelf-tempo-step` wide, the number in one width over its caption, `mark` one with a note's sign; `compact`: the number alone, in the narrowest window; `wide`: the group takes the width and height it is given, the steppers of «Звук записи», its unit on one line or under − and +; the number is never cut, E-metro-11, `PolkaTempoTests.swift` (what else is never cut in a narrow row, a notice's action among it: `PolkaNarrowRowsTests.swift`, both by `OfferedSize`); `PolkaTempoPair`: two of them side by side, one under the other at the accessibility sizes of text; its number a button with
   `open`; `accelerates`: − and + held step faster, `PolkaHold.swift`, the schedule from the tokens `behavior.repeat-…`,
