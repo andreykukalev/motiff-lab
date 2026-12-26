@@ -111,6 +111,7 @@ final class PolkaPdfSameLineTests: XCTestCase {
         let (session, materials, pdf, _) = try await opened()
         let starts = try XCTUnwrap(materials.pages?.starts)
         notes.now = ScoreLineStand(tick: starts[1], y: 300)
+        session.wire()
         await session.player.load(piece: session.piece.id)
         session.play()
         try await until("the notes sound") { session.playing }
