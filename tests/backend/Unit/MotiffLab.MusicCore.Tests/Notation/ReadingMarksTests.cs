@@ -99,7 +99,11 @@ public class ReadingMarksTests
         Assert.Equal(1, reading.FermataCount);
         XElement fermata = Assert.Single(XDocument.Parse(reading.Mei).Descendants(s_mei + "fermata"));
         Assert.Equal("3", (string?)fermata.Parent!.Attribute("n"));
-        Assert.Equal(("3", "above", "1"), ((string?)fermata.Attribute("tstamp"), (string?)fermata.Attribute("place"), (string?)fermata.Attribute("staff")));
+        Assert.Equal(("above", "1"), ((string?)fermata.Attribute("place"), (string?)fermata.Attribute("staff")));
+
+        // It stands over the note itself, the third of its bar.
+        XElement[] bar = [.. fermata.Parent.Descendants(s_mei + "note")];
+        Assert.Equal("#" + (string?)bar[2].Attribute(XNamespace.Xml + "id"), (string?)fermata.Attribute("startid"));
         Assert.Equal(PlayingMarks.Significant(notes, [.. MeterMap.Default.BarsBefore(new Tick(4 * Bar))], tempos).Fermatas, [10 * 480L]);
 
         // A steady tempo, as a score's, holds none, and «Как сыграно» writes none.

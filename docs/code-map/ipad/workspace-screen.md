@@ -7,7 +7,7 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
 ## Files
 
 - `LibrarySync.swift` (no interface, v2.0 stage 0): the one owner of the sync passes (`refresh`, the playlists file
-  given to `CloudSync.playlists`), what they found (`online`, `overQuota`, `conflicts`), Get it here (`getHere`) and
+  given to `CloudSync.playlists`; `askUntilAnswered`, again and again while the account is on the screen), what they found (`online`, `overQuota`, `conflicts`), Get it here (`getHere`) and
   Delete here and online (`deleteHereAndOnline`); `PolkaLibraryRoot` asks for a pass, also with a piece open, leaving
   its file (`CloudSync.inUse`).
 - `PieceIntro.swift` (v1.15 doors): whether the piece held work as it opened (`worked`: marks, bookmarks, drafts, a

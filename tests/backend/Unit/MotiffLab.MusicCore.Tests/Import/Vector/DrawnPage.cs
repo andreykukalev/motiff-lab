@@ -124,6 +124,23 @@ internal sealed class DrawnPage
         }
     }
 
+    /// <summary>A line of words printed in a text font, its digits among the page's numbers as a page keeps them.</summary>
+    public void Words(string words, double x, double step)
+    {
+        for (int index = 0; index < words.Length; index++)
+        {
+            double at = x + (index * 4);
+            if (char.IsAsciiDigit(words[index]))
+            {
+                Page.Numbers.Add(new PlacedNumber(words[index] - '0', at, at + 4, Y(step), 8, "Times"));
+            }
+            else if (words[index] != ' ')
+            {
+                Page.Text.Add(new PlacedLetter(words[index], at, Y(step), 8, at + 4));
+            }
+        }
+    }
+
     /// <summary>
     /// An octave line: its 8, the letters after it and its dashes, up to <paramref name="to"/>; <paramref name="hook"/> is
     /// where the hook at its end points, 1 down and -1 up, 0 for none.

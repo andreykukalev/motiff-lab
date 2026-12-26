@@ -1,16 +1,60 @@
-// «Вся пьеса» (E-whole-7): the picture of the whole piece the iPad's score page draws leaves out what is hidden on its
-// pages and nothing else: of the hidden bars only the staves stay, with their clefs and barlines, and no ink of the
-// other bars moves. What ink a note leaves only a browser shows. Run by run.mjs.
+// «Вся пьеса»: the picture of the whole piece the iPad's score page draws has the lines of its pages, whole and apart, in
+// as many columns as asked (#1353), and leaves out what is hidden on the pages and nothing else (E-whole-7): of the hidden
+// bars only the staves stay, with their clefs and barlines, and no ink of the other bars moves. What ink a note leaves
+// only a browser shows. Run by run.mjs.
 import { readFileSync } from "node:fs";
+import { laid } from "./new-lines.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8"));
+
+/** As wide a sheet as «Обычно» has (Platform/PieceSheet.swift). */
+const SHEET = 1900;
 
 /** What is wrong with the picture; `open` opens the score's page in a page of the browser's. */
 export async function wholePieceFaults(browser, open) {
     const page = await browser.newPage();
     await open(page);
     const faults = await page.evaluate(looked, { svg: fixture.pages[0], timemap: fixture.timemap });
+    faults.push(...await page.evaluate(inColumns, await laid(SHEET)));
     await page.close();
+    return faults;
+}
+
+/**
+ * In the page: the piece's lines in three columns and in two, the same lines in both, each column's ink on its own: none in
+ * the gap between two columns, none cut at the picture's edge.
+ */
+async function inColumns(shown) {
+    const { motiff } = window;
+    motiff.show(shown);
+    const faults = [];
+    const firsts = [];
+    for (const columns of [3, 2]) {
+        const sheet = { page: 300, columns, gap: 28, between: 12, over: 12, under: 8, above: 16, scale: 2 };
+        const { picture, bars, width, height } = await motiff.wholePicture(sheet);
+        const image = new Image();
+        image.src = picture;
+        await image.decode();
+        const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
+        context.drawImage(image, 0, 0);
+        const inked = (left, top, across, down) => context.getImageData(Math.round(left * 2), Math.round(top * 2), Math.max(1, Math.round(across * 2)), Math.max(1, Math.round(down * 2))).data.some((value, index) => index % 4 === 3 && value > 0);
+        const lines = [...new Set(bars.map((bar) => bar.system))].map((system) => bars.filter((bar) => bar.system === system));
+        firsts.push(lines.map(([bar]) => bar.tick).join());
+        const column = (width - sheet.gap * (columns - 1)) / columns;
+        for (let index = 1; index < columns; index++) {
+            if (inked(index * column + (index - 1) * sheet.gap, 0, sheet.gap, height)) faults.push(`${columns} columns: ink between two`);
+        }
+        if (inked(0, 0, 0.5, height) || inked(width - 0.5, 0, 0.5, height)) faults.push(`${columns} columns: ink cut at the edge`);
+        const inColumn = Math.ceil(lines.length / columns);
+        lines.forEach((line, index) => {
+            const place = Math.floor(index / inColumn);
+            const left = place * (column + sheet.gap);
+            if (line[0].left < left || line.at(-1).right > left + column) faults.push(`${columns} columns: line ${index + 1} is not in column ${place + 1}`);
+            if (!line.every((bar) => inked(bar.left, bar.top, bar.right - bar.left, bar.bottom - bar.top))) faults.push(`${columns} columns: a bar of line ${index + 1} is empty`);
+        });
+    }
+    if (firsts[0] !== firsts[1]) faults.push("other lines in two columns than in three");
+    if (new Set(motiff.frames().map((bar) => bar.line)).size !== firsts[0].split(",").length) faults.push("other lines than the notes'");
     return faults;
 }
 
@@ -19,16 +63,16 @@ async function looked({ svg, timemap }) {
     const { motiff } = window;
     window.webkit = { messageHandlers: { score: { postMessage: () => {} } } };
     motiff.show({ pages: [svg], timemap });
-    const [width, scale] = [1000, 2];
+    const [page, scale] = [1000, 2];
     const draw = async () => {
-        const { picture, bars } = await motiff.wholePicture({ svg, timemap, width, scale });
+        const { picture, bars, width } = await motiff.wholePicture({ page, columns: 1, gap: 0, between: 12, over: 12, under: 8, above: 16, scale });
         const image = new Image();
         image.src = picture;
         await image.decode();
         const context = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }).getContext("2d");
         context.drawImage(image, 0, 0);
         const { data } = context.getImageData(0, 0, image.width, image.height);
-        return { bars, ink: (x, y) => data[(y * image.width + x) * 4 + 3], height: image.height };
+        return { bars, width, ink: (x, y) => data[(y * image.width + x) * 4 + 3], height: image.height };
     };
     const all = await draw();
     const [first, , last] = all.bars.slice(4, 7);
@@ -43,7 +87,7 @@ async function looked({ svg, timemap }) {
     const [elsewhere, left] = [new Set(), new Set()];
     let gone = 0;
     for (let y = 0; y < all.height; y++) {
-        for (let x = 0; x < width * scale; x++) {
+        for (let x = 0; x < Math.floor(all.width * scale); x++) {
             const bar = barAt(x, y);
             const inside = bar !== undefined && bar.tick >= first.tick && bar.tick < last.end;
             const was = all.ink(x, y);

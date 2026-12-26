@@ -7,7 +7,7 @@ import SwiftUI
 /// (B-99); «Места» with «Метки приёмов» (T-03), apart from the tags; of the tags the three most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
 /// переименовать, слить» (B-58), then the saved selections («Подборки», each
 /// deleted from its context menu) and «Не пьесы»: «Мои наблюдения» (B-155), «Справка» and «Играть поверх» coming
-/// with their screens; at the foot «Настройки» (PolkaSettings, B-97). In portrait the same
+/// with their screens; at the foot the account and «Настройки» (PolkaLibraryFoot, AC-03). In portrait the same
 /// column opens from «Разделы» (P-05).
 struct PolkaLibrarySections: View {
     @ObservedObject var library: LibraryModel
@@ -60,7 +60,7 @@ struct PolkaLibrarySections: View {
             .padding(.vertical, PolkaSpace.sm)
         }
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            row(.gear, text["polkaLibrary.settings"], count: nil, chosen: false) { ask(.settings(.account)) }
+            PolkaLibraryFoot(text: text, chosen: chosen)
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
                 .background(PolkaColor.surface2)
@@ -161,8 +161,7 @@ struct PolkaSectionRow: View {
         Button(action: show) {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon)
-                Text(title).polkaText(PolkaType.labelSm).lineLimit(1)
-                Spacer(minLength: PolkaSpace.sm)
+                Text(title).polkaText(PolkaType.labelSm).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 if let count {
                     Text(String(count)).polkaText(PolkaType.small).monospacedDigit()
                         .foregroundStyle(PolkaColor.textMuted)
@@ -224,6 +223,36 @@ struct PolkaLibraryAddButton: View {
                     .background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
                     .contentShape(shape)
                     .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+            }
+        }
+    }
+}
+
+/// The foot of the library's column (canvas AC-03): the account's button, by its words alone, at the left of «Настройки»;
+/// above it with text larger than the usual, where the words of the two do not fit beside each other.
+struct PolkaLibraryFoot: View {
+    let text: UIText
+    /// A row was touched (portrait closes the column).
+    let chosen: () -> Void
+    @EnvironmentObject private var account: Account
+    @EnvironmentObject private var windows: PolkaAccountWindows
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let rows = typeSize > .large ? AnyLayout(VStackLayout(spacing: PolkaSpace.xs)) : AnyLayout(HStackLayout(spacing: PolkaSpace.xs))
+        rows {
+            if account.isAvailable {
+                let standing = PolkaAccountStanding(account)
+                PolkaSectionRow(icon: .user, title: standing.title(text), chosen: false) {
+                    windows.open(account)
+                    chosen()
+                }
+                .accessibilityLabel(standing.spoken(text))
+                .accessibilityIdentifier("ml-library-account")
+            }
+            PolkaSectionRow(icon: .gear, title: text["polkaLibrary.settings"], chosen: false) {
+                windows.openSettings()
+                chosen()
             }
         }
     }

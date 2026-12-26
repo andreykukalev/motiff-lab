@@ -17,7 +17,7 @@ import type { FootLine } from "./strip-foot.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
-import type { WholePiece } from "./whole-piece.js";
+import type { WholePiece, WholeSheet } from "./whole-piece.js";
 
 /** A stretch of the piece in ticks, [start, end). */
 export interface TickRange {
@@ -183,9 +183,9 @@ export interface PageOutline extends TickRange {
     image: string;
 }
 
-/** What the eraser did: the marks it took and the pieces left of them. */
-export interface Rubbed<Removed> {
-    removed: readonly Removed[];
+/** What the eraser did: the marks it cut, whole, and the pieces left of them. */
+export interface Rubbed {
+    removed: readonly PencilMark[];
     added: readonly PencilMark[];
 }
 
@@ -195,12 +195,11 @@ export interface PageCommands {
     show(shown: { pages: string[]; timemap: TimemapEntry[] }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
-    erase(path: { points: PagePoint[] }): string[];
-    eraseAlong(path: { points?: PagePoint[] }): Rubbed<string>;
-    rub(path: { points?: PagePoint[]; part?: boolean }): number;
-    rubEnd(): Rubbed<PencilMark>;
+    rub(path: { points?: PagePoint[]; reach: number }): number;
+    rubEnd(): Rubbed;
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
+    strokeShown(mark: { id: string }): Promise<boolean>;
     frames(): BarFrame[];
     inView(): PagesInView;
     select(chosen: PageSelection | null | undefined): number;
@@ -217,7 +216,7 @@ export interface PageCommands {
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
-    wholePicture(engraved: { svg: string; timemap: TimemapEntry[]; width: number; scale: number }): Promise<WholePiece & { picture: string }>;
+    wholePicture(sheet: WholeSheet & { scale: number }): Promise<WholePiece & { picture: string }>;
     showPage(shown: { page: number; instant?: boolean }): boolean;
     showTick(shown: { tick: number; instant?: boolean }): boolean;
     firstTickOn(on: { page: number }): number | null;

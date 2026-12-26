@@ -6,7 +6,8 @@
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
 //   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way,
-//   …/PolkaPdfMeasures.swift, …/PolkaStylusMeasures.swift      and those of a PDF's screens (`pdf-…`) and of the stylus (`stylus-…`)
+//   …/PolkaPdfMeasures.swift, …/PolkaStylusMeasures.swift,     and those of a PDF's screens (`pdf-…`), of the stylus (`stylus-…`)
+//   …/PolkaSigninMeasures.swift                                and of the account's windows (`signin-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -40,6 +41,8 @@ export const SWIFT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasur
 export const SWIFT_PDF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaPdfMeasures.swift";
 /** and those of the stylus, `stylus-`. */
 export const SWIFT_STYLUS_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaStylusMeasures.swift";
+/** and those of the account's windows, `signin-`. */
+export const SWIFT_SIGNIN_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaSigninMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -363,15 +366,17 @@ function swiftMeasureFile(name, about, measures) {
     ].join("\n");
 }
 
-/** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`) and the stylus' (`stylus-…`), named without it, and the rest. */
+/** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`) and the account's
+ * windows' (`signin-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|signin)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
         [SWIFT_STYLUS_MEASURES]: swiftMeasureFile("PolkaStylusMeasure", "for the stylus", those("stylus-")),
+        [SWIFT_SIGNIN_MEASURES]: swiftMeasureFile("PolkaSigninMeasure", "for the account's windows", those("signin-")),
     };
 }
 

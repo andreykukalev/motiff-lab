@@ -176,9 +176,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaWholePiece.swift` («Вся пьеса», B-07, B-16, P-06; `PolkaPlacesBeside.Shown.whole`, shown by the open strip's «Вся
   пьеса» through `showWhole`: the view over the notes' place, `header`, a touch of a bar and of the margin
   (`PolkaPieceTools.paperTouched`), the sound's line, which alone follows the player, and the bars for VoiceOver),
-  `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: engraved by `PolkaWholeEngraving`
-  ([polka-shared](polka-shared.md)), drawn once by the score's page, `wholePicture`, without the notes `ClosedNotes`
-  hides), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
+  `PolkaWholePicture.swift` (`PolkaWholePicture`, the one owner of the picture: the lines of the notes on
+  the screen in three columns or two (`Sheet`; #1353), drawn once by the score's page, `wholePicture`, without the notes
+  `ClosedNotes` hides; beside a panel it is shown smaller as a whole, `PolkaWholePiece.fit`), `PolkaWholeBars.swift` (pure: where a stretch, the sound and a touch lie in it) and
   `PolkaWholeMarks.swift` (`PolkaWholeMarks`, what the musician has in the piece, pure; its drawing over the picture and what the marks mean); tests `PolkaWholePieceTests.swift`,
   `PolkaPieceLabels.swift` (2.0 PR 8, «Метки приёмов»: `PolkaPieceLabelsModel`, a type of its own that the session
   holds as `labels` and serves through `PolkaLabelsHost` (`show`, `told`, `bars`, `bringPlaceBack(cursor:)`),
@@ -363,9 +363,15 @@ screen, so the notes, their place and their sound live on under it (`PolkaPieceS
   added, or the PDF its notes were just read from), and `PolkaPieceLands`, which reads the piece's materials, shows it and
   tells «Ноты готовы» (`ready`).
 - `PolkaPdfBeside.swift`: `PolkaPdfBeside`, the screen's: makes the pages' session (`PolkaPdfSession(over:)`, with the
-  notes' `told` and `panels`) and keeps it read; the pure rules `page` (where the PDF opens) and `tick` (where the notes
-  come back; E-pdf-18); what brings the notes back by itself (E-pdf-20; `PolkaAssistantActs.toNotes`,
+  notes' `told` and `panels`) and keeps it read; opens each view at the line in view of the other (`opens`, `leaves`; E-pdf-51), else by
+  the pure rules `page` (where the PDF opens) and `tick` (where the notes come back; E-pdf-18); what brings the notes back by itself (E-pdf-20; `PolkaAssistantActs.toNotes`,
   `Panel.standsOverPdf`); gives the notes' `ScoreDoubts` the PDF, which opens at the page they ask for (`asked`, E-pdf-42).
+- `PolkaPdfSameLine.swift` (#1352): `PolkaPdfSameLine`, the line in view kept at its height through «PDF | Ноты»: `start` (where the
+  PDF opens), `bringNotes`, `part` (how both stood as the notes came back, for the PDF to open as it was left), `readAhead` (the
+  lines of the page asked for next). The notes' side is `Workspace/ScoreLineStand.swift` (`LineStands`, what is asked of them, and
+  `ScoreLines`: the page's `placeAt`, `lineAt`, `standAt`), the PDF's `Pdf/PdfRests.swift`; which bars a printed line has, `Pdf/PdfPrintedLines.swift`; where it is on
+  the paper, `Pdf/PdfStaves.swift`. The PDF is read as the notes land (`PolkaPdfSession.appeared`), so the first switch knows it. Tests:
+  `PolkaPdfSameLineTests`.
 - `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, whose middle is the pages
   (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`). The dialogs are the screen's, over either (`PolkaPieceDialogView`).
 - `PolkaPdfSound.swift`: `PolkaPdfSound`, the notes' sound over the pages: they turn after it, and give Play its start on

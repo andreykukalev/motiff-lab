@@ -10,8 +10,8 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## Files
 
-`About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `Licences`,
-`NativeSignIn`, `OnlineEdits`, `OnlineProjects`, `OnlineShelf`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`, `SyncRecords`,
+`About`, `AboutPanel`, `Account`, `AccountPanel`, `AccountWords`, `CloudSync`, `EnvironmentPanel`, `Environments`, `LastAnswers`, `Licences`,
+`NativeSignIn`, `OnlineEdits`, `OnlineProjects`, `OnlineShelf`, `PlanTold`, `PlaylistsSync`, `ProblemReport`, `ProfileController`, `ProfileEditor`, `SignInController`, `SignInName`, `SignInService`, `SyncConflict`, `SyncRecords`,
 `TestLibrary`, `TestLibraryPanel` (`.swift`).
 
 - `SignInService.swift` (2.0): the sign-in service as the app's own forms ask it (`SignInService`: start signing in, a new
@@ -19,7 +19,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   service on MSAL's native authentication, server-driven (V2): `SignInListener` makes MSAL's callbacks one value, `Account.adopt`
   gets the account; made for the account by `NativeSignIn(account:)`. It needs the tenant's setting that
   `infra/azure/ipad.ps1` turns on. `SignInController.swift`: the forms' state (which one, what is typed, the step under way, the
-  problem), no MSAL, tested by `SignInControllerTests`. No password is kept, logged or put in an answer.
+  problem, `offline`; `isUntouched`), no MSAL, tested by `SignInControllerTests`. No password is kept, logged or put in an answer.
 - `Account.swift`: MSAL sign-in (`signIn`, only for `Recognition.signInAgainThenResume`: the tenant's hosted page: email and password since v1.8 с-5, set in the tenant by
   `infra/azure/password-signin.ps1`; the authority names no flow, so nothing here changes with it), `apiRequest(path)` (the API with the player's token), plan and Pro features, the
   profile (`PlayerProfile`, `saveProfile`), `deleteOnlineData` («Удалить учётную запись»: DELETE /me, then sign
@@ -30,6 +30,9 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   the PDF's read panel and the recognition's lines; `restore` finds the account by the identifier kept at sign-in
   (`accountKey`) and runs again from `refreshIfMissing` while nobody is signed in.
 
+- `PlanTold.swift`: what `Account` says of the plan: the last answer kept, then the API's now, whether it is asked and failed.
+  `LastAnswers.swift`: the API's last answer about the plan and the number of pieces online, kept per account and environment
+  for the first look after a start (#1389), and gone with a sign-out; `Account.lastAnswers`. Tests: `LastAnswersTests`.
 - `SignInName.swift`: the name and the email to show, from the ID token's claims and what MSAL keeps (`Account.shownName`,
   `Account.email`).
 
@@ -90,7 +93,7 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ## The state it owns
 
-The sign-in and its name (MSAL, `defaults`), a tester's plan (`ml-test-plan`), the environment, saving online
+The sign-in and its name (MSAL, `defaults`), a tester's plan (`ml-test-plan`), the API's last answers (`ml-last-…`), the environment, saving online
 (`account.saveOnline`), the sync records, bases and the playlists' record in Application Support (written only by `CloudSync` and its `PlaylistsSync`; the library's
 Delete marks one through `CloudSync.markDeletedHere`, which a pass under way keeps, E-sync-1). The profile's draft lives only while the editor is open.
 

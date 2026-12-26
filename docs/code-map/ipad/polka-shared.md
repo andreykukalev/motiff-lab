@@ -21,6 +21,12 @@ screen that had it first; a part every app could use and that knows nothing of a
 
 - `PolkaPanelHeading.swift`: a section's name before a rule in a panel (the rhythm's, the metronome's, the chords', the
   takes'), with how many stand under it (`count`) and its words for VoiceOver where it writes bars (`spoken`).
+- `PolkaAccountWindows.swift`: `PolkaAccountWindows`, the one owner of what stands over the app about the account: the small
+  window (`window`: the sign-in's forms or who is signed in, by `open`), «Настройки» (`openSettings`) and who has just signed in
+  (`welcome`, told by the screen shown). The library's root makes it, every screen reads it from the environment, and
+  `PolkaAccountWindowsHost` ([polka-library](polka-library.md)) draws it. `PolkaAccountButton.swift`: `PolkaAccountStanding`, the
+  button's words and what VoiceOver says (nobody, signed in, expired), and `PolkaMoreFoot`, the foot of «Ещё» of the notes and of
+  a PDF (AC-01, AC-02). `PolkaProfilePhoto.swift`: the photo or initials at any size. Test: `PolkaAccountWindowsTests`.
 - `PolkaPieceFrame.swift`: the piece screen's one layout, for the notes' screen and the recording's
   ([polka-recording](polka-recording.md)): `PolkaPieceFrame` with six slots (`header`, `content`, `panel`, `strip`,
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content however
@@ -72,9 +78,6 @@ screen that had it first; a part every app could use and that knows nothing of a
   the bars to frame), `PolkaNotesExcerptView` (a transparent web view that takes no touch and is hidden from
   VoiceOver, loaded again only when its page changes; live only for two places side by side), `PolkaEngravedBars` (a
   place engraved as it comes, across the width it has).
-- `PolkaWholeEngraving.swift`: the whole piece engraved small on one page (B-07): `engrave` in `MusicCore.run`, `fitting`
-  (pure: the scale that shows every line in the room, at most three layouts, else the usual one, to be scrolled), `options`
-  with the room over a line for a phrase's name and before it for the brace and a bar's number.
 - `PolkaExcerptImages.swift`: a list's starts in notes as pictures (docs/performance.md): `PolkaExcerptImages`, owned by
   the screen's session (`PolkaPiecePhrases.excerpts`), engraves each `Key` (piece, notes' version, bars, key)
   once in `MusicCore.run`, one at a time, has the score's page draw it (`ScorePage` `excerptPicture`, the web view the

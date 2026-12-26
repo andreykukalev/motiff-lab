@@ -12,6 +12,11 @@ enum Connection {
             && [NSURLErrorNotConnectedToInternet, NSURLErrorDataNotAllowed, NSURLErrorInternationalRoamingOff].contains(error.code)
     }
 
+    /// Tells whether this iPad has no connection, now and as it goes or comes back, until the task that follows it ends.
+    @MainActor static func follow(_ told: @MainActor (Bool) -> Void) async {
+        for await path in NWPathMonitor() { told(path.status == .unsatisfied) }
+    }
+
     /// Whether this iPad has no connection at this moment, for a failure that came without its error (MSAL's native
     /// authentication gives only words).
     static func isOfflineNow() async -> Bool {

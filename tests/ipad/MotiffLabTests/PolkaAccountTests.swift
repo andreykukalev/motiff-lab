@@ -9,7 +9,7 @@ final class PolkaAccountTests: XCTestCase {
     private let english = PolkaAccountWords(text: UIText(language: "en"))
 
     func testTheListHoldsOnlyThePartsThatAreDone() {
-        XCTAssertEqual(PolkaSettingsSection.allCases.map { $0.title(UIText(language: "ru")) }, ["Учётная запись и тариф", "ИИ"])
+        XCTAssertEqual(PolkaSettingsSection.allCases.map { $0.title(UIText(language: "ru")) }, ["Учётная запись и тариф", "ИИ", "О приложении"])
     }
 
     func testThePlayerIsNamedOverTheirEmail() {
@@ -20,10 +20,10 @@ final class PolkaAccountTests: XCTestCase {
         XCTAssertEqual(unnamed.title, "irina.s@example.com")
         XCTAssertEqual(unnamed.line, "вход выполнен", "the email is not said twice")
         XCTAssertEqual(russian.identity(name: "", email: nil).title, "Учётная запись")
-        XCTAssertEqual(PolkaAccountWords.initials("Ирина Смирнова"), "ИС")
-        XCTAssertEqual(PolkaAccountWords.initials("irina.s@example.com"), "I")
-        XCTAssertEqual(PolkaAccountWords.initials(nil), "")
-        XCTAssertEqual(PolkaAccountWords.initials("  "), "")
+        XCTAssertEqual(PolkaProfilePhoto.initials("Ирина Смирнова"), "ИС")
+        XCTAssertEqual(PolkaProfilePhoto.initials("irina.s@example.com"), "I")
+        XCTAssertEqual(PolkaProfilePhoto.initials(nil), "")
+        XCTAssertEqual(PolkaProfilePhoto.initials("  "), "")
     }
 
     func testThePlanIsNeverGuessed() {

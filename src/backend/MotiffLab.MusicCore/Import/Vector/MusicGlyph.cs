@@ -49,6 +49,8 @@ internal enum MusicGlyph
     TimeSig9,
     TimeSigCommon,
     TimeSigCut,
+    FermataAbove,
+    FermataBelow,
 }
 
 /// <summary>What the reader needs to know of each symbol.</summary>
@@ -57,6 +59,8 @@ internal static class MusicGlyphs
     public static bool IsNotehead(this MusicGlyph glyph) => glyph is MusicGlyph.NoteheadBlack or MusicGlyph.NoteheadHalf or MusicGlyph.NoteheadWhole or MusicGlyph.NoteheadDoubleWhole;
 
     public static bool IsClef(this MusicGlyph glyph) => glyph is >= MusicGlyph.ClefG and <= MusicGlyph.ClefC;
+
+    public static bool IsFermata(this MusicGlyph glyph) => glyph is MusicGlyph.FermataAbove or MusicGlyph.FermataBelow;
 
     public static bool IsAccidental(this MusicGlyph glyph) => glyph is >= MusicGlyph.AccidentalSharp and <= MusicGlyph.AccidentalDoubleFlat;
 

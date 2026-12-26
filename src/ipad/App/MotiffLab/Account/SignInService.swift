@@ -1,6 +1,6 @@
 import Foundation
 
-/// The sign-in service as the app's own forms ask it (canvas B-157…B-159), one step at a time: MSAL's native
+/// The sign-in service as the app's own forms ask it (canvas AC-04, AC-05, AC-15), one step at a time: MSAL's native
 /// authentication in the app (`NativeSignIn`), a stand-in in the tests. Between the steps the service holds where the
 /// flow stands; the password goes through it and is never kept, logged or put in an answer.
 @MainActor
@@ -36,12 +36,15 @@ enum SignInProblem: String, Equatable, Sendable, CaseIterable {
     case passwordRule
     /// A code that is wrong or too old.
     case wrongCode
+    /// Too many wrong passwords in a row: the service takes none for a while, and does not say for how long.
+    case tooManyTries
     case noAccount
     case accountExists
     case badMail
     case offline
-    /// The service did not answer, failed, or does not take the app's own forms yet (the tenant's setting,
-    /// infra/azure/ipad.ps1), or refused what was typed for a reason it does not tell (MSAL's `generalError`).
+    /// The tenant does not take the app's own forms yet (infra/azure/ipad.ps1): nothing the player types would help.
+    case notEnabled
+    /// The service did not answer, failed, or refused what was typed for a reason it does not tell (MSAL's `generalError`).
     case unavailable
     /// The same said of a code, and of a new password after its code was taken: some passwords the service bans come so.
     case codeNotTaken, newPasswordNotTaken

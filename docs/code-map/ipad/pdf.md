@@ -20,6 +20,11 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   kept; no room above the first page any more), `PageRest` (its rules as numbers), `BookmarkTab` (a bookmarked page's tab).
   The pages lie on `paper` with no shadow, `PdfPages.margins` round them (PS-09); `away` and `touched`: a touch of a page
   and Escape while the panels are away.
+- `PdfRests.swift`: `PdfRests`, where the pages of a view rest and are to rest; `PdfStart` (as they were left, or a line at its height:
+  `PdfLineStand`) and `BarPdfView`'s part that opens there, tells the line in the middle of the view (`lineInMiddle`) and whether the
+  pages were `moved` (#1352).
+- `PdfPrintedLines.swift` (which bars each printed line has, from music-core's `paper`) and `PdfStaves.swift` (where the lines lie on
+  a page, read from its picture; `PdfPictures.lines`). Tests: `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`.
 - `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger, never the stylus, that moved less than `tap-slop`; `BarPdfView`'s
   `divide` (`PdfDivider`: the hair line between two pages, on the white that joins them) and `takeLinksOff` (E-pdf-9).
 - `PdfViewSettings.swift` (PD-06): `PdfViewSettings`, how every PDF shows on this iPad, apart from the notes' choices, and
@@ -45,7 +50,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
 
 ## The contract others may rely on
 
-- `PdfController` (`load`, of a PDF piece or `beside` a piece's notes; `open(at:)`, the page the next view opens at; `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:enlarged:controller:away:touched:)`:
+- `PdfController` (`load`, of a PDF piece or `beside` a piece's notes; `open(at:)`, the page or the line (`PdfStart`) the next view opens at; `turn`, `page`, `lastPage`, `pageCount`, `keepView`) and `PdfPages(document:shown:enlarged:controller:away:touched:)`:
   what `PolkaPdfSession` and its views use.
 - A PDF loaded again (a page photographed again, `PhotoReadingPanel`) is shown in place of the old (`BarPdfView.show`).
 

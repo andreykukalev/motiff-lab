@@ -13,7 +13,8 @@ const SHEETS = { usual: 1900, few: 1050 };
 /** The lines of a page the view is scrolled to before the other sheet comes: its own top, and lines further down. */
 const SYSTEMS = [0, 1, 2, 6];
 
-async function laid(width) {
+/** Für Elise on sheets `width` wide, as the app sends the page a piece. */
+export async function laid(width) {
     const toolkit = new VerovioToolkit(await createVerovioModule());
     toolkit.setOptions({ ...A4_LAYOUT, pageWidth: width, pageHeight: Math.round((width * 297) / 210) });
     toolkit.loadData(NOTES);
@@ -72,6 +73,28 @@ async function sideBySideFaults(page, shown, other) {
     }, { shown, other });
 }
 
+/**
+ * A line brought to a height of the view, where the PDF had it («PDF | Ноты», #1352): the middle of the line that holds the
+ * bar stands there, or as near as its page reaches.
+ */
+async function heightFaults(page, shown, height) {
+    return page.evaluate(({ shown, height }) => {
+        const { motiff } = window;
+        const faults = [];
+        motiff.show(shown);
+        for (const system of [1, 4, 8]) {
+            const { tick } = motiff.frames().find((bar) => bar.line === system);
+            const place = { key: tick, fraction: 0.5 };
+            if (motiff.standAt({ ...place, y: height }) !== true) faults.push(`line ${system}: no such bar`);
+            const from = window.scrollY, stands = motiff.lineAt(place) - from;
+            const ends = from <= 0 || from + window.innerHeight >= document.documentElement.scrollHeight - 1;
+            if (Math.abs(stands - height) > 1 && !ends) faults.push(`line ${system} stands at ${stands}, not ${height}`);
+            if (stands < 0 || stands > window.innerHeight) faults.push(`line ${system} is out of sight`);
+        }
+        return faults;
+    }, { shown, height });
+}
+
 /** The places the view lost as the notes came on other lines; `open` opens the score's page in a page of the browser's. */
 export async function newLineFaults(browser, open) {
     const faults = [];
@@ -87,6 +110,9 @@ export async function newLineFaults(browser, open) {
             for (const system of SYSTEMS) {
                 faults.push(...(await faultsFrom(page, system, shown, other)).map((fault) => `${room.width} wide, ${says}, line ${system}: ${fault}`));
             }
+        }
+        for (const height of [room.height / 3, room.height / 2]) {
+            faults.push(...(await heightFaults(page, usual, height)).map((fault) => `${room.width} wide, ${height} down: ${fault}`));
         }
         if (room.width > room.height) {
             await page.evaluate(() => window.motiff.pageView({ turning: "pages", size: "two" }));

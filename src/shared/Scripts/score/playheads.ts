@@ -20,12 +20,15 @@ export interface PlayheadPlaces {
 /** The cursor's line, its class while it is held, and its words while it is held; the same cursor playing or paused (kit 17.12). */
 export const BLACK_CLASS = "ph-black";
 export const HELD_CLASS = "held";
+const RAISED_CLASS = "raised";
 const WORDS_CLASS = "words";
 
 /** What the cursor needs from the score view. */
 export interface PlayheadsHost {
     /** Where a tick sounds on screen: across its bar and the system's staves. */
     at(tick: number): Playhead | undefined;
+    /** How far over its place the head goes, in pixels, where it would lie on what is printed there; 0 without it. */
+    rise?(at: Playhead): number;
     /** A press on the cursor's line; without it the line takes no press. */
     grab?(handle: Handle, event: PointerEvent): void;
 }
@@ -50,6 +53,8 @@ export class ScorePlayheadMarks {
     private words: HTMLElement | null = null;
     /** The top of the staves the line last crossed, in the host's pixels (`at`): above it the line is its head. */
     private staves = -Infinity;
+    /** How far over its place the head is, in pixels. */
+    private raised = 0;
 
     constructor(
         private readonly host: HTMLElement,
@@ -70,6 +75,7 @@ export class ScorePlayheadMarks {
         transform(black, at.x - 1, at.top);
         height(black, at.bottom - at.top);
         black.classList.toggle(HELD_CLASS, held);
+        this.raise(black, held ? 0 : this.owner.rise?.(at) ?? 0);
         // Only while the page holds it, not until the app takes its words back (E-pagecursor-1).
         this.placeWords(black, held ? places.words ?? "" : "");
         return at;
@@ -104,6 +110,15 @@ export class ScorePlayheadMarks {
     dispose(): void {
         this.hide();
         this.black?.remove();
+    }
+
+    /** Its head goes `by` pixels over its place, and the line ends at the staves then, so neither lies on what is between. */
+    private raise(black: HTMLElement, by: number): void {
+        if (by !== this.raised) {
+            this.raised = by;
+            black.classList.toggle(RAISED_CLASS, by > 0);
+            black.style.setProperty("--rise", `${by}px`);
+        }
     }
 
     /** The words beside the held cursor, made on first use; none hides them. */

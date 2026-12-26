@@ -35,9 +35,10 @@ final class LiveInkView: UIView {
         isUserInteractionEnabled = false
         isOpaque = false
         backgroundColor = .clear
-        let side = PolkaStylusMeasure.eraserRing
+        // Its outer edge is where the eraser ends.
+        let side = PolkaBehavior.eraserSize - PolkaMeasure.controlBorderWidth
         ring.path = CGPath(ellipseIn: CGRect(x: -side / 2, y: -side / 2, width: side, height: side), transform: nil)
-        ring.fillColor = nil
+        ring.fillColor = UIColor(PolkaColor.page).withAlphaComponent(PolkaStylusMeasure.eraserFill).cgColor
         ring.strokeColor = UIColor(PolkaColor.controlBorder).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).cgColor
         ring.lineWidth = PolkaMeasure.controlBorderWidth
         ring.isHidden = true

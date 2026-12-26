@@ -7,7 +7,7 @@
 // staff line): the musician's own phrases are pencil signs (kit «Полка», page-phrases.ts).
 import type { PageCommands } from "../page-contract.js";
 import { frames, inView, inset, layout, listenResize, listenScroll, show } from "./page-layout.js";
-import { anchor, draw, erase, eraseAlongPath, rub, rubEnd } from "./page-ink.js";
+import { anchor, draw, rub, rubEnd, strokeShown } from "./page-ink.js";
 import { inkHidden } from "./page-ink-hidden.js";
 import { bookmarks } from "./page-bookmarks.js";
 import { layers, notes } from "./page-marks.js";
@@ -22,7 +22,7 @@ import { stripFoot } from "./page-foot.js";
 import { coverCut, listenCutLine, onlyWholeLines } from "./page-cut-line.js";
 import { beats, clearLeft, installMenu, installSelection, menuClosed, menuMoved, menuSize, select } from "./page-selection.js";
 import { installColouring } from "./page-colouring.js";
-import { installPlayheads, playheads, returnToPlayhead } from "./page-playheads.js";
+import { drawHeads, installPlayheads, playheads, returnToPlayhead } from "./page-playheads.js";
 import { listenHandScroll, playing, writing } from "./page-sounding.js";
 import { focus, installCard, showCard } from "./page-card.js";
 import { input, listenPointerKind, listenTaps, mode, pen } from "./page-taps.js";
@@ -63,14 +63,15 @@ listenTurning();
 listenCutLine();
 listenMoving();
 
-/** A command that draws signs over the systems or puts sight-reading on or off, and the paper over the system the view's foot cuts laid from the highest of them. */
+/** A command that draws signs over the systems or puts sight-reading on or off, the standing cursor's head clear of them, and the paper over the system the view's foot cuts laid from the highest of them. */
 function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Given) => Taken {
     return (given) => {
         const taken = command(given);
+        drawHeads();
         coverCut();
         return taken;
     };
 }
 
-window.motiff = { show, layout, anchor, erase, eraseAlong: eraseAlongPath, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture } satisfies PageCommands;
+window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture, strokeShown } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

@@ -49,6 +49,9 @@
   --polka-color-shelf: #FFFFFF;
   --polka-color-source-reading: #8A6420;
   --polka-color-question-bubble: #E7E2D6;
+  --polka-color-provider-fill: #FFFFFF;
+  --polka-color-provider-stroke: #747775;
+  --polka-color-provider-text: #1F1F1F;
   --polka-color-state-primary-pressed: #3F3B34;
   --polka-color-state-play-pressed: #A87820;
   --polka-color-state-stepper-pressed: #34302A;
@@ -109,6 +112,7 @@
   --polka-type-answer-lead: 600 16px/1.38 var(--polka-font-ui);
   --polka-type-answer-head: 700 17px/1.15 var(--polka-font-title);
   --polka-type-source-tag: 600 13px/1 var(--polka-font-ui);
+  --polka-type-provider: 600 17px/1 var(--polka-font-ui);
   --polka-space-2xs: 2px;
   --polka-space-xs: 4px;
   --polka-space-sm: 8px;
@@ -205,6 +209,18 @@
   --polka-size-quick-choice: 372px;
   --polka-size-compare-frame: 2px;
   --polka-size-whole-piece-gap: 28px;
+  --polka-size-signin-window: 440px;
+  --polka-size-signup-window-landscape: 800px;
+  --polka-size-signup-window-portrait: 790px;
+  --polka-size-signup-window-half: 500px;
+  --polka-size-signup-window-side: 312px;
+  --polka-size-provider-button-height: 44px;
+  --polka-size-provider-button-radius: 12px;
+  --polka-size-provider-button-border: 1px;
+  --polka-size-provider-button-gap: 10px;
+  --polka-size-provider-button-logo: 20px;
+  --polka-size-provider-button-logo-gap: 12px;
+  --polka-size-signin-field: 50px;
   --polka-measure-icon-small: 18px;
   --polka-measure-icon-medium: 20px;
   --polka-measure-icon-large: 22px;
@@ -410,7 +426,13 @@
   --polka-measure-settings-card-least: 290px;
   --polka-measure-settings-sections: 290px;
   --polka-measure-profile-photo: 52px;
-  --polka-measure-form-width: 400px;
+  --polka-measure-signin-account-photo: 64px;
+  --polka-measure-signin-account-row: 56px;
+  --polka-measure-signin-title: 30px;
+  --polka-measure-signin-step-title: 26px;
+  --polka-measure-signin-field-strong: 2px;
+  --polka-measure-signin-side-tile: 34px;
+  --polka-measure-signin-room-least: 560px;
   --polka-measure-lane-left: #B5832A;
   --polka-measure-lane-left-key: #8A6420;
   --polka-measure-lane-sixteenth: 20px;
@@ -423,7 +445,6 @@
   --polka-measure-lane-notes-share: 0.34;
   --polka-measure-keyboard-height: 92px;
   --polka-measure-key-dash: 6px;
-  --polka-measure-form-field: 50px;
   --polka-measure-lacking-sign: 16px;
   --polka-measure-lacking-gap: 7px;
   --polka-measure-question-bubble-tail: 4px;
@@ -446,11 +467,13 @@
   --polka-measure-stylus-back-step: 48px;
   --polka-measure-stylus-back-stays: 10000ms;
   --polka-measure-stylus-eraser-border: 2px;
-  --polka-measure-stylus-eraser-fades: 0.28;
-  --polka-measure-stylus-eraser-ring: 22px;
+  --polka-measure-stylus-marker-layer: 0.42;
+  --polka-measure-stylus-eraser-fill: 0.75;
   --polka-measure-stylus-back-goes: 300ms;
   --polka-measure-list-width: 318px;
   --polka-measure-list-button-width: 210px;
+  --polka-measure-whole-piece-columns: 3;
+  --polka-measure-whole-piece-columns-upright: 2;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);
@@ -459,6 +482,8 @@
   --polka-motion-toast: 4000ms;
   --polka-motion-panels: 160ms;
   --polka-behavior-tap-slop: 10px;
+  --polka-behavior-eraser-size: 12px;
+  --polka-behavior-eraser-size-finger: 24px;
   --polka-opacity-exit-slider-rest: 0.85;
   --polka-icon-mtag: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h8l8%208-8%208-8-8z%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228.5%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E");
 }

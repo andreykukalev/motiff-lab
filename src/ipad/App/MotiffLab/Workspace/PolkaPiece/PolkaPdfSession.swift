@@ -21,7 +21,7 @@ final class PolkaPdfSession: ObservableObject {
     let contents = PolkaPdfContents()
     /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
     var openNotes: () -> Void = {}
-    private var asked = false
+    private var reading: Task<Void, Never>?
     /// The turn under way, for the speed tests: from the arrow to its pages at rest in view.
     private var turning: OSSignpostIntervalState?
     private var following: Set<AnyCancellable> = []
@@ -39,11 +39,17 @@ final class PolkaPdfSession: ObservableObject {
     }
 
     /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
-    /// piece's tempo. The screen's `.task`; once, though it runs again each time the pages come back into view.
+    /// piece's tempo. The screen's `.task`, and over notes asked for as they land (`PolkaPdfBeside`); read once, and awaited by
+    /// each who asks.
     func appeared() async {
-        guard !asked else { return }
-        asked = true
-        pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following)
+        let reading = self.reading ?? Task { await read() }
+        self.reading = reading
+        await reading.value
+    }
+
+    private func read() async {
+        // Over the notes the way here ends as the pages are at rest (`turned`): their page is known before they are shown.
+        if notes == nil { pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following) }
         pdf.rested = { [weak self] in self?.turned() }
         #if DEBUG
         ScreensProbe.pages = { [weak self] in self?.probed ?? "" }

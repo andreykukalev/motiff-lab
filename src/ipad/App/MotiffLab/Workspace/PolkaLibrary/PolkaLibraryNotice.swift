@@ -15,6 +15,8 @@ struct PolkaLibraryNotice: Equatable {
         /// A label renamed or deleted in every piece, with the step that takes it back; that step taken back; a
         /// change of the labels that was not made, in music-core's or the disk's words.
         case labelRenamed(LabelFiles.Step), labelDeleted(LabelFiles.Step), labelsBack, labelsKept(String)
+        /// The player has just signed in (AC-07).
+        case signedIn(PolkaAccountWindows.Welcome)
     }
 
     let text: String
@@ -48,6 +50,8 @@ struct PolkaLibraryNotice: Equatable {
             let (happened, todo) = PolkaNotAddedDialog.words(reason, text)
             self.text = text["polkaLibrary.told.notOpened"]
             detail = happened + " " + todo
+        case .signedIn(let welcome):
+            self.text = welcome.words(text)
         case .labelRenamed(let step):
             self.text = text["polkaLibrary.told.labelRenamed"]
             undo = step

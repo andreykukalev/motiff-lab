@@ -33,7 +33,7 @@ internal static class ControlPlan
         }
 
         AddHairpins(controls, marks, written);
-        AddFermatas(controls, marks, written);
+        AddFermatas(controls, marks.Fermatas.Select(at => new FermataPlan(at, staves[0].Number, Below: false)), written);
         int slurCount = significant ? 0 : AddSlurs(controls, staves, written);
         int pedalCount = AddPedals(controls, staves, written, significant || pedal is null ? [] : pedal);
         return (controls, slurCount, pedalCount);
@@ -108,11 +108,11 @@ internal static class ControlPlan
     }
 
     /// <summary>Adds each fermata in the bars written to its bar.</summary>
-    private static void AddFermatas(ControlEvents[] controls, PlayingMarks marks, WrittenBars written)
+    public static void AddFermatas(ControlEvents[] controls, IEnumerable<FermataPlan> fermatas, WrittenBars written)
     {
-        foreach (long held in marks.Fermatas.Where(at => at >= written.Start && at < written.End))
+        foreach (FermataPlan held in fermatas.Where(fermata => fermata.At >= written.Start && fermata.At < written.End))
         {
-            controls[BarIndex(written.Bars, held)].Fermatas.Add(held);
+            controls[BarIndex(written.Bars, held.At)].Fermatas.Add(held);
         }
     }
 

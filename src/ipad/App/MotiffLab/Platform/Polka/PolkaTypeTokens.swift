@@ -97,6 +97,8 @@ enum PolkaType {
     static let answerHead = PolkaTextStyle(family: .title, weight: 700, size: 17, lineHeight: 1.15, trackingEm: 0, uppercase: false)
     /// Знак источника части ответа, простая подпись, не кнопка: «Из нот» color.app со значком note 15, «Прочтение» color.source-reading со значком ask 15, «Общие знания» text-muted без значка (правило 20, B-24)
     static let sourceTag = PolkaTextStyle(family: .ui, weight: 600, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Текст кнопок входа через Apple, Google, Microsoft (AC-04)
+    static let provider = PolkaTextStyle(family: .ui, weight: 600, size: 17, lineHeight: 1, trackingEm: 0, uppercase: false)
 
     /// Every style by its name in tokens.json, in the file's order: for the gallery and the tests.
     static let all: [(name: String, style: PolkaTextStyle)] = [
@@ -136,5 +138,6 @@ enum PolkaType {
         ("answer-lead", answerLead),
         ("answer-head", answerHead),
         ("source-tag", sourceTag),
+        ("provider", provider),
     ]
 }

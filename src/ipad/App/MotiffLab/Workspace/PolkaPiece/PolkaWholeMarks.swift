@@ -42,7 +42,7 @@ struct PolkaWholeMarks: Equatable {
 }
 
 /// The marks over the picture of the whole piece (canvas B-07): a phrase as a pencil bracket over its lines with its name
-/// by hand where it starts, the place as `band` in its corners, a dotted line under the bars worked at. Drawn
+/// by hand on it where it starts, the place as `band` in its corners, a dotted line under the bars worked at. Drawn
 /// over the notes: no mark engraves them again.
 struct PolkaWholeMarksView: View {
     let marks: PolkaWholeMarks
@@ -84,11 +84,20 @@ struct PolkaWholeMarksView: View {
             context.stroke(PolkaWholeBracket().path(in: frame), with: .color(PolkaColor.pencil), style: PolkaWholeBracket.line)
             guard run.opens else { continue }
             let drawing = context
-            let name = PolkaWholeMarks.name(of: phrase, room: frame.width - PolkaSpace.xs) { name in
+            let name = PolkaWholeMarks.name(of: phrase, room: frame.width - PolkaSpace.lg) { name in
                 drawing.resolve(Self.hand(name)).measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity)).width
             }
-            if let name { context.draw(Self.hand(name), at: CGPoint(x: frame.minX + PolkaSpace.xs, y: y), anchor: .bottomLeading) }
+            if let name { write(name, at: CGPoint(x: frame.minX + PolkaSpace.sm, y: y), in: &context) }
         }
+    }
+
+    /// A phrase's name on its bracket, on the page's own paper: two lines stand too near for it to go over the bracket.
+    private func write(_ name: String, at start: CGPoint, in context: inout GraphicsContext) {
+        let words = context.resolve(Self.hand(name))
+        let width = words.measure(in: CGSize(width: CGFloat.infinity, height: CGFloat.infinity)).width
+        context.fill(Path(CGRect(x: start.x - PolkaSpace.xs, y: start.y - PolkaSpace.sm, width: width + PolkaSpace.sm, height: PolkaSpace.lg)),
+                     with: .color(PolkaColor.page))
+        context.draw(words, at: start, anchor: .leading)
     }
 
     /// A name in the musician's hand, at the size of the names in the notes whatever the system's text size.

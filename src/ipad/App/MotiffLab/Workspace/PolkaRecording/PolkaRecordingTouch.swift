@@ -18,12 +18,12 @@ extension PolkaRecordingSession {
         var drew = false
     }
 
-    /// What a finger that went down `x` points into a row of `rows` takes (`RecordingWaveTouch.taken`), by the handles
+    /// What a finger that went down `x` points into a row of `rows`, on its bars or `over` them, takes (`RecordingWaveTouch.taken`), by the handles
     /// and the cursor as that row draws them.
-    func taken(at x: Double, in row: Int, of rows: RecordingWaveRows) -> RecordingWaveTouch {
+    func taken(at x: Double, over: Bool = false, in row: Int, of rows: RecordingWaveRows) -> RecordingWaveTouch {
         let heard = player.heard
         let moment = rows.moment(at: x, in: row)
-        return RecordingWaveTouch.taken(at: x, handles: handles(in: row, of: rows),
+        return RecordingWaveTouch.taken(at: x, over: over, handles: handles(in: row, of: rows),
                                         cursor: rows.holds(heard, in: row) ? rows.x(of: heard, in: row) : nil,
                                         inside: wholeSegment?.contains(moment) ?? false)
     }

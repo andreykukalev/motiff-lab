@@ -17,6 +17,7 @@ import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { headRise } from "./page-cursor-head.js";
 import { cursorDrawn } from "./page-foot.js";
 import { topFor } from "./page-whole-line.js";
 
@@ -35,6 +36,8 @@ export function playheadAt(tick: number): Playhead | undefined {
 /** The one cursor of the playback model: the line across the staves at the position, always. */
 const heads = new ScorePlayheadMarks(document.body, {
     at: playheadAt,
+    // On its way over the notes it is not lifted over a tempo and put down again.
+    rise: (at) => heard.playing ? 0 : headRise(at),
     // The cursor's line at the selection's edge is taken first; only on the edge's own handle, its ring, the edge wins and
     // the press goes on to the place layer (Andrei, 2026-11-18, answer 3 on finding 1 of the 0.8 test).
     grab: (handle, event) => {

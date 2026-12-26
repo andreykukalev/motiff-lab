@@ -88,6 +88,9 @@ public sealed record MusicXmlImport(
     /// <summary>The words and rehearsal marks written over the music (tempo words, headings, letters), in time order.</summary>
     public IReadOnlyList<MusicXmlText> Texts { get; init; } = [];
 
+    /// <summary>The clefs as the score writes them, on each staff where one takes the place of another, in time order.</summary>
+    public IReadOnlyList<MusicXmlClef> Clefs { get; init; } = [];
+
     /// <summary>
     /// The written notes of the source notes, each chain of tied notes in order, as the score writes them («Как напечатано»,
     /// step 1); none for a chain with a written note the file gave no length.
@@ -164,9 +167,28 @@ public sealed record MusicXmlWriting(string? Type, int Dots, MusicXmlTuplet? Tup
     /// <summary>A tuplet bracket stops on the note.</summary>
     public bool TupletStop { get; init; }
 
+    /// <summary>The fermatas over the note or rest and under it.</summary>
+    public MusicXmlFermata Fermata { get; init; }
+
     /// <summary>Written without a sign (<c>print-object="no"</c>), as a rest that only takes the time.</summary>
     public bool IsHidden { get; init; }
 }
+
+/// <summary>Where a note's fermatas are written: over it, under it, turned over (<c>type="inverted"</c>), or both, as over a chord of two voices.</summary>
+[Flags]
+public enum MusicXmlFermata
+{
+    None = 0,
+    Above = 1,
+    Below = 2,
+}
+
+/// <summary>A clef written on a staff.</summary>
+/// <param name="Staff">The staff of the part, from 1 at the top.</param>
+/// <param name="Sign">G, F or C.</param>
+/// <param name="Line">The staff line it sits on, counted from the bottom.</param>
+/// <param name="Octave">How many octaves higher than written the notes sound; negative for lower.</param>
+public sealed record MusicXmlClef(Tick At, int Track, int Staff, char Sign, int Line, int Octave);
 
 /// <summary>A note's first beam as written: none, or where the note stands under it.</summary>
 public enum MusicXmlBeam

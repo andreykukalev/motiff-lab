@@ -12,10 +12,11 @@
 #   next run. The core's framework, built there on a change, is the cache that pull requests to develop read.
 # - Every version tag (version.yml starts it by hand on the tag) and by hand from the Actions tab: everything (every
 #   test, the core's C functions, the build for a real iPad), with the
-#   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, a few minutes), the
-#   pictures for the mockups (only with Screenshots ticked: every appearance, about an hour, during which the Mac
-#   takes no other run and pull requests queue behind it), the switch test (ticked) and the speed test (ticked;
-#   docs/performance-baseline.md).
+#   walk of the screens' journeys (on a tag, or with Walk ticked: asserting, one appearance, about an hour), the
+#   pictures for the mockups (only with Screenshots ticked: every appearance, up to two hours), the switch test (ticked)
+#   and the speed test (ticked; docs/performance-baseline.md). The walk, the pictures and the speed test are cut into
+#   parts of about a quarter of an hour (tools/ipad/parts.mjs), each a job of its own, one after another: a pull request
+#   that waits can go in between.
 # - Nightly, once per new commit of develop: the job `nightly` starts this workflow by hand on develop with the walk and
 #   the switch test, without pictures. A schedule runs the default branch's (main's) copy of this file, so that job only dispatches
 #   develop's own copy; it starts working once this file is released to main.
@@ -38,11 +39,11 @@ on:
   workflow_dispatch:
     inputs:
       walk:
-        description: Walk the screens' journeys, asserting, without pictures (landscape and light, a few minutes)
+        description: Walk the screens' journeys, asserting, without pictures (landscape and light; about an hour, in parts)
         type: boolean
         default: false
       screenshots:
-        description: Walk and photograph the screens (Russian, landscape and portrait, light and dark; about an hour, other runs wait)
+        description: Walk and photograph the screens (Russian, landscape and portrait, light and dark; up to two hours, in parts)
         type: boolean
         default: false
       switch_test:
@@ -104,6 +105,7 @@ jobs:
     outputs:
       run: ${{ steps.decide.outputs.run }}
       skip: ${{ steps.decide.outputs.skip }}
+      parts: ${{ steps.parts.outputs.parts }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -147,18 +149,36 @@ jobs:
           fi
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "skip=$skip" >> "$GITHUB_OUTPUT"
-          echo "Slow suites left to the nightly run: ${skip:-none}"
+          echo "Slow suites left to the full run: ${skip:-none}"
 
+      # The walk on every tag (version.yml starts the tag's run by hand, so the ref decides, not the event), nightly and when
+      # ticked; not when the pictures are asked for, which walk as well.
+      - name: The run's parts
+        id: parts
+        env:
+          ASKED: >-
+            ${{ inputs.speed_test && 'speed' || '' }}
+            ${{ inputs.screenshots && 'pictures' || (inputs.walk || startsWith(github.ref, 'refs/tags/')) && 'walk' || '' }}
+        run: echo "parts=$(node tools/ipad/parts.mjs $ASKED)" | tee -a "$GITHUB_OUTPUT"
+
+  # One job per part, one at a time: the next part joins the Mac's queue only when the one before has ended, so a
+  # pull request that waits there can go first (GitHub does not promise the order of arrival). A part that fails stops no other, and can be run again alone. A pull request and a merge
+  # to develop have the one part `tests`.
   ipad:
+    name: ${{ matrix.name || 'ipad' }}
     needs: changes
     if: needs.changes.outputs.run == 'true'
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        include: ${{ fromJSON(needs.changes.outputs.parts) }}
     # Andrei's Mac as a self-hosted runner when the repository variable IPAD_RUNNER names its label (motiff-mac);
     # GitHub's macOS otherwise, and always for a pull request from a fork (docs/repository-structure.md, "iPad builds").
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'macos-15' || vars.IPAD_RUNNER || 'macos-15' }}
-    # Two hours and ten minutes (nightly: the tests, the switch test and the walk), or two and a half with the pictures: those
-    # alone take about an hour and three quarters since 1.15's journeys (four appearances of 25–27 minutes each; run
-    # 47957492945 hit the old step limit of 90 minutes in the fourth).
-    timeout-minutes: ${{ inputs.screenshots && 150 || 130 }}
+    # A part takes about a quarter of an hour; the tests with the switch test and the device build up to an hour on
+    # GitHub's macOS.
+    timeout-minutes: 75
     env:
       # A tag, a run by hand or the nightly one: everything. A pull request and a merge to develop: the fast run (the header).
       FULL: ${{ github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') }}
@@ -312,6 +332,7 @@ jobs:
           key: ipad-packages-${{ hashFiles('src/ipad/App/project.yml') }}
 
       - name: Test in the iPad simulator
+        if: matrix.kind == 'tests'
         working-directory: src/ipad/App
         env:
           SKIP: ${{ needs.changes.outputs.skip }} # xcodebuild's flags, split into words below
@@ -338,7 +359,7 @@ jobs:
       # logged; by hand and nightly, as it takes about half an hour (25 and 27 minutes on GitHub's macOS, runs
       # 43778911858 and 43767801585). A stuck switch stops at the step's limit instead of holding the only Mac.
       - name: Switch PDF | Notes repeatedly
-        if: inputs.switch_test
+        if: inputs.switch_test && matrix.kind == 'tests'
         timeout-minutes: 40
         working-directory: src/ipad/App
         run: |
@@ -353,16 +374,18 @@ jobs:
       # the lines go to the run's summary. Over a budget fails the run only with speed_enforce; a journey that breaks
       # (a control not found) always does.
       - name: Time the interface
-        if: inputs.speed_test
+        if: matrix.kind == 'speed'
         timeout-minutes: 45
         working-directory: src/ipad/App
         env:
           TEST_RUNNER_SPEED_TEST: '1'
           TEST_RUNNER_SPEED_ENFORCE: ${{ inputs.speed_enforce && '1' || '' }}
+          ONLY: ${{ matrix.only }}
         run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b > /dev/null
           set -o pipefail
           xcodebuild test -project MotiffLab.xcodeproj -scheme Screens -destination "id=$SIMULATOR" \
-            -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO -only-testing:MotiffLabScreens/SpeedUITests \
+            -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO $ONLY \
             | tee speed.log | grep -E "SPEED|measured \[|Test Case|error:|\*\* TEST" || true
           status=0
           awk -v enforce="$TEST_RUNNER_SPEED_ENFORCE" -f ../../../tests/ipad/speed-hitches.awk speed.log > speed.txt || status=$?
@@ -371,20 +394,21 @@ jobs:
           [[ "$status" -eq 0 ]] || { echo "::error::A scrolling's hitches are over their budget or unmeasured (speed_enforce)"; exit 1; }
           grep -q "\*\* TEST SUCCEEDED \*\*" speed.log
 
-      # The journeys of the walk (tests/ipad/MotiffLabScreens/ScreensUITests.swift) without pictures: without SCREENS_DIR
-      # the walk asserts in one appearance, about an hour, and more with every new journey (run 51408934965 was cut at the
-      # limit of 60 minutes it had then, two journeys before its end). On every tag (version.yml starts the tag's run by hand, so the
-      # ref decides, not the event), nightly and when ticked; not when the pictures are asked for, which walk as well.
-      # The switch test runs only when asked (above, and by its own variable). A stuck walk stops at the step's limit
-      # instead of holding the only Mac for the job's hour; a failed run keeps walk.log in the ipad-test-log artifact.
+      # A part of the journeys of the walk (tests/ipad/MotiffLabScreens) without pictures: without SCREENS_DIR the walk asserts
+      # in one appearance, about an hour in all, and more with every new journey (run 51408934965 was cut at the limit of 60
+      # minutes the whole walk had then). A stuck walk stops at the step's limit instead of holding the only Mac; a failed
+      # part keeps walk.log in its ipad-test-log artifact.
       - name: Walk the screens
-        if: (startsWith(github.ref, 'refs/tags/') || inputs.walk) && !inputs.screenshots
-        timeout-minutes: 80
+        if: matrix.kind == 'walk'
+        timeout-minutes: 40
         working-directory: src/ipad/App
+        env:
+          ONLY: ${{ matrix.only }} # xcodebuild's flags, split into words below
         run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b > /dev/null
           set -o pipefail
-          xcodebuild test -project MotiffLab.xcodeproj -scheme Screens -destination "id=$SIMULATOR" \
-            -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO -skip-testing:MotiffLabScreens/SwitchUITests \
+          xcodebuild test -project MotiffLab.xcodeproj -scheme Screens -destination "id=$SIMULATOR" $ONLY \
+            -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO \
             | tee walk.log | grep -E "SCREEN|Test Case|error:|\*\* TEST" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" walk.log
 
@@ -393,7 +417,7 @@ jobs:
       # app's process since the walk began (walk.log's creation) and counted per launch of the app (pid), with the first
       # and last time and the count per 10 s, for a reviewer to see. A log that cannot be read says so; never fails the run.
       - name: SwiftUI warnings during the walk
-        if: ${{ !cancelled() && (startsWith(github.ref, 'refs/tags/') || inputs.walk) && !inputs.screenshots }}
+        if: ${{ !cancelled() && matrix.kind == 'walk' }}
         timeout-minutes: 5
         continue-on-error: true
         working-directory: src/ipad/App
@@ -431,19 +455,22 @@ jobs:
             }'
 
       # The screens as a player sees them, for the redesign's mockups: the same walk in every appearance, only when
-      # ticked (about an hour and three quarters; the Mac takes no other run meanwhile). A failing walk fails the run; the pictures it took
-      # and its log are kept either way, the log written straight into the pictures' folder so that a walk stopped at the
-      # step's limit keeps it too.
+      # ticked (up to two hours in all). A failing part fails the run; the pictures it took and its log are kept either way,
+      # the log written straight into the pictures' folder so that a walk stopped at the step's limit keeps it too. Every
+      # part has an artifact of its own: `gh run download <run> -p 'ipad-screens-*'` takes them all.
       - name: Photograph the screens
-        if: inputs.screenshots
-        timeout-minutes: 120
+        if: matrix.kind == 'pictures'
+        timeout-minutes: 50
         working-directory: src/ipad/App
+        env:
+          ONLY: ${{ matrix.only }} # xcodebuild's flags, split into words below
         run: |
+          xcrun simctl bootstatus "$SIMULATOR" -b > /dev/null
           mkdir -p "$RUNNER_TEMP/screens"
           status=0
           TEST_RUNNER_SCREENS_DIR="$RUNNER_TEMP/screens" xcodebuild test -project MotiffLab.xcodeproj -scheme Screens \
             -destination "id=$SIMULATOR" -clonedSourcePackagesDirPath ../build/packages CODE_SIGNING_ALLOWED=NO \
-            -skip-testing:MotiffLabScreens/SwitchUITests > "$RUNNER_TEMP/screens/screens.log" 2>&1 || status=$?
+            $ONLY > "$RUNNER_TEMP/screens/screens.log" 2>&1 || status=$?
           grep -E "SCREEN|error:|\*\* TEST" "$RUNNER_TEMP/screens/screens.log" || true
           echo "SCREENS=$(find "$RUNNER_TEMP/screens" -mindepth 1 -maxdepth 1 | wc -l | tr -d ' ')" >> "$GITHUB_ENV"
           if [[ "$status" -ne 0 ]]; then
@@ -452,15 +479,15 @@ jobs:
           fi
 
       - uses: actions/upload-artifact@v4
-        if: always() && inputs.screenshots
+        if: always() && matrix.kind == 'pictures'
         with:
-          name: ipad-screens
+          name: ipad-screens${{ matrix.suffix }}
           path: ${{ runner.temp }}/screens
           if-no-files-found: ignore
 
       # Not in the fast run: its Swift is already compiled for the simulator.
       - name: Build for a real iPad (unsigned)
-        if: env.FULL == 'true'
+        if: env.FULL == 'true' && matrix.kind == 'tests'
         working-directory: src/ipad/App
         run: |
           set -o pipefail
@@ -482,7 +509,7 @@ jobs:
             grep -E '^ios|^iossim' core.log 2>/dev/null || echo "core: from the cache"
             grep -E '^verovio' verovio.log 2>/dev/null || echo "verovio: from the cache"
             echo "Device app (Release, unsigned): ${APP_SIZE:-not built}"
-            echo "Slow suites left to the nightly run: ${SKIP:-none}"
+            echo "Slow suites left to the full run: ${SKIP:-none}"
             echo "Screenshots: ${SCREENS:-not taken}"
             grep -h 'OPEN-AND-ENGRAVE' src/ipad/App/test.log 2>/dev/null || true
             grep -hE "Executed [0-9]+ tests" src/ipad/App/test.log 2>/dev/null | tail -1 || true
@@ -499,8 +526,10 @@ jobs:
         continue-on-error: true
         working-directory: src/ipad/App
         run: |
-          [[ -f test.log ]] || { echo "The tests did not start."; exit 0; }
-          start="$(stat -f %SB -t '%Y-%m-%d %H:%M:%S' test.log)"
+          # The log a part writes: the tests, the speed test, the walk or the pictures.
+          started="$(ls test.log speed.log walk.log "$RUNNER_TEMP/screens/screens.log" 2>/dev/null | head -1 || true)"
+          [[ -n "$started" ]] || { echo "The tests did not start."; exit 0; }
+          start="$(stat -f %SB -t '%Y-%m-%d %H:%M:%S' "$started")"
           xcrun simctl spawn "$SIMULATOR" log show --start "$start" --style compact --predicate \
             'process != "log" AND eventMessage CONTAINS "com.andreykukalev.motifflab" AND (eventMessage CONTAINS "ExitContext" OR eventMessage CONTAINS "erminat")' \
             > app-end.log || true
@@ -510,7 +539,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: ipad-test-log
+          name: ipad-test-log${{ matrix.suffix }}
           path: |
             src/ipad/App/test.log
             src/ipad/App/walk-build.log

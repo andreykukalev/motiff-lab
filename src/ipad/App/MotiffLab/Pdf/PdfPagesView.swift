@@ -22,17 +22,6 @@ extension PDFView {
     var scroll: UIScrollView? { subviews.compactMap { $0 as? UIScrollView }.first }
 }
 
-/// Where the pages of a view rest (BarPdfView).
-private struct PdfRests {
-    /// The page to bring under the top strip once the pages are laid out, and how far down it the strip is to rest (0 at its
-    /// top).
-    var waiting: (page: PDFPage, fraction: CGFloat)?
-    /// The page last brought under the top strip, how far down it, and the view's size then.
-    var placed: (page: PDFPage, fraction: CGFloat, size: CGSize)?
-    /// The zoom and the place across the pages to come back to with the page (PDF | Notes, #511 section 10); nil for none.
-    var returning: (zoom: Double?, left: Double)?
-}
-
 /// PDFKit's view of the pages, between the strips of «Пюпитр» (v1.7 e-2; before, under the bar that floated over them,
 /// #495 UX-12). PDFKit scrolls a page it goes to up to the top of its view, flush with the top strip: this view brings a
 /// page to rest a gap below it itself, at the place the notes bring theirs to, and keeps the place the player left. In «По
@@ -67,8 +56,8 @@ final class BarPdfView: PDFView {
     var plays: (() -> Void)?
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
-    /// Where the pages rest and are to rest.
-    private var rests = PdfRests()
+    /// Where the pages rest and are to rest (PdfRests.swift).
+    var rests = PdfRests()
 
     /// Where a page's top rests, from the top of the view.
     private var pageTop: CGFloat { PageRest.gap }
@@ -87,6 +76,7 @@ final class BarPdfView: PDFView {
     func rest(on page: PDFPage, at fraction: CGFloat) {
         holdUntilPlaced()
         rests.waiting = (page, fraction)
+        rests.height = nil
         setNeedsLayout()
     }
 
@@ -111,6 +101,7 @@ final class BarPdfView: PDFView {
         }
         holdUntilPlaced()
         rests.returning = (state.zoom ?? (enlarged == 1 ? nil : 1), state.left)
+        rests.height = nil
         rests.waiting = (page, CGFloat(state.place.fraction))
         setNeedsLayout()
     }
@@ -197,6 +188,7 @@ final class BarPdfView: PDFView {
         // At the zoom just fitted (`layoutSubviews`).
         if paging != nil || enlarged != 1 { layoutIfNeeded() }
         holdMiddle()
+        let fraction = underTheStrip(page, fraction, in: scroll)
         let y = restOffset(page, at: fraction, in: scroll)
         // A view of the pages turned stands at its left, wherever a pinch had taken it; pages enlarged past the room, at their
         // middle, their margins out of it on both sides.
@@ -317,9 +309,8 @@ struct PdfPages: UIViewRepresentable {
         DispatchQueue.main.async { [weak controller, weak view] in
             if let controller, let view { controller.attach(to: view) }
         }
-        // The place the player left the pages at, or the page PDF | Notes landed on: under the top strip once the pages are
-        // laid out.
-        if let state = controller.startState { view.comeBack(to: state) } else if let start = document.page(at: controller.startPage - 1) { view.rest(on: start) }
+        // The place the player left the pages at, or the line or the page PDF | Notes landed on, once the pages are laid out.
+        if let start = controller.start { view.open(at: start) } else if let start = document.page(at: controller.startPage - 1) { view.rest(on: start) }
         return view
     }
 

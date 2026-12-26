@@ -6,7 +6,8 @@ internal static class StaffAssignment
     /// <summary>
     /// Each glyph on its staff. A glyph within or near a staff is that staff's. A notehead far outside, between two staves,
     /// is the staff its ledger lines lead from; an accidental or a dot goes with the notehead at its height beside it. Any
-    /// other glyph goes to the staff nearest it, when it stands within the staff's width and a few spaces of its lines.
+    /// other glyph goes to the staff nearest it, a fermata to the nearest on the side it stands on, when it stands within the
+    /// staff's width and a few spaces of its lines.
     /// </summary>
     public static Dictionary<VectorStaff, List<PlacedGlyph>> ByStaff(VectorPage page, List<VectorSystem> systems)
     {
@@ -25,6 +26,11 @@ internal static class StaffAssignment
         foreach (PlacedGlyph glyph in page.Glyphs.Where(glyph => !glyph.Glyph.IsNotehead()))
         {
             List<VectorStaff> beside = Beside(staves, glyph);
+            if (glyph.Glyph.IsFermata() && beside.FindAll(staff => glyph.Glyph == MusicGlyph.FermataAbove ? glyph.Y < staff.Top + staff.Space : glyph.Y > staff.Bottom - staff.Space) is { Count: > 0 } sided)
+            {
+                beside = sided;
+            }
+
             VectorStaff? nearest = beside.MinBy(staff => Distance(staff, glyph.Y));
             if (nearest is null || Distance(nearest, glyph.Y) >= 8 * nearest.Space)
             {
