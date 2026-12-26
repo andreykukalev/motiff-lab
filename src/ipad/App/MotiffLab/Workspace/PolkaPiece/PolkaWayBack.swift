@@ -139,7 +139,6 @@ final class PolkaWayBack: ObservableObject {
         }
     }
 
-<<<<<<< HEAD
     /// Everything as it stood at `before`, with its `way`, once what a touch of the palm's chose has landed; a place taken off is taken off
     /// again. The notes stay where they are, under the stylus. Changes the place, the player and `way`.
     func putBack(_ before: (stood: Stood, way: Way)) async {
@@ -161,13 +160,11 @@ final class PolkaWayBack: ObservableObject {
     /// How everything stands now, for `putBack`.
     var stands: (stood: Stood, way: Way) { (stood(at: chosen, cursor: player.tick), way) }
 
-=======
     /// Brings the notes to `tick`, but not under the stylus, which writes on the bars it came down at.
     private func show(_ tick: Double) async {
         if !score.ink.down { await score.reveal(tick) }
     }
 
->>>>>>> claude/v20-way-back
     /// The place changed to `place`, before the player has it: how the piece stood there, if this brought it back, for the player to
     /// take (`bring`). Changes `way`.
     func arrives(at place: ScoreSelection?) -> Stood? {
