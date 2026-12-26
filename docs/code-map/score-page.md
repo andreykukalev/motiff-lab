@@ -151,7 +151,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `PolkaWholePicture` asks. Tests: `whole-piece.test.mjs`, `tests/pages/whole-piece.mjs`, `PolkaWholePieceTests`.
 - `page-rings.ts`: `highlight` (the places the app shows, a dashed frame on each system; it answers how many are to be seen; `placeRings` from `layout` and `closed`; tests: `tests/pages/shown-places.mjs`, `page-closed`). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`, `standAt` (the bar the view
-  began at back at its top once the notes stand on other lines; `tests/pages/new-lines.mjs`).
+  began at back at its top once the notes stand on other lines; with `y`, a line at the height the PDF had it, #1352; `tests/pages/new-lines.mjs`).
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);

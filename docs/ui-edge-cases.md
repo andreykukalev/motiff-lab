@@ -359,6 +359,13 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   VIEW-12 · `page-reach`
 - `E-pdf-50` · The picture of a page not read is drawn after the notes are there · its room in the block is held from the start, so
   nothing moves when it comes; opening the piece does not wait for it · PD-18 · `page-doubts`, `ScoreDoubtsTests`
+- `E-pdf-51` · «PDF | Ноты» where the lines of the PDF are known · the line that sounds, else the line of the place in view, else the one in
+  the middle of the view stands at the same height of the screen in the other view, as near as its page reaches; the notes may
+  stand on any lines, «Обычно» or four bars in a line too. A view nobody moved comes back as it was left; a change made in the
+  notes from the PDF shows where it was made. Two pages of notes side by side are both whole: the PDF opens at their page ·
+  #1352: the same line at the same place of the screen · `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`, `new-lines.mjs`
+- `E-pdf-52` · The lines of a page are not to be seen on the paper (a pale scan, fewer staves than lines), or not known (notes read
+  before 1.28 until their lines are read) · the switch goes by the page, as before (E-pdf-18) · self-decided · `PdfPrintedLinesTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -369,7 +376,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   to the PDF: the sound while it plays, else the place while the notes show it, else the first bar in view; back to the
   notes: the page's first bar, only where the pages were turned away from where the two views last met (the page the PDF
   opened at, or the one the sound last came to) and nothing sounds (while it sounds the notes are with the sound); nothing
-  moves where the pages' bars are not known; «Лентой», a scroll by the finger counts as a turn · #1134:
+  moves where the pages' bars are not known; «Лентой», a scroll by the finger counts as a turn. Since #1352 only where the lines
+  are not known (E-pdf-51) · #1134:
   the same place in both; `PolkaPdfBesideTests`, `PolkaPdfTests`
 - `E-pdf-19` · «Повтор» on the PDF of a piece with notes · with no place dimmed, a touch says «Чтобы повторять,
   выберите место в нотах» with «Открыть ноты», the switch's way to them (E-pdf-18); with a place taken in the notes it works as there · PS-12, PD-20; `PolkaPdfUITests`
@@ -3315,9 +3323,10 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelRulesTests.testTheMenuStandsBesideItsSignInsideTheRoom`
 - `E-label-20` · A label's sign, a phrase's number, a bookmark or another sign on the sheet touched with the stylus ·
   the same as a finger's touch, a trembling hand's within the kit's `tap-slop` too, with the palm coming down
-  meanwhile, and on the next page's half (E-score-22): the page keeps the stylus' touch from the browser, which then
-  sends no click, and presses the sign itself · behaviour 4.11.9 (a tap of the stylus on a sign presses it), issue
-  #1330 · `selection-place-layer.test.mjs`
+  meanwhile, and on the next page's half (E-score-22): a sign the pen presses itself where the stylus writes, a trembling
+  tap and the palm told from a stroke by it (E-stylus-23), else the page does, which then keeps the touch from the browser;
+  the next page's half turns by the browser's own click · behaviour 4.11.9 (a tap of the stylus on a sign presses it), issues
+  #1330, #1381 · `selection-place-layer.test.mjs`
 - `E-label-8` · «Снять метку с этого места» · the label goes and the notice «Метка снята» offers «Вернуть»; if the
   piece's labels changed since, music-core refuses the step and its words are the notice. A chip turned off in
   «Метка приёма» is told so too (E-label-21) · kit «Метки приёмов» · `LabelsFacadeTests` (core),
