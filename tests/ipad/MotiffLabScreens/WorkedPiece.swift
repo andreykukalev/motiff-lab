@@ -132,9 +132,11 @@ struct WorkedPiece {
 
     // MARK: - The panels
 
-    /// «Инструменты» open.
+    /// The list of «Инструменты» open: by their button, or from the tool that is or was open.
     func tools() throws {
-        try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+        let back = walk.element(id: "ml-panel-back")
+        if !(back.exists && back.isHittable) { try walk.press(walk.element(id: "ml-tools"), "«Инструменты»") }
+        if back.waitForExistence(timeout: 1) { try walk.press(back, "«‹ Инструменты»") }
         try walk.need(walk.element(id: "ml-tools-panel"), "the tools")
     }
 

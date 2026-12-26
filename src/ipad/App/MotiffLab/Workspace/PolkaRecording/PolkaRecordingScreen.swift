@@ -41,9 +41,9 @@ struct PolkaRecordingScreen: View {
         } panel: { layout in
             switch panel {
             case .segments:
-                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil })
+                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.segments)
             case .sound:
-                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil })
+                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.sound)
             case nil:
                 EmptyView()
             }

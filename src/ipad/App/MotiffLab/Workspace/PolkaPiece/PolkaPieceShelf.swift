@@ -73,7 +73,7 @@ struct PolkaPieceShelf: View {
                 tempoControl
             } else {
                 PolkaPdfTempo(text: text) {
-                    if panel.shown != .metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+                    if !panel.shows(.metronome) { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
                     panel.press(.metronome)
                 }
             }

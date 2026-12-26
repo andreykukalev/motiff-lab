@@ -19,9 +19,16 @@ struct PolkaAssistantConversation: View {
     private static let obstacle = "obstacle"
     private static let waiting = "waiting"
 
+    @Environment(\.polkaPanelLeft) private var left
+
     private var text: UIText { session.text }
     private var exchanges: [AssistantExchange] { conversations.current?.exchanges ?? [] }
     private var asked: AssistantExchange? { desk.asked?.exchange }
+
+    /// The last question, and whether its answer has begun: what a panel closed there showed last.
+    static func newest(_ desk: AssistantDesk, _ conversations: AssistantConversations) -> String? {
+        (desk.askedHere ?? conversations.current?.exchanges.last).map { "\($0.id) \($0.reply != nil)" }
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
@@ -41,6 +48,11 @@ struct PolkaAssistantConversation: View {
             }
         }
         .onAppear {
+            // The panel opened again on what it showed as it closed is where it was (PolkaPanelScroll); on something newer it goes there.
+            let shown = left?.last
+            left?.last = nil
+            if let shown, shown == Self.newest(desk, conversations) { return }
+            left?.scroll = 0
             // The question on its way first: with no answer yet, the line that says where it is.
             if let here = desk.askedHere, here.reply == nil {
                 scroll.scrollTo(Self.waiting, anchor: .bottom)

@@ -35,9 +35,9 @@ struct PolkaPdfScreen: View {
             PolkaPdfHeader(session: session, room: room, details: details, notes: notes, getNotes: { show(.notes) }, settings: settings, back: back)
         } panel: { layout in
             if panel == .notes, let notes {
-                PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: session.text, close: { panel = nil })
+                PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: session.text, close: { panel = nil }).polkaPanelLeft(Panel.notes)
             } else {
-                PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil })
+                PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil }).polkaPanelLeft(Panel.metronome)
             }
         } shelf: {
             PolkaPdfShelf(session: session, pdf: session.pdf) { if panel == .metronome { panel = nil } else { show(.metronome) } }

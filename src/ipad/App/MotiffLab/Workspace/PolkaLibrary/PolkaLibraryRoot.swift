@@ -98,16 +98,16 @@ struct PolkaLibraryRoot: View {
                 ZStack {
                     if piece.recording != nil {
                         PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece))) { library.piece = nil }
-                            .id(piece.id)
+                            .modifier(PolkaRemembersPanels()).id(piece.id)
                     } else if piece.isDocument {
                         PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
                                        settings: windows.openSettings, saved: saved) { library.piece = nil }
-                            .id(piece.id)
+                            .modifier(PolkaRemembersPanels()).id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
                                          assistant: PolkaAssistantLinks(consent: consent) { $0 ? windows.signIn(account) : windows.openSettings() },
                                          landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { library.piece = nil }
-                            .id(piece.id)
+                            .modifier(PolkaRemembersPanels()).id(piece.id)
                             // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
                             // piece whose line the library never showed too.
                             .task(id: piece.file) { if let file = piece.file { await facts.want(file) } }

@@ -30,9 +30,9 @@ struct PolkaPieceShelfTools: View {
     }
 
     /// «Инструменты», «Спросить»: quiet (`text-muted`, the kit's 24) until its panel is open, then selected as any shelf
-    /// icon; pressed again, the panel closes; one left behind the notes comes back (`PolkaOpenPanel.press`).
+    /// icon; pressed again, the panel closes, and once more it is back (`PolkaOpenPanel.press`).
     private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel) -> some View {
-        let open = panel.shown == wanted
+        let open = panel.shows(wanted)
         return PolkaShelfIconButton(icon: icon, title: title, selected: open,
                                     size: CGSize(width: PolkaMeasure.shelfEdgeWidth, height: PolkaSize.reach),
                                     iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {

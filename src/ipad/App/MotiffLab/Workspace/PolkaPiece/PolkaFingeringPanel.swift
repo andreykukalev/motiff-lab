@@ -21,7 +21,7 @@ struct PolkaFingeringPanel: View {
     let markPhrase: (() -> Void)?
     /// Brings this panel back over the notes from behind them.
     let show: () -> Void
-    @State private var basisShown = false
+    @PolkaLeftOpen("basis") private var basisShown
     /// From a window back to the notes, where a note to pin a finger at is touched.
     @Environment(\.polkaPanelLeave) private var leave
 

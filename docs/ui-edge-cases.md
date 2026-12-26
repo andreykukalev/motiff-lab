@@ -2117,16 +2117,15 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   pixels: iPadOS does not tell its density, and only a mini's differs, so a 9.7-inch iPad, with a mini's pixels, is counted
   as one and has its panels where its own density puts them; «More Space», which draws smaller points, keeps the same
   glass, so a panel there may be a window sooner · kit, `size.notes-width-min` · #1350 · `PolkaPanelLayoutTests`
-- `E-polka-panel-8` · A window's × or pull, or a touch of what shows something in the notes there (an address or bars of an
-  answer, a row of «Фразы» and its «Выбрать», a row of «Знаки», a finding of «Ритм места», «Спрятать ноты», «Закрепить
-  свой палец»)
-  · the panel goes behind the notes as it is, with its scroll and the words typed, and what opened it brings it back;
-  «Инструменты» brings back the tool left, not their list; the fingers' panel, which holds the digits, comes back by itself as
+- `E-polka-panel-8` · A window's ×, its pull or the shelf's button that shows it, or a touch of what shows something in the notes
+  there (an address or bars of an answer, a row of «Фразы» and its «Выбрать», a row of «Знаки», a finding of «Ритм места»,
+  «Спрятать ноты», «Закрепить свой палец») · the panel goes behind the notes as it is, since what it shows is in the notes it
+  covered: the suggested digits, a sign, a take that goes on; the shelf's button brings it back. The fingers' panel, which holds the digits, comes back by itself as
   a note to pin one at is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
   it behind. The bars of an answer stay framed after an address, and go with the window closed by its bar · kit, IN-02, IN-47 ·
-  #1350, #1412 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
+  #1350, #1412, #1411 · `PolkaPanelLayoutTests.testAWindowIsKeptBehindTheNotes`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-9` · A window's × over a PDF or a recording · «Закрыть панель», as everywhere (IN-03), and it closes
-  the panel, which holds nothing to come back to; a piece's own panel over its PDF stays behind the pages · #1350, #1412 ·
+  the panel, which opens again as it was left (E-polka-panel-21); a piece's own panel over its PDF stays behind the pages · #1350, #1412 ·
   none (layout)
 - `E-polka-panel-10` · The iPad turned, or the window's width changed, with a panel open · the same panel goes from the side
   to a window and back with all it holds; a window left stays behind the notes in the other shape too, though a panel at
@@ -2157,6 +2156,15 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   too («Знаки», «Подсказка пальцев», «Ритм места»), leads to their list; no board draws it, and without it a tool would be the
   last that opens, since «Инструменты» closes it and brings it back · IN-02, IN-03 · #1411 · `PolkaPanelLayoutTests`
   (`testEveryToolLeadsBackToTheirList`), the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-21` · A panel closed, by whatever, and opened again while the piece is open · as it was left: as far scrolled, with
+  what was opened out in it («Как подобрано», the list of the assistant's conversations), its question half written; what it holds
+  coming later than the panel, it is brought back as that comes, unless the musician scrolls first, and as far as what it holds now
+  reaches. A panel about the chosen place begins anew at another place, and at the first one chosen again too; beside an open
+  panel another place moves nothing in it. The conversation with an answer newer than it was left with shows that answer from its
+  start (E-assistant-14). The piece closed, all is forgotten · IN-02 · #1411 · `PolkaPanelsMemoryTests`, the walk's `PolkaToolsUITests`
+- `E-polka-panel-22` · «Инструменты» with a tool open · it is lit and closes the tool, and pressed again brings the same one; over the
+  piece's PDF, where a tool that only the notes show would take the PDF away, it opens their list, and at the notes the tool again · IN-02, PS-12 · #1411 ·
+  `PolkaPanelLayoutTests`
 
 ## A piece's own lines, of 2.0 «Полка» (build 1.28)
 

@@ -114,7 +114,12 @@ final class PolkaToolsUITests: XCTestCase {
             let signs = walk.element(id: "ml-panel").buttons.matching(NSPredicate(format: "label CONTAINS %@", "такт"))
             try walk.need(signs.firstMatch, "the signs of the place", timeout: 10)
             walk.shot("reading-2-signs")
+            // Test 3 of build 1.30: closed, the same button brings the same tool back; pressed once more, it closes it.
             try piece.closePanel()
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try walk.need(signs.firstMatch, "the signs again, not the list of the tools", timeout: 10)
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
+            try walk.see("the panel closed by its button") { !walk.element(id: "ml-panel").exists }
 
             try piece.tool("Помощь в чтении")
             try piece.pressInPanel("Подсказка пальцев")

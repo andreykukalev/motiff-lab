@@ -1,14 +1,21 @@
 import SwiftUI
 
-/// The notes' screen's open panel, one at a time, and whether the musician went back from its window to the notes
-/// (kit rules, «Боковая панель и страница», 25.12; canvas NE-24): then it is kept behind them as it was, unseen, and what
-/// opened it brings it back at the same place, the conversation or a finger being pinned with it.
+/// The notes' screen's open panel, one at a time. Its × or pull, or the shelf's button that shows it, closes it, and the same
+/// button opens it again (IN-02): «Инструменты» the tool that was open, their list from the tool itself. A window (IN-47) is kept
+/// behind the notes, unseen, since what it shows is in the notes it covered: a suggested finger, a sign, an answer's bars. How
+/// a panel itself was left is PolkaPanelsMemory's.
 struct PolkaOpenPanel: Equatable {
     /// The panel open, seen or behind the notes.
     private(set) var kept: PolkaPieceScreen.Panel?
     private(set) var behind = false
+    /// What «Инструменты» opens: the tool open last, or their list.
+    private var tool = PolkaPieceScreen.Panel.tools
+    /// A panel stands over the notes as a window, not beside them.
+    var isWindow = false
+    /// The piece's PDF is over its notes: only the tools that stand over it too open there.
+    var overPdf = false
 
-    init(_ panel: PolkaPieceScreen.Panel? = nil) { kept = panel }
+    init(_ panel: PolkaPieceScreen.Panel? = nil) { shown = panel }
 
     /// The panel seen; set, it is open and before the notes, or closed (nil).
     var shown: PolkaPieceScreen.Panel? {
@@ -16,19 +23,27 @@ struct PolkaOpenPanel: Equatable {
         set {
             kept = newValue
             behind = false
+            if let newValue, newValue == .tools || newValue.isTool { tool = newValue }
         }
     }
 
     /// Back to the notes from its window.
     mutating func leave() { behind = kept != nil }
 
-    /// «Инструменты» or «Спросить» on the shelf: opens its panel, or closes it. One behind the notes comes back first, one of the
-    /// tools by «Инструменты», where it was opened.
-    mutating func press(_ wanted: PolkaPieceScreen.Panel) {
-        if behind, let kept, kept == wanted || wanted == .tools && kept.isTool {
-            behind = false
+    /// Whether `button` of the shelf shows its panel now, «Инструменты» any of the tools.
+    func shows(_ button: PolkaPieceScreen.Panel) -> Bool {
+        guard let shown else { return false }
+        return shown == button || button == .tools && shown.isTool
+    }
+
+    /// A button of the shelf: closes the panel it shows, else opens its own.
+    mutating func press(_ button: PolkaPieceScreen.Panel) {
+        if !shows(button) {
+            shown = button == .tools && (!overPdf || tool.standsOverPdf) ? tool : button
+        } else if isWindow {
+            leave()
         } else {
-            shown = shown == wanted ? nil : wanted
+            shown = nil
         }
     }
 }
@@ -40,6 +55,14 @@ extension PolkaPieceScreen.Panel {
         switch self {
         case .metronome, .rhythm, .rhythmFacts, .takes, .chords, .reading, .signs, .fingering: true
         case .place, .phrases, .tools, .assistant, .sample: false
+        }
+    }
+
+    /// What it holds is of the chosen place, so another place begins it anew; the others are of the piece.
+    var isAboutPlace: Bool {
+        switch self {
+        case .place, .rhythmFacts, .takes, .chords, .signs, .fingering: true
+        case .phrases, .tools, .metronome, .rhythm, .reading, .assistant, .sample: false
         }
     }
 }
