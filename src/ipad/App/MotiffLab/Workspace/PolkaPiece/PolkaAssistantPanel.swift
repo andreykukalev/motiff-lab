@@ -12,7 +12,7 @@ struct PolkaAssistantPanel: View {
     /// Whose model answers: chosen in «Настройки», which open over the panel.
     @ObservedObject var model: AssistantModelChoice
     let layout: PolkaPiecePanelLayout
-    let account: (_ signingIn: Bool) -> Void
+    let open: (PolkaAssistantLinks.Way) -> Void
     /// «Указать композитора»: «Сведения о пьесе»; nil with no library behind the screen.
     let details: (() -> Void)?
     /// «Переименовать»: the screen asks the conversation's name.
@@ -26,14 +26,14 @@ struct PolkaAssistantPanel: View {
     /// What scrolls to the panel's top as its content changes.
     private static let top = "top"
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, account: @escaping (_ signingIn: Bool) -> Void, details: (() -> Void)?,
+    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, open: @escaping (PolkaAssistantLinks.Way) -> Void, details: (() -> Void)?,
          rename: @escaping (AssistantChat) -> Void, close: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         desk = session.tools.assistant.desk
         model = session.tools.assistant.consent.model
         self.layout = layout
-        self.account = account
+        self.open = open
         self.details = details
         self.rename = rename
         self.close = close
@@ -91,7 +91,7 @@ struct PolkaAssistantPanel: View {
             .onAppear { scroll.scrollTo(Self.top, anchor: .top) }
         } else {
             PolkaAssistantConversation(session: session, desk: desk, conversations: parts.conversations, consent: parts.consent,
-                                       observationCards: parts.observationCards, account: account, details: details, check: check, send: send, scroll: scroll)
+                                       observationCards: parts.observationCards, open: open, details: details, check: check, send: send, scroll: scroll)
         }
     }
 

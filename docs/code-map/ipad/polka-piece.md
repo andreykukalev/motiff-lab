@@ -256,7 +256,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the assistant's answers each have one),
   `PolkaPieceAssistant.swift` (brief 4.14: the assistant with the piece's own words and notes, no state: `about`, `send`,
   `show` rings an answer's bars, `hear` sounds them or both variants of a comparison, `delete` with «Вернуть»; the models
-  are `Assistant/`, [assistant](assistant.md); `PolkaAssistantLinks`, the consent and the account page from the root),
+  are `Assistant/`, [assistant](assistant.md); `PolkaAssistantLinks`, the consent and the ways to the sign-in and the settings' parts from the root),
   `PolkaAssistantPanel.swift` (canvas B-24: the panel, one of its four contents: the conversation, their list, a gate, the
   consent), `PolkaAssistantFoot.swift` (the field with dictation and «Отправить»), `PolkaAssistantChats.swift` (B-132: the
   list), `PolkaAssistantConversation.swift` (the questions and answers, the one on its way growing in its place, shown

@@ -330,7 +330,7 @@ struct PolkaPieceScreen: View {
     }
 
     /// «Настройки» in «Ещё», over the piece as the assistant's account is; nil with no library behind the screen.
-    private var settings: (() -> Void)? { assistant.map { links in { links.account(false) } } }
+    private var settings: (() -> Void)? { assistant.map { links in { links.open(.settings(.account)) } } }
 
     /// «Записи себя» in «Ещё»: the takes' panel, in place of any other; the pencil's lens goes.
     private func openTakes() {

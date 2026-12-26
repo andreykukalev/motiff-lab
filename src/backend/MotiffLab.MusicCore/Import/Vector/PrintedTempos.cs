@@ -21,10 +21,7 @@ internal static partial class PrintedTempos
     public static IEnumerable<PrintedTempo> Over(VectorPage page, VectorSystem system, IReadOnlyList<VectorStaff> pageStaves)
     {
         double top = system.Staves[0].Top;
-        List<PlacedLetter> signs = [.. page.Text,
-            .. page.Numbers.Where(static number => !number.OctaveSign).Select(static number => new PlacedLetter((char)('0' + number.Value), number.X, number.Y, number.Size, number.Right)),
-            // A music font prints the dot of the mark's note as it prints every other.
-            .. page.Glyphs.Where(static glyph => glyph.Glyph == MusicGlyph.AugmentationDot).Select(static dot => new PlacedLetter(MetronomeNotes.Dot, dot.X, dot.Y, dot.Size, dot.Right))];
+        List<PlacedLetter> signs = Signs(page);
         foreach (PlacedLetter note in page.Text.Where(letter => MetronomeNotes.Unit(letter.Value) is not null && letter.Y < top
             && letter.X >= system.Left - (4 * system.Space) && letter.X <= system.Right && !pageStaves.Any(staff => staff.Top > letter.Y && staff.Top < top)))
         {
@@ -35,7 +32,14 @@ internal static partial class PrintedTempos
         }
     }
 
-    private static PrintedTempo? Read(PlacedLetter note, List<PlacedLetter> signs)
+    /// <summary>The signs a mark may be printed with: the page's letters and digits, and the dots of its music fonts.</summary>
+    public static List<PlacedLetter> Signs(VectorPage page) => [.. page.Text,
+        .. page.Numbers.Where(static number => !number.OctaveSign).Select(static number => new PlacedLetter((char)('0' + number.Value), number.X, number.Y, number.Size, number.Right)),
+        // A music font prints the dot of the mark's note as it prints every other.
+        .. page.Glyphs.Where(static glyph => glyph.Glyph == MusicGlyph.AugmentationDot).Select(static dot => new PlacedLetter(MetronomeNotes.Dot, dot.X, dot.Y, dot.Size, dot.Right))];
+
+    /// <summary>The mark a note begins among the signs of its page; null where no "=" and number follow it.</summary>
+    public static PrintedTempo? Read(PlacedLetter note, List<PlacedLetter> signs)
     {
         // A music font's note may stand a little off the line of the words.
         List<PlacedLetter> line = [.. signs.Where(sign => Math.Abs(sign.Y - note.Y) < 0.2 * note.Size).OrderBy(sign => sign.X)];

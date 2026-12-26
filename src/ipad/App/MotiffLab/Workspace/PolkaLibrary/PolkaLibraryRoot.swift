@@ -64,13 +64,14 @@ struct PolkaLibraryRoot: View {
 
     #if DEBUG
     /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-    /// pieces opened last, the selections saved, the cards' look, the assistant's consent and model, «Отсчёт», how a PDF shows, the musician's
+    /// pieces opened last, the selections saved, the cards' look, the assistant's consents, model and key, «Отсчёт», how a PDF shows, the musician's
     /// observations and the labels' words (ScreensHook.resets). Once a launch: this view is made again as the account changes.
     private static let forgotten: Void = {
         guard ScreensHook.resets else { return }
         RecentPieces.save([], ProjectFiles.folder, to: .standard)
         PolkaLibrarySelections.write([])
-        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key, AssistantModelChoice.key, CountInSwitch.key] + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [PolkaLibraryBrowser.lookKey, AssistantModelChoice.key, CountInSwitch.key] + AssistantConsent.keys + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
+        _ = AssistantModelChoice().forgetKey()
         for name in [ObservationsRecord.fileName, LabelWordsRecord.fileName] {
             try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(name))
         }
@@ -101,11 +102,11 @@ struct PolkaLibraryRoot: View {
                             .id(piece.id)
                     } else if piece.isDocument {
                         PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
-                                       settings: windows.openSettings, saved: saved) { library.piece = nil }
+                                       settings: { windows.openSettings() }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
-                                         assistant: PolkaAssistantLinks(consent: consent) { $0 ? windows.signIn(account) : windows.openSettings() },
+                                         assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant),
                                          landing: landing(of: piece), landed: { landed(piece) }, saved: saved) { library.piece = nil }
                             .id(piece.id)
                             // Its card read as it opens, so «Сведения о пьесе» has its key, metre and tempo, a
@@ -116,7 +117,7 @@ struct PolkaLibraryRoot: View {
                 }
             } else if let away = library.away, away.reason.isAway {
                 ZStack {
-                    PolkaPdfAwayScreen(away: away, details: details(of: entry(of: away.url)), settings: windows.openSettings,
+                    PolkaPdfAwayScreen(away: away, details: details(of: entry(of: away.url)), settings: { windows.openSettings() },
                                        find: { await away.find($0, in: library) }) { leaveAway() }
                         .id(away.id)
                     pieceDialogs(of: entry(of: away.url), open: nil) { deleteAway($0) }.environmentObject(facts)
@@ -189,6 +190,14 @@ struct PolkaLibraryRoot: View {
         }
         #endif
         await refreshOnline()
+    }
+
+    /// What the assistant's panel leads to outside the piece.
+    private func openFromAssistant(_ way: PolkaAssistantLinks.Way) {
+        switch way {
+        case .signIn: windows.signIn(account)
+        case .settings(let section): windows.openSettings(on: section)
+        }
     }
 
     // MARK: - What a piece shows first

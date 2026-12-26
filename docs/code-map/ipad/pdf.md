@@ -22,7 +22,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   and Escape while the panels are away.
 - `PdfRests.swift`: `PdfRests`, where the pages of a view rest and are to rest; `PdfStart` (as they were left, or a line at its height:
   `PdfLineStand`) and `BarPdfView`'s part that opens there, tells the line in the middle of the view (`lineInMiddle`) and whether the
-  pages were `moved` (#1352).
+  pages were `moved` (#1352) or stand as the document begins (`atStart`, E-pdf-54).
 - `PdfPrintedLines.swift` (which bars each printed line has, from music-core's `paper`) and `PdfStaves.swift` (where the lines lie on
   a page, read from its picture; `PdfPictures.lines`). Tests: `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`.
 - `PdfPaper.swift` (PS-14, PS-15; no touch goes deeper than the scroll view, `BarPdfView.hitTest`, and PDFKit's own holds are off, `takeHoldsOff`, E-pdf-53): `PdfPaper`, a short touch of one finger, never the stylus, that moved less than `tap-slop`; `BarPdfView`'s

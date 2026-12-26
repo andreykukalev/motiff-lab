@@ -128,6 +128,8 @@ public sealed class OwnKeyTests
     [InlineData(HttpStatusCode.PaymentRequired, "billing_error", "Check your payment details.", "noCredit")]
     [InlineData(HttpStatusCode.BadRequest, "invalid_request_error", "Your credit balance is too low to access the Anthropic API.", "noCredit")]
     [InlineData(HttpStatusCode.BadRequest, "invalid_request_error", "You have reached your specified API usage limits.", "noCredit")]
+    [InlineData(HttpStatusCode.NotFound, "not_found_error", "model: claude-opus-5-6", "modelNotAllowed")]
+    [InlineData(HttpStatusCode.TooManyRequests, "rate_limit_error", "This request would exceed your account's rate limit.", "rateLimit")]
     [InlineData(HttpStatusCode.BadRequest, "invalid_request_error", "messages: at least one message is required", "modelError")]
     public async Task What_is_wrong_with_the_key_or_its_account_is_told_apart(HttpStatusCode status, string type, string message, string reason)
     {
