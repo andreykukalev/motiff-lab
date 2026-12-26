@@ -1,48 +1,64 @@
-// «Вся пьеса» (whole-piece.ts): where the bars of the whole piece engraved small lie, and how the
-// time of each goes across it, on Für Elise laid out as PolkaWholeEngraving lays it out for an 11-inch iPad.
+// «Вся пьеса» (whole-piece.ts): the lines of the notes' own pages stand in columns, one after another, and the time of
+// each bar goes across it, on Für Elise as the app engraves it.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
+import { readPage } from "../../src/shared/wwwroot/js/score/page-reader.js";
+import { A4_LAYOUT } from "../../src/shared/wwwroot/js/score/score-page.js";
+import { ScoreTimeline } from "../../src/shared/wwwroot/js/score/score-timeline.js";
 import { wholePiece } from "../../src/shared/wwwroot/js/score/whole-piece.js";
 import createVerovioModule from "../../src/shared/wwwroot/lib/verovio/verovio-module.mjs";
 import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs";
 
 const FUR_ELISE = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
-const SMALL = {
-    font: "Leland", scale: 18, pageWidth: 6278, pageHeight: 60000, adjustPageHeight: true, pageMarginLeft: 32, pageMarginRight: 0,
-    pageMarginTop: 160, pageMarginBottom: 40, spacingSystem: 18, breaks: "auto", header: "none", footer: "none", svgViewBox: true, expandNever: true,
-};
-const WIDTH = 1130;
+const SHEET = { page: 300, columns: 3, gap: 28, between: 12, over: 12, under: 8 };
+/** The ink of a line beyond its staves, in the page's units. */
+const INK = 200;
 
-async function whole(music = FUR_ELISE) {
+/** The piece on its pages, small on `sheet`; `lines` of it on each page are the pages' own. */
+async function whole(music = FUR_ELISE, sheet = SHEET) {
     const toolkit = new VerovioToolkit(await createVerovioModule());
-    toolkit.setOptions(SMALL);
+    toolkit.setOptions({ ...A4_LAYOUT });
     assert.ok(toolkit.loadData(music));
-    assert.equal(toolkit.getPageCount(), 1);
-    return wholePiece(toolkit.renderToSVG(1), toolkit.renderToTimemap({ includeRests: true, includeMeasures: true }), WIDTH);
+    const pages = Array.from({ length: toolkit.getPageCount() }, (_, index) => readPage(toolkit.renderToSVG(index + 1), index + 1));
+    const timeline = ScoreTimeline.fromTimemap(toolkit.renderToTimemap({ includeRests: true, includeMeasures: true }));
+    const inkOf = (bar) => {
+        const page = pages[bar.page - 1];
+        const line = page.systems.find((system) => system.bars.some((index) => page.bars[index].id === bar.id));
+        return { left: line.left - INK, top: line.top - INK, right: line.right, bottom: line.bottom + INK };
+    };
+    return { ...wholePiece(pages, timeline, inkOf, sheet), pages };
 }
 
-test("every bar of the whole piece lies in the picture, one after another in time and along its line", async () => {
-    const { height, bars } = await whole();
-    assert.equal(bars.length, 97);
-    assert.equal(bars[0].tick, 0);
-    for (const [index, bar] of bars.entries()) {
-        assert.ok(bar.left >= 0 && bar.right <= WIDTH + 1 && bar.left < bar.right, `bar ${index} across`);
-        assert.ok(bar.top >= 0 && bar.bottom <= height && bar.above <= bar.top && bar.top < bar.bottom && bar.bottom <= bar.below, `bar ${index} down`);
-        assert.ok(bar.end > bar.tick && Number.isFinite(bar.end), `bar ${index} in time`);
-        const before = bars[index - 1];
-        if (before === undefined) {
-            continue;
-        }
-        assert.equal(before.end, bar.tick);
-        if (before.system === bar.system) {
-            assert.ok(bar.left >= before.right - 1, `bar ${index} after the one before it`);
-        } else {
-            assert.equal(bar.system, before.system + 1);
-            assert.ok(bar.top > before.bottom, `the line of bar ${index} under the one before it`);
-        }
+test("the lines are the pages' own, in three columns or in two, and only the columns differ", async () => {
+    const firsts = [];
+    for (const columns of [3, 2]) {
+        const { width, height, bars, lines, pages } = await whole(FUR_ELISE, { ...SHEET, columns });
+        assert.equal(bars.length, 97);
+        assert.equal(lines.length, pages.flatMap((page) => page.systems).length);
+        assert.deepEqual(lines.map((line) => line.page), pages.flatMap((page) => page.systems.map(() => page.number)));
+        const inColumn = Math.ceil(lines.length / columns);
+        const across = (width - SHEET.gap * (columns - 1)) / columns;
+        bars.forEach((bar, index) => {
+            const left = Math.floor(bar.system / inColumn) * (across + SHEET.gap);
+            assert.ok(bar.left >= left && bar.right <= left + across && bar.left < bar.right, `bar ${index} in its column`);
+            assert.ok(bar.top >= SHEET.over - 0.001 && bar.bottom + SHEET.under <= height + 0.001 && bar.above <= bar.top && bar.bottom <= bar.below, `bar ${index} down`);
+            const before = bars[index - 1];
+            if (before !== undefined) {
+                assert.equal(before.end, bar.tick);
+                assert.equal(bar.system, before.system + (bar.left < before.right - 1 || bar.top !== before.top ? 1 : 0));
+            }
+        });
+        lines.slice(1).forEach((line, index) => {
+            const above = lines[index];
+            if ((index + 1) % inColumn !== 0) {
+                assert.ok(line.top >= above.top + above.from.bottom - above.from.top + SHEET.between - 0.001, `line ${index + 2} under the one before it`);
+            }
+        });
+        firsts.push(lines.map((_, system) => bars.find((bar) => bar.system === system).tick));
     }
+    assert.deepEqual(firsts[0], firsts[1]);
 });
 
 /** The whole time of each of `bars` goes across it, from its start to its end, and from left to right. */

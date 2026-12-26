@@ -210,7 +210,8 @@ an app that runs already and shows its library, each time the test asks by a Dar
 `-ml-screens-incoming asked`); the first dialog the app ever makes is counted.
 
 `whole-piece.picture` (`testWholePiece`, `SpeedMore.swift`) times «Вся пьеса» shown until the picture of Für Elise's 106 bars
-is on the screen: Verovio's one page of the whole piece and its drawing by the score's page. The piece is opened again for each, as
+is on the screen: until 1.29 Verovio's one page of the whole piece and its drawing by the score's page, since #1353 the drawing
+alone, of the notes' own lines. The piece is opened again for each, as
 the picture is kept while it is open. The budget is a view switch's 1000 ms, proposed here as `docs/performance.md` names
 none.
 

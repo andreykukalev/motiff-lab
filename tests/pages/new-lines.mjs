@@ -13,7 +13,8 @@ const SHEETS = { usual: 1900, few: 1050 };
 /** The lines of a page the view is scrolled to before the other sheet comes: its own top, and lines further down. */
 const SYSTEMS = [0, 1, 2, 6];
 
-async function laid(width) {
+/** Für Elise on sheets `width` wide, as the app sends the page a piece. */
+export async function laid(width) {
     const toolkit = new VerovioToolkit(await createVerovioModule());
     toolkit.setOptions({ ...A4_LAYOUT, pageWidth: width, pageHeight: Math.round((width * 297) / 210) });
     toolkit.loadData(NOTES);

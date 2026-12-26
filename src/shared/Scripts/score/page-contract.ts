@@ -17,7 +17,7 @@ import type { FootLine } from "./strip-foot.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
-import type { WholePiece } from "./whole-piece.js";
+import type { WholePiece, WholeSheet } from "./whole-piece.js";
 
 /** A stretch of the piece in ticks, [start, end). */
 export interface TickRange {
@@ -217,7 +217,7 @@ export interface PageCommands {
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
-    wholePicture(engraved: { svg: string; timemap: TimemapEntry[]; width: number; scale: number }): Promise<WholePiece & { picture: string }>;
+    wholePicture(sheet: WholeSheet & { scale: number }): Promise<WholePiece & { picture: string }>;
     showPage(shown: { page: number; instant?: boolean }): boolean;
     showTick(shown: { tick: number; instant?: boolean }): boolean;
     firstTickOn(on: { page: number }): number | null;

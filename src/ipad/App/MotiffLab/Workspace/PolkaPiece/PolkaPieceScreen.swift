@@ -272,7 +272,7 @@ struct PolkaPieceScreen: View {
     private var comparing: Bool { beside.shown != nil }
 
     private var instead: PolkaInsteadOfNotes? {
-        beside.shown.map { PolkaInsteadOfNotes(shown: $0, beside: beside, session: session, links: links) }
+        beside.shown.map { PolkaInsteadOfNotes(shown: $0, beside: beside, session: session, links: links, landscape: landscape ?? true) }
     }
 
     /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of

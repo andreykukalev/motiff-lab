@@ -71,11 +71,9 @@ struct PolkaWholeBars: Equatable, Sendable {
         }
     }
 
-    /// The height of each line's stretch of a picture `height` high, one under another, so a line can be scrolled to.
-    func lines(of height: Double) -> [Double] {
-        let tops = Dictionary(grouping: bars, by: \.line).sorted { $0.key < $1.key }.map { $0.value.map(\.above).min() ?? 0 }
-        let starts = [0] + tops.dropFirst()
-        return zip(starts, starts.dropFirst() + [height]).map { max($1 - $0, 0) }
+    /// The staves of each line, in the piece's order, so a line can be scrolled to.
+    var lines: [CGRect] {
+        Dictionary(grouping: bars, by: \.line).sorted { $0.key < $1.key }.map { _, line in line.dropFirst().reduce(line[0].frame) { $0.union($1.frame) } }
     }
 }
 

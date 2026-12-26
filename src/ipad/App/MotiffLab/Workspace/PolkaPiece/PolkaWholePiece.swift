@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Вся пьеса» (canvas B-07, B-16, P-06; brief 4.7.13): all the piece's lines small over the notes' place, with the
+/// «Вся пьеса» (canvas B-07, B-16, P-06; brief 4.7.13): the lines of the notes, small, in columns over the notes' place, with the
 /// musician's own phrases by their names, the chosen place, where they worked and where the sound is; what the marks
 /// mean stands under them. A touch of a bar makes it the place and shows it in the notes; the margin puts the panels away
 /// and brings them back as it does round the notes (kit rules, «Скрыть панели»), and what the marks mean goes with them;
@@ -10,26 +10,25 @@ import SwiftUI
 struct PolkaWholePiece: View {
     let session: PolkaPieceSession
     @ObservedObject var score: ScoreController
-    @ObservedObject var key: KeyViewModel
     @ObservedObject var selection: SelectionModel
     @ObservedObject var trace: PolkaWorkTrace
     @ObservedObject var closed: ClosedNotes
     @ObservedObject var picture: PolkaWholePicture
+    /// The iPad is on its side.
+    let landscape: Bool
     /// The panels round the notes are put away.
     let away: Bool
     /// The notes come back, and the sound stops (`PolkaPlacesBeside.leave`).
     let toNotes: () -> Void
-    /// How high what the marks mean is, so every line of the notes shows over it.
-    @State private var legendHeight: CGFloat = 0
 
-    init(session: PolkaPieceSession, picture: PolkaWholePicture, away: Bool, toNotes: @escaping () -> Void) {
+    init(session: PolkaPieceSession, picture: PolkaWholePicture, landscape: Bool, away: Bool, toNotes: @escaping () -> Void) {
         self.session = session
         score = session.score
-        key = session.score.keyModel
         selection = session.score.selectionModel
         trace = session.tools.trace
         closed = session.tools.hiding.closed
         self.picture = picture
+        self.landscape = landscape
         self.away = away
         self.toNotes = toNotes
     }
@@ -46,14 +45,12 @@ struct PolkaWholePiece: View {
         let marks = self.marks
         GeometryReader { proxy in
             let margin = proxy.size.width > proxy.size.height ? PolkaSpace.xxxl + PolkaSpace.xs : PolkaSpace.xxl
-            let room = CGSize(width: max(proxy.size.width - margin * 2, 0), height: max(proxy.size.height - legendHeight - PolkaSpace.lg, 0))
             ScrollViewReader { scroll in
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
-                        sheet(marks, margin: margin, scroll: scroll).frame(width: room.width, alignment: .topLeading)
+                        sheet(marks, room: proxy.size.width, margin: margin, scroll: scroll).frame(maxWidth: .infinity)
                         PolkaWholeLegend(marks: marks, text: text)
                             .padding(.vertical, PolkaSpace.md)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { legendHeight = $0 }
                             .polkaAway(away)
                     }
                     .padding(.horizontal, margin)
@@ -64,9 +61,8 @@ struct PolkaWholePiece: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
-            // Before what the marks mean is measured there is no room to fit the notes to.
-            .task(id: legendHeight > 0 ? wanted(room) : nil) {
-                if let wanted = wanted(room), legendHeight > 0 { await picture.make(wanted, page: score.scorePage) }
+            .task(id: wanted) {
+                if let wanted { await picture.make(wanted, page: score.scorePage) }
             }
         }
         .background { paper }
@@ -87,21 +83,26 @@ struct PolkaWholePiece: View {
     /// What the sheet's action does with the panels.
     nonisolated static func panels(away: Bool) -> PolkaSheetElement.Action { away ? .showPanels : .hidePanels }
 
-    /// Where across a picture `width` wide with `margin` at its sides a bar takes a touch: the paper's least margin (kit
-    /// token `paper-margin`) goes on into the picture where the margin drawn is narrower.
-    nonisolated static func touched(_ width: CGFloat, margin: CGFloat) -> ClosedRange<Double> {
-        let paper = Double(max(PolkaSize.paperMargin - margin, 0))
+    /// Where across a picture `width` wide a bar takes a touch, `fit` its size on the screen and `margin` the paper at its sides
+    /// there: the paper's least margin (kit token `paper-margin`) goes on into the picture where that is narrower.
+    nonisolated static func touched(_ width: CGFloat, margin: CGFloat, fit: CGFloat = 1) -> ClosedRange<Double> {
+        let paper = Double(max(PolkaSize.paperMargin - margin, 0) / fit)
         return paper...max(Double(width) - paper, paper)
     }
 
+    /// How large a picture `width` wide is shown in a `room` across: as it was made, else as a whole smaller, with the lines and
+    /// the columns it has.
+    nonisolated static func fit(_ width: CGFloat, room: CGFloat) -> CGFloat {
+        width > 0 ? min(1, max(room, 1) / width) : 1
+    }
+
     /// The picture with everything over it, or why there is none.
-    @ViewBuilder private func sheet(_ marks: PolkaWholeMarks, margin: CGFloat, scroll: ScrollViewProxy) -> some View {
+    @ViewBuilder private func sheet(_ marks: PolkaWholeMarks, room: CGFloat, margin: CGFloat, scroll: ScrollViewProxy) -> some View {
         if let drawn = picture.shown(hiding: closed.hidden) {
+            let fit = Self.fit(drawn.size.width, room: room - margin * 2)
             ZStack(alignment: .topLeading) {
-                VStack(spacing: 0) {
-                    ForEach(Array(drawn.bars.lines(of: drawn.size.height).enumerated()), id: \.offset) { line in
-                        Color.clear.frame(height: line.element).id(line.offset)
-                    }
+                ForEach(Array(drawn.bars.lines.enumerated()), id: \.offset) { line in
+                    Color.clear.frame(width: line.element.width, height: line.element.height).id(line.offset).padding(.top, line.element.minY)
                 }
                 Image(uiImage: drawn.image).resizable().accessibilityHidden(true)
                 PolkaWholeMarksView(marks: marks, bars: drawn.bars)
@@ -110,12 +111,14 @@ struct PolkaWholePiece: View {
             .frame(width: drawn.size.width, height: drawn.size.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { tap in
-                let across = Self.touched(drawn.size.width, margin: margin)
+                let across = Self.touched(drawn.size.width, margin: (room - drawn.size.width * fit) / 2, fit: fit)
                 if let bar = drawn.bars.bar(under: tap.location, reach: PolkaSpace.sm, across: across) { show(bar) } else { session.tools.paperTouched() }
             })
             .overlay(alignment: .topLeading) {
                 if PolkaPieceNotes.speaks { PolkaWholeSpokenBars(marks: marks, bars: drawn.bars, session: session, choose: show) }
             }
+            .scaleEffect(fit, anchor: .topLeading)
+            .frame(width: drawn.size.width * fit, height: drawn.size.height * fit, alignment: .topLeading)
         } else if picture.failed {
             Text(text["polkaPiece.whole.failed"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
                 .frame(maxWidth: .infinity)
@@ -123,9 +126,9 @@ struct PolkaWholePiece: View {
     }
 
     /// What the picture is made for now; nil before the notes are drawn.
-    private func wanted(_ room: CGSize) -> PolkaWholePicture.Key? {
-        guard let piece = score.piece, score.shown else { return nil }
-        return PolkaWholePicture.Key(piece: piece.id, notes: score.renders.engravings, semitones: key.shown, room: room, hidden: closed.hidden)
+    private var wanted: PolkaWholePicture.Key? {
+        guard let piece = score.piece, score.shown, score.pages.layout > 0, let screen = score.webView.window?.windowScene?.screen else { return nil }
+        return PolkaWholePicture.Key(piece: piece.id, layout: score.pages.layout, sheet: .init(landscape: landscape, screen: screen.bounds.size), hidden: closed.hidden)
     }
 
     private var marks: PolkaWholeMarks {

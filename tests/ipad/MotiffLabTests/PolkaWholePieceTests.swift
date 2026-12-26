@@ -3,8 +3,8 @@ import XCTest
 
 @testable import MotiffLab
 
-/// «Вся пьеса» (PolkaWholePiece): where a stretch, the sound and a touch lie in the piece drawn small, how large its notes
-/// are, what is said of its marks, and the piece engraved and drawn on the iPad itself.
+/// «Вся пьеса» (PolkaWholePiece): where a stretch, the sound and a touch lie in the piece drawn small, its columns and its
+/// size, what is said of its marks, and the piece drawn on the iPad itself.
 @MainActor
 final class PolkaWholePieceTests: XCTestCase {
     /// Four bars of 100 ticks, two on a line, each 50 wide and 20 high with a note at its start and its middle.
@@ -66,6 +66,7 @@ final class PolkaWholePieceTests: XCTestCase {
     func testThePapersLeastMarginGoesOnIntoThePicture() {
         XCTAssertEqual(PolkaWholePiece.touched(600, margin: PolkaSize.paperMargin - 12), 12...588)
         XCTAssertEqual(PolkaWholePiece.touched(600, margin: PolkaSize.paperMargin + 12), 0...600, "a wider margin is paper enough")
+        XCTAssertEqual(PolkaWholePiece.touched(600, margin: PolkaSize.paperMargin - 12, fit: 0.5), 24...576, "in a picture shown half as large")
     }
 
     func testTheSheetsActionDoesWhatTheMarginDoes() {
@@ -73,39 +74,23 @@ final class PolkaWholePieceTests: XCTestCase {
         XCTAssertEqual(PolkaWholePiece.panels(away: true), .showPanels)
     }
 
-    func testTheLinesTakeThePictureWhole() {
-        XCTAssertEqual(bars.lines(of: 200), [135, 65])
+    func testALineIsScrolledToWhereItStands() {
+        XCTAssertEqual(bars.lines, [CGRect(x: 0, y: 40, width: 100, height: 20), CGRect(x: 0, y: 140, width: 100, height: 20)])
     }
 
-    // MARK: - How large the notes are
+    // MARK: - The columns and the size
 
-    /// A piece as high as `height` at the usual scale, whose height goes with the scale's square.
-    private func fitted(_ height: Double, in room: Double) -> (height: Double?, tried: [Int]) {
-        var tried: [Int] = []
-        let laid = PolkaWholeEngraving.fitting(room) { scale in
-            tried.append(scale)
-            let grown = Double(scale) / Double(PolkaWholeEngraving.usual)
-            return PolkaWholeEngraving(svg: "\(scale)", timemap: "", height: height * grown * grown)
-        }
-        return (laid?.height, tried)
+    func testTurningTheIpadChangesTheColumnsAlone() {
+        let across = PolkaWholePicture.Sheet(landscape: true, screen: CGSize(width: 1194, height: 834))
+        let upright = PolkaWholePicture.Sheet(landscape: false, screen: CGSize(width: 834, height: 1194))
+        XCTAssertEqual([across.columns, upright.columns], [3, 2])
+        XCTAssertEqual(across.page, upright.page)
+        XCTAssertEqual(across.page, 834 * 0.36, accuracy: 0.001)
     }
 
-    func testAShortPieceHasLargerNotesAndStillFits() throws {
-        let short = fitted(300, in: 560)
-        XCTAssertGreaterThan(try XCTUnwrap(short.height), 300)
-        XCTAssertLessThanOrEqual(try XCTUnwrap(short.height), 560)
-        XCTAssertLessThanOrEqual(short.tried.count, PolkaWholeEngraving.layouts)
-        XCTAssertLessThanOrEqual(try XCTUnwrap(fitted(20, in: 560).tried.max()), PolkaWholeEngraving.most)
-    }
-
-    func testAPieceALittleTooLongHasSmallerNotes() throws {
-        XCTAssertLessThanOrEqual(try XCTUnwrap(fitted(640, in: 560).height), 560)
-    }
-
-    func testALongPieceKeepsTheUsualNotesAndIsScrolled() {
-        let long = fitted(3000, in: 560)
-        XCTAssertEqual(long.height, 3000)
-        XCTAssertEqual(long.tried, [PolkaWholeEngraving.usual])
+    func testBesideAPanelThePictureIsSmallerAsAWhole() {
+        XCTAssertEqual(PolkaWholePiece.fit(900, room: 1100), 1, "never larger than the notes' small size")
+        XCTAssertEqual(PolkaWholePiece.fit(900, room: 450), 0.5)
     }
 
     // MARK: - The marks
@@ -137,23 +122,41 @@ final class PolkaWholePieceTests: XCTestCase {
 
     // MARK: - On the iPad
 
-    func testThePieceIsEngravedAndDrawnWithEveryBar() async throws {
+    /// The score's page on the screen with the piece's pages shown, as «Вся пьеса» finds it.
+    private func pages(of piece: OpenPiece) async throws -> (page: ScorePage, window: UIWindow) {
+        let shown = try await ScorePageOnScreen.offering(.wholePicture)
+        let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
+        _ = try await shown.page.call(.show, ["pages": piece.pages, "timemap": timemap])
+        return shown
+    }
+
+    private func key(_ piece: OpenPiece, landscape: Bool = true, hidden: Set<String> = []) -> PolkaWholePicture.Key {
+        .init(piece: piece.id, layout: 1, sheet: .init(landscape: landscape, screen: CGSize(width: 1194, height: 834)), hidden: hidden)
+    }
+
+    /// #1353: the lines are those of the notes, whichever way the iPad stands.
+    func testThePieceIsDrawnOnItsOwnLinesWithEveryBar() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
-        let shown = try await ScorePageOnScreen.offering(.wholePicture)
-        let room = CGSize(width: 1130, height: 560)
+        let shown = try await pages(of: kit.session.piece)
         let picture = PolkaWholePicture()
-        await picture.make(.init(piece: kit.session.piece.id, notes: 0, semitones: 0, room: room), page: shown.page)
-        withExtendedLifetime(shown.window) {}
+        await picture.make(key(kit.session.piece), page: shown.page)
         let drawn = try XCTUnwrap(picture.drawn)
         XCTAssertFalse(picture.failed)
-        XCTAssertLessThanOrEqual(drawn.size.height, room.height)
         XCTAssertEqual(drawn.image.size.width / drawn.image.size.height, drawn.size.width / drawn.size.height, accuracy: 0.01)
         XCTAssertEqual(drawn.bars.bars.map(\.tick), kit.session.player.barNumbers.map(\.start), "every bar, where the sound has it")
-        await picture.make(.init(piece: kit.session.piece.id, notes: 0, semitones: 0, room: room), page: kit.session.score.scorePage)
+        await picture.make(key(kit.session.piece), page: kit.session.score.scorePage)
         XCTAssertTrue(picture.drawn?.image === drawn.image, "asked again for the same, it is the same picture")
         XCTAssertEqual(drawn.bars.runs(of: kit.units[1].onset..<kit.units[1].end).first?.opens, true)
         XCTAssertEqual(try ink(atTheEdgeOf: drawn), 0, "no brace and no bar's number is cut at the picture's edge (E-whole-13)")
+
+        let frames = try await shown.page.call(.frames) as? [[String: Any]] ?? []
+        await picture.make(key(kit.session.piece, landscape: false), page: shown.page)
+        withExtendedLifetime(shown.window) {}
+        let upright = try XCTUnwrap(picture.drawn)
+        XCTAssertEqual(upright.bars.bars.map(\.line), drawn.bars.bars.map(\.line), "the same lines")
+        XCTAssertEqual(upright.bars.bars.map(\.line), frames.compactMap { ($0["line"] as? NSNumber)?.intValue }, "which are the notes'")
+        XCTAssertLessThan(upright.size.width, drawn.size.width)
     }
 
     /// How much ink there is in the first point across of a picture, all the way down.
@@ -171,14 +174,12 @@ final class PolkaWholePieceTests: XCTestCase {
     func testAPictureWithNotesHiddenSinceIsNotShown() async throws {
         let kit = try await OpenedKitSession.open(sound: false)
         defer { kit.close() }
-        let shown = try await ScorePageOnScreen.offering(.wholePicture)
+        let shown = try await pages(of: kit.session.piece)
         let picture = PolkaWholePicture()
-        var key = PolkaWholePicture.Key(piece: kit.session.piece.id, notes: 0, semitones: 0, room: CGSize(width: 700, height: 500))
-        await picture.make(key, page: shown.page)
+        await picture.make(key(kit.session.piece), page: shown.page)
         XCTAssertNotNil(picture.shown(hiding: []))
         XCTAssertNil(picture.shown(hiding: ["a"]), "the notes in it are hidden now")
-        key.hidden = ["a", "b"]
-        await picture.make(key, page: shown.page)
+        await picture.make(key(kit.session.piece, hidden: ["a", "b"]), page: shown.page)
         withExtendedLifetime(shown.window) {}
         XCTAssertNotNil(picture.shown(hiding: ["a", "b"]))
         XCTAssertNotNil(picture.shown(hiding: ["a"]), "a hint gave one back: the picture stays until the next one")
@@ -206,7 +207,7 @@ final class PolkaWholePieceTests: XCTestCase {
         let kit = try await OpenedKitSession.open(sound: false)
         defer { kit.close() }
         let picture = PolkaWholePicture()
-        await picture.make(.init(piece: kit.session.piece.id, notes: 0, semitones: 0, room: CGSize(width: 700, height: 500)), page: kit.session.score.scorePage)
+        await picture.make(key(kit.session.piece), page: kit.session.score.scorePage)
         XCTAssertNil(picture.drawn)
         XCTAssertTrue(picture.failed)
     }
