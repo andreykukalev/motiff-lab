@@ -143,7 +143,8 @@ final class AssistantDesk: ObservableObject {
         asked = nil
         guard let answer else {
             conversations.dropped(chat)
-            standing = exchange.note
+            // Its consent was withdrawn, and the model chosen since has its own: nothing is left to agree to.
+            standing = exchange.note == RelayProblem.consent.note && consent.isGiven ? nil : exchange.note
             return
         }
         // Unless other words were written meanwhile.

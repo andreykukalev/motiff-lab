@@ -83,6 +83,9 @@ struct AssistantRelay {
     enum Model: Equatable, Sendable {
         case app
         case ownKey(String?)
+
+        /// Whose consent a question to it needs.
+        var source: AssistantModelSource { self == .app ? .motiff : .claude }
     }
 
     /// The header the musician's own key goes in, with a turn only (the API's `OwnKeyModels.Header`).

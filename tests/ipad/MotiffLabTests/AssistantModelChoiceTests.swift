@@ -142,6 +142,60 @@ final class AssistantModelChoiceTests: AssistantTestCase {
         XCTAssertFalse(later.isGiven, "withdrawn, kept over the app closed")
     }
 
+    /// A desk with a question in its field, both models agreed to and the app's chosen, and the question's way to Claude.
+    private func askingClaude() async throws -> (AssistantDesk, AssistantConsent, AssistantAsk) {
+        let fixture = await make()
+        let consent = fixture.assistant.consent
+        consent.model.choose(.claude)
+        await consent.refresh()
+        await consent.agree()
+        consent.model.choose(.motiff)
+        await consent.refresh()
+        XCTAssertTrue(consent.isGiven)
+        var ask = try await aboutThePiece()
+        ask.relay = ask.relay.answered(by: .ownKey(key))
+        fixture.desk.question.text = "Why?"
+        AssistantStub.answers = ["status": status(#""configured": true, "ownKey": true"#), "turn": (200, Data(AssistantStub.answer.utf8))]
+        return (fixture.desk, consent, ask)
+    }
+
+    /// E-assistant-25: another model chosen while a question is on its way changes nothing for it.
+    func testAQuestionGoesUnderTheConsentOfTheModelItIsAskedOf() async throws {
+        let (desk, _, ask) = try await askingClaude()
+        await desk.send(about: ask)
+        XCTAssertNil(desk.standing)
+        XCTAssertEqual(desk.question.text, "", "answered")
+        XCTAssertEqual(AssistantStub.keys, [nil, key])
+        XCTAssertEqual(AssistantStub.sent.map { $0["consent"]?["provider"]?.string }, ["Anthropic"])
+    }
+
+    /// E-assistant-25: the other model's consent does not cover what is left of the question.
+    func testAConsentWithdrawnStopsItsQuestionThoughAnotherModelIsAgreedTo() async throws {
+        let (desk, consent, ask) = try await askingClaude()
+        consent.model.choose(.claude)
+        await consent.refresh()
+        AssistantStub.begun = Data()
+        let sending = Task { await desk.send(about: ask) }
+        for _ in 0..<500 where !AssistantStub.asked.contains("turn") { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(AssistantStub.keys, [nil, key], "the first turn is on its way to Claude")
+
+        consent.withdraw()
+        consent.model.choose(.motiff)
+        await consent.refresh()
+        XCTAssertTrue(consent.isGiven, "the app's model is agreed to")
+        AssistantStub.begun = nil
+        // Claude asks for a tool, so another turn would go; what was asked before is forgotten here.
+        let call = #"{"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "1", "name": "notes.read", "arguments": {}}]}}"#
+        AssistantStub.answers["turn"] = (200, Data(call.utf8))
+        AssistantStub.release.signal()
+        await sending.value
+        XCTAssertEqual(AssistantStub.asked, [], "no further turn went")
+        XCTAssertEqual(desk.question.text, "Why?", "to be sent to the model chosen now")
+        XCTAssertNil(desk.standing, "nothing is left to agree to")
+        let again = await consent.covering(.claude)
+        XCTAssertNil(again)
+    }
+
     func testEveryWordIsSaidInBothLanguages() {
         let keys = ["model", "key", "key.line", "key.save", "key.kept", "key.end", "key.delete", "key.notAKey", "key.notKept", "key.notDeleted", "key.settings"]
             + AssistantModelSource.allCases.flatMap { ["model.\($0.rawValue)", "model.\($0.rawValue).line"] }

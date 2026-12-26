@@ -120,10 +120,20 @@ final class AssistantConsent: ObservableObject {
         return FacadeAnswer.decode(AssistantConsentList.self, answer, of: "assistant.consent")
     }
 
-    /// The agreement a question goes under, or nil when none covers it: then nothing is sent.
-    func covering() async -> AssistantAgreement? {
+    /// The agreement a question goes under, or nil when none covers it: then nothing is sent. `asked`: whose model it goes
+    /// to, which stays its own though another is chosen meanwhile; nil for the one chosen now.
+    func covering(_ asked: AssistantModelSource? = nil) async -> AssistantAgreement? {
         if list == nil || source != model.source { await refresh() }
-        return isGiven ? agreement : nil
+        let asked = asked ?? model.source
+        guard let given = Self.kept(for: asked, in: defaults), await Self.list(against: given, for: asked)?.state == .given else { return nil }
+        return stands(given, for: asked) ? given : nil
+    }
+
+    /// Whether `given`, which a question to the model of `asked` went under, still stands: not withdrawn, nor another list
+    /// agreed to since.
+    func stands(_ given: AssistantAgreement, for asked: AssistantModelSource) -> Bool {
+        guard let now = Self.kept(for: asked, in: defaults) else { return false }
+        return now.withdrawn == nil && now.json == given.json
     }
 
     /// «Согласиться», «Дать согласие»: to the list shown. «Не сейчас» changes nothing.

@@ -1677,6 +1677,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   (`AssistantModelChoiceTests`, the API's `OwnKeyTests`).
 - **E-assistant-24** · Claude chosen and a server from before 2026-12-26 · «ИИ-модель ассистента не подключена», nothing
   goes: that server would answer with the app's model. Build 1.29 (`AssistantModelChoiceTests`).
+- **E-assistant-25** · Another model chosen while a question is on its way · the question goes on to the model it was asked of,
+  under that company's consent; that consent withdrawn, no further turn goes, whatever is agreed to for the model chosen
+  since, and the question is back in the field. Build 1.29 (`AssistantModelChoiceTests`).
 
 ## Assistant links (2026-12-09)
 

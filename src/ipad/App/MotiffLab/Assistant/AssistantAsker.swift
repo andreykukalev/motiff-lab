@@ -85,7 +85,8 @@ struct AssistantAsker {
                         grown: @escaping (AssistantChat, AssistantWritten) async -> Void) async -> AssistantTurns.Outcome {
         let (status, problem) = await ask.relay.status()
         if let note = AssistantStanding.note(status: status, problem: problem) { return .unanswered(note) }
-        guard let agreed = await consent.covering() else { return .unanswered(RelayProblem.consent.note) }
+        let source = ask.relay.model.source
+        guard let agreed = await consent.covering(source) else { return .unanswered(RelayProblem.consent.note) }
         let place = ask.place
         let asked = ask.fields(question)
         guard let context = await Self.context(piece: ask.piece, asked: asked, place: place, observations: observations().text) else {
@@ -98,8 +99,8 @@ struct AssistantAsker {
             consent: agreed,
             send: { body, ready in
                 guard !Task.isCancelled else { return (nil, .closed) }
-                // Withdrawn while the model was answering: nothing more goes.
-                guard consent.isGiven else { return (nil, .consent) }
+                // Withdrawn while the model was answering: nothing more goes, whichever model is chosen by now.
+                guard consent.stands(agreed, for: source) else { return (nil, .consent) }
                 step(.answering)
                 return await ask.relay.turn(body, ready: ready)
             },
@@ -120,7 +121,7 @@ struct AssistantAsker {
         )
         let outcome = await turns.ask(question, about: ask.scope, in: chat, context: context, language: ask.language)
         switch outcome {
-        case .unanswered(RelayProblem.consent.note) where consent.isGiven:
+        case .unanswered(RelayProblem.consent.note) where consent.stands(agreed, for: source):
             // The API asks a consent to another list than this app has: only a newer app can show it.
             return .unanswered("mentor.outdated")
         case .unanswered("mentor.tooLarge") where place != nil:
