@@ -148,7 +148,8 @@ export function lineAt(place: unknown): number | null {
 /**
  * «По страницам»: the notes laid out again come back with the bar the view began at still at its top, a place kept by
  * `placeAt`: on the same line where that was, else the line that holds the bar now whole, a page's first line from the page's
- * own top; only a view taller than the room scrolls so. False where the notes have no such bar.
+ * own top; only a view taller than the room scrolls so. With `y` the place itself stands so far below the view's top, as the
+ * same line stood on the PDF (#1352). False where the notes have no such bar.
  */
 export function standAt(place: unknown): boolean {
     // The clean paper over the pages was for a line of the former ones.
@@ -160,6 +161,10 @@ export function standAt(place: unknown): boolean {
         return false;
     }
     const lines = systemSpans(geometry.systems, geometry.bars, { first: bar.page, last: bar.page });
+    const { y } = place as { y?: unknown };
+    if (typeof y === "number" && Number.isFinite(y)) {
+        return showView(bar.page, Math.max(0, (lineOf(lines, anchor) ?? 0) - y));
+    }
     const same = lines.some((line) => line.key === anchor.key);
     const begins = bar.top <= Math.min(...lines.map((line) => line.top));
     return showView(bar.page, same ? (lineOf(lines, anchor) ?? 0) : begins ? 0 : lineAround(bar, bar.page).top);
