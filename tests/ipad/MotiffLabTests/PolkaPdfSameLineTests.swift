@@ -52,12 +52,12 @@ final class PolkaPdfSameLineTests: XCTestCase {
         zip(pages, pages.dropFirst() + [(pages.last ?? 0) + 4800]).flatMap { start, end in (0..<5).map { start + Double($0) * (end - start) / 5 } }
     }
 
-    /// The pages on the screen, as `PdfPages` puts them there, across the room and placed.
-    private func shown(_ pdf: PdfController) async throws -> BarPdfView {
-        let view = BarPdfView(), window = UIWindow(frame: CGRect(x: 0, y: 0, width: 1_180, height: 700))
+    /// The pages on the screen, as `PdfPages` puts them there, across the room, or each `whole` upright, and placed.
+    private func shown(_ pdf: PdfController, whole: Bool = false) async throws -> BarPdfView {
+        let view = BarPdfView(), window = UIWindow(frame: CGRect(x: 0, y: 0, width: whole ? 834 : 1_180, height: whole ? 1_100 : 700))
         view.displaysPageBreaks = true
         view.pageBreakMargins = PdfPages.margins
-        view.apply(PageViewSettings.Shown(turning: .pages, size: .width, ahead: false))
+        view.apply(PageViewSettings.Shown(turning: .pages, size: whole ? .page : .width, ahead: false))
         view.document = pdf.document
         pdf.view = view
         try view.open(at: XCTUnwrap(pdf.start))
@@ -108,23 +108,42 @@ final class PolkaPdfSameLineTests: XCTestCase {
         XCTAssertEqual(brought.tick, Self.lines(of: starts)[12] + (starts[3] - starts[2]) / 10, accuracy: 1, "the third line, by its middle")
     }
 
-    /// Notes just read, shown for the first time (PD-17): from their beginning under a PDF nobody moved from its own, else at the
-    /// line in view, the PDF not moved either; straight back the PDF is as it was.
+    /// Notes just read, shown for the first time (PD-17): from their beginning after a PDF that stands at its own, else at the line in
+    /// view, though nobody moved the PDF; straight back the PDF is as it was.
     func testNotesJustReadBeginWhereTheirPdfDoes() async throws {
-        for (page, down, brought) in [(1, 0.0, 0), (1, 0.4, 1), (3, 0.0, 1)] {
+        for (page, down, whole, brought) in [(1, 0.0, true, 0), (1, 0.0, false, 0), (1, 0.4, false, 1), (3, 0.0, true, 1)] {
             let (_, materials, pdf, _) = try await opened(on: .pdf)
             notes.now = ScoreLineStand(tick: 0, y: 300)
             pdf.open(at: .left(PdfViewState(place: ViewAnchor(key: Double(page), fraction: down))))
-            let view = try await shown(pdf), left = try XCTUnwrap(view.viewState()), before = notes.brought.count
+            let view = try await shown(pdf, whole: whole), left = try XCTUnwrap(view.viewState()), before = notes.brought.count
             XCTAssertFalse(view.moved)
-            XCTAssertEqual(view.atStart, brought == 0, "page \(page), \(down) down it")
+            XCTAssertEqual(view.atStart, brought == 0, "page \(page), \(down) down it, whole: \(whole)")
             try await turn(materials, to: .notes)
-            XCTAssertEqual(notes.brought.count - before, brought, "page \(page), \(down) down it")
+            XCTAssertEqual(notes.brought.count - before, brought, "page \(page), \(down) down it, whole: \(whole)")
             // `part` keeps how both stand a moment after.
             try await Task.sleep(for: .milliseconds(100))
             try await turn(materials, to: .pdf)
-            XCTAssertEqual(pdf.start, .left(left), "page \(page), \(down) down it")
+            XCTAssertEqual(pdf.start, .left(left), "page \(page), \(down) down it, whole: \(whole)")
         }
+    }
+
+    /// Turned on and back to the first page's top, the PDF stands at its beginning again.
+    func testNotesJustReadBeginAfterAPdfTurnedBack() async throws {
+        let (_, materials, pdf, _) = try await opened(on: .pdf)
+        pdf.open(at: .left(PdfViewState(place: ViewAnchor(key: 1, fraction: 0))))
+        let view = try await shown(pdf, whole: true)
+        for (by, page) in [(1, 2), (-1, 1)] {
+            view.turn(by)
+            try await until("page \(page) placed") { view.first == page && view.rests.waiting == nil && view.rests.placed?.page === view.document?.page(at: page - 1) }
+            XCTAssertEqual(view.atStart, page == 1)
+        }
+        pdf.shown(first: 1, last: 1)
+        view.ahead = PdfAheadView(UIImage(), over: view.bounds, width: 100, line: 0.5, page: 1, scale: 1)
+        XCTAssertFalse(view.atStart, "the next page's top is read already")
+        view.ahead = nil
+        XCTAssertTrue(view.moved)
+        try await turn(materials, to: .notes)
+        XCTAssertEqual(notes.brought, [])
     }
 
     /// The change was seen while the sound had the notes: the pages turned after it bring the notes with them again.

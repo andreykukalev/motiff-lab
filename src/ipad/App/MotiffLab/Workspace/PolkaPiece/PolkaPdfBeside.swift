@@ -100,7 +100,7 @@ final class PolkaPdfBeside: ObservableObject {
     private func leaves(_ pdf: PdfController, to notes: PolkaPieceSession, _ pages: PageMap) async {
         defer { (apart, changed) = (false, false) }
         guard !notes.playing, pdf.page > 0 else { return }
-        if !changed, pdf.moved || (apart && !pdf.atStart) {
+        if !changed, apart ? !pdf.atStart : pdf.moved {
             if await line?.bringNotes() == true {
                 met = pdf.page
             } else if let tick = Self.tick(pages, turned: pdf.turned || apart, shown: pdf.inView, of: pdf.pageCount, met: met) {

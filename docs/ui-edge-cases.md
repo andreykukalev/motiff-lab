@@ -371,9 +371,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   stand on any lines, «Обычно» or four bars in a line too. A view nobody moved comes back as it was left; a change made in the
   notes from the PDF shows where it was made. Two pages of notes side by side are both whole: the PDF opens at their page ·
   #1352: the same line at the same place of the screen · `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`, `new-lines.mjs`
-- `E-pdf-54` · Notes just read, shown for the first time from a PDF nobody moved from its first page's top · from their own beginning,
+- `E-pdf-54` · Notes just read, shown for the first time from a PDF that stands at its first page's top, never moved or turned back to it · from their own beginning,
   the title and the first line whole, not by the line in the middle of the PDF's view, which larger notes would push up; the PDF
-  as it was straight back. A PDF kept further on, or part of the way down its first page, brings the notes at its line (E-pdf-51) · found in
+  as it was straight back. A PDF further on, part of the way down its first page or with the next one's top over it brings the notes at its line (E-pdf-51) · found in
   the walk of 1.29 (F-4) · `PolkaPdfSameLineTests.testNotesJustReadBeginWhereTheirPdfDoes`
 - `E-pdf-52` · The lines of a page are not to be seen on the paper (a pale scan, fewer staves than lines), or not known (notes read
   before 1.28 until their lines are read) · the switch goes by the page, as before (E-pdf-18) · self-decided · `PdfPrintedLinesTests`
