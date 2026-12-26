@@ -357,25 +357,22 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 ## The PDF of a piece with notes
 
 Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourceSwitch`) puts the PDF's pages over the notes' screen, as a recording's
-screen, so the notes, their place and their sound live on under it (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
+screen, so the notes, their place and their open panel live on under it, silent (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
 
 - `PolkaPieceLanding.swift`: `PolkaPieceLanding`, what a piece with notes shows first in place of them (a recording just
   added, or the PDF its notes were just read from), and `PolkaPieceLands`, which reads the piece's materials, shows it and
   tells «Ноты готовы» (`ready`).
 - `PolkaPdfBeside.swift`: `PolkaPdfBeside`, the screen's: makes the pages' session (`PolkaPdfSession(over:)`, with the
   notes' `told` and `panels`) and keeps it read; opens each view at the line in view of the other (`opens`, `leaves`; E-pdf-51), else by
-  the pure rules `page` (where the PDF opens) and `tick` (where the notes come back; E-pdf-18); what brings the notes back by itself (E-pdf-20; `PolkaAssistantActs.toNotes`,
-  `Panel.standsOverPdf`); gives the notes' `ScoreDoubts` the PDF, which opens at the page they ask for (`asked`, E-pdf-42).
+  the pure rules `page` (where the PDF opens) and `tick` (where the notes come back; E-pdf-18); what brings the notes back by itself (E-pdf-20; `PolkaAssistantActs.toNotes`); gives the notes' `ScoreDoubts` the PDF, which opens at the page they ask for (`asked`, E-pdf-42).
 - `PolkaPdfSameLine.swift` (#1352): `PolkaPdfSameLine`, the line in view kept at its height through «PDF | Ноты»: `start` (where the
   PDF opens), `bringNotes`, `part` (how both stood as the notes came back, for the PDF to open as it was left), `readAhead` (the
   lines of the page asked for next). The notes' side is `Workspace/ScoreLineStand.swift` (`LineStands`, what is asked of them, and
   `ScoreLines`: the page's `placeAt`, `lineAt`, `standAt`), the PDF's `Pdf/PdfRests.swift`; which bars a printed line has, `Pdf/PdfPrintedLines.swift`; where it is on
   the paper, `Pdf/PdfStaves.swift`. The PDF is read as the notes land (`PolkaPdfSession.appeared`), so the first switch knows it. Tests:
   `PolkaPdfSameLineTests`.
-- `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, whose middle is the pages
-  (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`). The dialogs are the screen's, over either (`PolkaPieceDialogView`).
-- `PolkaPdfSound.swift`: `PolkaPdfSound`, the notes' sound over the pages: they turn after it, and give Play its start on
-  the pages in view (`PolkaPieceSession.playsFrom`; E-pdf-21). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
+- `PolkaPiecePdfScreen.swift`: the PDF's frame, top bar, shelf and metronome's panel, the same as of a PDF without notes: a PDF
+  is never played (E-pdf-19). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
 
 ## The contract others may rely on
 

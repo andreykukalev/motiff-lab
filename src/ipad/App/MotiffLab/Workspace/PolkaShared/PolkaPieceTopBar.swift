@@ -2,8 +2,7 @@ import SwiftUI
 
 /// The piece screen's top bar (kit rules, «Лист на пюпитре»: «назад (значок), название, «ещё»»; canvas PS-01, P-01,
 /// R-01; `topbar` high): the way back as an icon, named for VoiceOver and a pointer; the piece's title in `title-page`
-/// in the middle of the room between the back button and the controls, on `paper` over a `hair` line; and the controls
-/// at its end (`trailing`: «Ещё», on the notes the pencil before it, on a recording of a piece with notes the source).
+/// in the middle of the bar, whatever controls the view has, on `paper` over a `hair` line; and the controls at its end (`trailing`: «Ещё», on the notes the pencil before it, on a recording of a piece with notes the source).
 /// While the pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between the back
 /// button and the controls and never over them. Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
@@ -27,7 +26,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     @Environment(\.polkaPanelsAway) private var away
 
     var body: some View {
-        HStack(spacing: PolkaSpace.xs) {
+        PolkaTopBarRow {
             Button(action: back.perform) {
                 PolkaIcon(.left, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }
@@ -50,13 +49,14 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .padding(.horizontal, PolkaSpace.sm)
-            .frame(maxWidth: .infinity)
             .accessibilityElement(children: .combine)
             .help(title)
             .polkaAway(away || middle != nil)
-            .overlay { middle.polkaAway(away) }
-            .overlay { if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) } }
-            Group { trailing }.polkaAway(away)
+            ZStack {
+                middle.polkaAway(away)
+                if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) }
+            }
+            HStack(spacing: PolkaSpace.xs) { trailing }.polkaAway(away)
         }
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.xs)
@@ -66,5 +66,33 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .overlay(alignment: .bottom) {
             Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth).opacity(away ? 0 : 1)
         }
+    }
+}
+
+/// The top bar's row: the way back, the title, what stands over the title's room and the controls. The title is in the
+/// middle of the whole bar, so it does not move with the controls (Andrei, 26.12, № 8); one too wide for that moves only as
+/// far as its room between the way back and the controls asks, and is cut there.
+struct PolkaTopBarRow: Layout {
+    /// The title's left edge in a bar, for a title `width` wide in its room between `from` and `to`.
+    static func title(_ width: CGFloat, middle: CGFloat, from: CGFloat, to: CGFloat) -> CGFloat {
+        max(from, min(middle - width / 2, to - width))
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
+        // What stands over the title's room takes none of its own.
+        let width = [0, 1, 3].map { sizes[$0].width }.reduce(2 * PolkaSpace.xs, +)
+        return CGSize(width: proposal.width ?? width, height: proposal.height ?? sizes.map(\.height).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let (back, trailing) = (subviews[0].sizeThatFits(.unspecified).width, subviews[3].sizeThatFits(.unspecified).width)
+        let from = bounds.minX + back + PolkaSpace.xs
+        let room = ProposedViewSize(width: max(bounds.maxX - trailing - PolkaSpace.xs - from, 0), height: bounds.height)
+        let (to, title) = (from + (room.width ?? 0), subviews[1].sizeThatFits(room).width)
+        subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: .unspecified)
+        subviews[1].place(at: CGPoint(x: Self.title(title, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
+        subviews[2].place(at: CGPoint(x: (from + to) / 2, y: bounds.midY), anchor: .center, proposal: room)
+        subviews[3].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: .unspecified)
     }
 }

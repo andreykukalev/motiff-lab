@@ -90,7 +90,7 @@ struct PolkaActState {
             // A sound that goes on after it starts from there, not from where the engine still is.
             _ = await settled { sounds || !player.ready || abs(player.tick - at) < 1 }
         }
-        if case .sound(true)? = before[.sound], !sounds { session.playOn() }
+        if case .sound(true)? = before[.sound], !sounds { session.play() }
         return true
     }
 

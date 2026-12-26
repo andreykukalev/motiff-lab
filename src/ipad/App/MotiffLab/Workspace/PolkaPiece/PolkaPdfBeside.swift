@@ -11,8 +11,7 @@ import Foundation
 final class PolkaPdfBeside: ObservableObject {
     /// The pages; nil for a piece with no PDF.
     @Published private(set) var session: PolkaPdfSession?
-    /// The page the two views last met at: the one the PDF was opened at, the notes were brought to, or the sound came to in
-    /// both.
+    /// The page the two views last met at: the one the PDF was opened at, or the notes were brought to.
     private(set) var met: Int?
     /// The page the PDF is being opened at from what is in doubt in the notes (`ScoreDoubts`).
     private var asked: Int?
@@ -33,13 +32,12 @@ final class PolkaPdfBeside: ObservableObject {
     /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
     func wire(_ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials) {
         guard session == nil, let pages = materials.pages else { return }
-        let session = PolkaPdfSession(over: notes, pages: pages)
+        let session = PolkaPdfSession(over: notes)
         self.session = session
         apart = materials.on == .pdf
         #if DEBUG
         ScreensProbe.pdfOverNotes = { [weak materials] in materials?.on == .pdf ? materials?.piece.id : nil }
         #endif
-        session.sound?.came = { [weak self] page in self?.met = page }
         let line = makeLine(notes, session.pdf, pages)
         self.line = line
         materials.opensPdf = { [weak self, weak notes] in
@@ -70,7 +68,7 @@ final class PolkaPdfBeside: ObservableObject {
         }))
         let back = { [weak self, weak materials] in if let self, let materials { showChange(materials) } }
         notes.tools.acts.toNotes = back
-        // What only the notes can show, chosen in a panel beside the pages: a new place, «Крупно», hidden notes. The place a
+        // What only the notes can show, done by the Assistant's answer over the pages: a new place, «Крупно», hidden notes. The place a
         // piece opens with is no change (`PolkaPieceAsLeft.leaving`).
         let tools = notes.tools
         Publishers.Merge3(
@@ -90,13 +88,12 @@ final class PolkaPdfBeside: ObservableObject {
         let start = asked == nil ? seen : nil
         met = asked ?? start?.page ?? Self.page(pages, sound: sound, place: place, view: notes.inView, met: met)
         asked = nil
-        session.sound?.opens()
         if let start { return session.pdf.open(at: start) }
         // Else at the pages last on the screen; not read yet, where they were left.
         if let page = met ?? (session.pdf.page > 0 ? session.pdf.page : nil) { session.pdf.open(at: page) }
     }
 
-    /// The notes come back from `pdf`, where the sound has them while it plays: at the line in the middle of its view, else at
+    /// The notes come back from `pdf`, where the sound has them if the Assistant's answer plays it: at the line in the middle of its view, else at
     /// the page turned to; as they were where nobody moved the pages, and where a change made in the notes took them.
     private func leaves(_ pdf: PdfController, to notes: PolkaPieceSession, _ pages: PageMap) async {
         defer { (apart, changed) = (false, false) }

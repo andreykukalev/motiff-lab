@@ -25,7 +25,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
   pages were `moved` (#1352).
 - `PdfPrintedLines.swift` (which bars each printed line has, from music-core's `paper`) and `PdfStaves.swift` (where the lines lie on
   a page, read from its picture; `PdfPictures.lines`). Tests: `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`.
-- `PdfPaper.swift` (PS-14, PS-15): `PdfPaper`, a short touch of one finger, never the stylus, that moved less than `tap-slop`; `BarPdfView`'s
+- `PdfPaper.swift` (PS-14, PS-15; no touch goes deeper than the scroll view, `BarPdfView.hitTest`, E-pdf-53): `PdfPaper`, a short touch of one finger, never the stylus, that moved less than `tap-slop`; `BarPdfView`'s
   `divide` (`PdfDivider`: the hair line between two pages, on the white that joins them) and `takeLinksOff` (E-pdf-9).
 - `PdfViewSettings.swift` (PD-06): `PdfViewSettings`, how every PDF shows on this iPad, apart from the notes' choices, and
   its owner `PdfViewModel`. `PdfAheadView.swift` (PD-11): the next page's top, the dashed line and the parts' names.

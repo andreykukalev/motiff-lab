@@ -6,8 +6,7 @@ import UIKit
 // PDFKit shows one view at a time (a page, or two side by side) and a turn shows the next at once; nothing here runs in
 // «Лентой», the continuous document of before. One page whole turns first to the next one's top half over it («Половина
 // страницы заранее», v1.7 e-5); its line is between the bands of ink nearest the page's middle, as no systems are known on
-// a PDF's page. Nothing here turns by itself; a piece's sound turns the
-// pages from outside (Workspace/PolkaPiece/PolkaPdfSound.swift).
+// a PDF's page. Nothing here turns by itself.
 
 /// The rules as plain numbers, so the tests check them without a PDF view. They are the notes' rules
 /// (Scripts/score/page-turn.ts: `pagesPerView`, `viewStart`, `turnedTo`, `viewPages`, `withinView`; the half page ahead's
@@ -228,9 +227,9 @@ extension BarPdfView {
 
     /// While the pages turn they take the keyboard's keys and the pedals whenever nothing is typed in (`keyCommands`), so a
     /// pedal turns them before the player first touches them; while the panels are away, scrolling too, for Escape
-    /// (`leaves`), and over notes for Space (`plays`); a field with the focus keeps it.
+    /// (`leaves`); a field with the focus keeps it.
     func focusPages() {
-        guard paging != nil || leaves || plays != nil, window != nil, !Typing.shared.focus.editing, !isFirstResponder else { return }
+        guard paging != nil || leaves, window != nil, !Typing.shared.focus.editing, !isFirstResponder else { return }
         becomeFirstResponder()
     }
 }
@@ -250,14 +249,8 @@ extension PdfController {
     /// How many pages the continuous document has to a row; nil while the pages turn.
     var rows: Int? { pages.flatMap { $0.paging == nil ? ($0.displayMode == .twoUpContinuous ? 2 : 1) : nil } }
 
-    /// The pages in view, and with one that stands for two, as beside a panel, both: the musician turned from neither.
-    var inViewOrPair: ClosedRange<Int> { pages?.pair.two(with: page) ?? inView }
-
     /// Whether a pinch has zoomed the pages in from the chosen size, for «Вернуть размер».
     var zoomed: Bool { pages?.zoomed ?? false }
-
-    /// Whether a panel is open beside the pages (`PdfPair`).
-    var besidePanel: Bool { pages?.pair.beside ?? false }
 
     /// Whether the musician turned a page since the pages came on the screen (`PdfPair`).
     var turned: Bool { pages?.pair.turned ?? false }

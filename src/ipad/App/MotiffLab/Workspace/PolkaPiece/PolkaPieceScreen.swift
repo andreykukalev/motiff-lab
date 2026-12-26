@@ -41,9 +41,6 @@ struct PolkaPieceScreen: View {
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
         case sample(String)
-
-        /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show.
-        var standsOverPdf: Bool { [.tools, .metronome, .takes, .assistant].contains(self) }
     }
 
     @StateObject private var session: PolkaPieceSession
@@ -130,8 +127,8 @@ struct PolkaPieceScreen: View {
                 .id(recording)
         case .pdf:
             if let pages = pdf.session {
-                PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
-                                    panelBehind: open.behind, leavePanel: leavePanel, settings: settings, takes: openTakes, back: back, panel: panels) { shelf(pages: pages) }
+                PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, settings: settings,
+                                    takes: { materials.showNotes(); openTakes() }, back: back)
             } else {
                 // A piece that opens on its PDF, before its pages are made with the notes (`wire`).
                 PolkaColor.paper.ignoresSafeArea()
@@ -139,7 +136,7 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// The materials put `on` the screen: the notes are covered or show again, and a panel of theirs goes under the PDF.
+    /// The materials put `on` the screen: the notes are covered or show again. Their open panel is kept under what covers them.
     private func covers(_ on: PolkaPieceMaterials.Source) {
         switch on {
         case .notes:
@@ -148,12 +145,11 @@ struct PolkaPieceScreen: View {
             session.coverNotes(.recording)
         case .pdf:
             labelPicker = nil
-            if open.kept?.standsOverPdf == false { panel = nil }
             session.coverNotes(.pdf)
         }
     }
 
-    /// The open panel, beside or over the notes or the PDF's pages.
+    /// The open panel, beside or over the notes.
     @ViewBuilder private func panels(_ layout: PolkaPiecePanelLayout) -> some View {
         if let framePanel {
             PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
@@ -162,9 +158,8 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// The shelf, of the notes or with the PDF's `pages` in its middle.
-    private func shelf(pages: PolkaPdfSession? = nil) -> some View {
-        PolkaPieceShelf(session: session, pages: pages,
+    private var shelf: some View {
+        PolkaPieceShelf(session: session,
                         placePanel: $open.shown.place,
                         labelPicker: Binding(get: { labelPicker }, set: openLabelPicker),
                         panel: $open, askTempo: askTempo, name: askName)
@@ -223,7 +218,7 @@ struct PolkaPieceScreen: View {
                 beside.showWhole(in: session)
             }
         } shelf: {
-            shelf()
+            shelf
         } over: {
             if away { PolkaAwayFoot(text: text, takes: session.tools.takes) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
@@ -242,11 +237,8 @@ struct PolkaPieceScreen: View {
         // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
         // shows no strip, closes it too, so it is thin when the screen is back.
         .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
-        // Marking two rows of «Фразы» ends with its panel; a panel of what only the notes show brings them back.
-        .onChange(of: open.kept) { _, kept in
-            if kept != .phrases { marked = nil }
-            if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
-        }
+        // Marking two rows of «Фразы» ends with its panel.
+        .onChange(of: open.kept) { _, kept in if kept != .phrases { marked = nil } }
         // A take is heard and recorded in its panel: closed, nothing of it sounds on and a take being recorded is kept.
         .onChange(of: open.kept == .takes) { _, open in if !open { session.tools.takes.leave() } }
         // An answer is written for who reads it: its panel closed, the model stops, and no bars of an answer stay ringed.

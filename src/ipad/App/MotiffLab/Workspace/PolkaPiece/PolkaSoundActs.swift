@@ -3,6 +3,8 @@ import SwiftUI
 /// Play, as the shelf's button: the chosen place, else from the cursor. What an answer lets hear gives way first.
 struct PolkaPlayAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.sound, .cursor]
+    // A PDF is never played.
+    let seenInNotes = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         if let waits = piece.session.soundWaits { return .couldNot(.soundWaits(waits)) }

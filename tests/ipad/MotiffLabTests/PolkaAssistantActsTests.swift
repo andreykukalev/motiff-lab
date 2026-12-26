@@ -303,7 +303,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Ничего не изменилось: открыта запись, а не ноты.")
     }
 
-    /// Over the piece's PDF (PS-12) the assistant does as over the notes, and the notes show again for what only they show.
+    /// An answer still coming as the musician went to the piece's PDF does as over the notes, and the notes show again for what only they show.
     func testOverThePdfTheNotesComeBackForAPlaceAndNotForTheSpeed() async throws {
         let (session, _) = try await open()
         session.coverNotes(.pdf)
@@ -323,6 +323,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         PolkaPieceAssistant(session).show(BarSpan(bars: 1...2))
         XCTAssertEqual(back, 4, "the bars of an answer touched")
         XCTAssertEqual(session.score.ringed.count, 1, "ringed in the notes that come back")
+        XCTAssertTrue(PolkaPlayAct().seenInNotes, "a PDF is never played")
     }
 
     /// Every tool of music-core that asks something of the app is one the app does, and nothing else is.

@@ -5,7 +5,7 @@ import SwiftUI
 /// BP-08), the first time's words (PolkaPaperHint) and the sign of a take being recorded (PolkaTakeSign), one under another. A touch beside them is the paper's.
 struct PolkaAwayFoot<Told: View>: View {
     let text: UIText
-    /// The takes of the piece; nil where nothing is recorded, a piece that is only a PDF.
+    /// The takes of the piece; nil over a PDF, where nothing is recorded.
     let takes: PolkaTakes?
     @ViewBuilder let told: () -> Told
 

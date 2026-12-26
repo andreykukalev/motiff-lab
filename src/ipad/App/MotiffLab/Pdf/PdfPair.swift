@@ -10,7 +10,7 @@ struct PdfPair {
     private var first: Int?
 
     /// The two while `page`, one of them, stands for both; else nil.
-    func two(with page: Int) -> ClosedRange<Int>? {
+    private func two(with page: Int) -> ClosedRange<Int>? {
         first.map { $0...$0 + 1 }.flatMap { $0.contains(page) ? $0 : nil }
     }
 
