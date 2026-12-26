@@ -48,8 +48,8 @@ internal static class PrintedTuplets
         return grouped;
     }
 
-    /// <summary>The tuplet ratio a note or rest is written with; null for one outside tuplets, a space or a bar's rest.</summary>
-    private static MusicXmlTuplet? Ratio(PrintedItem item) => item.Kind is PrintedKind.Chord or PrintedKind.Rest ? item.Writing?.Tuplet : null;
+    /// <summary>The tuplet ratio a note or rest is written with; null for one outside tuplets or a bar's rest.</summary>
+    private static MusicXmlTuplet? Ratio(PrintedItem item) => item.Kind is PrintedKind.Chord or PrintedKind.Rest or PrintedKind.Space ? item.Writing?.Tuplet : null;
 
     /// <summary>Puts the items from <paramref name="first"/> to <paramref name="last"/> in one tuplet: the score's ratio over their time.</summary>
     private static void Close(PrintedItem[] items, int first, int last)

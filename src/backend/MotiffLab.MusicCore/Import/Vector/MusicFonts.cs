@@ -58,7 +58,8 @@ internal static class MusicFonts
             return Family.None;
         }
 
-        if (squeezed.StartsWith("Emmentaler", StringComparison.OrdinalIgnoreCase))
+        // LilyPond 2.12 and older prints a meter's digits, and its dynamics, in a font of their own ("feta-alphabet20").
+        if (squeezed.StartsWith("Emmentaler", StringComparison.OrdinalIgnoreCase) || squeezed.StartsWith("fetaalphabet", StringComparison.OrdinalIgnoreCase))
         {
             return Family.Emmentaler;
         }
@@ -320,6 +321,12 @@ internal static class MusicFonts
         ["clefs.F_change"] = MusicGlyph.ClefF,
         ["clefs.C"] = MusicGlyph.ClefC,
         ["clefs.C_change"] = MusicGlyph.ClefC,
+        // LilyPond 2.12 and older names an accidental by its quarter tones, M for a minus.
+        ["accidentals.2"] = MusicGlyph.AccidentalSharp,
+        ["accidentals.M2"] = MusicGlyph.AccidentalFlat,
+        ["accidentals.0"] = MusicGlyph.AccidentalNatural,
+        ["accidentals.4"] = MusicGlyph.AccidentalDoubleSharp,
+        ["accidentals.M4"] = MusicGlyph.AccidentalDoubleFlat,
         ["accidentals.sharp"] = MusicGlyph.AccidentalSharp,
         ["accidentals.flat"] = MusicGlyph.AccidentalFlat,
         ["accidentals.natural"] = MusicGlyph.AccidentalNatural,

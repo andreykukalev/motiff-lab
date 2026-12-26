@@ -9,7 +9,7 @@ namespace MotiffLab.MusicCore.Tests.Notation;
 public class BeamingTests
 {
     private static ChordPiece Piece(long start, long ticks, int dur, TupletSpan? tuplet = null) =>
-        new(start, ticks, dur, 0, new Chord(start, start + ticks, [Shown($"n_{start:D4}", 72, start, ticks)]), 0, tieIn: false, tieOut: false) { Tuplet = tuplet };
+        new(start, ticks, dur, 0, new Chord(start, start + ticks, [Shown($"n_{start:D4}", 72, start, ticks)]), [new NotePiece(0, false, false)]) { Tuplet = tuplet };
 
     [Theory]
     [InlineData(4, 4, 480)]

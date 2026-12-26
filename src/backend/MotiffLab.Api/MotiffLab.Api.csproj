@@ -22,6 +22,8 @@
          the patched release is pinned until Azure.Identity takes it. -->
     <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
     <PackageReference Include="Microsoft.Azure.Cosmos" Version="3.63.3" />
+    <!-- The probe of «Свой чат» (OwnChatProbe), on develop's API only. -->
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
     <!-- The Cosmos SDK needs Newtonsoft.Json present, though documents are written with System.Text.Json. -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="OpenAI" Version="2.15.0" />
@@ -30,6 +32,7 @@
   <ItemGroup>
     <!-- The assistant's instructions, versioned with the code (0003 section 8). -->
     <EmbeddedResource Include="Assistant\Prompts\*.md" />
+    <EmbeddedResource Include="OwnChatProbe\card.html" LogicalName="own-chat-card.html" />
   </ItemGroup>
 
   <ItemGroup>

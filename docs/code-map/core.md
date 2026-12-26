@@ -59,8 +59,8 @@ through the facade; the API references it.
   `TempoMarks`), `StaffLayout` with `BarValues` (a recording's own staff, `StaffPlan.IsRecording`: common syncopations as one value, `ValueGrid.Beat`, never for rests or variations), `Beaming` and `BarAccidentals` (a staff in a bar,
   `LayoutElements`), `PrintedNotation` (what a MusicXML file writes: ties, rests, its clefs and fermatas, the last two none once the notes were assembled), `MeiClefs` (a clef that changes in a bar, once for its staff's layers) and `MeiFermatas`, `RepeatSigns` (a MusicXML file's repeat signs, ending brackets and double and final bar lines by bar, none once the notes were
   assembled), and `MeiWriter` with `MeiScoreDef` (meter, key, their changes) and `MeiRepeats`; `Generate`'s `lines` (0047) put a line or page break before a bar (`MeasurePlan.StartsLine`, `StartsPage`). «Как напечатано»: `PrintedNotation` (the source record by note id) and
-  `PrintedBars` (`PrintedCell`, `PrintedTuplets`) pick the bars of a staff written as printed, `PrintedLayout` lays them out;
-  `StaffPlan.TakePiece` numbers the pieces of ids in both ways.
+  `PrintedBars` (`PrintedCell`, `PrintedVoicePlan`, `PrintedVoiceOrder`, `PrintedTuplets`, `PrintedGaps` for a tuplet two voices share) pick the bars of a staff written as printed, `PrintedLayout` lays them out;
+  `StaffPlan.TakePiece` numbers the pieces of ids in both ways, each note of a chord on its own (`NotePiece`, with its ties); `LayerTies` writes a tie into another voice.
   A guitar's staves (0038): `FrettedNotation` (a staff in the treble clef an octave down, `Clef.Treble8`, and/or
   tablature, `Clef.Tab`, each note's `TabPlace`, the `ChordSymbol`s), `Generate`'s `fretted`, written by `MeiWriter.Tab`
   (`tabGrp` with `tab.course` and `tab.fret`, `harm type="inferred"`).

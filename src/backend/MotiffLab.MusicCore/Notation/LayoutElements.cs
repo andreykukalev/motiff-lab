@@ -44,17 +44,19 @@ internal sealed class TupletGroup(Element[] elements, TupletSpan span) : Element
     public TupletSpan Span { get; } = span;
 }
 
-/// <summary>One note value of a chord: the whole chord, or a piece of it tied to the next or from the last.</summary>
-internal sealed class ChordPiece(long start, long ticks, int dur, int dots, Chord chord, int index, bool tieIn, bool tieOut)
+/// <summary>One note of a chord's piece: which piece of the note it is, from 0, and whether it is tied from the last and to the next.</summary>
+internal readonly record struct NotePiece(int Index, bool TieIn, bool TieOut);
+
+/// <summary>One note value of a chord: the whole chord, or a piece of it, each of its notes (<paramref name="notes"/>, in the chord's order) tied on its own.</summary>
+internal sealed class ChordPiece(long start, long ticks, int dur, int dots, Chord chord, NotePiece[] notes)
     : Element(start, ticks, dur, dots)
 {
     public Chord Chord { get; } = chord;
 
-    public int Index { get; } = index;
+    public NotePiece[] Notes { get; } = notes;
 
-    public bool TieIn { get; } = tieIn;
-
-    public bool TieOut { get; } = tieOut;
+    /// <summary>The number of the piece in the chord's own id: that of its first note, whose id it takes.</summary>
+    public int Index => Notes[0].Index;
 
     public SpelledPitch[] Spellings { get; set; } = [];
 

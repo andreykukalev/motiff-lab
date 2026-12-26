@@ -73,12 +73,13 @@ internal static class StaffLayout
             if (from == chord.Onset)
             {
                 TupletSpan? around = tuplets.FirstOrDefault(span => span.Start <= from && from < span.End) is { Length: > 0 } found ? found : null;
-                elements.AddRange(chord.Graces.Select(grace => new ChordPiece(from, 0, 8, 0, grace, 0, tieIn: false, tieOut: false) { IsGrace = true, Tuplet = around }));
+                elements.AddRange(chord.Graces.Select(grace => new ChordPiece(from, 0, 8, 0, grace, new NotePiece[grace.Notes.Length]) { IsGrace = true, Tuplet = around }));
             }
 
             foreach ((long pieceStart, long ticks, int dur, int dots, TupletSpan? tuplet) in BarValues.Pieces(from, to, grid, tuplets))
             {
-                elements.Add(new ChordPiece(pieceStart, ticks, dur, dots, chord, staff.TakePiece(chord.Notes), pieceStart > chord.Onset, pieceStart + ticks < chord.End) { Tuplet = tuplet });
+                NotePiece[] notes = [.. chord.Notes.Select(note => new NotePiece(staff.TakePiece(note), pieceStart > chord.Onset, pieceStart + ticks < chord.End))];
+                elements.Add(new ChordPiece(pieceStart, ticks, dur, dots, chord, notes) { Tuplet = tuplet });
             }
 
             cursor = to;
