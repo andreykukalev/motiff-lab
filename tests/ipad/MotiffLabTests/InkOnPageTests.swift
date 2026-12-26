@@ -50,13 +50,7 @@ final class InkOnPageTests: XCTestCase {
         try await shown.page.call(.draw, ["marks": [mark]])
         let says = try await shown.page.call(.strokeShown, ["id": mark["id"] as? String ?? ""]) as? Bool
         XCTAssertEqual(says, true)
-        let snapshot = WKSnapshotConfiguration()
-        snapshot.rect = room
-        let answered: UIImage? = await withCheckedContinuation { done in
-            web.takeSnapshot(with: snapshot) { image, _ in done.resume(returning: image) }
-        }
-        let taken = try XCTUnwrap(answered)
-        let kept = picture(of: CGRect(origin: .zero, size: room.size)) { taken.draw(in: CGRect(origin: .zero, size: room.size)) }
+        let kept = try await seen(web, in: room)
         for (name, image) in [("written", written), ("kept", kept)] {
             let attachment = XCTAttachment(image: image)
             attachment.name = "stroke-\(name)"
@@ -66,11 +60,42 @@ final class InkOnPageTests: XCTestCase {
 
         let (one, other) = (try ink(of: written), try ink(of: kept))
         XCTAssertGreaterThan(one.count, 300, "the line being written")
+        if other.count == 0 { print("INK", try await whatThePageHas(web, in: room)) }
         XCTAssertEqual(Double(other.count) / Double(max(one.count, 1)), 1, accuracy: 0.25, "as thick")
         XCTAssertGreaterThan(other.middles.count, one.middles.count * 9 / 10, "as long")
         let apart = one.middles.compactMap { column, middle in other.middles[column].map { abs($0 - middle) } }.max()
         XCTAssertLessThan(try XCTUnwrap(apart), 3, "in the same place, in pixels at two to a point")
         for (was, now) in zip(one.colour, other.colour) { XCTAssertEqual(was, now, accuracy: 12, "in the same colour") }
+    }
+
+    /// What the web view shows in `room`.
+    private func seen(_ web: WKWebView, in room: CGRect) async throws -> UIImage {
+        let snapshot = WKSnapshotConfiguration()
+        snapshot.rect = room
+        let answered: UIImage? = await withCheckedContinuation { done in
+            web.takeSnapshot(with: snapshot) { image, _ in done.resume(returning: image) }
+        }
+        let taken = try XCTUnwrap(answered)
+        return picture(of: CGRect(origin: .zero, size: room.size)) { taken.draw(in: CGRect(origin: .zero, size: room.size)) }
+    }
+
+    private func whatThePageHas(_ web: WKWebView, in room: CGRect) async throws -> String {
+        var said: [String] = []
+        func look(_ name: String, _ script: String) async throws {
+            let answer = try? await web.evaluateJavaScript(script)
+            try await Task.sleep(for: .milliseconds(300))
+            said.append("\(name): \(try ink(of: try await seen(web, in: room)).count) red; \(answer ?? "-")")
+        }
+        try await look("later", """
+            (() => { const path = document.querySelector("#ink path"), box = path.getBoundingClientRect(), look = getComputedStyle(path);
+              return JSON.stringify([box.x, box.y, box.width, box.height, look.fill, look.opacity, scrollX, scrollY, innerWidth, path.getAttribute("d").slice(0, 80), getComputedStyle(document.querySelector("#grain rect.carmine")).fill]); })()
+            """)
+        try await look("no mask", ##"document.querySelectorAll("#grain rect").forEach((rect) => rect.removeAttribute("mask")); "" "##)
+        try await look("plain", ##"document.querySelector("#ink path").style.fill = "rgb(199, 50, 60)"; "" "##)
+        try await look("on top", ##"document.getElementById("ink").style.zIndex = 9; "" "##)
+        let all = try await seen(web, in: web.bounds)
+        said.append("picture: " + (all.preparingThumbnail(of: CGSize(width: 512, height: 683))?.jpegData(compressionQuality: 0.5)?.base64EncodedString() ?? "-"))
+        return said.joined(separator: "\n")
     }
 
     /// `room` of what `draw` draws, on white paper, at two pixels to a point.

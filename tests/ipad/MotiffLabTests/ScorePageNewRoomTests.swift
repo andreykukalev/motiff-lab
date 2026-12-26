@@ -15,8 +15,9 @@ final class ScorePageNewRoomTests: XCTestCase {
     private static let watch = """
         window.seenRoom = [];
         const ready = () => document.getElementById("moving") === null ? "late" : "frame";
-        let width = innerWidth;
-        new ResizeObserver(() => { if (innerWidth !== width) { width = innerWidth; seenRoom.push(ready()); } }).observe(document.documentElement);
+        const wide = () => document.documentElement.clientWidth;
+        let width = wide();
+        new ResizeObserver(() => { if (wide() !== width) { width = wide(); seenRoom.push(ready()); } }).observe(document.documentElement);
         window.addEventListener("resize", () => seenRoom.push("resize"));
         true;
         """
@@ -30,7 +31,8 @@ final class ScorePageNewRoomTests: XCTestCase {
 
         view.frame.size.width = 704
         var told = await seen()
-        for _ in 0..<100 where !told.contains("resize") {
+        // Mostly the frame comes first and `resize` after it; under load WebKit may tell `resize` first, so both are waited for.
+        for _ in 0..<100 where !told.contains("resize") || told.count < 2 {
             try await Task.sleep(for: .milliseconds(100))
             told = await seen()
         }

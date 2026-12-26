@@ -20,7 +20,8 @@ final class ScoreStylusTests: XCTestCase {
             switch command {
             case .pressSign: return signs
             case .anchor where noBars: return [String: Any]()
-            case .anchor: return ["id": "s\(commands.count)", "tool": "pen"]
+            case .anchor: return ["id": "s\(commands.count)", "tool": "pen", "colour": "graphite", "size": 0.16, "bar": 0, "u": 0.1, "v": 1.0,
+                                  "points": [2.0, 0.0, 0.5], "pressure": 0.5]
             default: return nil
             }
         }
