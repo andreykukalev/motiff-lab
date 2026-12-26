@@ -76,6 +76,7 @@ final class BarPdfView: PDFView {
     func rest(on page: PDFPage, at fraction: CGFloat) {
         holdUntilPlaced()
         rests.waiting = (page, fraction)
+        rests.height = nil
         setNeedsLayout()
     }
 
@@ -100,6 +101,7 @@ final class BarPdfView: PDFView {
         }
         holdUntilPlaced()
         rests.returning = (state.zoom ?? (enlarged == 1 ? nil : 1), state.left)
+        rests.height = nil
         rests.waiting = (page, CGFloat(state.place.fraction))
         setNeedsLayout()
     }

@@ -22,6 +22,13 @@ final class PolkaPdfBeside: ObservableObject {
     private var changed = false
     private var line: PolkaPdfSameLine?
     private var following: Set<AnyCancellable> = []
+    private let makeLine: @MainActor (PolkaPieceSession, PdfController, PageMap) -> PolkaPdfSameLine
+
+    init(line makeLine: @escaping @MainActor (PolkaPieceSession, PdfController, PageMap) -> PolkaPdfSameLine = { notes, pdf, pages in
+        PolkaPdfSameLine(ScoreLines(notes.score), pdf, pages: pages) { [core = PieceCore(piece: notes.piece.id)] in await core.lines().value?.paper }
+    }) {
+        self.makeLine = makeLine
+    }
 
     /// The pages made, with the notes' notices and panels, and both ways told to the switch. Once, as the screen appears.
     func wire(_ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials) {
@@ -33,7 +40,7 @@ final class PolkaPdfBeside: ObservableObject {
         ScreensProbe.pdfOverNotes = { [weak materials] in materials?.on == .pdf ? materials?.piece.id : nil }
         #endif
         session.sound?.came = { [weak self] page in self?.met = page }
-        let line = PolkaPdfSameLine(notes.score, session.pdf, piece: notes.piece.id, pages: pages)
+        let line = makeLine(notes, session.pdf, pages)
         self.line = line
         materials.opensPdf = { [weak self, weak notes] in
             if let self, let notes { await opens(session, from: notes, pages) }
@@ -44,9 +51,16 @@ final class PolkaPdfBeside: ObservableObject {
             if let told = notes?.told, told.notice?.offer == .openNotes { told.close() }
             if let self, let notes { await leaves(session.pdf, to: notes, pages) }
         }
-        // The lines of the page to be asked for next: the one in view, and the one the notes stand on.
+        // The PDF is read as the notes land, for the switch to know where its lines lie; then the lines of the page to be asked
+        // for next: the one in view, and the one the notes stand on.
         Publishers.Merge(session.pdf.$page.removeDuplicates(), notes.$inView.compactMap { $0.map { pages.page(of: $0.lowerBound) } }.removeDuplicates())
-            .receive(on: DispatchQueue.main).sink { [weak line] page in line?.readAhead(page) }.store(in: &following)
+            .receive(on: DispatchQueue.main).sink { [weak line, weak session] page in
+                guard page > 0 else { return }
+                Task { [weak line, weak session] in
+                    await session?.appeared()
+                    line?.readAhead(page)
+                }
+            }.store(in: &following)
         notes.score.doubts.reach(ScoreDoubts.Pdf(page: { pages.page(of: $0) }, open: { [weak self, weak materials] page in
             guard let materials, materials.on != .pdf else { return }
             self?.asked = page
@@ -68,9 +82,12 @@ final class PolkaPdfBeside: ObservableObject {
 
     /// The PDF comes: at the page asked for, else at the line in view, else at the page, by its first bar.
     private func opens(_ session: PolkaPdfSession, from notes: PolkaPieceSession, _ pages: PageMap) async {
+        await session.appeared()
         let sound = notes.playing ? notes.player.tick : nil
         let place = notes.score.selectionModel.selection.map { $0.onset..<$0.end }
-        let start = asked == nil ? await line?.start(sound: sound, place: Self.shown(place, in: notes.inView)) : nil
+        let seen = asked == nil ? await line?.start(sound: sound, place: Self.chosen(in: notes)) : nil
+        // What is in doubt may be touched meanwhile.
+        let start = asked == nil ? seen : nil
         met = asked ?? start?.page ?? Self.page(pages, sound: sound, place: place, view: notes.inView, met: met)
         asked = nil
         session.sound?.opens()
@@ -82,6 +99,7 @@ final class PolkaPdfBeside: ObservableObject {
     /// The notes come back from `pdf`, where the sound has them while it plays: at the line in the middle of its view, else at
     /// the page turned to; as they were where nobody moved the pages, and where a change made in the notes took them.
     private func leaves(_ pdf: PdfController, to notes: PolkaPieceSession, _ pages: PageMap) async {
+        defer { (apart, changed) = (false, false) }
         guard !notes.playing, pdf.page > 0 else { return }
         if !changed, pdf.moved || apart {
             if await line?.bringNotes() == true {
@@ -91,14 +109,13 @@ final class PolkaPdfBeside: ObservableObject {
                 await notes.score.reveal(tick)
             }
         }
-        (apart, changed) = (false, false)
-        line?.part(place: Self.shown(notes.score.selectionModel.selection.map { $0.onset..<$0.end }, in: notes.inView))
+        line?.part(place: Self.chosen(in: notes))
     }
 
-    /// Where the chosen `place` starts, while the notes show it.
-    private static func shown(_ place: Range<Double>?, in view: Range<Double>?) -> Double? {
-        guard let place, let view, place.overlaps(view) else { return nil }
-        return place.lowerBound
+    /// The place chosen in the notes, and whether they show it.
+    private static func chosen(in notes: PolkaPieceSession) -> PolkaPdfSameLine.Place {
+        guard let place = notes.score.selectionModel.selection.map({ $0.onset..<$0.end }) else { return .init() }
+        return .init(chosen: place.lowerBound, shown: notes.inView?.overlaps(place) == true ? place.lowerBound : nil)
     }
 
     /// The notes show again where their change took them, not at the page of the PDF.

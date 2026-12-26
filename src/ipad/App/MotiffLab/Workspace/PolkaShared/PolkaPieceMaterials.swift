@@ -74,10 +74,12 @@ final class PolkaPieceMaterials: ObservableObject {
         guard pages != nil, on != .pdf, !switching else { return }
         PolkaSpeed.beginOpening(PolkaSpeed.viewSwitch)
         switching = true
+        let from = on
         Task {
             await opensPdf()
             switching = false
-            on = .pdf
+            // A recording chosen on the way stays.
+            if on == from { on = .pdf }
         }
     }
 

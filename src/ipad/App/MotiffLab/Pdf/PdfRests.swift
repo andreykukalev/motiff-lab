@@ -50,8 +50,9 @@ extension BarPdfView {
     /// Brings a line to its height, once the pages are laid out, as near as they reach.
     func stand(on line: PdfLineStand) {
         guard let page = document?.page(at: line.page - 1) else { return }
-        rests.height = line.y
         if paging != nil { showView(line.page, fraction: line.middle) } else { rest(on: page, at: line.middle) }
+        // After it: any other place asked for before the pages are laid out is at no height.
+        rests.height = line.y
     }
 
     /// How far down `page` the top strip rests for the place `fraction` down it to stand at the height asked for, once.

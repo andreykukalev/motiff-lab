@@ -6,16 +6,31 @@ struct ScoreLineStand: Equatable, Sendable {
     let y: CGFloat
 }
 
+/// The notes as «PDF | Ноты» asks them for the line in view (`PolkaPdfSameLine`).
+@MainActor
+protocol LineStands {
+    /// Two pages stand side by side, whole both, so no line of them is the one in view.
+    var showsTwo: Bool { get }
+    /// The line with `tick` while it is on the screen, else the one in the middle of the view; nil before the pages are drawn.
+    func inView(holding tick: Double?) async -> ScoreLineStand?
+    /// The line in view (`inView`) once the notes have come where they were brought.
+    func atRest(holding tick: Double?) async -> ScoreLineStand?
+    /// Brings the line with a place to its height, as near as the notes reach. False where the notes have no such place or are
+    /// not drawn.
+    func stand(on line: ScoreLineStand) async -> Bool
+}
+
 /// Which line of the notes is in view and how high, and the notes brought to one at its height (#1352): both asked of the
 /// page (`placeAt`, `lineAt`, `standAt`), the heights the web view's, whatever its zoom.
 @MainActor
-struct ScoreLines {
+struct ScoreLines: LineStands {
     private let score: ScoreController
     private var scroll: UIScrollView { score.webView.scrollView }
 
     init(_ score: ScoreController) { self.score = score }
 
-    /// The line with `tick` while it is on the screen, else the one in the middle of the view; nil before the pages are drawn.
+    var showsTwo: Bool { score.turnsPages && score.pages.last > score.pages.first }
+
     func inView(holding tick: Double?) async -> ScoreLineStand? {
         guard score.rendered, score.webView.window != nil else { return nil }
         let room = scroll.convert(scroll.bounds, to: nil)
@@ -25,8 +40,7 @@ struct ScoreLines {
         return await line(holding: place.key)
     }
 
-    /// The line in view (`inView`) once the notes have come where they were brought: the web view tells its scroll only with a
-    /// frame after it.
+    /// The web view tells its scroll only with a frame after it.
     func atRest(holding tick: Double?) async -> ScoreLineStand? {
         try? await Task.sleep(for: .milliseconds(100))
         return await inView(holding: tick)
@@ -37,8 +51,7 @@ struct ScoreLines {
         return ScoreLineStand(tick: tick, y: scroll.convert(CGPoint(x: 0, y: CGFloat(middle.doubleValue) * scroll.zoomScale), to: nil).y)
     }
 
-    /// Brings the line with a place to its height, as near as the notes reach; while the pages turn, on their view at the
-    /// chosen size. False where the notes have no such place or are not drawn.
+    /// While the pages turn, on their view at the chosen size.
     func stand(on line: ScoreLineStand) async -> Bool {
         guard score.rendered, score.webView.window != nil else { return false }
         let down = scroll.convert(CGPoint(x: 0, y: line.y), from: nil).y - scroll.contentOffset.y

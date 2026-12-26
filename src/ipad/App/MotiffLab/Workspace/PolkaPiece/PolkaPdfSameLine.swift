@@ -6,34 +6,38 @@ import PDFKit
 /// is music-core's (`LinesAnswer.paper`), so the notes may stand on any lines. A view nobody moved comes back as it was.
 @MainActor
 final class PolkaPdfSameLine {
-    private let score: ScoreController
-    private let notes: ScoreLines
+    /// The place chosen in the notes, by its start, and as much of it as they show: nil while it is out of view.
+    struct Place: Equatable {
+        var chosen: Double?
+        var shown: Double?
+    }
+
+    private let notes: any LineStands
     private let pdf: PdfController
-    private let piece: PieceCore
     private let pages: PageMap
+    /// The tick each printed line begins at, as music-core knows it now; nil or empty while it does not.
+    private let paper: @MainActor () async -> [Double]?
     private var printed: PdfPrintedLines?
     private var source: (document: PDFDocument, pictures: PdfPictures)?
     /// Where the lines of the pages read so far lie, by page.
     private var found: [Int: [PdfAhead.Span]] = [:]
     /// The pages, and the notes with the place chosen in them, as they were when the notes came back from the PDF.
-    private var parted: (pdf: PdfViewState, notes: ScoreLineStand, place: Double?)?
+    private var parted: (pdf: PdfViewState, notes: ScoreLineStand, place: Place)?
     private var reading: Task<Void, Never>?
 
-    init(_ score: ScoreController, _ pdf: PdfController, piece: Int32, pages: PageMap) {
-        self.score = score
-        notes = ScoreLines(score)
-        self.pdf = pdf
-        self.piece = PieceCore(piece: piece)
-        self.pages = pages
+    init(_ notes: any LineStands, _ pdf: PdfController, pages: PageMap, paper: @escaping @MainActor () async -> [Double]?) {
+        (self.notes, self.pdf, self.pages, self.paper) = (notes, pdf, pages, paper)
     }
 
-    /// Where the PDF opens from the notes: as it was left when neither they nor the chosen `place` in view moved since,
-    /// else at the line that sounds, has the place or is in the middle of the view. Nil where the lines are not known, or
-    /// the notes show two pages side by side, whole both: the page is known then, and no line of them is the one in view.
-    func start(sound: Double?, place: Double?) async -> PdfStart? {
-        guard let seen = await notes.inView(holding: sound ?? place) else { return nil }
-        if sound == nil, let parted, parted.place == place, parted.notes.tick == seen.tick, abs(parted.notes.y - seen.y) < 1 { return .left(parted.pdf) }
-        guard !(score.turnsPages && score.pages.last > score.pages.first), let line = await lines()?.line(holding: seen.tick),
+    /// Where the PDF opens from the notes: as it was left when neither they nor the chosen `place` moved since, else at the
+    /// line that sounds, has the place in view or is in the middle of the view. Nil where the lines are not known, or the notes
+    /// show two pages side by side: the page is known then.
+    func start(sound: Double?, place: Place) async -> PdfStart? {
+        if sound == nil, let parted, parted.place.chosen == place.chosen,
+           let now = await notes.inView(holding: parted.place.shown), now.tick == parted.notes.tick, abs(now.y - parted.notes.y) < 1 {
+            return .left(parted.pdf)
+        }
+        guard let seen = await notes.inView(holding: sound ?? place.shown), !notes.showsTwo, let line = await lines()?.line(holding: seen.tick),
               let spans = await spans(on: line.page), spans.indices.contains(line.number) else { return nil }
         let span = spans[line.number]
         return .line(PdfLineStand(page: line.page, middle: (span.top + span.bottom) / 2, y: seen.y))
@@ -47,13 +51,13 @@ final class PolkaPdfSameLine {
         return await notes.stand(on: ScoreLineStand(tick: tick, y: line.stand.y))
     }
 
-    /// The notes come back from the PDF, with the `place` chosen in them in view or nil: how both stand is kept, the notes'
-    /// once they are at rest.
-    func part(place: Double?) {
+    /// The notes come back from the PDF, with the `place` chosen in them: how both stand is kept, the notes' once they are at
+    /// rest.
+    func part(place: Place) {
         parted = nil
         guard let left = pdf.place else { return }
         Task { [weak self] in
-            guard let self, let seen = await notes.atRest(holding: place) else { return }
+            guard let self, let seen = await notes.atRest(holding: place.shown) else { return }
             parted = (left, seen, place)
         }
     }
@@ -80,7 +84,7 @@ final class PolkaPdfSameLine {
     /// The lines of the PDF, asked of music-core until they are known: an earlier piece's are read when they are chosen.
     private func lines() async -> PdfPrintedLines? {
         if let printed { return printed }
-        guard let starts = await piece.lines().value?.paper, !starts.isEmpty else { return nil }
+        guard let starts = await paper(), !starts.isEmpty else { return nil }
         printed = PdfPrintedLines(starts: starts, pages: pages)
         return printed
     }

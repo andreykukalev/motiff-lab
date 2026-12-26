@@ -190,25 +190,6 @@ final class PdfPagingTests: XCTestCase {
         return (view, window)
     }
 
-    /// #1352: a printed line comes to the height on the screen its bars had in the notes, and is the one in the middle of the
-    /// view until the pages are moved.
-    func testALineOfThePdfStandsAtTheHeightAskedFor() async throws {
-        let (view, window) = try await laidOut(.width, at: 1, CGRect(x: 0, y: 0, width: 1_180, height: 700))
-        defer { window.isHidden = true }
-        view.open(at: .line(PdfLineStand(page: 2, middle: 0.5, y: 300)))
-        let second = view.document?.page(at: 1)
-        try await until("the second page placed") { view.rests.waiting == nil && view.rests.placed?.page == second }
-        let lines: [Int: [PdfAhead.Span]] = [2: [(0.1, 0.3), (0.45, 0.55), (0.8, 0.9)]]
-        let seen = try XCTUnwrap(view.lineInMiddle(of: lines))
-        XCTAssertEqual([seen.stand.page, seen.number], [2, 1])
-        XCTAssertEqual(seen.stand.y, 300, accuracy: 1)
-        XCTAssertFalse(view.moved)
-        let scroll = try XCTUnwrap(view.scroll)
-        scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: scroll.contentOffset.y + 40), animated: false)
-        XCTAssertTrue(view.moved, "the musician scrolled")
-        XCTAssertNil(view.lineInMiddle(of: [:]))
-    }
-
     /// Waits for `condition`, polled, failing after `timeout`: the view is placed a turn of the main queue after its
     /// layout, however loaded the machine.
     private func until(_ what: @autoclosure () -> String, timeout: TimeInterval = 10, _ condition: () -> Bool) async throws {

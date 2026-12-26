@@ -356,7 +356,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the middle of the view stands at the same height of the screen in the other view, as near as its page reaches; the notes may
   stand on any lines, «Обычно» or four bars in a line too. A view nobody moved comes back as it was left; a change made in the
   notes from the PDF shows where it was made. Two pages of notes side by side are both whole: the PDF opens at their page ·
-  #1352: the same line at the same place of the screen · `PdfPrintedLinesTests`, `PdfPagingTests`, `PolkaPdfBesideTests`, `new-lines.mjs`
+  #1352: the same line at the same place of the screen · `PdfPrintedLinesTests`, `PolkaPdfSameLineTests`, `new-lines.mjs`
 - `E-pdf-52` · The lines of a page are not to be seen on the paper (a pale scan, fewer staves than lines), or not known (notes read
   before 1.28 until their lines are read) · the switch goes by the page, as before (E-pdf-18) · self-decided · `PdfPrintedLinesTests`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
@@ -3306,9 +3306,10 @@ Format: id · the case · what the app does · source · tests.
   `PolkaLabelRulesTests.testTheMenuStandsBesideItsSignInsideTheRoom`
 - `E-label-20` · A label's sign, a phrase's number, a bookmark or another sign on the sheet touched with the stylus ·
   the same as a finger's touch, a trembling hand's within the kit's `tap-slop` too, with the palm coming down
-  meanwhile, and on the next page's half (E-score-22): the page keeps the stylus' touch from the browser, which then
-  sends no click, and presses the sign itself · behaviour 4.11.9 (a tap of the stylus on a sign presses it), issue
-  #1330 · `selection-place-layer.test.mjs`
+  meanwhile, and on the next page's half (E-score-22): a sign the pen presses itself where the stylus writes, a trembling
+  tap and the palm told from a stroke by it (E-stylus-23), else the page does, which then keeps the touch from the browser;
+  the next page's half turns by the browser's own click · behaviour 4.11.9 (a tap of the stylus on a sign presses it), issues
+  #1330, #1381 · `selection-place-layer.test.mjs`
 - `E-label-8` · «Снять метку с этого места» · the label goes and the notice «Метка снята» offers «Вернуть»; if the
   piece's labels changed since, music-core refuses the step and its words are the notice. A chip turned off in
   «Метка приёма» is told so too (E-label-21) · kit «Метки приёмов» · `LabelsFacadeTests` (core),
