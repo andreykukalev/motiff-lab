@@ -236,6 +236,9 @@ public partial class LinesFacadeTests
         Assert.Equal("unavailable", Error(facade, "lines.set", """{"choice": "usual"}"""));
         Assert.Equal(("pdf", "now", "toRead", true, false), (opened.GetProperty("from").GetString(), opened.GetProperty("choice").GetString(), opened.GetProperty("source").GetString(), opened.GetProperty("now").GetBoolean(), opened.GetProperty("settled").GetBoolean()));
 
+        // The tempo's answer says it too, as the piece opens, also after the player sets another (#1382).
+        Assert.Equal(["pdf", "pdf"], new[] { Call(facade, "playback"), Call(facade, "tempo.set", """{"perMinute": 90}""") }.Select(static answer => answer.GetProperty("tempo").GetProperty("piece").GetProperty("from").GetString()));
+
         Call(facade, "lines.set", """{"starts": [1, 2], "pages": [1]}""");
         Call(facade, "lines.set", """{"choice": "bars", "barsInLine": 1}""");
         MusicCoreFacade again = Again(facade);

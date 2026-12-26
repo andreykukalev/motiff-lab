@@ -13,11 +13,11 @@ final class PolkaBarsInLineUITests: XCTestCase {
         try WorkedPiece.untouched("bars-in-line", of: self) { walk in
             for (orientation, side) in [(UIDeviceOrientation.portrait, "port"), (.landscapeLeft, "land")] {
                 XCUIDevice.shared.orientation = orientation
-                try choose(walk, "6 тактов", picture: "bars-in-line-\(side)-list")
-                let six = try walk.settled(walk.element("такт 2"), "the second bar, of six in a line").frame
-                walk.shot("bars-in-line-\(side)-6")
+                try choose(walk, "5 тактов", picture: "bars-in-line-\(side)-list")
+                let five = try walk.settled(walk.element("такт 2"), "the second bar, of five in a line").frame
+                walk.shot("bars-in-line-\(side)-5")
                 try choose(walk, "2 такта")
-                try walk.see("the second bar larger, two in a line", timeout: 10) { walk.element("такт 2").frame.width > six.width * 1.5 }
+                try walk.see("the second bar larger, two in a line", timeout: 10) { walk.element("такт 2").frame.width > five.width * 1.5 }
                 walk.shot("bars-in-line-\(side)-2")
             }
         }

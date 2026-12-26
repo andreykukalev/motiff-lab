@@ -5,7 +5,7 @@ namespace MotiffLab.MusicCore.Import.MusicXml;
 
 /// <summary>
 /// What a score writes beside its sounding notes, as source facts on the canonical timeline: grace notes, rests, slurs,
-/// repeat signs (the phrase evidence, S1-I5), the endings' brackets, bar lines other than single, and words and rehearsal marks.
+/// repeat signs (the phrase evidence, S1-I5), the endings' brackets, bar lines other than single, clefs, and words and rehearsal marks.
 /// </summary>
 internal static class ScoreMarks
 {
@@ -86,6 +86,28 @@ internal static class ScoreMarks
         .OrderBy(barline => barline.At)
         .ThenBy(barline => barline.Style, StringComparer.Ordinal)
         .ThenBy(barline => barline.IsRepeat)];
+
+    /// <summary>The clefs of every part in time order, then by part and staff: of those written for one place the last, and none that repeats the one in force.</summary>
+    public static List<MusicXmlClef> Clefs(List<PartReader> parts, Func<int, QuarterFraction, QuarterFraction> at)
+    {
+        var clefs = new List<MusicXmlClef>();
+        foreach (IGrouping<(int Track, int Staff), MusicXmlClef> staff in parts
+            .SelectMany(part => part.Clefs.Written.Select(clef => new MusicXmlClef(CanonicalTime.ToTick(at(clef.MeasureIndex, clef.Offset)).Tick, part.Index, clef.Staff, clef.Sign, clef.Line, clef.Octave)))
+            .GroupBy(clef => (clef.Track, clef.Staff)))
+        {
+            MusicXmlClef? inForce = null;
+            foreach (MusicXmlClef clef in staff.GroupBy(clef => clef.At).Select(place => place.Last()).OrderBy(clef => clef.At))
+            {
+                if (inForce is null || clef with { At = inForce.At } != inForce)
+                {
+                    clefs.Add(clef);
+                    inForce = clef;
+                }
+            }
+        }
+
+        return [.. clefs.OrderBy(clef => clef.At).ThenBy(clef => clef.Track).ThenBy(clef => clef.Staff)];
+    }
 
     /// <summary>The words and rehearsal marks written over the music, in time order, then by part.</summary>
     public static List<MusicXmlText> Texts(List<PartReader> parts, Func<int, QuarterFraction, QuarterFraction> at) => [.. parts

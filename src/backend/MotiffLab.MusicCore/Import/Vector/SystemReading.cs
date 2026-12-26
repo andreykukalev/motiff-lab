@@ -81,6 +81,8 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             ReadStaff(staff, staves[staff], keys[staff], bounds, bars, ottavas[staff]);
         }
 
+        PlaceTempos(bounds, bars);
+
         // The narrow gap between the two lines of a repeat or a double bar line is no bar.
         List<VectorBar> read = [.. bars.Where((bar, index) => bar.Meter is not null || bar.Staves.Any(events => events.Count > 0)
             || bounds[index + 1] - bounds[index] > 6 * _space)];
@@ -205,6 +207,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         TieMap ties = Ties.Find(page, staff, heads, events, bounds, MetersOf(bars));
         PlaceClefs(index, clefs, bounds, bars);
+        PlaceFermatas(glyphs, events);
         int Octaves(double x) => ottavas.Where(ottava => x >= ottava.From - (0.5 * _space) && x <= ottava.To + (0.5 * _space)).Sum(ottava => ottava.Octaves);
         Spell(index, events, (bounds, bars), keys, new Spelling(staff, written, ties, (read.ClefAt, Octaves)) { FromBefore = state.TiesOf(index) });
         foreach ((double x, string text) in chords.Issues.Concat(ties.Unsure.Select(unsure => (unsure.Tie.From!.X, $"a curve at x {unsure.Tie.From.X:F0} was read as a {(unsure.Read ? "tie and may be a slur" : "slur and may be a tie")}"))))
@@ -264,6 +267,33 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
     {
         VectorMeter meter = state.Meter ?? new VectorMeter(4, 4);
         return [.. bars.Select(bar => meter = bar.Meter ?? meter)];
+    }
+
+    /// <summary>Puts each metronome mark over the system at the note or rest nearest to where it begins, in its bar.</summary>
+    private void PlaceTempos(List<double> bounds, List<VectorBar> bars)
+    {
+        foreach (PrintedTempo tempo in PrintedTempos.Over(page, system, pageStaves))
+        {
+            VectorBar bar = bars[Math.Clamp(bounds.FindLastIndex(bound => bound <= tempo.X + _space), 0, bars.Count - 1)];
+            if (bar.Staves.SelectMany(static events => events).Where(static item => !item.Grace).MinBy(item => Math.Abs(item.X - tempo.X)) is { } at)
+            {
+                bar.Tempos.Add((at, tempo));
+            }
+        }
+    }
+
+    /// <summary>Gives each fermata of a staff to the note or rest it stands over or under; one between notes, over a bar line say, is no note's.</summary>
+    private void PlaceFermatas(List<PlacedGlyph> glyphs, List<VectorEvent> events)
+    {
+        foreach (PlacedGlyph fermata in glyphs.Where(static glyph => glyph.Glyph.IsFermata()))
+        {
+            double middle = (fermata.X + fermata.Right) / 2;
+            double Away(VectorEvent item) => Math.Abs(((item.X + item.Right) / 2) - middle);
+            if (events.Where(static item => !item.Grace).MinBy(Away) is { } held && Away(held) < 1.5 * _space)
+            {
+                held.Fermatas.Add(fermata.Glyph);
+            }
+        }
     }
 
     private void PlaceClefs(int index, List<(double X, VectorClef Clef)> clefs, List<double> bounds, List<VectorBar> bars)

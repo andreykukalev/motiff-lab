@@ -77,8 +77,7 @@ internal static class PieceNotation
         if (!style.Heard)
         {
             // Notes with a source record are written as the score prints them («Как напечатано», step 1).
-            PrintedNotation? printed = piece.MusicXml is { } source ? PrintedNotation.Of(source) : null;
-            return NotationGenerator.Generate(notes, piece.Meter, view.Written, end, style.Title, bars: style.Bars, ossias: style.Ossias, spelling: view.Spelling, tempos: played.Tempos, printed: printed, topStaff: style.TopStaff, repeats: style.TopStaff ? null : RepeatSigns.Of(piece), lines: style.Lines);
+            return NotationGenerator.Generate(notes, piece.Meter, view.Written, end, style.Title, bars: style.Bars, ossias: style.Ossias, spelling: view.Spelling, tempos: played.Tempos, printed: PrintedNotation.Of(piece), topStaff: style.TopStaff, repeats: style.TopStaff ? null : RepeatSigns.Of(piece), lines: style.Lines);
         }
 
         // For reading the pedal holds the notes of the recording it sustains (v1.8 з-3а); as played it is written as "Ped." and "*".

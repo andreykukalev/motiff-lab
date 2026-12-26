@@ -3,7 +3,7 @@ import Foundation
 /// What music-core's vector reader has read of one PDF so far, page by page (`document.vector`): the pages with their notes,
 /// those it left and why, and those with no music.
 struct PdfPagesRead: Sendable {
-    /// The reader's name, "vector 2".
+    /// The reader's name, "vector 3".
     private(set) var engine = ""
     /// How many pages the PDF has; 0 until one was asked for.
     private(set) var count = 0

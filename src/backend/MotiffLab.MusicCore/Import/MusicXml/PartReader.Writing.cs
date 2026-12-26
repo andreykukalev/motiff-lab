@@ -36,6 +36,8 @@ internal sealed partial class PartReader
             Beam = ReadBeam(note),
             TupletStart = brackets.Contains("start"),
             TupletStop = brackets.Contains("stop"),
+            Fermata = note.Elements("notations").Elements("fermata").Aggregate(MusicXmlFermata.None,
+                static (written, fermata) => written | (fermata.Attribute("type")?.Value.Trim() == "inverted" ? MusicXmlFermata.Below : MusicXmlFermata.Above)),
             IsHidden = string.Equals(note.Attribute("print-object")?.Value.Trim(), "no", StringComparison.Ordinal),
         };
     }

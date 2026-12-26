@@ -81,7 +81,7 @@ internal sealed class VectorPage
     /// <summary>Single digits in text fonts: tuplet numbers and octave lines' 8 among them, also fingerings and bar numbers.</summary>
     public List<PlacedNumber> Numbers { get; } = [];
 
-    /// <summary>Letters in text fonts: the "va" or "vb" after an octave line's 8 among them.</summary>
+    /// <summary>Letters in text fonts: the "va" or "vb" after an octave line's 8 among them, and metronome marks.</summary>
     public List<PlacedLetter> Text { get; } = [];
 
     public int Images { get; init; }
@@ -153,9 +153,17 @@ internal sealed class VectorPage
             return;
         }
 
-        if (family == MusicFonts.Family.None)
+        if (MetronomeNotes.Of(letter.FontName ?? "", family, code) is { } note)
+        {
+            AddText(note.ToString(), letter, letter.PointSize);
+        }
+        else if (family == MusicFonts.Family.None)
         {
             AddText(letter.Value[..1], letter, letter.PointSize);
+        }
+
+        if (family == MusicFonts.Family.None)
+        {
             return;
         }
 
@@ -188,7 +196,7 @@ internal sealed class VectorPage
             }
             else if (!char.IsWhiteSpace(shown[index]))
             {
-                Text.Add(new PlacedLetter(shown[index], x, y));
+                Text.Add(new PlacedLetter(shown[index], x, y, size, x + width));
             }
         }
     }

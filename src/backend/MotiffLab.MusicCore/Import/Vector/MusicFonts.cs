@@ -96,6 +96,10 @@ internal static class MusicFonts
         return squeezed.Contains("Special", StringComparison.OrdinalIgnoreCase) ? Family.LegacySpecial : Family.Legacy;
     }
 
+    /// <summary>Whether a font is the text companion of a legacy font ("OpusText"), which prints a metronome mark's note as a letter.</summary>
+    public static bool IsLegacyText(string fontName) =>
+        fontName.Contains("Text", StringComparison.OrdinalIgnoreCase) && s_legacy.Any(family => fontName.Contains(family, StringComparison.OrdinalIgnoreCase));
+
     /// <summary>
     /// The symbol of a code point in a SMuFL font, MuseScore 2's MScore or a legacy font; <see cref="MusicGlyph.Other"/> for
     /// one not read. A legacy font embedded as a symbol font gives its characters at 0xF000 and up (0xF0CF for 0xCF), one
@@ -169,6 +173,12 @@ internal static class MusicFonts
         [0xE4E9] = MusicGlyph.Rest64th,
         [0xE4F4] = MusicGlyph.RestWhole,
         [0xE4F5] = MusicGlyph.RestHalf,
+        [0xE4C0] = MusicGlyph.FermataAbove,
+        [0xE4C1] = MusicGlyph.FermataBelow,
+        [0xE4C4] = MusicGlyph.FermataAbove,
+        [0xE4C5] = MusicGlyph.FermataBelow,
+        [0xE4C6] = MusicGlyph.FermataAbove,
+        [0xE4C7] = MusicGlyph.FermataBelow,
     }.ToFrozenDictionary();
 
     // MuseScore 2.x's MScore font (fonts/mscore/glyphnames.json of MuseScore 2.2.1): SMuFL names at its own code points; the
@@ -221,6 +231,8 @@ internal static class MusicFonts
         [0xE10C] = MusicGlyph.Rest64th,
         [0xE102] = MusicGlyph.RestWhole,
         [0xE103] = MusicGlyph.RestHalf,
+        [0xE158] = MusicGlyph.FermataAbove,
+        [0xE159] = MusicGlyph.FermataBelow,
     }.ToFrozenDictionary();
 
     // The characters Maestro's layout and Musicnotes' Doremi share.
@@ -271,6 +283,8 @@ internal static class MusicFonts
         [0xE4] = MusicGlyph.Rest8th,
         [0xC5] = MusicGlyph.Rest16th,
         [0xA8] = MusicGlyph.Rest32nd,
+        ['U'] = MusicGlyph.FermataAbove,
+        ['u'] = MusicGlyph.FermataBelow,
     }.ToFrozenDictionary();
 
     // What is read of a legacy font's companion of special symbols: its dot at the three places it has one, and the small
@@ -330,6 +344,8 @@ internal static class MusicFonts
         ["rests.4"] = MusicGlyph.Rest16th,
         ["rests.5"] = MusicGlyph.Rest32nd,
         ["rests.6"] = MusicGlyph.Rest64th,
+        ["scripts.ufermata"] = MusicGlyph.FermataAbove,
+        ["scripts.dfermata"] = MusicGlyph.FermataBelow,
         ["zero"] = MusicGlyph.TimeSig0,
         ["one"] = MusicGlyph.TimeSig1,
         ["two"] = MusicGlyph.TimeSig2,

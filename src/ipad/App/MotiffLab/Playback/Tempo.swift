@@ -133,6 +133,8 @@ struct TempoReading: Equatable, Sendable {
     /// The piece's own tempo at the start, before the player's, in quarter notes rounded, and where it comes from.
     var piecePerMinute: Int
     var pieceSource: String
+    /// Whether the piece's notes were read from a PDF, so a tempo of theirs was printed there.
+    var isFromPdf = false
     /// The tempo the player set for the piece in quarter notes a minute, or nil.
     var player: Int?
     /// The note the meter at the start counts, as music-core answers it.
@@ -148,7 +150,7 @@ struct TempoReading: Equatable, Sendable {
               let piecePerMinute = piece.perMinute else { return nil }
         let exact = first?.perMinute
         guard let perMinute = exact ?? tempo.perMinute else { return nil }
-        return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource,
+        return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource, isFromPdf: piece.from == "pdf",
                             player: tempo.player, counted: tempo.countTicks.flatMap(CountedNote.init(rawValue:)) ?? .quarter)
     }
 

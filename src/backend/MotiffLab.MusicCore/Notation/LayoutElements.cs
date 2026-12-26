@@ -18,7 +18,11 @@ internal abstract class Element(long start, long ticks, int dur, int dots)
 }
 
 /// <summary>A rest for the whole bar.</summary>
-internal sealed class MeasureRest() : Element(0, 0, 0, 0);
+internal sealed class MeasureRest() : Element(0, 0, 0, 0)
+{
+    /// <summary>What a fermata over it names it by, as it stands in the middle of the bar and not at a beat; null without one.</summary>
+    public string? Id { get; set; }
+}
 
 /// <summary>A rest, or a space in a lower voice, which takes the time without a sign.</summary>
 internal sealed class Rest(long start, long ticks, int dur, int dots, bool space) : Element(start, ticks, dur, dots)

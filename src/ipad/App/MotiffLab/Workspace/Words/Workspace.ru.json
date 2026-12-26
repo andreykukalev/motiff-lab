@@ -344,6 +344,7 @@
   "polkaPiece.speed.change": "Изменить",
   "polkaPiece.speed.byDefault": "в нотах не указан",
   "polkaPiece.speed.fromNotes": "из нот",
+  "polkaPiece.speed.fromPdf": "из PDF",
   "polkaPiece.speed.fromPlayer": "ваш",
   "polkaPiece.speed.inferred": "по записи",
   "polkaPiece.speed.own": "Ввести свой",
