@@ -130,23 +130,39 @@ public class BarValuesTests
         Assert.Equal(1280 - 160, BarValues.Decompose(160, 1280, common).Sum(static value => value.Ticks));
     }
 
-    [Fact]
-    public void A_bar_that_ends_off_the_grid_is_written_and_the_next_one_stands_on_its_own_beats()
+    /// <summary>Bars that begin or end off the grid of 32nds, as "step length" by bar, and what is written of them (#1384).</summary>
+    [Theory]
+    // A bar read too short for its meter, in the middle of a piece: the next one stands on its own beats.
+    [InlineData("C1920|C160 C160 C160 C160 C160 C160 C160 C160|D480 E480 F480 G480", "c1|c8 c8 c8 c8 c8 c8 c16 c32 c32 c32|d4 e4 f4 g4")]
+    // The piece ends where its last bar does: no empty bar comes after it.
+    [InlineData("C1920|C160 C160 C160 C160 C160 C160 C160|D480 E480 F480 G480|C1920", "c1|c8 c8 c8 c8 c8 c8 c16|d4 e4 f4 g4|c1")]
+    // The last note of such a bar ends at its line.
+    [InlineData("C1920|C160 C160 C160 C160 E120 E120 E120 F60 A60|D480 E480 F480 G480", null)]
+    // A pickup of a length off the grid keeps its note, at its start.
+    [InlineData("C30|D480 E480 F480 G480|C1920", "c64|d4 e4 f4 g4|c1")]
+    [InlineData("C90|D480 E480 F480 G480|C1920", null)]
+    [InlineData("C160|D480 E480 F480 G480|C1920", null)]
+    public void Bars_off_the_grid_keep_their_notes(string piece, string? written)
     {
-        // As the print of a piece was read: eight triplet eighths, a bar too short for its meter, then four quarters (#1384).
-        static string Note(string step, int length, string type) => $"<note><pitch><step>{step}</step><octave>5</octave></pitch><duration>{length}</duration><voice>1</voice><type>{type}</type></note>";
+        string[][] bars = [.. piece.Split('|').Select(static bar => bar.Split(' '))];
         string xml = $"""
             <score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">
-            <measure number="1"><attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>{string.Concat(Enumerable.Repeat(Note("C", 160, "eighth"), 8))}</measure>
-            <measure number="2">{string.Concat("DEFG".Select(static step => Note(step.ToString(), 480, "quarter")))}</measure></part></score-partwise>
+            {string.Concat(bars.Select(static (bar, index) => $"<measure number=\"{index + 1}\">{(index > 0 ? "" : "<attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>")}{string.Concat(bar.Select(static note => $"<note><pitch><step>{note[0]}</step><octave>5</octave></pitch><duration>{note[1..]}</duration><voice>1</voice></note>"))}</measure>"))}
+            </part></score-partwise>
             """;
         MusicXmlImport import = MusicXmlImporter.Import(Encoding.UTF8.GetBytes(xml));
 
         XElement mei = XDocument.Parse(NotationGenerator.Generate(import.Notes, import.Meter, [], import.End, "").Mei).Root!;
 
-        XElement[] bars = [.. mei.Descendants().Where(static element => element.Name.LocalName == "measure")];
-        Assert.Equal(1280, import.Meter.BarsBefore(import.End).First().Span.Duration);
-        Assert.Equal(8, bars[0].Descendants().Where(static element => element.Name.LocalName == "note").Select(static note => (string?)note.Attribute("tie")).Count(static tie => tie is null or "i"));
-        Assert.Equal(["d4", "e4", "f4", "g4"], bars[1].Descendants().Where(static element => element.Name.LocalName is "note" or "rest").Select(static note => (string?)note.Attribute("pname") + (string?)note.Attribute("dur")));
+        static IEnumerable<XElement> Named(XElement within, string name) => within.Descendants().Where(element => element.Name.LocalName == name);
+        XElement[] measures = [.. Named(mei, "measure")];
+        // Each note begins in its own bar, once, and what is tied over is ended.
+        Assert.Equal(bars.Select(static bar => string.Concat(bar.Select(static note => char.ToLowerInvariant(note[0])))),
+            measures.Select(measure => string.Concat(Named(measure, "note").Where(static note => (string?)note.Attribute("tie") is null or "i").Select(static note => (string?)note.Attribute("pname")))));
+        Assert.All(measures, measure => Assert.Equal(Named(measure, "note").Count(static note => (string?)note.Attribute("tie") == "i"), Named(measure, "note").Count(static note => (string?)note.Attribute("tie") == "t")));
+        if (written is not null)
+        {
+            Assert.Equal(written, string.Join('|', measures.Select(measure => string.Join(' ', Named(measure, "note").Select(static note => (string?)note.Attribute("pname") + (string?)note.Attribute("dur"))))));
+        }
     }
 }

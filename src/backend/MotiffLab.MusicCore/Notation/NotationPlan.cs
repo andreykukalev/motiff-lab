@@ -56,7 +56,7 @@ internal static class NotationPlan
     public static PartPlan PlanPart(Note[] input, WrittenBars written, bool asHeard, IReadOnlyList<PlaybackTempo>? playedTempos, IEnumerable<TickSpan>? pedal, int firstStaff, bool ossia, PlayedMarks kind = PlayedMarks.All, PrintedNotation? printed = null, bool recording = false, IReadOnlyList<BeatPlaces?>? places = null, FrettedNotation? fretted = null, bool rhythm = false, bool topStaff = false)
     {
         Bar[] bars = written.Bars;
-        var shown = input.Select(note => new ShownNote(note, NotationGenerator.Snap(note.Span.Onset.Value, bars), NotationGenerator.Snap(note.Span.End.Value, bars))).ToArray();
+        var shown = input.Select(written.Shown).ToArray();
 
         List<StaffPlan> planned = fretted is null ? Shown(StaffVoices.PlanStaves(shown, firstStaff), written, firstStaff, ossia) : fretted.Staves(shown, firstStaff);
         if (rhythm)

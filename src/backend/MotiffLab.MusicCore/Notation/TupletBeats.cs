@@ -39,7 +39,9 @@ internal static class TupletBeats
             long origin = bar.Origin;
             for (long start = origin; start + beat <= bar.Span.End.Value; start += beat)
             {
-                if (Candidate(onsets, start, beat) is { } candidate)
+                // A pickup may begin inside a beat: only on a step of its triplet can its first note stand on it.
+                if (Candidate(onsets, start, beat) is { } candidate
+                    && (start >= bar.Span.Onset.Value || (bar.Span.Onset.Value - start) % candidate.Span.Step == 0))
                 {
                     candidates.Add(candidate);
                 }
@@ -97,8 +99,9 @@ internal static class TupletBeats
         return [.. notes.Select(note =>
         {
             long onset = InTuplet(note.Note.Span.Onset.Value, tuplets, note.Onset);
-            long end = Math.Max(InTuplet(note.Note.Span.End.Value, tuplets, note.RawEnd), onset + StepAt(onset, tuplets));
-            return note with { Onset = onset, RawEnd = end };
+            // Outside a triplet the least length is the note's own (ShownNote.End).
+            long least = StepAt(onset, tuplets) is > Grid and var step ? onset + step : onset;
+            return note with { Onset = onset, RawEnd = Math.Max(InTuplet(note.Note.Span.End.Value, tuplets, note.RawEnd), least) };
         })];
     }
 

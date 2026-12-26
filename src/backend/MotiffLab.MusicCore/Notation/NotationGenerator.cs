@@ -176,7 +176,7 @@ internal static class NotationGenerator
         NotationOssia[] above = [.. ossias ?? []];
         Note[][] ossiaNotes = [.. above.Select((ossia, index) => ossia.Notes.Select(note => note with { Id = OssiaIdPrefix(index) + note.Id }).ToArray())];
 
-        var written = WrittenBars.Of(meter, LastTick(end, input, ossiaNotes), bars);
+        var written = WrittenBars.Of(meter, WrittenBars.LastTick(meter, end, [.. input, .. ossiaNotes.SelectMany(static part => part)]), bars);
 
         // The ossias stand above the original, so their staves come first.
         var parts = new List<PartPlan>();
@@ -216,26 +216,8 @@ internal static class NotationGenerator
     /// <summary>A tick on the display grid (<see cref="Grid"/>), the nearer way.</summary>
     internal static long Snap(long tick) => SnapTo(tick, Grid);
 
-    /// <summary>
-    /// A tick on the display grid of its bar, or on its bar line where that is nearer: a bar shorter than its meter, as one
-    /// read wrong may be, can end off the grid, and the bars after it then stand off the grid of the first.
-    /// </summary>
-    internal static long Snap(long tick, Bar[] bars)
-    {
-        Bar bar = bars[ControlPlan.BarIndex(bars, tick)];
-        long snapped = bar.Origin + SnapTo(tick - bar.Origin, Grid), end = bar.Span.End.Value;
-        return tick < end && (snapped > end || end - tick < Math.Abs(tick - snapped)) ? end : snapped;
-    }
-
     /// <summary>A tick on <paramref name="grid"/>, the nearer way.</summary>
     internal static long SnapTo(long tick, long grid) => (tick + (grid / 2)) / grid * grid;
-
-    /// <summary>Where the bars reach: to the end given, or to the last note shown, in the original or an ossia.</summary>
-    private static long LastTick(Tick end, Note[] input, Note[][] ossiaNotes) =>
-        Math.Max(1, Math.Max(end.Value, input.Concat(ossiaNotes.SelectMany(part => part))
-            .Select(note => Math.Max(Snap(note.Span.End.Value), Snap(note.Span.Onset.Value) + Grid))
-            .DefaultIfEmpty(0)
-            .Max()));
 
     /// <summary>The notation with the counts of the marks of the playing the original's part carries.</summary>
     private static GeneratedNotation Counted(GeneratedNotation notation, PartPlan main) => notation with
