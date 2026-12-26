@@ -34,7 +34,7 @@ final class PieceLinesTests: FacadeFixturesCase {
         for answer in answers {
             XCTAssertEqual(FacadeAnswer.decode(LinesAnswer.self, answer.text, of: "lines"),
                            LinesAnswer(choice: .usual, spacing: nil, starts: [0, 6, 12], pages: [0, 12], settled: true, now: false, size: nil,
-                                       usual: LinesAnswer.Bars(least: 6, most: 6)))
+                                       usual: LinesAnswer.Bars(least: 6, most: 6), paper: []))
         }
         let numbers = try XCTUnwrap(FacadeAnswerFixturesTests.answers("marks", call: "lines.numbers").first)
         let decoded = try XCTUnwrap(FacadeAnswer.decode(LinesNumbersAnswer.self, numbers.text, of: "lines.numbers"))

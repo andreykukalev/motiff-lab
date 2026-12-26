@@ -20,7 +20,16 @@ final class LibrarySync: ObservableObject {
         case signInExpired
         /// So many are saved online, as listed then.
         case pieces(Int, listed: Date)
+
+        /// What to show while this is not known: the `last` listing, if there was one. An expired sign-in is said.
+        func shown(last: (count: Int, listed: Date)?) -> Kept {
+            guard self == .unknown || self == .unreachable, let last else { return self }
+            return .pieces(last.count, listed: last.listed)
+        }
     }
+
+    /// How long to wait before the API is asked again while nothing has come from it, the last again and again, in seconds.
+    private static let waits: [Double] = [5, 10, 20, 30]
 
     /// How many projects are saved online (Settings, canvas B-97).
     @Published private(set) var kept = Kept.unknown
@@ -85,9 +94,26 @@ final class LibrarySync: ObservableObject {
             return
         }
         kept = listing.map { Kept.pieces($0.projects.count, listed: Date()) } ?? (account.signInExpired ? .signInExpired : .unreachable)
+        if case .pieces(let count, let listed) = kept { account.lastAnswers.keep(pieces: count, listed: listed) }
         let listed = listing?.projects ?? []
         // A piece deleted here whose online copy is still to go is not offered to get back (E-sync-2).
         online = CloudSync.offered(listed, here: Set(library.summaries.values.compactMap(\.id)), recordsURL: account.environment.syncRecordsURL)
+    }
+
+    /// While the account is on the screen: what the API has not answered yet, the plan and the pieces saved online, is asked
+    /// again by itself until it does (#1389). Ends with the task, once all is known, and where only a sign-in helps.
+    func askUntilAnswered(_ account: Account, _ library: LibraryModel, syncOn: Bool) async {
+        await account.refreshIfMissing()
+        for turn in 0... {
+            let listed: () -> Bool = { if case .pieces = self.kept { true } else { false } }
+            if syncOn, !syncing, !listed(), !Task.isCancelled {
+                // A task of its own: the pass goes on when the screen closes.
+                await Task { await refresh(account, library, syncOn: syncOn) }.value
+            }
+            guard account.player != nil, !account.signInExpired, !account.planAnswered || syncOn && !listed() else { return }
+            guard (try? await Task.sleep(for: .seconds(Self.waits[min(turn, Self.waits.count - 1)]))) != nil, account.player != nil else { return }
+            await account.refreshIfMissing()
+        }
     }
 
     /// The library's Delete, of one piece or several at once (2.0's «Выбрать»): each piece's file goes here, and its online

@@ -44,10 +44,10 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// The strokes on the pages, as music-core answered the last call.
     @Published private(set) var strokes: [DocumentStroke] = []
 
-    /// The page to open at once the pages are laid out, or the place the player left the pages at (#511 section 10); 0
-    /// while the PDF is not read and no page was asked for (`open(at:)`).
+    /// The page to open at once the pages are laid out, or where on them: the place the player left them at (#511 section
+    /// 10), or a line at its height (#1352); 0 while the PDF is not read and no page was asked for (`open(at:)`).
     private(set) var startPage = 0
-    private(set) var startState: PdfViewState?
+    private(set) var start: PdfStart?
     weak var view: PDFView?
     /// The pages turned or brought to a page are at rest in the view (`BarPdfView.rested`), for the speed tests' mark.
     var rested: () -> Void = {}
@@ -125,7 +125,7 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
         } else if let projectId {
             let kept = UserDefaults.standard.integer(forKey: Self.pageKey(projectId))
             startPage = kept > 0 ? min(kept, read.pageCount) : 1
-            startState = ViewStates.pdf(projectId, shownPage: kept).flatMap { $0.page <= read.pageCount ? $0 : nil }
+            start = ViewStates.pdf(projectId, shownPage: kept).flatMap { $0.page <= read.pageCount ? .left($0) : nil }
         } else {
             startPage = 1
         }
@@ -142,9 +142,15 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// last, at the last. A PDF not read yet opens there once it is (`load`).
     func open(at page: Int) {
         startPage = max(1, pageCount > 0 ? min(page, pageCount) : page)
-        startState = nil
+        start = nil
         // The pages in view until the view tells its own: never those of the view before.
         if document != nil { (self.page, lastPage) = (startPage, startPage) }
+    }
+
+    /// The next view of the pages opens where `start` says, once they are read.
+    func open(at start: PdfStart) {
+        open(at: start.page)
+        self.start = start
     }
 
     /// The pages in view changed: the page under the bar, kept on the device.

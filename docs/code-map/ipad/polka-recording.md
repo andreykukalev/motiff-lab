@@ -56,7 +56,7 @@ facade; the pencil and «Получить ноты из записи» are later
   scrubbed (the model's `.grab`, drag, `.release`); an edge moved by the finger's way while the player's `audition`
   plays its second round; a playing sound waits and goes on at release; `replaced`, the segment before, dashed.
 - `PolkaRecordingTouches.swift`: `PolkaRecordingTouches`, the one gesture of the rows and the close row
-  (`Platform/DragAlong`) in their space, the rows' bars read by `PolkaRecordingBarsKey`, and `PolkaRecordingLoupe`
+  (`Platform/DragAlong`) in their space, the rows' bars read by `PolkaRecordingBarsKey`; `PolkaRecordingRowReach`, which tells them and takes the cursor's knob over them; and `PolkaRecordingLoupe`
   (the 360×160 loupe of a dragged edge, with its time in tenths, over the finger or under it at the top).
 - `PolkaRecordingSegmentsPanel.swift`: «Отрезки записи» (B-148): `PolkaRecordingSegmentsPanel` (the list in the
   recording's order, «Сохранённых отрезков нет» as `PolkaMissingLine` and the read-only line), `PolkaRecordingEntryRow` (a row and its button with «Назвать» or
