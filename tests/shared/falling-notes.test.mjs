@@ -30,7 +30,7 @@ function opened({ playing = false, tick = 0, reduced = false } = {}) {
         key: (pitch, down) => told.push(["key", pitch, down]),
         zoom: (report) => told.push(["zoom", report]),
     });
-    view.load(packed(NOTES), "до¹");
+    view.load(packed(NOTES), ["до", "ми", "соль", "до"], "до");
     view.setPassage({ start: 0, end: 3840 });
     view.position({ tick, playing, at: 0 });
     page.frame();
@@ -199,14 +199,31 @@ test("led while the sound goes, the lanes go on with it from where they were let
     assert.deepEqual(fall.told, [["seek", 2880]], "the place at the line is the player's, already past the one let go at");
 });
 
-test("opened again after a turn of the iPad, the lanes take two bars of the room they are given", () => {
+test("the place stays whole in the view after a turn of the iPad, until the musician sets the scale", () => {
     const fall = opened();
-    const bars = () => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1].bars;
-    fall.view.setPassage(null);
-    fall.view.setPassage({ start: 0, end: 3840 });
+    const told = () => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1];
     page.resize(834, 972);
-    assert.equal(bars(), 2);
-    page.frame(1000);
+    assert.equal(fall.view.scale, 880 / 3840);
+    assert.equal(fall.view.layout.keys.left, 20, "a narrow view's margin");
+    fall.view.step("timeIn");
+    assert.deepEqual([told().bars, told().auto], [1, false]);
+    const { scale } = fall.view;
     page.resize(1194, 492);
-    assert.equal(bars(), 400 / 880 * 2, "a turn while they are open leaves the scale");
+    assert.equal(fall.view.scale, scale);
+    fall.view.step("auto");
+    assert.deepEqual([told().bars, told().auto], [2, true]);
+});
+
+test("each note's name stands by its lane while a white key is wider than 40, and every C's on its key", () => {
+    const fall = opened();
+    const written = (canvas) => canvas.log.filter((line) => line.startsWith("fillText")).map((line) => /"([^"]*)"/.exec(line)[1]);
+    assert.ok(fall.view.white > 40);
+    assert.deepEqual(written(fall.lanes).filter((text) => /\p{L}/u.test(text)).slice(-4), ["до", "ми", "соль", "до"]);
+    const { low, high } = fall.view.range;
+    assert.equal(written(fall.ground).slice(-4).filter((text) => text === "до").length, Math.min(4, Math.floor(high / 12) - Math.ceil(low / 12) + 1));
+    fall.lanes.log.length = 0;
+    fall.view.step("keysOut");
+    page.frame();
+    assert.ok(fall.view.white <= 40);
+    assert.deepEqual(written(fall.lanes).filter((text) => /\p{L}/u.test(text)), []);
 });

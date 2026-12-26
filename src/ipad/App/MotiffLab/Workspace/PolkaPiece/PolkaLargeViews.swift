@@ -51,7 +51,7 @@ struct PolkaLanesUnder<Notes: View>: View {
         let shown = rhythm.open && rhythm.large == .lanes
         GeometryReader { room in
             VStack(spacing: 0) {
-                notes.frame(height: shown ? room.size.height * PolkaMeasure.laneNotesShare : room.size.height)
+                notes.frame(height: shown ? room.size.height * PolkaLaneMeasure.notesShare : room.size.height)
                 if shown { PolkaLanes(rhythm: rhythm, roll: rhythm.falling.roll, panels: panels, player: player, text: text, moveSound: moveSound) }
             }
         }

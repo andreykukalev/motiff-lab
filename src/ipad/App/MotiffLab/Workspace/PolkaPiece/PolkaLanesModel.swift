@@ -4,8 +4,7 @@ import QuartzCore
 
 /// The falling notes of «Крупно» (brief 4.4.9; canvas B-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
-/// tells it what the player does: the stretch that sounds round and round, the place with the time it was there, and the
-/// reference notes' names in it. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
+/// tells it what the player does: the stretch that sounds round and round, and the place with the time it was there. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
 /// the lanes show is PolkaRhythmModel's.
 @MainActor
 final class PolkaLanesModel {
@@ -87,7 +86,6 @@ final class PolkaLanesModel {
     private func keyChanged() {
         guard prepared, score.semitonesShown != keyLoaded else { return }
         load()
-        fall(player.selection)
     }
 
     private func tell(_ tick: Double, playing: Bool) {
@@ -98,16 +96,6 @@ final class PolkaLanesModel {
     /// The stretch that sounds comes down: the place with the bar before it where that sounds too («+1 перед местом»).
     private func fall(_ sounding: Range<Double>?) {
         guard let place else { return }
-        let span = sounding ?? place
-        roll.bind(span)
-        Task { await name(span) }
-    }
-
-    /// The reference notes of the stretch read from music-core (brief 4.5.9: only theirs are named), in the key shown.
-    private func name(_ span: Range<Double>) async {
-        let anchors = await PieceCore(piece: piece.id).anchors(of: span, moved: score.semitonesShown)
-        // Another place chosen while music-core answered: its own answer names it.
-        guard place != nil, span == (player.selection ?? place) else { return }
-        roll.name(anchors)
+        roll.bind(sounding ?? place)
     }
 }

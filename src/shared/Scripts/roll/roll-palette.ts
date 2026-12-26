@@ -45,13 +45,17 @@ export interface RollMeasures {
     knobRadius: number;
     /** The room beside the rhythm's names (`space.lg`). */
     fitMargin: number;
-    /** The lanes' (tools/polka/kit-measures.json, `lane-*`): the lowest sixteenth, the gap over a lane, its corners, the left hand's line, a name's gap and the margin the bars' numbers stand in. */
+    /** The lanes' (tools/polka/kit-measures.json, `lane-*`): the lowest sixteenth of «Авто», the gap over a lane, its corners, the left hand's line; a name's gap, its outline and the white key it needs; the margin the bars' numbers stand in, and in a view narrower than `wideFrom`. */
     laneSixteenth: number;
     laneGap: number;
     laneRadius: number;
     laneMark: number;
     laneNameGap: number;
+    laneNameOutline: number;
+    laneNameKey: number;
     laneMargin: number;
+    laneMarginNarrow: number;
+    wideFrom: number;
     /** How far round a lane a tap is still its own (`size.hit-notehead`, as round a notehead). */
     laneReach: number;
     keyboard: number;
@@ -72,7 +76,8 @@ export const palette: RollPalette = {
 
 export const measures: RollMeasures = {
     touch: 44, knobRadius: 4, fitMargin: 16,
-    laneSixteenth: 20, laneGap: 3, laneRadius: 4, laneMark: 1.6, laneNameGap: 6, laneMargin: 32, laneReach: 22,
+    laneSixteenth: 8, laneGap: 3, laneRadius: 4, laneMark: 1.6, laneNameGap: 6, laneNameOutline: 4, laneNameKey: 40,
+    laneMargin: 32, laneMarginNarrow: 20, wideFrom: 1024, laneReach: 22,
     keyboard: 92, keyDash: 6, keyDownBorder: 2,
     soundLine: 2.5, soundLineHeld: 3.5, headWidth: 18, headHeight: 13,
 };
@@ -81,7 +86,9 @@ export const measures: RollMeasures = {
 const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     touch: "size-touch-min", knobRadius: "radius-xs", fitMargin: "space-lg",
     laneSixteenth: "measure-lane-sixteenth", laneGap: "measure-lane-gap", laneRadius: "measure-lane-radius",
-    laneMark: "measure-lane-mark", laneNameGap: "measure-lane-name-gap", laneMargin: "measure-lane-margin", laneReach: "size-hit-notehead",
+    laneMark: "measure-lane-mark", laneNameGap: "measure-lane-name-gap",
+    laneNameOutline: "measure-lane-name-outline", laneNameKey: "measure-lane-name-key", laneMargin: "measure-lane-margin",
+    laneMarginNarrow: "space-xl", wideFrom: "measure-panel-wide-from", laneReach: "size-hit-notehead",
     keyboard: "measure-keyboard-height", keyDash: "measure-key-dash", keyDownBorder: "measure-selected-border",
     soundLine: "measure-sound-line", soundLineHeld: "measure-playhead-line-dragged",
     headWidth: "measure-playhead-head-width", headHeight: "measure-playhead-head-height",

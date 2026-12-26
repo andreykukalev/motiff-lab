@@ -343,26 +343,8 @@ enum PolkaMeasure {
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
-    /// canvas B-08, B-31, B-42: полосы левой руки тёмной латунью (kit rules, «Полосы на клавиатуре»: левая латунью; brass на белом только 1.9:1)
-    static let laneLeft = Color(polka: PolkaRGBA(0xB5832A))
-    /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь
-    static let laneLeftKey = Color(polka: PolkaRGBA(0x8A6420))
-    /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: полоса шестнадцатой не ниже 20
-    static let laneSixteenth: CGFloat = 20
-    /// canvas B-08: полоса шестнадцатой 21.5 при шаге 24.5
-    static let laneGap: CGFloat = 3
-    /// canvas B-08: скругление полос и белых клавиш 4
-    static let laneRadius: CGFloat = 4
-    /// canvas B-08: светлая черта вдоль полосы левой руки 1.6
-    static let laneMark: CGFloat = 1.6
-    /// canvas B-08: подпись опорной ноты через 6 от полосы
-    static let laneNameGap: CGFloat = 6
-    /// canvas B-08: клавиши и полосы от 32 до 1162, слева номера тактов
-    static let laneMargin: CGFloat = 32
-    /// canvas B-42: строка обозначений над полосами 56
-    static let laneLegend: CGFloat = 56
-    /// canvas B-08: ноты места над полосами занимают 34 % высоты между верхней полосой и полкой
-    static let laneNotesShare: CGFloat = 0.34
+    /// kit rules, «Окно над нотами» (IN-05…IN-11): «−» и «+» масштаба по 46×44
+    static let zoomStep: CGFloat = 46
     /// canvas B-08: клавиатура под полосами 92
     static let keyboardHeight: CGFloat = 92
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка цветом руки у нижнего края клавиши 6

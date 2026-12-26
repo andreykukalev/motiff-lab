@@ -1,8 +1,8 @@
 // The keyboard the notes fall on (brief 4.4.9; kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas
 // B-08): which keys show and where each one stands across the view. The keys shown run from a white key to a white key.
-// How many there are is the musician's (they never change by themselves but to hold a place's notes); on opening they hold
-// the place's notes with a little room, never fewer than the canvas draws, so a key is never wider than there. The same
-// keys show in both orientations. Pure; nothing here touches the DOM, so Node tests it.
+// How many there are is fall-zoom.ts's to say: under «Авто» they hold the place's notes with a little room, never fewer than
+// the canvas draws, so a key is never wider than there. The same keys show in both orientations. Pure; nothing here touches
+// the DOM, so Node tests it.
 
 import { HIGHEST_KEY, LOWEST_KEY, isBlackKey } from "./roll-model.js";
 
@@ -20,7 +20,7 @@ export interface KeyBox {
     width: number;
 }
 
-/** How many white keys show on opening at least: the canvas's (B-08, 26 from great C to g²). */
+/** How many white keys «Авто» shows at least: the canvas's (IN-05, 26 from great C to g²). */
 export const OPENING_WHITES = 26;
 /** The fewest white keys the musician may leave: an octave. */
 export const FEWEST_WHITES = 8;
@@ -63,7 +63,7 @@ function holding(lowest: number, highest: number): { first: number; last: number
 }
 
 /**
- * The keys shown on opening: from the C or F at or below the lowest note, a white key more at a time on the side with less
+ * The keys «Авто» shows: from the C or F at or below the lowest note, a white key more at a time on the side with less
  * room, until there are as many as the canvas shows.
  */
 export function openingRange(lowest: number, highest: number): KeyRange {
@@ -83,14 +83,14 @@ export function openingRange(lowest: number, highest: number): KeyRange {
 }
 
 /**
- * The keys for another place's notes: the same while they hold them, else as many keys moved the least that does. Where so
- * many cannot hold them, the opening's keys, or with `chosen` (the musician set how many) as many round the notes' middle.
+ * The musician's number of keys for another place's notes: the same keys while they hold them, else moved the least that
+ * does; where so many cannot hold them, round the notes' middle.
  */
-export function rangeFor(range: KeyRange, lowest: number, highest: number, chosen: boolean): KeyRange {
+export function rangeFor(range: KeyRange, lowest: number, highest: number): KeyRange {
     const { first, last } = holding(lowest, highest);
     const whites = whitesOf(range);
     if (last - first + 1 > whites) {
-        return chosen ? rangeFrom(Math.round((first + last - whites + 1) / 2), whites) : openingRange(lowest, highest);
+        return rangeFrom(Math.round((first + last - whites + 1) / 2), whites);
     }
     const now = whiteIndex(range.low);
     return rangeFrom(Math.max(Math.min(now, first), last - whites + 1), whites);

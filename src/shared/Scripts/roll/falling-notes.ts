@@ -30,21 +30,19 @@ export interface FallingHost {
 
 /** How long the lanes take to a place tapped while the sound stands, in ms; none under Reduce Motion. */
 const GLIDE_MS = 200;
-/** How long after the lanes open a new size is still the opening's, in ms: Swift says the place before the view has its room. */
-const OPENING_MS = 500;
 
 export class FallingNotes implements LaneTarget {
     private readonly painter = new FallPainter();
     private readonly clock = new SoundClock();
-    private readonly zoom = new FallZoom(() => ({ sixteenth: measures.laneSixteenth, gap: measures.laneGap }));
+    private readonly zoom = new FallZoom(() => measures.laneSixteenth);
     private readonly input = new FallInput(this);
     private readonly press = new ShortPress(tapSlop);
     private readonly drag: PlayheadDrag;
     private model = RollModel.fromPayload({ ids: [], notes: [], bars: [] });
-    private middleC = "";
+    /** What a C's key is called, and each note by its id. */
+    private keyC = "";
     private names: ReadonlyMap<string, string> = new Map();
     private span: Span | null = null;
-    private openedAt = -OPENING_MS;
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken. */
     private takenAt = 0;
@@ -63,28 +61,20 @@ export class FallingNotes implements LaneTarget {
         document.addEventListener(THEME_CHANGED, () => this.arrange());
     }
 
-    /** Shows a piece's notes; `middleC` is what the key of the middle C is called. */
-    load(payload: RollPayload, middleC: string): void {
+    /** Shows a piece's notes with their `names`, in the payload's order; `keyC` is what a C's key is called. */
+    load(payload: RollPayload, names: readonly string[], keyC: string): void {
         this.input.cancel();
         this.model = RollModel.fromPayload(payload);
-        this.middleC = middleC;
+        this.names = new Map(payload.ids.map((id, index) => [id, names[index] ?? ""]));
+        this.keyC = keyC;
         this.zoom.show(this.placeOf(this.span));
         this.arrange();
-    }
-
-    /** The names written beside lanes, by their notes' ids: the reference notes' (brief 4.5.9). */
-    setNames(names: ReadonlyMap<string, string>): void {
-        this.names = names;
-        this.wake();
     }
 
     /** The stretch that falls, round and round; none hides the view's notes and lets go of what is held. */
     setPassage(span: Span | null): void {
         this.input.cancel();
         this.glide = null;
-        if (this.span === null) {
-            this.openedAt = performance.now();
-        }
         this.span = span;
         this.clock.repeat(span ?? { start: 0, end: 0 });
         this.zoom.show(this.placeOf(span));
@@ -220,13 +210,14 @@ export class FallingNotes implements LaneTarget {
         const width = this.root.clientWidth;
         const height = this.root.clientHeight;
         const line = Math.max(0, height - measures.keyboard);
-        if (width <= measures.laneMargin * 2 || line === 0) {
+        const margin = width < measures.wideFrom ? measures.laneMarginNarrow : measures.laneMargin;
+        if (width <= margin * 2 || line === 0) {
             this.layout = null;
             return;
         }
-        this.zoom.resize(line, performance.now() - this.openedAt < OPENING_MS);
-        this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, measures.laneMargin, width - measures.laneMargin) };
-        this.painter.drawGround(this.layout, this.middleC);
+        this.zoom.resize(line);
+        this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, margin, width - margin) };
+        this.painter.drawGround(this.layout, this.keyC);
         this.marked = "";
         this.draw();
         const report = this.zoom.report();
@@ -257,7 +248,7 @@ export class FallingNotes implements LaneTarget {
     /** Whether a point is a lane's, with the slack round it; never in the margins beside the keys. */
     private onLane(layout: FallLayout, x: number, y: number): boolean {
         const reach = measures.laneReach;
-        return x >= measures.laneMargin && x <= layout.width - measures.laneMargin && this.scene(layout).lanes.some((lane) =>
+        return x >= layout.keys.left && x <= layout.keys.right && this.scene(layout).lanes.some((lane) =>
             x >= lane.left - reach && x <= lane.left + lane.width + reach && y >= lane.top - reach && y <= lane.bottom + reach);
     }
 

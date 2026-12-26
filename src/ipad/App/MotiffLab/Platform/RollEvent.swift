@@ -50,22 +50,25 @@ enum RollEvent {
     }
 }
 
-/// How much the lanes show, as the page reports it (`fall-zoom.ts`, ZoomReport): the bars and the octaves in view, and
-/// which steps are left.
+/// How much the lanes show, as the page reports it (`fall-zoom.ts`, ZoomReport): the bars and the octaves in view, whether
+/// «Авто» fits them to the place, and which steps are left.
 struct RollZoom: Equatable, Sendable {
     let bars: Double
     let octaves: Double
+    let auto: Bool
     private let steps: Set<RollZoomStep>
 
-    /// From the page's message: `{ bars, octaves, timeIn, timeOut, keysIn, keysOut, lower, higher }`.
+    /// From the page's message: `{ bars, octaves, auto, timeIn, timeOut, keysIn, keysOut, lower, higher }`.
     init?(_ message: [String: Any]) {
-        guard let bars = (message["bars"] as? NSNumber)?.doubleValue, let octaves = (message["octaves"] as? NSNumber)?.doubleValue else { return nil }
+        guard let bars = (message["bars"] as? NSNumber)?.doubleValue, let octaves = (message["octaves"] as? NSNumber)?.doubleValue,
+              let auto = message["auto"] as? Bool else { return nil }
         self.bars = bars
         self.octaves = octaves
-        steps = Set(RollZoomStep.allCases.filter { message[$0.rawValue] as? Bool ?? true })
+        self.auto = auto
+        steps = Set(RollZoomStep.allCases.filter { $0 == .auto || message[$0.rawValue] as? Bool ?? true })
     }
 
-    /// Whether a step would change anything; the whole place and the opening's view always may.
+    /// Whether a step would change anything; «Авто» always may.
     func can(_ step: RollZoomStep) -> Bool {
         steps.contains(step)
     }
