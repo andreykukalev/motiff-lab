@@ -62,7 +62,7 @@ final class PolkaRecordingSession: ObservableObject {
     @Published var naming: Naming?
     /// The presses of «Метка» that count, as those of «Отсюда» and «Досюда» (`RecordingMarkPresses`).
     var markPresses = RecordingMarkPresses()
-    /// What a finger or the Pencil on the wave does (PolkaRecordingTouch.swift); nil while none is, which the player does not tell.
+    /// What a finger on the wave does (PolkaRecordingTouch.swift); published, for the player tells nothing as it lifts (E-reccursor-17).
     @Published var drawing: Drawing?
     private var following: Set<AnyCancellable> = []
     /// How long the notice stays; the screen tells it when the notice's (i) is opened or closed.
