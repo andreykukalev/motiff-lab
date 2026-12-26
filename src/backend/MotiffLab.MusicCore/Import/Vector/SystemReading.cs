@@ -203,7 +203,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             }
         }
 
-        Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !keys.Glyphs.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
+        Dictionary<PlacedGlyph, MusicGlyph> written = Attach([.. accidentals.Where(glyph => !keys.Glyphs.Contains(glyph))], heads, staff, bounds[^1], chords.Issues);
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         TieMap ties = Ties.Find(page, staff, heads, events, bounds, MetersOf(bars));
         PlaceClefs(index, clefs, bounds, bars);
@@ -229,12 +229,13 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
     /// <summary>
     /// The accidental written before each notehead: the nearest one to its left at its height. One that fits no head,
-    /// over a trill say or an editor's over the note, is added to <paramref name="unplaced"/>.
+    /// over a trill say or an editor's over the note, is added to <paramref name="unplaced"/>; a natural that only cancels
+    /// a double sharp or flat before the sign beside it (♮♯) is no note's.
     /// </summary>
-    private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, List<(double X, string Text)> unplaced)
+    private Dictionary<PlacedGlyph, MusicGlyph> Attach(PlacedGlyph[] accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, List<(double X, string Text)> unplaced)
     {
         var written = new Dictionary<PlacedGlyph, MusicGlyph>();
-        foreach (PlacedGlyph accidental in accidentals.OrderByDescending(glyph => glyph.X))
+        foreach (PlacedGlyph accidental in accidentals.Where(sign => !Keys.OnlyCancels(sign, accidentals, _space)).OrderByDescending(glyph => glyph.X))
         {
             if (Keys.NoteOf(accidental, heads.Where(head => !written.ContainsKey(head)), _space) is { } head)
             {
