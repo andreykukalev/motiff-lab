@@ -65,11 +65,6 @@ internal sealed class Keys
         heads.Where(head => Math.Abs(head.Y - accidental.Y) < 0.3 * space && head.X - accidental.Right > -0.3 * space && head.X - accidental.Right < 5 * space)
             .OrderBy(head => head.X - accidental.Right).FirstOrDefault();
 
-    /// <summary>Whether a natural stands close before a sharp or a flat at its height, as older engraving goes back from a double sharp to a sharp.</summary>
-    public static bool OnlyCancels(PlacedGlyph sign, IEnumerable<PlacedGlyph> accidentals, double space) =>
-        sign.Glyph == MusicGlyph.AccidentalNatural && accidentals.Any(next => next.Glyph is MusicGlyph.AccidentalSharp or MusicGlyph.AccidentalFlat
-            && Math.Abs(next.Y - sign.Y) < 0.3 * space && Math.Abs(next.X - sign.Right) < 0.5 * space);
-
     private void Add(int bar, Reading read)
     {
         if (read.Fifths is not null || bar == 0)

@@ -203,7 +203,7 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
             }
         }
 
-        Dictionary<PlacedGlyph, MusicGlyph> written = Attach([.. accidentals.Where(glyph => !keys.Glyphs.Contains(glyph))], heads, staff, bounds[^1], chords.Issues);
+        Dictionary<PlacedGlyph, MusicGlyph> written = Attach(accidentals.Where(glyph => !keys.Glyphs.Contains(glyph)), heads, staff, bounds[^1], chords.Issues);
         PlaceMeters(Signatures.Meters(glyphs, staff, normalSize), bounds, bars);
         TieMap ties = Ties.Find(page, staff, heads, events, bounds, MetersOf(bars));
         PlaceClefs(index, clefs, bounds, bars);
@@ -229,17 +229,25 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
     /// <summary>
     /// The accidental written before each notehead: the nearest one to its left at its height. One that fits no head,
-    /// over a trill say or an editor's over the note, is added to <paramref name="unplaced"/>; a natural that only cancels
-    /// a double sharp or flat before the sign beside it (♮♯) is no note's.
+    /// over a trill say or an editor's over the note, is added to <paramref name="unplaced"/>; a natural that only goes back
+    /// from a double sharp or flat to the sign beside it (♮♯) is no note's.
     /// </summary>
-    private Dictionary<PlacedGlyph, MusicGlyph> Attach(PlacedGlyph[] accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, List<(double X, string Text)> unplaced)
+    private Dictionary<PlacedGlyph, MusicGlyph> Attach(IEnumerable<PlacedGlyph> accidentals, List<PlacedGlyph> heads, VectorStaff staff, double end, List<(double X, string Text)> unplaced)
     {
         var written = new Dictionary<PlacedGlyph, MusicGlyph>();
-        foreach (PlacedGlyph accidental in accidentals.Where(sign => !Keys.OnlyCancels(sign, accidentals, _space)).OrderByDescending(glyph => glyph.X))
+        var placed = new List<(PlacedGlyph Sign, PlacedGlyph Head)>();
+        foreach (PlacedGlyph accidental in accidentals.OrderByDescending(glyph => glyph.X))
         {
-            if (Keys.NoteOf(accidental, heads.Where(head => !written.ContainsKey(head)), _space) is { } head)
+            PlacedGlyph? found = Keys.NoteOf(accidental, heads.Where(head => !written.ContainsKey(head)), _space);
+            if (OnlyCancels(accidental, found, placed))
+            {
+                continue;
+            }
+
+            if (found is { } head)
             {
                 written[head] = accidental.Glyph;
+                placed.Add((accidental, head));
             }
             else if (accidental.X < end)
             {
@@ -249,6 +257,15 @@ internal sealed class SystemReading(VectorPage page, VectorSystem system, Readin
 
         return written;
     }
+
+    /// <summary>
+    /// Whether a natural stands close before a sharp or a flat at its height, as older engraving goes back from a double one,
+    /// and not before a second note in the same column (F♮ and F♯ struck together).
+    /// </summary>
+    private bool OnlyCancels(PlacedGlyph sign, PlacedGlyph? found, List<(PlacedGlyph Sign, PlacedGlyph Head)> placed) =>
+        sign.Glyph == MusicGlyph.AccidentalNatural && placed.Any(next => next.Sign.Glyph is MusicGlyph.AccidentalSharp or MusicGlyph.AccidentalFlat
+            && Math.Abs(next.Sign.Y - sign.Y) < 0.3 * _space && Math.Abs(next.Sign.X - sign.Right) < 0.5 * _space
+            && (found is null || Math.Abs(found.X - next.Head.X) > 1.6 * _space));
 
     private void PlaceMeters(List<(double X, VectorMeter Meter)> meters, List<double> bounds, List<VectorBar> bars)
     {
