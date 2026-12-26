@@ -63,6 +63,21 @@ public class VectorReaderTests
         Assert.Equal([76, 75, 76, 75, 76, 71, 74, 72], FirstPitches(piece, 8));
     }
 
+    [Fact]
+    public void An_old_lilyponds_key_meter_and_accidentals_are_read()
+    {
+        VectorPageReading page = Assert.Single(VectorReader.Read(Fixture("polonaise-a4.pdf")));
+
+        Assert.Equal(VectorPageKind.Read, page.Kind);
+        Assert.Empty(page.Doubtful);
+        ImportedPiece piece = Joined([page]);
+        Assert.Equal(-1, piece.Keys[0].Fifths);
+        Assert.Equal(["3/4@1"], Meters(piece));
+        // B♭ by the key everywhere but where a natural is printed (grace notes aside).
+        Assert.Equal(28, piece.Notes.Count(note => note.Pitch.MidiNumber % 12 == 10));
+        Assert.Equal(3, piece.Notes.Count(note => note.Pitch.MidiNumber % 12 == 11));
+    }
+
     /// <summary>The PDF the iPad's walk reads for a bar in doubt and a page not read (canvas PD-18).</summary>
     [Fact]
     public void A_page_that_is_a_picture_is_not_read_and_a_sharp_with_no_note_leaves_its_bar_in_doubt()
@@ -100,6 +115,7 @@ public class VectorReaderTests
 
     [Theory]
     [InlineData("ABCDEF+Emmentaler-20", "Emmentaler")]
+    [InlineData("ABCDEF+feta-alphabet20", "Emmentaler")]
     [InlineData("MScore", "MScore")]
     [InlineData("Bravura", "Smufl")]
     [InlineData("Bravura Text", "None")]
@@ -128,7 +144,7 @@ public class VectorReaderTests
         using JsonDocument answer = JsonDocument.Parse(facade.Call(0, "scan.vector", request));
 
         JsonElement root = answer.RootElement;
-        Assert.Equal("vector 3", root.GetProperty("engine").GetString());
+        Assert.Equal("vector 4", root.GetProperty("engine").GetString());
         JsonElement[] pages = [.. root.GetProperty("pages").EnumerateArray()];
         Assert.Equal(["read", "read"], pages.Select(page => page.GetProperty("kind").GetString()));
         Assert.All(pages, page => Assert.Equal(page.GetProperty("bars").GetInt32(), page.GetProperty("report").GetProperty("measures").GetInt32()));

@@ -68,7 +68,7 @@ public class VectorPagesFacadeTests
         for (int number = 1; number <= whole.Count; number++)
         {
             JsonNode answer = Call(pdf, "document.vector", Page(number));
-            Assert.Equal(("vector 3", whole.Count), ((string)answer["engine"]!, (int)answer["pages"]!));
+            Assert.Equal(("vector 4", whole.Count), ((string)answer["engine"]!, (int)answer["pages"]!));
             foreach ((string name, JsonNode? value) in whole[number - 1]!.AsObject())
             {
                 Assert.True(JsonNode.DeepEquals(value, answer[name]), $"page {number}, {name}");
