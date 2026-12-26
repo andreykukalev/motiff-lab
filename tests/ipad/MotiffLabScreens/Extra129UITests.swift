@@ -495,22 +495,22 @@ extension SpeedUITests {
             try walk.openNotes("Много штрихов")
             try WorkedPiece.soundReady(walk)
             let strip = walk.element(id: "ml-strip")
-            func press(_ turn: String) {
-                let button = walk.button(turn)
-                if !button.exists {
+            let next = walk.button("Следующая страница"), previous = walk.button("Предыдущая страница")
+            @MainActor func press(_ turn: XCUIElement) {
+                if !turn.exists {
                     strip.tap()
-                    _ = button.waitForExistence(timeout: 5)
+                    _ = turn.waitForExistence(timeout: 5)
                 }
-                button.tap()
+                turn.tap()
             }
             var first: String?
             Speed.signposts([SpeedMark(action: "page-turn.strokes400", signpost: "page-turn", budget: .pageTurn)], in: self, act: {
                 first = strip.value as? String
-                press("Следующая страница")
+                press(next)
             }, until: {
                 strip.value as? String != first
             }, back: {
-                press("Предыдущая страница")
+                press(previous)
                 _ = Speed.wait(since: Speed.now()) { strip.value as? String == first }
                 walk.pause(0.5)
             })
