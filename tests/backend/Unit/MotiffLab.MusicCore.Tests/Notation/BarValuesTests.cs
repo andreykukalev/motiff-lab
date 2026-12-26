@@ -1,5 +1,10 @@
+using System.Text;
+using System.Xml.Linq;
+
 using MotiffLab.MusicCore.Analysis;
+using MotiffLab.MusicCore.Import.MusicXml;
 using MotiffLab.MusicCore.Notation;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Notation;
@@ -111,5 +116,37 @@ public class BarValuesTests
         Rest space = Assert.IsType<Rest>(Assert.Single(BarValues.Fill(0, 480, Grid(TimeSignature.CommonTime), space: true, [])));
 
         Assert.Equal((4, false, true), (rest.Dur, rest.IsSpace, space.IsSpace));
+    }
+
+    [Fact]
+    public void A_span_off_the_grid_is_written_whole()
+    {
+        ValueGrid common = Grid(TimeSignature.CommonTime);
+
+        // A bar of 1280 ticks: from the last 32nd before its end, and from a third of a beat.
+        Assert.Equal([(1260L, 128, 0)], Values(1260, 1280, common));
+        Assert.Equal([(1261L, 128, 0)], Values(1261, 1266, common));
+        Assert.Equal([(1200L, 32, 0)], Values(1200, 1280, common));
+        Assert.Equal(1280 - 160, BarValues.Decompose(160, 1280, common).Sum(static value => value.Ticks));
+    }
+
+    [Fact]
+    public void A_bar_that_ends_off_the_grid_is_written_and_the_next_one_stands_on_its_own_beats()
+    {
+        // As the print of a piece was read: eight triplet eighths, a bar too short for its meter, then four quarters (#1384).
+        static string Note(string step, int length, string type) => $"<note><pitch><step>{step}</step><octave>5</octave></pitch><duration>{length}</duration><voice>1</voice><type>{type}</type></note>";
+        string xml = $"""
+            <score-partwise><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list><part id="P1">
+            <measure number="1"><attributes><divisions>480</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>{string.Concat(Enumerable.Repeat(Note("C", 160, "eighth"), 8))}</measure>
+            <measure number="2">{string.Concat("DEFG".Select(static step => Note(step.ToString(), 480, "quarter")))}</measure></part></score-partwise>
+            """;
+        MusicXmlImport import = MusicXmlImporter.Import(Encoding.UTF8.GetBytes(xml));
+
+        XElement mei = XDocument.Parse(NotationGenerator.Generate(import.Notes, import.Meter, [], import.End, "").Mei).Root!;
+
+        XElement[] bars = [.. mei.Descendants().Where(static element => element.Name.LocalName == "measure")];
+        Assert.Equal(1280, import.Meter.BarsBefore(import.End).First().Span.Duration);
+        Assert.Equal(8, bars[0].Descendants().Where(static element => element.Name.LocalName == "note").Select(static note => (string?)note.Attribute("tie")).Count(static tie => tie is null or "i"));
+        Assert.Equal(["d4", "e4", "f4", "g4"], bars[1].Descendants().Where(static element => element.Name.LocalName is "note" or "rest").Select(static note => (string?)note.Attribute("pname") + (string?)note.Attribute("dur")));
     }
 }

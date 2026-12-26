@@ -73,9 +73,11 @@ internal static class TupletBeats
     /// A tick on its triplet beat's grid, or on <paramref name="grid"/> outside triplets; a tick just before a
     /// triplet beat's end that <paramref name="grid"/> would put inside it goes on the triplets' grid too.
     /// </summary>
-    public static long SnapIn(long tick, TupletSpan[] tuplets, long grid)
+    public static long SnapIn(long tick, TupletSpan[] tuplets, long grid) => InTuplet(tick, tuplets, NotationGenerator.SnapTo(tick, grid));
+
+    /// <summary>A tick on its triplet beat's grid, or where it stands <paramref name="snapped"/> outside triplets (<see cref="SnapIn"/>).</summary>
+    private static long InTuplet(long tick, TupletSpan[] tuplets, long snapped)
     {
-        long snapped = NotationGenerator.SnapTo(tick, grid);
         TupletSpan? around = TupletAround(tick, tuplets) ?? (tuplets.FirstOrDefault(span => span.Start < snapped && snapped < span.End) is { Length: > 0 } inside ? inside : null);
         return around is { } span ? span.Start + NotationGenerator.SnapTo(tick - span.Start + span.Length, span.Step) - span.Length : snapped;
     }
@@ -94,8 +96,8 @@ internal static class TupletBeats
 
         return [.. notes.Select(note =>
         {
-            long onset = SnapIn(note.Note.Span.Onset.Value, tuplets, Grid);
-            long end = Math.Max(SnapIn(note.Note.Span.End.Value, tuplets, Grid), onset + StepAt(onset, tuplets));
+            long onset = InTuplet(note.Note.Span.Onset.Value, tuplets, note.Onset);
+            long end = Math.Max(InTuplet(note.Note.Span.End.Value, tuplets, note.RawEnd), onset + StepAt(onset, tuplets));
             return note with { Onset = onset, RawEnd = end };
         })];
     }

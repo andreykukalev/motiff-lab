@@ -216,6 +216,17 @@ internal static class NotationGenerator
     /// <summary>A tick on the display grid (<see cref="Grid"/>), the nearer way.</summary>
     internal static long Snap(long tick) => SnapTo(tick, Grid);
 
+    /// <summary>
+    /// A tick on the display grid of its bar, or on its bar line where that is nearer: a bar shorter than its meter, as one
+    /// read wrong may be, can end off the grid, and the bars after it then stand off the grid of the first.
+    /// </summary>
+    internal static long Snap(long tick, Bar[] bars)
+    {
+        Bar bar = bars[ControlPlan.BarIndex(bars, tick)];
+        long snapped = bar.Origin + SnapTo(tick - bar.Origin, Grid), end = bar.Span.End.Value;
+        return tick < end && (snapped > end || end - tick < Math.Abs(tick - snapped)) ? end : snapped;
+    }
+
     /// <summary>A tick on <paramref name="grid"/>, the nearer way.</summary>
     internal static long SnapTo(long tick, long grid) => (tick + (grid / 2)) / grid * grid;
 
