@@ -17,9 +17,9 @@ final class PolkaMissingUITests: XCTestCase {
         try walk.openFurElise()
         try walk.until("the notes ready", timeout: 30) { $0.screen == "score" && $0.ready }
         try walk.need(walk.button("Слушать пьесу"), "Play with no place", timeout: 20)
-        // With no own phrases the arrow is dimmed and its touch says why, the words alone.
-        try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
+        // With no own phrases the arrows turn the pages, and there is nothing to choose on the piece's line.
+        try walk.need(walk.button("Вперёд"), "the arrow to the next page, with no own phrases")
+        XCTAssertFalse(walk.element(id: "ml-leaf-pages").exists, "no «Стр. | Фразы»")
         // With no place «Повтор» is dimmed and its touch opens the strip: «Место не выбрано» with the line to choose.
         try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place")
         try walk.need(walk.said("Место не выбрано"), "the strip's line")

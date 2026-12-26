@@ -359,6 +359,8 @@
   --polka-measure-strip-cell-cursor: 2px;
   --polka-measure-strip-page-inset: 26px;
   --polka-measure-strip-page-gap: 10px;
+  --polka-measure-strip-music-page-gap: 5px;
+  --polka-measure-line-toggle-radius: 9px;
   --polka-measure-strip-page-line: 2px;
   --polka-measure-strip-page-shown: 4.5px;
   --polka-measure-strip-pages-numbered: 12;

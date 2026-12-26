@@ -217,7 +217,7 @@ export interface PageCommands {
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
     wholePicture(sheet: WholeSheet & { scale: number }): Promise<WholePiece & { picture: string }>;
-    showPage(shown: { page: number; instant?: boolean }): boolean;
+    showPage(shown: { page: number; instant?: boolean; byHand?: boolean }): boolean;
     showTick(shown: { tick: number; instant?: boolean }): boolean;
     firstTickOn(on: { page: number }): number | null;
     placeAt(line: { y: number }): ViewAnchor | null;

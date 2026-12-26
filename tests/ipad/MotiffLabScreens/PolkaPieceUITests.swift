@@ -64,11 +64,10 @@ final class PolkaPieceUITests: XCTestCase {
         // The place's items act once the sound has loaded.
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
         XCTAssertFalse(walk.element("+1 перед местом").exists, "the place's switches live in its panel, not on the shelf")
-        // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases a press says so.
+        // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases they turn the pages (IN-19…IN-21).
         // Dimmed, the arrow's name says why (kit rules of 22.12, B-01).
-        try walk.need(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow to the phrase before")
-        try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
+        try walk.need(walk.button("Назад. Дальше некуда"), "the arrow back at the first page")
+        try walk.need(walk.button("Вперёд"), "the arrow to the next page")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.42 : 0.6)
         // The place's panel, from its block: a popover over the shelf's middle.
@@ -366,7 +365,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
         try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
         try walk.need(walk.element(id: "ml-place-offer"), "no place: the line at the cursor, to take in work (PS-01)", timeout: 20)
-        try walk.need(walk.button(beginning: "Следующая фраза"), "the shelf's arrows, there in every state")
+        try walk.need(walk.button(beginning: "Вперёд"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).
         XCTAssertFalse(walk.said("ля минор · 3/8").exists, "the top bar has the way back, the title and «Ещё» alone (PS-01, P-01)")

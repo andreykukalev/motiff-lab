@@ -11,6 +11,13 @@ struct PieceControls {
         walk.element(id: "ml-hand-" + name)
     }
 
+    /// «Фразы» of «Стр. | Фразы» on the piece's line, where the arrows still turn the pages, as a piece opens.
+    func byPhrases() throws {
+        guard !walk.button(beginning: "Следующая фраза").exists else { return }
+        try walk.press(walk.element(id: "ml-leaf-phrases"), "«Фразы» on the piece's line")
+        try walk.need(walk.button(beginning: "Следующая фраза"), "the arrow to the next phrase")
+    }
+
     /// The number of the own phrase the page draws on the sheet: not the app's own element for VoiceOver, which may stand
     /// aside of it (#1227), nor the shelf's «Фраза 1, такты 1–4. Взять в работу».
     func number(ofPhrase number: Int) -> XCUIElement {

@@ -335,6 +335,12 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.turn(by)
     }
 
+    /// The notes at the page an arrow of the shelf or a finger on the piece's line leads to; the cursor and the place stay.
+    func turn(toPage page: Int) {
+        turning = PolkaSpeed.begin(PolkaSpeed.pageTurn)
+        score.showPage(page)
+    }
+
     /// The pages in view changed: the strip's frame follows and a turn under way has its answer.
     private func pagesMoved() {
         if let turning {

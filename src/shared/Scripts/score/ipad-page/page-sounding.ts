@@ -8,7 +8,7 @@ import { READING_LINE_PX, state } from "./page-state.js";
 import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
 import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
-import { followPlaying, followTurnsAgain } from "./page-following.js";
+import { followPlaying, followTurnsAgain, turnedByHand } from "./page-following.js";
 import { isClosed } from "./page-closed-state.js";
 import { placeSeen } from "../page-turn.js";
 import { token } from "../../layout/tokens.js";
@@ -46,7 +46,21 @@ export function followAgain(): void {
 /** Listens for the player's own scroll: a touch or the wheel moving the page, after which playback leaves the page alone for a while. */
 export function listenHandScroll(): void {
     for (const name of ["touchmove", "wheel"]) {
-        window.addEventListener(name, () => { sounding.still = performance.now() + FOLLOW_PAUSE_MS; }, { passive: true });
+        window.addEventListener(name, leaveToHand, { passive: true });
+    }
+}
+
+/** Playback leaves the page where the player's own scroll puts it, for a while. */
+function leaveToHand(): void {
+    sounding.still = performance.now() + FOLLOW_PAUSE_MS;
+}
+
+/** The player went to a page by hand, not by a touch of it: «По страницам» as a turn (E-score-21), «Лентой» as a scroll. */
+export function movedByHand(): void {
+    if (turningPages()) {
+        turnedByHand();
+    } else {
+        leaveToHand();
     }
 }
 

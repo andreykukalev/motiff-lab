@@ -11,6 +11,7 @@ import { besideView, showPlace, showView, turningPages, zoomed } from "./page-tu
 import { goThere, goTo } from "./page-top.js";
 import { layOutWithoutOver } from "./page-kept-line.js";
 import { drawn } from "./page-pictures.js";
+import { movedByHand } from "./page-sounding.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { placeSeen } from "../page-turn.js";
 
@@ -52,9 +53,13 @@ async function picture(svg: string, width: number, ink: string, paper: string): 
 
 /**
  * Brings a page to the top of the view, under the bar; at once when `instant`, as the notes open there (#533 6). «По
- * страницам» shows the view that holds it, at once (page-turning.ts).
+ * страницам» shows the view that holds it, at once (page-turning.ts). `byHand`, the musician turned there: what plays leaves
+ * the page to them, as after any turn or scroll by hand.
  */
-export function showPage({ page, instant = false }: Parameters<PageCommands["showPage"]>[0]): boolean {
+export function showPage({ page, instant = false, byHand = false }: Parameters<PageCommands["showPage"]>[0]): boolean {
+    if (byHand) {
+        movedByHand();
+    }
     if (turningPages()) {
         return showView(page);
     }

@@ -27,10 +27,12 @@ extension ScoreController {
         return (tick as? NSNumber)?.doubleValue
     }
 
-    /// Brings a page to the top of the view, under the bar.
+    /// Brings a page to the top of the view, under the bar, in either view, as a turn by hand; not under the pencil, nor while the notes
+    /// are covered (`turnsNow`'s reasons). Zoomed in, the size comes back first.
     func showPage(_ page: Int) {
-        guard shown else { return }
-        Task { await scorePage.send(.showPage, ["page": page]) }
+        guard shown, !covered, !ink.down else { return }
+        if zoomed { restoreZoom() }
+        Task { await scorePage.send(.showPage, ["page": page, "byHand": true]) }
     }
 
     /// Scrolls the page smoothly to where a tick is, without a jump of page (also for the assistant's scope chip).

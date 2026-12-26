@@ -208,10 +208,10 @@ final class PolkaPanelsAwayUITests: XCTestCase {
     func testThePanelsStayWhenTheFingerMisses() throws {
         try WorkedPiece.untouched("away-chance", of: self) { walk in
             let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
-            let hands = PieceControls(walk: walk).hand("right").frame
-            let arrow = walk.button(beginning: "Предыдущая фраза").frame
+            let metronome = walk.element(id: "ml-metronome-settings").frame
+            let arrow = walk.button(beginning: "Назад").frame
             let pencil = walk.element(id: "ml-pencil").frame
-            paper.point((hands.maxX + arrow.minX) / 2, hands.midY).tap()
+            paper.point((metronome.maxX + arrow.minX) / 2, metronome.midY).tap()
             try paper.stay(away: false, after: "a touch between the shelf's buttons")
             paper.point(pencil.minX - 60, pencil.midY).tap()
             try paper.stay(away: false, after: "a touch of the top bar beside its buttons")

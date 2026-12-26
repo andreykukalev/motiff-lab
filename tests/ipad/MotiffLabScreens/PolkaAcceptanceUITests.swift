@@ -125,6 +125,7 @@ final class PolkaAcceptanceUITests: XCTestCase {
             try walk.until("the first phrase the place") { $0.span("sel") == first }
             try walk.press(walk.button("Слушать место"), "Play of the phrase")
             try walk.until("the first phrase sounds") { $0.on("playing") && first.contains($0.int("tick") ?? -1) }
+            try PieceControls(walk: walk).byPhrases()
             try walk.press(walk.button("Следующая фраза"), "«Следующая фраза» while it plays")
             try walk.until("the second phrase the place, and what sounds") {
                 $0.on("playing") && $0.span("sel") == second && second.contains($0.int("tick") ?? -1)

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The middle of the notes' shelf (kit rules, «Полка „Место в центре“»; canvas PS-01…PS-05, B-41, B-49): the place between
-/// the arrows to the neighbouring own phrases (PolkaPhraseArrows). A place chosen goes by the own phrase or part it is
+/// the arrows to the neighbouring pages or own phrases, whichever «Стр. | Фразы» says (PolkaPieceLeafing, PolkaPhraseArrows). A place chosen goes by the own phrase or part it is
 /// («тема», «Фраза 2», «Часть 3б») over its bars, else by its bars alone (`PlaceName`), with «^» to its panel and the
 /// cross; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
 /// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound. While «Аккорды по кругу» or «Ритм без
@@ -14,6 +14,7 @@ struct PolkaPieceShelfMiddle: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var arrows: PolkaPhraseArrows
+    @ObservedObject var leafing: PolkaPieceLeafing
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var chords: PolkaChordRound
@@ -28,6 +29,7 @@ struct PolkaPieceShelfMiddle: View {
         self.session = session
         selection = session.score.selectionModel
         arrows = session.phrases.arrows
+        leafing = session.phrases.leafing
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
         chords = session.tools.chords
@@ -50,7 +52,7 @@ struct PolkaPieceShelfMiddle: View {
     var body: some View {
         let hasLongName = Self.hasLongName(selection, text)
         PolkaShelfMiddle(hasLongName: hasLongName) {
-            arrow(.back, text["polkaPiece.previous"], arrows.before)
+            arrow(.back)
         } place: {
             place(hasLongName)
                 .polkaPopover(isPresented: Binding(get: { labelling || placePanel }, set: { if !$0 { closeOver() } }),
@@ -62,7 +64,7 @@ struct PolkaPieceShelfMiddle: View {
                     }
                 }
         } forward: {
-            arrow(.forward, text["polkaPiece.next"], arrows.after)
+            arrow(.forward)
         }
     }
 
@@ -71,9 +73,31 @@ struct PolkaPieceShelfMiddle: View {
         if labelling { labelling = false } else { placePanel = false }
     }
 
+    /// An arrow to the next page or phrase that way; while «Крупно» hides the pages, to the phrase alone.
+    @ViewBuilder private func arrow(_ way: PolkaShelfArrow.Way) -> some View {
+        if leafing.by == .pages, !rhythm.open {
+            toPage(way, way == .back ? leafing.next.back : leafing.next.forward)
+        } else if way == .back {
+            toPhrase(way, text["polkaPiece.previous"], arrows.before)
+        } else {
+            toPhrase(way, text["polkaPiece.next"], arrows.after)
+        }
+    }
+
+    /// An arrow with the number of the page it brings (canvas IN-20), a PDF's words; at an end dimmed, it says there is nothing further.
+    /// Pages need no sound, so it waits for none.
+    private func toPage(_ way: PolkaShelfArrow.Way, _ page: Int?) -> some View {
+        let number = page.map(String.init)
+        return PolkaShelfArrow(way: way, title: text[way == .back ? "polkaPdf.back" : "polkaPdf.forward"],
+                               leads: number.map { (number: $0, spoken: text.format("polkaPdf.page", $0)) },
+                               why: page == nil ? text["polkaPdf.nowhere"] : nil, printed: true, caption: text["polkaPiece.leaf.page"]) {
+            if let page { session.turn(toPage: page) }
+        }
+    }
+
     /// An arrow with the number of the phrase it leads to; with none to go to it is dimmed and its touch says why. It waits
     /// while the sound loads (B-14), but not for a sound that could not.
-    private func arrow(_ way: PolkaShelfArrow.Way, _ title: String, _ leads: PolkaPhraseArrows.Leads) -> some View {
+    private func toPhrase(_ way: PolkaShelfArrow.Way, _ title: String, _ leads: PolkaPhraseArrows.Leads) -> some View {
         var to: (number: String, spoken: String)?
         var why: String?
         switch leads {

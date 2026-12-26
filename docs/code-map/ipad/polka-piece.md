@@ -62,6 +62,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaPhraseArrows.swift`: `PolkaPhraseArrows` (`phrases.arrows`), where the shelf's two arrows lead (`before`, `after`:
   `Leads`), by music-core's `phrases.neighbour`, asked as the place, the phrases or the phrase at the cursor change; `go`
   chooses it, or tells why there is none; `choosing` tells the hidden notes to come along (`PolkaHiddenNotes.carries`).
+- `PolkaPieceLeafing.swift`: `PolkaPieceLeafing` (`phrases.leafing`), «Стр. | Фразы» (IN-19…IN-21; E-leaf-1 to 11): the one owner of what the arrows
+  step by (`by`; `chosen`, kept in `ViewStates.leafing`; `choosable` with own phrases), the page each arrow brings (`next`) and where each page
+  starts (`starts`, asked of the page once a layout); `PolkaPieceSession.turn(toPage:)` turns it. `PolkaPieceLeafToggle.swift`: the choice at
+  the thin line's left (`ml-leaf-pages`, `ml-leaf-phrases`). Tests: `PolkaPieceLeafingTests`.
 - `PolkaNoPlaceOffer.swift`: `PolkaNoPlaceOffer` (`offers.noPlace`), «Место не выбрано» (PS-07; answer 6 of 23.12): whether
   the strip offers what `PolkaPlaceAtCursor` found (`offer`): `ask` (the shelf's «Повтор» with no place: the strip, or a
   notice while a panel is open), a line's edges drawn by the page's `placeOffer`; `choose`, the shelf's dashed frame too.
@@ -132,7 +136,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27, PD-14: `PolkaNotesSightReading` and `PolkaPdfSightReading` over the one cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaPieceStrip.swift` (the whole-piece strip, kit «Лист на пюпитре», PS-01…PS-03, in the shared
-  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, one canvas with the piece's line to its end, the
+  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, one canvas (`PolkaPieceTrack.swift`, its drawing alone) with the piece's line to its end, or in «Стр.» the pages (`PolkaPagesLine`), the
   own phrases as pencil segments with their numbers (`PolkaPieceSession.ownPhrases`), the place as an `edge` line, the
   stretch in view and the one red cursor; open, `strip`, the same x with the phrases as cells, and over them the line
   (the place's bars, the cursor's bar), the pages in view with the turn buttons while the pages turn, and «Вернуться к
@@ -154,7 +158,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place, named by the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8»), a named one by its name, any other
   place by its bars alone (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through
   `PolkaPiecePhrases.words(of:titled:)`), with «^» to the place's panel, a popover over it in landscape, not modal; with no
-  place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; one width for the whole piece,
+  place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPieceLeafing` or `PolkaPhraseArrows`; one width for the whole piece,
   `PolkaPlaceBlock.hasLongName`; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
   the place; `PolkaPieceShelfBack`, what stands right of the second arrow: the hidden notes' hints), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
@@ -336,8 +340,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 - `PolkaPdfMore.swift` (PD-06): «Ещё»; its choices are `PdfViewModel`'s ([`pdf.md`](pdf.md)); «Эта пьеса» is the notes'
   own group, `PolkaPieceMorePiece` (`PolkaPieceMore.swift`).
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows`, `alone`: the places of the notes, what a PDF has not empty), `PolkaPdfTempo`, the metronome's
-  tempo in beats a minute. `PolkaPdfStrip.swift`: the line of pages and a finger on it (E-pdf-22);
-  `PolkaPdfLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13).
+  tempo in beats a minute. `PolkaPdfStrip.swift`: the line of pages over it. `PolkaPagesLine.swift`: that line, a PDF's or the notes' in
+  «Стр.», and a finger led along it (E-pdf-22); `PolkaPagesLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13, E-leaf-7).
 - `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and
   their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
 - `PolkaPdfMetronome.swift` (PD-12, PD-13; E-pdf-29 to 31): `PolkaPdfMetronomePanel`, opened by the shelf's tempo: the tempo,

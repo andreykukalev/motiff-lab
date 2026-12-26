@@ -95,7 +95,9 @@ struct PolkaPdfAwayScreen: View {
     /// The line of the pages there would be, none of them in view.
     private var line: some View {
         Canvas { context, size in
-            if pages > 0 { PolkaPdfStrip.draw(PolkaPdfLineMap(count: pages, shown: nil, width: size.width), in: &context, size: size) }
+            if pages > 0 {
+                PolkaPagesLine.draw(PolkaPagesLineMap(count: pages, shown: nil, width: size.width), y: size.height - PolkaSpace.sm, in: &context)
+            }
         }
         .frame(height: PolkaSize.stripRest)
         .background(PolkaColor.paper)

@@ -99,11 +99,13 @@ struct WorkedPiece {
 
     /// The arrow to the phrase (or part) after, and to the one before: `place` is chosen.
     func next(_ place: Range<Int>) throws {
+        try PieceControls(walk: walk).byPhrases()
         try walk.press(walk.button("Следующая фраза"), "the arrow to the next phrase")
         try chosen(place)
     }
 
     func previous(_ place: Range<Int>) throws {
+        try PieceControls(walk: walk).byPhrases()
         try walk.press(walk.button("Предыдущая фраза"), "the arrow to the phrase before")
         try chosen(place)
     }

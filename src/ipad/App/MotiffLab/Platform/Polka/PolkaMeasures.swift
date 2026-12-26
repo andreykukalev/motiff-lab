@@ -219,6 +219,10 @@ enum PolkaMeasure {
     static let stripPageInset: CGFloat = 26
     /// canvas PS-09: в полосе страниц PDF 10 между линиями двух страниц
     static let stripPageGap: CGFloat = 10
+    /// canvas IN-20: на линии нот 5 между страницами
+    static let stripMusicPageGap: CGFloat = 5
+    /// kit rules, «Стр. | Фразы» (IN-19…IN-21): скругление 9
+    static let lineToggleRadius: CGFloat = 9
     /// canvas PS-09: в полосе страниц PDF линия страницы 2
     static let stripPageLine: CGFloat = 2
     /// canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5

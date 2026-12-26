@@ -123,6 +123,8 @@
   "strip-cell-cursor": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Знак своей фразы» (20.12, F-01…F-08): в полосе фраза с курсором обведена pencil 2" },
   "strip-page-inset": { "$type": "dimension", "$value": "26px", "$source": "canvas PS-09: в полосе страниц PDF линии от 26 до 26 от края" },
   "strip-page-gap": { "$type": "dimension", "$value": "10px", "$source": "canvas PS-09: в полосе страниц PDF 10 между линиями двух страниц" },
+  "strip-music-page-gap": { "$type": "dimension", "$value": "5px", "$source": "canvas IN-20: на линии нот 5 между страницами" },
+  "line-toggle-radius": { "$type": "dimension", "$value": "9px", "$source": "kit rules, «Стр. | Фразы» (IN-19…IN-21): скругление 9" },
   "strip-page-line": { "$type": "dimension", "$value": "2px", "$source": "canvas PS-09: в полосе страниц PDF линия страницы 2" },
   "strip-page-shown": { "$type": "dimension", "$value": "4.5px", "$source": "canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5" },
   "strip-pages-numbered": { "$type": "number", "$value": 12, "$source": "kit rules, «PDF: все состояния», «Линия страниц»: до 12 страниц число у каждой" },

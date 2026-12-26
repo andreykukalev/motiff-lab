@@ -65,7 +65,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`, `touchBegan` with `takeClosing`, whether the
   touch now lifted closed it; the time is not counted while
   VoiceOver runs; `tap` marked as it opens).
-- `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
+- `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone (`inset` from the left, where a choice stands),
   a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
   between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
   `PolkaStripAction`s (the one offered: a title, what it makes, an icon or a sign), and after the pages the one `last` action that always ends the line («Фразы»); it watches
