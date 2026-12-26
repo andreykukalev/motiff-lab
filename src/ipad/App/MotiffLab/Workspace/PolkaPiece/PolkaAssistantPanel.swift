@@ -60,12 +60,16 @@ struct PolkaAssistantPanel: View {
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: .ask, brassIcon: true, row: row, text: text,
                                 close: close, left: assistant.clearShown) {
                 content(scroll).id(Self.top)
-                    .onChange(of: listing) { _, now in if now { scroll.scrollTo(Self.top, anchor: .top) } }
+                    .onChange(of: listing) { _, now in
+                        guard now else { return }
+                        // A conversation opened from the list begins at what is new in it.
+                        left?.last = nil
+                        scroll.scrollTo(Self.top, anchor: .top)
+                    }
             } footer: {
                 foot
             }
         }
-        .onDisappear { left?.last = listing ? nil : PolkaAssistantConversation.newest(desk, parts.conversations) }
         .task { await desk.opened(relay) }
         .task(id: model.source) { await parts.consent.refresh() }
         .task { await assistant.loadConversations() }

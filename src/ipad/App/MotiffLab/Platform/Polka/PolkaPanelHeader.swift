@@ -60,23 +60,43 @@ struct PolkaCloseButton: View {
     }
 }
 
-/// The bar of a panel that is a window over the whole width (IN-47): its title in the middle of the window, and the ×. Its
-/// words keep whole as a panel's header's do.
+/// The bar of a panel that is a window over the whole width (IN-47): the way `back` at its left, its title in the middle of the
+/// window, and the ×. Its words keep whole as a panel's header's do: where the title does not fit in the middle, it stands in the
+/// room beside the way back, then on two lines there.
 struct PolkaPanelWindowBar: View {
     let title: String
     var titleSpoken: String?
+    var back: PolkaPanelBack?
     let close: PolkaAction
 
     var body: some View {
         PolkaWindowBar(close: close) {
-            ViewThatFits(in: .horizontal) {
-                words(title)
-                words(title.polkaInTwo)
+            if let back {
+                ViewThatFits(in: .horizontal) {
+                    beside(back, title, inMiddle: true)
+                    beside(back, title)
+                    beside(back, title.polkaInTwo)
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    words(title)
+                    words(title.polkaInTwo)
+                }
+                .padding(.leading, Self.closing)
             }
-            // As much at its left as the × takes at its right.
-            .padding(.leading, PolkaSize.control + PolkaSpace.sm)
         }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    /// What the × takes at the right, so as much stands free at the left of a title in the middle.
+    private static let closing = PolkaSize.control + PolkaSpace.sm
+
+    private func beside(_ back: PolkaPanelBack, _ title: String, inMiddle: Bool = false) -> some View {
+        HStack(spacing: PolkaSpace.sm) {
+            PolkaPanelBackButton(back: back)
+            words(title).frame(maxWidth: .infinity)
+            if inMiddle { PolkaPanelBackButton(back: back).hidden().padding(.trailing, -Self.closing) }
+        }
     }
 
     private func words(_ title: String) -> some View {
@@ -84,27 +104,31 @@ struct PolkaPanelWindowBar: View {
     }
 }
 
-/// The way back from a panel to the list it was opened from, in a row of 44 under its header: «‹» with the word where it leads
-/// (kit rules, «Верхняя строка», IN-03: «‹ Справка» 17/600).
-struct PolkaPanelBackRow: View {
-    let list: PolkaAction
+/// The way from a panel a step back, to the one it was opened from: its name, and what VoiceOver says of the way.
+struct PolkaPanelBack {
+    let title: String
+    let spoken: String
+    let perform: () -> Void
+}
+
+/// «‹» with the word where it leads (kit rules, «‹ Инструменты»): a panel's row under its header begins with it (PolkaPanelPlaceRow),
+/// a window's bar at its left.
+struct PolkaPanelBackButton: View {
+    let back: PolkaPanelBack
 
     var body: some View {
-        Button(action: list.perform) {
+        Button(action: back.perform) {
             HStack(spacing: PolkaSpace.xs) {
-                PolkaIcon(.left, size: PolkaMeasure.iconMedium)
-                Text(list.title).polkaText(PolkaType.label.sized(PolkaBarMeasure.back)).lineLimit(1)
+                PolkaIcon(.left, size: PolkaMeasure.iconSmall)
+                Text(back.title).polkaText(PolkaType.label.sized(PolkaBarMeasure.back)).lineLimit(1)
             }
+            .fixedSize()
             .foregroundStyle(PolkaColor.ink)
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.panelContext)
+            .padding(.trailing, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.toolsBackRow)
         }
         .buttonStyle(PolkaPressStyle())
-        .padding(.horizontal, PolkaSpace.sm)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule() }
+        .accessibilityLabel(back.spoken)
         .accessibilityIdentifier("ml-panel-back")
     }
 }

@@ -50,7 +50,7 @@ struct PolkaAssistantConversation: View {
         .onAppear {
             // The panel opened again on what it showed as it closed is where it was (PolkaPanelScroll); on something newer it goes there.
             let shown = left?.last
-            left?.last = nil
+            left?.last = Self.newest(desk, conversations)
             if let shown, shown == Self.newest(desk, conversations) { return }
             left?.scroll = 0
             // The question on its way first: with no answer yet, the line that says where it is.
@@ -60,6 +60,7 @@ struct PolkaAssistantConversation: View {
                 scroll.scrollTo(last.id, anchor: .top)
             }
         }
+        .onChange(of: Self.newest(desk, conversations)) { _, now in left?.last = now }
         .onChange(of: asked?.id) { _, now in
             if now != nil { scroll.scrollTo(Self.waiting, anchor: .bottom) }
         }

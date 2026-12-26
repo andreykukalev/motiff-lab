@@ -10,6 +10,7 @@ struct PolkaPdfNotesPanel: View {
     let layout: PolkaPiecePanelLayout
     let text: UIText
     let close: () -> Void
+    @Environment(\.polkaPanelsAway) private var away
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPdf.notes.get"], icon: .note, text: text, close: close) {
@@ -22,8 +23,13 @@ struct PolkaPdfNotesPanel: View {
             if reading.step == .offered { start }
         }
         .onAppear(perform: reading.look)
-        // Stopped, or a failure told over the pages with the panel away: offered again.
-        .onChange(of: reading.step) { _, step in if step == .none { reading.look() } }
+        // Stopped, or a failure told over the pages with the panel away: offered again, once the panel is seen, or a reading that
+        // fails each time would never end.
+        .onChange(of: reading.step == .none && !away) { _, again in if again { reading.look() } }
+        .onChange(of: reading.step) { _, step in
+            guard step == .failed, !away else { return }
+            UIAccessibility.post(notification: .announcement, argument: text["polkaPdf.notes.failed"] + ". " + text["polkaPdf.notes.failed.more"])
+        }
         // The reason was read here.
         .onDisappear(perform: reading.told)
     }
@@ -43,14 +49,20 @@ struct PolkaPdfNotesPanel: View {
                 (.icon(.metro), "polkaPdf.notes.without.metronome"), (.canvas(.sightReading), "polkaPdf.notes.without.sight"),
             ])
             words("polkaPdf.notes.without.file")
-        case .reading, .placing, .ready:
+        case .reading, .placing:
             PolkaPdfNotesProgress(reading: reading, text: text)
+        case .ready:
+            heading("polkaPdf.notes.ready")
         case .failed:
-            Text(text["polkaPdf.notes.failed"]).polkaText(PolkaType.cardTitle).accessibilityAddTraits(.isHeader)
+            heading("polkaPdf.notes.failed")
             words("polkaPdf.notes.failed.more")
         case .none, .looking:
             words("polkaPdf.notes.looking")
         }
+    }
+
+    private func heading(_ key: String) -> some View {
+        Text(text[key]).polkaText(PolkaType.cardTitle).accessibilityAddTraits(.isHeader)
     }
 
     private func words(_ key: String) -> some View {

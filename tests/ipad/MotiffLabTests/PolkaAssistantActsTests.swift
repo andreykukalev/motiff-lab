@@ -303,6 +303,21 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Ничего не изменилось: открыта запись, а не ноты.")
     }
 
+    /// The answer goes on with its panel closed (E-assistant-15), so its action may come as the musician records.
+    func testNothingIsPlayedOverATakeBeingRecorded() async throws {
+        WalkMicrophone.asked = PretendedMicrophone()
+        defer { WalkMicrophone.asked = nil }
+        let (session, _) = try await open()
+        let refused = await session.tools.takes.run.start()
+        XCTAssertNil(refused)
+        let played = try await ask(session, "app.play")
+        XCTAssertFalse(played)
+        XCTAssertNotNil(session.tools.takes.recordingSince, "the take goes on")
+        XCTAssertNotEqual(session.player.state, .playing)
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Сыграть не получилось.")
+        session.tools.takes.leave()
+    }
+
     /// Over the piece's PDF (PS-12) the assistant does as over the notes, and the notes show again for what only they show or sound.
     func testOverThePdfTheNotesComeBackForAPlaceAndNotForTheSpeed() async throws {
         let (session, _) = try await open()

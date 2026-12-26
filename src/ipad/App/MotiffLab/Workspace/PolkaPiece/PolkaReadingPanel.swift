@@ -150,7 +150,6 @@ struct PolkaSignsPanel: View {
             .accessibilityIdentifier("ml-signs-panel")
         }
         .task(id: place.map { [$0.onset, $0.end] }) { await session.score.reading.readSigns() }
-        .onDisappear { session.score.reading.closeSigns() }
     }
 
     private func row(_ sign: Understanding.Sign, chosen: Bool, action: @escaping () -> Void) -> some View {

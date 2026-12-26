@@ -252,8 +252,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 - `E-pdf-53` · A finger held on a PDF's page, or tapped twice on a printed word · no word is selected and no menu of iPadOS's opens;
   the swipes, the pinch and the stylus are as ever · Andrei, 26.12, № 23 · `PolkaPdfBesideTests.testAHeldFingerSelectsNothingOnAPage`
 - `E-pdf-54` · «Прочитать ноты» pressed · the panel stays: how far the reading is and «Остановить», as behind «Ноты: 3 из 5»;
-  stopped, it offers the reading again; come to nothing, it says so itself, and the line over the pages only where the panel is
-  away. The notes read, the piece opens again with them and the panel goes, having nothing left to offer; any other open panel
+  stopped, it offers the reading again; come to nothing, it says so itself, VoiceOver too, and the line over the pages only where the panel is
+  away, which looks into the PDF again only once it is seen. The notes read, the piece opens again with them and the panel goes, having nothing left to offer; any other open panel
   makes them wait · #1411 · the walk's `PolkaPdfUITests`
 - `E-pdf-10` · A PDF's shelf upright, where the tempo leaves the middle no room in the middle of the screen (834 and
   narrower; PS-16 draws them 17 pt over each other) · one row of 88 still: the tempo at the right side, the pages beside
@@ -1650,7 +1650,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   of one that came at once, its point and, broken off, why. v2.0 A3 (`AssistantDeskTests`, `AnswerAsWrittenTests`,
   `PolkaAssistantTests`).
 - **E-assistant-15** · The assistant's panel closed while an answer is on its way · the answer is written to its end, as with
-  the panels hidden, and what it asks the app to do is done; the panel opened again shows it as far as it has come. Only the
+  the panels hidden, and what it asks the app to do is done, but the notes are not
+  played over a take being recorded; the panel opened again shows it as far as it has come. Only the
   piece's closing stops it (E-assistant-13). v2.0 1.30 (`PolkaAssistantUITests`).
 - **E-assistant-16** · «Вернуть как было» after the musician changed the same thing (another speed, another place, a label) ·
   nothing of the request goes back and the app says so; what the musician has already put back themselves is no obstacle, and
@@ -2156,10 +2157,11 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   button at the right · IN-03 · #1412 · the walk's `PolkaRecordingUITests`
 - `E-polka-panel-19` · The top bar narrower than 800 (a mini upright, half of the screen) · the books without the word, named
   for VoiceOver · kit, «Верхняя строка» · #1412 · the walk's `PolkaPanelWindowUITests`
-- `E-polka-panel-20` · From one tool to another · «‹ Инструменты» in a row under the header of every tool, one opened from another
-  too («Знаки», «Подсказка пальцев», «Ритм места»), leads to their list; no board draws it, and without it a tool would be the
-  last that opens, since «Инструменты» closes it and brings it back · IN-02, IN-03 · #1411 · `PolkaPanelLayoutTests`
-  (`testEveryToolLeadsBackToTheirList`), the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-20` · From one tool to another · «‹ Инструменты» in the row of the place under a tool's header, in a window in its
+  bar, leads to their list; from «Ритм места» «‹ Ритм», from «Знаки» and «Подсказка пальцев» «‹ Помощь в чтении», a step back. The
+  list and the metronome have none, so «Инструменты» does not open the metronome as the tool left: it would close the way to the
+  list. In a large text the place stands under the way back · B-03, B-45, IN-29, IN-47 · #1411 · `PolkaPanelLayoutTests`
+  (`testEveryToolLeadsAStepBack`), `PolkaNarrowRowsTests`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-21` · A panel closed, by whatever, and opened again while the piece is open · as it was left: as far scrolled, with
   what was opened out in it («Как подобрано», the list of the assistant's conversations), its question half written; what it holds
   coming later than the panel, it is brought back as that comes, unless the musician scrolls first, and as far as what it holds now
@@ -2172,6 +2174,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-polka-panel-23` · A button of a panel does what it says (IN-02) · the panel stays and
   shows what came of it: «Спрятать ноты» becomes «Показать ноты», in a window too, which covers the notes it hid; «Получить ноты»
   goes on (E-pdf-54). What leads elsewhere (the lanes, «Показать рядом», the pencil) and a question's answer take it away · IN-02 · #1411 · the walk's `PolkaToolsUITests`, `PolkaPdfUITests`
+- `E-polka-panel-24` · To the list or another tool while a tool does something · it goes on: the suggested fingers and the sign framed
+  stay in the notes, a take is recorded on with its sign and «Стоп» over the notes' foot, and the tool opens again as it was. It ends
+  as the tools are closed or the PDF covers the notes; the fingers go with their place, too · behavior, «‹ Инструменты» («Переход
+  ничего не отменяет») · #1411 · `PolkaPanelLayoutTests.testWhatAToolDoesGoesOnInTheirList`, device check
 - `E-dialog-1` · «Сохранить» in «Сведения о пьесе» and «Имя и фото» · the dialog stays; «Сохранено» stands in the button's
   place until something is changed, a value typed back to the first one too, and VoiceOver says it. «Сведения» has the × every window has (IN-03),
   since no button closed it otherwise; not saved, the button stays with the reason under the fields · IN-02, IN-03 · #1411 ·

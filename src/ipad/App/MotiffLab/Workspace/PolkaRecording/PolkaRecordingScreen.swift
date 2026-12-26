@@ -33,6 +33,9 @@ struct PolkaRecordingScreen: View {
         self.back = back
     }
 
+    /// A panel is remembered for its recording: a piece may have several.
+    private func remembered(_ panel: Panel) -> AnyHashable { [session.original, panel] as [AnyHashable] }
+
     var body: some View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
@@ -41,9 +44,9 @@ struct PolkaRecordingScreen: View {
         } panel: { layout in
             switch panel {
             case .segments:
-                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.segments)
+                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.segments))
             case .sound:
-                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.sound)
+                PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.sound))
             case nil:
                 EmptyView()
             }
