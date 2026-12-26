@@ -11,27 +11,36 @@ internal static class PrintedLayout
 {
     public static List<List<Element>> Layers(StaffPlan staff, PrintedCell cell, Bar bar, ValueGrid grid, long beamGroup)
     {
+        // A note held from one voice into another takes its piece numbers in time order, whichever voice is laid out first.
+        Dictionary<(string Note, long Start), int> pieces = [];
+        foreach ((ShownNote note, long start) in cell.Voices.SelectMany(static voice => voice.Items).SelectMany(static item => item.Notes.Select(tied => (tied.Note, item.Start))).OrderBy(static piece => piece.Start))
+        {
+            pieces[(note.Note.Id, start)] = staff.TakePiece(note);
+        }
+
         var layers = new List<List<Element>>();
         foreach (PrintedVoice voice in cell.Voices)
         {
             layers.Add(voice.Generated is { } chords
                 ? StaffLayout.Layer(staff, chords, layers.Count > 0, bar.Span.Onset.Value, bar.Span.End.Value, grid, beamGroup)
-                : Group(voice, [.. voice.Items.Select(item => Elements(staff, item, grid))], grid.Origin, beamGroup));
+                : Group(voice, [.. voice.Items.Select(item => Elements(item, pieces, grid))], grid.Origin, beamGroup));
         }
 
         return layers;
     }
 
     /// <summary>An item's elements: one, or the values that fill a space or a rest the generator works out.</summary>
-    private static List<Element> Elements(StaffPlan staff, PrintedItem item, ValueGrid grid)
+    private static List<Element> Elements(PrintedItem item, Dictionary<(string Note, long Start), int> pieces, ValueGrid grid)
     {
         switch (item.Kind)
         {
             case PrintedKind.Chord:
-                var chord = new Chord(item.Start, item.End, item.Notes);
-                return [new ChordPiece(item.Start, item.End - item.Start, item.Dur, item.Dots, chord, staff.TakePiece(chord.Notes), item.TieIn, item.TieOut) { Tuplet = item.Tuplet, StemUp = item.Writing?.StemUp }];
+                var chord = new Chord(item.Start, item.End, [.. item.Notes.Select(static tied => tied.Note)]);
+                NotePiece[] notes = [.. item.Notes.Select(tied => new NotePiece(pieces[(tied.Note.Note.Id, item.Start)], tied.TieIn, tied.TieOut))];
+                return [new ChordPiece(item.Start, item.End - item.Start, item.Dur, item.Dots, chord, notes) { Tuplet = item.Tuplet, StemUp = item.Writing?.StemUp }];
             case PrintedKind.Rest:
-                return [new Rest(item.Start, item.End - item.Start, item.Dur, item.Dots, space: false) { Tuplet = item.Tuplet }];
+            case PrintedKind.Space when item.Dur > 0:
+                return [new Rest(item.Start, item.End - item.Start, item.Dur, item.Dots, space: item.Kind == PrintedKind.Space) { Tuplet = item.Tuplet }];
             case PrintedKind.MeasureRest:
                 return [new MeasureRest()];
             default:

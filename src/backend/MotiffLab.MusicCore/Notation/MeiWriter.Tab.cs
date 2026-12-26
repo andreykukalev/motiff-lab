@@ -75,7 +75,7 @@ internal static partial class MeiWriter
             case ChordPiece { IsGrace: true }:
                 break;
 
-            case ChordPiece { TieIn: false } piece:
+            case ChordPiece piece when piece.Notes.Any(static note => !note.TieIn):
                 WriteTabGroup(xml, piece, tab);
                 break;
 
@@ -112,14 +112,14 @@ internal static partial class MeiWriter
 
         for (int index = 0; index < notes.Length; index++)
         {
-            if (!tab.Places.TryGetValue(notes[index].Note.Id, out TabPlace place))
+            if (piece.Notes[index].TieIn || !tab.Places.TryGetValue(notes[index].Note.Id, out TabPlace place))
             {
                 continue;
             }
 
             SpelledPitch spelled = piece.Spellings[index];
             xml.WriteStartElement("note", MeiNamespace);
-            WriteId(xml, FrettedNotation.TabIdPrefix + notes[index].Note.Id, piece.Index);
+            WriteId(xml, FrettedNotation.TabIdPrefix + notes[index].Note.Id, piece.Notes[index].Index);
             xml.WriteAttributeString("pname", s_stepNames[spelled.Step]);
             xml.WriteAttributeString("oct", Number(spelled.Octave));
             if (spelled.Alter != 0)

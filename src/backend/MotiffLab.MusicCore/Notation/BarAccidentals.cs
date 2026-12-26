@@ -23,7 +23,7 @@ internal static class BarAccidentals
             for (int i = 0; i < piece.Spellings.Length; i++)
             {
                 SpelledPitch spelled = piece.Spellings[i];
-                if (piece.TieIn)
+                if (piece.Notes[i].TieIn)
                 {
                     continue;
                 }

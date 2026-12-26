@@ -14,7 +14,7 @@ namespace MotiffLab.MusicCore.Notation;
 /// <remarks>
 /// A bar of a staff keeps the generator's writing when the record does not fit it: a voice whose notes or rests overlap,
 /// a voice whose values (with the time it skips as written) do not add up to the bar, a note's written value that is not its
-/// length (a rest's is written by its length), a tie or voice that crosses to another staff, a chord whose notes are written
+/// length (a rest's is written by its length), a tie that crosses to another staff, a chord whose notes are written
 /// differently. In a bar that fits, a voice with a note the player corrected, added or removed is written by the generator's
 /// rules inside that voice; a note added goes into the first voice with room for it, or into a voice of its own.
 /// </remarks>
@@ -63,8 +63,8 @@ internal static class PrintedBars
     {
         long start = bar.Span.Onset.Value;
         long stop = bar.Span.End.Value;
-        var voices = new SortedDictionary<string, VoicePlan>(VoiceOrder.Instance);
-        VoicePlan Voice(string key) => voices.TryGetValue(key, out VoicePlan? voice) ? voice : voices[key] = new VoicePlan();
+        var voices = new SortedDictionary<string, PrintedVoicePlan>(PrintedVoiceOrder.Instance);
+        PrintedVoicePlan Voice(string key) => voices.TryGetValue(key, out PrintedVoicePlan? voice) ? voice : voices[key] = new PrintedVoicePlan();
 
         var added = new List<ShownNote>();
         foreach (ShownNote note in inBar)
@@ -98,31 +98,37 @@ internal static class PrintedBars
 
         foreach (ShownNote note in added.OrderBy(note => note.Note.Span.Onset))
         {
-            VoicePlan room = voices.Values.FirstOrDefault(voice => !voice.Sounds(note)) ?? Voice("+" + (voices.Count + 1).ToString(CultureInfo.InvariantCulture));
+            PrintedVoicePlan room = voices.Values.FirstOrDefault(voice => !voice.Shares && !voice.Sounds(note)) ?? Voice("+" + (voices.Count + 1).ToString(CultureInfo.InvariantCulture));
             room.Generated.Add(note);
         }
 
         return Written(voices.Values, bar);
     }
 
-    /// <summary>Adds a note's written notes in the bar to their voice; false when one crosses the bar, the staff or the voice.</summary>
-    private static bool AddPieces(Func<string, VoicePlan> voice, ShownNote note, MusicXmlWrittenNote[] written, int sourceStaff, long start, long stop)
+    /// <summary>Adds a note's written notes in the bar to their voice; false when one crosses the bar or the staff, or two sound at once (one head held on in two voices).</summary>
+    private static bool AddPieces(Func<string, PrintedVoicePlan> voice, ShownNote note, MusicXmlWrittenNote[] written, int sourceStaff, long start, long stop)
     {
         int[] inBar = [.. Enumerable.Range(0, written.Length).Where(index => written[index].Span.Onset.Value < stop && written[index].Span.End.Value > start)];
         if (inBar.Length == 0 || inBar.Any(index => written[index] is var piece
-            && (piece.Staff != sourceStaff || piece.Voice != written[inBar[0]].Voice || piece.Span.Onset.Value < start || piece.Span.End.Value > stop)))
+            && (piece.Staff != sourceStaff || piece.Span.Onset.Value < start || piece.Span.End.Value > stop))
+            || inBar.Zip(inBar.Skip(1)).Any(pair => written[pair.Second].Span.Onset < written[pair.First].Span.End))
         {
             return false;
         }
 
-        VoicePlan plan = voice(written[inBar[0]].Voice);
-        plan.Notes.Add(note);
-        plan.Pieces.AddRange(inBar.Select(index => (note, written[index], index > 0, index < written.Length - 1)));
+        foreach (IGrouping<string, int> own in inBar.GroupBy(index => written[index].Voice))
+        {
+            PrintedVoicePlan plan = voice(own.Key);
+            plan.Notes.Add(note);
+            plan.Pieces.AddRange(own.Select(index => (note, written[index], index > 0, index < written.Length - 1)));
+            plan.Shares |= own.Count() < inBar.Length;
+        }
+
         return true;
     }
 
     /// <summary>Adds the staff's rests and spaces in the bar to their voices; false when one crosses the bar.</summary>
-    private static bool AddRests(Func<string, VoicePlan> voice, PrintedNotation printed, int track, int sourceStaff, long start, long stop)
+    private static bool AddRests(Func<string, PrintedVoicePlan> voice, PrintedNotation printed, int track, int sourceStaff, long start, long stop)
     {
         foreach (MusicXmlRest rest in printed.Rests(track, sourceStaff, start, stop))
         {
@@ -148,13 +154,13 @@ internal static class PrintedBars
     }
 
     /// <summary>The voices written, each adding up to the bar; null when one does not fit.</summary>
-    private static PrintedCell? Written(IEnumerable<VoicePlan> plans, Bar bar)
+    private static PrintedCell? Written(IEnumerable<PrintedVoicePlan> plans, Bar bar)
     {
         var voices = new List<PrintedVoice>();
         var asPrinted = new HashSet<string>(StringComparer.Ordinal);
-        foreach (VoicePlan plan in plans)
+        foreach (PrintedVoicePlan plan in plans)
         {
-            PrintedVoice? voice = plan.Generated.Count > 0 || plan.Changed ? GeneratedVoice(plan, bar) : PrintedVoiceOf(plan, bar);
+            PrintedVoice? voice = plan.Generated.Count == 0 && !plan.Changed ? PrintedVoiceOf(plan, bar) : plan.Shares ? null : GeneratedVoice(plan, bar);
             if (voice is null)
             {
                 return null;
@@ -175,7 +181,7 @@ internal static class PrintedBars
     }
 
     /// <summary>A voice the generator writes: its notes' chords on the display grid, one after another; null when two overlap.</summary>
-    private static PrintedVoice? GeneratedVoice(VoicePlan plan, Bar bar)
+    private static PrintedVoice? GeneratedVoice(PrintedVoicePlan plan, Bar bar)
     {
         Chord[] chords = [.. plan.Notes.Concat(plan.Generated)
             .Where(note => note.Onset < bar.Span.End.Value && note.End > bar.Span.Onset.Value)
@@ -186,10 +192,10 @@ internal static class PrintedBars
     }
 
     /// <summary>A voice as the score writes it; null when it does not fit the bar.</summary>
-    private static PrintedVoice? PrintedVoiceOf(VoicePlan plan, Bar bar)
+    private static PrintedVoice? PrintedVoiceOf(PrintedVoicePlan plan, Bar bar)
     {
         List<PrintedItem>? items = Items(plan, bar);
-        if (items is null || AddsUp(items, bar) is not { } complete)
+        if (items is null || AddsUp(PrintedGaps.Split(items, bar), bar) is not { } complete)
         {
             return null;
         }
@@ -199,7 +205,7 @@ internal static class PrintedBars
     }
 
     /// <summary>The voice's chords, rests and spaces in time order, each with its written value; null when one has none.</summary>
-    private static List<PrintedItem>? Items(VoicePlan plan, Bar bar)
+    private static List<PrintedItem>? Items(PrintedVoicePlan plan, Bar bar)
     {
         var items = new List<PrintedItem>(plan.Items);
         foreach (IGrouping<long, (ShownNote Note, MusicXmlWrittenNote Piece, bool TieIn, bool TieOut)> chord in plan.Pieces.GroupBy(piece => piece.Piece.Span.Onset.Value))
@@ -225,11 +231,11 @@ internal static class PrintedBars
         return [.. items.OrderBy(item => item.Start)];
     }
 
-    /// <summary>Notes written together: one length, one written value and the same ties; null otherwise.</summary>
+    /// <summary>Notes written together: one length and one written value, each with its own ties; null otherwise.</summary>
     private static PrintedItem? ChordItem((ShownNote Note, MusicXmlWrittenNote Piece, bool TieIn, bool TieOut)[] pieces)
     {
-        (ShownNote _, MusicXmlWrittenNote first, bool tieIn, bool tieOut) = pieces[0];
-        bool together = pieces.All(piece => piece.Piece.Span == first.Span && piece.TieIn == tieIn && piece.TieOut == tieOut
+        MusicXmlWrittenNote first = pieces[0].Piece;
+        bool together = pieces.All(piece => piece.Piece.Span == first.Span
             && piece.Piece.Writing.Type == first.Writing.Type && piece.Piece.Writing.Dots == first.Writing.Dots && piece.Piece.Writing.Tuplet == first.Writing.Tuplet);
         if (!together || Value(first.Writing, first.Duration) is not { } value)
         {
@@ -240,9 +246,7 @@ internal static class PrintedBars
         {
             Dur = value.Dur,
             Dots = value.Dots,
-            Notes = Lowest(pieces.Select(piece => piece.Note)),
-            TieIn = tieIn,
-            TieOut = tieOut,
+            Notes = [.. Lowest(pieces.Select(piece => piece.Note)).Select(note => pieces.First(piece => piece.Note == note)).Select(piece => (piece.Note, piece.TieIn, piece.TieOut))],
             Writing = first.Writing with
             {
                 StemUp = pieces.Select(piece => piece.Piece.Writing.StemUp).FirstOrDefault(stem => stem is not null),
@@ -297,14 +301,14 @@ internal static class PrintedBars
 
     /// <summary>
     /// The items when they add up to the bar: one after another from its start to its end, the time the voice skips written
-    /// as spaces on the 128th grid; null when items overlap, leave the bar or leave a gap the score does not write.
+    /// as spaces on the 128th grid or in a tuplet (<see cref="PrintedGaps"/>); null when items overlap, leave the bar or leave a gap the score does not write.
     /// </summary>
     private static List<PrintedItem>? AddsUp(List<PrintedItem> items, Bar bar)
     {
         long cursor = bar.Span.Onset.Value;
         foreach (PrintedItem item in items)
         {
-            if (item.Start != cursor || item.End > bar.Span.End.Value || (item.Kind == PrintedKind.Space && !Fillable(item.Start, item.End, bar)))
+            if (item.Start != cursor || item.End > bar.Span.End.Value || (item is { Kind: PrintedKind.Space, Dur: 0 } && !Fillable(item.Start, item.End, bar)))
             {
                 return null;
             }
@@ -372,47 +376,8 @@ internal static class PrintedBars
     }
 
     /// <summary>Whether the generator can fill the span with note values: both ends on the 128th grid of the bar.</summary>
-    private static bool Fillable(long from, long to, Bar bar) => (from - bar.Origin) % 15 == 0 && (to - bar.Origin) % 15 == 0;
+    internal static bool Fillable(long from, long to, Bar bar) => (from - bar.Origin) % 15 == 0 && (to - bar.Origin) % 15 == 0;
 
     private static ShownNote[] Lowest(IEnumerable<ShownNote> notes) =>
         [.. notes.OrderBy(note => note.Note.Pitch.MidiNumber).ThenBy(note => note.Note.Id, StringComparer.Ordinal)];
-
-    /// <summary>A voice of the score in a bar while it is planned.</summary>
-    private sealed class VoicePlan
-    {
-        /// <summary>The notes as printed.</summary>
-        public List<ShownNote> Notes { get; } = [];
-
-        public List<(ShownNote Note, MusicXmlWrittenNote Piece, bool TieIn, bool TieOut)> Pieces { get; } = [];
-
-        public List<MusicXmlRest> Rests { get; } = [];
-
-        /// <summary>The score's spaces.</summary>
-        public List<PrintedItem> Items { get; } = [];
-
-        /// <summary>Notes corrected or added, written by the generator's rules.</summary>
-        public List<ShownNote> Generated { get; } = [];
-
-        /// <summary>A note of the score is no longer in the voice.</summary>
-        public bool Changed { get; set; }
-
-        /// <summary>Whether a note of the voice sounds while <paramref name="note"/> does.</summary>
-        public bool Sounds(ShownNote note) => Notes.Concat(Generated).Any(other => other.Note.Span.Onset < note.Note.Span.End && note.Note.Span.Onset < other.Note.Span.End);
-    }
-
-    /// <summary>The score's voices in order: numbered ones by number, then the others, then voices for notes added.</summary>
-    private sealed class VoiceOrder : IComparer<string>
-    {
-        public static readonly VoiceOrder Instance = new();
-
-        public int Compare(string? x, string? y)
-        {
-            static (int, long, string) Key(string? voice) =>
-                long.TryParse(voice, NumberStyles.None, CultureInfo.InvariantCulture, out long number) ? (0, number, string.Empty)
-                : voice?.StartsWith('+') == true ? (2, 0, voice) : (1, 0, voice ?? string.Empty);
-            (int, long, string) a = Key(x);
-            (int, long, string) b = Key(y);
-            return a.Item1 != b.Item1 ? a.Item1.CompareTo(b.Item1) : a.Item2 != b.Item2 ? a.Item2.CompareTo(b.Item2) : string.CompareOrdinal(a.Item3, b.Item3);
-        }
-    }
 }

@@ -27,7 +27,7 @@ internal enum PrintedKind
     /// <summary>A rest whose values the generator works out: a whole-measure rest in a bar that is not full, a rest whose written value is not its length.</summary>
     FilledRest,
 
-    /// <summary>Time the voice skips without a sign.</summary>
+    /// <summary>Time the voice skips without a sign; with a written value of its own only in a tuplet (<see cref="PrintedGaps"/>).</summary>
     Space,
 }
 
@@ -38,12 +38,8 @@ internal sealed record PrintedItem(PrintedKind Kind, long Start, long End)
 
     public int Dots { get; init; }
 
-    /// <summary>A chord's notes, lowest pitch first.</summary>
-    public ShownNote[] Notes { get; init; } = [];
-
-    public bool TieIn { get; init; }
-
-    public bool TieOut { get; init; }
+    /// <summary>A chord's notes, lowest pitch first, each with its own ties from the note before and to the next.</summary>
+    public (ShownNote Note, bool TieIn, bool TieOut)[] Notes { get; init; } = [];
 
     /// <summary>How the score writes it: the tuplet, stem, beam and bracket.</summary>
     public MusicXmlWriting? Writing { get; init; }
