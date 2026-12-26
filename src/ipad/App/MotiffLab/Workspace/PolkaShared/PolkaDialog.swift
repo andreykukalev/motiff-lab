@@ -25,6 +25,7 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
                 .padding(.leading, PolkaSpace.xl)
                 .padding(.trailing, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.panelHeader)
+                .polkaCatches()
                 .overlay(alignment: .bottom) { PolkaRule() }
                 // As high as its content, scrolling only when the room is lower than that: the screen, or what the
                 // keyboard leaves of it. The same view either way, so a field typed in keeps the keyboard as the
@@ -100,6 +101,7 @@ struct PolkaDialogButtons<Buttons: View>: View {
             buttons
         }
         .padding(PolkaSpace.xl)
+        .polkaCatches()
         .overlay(alignment: .top) { PolkaRule() }
     }
 }

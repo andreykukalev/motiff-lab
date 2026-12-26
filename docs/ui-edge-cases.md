@@ -4172,6 +4172,25 @@ Format: id · the case · what the app does · source · tests.
 - `E-touch-4` · A mouse, a trackpad, the stylus, the lanes and the rhythm under them · as before: the limits of 10 and
   of the hold · Andrei, 26.12, on the falling notes · `sheet-taps.test.mjs`
 
+## A finger that misses a button a little, of 2.0 «Полка» (1.30, #1410)
+
+- `E-near-1` · A touch beside a button of the shelf, the top bar, the open line, a panel's or a dialog's header or a dialog's
+  foot · the button's, up to 14 points from its edge; between two the border is in the middle, touching ones have none; the
+  top bar's reach over the notes' first points, the shelf's give way to the line over it · Andrei, 26.12 (№ 38), kit
+  `behavior.touch-catch` · `PolkaPressTests`, `testATouchBesideAButtonIsTheButtons`
+- `E-near-2` · The nearest button cannot act now · nothing happens, and the button after it is not pressed in its stead ·
+  self-decided · no test (a known gap)
+- `E-near-3` · A finger that slides off a button in these bars · the press holds up to 40 points from the button's edge and
+  comes back with the finger; lifted farther, or taken away by the system, it does nothing. The speed's − and + step on
+  only while it holds · kit `behavior.touch-hold` · `PolkaPressTests`, `testATouchBesideAButtonIsTheButtons`
+- `E-near-4` · Buttons in what scrolls (a panel's content, the library, a dialog's body) · the system's own, as before: a
+  touch beside them waits for the lists' part · self-decided · no test
+- `E-near-5` · VoiceOver, Switch Control and a keyboard · the button's own frame and action, no touch beside it ·
+  self-decided · the walk's frames of the shelf's buttons
+- `E-near-6` · A finger's drag of a place's edge or of the sound's line · from 10 points on (6 and 4 before), under them it is
+  a touch; the stylus drags from 6 and 4 as before · Andrei, 26.12, kit `drag-start` · `selection-places.test.mjs`,
+  `playhead-drag.test.mjs`
+
 ## VoiceOver's bars over the notes, of 2.0 «Полка» (24 December, #1227)
 
 - `E-vo-bars-1` · The notes laid out again with the same pages in view (another «Вид страницы»), scrolled or zoomed

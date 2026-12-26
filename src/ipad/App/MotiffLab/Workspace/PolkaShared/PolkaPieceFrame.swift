@@ -131,6 +131,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                 VStack(spacing: 0) {
                     if !alone {
                         header(wide).environment(\.polkaPanelsAway, away).polkaOnPage(onPage(.top)).overlay { paper }.accessibilityHidden(window && !away)
+                            // Its buttons take a touch a little under them (PolkaPress), before the content.
+                            .zIndex(away ? 0 : 1)
                     }
                     // Covered, it is not laid out again for panels that go and come over what covers it.
                     let beside = seen && (covered || !away) && !window

@@ -24,6 +24,7 @@ struct PolkaPanelHeader: View {
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule() }
+        .polkaCatches()
     }
 
     private func bar(_ title: String, spacing: CGFloat) -> some View {
@@ -65,6 +66,7 @@ struct PolkaWindowHeader: View {
         .foregroundStyle(PolkaColor.ink)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
+        .polkaCatches()
     }
 
     private func bar(_ title: String) -> some View {

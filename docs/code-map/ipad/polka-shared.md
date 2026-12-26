@@ -66,7 +66,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   touch now lifted closed it; the time is not counted while
   VoiceOver runs; `tap` marked as it opens).
 - `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
-  a button `touch-min` in reach; open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
+  a button that takes a touch `line-catch` over it too (`PolkaReach`); open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
   between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
   `PolkaStripAction`s (the one offered: a title, what it makes, an icon or a sign), and after the pages the one `last` action that always ends the line («Фразы»); it watches
   the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)) and tells how far it covers the

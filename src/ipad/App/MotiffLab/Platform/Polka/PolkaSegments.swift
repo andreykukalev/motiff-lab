@@ -78,14 +78,12 @@ struct PolkaSegmentsRow: Layout {
 }
 
 /// One segment's colours in each state.
-struct PolkaSegmentStyle: ButtonStyle {
+struct PolkaSegmentStyle: PolkaPressable {
     let chosen: Bool
     var oval = false
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(chosen: chosen, oval: oval, state: state) { configuration.label }
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(chosen: chosen, oval: oval, state: state) { label }
     }
 
     static func look<Label: View>(chosen: Bool, oval: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
@@ -95,7 +93,6 @@ struct PolkaSegmentStyle: ButtonStyle {
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
             .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-            .contentShape(Rectangle())
             .polkaFocusRing(state.focused, cornerRadius: radius)
     }
 }
@@ -103,20 +100,17 @@ struct PolkaSegmentStyle: ButtonStyle {
 /// One of a few side by side on a plate of `surface-2` (PS-01's three hands, PS-12's «PDF | Ноты»), as large as its label:
 /// chosen, on `paper` in an `ink` frame, which stays where the choice cannot be changed; pressed, `line`, which shows on
 /// the plate.
-struct PolkaPlateStyle: ButtonStyle {
+struct PolkaPlateStyle: PolkaPressable {
     let chosen: Bool
     let cornerRadius: CGFloat
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            let shape = RoundedRectangle(cornerRadius: cornerRadius)
-            let ink = state.enabled ? PolkaColor.ink : PolkaColor.nodata
-            configuration.label
-                .foregroundStyle(ink)
-                .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.line : Color.clear, in: shape)
-                .overlay { shape.strokeBorder(chosen ? ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
-                .contentShape(shape)
-                .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        let ink = state.enabled ? PolkaColor.ink : PolkaColor.nodata
+        return label
+            .foregroundStyle(ink)
+            .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.line : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(chosen ? ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+            .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
     }
 }
