@@ -3179,7 +3179,7 @@ Format: id · the case · what the app does · source · tests.
   none (device check)
 - `E-back-10` · The line of the piece in «Стр.», or open · no frame of the place left there; the button stays · NE-06 draws it on the phrases' thin
   line; assumption · none (layout)
-- `E-back-15` · The way back's button is 70 wide · the arrow stands over the name or the bars, not beside it, so «25.–28.» is whole · kit rules,
+- `E-back-16` · The way back's button is 70 wide · the arrow stands over the name or the bars, not beside it, so «25.–28.» is whole · kit rules,
   «Кнопка возврата (NE-06)», revision 270; the boards NE-05 to NE-33 draw it beside · none (layout)
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)
