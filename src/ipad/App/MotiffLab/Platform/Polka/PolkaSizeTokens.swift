@@ -83,9 +83,9 @@ enum PolkaSize {
     static let exitSlider = CGSize(width: 216, height: 44)
     static let exitSliderHandle: CGFloat = 36
     static let exitSliderTop: CGFloat = 24
-    /// Ширина окна скорости (R-05), одно окно для нот и записи
+    /// Ширина окна скорости (IN-22), одно окно для нот и записи
     static let speedPopover: CGFloat = 430
-    /// Ползунок скорости (R-05): дорожка, бегунок, риски каждые 5 %, длинные на 25/50/…/150 с подписями
+    /// Ползунок скорости (IN-22): дорожка, бегунок, риски каждые 5 %, длинные на 25/50/…/150 с подписями
     static let sliderTrack: CGFloat = 6
     static let sliderThumb: CGFloat = 28
     static let sliderTick: CGFloat = 5
@@ -187,6 +187,28 @@ enum PolkaSize {
     static let providerButtonLogoGap: CGFloat = 12
     /// Поля и главная кнопка в окнах входа; рамка 1.5, при ошибке и фокусе 2 (AC-04)
     static let signinField: CGFloat = 50
+    /// Верхний ряд полки записи: «Снова», соседний звук, «Удержать», низ или верх (ZV-01)
+    static let earRow: CGFloat = 72
+    /// Вся полка записи, два ряда (ZV-01…ZV-03)
+    static let earShelfLandscape: CGFloat = 160
+    static let earShelfPortrait: CGFloat = 224
+    /// «Снова», самая крупная кнопка записи
+    static let againButtonLandscape: CGFloat = 300
+    static let againButtonPortrait: CGFloat = 206
+    static let againButtonHalf: CGFloat = 150
+    static let againButtonHeight: CGFloat = 60
+    /// «Стр. | Фразы» у левого края линии пьесы (IN-19)
+    static let lineTogglePages: CGFloat = 50
+    static let lineTogglePhrases: CGFloat = 62
+    static let lineToggleHeight: CGFloat = 28
+    static let lineToggleHit: CGFloat = 44
+    static let lineToggleLeft: CGFloat = 10
+    /// Шапка окна над нотами с ручкой 44×5 (IN-05)
+    static let windowBar: CGFloat = 60
+    /// Строка масштаба: «−», «+» и «Авто» (IN-05)
+    static let zoomRow: CGFloat = 52
+    /// Знак заметки из чата на поле, цель 44 (CH-27)
+    static let chatNote: CGFloat = 28
 }
 
 /// The two shadows (`shadow`).
@@ -227,14 +249,42 @@ enum PolkaBehavior {
     static let repeatIntervalFast: TimeInterval = 0.08
     /// Шаг скорости в процентах для −, + и ползунка; своё точное значение (например 69) сохраняется, − и + ведут к ближайшему кратному 5
     static let speedStep: Int = 5
-    /// Сдвиг пальца, больше которого касание бумаги не считается касанием
-    static let tapSlop: CGFloat = 10
     /// Сообщение после действия на линии пьесы
     static let messageDuration: TimeInterval = 4
     /// Удержание метки до того, как её можно вести
     static let labelHold: TimeInterval = 0.4
     /// Масштаб строк во «Всей пьесе» на iPad 11″
     static let wholePieceScale: Double = 0.36
+    /// Сдвиг пальца, который ещё считается касанием; лист едет за пальцем и возвращается (IN-01). Было tap-slop 10. Проверить за инструментом
+    static let touchSlop: CGFloat = 24
+    /// Лист мягко возвращается после касания со сдвигом
+    static let touchReturn: TimeInterval = 0.16
+    /// Касание мимо кнопки не дальше этого от её края достаётся ей; между двумя кнопками граница посередине. Проверить за инструментом
+    static let touchCatch: CGFloat = 14
+    /// Нажатие держится, пока палец не ушёл от края кнопки дальше. Проверить за инструментом
+    static let touchHold: CGFloat = 40
+    /// Линия пьесы ловит палец на столько выше себя
+    static let lineCatch: CGFloat = 12
+    /// Доля высоты экрана: верхний край окна отпустили ниже, окно закрылось
+    static let windowClose: Double = 0.25
+    /// −1 и +1 в окне темпа, проценты
+    static let tempoFineStep: Int = 1
+    /// Тактов отсчёта, когда в такте две или три доли. Проверить на 3/8
+    static let countInBarsShort: Int = 2
+    /// Тактов отсчёта, когда в такте четыре доли и больше
+    static let countInBarsLong: Int = 1
+    /// Доля дольше: между долями тихий щелчок
+    static let countInHalfBeat: TimeInterval = 1
+    /// «Отсюда» и «Досюда» на ходу встают на начало звука не дальше этого. Исходное, проверить на записях
+    static let onsetSnapTime: TimeInterval = 0.06
+    /// Край отрезка под пальцем встаёт на начало звука не дальше этого. Исходное
+    static let onsetSnapDrag: CGFloat = 14
+    /// Начала звуков ближе друг к другу один аккорд. Исходное
+    static let onsetChord: TimeInterval = 0.03
+    /// «−» и «+» у начала и конца отрезка
+    static let segmentStep: TimeInterval = 0.05
+    /// Расхождение записи с инструментом в центах, с которого появляется «Подстроить». Исходное
+    static let tuningHint: Int = 10
     /// Ластик у стилуса: диаметр на экране, от увеличения листа не зависит; проверить за инструментом
     static let eraserSize: CGFloat = 12
     /// Ластик, когда стирают пальцем: диаметр на экране; проверить за инструментом

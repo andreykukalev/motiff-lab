@@ -71,7 +71,7 @@ struct PolkaPieceStrip: View {
                    hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
                    line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line),
                    leading: walk.map(toList), pages: pages, cue: cue, actions: walk.map(walkActions) ?? actions(offer),
-                   last: [PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .sign(.phrases), look: .quiet, perform: phrases),
+                   last: [PolkaStripAction(title: text["polkaPiece.phrases"], symbol: .icon(.phrases), look: .quiet, perform: phrases),
                           PolkaStripAction(title: text["polkaPiece.whole"], symbol: .icon(.whole), look: .quiet, perform: whole)],
                    step: { later in session.turn(later ? 1 : -1) }, covers: covers) { open in
             GeometryReader { proxy in

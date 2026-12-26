@@ -3340,7 +3340,7 @@ Format: id · the case · what the app does · source · tests.
   touch of the sign, a touch beside it, another place or a turn of the page closes it · canvas T-02 ·
   `PolkaLabelRulesTests.testTheMenuStandsBesideItsSignInsideTheRoom`
 - `E-label-20` · A label's sign, a phrase's number, a bookmark or another sign on the sheet touched with the stylus ·
-  the same as a finger's touch, a trembling hand's within the kit's `tap-slop` too, with the palm coming down
+  the same as a finger's touch, a trembling hand's within `drag-start` too, with the palm coming down
   meanwhile, and on the next page's half (E-score-22): a sign the pen presses itself where the stylus writes, a trembling
   tap and the palm told from a stroke by it (E-stylus-23), else the page does, which then keeps the touch from the browser;
   the next page's half turns by the browser's own click · behaviour 4.11.9 (a tap of the stylus on a sign presses it), issues

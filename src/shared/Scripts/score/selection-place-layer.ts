@@ -84,7 +84,7 @@ interface PlaceDrag {
     clientX: number;
     clientY: number;
     gesture: PlaceGesture;
-    /** How far it may move and still be a tap or a hold: the kit's `tap-slop` under its `touch` rule. */
+    /** How far it may move and still be a tap or a hold: `tapSlop` under the kit's `touch` rule. */
     slop: number;
     id: string;
     selection: TickRange | null;
