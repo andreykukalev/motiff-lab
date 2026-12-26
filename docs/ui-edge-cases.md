@@ -3099,7 +3099,7 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   says «Место не выбрано» with no frame, and nothing beside it moves · every control keeps its place · none (layout)
 - `E-shelf26-4` · A phrase with a long name · the middle is 232 wide for the whole piece and the name goes on two lines;
   where it would press its neighbours (one row narrower than 1200, a mini upright, a narrow window), 204 and the name ends in «…»; VoiceOver reads it whole ·
-  Andrei's answer of 23.12 · `PolkaShelfLayoutTests.testALongNameMakesTheMiddleWiderOnlyWhereThereIsTheRoom`
+  Andrei's answers of 23.12 and 26.12 · `PolkaShelfLayoutTests.testALongNameMakesTheMiddleWiderOnlyWhereThereIsTheRoom`
 - `E-shelf26-5` · Bars too long for one line of the middle, «Строка 101–108», or a larger text · two lines, never cut:
   bars cut short would name another place · kit, «Такты числами» · none (layout)
 - `E-shelf26-6` · «Аккорды по кругу» on · the hands' plate goes and its room stays empty: the chords sound in place of the
