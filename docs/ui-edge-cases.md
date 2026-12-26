@@ -2817,7 +2817,7 @@ Format: id · the case · what the app does · source · tests.
   `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsPositionInNumerals`,
   `PolkaStripWordsTests.testVoiceOversValueEndsWithThePagesInView`
 - `E-strip-3` · A touch or a drag on the open strip's track, the cursor and the place far from where it goes · the
-  notes scroll there (a touch jumps, to the start of the own phrase it is in; a drag follows the finger); the cursor
+  notes scroll there (a touch jumps, to the start of the own phrase it is in, or in «Стр.» to the page; a drag, E-leaf-8); the cursor
   and the place stay; the window of the visible follows the notes; the strip stays open with «Вернуться к курсору · такт
   N» while the cursor is out of sight · kit rules, «Правило состояния» («Прокрутка и полоса пьесы курсор и место не
   трогают»); brief 6.8.4 item 13 · `PolkaPieceUITests.strip`,
@@ -3096,7 +3096,7 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   says «Место не выбрано» with no frame, and nothing beside it moves · every control keeps its place · none (layout)
 - `E-shelf26-4` · A phrase with a long name · the middle is 232 wide for the whole piece and the name goes on two lines;
   where it would press its neighbours (one row narrower than 1200, a mini upright, a narrow window), 204 and the name ends in «…»; VoiceOver reads it whole ·
-  Andrei's answer of 23.12 · `PolkaShelfLayoutTests.testALongNameMakesTheMiddleWiderOnlyWhereThereIsTheRoom`
+  Andrei's answers of 23.12 and 26.12 · `PolkaShelfLayoutTests.testALongNameMakesTheMiddleWiderOnlyWhereThereIsTheRoom`
 - `E-shelf26-5` · Bars too long for one line of the middle, «Строка 101–108», or a larger text · two lines, never cut:
   bars cut short would name another place · kit, «Такты числами» · none (layout)
 - `E-shelf26-6` · «Аккорды по кругу» on · the hands' plate goes and its room stays empty: the chords sound in place of the
@@ -3146,13 +3146,14 @@ Format: id · the case · what the app does · source · tests.
   `PolkaPieceLeafingTests.testAnArrowBringsThePageBeside`
 - `E-leaf-7` · More than twelve pages, or a page so short that its number would touch another · one line with ticks, as a PDF of so many
   pages; a number with no room is left out, never of a page in view · PD-07 · `PolkaPieceLeafingTests.testNoNumberStandsOnAnother`
-- `E-leaf-8` · A finger on the thin line · a touch opens the line, in «Стр.» too; led along it in «Стр.», the pages it would open stand over it and
-  open as it is lifted; in «Фразы» leading does nothing more than a touch · assumption, may change · none (device check)
-- `E-leaf-9` · The line opened · it is the open line of before, of phrases, whichever is chosen; the choice is on the thin line alone, so a piece opened
-  with a place, its line open as it was left, has it once the line closes (Play, a place, a panel) · IN-19 draws
-  no choice there · none (layout)
+- `E-leaf-8` · A finger on the line · a touch opens the thin one, in «Стр.» and in «Фразы»; led along it, thin or open, the page it would open
+  stands over the finger and opens as it is lifted, whichever is chosen; up to 24 points it is still a touch · Andrei, 26.12 · none (device check)
+- `E-leaf-9` · The line opened in «Стр.» · a cell for each page, those in view framed; a touch of one opens it, the cursor and the place stay, and
+  «Вернуться к курсору» leads back; over it «Страница 1 из 5» with the cursor's bar, but as the piece opened «Как вы оставили» with the place. The
+  choice is on the thin line alone, so a piece opened with a place has it once the line closes (Play, a place, a panel) · IN-20b ·
+  `PolkaPieceLeafingTests.testTheOpenLineIsDividedIntoThePages`, `PolkaPlaceInTheMiddleUITests.testTheArrowsTurnPagesOrPhrases`
 - `E-leaf-10` · «Крупно» open · the arrows go by phrases, whatever is chosen: there are no pages to turn · E-large-12 · none (device check)
-- `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the thin line of the phrases until they are; an answer about the pages of
+- `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the line of the phrases until they are, and a finger led along it turns nothing; an answer about the pages of
   before is left out · nothing false on the line · none
 
 ## The way back to the place left (build 1.30)
@@ -3178,6 +3179,8 @@ Format: id · the case · what the app does · source · tests.
   none (device check)
 - `E-back-10` · The line of the piece in «Стр.», or open · no frame of the place left there; the button stays · NE-06 draws it on the phrases' thin
   line; assumption · none (layout)
+- `E-back-15` · The way back's button is 70 wide · the arrow stands over the name or the bars, not beside it, so «25.–28.» is whole · kit rules,
+  «Кнопка возврата (NE-06)», revision 270; the boards NE-05 to NE-33 draw it beside · none (layout)
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)
 

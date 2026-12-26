@@ -26,14 +26,19 @@ extension PolkaPieceSession {
         pagesWords(page: "polkaPiece.sightReading.page")
     }
 
-    /// The pages in view, one page said by the key `page`.
-    private func pagesWords(page: String) -> String {
+    /// The same first on the open line of the pages, «Страница 1 из 5» (canvas IN-20b).
+    var openedPages: String {
+        pagesWords(page: "polkaPiece.strip.page", pages: "polkaPiece.strip.pages", ahead: "polkaPiece.strip.page.ahead")
+    }
+
+    /// The pages in view: one page said by the key `page`, two by `pages`, half of the next one over this by `ahead`.
+    private func pagesWords(page: String, pages two: String = "polkaPiece.pages", ahead: String = "polkaPiece.page.ahead") -> String {
         let pages = score.pages
         if score.aheadArea != nil, pages.first < pages.count {
-            return text.format("polkaPiece.page.ahead", String(pages.first), String(pages.first + 1), String(pages.count))
+            return text.format(ahead, String(pages.first), String(pages.first + 1), String(pages.count))
         }
         if pages.last > pages.first {
-            return text.format("polkaPiece.pages", String(pages.first), String(pages.last), String(pages.count))
+            return text.format(two, String(pages.first), String(pages.last), String(pages.count))
         }
         return text.format(page, String(pages.first), String(pages.count))
     }

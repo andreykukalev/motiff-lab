@@ -86,6 +86,15 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             let walk = piece.walk, pages = walk.element(id: "ml-leaf-pages"), phrases = walk.element(id: "ml-leaf-phrases")
             try walk.see("«Стр.» chosen first") { pages.isSelected && !phrases.isSelected }
             XCTAssertTrue(walk.button("Назад. Дальше некуда").exists, "the first page")
+            let line = walk.element(id: "ml-strip")
+            try walk.press(line, "the piece's line")
+            try walk.need(walk.said("Страница"), "the pages in view on the open line (IN-20b)")
+            line.coordinate(withNormalizedOffset: CGVector(dx: 0.97, dy: 0.5)).tap()
+            try walk.see("the last page, touched on the line") { walk.button("Вперёд. Дальше некуда").exists }
+            walk.shot("middle-6-pages-open")
+            try walk.until("no place, the cursor where it was") { $0.span("sel") == nil && $0.int("tick") == 0 }
+            try walk.press(walk.button(beginning: "Вернуться к курсору"), "«Вернуться к курсору»")
+            try walk.see("the first page again") { walk.button("Назад. Дальше некуда").exists }
             try walk.press(walk.button("Вперёд"), "the arrow to the next page")
             try walk.see("the arrow back leads to the first page") { walk.button("Назад").value as? String == "страница 1" }
             try walk.until("no place, the cursor where it was") { $0.span("sel") == nil && $0.int("tick") == 0 }

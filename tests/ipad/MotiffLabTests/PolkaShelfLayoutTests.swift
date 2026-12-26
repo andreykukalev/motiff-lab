@@ -20,10 +20,10 @@ final class PolkaShelfLayoutTests: XCTestCase {
     private func sizes(long: Bool = false, height: CGFloat = PolkaSize.reach) -> PolkaShelfLayout.Sizes {
         let whole = middle(long: long)
         let least = 2 * PolkaSize.shelfStep + 2 * PolkaSpace.xs + PolkaPlaceBlock.leastWidth
-        let speed = 2 * PolkaShelfMeasure.speedStep + PolkaShelfMeasure.speed
+        let speed = 2 * PolkaSize.shelfTempoStep + PolkaSize.shelfTempo
         return .init(middle: { room in CGSize(width: min(whole, max(room ?? whole, least)), height: height) },
                      longer: whole - middle(long: false),
-                     speed: { [reach] room in CGSize(width: (room ?? .infinity) < speed ? PolkaShelfMeasure.speed : speed, height: reach) })
+                     speed: { [reach] room in CGSize(width: (room ?? .infinity) < speed ? PolkaSize.shelfTempo : speed, height: reach) })
     }
 
     private func plan(_ width: CGFloat, long: Bool = false, alone: Bool = false) -> PolkaShelfLayout.Plan {
@@ -74,13 +74,13 @@ final class PolkaShelfLayoutTests: XCTestCase {
         stands(half, .speed, 418, 586, "NE-09")
     }
 
-    /// Andrei, 25.12: one row fits from 1172 on, narrower it is two (NE-32, NE-33); a third of the screen has three.
+    /// Andrei, 26.12: one row fits from `size.shelf-one-row` on, 1172, narrower it is two (NE-32, NE-33); a third of the screen has three.
     func testHowManyRowsAWidthHas() {
-        for width in [1_172, 1_180, 1_194, 1_210, 1_366, 1_376] as [CGFloat] {
+        for width in [PolkaSize.shelfOneRow, 1_180, 1_194, 1_210, 1_366, 1_376] as [CGFloat] {
             XCTAssertEqual(rows(plan(width)), 1, "\(width)")
             XCTAssertEqual(plan(width)[.middle].midX, width / 2, accuracy: 1, "\(width)")
         }
-        for width in [1_171, 1_133, 1_080, 1_024, 834, 820, 810, 768, 744, 639, 590] as [CGFloat] { XCTAssertEqual(rows(plan(width)), 2, "\(width)") }
+        for width in [PolkaSize.shelfOneRow - 1, 1_133, 1_080, 1_024, 834, 820, 810, 768, 744, 639, 590] as [CGFloat] { XCTAssertEqual(rows(plan(width)), 2, "\(width)") }
         for width in [589, 507, 438, 375] as [CGFloat] {
             let plan = plan(width)
             XCTAssertEqual(rows(plan), 3, "\(width)")
@@ -90,7 +90,7 @@ final class PolkaShelfLayoutTests: XCTestCase {
             XCTAssertEqual(plan[.back].midY, plan[.edge].midY, "\(width)")
         }
         XCTAssertEqual(plan(438)[.speed].width, sizes().speed(nil).width, "«−» and «+» stay")
-        XCTAssertEqual(plan(375)[.speed].width, PolkaShelfMeasure.speed, "the number alone, its «−» and «+» in the speed's window (Andrei, 23.12)")
+        XCTAssertEqual(plan(375)[.speed].width, PolkaSize.shelfTempo, "the number alone, its «−» and «+» in the speed's window (Andrei, 23.12)")
     }
 
     /// Upright on a mini and on the 10.9-inch iPad the middle gives way to the way back, whether there is one or not.
