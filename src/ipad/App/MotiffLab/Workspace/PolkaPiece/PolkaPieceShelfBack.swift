@@ -4,7 +4,8 @@ import SwiftUI
 /// one, by its own name or its bars; while the place's notes are hidden their hints instead (PolkaHiddenHintsButton, B-09). Else it is
 /// empty, and nothing beside it moves.
 struct PolkaPieceShelfBack: View {
-    let session: PolkaPieceSession
+    /// For whether the sound has loaded, with the beats that name the place.
+    @ObservedObject var session: PolkaPieceSession
     @ObservedObject private var hiding: PolkaHiddenNotes
     @ObservedObject private var wayBack: PolkaWayBack
     /// For the place that stands now, and the phrases' names.
