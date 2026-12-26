@@ -4,8 +4,8 @@ import XCTest
 
 /// The one cursor on the notes of «Полка» (17.12, kit «Курсор звука, место и что звучит», canvas C-03; brief 6.8.4 item
 /// 6; PolkaPieceSession): the session hands the playback model how the musician changed the place, from the selection's
-/// own history (SelectionModel.changed); a new place is told with «Вернуть прежнее», which brings back the place and the
-/// cursor where it stood; a notice whose way back would take back another step goes. The engine is not running here, so
+/// own history (SelectionModel.changed); a new place is told by no notice, the shelf's way back leads from it to the place and the
+/// cursor before (PolkaWayBackTests); a notice whose way back would take back another step goes. The engine is not running here, so
 /// the cursor before every change stands at 0, but for «Такт до места», which needs the piece's beats: there the kit's
 /// piece is loaded and sounds nothing.
 @MainActor
@@ -68,28 +68,21 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(selection.changed, .change, "a gesture that ends where its step began moved an edge at most")
     }
 
-    func testANewPlaceTakesTheCursorToItsStartAndIsToldWithTheWayBack() {
+    func testANewPlaceTakesTheCursorToItsStartAndNoNoticeTellsIt() {
         let session = session(9_000_802)
         choose(first, in: session)
         XCTAssertEqual(session.player.selection, 1_920..<2_400)
         XCTAssertFalse(session.player.leadIn, "the cursor is at the place's start, inside it")
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", "5."), "two to four words, the bar in numerals")
-        XCTAssertEqual(session.notice?.spoken, [session.text.format("polkaPiece.newPlace", barsText(5, 5, session.text)),
-                                                session.text["polkaPiece.newPlace.more.stopped"]].joined(separator: ". "),
-                       "VoiceOver has the bar in words")
-        XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.newPlace.more.stopped"], "the rest behind the (i)")
-        XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertEqual(session.notice?.cursor, 0, "the cursor where it stood, for «Вернуть прежнее»")
+        XCTAssertNil(session.notice, "the shelf shows it")
     }
 
     func testAPlaceChosenInPlaceOfAnotherIsANewPlace() {
         let session = session(9_000_803)
         choose(first, in: session)
-        session.closeNotice()
         choose(second, in: session, replaces: true)
         XCTAssertEqual(session.player.selection, 4_800..<5_280)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", "11."))
-        XCTAssertEqual(session.notice?.bringsBack, true)
+        XCTAssertNil(session.notice)
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
     }
 
     func testAnEdgeMovedIsNoNewPlace() {
@@ -100,23 +93,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(session.player.selection, 1_920..<2_880)
         XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–6"), "BP-08: what the place is now")
         XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertNil(session.notice?.cursor, "the place grew; the cursor stays where it is inside it")
-    }
-
-    func testBringingBackPutsThePlaceAndTheCursorBack() {
-        let session = session(9_000_805)
-        choose(first, in: session)
-        choose(second, in: session, replaces: true)
-        XCTAssertEqual(session.notice?.cursor, 0)
-        session.bringBack()
-        XCTAssertNil(session.notice)
-        // The place before, as Undo selects it again through music-core (no step of the player's).
-        session.score.selectionModel.answered(first)
-        session.score.focusModel.updatePlayRange()
-        XCTAssertEqual(session.player.selection, 1_920..<2_400)
-        XCTAssertTrue(session.player.cycle)
-        XCTAssertTrue(session.player.leadIn, "the cursor back at 0, before the place with «Повтор» on: a lead-in into it")
-        XCTAssertNil(session.notice, "a place brought back is told no more")
+        XCTAssertNil(session.wayBack.leads, "it is the same place still")
     }
 
     /// A double tap's first tap moves the cursor (the page's); the new place its second tap chooses brings the cursor
@@ -135,16 +112,13 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(PolkaCursorReturn.cursorBefore(place, standing: 8_355, tap: nil, now: now), 8_355, "no tap")
     }
 
-    func testAPlaceClearedIsToldWithTheWayBack() {
+    func testAPlaceClearedIsToldByNoNoticeAndTheWayLeadsBackToIt() {
         let session = session(9_000_806)
         choose(first, in: session)
-        session.closeNotice()
         choose(nil, in: session)
         XCTAssertNil(session.player.selection)
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.cleared", "5."))
-        XCTAssertEqual(session.notice?.spoken, session.text.format("polkaPiece.cleared", barsText(5, 5, session.text)))
-        XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertNil(session.notice?.cursor, "a clear leaves the cursor where it is")
+        XCTAssertNil(session.notice)
+        XCTAssertEqual(session.wayBack.leads?.place, SelectionSpan(first))
     }
 
     /// E-addbar-4: «Убрать N.» takes back the bar it added and nothing else. The place it made told late, as the
@@ -166,19 +140,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertEqual(session.notice?.made, 1_440..<2_880, "the edge's own way back is")
     }
 
-    /// The same for a new place's «Вернуть прежнее»: an edge moved after it has its own way back instead.
-    func testANewPlacesWayBackGoesOnceAnEdgeMoves() {
-        let session = session(9_000_808)
-        choose(first, in: session)
-        XCTAssertNotNil(session.notice)
-        choose(ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6), in: session)
-        XCTAssertEqual(session.notice?.made, 1_920..<2_880, "the way back undoes the edge, and says so")
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.edgeMoved", "5–6"))
-    }
-
     /// «Такт до места» (brief 4.4.3, E-leadbar-2, E-leadbar-4) as the player takes it: on, the player sounds from the start
-    /// of the bar before the place to the place's end, the place unchanged; a new place keeps the bar before it, and its
-    /// notice says what sounds from there, the cursor at its start; off, the place alone sounds again.
+    /// of the bar before the place to the place's end, the place unchanged; a new place keeps the bar before it; off, the place alone sounds again.
     func testTheLeadBarIsWhatThePlayerSounds() async throws {
         let session = try await loaded()
         defer {
@@ -200,9 +163,6 @@ final class PolkaPieceCursorTests: XCTestCase {
         choose(ninth, in: session, replaces: true)
         let eighth = try place(8...8, in: session)
         XCTAssertEqual(session.player.selection, eighth.onset..<ninth.end, "the switch applies to the new place")
-        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.newPlace", "9–10"))
-        XCTAssertEqual(session.notice?.detail, session.text.format("polkaPiece.newPlace.more.lead.stopped", "8–10"),
-                       "the cursor is at the bar before, and the notice says so, not «at its start»")
 
         session.toggleLeadBar()
         XCTAssertEqual(session.player.selection, ninth.onset..<ninth.end, "off: the place alone again")
@@ -225,9 +185,8 @@ final class PolkaPieceCursorTests: XCTestCase {
         XCTAssertNil(session.notice, "nothing says it stopped")
     }
 
-    /// Another place ends a ramp, and that is said (behaviour, «ускорение по кругу»): the arrow's notice of the new place
-    /// takes the place of «Ускорение остановилось» at once, so it says it too.
-    func testTheArrowsNoticeSaysTheRampStopped() async throws {
+    /// Another place ends a ramp, and that is said (behaviour, «ускорение по кругу»): no notice of the new place takes its room.
+    func testANewPlaceSaysTheRampStopped() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
         let session = kit.session
@@ -238,18 +197,13 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.closeNotice()
 
         session.phrases.arrows.go(after: true)
-        await until { session.player.selection == second.span && session.notice?.bringsBack == true }
+        await until { session.player.selection == second.span && session.notice != nil }
         XCTAssertNil(session.player.tempo.ramp)
-        let stopped = session.text.format("polkaPiece.rampStopped", String(session.player.tempoPercent)) + "."
-        XCTAssertEqual(session.notice?.detail, [session.text["polkaPiece.newPlace.more.stopped"], stopped].joined(separator: " "))
-        XCTAssertEqual(session.notice?.spoken?.hasSuffix(stopped), true, "VoiceOver hears it")
-        session.phrases.arrows.go(after: false)
-        await until { session.player.selection == first.span }
-        XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.newPlace.more.stopped"], "said once")
+        XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.rampStopped", String(session.player.tempoPercent)))
     }
 
     /// The shelf's arrow is a new place wherever the cursor stands: from inside the next phrase it goes to its start too,
-    /// told with the way back.
+    /// and the way back has the cursor where it stood.
     func testTheArrowTakesTheCursorToThePhrasesStartFromInsideIt() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
@@ -266,7 +220,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         await until { session.player.selection == second.span && abs(session.player.tick - second.span.lowerBound) < 1 }
         XCTAssertEqual(session.player.selection, second.span)
         XCTAssertEqual(session.player.tick, second.span.lowerBound, accuracy: 1)
-        XCTAssertEqual(session.notice?.bringsBack, true)
-        XCTAssertEqual(session.notice?.cursor ?? -1, inside, accuracy: 1, "the cursor where it stood, for «Вернуть прежнее»")
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, first.span)
+        XCTAssertEqual(session.wayBack.leads?.cursor ?? -1, inside, accuracy: 1, "the cursor where it stood")
     }
 }

@@ -2,13 +2,13 @@ import Combine
 import Foundation
 
 /// What a piece opened as it was left asks of the piece screen's session (PolkaPieceSession is it): a notice shown over
-/// the notes, and the place before brought back.
+/// the notes, and the place left kept for the way back.
 @MainActor
 protocol PolkaAsLeftHost: AnyObject {
     /// A notice above the shelf, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
-    /// The place before comes back, and the cursor to `cursor`, where it stood.
-    func bringPlaceBack(cursor: Double?)
+    /// «С начала пьесы» is about to take the place off and the cursor from `cursor`: the shelf's way back leads there.
+    func leavesForStart(cursor: Double)
 }
 
 /// «Повтор» as the musician has it (PolkaPieceTools is it): the player's, but in «Крупно», where the place always repeats.
@@ -22,24 +22,14 @@ protocol PolkaOwnRepeat: AnyObject {
 
 /// A piece already played, opened as the musician left it (Andrei's answer 5 of 23.12; canvas F-08, F-13): the place,
 /// the repeat, the speed, the hand and the cursor back with no sound, and the strip open with «Как вы оставили» and one
-/// button, «С начала пьесы», which clears the place and puts the cursor at the piece's start; then «Вернуть прежнее»
-/// brings both back, until a place is chosen or the piece plays. The one owner of what was left and of what «С начала
-/// пьесы» put away; the resume point itself is `point`'s.
+/// button, «С начала пьесы», which clears the place and puts the cursor at the piece's start; the shelf's way back then
+/// leads to both (PolkaWayBack). The one owner of what was left; the resume point itself is `point`'s.
 @MainActor
 final class PolkaPieceAsLeft: ObservableObject {
     /// How the piece was left: its place, nil with none, and its cursor.
     struct Left: Equatable {
         var place: Range<Double>?
         var cursor: Double
-    }
-
-    /// What stood before «С начала пьесы».
-    struct Before: Equatable {
-        var place: Range<Double>?
-        var cursor: Double
-        var repeats: Bool
-        /// The piece stood as it was left.
-        var left: Left?
     }
 
     /// How far the piece is back where it was left.
@@ -56,14 +46,10 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// How the piece was left, while it stands so; nil once the place or the cursor is another, and for a piece at its
     /// start with no place.
     @Published private(set) var left: Left?
-    /// What «Вернуть прежнее» brings back; nil when there is nothing to.
-    @Published private(set) var before: Before?
-    /// «С начала пьесы» is clearing the place: the strip has the way back, so no notice tells it.
+    /// «С начала пьесы» is clearing the place: the way back has it already (`leavesForStart`).
     private(set) var clearing = false
     weak var host: PolkaAsLeftHost?
     weak var repeats: PolkaOwnRepeat?
-    /// The place «Вернуть прежнее» asked back, until it is the place again.
-    private var returning: Before?
     /// The engine has told the cursor where the piece was left: from then another cursor is the musician's.
     private var arrived = false
     private var back = Return.coming
@@ -146,58 +132,22 @@ final class PolkaPieceAsLeft: ObservableObject {
         if left != nil { strip.take(.pieceOpened) }
     }
 
-    /// «С начала пьесы»: no place, the cursor and the notes at the piece's start, no sound; the strip stays, with
-    /// «Вернуть прежнее». Changes the place, the sound's position and `before`.
+    /// «С начала пьесы»: no place, the cursor and the notes at the piece's start, no sound; the strip stays.
+    /// The way back leads to where it stood. Changes the place and the sound's position.
     func toStart() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        before = Before(place: score.selectionModel.selection.map { $0.onset..<$0.end }, cursor: cursor,
-                        repeats: repeats?.ownRepeat ?? player.cycle, left: left)
+        host?.leavesForStart(cursor: cursor)
         left = nil
         clearing = true
         score.clearSelection()
         clearing = false
         player.apply(.place(start))
-        show(start)
+        Task { await score.reveal(start) }
     }
 
-    /// «Вернуть прежнее»: the place, the repeat and the cursor from before «С начала пьесы», and the notes at the cursor.
-    /// Changes the place, the sound's position and `before`.
-    func bringBack() {
-        guard let before else { return }
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        self.before = nil
-        if before.place == nil {
-            player.apply(.place(before.cursor))
-            if let left = before.left { stands(left) }
-        } else {
-            returning = before
-            host?.bringPlaceBack(cursor: before.cursor)
-        }
-        show(before.cursor)
-    }
-
-    /// The place changed to `place`, as the session is about to tell the player: true when «Вернуть прежнее» brought it
-    /// back (`returned` follows), false for the musician's own choice, which ends what the piece opened with.
-    func takesBack(_ place: Range<Double>?) -> Bool {
-        if let place, place == returning?.place { return true }
-        returning = nil
-        left = nil
-        if place != nil { before = nil }
-        return false
-    }
-
-    /// The player has the place `takesBack` told of: its repeat as it was. Changes the repeat and `left`.
-    func returned() {
-        guard let back = returning else { return }
-        returning = nil
-        repeats?.takeRepeat(back.repeats)
-        if let left = back.left { stands(left) }
-    }
-
-    /// The piece plays: it no longer stands as it was left, and there is nothing to bring back.
-    func played() {
+    /// The place is another, or the piece plays: it no longer stands as it was left.
+    func ends() {
         if left != nil { left = nil }
-        if before != nil { before = nil }
     }
 
     private func stands(_ now: Left) {
@@ -220,9 +170,5 @@ final class PolkaPieceAsLeft: ObservableObject {
         } else if arrived {
             self.left = nil
         }
-    }
-
-    private func show(_ tick: Double) {
-        Task { await score.reveal(tick) }
     }
 }

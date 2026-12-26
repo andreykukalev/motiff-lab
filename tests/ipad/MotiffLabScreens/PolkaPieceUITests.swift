@@ -64,11 +64,10 @@ final class PolkaPieceUITests: XCTestCase {
         // The place's items act once the sound has loaded.
         try walk.press(walk.button("Повтор, играть место по кругу"), "«Повтор» once the sound has loaded", timeout: 30)
         XCTAssertFalse(walk.element("+1 перед местом").exists, "the place's switches live in its panel, not on the shelf")
-        // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases a press says so.
+        // The arrows are always on the shelf (Andrei's answer 2 of 21.12): with no own phrases they turn the pages (IN-19…IN-21).
         // Dimmed, the arrow's name says why (kit rules of 22.12, B-01).
-        try walk.need(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow to the phrase before")
-        try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
-        try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
+        try walk.need(walk.button("Назад. Дальше некуда"), "the arrow back at the first page")
+        try walk.need(walk.button("Вперёд"), "the arrow to the next page")
         walk.shot(name)
         try oneCursor(walk, otherBarAt: orientation.isLandscape ? 0.42 : 0.6)
         // The place's panel, from its block: a popover over the shelf's middle.
@@ -99,7 +98,7 @@ final class PolkaPieceUITests: XCTestCase {
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
     /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
     /// double tap on another bar of the first system (at `x` across the screen, on its staves: past its end is empty paper)
-    /// makes it the place and takes the cursor to its start, playing on; «Вернуть» brings the place before back and the
+    /// makes it the place and takes the cursor to its start, playing on; the shelf's way back brings the place before back and the
     /// cursor into it, still playing; then the sound pauses.
     private func oneCursor(_ walk: Walk, otherBarAt x: CGFloat) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
@@ -115,7 +114,7 @@ final class PolkaPieceUITests: XCTestCase {
             guard let now = probe.span("sel"), now != place else { return false }
             return probe.on("playing") && cursor(in: now, probe)
         }
-        try PieceControls(walk: walk).bringPlaceBack()
+        try PieceControls(walk: walk).goBack()
         try walk.until("the place before, the cursor back in it, playing on", timeout: 6) { probe in
             probe.span("sel") == place && probe.on("playing") && cursor(in: place, probe)
         }
@@ -366,7 +365,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
         try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
         try walk.need(walk.element(id: "ml-place-offer"), "no place: the line at the cursor, to take in work (PS-01)", timeout: 20)
-        try walk.need(walk.button(beginning: "Следующая фраза"), "the shelf's arrows, there in every state")
+        try walk.need(walk.button(beginning: "Вперёд"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).
         XCTAssertFalse(walk.said("ля минор · 3/8").exists, "the top bar has the way back, the title and «Ещё» alone (PS-01, P-01)")

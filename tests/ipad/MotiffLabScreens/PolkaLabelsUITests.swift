@@ -31,7 +31,7 @@ final class PolkaLabelsUITests: XCTestCase {
             try walk.see("the label back on the place") { walk.button(Self.label).isSelected }
             walk.shot("labels-3-second-place")
             walk.outside()
-            try walk.see("the label on the place") { (walk.element(id: "ml-label").value as? String) == Self.label }
+            try labelled(piece)
 
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try piece.section("Метки приёмов")
@@ -95,10 +95,17 @@ final class PolkaLabelsUITests: XCTestCase {
         walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Метка: \(Self.label)")).count
     }
 
-    /// «Метка приёма» from the place's panel, as a place without a label has no sign of it on the shelf.
+    /// The place's panel names its label: the shelf has no sign of it.
+    private func labelled(_ piece: WorkedPiece) throws {
+        let row = piece.walk.element(id: "ml-place-label")
+        try PieceControls(walk: piece.walk).placePanel { _ in
+            try piece.walk.see("the label on the place") { (row.value as? String) == Self.label }
+        }
+    }
+
+    /// «Метка приёма» from the place's panel.
     private func openPicker(_ piece: WorkedPiece) throws {
         let walk = piece.walk
-        XCTAssertFalse(walk.element(id: "ml-label").exists, "no label on the place, no sign on the shelf")
         try walk.press(walk.element(id: "ml-place"), "the place's block")
         try walk.press(walk.element(id: "ml-place-label"), "«Метка приёма» in the place's panel")
         try walk.need(walk.element(id: "ml-label-picker"), "«Метка приёма» over the shelf")
@@ -115,8 +122,7 @@ final class PolkaLabelsUITests: XCTestCase {
         if pictured { walk.shot("labels-1-write") }
         try walk.press(walk.button("Создать «\(Self.label)»"), "«Создать»")
         walk.outside()
-        try walk.see("the label on the place") { (walk.element(id: "ml-label").value as? String) == Self.label }
-        XCTAssertFalse(walk.element(id: "ml-label").isSelected, "its window closed, the sign is not lit")
+        try labelled(piece)
         if pictured { walk.shot("labels-2-on-the-sheet") }
     }
 }

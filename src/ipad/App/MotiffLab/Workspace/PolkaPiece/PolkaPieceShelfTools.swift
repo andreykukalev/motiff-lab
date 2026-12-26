@@ -1,19 +1,24 @@
 import SwiftUI
 
-/// The side of the notes' shelf (brief 6.8.4 item 13 and 7.1 rule 18; kit rules, «Полка „Место в центре“»; canvas PS-01,
-/// B-06, B-24): «Инструменты» and «Спросить», quiet icons selected while their panels are open; this shelf is only of
+/// The side of the notes' shelf (brief 6.8.4 item 13 and 7.1 rule 18; kit rules, «Полка „Место в центре“»; canvas NE-06,
+/// IN-05, B-06, B-24): «Падающие ноты», «Инструменты» and «Спросить», quiet icons selected while what they open is open; this shelf is only of
 /// a piece with notes (B-118). While the place's notes are hidden the one way out, «Показать ноты», stands in their
-/// place and is as wide as the two (B-09, O-04), so nothing moves.
+/// place (B-09, O-04), so nothing moves.
 struct PolkaPieceShelfTools: View {
     @ObservedObject var hiding: PolkaHiddenNotes
     let text: UIText
     /// The screen's open panel.
     @Binding var panel: PolkaOpenPanel
+    /// Whether the falling notes are open, and what a press of their button does with them.
+    let fallingOpen: Bool
+    let falling: () -> Void
 
     var body: some View {
         if hiding.hidden {
+            Spacer(minLength: 0)
             showButton
         } else {
+            quietButton(.fall, text["polkaPiece.falling"], selected: fallingOpen, press: falling).accessibilityIdentifier("ml-falling")
             quietButton(.tools, text["polkaPiece.tools"], opens: .tools).accessibilityIdentifier("ml-tools")
             quietButton(.ask, text["polkaPiece.ask"], opens: .assistant).accessibilityIdentifier("ml-ask")
         }
@@ -24,20 +29,37 @@ struct PolkaPieceShelfTools: View {
         let own = hiding.ownName
         let spoken = own.map { text.format("polkaPiece.hidden.show.phrase", $0) } ?? text["polkaPiece.hidden.show"]
         return Button(text["polkaPiece.hidden.show"], action: hiding.show)
-            .buttonStyle(PolkaBrassButtonStyle(width: 2 * PolkaMeasure.shelfEdgeWidth))
+            .buttonStyle(PolkaBrassButtonStyle(width: PolkaShelfMeasure.showNotes))
             .accessibilityLabel(spoken)
             .accessibilityIdentifier("ml-hidden-show")
     }
 
-    /// «Инструменты», «Спросить»: quiet (`text-muted`, the kit's 24) until its panel is open, then selected as any shelf
-    /// icon; pressed again, the panel closes; one left behind the notes comes back (`PolkaOpenPanel.press`).
+    /// «Инструменты», «Спросить»: pressed again, the panel closes; one left behind the notes comes back (`PolkaOpenPanel.press`).
     private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel) -> some View {
-        let open = panel.shown == wanted
-        return PolkaShelfIconButton(icon: icon, title: title, selected: open,
-                                    size: CGSize(width: PolkaMeasure.shelfEdgeWidth, height: PolkaSize.reach),
+        quietButton(icon, title, selected: panel.shown == wanted) { panel.press(wanted) }
+    }
+
+    /// One of the three: quiet (`text-muted`, the kit's 24) until what it opens is open, then selected as any shelf icon.
+    private func quietButton(_ icon: PolkaIconName, _ title: String, selected open: Bool, press: @escaping () -> Void) -> some View {
+        PolkaShelfIconButton(icon: icon, title: title, selected: open,
+                                    size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach),
                                     iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
             if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-            panel.press(wanted)
+            press()
+        }
+    }
+}
+
+extension PolkaPieceSession {
+    /// «Падающие ноты» on the shelf: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place the strip says what to
+    /// choose first, as «Повтор» does.
+    func pressFalling() {
+        if tools.rhythm.lanesOpen {
+            tools.rhythm.leave()
+        } else if score.selectionModel.selection == nil {
+            offers.noPlace.ask()
+        } else {
+            tools.rhythm.enterLanes(.keyboard)
         }
     }
 }

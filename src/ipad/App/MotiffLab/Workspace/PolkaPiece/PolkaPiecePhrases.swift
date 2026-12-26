@@ -27,6 +27,8 @@ final class PolkaPiecePhrases: ObservableObject {
     /// The own phrase or the line at the cursor, to take where no place is chosen; and the shelf's arrows.
     let atCursor: PolkaPlaceAtCursor
     let arrows: PolkaPhraseArrows
+    /// Whether those arrows step by the phrases or by the pages.
+    let leafing: PolkaPieceLeafing
     /// Where the notes last went by a touch of the open strip (`jumped`), for the phrase it offers to choose there
     /// (PolkaPhraseCue); nil before any.
     @Published private(set) var jumpedTo: Double?
@@ -50,6 +52,7 @@ final class PolkaPiecePhrases: ObservableObject {
         let atCursor = PolkaPlaceAtCursor(score: score, player: player)
         self.atCursor = atCursor
         arrows = PolkaPhraseArrows(score: score, player: player, atCursor: atCursor, text: text)
+        leafing = PolkaPieceLeafing(piece: piece, score: score)
     }
 
     /// What follows an edit made on the sheet with the pencil's tool, the cursor and the place. Once, from the
@@ -57,6 +60,7 @@ final class PolkaPiecePhrases: ObservableObject {
     func wire() {
         atCursor.wire()
         arrows.wire()
+        leafing.wire()
         arrows.tell = { [weak self] in self?.host?.show($0) }
         score.phraseSigns.boundaryEdited = { [weak self] edit, before in self?.tellBoundary(edit, before: before) }
     }

@@ -66,12 +66,12 @@ final class PolkaOpeningUITests: XCTestCase {
             walk.shot("opening-1-as-left")
 
             try walk.press(walk.button("С начала пьесы"), "«С начала пьесы»")
-            try walk.need(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
+            try walk.need(walk.button(beginning: "Вернуться: Фраза 2"), "the way back")
             try walk.until("no place, the red line at the piece's start, still silent") {
                 $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing")
             }
             walk.shot("opening-2-from-start")
-            try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
+            try PieceControls(walk: walk).goBack()
             try walk.until("the place and the red line back") {
                 $0.span("sel") == WorkedPiece.second && $0.int("tick") == WorkedPiece.second.lowerBound && !$0.on("playing")
             }

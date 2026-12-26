@@ -112,6 +112,8 @@ struct PolkaStrip<Track: View>: View {
     var step: ((_ later: Bool) -> Void)?
     /// The height the open strip covers over its thin one.
     var covers: ((CGFloat) -> Void)?
+    /// Where the thin track starts, past what stands beside it.
+    var inset = PolkaSpace.xxl
     @ViewBuilder let track: (_ open: Bool) -> Track
     /// Where the strip is in the window, for the touches beside it.
     @State private var frame = CGRect.zero
@@ -122,7 +124,8 @@ struct PolkaStrip<Track: View>: View {
             if open { row.polkaCatches() }
             spoken(track(open), open: open)
         }
-        .padding(.horizontal, PolkaSpace.xxl)
+        .padding(.leading, open ? PolkaSpace.xxl : inset)
+        .padding(.trailing, PolkaSpace.xxl)
         .frame(maxWidth: .infinity)
         .frame(minHeight: open ? PolkaSize.strip : PolkaSize.stripRest)
         .fixedSize(horizontal: false, vertical: true)

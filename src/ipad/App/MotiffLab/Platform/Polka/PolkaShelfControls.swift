@@ -130,20 +130,24 @@ struct PolkaShelfArrow: View {
     var unavailable: String?
     /// The number is a printed page's, not the musician's own phrase's.
     var printed = false
+    /// What stands under a page's number where the arrows may lead to phrases too, «стр.» (canvas IN-20); nil for the number alone.
+    var caption: String?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: PolkaSpace.xs) {
                 if way == .back { PolkaIcon(.left, size: PolkaMeasure.iconShelf) }
-                Text(why == nil && unavailable == nil ? leads?.number ?? "" : "")
-                    .polkaText(printed ? PolkaType.label.sized(PolkaMeasure.shelfPageNumber) : PolkaType.handMark)
-                    .foregroundStyle(printed ? PolkaColor.textMuted : PolkaColor.pencil)
-                    .lineLimit(1)
-                    .fixedSize()
-                    // The number's room stays without one and the target keeps its width, so nothing moves.
-                    .frame(minWidth: PolkaMeasure.shelfStepNumber)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                VStack(spacing: PolkaSpace.xs) {
+                    let shown = why == nil && unavailable == nil ? leads?.number : nil
+                    Text(shown ?? "").polkaText(numberStyle).foregroundStyle(numberColour)
+                    if let caption, shown != nil { Text(caption).polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted) }
+                }
+                .lineLimit(1)
+                .fixedSize()
+                // The number's room stays without one and the target keeps its width, so nothing moves.
+                .frame(minWidth: PolkaShelfMeasure.stepNumber)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelf) }
             }
         }
@@ -152,6 +156,17 @@ struct PolkaShelfArrow: View {
         .help(name)
         .accessibilityLabel(name)
         .accessibilityValue(why == nil ? leads?.spoken ?? "" : "")
+    }
+
+    private var numberStyle: PolkaTextStyle {
+        guard printed else { return PolkaType.handMark }
+        let page = PolkaType.label.sized(PolkaShelfMeasure.pageNumber)
+        return caption == nil ? page : page.bolder
+    }
+
+    private var numberColour: Color {
+        guard printed else { return PolkaColor.pencil }
+        return caption == nil ? PolkaColor.textMuted : PolkaColor.ink
     }
 
     private var name: String { Self.name(title, why: why) }

@@ -216,7 +216,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaTouchMeasures.swift", "PolkaBarMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaTouchMeasures.swift", "PolkaBarMeasures.swift", "PolkaShelfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];

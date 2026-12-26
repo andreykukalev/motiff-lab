@@ -90,6 +90,9 @@ final class PolkaRhythmModel: ObservableObject {
         enter(.lanes)
     }
 
+    /// Whether «Крупно» shows its lanes.
+    var lanesOpen: Bool { open && large == .lanes }
+
     /// «Ритм без высоты» on or off: the player sounds the rhythm alone, at once.
     func soundAlone(_ on: Bool) {
         guard on != player.sound.rhythm, !on || score.selectionModel.selection != nil else { return }

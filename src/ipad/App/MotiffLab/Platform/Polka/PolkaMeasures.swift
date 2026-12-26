@@ -163,24 +163,8 @@ enum PolkaMeasure {
     static let placeClearWidth: CGFloat = 48
     /// kit rules, size.shelf-place-long: место шире, когда имя длиннее девяти знаков; одна ширина на всю пьесу (ответ Андрея 23.12)
     static let placeNameWide: Int = 9
-    /// ответ Андрея 23.12: на мини и в узком окне место всегда 204; книжный мини 744, половина экрана до 683
-    static let shelfLongLeast: CGFloat = 768
     /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
     static let placeNameLong: Int = 11
-    /// kit rules, «Полка „Место в центре“»: с края «Инструменты» и «Спросить» по 52
-    static let shelfEdgeWidth: CGFloat = 52
-    /// canvas R-01: с края у записи три кнопки по 48
-    static let shelfEdgeNarrow: CGFloat = 48
-    /// canvas PS-01: 6 между кнопками левой группы полки
-    static let shelfGap: CGFloat = 6
-    /// canvas PS-01: метроном в 14 от стрелки вперёд
-    static let shelfBeside: CGFloat = 14
-    /// canvas PS-02, R-01: место номера у стрелки не уже 14, и пустое
-    static let shelfStepNumber: CGFloat = 14
-    /// canvas PS-09: номер страницы у стрелки полки PDF, Golos 19/600 text-muted
-    static let shelfPageNumber: CGFloat = 19
-    /// canvas PS-01: плашка трёх рук, углы 16
-    static let shelfHandsRadius: CGFloat = 16
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
@@ -225,14 +209,16 @@ enum PolkaMeasure {
     static let stripPageInset: CGFloat = 26
     /// canvas PS-09: в полосе страниц PDF 10 между линиями двух страниц
     static let stripPageGap: CGFloat = 10
+    /// canvas IN-20: на линии нот 5 между страницами
+    static let stripMusicPageGap: CGFloat = 5
+    /// kit rules, «Стр. | Фразы» (IN-19…IN-21): скругление 9
+    static let lineToggleRadius: CGFloat = 9
     /// canvas PS-09: в полосе страниц PDF линия страницы 2
     static let stripPageLine: CGFloat = 2
     /// canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5
     static let stripPageShown: CGFloat = 4.5
     /// kit rules, «PDF: все состояния», «Линия страниц»: до 12 страниц число у каждой
     static let stripPagesNumbered: Int = 12
-    /// kit-rules «PDF: все состояния», canvas PD-09: в узком окне середина 204 сужается до 160
-    static let shelfPagesNarrow: CGFloat = 160
     /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять
     static let stripPagesRound: Int = 10
     /// canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой

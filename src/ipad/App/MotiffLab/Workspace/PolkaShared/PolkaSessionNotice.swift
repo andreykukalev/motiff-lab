@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A notice above the shelf (kit, «Уведомление»; «Весь холст в виде «Лист на пюпитре»»: two to four words): what
-/// changed, and what explains it folded into the notice's (i) (`detail`); a new place, the place cleared or a bar added
-/// has the way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
+/// changed, and what explains it folded into the notice's (i) (`detail`); an edge moved or a bar
+/// added has the way back (a new place and one cleared have the shelf's, and no notice).
 /// A notice of something else may offer one action of its own (`offer`).
 struct PolkaSessionNotice: Equatable {
     /// What a notice's button does where it is not a place's way back: the screen that shows the notice does it.
@@ -37,7 +37,6 @@ struct PolkaSessionNotice: Equatable {
     /// 15.» is said «Добавлен такт 15»; kit, «Такты числами»); nil: the words as shown.
     var spoken: String?
     var bringsBack = false
-    var cursor: Double?
     /// The way back's words where they are not «Вернуть»: what it takes back («Убрать 9.», for VoiceOver `backSpoken`,
     /// «Убрать такт 9»), a recording's segment's own key for the same word (kit rules, «Запись: отрезок, курсор,
     /// скорость»; «Вернуть» since 21.12).

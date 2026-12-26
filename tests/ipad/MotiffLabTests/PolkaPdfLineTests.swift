@@ -7,13 +7,13 @@ import XCTest
 final class PolkaPdfLineTests: XCTestCase {
     /// Canvas PS-09 to the point: five pages across 1194, each with its number.
     func testTheStripHasALineForEachPage() {
-        let map = PolkaPdfLineMap(count: 5, shown: 1...2, width: 1_194)
+        let map = PolkaPagesLineMap(count: 5, shown: 1...2, width: 1_194)
         XCTAssertEqual(map.line(1).lowerBound, 26, accuracy: 0.1)
         XCTAssertEqual(map.line(1).upperBound, 246.4, accuracy: 0.1)
         XCTAssertEqual(map.line(5).lowerBound, 947.6, accuracy: 0.1)
         XCTAssertEqual(map.line(5).upperBound, 1_168, accuracy: 0.1)
         for count in [5, 48] {
-            let marks = PolkaPdfLineMap(count: count, shown: nil, width: 1_194).marks
+            let marks = PolkaPagesLineMap(count: count, shown: nil, width: 1_194).marks
             XCTAssertTrue(marks.contains { $0.words == "1" } && marks.allSatisfy { !$0.inView }, "PD-03: no page is in view")
         }
         XCTAssertEqual(map.marks.map(\.words), ["1", "2", "3", "4", "5"])
@@ -25,7 +25,7 @@ final class PolkaPdfLineTests: XCTestCase {
     func testTheNumbersOfManyPagesKeepApart() {
         for (count, width) in [(30, 1_194), (100, 1_194), (100, 744), (400, 834)] as [(Int, CGFloat)] {
             for page in [1, count / 2, count - 1] {
-                let map = PolkaPdfLineMap(count: count, shown: page...(page + 1), width: width)
+                let map = PolkaPagesLineMap(count: count, shown: page...(page + 1), width: width)
                 XCTAssertEqual(map.marks.filter(\.inView).map(\.words), ["\(page)–\(page + 1)"])
                 let places = map.marks.map(\.x).sorted()
                 XCTAssertGreaterThan(places.count, 3, "\(count) pages")
@@ -37,8 +37,8 @@ final class PolkaPdfLineTests: XCTestCase {
 
     /// Canvas PD-07 to the point: 48 pages across 1194 on one line, numbers at the ends, the round pages and those in view.
     func testALongPdfHasOneLineWithItsRoundPages() {
-        XCTAssertFalse(PolkaPdfLineMap(count: 12, shown: 1...2, width: 1_194).ruled, "up to twelve pages each has its number")
-        let map = PolkaPdfLineMap(count: 48, shown: 17...18, width: 1_194)
+        XCTAssertFalse(PolkaPagesLineMap(count: 12, shown: 1...2, width: 1_194).ruled, "up to twelve pages each has its number")
+        let map = PolkaPagesLineMap(count: 48, shown: 17...18, width: 1_194)
         XCTAssertTrue(map.ruled)
         XCTAssertEqual(map.line(10).lowerBound, 238.9, accuracy: 0.1)
         XCTAssertEqual(map.line(48).upperBound, 1_170, accuracy: 0.1)
@@ -49,14 +49,14 @@ final class PolkaPdfLineTests: XCTestCase {
 
     /// A finger on the line: the page under it, and what it opens, two pages in view or one.
     func testAFingerOnTheLineOpensThePageUnderIt() {
-        let map = PolkaPdfLineMap(count: 48, shown: 1...2, width: 1_194)
+        let map = PolkaPagesLineMap(count: 48, shown: 1...2, width: 1_194)
         for page in [1, 2, 30, 48] { XCTAssertEqual(map.page(at: map.middle(page...page)), page) }
         XCTAssertEqual([map.page(at: -5), map.page(at: 1_194)], [1, 48], "past the ends")
         XCTAssertEqual(PolkaPdfSession.landing(on: 30, shown: 1...2, count: 48), 30...31)
         XCTAssertEqual(PolkaPdfSession.landing(on: 48, shown: 1...2, count: 48), 47...48, "the last page with the one before it")
         XCTAssertEqual(PolkaPdfSession.landing(on: 18, shown: 17...18, count: 48), 17...18, "in view already")
         XCTAssertEqual(PolkaPdfSession.landing(on: 48, shown: 3...3, count: 48), 48...48)
-        XCTAssertEqual(PolkaPdfStrip.bubble(at: 430, width: 1_194), 370, accuracy: 0.1)
-        XCTAssertEqual(PolkaPdfStrip.bubble(at: 30, width: 1_194), 8, accuracy: 0.1, "whole on the screen at an end")
+        XCTAssertEqual(PolkaPagesLine.bubble(at: 430, width: 1_194), 370, accuracy: 0.1)
+        XCTAssertEqual(PolkaPagesLine.bubble(at: 30, width: 1_194), 8, accuracy: 0.1, "whole on the screen at an end")
     }
 }

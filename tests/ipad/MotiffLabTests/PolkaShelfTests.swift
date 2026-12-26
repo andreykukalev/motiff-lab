@@ -2,8 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// What the light shelf says and offers (kit rules, «Полка „Место в центре“», 23.12; Andrei's design of 23.12): what
-/// stands at the left of the first arrow, «+1 перед местом» while it is on and «Метка» while the place has a label; the three
+/// What the light shelf says and offers (kit rules, «Полка „Место в центре“»): «+1 перед местом» in the place while it is on; the three
 /// hands in their order; a dimmed arrow's name says why; the arrows of a recording go to the saved segments; the place's
 /// handles show only while the place's panel is open; the recording's time mark is a «Закладка»; a place from the pickup
 /// is «с затакта по такт N». Where everything stands is PolkaShelfLayoutTests'.
@@ -39,45 +38,19 @@ final class PolkaShelfTests: XCTestCase {
 
     // MARK: - What is on
 
-    func testTheLeadBarIsOnTheShelfOnlyWhileItSoundsABar() {
+    /// NE-27…NE-29: «+1 · с 4.» stands in the place itself, only while the bar before it sounds.
+    func testTheLeadBarIsInThePlaceOnlyWhileItSoundsABar() {
         let beats = BarBeats(marks: (1...8).flatMap { bar in
             (1...3).map { beat in BarBeats.Mark(at: Double((bar - 1) * 1_440 + (beat - 1) * 480), place: BarBeat(bar: bar, beat: beat)) }
         })
-        XCTAssertTrue(PolkaPieceShelf.leadBarShown(on: true, placeStart: 5, beats: beats))
-        XCTAssertFalse(PolkaPieceShelf.leadBarShown(on: false, placeStart: 5, beats: beats), "off: only in the place's panel")
-        XCTAssertFalse(PolkaPieceShelf.leadBarShown(on: true, placeStart: nil, beats: beats), "no place: a clean shelf")
-        XCTAssertFalse(PolkaPieceShelf.leadBarShown(on: true, placeStart: 1, beats: beats), "no bar before the place: nothing sounds")
-    }
-
-    /// Kit rules, «Полка»; issue #1293: at the left of the arrow «+1 перед местом» stands while it is on and the label's sign
-    /// while the place has a label, silent and sounding alike; B-09: the hidden notes' hints stand there alone.
-    func testLeftOfTheArrowStandsOnlyWhatIsOn() {
-        func items(placed: Bool = true, hidden: Bool = false, leadBar: Bool = false, labelled: Bool = false) -> [PolkaPieceShelfSlot.Item] {
-            PolkaPieceShelfSlot.items(placed: placed, hidden: hidden, leadBar: leadBar, labelled: labelled)
-        }
-        XCTAssertEqual(items(), [], "no label yet: it is put from the place's panel")
-        XCTAssertEqual(items(labelled: true), [.label])
-        XCTAssertEqual(items(leadBar: true), [.leadBar])
-        XCTAssertEqual(items(leadBar: true, labelled: true), [.leadBar, .label])
-        XCTAssertEqual(items(hidden: true, leadBar: true, labelled: true), [.hints])
-        XCTAssertEqual(items(placed: false, leadBar: true, labelled: true), [], "no place, nothing of a place")
-    }
-
-    /// Kit rules, «Порядок на полке»: nothing moves as a state changes, what is not there leaves its place empty.
-    func testEachSignLeftOfTheArrowKeepsItsPlace() {
-        func places(_ items: [PolkaPieceShelfSlot.Item], _ room: CGFloat, open: Bool = false) -> [PolkaPieceShelfSlot.Item?] {
-            PolkaPieceShelfSlot.places(items, in: room, open: open).signs
-        }
-        for (room, width) in [(128, 64), (115, 44), (88, 44)] as [(CGFloat, CGFloat)] {
-            XCTAssertEqual(places([.leadBar, .label], room), [.leadBar, .label])
-            XCTAssertEqual(places([.leadBar], room), [.leadBar, nil])
-            XCTAssertEqual(places([.label], room), [nil, .label])
-            XCTAssertEqual(PolkaPieceShelfSlot.places([.label], in: room, open: false).width, width)
-        }
-        XCTAssertEqual(places([.leadBar, .label], 64), [.leadBar], "no room for two: the bar that is heard")
-        XCTAssertEqual(places([.leadBar, .label], 64, open: true), [.label], "what «Метка приёма» hangs from stays")
-        XCTAssertEqual(places([.label], 64), [.label])
-        XCTAssertEqual(places([.hints], 128), [.hints])
+        XCTAssertEqual(PolkaPieceShelf.leadBar(on: true, placeStart: 5, beats: beats), 4)
+        XCTAssertNil(PolkaPieceShelf.leadBar(on: false, placeStart: 5, beats: beats), "off: only in the place's panel")
+        XCTAssertNil(PolkaPieceShelf.leadBar(on: true, placeStart: nil, beats: beats), "no place: a clean shelf")
+        XCTAssertNil(PolkaPieceShelf.leadBar(on: true, placeStart: 1, beats: beats), "no bar before the place: nothing sounds")
+        let russian = PolkaPlaceWords(text: UIText(language: "ru")).leadBar(21)
+        XCTAssertEqual(russian.shown, "+1 · с 21.")
+        XCTAssertEqual(russian.spoken, "Включён «+1 перед местом», звучит с такта 21")
+        XCTAssertEqual(PolkaPlaceWords(text: UIText(language: "en")).leadBar(21).shown, "+1 · from 21.")
     }
 
     /// Issue #1200: the left hand, both, the right, as they lie on the keyboard.

@@ -1,8 +1,8 @@
 import Foundation
 
 /// Where «Вернуть» puts the one cursor back after a new place (17.12; kit «Курсор звука, место и что звучит»): the
-/// cursor the notice of a new place kept, handed to the next change of the place, and the last tap on the notes, which
-/// a double tap's new place goes back before. The piece screen's session holds one and tells it the taps; the rule
+/// cursor handed to the next change of the place (the assistant's Undo, the palm's touch taken back), and the last tap on the notes,
+/// which a double tap's new place goes back before. The way back to the place left (PolkaWayBack) holds one, told the taps by the session; the rule
 /// (`cursorBefore`) is pure (PolkaPieceCursorTests).
 struct PolkaCursorReturn {
     /// A tap on the notes that moved the cursor: from where, to which beat, when.

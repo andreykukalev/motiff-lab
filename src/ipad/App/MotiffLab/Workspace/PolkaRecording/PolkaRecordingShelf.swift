@@ -8,8 +8,7 @@ import SwiftUI
 /// numbers, and with none saved are dimmed and say so (Andrei's answer 4 of 21.12): while its end is open its length and
 /// ends as far as it has grown, «5,4 с», «0:41,6–0:47,0», then «13,4 с», «0:12,4–0:25,8», or its own name, with the cross
 /// that takes it off; with none «Отрезок не задан». A segment has no settings, so no «^». The metronome is the notes'
-/// alone: its place stays empty, given up only where the shelf has no room (Andrei, 23.12), so the speed stands where
-/// the notes have it, with the pitch kept (PolkaSpeedControl; brief 4.13.10, 7.26). At the side the bookmark, which puts one
+/// alone: its place stays empty, so the speed stands where the notes have it, with the pitch kept (PolkaSpeedControl; brief 4.13.10, 7.26). At the side the bookmark, which puts one
 /// where the cursor is, «Отрезки», which opens «Отрезки записи» and is lit while it is open (B-148), and «Звук записи»
 /// (B-147). What needs the sound cannot act and says why while the sound is being opened, is not on this iPad or could not
 /// be read; the bookmark also when the piece keeps nothing new (opened to read).
@@ -33,12 +32,18 @@ struct PolkaRecordingShelf: View {
     private var player: RecordingPlayer { session.player }
 
     var body: some View {
-        PolkaShelfRows(hole: PolkaSize.reach) {
+        PolkaShelfRows {
             soundButton
+            Spacer(minLength: 0)
             repeatButton
-            edgeButton(.start)
-            edgeButton(.end)
-        } slot: {
+            Spacer(minLength: 0)
+            HStack(spacing: 0) {
+                edgeButton(.start)
+                Spacer(minLength: 0)
+                edgeButton(.end)
+            }
+            .frame(width: PolkaShelfMeasure.hands)
+        } metronome: {
         } middle: {
             PolkaShelfMiddle {
                 arrow(.back, text["polkaRecording.segment.previous"], session.previousSegment)
@@ -47,7 +52,8 @@ struct PolkaRecordingShelf: View {
             } forward: {
                 arrow(.forward, text["polkaRecording.segment.next"], session.nextSegment)
             }
-        } right: {
+        } back: {
+        } speed: {
             tempoControl
         } edge: {
             markButton
@@ -132,11 +138,11 @@ struct PolkaRecordingShelf: View {
             .accessibilityIdentifier("ml-recording-mark")
     }
 
-    /// One of the three at the shelf's side: quiet until it is lit, as the notes' two, and 48 wide (R-01).
+    /// One of the three at the shelf's side: quiet until it is lit, as the notes' three, and in their places.
     private func sideButton(_ icon: PolkaIconName, _ title: String, selected: Bool = false, unavailable: String? = nil,
                             action: @escaping () -> Void) -> some View {
         PolkaShelfIconButton(icon: icon, title: title, selected: selected, unavailable: unavailable,
-                             size: CGSize(width: PolkaMeasure.shelfEdgeNarrow, height: PolkaSize.reach),
+                             size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach),
                              iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: action)
     }
 

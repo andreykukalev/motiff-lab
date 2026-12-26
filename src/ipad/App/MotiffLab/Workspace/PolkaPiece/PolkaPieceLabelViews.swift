@@ -1,36 +1,5 @@
 import SwiftUI
 
-/// What «Метка приёма» opened over the shelf hangs from: the label's sign that was touched, or the place in the shelf's middle,
-/// from whose panel the first label is put.
-enum PolkaLabelPickerSource {
-    case sign, place
-}
-
-/// «Метка» on the notes' shelf (kit «Полка», «Метки приёмов»; canvas T-01), at the left of the first arrow
-/// (PolkaPieceShelfSlot), only while the chosen place has a label: a touch opens «Метка приёма» above the shelf. It is lit
-/// only while that is open (Andrei, 25.12: lit after it, it read as a window still open).
-struct PolkaPieceLabelButton: View {
-    let session: PolkaPieceSession
-    let catalogue: LabelCatalogue
-    /// The labels on the chosen place.
-    let names: [String]
-    let width: CGFloat
-    /// Whether «Метка приёма» is open here.
-    @Binding var open: Bool
-
-    var body: some View {
-        let text = session.text
-        PolkaShelfIconButton(icon: .mtag, title: text["polkaPiece.label"], hint: text["polkaPiece.label.hint"], selected: open,
-                             size: CGSize(width: width, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfEdge) {
-            if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-            open.toggle()
-        }
-        .accessibilityValue(names.joined(separator: ", "))
-        .accessibilityIdentifier("ml-label")
-        .polkaPopover(isPresented: $open, arrowEdge: .bottom) { PolkaPieceLabelPicker(session: session, catalogue: catalogue) }
-    }
-}
-
 /// «Метка приёма» of the chosen place (PolkaLabelPicker) with the piece's labels and the library's. What is told of the
 /// labels while it is open, «Метка снята» with «Вернуть», stands over its title: the line over the shelf lies under it
 /// (PolkaPieceLine), and it stands on the shelf, so nothing in it moves (E-label-21).

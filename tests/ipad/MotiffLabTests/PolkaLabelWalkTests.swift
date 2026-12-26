@@ -62,26 +62,22 @@ final class PolkaLabelWalkTests: XCTestCase {
         session.phrases.choose(own)
         try await eventually("the phrase chosen is the place") { session.phrases.place == own }
         XCTAssertNil(session.labels.heldWalk, "a place the musician makes is theirs")
-        XCTAssertFalse(session.labels.walkBringsBack)
         await leave(session)
         let after = await kit?.left()?.passage
         XCTAssertEqual(after, own.span, "and the piece is left at it")
     }
 
-    func testTheStripBringsBackThePlaceBeforeTheWalk() async throws {
+    func testTheWayBackLeadsToThePlaceBeforeTheWalk() async throws {
         let (session, units) = try await opened()
         let before = PhrasePlace(unit: units[0])
         session.phrases.choose(before)
         try await eventually("the musician's own place") { session.phrases.place == before }
-        XCTAssertFalse(session.labels.walkBringsBack, "no walk yet")
 
         await session.labels.arrive(at: walk(to: units[1]))
-        XCTAssertTrue(session.labels.walkBringsBack, "«Вернуть прежнее» stands in the strip while the walk holds the place")
-        session.closeNotice()
-        session.labels.bringBackFromWalk()
-        try await eventually("the place before the walk is back, the notice gone or not") { session.phrases.place == before }
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, before.span, "the label's place is a new place as any other")
+        session.wayBack.go()
+        try await eventually("the place before the walk is back") { session.phrases.place == before }
         XCTAssertNil(session.labels.heldWalk)
-        XCTAssertFalse(session.labels.walkBringsBack)
     }
 
     func testALabelledPlacesElementOpensItsSignsMenuAndChoosesThePlace() async throws {

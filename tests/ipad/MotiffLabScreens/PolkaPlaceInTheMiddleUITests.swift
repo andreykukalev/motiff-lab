@@ -79,15 +79,43 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
         }
     }
 
-    /// Test 1, steps 6–8: with no phrases the line under the red line is offered; an arrow only says why it leads nowhere; a note of
+    /// «Стр. | Фразы» (IN-19…IN-21, #1414): the arrows turn the pages until «Фразы» is chosen; neither the choice nor a turn moves the
+    /// place or the cursor, and the choice is there when the piece is opened again.
+    func testTheArrowsTurnPagesOrPhrases() throws {
+        try WorkedPiece.journey("middle-leaf", .light, of: self) { piece in
+            let walk = piece.walk, pages = walk.element(id: "ml-leaf-pages"), phrases = walk.element(id: "ml-leaf-phrases")
+            try walk.see("«Стр.» chosen first") { pages.isSelected && !phrases.isSelected }
+            XCTAssertTrue(walk.button("Назад. Дальше некуда").exists, "the first page")
+            try walk.press(walk.button("Вперёд"), "the arrow to the next page")
+            try walk.see("the arrow back leads to the first page") { walk.button("Назад").value as? String == "страница 1" }
+            try walk.until("no place, the cursor where it was") { $0.span("sel") == nil && $0.int("tick") == 0 }
+            walk.shot("middle-7-pages")
+
+            try walk.press(phrases, "«Фразы»")
+            try walk.see("the arrows by phrases, the page as it was") {
+                phrases.isSelected && walk.button("Следующая фраза").exists && (walk.element(id: "ml-strip").value as? String)?.contains("стр. 1") == false
+            }
+            try piece.next(WorkedPiece.second)
+            walk.shot("middle-8-phrases")
+
+            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.openNotes("К Элизе")
+            try walk.until("the piece again", timeout: 30) { $0.screen == "score" && $0.ready }
+            try walk.see("«Фразы» kept for the piece") { phrases.isSelected }
+        }
+    }
+
+    /// Test 1, steps 6–8: with no phrases the line under the red line is offered; the arrows turn the pages; a note of
     /// another line touched, that line is offered, and taken it is the place.
     func testAPieceWithNoPhrases() throws {
         try WorkedPiece.untouched("middle-no-phrases", of: self) { walk in
             let offer = walk.element(id: "ml-place-offer")
             try walk.see("the first line offered") { offer.exists && offer.label.hasPrefix("Строка") }
             let first = offer.label
-            try walk.press(walk.button("Предыдущая фраза. Своих фраз нет"), "the arrow back")
-            try walk.need(walk.element("Своих фраз нет"), "why it leads nowhere")
+            XCTAssertFalse(walk.element(id: "ml-leaf-phrases").exists, "nothing to choose with no phrases")
+            try walk.press(walk.button("Вперёд"), "the arrow to the next page")
+            try walk.press(walk.button("Назад"), "the arrow back")
+            try walk.need(walk.button("Назад. Дальше некуда"), "the first page again")
             try walk.until("nothing else changed") { $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing") }
             XCTAssertEqual(offer.label, first)
 
@@ -110,7 +138,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             try walk.chooseRecording()
             let recording = try groups(walk, play: "Слушать запись")
             for (name, frame) in notes {
-                XCTAssertEqual(recording[name]?.midX ?? 0, frame.midX, accuracy: 7, "\(name) where the notes have it")
+                XCTAssertEqual(recording[name]?.midX ?? 0, frame.midX, accuracy: 1, "\(name) where the notes have it")
                 XCTAssertEqual(recording[name]?.midY ?? 0, frame.midY, accuracy: 1, name)
             }
             for end in ["Отсюда", "Досюда"] {
@@ -123,14 +151,19 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
 
     /// Where what stands beside the place is: the hands, the arrow on, the metronome, the speed and «Инструменты».
     private func beside(_ walk: Walk) -> [CGRect] {
-        [walk.element(id: "ml-hand-left"), walk.button(beginning: "Следующая фраза"), walk.element(id: "ml-metronome"), walk.tempo(),
-         walk.element(id: "ml-tools")].map(\.frame)
+        [walk.element(id: "ml-hand-left"), arrow(walk, "Следующ", or: "Вперёд"), walk.element(id: "ml-metronome"), walk.tempo(),
+         walk.element(id: "ml-falling"), walk.element(id: "ml-tools")].map(\.frame)
+    }
+
+    /// An arrow of the shelf, by a phrase's or a segment's name or by a page's.
+    private func arrow(_ walk: Walk, _ name: String, or page: String) -> XCUIElement {
+        walk.app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@ OR label BEGINSWITH %@", name, page)).firstMatch
     }
 
     /// The groups the notes' shelf and a recording's both have, by their names here.
     private func groups(_ walk: Walk, play: String) throws -> [String: CGRect] {
-        try ["the sound": walk.button(play), "the repeat": walk.button(beginning: "Повтор"), "the arrow back": walk.button(beginning: "Предыдущ"),
-             "the arrow on": walk.button(beginning: "Следующ"), "the speed": walk.tempo()]
+        try ["the sound": walk.button(play), "the repeat": walk.button(beginning: "Повтор"), "the arrow back": arrow(walk, "Предыдущ", or: "Назад"),
+             "the arrow on": arrow(walk, "Следующ", or: "Вперёд"), "the speed": walk.tempo()]
             .mapValues { try walk.settled($0, "\(play): the shelf").frame }
     }
 }
