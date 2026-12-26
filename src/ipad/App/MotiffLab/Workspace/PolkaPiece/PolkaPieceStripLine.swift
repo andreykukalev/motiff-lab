@@ -3,7 +3,7 @@ import SwiftUI
 /// The piece's line in its strip (PolkaPieceStrip), thin or open, by what «Стр. | Фразы» has chosen: the pages (canvas IN-20, IN-20b) or the
 /// phrases (canvas IN-19, PS-03). Led along by a finger it turns the pages whichever it shows (PolkaLeafedLine). A touch of the open one
 /// opens the page or the phrase under it; of the thin one it is the strip's, which opens. Neither moves the cursor or the place.
-struct PolkaPieceLine: View {
+struct PolkaPieceStripLine: View {
     let track: PolkaPieceTrack
     let open: Bool
     /// The pages, not the phrases.

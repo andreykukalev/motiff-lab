@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The notes' whole-piece strip (kit rules, «Лист на пюпитре»; canvas PS-01…PS-03, IN-19…IN-20b, P-01; brief 6.8.4 item 13), in the
-/// shared PolkaStrip; PolkaPieceLine is its line and PolkaPieceTrack draws it. By «Стр.» of «Стр. | Фразы» (PolkaPieceLeafing), which stands
+/// shared PolkaStrip; PolkaPieceStripLine is its line and PolkaPieceTrack draws it. By «Стр.» of «Стр. | Фразы» (PolkaPieceLeafing), which stands
 /// at the thin line's left, it is of the pages, thin or open. By «Фразы», thin, it is the map alone:
 /// the piece as a `control-border` line to its end with a tick, the musician's
 /// own phrases as pencil segments with their numbers and their parts as thin divisions, the place as an `edge` line, the
@@ -124,7 +124,7 @@ struct PolkaPieceStrip: View {
             return PolkaStripLine(place: text["polkaPiece.strip.noPlace"], cursor: noPlace.offer == .nothing ? text["polkaPiece.strip.noPlace.how"] : nil)
         }
         var named = line
-        if byPages, asLeft.left == nil {
+        if saysPages {
             named.place = session.openedPages
             named.placeSpoken = nil
             return named
@@ -137,6 +137,9 @@ struct PolkaPieceStrip: View {
         }
         return named
     }
+
+    /// The open strip's line is of the pages: neither as the piece opened nor «Место не выбрано».
+    private var saysPages: Bool { byPages && asLeft.left == nil && opening.opening != .held(.noPlace) }
 
     /// The offer as the right slot's button, with what it does.
     private func actions(_ offer: PolkaStripOffer?) -> [PolkaStripAction] {
@@ -212,7 +215,9 @@ struct PolkaPieceStrip: View {
     private var pages: PolkaStripPages? {
         let pages = score.pages
         guard pages.count > 0 else { return nil }
-        return PolkaStripPages(words: byPages ? nil : session.pagesInView, turns: pageViews.settings.turning == .pages,
+        // A label's walk and the way back to the cursor stand in the line's place.
+        let said = saysPages && score.playheadAway == nil && (links == nil || session.labels.heldWalk == nil)
+        return PolkaStripPages(words: said ? nil : session.pagesInView, turns: pageViews.settings.turning == .pages,
                                previous: PolkaAction(title: text["pageView.previous"]) { session.turn(-1) },
                                next: PolkaAction(title: text["pageView.next"]) { session.turn(1) },
                                hasPrevious: pages.first > 1, hasNext: pages.last < pages.count)
@@ -244,8 +249,8 @@ struct PolkaPieceStrip: View {
     private var byPages: Bool { leafing.by == .pages && !starts.isEmpty }
 
     private func line(open: Bool) -> some View {
-        PolkaPieceLine(track: track, open: open, byPages: byPages, starts: starts, shown: score.pages.first...max(score.pages.last, score.pages.first),
-                       phrases: selection.phrases, landing: { leafing.landing(on: $0) }, go: go, jump: session.jump)
+        PolkaPieceStripLine(track: track, open: open, byPages: byPages, starts: starts, shown: score.pages.first...max(score.pages.last, score.pages.first),
+                            phrases: selection.phrases, landing: { leafing.landing(on: $0) }, go: go, jump: session.jump)
     }
 
     /// A page touched on the open line, or a finger led to it on either: the notes show it, the cursor and the place stay.

@@ -363,13 +363,13 @@ final class PolkaPieceUITests: XCTestCase {
         defer { walk.app.terminate() }
         try walk.openFurElise()
         try walk.need(walk.button("Библиотека"), "the top bar's way back", timeout: 20)
-        try walk.need(walk.element("Карта пьесы и фраз"), "the whole-piece strip")
+        try walk.need(walk.element(id: "ml-strip"), "the whole-piece strip")
         try walk.need(walk.element(id: "ml-place-offer"), "no place: the line at the cursor, to take in work (PS-01)", timeout: 20)
         try walk.need(walk.button(beginning: "Вперёд"), "the shelf's arrows, there in every state")
         try walk.need(walk.button("Слушать пьесу"), "Play with no place")
         // Andrei's answer 7 of 21.12: the key, metre and tempo left the top bar for «Сведения о пьесе» (`details`).
         XCTAssertFalse(walk.said("ля минор · 3/8").exists, "the top bar has the way back, the title and «Ещё» alone (PS-01, P-01)")
-        XCTAssertFalse(walk.element(id: "ml-page").exists, "no page plate under the notes; the strip is thin at rest")
+        XCTAssertFalse(walk.button("Следующая страница").exists, "no page plate under the notes; the strip is thin at rest")
         walk.shot("polka-piece-" + side)
         // On the first system of the first page, in both orientations.
         walk.app.coordinate(withNormalizedOffset: CGVector(dx: 0.3, dy: 0.25)).doubleTap()
