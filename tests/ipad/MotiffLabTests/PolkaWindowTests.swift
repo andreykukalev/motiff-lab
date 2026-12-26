@@ -50,4 +50,15 @@ final class PolkaWindowTests: XCTestCase {
         pull.rest()
         XCTAssertEqual(pull.down, 0)
     }
+
+    /// The ×, which goes along under the finger, is not pressed by a pull; a press that slipped still is one.
+    func testAPullCarriesTheButtonItBeganOn() {
+        let pull = window()
+        pull.follow(PolkaBehavior.touchSlop - PolkaMeasure.dragStart)
+        XCTAssertFalse(pull.carries)
+        pull.follow(PolkaBehavior.touchHold)
+        XCTAssertTrue(pull.carries)
+        pull.rest()
+        XCTAssertFalse(pull.carries)
+    }
 }

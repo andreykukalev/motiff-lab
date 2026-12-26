@@ -205,6 +205,10 @@ struct PolkaPieceScreen: View {
                             .polkaAway(away)
                     }
                 }
+                // The takes' window left for the notes records on (E-polka-panel-8): that is seen, as with the panels away.
+                .overlay(alignment: .bottom) {
+                    if open.behind, open.kept == .takes, !away { PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm) }
+                }
                 // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
                     session.score.stylus.notesAway = on

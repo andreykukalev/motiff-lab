@@ -2123,7 +2123,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   · the panel goes behind the notes as it is, with its scroll and the words typed, and what opened it brings it back;
   «Инструменты» brings back the tool left, not their list; the fingers' panel, which holds the digits, comes back by itself as
   a note to pin one at is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
-  it behind. The bars of an answer stay framed after an address, and go with the window closed by its bar · kit, IN-02, IN-47 ·
+  it behind. A take recorded in it goes on, and its sign with «Стоп» stands over the notes' foot, as with the panels away (BP-05).
+  The bars of an answer stay framed after an address, and go with the window closed by its bar · kit, IN-02, IN-47 ·
   #1350, #1412 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-9` · A window's × over a PDF or a recording · «Закрыть панель», as everywhere (IN-03), and it closes
   the panel, which holds nothing to come back to; a piece's own panel over its PDF stays behind the pages · #1350, #1412 ·
