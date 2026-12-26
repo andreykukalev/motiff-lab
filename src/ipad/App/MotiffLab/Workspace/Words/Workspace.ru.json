@@ -1435,5 +1435,20 @@
   "polkaPiece.assistant.remember.written": "Записано в мои наблюдения.",
   "polkaPiece.assistant.remember.declined": "Не записано.",
   "polkaPiece.assistant.remember.changed": "Вы уже изменили эту запись. Удалить её можно в библиотеке, в «Моих наблюдениях».",
-  "polkaPiece.assistant.remember.notTakenBack": "Запись осталась в наблюдениях: файл наблюдений сейчас не меняется."
+  "polkaPiece.assistant.remember.notTakenBack": "Запись осталась в наблюдениях: файл наблюдений сейчас не меняется.",
+  "padAssistant.model": "Какая модель отвечает",
+  "padAssistant.model.motiff": "Motiff Lab",
+  "padAssistant.model.motiff.line": "Модель приложения. Ключ не нужен.",
+  "padAssistant.model.claude": "Claude по вашему ключу",
+  "padAssistant.model.claude.line": "Claude Opus 5.6 компании Anthropic. Вопросы оплачиваются с вашего счёта в Claude Console.",
+  "padAssistant.key": "Ключ Claude",
+  "padAssistant.key.line": "Создайте его на platform.claude.com. Ключ хранится только на этом iPad и уходит с каждым вопросом на сервер приложения, который его не сохраняет.",
+  "padAssistant.key.save": "Сохранить ключ",
+  "padAssistant.key.kept": "Ключ сохранён на этом iPad",
+  "padAssistant.key.end": "Заканчивается на {0}",
+  "padAssistant.key.delete": "Удалить ключ",
+  "padAssistant.key.notAKey": "Это не ключ из Claude Console. Создайте его на platform.claude.com и скопируйте целиком.",
+  "padAssistant.key.notKept": "iPad не сохранил ключ. Попробуйте ещё раз.",
+  "padAssistant.key.notDeleted": "iPad не удалил ключ. Попробуйте ещё раз.",
+  "padAssistant.key.settings": "Открыть настройки"
 }

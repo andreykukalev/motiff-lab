@@ -61,6 +61,16 @@ public class AssistantConsentTests
     }
 
     [Fact]
+    public void A_consent_to_the_apps_model_does_not_cover_Claude_on_the_musicians_key_nor_the_other_way_round()
+    {
+        var toTheApps = new ConsentGiven(AssistantConsent.Version, AssistantConsent.Provider);
+        var toClaude = new ConsentGiven(AssistantConsent.Version, "Anthropic");
+        Assert.True(AssistantConsent.Covers(toClaude, AssistantConsent.Claude));
+        Assert.False(AssistantConsent.Covers(toTheApps, AssistantConsent.Claude));
+        Assert.False(AssistantConsent.Covers(toClaude));
+    }
+
+    [Fact]
     public void The_first_consent_has_nothing_new_and_one_after_1x_names_what_was_added()
     {
         Assert.Equal(("first", ""), Asked(null));

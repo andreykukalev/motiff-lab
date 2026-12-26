@@ -196,7 +196,7 @@ public class ConversationTests
     public void A_reply_says_why_there_is_no_answer()
     {
         Assert.Equal("""{"kind":"unanswered","reason":"cutOff"}""", Written(TurnReply.Unanswered(UnansweredReason.CutOff).Write));
-        Assert.Equal(["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError"], Enum.GetValues<UnansweredReason>().Select(static reason => Json(Written(TurnReply.Unanswered(reason).Write)).GetProperty("reason").GetString()));
+        Assert.Equal(["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "noCredit"], Enum.GetValues<UnansweredReason>().Select(static reason => Json(Written(TurnReply.Unanswered(reason).Write)).GetProperty("reason").GetString()));
         Assert.Equal("""{"kind":"notConfigured"}""", Written(TurnReply.NotConfigured.Write));
     }
 

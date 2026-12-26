@@ -112,6 +112,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   bar's number in words, each VoiceOver's.
   `PageTurnKey(typing:)` takes the interface's measures; the old interface's are
   `PlatformMeasures.swift` (`Room.docked`, set by `MotiffLabApp`) and `TypingFocus.swift` (`PageTurnKey()`).
+- `KeySafe.swift` (2026-12-26): where one secret of the musician is kept; `KeychainItem`, in the iPad's keychain, never on
+  another device. Used by `Assistant/AssistantModelChoice`.
 - `ConversationFiles.swift` (v2.0 A2): where a piece's conversations with the assistant are kept on this iPad, and that
   they go with it (`removeAll`), read and written on its one `queue`; what is in a file is `Assistant/AssistantStore`'s.
 - Settings and words. `DeviceSettings.swift` (v1.6 i-14, out of `Account/SettingsView.swift`): the player's settings on

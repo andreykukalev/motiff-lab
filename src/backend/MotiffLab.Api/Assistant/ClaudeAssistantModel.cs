@@ -11,7 +11,11 @@ using MotiffLab.MusicCore.Assistant.Conversation;
 namespace MotiffLab.Api.Assistant;
 
 /// <summary>How the adapter asks Claude: the name for the logs, the model or deployment, the effort, the longest reply in tokens (thinking included), and whether a declined request is retried on the provider's fallback model.</summary>
-internal sealed record ClaudeSettings(string Name, string Model, Effort Effort, int MaxTokens, bool Fallbacks);
+internal sealed record ClaudeSettings(string Name, string Model, Effort Effort, int MaxTokens, bool Fallbacks)
+{
+    /// <summary>The key is the musician's own, so what is wrong with it is told to them (<see cref="OwnKeyModels"/>).</summary>
+    public bool OwnKey { get; init; }
+}
 
 /// <summary>
 /// The assistant's model on Claude, through the official Anthropic SDK (0028 section 4), the same for the Claude API and for
@@ -49,6 +53,11 @@ internal sealed class ClaudeAssistantModel(AnthropicClient client, ClaudeSetting
         {
             cancel.ThrowIfCancellationRequested();
             logger.LogWarning("The model provider failed the turn: {Error}.", error.GetType().Name);
+            if (settings.OwnKey && OwnKeyModels.KeyProblem(error) is { } problem)
+            {
+                return new ModelReply([]) { NoAnswer = problem };
+            }
+
             throw new HttpRequestException($"The model provider failed the turn ({error.GetType().Name}).", error);
         }
 

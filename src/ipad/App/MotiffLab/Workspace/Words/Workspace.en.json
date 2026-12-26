@@ -1411,5 +1411,20 @@
   "polkaPiece.assistant.remember.written": "Written in my observations.",
   "polkaPiece.assistant.remember.declined": "Not written.",
   "polkaPiece.assistant.remember.changed": "You have edited this observation since. You can delete it in the library, in My observations.",
-  "polkaPiece.assistant.remember.notTakenBack": "It is still in the observations: their file cannot be changed now."
+  "polkaPiece.assistant.remember.notTakenBack": "It is still in the observations: their file cannot be changed now.",
+  "padAssistant.model": "Which model answers",
+  "padAssistant.model.motiff": "Motiff Lab",
+  "padAssistant.model.motiff.line": "The app's model. No key needed.",
+  "padAssistant.model.claude": "Claude on your key",
+  "padAssistant.model.claude.line": "Claude Opus 5.6 by Anthropic. Questions are paid from your Claude Console account.",
+  "padAssistant.key": "Claude key",
+  "padAssistant.key.line": "Create it at platform.claude.com. The key is kept only on this iPad and goes with each question to the app's server, which does not keep it.",
+  "padAssistant.key.save": "Save the key",
+  "padAssistant.key.kept": "The key is saved on this iPad",
+  "padAssistant.key.end": "Ends in {0}",
+  "padAssistant.key.delete": "Delete the key",
+  "padAssistant.key.notAKey": "This is not a key from the Claude Console. Create one at platform.claude.com and copy it whole.",
+  "padAssistant.key.notKept": "The iPad did not save the key. Try again.",
+  "padAssistant.key.notDeleted": "The iPad did not delete the key. Try again.",
+  "padAssistant.key.settings": "Open the settings"
 }

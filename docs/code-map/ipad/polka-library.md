@@ -100,8 +100,8 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
   `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
   until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
-  `PolkaAssistantPage.swift`: «ИИ» (B-98, B-160) over the root's `AssistantConsent` ([assistant](assistant.md)).
-  Tests: `PolkaAccountTests.swift`, `AssistantConsentTests.swift`. What waits for the sign-in tenant: `infra/README.md`, «What the account pages wait for».
+  `PolkaAssistantPage.swift`: «ИИ» (B-98, B-160) over the root's `AssistantConsent` ([assistant](assistant.md)); `PolkaAssistantModelCard.swift`: whose model answers, and the key.
+  Tests: `PolkaAccountTests.swift`, `AssistantConsentTests.swift`, `AssistantModelChoiceTests.swift`. What waits for the sign-in tenant: `infra/README.md`, «What the account pages wait for».
 - «Метки приёмов» (2.0 PR 8; canvas T-03; brief 4.11.10, 4.11.11, 6.8.2 item 10): `PolkaLibrarySections` has «Места»
   apart from the tags with «Метки приёмов», no number; `PolkaLibraryBrowser.Section.labels`, `label`, `labelOrder`,
   `showLabels`. `PolkaLibraryLabels.swift`: the labels by hand with their places' count (a column; a row where

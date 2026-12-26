@@ -72,5 +72,8 @@
   "padAssistant.offline.line": "You can ask the assistant your own question once it is back. Nothing was sent.",
   "padAssistant.chats.unreadable": "Earlier conversations not read yet",
   "padAssistant.chats.damaged": "The earlier conversations' file is damaged",
-  "padAssistant.kept": "The question is still here."
+  "padAssistant.kept": "The question is still here.",
+  "mentor.reason.keyRefused": "Anthropic did not take your key. Check it in the settings, on the page “AI”. Your question is still here.",
+  "mentor.reason.noCredit": "The account of your key has run out of money or reached its limit. Check it in the Claude Console. Your question is still here.",
+  "mentor.noKey": "Claude is chosen, but there is no key for it. Add one in the settings, on the page “AI”."
 }

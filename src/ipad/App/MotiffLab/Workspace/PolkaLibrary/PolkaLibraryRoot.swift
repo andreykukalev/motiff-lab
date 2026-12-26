@@ -64,13 +64,13 @@ struct PolkaLibraryRoot: View {
 
     #if DEBUG
     /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
-    /// pieces opened last, the selections saved, the cards' look, the assistant's consent, «Отсчёт», how a PDF shows, the musician's
+    /// pieces opened last, the selections saved, the cards' look, the assistant's consent and model, «Отсчёт», how a PDF shows, the musician's
     /// observations and the labels' words (ScreensHook.resets). Once a launch: this view is made again as the account changes.
     private static let forgotten: Void = {
         guard ScreensHook.resets else { return }
         RecentPieces.save([], ProjectFiles.folder, to: .standard)
         PolkaLibrarySelections.write([])
-        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key, CountInSwitch.key] + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [PolkaLibraryBrowser.lookKey, AssistantConsent.key, AssistantModelChoice.key, CountInSwitch.key] + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
         for name in [ObservationsRecord.fileName, LabelWordsRecord.fileName] {
             try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(name))
         }

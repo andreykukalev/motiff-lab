@@ -60,7 +60,8 @@ struct AssistantAgreement: Codable, Equatable, Sendable {
 }
 
 /// The assistant's one consent on this iPad (ADR 0045 section 4): what was agreed to and music-core's list as it is now.
-/// Nothing goes to the assistant without it (`covering`); the API refuses a turn under another list as well.
+/// Nothing goes to the assistant without it (`covering`); the API refuses a turn under another list as well. It is given to
+/// the company of the model chosen (`model`), and kept for each apart: another company is asked about once, not at every change.
 @MainActor
 final class AssistantConsent: ObservableObject {
     /// 1.x kept a word here for its consent; what is kept since is an `AssistantAgreement`.
@@ -72,43 +73,68 @@ final class AssistantConsent: ObservableObject {
     /// The list with what is new since `agreement`; nil until `refresh` has read it.
     @Published private(set) var list: AssistantConsentList?
 
+    /// Whose model answers, as the musician chose it; the relay takes its key from here too.
+    let model: AssistantModelChoice
+    /// Whose model `agreement` and `list` are for; `refresh` follows `model`.
+    private var source: AssistantModelSource
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    init(defaults: UserDefaults = .standard, model: AssistantModelChoice? = nil) {
         self.defaults = defaults
-        if let kept = defaults.data(forKey: Self.key) {
-            agreement = try? JSONDecoder().decode(AssistantAgreement.self, from: kept)
-        } else if defaults.string(forKey: Self.key) != nil {
-            agreement = AssistantAgreement(version: Self.firstVersion)
-        }
+        let chosen = model ?? AssistantModelChoice(defaults: defaults)
+        self.model = chosen
+        source = chosen.source
+        agreement = Self.kept(for: chosen.source, in: defaults)
     }
 
     /// Whether a question may go now.
-    var isGiven: Bool { list?.state == .given && agreement?.withdrawn == nil }
+    var isGiven: Bool { source == model.source && list?.state == .given && agreement?.withdrawn == nil }
 
-    /// Reads music-core's list again, against what was agreed to.
+    /// Reads music-core's list again, against what was agreed to for the model chosen now.
     func refresh() async {
-        list = await Self.list(against: agreement)
+        if source != model.source {
+            source = model.source
+            list = nil
+            agreement = Self.kept(for: source, in: defaults)
+        }
+        let asked = source
+        let read = await Self.list(against: agreement, for: asked)
+        if asked == source { list = read }
     }
 
-    private static func list(against agreement: AssistantAgreement?) async -> AssistantConsentList? {
-        let request = JSONValue.object(agreement.map { ["agreed": $0.json] } ?? [:]).text
+    /// Where the agreement for `source` is kept: the app's model where it has always been.
+    private static func key(for source: AssistantModelSource) -> String {
+        source == .motiff ? key : "\(key)-\(source.rawValue)"
+    }
+
+    private static func kept(for source: AssistantModelSource, in defaults: UserDefaults) -> AssistantAgreement? {
+        if let kept = defaults.data(forKey: key(for: source)) { return try? JSONDecoder().decode(AssistantAgreement.self, from: kept) }
+        return defaults.string(forKey: key(for: source)).map { _ in AssistantAgreement(version: firstVersion) }
+    }
+
+    private static func list(against agreement: AssistantAgreement?, for source: AssistantModelSource) async -> AssistantConsentList? {
+        var fields = agreement.map { ["agreed": $0.json] } ?? [:]
+        fields["provider"] = source.company.map(JSONValue.string)
+        let request = JSONValue.object(fields).text
         let answer = await MusicCore.run { PieceCore.sendWithoutPiece(.assistantConsent, request) }
         return FacadeAnswer.decode(AssistantConsentList.self, answer, of: "assistant.consent")
     }
 
     /// The agreement a question goes under, or nil when none covers it: then nothing is sent.
     func covering() async -> AssistantAgreement? {
-        if list == nil { await refresh() }
+        if list == nil || source != model.source { await refresh() }
         return isGiven ? agreement : nil
     }
 
     /// «Согласиться», «Дать согласие»: to the list shown. «Не сейчас» changes nothing.
     func agree(at now: Date = Date()) async {
-        guard let list else { return }
+        guard let list, source == model.source else { return }
+        let asked = source
         let agreed = AssistantAgreement(version: list.version, provider: list.provider, agreed: now)
         // Read before it is kept, so the page never shows the new agreement beside what was new for the one before.
-        let covered = await Self.list(against: agreed)
+        let covered = await Self.list(against: agreed, for: asked)
+        // Another model chosen meanwhile: this was not agreed to for it.
+        guard asked == source else { return }
         keep(agreed)
         self.list = covered
     }
@@ -123,6 +149,6 @@ final class AssistantConsent: ObservableObject {
     private func keep(_ agreement: AssistantAgreement) {
         self.agreement = agreement
         guard let data = try? JSONEncoder().encode(agreement) else { return }
-        defaults.set(data, forKey: Self.key)
+        defaults.set(data, forKey: Self.key(for: source))
     }
 }
