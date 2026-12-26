@@ -81,6 +81,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
   `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.
   `page-motion.ts`: `moveFrom`, the notes seen on their way to the new size as a copy over them, the pages untouched.
+  All of it is done before the first frame in the new room: `page-layout.ts` `listenResize` watches an element of the room's size (`.room`),
+  as WebKit tells `resize` a frame late.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system) and `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
   kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
   the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
@@ -118,6 +120,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`lineTakesHead`, `placesOn`, `input.stylus`, E-shelf-5), but not its head (`heads.onHead`, E-pagecursor-6): its press
   goes on to the place layer; a finger's tap on the
   strip goes there in Select (`grabs`' `tapped`).
+- `page-cursor-head.ts`: `headRise`, how much higher the standing cursor's head is drawn over a tempo printed at its place
+  (`playheads.ts` `raised`, E-pagecursor-10).
 - `page-lead-bar.ts` (17.12, C-04): the bar before the place while «Такт до места» sounds it (`drawLeadBar`, from
   `PagePlayheads.lead`, drawn by `playheads`, and with every drawing of the musician's signs, a layout's too, by
   `placePhrases`): hatched, a dashed edge, its words in a clear spot by it (`../lead-label.ts`, kept until the pages, the

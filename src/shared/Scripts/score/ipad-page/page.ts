@@ -22,7 +22,7 @@ import { stripFoot } from "./page-foot.js";
 import { coverCut, listenCutLine, onlyWholeLines } from "./page-cut-line.js";
 import { beats, clearLeft, installMenu, installSelection, menuClosed, menuMoved, menuSize, select } from "./page-selection.js";
 import { installColouring } from "./page-colouring.js";
-import { installPlayheads, playheads, returnToPlayhead } from "./page-playheads.js";
+import { drawHeads, installPlayheads, playheads, returnToPlayhead } from "./page-playheads.js";
 import { listenHandScroll, playing, writing } from "./page-sounding.js";
 import { focus, installCard, showCard } from "./page-card.js";
 import { input, listenPointerKind, listenTaps, mode, pen } from "./page-taps.js";
@@ -63,10 +63,11 @@ listenTurning();
 listenCutLine();
 listenMoving();
 
-/** A command that draws signs over the systems or puts sight-reading on or off, and the paper over the system the view's foot cuts laid from the highest of them. */
+/** A command that draws signs over the systems or puts sight-reading on or off, the standing cursor's head clear of them, and the paper over the system the view's foot cuts laid from the highest of them. */
 function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Given) => Taken {
     return (given) => {
         const taken = command(given);
+        drawHeads();
         coverCut();
         return taken;
     };

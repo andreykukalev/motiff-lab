@@ -75,11 +75,16 @@ export function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & 
 export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     let boxes = seen.get(bar.system);
     if (boxes === undefined) {
-        const system = document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
+        const system = systemOf(bar);
         boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...tempoBoxes(system), ...boxesOf(document.querySelectorAll(`#pages g.pgHead text, body > .head-mark.own[data-system="${bar.system}"]`))];
         seen.set(bar.system, boxes);
     }
     return boxes;
+}
+
+/** The engraved system a bar is on. */
+export function systemOf(bar: ScoreBar): Element | null | undefined {
+    return document.querySelector(`#pages [id="${CSS.escape(bar.id)}"]`)?.closest("g.system");
 }
 
 /** What is printed on the system above a bar's, whose lowest notes hang where a sign over the bar comes; none over the first. */
@@ -140,7 +145,7 @@ export function pageOf(bar: ScoreBar): Rect | undefined {
  * The tempo marks' boxes: as high as their words on their line. The note in one is a glyph of the music font, whose own
  * box is thrice as high as what it prints and would send the first phrase's name away from its number.
  */
-function tempoBoxes(system: Element | null | undefined): Rect[] {
+export function tempoBoxes(system: Element | null | undefined): Rect[] {
     return [...system?.querySelectorAll<SVGTextElement>("g.tempo text") ?? []].flatMap((text) => {
         const matrix = text.getScreenCTM();
         const size = Math.max(...[...text.querySelectorAll("[font-size]")].map((part) => Number.parseFloat(part.getAttribute("font-size") ?? "")));

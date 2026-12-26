@@ -152,12 +152,8 @@ final class Account: ObservableObject {
 
     /// The signed-in player's name or email, or nil when nobody is signed in.
     @Published private(set) var player: String?
-    /// The plan as the API answered it; nil while signed out or when the API could not be reached.
-    @Published private(set) var plan: AccountPlan?
-    /// Whether the API is being asked for the plan now: Settings says «Проверяю…» rather than "did not answer".
-    @Published private(set) var planAsking = false
-    /// Whether the last ask for the plan failed (no token, no answer, not 200): only then Settings says "did not answer".
-    @Published private(set) var planFailed = false
+    /// The plan, whether it is asked now and whether the last ask failed (no token, no answer, not 200).
+    @Published private var planTold = PlanTold()
     /// A tester's choice on this device; nil for the account's own plan.
     @Published private(set) var choice: Plan?
     /// The name and photo the player chose; nil while signed out, before the API answers, or when it cannot be reached.
@@ -178,8 +174,6 @@ final class Account: ObservableObject {
     private let defaults: UserDefaults
     private let session: URLSession
     private var account: MSALAccount?
-    /// Counts the asks for the plan, so only the latest one's answer is shown.
-    private var planAsks = 0
 
     init(setup: EnvironmentSetup? = .bundled, defaults: UserDefaults = .standard, session: URLSession = .shared) {
         self.setup = setup
@@ -197,6 +191,15 @@ final class Account: ObservableObject {
 
     /// The sign-in and the servers of the environment the app works in; nil in a build without sign-in.
     var options: AccountOptions? { setup?.options(environment) }
+
+    /// The plan as the API answered it, the last time before it answers now (`LastAnswers`); nil while signed out or never answered.
+    var plan: AccountPlan? { planTold.plan }
+    /// Whether the plan is what the API answered since the app started, or the account changed.
+    var planAnswered: Bool { planTold.answered }
+    var planFailed: Bool { planTold.failed }
+
+    /// What the API last answered this account in the environment the app works in.
+    var lastAnswers: LastAnswers { LastAnswers(defaults: defaults, account: accountId, environment: environment) }
 
     /// False in a build without sign-in.
     var isAvailable: Bool { setup != nil }
@@ -219,7 +222,7 @@ final class Account: ObservableObject {
         guard let setup, setup.test != nil, target != environment else { return }
         defaults.set(target.rawValue, forKey: setup.choiceKey)
         environment = target
-        plan = nil
+        planTold.start(with: lastAnswers.plan)
         profile = nil
         await refreshPlan()
         await refreshProfile()
@@ -313,6 +316,7 @@ final class Account: ObservableObject {
         let first = all.first { $0.identifier != nil && $0.identifier == kept } ?? all[0]
         account = first
         player = defaults.string(forKey: Self.nameKey(first)) ?? SignInName.name(of: first, idToken: nil)
+        planTold.start(with: lastAnswers.plan)
         await refreshPlan()
         await refreshProfile()
     }
@@ -354,7 +358,7 @@ final class Account: ObservableObject {
         // MSAL keeps the account but not every claim, so the name shown is kept for the next launch.
         defaults.set(name, forKey: Self.nameKey(signedIn))
         defaults.set(signedIn.identifier, forKey: Self.accountKey)
-        plan = nil
+        planTold.start(with: lastAnswers.plan)
         profile = nil
     }
 
@@ -364,8 +368,7 @@ final class Account: ObservableObject {
         account = nil
         signInExpired = false
         player = nil
-        plan = nil
-        planFailed = false
+        planTold.start()
         profile = nil
     }
 
@@ -375,6 +378,7 @@ final class Account: ObservableObject {
         try? application.remove(account)
         defaults.removeObject(forKey: Self.nameKey(account))
         defaults.removeObject(forKey: Self.accountKey)
+        if let id = account.identifier { LastAnswers.forget(id, in: defaults) }
     }
 
     /// «Удалить учётную запись» (canvas B-161; the 1.6 plan's decision 14, App Store 5.1.1(v)), once the player confirmed it:
@@ -430,29 +434,24 @@ final class Account: ObservableObject {
         return outcome
     }
 
-    /// Asks the API for the plan again; nil when it cannot be reached, and then the app offers no Pro feature.
-    /// While it asks, `planAsking`; when it got no plan, `planFailed`. An ask overtaken by a newer one (another
-    /// environment, a tester's choice) changes nothing.
+    /// Asks the API for the plan again; the plan known stays when it cannot be reached (`planFailed`). An ask overtaken by a
+    /// newer one (another environment, a tester's choice) changes nothing.
     func refreshPlan() async {
         guard let options, player != nil else { return }
-        planAsks += 1
-        let ask = planAsks
-        planAsking = true
-        planFailed = false
+        let ask = planTold.ask()
         let asked = accountId
         let answer = await fetch("account", options: options)
-        guard ask == planAsks else { return }
-        planAsking = false
-        guard player != nil, asked == accountId else { return }
-        // An expired sign-in is said as such (`signInExpired`), never as an API that did not answer (v1.8 с-1).
-        if let answer, let read = AccountPlan.read(answer) { plan = read } else { planFailed = !signInExpired }
+        guard planTold.ends(ask), player != nil, asked == accountId else { return }
+        let read = answer.flatMap(AccountPlan.read)
+        planTold.take(read, expired: signInExpired)
+        if let answer, read != nil { lastAnswers.keep(plan: answer) }
     }
 
-    /// Asks again for what is missing (Settings opens, the app comes back): the plan when there is none and no ask is under
+    /// Asks again for what is missing (Settings opens, the app comes back): the plan until it is answered and while no ask is under
     /// way, the profile when there is none; while nobody is signed in, the sign-in MSAL keeps (`restore`).
     func refreshIfMissing() async {
         guard player != nil else { return await restore() }
-        if plan == nil && !planAsking { await refreshPlan() }
+        if !planTold.answered && !planTold.asking { await refreshPlan() }
         if profile == nil { await refreshProfile() }
     }
 
@@ -502,7 +501,7 @@ final class Account: ObservableObject {
     func choose(_ plan: Plan?) async {
         choice = plan
         if let plan { defaults.set(plan.rawValue, forKey: Self.choiceKey) } else { defaults.removeObject(forKey: Self.choiceKey) }
-        self.plan = nil
+        planTold.start()
         await refreshPlan()
     }
 
