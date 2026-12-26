@@ -27,6 +27,8 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
     func testAHandleWinsOverTheCursorAndInsideTheSegmentTakesTheCursor() {
         let reach = Double(PolkaSize.touchMin) / 2
         XCTAssertEqual(RecordingWaveTouch.taken(at: 100, handles: (100, 300), cursor: 105, inside: false), .edge(.start), "the handle over the cursor")
+        XCTAssertEqual(RecordingWaveTouch.taken(at: 100, over: true, handles: (100, 300), cursor: 105, inside: false), .cursor, "by its knob over the bars")
+        XCTAssertEqual(RecordingWaveTouch.taken(at: 300, over: true, handles: (100, 300), cursor: 105, inside: false), .edge(.end), "far from the knob, as on the bars")
         XCTAssertEqual(RecordingWaveTouch.taken(at: 290, handles: (100, 300), cursor: 290, inside: true), .edge(.end))
         XCTAssertEqual(RecordingWaveTouch.taken(at: 150, handles: (140, 170), cursor: nil, inside: true), .edge(.start), "the nearer handle")
         XCTAssertEqual(RecordingWaveTouch.taken(at: 200, handles: (100, 300), cursor: nil, inside: true), .cursor, "inside the segment")

@@ -74,6 +74,17 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(again.entries.first?.id, theme.id)
     }
 
+    /// The list goes by the recording, not by when a segment was saved (#1388).
+    func testASegmentSavedLaterButSoundingEarlierStandsHigher() async throws {
+        let (session, theme) = try await withTheme()
+        defer { session.disappeared() }
+        await session.keep(.saving(0..<900), as: "Upbeat")
+        await session.mark(at: 1_500)
+        await session.keep(.saving(2_000..<3_500), as: "Answer")
+        XCTAssertEqual(session.entries.map(\.name), ["Upbeat", "Theme", nil, "Answer"])
+        XCTAssertEqual(session.entries[1].id, theme.id)
+    }
+
     /// Andrei's answer 1: «Метка» puts a mark where the sound is now, at once and without stopping the sound; the
     /// notice offers its name, which is never asked first; a press that follows at once is dropped.
     func testAMarkIsPutWhereTheSoundIsWithoutStoppingItAndItsNameIsOffered() async throws {

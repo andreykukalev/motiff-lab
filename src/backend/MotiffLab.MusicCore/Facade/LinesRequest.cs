@@ -23,6 +23,7 @@ internal static class LinesRequest
     /// {"least", "most"} bars in the lines of «Обычно», its last aside, or null while they are not known, "former": the size in
     /// per cent an earlier version showed these notes at («Размер нот»), the size of the lines of "now" too, or null}. Not settled, the app engraves the choice as it
     /// shows the piece and sends what came out with lines.set, once: notation has a break where each line begins from then on.
+    /// "paper": the tick each line of the PDF or the scan begins at, whichever choice is shown; empty while they are not known.
     /// </summary>
     public static void Write(Utf8JsonWriter json, Project project, ImportedPiece piece)
     {
@@ -42,6 +43,7 @@ internal static class LinesRequest
         WriteSize(json, source?.Size);
         WriteUsual(json, layout.KeptFor(LineChoice.Usual)?.Lines.In(piece.Meter, piece.End));
         Answer.OptionalNumber(json, "former", project.LargerNotes > 0 ? LargerNotes.Percent(project.LargerNotes) : null);
+        JsonWrite.Numbers(json, "paper", source is { From: LineSource.Pdf or LineSource.Scan } ? source.Lines.Lines.Select(static start => start.Value) : []);
     }
 
     /// <summary>"source": whether the notes' own lines are known; null for notes that have none.</summary>

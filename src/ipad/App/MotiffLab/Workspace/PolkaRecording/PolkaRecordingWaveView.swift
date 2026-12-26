@@ -315,11 +315,7 @@ struct PolkaRecordingRow: View {
             .frame(height: look.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { touch in session.place(at: rows.moment(at: touch.location.x, in: row)) })
-            .background {
-                GeometryReader { proxy in
-                    Color.clear.preference(key: PolkaRecordingBarsKey.self, value: [row: proxy.frame(in: .named(PolkaRecordingTouches.space))])
-                }
-            }
+            .modifier(PolkaRecordingRowReach(session: session, rows: rows, row: row))
             PolkaWaveLabels(rows: rows, row: row, text: text, covered: covered)
         }
         .accessibilityElement(children: .ignore)

@@ -38,8 +38,7 @@ struct PolkaAccountPage: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The plan and the profile a sleeping API has not given yet.
-        .task { await account.refreshIfMissing() }
+        .modifier(PolkaAccountAsked(library: library))
     }
 
     // MARK: - The sign-in
@@ -94,7 +93,7 @@ struct PolkaAccountPage: View {
     private var saving: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaToggle(title: text["polkaSettings.saving.on"],
-                        detail: words.saving(on: syncOn, syncing: sync.syncing, kept: sync.kept, overQuota: sync.overQuota,
+                        detail: words.saving(on: syncOn, syncing: sync.syncing, kept: sync.kept.shown(last: account.lastAnswers.pieces), overQuota: sync.overQuota,
                                              isPro: account.plan?.isPro == true),
                         isOn: $syncOn)
             PolkaRule()

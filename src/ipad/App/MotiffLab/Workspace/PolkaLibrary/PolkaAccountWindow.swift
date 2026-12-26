@@ -5,6 +5,7 @@ import SwiftUI
 /// «Учётная запись и тариф» of «Настройки», the one place that changes them and deletes the account (B-161); and
 /// «Выйти», which asks nothing: the pieces on the iPad stay.
 struct PolkaAccountWindow: View {
+    let library: LibraryModel
     let text: UIText
     @EnvironmentObject private var account: Account
     @EnvironmentObject private var sync: LibrarySync
@@ -24,8 +25,7 @@ struct PolkaAccountWindow: View {
                 }
             }
         }
-        // The plan and the profile a sleeping API has not given yet.
-        .task { await account.refreshIfMissing() }
+        .modifier(PolkaAccountAsked(library: library))
         // Asking for them may be what finds the sign-in expired: the window is then the sign-in's (AC-23).
         .onChange(of: account.signInExpired) { _, expired in if expired { windows.open(account) } }
     }
@@ -70,7 +70,7 @@ struct PolkaAccountWindow: View {
         return VStack(spacing: 0) {
             row(text["polkaAccount.plan"], words.planName(account.plan, failed: account.planFailed))
             PolkaRule()
-            row(text["polkaSettings.saving"], words.saved(on: syncOn, kept: sync.kept, isPro: account.plan?.isPro == true))
+            row(text["polkaSettings.saving"], words.saved(on: syncOn, kept: sync.kept.shown(last: account.lastAnswers.pieces), isPro: account.plan?.isPro == true))
         }
         .clipShape(shape)
         .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
@@ -117,5 +117,20 @@ struct PolkaWindowStepHeader: View {
         .padding(.leading, back == nil ? PolkaSpace.xxxl : PolkaSpace.md)
         .padding(.trailing, PolkaSpace.md)
         .padding(.top, PolkaSpace.md)
+    }
+}
+
+/// Asks for what a sleeping API has not given of the account yet, as long as this shows (`LibrarySync.askUntilAnswered`), and
+/// anew for another sign-in.
+struct PolkaAccountAsked: ViewModifier {
+    @EnvironmentObject private var account: Account
+    @EnvironmentObject private var sync: LibrarySync
+    @AppStorage(CloudSync.onKey) private var syncOn = true
+    let library: LibraryModel
+
+    func body(content: Content) -> some View {
+        content.task(id: [account.accountId, String(account.signInExpired), String(syncOn)]) {
+            await sync.askUntilAnswered(account, library, syncOn: syncOn)
+        }
     }
 }

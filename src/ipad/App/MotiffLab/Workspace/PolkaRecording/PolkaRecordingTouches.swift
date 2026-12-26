@@ -33,7 +33,7 @@ struct PolkaRecordingTouches: ViewModifier {
             guard let at = place(point) else { return }
             from = point
             finger = point
-            session.beginDraw(session.taken(at: at.x, in: at.row, of: rows), at: at.moment)
+            session.beginDraw(session.taken(at: at.x, over: at.over, in: at.row, of: rows), at: at.moment)
         case .moved:
             guard let from, let at = place(point) else { return }
             finger = point
@@ -45,12 +45,13 @@ struct PolkaRecordingTouches: ViewModifier {
         }
     }
 
-    /// The row a place in this space falls in, the place's points from that row's left and the moment there.
-    private func place(_ point: CGPoint) -> (row: Int, x: Double, moment: Int)? {
+    /// The row a place in this space falls in, the place's points from that row's left, whether it is over its bars, and
+    /// the moment there.
+    private func place(_ point: CGPoint) -> (row: Int, x: Double, over: Bool, moment: Int)? {
         let laid = bars.mapValues { Double($0.minY)...Double($0.maxY) }
         guard let row = RecordingWaveTouch.row(at: point.y, bars: laid), let frame = bars[row] else { return nil }
         let x = Double(point.x - frame.minX)
-        return (row, x, rows.moment(at: x, in: row))
+        return (row, x, point.y < frame.minY, rows.moment(at: x, in: row))
     }
 
     /// The loupe over the finger while an edge is dragged, within the wave's width; under the finger where there is no
@@ -73,6 +74,34 @@ struct PolkaRecordingBarsKey: PreferenceKey {
 
     static func reduce(value: inout [Int: CGRect], nextValue: () -> [Int: CGRect]) {
         value.merge(nextValue()) { $1 }
+    }
+}
+
+/// What the wave's one gesture finds of a row: where its bars are laid out, and the knob on the cursor's top, taken as the
+/// line is (#1388): a touch target wide, over the bars up to the lowest flag's name.
+struct PolkaRecordingRowReach: ViewModifier {
+    let session: PolkaRecordingSession
+    let rows: RecordingWaveRows
+    let row: Int
+
+    func body(content: Content) -> some View {
+        content
+            .overlay(alignment: .topLeading) {
+                PolkaRecordingFollowing(session: session) { heard in
+                    if rows.holds(heard, in: row) { knob(at: rows.x(of: heard, in: row)) }
+                }
+            }
+            .background {
+                GeometryReader { proxy in
+                    Color.clear.preference(key: PolkaRecordingBarsKey.self, value: [row: proxy.frame(in: .named(PolkaRecordingTouches.space))])
+                }
+            }
+    }
+
+    private func knob(at x: Double) -> some View {
+        Color.clear.contentShape(Rectangle())
+            .frame(width: PolkaSize.touchMin, height: PolkaRecordingFlags.clearance)
+            .offset(x: x - PolkaSize.touchMin / 2, y: -PolkaRecordingFlags.clearance)
     }
 }
 

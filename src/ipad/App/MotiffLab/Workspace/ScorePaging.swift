@@ -78,7 +78,7 @@ extension ScoreController {
         if turnsPages { Task { await scorePage.send(.turn, ["by": 0]) } }
     }
 
-    private func restoreZoom() {
+    func restoreZoom() {
         let scroll = webView.scrollView
         zoomedFrom = nil
         scroll.setZoomScale(scroll.minimumZoomScale, animated: false)
