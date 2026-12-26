@@ -2117,27 +2117,42 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   pixels: iPadOS does not tell its density, and only a mini's differs, so a 9.7-inch iPad, with a mini's pixels, is counted
   as one and has its panels where its own density puts them; «More Space», which draws smaller points, keeps the same
   glass, so a panel there may be a window sooner · kit, `size.notes-width-min` · #1350 · `PolkaPanelLayoutTests`
-- `E-polka-panel-8` · «К нотам» in a window, or a touch of what shows something in the notes there (an address or bars of an
+- `E-polka-panel-8` · A window's × or pull, or a touch of what shows something in the notes there (an address or bars of an
   answer, a row of «Фразы» and its «Выбрать», a row of «Знаки», a finding of «Ритм места», «Спрятать ноты», «Закрепить
   свой палец»)
   · the panel goes behind the notes as it is, with its scroll and the words typed, and what opened it brings it back;
   «Инструменты» brings back the tool left, not their list; the fingers' panel, which holds the digits, comes back by itself as
   a note to pin one at is touched; another panel takes its place, a turn of the iPad or the piece's PDF keeps
-  it behind. The bars of an answer stay framed after an address, and go with «К нотам» · canvas NE-24 for the conversation, the rest as it ·
-  #1350 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
-- `E-polka-panel-9` · The window's way back over a PDF or a recording · it says what is under it, «К PDF», «К записи», and closes
-  the panel, which holds nothing to come back to; a piece's own panel over its PDF stays behind the pages · the button's
-  name says where it leads (HIG) · #1350 · none (layout)
+  it behind. The bars of an answer stay framed after an address, and go with the window closed by its bar · kit, IN-02, IN-47 ·
+  #1350, #1412 · `PolkaPanelLayoutTests.testToolsBringsBackTheToolLeftForTheNotes`, the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-9` · A window's × over a PDF or a recording · «Закрыть панель», as everywhere (IN-03), and it closes
+  the panel, which holds nothing to come back to; a piece's own panel over its PDF stays behind the pages · #1350, #1412 ·
+  none (layout)
 - `E-polka-panel-10` · The iPad turned, or the window's width changed, with a panel open · the same panel goes from the side
   to a window and back with all it holds; a window left stays behind the notes in the other shape too, though a panel at
   the side would fit there · as the panels kept through a turn · #1350 · `PolkaOtherSizesUITests.testAPanelAsTheIPadTurns`
 - `E-polka-panel-11` · The place's panel upright and in half of the screen · the popover over the shelf's middle, as in
   landscape: panels from the bottom are gone, and a window would hide the notes whose edges it lets move · #1350 ·
   `PolkaPlaceInTheMiddleUITests`
-- `E-polka-panel-12` · VoiceOver's escape in a panel · a window goes back to what it covers, as by its button; at the side the
+- `E-polka-panel-12` · VoiceOver's escape in a panel · a window closes as by its bar, to come back as it was; at the side the
   panel closes, as by its × · as the strip and the library's column · #1350 · device check
 - `E-polka-panel-13` · The panel comes in 220 ms, the notes beside it at once at their new width · the web page would be laid
   out at every step of a slide; the notes shrinking with the panel, as the kit says, come with #1351 · #1350 · device check
+- `E-polka-panel-14` · A window pulled down by its bar · the notes are seen under it at once, not dimmed; let go with its top
+  below a quarter of the screen, the clock's place counted, it closes, sooner it comes back; pulled up, it stays; a touch taken
+  away by iPadOS brings it back. The × and the place between them pull too, and a press that went more than 40 from the × is no
+  press · kit, IN-47, `window-close` · #1412 · `PolkaWindowTests`, the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-15` · The first swipe from the screen's top while a window is open · the window's; the second, iPadOS's
+  Notification Centre · IN-47 · #1412 · device check
+- `E-polka-panel-16` · «Уменьшение движения» · a window follows the finger, and closes or is back at once · as the panels · #1412 ·
+  `PolkaWindowTests` (`still`)
+- `E-polka-panel-17` · Two phrases or two places of a label side by side, the whole piece, «Крупно» · the × at the right closes
+  them and the notes show; two places opened from the label's list too, and «К списку» is then on the piece's line, as on the
+  label's walk · IN-03 · #1412 · the walk's `PolkaPhrasesUITests`, `PolkaLabelsUITests`
+- `E-polka-panel-18` · The recording of a piece with notes · «Библиотека» leaves the piece; the notes are chosen by the source's
+  button at the right · IN-03 · #1412 · the walk's `PolkaRecordingUITests`
+- `E-polka-panel-19` · The top bar narrower than 800 (a mini upright, half of the screen) · the books without the word, named
+  for VoiceOver · kit, «Верхняя строка» · #1412 · the walk's `PolkaPanelWindowUITests`
 
 ## A piece's own lines, of 2.0 «Полка» (build 1.28)
 
@@ -2384,8 +2399,8 @@ E-recscreen-12.
 - `E-recscreen-24` · A recording opened over the piece's notes while the notes sound, and keys or a pedal pressed
   while the recording covers the notes · the notes' sound stops as the recording opens; the notes' page gives up the
   keyboard and takes it from no one who asks meanwhile (a render's end after a theme switch or «Ноты крупнее», a
-  field of «Сведения о пьесе» that let the keyboard go), so a pedal turns no page under the recording; «К нотам»
-  gives the notes the keyboard back, at the place and the page they were left. What the library tells of the piece
+  field of «Сведения о пьесе» that let the keyboard go), so a pedal turns no page under the recording; coming back
+  gives the notes the keyboard, at the place and the page they were left. What the library tells of the piece
   is said by the screen on top, once · one sound at a time (brief 6.6); a screen that is not seen takes no input ·
   2.0 stage 2 lane screen, part 2 (`PolkaPieceMaterialsTests.testARecordingOverTheNotesStopsTheirSoundAndCoversTheirPage`,
   `PageViewTests.testACoveredPageTakesNoKeysAndTurnsNothingUntilTheNotesShowAgain`; the walk
@@ -2398,7 +2413,7 @@ E-recscreen-12.
 - `E-recscreen-26` · VoiceOver, Switch Control or a keyboard on a piece whose recording covers its notes · only the
   recording's screen is there: the notes' top bar, strip, shelf, panel and what stands over the notes are not built
   while they are covered (hidden from accessibility they stayed in the tree the UI tests read, two «Ещё» and two
-  materials buttons); the notes' own view stays, so «К нотам» brings them back at their place, their panel open as
+  materials buttons); the notes' own view stays, so the notes chosen among the sources come back at their place, their panel open as
   it was and, if they were zoomed, with the way back to their size · a screen that is not seen takes no input
   (E-recscreen-24) · 2.0 stage 2 lane screen, part 2 (the walk `PolkaRecordingUITests.testNotesAndRecording…`: no
   «Следующая страница», one materials button)
@@ -4273,7 +4288,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-whole-4` · What the marks mean · only the marks that are in the piece; with none, «Своих фраз нет.» alone · B-07, B-16 ·
   `PolkaWholePieceTests.testTheLegendExplainsOnlyWhatIsThere`
 - `E-whole-5` · A bar touched · it becomes the place, in place of the one there was, with «Вернуть» as for any new place,
-  and the notes come back at it; what plays stops, by «К нотам» too; a touch up to 8 pt over or under a line's
+  and the notes come back at it; what plays stops, by the × too; a touch up to 8 pt over or under a line's
   noteheads is the bar's · #1127, brief 4.7.13 · `PolkaWholePieceTests.testATouchFindsItsBarAndTheMarginNone`,
   `testTheWayBackStopsTheSound`
 - `E-whole-6` · A touch of the margin, between two lines too · the panels go or come back as round the notes; what the
@@ -4289,7 +4304,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   `PolkaWholePieceTests.testAPageThatDrawsNothingIsToldAsAFailure`
 - `E-whole-10` · A place of the assistant's answer shown, a place chosen or gone to by words, while the whole piece or two
   places side by side stand over the notes, or for the answer's place touched «Крупно» (by words: E-assistant-21) · they give way to the notes, where it shows; from the whole piece, for two
-  phrases side by side too, what plays stops, as by «К нотам», and «Вернуть как было» plays on · self-decided, 24.12 ·
+  phrases side by side too, what plays stops, as by the ×, and «Вернуть как было» plays on · self-decided, 24.12 ·
   `PolkaWholePieceTests.testTheWholePieceStandsOverTheNotesUntilAnAnswerShowsAPlace`,
   `PolkaAssistantActsTests.testLeavingTheWholePieceStopsTheSound`
 - `E-whole-11` · VoiceOver · each bar is a button over its bar: «такт 5», the phrase that starts there with its bars,

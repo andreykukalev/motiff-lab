@@ -142,7 +142,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try paper.hide()
             try paper.show()
             try walk.until("it sounds on") { $0.on("playing") }
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try piece.pause()
         }
     }

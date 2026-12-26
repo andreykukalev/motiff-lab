@@ -26,12 +26,12 @@ struct PolkaInsteadOfNotes: View {
         }
     }
 
-    /// The top bar over it, with the way back: to the notes of the piece called `title`, or to the label's list.
+    /// The top bar over it, whose × shows the notes of the piece called `title`.
     @ViewBuilder func header(title: String) -> some View {
         switch shown {
-        case .phrases(let places): PolkaPieceCompare.header(places, piece: title, text: session.text, back: toNotes)
-        case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text) { links?.list(pair.label) }
-        case .whole: PolkaWholePiece.header(piece: title, text: session.text, back: toNotes)
+        case .phrases(let places): PolkaPieceCompare.header(places, piece: title, text: session.text, close: toNotes)
+        case .labelled(let pair): PolkaPieceLabelCompare.header(pair, text: session.text, close: toNotes)
+        case .whole: PolkaWholePiece.header(piece: title, text: session.text, close: toNotes)
         }
     }
 

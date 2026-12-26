@@ -83,7 +83,7 @@ final class PolkaPieceMaterials: ObservableObject {
         }
     }
 
-    /// «К нотам», «Ноты», or the notes chosen in the menu: the notes are where they were, after the PDF where its pages
+    /// «Ноты» or the notes chosen in the menu: the notes are where they were, after the PDF where its pages
     /// were turned to; asked again on the way, nothing more. Changes `on`.
     func showNotes() {
         guard on != .notes, !switching else { return }

@@ -135,14 +135,14 @@ final class PolkaPageTests: XCTestCase {
     }
 
     /// NE-02 and NE-24: beside a panel the content gives up its width; under a panel's window, in half of the screen, it keeps
-    /// all of it, and only there the panel has a way back to it.
+    /// all of it, and only there the panel is taken away from it to come back.
     func testAPanelTakesWidthOfTheContentBesideItAndNoneUnderItsWindow() async throws {
         let window = UIWindow(windowScene: try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first))
-        var content = CGFloat.zero, back: String?
+        var content = CGFloat.zero, leaves: Bool?
         func shown(_ width: CGFloat, behind: Bool = false) -> some View {
-            PolkaPieceFrame(panelOpen: true, panelBehind: behind, leave: PolkaAction(title: "К нотам") {}) { _ in EmptyView() } content: { _, _ in
+            PolkaPieceFrame(panelOpen: true, panelBehind: behind, leave: {}) { _ in EmptyView() } content: { _, _ in
                 Color.clear.onGeometryChange(for: CGFloat.self) { $0.size.width } action: { content = $0 }
-            } panel: { _ in LeaveReader { back = $0 } } strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
+            } panel: { _ in LeaveReader { leaves = $0 } } strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
                 .frame(width: width)
         }
         let wide = window.bounds.width, half: CGFloat = 590
@@ -153,11 +153,11 @@ final class PolkaPageTests: XCTestCase {
         let side = try XCTUnwrap(PolkaPiecePanelLayout(room: window.bounds.size, landscape: false, density: ScreenDensity.now).side)
         await until { content == wide - side }
         XCTAssertEqual(content, wide - side, accuracy: 1)
-        XCTAssertNil(back, "no way back where the notes are in view")
+        XCTAssertEqual(leaves, false, "nothing to take away where the notes are in view")
         host.rootView = shown(half)
-        await until { content == half && back != nil }
+        await until { content == half && leaves == true }
         XCTAssertEqual(content, half, accuracy: 1)
-        XCTAssertEqual(back, "К нотам")
+        XCTAssertEqual(leaves, true)
         host.rootView = shown(wide, behind: true)
         await until { content == wide }
         XCTAssertEqual(content, wide, accuracy: 1, "a panel behind the notes takes none of their width")
@@ -197,12 +197,12 @@ final class PolkaPageTests: XCTestCase {
     }
 }
 
-/// Tells the way back a panel is given (`polkaPanelLeave`).
+/// Tells whether a panel is given what takes it away (`polkaPanelLeave`).
 private struct LeaveReader: View {
-    let told: (String?) -> Void
+    let told: (Bool) -> Void
     @Environment(\.polkaPanelLeave) private var leave
 
     var body: some View {
-        Color.clear.onChange(of: leave?.title, initial: true) { _, title in told(title) }
+        Color.clear.onChange(of: leave != nil, initial: true) { _, leaves in told(leaves) }
     }
 }

@@ -23,7 +23,7 @@ struct PolkaPanelPlace: Equatable {
 }
 
 /// A panel (kit rules, «Компоненты и состояния» and «Боковая панель и страница»): `ground` under its header (PolkaPanelHeader,
-/// or a window's PolkaWindowHeader), a row of 44 under it (the place's, or the panel's own), the content and the buttons at its
+/// or a window's PolkaPanelWindowBar), a row of 44 under it (the place's, or the panel's own), the content and the buttons at its
 /// foot. At the side its left edge is a `control-border` line (`edged`); narrower than the kit's 376 (`narrow`: 320, or a
 /// window) its content stands closer to its sides (canvas NE-02, NE-24).
 /// Its width and height are the screen's to set; one panel at a time is the screen's rule too.

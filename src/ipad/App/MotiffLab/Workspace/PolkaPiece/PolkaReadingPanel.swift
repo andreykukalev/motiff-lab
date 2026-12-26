@@ -142,7 +142,7 @@ struct PolkaSignsPanel: View {
                     ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
                         row(sign, chosen: reading.chosenSign == index) {
                             session.score.reading.chooseSign(index)
-                            if reading.chosenSign != nil { leave?.perform() }
+                            if reading.chosenSign != nil { leave?() }
                         }
                     }
                 }

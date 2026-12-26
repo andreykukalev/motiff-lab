@@ -1,32 +1,38 @@
 import XCTest
 
-/// A panel where the notes beside it would keep less than 90 mm of the glass, in half of the screen: a window over them with
-/// «К нотам» (canvas NE-24; PolkaPiecePanelLayout). Left by it, or by what shows something in the notes, the panel is
-/// behind them and what opened it brings it back. The same upright on a mini, which the runner's one iPad cannot show at its
-/// density; which screens have a window is PolkaPanelLayoutTests'. Which of the two is in front is told by who takes a touch:
-/// behind the notes the window stays in the tree, as the panels put away do (SheetPaper), and XCUITest calls its «К нотам» not
-/// hittable in front too.
+/// A panel where the notes beside it would keep less than 90 mm of the glass, in half of the screen: a window over them
+/// (IN-47; PolkaPiecePanelLayout), closed by its × or pulled down by its bar past a quarter of the screen, and let go sooner
+/// back in its place. What opened it brings it back as it was, after what shows something in the notes too. The same upright
+/// on a mini, which the runner's one iPad cannot show at its density; which screens have a window is PolkaPanelLayoutTests'.
+/// Which of the two is in front is told by who takes a touch: behind the notes the window stays in the tree, as the panels put
+/// away do (SheetPaper).
 @MainActor
 final class PolkaPanelWindowUITests: XCTestCase {
     func testAToolLeftForTheNotesComesBack() throws {
         try WorkedPiece.journey("window", .half, of: self) { piece in
             let walk = piece.walk, screen = walk.app.windows.firstMatch.frame
             let notes = try walk.settled(walk.element(id: "ml-notes"), "the notes").frame
+            XCTAssertEqual(walk.button("Библиотека").frame.width, 48, accuracy: 1, "the books without their word")
             try piece.next(WorkedPiece.second)
             try piece.tool("Помощь в чтении")
-            let back = walk.element(id: "ml-panel-back")
-            try walk.need(back, "«К нотам»")
-            XCTAssertFalse(walk.button("Закрыть панель").exists, "the way back in place of the ×")
+            try walk.need(walk.button("Закрыть панель"), "the window's ×")
             let window = try walk.settled(walk.element(id: "ml-panel"), "the window").frame
             XCTAssertEqual(window.width, notes.width, accuracy: 1, "over the whole width")
             XCTAssertLessThan(window.width, screen.width, "the app has half of the screen")
             walk.shot("window-1-tool")
 
-            try walk.press(back, "«К нотам»")
+            try walk.press(walk.button("Закрыть панель"), "the window's ×")
             XCTAssertEqual(walk.element(id: "ml-notes").frame, notes, "the notes as they were")
             try notesTake(6, in: WorkedPiece.second, walk)
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
             try walk.see("the tool left for the notes, at once") { piece.inPanel("Объяснить знаки").exists }
+
+            pull(window, by: screen.height / 8, walk)
+            XCTAssertEqual(try walk.settled(walk.element(id: "ml-panel"), "the window let go too soon").frame, window, "back in its place")
+            pull(window, by: screen.height / 2, walk)
+            try notesTake(7, in: WorkedPiece.second, walk)
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
+            XCTAssertEqual(try walk.settled(walk.element(id: "ml-panel"), "the window opened again").frame, window, "in its place")
             try piece.turn("Подписи опорных нот", on: true)
         }
     }
@@ -42,11 +48,19 @@ final class PolkaPanelWindowUITests: XCTestCase {
         }
     }
 
+    /// A finger draws the window down by its bar, over its title.
+    private func pull(_ window: CGRect, by way: CGFloat, _ walk: Walk) {
+        let bar = walk.app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: window.midX, dy: window.minY + 30))
+        bar.press(forDuration: 0.05, thenDragTo: bar.withOffset(CGVector(dx: 0, dy: way)), withVelocity: .slow, thenHoldForDuration: 0.2)
+        walk.pause(0.5)
+    }
+
     /// The window is out of the way: a touch of bar `number` puts the cursor into it, and the place stays.
     private func notesTake(_ number: Int, in place: Range<Int>, _ walk: Walk) throws {
+        let before = walk.probe()?.int("tick")
         try WorkedPiece.spot(of: number, at: 0.1, walk).tap()
         try walk.until("the cursor in the bar touched, the place as it was") { probe in
-            probe.span("sel") == place && (probe.int("tick") ?? 0) > place.lowerBound
+            probe.span("sel") == place && probe.int("tick") != before && (probe.int("tick") ?? 0) > place.lowerBound
         }
     }
 }

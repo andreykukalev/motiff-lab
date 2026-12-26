@@ -10,14 +10,14 @@ import SwiftUI
 /// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) or its PDF (PS-12) is shown by its own
 /// screen over the notes' (PolkaRecordingScreen, PolkaPiecePdfScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
-/// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the other screen away and the notes are where
+/// screen is built (`PolkaPieceFrame.covered`), so the notes chosen among the sources take the other screen away and are where
 /// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from the open strip; two
-/// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with «К нотам» in the top bar the one
+/// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with the × in the top bar the one
 /// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece. The labels
 /// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover, which the
 /// place's panel opens too; a sign's menu stands over the notes (PolkaPieceLabelMenu); a piece opened
 /// from a label arrives at its place (`links`), and two of a label's places stand side by side as two phrases do
-/// (PolkaPieceLabelCompare), «К списку» the way back.
+/// (PolkaPieceLabelCompare).
 struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel, a popover over the shelf's middle), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
     /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
@@ -125,8 +125,7 @@ struct PolkaPieceScreen: View {
         case .notes:
             EmptyView()
         case .recording(let recording):
-            PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials,
-                                 back: materials.showNotes)
+            PolkaRecordingScreen(piece: session.piece, original: recording, details: details, materials: materials, back: back)
                 .id(recording)
         case .pdf:
             if let pages = pdf.session {
@@ -177,9 +176,8 @@ struct PolkaPieceScreen: View {
     private func notes(covered: Bool, away: Bool) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: PolkaAction(title: text["polkaPiece.materials.toNotes"], perform: leavePanel),
-                               hasStrip: true, away: away, bringBack: session.tools.panels.bringBack, turned: turned) { wide in
-            // In «Крупно» its own bar stands here (B-08): «К нотам», the place and «Ноты крупно | Полосы».
+                               leave: leavePanel, hasStrip: true, away: away, bringBack: session.tools.panels.bringBack, turned: turned) { wide in
+            // In «Крупно» its own bar stands here (B-08): the place, «Ноты крупно | Полосы» and the ×.
             PolkaLargeHeader(rhythm: session.tools.rhythm, selection: session.score.selectionModel,
                              beats: session.player.barBeats, counting: session.tools.counting, text: text) {
                 if let instead {
@@ -349,7 +347,7 @@ struct PolkaPieceScreen: View {
         open.kept == .place ? nil : open.kept
     }
 
-    /// Back to the notes from a panel's window, by its button or by what shows something in them: the panel stays behind them.
+    /// Back to the notes from a panel's window, by its × or pull or by what shows something in them: the panel stays behind them.
     private func leavePanel() {
         Typing.shared.hide()
         open.leave()

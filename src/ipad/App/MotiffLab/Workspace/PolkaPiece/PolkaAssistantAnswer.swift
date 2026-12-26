@@ -97,7 +97,7 @@ struct PolkaAssistantAnswer: View {
 
     private func show(_ place: BarSpan) {
         PolkaPieceAssistant(session).show(place)
-        leave?.perform()
+        leave?()
     }
 }
 

@@ -29,7 +29,7 @@ final class PolkaToolsUITests: XCTestCase {
             try piece.tools()
             walk.shot("tools")
             try piece.pressInPanel("Полосы на клавиатуре")
-            try walk.need(walk.button("К нотам"), "«Крупно» with its way back", timeout: 10)
+            try walk.need(walk.button("Закрыть"), "«Крупно» with its ×", timeout: 10)
             try walk.see("the lanes drawn", timeout: 20) { walk.button("Масштаб").isEnabled }
             walk.shot("lanes-1-keyboard", settle: 2)
             try piece.play()
@@ -47,7 +47,7 @@ final class PolkaToolsUITests: XCTestCase {
             walk.shot("lanes-4-hands", settle: 2)
             try walk.press(walk.button("Ноты крупно"), "«Ноты крупно»")
             walk.shot("lanes-5-large-notes", settle: 2)
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try walk.need(walk.button("Библиотека"), "the pages again")
             try piece.chosen(WorkedPiece.second)
         }

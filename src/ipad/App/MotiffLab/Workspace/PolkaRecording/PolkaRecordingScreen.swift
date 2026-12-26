@@ -34,8 +34,7 @@ struct PolkaRecordingScreen: View {
     }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: panel != nil, leave: PolkaAction(title: session.text["polkaRecording.toRecording"]) { panel = nil },
-                        hasStrip: true) { _ in
+        PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
         } content: { _, _ in
             PolkaRecordingWaveView(session: session) { told }
@@ -80,9 +79,9 @@ struct PolkaRecordingScreen: View {
     }
 }
 
-/// The top bar of a recording's screen (canvas R-01, B-10; B-118 for a piece that is only its recording): the way
-/// back, «Библиотека», or «К нотам» in a piece with notes (B-10), «Запись» before the title, the source's button in a
-/// piece with notes, whose main source the recording is not (PolkaMaterialsButton), and «Ещё» at the end
+/// The top bar of a recording's screen (canvas R-01, B-10; B-118 for a piece that is only its recording): «Библиотека»,
+/// «Запись» before the title, the source's button in a piece with notes, whose main source the recording is not
+/// (PolkaMaterialsButton) and which leads to them, and «Ещё» at the end
 /// with «Сведения о пьесе», the one thing of «Ещё» that is a recording's too. The pencil and «Получить ноты из
 /// записи» come with their parts. The title is the one of the piece's line in the library (`details`), so what the
 /// details write shows at once.
@@ -96,7 +95,7 @@ struct PolkaRecordingHeader: View {
         let text = session.text
         PolkaPieceTopBar(title: details?.title ?? session.piece.title,
                          plate: text["polkaRecording.badge"],
-                         back: PolkaAction(title: text[materials == nil ? "polkaPiece.library" : "polkaPiece.materials.toNotes"], perform: back)) {
+                         way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             if let materials { PolkaMaterialsButton(materials: materials) }
             if let open = details?.open {
                 PolkaMoreButton(name: text["polkaPiece.more"]) { close in

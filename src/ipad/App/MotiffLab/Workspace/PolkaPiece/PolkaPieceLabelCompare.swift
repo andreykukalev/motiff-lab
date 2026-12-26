@@ -73,10 +73,11 @@ struct PolkaPieceLabelCompare: View {
                                   semitones: here ? session.score.keyModel.shown : 0)
     }
 
-    /// The top bar while two places of a label stand side by side: «К списку», «Два места рядом» and the label.
+    /// The top bar while two places of a label stand side by side: «Два места рядом», the label and the ×; «К списку» is
+    /// the piece's line's, as on the label's walk.
     @MainActor
-    static func header(_ pair: PolkaLabelPair, text: UIText, back: @escaping () -> Void) -> some View {
+    static func header(_ pair: PolkaLabelPair, text: UIText, close: @escaping () -> Void) -> some View {
         PolkaPieceTopBar(title: pair.label, plate: text["polkaPiece.label.pair"],
-                         back: PolkaAction(title: text["polkaPiece.label.toList"], perform: back)) { EmptyView() }
+                         way: .close(PolkaAction(title: text["polkaLibrary.close"], perform: close))) { EmptyView() }
     }
 }

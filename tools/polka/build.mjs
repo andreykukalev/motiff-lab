@@ -7,7 +7,8 @@
 //   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaMeasures.swift  the kit's measures that are no tokens yet, the same way,
 //   …/PolkaPdfMeasures.swift, …/PolkaStylusMeasures.swift,     and those of a PDF's screens (`pdf-…`), of the stylus (`stylus-…`)
-//   …/PolkaSigninMeasures.swift, …/PolkaTouchMeasures.swift    of the account's windows (`signin-…`) and of a touch (`touch-…`)
+//   …/PolkaSigninMeasures.swift, …/PolkaTouchMeasures.swift    of the account's windows (`signin-…`), of a touch (`touch-…`)
+//   …/PolkaBarMeasures.swift                                   and of the bars over the screens and windows (`bar-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -45,6 +46,8 @@ export const SWIFT_STYLUS_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/Polk
 export const SWIFT_SIGNIN_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaSigninMeasures.swift";
 /** and those of a touch, `touch-`. */
 export const SWIFT_TOUCH_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTouchMeasures.swift";
+/** and those of the bars over the screens and the windows, `bar-`. */
+export const SWIFT_BAR_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBarMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -369,17 +372,18 @@ function swiftMeasureFile(name, about, measures) {
 }
 
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the account's
- * windows' (`signin-…`) and a touch's (`touch-…`), named without it, and the rest. */
+ * windows' (`signin-…`), a touch's (`touch-…`) and the bars' (`bar-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|signin|touch)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|signin|touch|bar)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
         [SWIFT_STYLUS_MEASURES]: swiftMeasureFile("PolkaStylusMeasure", "for the stylus", those("stylus-")),
         [SWIFT_SIGNIN_MEASURES]: swiftMeasureFile("PolkaSigninMeasure", "for the account's windows", those("signin-")),
         [SWIFT_TOUCH_MEASURES]: swiftMeasureFile("PolkaTouchMeasure", "for a touch and the dialog of what touches do", those("touch-")),
+        [SWIFT_BAR_MEASURES]: swiftMeasureFile("PolkaBarMeasure", "for the bars over the screens and the windows", those("bar-")),
     };
 }
 

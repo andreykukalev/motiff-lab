@@ -101,7 +101,7 @@ struct PolkaFingeringPanel: View {
                 PolkaToggle(title: text["polkaPiece.fingers.pin"], detail: text["polkaPiece.fingers.pin.detail"],
                             isOn: Binding(get: { fingering.taking == .pinning }, set: { on in
                                 score.fingering.take(on ? .pinning : nil)
-                                if on { leave?.perform() }
+                                if on { leave?() }
                             }))
                     .accessibilityIdentifier("ml-fingers-pin")
                 if fingering.taking == .pinning {

@@ -86,7 +86,7 @@ struct PolkaRhythmFacts: View {
         return HStack(spacing: PolkaSpace.xs) {
             Button {
                 findings.showInNotes(span.onset)
-                leave?.perform()
+                leave?()
             } label: {
                 label()
                     .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)

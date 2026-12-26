@@ -227,6 +227,6 @@ final class PolkaWholePieceTests: XCTestCase {
         PolkaPieceAssistant(kit.session).show(BarSpan(1, 2))
         XCTAssertNil(beside.shown)
         await until { player.state != .playing }
-        XCTAssertNotEqual(player.state, .playing, "its sound stops, as by «К нотам»")
+        XCTAssertNotEqual(player.state, .playing, "its sound stops, as by the ×")
     }
 }
