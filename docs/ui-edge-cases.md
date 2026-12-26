@@ -2820,7 +2820,7 @@ Format: id · the case · what the app does · source · tests.
   `PolkaStripWordsTests.testTheOpenStripsLineIsThePlaceAndTheCursorsPositionInNumerals`,
   `PolkaStripWordsTests.testVoiceOversValueEndsWithThePagesInView`
 - `E-strip-3` · A touch or a drag on the open strip's track, the cursor and the place far from where it goes · the
-  notes scroll there (a touch jumps, to the start of the own phrase it is in; a drag follows the finger); the cursor
+  notes scroll there (a touch jumps, to the start of the own phrase it is in, or in «Стр.» to the page; a drag, E-leaf-8); the cursor
   and the place stay; the window of the visible follows the notes; the strip stays open with «Вернуться к курсору · такт
   N» while the cursor is out of sight · kit rules, «Правило состояния» («Прокрутка и полоса пьесы курсор и место не
   трогают»); brief 6.8.4 item 13 · `PolkaPieceUITests.strip`,
@@ -3149,13 +3149,14 @@ Format: id · the case · what the app does · source · tests.
   `PolkaPieceLeafingTests.testAnArrowBringsThePageBeside`
 - `E-leaf-7` · More than twelve pages, or a page so short that its number would touch another · one line with ticks, as a PDF of so many
   pages; a number with no room is left out, never of a page in view · PD-07 · `PolkaPieceLeafingTests.testNoNumberStandsOnAnother`
-- `E-leaf-8` · A finger on the thin line · a touch opens the line, in «Стр.» too; led along it in «Стр.», the pages it would open stand over it and
-  open as it is lifted; in «Фразы» leading does nothing more than a touch · assumption, may change · none (device check)
-- `E-leaf-9` · The line opened · it is the open line of before, of phrases, whichever is chosen; the choice is on the thin line alone, so a piece opened
-  with a place, its line open as it was left, has it once the line closes (Play, a place, a panel) · IN-19 draws
-  no choice there · none (layout)
+- `E-leaf-8` · A finger on the line · a touch opens the thin one, in «Стр.» and in «Фразы»; led along it, thin or open, the page it would open
+  stands over the finger and opens as it is lifted, whichever is chosen; up to 24 points it is still a touch · Andrei, 26.12 · none (device check)
+- `E-leaf-9` · The line opened in «Стр.» · a cell for each page, those in view framed; a touch of one opens it, the cursor and the place stay, and
+  «Вернуться к курсору» leads back; over it «Страница 1 из 5» with the cursor's bar, but as the piece opened «Как вы оставили» with the place. The
+  choice is on the thin line alone, so a piece opened with a place has it once the line closes (Play, a place, a panel) · IN-20b ·
+  `PolkaPieceLeafingTests.testTheOpenLineIsDividedIntoThePages`, `PolkaPlaceInTheMiddleUITests.testTheArrowsTurnPagesOrPhrases`
 - `E-leaf-10` · «Крупно» open · the arrows go by phrases, whatever is chosen: there are no pages to turn · E-large-12 · none (device check)
-- `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the thin line of the phrases until they are; an answer about the pages of
+- `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the line of the phrases until they are, and a finger led along it turns nothing; an answer about the pages of
   before is left out · nothing false on the line · none
 
 ## The whole-piece strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)

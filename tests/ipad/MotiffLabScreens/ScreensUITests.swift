@@ -141,7 +141,7 @@ final class ScreensUITests: XCTestCase {
         let first = pages()
         try walk.turnPage()
         // Looked for at once: `need` waits a second before its first look, and the strip closes by its time.
-        try walk.see("the pages in view in the open strip") { walk.element(id: "ml-page").exists }
+        try walk.see("the strip still open") { walk.button("Следующая страница").exists }
         try walk.see("the view turned") { pages() != first }
         let frame = walk.app.windows.firstMatch.frame
         let side = frame.width > frame.height ? "land" : "port"

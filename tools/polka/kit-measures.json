@@ -113,6 +113,7 @@
   "strip-number": { "$type": "dimension", "$value": "18px", "$source": "kit rules, «Лист на пюпитре»: номера своих фраз в тонкой полосе, Caveat 18" },
   "strip-cell": { "$type": "dimension", "$value": "40px", "$source": "kit rules, «Лист на пюпитре»: раскрытая полоса, ячейки фраз высотой 40" },
   "strip-cell-number": { "$type": "dimension", "$value": "22px", "$source": "canvas PS-03: номер фразы в ячейке раскрытой полосы, Caveat 22" },
+  "strip-page-cell-number": { "$type": "dimension", "$value": "17px", "$source": "kit rules, «Линия, раскрытая в «Стр.» (IN-20b)»: число страницы в доле 17/500, у открытой 700" },
   "strip-cell-chosen": { "$type": "dimension", "$value": "2.5px", "$source": "canvas PS-03: ячейка выбранного места в раскрытой полосе, рамка edge 2.5" },
   "strip-wave-step": { "$type": "dimension", "$value": "3px", "$source": "canvas R-01: тонкая линия волны в полосе записи, столбики через 3" },
   "strip-wave-bar": { "$type": "dimension", "$value": "1.4px", "$source": "canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной" },

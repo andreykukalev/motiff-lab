@@ -1,19 +1,20 @@
 import SwiftUI
 
-/// The notes' whole-piece strip (kit rules, «Лист на пюпитре»; canvas PS-01…PS-03, P-01; brief 6.8.4 item 13), in the
-/// shared PolkaStrip; PolkaPieceTrack draws it. Thin, by «Фразы» of «Стр. | Фразы» (PolkaPieceLeafing), which stands at its left, the map alone:
+/// The notes' whole-piece strip (kit rules, «Лист на пюпитре»; canvas PS-01…PS-03, IN-19…IN-20b, P-01; brief 6.8.4 item 13), in the
+/// shared PolkaStrip; PolkaPieceLine is its line and PolkaPieceTrack draws it. By «Стр.» of «Стр. | Фразы» (PolkaPieceLeafing), which stands
+/// at the thin line's left, it is of the pages, thin or open. By «Фразы», thin, it is the map alone:
 /// the piece as a `control-border` line to its end with a tick, the musician's
 /// own phrases as pencil segments with their numbers and their parts as thin divisions, the place as an `edge` line, the
-/// stretch in view and the one red cursor; by «Стр.», the pages (canvas IN-20). Open, whichever it was, the phrases as cells, the place's lit and the
+/// stretch in view and the one red cursor; open, the phrases as cells, the place's lit and the
 /// one with the cursor outlined in pencil, the stretch in view as a window; after the last boundary the piece is
 /// unmarked (`PiecePhrases.unmarked`), the plain line alone to the end, with no number and no words (Andrei's answer
-/// of 22.12; brief 4.3.18); over them
-/// the place's name and bars and the cursor's bar (or «Вернуться к курсору · такт N» in their place while the cursor
+/// of 22.12; brief 4.3.18). Over the open line
+/// the place's name and bars, or the pages in view, and the cursor's bar (or «Вернуться к курсору · такт N» in their place while the cursor
 /// is out of sight), the pages in view with the buttons that turn them, and one action in the right slot
 /// (PolkaStripOffer: «С начала пьесы» and «Вернуть прежнее» as the piece opened, «Выбрать фразу N» or «Выбрать строку
-/// N–M» for «Место не выбрано», else what the phrases offer: «Выбрать часть 3б», «Разделить здесь»). A touch or
-/// a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and lights the phrase under the
-/// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view, «Фразы», which opens the
+/// N–M» for «Место не выбрано», else what the phrases offer: «Выбрать часть 3б», «Разделить здесь»). A touch of
+/// the open line brings the page or the phrase under it, a finger led along it, thin or open, the page it is lifted at,
+/// never the cursor or the place (E-strip-3, E-leaf-8). The line ends with the pages in view, «Фразы», which opens the
 /// phrases' panel (canvas C-07; PolkaPhrasesPanel), and «Вся пьеса» (PolkaWholePiece). The page is told how far the open
 /// strip covers the notes, and keeps the cursor's line out from under it (ipad-page/page-foot.ts).
 /// While a label is walked and the place is the walk's (kit «Метки приёмов», «Идти по метке»; canvas T-04;
@@ -30,7 +31,7 @@ struct PolkaPieceStrip: View {
     @ObservedObject var labels: PolkaPieceLabelsModel
     /// Observed for what the strip offers of the phrases, which follows where it last jumped (`PolkaPiecePhrases.cue`).
     @ObservedObject var ownPhrases: PolkaPiecePhrases
-    /// Whether the thin line shows the pages or the phrases.
+    /// Whether the line shows the pages or the phrases.
     @ObservedObject var leafing: PolkaPieceLeafing
     /// The piece as it was left and its way back, and what «Место не выбрано» offers.
     @ObservedObject var asLeft: PolkaPieceAsLeft
@@ -44,8 +45,6 @@ struct PolkaPieceStrip: View {
     let whole: () -> Void
     /// The ways out of the piece a label's walk gives: its list, a place of another piece; nil with no library behind.
     let links: PolkaLabelLinks?
-    /// The phrase under the finger while it drags along the open track, by its number; nil while none is touched.
-    @State private var touched: Int?
 
     init(session: PolkaPieceSession, links: PolkaLabelLinks? = nil, phrases: @escaping () -> Void, whole: @escaping () -> Void) {
         self.session = session
@@ -71,7 +70,8 @@ struct PolkaPieceStrip: View {
         let pages = self.pages
         let walk = links == nil ? nil : session.labels.heldWalk
         let offer = walk == nil ? self.offer : nil
-        PolkaStrip(model: session.strip, name: text["polkaPiece.strip"], value: shown.spoken(pages: pages?.words ?? ""),
+        PolkaStrip(model: session.strip, name: text[byPages ? "polkaPiece.strip.ofPages" : "polkaPiece.strip"],
+                   value: shown.spoken(pages: pages == nil ? "" : session.pagesInView),
                    hint: text["polkaPiece.strip.open"], close: text["polkaPiece.strip.close"],
                    line: walk.map { PolkaStripLine(name: $0.label, place: shown.line.place) } ?? line(shown.line),
                    leading: walk.map(toList), pages: pages, cue: cue, actions: walk.map(walkActions) ?? actions(offer),
@@ -79,18 +79,7 @@ struct PolkaPieceStrip: View {
                           PolkaStripAction(title: text["polkaPiece.whole"], symbol: .icon(.whole), look: .quiet, perform: whole)],
                    step: { later in session.turn(later ? 1 : -1) }, covers: covers,
                    inset: leafing.choosable ? PolkaPieceLeafToggle.room : PolkaSpace.xxl) { open in
-            let track = drawing
-            if !open, leafing.by == .pages, !leafing.starts.isEmpty, score.pages.count == leafing.starts.count {
-                pagesLine(track)
-            } else {
-                GeometryReader { proxy in
-                    Canvas { context, size in track.draw(in: &context, size: size, open: open) }
-                        .contentShape(Rectangle())
-                        .gesture(open ? DragGesture(minimumDistance: 0)
-                            .onChanged { drag in go(to: drag.location.x, width: proxy.size.width) }
-                            .onEnded { _ in touched = nil } : nil)
-                }
-            }
+            line(open: open)
         }
         .overlay(alignment: .bottomLeading) { if !opening.isOpen { PolkaPieceLeafToggle(leafing: leafing, text: text) } }
         // «Разделить здесь» shows on the sheet where the part's boundary would stand, while the open strip offers it.
@@ -125,12 +114,18 @@ struct PolkaPieceStrip: View {
 
     /// The open strip's line: the place by the own phrase or part it is («фраза 5», or its name), its bars and the
     /// cursor's; as the piece opened, «Как вы оставили · фраза 4 · 16–19 · курсор 17.2» while it stands so (canvas F-08,
-    /// F-13); for «Место не выбрано» those words, and with nothing to choose how to choose a place (canvas PS-07).
+    /// F-13); for «Место не выбрано» those words, and with nothing to choose how to choose a place (canvas PS-07); otherwise of the pages,
+    /// those in view, «Страница 1 из 5», with the cursor (canvas IN-20b).
     private func line(_ line: PolkaStripLine) -> PolkaStripLine {
         if opening.opening == .held(.noPlace) {
             return PolkaStripLine(place: text["polkaPiece.strip.noPlace"], cursor: noPlace.offer == .nothing ? text["polkaPiece.strip.noPlace.how"] : nil)
         }
         var named = line
+        if byPages, asLeft.left == nil {
+            named.place = session.openedPages
+            named.placeSpoken = nil
+            return named
+        }
         named.name = ownPhrases.place?.hand(text)
         if let left = asLeft.left, let at = player.barBeats.at(left.cursor) {
             named.caption = text["polkaPiece.asLeft"]
@@ -216,12 +211,12 @@ struct PolkaPieceStrip: View {
     }
 
     /// The pages in view (brief 4.2.6; Andrei's answer 6 of 21.12: in the open strip and in VoiceOver), in «По
-    /// страницам» with the buttons that turn them, which are what a swipe does; none before the
-    /// pages are drawn.
+    /// страницам» with the buttons that turn them, which are what a swipe does; their words are the line's where it is of the pages; none
+    /// before the pages are drawn.
     private var pages: PolkaStripPages? {
         let pages = score.pages
         guard pages.count > 0 else { return nil }
-        return PolkaStripPages(words: session.pagesInView, turns: pageViews.settings.turning == .pages,
+        return PolkaStripPages(words: byPages ? nil : session.pagesInView, turns: pageViews.settings.turning == .pages,
                                previous: PolkaAction(title: text["pageView.previous"]) { session.turn(-1) },
                                next: PolkaAction(title: text["pageView.next"]) { session.turn(1) },
                                hasPrevious: pages.first > 1, hasNext: pages.last < pages.count)
@@ -241,30 +236,27 @@ struct PolkaPieceStrip: View {
 
     // MARK: - The track
 
-    private var end: Double { max(session.pieceEnd, 1) }
-
-    private var drawing: PolkaPieceTrack {
-        PolkaPieceTrack(end: end, units: selection.phrases?.units ?? [], place: selection.selection.map { $0.onset..<$0.end },
-                        inView: session.inView, cursor: player.tick, doubts: PolkaStripDoubts(bars: doubts.bars, unread: doubts.unread), touched: touched)
+    private var track: PolkaPieceTrack {
+        PolkaPieceTrack(end: max(session.pieceEnd, 1), units: selection.phrases?.units ?? [], place: selection.selection.map { $0.onset..<$0.end },
+                        inView: session.inView, cursor: player.tick, doubts: PolkaStripDoubts(bars: doubts.bars, unread: doubts.unread))
     }
 
-    /// The thin line by the pages, once they have told where they start (canvas IN-20): a touch opens it as ever, a finger led along it turns the pages.
-    private func pagesLine(_ track: PolkaPieceTrack) -> some View {
-        PolkaPagesLine(map: { width in
-            PolkaPagesLineMap(starts: (leafing.starts + [end]).map { track.x($0, width) }, shown: score.pages.first...score.pages.last)
-        }, foot: PolkaPieceTrack.foot, least: PolkaBehavior.touchSlop, landing: { leafing.landing(on: $0) }, go: { page in
-            if !(score.pages.first...score.pages.last).contains(page) { session.turn(toPage: page) }
-        }, over: track.over)
+    /// Where the pages start, once they have all told for the layout they have now.
+    private var starts: [Double] { score.pages.count == leafing.starts.count ? leafing.starts : [] }
+
+    /// The line is of the pages, thin and open.
+    private var byPages: Bool { leafing.by == .pages && !starts.isEmpty }
+
+    private func line(open: Bool) -> some View {
+        PolkaPieceLine(track: track, open: open, byPages: byPages, starts: starts, shown: score.pages.first...max(score.pages.last, score.pages.first),
+                       phrases: selection.phrases, landing: { leafing.landing(on: $0) }, go: go, jump: session.jump)
     }
 
-    /// A touch on the open track: the notes go to that place in the piece, to the start of the own phrase it is in,
-    /// which is lit while the finger is on it; the cursor and the place stay (kit «Правило состояния»: «Прокрутка и
-    /// полоса пьесы курсор и место не трогают»).
-    private func go(to location: CGFloat, width: CGFloat) {
-        guard width > 0 else { return }
-        let tick = Double(min(max(location / width, 0), 1)) * end
-        let under = selection.phrases?.unit(at: tick)
-        if touched != under?.number { touched = under?.number }
-        session.jump(to: under?.selectableOnset ?? tick)
+    /// A page touched on the open line, or a finger led to it on either: the notes show it, the cursor and the place stay.
+    private func go(to page: Int) {
+        guard !(score.pages.first...score.pages.last).contains(page) else { return }
+        session.turn(toPage: page)
+        ownPhrases.jumped(to: nil)
+        opening.take(.jumped(cursorAway: score.playheadAway != nil))
     }
 }

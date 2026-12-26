@@ -136,11 +136,11 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `sightReadingPages`, D-01's «страница N из M», both from `pagesWords(page:)`; `returnToPlay`), `PolkaSightReading.swift` (B-27, PD-14: `PolkaNotesSightReading` and `PolkaPdfSightReading` over the one cover that turns
   by a tap or a swipe; the kit's exit slider at the top's middle, slid to its end, leaves, D-01…D-03; VoiceOver's
   escape too; `PolkaSightPages`, the page's words under the notes, which end above them, E-sight-5), `PolkaPieceStrip.swift` (the whole-piece strip, kit «Лист на пюпитре», PS-01…PS-03, in the shared
-  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, one canvas (`PolkaPieceTrack.swift`, its drawing alone) with the piece's line to its end, or in «Стр.» the pages (`PolkaPagesLine`), the
+  `PolkaStrip` ([polka-shared](polka-shared.md)): thin, `strip-rest`, `PolkaPieceLine.swift`, its line thin or open, by the pages (`PolkaPagesLine`) or the phrases, and what a finger on it does (`PolkaLeafedLine`), on one canvas (`PolkaPieceTrack.swift`, its drawing alone) with the piece's line to its end, the
   own phrases as pencil segments with their numbers (`PolkaPieceSession.ownPhrases`), the place as an `edge` line, the
   stretch in view and the one red cursor; open, `strip`, the same x with the phrases as cells, and over them the line
   (the place's bars, the cursor's bar), the pages in view with the turn buttons while the pages turn, and «Вернуться к
-  курсору · такт N» while the cursor is out of sight; a touch or a drag of the open track scrolls the notes
+  курсору · такт N» while the cursor is out of sight; a touch of the open phrases scrolls the notes
   (`jump(to:)`, to a phrase's start inside one), lights the phrase under the finger and moves neither the cursor nor
   the place; the parts as pencil divisions in a cell, the cursor's cell outlined, after the last boundary the plain line alone (the unmarked rest: no number, no words); at its left
   the one action (`PolkaStripAction`) of `PolkaStripOffer`: «С начала пьесы» as the piece opened, with the line «Как вы
@@ -340,8 +340,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 - `PolkaPdfMore.swift` (PD-06): «Ещё»; its choices are `PdfViewModel`'s ([`pdf.md`](pdf.md)); «Эта пьеса» is the notes'
   own group, `PolkaPieceMorePiece` (`PolkaPieceMore.swift`).
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows`, `alone`: the places of the notes, what a PDF has not empty), `PolkaPdfTempo`, the metronome's
-  tempo in beats a minute. `PolkaPdfStrip.swift`: the line of pages over it. `PolkaPagesLine.swift`: that line, a PDF's or the notes' in
-  «Стр.», and a finger led along it (E-pdf-22); `PolkaPagesLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13, E-leaf-7).
+  tempo in beats a minute. `PolkaPdfStrip.swift`: the line of pages over it. `PolkaPagesLine.swift`: how pages are drawn on a line, a PDF's or the notes' in
+  «Стр.», thin or as cells (IN-20b); `PolkaLeafedLine.swift`: a finger led along a PDF's line or the notes', the page over it (E-pdf-22, E-leaf-8); `PolkaPagesLineMap.swift`: where pages, ticks and numbers stand on it (E-pdf-13, E-leaf-7).
 - `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and
   their pictures (`Pdf/PdfPictures.swift`), the session's `contents`; `PolkaPdfGrid`, how they stand; the list, over the pages in `PolkaPdfSheet`.
 - `PolkaPdfMetronome.swift` (PD-12, PD-13; E-pdf-29 to 31): `PolkaPdfMetronomePanel`, opened by the shelf's tempo: the tempo,

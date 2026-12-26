@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What the piece's strip draws of the piece (PolkaPieceStrip), as things stand when it is drawn: thin, by the phrases or, `over` the
-/// pages' lines (PolkaPagesLine), the marks alone; open, the phrases as cells (canvas PS-01…PS-03, IN-19, IN-20).
+/// What the piece's strip draws of the piece (PolkaPieceLine), as things stand when it is drawn, thin or open: the phrases, a line or
+/// cells (canvas PS-01…PS-03, IN-19), and the marks, which stand over the pages too (`marks`; canvas IN-20, IN-20b).
 struct PolkaPieceTrack {
     /// Where the piece ends, in ticks, more than 0.
     let end: Double
@@ -11,7 +11,7 @@ struct PolkaPieceTrack {
     let cursor: Double
     let doubts: PolkaStripDoubts
     /// The phrase under the finger on the open track, by its number.
-    let touched: Int?
+    var touched: Int?
 
     func x(_ tick: Double, _ width: CGFloat) -> CGFloat {
         CGFloat(min(max(tick / end, 0), 1)) * width
@@ -26,11 +26,13 @@ struct PolkaPieceTrack {
     /// How far over the foot of a track the thin line stands, the numbers over it (PS-01).
     static let foot = PolkaSpace.sm + PolkaSpace.xxs
 
-    /// The thin track by the phrases, or the open one.
+    /// Where the line goes: open, through the cells' middle (PS-03).
+    static func line(_ size: CGSize, open: Bool) -> CGFloat { open ? size.height / 2 : size.height - foot }
+
+    /// The track by the phrases.
     func draw(in context: inout GraphicsContext, size: CGSize, open: Bool) {
         let width = size.width
-        // Open, the line goes through the cells' middle (PS-03).
-        let y = open ? size.height / 2 : size.height - Self.foot
+        let y = Self.line(size, open: open)
         let mark = PolkaMeasure.stripMark
         var line = Path()
         line.move(to: CGPoint(x: 0, y: y))
@@ -39,14 +41,15 @@ struct PolkaPieceTrack {
         line.addLine(to: CGPoint(x: width, y: y + mark / 2))
         context.stroke(line, with: .color(PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
         if open { cells(y: y, width: width, in: &context) } else { phrases(y: y, width: width, in: &context) }
-        // Open, the rings stand on the cells' upper edge, clear of the numbers in them.
-        marks(y: y, ringsAt: y - (open ? PolkaMeasure.stripCell / 2 : PolkaPdfMeasure.doubtStripAbove),
-              reach: open ? size.height / 2 - PolkaSpace.xxs : mark / 2, width: width, in: &context)
+        marks(in: &context, size: size, open: open)
     }
 
-    /// Over the pages' lines: what is in doubt, and the cursor.
-    func over(_ context: inout GraphicsContext, _ size: CGSize, _ y: CGFloat) {
-        marks(y: y, ringsAt: y - PolkaPdfMeasure.doubtStripAbove, reach: PolkaMeasure.stripMark / 2, width: size.width, in: &context)
+    /// What is in doubt, and the cursor, over the phrases or the pages.
+    func marks(in context: inout GraphicsContext, size: CGSize, open: Bool) {
+        let y = Self.line(size, open: open)
+        // Open, the rings stand on the cells' upper edge, clear of the numbers in them.
+        marks(y: y, ringsAt: y - (open ? PolkaMeasure.stripCell / 2 : PolkaPdfMeasure.doubtStripAbove),
+              reach: open ? size.height / 2 - PolkaSpace.xxs : PolkaMeasure.stripMark / 2, width: size.width, in: &context)
     }
 
     /// The phrases as pencil lines with their numbers, the place and the stretch in view.
