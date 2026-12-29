@@ -5,7 +5,7 @@
 // place and the zoom is there. Pointers come in as numbers, so Node tests this without a page.
 
 import type { KeyRange } from "./fall-keys.js";
-import { whitesOf } from "./fall-keys.js";
+import { OCTAVE, whitesOf } from "./fall-keys.js";
 
 /** A pointer on the view, in the view's own pixels. */
 export interface Pointer {
@@ -28,9 +28,10 @@ export interface LaneTarget {
     readonly range: KeyRange;
     /** A white key's width. */
     readonly white: number;
-    /** The pinch's new scale, or its keys: how many of them and how far moved from `from`, in white keys. */
+    /** The pinch's new scale, or its keys: about how many octaves of them and how far moved from `from`, in white keys; and its end. */
     pinchTime(scale: number): void;
-    pinchKeys(from: KeyRange, whites: number, by: number): void;
+    pinchKeys(from: KeyRange, octaves: number, by: number): void;
+    pinched(): void;
 }
 
 /** A finger this far from where it went down leads the lanes; nearer, it is a tap. */
@@ -69,6 +70,7 @@ export class FallInput {
             this.single = { id: pointer.id, x: pointer.x, y: pointer.y, from: null };
         } else {
             this.letGo();
+            this.endPinch();
             this.pinch = this.lanes.size === 2 ? this.startPinch() : null;
         }
     }
@@ -101,7 +103,7 @@ export class FallInput {
         }
         const tapped = this.single?.id === pointer.id && this.single.from === null && !cancelled;
         this.letGo();
-        this.pinch = null;
+        this.endPinch();
         if (tapped) {
             this.target.tap(pointer.x, pointer.y);
         }
@@ -115,7 +117,7 @@ export class FallInput {
         this.keys.clear();
         this.lanes.clear();
         this.letGo();
-        this.pinch = null;
+        this.endPinch();
     }
 
     private lead(pointer: Pointer): void {
@@ -161,6 +163,13 @@ export class FallInput {
         }
     }
 
+    private endPinch(): void {
+        if (this.pinch !== null) {
+            this.pinch = null;
+            this.target.pinched();
+        }
+    }
+
     private startPinch(): Pinch {
         const [a, b] = [...this.lanes.values()];
         const along = Math.abs(a.y - b.y) >= Math.abs(a.x - b.x) ? "time" : "keys";
@@ -175,8 +184,8 @@ export class FallInput {
             return;
         }
         const [a, b] = [...this.lanes.values()];
-        const whites = Math.round(whitesOf(pinch.range) / factor);
-        this.target.pinchKeys(pinch.range, whites, Math.round((pinch.middle - (a.x + b.x) / 2) / pinch.white));
+        const octaves = whitesOf(pinch.range) / factor / OCTAVE;
+        this.target.pinchKeys(pinch.range, octaves, Math.round((pinch.middle - (a.x + b.x) / 2) / pinch.white));
     }
 
     private apart(along: "time" | "keys"): number {

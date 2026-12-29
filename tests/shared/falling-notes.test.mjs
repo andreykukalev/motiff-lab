@@ -8,11 +8,13 @@ import { test } from "node:test";
 import { fakePage } from "./roll-fake-dom.mjs";
 import { packed } from "./roll-notes.mjs";
 
-const page = fakePage({ width: 1194, height: 492 });
+const page = fakePage({ width: 1194, height: 892 });
 const { FallingNotes } = await import("../../src/shared/wwwroot/js/roll/falling-notes.js");
 
 /** The line of the sound: the height less the keyboard. */
-const LINE = 400;
+const LINE = 800;
+/** Ticks a second at which «Авто» shows both bars of the place here, 5 seconds. */
+const PACE = 768;
 const NOTES = [
     { id: "a", onset: 0, length: 480, pitch: 60, hand: 1 }, { id: "b", onset: 480, length: 480, pitch: 64 },
     { id: "c", onset: 960, length: 960, pitch: 67 }, { id: "d", onset: 1920, length: 1920, pitch: 72 },
@@ -30,7 +32,8 @@ function opened({ playing = false, tick = 0, reduced = false } = {}) {
         key: (pitch, down) => told.push(["key", pitch, down]),
         zoom: (report) => told.push(["zoom", report]),
     });
-    view.load(packed(NOTES), "до¹");
+    view.load(packed(NOTES));
+    view.setPace(PACE);
     view.setPassage({ start: 0, end: 3840 });
     view.position({ tick, playing, at: 0 });
     page.frame();
@@ -112,12 +115,12 @@ test("a key sounds while it is held, and a finger slid along the keyboard plays 
     const fall = opened();
     const white = fall.view.white;
     const x = (n) => 32 + (n + 0.5) * white;
-    fall.down(1, x(0), 480);
-    fall.move(1, x(0) + 2, 480);
-    fall.move(1, x(1), 480);
-    fall.down(2, x(1), 480);
-    fall.up(1, x(1), 480);
-    fall.up(2, x(1), 480);
+    fall.down(1, x(0), LINE + 80);
+    fall.move(1, x(0) + 2, LINE + 80);
+    fall.move(1, x(1), LINE + 80);
+    fall.down(2, x(1), LINE + 80);
+    fall.up(1, x(1), LINE + 80);
+    fall.up(2, x(1), LINE + 80);
     const low = fall.view.range.low;
     assert.deepEqual(fall.told, [["key", low, true], ["key", low, false], ["key", low + 2, true], ["key", low + 2, false]]);
 });
@@ -132,6 +135,7 @@ test("two fingers spread along the time or the keys change the scale, and are ne
     fall.up(2, 510, 400);
     fall.up(1, 500, 200);
     assert.equal(fall.view.scale, scale * 2, "it stays as the musician left it");
+    fall.view.step("keysOut");
     const { low, high } = fall.view.range;
     fall.down(1, 400, 200);
     fall.down(2, 600, 210);
@@ -199,14 +203,95 @@ test("led while the sound goes, the lanes go on with it from where they were let
     assert.deepEqual(fall.told, [["seek", 2880]], "the place at the line is the player's, already past the one let go at");
 });
 
-test("opened again after a turn of the iPad, the lanes take two bars of the room they are given", () => {
+/** What the view last said is in view. */
+const zoomed = (fall) => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1];
+
+test("the bars stay after a turn of the iPad and fill the height; «Авто» fits them again", () => {
     const fall = opened();
-    const bars = () => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1].bars;
-    fall.view.setPassage(null);
-    fall.view.setPassage({ start: 0, end: 3840 });
     page.resize(834, 972);
-    assert.equal(bars(), 2);
-    page.frame(1000);
-    page.resize(1194, 492);
-    assert.equal(bars(), 400 / 880 * 2, "a turn while they are open leaves the scale");
+    assert.equal(fall.view.scale, 880 / 3840);
+    assert.equal(fall.view.layout.keys.left, 20, "a narrow view's margin");
+    fall.view.step("timeIn");
+    assert.deepEqual([zoomed(fall).bars, zoomed(fall).auto], [1, false]);
+    page.resize(1194, 892);
+    assert.equal(fall.view.scale, LINE / 1920);
+    fall.view.step("auto");
+    assert.deepEqual([zoomed(fall).bars, zoomed(fall).auto], [2, true]);
+});
+
+test("another tempo while the sound goes is fitted as the next bar begins, and the lanes come to it without a leap", () => {
+    const fall = opened({ playing: true, tick: 960 });
+    const { scale } = fall.view;
+    fall.view.setPace(PACE / 2);
+    fall.view.position({ tick: 1440, playing: true, at: 100 });
+    page.frame();
+    assert.equal(zoomed(fall), undefined, "not in the middle of a bar");
+    assert.equal(fall.view.scale, scale);
+    fall.view.position({ tick: 1930, playing: true, at: 200 });
+    page.frame(1);
+    assert.deepEqual([zoomed(fall).bars, zoomed(fall).auto], [1, true]);
+    page.frame(50);
+    assert.ok(fall.view.scale > scale && fall.view.scale < scale * 2, "on its way");
+    page.frame(200);
+    assert.equal(fall.view.scale, scale * 2);
+});
+
+test("the place coming round is a bar line too", () => {
+    const fall = opened({ playing: true, tick: 2400 });
+    fall.view.setPace(PACE / 2);
+    fall.view.position({ tick: 3800, playing: true, at: 100 });
+    page.frame();
+    assert.equal(zoomed(fall), undefined);
+    fall.view.position({ tick: 130, playing: true, at: 200 });
+    page.frame();
+    assert.equal(zoomed(fall).bars, 1);
+});
+
+test("another tempo while the sound stands is fitted at once, but not under the finger that leads the lanes", () => {
+    const fall = opened({ tick: 960 });
+    fall.down(1, 600, 200);
+    fall.move(1, 600, 210);
+    fall.view.setPace(PACE / 2);
+    page.frame();
+    assert.equal(zoomed(fall), undefined);
+    fall.up(1, 600, 210);
+    page.frame();
+    assert.equal(zoomed(fall).bars, 1);
+});
+
+test("the musician's own scale does not follow the tempo", () => {
+    const fall = opened();
+    fall.view.step("timeOut");
+    fall.view.setPace(PACE / 4);
+    page.frame();
+    page.frame(300);
+    assert.deepEqual([zoomed(fall).bars, zoomed(fall).auto], [3, false]);
+});
+
+test("in a place of one bar a tempo that comes just after its start waits for the place to come round", () => {
+    for (const since of [10, 60, 300]) {
+        const fall = opened({ playing: true, tick: since });
+        fall.view.setPassage({ start: 0, end: 1920 });
+        fall.view.position({ tick: since, playing: true, at: page.now });
+        page.frame();
+        fall.told.length = 0;
+        fall.view.setPace(PACE / 2);
+        page.frame();
+        fall.view.position({ tick: 1800, playing: true, at: page.now });
+        page.frame();
+        assert.equal(zoomed(fall), undefined, `${since}: not inside the bar`);
+        fall.view.position({ tick: 5, playing: true, at: page.now });
+        page.frame();
+        assert.equal(zoomed(fall)?.bars, 1, `${since}: fitted as it comes round`);
+    }
+});
+
+test("the reference notes' names stand by their lanes, and no key has a name", () => {
+    const fall = opened();
+    const written = (canvas) => canvas.log.filter((line) => line.startsWith("fillText"));
+    fall.lanes.log.length = 0;
+    fall.view.setNames(new Map([["b", "ми"]]));
+    page.frame();
+    assert.equal(written(fall.lanes).filter((line) => /\p{Script=Cyrillic}/u.test(line)).length, 1);
+    assert.deepEqual(written(fall.ground), []);
 });

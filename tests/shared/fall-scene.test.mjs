@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { KeyLayout } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
-import { fallScene, openingScale, placeNames, placeNumbers } from "../../src/shared/wwwroot/js/roll/fall-scene.js";
+import { fallScene, placeNames, placeNumbers } from "../../src/shared/wwwroot/js/roll/fall-scene.js";
 import { rollOf } from "./roll-notes.mjs";
 
 const keys = new KeyLayout({ low: 36, high: 79 }, 32, 1162);
@@ -60,9 +60,9 @@ test("a place from the middle of a bar has a line at its start without a number"
     assert.deepEqual(scene.bars, [{ y: 400, number: null }, { y: 208, number: 2 }, { y: 16, number: null }]);
 });
 
-test("the opening shows about two bars, more height where a sixteenth would be too low", () => {
-    assert.equal(openingScale(400, 1440, 20, 3, 120), 23 / 120);
-    assert.equal(openingScale(800, 1440, 20, 3, 120), 800 / 2880);
+test("a place shown whole ends at the view's top: its start again is not in view yet", () => {
+    const scene = fallScene(rollOf([{ id: "a", onset: 0, length: 240, pitch: 60 }]), view({ scale: 400 / 3840 }));
+    assert.deepEqual(scene.bars.map((bar) => bar.number), [1, 2]);
 });
 
 test("a reference note's name stands on its lane's right, on the left where that is taken, never over a lane", () => {

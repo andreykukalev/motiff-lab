@@ -281,6 +281,11 @@ final class Player: ObservableObject {
         counts ? timeline?.count(to: tick, rate: Double(tempo.percent) / 100, beatsPerMinute: beatsPerMinute) : nil
     }
 
+    /// How fast the notes at `tick` go by at the tempo played now, in ticks a second; nil before the piece's sound is read.
+    func pace(at tick: Double) -> Double? {
+        timeline?.ticksPerSecond(at: tick).map { $0 * Double(tempo.percent) / 100 }
+    }
+
     /// The model's steps to the engine; its loop goes through applyLoop, so `loop` says what the engine loops. With
     /// `counted` a start counts a bar first.
     func perform(_ steps: [TransportStep], counted: Bool = false) {
