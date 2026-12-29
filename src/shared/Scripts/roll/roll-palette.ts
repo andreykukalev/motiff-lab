@@ -24,7 +24,6 @@ export interface RollPalette {
     keyWhite: string;
     keyBlack: string;
     keyBorder: string;
-    /** A name on a white key, which is light in both themes. */
     /** A key a lane touches, and its border. */
     keyDown: string;
     keyDownBorder: string;
