@@ -29,5 +29,6 @@ struct PolkaEdgeKnob: View {
             .frame(width: PolkaSize.touchMin, height: height + Self.below, alignment: .bottom)
             .contentShape(Rectangle())
             .gesture(drag)
+            .polkaListTouch(nil)
     }
 }

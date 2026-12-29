@@ -240,6 +240,7 @@ struct PolkaDropdown<Value: Hashable>: View {
             PolkaDropdownFace(caption: caption, value: title, widest: fitsAll ? options.map(\.title) : [], tight: tight)
         }
         .menuIndicator(.hidden)
+        .polkaListTouch(nil)
         .tint(PolkaColor.ink)
         .accessibilityLabel(caption)
         .accessibilityValue(title)
@@ -274,6 +275,7 @@ struct PolkaMenuRow<Value: Hashable>: View {
             .contentShape(Rectangle())
         }
         .menuIndicator(.hidden)
+        .polkaListTouch(nil)
         .tint(PolkaColor.ink)
         .accessibilityLabel(name)
         .accessibilityValue(value)

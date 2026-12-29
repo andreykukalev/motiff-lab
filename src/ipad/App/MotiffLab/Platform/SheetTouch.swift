@@ -1,27 +1,28 @@
 import UIKit
 import UIKit.UIGestureRecognizerSubclass
 
-/// A finger's touch of a sheet, the notes' pages, a PDF's or clean paper, told from a flick and a lead of it (kit rules, «Зоны
-/// касания и жесты»; IN-01). On the music stand a finger always slips a little, and iPadOS scrolls from ten points on: a
-/// touch that slipped less than `touch-slop` is still a touch, the sheet goes with the finger and comes back
-/// (`touch-return`). It recognises nothing itself and stops no other gesture, so the scroll views, the swipes and the page
-/// inside a web view work as without it. Held by the view it is put on.
+/// A finger's touch of a sheet, the notes' pages, a PDF's, clean paper or a list (PolkaListTouch), told from a flick and a
+/// lead of it (kit rules, «Зоны касания и жесты»; IN-01). On the music stand a finger always slips a little, and iPadOS
+/// scrolls from ten points on: a touch that slipped less than `touch-slop` is still a touch, the sheet goes with the finger
+/// and comes back (`touch-return`). It recognises nothing itself and stops no other gesture, so the scroll views, the
+/// swipes and the page inside a web view work as without it. Held by the view it is put on.
 @MainActor
 final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
     /// Touched, at the point of the view where the finger came down; the sheet stands again as it stood then.
     var touched: (CGPoint) -> Void = { _ in }
     /// Flicked, at the finger's speed in points a second.
     var flicked: (CGVector) -> Void = { _ in }
-    /// The sheet, moved by the touch, came back.
-    var returned: () -> Void = {}
+    /// The finger had led the sheet, which stands again as it stood: whatever the finger came down on, at the point, let its
+    /// press go meanwhile. Told before `touched`.
+    var returned: (CGPoint) -> Void = { _ in }
     /// Whether a touch of the type counts now: not the pen's nor a pointer's that writes.
     var takes: (UITouch.TouchType) -> Bool = { _ in true }
 
     private var way: FingerWay?
     private var down = CGPoint.zero
     private var fingers = 0
-    /// What scrolls under the finger, each where it stood as the finger came down.
-    private var sheets: [(scroll: UIScrollView, offset: CGPoint)] = []
+    /// What scrolls under the finger.
+    private var sheets: [LedSheet] = []
     /// The finger stopped a sheet on its way, and does no more than that.
     private var stopped = false
 
@@ -48,7 +49,7 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
         guard hears(touch.type) else { return false }
         if fingers == 0 {
             let over = touch.view.map { Array(sequence(first: $0) { $0.superview }) } ?? []
-            sheets = over.compactMap { $0 as? UIScrollView }.map { (scroll: $0, offset: $0.contentOffset) }
+            sheets = over.compactMap { $0 as? UIScrollView }.map { LedSheet($0) }
             stopped = sheets.contains { $0.scroll.isDecelerating }
         }
         return true
@@ -70,6 +71,7 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
 
     override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
         if let touch = touches.first { way?.goes(to: touch.location(in: nil), at: touch.timestamp) }
+        follow()
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
@@ -90,6 +92,10 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
     override func canPrevent(_ preventedGestureRecognizer: UIGestureRecognizer) -> Bool { false }
     override func canBePrevented(by preventingGestureRecognizer: UIGestureRecognizer) -> Bool { false }
 
+    private func follow() {
+        for index in sheets.indices { sheets[index].follow() }
+    }
+
     private func lifted(_ count: Int) {
         fingers -= count
         guard fingers <= 0 else { return }
@@ -104,17 +110,40 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
             if hypot(speed.dx, speed.dy) >= PolkaTouchMeasure.flick { flicked(speed) }
             return
         }
-        let (down, moved) = (self.down, sheets.filter { $0.scroll.contentOffset != $0.offset })
-        guard !moved.isEmpty else { return touched(down) }
+        follow()
+        let (down, led) = (self.down, sheets.filter { $0.led })
+        guard !led.isEmpty else { return touched(down) }
         // Once the scroll view's own gesture has ended too, which would send the sheet on.
         DispatchQueue.main.async { [self] in
-            for sheet in moved { Self.back(sheet.scroll, to: sheet.offset) }
-            returned()
+            for sheet in led { sheet.comesBack() }
+            returned(down)
             touched(down)
         }
     }
+}
 
-    private static func back(_ scroll: UIScrollView, to offset: CGPoint) {
+/// What scrolls under a finger, from the finger's coming down on. Only the sheet the finger itself led comes back after a
+/// touch: the music, a pedal or a bar held at the screen's edge may move it under a finger that rests, and it stays there.
+@MainActor
+struct LedSheet {
+    let scroll: UIScrollView
+    /// Where it stood as the finger came down.
+    private let offset: CGPoint
+    /// Whether the finger has led it.
+    private(set) var led = false
+
+    init(_ scroll: UIScrollView) {
+        (self.scroll, offset) = (scroll, scroll.contentOffset)
+    }
+
+    /// Asked as the finger moves and as it lifts, when the scroll view's own gesture may have ended already.
+    mutating func follow() {
+        led = led || [.began, .changed, .ended].contains(scroll.panGestureRecognizer.state)
+    }
+
+    /// Brings it back to where it stood.
+    func comesBack() {
+        guard scroll.contentOffset != offset else { return }
         scroll.setContentOffset(scroll.contentOffset, animated: false)
         UIView.animate(withDuration: PolkaBehavior.touchReturn, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
             scroll.contentOffset = offset

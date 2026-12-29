@@ -293,7 +293,7 @@ extension PdfController {
         pageTurns.restored = { [weak self] in self?.restoreSize() }
         view.paper.takes = { [weak self] type in self?.ink.leaves(type) ?? true }
         view.paper.flicked = { [weak self] speed in self?.pageTurns.flicked(speed) }
-        view.paper.returned = { [weak view] in if view?.paging == nil { view?.pair.cameBack() } }
+        view.paper.returned = { [weak view] _ in if view?.paging == nil { view?.pair.cameBack() } }
         // No stroke begins on the next page's top half shown over the page.
         ink.refuses = { [weak view] point in view?.aheadCovers(point) ?? false }
         view.pageKeys.turns = { [weak view] in view?.paging != nil }

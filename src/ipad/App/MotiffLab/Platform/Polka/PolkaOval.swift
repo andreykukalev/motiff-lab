@@ -51,6 +51,7 @@ struct PolkaOvalMenu<Items: View>: View {
             }
         }
         .menuIndicator(.hidden)
+        .polkaListTouch(nil)
         .tint(PolkaColor.ink)
         // The closed list takes the new value's width at once: animated, the system cuts the words until it ends.
         .animation(nil, value: value)

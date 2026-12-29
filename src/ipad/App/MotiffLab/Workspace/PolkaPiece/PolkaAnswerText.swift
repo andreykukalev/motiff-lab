@@ -41,6 +41,7 @@ struct PolkaAnswerText: View {
                     if let index = PolkaAnswerWords.index(of: url) { touched(index) }
                     return .handled
                 })
+                .polkaListTouch(nil)
                 .accessibilityRepresentation {
                     Text(words.spoken(inlines)).accessibilityActions {
                         ForEach(links) { link in Button(link.name) { touched(link.id) } }

@@ -58,6 +58,7 @@ struct PolkaWholePiece: View {
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
                     .contentShape(Rectangle())
                     .onTapGesture { session.tools.paperTouched() }
+                    .polkaListTouch { _ in session.tools.paperTouched() }
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
@@ -100,6 +101,10 @@ struct PolkaWholePiece: View {
     @ViewBuilder private func sheet(_ marks: PolkaWholeMarks, room: CGFloat, margin: CGFloat, scroll: ScrollViewProxy) -> some View {
         if let drawn = picture.shown(hiding: closed.hidden) {
             let fit = Self.fit(drawn.size.width, room: room - margin * 2)
+            let across = Self.touched(drawn.size.width, margin: (room - drawn.size.width * fit) / 2, fit: fit)
+            let touched = { (place: CGPoint) in
+                if let bar = drawn.bars.bar(under: place, reach: PolkaSpace.sm, across: across) { show(bar) } else { session.tools.paperTouched() }
+            }
             ZStack(alignment: .topLeading) {
                 ForEach(Array(drawn.bars.lines.enumerated()), id: \.offset) { line in
                     Color.clear.frame(width: line.element.width, height: line.element.height).id(line.offset).padding(.top, line.element.minY)
@@ -110,15 +115,13 @@ struct PolkaWholePiece: View {
             }
             .frame(width: drawn.size.width, height: drawn.size.height)
             .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { tap in
-                let across = Self.touched(drawn.size.width, margin: (room - drawn.size.width * fit) / 2, fit: fit)
-                if let bar = drawn.bars.bar(under: tap.location, reach: PolkaSpace.sm, across: across) { show(bar) } else { session.tools.paperTouched() }
-            })
+            .gesture(SpatialTapGesture().onEnded { tap in touched(tap.location) })
             .overlay(alignment: .topLeading) {
                 if PolkaPieceNotes.speaks { PolkaWholeSpokenBars(marks: marks, bars: drawn.bars, session: session, choose: show) }
             }
             .scaleEffect(fit, anchor: .topLeading)
             .frame(width: drawn.size.width * fit, height: drawn.size.height * fit, alignment: .topLeading)
+            .polkaListTouch { place in touched(CGPoint(x: place.x / fit, y: place.y / fit)) }
         } else if picture.failed {
             Text(text["polkaPiece.whole.failed"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
                 .frame(maxWidth: .infinity)

@@ -15,19 +15,22 @@ extension PolkaPressable {
     }
 }
 
-/// A button's touch. In a bar (`polkaCatches`) it takes a touch as far as `touch-catch` beside it, up to the middle between it
-/// and the next, and is pressed until the finger is farther than `touch-hold` from its edge; elsewhere, in what scrolls, it is
-/// the system's button.
+/// A button's touch. In a bar (`polkaCatches`) it takes a finger's touch as far as `touch-catch` beside it, up to the middle
+/// between it and the next, and is pressed until the finger is farther than `touch-hold` from its edge; elsewhere, in what
+/// scrolls, it is the system's button, and what a finger that slipped or missed a little does is the list's (PolkaListTouch).
 private struct PolkaPress<Style: PolkaPressable>: View {
     let style: Style
     let configuration: PrimitiveButtonStyleConfiguration
     @Environment(\.polkaCatchField) private var field
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         if let field {
             PolkaCaughtPress(style: style, configuration: configuration, field: field)
         } else {
-            Button(configuration).buttonStyle(PolkaPressFace(style: style, label: configuration.label))
+            Button(configuration)
+                .buttonStyle(PolkaPressFace(style: style, label: configuration.label))
+                .polkaListTouch(enabled ? { _ in configuration.trigger() } : nil)
         }
     }
 }
@@ -46,7 +49,7 @@ private struct PolkaPressFace<Style: PolkaPressable>: ButtonStyle {
     }
 }
 
-/// A button in a bar: the finger's touch is its own gesture, taken before the system button's.
+/// A button in a bar: its touch is its own gesture, taken before the system button's.
 private struct PolkaCaughtPress<Style: PolkaPressable>: View {
     let style: Style
     let configuration: PrimitiveButtonStyleConfiguration
@@ -69,10 +72,14 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
 
     private func press(_ face: CGRect) -> some Gesture {
         DragGesture(minimumDistance: 0)
-            .updating($held) { touch, held, _ in held = PolkaCatchField.holds(touch.location, face) }
+            .updating($held) { touch, held, _ in held = holds(touch, face) }
             .onEnded { touch in
-                if PolkaCatchField.holds(touch.location, face) { configuration.trigger() }
+                if holds(touch, face) { configuration.trigger() }
             }
+    }
+
+    private func holds(_ touch: DragGesture.Value, _ face: CGRect) -> Bool {
+        PolkaCatchField.holds(touch.location, from: touch.startLocation, face, finger: field.finger)
     }
 }
 
@@ -82,6 +89,10 @@ final class PolkaCatchField: ObservableObject {
     nonisolated static let space = "polka-catch"
 
     @Published private(set) var frames: [UUID: CGRect] = [:]
+    /// Whether the last touch to begin is a finger's, which SwiftUI's gestures do not tell.
+    private(set) var finger = true
+
+    func began(_ type: UITouch.TouchType) { finger = type == .direct }
 
     func stands(_ button: UUID, at frame: CGRect) { frames[button] = frame }
 
@@ -113,11 +124,10 @@ final class PolkaCatchField: ObservableObject {
         return reach
     }
 
-    /// Whether a finger at `place` still presses the button it came down on, whose own frame is `face`.
-    nonisolated static func holds(_ place: CGPoint, _ face: CGRect) -> Bool {
-        let across = max(face.minX - place.x, place.x - face.maxX, 0)
-        let along = max(face.minY - place.y, place.y - face.maxY, 0)
-        return hypot(across, along) <= PolkaBehavior.touchHold
+    /// Whether a touch at `place` that came down at `start` presses the button whose own frame is `face`: a finger up to
+    /// `touch-hold` from its edge, the stylus and a pointer, whose point is exact, only on the button (kit rules, IN-01).
+    nonisolated static func holds(_ place: CGPoint, from start: CGPoint, _ face: CGRect, finger: Bool) -> Bool {
+        finger ? face.polkaDistance(to: place) <= PolkaBehavior.touchHold : face.contains(start) && face.contains(place)
     }
 }
 
@@ -142,6 +152,7 @@ private struct PolkaCatches: ViewModifier {
 
     func body(content: Content) -> some View {
         content.environment(\.polkaCatchField, field).coordinateSpace(.named(PolkaCatchField.space))
+            .background(TouchesBegan { [weak field] _, type in field?.began(type) }.accessibilityHidden(true))
     }
 }
 

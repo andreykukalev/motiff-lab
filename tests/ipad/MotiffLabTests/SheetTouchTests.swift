@@ -44,9 +44,41 @@ final class SheetTouchTests: XCTestCase {
         gestures.flicked(CGVector(dx: -400, dy: 10))
         XCTAssertEqual(turns, [], "where no swipe turns")
         gestures.swipes = { true }
-        gestures.flicked(CGVector(dx: -400, dy: 10))
-        gestures.flicked(CGVector(dx: 400, dy: 10))
-        gestures.flicked(CGVector(dx: 100, dy: 400))
+        for speed in [CGVector(dx: -400, dy: 10), CGVector(dx: 400, dy: 10), CGVector(dx: 100, dy: 400)] {
+            _ = gestures.gestureRecognizer(UISwipeGestureRecognizer(), shouldReceive: UITouch())
+            gestures.flicked(speed)
+        }
         XCTAssertEqual(turns, [1, -1])
+        gestures.flicked(CGVector(dx: -400, dy: 10))
+        gestures.flicked(CGVector(dx: -400, dy: 10))
+        XCTAssertEqual(turns, [1, -1, 1], "one finger's way turns once, told as a swipe and as a flick")
+    }
+
+    /// Only the sheet the finger led comes back; one the music moved under a resting finger stays (E-touch-1).
+    func testOnlyTheSheetTheFingerLedComesBack() {
+        for (state, led) in [(UIGestureRecognizer.State.possible, false), (.failed, false), (.began, true), (.changed, true), (.ended, true)] {
+            let scroll = Led(state)
+            scroll.contentOffset.y = 40
+            var sheet = LedSheet(scroll)
+            scroll.contentOffset.y = 55
+            sheet.follow()
+            XCTAssertEqual(sheet.led, led, "\(state.rawValue)")
+            sheet.comesBack()
+            XCTAssertEqual(scroll.contentOffset.y, 40)
+        }
+    }
+
+    /// A scroll view whose own gesture stands in a state of its own.
+    private final class Led: UIScrollView {
+        private let pan: ToldPan
+        override var panGestureRecognizer: UIPanGestureRecognizer { pan }
+
+        init(_ state: UIGestureRecognizer.State) {
+            pan = ToldPan(state)
+            super.init(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+            contentSize = CGSize(width: 100, height: 1000)
+        }
+
+        @available(*, unavailable) required init?(coder: NSCoder) { fatalError("made in code") }
     }
 }

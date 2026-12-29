@@ -65,6 +65,7 @@ extension View {
     /// A panel put away: in its place and at its size, with all it holds, and neither seen, touched nor read.
     func polkaAway(_ away: Bool) -> some View {
         opacity(away ? 0 : 1).allowsHitTesting(!away).accessibilityHidden(away)
+            .transformEnvironment(\.polkaPutAway) { $0 = $0 || away }
     }
 }
 

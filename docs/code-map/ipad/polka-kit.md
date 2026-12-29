@@ -43,11 +43,17 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - `PolkaPress.swift`: every button's touch (IN-01). A style of the kit is a `PolkaPressable`, which only says how the button
-  looks (`face`); `PolkaPress` is its touch. In a bar (`polkaCatches()`: the shelf, the top bar, the open line, a panel's and a
-  dialog's header, a dialog's foot; never round what scrolls) the button takes a touch `touch-catch` beside it up to the middle to the next
+  looks (`face`); `PolkaPress` is its touch. In a bar (`polkaCatches()`: the shelf, the top bar, a panel's and a
+  dialog's header, a dialog's foot; never round what scrolls) the button takes a finger's touch `touch-catch` beside it up to the middle to the next
   one (`PolkaCatchField.reach`, by the frames the bar's buttons tell) and holds until `touch-hold` from its edge (`holds`);
-  elsewhere it is the system's button. `PolkaReach`: a control's place and what it takes past it, the line's `line-catch` too. A
+  the stylus and a pointer press it only on it (`finger`, told by `TouchesBegan`); elsewhere it is the system's button and tells the list round it what it
+  does (`polkaListTouch`). `PolkaReach`: a control's place and what it takes past it, the line's `line-catch` too. A
   style sets no `contentShape` of its own. `PolkaPressTests.swift`.
+- `PolkaListTouch.swift` (E-near-4, 7): a finger's touch in what scrolls. The outermost scroll view hears its fingers once
+  (`Platform/SheetTouch`) and touches, after a slip, the view under where the finger came down (`under`), after a touch the
+  nearest `touch-catch` beside it (`beside`). `polkaListTouch` tells the list what a touch of a view does, nil for nothing: the
+  kit's buttons have it of `PolkaPress`, anything else touched in a list says it itself. Nothing put away
+  (`polkaPutAway`, set by `polkaAway`) is touched. `PolkaListTouchTests.swift`.
 - `PolkaPage.swift`: the page of notes is white in both themes (`color.page`, #1284): `polkaOnPage`, what lies on it drawn in the light
   theme; `polkaNotesCard`, a panel's notes on a white card in the dark one.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a

@@ -50,5 +50,6 @@ extension View {
                                    lineWidth: line)
             }
             .contentShape(shape)
+            .polkaListTouch(nil)
     }
 }

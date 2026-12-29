@@ -219,7 +219,7 @@ final class BarPdfView: PDFView {
     }
 
     @objc private func leaveKey(_ command: UIKeyCommand) {
-        paper.touched()
+        paper.touched(.zero)
     }
 
     override func didMoveToWindow() {

@@ -34,10 +34,32 @@ final class PolkaPressTests: XCTestCase {
     /// The press holds up to forty points from the button's edge, on any side.
     func testThePressHoldsUntilTheFingerIsFarFromTheEdge() {
         let far = PolkaBehavior.touchHold
-        XCTAssertTrue(PolkaCatchField.holds(CGPoint(x: button.midX, y: button.midY), button))
-        XCTAssertTrue(PolkaCatchField.holds(CGPoint(x: button.maxX + far, y: button.midY), button))
-        XCTAssertFalse(PolkaCatchField.holds(CGPoint(x: button.maxX + far + 1, y: button.midY), button))
-        XCTAssertFalse(PolkaCatchField.holds(CGPoint(x: button.minX - far, y: button.minY - far), button), "past the corner")
+        XCTAssertTrue(holds(CGPoint(x: button.midX, y: button.midY)))
+        XCTAssertTrue(holds(CGPoint(x: button.maxX + far, y: button.midY)))
+        XCTAssertFalse(holds(CGPoint(x: button.maxX + far + 1, y: button.midY)))
+        XCTAssertFalse(holds(CGPoint(x: button.minX - far, y: button.minY - far)), "past the corner")
+        XCTAssertTrue(holds(CGPoint(x: button.midX, y: button.maxY), from: CGPoint(x: button.midX, y: button.maxY + 10)), "come down beside it")
+    }
+
+    /// The stylus' and a pointer's point is exact: they press a button only on it, from the coming down to the lift.
+    func testOnlyAFingerPressesFromBesideAButton() {
+        let middle = CGPoint(x: button.midX, y: button.midY), beside = CGPoint(x: button.midX, y: button.maxY + 5)
+        XCTAssertTrue(holds(middle, finger: false))
+        XCTAssertFalse(holds(beside, finger: false), "slid off")
+        XCTAssertFalse(holds(middle, from: beside, finger: false), "slid on")
+        XCTAssertFalse(holds(beside, from: beside, finger: false))
+        let field = PolkaCatchField()
+        XCTAssertTrue(field.finger)
+        field.began(.pencil)
+        XCTAssertFalse(field.finger)
+        field.began(.indirectPointer)
+        XCTAssertFalse(field.finger)
+        field.began(.direct)
+        XCTAssertTrue(field.finger)
+    }
+
+    private func holds(_ place: CGPoint, from start: CGPoint? = nil, finger: Bool = true) -> Bool {
+        PolkaCatchField.holds(place, from: start ?? CGPoint(x: button.midX, y: button.midY), button, finger: finger)
     }
 
     /// The line, 32 high, takes a touch 12 over it and none under it, where the shelf is.
