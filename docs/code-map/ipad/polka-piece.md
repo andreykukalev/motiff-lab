@@ -245,8 +245,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   thread; `PolkaLargeWords` is the card's words),
   `PolkaLanesModel.swift` (brief 4.4.9: the owner of the falling notes' page, `RollController` ([roll](roll.md)), made
   with the session and loaded by `prepare()` once the piece is open, so «Полосы» never waits for a web view: it tells
-  the page the stretch that sounds, the player's position with its time
-  and the key shown, and gives the player what is led, tapped (`seekInLoop`) and pressed;
+  the page the stretch that sounds, the player's position with its time, the reference notes' names
+  (`PieceCore.anchors`), the tempo and the key shown, and gives the player what is led, tapped (`seekInLoop`) and pressed;
   `sounding`, VoiceOver's words of the sound's position),
   `PolkaRhythmFindings.swift` (brief 4.6.9, B-45: the one owner of how the place's rhythm is made,
   `PolkaPieceTools.findings`: `facts`, music-core's `rhythm.place` read off the main thread by `read`, and `hearing`;

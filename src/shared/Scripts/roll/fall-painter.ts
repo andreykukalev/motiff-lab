@@ -29,7 +29,6 @@ const BLACK_LENGTH = 0.636;
 /** The keys' room over them, under the line, and under them (canvas B-08: 2 and 6 of the keyboard's 92). */
 const KEYS_TOP = 2;
 const KEYS_FOOT = 6;
-const C = 0;
 /** A bar's number stands this much over its line, and never higher than this under the view's top. */
 const NUMBER_LIFT = 11;
 const NUMBER_TOP = 30;
@@ -48,7 +47,7 @@ export class FallPainter {
     readonly lanes = document.createElement("canvas");
     readonly marks = document.createElement("canvas");
 
-    drawGround(layout: FallLayout, keyC: string): void {
+    drawGround(layout: FallLayout): void {
         const { width, height, line, keys } = layout;
         const context = prepare(this.ground, width, height);
         context.fillStyle = palette.paper;
@@ -65,19 +64,8 @@ export class FallPainter {
         context.fillStyle = palette.barLine;
         context.fillRect(0, line, width, height - line);
         drawKeys(context, layout, keys.boxes, (key) => key.black ? palette.keyBlack : palette.keyWhite);
-        context.font = palette.numberFont;
-        context.fillStyle = palette.keyName;
-        context.textAlign = "center";
-        context.textBaseline = "alphabetic";
-        if (context.measureText(keyC).width <= keys.white) {
-            const at = keysAt(layout);
-            for (const key of keys.boxes.filter((box) => box.pitch % 12 === C)) {
-                context.fillText(keyC, keys.centre(key.pitch), at.top + at.length - KEYS_FOOT);
-            }
-        }
     }
 
-    /** The lanes with their bars' lines and numbers, and `names` beside them once a white key is wide enough for one. */
     drawLanes(layout: FallLayout, scene: FallScene, names: ReadonlyMap<string, string>): void {
         const { width, line, keys } = layout;
         const context = prepare(this.lanes, width, line);
@@ -96,8 +84,16 @@ export class FallPainter {
         for (const lane of scene.lanes) {
             drawLane(context, lane);
         }
-        if (keys.white > measures.laneNameKey) {
-            drawNames(context, layout, scene, names);
+        context.font = palette.nameFont;
+        context.fillStyle = palette.ink;
+        context.textAlign = "left";
+        context.textBaseline = "alphabetic";
+        const room = {
+            left: keys.left, right: width, line, gap: measures.laneNameGap, height: measures.fitMargin,
+            width: (text: string) => context.measureText(text).width,
+        };
+        for (const name of placeNames(scene.lanes, names, room)) {
+            context.fillText(name.text, name.x, name.y - KEYS_TOP);
         }
     }
 
@@ -158,25 +154,6 @@ function drawDash(context: CanvasRenderingContext2D, layout: FallLayout, key: Ke
         context.roundRect(key.left + inset + width * index, y, width, measures.keyDash, measures.keyDash / 2);
         context.fill();
     });
-}
-
-/** The notes' names beside their lanes, each in an outline of the paper that keeps it off the lines behind it. */
-function drawNames(context: CanvasRenderingContext2D, { width, line, keys }: FallLayout, scene: FallScene, names: ReadonlyMap<string, string>): void {
-    context.font = palette.nameFont;
-    context.fillStyle = palette.ink;
-    context.strokeStyle = palette.paper;
-    context.lineWidth = measures.laneNameOutline;
-    context.lineJoin = "round";
-    context.textAlign = "left";
-    context.textBaseline = "alphabetic";
-    const room = {
-        left: keys.left, right: width, line, gap: measures.laneNameGap, height: measures.fitMargin,
-        width: (text: string) => context.measureText(text).width,
-    };
-    for (const name of placeNames(scene.lanes, names, room)) {
-        context.strokeText(name.text, name.x, name.y - KEYS_TOP);
-        context.fillText(name.text, name.x, name.y - KEYS_TOP);
-    }
 }
 
 /** A lane in its hand's colour, in an outline of the paper that keeps it apart from the next key's; the left hand's with a line along it. */

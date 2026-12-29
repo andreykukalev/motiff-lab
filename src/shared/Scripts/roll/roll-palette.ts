@@ -25,7 +25,6 @@ export interface RollPalette {
     keyBlack: string;
     keyBorder: string;
     /** A name on a white key, which is light in both themes. */
-    keyName: string;
     /** A key a lane touches, and its border. */
     keyDown: string;
     keyDownBorder: string;
@@ -45,13 +44,11 @@ export interface RollMeasures {
     knobRadius: number;
     /** The room beside the rhythm's names (`space.lg`). */
     fitMargin: number;
-    /** The lanes' (tools/polka/kit-measures.json, `lane-*`): the gap over a lane, its corners, the left hand's line; a name's gap, its outline and the white key it needs; the margin the bars' numbers stand in, and in a view narrower than `wideFrom`. */
+    /** The lanes' (tools/polka/kit-measures.json, `lane-*`): the gap over a lane, its corners, the left hand's line; a name's gap; the margin the bars' numbers stand in, and in a view narrower than `wideFrom`. */
     laneGap: number;
     laneRadius: number;
     laneMark: number;
     laneNameGap: number;
-    laneNameOutline: number;
-    laneNameKey: number;
     laneMargin: number;
     laneMarginNarrow: number;
     wideFrom: number;
@@ -73,13 +70,13 @@ export interface RollMeasures {
 
 export const palette: RollPalette = {
     paper: "", ink: "", muted: "", ground: "", hair: "", barLine: "", right: "", left: "", leftMark: "", playhead: "",
-    keyWhite: "", keyBlack: "", keyBorder: "", keyName: "", keyDown: "", keyDownBorder: "", keyRight: "", keyLeft: "",
+    keyWhite: "", keyBlack: "", keyBorder: "", keyDown: "", keyDownBorder: "", keyRight: "", keyLeft: "",
     numberFont: "", nameFont: "",
 };
 
 export const measures: RollMeasures = {
     touch: 44, knobRadius: 4, fitMargin: 16,
-    laneGap: 3, laneRadius: 4, laneMark: 1.6, laneNameGap: 6, laneNameOutline: 4, laneNameKey: 40,
+    laneGap: 3, laneRadius: 4, laneMark: 1.6, laneNameGap: 6,
     laneMargin: 32, laneMarginNarrow: 20, wideFrom: 1024, laneReach: 22,
     sixteenth: 20, aheadMin: 4, aheadMax: 6,
     keyboard: 92, keyDash: 6, keyDownBorder: 2,
@@ -91,7 +88,7 @@ const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     touch: "size-touch-min", knobRadius: "radius-xs", fitMargin: "space-lg",
     laneGap: "measure-lane-gap", laneRadius: "measure-lane-radius",
     laneMark: "measure-lane-mark", laneNameGap: "measure-lane-name-gap",
-    laneNameOutline: "measure-lane-name-outline", laneNameKey: "measure-lane-name-key", laneMargin: "measure-lane-margin",
+    laneMargin: "measure-lane-margin",
     laneMarginNarrow: "space-xl", wideFrom: "measure-panel-wide-from", laneReach: "size-hit-notehead",
     sixteenth: "size-fall-bar-min", aheadMin: "behavior-fall-ahead-min", aheadMax: "behavior-fall-ahead-max",
     keyboard: "measure-keyboard-height", keyDash: "measure-key-dash", keyDownBorder: "measure-selected-border",
@@ -125,7 +122,6 @@ function readColours(t: (name: string) => string, dark: boolean): void {
     p.keyWhite = dark ? p.ink : p.paper;
     p.keyBlack = dark ? p.paper : p.ink;
     p.keyBorder = t("color-border-soft");
-    p.keyName = dark ? t("color-surface-3") : p.muted;
     p.keyDown = t("color-brass");
     p.keyDownBorder = t("color-edge");
     p.keyRight = p.keyBlack;

@@ -32,7 +32,7 @@ function opened({ playing = false, tick = 0, reduced = false } = {}) {
         key: (pitch, down) => told.push(["key", pitch, down]),
         zoom: (report) => told.push(["zoom", report]),
     });
-    view.load(packed(NOTES), ["до", "ми", "соль", "до"], "до");
+    view.load(packed(NOTES));
     view.setPace(PACE);
     view.setPassage({ start: 0, end: 3840 });
     view.position({ tick, playing, at: 0 });
@@ -135,6 +135,7 @@ test("two fingers spread along the time or the keys change the scale, and are ne
     fall.up(2, 510, 400);
     fall.up(1, 500, 200);
     assert.equal(fall.view.scale, scale * 2, "it stays as the musician left it");
+    fall.view.step("keysOut");
     const { low, high } = fall.view.range;
     fall.down(1, 400, 200);
     fall.down(2, 600, 210);
@@ -267,17 +268,30 @@ test("the musician's own scale does not follow the tempo", () => {
     assert.deepEqual([zoomed(fall).bars, zoomed(fall).auto], [3, false]);
 });
 
-test("each note's name stands by its lane while a white key is wider than 40, and every C's on its key", () => {
-    const fall = opened();
-    const written = (canvas) => canvas.log.filter((line) => line.startsWith("fillText")).map((line) => /"([^"]*)"/.exec(line)[1]);
-    assert.ok(fall.view.white > 40);
-    assert.deepEqual(written(fall.lanes).filter((text) => /\p{L}/u.test(text)).slice(-4), ["до", "ми", "соль", "до"]);
-    assert.deepEqual(written(fall.ground).slice(-2), ["до", "до"], "two octaves are shown");
-    for (let i = 0; i < 3; i++) {
-        fall.lanes.log.length = 0;
-        fall.view.step("keysOut");
+test("in a place of one bar a tempo that comes just after its start waits for the place to come round", () => {
+    for (const since of [10, 60, 300]) {
+        const fall = opened({ playing: true, tick: since });
+        fall.view.setPassage({ start: 0, end: 1920 });
+        fall.view.position({ tick: since, playing: true, at: page.now });
+        page.frame();
+        fall.told.length = 0;
+        fall.view.setPace(PACE / 2);
+        page.frame();
+        fall.view.position({ tick: 1800, playing: true, at: page.now });
+        page.frame();
+        assert.equal(zoomed(fall), undefined, `${since}: not inside the bar`);
+        fall.view.position({ tick: 5, playing: true, at: page.now });
+        page.frame();
+        assert.equal(zoomed(fall)?.bars, 1, `${since}: fitted as it comes round`);
     }
+});
+
+test("the reference notes' names stand by their lanes, and no key has a name", () => {
+    const fall = opened();
+    const written = (canvas) => canvas.log.filter((line) => line.startsWith("fillText"));
+    fall.lanes.log.length = 0;
+    fall.view.setNames(new Map([["b", "ми"]]));
     page.frame();
-    assert.ok(fall.view.white <= 40);
-    assert.deepEqual(written(fall.lanes).filter((text) => /\p{L}/u.test(text)), []);
+    assert.equal(written(fall.lanes).filter((line) => /\p{Script=Cyrillic}/u.test(line)).length, 1);
+    assert.deepEqual(written(fall.ground), []);
 });

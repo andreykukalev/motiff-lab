@@ -4,8 +4,9 @@ import QuartzCore
 
 /// The falling notes of «Крупно» (brief 4.4.9; canvas B-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
-/// tells it what the player does: the stretch that sounds round and round, its tempo, and the place with the time it was there. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
-/// the lanes show is PolkaRhythmModel's.
+/// tells it what the player does: the stretch that sounds round and round, its tempo, the place with the time it was
+/// there, and the reference notes' names in it. What the musician does on the lanes goes to the player: led, tapped, a key
+/// pressed. Whether the lanes show is PolkaRhythmModel's.
 @MainActor
 final class PolkaLanesModel {
     let roll = RollController()
@@ -88,6 +89,7 @@ final class PolkaLanesModel {
     private func keyChanged() {
         guard prepared, score.semitonesShown != keyLoaded else { return }
         load()
+        fall(player.selection)
     }
 
     private func tell(_ tick: Double, playing: Bool) {
@@ -99,7 +101,17 @@ final class PolkaLanesModel {
     private func fall(_ sounding: Range<Double>?) {
         guard let place else { return }
         tellTempo()
-        roll.bind(sounding ?? place)
+        let span = sounding ?? place
+        roll.bind(span)
+        Task { await name(span) }
+    }
+
+    /// The reference notes of the stretch read from music-core (brief 4.5.9: only theirs are named), in the key shown.
+    private func name(_ span: Range<Double>) async {
+        let anchors = await PieceCore(piece: piece.id).anchors(of: span, moved: score.semitonesShown)
+        // Another place chosen while music-core answered: its own answer names it.
+        guard place != nil, span == (player.selection ?? place) else { return }
+        roll.name(anchors)
     }
 
     /// The tempo the place starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).

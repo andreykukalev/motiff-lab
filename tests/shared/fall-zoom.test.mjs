@@ -65,7 +65,7 @@ test("under «Авто» another place, another tempo and another height fit the
 
 test("any − or + or pinch switches «Авто» off, and then the bars stay; the octaves grow only as far as other notes need", () => {
     for (const change of [(zoom) => zoom.step("timeIn"), (zoom) => zoom.step("keysOut"), (zoom) => zoom.step("lower"),
-        (zoom) => zoom.scaleTo(0.4), (zoom) => zoom.keysTo(6), (zoom) => zoom.keysTo(4, zoom.range, 1)]) {
+        (zoom) => zoom.scaleTo(0.4), (zoom) => zoom.keysTo(6), (zoom) => zoom.keysTo(4, zoom.range, 4)]) {
         const zoom = opened();
         change(zoom);
         zoom.settle();

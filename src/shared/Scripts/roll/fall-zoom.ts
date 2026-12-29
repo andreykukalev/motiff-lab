@@ -5,7 +5,7 @@
 // octaves grow only where another place's notes need more. FallZoom is the one owner of it all. Pure, so Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
-import { type KeyRange, MOST_OCTAVES, OCTAVE, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "./fall-keys.js";
+import { type KeyRange, MOST_OCTAVES, OCTAVE, octaveAside, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "./fall-keys.js";
 
 /** The place the view shows: its stretch of time, a bar's length in it and the ends of its notes' pitches. */
 export interface Place {
@@ -135,7 +135,7 @@ export class FallZoom {
                 break;
             case "lower":
             case "higher":
-                this.keysTo(whitesOf(this.shownRange) / OCTAVE, this.shownRange, step === "higher" ? OCTAVE : -OCTAVE);
+                this.showKeys(octaveAside(this.shownRange, step === "higher"));
                 break;
             case "auto":
                 this.auto = true;
@@ -157,7 +157,7 @@ export class FallZoom {
 
     /**
      * The musician's octaves, made whole, and no fewer than the place's notes need: round those notes, or while the number
-     * stays `from`'s, those keys moved `by` white ones.
+     * stays `from`'s, those keys moved by about `by` white ones, whole octaves still.
      */
     keysTo(octaves: number, from: KeyRange = this.shownRange, by = 0): void {
         const place = this.place;
@@ -167,7 +167,11 @@ export class FallZoom {
         // Seven octaves and a part are the whole keyboard: past the middle between them it is meant.
         const whole = octaves > (Math.floor(MOST_OCTAVES) + MOST_OCTAVES) / 2 ? MOST_OCTAVES : Math.round(octaves);
         const count = Math.max(octavesFor(place.lowest, place.highest), whole);
-        const range = Math.round(count * OCTAVE) === whitesOf(from) ? shifted(from, by) : octaveRange(count, place.lowest, place.highest);
+        this.showKeys(Math.round(count * OCTAVE) === whitesOf(from) ? shifted(from, by) : octaveRange(count, place.lowest, place.highest));
+    }
+
+    /** The musician's keys: «Авто» goes off if they are others. */
+    private showKeys(range: KeyRange): void {
         if (range.low !== this.shownRange.low || range.high !== this.shownRange.high) {
             this.auto = false;
             this.shownRange = range;
@@ -190,8 +194,8 @@ export class FallZoom {
             timeOut: bars < this.mostBars(place),
             keysIn: octaves > octavesFor(place.lowest, place.highest),
             keysOut: octaves < MOST_OCTAVES,
-            lower: !same(shifted(this.shownRange, -1)),
-            higher: !same(shifted(this.shownRange, 1)),
+            lower: !same(octaveAside(this.shownRange, false)),
+            higher: !same(octaveAside(this.shownRange, true)),
         };
     }
 

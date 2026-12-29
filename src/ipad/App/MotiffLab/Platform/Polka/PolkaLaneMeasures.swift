@@ -21,18 +21,12 @@ enum PolkaLaneMeasure {
     static let mark: CGFloat = 1.6
     /// canvas B-08: подпись ноты через 6 от полосы
     static let nameGap: CGFloat = 6
-    /// canvas IN-07: обводка подписи ноты цветом бумаги 4
-    static let nameOutline: CGFloat = 4
-    /// kit rules, «Падающие ноты», «Масштаб»: подписи звуков, когда клавиша шире 40
-    static let nameKey: CGFloat = 40
     /// canvas B-08: клавиши и полосы от 32 до 1162, слева номера тактов; вертикально 20 (IN-05), space.xl
     static let margin: CGFloat = 32
-    /// canvas IN-05…IN-08: знак руки в строке масштаба, маленькая полоса 13×18
-    static let swatchWidth: CGFloat = 13
-    /// canvas IN-05…IN-08: знак руки в строке масштаба, маленькая полоса 13×18
-    static let swatchHeight: CGFloat = 18
-    /// canvas IN-05…IN-08: светлая черта в знаке левой руки 1.6×10
-    static let swatchMark: CGFloat = 10
+    /// kit rules, «Падающие ноты», «Строка над полосами»: цвет руки полоской 26×16
+    static let swatchWidth: CGFloat = 26
+    /// kit rules, «Падающие ноты», «Строка над полосами»: цвет руки полоской 26×16
+    static let swatchHeight: CGFloat = 16
     /// canvas B-08: ноты места над полосами занимают 34 % высоты между верхней полосой и полкой
     static let notesShare: CGFloat = 0.34
 }

@@ -15,8 +15,6 @@
       "call": "load",
       "with": {
         "roll": "$fixture.roll",
-        "names": "$fixture.roll.names.short",
-        "keyC": "C",
         "dark": false
       },
       "note": "the lanes open on the piece (RollController.load)"

@@ -65,7 +65,7 @@ test("a place shown whole ends at the view's top: its start again is not in view
     assert.deepEqual(scene.bars.map((bar) => bar.number), [1, 2]);
 });
 
-test("a note's name stands on its lane's right, on the left where that is taken, never over a lane or another name", () => {
+test("a reference note's name stands on its lane's right, on the left where that is taken, never over a lane", () => {
     const width = (text) => text.length * 8;
     const room = { left: 32, right: 1194, line: 400, gap: 6, height: 16, width };
     const roll = rollOf([{ id: "a", onset: 240, length: 240, pitch: 60 }, { id: "b", onset: 240, length: 240, pitch: 62 }, { id: "c", onset: 240, length: 240, pitch: 59 }]);
@@ -76,9 +76,6 @@ test("a note's name stands on its lane's right, on the left where that is taken,
     const [c] = placeNames(lanes, new Map([["c", "си"]]), room);
     assert.equal(c.x, of("c").left - 6 - 16, "the next key's lane is on the right");
     assert.deepEqual(placeNames(lanes, new Map([["a", "до¹"]]), room), [], "lanes on both sides");
-    const apart = fallScene(rollOf([{ id: "a", onset: 240, length: 240, pitch: 60 }, { id: "d", onset: 240, length: 240, pitch: 65 }, { id: "e", onset: 240, length: 240, pitch: 67 }]), view()).lanes;
-    const names = placeNames(apart, new Map([["a", "до-диез"], ["d", "фа"]]), { ...room, width: (text) => text.length * 12 });
-    assert.deepEqual(names.map((name) => name.text), ["до-диез"], "the other's place is taken by the first name");
 });
 
 test("the bars' numbers stand over their lines and never on each other", () => {

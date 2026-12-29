@@ -143,12 +143,11 @@ export interface PlacedName {
 }
 
 /**
- * The notes' names (kit rules, «Масштаб»; canvas IN-07) beside their lanes' lower ends: on the right, or on the left where
- * another lane, another name or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
+ * The reference notes' names (brief 4.4.9, 4.5.9: only theirs) beside their lanes' lower ends: on the right, or on the left
+ * where another lane or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
  */
 export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, string>, room: { left: number; right: number; line: number; gap: number; height: number; width: (text: string) => number }): PlacedName[] {
     const placed: PlacedName[] = [];
-    const taken: { left: number; right: number; y: number }[] = [];
     for (const lane of lanes) {
         const text = names.get(lane.note.id);
         const y = Math.min(lane.bottom, room.line);
@@ -157,12 +156,10 @@ export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, st
         }
         const width = room.width(text);
         const free = (x: number): boolean => x >= room.left && x + width <= room.right
-            && !lanes.some((other) => other !== lane && other.left < x + width && other.left + other.width > x && other.top < y && other.bottom > y - room.height)
-            && !taken.some((other) => other.left < x + width && other.right > x && Math.abs(other.y - y) < room.height);
+            && !lanes.some((other) => other !== lane && other.left < x + width && other.left + other.width > x && other.top < y && other.bottom > y - room.height);
         const x = [lane.left + lane.width + room.gap, lane.left - room.gap - width].find(free);
         if (x !== undefined) {
             placed.push({ text, x, y });
-            taken.push({ left: x, right: x + width, y });
         }
     }
     return placed;

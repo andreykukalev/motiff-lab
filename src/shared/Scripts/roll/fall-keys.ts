@@ -95,9 +95,18 @@ export function rangeFor(range: KeyRange, lowest: number, highest: number): KeyR
         : octaveRange(Math.max(whitesOf(range) / OCTAVE, octavesFor(lowest, highest)), lowest, highest);
 }
 
-/** The same number of keys, `by` white keys higher (or lower). */
+/** The same number of keys about `by` white keys higher (or lower): from the nearest C, or up to an end of the piano. */
 export function shifted(range: KeyRange, by: number): KeyRange {
-    return rangeFrom(whiteIndex(range.low) + by, whitesOf(range));
+    const whites = whitesOf(range);
+    const from = whiteIndex(range.low) + by;
+    const ends = from <= FIRST_WHITE || from + whites > LAST_WHITE;
+    return rangeFrom(ends ? from : Math.round(from / OCTAVE) * OCTAVE, whites);
+}
+
+/** The same number of keys from the next C higher or lower, or up to the piano's end where there is none. */
+export function octaveAside(range: KeyRange, higher: boolean): KeyRange {
+    const from = whiteIndex(range.low) / OCTAVE;
+    return rangeFrom((higher ? Math.floor(from) + 1 : Math.ceil(from) - 1) * OCTAVE, whitesOf(range));
 }
 
 /** The keys laid across a stretch of the view. */

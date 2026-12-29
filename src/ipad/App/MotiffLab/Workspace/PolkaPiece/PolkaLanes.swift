@@ -108,7 +108,7 @@ private struct PolkaLanesLegend: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             HStack(spacing: PolkaSpace.md) {
                 named(text["polkaPiece.lanes.right"]) { hand(PolkaColor.ink) }
-                named(text["polkaPiece.lanes.left"]) { hand(PolkaLaneMeasure.left, marked: true) }
+                named(text["polkaPiece.lanes.left"]) { hand(PolkaLaneMeasure.left) }
                 if rhythm.lanes == .hands {
                     named(text["polkaPiece.lanes.together"]) { sign(PolkaColor.ink, height: PolkaSpace.md) }
                     named(text["polkaPiece.lanes.beats"]) { sign(PolkaColor.textMuted, height: PolkaSpace.xs) }
@@ -127,13 +127,10 @@ private struct PolkaLanesLegend: View {
         }
     }
 
-    /// A hand's sign: a small lane of its colour, the left hand's with the light line along it (`marked`).
-    private func hand(_ colour: Color, marked: Bool = false) -> some View {
+    /// A hand's sign: a small lane of its colour.
+    private func hand(_ colour: Color) -> some View {
         RoundedRectangle(cornerRadius: PolkaLaneMeasure.radius).fill(colour)
             .frame(width: PolkaLaneMeasure.swatchWidth, height: PolkaLaneMeasure.swatchHeight)
-            .overlay {
-                if marked { PolkaColor.onLedge.frame(width: PolkaLaneMeasure.mark, height: PolkaLaneMeasure.swatchMark) }
-            }
     }
 
     /// A sign of the hands' strip: the bridge where they meet, or a beat's dot.
@@ -143,21 +140,47 @@ private struct PolkaLanesLegend: View {
 }
 
 /// The lanes' scale in words (canvas IN-05 to IN-08): «Авто», the best view, then how many bars and octaves are in view,
-/// each with a step fewer and a step more.
-private struct PolkaLanesZoom: View {
+/// each with a step fewer and a step more; on two lines, then on three, where one is too narrow.
+struct PolkaLanesZoom: View {
     @ObservedObject var roll: RollController
     let text: UIText
 
     var body: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            PolkaAutoButton(title: text["polkaPiece.zoom.auto"], hint: text["polkaPiece.zoom.auto.hint"], isOn: roll.zoom?.auto ?? true) {
-                roll.step(.auto)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.sm) {
+                auto
+                bars
+                octaves
             }
-            .accessibilityIdentifier("ml-zoom-auto")
-            count("bars", roll.zoom.map { Double($0.bars) }, fewer: .timeIn, more: .timeOut)
-            count("octaves", roll.zoom?.octaves, fewer: .keysIn, more: .keysOut)
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                HStack(spacing: PolkaSpace.sm) {
+                    auto
+                    bars
+                }
+                octaves
+            }
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                auto
+                bars
+                octaves
+            }
         }
         .disabled(roll.zoom == nil)
+    }
+
+    private var auto: some View {
+        PolkaAutoButton(title: text["polkaPiece.zoom.auto"], hint: text["polkaPiece.zoom.auto.hint"], isOn: roll.zoom?.auto ?? true) {
+            roll.step(.auto)
+        }
+        .accessibilityIdentifier("ml-zoom-auto")
+    }
+
+    private var bars: some View {
+        count("bars", roll.zoom.map { Double($0.bars) }, fewer: .timeIn, more: .timeOut)
+    }
+
+    private var octaves: some View {
+        count("octaves", roll.zoom?.octaves, fewer: .keysIn, more: .keysOut)
     }
 
     private func count(_ key: String, _ value: Double?, fewer: RollZoomStep, more: RollZoomStep) -> some View {

@@ -10,7 +10,7 @@ import WebKit
 
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
-    case load, theme, position, passage, tempo, zoom, rhythm
+    case load, theme, position, passage, names, tempo, zoom, rhythm
 }
 
 /// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): a bar fewer or more in view, an octave fewer or more, the keys
@@ -55,10 +55,10 @@ final class RollPage {
         try? await call(command, argument)
     }
 
-    /// Shows a piece's notes (music-core's `roll` answer), each with its name.
+    /// Shows a piece's notes (music-core's `roll` answer).
     func load(_ roll: RollAnswer, dark: Bool) async throws {
         let notes: [String: Any] = ["ids": roll.ids, "notes": roll.notes, "bars": roll.bars]
-        try await call(.load, ["roll": notes, "names": roll.names.short, "keyC": roll.keyC, "dark": dark] as [String: Any])
+        try await call(.load, ["roll": notes, "dark": dark] as [String: Any])
     }
 
     func theme(dark: Bool) async {
@@ -72,6 +72,10 @@ final class RollPage {
     /// The stretch that falls round and round, or none (nil).
     func passage(_ span: Range<Double>?) async {
         await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound] as Any } ?? NSNull())
+    }
+
+    func names(_ anchors: [ReadingAnchorsAnswer.Anchor]) async {
+        await send(.names, anchors.map { ["id": $0.noteId, "name": $0.name] })
     }
 
     /// The tempo the stretch sounds at now, in ticks a second.
@@ -95,13 +99,6 @@ extension RollAnswer {
     static let noteFields = 7
     /// The keys of an octave.
     static let octave = 12
-
-    private static let middleCPitch = 60
-
-    /// A C's name as the notes are named now, without its octave («до»): what every C of the keyboard is called.
-    var keyC: String {
-        names.shortRows.first.flatMap { $0.indices.contains(Self.middleCPitch) ? $0[Self.middleCPitch] : nil } ?? ""
-    }
 
     /// A note that sounds: its name without the octave («до»), and its pitch.
     struct Sounding: Equatable {

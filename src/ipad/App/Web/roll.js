@@ -29,10 +29,10 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-/** Shows a piece: music-core's `roll` answer, its notes' names as they are named now, a C's key's name, the appearance. */
-function load({ roll, names, keyC, dark }) {
+/** Shows a piece: music-core's `roll` answer, the appearance. */
+function load({ roll, dark }) {
     theme(dark);
-    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars }, names, keyC);
+    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars });
 }
 
 function theme(dark) {
@@ -56,6 +56,11 @@ function passage(span) {
     view.setPassage(span ? { start: span.start, end: span.end } : null);
 }
 
+/** The reference notes' names (brief 4.5.9), written beside their lanes: [{ id, name }]. */
+function names(anchors) {
+    view.setNames(new Map(anchors.map(({ id, name }) => [id, name])));
+}
+
 /** The tempo the stretch sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead. */
 function tempo(pace) {
     view.setPace(pace);
@@ -75,5 +80,5 @@ function rhythm({ hands, labels }) {
     rhythmView.show(hands ?? null, labels);
 }
 
-window.roll = { load, theme, position, passage, tempo, zoom, rhythm };
+window.roll = { load, theme, position, passage, names, tempo, zoom, rhythm };
 post("ready");

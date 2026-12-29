@@ -9,7 +9,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 
 ## Modules
 
-- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `setPassage`, `position`, `setPace`, `step`,
+- `falling-notes.ts`: `FallingNotes`, which puts the parts together: `load`, `setNames`, `setPassage`, `position`, `setPace`, `step`,
   and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`. Draws a frame only while
   something moves.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):

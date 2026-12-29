@@ -59,6 +59,7 @@ final class RollPageContractTests: XCTestCase {
         await page.theme(dark: true)
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
         await page.passage(720..<2160)
+        await page.names([.init(noteId: "n_0001", name: "E5", hand: "right", reasons: [])])
         await page.tempo(404)
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
@@ -75,9 +76,9 @@ final class RollPageContractTests: XCTestCase {
         XCTAssertEqual(reported, [])
     }
 
-    /// The contract's two notes, with the names music-core writes of every key (a C's without its octave is the keyboard's).
+    /// The contract's two notes.
     private static var roll: RollAnswer {
-        let keys = (0..<128).map { $0 == 60 ? "C" : "" }
+        let keys = [String](repeating: "", count: 128)
         let names = RollAnswer.Names(notes: ["E5", "D♯5"], keyTicks: [0], rows: [keys], short: ["E", "D♯"], shortRows: [keys], octaves: [], voices: [])
         return RollAnswer(ids: ["n_0001", "n_0002"], notes: [0, 240, 76, 0, 0, 0, 1, 240, 240, 75, 0, 0, 0, 1], bars: [0, 720, 0, 1], end: 720, names: names)
     }

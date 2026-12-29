@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { KeyLayout, MOST_OCTAVES, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
+import { KeyLayout, MOST_OCTAVES, octaveAside, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
 import { isBlackKey } from "../../src/shared/wwwroot/js/roll/roll-model.js";
 
 const C2 = 36, E2 = 40, G5 = 79, E5 = 76, B5 = 83;
@@ -48,6 +48,22 @@ test("another place keeps the keys while they hold its notes, else shows as many
 test("the keys moved aside stop at the piano's ends", () => {
     assert.equal(shifted({ low: C2, high: B5 }, -100).low, 21);
     assert.equal(shifted({ low: C2, high: B5 }, 100).high, 108);
+});
+
+test("the keys moved aside are whole octaves from a C, but for the piano's ends", () => {
+    const four = { low: C2, high: B5 };
+    assert.deepEqual([1, 3, 4, 7, -4].map((by) => shifted(four, by).low), [36, 36, 48, 48, 24]);
+    const walk = (range, higher) => {
+        const lows = [];
+        for (let next = octaveAside(range, higher); next.low !== range.low; next = octaveAside(range, higher)) {
+            lows.push(next.low);
+            range = next;
+        }
+        return lows;
+    };
+    assert.deepEqual(walk(four, true), [48, 60, 62], "the last ends on the highest C");
+    assert.deepEqual(walk(shifted(four, 100), false), [60, 48, 36, 24, 21], "and back on every C");
+    assert.deepEqual(walk({ low: 21, high: 67 }, true)[0], 24);
 });
 
 test("the keys fill the width in both orientations, a black one on the line between its neighbours", () => {

@@ -41,8 +41,6 @@ export class FallingNotes implements LaneTarget {
     private readonly press = new ShortPress(tapSlop);
     private readonly drag: PlayheadDrag;
     private model = RollModel.fromPayload({ ids: [], notes: [], bars: [] });
-    /** What a C's key is called, and each note by its id. */
-    private keyC = "";
     private names: ReadonlyMap<string, string> = new Map();
     private span: Span | null = null;
     private layout: FallLayout | null = null;
@@ -51,8 +49,8 @@ export class FallingNotes implements LaneTarget {
     private glide: { from: number; to: number; since: number } | null = null;
     /** The scale on its way from the one shown before. */
     private rescale: { from: number; since: number } | null = null;
-    /** The tick at the line as another tempo came, until the view is fitted to it at the next bar line. */
-    private due: number | null = null;
+    /** The tick at the line as another tempo came and the furthest since, until the view is fitted to it at the next bar line. */
+    private due: { since: number; furthest: number } | null = null;
     private readonly pressed = new Set<number>();
     /** The marks and the zoom last drawn and told, so that they are again only when they change. */
     private marked = "";
@@ -67,14 +65,17 @@ export class FallingNotes implements LaneTarget {
         document.addEventListener(THEME_CHANGED, () => this.arrange());
     }
 
-    /** Shows a piece's notes with their `names`, in the payload's order; `keyC` is what a C's key is called. */
-    load(payload: RollPayload, names: readonly string[], keyC: string): void {
+    load(payload: RollPayload): void {
         this.input.cancel();
         this.model = RollModel.fromPayload(payload);
-        this.names = new Map(payload.ids.map((id, index) => [id, names[index] ?? ""]));
-        this.keyC = keyC;
         this.zoom.show(this.placeOf(this.span));
         this.arrange();
+    }
+
+    /** The names written beside lanes, by their notes' ids: the reference notes' (brief 4.5.9). */
+    setNames(names: ReadonlyMap<string, string>): void {
+        this.names = names;
+        this.wake();
     }
 
     /** The stretch that falls, round and round; none hides the view's notes and lets go of what is held. */
@@ -99,7 +100,8 @@ export class FallingNotes implements LaneTarget {
     /** The place sounds at so many ticks a second now: «Авто» fits the view to it as the next bar begins, at once while the sound stands. */
     setPace(pace: number): void {
         this.zoom.setPace(pace);
-        this.due ??= this.tickNow();
+        const now = this.tickNow();
+        this.due ??= { since: now, furthest: now };
         this.wake();
     }
 
@@ -238,7 +240,7 @@ export class FallingNotes implements LaneTarget {
         }
         this.zoom.resize(line);
         this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, margin, width - margin) };
-        this.painter.drawGround(this.layout, this.keyC);
+        this.painter.drawGround(this.layout);
         this.marked = "";
         this.draw();
         const report = this.zoom.report();
@@ -263,13 +265,14 @@ export class FallingNotes implements LaneTarget {
         }
     }
 
-    /** Whether the view may be fitted to a tempo that came at the tick `since`: the sound stands, or a bar has begun; never under a finger. */
-    private maySettle(since: number): boolean {
+    /** Whether the view may be fitted to a tempo that came: the sound stands, or a bar or the place has begun since; never under a finger. */
+    private maySettle(due: { since: number; furthest: number }): boolean {
         if (this.drag.handle !== null) {
             return false;
         }
         const now = this.tickNow();
-        return !this.clock.playing || now < since - BACK_TICKS || this.model.bars.some((bar) => bar.onset > since && bar.onset <= now);
+        due.furthest = Math.max(due.furthest, now);
+        return !this.clock.playing || now < due.furthest - BACK_TICKS || this.model.bars.some((bar) => bar.onset > due.since && bar.onset <= now);
     }
 
     /** Changes the zoom, and lets the lanes come to the new scale. */
