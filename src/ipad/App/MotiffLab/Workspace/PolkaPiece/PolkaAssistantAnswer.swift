@@ -150,7 +150,7 @@ struct PolkaAssistantActionButton: View {
             HStack(spacing: PolkaSpace.md) {
                 PolkaIcon(icon, size: PolkaMeasure.moreIcon)
                     .foregroundStyle(dark ? PolkaColor.paper : PolkaColor.ink)
-                    .frame(width: PolkaMeasure.assistantDisc, height: PolkaMeasure.assistantDisc)
+                    .frame(width: PolkaAssistantMeasure.disc, height: PolkaAssistantMeasure.disc)
                     .background(dark ? (enabled ? PolkaColor.ink : PolkaColor.nodata) : PolkaColor.surface3, in: Circle())
                     .accessibilityHidden(true)
                 Text(title).polkaText(PolkaType.label).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
@@ -160,7 +160,7 @@ struct PolkaAssistantActionButton: View {
                 if chevron { PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true) }
             }
             .padding(.vertical, PolkaSpace.sm)
-            .frame(minHeight: PolkaMeasure.assistantRow)
+            .frame(minHeight: PolkaAssistantMeasure.row)
             .contentShape(Rectangle())
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))

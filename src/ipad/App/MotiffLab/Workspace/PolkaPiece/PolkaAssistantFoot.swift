@@ -71,7 +71,7 @@ struct PolkaAssistantFoot: View {
         .disabled(waiting || offline)
         .padding(.leading, PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.xs)
-        .polkaField(focused: focused, height: PolkaMeasure.assistantField, radius: PolkaRadius.lg)
+        .polkaField(focused: focused, height: PolkaAssistantMeasure.field, radius: PolkaRadius.lg)
     }
 
     private var sendButton: some View {
@@ -100,7 +100,7 @@ private struct PolkaAssistantSendStyle: ButtonStyle {
         PolkaStateReader(pressed: configuration.isPressed) { state in
             configuration.label
                 .foregroundStyle(state.enabled ? PolkaColor.paper : PolkaColor.nodata)
-                .frame(width: PolkaMeasure.assistantSend, height: PolkaMeasure.assistantSend)
+                .frame(width: PolkaAssistantMeasure.send, height: PolkaAssistantMeasure.send)
                 .background(!state.enabled ? PolkaColor.paper : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: Circle())
                 .overlay { if !state.enabled { Circle().strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) } }
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)

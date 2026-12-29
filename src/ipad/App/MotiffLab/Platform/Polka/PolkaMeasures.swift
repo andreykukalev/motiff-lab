@@ -55,10 +55,6 @@ enum PolkaMeasure {
     static let moreIconTile: CGFloat = 28
     /// canvas B-102: значок 16 в плитке строки «Ещё»
     static let moreIcon: CGFloat = 16
-    /// canvas L2-01, B-59, B-143: поле поиска библиотеки 330 шириной
-    static let librarySearchWidth: CGFloat = 330
-    /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
-    static let libraryMaterialsColumn: CGFloat = 120
     /// canvas R-05: обводка бегунка ползунка скорости ink 2 (дорожка, бегунок и риски: size.slider)
     static let sliderThumbBorder: CGFloat = 2
     /// canvas B-145: строка волны записи 104 высотой
@@ -161,8 +157,6 @@ enum PolkaMeasure {
     static let cardCheck: CGFloat = 26
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64
     static let cardShortRow: CGFloat = 64
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»
-    static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
     /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)
@@ -373,14 +367,6 @@ enum PolkaMeasure {
     static let lackingGap: CGFloat = 7
     /// canvas B-24: угол вопроса музыканта снизу справа 4, остальные radius.lg
     static let questionBubbleTail: CGFloat = 4
-    /// canvas B-24, B-04: поле вопроса внизу панели, не ниже 52
-    static let assistantField: CGFloat = 52
-    /// canvas B-24, B-04: круглая кнопка отправки 40, касание 44
-    static let assistantSend: CGFloat = 40
-    /// canvas B-24, B-04: строка действия под частью ответа и «Что входит в Pro», не ниже 46
-    static let assistantRow: CGFloat = 46
-    /// canvas B-24, B-04: круг значка 28 в начале строки действия
-    static let assistantDisc: CGFloat = 28
     /// canvas B-24: значок у подписи источника 15
     static let sourceIcon: CGFloat = 15
     /// canvas B-132: строка разговора, не ниже 60
@@ -397,16 +383,4 @@ enum PolkaMeasure {
     static let wholePieceColumns: Int = 3
     /// kit rules, «Вся пьеса» (25.12, P-06): вертикально два
     static let wholePieceColumnsUpright: Int = 2
-    /// canvas L2-01, IN-45: кружок с буквой композитора в строке отбора; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let libraryMonogram = Color(polka: PolkaRGBA(0xE9E3D4))
-    /// canvas L2-01: черта между кнопками в верхней строке библиотеки; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let libraryDivider = Color(polka: PolkaRGBA(0xC9C2B2))
-    /// canvas L2-01, L2-05, IN-45: имя места рукой музыканта в библиотеке; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let libraryPlaceName = Color(polka: PolkaRGBA(0x4A4F58))
-    /// canvas B-04, B-24: рамка карточки ассистента и его ответа, линия над полем вопроса; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let assistantLine = Color(polka: PolkaRGBA(0xCFC6B4))
-    /// canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let assistantSendOff = Color(polka: PolkaRGBA(0xD9D3C6))
-    /// canvas B-04, B-24: вопрос музыканта и плашка места, рамка edge; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let assistantQuestion = Color(polka: PolkaRGBA(0xF3EADA))
 }

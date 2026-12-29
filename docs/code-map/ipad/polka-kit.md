@@ -25,8 +25,9 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     times).
   - `PolkaMeasures.swift`: `PolkaMeasure`, what the kit's rules or the canvas give that is no token yet
     (`tools/polka/kit-measures.json`), and `PolkaPdfMeasures.swift`: `PolkaPdfMeasure`, those of a PDF's screens (`pdf-…`),
-    `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), and `PolkaSigninMeasures.swift`:
-    `PolkaSigninMeasure`, those of the account's windows (`signin-…`).
+    `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), `PolkaSigninMeasures.swift`:
+    `PolkaSigninMeasure`, those of the account's windows (`signin-…`), `PolkaLibraryMeasures.swift`: `PolkaLibraryMeasure`
+    (`library-…`), and `PolkaAssistantMeasures.swift`: `PolkaAssistantMeasure` (`assistant-…`).
   - `PolkaIconName.swift`: the 122 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
