@@ -12,14 +12,26 @@ final class RollTests: XCTestCase {
 
     func testTheScaleIsReadFromThePagesReport() throws {
         let message: [String: Any] = [
-            "bars": 2.5, "octaves": 3, "auto": true, "timeIn": true, "timeOut": false, "keysIn": true, "keysOut": true, "lower": true, "higher": false,
+            "bars": 2, "octaves": 4, "auto": true, "timeIn": true, "timeOut": false, "keysIn": true, "keysOut": true, "lower": true, "higher": false,
         ]
         let read = try XCTUnwrap(RollZoom(message))
-        XCTAssertEqual(read.bars, 2.5)
-        XCTAssertEqual(read.octaves, 3)
+        XCTAssertEqual(read.bars, 2)
+        XCTAssertEqual(read.octaves, 4)
         XCTAssertTrue(read.auto)
         XCTAssertEqual(RollZoomStep.allCases.filter { !read.can($0) }, [.timeOut, .higher], "only the steps the page has no more of")
         XCTAssertNil(RollZoom(["bars": 9, "octaves": 3]), "a report without «Авто» is not read")
+    }
+
+    /// The row over the lanes says how much is in view: the number and its word in its plural form.
+    func testTheScaleIsSaidInWords() {
+        let said = { (value: Double, key: String, language: String) -> String in
+            let amount = PolkaZoomAmount(value, key: "polkaPiece.zoom.\(key)", UIText(language: language))
+            return "\(amount.number) \(amount.word)"
+        }
+        XCTAssertEqual([1, 2, 5, 11, 21].map { said($0, "bars", "ru") }, ["1 такт", "2 такта", "5 тактов", "11 тактов", "21 такт"])
+        XCTAssertEqual([1, 4, 7, 52.0 / 7].map { said($0, "octaves", "ru") }, ["1 октава", "4 октавы", "7 октав", "7,4 октавы"])
+        XCTAssertEqual([1, 4, 52.0 / 7].map { said($0, "octaves", "en") }, ["1 octave", "4 octaves", "7.4 octaves"])
+        XCTAssertEqual(said(1, "bars", "en"), "1 bar")
     }
 
     /// What VoiceOver says at the line of the sound: the notes held there, the lowest first, a pitch two voices hold once.

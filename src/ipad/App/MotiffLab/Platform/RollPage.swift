@@ -10,11 +10,11 @@ import WebKit
 
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
-    case load, theme, position, passage, zoom, rhythm
+    case load, theme, position, passage, tempo, zoom, rhythm
 }
 
-/// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): the notes longer or shorter, the keys wider or narrower, the
-/// keys an octave lower or higher, and «Авто», which fits the place again and goes on doing so.
+/// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): a bar fewer or more in view, an octave fewer or more, the keys
+/// an octave lower or higher, and «Авто», which chooses the best view again and goes on doing so.
 enum RollZoomStep: String, CaseIterable, Sendable {
     case timeIn, timeOut, keysIn, keysOut, lower, higher, auto
 }
@@ -72,6 +72,11 @@ final class RollPage {
     /// The stretch that falls round and round, or none (nil).
     func passage(_ span: Range<Double>?) async {
         await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound] as Any } ?? NSNull())
+    }
+
+    /// The tempo the stretch sounds at now, in ticks a second.
+    func tempo(_ ticksPerSecond: Double) async {
+        await send(.tempo, ticksPerSecond)
     }
 
     func zoom(_ step: RollZoomStep) async {

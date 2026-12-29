@@ -51,16 +51,17 @@ enum RollEvent {
 }
 
 /// How much the lanes show, as the page reports it (`fall-zoom.ts`, ZoomReport): the bars and the octaves in view, whether
-/// «Авто» fits them to the place, and which steps are left.
+/// «Авто» chose them, and which steps are left.
 struct RollZoom: Equatable, Sendable {
-    let bars: Double
+    /// Whole bars; the octaves are whole too but for all the piano's keys, seven and three white keys more.
+    let bars: Int
     let octaves: Double
     let auto: Bool
     private let steps: Set<RollZoomStep>
 
     /// From the page's message: `{ bars, octaves, auto, timeIn, timeOut, keysIn, keysOut, lower, higher }`.
     init?(_ message: [String: Any]) {
-        guard let bars = (message["bars"] as? NSNumber)?.doubleValue, let octaves = (message["octaves"] as? NSNumber)?.doubleValue,
+        guard let bars = (message["bars"] as? NSNumber)?.intValue, let octaves = (message["octaves"] as? NSNumber)?.doubleValue,
               let auto = message["auto"] as? Bool else { return nil }
         self.bars = bars
         self.octaves = octaves

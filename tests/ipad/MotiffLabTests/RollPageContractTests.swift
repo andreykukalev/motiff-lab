@@ -59,6 +59,7 @@ final class RollPageContractTests: XCTestCase {
         await page.theme(dark: true)
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
         await page.passage(720..<2160)
+        await page.tempo(404)
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
             bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
@@ -100,7 +101,7 @@ final class RollPageContractTests: XCTestCase {
         let messages = try XCTUnwrap(Self.contract()["messages"] as? [[String: Any]])
         let events = messages.flatMap(RollEvent.events(in:))
         guard case let .zoom(zoom)? = events.first(where: { Self.kind($0) == .zoom }) else { return XCTFail("a scale") }
-        XCTAssertEqual(zoom.bars, 2.5)
+        XCTAssertEqual(zoom.bars, 3)
         XCTAssertFalse(zoom.auto)
         XCTAssertEqual(RollZoomStep.allCases.filter { !zoom.can($0) }, [.timeOut, .higher])
         guard case let .drag(fields)? = events.first(where: { Self.kind($0) == .drag }) else { return XCTFail("a drag") }

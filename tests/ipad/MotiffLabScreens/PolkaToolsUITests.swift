@@ -37,8 +37,8 @@ final class PolkaToolsUITests: XCTestCase {
             try Rounds(walk: walk, place: WorkedPiece.second).unbroken(2)
             try piece.pause()
             try leadLanes(walk)
-            try walk.press(walk.button("Время: крупнее"), "the time's +")
-            try walk.press(walk.button("Клавиши: крупнее"), "the keys' +")
+            try walk.press(walk.button("Сколько тактов видно: больше"), "a bar more")
+            try walk.press(walk.button("Сколько октав видно: больше"), "an octave more")
             try walk.see("«Авто» off", timeout: 4) { !walk.button("Авто").isSelected }
             walk.shot("lanes-3-scale")
             try walk.press(walk.button("Авто"), "«Авто»")

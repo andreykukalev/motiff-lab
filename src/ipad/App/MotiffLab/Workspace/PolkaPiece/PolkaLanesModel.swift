@@ -4,7 +4,7 @@ import QuartzCore
 
 /// The falling notes of «Крупно» (brief 4.4.9; canvas B-08): what sounds, coming down onto the keyboard. It owns the
 /// lanes' page (RollController), made with the piece's session so that its notes are loaded before they are asked for, and
-/// tells it what the player does: the stretch that sounds round and round, and the place with the time it was there. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
+/// tells it what the player does: the stretch that sounds round and round, its tempo, and the place with the time it was there. What the musician does on the lanes goes to the player: led, tapped, a key pressed. Whether
 /// the lanes show is PolkaRhythmModel's.
 @MainActor
 final class PolkaLanesModel {
@@ -39,6 +39,8 @@ final class PolkaLanesModel {
             self.tell(self.player.tick, playing: state == .playing)
         }.store(in: &following)
         player.$selection.removeDuplicates().sink { [weak self] sounding in self?.fall(sounding) }.store(in: &following)
+        // Told before the tempo changes, as the key is below.
+        player.tempo.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.tellTempo() }.store(in: &following)
         // Told before the key changes: read on the next turn of the main queue.
         score.keyModel.objectWillChange.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.keyChanged() }.store(in: &following)
         roll.playheadMoved = { [weak self] tick in _ = self?.player.apply(.seekInLoop(tick)) }
@@ -96,6 +98,13 @@ final class PolkaLanesModel {
     /// The stretch that sounds comes down: the place with the bar before it where that sounds too («+1 перед местом»).
     private func fall(_ sounding: Range<Double>?) {
         guard let place else { return }
+        tellTempo()
         roll.bind(sounding ?? place)
+    }
+
+    /// The tempo the place starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).
+    private func tellTempo() {
+        guard let place, let pace = player.pace(at: place.lowerBound) else { return }
+        roll.tempo(pace)
     }
 }

@@ -105,6 +105,14 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.passage(span) }
     }
 
+    /// The tempo it sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead.
+    func tempo(_ ticksPerSecond: Double) {
+        guard ticksPerSecond != shown.tempo else { return }
+        shown.tempo = ticksPerSecond
+        guard loaded else { return }
+        Task { await page.tempo(ticksPerSecond) }
+    }
+
     func step(_ step: RollZoomStep) {
         guard loaded else { return }
         Task { await page.zoom(step) }
@@ -158,6 +166,7 @@ final class RollController: NSObject, ObservableObject {
     }
 
     private func tellAgain() async {
+        if let tempo = shown.tempo { await page.tempo(tempo) }
         await page.passage(shown.passage)
         if let position = shown.position { await page.position(position) }
     }
@@ -169,6 +178,7 @@ private struct RollShown {
     var semitones = 0
     var dark = false
     var passage: Range<Double>?
+    var tempo: Double?
     var position: RollPosition?
 }
 

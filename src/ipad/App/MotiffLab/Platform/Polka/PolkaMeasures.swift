@@ -337,8 +337,6 @@ enum PolkaMeasure {
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
-    /// kit rules, «Окно над нотами» (IN-05…IN-11): «−» и «+» масштаба по 46×44
-    static let zoomStep: CGFloat = 46
     /// canvas B-08: клавиатура под полосами 92
     static let keyboardHeight: CGFloat = 92
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка цветом руки у нижнего края клавиши 6

@@ -130,7 +130,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try piece.next(WorkedPiece.second)
             try piece.tools()
             try piece.pressInPanel("Полосы на клавиатуре")
-            try walk.see("the lanes drawn", timeout: 20) { walk.button("Масштаб").isEnabled }
+            try walk.see("the lanes drawn", timeout: 20) { walk.button("Авто").isEnabled }
             try piece.play()
             let lanes = try walk.settled(walk.element(id: "ml-lanes"), "the lanes").frame
             try paper.hide(paper.point(lanes.minX + SheetPaper.edge, lanes.minY + lanes.height * 0.4))

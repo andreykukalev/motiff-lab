@@ -472,9 +472,10 @@
   --polka-measure-signin-field-strong: 2px;
   --polka-measure-signin-side-tile: 34px;
   --polka-measure-signin-room-least: 560px;
-  --polka-measure-zoom-step: 46px;
   --polka-measure-lane-left: #B5832A;
   --polka-measure-lane-left-key: #8A6420;
+  --polka-measure-lane-count-width: 108px;
+  --polka-measure-lane-count-number: 18px;
   --polka-measure-lane-gap: 3px;
   --polka-measure-lane-radius: 4px;
   --polka-measure-lane-mark: 1.6px;

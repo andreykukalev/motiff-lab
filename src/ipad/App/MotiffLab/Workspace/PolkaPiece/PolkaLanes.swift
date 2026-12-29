@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The lanes under the place's notes (brief 4.4.9; canvas IN-05 to IN-07): what the colours mean, what the lanes show and
-/// their scale in one row, and the notes falling onto the keyboard, or the two hands' rhythm as one strip (B-42). The right hand
+/// their scale in words in one row, and the notes falling onto the keyboard, or the two hands' rhythm as one strip (B-42). The right hand
 /// is `ink` and the left the lane's brass, named in words too, so no hand is told by colour alone. While the panels are
 /// away the lanes, the keyboard and what the colours mean stay (BP-06), and a touch of that row brings the panels back.
 struct PolkaLanes: View {
@@ -142,39 +142,35 @@ private struct PolkaLanesLegend: View {
     }
 }
 
-/// The lanes' scale (canvas IN-05 to IN-07): the time, the keys' width and «Авто», which shows the place whole.
+/// The lanes' scale in words (canvas IN-05 to IN-08): «Авто», the best view, then how many bars and octaves are in view,
+/// each with a step fewer and a step more.
 private struct PolkaLanesZoom: View {
     @ObservedObject var roll: RollController
     let text: UIText
 
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
-            steps(.vert, "time", smaller: .timeOut, larger: .timeIn, value: inView("bars", roll.zoom?.bars))
-            steps(.horiz, "keys", smaller: .keysOut, larger: .keysIn, value: inView("octaves", roll.zoom?.octaves))
             PolkaAutoButton(title: text["polkaPiece.zoom.auto"], hint: text["polkaPiece.zoom.auto.hint"], isOn: roll.zoom?.auto ?? true) {
                 roll.step(.auto)
             }
             .accessibilityIdentifier("ml-zoom-auto")
+            count("bars", roll.zoom.map { Double($0.bars) }, fewer: .timeIn, more: .timeOut)
+            count("octaves", roll.zoom?.octaves, fewer: .keysIn, more: .keysOut)
         }
         .disabled(roll.zoom == nil)
     }
 
-    private func steps(_ sign: PolkaIconName, _ key: String, smaller: RollZoomStep, larger: RollZoomStep, value: String) -> some View {
+    private func count(_ key: String, _ value: Double?, fewer: RollZoomStep, more: RollZoomStep) -> some View {
         let name = text["polkaPiece.zoom.\(key)"]
-        return PolkaZoomSteps(sign: sign, name: name,
-                              smaller: PolkaAction(title: text.format("polkaPiece.zoom.smaller", name)) { roll.step(smaller) },
-                              larger: PolkaAction(title: text.format("polkaPiece.zoom.larger", name)) { roll.step(larger) },
-                              canShrink: can(smaller), canGrow: can(larger), value: value)
+        return PolkaZoomCount(amount: PolkaZoomAmount(value ?? 1, key: "polkaPiece.zoom.\(key)", text), name: name,
+                              fewer: PolkaAction(title: text.format("polkaPiece.zoom.fewer", name)) { roll.step(fewer) },
+                              more: PolkaAction(title: text.format("polkaPiece.zoom.more", name)) { roll.step(more) },
+                              canLessen: can(fewer), canAdd: can(more))
             .accessibilityIdentifier("ml-zoom-\(key)")
     }
 
     private func can(_ step: RollZoomStep) -> Bool {
         roll.zoom?.can(step) ?? false
-    }
-
-    /// «Тактов видно: 2», «Октав видно: 3,7»: whole, or with one figure after the point.
-    private func inView(_ key: String, _ value: Double?) -> String {
-        value.map { text.format("polkaPiece.zoom.\(key)", $0.formatted(.number.precision(.fractionLength(0...1)).locale(text.locale))) } ?? ""
     }
 }
 

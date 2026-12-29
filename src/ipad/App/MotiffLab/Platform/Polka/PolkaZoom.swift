@@ -1,26 +1,51 @@
 import SwiftUI
 
-/// The scale of a view that fits its place by itself (kit rules, «Окно над нотами»; canvas IN-05 to IN-11): one group of
-/// «−, the axis' sign, +» for each thing it scales, and «Авто» beside them. It knows no more than whether there is less or
-/// more to show; the numbers stay with who draws the view (the falling notes' `fall-zoom.ts`).
-struct PolkaZoomSteps: View {
-    /// The axis: `vert` or `horiz`.
-    let sign: PolkaIconName
-    /// What it scales, for VoiceOver («Время»).
+/// How much is in view, as the musician reads it: the number and its word in the number's plural form («2», «такта»).
+struct PolkaZoomAmount: Equatable {
+    let number: String
+    let word: String
+
+    init(number: String, word: String) {
+        self.number = number
+        self.word = word
+    }
+
+    /// `value` with the words `key.one`, `.few` and `.many`; a part («7,4 октавы») takes the form of a few, in English of many.
+    init(_ value: Double, key: String, _ text: UIText) {
+        let whole = value == value.rounded()
+        number = value.formatted(.number.precision(.fractionLength(0...1)).locale(text.locale))
+        let part = text.language == "ru" ? "few" : "many"
+        word = text["\(key).\(whole ? UIText.pluralForm(text.language, Int(value)) : part)"]
+    }
+}
+
+/// The scale of a view that says how much it shows (kit rules, «Падающие ноты», the row over the lanes; canvas IN-05 to
+/// IN-08): «− 2 такта +», where − shows less, and so larger, and + shows more. It knows no more than what to say and
+/// whether there is less or more to show; the numbers stay with who draws the view (the falling notes' `fall-zoom.ts`).
+struct PolkaZoomCount: View {
+    let amount: PolkaZoomAmount
+    /// What it counts, for VoiceOver («Сколько тактов видно»).
     let name: String
-    let smaller: PolkaAction
-    let larger: PolkaAction
-    var canShrink = true
-    var canGrow = true
-    /// How much is in view, which VoiceOver reads with either button.
-    var value = ""
+    let fewer: PolkaAction
+    let more: PolkaAction
+    var canLessen = true
+    var canAdd = true
 
     var body: some View {
         HStack(spacing: 0) {
-            step(.minus, smaller, enabled: canShrink)
-            PolkaIcon(sign).foregroundStyle(PolkaColor.textMuted)
-            step(.plus, larger, enabled: canGrow)
+            step(.minus, fewer, enabled: canLessen)
+            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
+                Text(amount.number).polkaText(PolkaType.tempo.sized(PolkaLaneMeasure.countNumber)).monospacedDigit()
+                Text(amount.word).polkaText(PolkaType.tempoShare)
+            }
+            .foregroundStyle(PolkaColor.ink)
+            .fixedSize()
+            // One width whatever the word, so that the buttons do not move under the finger.
+            .frame(minWidth: PolkaLaneMeasure.countWidth)
+            .accessibilityHidden(true)
+            step(.plus, more, enabled: canAdd)
         }
+        .padding(PolkaSpace.xxs)
         .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
@@ -28,23 +53,23 @@ struct PolkaZoomSteps: View {
 
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
         Button(action: action.perform) {
-            PolkaIcon(icon, size: PolkaMeasure.iconLarge)
-                .frame(width: PolkaMeasure.zoomStep, height: PolkaSize.touchMin)
+            PolkaIcon(icon).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md, fill: PolkaColor.line))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
+        .background { if enabled { PolkaZoomPlate(cornerRadius: PolkaRadius.sm) } }
         .buttonRepeatBehavior(.enabled)
         .disabled(!enabled)
         .help(action.title)
         .accessibilityLabel(action.title)
-        .accessibilityValue(value)
+        .accessibilityValue("\(amount.number) \(amount.word)")
     }
 }
 
-/// «Авто»: the view fits its place by itself, in an `ink` frame while it does (kit rules, «Окно над нотами»). Any − or +
-/// switches it off, a touch of it brings it back.
+/// «Авто»: the best view, chosen by the app, in `band` with an `edge` frame while it is shown (kit rules, «Падающие ноты»).
+/// Any change of the musician's switches it off, a touch of it brings it back.
 struct PolkaAutoButton: View {
     let title: String
-    /// What it does, for VoiceOver («Размер подбирает приложение»).
+    /// What it does, for VoiceOver («Подобрать лучший вид»).
     let hint: String
     let isOn: Bool
     let turnOn: () -> Void
@@ -52,15 +77,27 @@ struct PolkaAutoButton: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: turnOn) {
-            Text(title).polkaText(PolkaType.label)
-                .padding(.horizontal, PolkaSpace.lg)
-                .frame(minHeight: PolkaSize.touchMin)
+            HStack(spacing: PolkaSpace.sm) {
+                PolkaIcon(.fit)
+                Text(title).polkaText(PolkaType.label)
+            }
+            .padding(.horizontal, PolkaSpace.md)
+            .frame(minHeight: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md, fill: PolkaColor.line))
-        .background(isOn ? PolkaColor.paper : PolkaColor.surface2, in: shape)
-        .overlay { shape.strokeBorder(isOn ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+        .background { if isOn { shape.fill(PolkaColor.band) } else { PolkaZoomPlate(cornerRadius: PolkaRadius.md) } }
+        .overlay { if isOn { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.selectedBorder) } }
         .fixedSize()
         .accessibilityHint(hint)
         .polkaSelected(isOn)
+    }
+}
+
+/// The white plate under a button of the scale that is not on.
+private struct PolkaZoomPlate: View {
+    let cornerRadius: CGFloat
+
+    var body: some View {
+        RoundedRectangle(cornerRadius: cornerRadius).fill(PolkaColor.paper).polkaShadow(PolkaShadow.pill)
     }
 }

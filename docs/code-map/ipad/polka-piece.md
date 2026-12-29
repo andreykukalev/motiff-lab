@@ -281,7 +281,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the plate «Крупно», the place's bars and «Ноты крупно | Полосы»; `PolkaLanesUnder`, the place's notes in the
   upper third with the lanes under them; the notes stay the same view),
   `PolkaLanes.swift` (B-08, B-42: `PolkaLanes`, the row with the hands' colours in words, «Что показывают полосы» and
-  the scale, both away with the panels: `PolkaLanesZoom`, «− ↕ +», «− ↔ +» and «Авто» (`PolkaZoom.swift`), over the falling notes or the hands' strip;
+  the scale, both away with the panels: `PolkaLanesZoom`, «Авто», «− 2 такта +» and «− 4 октавы +» (`PolkaZoom.swift`), over the falling notes or the hands' strip;
   a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element, the keyboard as one that moves the keys an octave, E-fall-9),
   `PolkaRhythmPanel.swift` (B-41, B-43: «Ритм» under «Услышать», «Увидеть», «Считать», «Разобрать»; the last only
   where `rhythm.place` has a finding; its headings are `PolkaPanelHeading`, [polka-shared](polka-shared.md)), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that

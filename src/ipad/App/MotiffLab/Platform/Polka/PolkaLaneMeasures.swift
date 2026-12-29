@@ -9,6 +9,10 @@ enum PolkaLaneMeasure {
     static let left = Color(polka: PolkaRGBA(0xB5832A))
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь
     static let leftKey = Color(polka: PolkaRGBA(0x8A6420))
+    /// canvas IN-05…IN-08: место числа со словом между «−» и «+» 108, на самый длинный из пяти языков
+    static let countWidth: CGFloat = 108
+    /// kit rules, «Падающие ноты», «Строка над полосами»: число 18/700, слово 15/500
+    static let countNumber: CGFloat = 18
     /// canvas B-08: полоса шестнадцатой 21.5 при шаге 24.5
     static let gap: CGFloat = 3
     /// canvas B-08: скругление полос и белых клавиш 4

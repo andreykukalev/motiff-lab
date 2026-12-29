@@ -130,9 +130,10 @@ struct PolkaGalleryChoices: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
             PolkaGallerySample(name: "Масштаб с «Авто»") {
                 HStack(spacing: PolkaSpace.sm) {
-                    PolkaZoomSteps(sign: .vert, name: "Время", smaller: PolkaAction(title: "Время: мельче") { fits = false },
-                                   larger: PolkaAction(title: "Время: крупнее") { fits = false }, canGrow: false)
-                    PolkaAutoButton(title: "Авто", hint: "Размер подбирает приложение", isOn: fits) { fits = true }
+                    PolkaAutoButton(title: "Авто", hint: "Подобрать лучший вид", isOn: fits) { fits = true }
+                    PolkaZoomCount(amount: PolkaZoomAmount(number: "4", word: "октавы"), name: "Сколько октав видно",
+                                   fewer: PolkaAction(title: "Сколько октав видно: меньше") { fits = false },
+                                   more: PolkaAction(title: "Сколько октав видно: больше") { fits = false }, canLessen: false)
                 }
             }
             PolkaGallerySample(name: "Переключатель: вкл, выкл, недоступно") {
