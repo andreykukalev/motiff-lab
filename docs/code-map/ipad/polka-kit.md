@@ -44,8 +44,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
 - `PolkaPress.swift`: every button's touch (IN-01). A style of the kit is a `PolkaPressable`, which only says how the button
   looks (`face`); `PolkaPress` is its touch. In a bar (`polkaCatches()`: the shelf, the top bar, a panel's and a
-  dialog's header, a dialog's foot; never round what scrolls) the button takes a finger's touch `touch-catch` beside it up to the middle to the next
-  one (`PolkaCatchField.reach`, by the frames the bar's buttons tell) and holds until `touch-hold` from its edge (`holds`);
+  dialog's header and foot, a notice, over the library's list, a recording's rows; what scrolls in one says `polkaScrollsInBar`) the button takes a finger's touch `touch-catch` beside it up to the middle to the next
+  one (`PolkaCatchField.reach`, by the frames the bar's buttons and their neighbours, `PolkaNeighbour`, tell) and holds until `touch-hold` from its edge (`holds`);
   the stylus and a pointer press it only on it (`finger`, told by `TouchesBegan`); elsewhere it is the system's button and tells the list round it what it
   does (`polkaListTouch`). `PolkaReach`: a control's place and what it takes past it, the line's `line-catch` too. A
   style sets no `contentShape` of its own. `PolkaPressTests.swift`.

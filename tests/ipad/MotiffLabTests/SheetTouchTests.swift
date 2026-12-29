@@ -34,6 +34,7 @@ final class SheetTouchTests: XCTestCase {
         XCTAssertTrue(isTouch(way([300, 306, 312, 318], rests: 0.2)), "the same, then at rest")
         XCTAssertEqual(way([300, 306, 312, 318]).speed.dy, 600, accuracy: 1)
         XCTAssertEqual(way([300]).speed, .zero)
+        XCTAssertEqual(way([300, 306], rests: 0.6).time, 0.61, accuracy: 0.001, "how long it was down, which the paper asks")
     }
 
     /// A flick too short for UIKit's swipe turns the page its way, along the row only, and only where a swipe turns.

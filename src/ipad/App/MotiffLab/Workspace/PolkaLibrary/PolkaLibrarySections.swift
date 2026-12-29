@@ -63,6 +63,7 @@ struct PolkaLibrarySections: View {
             PolkaLibraryFoot(text: text, chosen: chosen)
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
+                .polkaCatches()
                 .background(PolkaColor.surface2)
         }
         .background(PolkaColor.surface2)

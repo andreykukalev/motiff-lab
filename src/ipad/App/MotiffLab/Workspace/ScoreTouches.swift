@@ -14,9 +14,10 @@ enum ScoreTouches {
         let touch = SheetTouch()
         // A mouse's and a trackpad's click is the page's own.
         touch.takes = { [weak score] type in type == .direct && score?.ink.leaves(type) ?? false }
-        touch.touched = { [weak score, weak web] point in
+        touch.touched = { [weak score, weak web] point, held in
             guard let score, let web, score.shown else { return }
-            let at = web.pagePoint(point)
+            var at: [String: Any] = web.pagePoint(point)
+            at["held"] = held
             Task { await score.scorePage.send(.touched, at) }
         }
         web.addGestureRecognizer(touch)

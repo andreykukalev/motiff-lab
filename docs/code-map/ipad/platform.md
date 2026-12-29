@@ -125,7 +125,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PageViewSettings.swift` (v1.7 e-3): «Вид страницы» kept on this iPad (`motiff.pageView.*`), its one owner
   `PageViewModel.shared`, which also holds concert mode for the piece open, never kept (brief 4.2.11; its cover over the pages is the piece screen's `PolkaSightReading`); `PageTurnInput.swift` (e-4): the keys and gestures that turn both views' pages
   ([`workspace-paging.md`](workspace-paging.md)); `SheetTouch.swift` (E-touch-1): `SheetTouch`, a finger's touch of the notes, a PDF or
-  clean paper or a list told from a flick and a lead by its slip and speed (`FingerWay`), the sheet it led (`LedSheet`) brought back; it recognises nothing
+  clean paper or a list told from a flick, a hold and a lead by its slip, speed and time (`FingerWay`), the sheet it led (`LedSheet`) brought back; it recognises nothing
   and stops no gesture; `PieceLines.swift`, `PieceSheet.swift`, `BarWidths.swift`, `EngravedStaff.swift`: a piece
   laid out on its own lines ([`workspace-lines.md`](workspace-lines.md)); `ScreenDensity.swift`: the
   screen's points to a millimetre, by its pixels (E-polka-panel-7); `PieceRoom.swift`: the

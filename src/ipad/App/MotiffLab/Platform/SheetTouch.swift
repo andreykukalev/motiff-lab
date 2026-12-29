@@ -8,8 +8,9 @@ import UIKit.UIGestureRecognizerSubclass
 /// swipes and the page inside a web view work as without it. Held by the view it is put on.
 @MainActor
 final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
-    /// Touched, at the point of the view where the finger came down; the sheet stands again as it stood then.
-    var touched: (CGPoint) -> Void = { _ in }
+    /// Touched, at the point of the view where the finger came down, and whether the finger was held there (`hold`), which
+    /// empty paper does not answer (kit rules, «Скрыть панели»); the sheet stands again as it stood then.
+    var touched: (CGPoint, _ held: Bool) -> Void = { _, _ in }
     /// Flicked, at the finger's speed in points a second.
     var flicked: (CGVector) -> Void = { _ in }
     /// The finger had led the sheet, which stands again as it stood: whatever the finger came down on, at the point, let its
@@ -17,6 +18,9 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
     var returned: (CGPoint) -> Void = { _ in }
     /// Whether a touch of the type counts now: not the pen's nor a pointer's that writes.
     var takes: (UITouch.TouchType) -> Bool = { _ in true }
+
+    /// What the system takes for a hold.
+    static let hold = UILongPressGestureRecognizer().minimumPressDuration
 
     private var way: FingerWay?
     private var down = CGPoint.zero
@@ -112,12 +116,13 @@ final class SheetTouch: UIGestureRecognizer, UIGestureRecognizerDelegate {
         }
         follow()
         let (down, led) = (self.down, sheets.filter { $0.led })
-        guard !led.isEmpty else { return touched(down) }
+        let held = way.time >= Self.hold
+        guard !led.isEmpty else { return touched(down, held) }
         // Once the scroll view's own gesture has ended too, which would send the sheet on.
         DispatchQueue.main.async { [self] in
             for sheet in led { sheet.comesBack() }
             returned(down)
-            touched(down)
+            touched(down, held)
         }
     }
 }
@@ -145,7 +150,8 @@ struct LedSheet {
     func comesBack() {
         guard scroll.contentOffset != offset else { return }
         scroll.setContentOffset(scroll.contentOffset, animated: false)
-        UIView.animate(withDuration: PolkaBehavior.touchReturn, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
+        let time = UIAccessibility.isReduceMotionEnabled ? 0 : PolkaBehavior.touchReturn
+        UIView.animate(withDuration: time, delay: 0, options: [.curveEaseOut, .allowUserInteraction]) {
             scroll.contentOffset = offset
         }
     }
@@ -155,6 +161,7 @@ struct LedSheet {
 /// slower: how far it was from where it came down, and how fast it goes.
 struct FingerWay {
     private let start: CGPoint
+    private let began: TimeInterval
     private var last: [(place: CGPoint, time: TimeInterval)]
     /// The farthest it was from where it came down.
     private(set) var slip: CGFloat = 0
@@ -162,7 +169,7 @@ struct FingerWay {
     private static let moments: TimeInterval = 0.08
 
     init(from place: CGPoint, at time: TimeInterval) {
-        start = place
+        (start, began) = (place, time)
         last = [(place, time)]
     }
 
@@ -171,6 +178,9 @@ struct FingerWay {
         last.append((place, time))
         last.removeAll { $0.time < time - Self.moments }
     }
+
+    /// How long the finger has been down.
+    var time: TimeInterval { (last.last?.time ?? began) - began }
 
     /// Points a second, over the last moments.
     var speed: CGVector {

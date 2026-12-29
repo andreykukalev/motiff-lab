@@ -105,12 +105,14 @@ struct PolkaSwitch: UIViewRepresentable {
 
 extension View {
     /// The `control-border` frame round a switch in a panel's row (kit rules, «Лист на пюпитре»: «переключатели с
-    /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper.
+    /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper. A touch of it or
+    /// beside it is no other control's (`polkaListTouch`).
     func polkaSwitchFrame(_ framed: Bool = true) -> some View {
         overlay {
             Capsule().strokeBorder(framed ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth)
                 .allowsHitTesting(false)
         }
+        .polkaListTouch(nil)
     }
 }
 

@@ -219,7 +219,7 @@ final class BarPdfView: PDFView {
     }
 
     @objc private func leaveKey(_ command: UIKeyCommand) {
-        paper.touched(.zero)
+        paper.touched(.zero, false)
     }
 
     override func didMoveToWindow() {
@@ -317,7 +317,7 @@ struct PdfPages: UIViewRepresentable {
 
     func updateUIView(_ view: BarPdfView, context: Context) {
         view.leaves = away
-        view.paper.touched = { _ in touched() }
+        view.paper.touched = { _, held in if !held { touched() } }
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
         view.apply(shown, beside: beside, enlarged: enlarged, white: white)

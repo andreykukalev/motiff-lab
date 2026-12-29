@@ -241,6 +241,7 @@ struct PolkaNotice: View {
         .frame(minHeight: PolkaSize.control)
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .overlay { edge }
+        .polkaCatches()
         .accessibilityElement(children: .contain)
         .polkaPopover(isPresented: $detailShown) {
             if let detail { PolkaNoticeDetail(detail: detail) }

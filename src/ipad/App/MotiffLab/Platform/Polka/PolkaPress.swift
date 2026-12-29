@@ -66,8 +66,7 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
             // VoiceOver's frame stays the button's own.
             .contentShape(.accessibility, Rectangle())
             .highPriorityGesture(press(CGRect(origin: .zero, size: field.frames[id]?.size ?? .zero)), including: enabled ? .all : .subviews)
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaCatchField.space)) } action: { field.stands(id, at: $0) }
-            .onDisappear { field.leaves(id) }
+            .modifier(PolkaStands(id: id, field: field))
     }
 
     private func press(_ face: CGRect) -> some Gesture {
@@ -80,6 +79,30 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
 
     private func holds(_ touch: DragGesture.Value, _ face: CGRect) -> Bool {
         PolkaCatchField.holds(touch.location, from: touch.startLocation, face, finger: field.finger)
+    }
+}
+
+/// Tells a bar's field where a view stands in it.
+private struct PolkaStands: ViewModifier {
+    let id: UUID
+    let field: PolkaCatchField
+
+    func body(content: Content) -> some View {
+        content
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaCatchField.space)) } action: { field.stands(id, at: $0) }
+            .onDisappear { field.leaves(id) }
+    }
+}
+
+/// What is touched in a bar and is no button of the kit (a field, a menu, a switch, what scrolls): the buttons beside it reach
+/// to the middle between them.
+struct PolkaNeighbour: ViewModifier {
+    @Environment(\.polkaCatchField) private var field
+    @State private var id = UUID()
+
+    // Out of a bar nothing follows it: a list's rows would tell their places at every step of a scroll.
+    @ViewBuilder func body(content: Content) -> some View {
+        if let field { content.modifier(PolkaStands(id: id, field: field)) } else { content }
     }
 }
 
@@ -146,13 +169,18 @@ extension EdgeInsets {
     static let line = EdgeInsets(top: PolkaBehavior.lineCatch, leading: 0, bottom: 0, trailing: 0)
 }
 
-/// Gives a bar's buttons their field.
+/// Gives a bar's buttons their field; a bar within a bar has the outer one's.
 private struct PolkaCatches: ViewModifier {
     @StateObject private var field = PolkaCatchField()
+    @Environment(\.polkaCatchField) private var outer
 
     func body(content: Content) -> some View {
-        content.environment(\.polkaCatchField, field).coordinateSpace(.named(PolkaCatchField.space))
-            .background(TouchesBegan { [weak field] _, type in field?.began(type) }.accessibilityHidden(true))
+        if outer == nil {
+            content.environment(\.polkaCatchField, field).coordinateSpace(.named(PolkaCatchField.space))
+                .background(TouchesBegan { [weak field] _, type in field?.began(type) }.accessibilityHidden(true))
+        } else {
+            content
+        }
     }
 }
 
@@ -169,7 +197,10 @@ extension EnvironmentValues {
 }
 
 extension View {
-    /// A bar whose buttons take the touches beside them (PolkaPress): the shelf, the top bar, the line, a window's header. Never
-    /// round what scrolls, whose drag would press.
+    /// A bar whose buttons take the touches beside them (PolkaPress): the shelf, the top bar, a window's header, a panel's foot, a
+    /// notice, what stands over the library's list. What scrolls in it says so (`polkaScrollsInBar`), as a drag there would press.
     func polkaCatches() -> some View { modifier(PolkaCatches()) }
+
+    /// What scrolls in a bar: its buttons are a list's, and it stands beside the bar's own.
+    func polkaScrollsInBar() -> some View { environment(\.polkaCatchField, nil).modifier(PolkaNeighbour()) }
 }

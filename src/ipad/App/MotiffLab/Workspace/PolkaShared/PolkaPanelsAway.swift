@@ -57,7 +57,7 @@ struct PolkaCleanPaper: UIViewRepresentable {
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        context.coordinator.touched = { [touched] _ in touched() }
+        context.coordinator.touched = { [touched] _, held in if !held { touched() } }
     }
 }
 

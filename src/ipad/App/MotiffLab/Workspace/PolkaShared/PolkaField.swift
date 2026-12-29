@@ -18,6 +18,7 @@ struct PolkaSearchField: View {
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .polkaListTouch(nil)
             if !search.isEmpty {
                 Button {
                     search = ""

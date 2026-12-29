@@ -3,7 +3,7 @@
 // no click of it. Swift, which hears the whole of the finger's way (SheetTouch), says that it was a touch all the same
 // (`touched`), and the page takes it as the click that never came: on a note, a mark, the paper or in «Крупно». What a short
 // tap's own click has done, or a gesture took (a hold that chose bars, an edge, the sound's line), is not done again.
-import type { PageCommands, PagePoint } from "../page-contract.js";
+import type { PageCommands } from "../page-contract.js";
 import { cardGrabs } from "./page-card.js";
 import { colouring } from "./page-colouring.js";
 import { grabs, press } from "./page-playheads.js";
@@ -12,7 +12,7 @@ import { shortPress } from "./page-sheet.js";
 import { byKit, windowShift } from "./page-state.js";
 
 /** The touch told while the page has not heard the finger lift yet. */
-let waiting: PagePoint | null = null;
+let waiting: Parameters<PageCommands["touched"]>[0] | null = null;
 
 /** The click being made is the page's own. */
 let making = false;
@@ -55,7 +55,10 @@ function tap(): void {
     const by = windowShift();
     const point = { clientX: at.x + by.x, clientY: at.y + by.y };
     const target = document.elementFromPoint(point.clientX, point.clientY) ?? document.body;
-    shortPress.forgive();
+    // A hold is no touch of the empty paper (sheet-taps.ts), slipped or not.
+    if (!at.held) {
+        shortPress.forgive();
+    }
     making = true;
     places.tapped({ pointerId: 0, pointerType: "touch", isPrimary: true, button: 0, timeStamp: performance.now(), target, ...point });
     target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, ...point }));

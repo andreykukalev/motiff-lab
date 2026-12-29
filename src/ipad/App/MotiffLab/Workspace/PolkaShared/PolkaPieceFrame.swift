@@ -218,6 +218,7 @@ struct PolkaPieceOverFoot<Content: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, PolkaSpace.md)
         .padding(.bottom, PolkaSpace.sm + lift)
+        .polkaCatches()
     }
 }
 

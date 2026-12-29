@@ -59,6 +59,7 @@ struct PolkaAssistantFoot: View {
                 .lineLimit(1...4)
                 .focused($focused)
                 .padding(.vertical, PolkaSpace.lg)
+                .polkaListTouch(nil)
                 .accessibilityLabel(prompt)
                 .accessibilityIdentifier("ml-assistant-field")
             Group {

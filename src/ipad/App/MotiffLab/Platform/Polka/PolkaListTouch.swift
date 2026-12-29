@@ -9,9 +9,9 @@ import UIKit
 extension View {
     /// Tells the list round the view what a finger that slipped on the view does, at a place in the view's own points; nil
     /// where that is nothing, so that no button beside it takes a touch that is the view's. The kit's buttons have it of
-    /// PolkaPress. Outside what scrolls it does nothing.
+    /// PolkaPress. In a bar the view is a neighbour, whose half of the way the bar's buttons leave it.
     func polkaListTouch(_ touched: ((CGPoint) -> Void)?) -> some View {
-        background(PolkaListRow(touched: touched).accessibilityHidden(true))
+        background(PolkaListRow(touched: touched).accessibilityHidden(true)).modifier(PolkaNeighbour())
     }
 }
 
@@ -67,7 +67,7 @@ enum PolkaListTouch {
         // The stylus' and a pointer's touches are exact.
         touch.takes = { $0 == .direct }
         touch.returned = { [weak list] point in if let list { act(at: point, in: list, by: under) } }
-        touch.touched = { [weak list] point in if let list { act(at: point, in: list, by: beside) } }
+        touch.touched = { [weak list] point, _ in if let list { act(at: point, in: list, by: beside) } }
         list.addGestureRecognizer(touch)
     }
 

@@ -94,6 +94,7 @@ struct PolkaPdfAllPages: View {
         .padding(.leading, PolkaPdfMeasure.pagesHeaderInset)
         .padding(.trailing, PolkaSpace.md)
         .frame(minHeight: PolkaPdfMeasure.pagesHeader)
+        .polkaCatches()
     }
 
     private func pages(_ grid: PolkaPdfGrid) -> some View {

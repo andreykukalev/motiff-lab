@@ -27,10 +27,10 @@ async function finger(page, cdp, { x, y }, { by = 0, held = 0, says = true }) {
     await touch("touchEnd", null);
     if (says) {
         // The sheet is back where it stood, as the app brings it, and the touch is told by its place on the page.
-        await page.evaluate(({ scroll, x, y }) => {
+        await page.evaluate(({ scroll, x, y, held }) => {
             window.scrollTo(0, scroll);
-            window.motiff.touched({ x: x + window.scrollX, y: y + scroll });
-        }, { scroll, x, y });
+            window.motiff.touched({ x: x + window.scrollX, y: y + scroll, held });
+        }, { scroll, x, y, held: held >= 500 });
     }
     await page.evaluate(() => new Promise((done) => setTimeout(() => requestAnimationFrame(done), 0)));
 }
@@ -83,7 +83,8 @@ export async function slippedTouchFaults(browser, open) {
     await wants("a bar held, which chooses it,", "chosen", note, { held: 600 });
     await wants("the paper touched", "blank", paper, {});
     await wants("the paper touched with a slip of 20", "blank", paper, { by: 20 });
-    await wants("the paper held", "blank", paper, { held: 600 });
+    await wants("the paper held", "nothing", paper, { held: 600 });
+    await wants("the paper held with a slip of 20", "nothing", paper, { by: 20, held: 600 });
     await wants("the paper scrolled from by 20", "nothing", paper, { by: 20, says: false });
     // The line gives its press to the notes as it is let go (E-shelf-5): once, or the second would choose the bar.
     const line = await page.evaluate((line) => {
