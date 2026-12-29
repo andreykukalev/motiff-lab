@@ -1,8 +1,7 @@
-// The keyboard the notes fall on (brief 4.4.9; kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas
-// B-08): which keys show and where each one stands across the view. The keys shown run from a white key to a white key.
-// How many there are is fall-zoom.ts's to say: under «Авто» they hold the place's notes with a little room, never fewer than
-// the canvas draws, so a key is never wider than there. The same keys show in both orientations. Pure; nothing here touches
-// the DOM, so Node tests it.
+// The keyboard the notes fall on (brief 4.4.9; kit rules, «Падающие ноты»; canvas IN-05 to IN-08): which keys show and where
+// each one stands across the view. Whole octaves show, from C to B; only where the piano ends inside one do they start or
+// end on another key. How many there are is fall-zoom.ts's to say, never fewer than the place's notes need. Pure; nothing
+// here touches the DOM, so Node tests it.
 
 import { HIGHEST_KEY, LOWEST_KEY, isBlackKey } from "./roll-model.js";
 
@@ -20,10 +19,8 @@ export interface KeyBox {
     width: number;
 }
 
-/** How many white keys «Авто» shows at least: the canvas's (IN-05, 26 from great C to g²). */
-export const OPENING_WHITES = 26;
-/** The fewest white keys the musician may leave: an octave. */
-export const FEWEST_WHITES = 8;
+/** The white keys of an octave. */
+export const OCTAVE = 7;
 /** A black key's width as a share of a white one's (canvas B-08: 26.1 of 43.46). */
 const BLACK_WIDTH = 0.6;
 
@@ -33,16 +30,18 @@ const WHITE_CLASSES = [0, 2, 4, 5, 7, 9, 11];
 
 /** The place of a key among the white ones: its own, or for a black key the white key's just below it. */
 function whiteIndex(pitch: number): number {
-    return Math.floor(pitch / 12) * 7 + WHITES_BELOW[pitch % 12];
+    return Math.floor(pitch / 12) * OCTAVE + WHITES_BELOW[pitch % 12];
 }
 
 function whitePitch(index: number): number {
-    return Math.floor(index / 7) * 12 + WHITE_CLASSES[index % 7];
+    return Math.floor(index / OCTAVE) * 12 + WHITE_CLASSES[index % OCTAVE];
 }
 
 const FIRST_WHITE = whiteIndex(LOWEST_KEY);
 const LAST_WHITE = whiteIndex(HIGHEST_KEY);
-export const MOST_WHITES = LAST_WHITE - FIRST_WHITE + 1;
+const MOST_WHITES = LAST_WHITE - FIRST_WHITE + 1;
+/** All the piano's keys, in octaves: seven and three white keys more. */
+export const MOST_OCTAVES = MOST_WHITES / OCTAVE;
 
 export function whitesOf(range: KeyRange): number {
     return whiteIndex(range.high) - whiteIndex(range.low) + 1;
@@ -62,44 +61,38 @@ function holding(lowest: number, highest: number): { first: number; last: number
     };
 }
 
-/**
- * The keys «Авто» shows: from the C or F at or below the lowest note, a white key more at a time on the side with less
- * room, until there are as many as the canvas shows.
- */
-export function openingRange(lowest: number, highest: number): KeyRange {
-    const notes = holding(lowest, highest);
-    let { first, last } = notes;
-    while (first > FIRST_WHITE && first % 7 !== 0 && first % 7 !== 3) {
-        first--;
-    }
-    while (last - first + 1 < OPENING_WHITES) {
-        if (last < LAST_WHITE && (last - notes.last <= notes.first - first || first === FIRST_WHITE)) {
-            last++;
-        } else {
-            first--;
+/** The C at or below a white key, or the piano's first key. */
+function octaveFrom(white: number): number {
+    return Math.max(FIRST_WHITE, Math.floor(white / OCTAVE) * OCTAVE);
+}
+
+/** The fewest whole octaves that hold these notes, which is what «Авто» shows. */
+export function octavesFor(lowest: number, highest: number): number {
+    const { first, last } = holding(lowest, highest);
+    return Math.min(MOST_OCTAVES, Math.ceil((last - octaveFrom(first) + 1) / OCTAVE));
+}
+
+/** So many whole octaves from a C, `octaves` no fewer than hold these notes: the notes as near their middle as that lets. */
+export function octaveRange(octaves: number, lowest: number, highest: number): KeyRange {
+    const { first, last } = holding(lowest, highest);
+    const whites = Math.min(MOST_WHITES, Math.round(octaves * OCTAVE));
+    let best = rangeFrom(octaveFrom(first), whites);
+    const aside = (range: KeyRange): number => Math.abs(first - whiteIndex(range.low) - (whiteIndex(range.high) - last));
+    for (let from = octaveFrom(first); from + whites > last && from + OCTAVE > FIRST_WHITE; from -= OCTAVE) {
+        const range = rangeFrom(from, whites);
+        if (aside(range) < aside(best)) {
+            best = range;
         }
     }
-    return { low: whitePitch(first), high: whitePitch(last) };
+    return best;
 }
 
-/**
- * The musician's number of keys for another place's notes: the same keys while they hold them, else moved the least that
- * does; where so many cannot hold them, round the notes' middle.
- */
+/** The musician's octaves for another place's notes: the same keys while they hold them, else as many octaves, or as many as they need. */
 export function rangeFor(range: KeyRange, lowest: number, highest: number): KeyRange {
     const { first, last } = holding(lowest, highest);
-    const whites = whitesOf(range);
-    if (last - first + 1 > whites) {
-        return rangeFrom(Math.round((first + last - whites + 1) / 2), whites);
-    }
-    const now = whiteIndex(range.low);
-    return rangeFrom(Math.max(Math.min(now, first), last - whites + 1), whites);
-}
-
-/** The musician's number of white keys, round the middle of those shown now. */
-export function rangeOf(range: KeyRange, whites: number): KeyRange {
-    const count = Math.min(MOST_WHITES, Math.max(FEWEST_WHITES, Math.round(whites)));
-    return rangeFrom(whiteIndex(range.low) + Math.round((whitesOf(range) - count) / 2), count);
+    return whiteIndex(range.low) <= first && whiteIndex(range.high) >= last
+        ? range
+        : octaveRange(Math.max(whitesOf(range) / OCTAVE, octavesFor(lowest, highest)), lowest, highest);
 }
 
 /** The same number of keys, `by` white keys higher (or lower). */

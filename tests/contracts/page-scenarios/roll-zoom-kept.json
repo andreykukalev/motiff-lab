@@ -3,7 +3,7 @@
   "protects": [
     "ROLL-01"
   ],
-  "says": "«Авто» shows a place whole, or as much of a long one as goes in, and another place anew; once the musician sets the scale, another place, playing, leading the lanes and a repeat leave it as it is, until «Авто» is touched again.",
+  "says": "«Авто» shows as many whole bars as give four to six seconds ahead at the present tempo, a sixteenth no lower than 20, and the octaves the place's notes need; once the musician sets the scale, another place, another tempo, playing, leading the lanes and a repeat leave it as it is, until «Авто» is touched again.",
   "page": "roll",
   "fixture": "fur-elise-roll.json",
   "viewport": {
@@ -20,6 +20,11 @@
         "dark": false
       },
       "note": "the lanes open on the piece (RollController.load)"
+    },
+    {
+      "call": "tempo",
+      "with": 404,
+      "note": "♪ = 101 (PolkaLanesModel)"
     },
     {
       "call": "passage",
@@ -41,12 +46,11 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 7.6,
-            "octaves": 3.71
+            "bars": 3,
+            "octaves": 4
           }
         },
-        "note": "under «Авто» a long place opens on as much as goes in with a sixteenth 8 high",
-        "tolerance": 0.02
+        "note": "three bars are 5.3 seconds; four would be more than six"
       }
     },
     {
@@ -61,28 +65,47 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 4,
-            "octaves": 3.71
+            "bars": 3,
+            "octaves": 4
           }
         },
-        "note": "another place under «Авто»: whole",
-        "tolerance": 0.02
+        "note": "another place under «Авто»: the same few seconds ahead"
+      }
+    },
+    {
+      "call": "tempo",
+      "with": 250,
+      "note": "slower, the sound standing"
+    },
+    {
+      "wait": 400,
+      "note": "the lanes come to it"
+    },
+    {
+      "expect": {
+        "marks": {
+          "zoom": {
+            "bars": 2,
+            "octaves": 4
+          }
+        },
+        "note": "two bars are 5.8 seconds"
       }
     },
     {
       "call": "zoom",
-      "with": "timeIn",
-      "note": "fewer bars"
+      "with": "timeOut",
+      "note": "a bar more"
     },
     {
       "call": "zoom",
-      "with": "timeIn",
-      "note": "fewer still"
+      "with": "timeOut",
+      "note": "and one more"
     },
     {
       "call": "zoom",
       "with": "keysOut",
-      "note": "more octaves"
+      "note": "an octave more"
     },
     {
       "expect": {
@@ -95,13 +118,17 @@
         },
         "marks": {
           "zoom": {
-            "bars": 2,
-            "octaves": 4.71
+            "bars": 4,
+            "octaves": 5
           }
         },
-        "note": "as the musician set it",
-        "tolerance": 0.02
+        "note": "as the musician set it"
       }
+    },
+    {
+      "call": "tempo",
+      "with": 404,
+      "note": "faster again"
     },
     {
       "call": "passage",
@@ -156,12 +183,11 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 2,
-            "octaves": 4.71
+            "bars": 4,
+            "octaves": 5
           }
         },
-        "note": "unchanged by another place, playing, leading and the repeat",
-        "tolerance": 0.02
+        "note": "unchanged by the tempo, another place, playing, leading and the repeat"
       }
     },
     {
@@ -173,12 +199,11 @@
       "expect": {
         "marks": {
           "zoom": {
-            "bars": 4,
-            "octaves": 3.71
+            "bars": 3,
+            "octaves": 4
           }
         },
-        "note": "the place whole again",
-        "tolerance": 0.02
+        "note": "the best view again"
       }
     }
   ]

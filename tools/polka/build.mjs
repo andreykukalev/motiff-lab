@@ -549,8 +549,8 @@ export function css(tokens, measures, faces, icons = {}) {
             return `  ${cssName("shadow", name)}: ${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color};`;
         }),
         ...entries(tokens.motion).map(([name, t]) => `  ${cssName("motion", name)}: ${t.$value};`),
-        // A behaviour the page itself keeps is a distance (`touch-slop`); the times and steps are the app's.
-        ...entries(tokens.behavior).filter(([, t]) => t.$type === "dimension").map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
+        // The behaviour a page itself keeps: the distances (`touch-slop`) and the seconds «Авто» of the falling notes shows ahead; the other times and the steps are the app's.
+        ...entries(tokens.behavior).filter(([name, t]) => t.$type === "dimension" || name.startsWith("fall-")).map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         ...PAGE_ICONS.filter((name) => icons[name] !== undefined).map((name) => cssIcon(name, icons[name])),
         "}",

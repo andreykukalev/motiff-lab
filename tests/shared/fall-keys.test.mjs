@@ -4,44 +4,50 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { KeyLayout, OPENING_WHITES, openingRange, rangeFor, rangeOf, shifted, whitesOf } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
+import { KeyLayout, MOST_OCTAVES, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
 import { isBlackKey } from "../../src/shared/wwwroot/js/roll/roll-model.js";
 
-const C2 = 36, E2 = 40, G5 = 79, E5 = 76;
+const C2 = 36, E2 = 40, G5 = 79, E5 = 76, B5 = 83;
+const fewest = (lowest, highest) => octaveRange(octavesFor(lowest, highest), lowest, highest);
 
-test("the theme of Für Elise opens on the canvas's keys: twenty-six white ones from great C to g²", () => {
-    assert.deepEqual(openingRange(E2, E5), { low: C2, high: G5 });
-    assert.equal(whitesOf({ low: C2, high: G5 }), OPENING_WHITES);
+test("the theme of Für Elise needs the canvas's four octaves, from C to B", () => {
+    assert.equal(octavesFor(E2, E5), 4);
+    assert.deepEqual(fewest(E2, E5), { low: C2, high: B5 });
+    assert.deepEqual(fewest(60, 71), { low: 60, high: 71 }, "one octave where the notes keep to it");
+    assert.equal(octavesFor(59, 60), 2);
 });
 
-test("an opening holds every note, ends on white keys and never leaves the piano", () => {
-    for (const [lowest, highest] of [[21, 22], [107, 108], [21, 108], [61, 61], [30, 99], [46, 70]]) {
-        const range = openingRange(lowest, highest);
-        assert.ok(range.low <= lowest && range.high >= highest, `${lowest}…${highest} in ${JSON.stringify(range)}`);
-        assert.ok(range.low >= 21 && range.high <= 108 && !isBlackKey(range.low) && !isBlackKey(range.high));
-        assert.ok(whitesOf(range) >= OPENING_WHITES);
+test("the octaves hold every note, whatever the number, and never leave the piano", () => {
+    for (let lowest = 21; lowest <= 108; lowest++) {
+        for (let highest = lowest; highest <= 108; highest++) {
+            for (let octaves = octavesFor(lowest, highest); octaves <= 8; octaves++) {
+                const range = octaveRange(octaves, lowest, highest);
+                const said = `${lowest}…${highest} in ${octaves}: ${JSON.stringify(range)}`;
+                assert.ok(range.low <= lowest && range.high >= highest, said);
+                assert.ok(range.low >= 21 && range.high <= 108 && !isBlackKey(range.low) && !isBlackKey(range.high), said);
+                assert.equal(whitesOf(range), Math.min(52, Math.round(octaves * 7)), said);
+                assert.ok(range.low % 12 === 0 || range.low === 21 || range.high === 108, said);
+            }
+        }
     }
+    assert.equal(octavesFor(21, 108), MOST_OCTAVES);
 });
 
-test("another place keeps the keys while they hold its notes, else moves them the least that does", () => {
-    const range = openingRange(E2, E5);
-    assert.equal(rangeFor(range, 48, 72).low, range.low);
-    const up = rangeFor(range, 60, 85);
-    assert.equal(up.high, 86, "up to the white key over c♯³");
-    assert.equal(whitesOf(up), OPENING_WHITES);
-    const few = rangeFor(rangeOf(range, 14), 21, 108);
-    assert.equal(whitesOf(few), 14, "the number the musician chose stays");
-    assert.ok(few.low > 50 && few.high < 80, "round the notes' middle where so many cannot hold them");
+test("one octave more is on the side where the notes have less room", () => {
+    assert.deepEqual(octaveRange(5, E2, E5), { low: 24, high: B5 }, "e in great C's octave is nearer the edge than e² is to b²");
+    assert.deepEqual(octaveRange(2, 69, 71), { low: 60, high: B5 });
 });
 
-test("the musician's number of keys stays round the middle, and the keys stop at the piano's ends", () => {
-    const two = rangeOf({ low: C2, high: G5 }, 14);
-    assert.equal(whitesOf(two), 14);
-    assert.ok(two.low > C2 && two.high < G5);
-    assert.deepEqual(shifted({ low: C2, high: G5 }, -100).low, 21);
-    assert.deepEqual(shifted({ low: C2, high: G5 }, 100).high, 108);
-    assert.equal(whitesOf(rangeOf(two, 200)), 52);
-    assert.equal(whitesOf(rangeOf(two, 1)), 8);
+test("another place keeps the keys while they hold its notes, else shows as many octaves round them, or as many as they need", () => {
+    const range = fewest(E2, E5);
+    assert.deepEqual(rangeFor(range, 48, 72), range);
+    assert.deepEqual(rangeFor(range, 60, 85), { low: 48, high: 95 });
+    assert.deepEqual(rangeFor({ low: 60, high: 71 }, 36, 71), { low: 36, high: 71 });
+});
+
+test("the keys moved aside stop at the piano's ends", () => {
+    assert.equal(shifted({ low: C2, high: B5 }, -100).low, 21);
+    assert.equal(shifted({ low: C2, high: B5 }, 100).high, 108);
 });
 
 test("the keys fill the width in both orientations, a black one on the line between its neighbours", () => {

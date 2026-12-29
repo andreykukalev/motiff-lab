@@ -9,8 +9,6 @@ enum PolkaLaneMeasure {
     static let left = Color(polka: PolkaRGBA(0xB5832A))
     /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь
     static let leftKey = Color(polka: PolkaRGBA(0x8A6420))
-    /// план 1.30 (26.12): «Авто» показывает место целиком, пока шестнадцатая не ниже 8; доски этого не говорят, в списке дизайнеру
-    static let sixteenth: CGFloat = 8
     /// canvas B-08: полоса шестнадцатой 21.5 при шаге 24.5
     static let gap: CGFloat = 3
     /// canvas B-08: скругление полос и белых клавиш 4

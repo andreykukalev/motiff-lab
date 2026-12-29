@@ -27,22 +27,12 @@
         "start": 720,
         "end": 6480
       },
-      "note": "four bars fall round and round"
+      "note": "eight bars fall round and round"
     },
     {
-      "call": "zoom",
-      "with": "timeIn",
-      "note": "six bars in view"
-    },
-    {
-      "call": "zoom",
-      "with": "timeIn",
-      "note": "four"
-    },
-    {
-      "call": "zoom",
-      "with": "timeIn",
-      "note": "three"
+      "call": "tempo",
+      "with": 404,
+      "note": "♪ = 101: three bars under «Авто»"
     },
     {
       "call": "zoom",

@@ -56,6 +56,11 @@ function passage(span) {
     view.setPassage(span ? { start: span.start, end: span.end } : null);
 }
 
+/** The tempo the stretch sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead. */
+function tempo(pace) {
+    view.setPace(pace);
+}
+
 /** A step of Swift's scale controls (fall-zoom.ts, `ZoomStep`). */
 function zoom(step) {
     view.step(step);
@@ -70,5 +75,5 @@ function rhythm({ hands, labels }) {
     rhythmView.show(hands ?? null, labels);
 }
 
-window.roll = { load, theme, position, passage, zoom, rhythm };
+window.roll = { load, theme, position, passage, tempo, zoom, rhythm };
 post("ready");

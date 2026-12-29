@@ -215,7 +215,6 @@
   "zoom-step": { "$type": "dimension", "$value": "46px", "$source": "kit rules, «Окно над нотами» (IN-05…IN-11): «−» и «+» масштаба по 46×44" },
   "lane-left": { "$type": "color", "$value": "#B5832A", "$source": "canvas B-08, B-31, B-42: полосы левой руки тёмной латунью (kit rules, «Полосы на клавиатуре»: левая латунью; brass на белом только 1.9:1)" },
   "lane-left-key": { "$type": "color", "$value": "#8A6420", "$source": "kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка левой руки на клавише, тёмная латунь" },
-  "lane-sixteenth": { "$type": "dimension", "$value": "8px", "$source": "план 1.30 (26.12): «Авто» показывает место целиком, пока шестнадцатая не ниже 8; доски этого не говорят, в списке дизайнеру" },
   "lane-gap": { "$type": "dimension", "$value": "3px", "$source": "canvas B-08: полоса шестнадцатой 21.5 при шаге 24.5" },
   "lane-radius": { "$type": "dimension", "$value": "4px", "$source": "canvas B-08: скругление полос и белых клавиш 4" },
   "lane-mark": { "$type": "dimension", "$value": "1.6px", "$source": "canvas B-08: светлая черта вдоль полосы левой руки 1.6" },
