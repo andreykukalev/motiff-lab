@@ -10,6 +10,9 @@ const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fix
 /** What a touch may tell the app of the sheet. */
 const ANSWERS = ["blank", "place", "chosen", "cleared", "picked"];
 
+/** The sound's line on the page (playheads.ts). */
+const CURSOR = ".ph-black";
+
 /** A finger down at a point, led `by` pixels up, held `held` ms and lifted; then, where the app takes it for a touch, its word. */
 async function finger(page, cdp, { x, y }, { by = 0, held = 0, says = true }) {
     const touch = (type, at) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: at === null ? [] : [{ x, y: at }] });
@@ -82,6 +85,13 @@ export async function slippedTouchFaults(browser, open) {
     await wants("the paper touched with a slip of 20", "blank", paper, { by: 20 });
     await wants("the paper held", "blank", paper, { held: 600 });
     await wants("the paper scrolled from by 20", "nothing", paper, { by: 20, says: false });
+    // The line gives its press to the notes as it is let go (E-shelf-5): once, or the second would choose the bar.
+    const line = await page.evaluate((line) => {
+        window.scrollTo(0, 0);
+        const { x, y, width, height } = document.querySelector(line).getBoundingClientRect();
+        return { x: x + width / 2, y: y + height * 3 / 4 };
+    }, CURSOR);
+    await wants("the sound's line held and let go where it was", "nothing", line, { held: 600 });
     // Not the first note, where the sound's line stands: a slip there leads the line.
     const large = await openLarge(page, -1);
     await wants("a note in «Крупно» touched with a slip of 20", "place", large, { by: 20 });

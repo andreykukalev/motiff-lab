@@ -8,8 +8,8 @@ struct PdfPair {
     private(set) var beside = false
     /// The first of the two; nil while two show, and once the musician turned a page.
     private var first: Int?
-    /// Both as they were before the last turn by hand.
-    private var before: (turned: Bool, first: Int?) = (false, nil)
+    /// Both as they were before the finger now on the pages began to scroll them; nil once that is settled.
+    private var before: (turned: Bool, first: Int?)?
 
     /// The two while `page`, one of them, stands for both; else nil.
     private func two(with page: Int) -> ClosedRange<Int>? {
@@ -25,7 +25,9 @@ struct PdfPair {
 
     /// The finger only touched the pages, which came back: it chose none.
     mutating func cameBack() {
+        guard let before else { return }
         (turned, first) = before
+        self.before = nil
     }
 
     /// Whether a panel is `beside` the pages, told before they are laid out.
@@ -38,6 +40,7 @@ struct PdfPair {
     mutating func begins(with shown: Int, from old: PageViewSettings.Size?, to size: PageViewSettings.Size?) -> Int {
         let two = size == .two ? self.two(with: shown)?.lowerBound : nil
         first = old == .two && size == .page ? shown : nil
+        before = nil
         return two ?? shown
     }
 }

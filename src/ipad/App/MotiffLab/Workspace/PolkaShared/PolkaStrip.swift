@@ -119,7 +119,7 @@ struct PolkaStrip<Track: View>: View {
     var body: some View {
         let open = model.isOpen
         VStack(spacing: 0) {
-            if open { row.polkaCatches() }
+            if open { row }
             spoken(track(open), open: open)
         }
         .padding(.horizontal, PolkaSpace.xxl)
@@ -136,7 +136,7 @@ struct PolkaStrip<Track: View>: View {
         }
         .background {
             // E-pupitr-strip-1: a touch beside the open strip closes it and still does what it does.
-            TouchesBegan { place in model.touchBegan(beside: !frame.contains(place)) }
+            TouchesBegan { place, _ in model.touchBegan(beside: !frame.contains(place)) }
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
         }

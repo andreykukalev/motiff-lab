@@ -115,7 +115,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     var restored: () -> Void = {}
     /// The finger, a wheel or a trackpad begins to scroll the pages.
     var scrolled: () -> Void = {}
-    /// The finger on the pages now has turned them already.
+    /// The finger on the pages now has turned them already: one way of it turns once, whichever of the swipe and the flick
+    /// is told first.
     private var swept = false
 
     /// Over `view`: the two fingers' double tap; with `swipes`, the swipes.
@@ -145,15 +146,20 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func swiped(_ recognizer: UISwipeGestureRecognizer) {
-        swept = true
-        turned(recognizer.direction == .left ? 1 : -1)
+        sweep(recognizer.direction == .left ? 1 : -1)
     }
 
     /// The pages flicked at a finger's `speed` (SheetTouch): a flick turns from any distance (kit rules, «Зоны касания и
     /// жесты»), a shorter one than UIKit's swipe too.
     func flicked(_ speed: CGVector) {
-        guard !swept, abs(speed.dx) > abs(speed.dy), swipes() else { return }
-        turned(speed.dx < 0 ? 1 : -1)
+        guard abs(speed.dx) > abs(speed.dy), swipes() else { return }
+        sweep(speed.dx < 0 ? 1 : -1)
+    }
+
+    private func sweep(_ by: Int) {
+        guard !swept else { return }
+        swept = true
+        turned(by)
     }
 
     @objc func panned(_ pan: UIPanGestureRecognizer) {

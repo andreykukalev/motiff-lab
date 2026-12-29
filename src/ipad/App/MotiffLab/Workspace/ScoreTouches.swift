@@ -27,9 +27,9 @@ extension WKWebView {
     /// A point of the web view in its page's pixels, as the page measures its bars and marks.
     func pagePoint(_ point: CGPoint) -> [String: Double] {
         let inPage = scrollView.convert(point, from: self)
-        return ["x": inPage.x / pageZoom, "y": inPage.y / pageZoom]
+        return ["x": inPage.x / shownZoom, "y": inPage.y / shownZoom]
     }
 
-    /// How large the page is shown.
-    var pageZoom: CGFloat { max(scrollView.zoomScale, 0.01) }
+    /// How large the page is shown, by the hand's pinch too: not WebKit's `pageZoom`, which is the app's to set.
+    var shownZoom: CGFloat { max(scrollView.zoomScale, 0.01) }
 }

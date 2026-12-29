@@ -214,7 +214,7 @@ final class ScoreStylus: StepsKeeper {
         defer { if lifted { onlyShows = false } }
         guard !onlyShows, let score else { return }
         let web = score.webView
-        score.penModel.rub(points.map(web.pagePoint), reach: PolkaBehavior.eraserSize / 2 / web.pageZoom, lifted: lifted, in: score.piece?.id)
+        score.penModel.rub(points.map(web.pagePoint), reach: PolkaBehavior.eraserSize / 2 / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }
 
     /// How the stroke beginning now looks while it is written, at the page's zoom and in its colours (PenModel.liveStyle).
