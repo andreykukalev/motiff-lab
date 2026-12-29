@@ -397,4 +397,16 @@ enum PolkaMeasure {
     static let wholePieceColumns: Int = 3
     /// kit rules, «Вся пьеса» (25.12, P-06): вертикально два
     static let wholePieceColumnsUpright: Int = 2
+    /// canvas L2-01, IN-45: кружок с буквой композитора в строке отбора; цвета нет в tokens.json (instruction 29.12, part 7)
+    static let libraryMonogram = Color(polka: PolkaRGBA(0xE9E3D4))
+    /// canvas L2-01: черта между кнопками в верхней строке библиотеки; цвета нет в tokens.json (instruction 29.12, part 7)
+    static let libraryDivider = Color(polka: PolkaRGBA(0xC9C2B2))
+    /// canvas L2-01, L2-05, IN-45: имя места рукой музыканта в библиотеке; цвета нет в tokens.json (instruction 29.12, part 7)
+    static let libraryPlaceName = Color(polka: PolkaRGBA(0x4A4F58))
+    /// canvas B-04, B-24: рамка карточки ассистента и его ответа, линия над полем вопроса; цвета нет в tokens.json (instruction 29.12, part 7)
+    static let assistantLine = Color(polka: PolkaRGBA(0xCFC6B4))
+    /// canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)
+    static let assistantSendOff = Color(polka: PolkaRGBA(0xD9D3C6))
+    /// canvas B-04, B-24: вопрос музыканта и плашка места, рамка edge; цвета нет в tokens.json (instruction 29.12, part 7)
+    static let assistantQuestion = Color(polka: PolkaRGBA(0xF3EADA))
 }

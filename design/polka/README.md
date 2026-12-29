@@ -75,13 +75,24 @@ answers before build 1.30: the row «‹ Инструменты» of a tool, the
 a touch and a drag do in the falling notes. Tokens: `size.shelf-tempo-step` 48 (was 54), `shelf-tempo` 72 (was 78) and
 `back-button` 70 (was 108); new `size.shelf-one-row`, `fall-bar-min`, `tools-back-row` and `behavior.fall-drag`;
 `back-button-narrow` and `lead-sign-narrow` are gone. The icons did not change.
+Rules revision 316 (2026-12-29; revisions 271–315 included; the tokens' page is 1798551935-2c42) comes with Andrei's
+assignment of 29 December, builds 1.30 to 1.36; part 9 of `behavior.ru.md` wins over its older parts. Tokens: the windows'
+tones `color.window`, `track`, `side`, `raised` with `shadow.field` and `pill`, `color.trial`, `trial-tint`, `key-on` and
+`context-chip`, the styles `tempo-share` and `score-help`, the sizes of the recording's screen (`record-…`), the library
+(`library-…`), the draft (`draft-…`) and the falling notes (`fall-…`), and the tempo's bounds and ready values. Changed:
+`size.topbar` 64 (was 52), `shelf-place` 244, `shelf-tempo` 108, `speed-popover` 470, `cue` 48 high, `typography.tempo` 24
+and `behavior.speed-step`, now the metronome's marks. `ear-row`, `ear-shelf`, `again-button`, `onset-snap-time` and
+`segment-step` are gone. Icons: 24 new (`back`, `compare`, `names-on`, `recog`, `sidebar`, `stopwatch` and others);
+`speed` and `stopwatch` are one drawing. Nothing of it is on a screen with these copies: `tools/polka/token-holds.json`
+keeps the changed values at build 1.29's until the pull request that rebuilds the screen, and the button back to the
+place at Andrei's 49 (29 December, 15:35Z).
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
-| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-26; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
+| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-29; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
-| `icons/` | 98 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
+| `icons/` | 122 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
 The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the
 brief and the vision live in the project files, not here. Fonts (Golos Text, Old Standard TT, Caveat, Noto Music, all

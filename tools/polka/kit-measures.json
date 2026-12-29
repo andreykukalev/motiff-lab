@@ -252,5 +252,11 @@
   "list-width": { "$type": "dimension", "$value": "318px", "$source": "canvas NE-31: раскрытый список «Тактов в строке» 318 шириной" },
   "list-button-width": { "$type": "dimension", "$value": "210px", "$source": "canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44" },
   "whole-piece-columns": { "$type": "number", "$value": 3, "$source": "kit rules, «Вся пьеса» (25.12, B-07): горизонтально три столбца" },
-  "whole-piece-columns-upright": { "$type": "number", "$value": 2, "$source": "kit rules, «Вся пьеса» (25.12, P-06): вертикально два" }
+  "whole-piece-columns-upright": { "$type": "number", "$value": 2, "$source": "kit rules, «Вся пьеса» (25.12, P-06): вертикально два" },
+  "library-monogram": { "$type": "color", "$value": "#E9E3D4", "$source": "canvas L2-01, IN-45: кружок с буквой композитора в строке отбора; цвета нет в tokens.json (instruction 29.12, part 7)" },
+  "library-divider": { "$type": "color", "$value": "#C9C2B2", "$source": "canvas L2-01: черта между кнопками в верхней строке библиотеки; цвета нет в tokens.json (instruction 29.12, part 7)" },
+  "library-place-name": { "$type": "color", "$value": "#4A4F58", "$source": "canvas L2-01, L2-05, IN-45: имя места рукой музыканта в библиотеке; цвета нет в tokens.json (instruction 29.12, part 7)" },
+  "assistant-line": { "$type": "color", "$value": "#CFC6B4", "$source": "canvas B-04, B-24: рамка карточки ассистента и его ответа, линия над полем вопроса; цвета нет в tokens.json (instruction 29.12, part 7)" },
+  "assistant-send-off": { "$type": "color", "$value": "#D9D3C6", "$source": "canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)" },
+  "assistant-question": { "$type": "color", "$value": "#F3EADA", "$source": "canvas B-04, B-24: вопрос музыканта и плашка места, рамка edge; цвета нет в tokens.json (instruction 29.12, part 7)" }
 }
