@@ -61,7 +61,7 @@ struct PolkaPieceShelf: View {
             PolkaShelfMetronome(text: text, settingsOpen: panel.shown == .metronome, settings: pressMetronome)
         } middle: {
             if let pages {
-                PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf, hasLongName: PolkaPieceShelfMiddle.hasLongName(selection, text))
+                PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf)
             } else {
                 PolkaPieceShelfMiddle(session: session, leadBar: leadBar, placePanel: $placePanel, labelling: $labelling, name: name)
             }

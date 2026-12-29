@@ -5,8 +5,6 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the piece screens' shelf in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaShelfMeasure {
-    /// ответ Андрея 23.12: на мини и в узком окне место всегда 204; книжный мини 744, половина экрана до 683
-    static let longLeast: CGFloat = 768
     /// canvas NE-06: справа «Падающие ноты», «Инструменты» и «Спросить» по 52
     static let edgeWidth: CGFloat = 52
     /// canvas NE-06: 2 между тремя кнопками справа
@@ -21,8 +19,24 @@ enum PolkaShelfMeasure {
     static let speedNumber: CGFloat = 23
     /// canvas PS-01: 6 между кнопками левой группы полки
     static let gap: CGFloat = 6
-    /// canvas PS-01: на 13″ скорость не дальше 14 от места возврата
-    static let beside: CGFloat = 14
+    /// canvas NT-02, NE-27: темп через 17 после середины полки, с кнопкой возврата и без неё
+    static let tempoFrom: CGFloat = 17
+    /// canvas PS-09, IN-12: страницы PDF в середине полки 204
+    static let pages: CGFloat = 204
+    /// canvas NT-02: стрелка у места на полке 66
+    static let arrow: CGFloat = 66
+    /// canvas NE-27: рядом с кнопкой возврата стрелка 50
+    static let arrowLeast: CGFloat = 50
+    /// canvas NT-02: «^» рядом с тактами места 15
+    static let up: CGFloat = 15
+    /// canvas NT-04: такты места без имени 21/700
+    static let placeBars: CGFloat = 21
+    /// canvas PS-07: «Строка» 19/700 над тактами
+    static let placeLine: CGFloat = 19
+    /// canvas NT-01: «С начала» 17/700
+    static let beginName: CGFloat = 17
+    /// canvas NT-01: 10 между значком и словами кнопок «Продолжить» и «С начала»
+    static let beginGap: CGFloat = 10
     /// canvas PS-02, R-01: место номера у стрелки не уже 14, и пустое
     static let stepNumber: CGFloat = 14
     /// canvas PS-09: номер страницы у стрелки полки PDF, Golos 19/600 text-muted

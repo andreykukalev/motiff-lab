@@ -17,14 +17,12 @@ extension PolkaPieceSession {
         await offers.asLeft.resume(landed: piece.landing != nil)
         offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
         tools.rhythm.falling.prepare()
-        // The piece stands as it was left: the strip says so (Andrei's answer 5 of 23.12; E-phrase-open-2: a piece at its
-        // start with no place has it thin). A label's walk opens it with its own ways on.
-        if walk == nil { offers.asLeft.opened() }
         // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.
         var observed = false
         if walk == nil { observed = await offers.observation.offer() }
         if !observed { phrases.offerPencilHint() }
         await labels.read()
+        await phrases.bookmarks.load(piece: piece.id)
         if let walk { await labels.arrive(at: walk) }
         await PolkaPieceAssistant(self).loadConversations()
     }

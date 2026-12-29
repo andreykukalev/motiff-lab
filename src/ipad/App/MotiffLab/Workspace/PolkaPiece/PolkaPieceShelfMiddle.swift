@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// The middle of the notes' shelf (kit rules, «Полка „Место в центре“»; canvas PS-01…PS-05, B-41, B-49): the place between
-/// the arrows to the neighbouring own phrases (PolkaPhraseArrows). A place chosen goes by the own phrase or part it is
-/// («тема», «Фраза 2», «Часть 3б») over its bars, else by its bars alone (`PlaceName`), with «^» to its panel and the
-/// cross; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
-/// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound. While «Аккорды по кругу» or «Ритм без
+/// The middle of the notes' shelf (kit rules, «Полка „Место в центре“»; canvas NT-01, NT-02, NT-04, PS-07, B-41, B-49): the place
+/// between the arrows to the neighbouring own phrases (PolkaPhraseArrows). A place chosen goes by the own phrase or part it is
+/// («тема», «Фраза 2», «Часть 3б») over its bars, else by its bars over «такты» (`PlaceName`), with the flag of its bookmark, «^» to
+/// its panel and the cross; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
+/// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound. As the piece opens as it was left, the middle asks
+/// where to begin instead (PolkaWhereToBegin). While «Аккорды по кругу» or «Ритм без
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the name, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them; else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
 /// in the bars' place (NE-27…NE-29). It alone observes what follows the cursor, so a
@@ -17,6 +18,8 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var chords: PolkaChordRound
+    @ObservedObject var bookmarks: ContentsController
+    @ObservedObject var asLeft: PolkaPieceAsLeft
     /// The bar that sounds before the place; nil for none.
     let leadBar: Int?
     @Binding var placePanel: Bool
@@ -31,6 +34,8 @@ struct PolkaPieceShelfMiddle: View {
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
         chords = session.tools.chords
+        bookmarks = session.phrases.bookmarks
+        asLeft = session.offers.asLeft
         self.leadBar = leadBar
         _placePanel = placePanel
         _labelling = labelling
@@ -40,19 +45,29 @@ struct PolkaPieceShelfMiddle: View {
     private var text: UIText { session.text }
     private var beats: BarBeats { session.player.barBeats }
 
-    /// Whether the middle is as wide as a long name of the piece's phrases asks, over its PDF too.
-    static func hasLongName(_ selection: SelectionModel, _ text: UIText) -> Bool {
-        PolkaPlaceBlock.hasLongName((selection.phrases?.units ?? []).flatMap { unit in
-            [PhrasePlace(unit: unit)] + unit.parts.map { PhrasePlace(unit: unit, part: $0) }
-        }.map { $0.title(text) })
+    var body: some View {
+        // The question takes the room of the whole middle, so nothing beside it moves as it goes.
+        middle.opacity(asLeft.asking == nil ? 1 : 0)
+            .allowsHitTesting(asLeft.asking == nil)
+            .accessibilityHidden(asLeft.asking != nil)
+            .overlay {
+                if let left = asLeft.asking { whereToBegin(left) }
+            }
     }
 
-    var body: some View {
-        let hasLongName = Self.hasLongName(selection, text)
-        PolkaShelfMiddle(hasLongName: hasLongName) {
+    private func whereToBegin(_ left: PolkaPieceAsLeft.Left) -> some View {
+        let chosen = selection.selection
+        return PolkaWhereToBegin(left: left, place: chosen.map { session.phrases.words(of: $0, titled: true) }, placeSpoken: chosen.map(heard),
+                                 first: beats.at(asLeft.start).map { BarSpan($0.bar, $0.bar).words(text) } ?? "", beats: beats, text: text,
+                                 goOn: asLeft.goOn, start: asLeft.toStart)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+    }
+
+    private var middle: some View {
+        PolkaShelfMiddle {
             arrow(.back, text["polkaPiece.previous"], arrows.before)
         } place: {
-            place(hasLongName)
+            place
                 .polkaPopover(isPresented: Binding(get: { labelling || placePanel }, set: { if !$0 { closeOver() } }),
                               arrowEdge: .bottom, modal: labelling) {
                     if labelling, let catalogue = session.labels.catalogue {
@@ -85,33 +100,49 @@ struct PolkaPieceShelfMiddle: View {
         }
     }
 
-    @ViewBuilder private func place(_ hasLongName: Bool) -> some View {
+    /// A place as VoiceOver hears it: «Фраза 2, такты 4–8», «такты 10–12».
+    private func heard(_ chosen: ScoreSelection) -> String {
+        session.phrases.place?.spoken(in: beats, text) ?? session.address(of: chosen).words(text)
+    }
+
+    @ViewBuilder private var place: some View {
         if let chosen = selection.selection {
             let words = session.phrases.words(of: chosen, titled: true)
             let state = chords.on ? text["polkaPiece.chords.chip"] : rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
-            let spoken = text.format("polkaPiece.place.spoken", session.phrases.place?.spoken(in: beats, text) ?? session.address(of: chosen).words(text))
+            let spoken = text.format("polkaPiece.newPlace", heard(chosen))
             let lead = leadBar.map { session.placeWords.leadBar($0) }
-            let bars = lead?.shown ?? words.bars
-            PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: bars) : .bars(name: words.name, bars: bars),
+            let under = lead?.shown ?? (words.own ? words.bars : text[chosen.firstBar == chosen.lastBar ? "polkaPiece.place.bar" : "polkaPiece.place.bars"])
+            PolkaPlaceBlock(place: words.own ? .phrase(name: words.name, bars: under) : .bars(name: words.name, bars: under),
                             spoken: [spoken, lead?.spoken, state].compactMap { $0 }.joined(separator: ", "),
                             clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
+                            flag: flag(chosen, name: words.name),
                             panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
-                            panelOpen: placePanel, state: state, hasLongName: hasLongName)
+                            panelOpen: placePanel, state: state)
         } else {
             switch atCursor.found {
             case .place(let found):
-                offered(found, hasLongName)
+                offered(found)
             case .nothing where session.score.shown && (session.ready || session.soundFailed):
                 let none = text["polkaPiece.strip.noPlace"]
-                PolkaPlaceBlock(place: .words(none), spoken: none, hasLongName: hasLongName)
+                PolkaPlaceBlock(place: .words(none), spoken: none)
             case .nothing, .reading:
-                PolkaPlaceBlock(place: .unknown, spoken: "", hasLongName: hasLongName)
+                PolkaPlaceBlock(place: .unknown, spoken: "")
             }
         }
     }
 
+    /// The place's bookmark as the flag shows it and a touch changes it; nil until the piece's bookmarks are read.
+    private func flag(_ chosen: ScoreSelection, name: String) -> PolkaPlaceBlock.Flag? {
+        guard let shelf = bookmarks.shelf else { return nil }
+        let on = shelf.bookmark(over: chosen) != nil
+        return PolkaPlaceBlock.Flag(on: on, press: PolkaAction(title: text.format(on ? "polkaPiece.bookmark.remove" : "polkaPiece.bookmark.add", name)) {
+            PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+            Task { await bookmarks.flip(chosen) }
+        })
+    }
+
     /// The phrase or the line at the cursor, to take in work: exactly what its words say.
-    private func offered(_ found: PolkaPlaceAtCursor.Place, _ hasLongName: Bool) -> some View {
+    private func offered(_ found: PolkaPlaceAtCursor.Place) -> some View {
         let name, bars, spoken: String
         let own: Bool
         switch found {
@@ -120,12 +151,12 @@ struct PolkaPieceShelfMiddle: View {
             spoken = phrase.spoken(in: beats, text)
         case .line(let ticks):
             let address = beats.address(of: ticks)
-            (name, bars, own) = (text.format("polkaPiece.line", address?.text ?? ""), "", false)
+            (name, bars, own) = (text["polkaPiece.line"], address?.text ?? "", false)
             spoken = text.format("polkaPiece.line.spoken", address?.words(text) ?? "")
         }
         return PolkaPlaceBlock(place: .offered(name: name, bars: bars, own: own),
                                spoken: text.format("polkaPiece.place.take", spoken),
-                               take: { session.offers.noPlace.choose(found.ticks) }, hasLongName: hasLongName)
+                               take: { session.offers.noPlace.choose(found.ticks) })
     }
 
     private func togglePanel() {
@@ -134,8 +165,8 @@ struct PolkaPieceShelfMiddle: View {
     }
 }
 
-/// The place kept after the last arrow for the way back (kit rules, «Полка»; canvas NE-06): while the place's notes are hidden their hints
-/// stand there (PolkaHiddenHintsButton, B-09); else it is empty, and nothing beside it moves.
+/// The way back's place after the last arrow (kit rules, «Полка»; canvas NE-27): while the place's notes are hidden their hints
+/// stand there (PolkaHiddenHintsButton, B-09); else it is empty.
 struct PolkaPieceShelfBack: View {
     let session: PolkaPieceSession
     @ObservedObject private var hiding: PolkaHiddenNotes

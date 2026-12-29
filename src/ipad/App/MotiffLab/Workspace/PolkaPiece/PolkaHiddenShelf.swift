@@ -13,7 +13,8 @@ struct PolkaHiddenHintsButton: View {
     @State private var hintsOpen = false
 
     var body: some View {
-        PolkaShelfIconButton(icon: .info, title: text["polkaPiece.hidden.hints"], selected: hintsOpen) {
+        PolkaShelfIconButton(icon: .info, title: text["polkaPiece.hidden.hints"], selected: hintsOpen,
+                             size: CGSize(width: PolkaSize.backButton, height: PolkaSize.reach)) {
             if !hintsOpen { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
             hintsOpen.toggle()
         }

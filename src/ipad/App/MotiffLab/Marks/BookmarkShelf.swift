@@ -69,6 +69,11 @@ struct BookmarkShelf: Equatable, Sendable {
         bookmarks.sorted { $0.onset != $1.onset ? $0.onset < $1.onset : $0.end < $1.end }
     }
 
+    /// The first bookmark exactly over `place`; nil for none.
+    func bookmark(over place: ScoreSelection) -> Bookmark? {
+        bookmarks.first { $0.onset == place.onset && $0.end == place.end }
+    }
+
     func category(of bookmark: Bookmark) -> BookmarkCategory? {
         categories.first { $0.id == bookmark.category } ?? categories.first
     }

@@ -84,11 +84,10 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertTrue(session.tools.panels.away)
     }
 
-    /// The strip the piece opened with stays until a choice, so one touch leaves the notes alone (Andrei, 24 December).
+    /// A piece just opened has the strip thin, so one touch leaves the notes alone (Andrei, 24 December).
     func testAPieceJustOpenedHidesAllWithOneTouch() {
         let session = session()
         session.tools.panels.onTop = [session.strip.takeClosing]
-        session.strip.take(.pieceOpened)
         session.strip.touchBegan(beside: true)
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)

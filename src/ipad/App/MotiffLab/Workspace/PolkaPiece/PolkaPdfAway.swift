@@ -107,15 +107,14 @@ struct PolkaPdfAwayScreen: View {
         } metronome: {
             PolkaShelfMetronome(text: text, settingsOpen: metronome, settings: pressMetronome)
         } middle: {
-            PolkaShelfMiddle {
+            PolkaShelfMiddle(pages: true) {
                 PolkaShelfArrow(way: .back, title: text["polkaPdf.back"], why: text["polkaPdf.nowhere"], printed: true) {}
             } place: {
                 VStack(spacing: PolkaSpace.xs) {
                     if pages > 0 { Text(text.format("polkaPdf.away.pages", String(pages))).polkaText(PolkaType.speedValue).foregroundStyle(PolkaColor.ink) }
                     Text(text["polkaPdf.away.none"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                 }
-                .frame(minHeight: PolkaSize.reach)
-                .frame(minWidth: PolkaPlaceBlock.leastWidth, idealWidth: PolkaSize.shelfPlace, maxWidth: PolkaSize.shelfPlace)
+                .modifier(PolkaPdfPagesRoom())
                 .accessibilityElement(children: .combine)
             } forward: {
                 PolkaShelfArrow(way: .forward, title: text["polkaPdf.forward"], why: text["polkaPdf.nowhere"], printed: true) {}

@@ -41,18 +41,18 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Отменить» (`wire` takes `PhraseSignsModel.boundaryEdited`), `setPencil`, `offerPencilHint`, `closePencilHint`,
   `endPencilHint`. The phrases, their edits and their Undo stay `SelectionModel`'s through `ScoreController.phraseSigns`.
 - `PolkaPhraseCue.swift`: `PolkaPhraseCue`, the pure rule of what the open strip offers of the phrases (`of`), `splitWords`, `partsLost`.
-- `PolkaStripOffer.swift`: `PolkaStripOffer`, the pure rule of the open strip's one action by why it is open (`of`: «С
-  начала пьесы», «Вернуть прежнее», «Выбрать фразу N» or «Выбрать строку N–M» for «Место не выбрано», else the phrases'
+- `PolkaStripOffer.swift`: `PolkaStripOffer`, the pure rule of the open strip's one action by why it is open (`of`:
+  «Вернуть прежнее», «Выбрать фразу N» or «Выбрать строку N–M» for «Место не выбрано», else the phrases'
   cue); `PolkaStripOffers`, which the session holds as `offers`: the three owners below, made and wired in one place.
 - `PolkaPieceObservation.swift`: `PolkaPieceObservation` (`offers.observation`, #1131, B-01, B-02), the one observation at a
   piece's first opening, music-core's `beginning`: `offer` (once for a piece, `ViewStates.observationKey`; where it shows the
   pencil's line waits), `show` (its places ringed, `ScoreController.highlight`), `close`, `marks` (whether the rings are its own:
   PolkaPanelsFollow); `PolkaObservationSwitch`, its switch for every piece, in «Ещё»; `PolkaObservationOnLine`, at the end of the
   thin strip's line (`PolkaPieceLine`), a `PolkaNotice` with `dismiss`.
-- `PolkaPieceAsLeft.swift`: `PolkaPieceAsLeft` (`offers.asLeft`), a piece opened as it was left (F-08, F-13; Andrei's
-  answer 5 of 23.12), the one owner of how it was left while it stands so (`left`) and of what «С начала пьесы» put away
+- `PolkaPieceAsLeft.swift`: `PolkaPieceAsLeft` (`offers.asLeft`), a piece opened as it was left (NT-01, #1439), the one
+  owner of how it was left while it stands so (`left`), of whether the shelf still asks where to begin (`asking`) and of what «С начала» put away
   (`before`): `resume` (the place, the repeat, the speed, the hand and the cursor back in silence; a place the notes no
-  longer hold is told), `opened` (the strip), `toStart`, `bringBack` (through the session's `bringPlaceBack(cursor:)`,
+  longer hold is told), `goOn`, `toStart`, `answer` (a touch of the notes), `bringBack` (through the session's `bringPlaceBack(cursor:)`,
   `PolkaAsLeftHost`), `takesBack` and `returned` (the session's `playRangeChanged` asks whose change it is), `played`.
 - `PolkaPlaceAtCursor.swift`: `PolkaPlaceAtCursor` (`phrases.atCursor`), the one owner of what may be taken in work with
   no place chosen (PS-03, PS-07): `found`, the own phrase the cursor stands in, else `line(at:bars:beats:)`, the pure rule
@@ -139,8 +139,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   курсору · такт N» while the cursor is out of sight; a touch or a drag of the open track scrolls the notes
   (`jump(to:)`, to a phrase's start inside one), lights the phrase under the finger and moves neither the cursor nor
   the place; the parts as pencil divisions in a cell, the cursor's cell outlined, after the last boundary the plain line alone (the unmarked rest: no number, no words); at its left
-  the one action (`PolkaStripAction`) of `PolkaStripOffer`: «С начала пьесы» as the piece opened, with the line «Как вы
-  оставили · … · курсор 17.2», then «Вернуть прежнее»; «Выбрать фразу N» or «Выбрать строку N–M» for «Место не выбрано»;
+  the one action (`PolkaStripAction`) of `PolkaStripOffer`: «Вернуть прежнее» after «С начала»; «Выбрать фразу N» or «Выбрать строку N–M» for «Место не выбрано»;
   of `PolkaPhraseCue` «Выбрать фразу N» after a jump or at the cursor, «Выбрать часть 3б», «Разделить
   здесь» with what the two parts become and the dashed line on the notes (`PhraseSignsModel.showSplit`);
   how far the open strip covers the notes goes to the page (`stripFoot`), which keeps the cursor's line above it;
@@ -152,10 +151,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   one touch, its settings by «^»; the place between its arrows; the way back's place; the speed; the side; `leadBar`, the bar
   «+1 перед местом» sounds from), `PolkaPieceShelfMiddle.swift` (`PolkaPieceShelfMiddle`, the only view here that follows the cursor: the
   place, named by the own phrase or part it is over its bars («Часть 3б», «Фраза 2» / «5–8»), a named one by its name, any other
-  place by its bars alone (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through
-  `PolkaPiecePhrases.words(of:titled:)`), with «^» to the place's panel, a popover over it in landscape, not modal; with no
-  place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; one width for the whole piece,
-  `PolkaPlaceBlock.hasLongName`; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
+  place by its bars over «такты» (`PlaceName`, `Workspace/PhrasePlace.swift`, the one rule, through
+  `PolkaPiecePhrases.words(of:titled:)`), with the flag of its bookmark (`bookmarks` of `PolkaPiecePhrases`, a `ContentsController`: `flip`), «^» to the place's panel, a popover over it in landscape, not modal; with no
+  place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; as the piece opens
+  as it was left, `PolkaWhereToBegin.swift` in the whole middle, «Фраза 2, продолжить» and «С начала, такт 1»; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
   the place; `PolkaPieceShelfBack`, what stands right of the second arrow: the hidden notes' hints), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)

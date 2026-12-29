@@ -161,14 +161,8 @@ enum PolkaMeasure {
     static let videoDialogWidth: CGFloat = 900
     /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)
     static let playCircle: CGFloat = 48
-    /// kit rules, size.shelf-place; canvas PS-02: слева в месте «^» 40
-    static let placeOpenWidth: CGFloat = 40
-    /// kit rules, size.shelf-place; canvas PS-02: справа в месте «×» 48
-    static let placeClearWidth: CGFloat = 48
-    /// kit rules, size.shelf-place-long: место шире, когда имя длиннее девяти знаков; одна ширина на всю пьесу (ответ Андрея 23.12)
-    static let placeNameWide: Int = 9
-    /// kit rules of 22.12, «Новые токены»: своё имя места длиннее 11 знаков в блоке места пишется в две строки typography.hand-place-long
-    static let placeNameLong: Int = 11
+    /// canvas NT-02, NT-04: в месте слева флажок, справа крестик, по 54
+    static let placeSide: CGFloat = 54
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28

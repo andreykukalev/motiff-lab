@@ -185,8 +185,8 @@ final class PolkaPlaceAtCursorTests: XCTestCase {
     /// The canvas's words, and VoiceOver's: «Фраза 2. Взять в работу» (PS-01).
     func testTheWordsOfWhatIsOffered() {
         let (russian, english) = (UIText.of("ru"), UIText.of("en"))
-        XCTAssertEqual(russian.format("polkaPiece.line", "9–17"), "Строка 9–17")
-        XCTAssertEqual(english.format("polkaPiece.line", "9–17"), "Line 9–17")
+        XCTAssertEqual(russian["polkaPiece.line"], "Строка")
+        XCTAssertEqual(english["polkaPiece.line"], "Line")
         XCTAssertEqual(russian.format("polkaPiece.place.take", "Фраза 2"), "Фраза 2. Взять в работу")
         XCTAssertEqual(russian.format("polkaPiece.line.spoken", "такты 9–17"), "Строка, где курсор: такты 9–17")
         XCTAssertEqual(russian.format("polkaPiece.speed.upTo", russian.percent(100)), "до 100 %")

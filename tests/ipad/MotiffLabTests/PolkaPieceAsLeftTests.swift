@@ -2,9 +2,9 @@ import XCTest
 
 @testable import MotiffLab
 
-/// A piece opened as it was left (PolkaPieceAsLeft; Andrei's answer 5 of 23.12; canvas F-08, F-13) and «Место не выбрано»
+/// A piece opened as it was left (PolkaPieceAsLeft; Andrei's assignment of 29.12; canvas NT-01) and «Место не выбрано»
 /// (PolkaNoPlaceOffer; answer 6; canvas PS-07) on the kit's piece with its three phrases: what comes back, in silence;
-/// «С начала пьесы» and its «Вернуть прежнее»; what the strip offers with no place.
+/// where to begin, «С начала» and its «Вернуть прежнее»; what the strip offers with no place.
 @MainActor
 final class PolkaPieceAsLeftTests: XCTestCase {
     private var kit: OpenedKitSession?
@@ -27,7 +27,6 @@ final class PolkaPieceAsLeftTests: XCTestCase {
     private func resume(_ kit: OpenedKitSession, cursor at: Double) async {
         let session = kit.session
         await session.offers.asLeft.resume()
-        session.offers.asLeft.opened()
         await until { abs(session.player.tick - at) < 1 }
         XCTAssertEqual(session.player.tick, at, accuracy: 1, "the cursor stands where it was left")
         XCTAssertNotEqual(session.player.state, .playing, "in silence")
@@ -47,9 +46,9 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertFalse(session.player.cycle, "the repeat as it was left, off")
         XCTAssertEqual(session.player.tempoPercent, 70)
         XCTAssertEqual(session.player.sound.hands, .right)
-        XCTAssertEqual(session.strip.opening, .held(.opening))
-        XCTAssertEqual(session.offers.asLeft.left, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor))
-        XCTAssertNil(session.notice, "the strip says it, no notice")
+        XCTAssertEqual(session.offers.asLeft.asking, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor), "the shelf asks where to begin")
+        XCTAssertNil(session.strip.opening, "the strip stays thin")
+        XCTAssertNil(session.notice)
     }
 
     /// «Вернуться» (Andrei's scenario of 1.25): the piece left for another and opened again from its file has the place, the
@@ -75,26 +74,42 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(again.session.player.tempoPercent, 85)
         XCTAssertEqual(again.session.player.sound.hands, .left)
         XCTAssertFalse(again.session.player.cycle)
-        XCTAssertEqual(again.session.strip.opening, .held(.opening))
+        XCTAssertNotNil(again.session.offers.asLeft.asking)
     }
 
-    /// «Продолжить»: Play after the piece opened sounds from the cursor left, not from the start of the place or the piece.
+    /// «Продолжить» takes the question away, in silence; Play then sounds from the cursor left, not from the start of the place
+    /// or the piece.
     func testPlayGoesOnFromTheCursorLeft() async throws {
         let kit = try await opened()
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         let cursor = second.span.lowerBound + 720
         await kit.leave(passage: second.span, at: cursor)
         await resume(kit, cursor: cursor)
+        session.offers.asLeft.goOn()
+        XCTAssertNil(session.offers.asLeft.asking)
+        XCTAssertEqual(chosen(session), second.span, "the place stays")
+        XCTAssertNotEqual(session.player.state, .playing)
         session.play()
         await until { session.player.state == .playing && session.player.tick > cursor + 10 }
         XCTAssertEqual(session.player.state, .playing)
         XCTAssertTrue((cursor..<second.span.upperBound).contains(session.player.tick), "from where it was left (\(session.player.tick))")
         XCTAssertNil(session.offers.asLeft.left, "it plays: it no longer stands as it was left")
-        XCTAssertNil(session.strip.opening)
         session.stopSound()
     }
 
-    /// Moved after the piece opened, the cursor ends «Как вы оставили», and «Вернуть прежнее» brings back the moved one.
+    /// The first touch of the notes gives way to the usual middle, on the very beat the piece was left at too (#1439).
+    func testATouchOfTheNotesAnswersToo() async throws {
+        let kit = try await opened()
+        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
+        await kit.leave(passage: second.span, at: second.span.lowerBound)
+        await resume(kit, cursor: second.span.lowerBound)
+        XCTAssertNotNil(session.offers.asLeft.asking)
+        session.score.placeTapped?(second.span.lowerBound..<(second.span.lowerBound + 480))
+        XCTAssertNil(session.offers.asLeft.asking)
+        XCTAssertEqual(chosen(session), second.span)
+    }
+
+    /// Moved after the piece opened, the cursor ends what it opened with, and «Вернуть прежнее» brings back the moved one.
     func testACursorMovedSinceEndsAsLeftAndIsTheOneBroughtBack() async throws {
         try await move(from: 1440, to: 480)
     }
@@ -243,23 +258,22 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertTrue(kit.session.player.cycle)
     }
 
-    func testAPieceLeftWithACursorAloneOpensTheStripWithNoPlace() async throws {
+    func testAPieceLeftWithACursorAloneAsksToo() async throws {
         let kit = try await opened()
         let cursor = kit.units[1].onset
         await kit.leave(passage: nil, at: cursor)
         await resume(kit, cursor: cursor)
         XCTAssertNil(chosen(kit.session))
-        XCTAssertEqual(kit.session.strip.opening, .held(.opening))
-        XCTAssertTrue(kit.session.offers.asLeft.awayFromStart)
+        XCTAssertEqual(kit.session.offers.asLeft.asking, PolkaPieceAsLeft.Left(place: nil, cursor: cursor))
     }
 
-    func testAPieceNeverPlayedOrLeftAtItsStartOpensThin() async throws {
+    func testAPieceNeverPlayedOrLeftAtItsStartAsksNothing() async throws {
         let kit = try await opened()
         await resume(kit, cursor: 0)
-        XCTAssertNil(kit.session.strip.opening, "never opened before")
+        XCTAssertNil(kit.session.offers.asLeft.asking, "never opened before")
         await kit.leave(passage: nil, at: 0)
         await resume(kit, cursor: 0)
-        XCTAssertNil(kit.session.strip.opening, "opened, and nothing done")
+        XCTAssertNil(kit.session.offers.asLeft.asking, "opened, and nothing done")
     }
 
     /// The remembered place past the end of the notes, as after another file of the piece: the piece opens and says so.
@@ -290,8 +304,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(session.player.tempoPercent, 70, "the speed and the hand stay")
         XCTAssertEqual(session.player.sound.hands, .right)
         XCTAssertNil(session.notice, "the way back is the strip's")
-        XCTAssertEqual(session.strip.opening, .held(.opening), "which stays")
-        XCTAssertFalse(asLeft.awayFromStart)
+        XCTAssertNil(asLeft.asking)
         XCTAssertNotNil(asLeft.before)
         session.strip.take(.outside)
         XCTAssertNotNil(asLeft.before, "a touch of the notes does not take it away")
@@ -303,11 +316,11 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertTrue(session.player.cycle)
         XCTAssertNil(asLeft.before)
         XCTAssertEqual(asLeft.left, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor), "it stands as it was left again")
-        XCTAssertEqual(session.strip.opening, .held(.opening))
+        XCTAssertNil(asLeft.asking, "but it is not asked again")
         XCTAssertNil(session.notice, "no new place to tell")
     }
 
-    func testAPlaceChosenAfterTheStartEndsTheWayBackAndTheStrip() async throws {
+    func testAPlaceChosenAfterTheStartEndsTheWayBack() async throws {
         let kit = try await opened()
         let session = kit.session
         await kit.leave(passage: nil, at: kit.units[1].onset)
@@ -319,7 +332,6 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         await until { session.phrases.place == third && session.offers.asLeft.before == nil }
         XCTAssertNil(session.offers.asLeft.before)
         XCTAssertNil(session.offers.asLeft.left)
-        XCTAssertNil(session.strip.opening)
     }
 
     func testTheCursorIsKeptWithinThePiece() {

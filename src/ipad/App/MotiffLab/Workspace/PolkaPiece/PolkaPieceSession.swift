@@ -46,7 +46,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     @Published private(set) var leadBar = false
     /// «+1 после места» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
     var addingBar = false
-    /// The piece opened as it was left, and «Место не выбрано» (PolkaStripOffers): what the strip offers of them.
+    /// The piece opened as it was left, and «Место не выбрано» (PolkaStripOffers): what the shelf and the strip offer of them.
     let offers: PolkaStripOffers
     /// The ramp turned off by its switch, which needs no notice that it stopped.
     var rampTurnedOff = false
@@ -152,6 +152,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         tools.trace.touched(at: beat.lowerBound)
         let stood = player.tick
         cursorReturn.tapped(from: stood, beat: beat, at: .now)
+        offers.asLeft.answer()
         player.apply(.place(beat.lowerBound))
         score.stylus.hand.did { [weak self] in self?.player.apply(.place(stood)) }
     }
@@ -286,7 +287,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
-    /// (PolkaNotice.shownFor); none for «С начала пьесы», whose way back is the strip's. A place replaced
+    /// (PolkaNotice.shownFor); none for «С начала», whose way back is the strip's. A place replaced
     /// is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
         guard !toast.replaced, !offers.asLeft.clearing, let before = score.selectionModel.selection else { return }

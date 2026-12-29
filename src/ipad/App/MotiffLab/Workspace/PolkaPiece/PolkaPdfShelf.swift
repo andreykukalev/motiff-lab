@@ -36,26 +36,23 @@ struct PolkaPdfShelf: View {
 }
 
 /// The middle of the shelf while a PDF's pages are on the screen, over the piece's notes too (PS-12): the pages in view between
-/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). It is as wide as the
-/// place of the notes and of a recording (`PolkaPlaceBlock`), so the arrows stand still.
+/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). The pages are `shelf-pages` wide, in
+/// the room of the notes' middle (`PolkaShelfMiddle.pages`), so what stands beside it is still.
 struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
     @ObservedObject private var contents: PolkaPdfContents
-    /// Whether the piece has a long name, over its notes.
-    private let hasLongName: Bool
 
-    init(session: PolkaPdfSession, pdf: PdfController, hasLongName: Bool = false) {
+    init(session: PolkaPdfSession, pdf: PdfController) {
         self.session = session
         self.pdf = pdf
-        self.hasLongName = hasLongName
         contents = session.contents
     }
 
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfMiddle(hasLongName: hasLongName) {
+        PolkaShelfMiddle(pages: true) {
             arrow(.back, text["polkaPdf.back"])
         } place: {
             pages
@@ -98,20 +95,18 @@ struct PolkaPdfShelfMiddle: View {
             }
         }
         .lineLimit(1)
-        .modifier(PolkaPdfPagesRoom(hasLongName: hasLongName))
+        .modifier(PolkaPdfPagesRoom())
     }
 }
 
-/// The room of the pages in view: the notes' place's in every width and at every size of text (`PolkaPlaceBlock`), its numbers no larger
-/// than leaves it as high.
+/// The room of the pages in view, grown with the text size as the notes' place is (`PolkaPlaceBlock`), its numbers no larger than leaves
+/// it as high.
 /// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
-private struct PolkaPdfPagesRoom: ViewModifier {
-    let hasLongName: Bool
-    @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
-    @ScaledMetric(relativeTo: .body) private var longRoom = PolkaSize.shelfPlaceLong - PolkaPlaceBlock.sides
+struct PolkaPdfPagesRoom: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var room = PolkaShelfMeasure.pages - PolkaPlaceBlock.sides
 
     func body(content: Content) -> some View {
-        let width = (hasLongName ? longRoom : room) + PolkaPlaceBlock.sides
+        let width = room + PolkaPlaceBlock.sides
         return content
             .dynamicTypeSize(...DynamicTypeSize.xxLarge)
             .frame(minWidth: PolkaPlaceBlock.leastWidth, idealWidth: width, maxWidth: width)

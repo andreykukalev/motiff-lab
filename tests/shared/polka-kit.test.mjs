@@ -298,13 +298,13 @@ test("the tokens of 22 December, revision 103, are the kit's tokens, the assista
 });
 
 // The kit of 23 December, evening, revision 143 (kit rules, «Полка „Место в центре“, PDF и скрытие панелей»): the sound is
-// a target like the others, the place in the middle has its two widths, and what a touch of empty paper is measured by
+// a target like the others, the place in the middle has its one width (29 December), and what a touch of empty paper is measured by
 // (the paper's margin, the zones that take a touch first) is named for the app and the page, how far a finger may slip for the
 // app alone, as every `behavior` token.
 test("the tokens of 23 December, revision 143, are the kit's tokens: the place in the middle and the empty paper", () => {
     const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
-    const sizes = { play: 64, shelfPlace: 204, shelfPlaceLong: 232, shelfStep: 70, shelfHand: 46, shelfTempoStep: 48, shelfTempo: 72,
+    const sizes = { play: 64, shelfPlace: 244, shelfStep: 70, shelfHand: 46, shelfTempoStep: 54, shelfTempo: 78,
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
     assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);

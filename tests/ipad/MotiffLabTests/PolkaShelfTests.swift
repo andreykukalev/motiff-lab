@@ -103,7 +103,7 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(barsText(0, 4, english), "from the pickup to bar 4")
         XCTAssertEqual(barsText(0, 0, russian), "затакт")
         XCTAssertEqual(russian.format("polkaPiece.addBar.hintFrom", barsText(0, 5, russian)), "Место станет с затакта по такт 5", "PS-04")
-        XCTAssertEqual(russian.format("polkaPiece.place.spoken", barsText(0, 4, russian)), "Выбрано: с затакта по такт 4")
+        XCTAssertEqual(russian.format("polkaPiece.newPlace", barsText(0, 4, russian)), "Место: с затакта по такт 4")
     }
 
     /// Canvas of 22.12: «Ещё» names what it holds (129 boards); B-145: a segment with no end.

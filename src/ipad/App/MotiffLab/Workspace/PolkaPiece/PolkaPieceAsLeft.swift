@@ -20,11 +20,11 @@ protocol PolkaOwnRepeat: AnyObject {
     func takeRepeat(_ on: Bool)
 }
 
-/// A piece already played, opened as the musician left it (Andrei's answer 5 of 23.12; canvas F-08, F-13): the place,
-/// the repeat, the speed, the hand and the cursor back with no sound, and the strip open with «Как вы оставили» and one
-/// button, «С начала пьесы», which clears the place and puts the cursor at the piece's start; then «Вернуть прежнее»
-/// brings both back, until a place is chosen or the piece plays. The one owner of what was left and of what «С начала
-/// пьесы» put away; the resume point itself is `point`'s.
+/// A piece already played, opened as the musician left it (Andrei's assignment of 29.12; canvas NT-01): the place, the
+/// repeat, the speed, the hand and the cursor back with no sound, and the shelf's middle asks where to begin (`asking`;
+/// PolkaWhereToBegin): to go on, or from the piece's start, which clears the place and puts the cursor there; then
+/// «Вернуть прежнее» in the open strip brings both back, until a place is chosen or the piece plays. The one owner of what
+/// was left, of whether that is answered and of what «С начала» put away; the resume point itself is `point`'s.
 @MainActor
 final class PolkaPieceAsLeft: ObservableObject {
     /// How the piece was left: its place, nil with none, and its cursor.
@@ -33,7 +33,7 @@ final class PolkaPieceAsLeft: ObservableObject {
         var cursor: Double
     }
 
-    /// What stood before «С начала пьесы».
+    /// What stood before «С начала».
     struct Before: Equatable {
         var place: Range<Double>?
         var cursor: Double
@@ -56,9 +56,13 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// How the piece was left, while it stands so; nil once the place or the cursor is another, and for a piece at its
     /// start with no place.
     @Published private(set) var left: Left?
+    /// The musician has said where to begin, or touched the notes: the question does not come again.
+    @Published private var answered = false
+    /// How the piece was left, while the shelf asks where to begin; nil when it does not.
+    var asking: Left? { answered ? nil : left }
     /// What «Вернуть прежнее» brings back; nil when there is nothing to.
     @Published private(set) var before: Before?
-    /// «С начала пьесы» is clearing the place: the strip has the way back, so no notice tells it.
+    /// «С начала» is clearing the place: the strip has the way back, so no notice tells it.
     private(set) var clearing = false
     weak var host: PolkaAsLeftHost?
     weak var repeats: PolkaOwnRepeat?
@@ -69,15 +73,13 @@ final class PolkaPieceAsLeft: ObservableObject {
     private var back = Return.coming
     private let score: ScoreController
     private let player: Player
-    private let strip: PolkaStripModel
     private let text: UIText
     private var following: AnyCancellable?
 
-    init(point: PolkaPieceResume, score: ScoreController, player: Player, strip: PolkaStripModel, text: UIText) {
+    init(point: PolkaPieceResume, score: ScoreController, player: Player, text: UIText) {
         self.point = point
         self.score = score
         self.player = player
-        self.strip = strip
         self.text = text
     }
 
@@ -88,9 +90,6 @@ final class PolkaPieceAsLeft: ObservableObject {
 
     /// Where the piece starts: its pickup, or its first bar.
     var start: Double { player.barBeats.marks.first?.at ?? 0 }
-
-    /// Whether «С начала пьесы» would change anything: a place is chosen, or the cursor is not at the start.
-    var awayFromStart: Bool { left != nil || score.selectionModel.selection != nil || player.tick > start }
 
     /// Where the cursor stands; where the piece was left until the engine tells it, which it never does with no sound: then
     /// a place chosen since has it at its start, where a new place puts it.
@@ -141,15 +140,24 @@ final class PolkaPieceAsLeft: ObservableObject {
         return at < end ? max(at, first) : last
     }
 
-    /// The piece has opened: the strip opens where something was left. Changes the strip.
-    func opened() {
-        if left != nil { strip.take(.pieceOpened) }
+    /// The question is answered by a touch of the notes, wherever it was: the usual middle of the shelf comes.
+    func answer() {
+        if asking != nil { answered = true }
     }
 
-    /// «С начала пьесы»: no place, the cursor and the notes at the piece's start, no sound; the strip stays, with
-    /// «Вернуть прежнее». Changes the place, the sound's position and `before`.
+    /// «Продолжить»: all stays as it came back, no sound, and the notes are at the cursor. Changes `asking`.
+    func goOn() {
+        guard let left = asking else { return }
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        answered = true
+        show(left.cursor)
+    }
+
+    /// «С начала»: no place, the cursor and the notes at the piece's start, no sound; the open strip offers «Вернуть
+    /// прежнее». Changes the place, the sound's position, `asking` and `before`.
     func toStart() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        answered = true
         before = Before(place: score.selectionModel.selection.map { $0.onset..<$0.end }, cursor: cursor,
                         repeats: repeats?.ownRepeat ?? player.cycle, left: left)
         left = nil
@@ -160,7 +168,7 @@ final class PolkaPieceAsLeft: ObservableObject {
         show(start)
     }
 
-    /// «Вернуть прежнее»: the place, the repeat and the cursor from before «С начала пьесы», and the notes at the cursor.
+    /// «Вернуть прежнее»: the place, the repeat and the cursor from before «С начала», and the notes at the cursor.
     /// Changes the place, the sound's position and `before`.
     func bringBack() {
         guard let before else { return }

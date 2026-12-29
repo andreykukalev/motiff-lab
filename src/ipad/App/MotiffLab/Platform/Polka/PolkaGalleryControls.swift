@@ -43,16 +43,18 @@ struct PolkaGalleryShelf: View {
                 PolkaFlow {
                     PolkaPlaceBlock(place: .phrase(name: "Тема", bars: "1–8"), spoken: "Выбрано: такты 1–8, своя фраза «Тема»",
                                     clear: polkaGalleryAction("Снять место"),
-                                    panel: PolkaAction(title: "Открыть панель места") { panelOpen.toggle() }, panelOpen: panelOpen)
+                                    flag: PolkaPlaceBlock.Flag(on: true, press: polkaGalleryAction("Убрать из закладок: Тема")),
+                                    panel: PolkaAction(title: "Настройки места") { panelOpen.toggle() }, panelOpen: panelOpen)
                     PolkaPlaceBlock(place: .phrase(name: "светлая середина", bars: "9–16"), spoken: "Выбрано: такты 9–16, своя фраза «светлая середина»",
-                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Открыть панель места"), hasLongName: true)
-                    PolkaPlaceBlock(place: .bars(name: "10–13", bars: ""), spoken: "Выбрано: такты 10–13",
-                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Открыть панель места"))
+                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Настройки места"))
+                    PolkaPlaceBlock(place: .bars(name: "10–13", bars: "такты"), spoken: "Выбрано: такты 10–13",
+                                    clear: polkaGalleryAction("Снять место"), flag: PolkaPlaceBlock.Flag(on: false, press: polkaGalleryAction("Добавить в закладки: 10–13")),
+                                    panel: polkaGalleryAction("Настройки места"))
                     PolkaPlaceBlock(place: .phrase(name: "Фраза 2", bars: "4.3–8"), spoken: "Выбрано: фраза 2, звучат аккорды",
-                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Открыть панель места"),
+                                    clear: polkaGalleryAction("Снять место"), panel: polkaGalleryAction("Настройки места"),
                                     state: "звучат аккорды")
                     PolkaPlaceBlock(place: .offered(name: "Фраза 2", bars: "4.3–8", own: true), spoken: "Фраза 2. Взять в работу") {}
-                    PolkaPlaceBlock(place: .offered(name: "Строка 101–108", bars: "", own: false), spoken: "Строка, такты 101–108. Взять в работу") {}
+                    PolkaPlaceBlock(place: .offered(name: "Строка", bars: "101–108", own: false), spoken: "Строка, такты 101–108. Взять в работу") {}
                     PolkaPlaceBlock(place: .bars(name: "13,4 с", bars: "0:12,4–0:25,8"), spoken: "Выбрано: отрезок записи с 0:12,4 по 0:25,8",
                                     clear: polkaGalleryAction("Снять место"))
                     PolkaPlaceBlock(place: .words("Отрезок не задан"), spoken: "Отрезок не задан")

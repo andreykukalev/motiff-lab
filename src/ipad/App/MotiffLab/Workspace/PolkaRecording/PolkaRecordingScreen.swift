@@ -15,8 +15,6 @@ struct PolkaRecordingScreen: View {
     let details: PolkaPieceDetails?
     /// The piece's notes and recordings, when the piece has notes too; nil for a piece that is only its recording.
     let materials: PolkaPieceMaterials?
-    /// The piece's notes have a phrase with a long name (`PolkaRecordingShelf`).
-    let hasLongName: Bool
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
@@ -28,11 +26,10 @@ struct PolkaRecordingScreen: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
-         hasLongName: Bool = false, back: @escaping () -> Void) {
+         back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaRecordingSession(piece: piece, original: original))
         self.details = details
         self.materials = materials
-        self.hasLongName = hasLongName
         self.back = back
     }
 
@@ -54,7 +51,7 @@ struct PolkaRecordingScreen: View {
         } strip: {
             PolkaRecordingStrip(session: session)
         } shelf: {
-            PolkaRecordingShelf(session: session, hasLongName: hasLongName, panel: panel, toggle: toggle)
+            PolkaRecordingShelf(session: session, panel: panel, toggle: toggle)
         } over: {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }
