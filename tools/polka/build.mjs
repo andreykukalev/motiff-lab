@@ -1,8 +1,8 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
 // canvas state that tokens.json has no token for (kit-measures.json beside this file, each a size with its source; a
 // measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 122 icons of
-// design/polka/icons and the signs // measure moves into tokens.json when the kit gets it), the tokens the app builds with another value for now or for good
-// (token-holds.json, each with its reason), the faces
+// design/polka/icons, the signs the canvas draws that the icons lack (canvas-signs.json, each with its source) and the
+// tokens and icons the app builds with otherwise than the kit has them (token-holds.json, each with its reason). This
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
 //   …/PolkaTypeTokens.swift and …/PolkaSizeTokens.swift        the families and text styles, and the sizes and the rest
@@ -66,7 +66,7 @@ export function readJson(path) {
 
 /**
  * The tokens as the app builds with them: the kit's with the values of `holds` (token-holds.json) in place of theirs, a
- * value of parts keeping the parts a hold does not name. A hold of no token, or of the value the kit already has, is an error.
+ * value of parts keeping the parts a hold does not name; an icon's drawing is the value of `icons.<name>`. A hold of no token, or of the value the kit already has, is an error.
  */
 export function heldTokens(tokens, holds) {
     const held = structuredClone(tokens);
@@ -372,7 +372,7 @@ export function swiftSizeTokens(tokens) {
         swiftEnum("PolkaSpace", "Spacing (`space`), in points.", dimensions(tokens.space)),
         swiftEnum("PolkaRadius", "Corner radii (`radius`), in points.", dimensions(tokens.radius)),
         swiftEnum("PolkaSize", "Sizes of the screen's areas and controls (`size`), in points.", dimensions(tokens.size)),
-        swiftEnum("PolkaShadow", "The two shadows (`shadow`).", shadows(tokens.shadow)),
+        swiftEnum("PolkaShadow", "The shadows (`shadow`).", shadows(tokens.shadow)),
         swiftEnum("PolkaMotion", "Durations (`motion`), in seconds.", durations(tokens.motion)),
         swiftEnum("PolkaOpacity", "Opacities (`opacity`), from 0 to 1.", numbers(tokens.opacity)),
         swiftEnum("PolkaBehavior", "Behaviour (`behavior`): thresholds as fractions or points, steps as whole numbers, times in seconds.",
@@ -564,10 +564,11 @@ export function css(tokens, measures, faces, icons = {}) {
 
 /** Every file this writes: path from the repository's root → content; the catalogue's under CATALOGUE. */
 export function outputs() {
-    const tokens = heldTokens(readJson(TOKENS), readJson(HOLDS));
+    const drawings = Object.fromEntries(Object.entries(readIcons()).map(([name, drawing]) => [name, { $value: drawing }]));
+    const tokens = heldTokens({ ...readJson(TOKENS), icons: drawings }, readJson(HOLDS));
     const measures = readJson(MEASURES);
     const faces = readJson(FACES).faces;
-    const icons = readIcons();
+    const icons = Object.fromEntries(entries(tokens.icons).map(([name, icon]) => [name, icon.$value]));
     const signs = readSigns();
     const files = {
         [SWIFT_TOKENS]: swiftTokens(tokens),

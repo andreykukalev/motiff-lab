@@ -84,8 +84,8 @@ tones `color.window`, `track`, `side`, `raised` with `shadow.field` and `pill`, 
 and `behavior.speed-step`, now the metronome's marks. `ear-row`, `ear-shelf`, `again-button`, `onset-snap-time` and
 `segment-step` are gone. Icons: 24 new (`back`, `compare`, `names-on`, `recog`, `sidebar`, `stopwatch` and others);
 `speed` and `stopwatch` are one drawing. Nothing of it is on a screen with these copies: `tools/polka/token-holds.json`
-keeps the changed values at build 1.29's until the pull request that rebuilds the screen, and the button back to the
-place at Andrei's 49 (29 December, 15:35Z).
+keeps the changed values, and the icons `loopout` and `phrases`, at build 1.29's until the pull request that rebuilds the screen, and
+the button back to the place at Andrei's 49 (29 December, 15:35Z).
 
 | File | What it is |
 | --- | --- |

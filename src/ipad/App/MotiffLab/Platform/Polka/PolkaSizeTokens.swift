@@ -122,7 +122,7 @@ enum PolkaSize {
     static let basisTagIcon: CGFloat = 14
     static let basisTagGap: CGFloat = 6
     static let basisTagHit: CGFloat = 44
-    /// build 1.29; the kit of 29.12: 244; until 1.30/06, the shelf's middle (#1413); a PDF's stays 204
+    /// build 1.29; the kit of 29.12: 244; until 1.30/06, the shelf's middle (#1413), which first gives the PDF's middle a measure of its own, 204
     static let shelfPlace: CGFloat = 204
     /// build 1.29; the kit of 29.12: 244; until 1.30/06, the shelf's middle (#1413)
     static let shelfPlaceLong: CGFloat = 232
@@ -240,7 +240,7 @@ enum PolkaSize {
     static let libraryWordMin: CGFloat = 760
 }
 
-/// The two shadows (`shadow`).
+/// The shadows (`shadow`).
 enum PolkaShadow {
     static let popover = PolkaShadowToken(x: 0, y: 16, blur: 44, spread: 0, colour: PolkaRGBA(0x1E180A, alpha: 0.2))
     static let dialog = PolkaShadowToken(x: 0, y: 24, blur: 60, spread: 0, colour: PolkaRGBA(0x141008, alpha: 0.32))

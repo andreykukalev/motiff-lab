@@ -1,13 +1,15 @@
 {
-  "$description": "Values of design/polka/tokens.json the app does not take as they are; the designer's file stays as handed over. Each names a token by its path, the value the app builds with (of a value of parts, only the parts that differ) and why. With \"$until\", the screen still has the look of build 1.29: the pull request that rebuilds it deletes the entry and runs tools/polka/build.mjs. Without it, Andrei decided the value.",
+  "$description": "Values of design/polka/tokens.json the app does not take as they are; the designer's file stays as handed over. Each names a token by its path (an icon's drawing: icons.<name>), the value the app builds with (of a value of parts, only the parts that differ) and why. With \"$until\", the screen still has the look of build 1.29: the pull request that rebuilds it deletes the entry and runs tools/polka/build.mjs. Without it, Andrei decided the value.",
   "size.back-button": { "$value": "49px", "$source": "Andrei, 2026-12-29, 15:35Z: the button back to the place is 49×64, not the kit's 70" },
   "size.topbar": { "$value": "52px", "$until": "1.30/05, the top row (#1438)", "$source": "build 1.29; the kit of 29.12: 64" },
-  "size.shelf-place": { "$value": "204px", "$until": "1.30/06, the shelf's middle (#1413); a PDF's stays 204", "$source": "build 1.29; the kit of 29.12: 244" },
+  "size.shelf-place": { "$value": "204px", "$until": "1.30/06, the shelf's middle (#1413), which first gives the PDF's middle a measure of its own, 204", "$source": "build 1.29; the kit of 29.12: 244" },
   "size.shelf-place-long": { "$value": "232px", "$until": "1.30/06, the shelf's middle (#1413)", "$source": "build 1.29; the kit of 29.12: 244" },
   "size.cue": { "$value": { "height": "44px", "radius": "22px" }, "$until": "1.30/08, the way back (#1418)", "$source": "build 1.29; the kit of 29.12: 48 and 24" },
   "typography.tempo": { "$value": { "fontSize": "18px" }, "$until": "1.30/10, the tempo by its number (#1419)", "$source": "build 1.29, also for a place's name, a take's time and a page's number; the kit of 29.12: 24, the shelf's tempo alone" },
   "size.shelf-tempo-step": { "$value": "54px", "$until": "1.30/10, the tempo by its number (#1419)", "$source": "build 1.29; the kit of 29.12: 48" },
   "size.shelf-tempo": { "$value": "78px", "$until": "1.30/10, the tempo by its number (#1419)", "$source": "build 1.29; the kit of 29.12: 108" },
   "size.speed-popover": { "$value": "430px", "$until": "1.30/10, the tempo by its number (#1419)", "$source": "build 1.29; the kit of 29.12: 470" },
-  "behavior.speed-step": { "$value": 5, "$until": "1.30/10, the tempo by its number (#1419)", "$source": "build 1.29, a step in percent; the kit of 29.12: the metronome's marks" }
+  "behavior.speed-step": { "$value": 5, "$until": "1.30/10, the tempo by its number (#1419)", "$source": "build 1.29, a step in percent; the kit of 29.12: the metronome's marks" },
+  "icons.phrases": { "$value": "<g stroke-width=\"2\"><path d=\"M4 7h4\"></path><path d=\"M11 7h9\"></path><path d=\"M4 12h7\"></path><path d=\"M14 12h6\"></path><path d=\"M4 17h3\"></path><path d=\"M10 17h10\"></path></g>", "$until": "1.30/07, the piece's map (#1414)", "$source": "build 1.29, the line of «Фразы» in the open strip, 2 (canvas C-07, F-04); the kit's icon has the same drawing at 1.75" },
+  "icons.loopout": { "$value": "<path d=\"M16 4h4v16h-4\"></path><path d=\"M3 12h11\"></path><path d=\"M10 8l4 4-4 4\"></path>", "$until": "1.34, the recording's screen", "$source": "build 1.29, the arrow of «Досюда» on the recording's shelf; the kit since 26.12 turns it round" }
 }
