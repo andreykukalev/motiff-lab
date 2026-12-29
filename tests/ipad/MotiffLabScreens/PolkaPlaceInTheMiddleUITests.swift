@@ -110,7 +110,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
             try walk.chooseRecording()
             let recording = try groups(walk, play: "Слушать запись")
             for (name, frame) in notes {
-                XCTAssertEqual(recording[name]?.midX ?? 0, frame.midX, accuracy: 7, "\(name) where the notes have it")
+                XCTAssertEqual(recording[name]?.midX ?? 0, frame.midX, accuracy: 1, "\(name) where the notes have it")
                 XCTAssertEqual(recording[name]?.midY ?? 0, frame.midY, accuracy: 1, name)
             }
             for end in ["Отсюда", "Досюда"] {
@@ -124,7 +124,7 @@ final class PolkaPlaceInTheMiddleUITests: XCTestCase {
     /// Where what stands beside the place is: the hands, the arrow on, the metronome, the speed and «Инструменты».
     private func beside(_ walk: Walk) -> [CGRect] {
         [walk.element(id: "ml-hand-left"), walk.button(beginning: "Следующая фраза"), walk.element(id: "ml-metronome"), walk.tempo(),
-         walk.element(id: "ml-tools")].map(\.frame)
+         walk.element(id: "ml-falling"), walk.element(id: "ml-tools")].map(\.frame)
     }
 
     /// The groups the notes' shelf and a recording's both have, by their names here.

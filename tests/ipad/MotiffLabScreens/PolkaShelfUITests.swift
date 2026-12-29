@@ -4,7 +4,7 @@ import XCTest
 /// The notes' shelf in landscape (kit rules, «Полка „Место в центре“», 23.12; canvas PS-01, PS-02), on Für Elise opened
 /// from a library cleared by the walk: the place stands in the middle of the shelf, dashed with the line at the cursor
 /// while none is chosen, taken by a touch, and dashed again after its cross; it and the sound's button stay where they
-/// are; the three hands are there with no place too, one touch each; the metronome goes on and off by its one touch.
+/// are; the three hands are there with no place too, one touch each; the metronome goes on and off by its one touch, and «^» beside it opens its settings.
 /// Where the groups stand at every width is `PolkaShelfLayoutTests`'.
 @MainActor
 final class PolkaShelfUITests: XCTestCase {
@@ -54,5 +54,11 @@ final class PolkaShelfUITests: XCTestCase {
             try walk.see("the metronome \(on ? "on" : "off")") { metronome.isSelected == on }
             XCTAssertFalse(walk.element(id: "ml-metronome-panel").exists, "no panel opens")
         }
+        let settings = walk.element(id: "ml-metronome-settings"), panel = walk.element(id: "ml-metronome-panel")
+        try walk.press(settings, "«^» beside the metronome")
+        try walk.need(panel, "the metronome's settings")
+        try walk.press(settings, "«^» again")
+        try walk.see("the settings closed") { !panel.exists }
+        XCTAssertFalse(metronome.isSelected, "the settings turn nothing on")
     }
 }

@@ -229,7 +229,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaShelfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -304,7 +304,7 @@ test("the tokens of 22 December, revision 103, are the kit's tokens, the assista
 test("the tokens of 23 December, revision 143, are the kit's tokens: the place in the middle and the empty paper", () => {
     const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
-    const sizes = { play: 64, shelfPlace: 204, shelfPlaceLong: 232, shelfStep: 70, shelfHand: 46, shelfTempoStep: 54, shelfTempo: 78,
+    const sizes = { play: 64, shelfPlace: 204, shelfPlaceLong: 232, shelfStep: 70, shelfHand: 46, shelfTempoStep: 48, shelfTempo: 72,
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
     assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);

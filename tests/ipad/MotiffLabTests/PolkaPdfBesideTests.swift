@@ -185,7 +185,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         pages.pdf.shown(first: 1, last: 2)
         session.player.tempo.reading = TempoReading(perMinute: 72, source: "notated", piecePerMinute: 72, pieceSource: "notated")
         func shelf(_ pages: PolkaPdfSession?) -> PolkaPieceShelf {
-            PolkaPieceShelf(session: session, pages: pages, placePanel: .constant(false), labelPicker: .constant(nil),
+            PolkaPieceShelf(session: session, pages: pages, placePanel: .constant(false), labelling: .constant(false),
                             panel: .constant(PolkaOpenPanel()), askTempo: { _ in }, name: { _ in })
         }
         for size in [DynamicTypeSize.large, .accessibility1, .accessibility5] {

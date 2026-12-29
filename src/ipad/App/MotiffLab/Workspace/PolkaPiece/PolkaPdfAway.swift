@@ -103,8 +103,9 @@ struct PolkaPdfAwayScreen: View {
     }
 
     private var shelf: some View {
-        PolkaShelfRows {
-        } slot: {
+        PolkaShelfRows(alone: true) {
+        } metronome: {
+            PolkaShelfMetronome(text: text, settingsOpen: metronome, settings: pressMetronome)
         } middle: {
             PolkaShelfMiddle {
                 PolkaShelfArrow(way: .back, title: text["polkaPdf.back"], why: text["polkaPdf.nowhere"], printed: true) {}
@@ -114,19 +115,21 @@ struct PolkaPdfAwayScreen: View {
                     Text(text["polkaPdf.away.none"]).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                 }
                 .frame(minHeight: PolkaSize.reach)
-                .frame(minWidth: PolkaMeasure.shelfPagesNarrow, idealWidth: PolkaSize.shelfPlace, maxWidth: PolkaSize.shelfPlace)
+                .frame(minWidth: PolkaPlaceBlock.leastWidth, idealWidth: PolkaSize.shelfPlace, maxWidth: PolkaSize.shelfPlace)
                 .accessibilityElement(children: .combine)
             } forward: {
                 PolkaShelfArrow(way: .forward, title: text["polkaPdf.forward"], why: text["polkaPdf.nowhere"], printed: true) {}
             }
-        } right: {
-            PolkaPieceMetronomeButton(text: text)
-            PolkaPdfTempo(text: text) {
-                if !metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-                metronome.toggle()
-            }
+        } back: {
+        } speed: {
+            PolkaPdfTempo(text: text, open: pressMetronome)
         } edge: {
         }
+    }
+
+    private func pressMetronome() {
+        if !metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+        metronome.toggle()
     }
 
     /// The file picked is the piece's PDF, or the notice says why it is not taken.

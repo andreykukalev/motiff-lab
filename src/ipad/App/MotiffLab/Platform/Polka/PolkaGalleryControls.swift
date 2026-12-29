@@ -84,7 +84,7 @@ struct PolkaGalleryShelf: View {
                     PolkaShelfIconButton(icon: .play, title: "Слушать пьесу") {}
                     PolkaShelfIconButton(icon: .loop, title: "Повтор, играть место по кругу", selected: repeating) { repeating.toggle() }
                     PolkaShelfIconButton(icon: .metro, title: "Метроном", selected: true) {}
-                    PolkaShelfIconButton(icon: .tools, title: "Инструменты", size: CGSize(width: PolkaMeasure.shelfEdgeWidth, height: PolkaSize.reach),
+                    PolkaShelfIconButton(icon: .tools, title: "Инструменты", size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach),
                                          iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {}
                     PolkaShelfIconStyle.look(selected: false, state: PolkaControlState(pressed: true)) {
                         PolkaIcon(.bookmark, size: PolkaMeasure.iconShelf)

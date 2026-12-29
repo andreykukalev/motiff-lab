@@ -40,7 +40,9 @@ struct PolkaPdfScreen: View {
                 PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil })
             }
         } shelf: {
-            PolkaPdfShelf(session: session, pdf: session.pdf) { if panel == .metronome { panel = nil } else { show(.metronome) } }
+            PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome) {
+                if panel == .metronome { panel = nil } else { show(.metronome) }
+            }
         }
         .modifier(PolkaPdfNotesFollow(session: session, notes: notes, panelOpen: panel != nil))
         .onDisappear { [id = session.piece.id, reading = notes?.reading] in session.disappeared(saved: saved) { reading?.left(id) } }
