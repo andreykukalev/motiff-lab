@@ -51,4 +51,15 @@ extension PlaybackEngineTests {
         XCTAssertEqual(starts.count, 1)
         XCTAssertEqual(Double(starts.first ?? 0), 144_000, accuracy: 1)
     }
+
+    /// The tempo «Авто» of the falling notes goes by (E-fall-13): the one written where the place starts, whatever comes later in it.
+    func testATimelineSaysHowFastItsTicksGoByAtAPlace() {
+        let slowing = PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 500_000), .init(at: 960, microsecondsPerQuarter: 1_000_000)],
+                                       beats: [], bars: [], end: 1920)
+
+        XCTAssertEqual(slowing.ticksPerSecond(at: 0), 960)
+        XCTAssertEqual(slowing.ticksPerSecond(at: 959), 960)
+        XCTAssertEqual(slowing.ticksPerSecond(at: 960), 480)
+        XCTAssertNil(PlaybackTimeline(tempos: [], beats: [], bars: [], end: 1920).ticksPerSecond(at: 0))
+    }
 }

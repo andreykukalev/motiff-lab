@@ -18,14 +18,16 @@ extension PolkaPressable {
 /// A button's touch. In a bar (`polkaCatches`) it takes a finger's touch as far as `touch-catch` beside it, up to the middle
 /// between it and the next, and is pressed until the finger is farther than `touch-hold` from its edge; elsewhere, in what
 /// scrolls, it is the system's button, and what a finger that slipped or missed a little does is the list's (PolkaListTouch).
+/// One that repeats while held (`buttonRepeatBehavior`) stays the system's in a bar too, as only that repeats.
 private struct PolkaPress<Style: PolkaPressable>: View {
     let style: Style
     let configuration: PrimitiveButtonStyleConfiguration
     @Environment(\.polkaCatchField) private var field
+    @Environment(\.buttonRepeatBehavior) private var repeats
     @Environment(\.isEnabled) private var enabled
 
     var body: some View {
-        if let field {
+        if let field, repeats != .enabled {
             PolkaCaughtPress(style: style, configuration: configuration, field: field)
         } else {
             Button(configuration)

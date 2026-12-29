@@ -10,13 +10,13 @@ import WebKit
 
 /// The functions of `window.roll`; the only place that names them.
 enum RollCommand: String, CaseIterable {
-    case load, theme, position, passage, names, zoom, rhythm
+    case load, theme, position, passage, names, tempo, zoom, rhythm
 }
 
-/// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): fewer or more bars, fewer or more octaves in view, the keys an
-/// octave lower or higher, the whole place, and the view as it opens.
+/// A step of the lanes' scale (`fall-zoom.ts`, ZoomStep): a bar fewer or more in view, an octave fewer or more, the keys
+/// an octave lower or higher, and «Авто», which chooses the best view again and goes on doing so.
 enum RollZoomStep: String, CaseIterable, Sendable {
-    case timeIn, timeOut, keysIn, keysOut, lower, higher, place, opening
+    case timeIn, timeOut, keysIn, keysOut, lower, higher, auto
 }
 
 /// Where the player is: its tick, whether it plays, and when it was there, in seconds of CACurrentMediaTime.
@@ -58,7 +58,7 @@ final class RollPage {
     /// Shows a piece's notes (music-core's `roll` answer).
     func load(_ roll: RollAnswer, dark: Bool) async throws {
         let notes: [String: Any] = ["ids": roll.ids, "notes": roll.notes, "bars": roll.bars]
-        try await call(.load, ["roll": notes, "middleC": roll.middleC, "dark": dark] as [String: Any])
+        try await call(.load, ["roll": notes, "dark": dark] as [String: Any])
     }
 
     func theme(dark: Bool) async {
@@ -78,6 +78,11 @@ final class RollPage {
         await send(.names, anchors.map { ["id": $0.noteId, "name": $0.name] })
     }
 
+    /// The tempo the stretch sounds at now, in ticks a second.
+    func tempo(_ ticksPerSecond: Double) async {
+        await send(.tempo, ticksPerSecond)
+    }
+
     func zoom(_ step: RollZoomStep) async {
         await send(.zoom, step.rawValue)
     }
@@ -94,13 +99,6 @@ extension RollAnswer {
     static let noteFields = 7
     /// The keys of an octave.
     static let octave = 12
-
-    private static let middleCPitch = 60
-
-    /// The middle C's name as the notes are named now, for its key.
-    var middleC: String {
-        names.rows.first.flatMap { $0.indices.contains(Self.middleCPitch) ? $0[Self.middleCPitch] : nil } ?? ""
-    }
 
     /// A note that sounds: its name without the octave («до»), and its pitch.
     struct Sounding: Equatable {

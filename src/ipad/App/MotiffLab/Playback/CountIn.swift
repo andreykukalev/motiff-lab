@@ -49,10 +49,15 @@ extension PlaybackTimeline {
     /// The count to a start at `tick` as it stands before its first beat: at the tempo the piece has there times `rate`, or
     /// at `beatsPerMinute` of the count's own beats; nil where no bar is known.
     func count(to tick: Double, rate: Double, beatsPerMinute: Int?) -> CountInReport? {
-        guard let count = CountIn(to: tick, bars: bars), let tempo = tempos.last(where: { $0.at <= tick }) ?? tempos.first else { return nil }
+        guard let count = CountIn(to: tick, bars: bars), let written = ticksPerSecond(at: tick) else { return nil }
         let perSecond = beatsPerMinute.map { Double($0) * count.beatTicks / 60 }
-            ?? rate * CountedNote.quarter.rawValue * 1_000_000 / tempo.microsecondsPerQuarter
+            ?? rate * written
         return CountInReport(count: count, left: count.length, ticksPerSecond: perSecond)
+    }
+
+    /// The tempo the piece has at `tick`, in ticks a second; nil where it has none.
+    func ticksPerSecond(at tick: Double) -> Double? {
+        (tempos.last { $0.at <= tick } ?? tempos.first).map { CountedNote.quarter.rawValue * 1_000_000 / $0.microsecondsPerQuarter }
     }
 }
 

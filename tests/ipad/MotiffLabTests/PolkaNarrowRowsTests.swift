@@ -73,6 +73,18 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
+    /// The falling notes' scale in a third of the screen, past the row's own margins: on more lines, no button cut (E-fall-8).
+    func testTheLanesScaleFitsAThirdOfTheScreen() {
+        let room = third - PolkaSpace.xl - PolkaSpace.lg
+        for text in [ru, UIText.of("en")] {
+            let zoom = PolkaLanesZoom(roll: RollController(), text: text)
+            XCTAssertGreaterThan(OfferedSize.of(zoom, width: nil).width, room)
+            for size in sizes.prefix(3) {
+                XCTAssertLessThanOrEqual(OfferedSize.of(zoom, width: room, at: size).width, room + 1, "at \(size)")
+            }
+        }
+    }
+
     func testWordsPartOnTwoLinesAtTheSpaceNearestTheirMiddle() {
         XCTAssertEqual("Аккорды по кругу".polkaInTwo, "Аккорды\nпо кругу")
         XCTAssertEqual("Записи себя".polkaInTwo, "Записи\nсебя")
