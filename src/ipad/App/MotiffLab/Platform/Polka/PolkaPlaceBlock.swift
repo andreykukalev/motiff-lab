@@ -216,6 +216,8 @@ struct PolkaShelfMiddle<Back: View, Place: View, Forward: View>: View {
         Color.clear
             .frame(minWidth: PolkaSpace.xxs, idealWidth: PolkaSpace.xs, maxWidth: PolkaSpace.xs)
             .frame(height: 0)
+            // Last in the row: else the gaps take their usual width first and the arrows at their least no longer fit beside them.
+            .layoutPriority(-1)
             .accessibilityHidden(true)
     }
 }

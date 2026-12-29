@@ -189,7 +189,8 @@ final class PolkaPdfBesideTests: XCTestCase {
                             panel: .constant(PolkaOpenPanel()), askTempo: { _ in }, name: { _ in })
         }
         for size in [DynamicTypeSize.large, .accessibility1, .accessibility5] {
-            for width in [nil, 320, 0] as [CGFloat?] {
+            // 348: beside the way back (NE-27).
+            for width in [nil, 348, 320, 0] as [CGFloat?] {
                 let place = PolkaShelfMiddle {
                     PolkaShelfArrow(way: .back, title: "", leads: nil, why: "") {}
                 } place: {
