@@ -13,8 +13,6 @@ enum PolkaMeasure {
     static let iconLarge: CGFloat = 22
     /// kit rules, «Компоненты и состояния» и «Файлы для агентов»: на полке значок 26
     static let iconShelf: CGFloat = 26
-    /// kit rules, «Общие правила состояний»: черта 22×3 под подписью
-    static let selectedBarHeight: CGFloat = 3
     /// kit rules, «Общие правила состояний»: на бумаге рамка ink 2 pt
     static let selectedBorder: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: обычная кнопка, рамка 1.5 control-border
@@ -31,6 +29,8 @@ enum PolkaMeasure {
     static let answerStripe: CGFloat = 4
     /// canvas B-103: шов половины страницы, пунктир 2 control-border
     static let aheadSeam: CGFloat = 2
+    /// Andrei's answer of 26.12: a hold, the place's edge and the sound's line start at 10 pt, where iPadOS begins to scroll; the falling notes keep it for their tap
+    static let dragStart: CGFloat = 10
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): курсор звука, красная линия 2.5 pt
     static let soundLine: CGFloat = 2.5
     /// kit rules, «Боковая панель и страница» (25.12) and size.panel-width: панель 376 от 1024 pt ширины окна, уже 320
@@ -55,10 +55,6 @@ enum PolkaMeasure {
     static let moreIconTile: CGFloat = 28
     /// canvas B-102: значок 16 в плитке строки «Ещё»
     static let moreIcon: CGFloat = 16
-    /// canvas L2-01, B-59, B-143: поле поиска библиотеки 330 шириной
-    static let librarySearchWidth: CGFloat = 330
-    /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
-    static let libraryMaterialsColumn: CGFloat = 120
     /// canvas R-05: обводка бегунка ползунка скорости ink 2 (дорожка, бегунок и риски: size.slider)
     static let sliderThumbBorder: CGFloat = 2
     /// canvas B-145: строка волны записи 104 высотой
@@ -161,8 +157,6 @@ enum PolkaMeasure {
     static let cardCheck: CGFloat = 26
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64
     static let cardShortRow: CGFloat = 64
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»
-    static let libraryNarrow: CGFloat = 640
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
     /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)
@@ -373,14 +367,6 @@ enum PolkaMeasure {
     static let lackingGap: CGFloat = 7
     /// canvas B-24: угол вопроса музыканта снизу справа 4, остальные radius.lg
     static let questionBubbleTail: CGFloat = 4
-    /// canvas B-24, B-04: поле вопроса внизу панели, не ниже 52
-    static let assistantField: CGFloat = 52
-    /// canvas B-24, B-04: круглая кнопка отправки 40, касание 44
-    static let assistantSend: CGFloat = 40
-    /// canvas B-24, B-04: строка действия под частью ответа и «Что входит в Pro», не ниже 46
-    static let assistantRow: CGFloat = 46
-    /// canvas B-24, B-04: круг значка 28 в начале строки действия
-    static let assistantDisc: CGFloat = 28
     /// canvas B-24: значок у подписи источника 15
     static let sourceIcon: CGFloat = 15
     /// canvas B-132: строка разговора, не ниже 60

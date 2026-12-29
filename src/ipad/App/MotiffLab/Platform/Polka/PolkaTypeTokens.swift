@@ -49,14 +49,18 @@ enum PolkaType {
     static let overline = PolkaTextStyle(family: .ui, weight: 700, size: 12, lineHeight: 1, trackingEm: 0.07, uppercase: true)
     /// Подписи пунктов полки
     static let shelfLabel = PolkaTextStyle(family: .ui, weight: 600, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Число темпа на полке
+    /// build 1.29, also for a place's name, a take's time and a page's number; the kit of 29.12: 24, the shelf's tempo alone; until 1.30/10, the tempo by its number (#1419)
     static let tempo = PolkaTextStyle(family: .ui, weight: 700, size: 18, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Доля под темпом: секундомер 18 и «(0.7×)», цвет text-muted
+    static let tempoShare = PolkaTextStyle(family: .ui, weight: 500, size: 15, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Имя места на полке
     static let handPlace = PolkaTextStyle(family: .hand, weight: 600, size: 27, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Пометки музыканта в нотах
     static let handMark = PolkaTextStyle(family: .hand, weight: 600, size: 24, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Подписи нот приложением, в синей рамке
+    /// Подписи аккордов приложением в нотах, цвет app
     static let appLabel = PolkaTextStyle(family: .ui, weight: 700, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Подсказка в нотах: пальцы приложения, имена нот, счёт (29.12, IN-28, IN-29, B-43); цвет text-muted, без рамки; меняется вместе с нотами, не меньше 13; «и» в счёте 14/400
+    static let scoreHelp = PolkaTextStyle(family: .title, weight: 700, size: 15, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Название пьесы в карточке библиотеки, до двух строк
     static let cardTitle = PolkaTextStyle(family: .title, weight: 700, size: 18, lineHeight: 1.2, trackingEm: 0, uppercase: false)
     /// Композитор в карточке, цвет text-2
@@ -65,11 +69,11 @@ enum PolkaType {
     static let groupLetter = PolkaTextStyle(family: .title, weight: 700, size: 26, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Вторая строка элемента полки («вкл · с такта 9», «станет 5 тактов»), on-ledge-muted. На холсте 11,5; в реализации 12 (минимум кита)
     static let shelfSub = PolkaTextStyle(family: .ui, weight: 400, size: 12, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Крупное число скорости в окне, цифры табличные
+    /// Крупный темп в окне, цифры табличные
     static let speedValue = PolkaTextStyle(family: .ui, weight: 700, size: 26, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Готовые значения 50…110; выбранное 700 и рамка ink 2
+    /// Готовые значения темпа 0.25×…1.25×, под каждым его темп
     static let preset = PolkaTextStyle(family: .ui, weight: 600, size: 14.5, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Текст капсулы «Вернуться к курсору · такт 6», цвет ink
+    /// Снято 28.12: у знака «к курсору» 17/700 цветом playhead
     static let labelCue = PolkaTextStyle(family: .ui, weight: 600, size: 14.5, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Тональность и размер в карточке библиотеки, цвет text-muted; предположенная тональность со знаком «≈»
     static let cardKey = PolkaTextStyle(family: .ui, weight: 400, size: 14, lineHeight: 1.2, trackingEm: 0, uppercase: false)
@@ -79,9 +83,9 @@ enum PolkaType {
     static let cardPlace = PolkaTextStyle(family: .ui, weight: 600, size: 15, lineHeight: 1.15, trackingEm: 0, uppercase: false)
     /// Знак ♩ в строке «♩ = 39» рядом с текстом 14; в других местах размер текста + 1
     static let musicInline = PolkaTextStyle(family: .music, weight: 400, size: 15, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Числа шкалы ползунка скорости 25…150, цвет text-muted, по центру длинных рисок
+    /// Подписи краёв ползунка темпа: «14 (0.1×)» и «180 (1.25×)», цвет text-muted
     static let sliderScale = PolkaTextStyle(family: .ui, weight: 500, size: 12, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// Номер страницы печатных нот в раскрытой полосе («стр. 3 из 4»), цвет text-muted, без переноса (22.12)
+    /// Номер страницы на карте в виде «Стр.»
     static let pageNumber = PolkaTextStyle(family: .ui, weight: 400, size: 14, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Своё имя места длиннее 11 знаков в блоке места («светлая середина»): две строки вместо обрезки, цвет pencil (22.12, правило 19)
     static let handPlaceLong = PolkaTextStyle(family: .hand, weight: 600, size: 20, lineHeight: 0.85, trackingEm: 0, uppercase: false)
@@ -115,9 +119,11 @@ enum PolkaType {
         ("overline", overline),
         ("shelf-label", shelfLabel),
         ("tempo", tempo),
+        ("tempo-share", tempoShare),
         ("hand-place", handPlace),
         ("hand-mark", handMark),
         ("app-label", appLabel),
+        ("score-help", scoreHelp),
         ("card-title", cardTitle),
         ("card-composer", cardComposer),
         ("group-letter", groupLetter),

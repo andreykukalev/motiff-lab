@@ -5,9 +5,9 @@
 import { token } from "../layout/tokens.js";
 import { HOLD_MS, HOLD_SLOP } from "../selection/selection-gesture.js";
 
-/** How far a finger may move and still tap, in pixels: the kit's `tap-slop`. */
+/** How far a finger may move and still tap, in pixels: `drag-start` (tools/polka/kit-measures.json). */
 export function tapSlop(): number {
-    return parseFloat(token("polka-behavior-tap-slop")) || HOLD_SLOP;
+    return parseFloat(token("polka-measure-drag-start")) || HOLD_SLOP;
 }
 
 /** What it reads of a pointer event. */
@@ -26,7 +26,7 @@ export class ShortPress {
     /** The pointers on the surface now. */
     private readonly held = new Set<number>();
 
-    /** @param slop how far the finger may move, in pixels, at the time it is asked (`tap-slop`). */
+    /** @param slop how far the finger may move, in pixels, at the time it is asked (`tapSlop`). */
     constructor(private readonly slop: () => number) {}
 
     /** Follows every pointer over `surface`, before whoever else listens there. */

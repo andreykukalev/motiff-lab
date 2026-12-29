@@ -81,12 +81,28 @@ enum PolkaPalette {
     static let sourceReading = PolkaColorPair(light: PolkaRGBA(0x8A6420), dark: PolkaRGBA(0xE3B65B))
     /// Вопрос музыканта в разговоре: светлая плашка, текст ink (было ink с белым текстом; правило 18, 22.12)
     static let questionBubble = PolkaColorPair(light: PolkaRGBA(0xE7E2D6), dark: PolkaRGBA(0x403A30))
+    /// О чём вопрос к ассистенту: место или «Вся пьеса». Текст ink 13,1:1
+    static let contextChip = PolkaColorPair(light: PolkaRGBA(0xF4D696))
     /// Кнопки входа через Apple, Google, Microsoft: заливка в обеих темах (AC-04, AC-21)
     static let providerFill = PolkaColorPair(light: PolkaRGBA(0xFFFFFF))
     /// Рамка 1 тех же кнопок в светлой теме; в тёмной рамки нет. 4,5:1
     static let providerStroke = PolkaColorPair(light: PolkaRGBA(0x747775))
     /// Текст тех же кнопок; у Apple чёрный #000000, как его знак
     static let providerText = PolkaColorPair(light: PolkaRGBA(0x1F1F1F))
+    /// Проба музыканта стоит в пьесе вместо написанного: плашка в нотах, «в пьесе» на карточке, пунктир, точка на карте. Больше нигде. Белое на нём 6:1. Яркость не меняется никогда (28.12, B-40)
+    static let trial = PolkaColorPair(light: PolkaRGBA(0x1F6F5C))
+    /// Заливка на карте пьесы там, где стоит проба
+    static let trialTint = PolkaColorPair(light: PolkaRGBA(0x1F6F5C, alpha: 0.13))
+    /// Фон окна, его шапки и низа (28.12, B-119). Тот же тон, что surface-2
+    static let window = PolkaColorPair(light: PolkaRGBA(0xF4F2EC), dark: PolkaRGBA(0x22201B))
+    /// Подложка в окне: то, что только читают (пояснение, файл, список, состояние), и дорожка переключателя (28.12)
+    static let track = PolkaColorPair(light: PolkaRGBA(0xE7E2D6), dark: PolkaRGBA(0x15130F))
+    /// Левый столбец настроек и регистрации (28.12, B-96, AC-05)
+    static let side = PolkaColorPair(light: PolkaRGBA(0xEAE6DB), dark: PolkaRGBA(0x1B1916))
+    /// В окне только то, что нажимают: поле, строка, вариант, плашка переключателя (28.12)
+    static let raised = PolkaColorPair(light: PolkaRGBA(0xFFFFFF), dark: PolkaRGBA(0x343027))
+    /// Звучащая клавиша в «Падающих нотах», целиком, белая и чёрная (29.12, IN-06)
+    static let keyOn = PolkaColorPair(light: PolkaRGBA(0xEDC673))
     /// Главная тёмная кнопка (фон ink) при нажатии; текст paper, 11.13:1
     static let statePrimaryPressed = PolkaColorPair(light: PolkaRGBA(0x3F3B34), dark: PolkaRGBA(0xD8D1C3))
     /// Play (фон brass) при нажатии; значок on-brass, 4.71:1
@@ -140,9 +156,17 @@ enum PolkaPalette {
         "shelf": shelf,
         "source-reading": sourceReading,
         "question-bubble": questionBubble,
+        "context-chip": contextChip,
         "provider-fill": providerFill,
         "provider-stroke": providerStroke,
         "provider-text": providerText,
+        "trial": trial,
+        "trial-tint": trialTint,
+        "window": window,
+        "track": track,
+        "side": side,
+        "raised": raised,
+        "key-on": keyOn,
         "state.primary-pressed": statePrimaryPressed,
         "state.play-pressed": statePlayPressed,
         "state.stepper-pressed": stateStepperPressed,
@@ -191,9 +215,17 @@ enum PolkaColor {
     static let shelf = Color(polka: PolkaPalette.shelf)
     static let sourceReading = Color(polka: PolkaPalette.sourceReading)
     static let questionBubble = Color(polka: PolkaPalette.questionBubble)
+    static let contextChip = Color(polka: PolkaPalette.contextChip)
     static let providerFill = Color(polka: PolkaPalette.providerFill)
     static let providerStroke = Color(polka: PolkaPalette.providerStroke)
     static let providerText = Color(polka: PolkaPalette.providerText)
+    static let trial = Color(polka: PolkaPalette.trial)
+    static let trialTint = Color(polka: PolkaPalette.trialTint)
+    static let window = Color(polka: PolkaPalette.window)
+    static let track = Color(polka: PolkaPalette.track)
+    static let side = Color(polka: PolkaPalette.side)
+    static let raised = Color(polka: PolkaPalette.raised)
+    static let keyOn = Color(polka: PolkaPalette.keyOn)
     static let statePrimaryPressed = Color(polka: PolkaPalette.statePrimaryPressed)
     static let statePlayPressed = Color(polka: PolkaPalette.statePlayPressed)
     static let stateStepperPressed = Color(polka: PolkaPalette.stateStepperPressed)

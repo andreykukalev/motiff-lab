@@ -26,7 +26,7 @@ struct PolkaLibraryTop: View {
                     PolkaLibraryTitle(title: title, count: count)
                     Spacer(minLength: PolkaSpace.md)
                     PolkaSearchField(search: $library.query.search, text: text)
-                        .frame(maxWidth: PolkaMeasure.librarySearchWidth)
+                        .frame(maxWidth: PolkaLibraryMeasure.searchWidth)
                 }
             } else {
                 PolkaSearchField(search: $library.query.search, text: text)

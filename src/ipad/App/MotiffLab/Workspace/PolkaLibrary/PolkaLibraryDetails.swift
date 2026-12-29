@@ -284,7 +284,7 @@ struct PolkaLibraryTagsField: View {
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(add)
-                        .frame(minWidth: PolkaMeasure.libraryMaterialsColumn)
+                        .frame(minWidth: PolkaLibraryMeasure.materialsColumn)
                         .accessibilityLabel(text["polkaLibrary.details.newTag"])
                 }
                 .padding(.horizontal, PolkaSpace.sm)

@@ -41,7 +41,7 @@ B-12, B-26, B-58–B-61, B-99, B-139, B-143, P-05), built of the kit ([polka-kit
   measured under the keyboard too, so typing the search never changes it), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
   notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
-  starter opens); the card's layout by width (`narrowScreen`, under `PolkaMeasure.libraryNarrow` the compact card) and
+  starter opens); the card's layout by width (`narrowScreen`, under `PolkaLibraryMeasure.narrow` the compact card) and
   «Кратко», and the actions of a card's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
   `PolkaLibraryTop.swift`: title, count and search; under them the row of ovals (`PolkaOvalMenu`, `PolkaOvalStyle`; order,
   filters, `PolkaLibraryLook`, «Выбрать»; in a narrow window the filters and the look behind «Отбор»,

@@ -67,7 +67,7 @@ struct PolkaLibraryScreen: View {
         .background {
             PolkaColor.ground
                 .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wideScreen = $0 }
-                .onGeometryChange(for: Bool.self) { $0.size.width < PolkaMeasure.libraryNarrow } action: { narrowScreen = $0 }
+                .onGeometryChange(for: Bool.self) { $0.size.width < PolkaLibraryMeasure.narrow } action: { narrowScreen = $0 }
                 .ignoresSafeArea()
         }
         .polkaPopoverHost()

@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { CATALOGUE, CSS, FACES, FONTS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, outputs, readIcons, readJson, readSigns, resolve, swiftName, familyOf } from "../../tools/polka/build.mjs";
+import { CATALOGUE, CSS, FACES, FONTS, HOLDS, MEASURES, NAMESPACE, SIGNS, SIGN_NAMESPACE, SWIFT_MEASURES, SWIFT_TOKEN_FILES, TOKENS, behaviourType, heldTokens, outputs, readIcons, readJson, readSigns, resolve, swiftName, familyOf } from "../../tools/polka/build.mjs";
 
 const root = new URL("../../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root)).toString();
@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 82 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 122 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 82);
+    assert.equal(Object.keys(icons).length, 122);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {
@@ -183,7 +183,20 @@ test("a behaviour number is an Int only where it is declared a count, whatever i
     assert.equal(behaviourType("speed-step", { $type: "number", $value: 5 }), "Int = 5");
     assert.throws(() => behaviourType("speed-step", { $type: "number", $value: 5.5 }), /counts whole things/);
     assert.equal(behaviourType("repeat-delay", { $type: "duration", $value: "400ms" }), "TimeInterval = 0.4");
-    assert.equal(behaviourType("tap-slop", { $type: "dimension", $value: "10px" }), "CGFloat = 10");
+    assert.equal(behaviourType("fall-ahead-min", { $type: "duration", $value: "4s" }), "TimeInterval = 4");
+    assert.equal(behaviourType("scrollbar-linger", { $value: "1000ms" }), "TimeInterval = 1", "a time the kit gives no type");
+    assert.equal(behaviourType("tempo-presets", { $value: [0.25, 0.5, 1] }), "[Double] = [0.25, 0.5, 1]");
+    assert.equal(behaviourType("touch-slop", { $type: "dimension", $value: "24px" }), "CGFloat = 24");
+});
+
+test("a held token keeps the app's value and its reason, and the kit's file its own", () => {
+    const tokens = { size: { topbar: { $value: "64px" }, cue: { $value: { height: "48px", border: "2px" } } } };
+    const held = heldTokens(tokens, { "size.topbar": { $value: "52px", $source: "1.29", $until: "05" }, "size.cue": { $value: { height: "44px" }, $source: "1.29" } });
+    assert.deepEqual(held.size, { topbar: { $value: "52px", $description: "1.29; until 05" }, cue: { $value: { height: "44px", border: "2px" }, $description: "1.29" } });
+    assert.equal(tokens.size.topbar.$value, "64px");
+    assert.throws(() => heldTokens(tokens, { "size.gone": { $value: "1px" } }), /no token size\.gone/);
+    assert.throws(() => heldTokens(tokens, { "size.topbar": { $value: "64px" } }), /the kit's own value now/);
+    for (const [path, hold] of Object.entries(readJson(HOLDS)).filter(([path]) => !path.startsWith("$"))) assert.ok(hold.$source?.length > 0, path);
 });
 
 test("every face a text style names is bundled with its family's licence and registered in Info.plist", () => {
@@ -216,7 +229,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaSigninMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -295,6 +308,6 @@ test("the tokens of 23 December, revision 143, are the kit's tokens: the place i
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
     assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);
-    assert.match(swift, /static let tapSlop: CGFloat = 10\n/);
+    assert.match(swift, /static let touchSlop: CGFloat = 24\n/);
     assert.match(css, /--polka-size-hit-place-edge: 48px;/);
 });
