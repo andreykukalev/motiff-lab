@@ -23,6 +23,8 @@ export interface PressEvent {
 export class ShortPress {
     private from: PressEvent | null = null;
     private short = false;
+    /** A finger lifted, and what it did was no short tap: a click may still come of it (`lateClick`). */
+    private late = false;
     /** The pointers on the surface now. */
     private readonly held = new Set<number>();
 
@@ -43,6 +45,7 @@ export class ShortPress {
             this.from = event;
         }
         this.short = event.isPrimary && event.pointerType !== "pen";
+        this.late = false;
         this.held.add(event.pointerId);
     }
 
@@ -57,6 +60,7 @@ export class ShortPress {
     lifted(event: PressEvent): void {
         if (this.held.delete(event.pointerId)) {
             this.short &&= this.near(event) && event.timeStamp - (this.from?.timeStamp ?? 0) < HOLD_MS;
+            this.late = !this.short && event.pointerType === "touch";
         }
     }
 
@@ -64,11 +68,29 @@ export class ShortPress {
     cancelled({ pointerId }: PressEvent): void {
         this.held.delete(pointerId);
         this.short = false;
+        this.late = false;
     }
 
     /** Whether the last press was a short tap of one finger. */
     wasTap(): boolean {
         return this.short;
+    }
+
+    /** Whether a pointer is on the surface now. */
+    get holding(): boolean {
+        return this.held.size > 0;
+    }
+
+    /** The app, which knows how the finger went, takes the press for a tap. */
+    forgive(): void {
+        this.short = true;
+    }
+
+    /** Whether the click that came now is of a finger that slipped or was held; asked once, it forgets it. */
+    lateClick(): boolean {
+        const late = this.late;
+        this.late = false;
+        return late;
     }
 
     /** Whether `event` is the press's own pointer less than the slop from where it came down. */

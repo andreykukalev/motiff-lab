@@ -40,7 +40,7 @@ final class PolkaPlacesCompareTests: XCTestCase {
     }
 
     private func paper(_ point: CGPoint) -> Bool {
-        window?.hitTest(point, with: nil)?.gestureRecognizers?.contains { $0.delegate is PdfPaper } ?? false
+        window?.hitTest(point, with: nil)?.gestureRecognizers?.contains { $0 is SheetTouch } ?? false
     }
 
     private func show() async throws {

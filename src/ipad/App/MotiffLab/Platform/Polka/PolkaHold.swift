@@ -47,13 +47,13 @@ enum PolkaHold {
 
 /// The press style of a − or + that steps on while held: the look is `PolkaPressStyle`'s; a press calls `held(true)` and
 /// its end, a lift or a slide off the button, `held(false)` (`PolkaHeldStep` runs the steps).
-struct PolkaHoldStyle: ButtonStyle {
+struct PolkaHoldStyle: PolkaPressable {
     let look: PolkaPressStyle
     let held: (Bool) -> Void
 
-    func makeBody(configuration: Configuration) -> some View {
-        look.makeBody(configuration: configuration)
-            .onChange(of: configuration.isPressed) { _, pressed in held(pressed) }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        look.face(label, state)
+            .onChange(of: state.pressed) { _, pressed in held(pressed) }
     }
 }
 

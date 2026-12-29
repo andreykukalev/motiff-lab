@@ -48,7 +48,7 @@ final class BarPdfView: PDFView {
     let divider = PdfDivider()
     /// A touch of a page, which is paper (canvas PS-14), and whether Escape does what it does (while the panels are away):
     /// the pages take the keys for it, scrolling too.
-    let paper = PdfPaper()
+    let paper = SheetTouch()
     var leaves = false { didSet { if leaves, !oldValue { focusPages() } } }
     /// The pages brought to a place have come to rest there (`place`): a turn is done but for PDFKit's own drawing.
     var rested: () -> Void = {}
@@ -303,7 +303,7 @@ struct PdfPages: UIViewRepresentable {
         view.autoScales = true
         controller.view = view
         controller.attachTurns(to: view)
-        view.paper.attach(to: view)
+        view.addGestureRecognizer(view.paper)
         context.coordinator.watch(view)
         // Out of SwiftUI's update (#675): attaching the pen puts away the colour bar's tool, a published value; nothing if
         // the screen has gone by then.
@@ -317,7 +317,7 @@ struct PdfPages: UIViewRepresentable {
 
     func updateUIView(_ view: BarPdfView, context: Context) {
         view.leaves = away
-        view.paper.touched = touched
+        view.paper.touched = { _ in touched() }
         view.show(document, at: controller.startPage)
         // Draws nothing again by itself: this runs at every turn, and what is marked is drawn as it is marked (`markPages`).
         view.apply(shown, beside: beside, enlarged: enlarged, white: white)

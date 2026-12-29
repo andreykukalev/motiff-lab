@@ -203,8 +203,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test 8: what lies beside the buttons, a swipe and a long press on the margin leave the panels; a touch at the very
-    /// edge of the screen puts them away and turns no page.
+    /// Test 8: what lies beside the buttons, a swipe on the margin leave the panels; a finger that stayed long there
+    /// (E-paper-5) and a touch at the very edge of the screen put them away, and no page turns.
     func testThePanelsStayWhenTheFingerMisses() throws {
         try WorkedPiece.untouched("away-chance", of: self) { walk in
             let paper = SheetPaper(walk: walk), strip = walk.element(id: "ml-strip")
@@ -227,7 +227,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             walk.element(id: "ml-notes").swipeRight()
             try walk.see("the first pages again") { strip.value as? String == pages }
             paper.left().press(forDuration: 2)
-            try paper.stay(away: false, after: "two seconds on the margin")
+            try paper.gone("two seconds on the margin")
+            try paper.show()
             try walk.until("nothing chosen by it") { $0.span("sel") == nil && !$0.on("playing") }
 
             for edge in [notes.minX + SheetPaper.edge, notes.maxX - SheetPaper.edge] {

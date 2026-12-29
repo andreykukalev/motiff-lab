@@ -178,16 +178,14 @@ struct PolkaLibraryCardFrame<Content: View, Side: View>: View {
 }
 
 /// The card's button: its press drawn by the frame round the whole card (`pressed`), its focus ring.
-struct PolkaLibraryCardPress: ButtonStyle {
+struct PolkaLibraryCardPress: PolkaPressable {
     @Binding var pressed: Bool
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            configuration.label
-                .foregroundStyle(PolkaColor.ink)
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.lg)
-        }
-        .onChange(of: configuration.isPressed) { _, now in pressed = now }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        label
+            .foregroundStyle(PolkaColor.ink)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.lg)
+            .onChange(of: state.pressed) { _, now in pressed = now }
     }
 }
 

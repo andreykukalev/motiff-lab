@@ -119,7 +119,7 @@ struct PolkaStrip<Track: View>: View {
     var body: some View {
         let open = model.isOpen
         VStack(spacing: 0) {
-            if open { row }
+            if open { row.polkaCatches() }
             spoken(track(open), open: open)
         }
         .padding(.horizontal, PolkaSpace.xxl)
@@ -144,7 +144,7 @@ struct PolkaStrip<Track: View>: View {
 
     // MARK: - The track
 
-    /// The track as VoiceOver has it, and the thin one as the button it is: a touch anywhere on it, and a little over
+    /// The track as VoiceOver has it, and the thin one as the button it is: a touch anywhere on it, and `line-catch` over
     /// it, opens the strip.
     @ViewBuilder
     private func spoken(_ track: Track, open: Bool) -> some View {
@@ -162,7 +162,7 @@ struct PolkaStrip<Track: View>: View {
                 .accessibilityAction(named: close) { model.take(.dismissed) }
         } else {
             element
-                .contentShape(PolkaStripReach())
+                .contentShape(PolkaReach(by: .line))
                 .onTapGesture { model.take(.touch) }
                 .accessibilityAddTraits(.isButton)
                 .accessibilityHint(hint)
@@ -309,32 +309,20 @@ struct PolkaStrip<Track: View>: View {
 
 /// An action of the strip's right slot in each state: `paper` in a `control-border` frame, or words alone for the quiet
 /// one beside it; pressed, `surface-2`.
-struct PolkaStripActionStyle: ButtonStyle {
+struct PolkaStripActionStyle: PolkaPressable {
     let look: PolkaStripAction.Look
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-            configuration.label
-                .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-                .background(fill(state), in: shape)
-                .overlay { shape.strokeBorder(look == .outline ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth) }
-                .contentShape(shape)
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        return label
+            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
+            .background(fill(state), in: shape)
+            .overlay { shape.strokeBorder(look == .outline ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 
     private func fill(_ state: PolkaControlState) -> Color {
         if state.pressed { return PolkaColor.surface2 }
         return look == .outline ? PolkaColor.paper : Color.clear
-    }
-}
-
-/// What a touch of the thin strip reaches: its own height and, over it, what a touch target lacks (the strip is
-/// `strip-rest` high, a target `touch-min`): the page's own margin under the last system, never the shelf under it.
-struct PolkaStripReach: Shape {
-    func path(in rect: CGRect) -> Path {
-        let height = max(rect.height, PolkaSize.touchMin)
-        return Path(CGRect(x: rect.minX, y: rect.maxY - height, width: rect.width, height: height))
     }
 }

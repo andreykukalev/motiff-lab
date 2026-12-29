@@ -141,11 +141,13 @@ final class ScoreStylus: StepsKeeper {
 
     /// The first of the boxes, in the web view, clear of the page's signs (page-stylus.ts `freeSpot`).
     private func clear(of boxes: [CGRect]) async -> Int {
+        guard let score, score.shown else { return 0 }
+        let web = score.webView
         let spots = boxes.map { box -> [String: Double] in
-            let from = pagePoint(CGPoint(x: box.minX, y: box.minY)), to = pagePoint(CGPoint(x: box.maxX, y: box.maxY))
+            let from = web.pagePoint(CGPoint(x: box.minX, y: box.minY)), to = web.pagePoint(CGPoint(x: box.maxX, y: box.maxY))
             return ["left": from["x"] ?? 0, "top": from["y"] ?? 0, "right": to["x"] ?? 0, "bottom": to["y"] ?? 0]
         }
-        guard let score, score.shown, let free = try? await score.scorePage.call(.freeSpot, ["spots": spots]) else { return 0 }
+        guard let free = try? await score.scorePage.call(.freeSpot, ["spots": spots]) else { return 0 }
         return (free as? NSNumber)?.intValue ?? 0
     }
 
@@ -185,7 +187,7 @@ final class ScoreStylus: StepsKeeper {
         }
         guard let score, let piece = score.piece, score.shown, !samples.isEmpty else { return ended(.noBar) }
         let points: [[String: Double]] = samples.map { sample in
-            var point = pagePoint(sample.point)
+            var point = score.webView.pagePoint(sample.point)
             point["pressure"] = sample.pressure
             return point
         }
@@ -210,19 +212,10 @@ final class ScoreStylus: StepsKeeper {
     func rubbed(_ points: [CGPoint], lifted: Bool) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
-        guard !onlyShows else { return }
-        score?.penModel.rub(points.map(pagePoint), reach: PolkaBehavior.eraserSize / 2 / pageZoom, lifted: lifted, in: score?.piece?.id)
+        guard !onlyShows, let score else { return }
+        let web = score.webView
+        score.penModel.rub(points.map(web.pagePoint), reach: PolkaBehavior.eraserSize / 2 / web.pageZoom, lifted: lifted, in: score.piece?.id)
     }
-
-    /// A point of the web view in the page's pixels, as the page measures its bars and marks.
-    private func pagePoint(_ point: CGPoint) -> [String: Double] {
-        guard let web = score?.webView else { return [:] }
-        let inPage = web.scrollView.convert(point, from: web)
-        return ["x": inPage.x / pageZoom, "y": inPage.y / pageZoom]
-    }
-
-    /// How large the page is shown.
-    private var pageZoom: CGFloat { max(score?.webView.scrollView.zoomScale ?? 1, 0.01) }
 
     /// How the stroke beginning now looks while it is written, at the page's zoom and in its colours (PenModel.liveStyle).
     private var liveStyle: LiveInkView.Style? {

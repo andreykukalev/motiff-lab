@@ -1,0 +1,164 @@
+import SwiftUI
+
+// The touch of every button of the kit, in one place (kit rules, «Зоны касания и жесты»; IN-01): on the music stand the arm
+// is held out and a finger misses by a little, so in the bars a button takes the touch beside it too.
+
+/// How a button of the kit looks in each state; the touch is PolkaPress's.
+protocol PolkaPressable: PrimitiveButtonStyle {
+    associatedtype Face: View
+    @MainActor @ViewBuilder func face(_ label: PrimitiveButtonStyleConfiguration.Label, _ state: PolkaControlState) -> Face
+}
+
+extension PolkaPressable {
+    func makeBody(configuration: PrimitiveButtonStyleConfiguration) -> some View {
+        PolkaPress(style: self, configuration: configuration)
+    }
+}
+
+/// A button's touch. In a bar (`polkaCatches`) it takes a touch as far as `touch-catch` beside it, up to the middle between it
+/// and the next, and is pressed until the finger is farther than `touch-hold` from its edge; elsewhere, in what scrolls, it is
+/// the system's button.
+private struct PolkaPress<Style: PolkaPressable>: View {
+    let style: Style
+    let configuration: PrimitiveButtonStyleConfiguration
+    @Environment(\.polkaCatchField) private var field
+
+    var body: some View {
+        if let field {
+            PolkaCaughtPress(style: style, configuration: configuration, field: field)
+        } else {
+            Button(configuration).buttonStyle(PolkaPressFace(style: style, label: configuration.label))
+        }
+    }
+}
+
+/// The system's button in the kit's look, for its place among VoiceOver's elements and the keyboard's; `held` by a touch that
+/// is not its own (PolkaCaughtPress).
+private struct PolkaPressFace<Style: PolkaPressable>: ButtonStyle {
+    let style: Style
+    let label: PrimitiveButtonStyleConfiguration.Label
+    var held = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        PolkaStateReader(pressed: held || configuration.isPressed) { state in
+            style.face(label, state).contentShape(Rectangle())
+        }
+    }
+}
+
+/// A button in a bar: the finger's touch is its own gesture, taken before the system button's.
+private struct PolkaCaughtPress<Style: PolkaPressable>: View {
+    let style: Style
+    let configuration: PrimitiveButtonStyleConfiguration
+    @ObservedObject var field: PolkaCatchField
+    @State private var id = UUID()
+    /// SwiftUI lets it go also when the touch is taken away, and then nothing is done.
+    @GestureState private var held = false
+    @Environment(\.isEnabled) private var enabled
+
+    var body: some View {
+        Button(configuration)
+            .buttonStyle(PolkaPressFace(style: style, label: configuration.label, held: held))
+            .contentShape(PolkaReach(by: field.reach(of: id)))
+            // VoiceOver's frame stays the button's own.
+            .contentShape(.accessibility, Rectangle())
+            .highPriorityGesture(press(CGRect(origin: .zero, size: field.frames[id]?.size ?? .zero)), including: enabled ? .all : .subviews)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(PolkaCatchField.space)) } action: { field.stands(id, at: $0) }
+            .onDisappear { field.leaves(id) }
+    }
+
+    private func press(_ face: CGRect) -> some Gesture {
+        DragGesture(minimumDistance: 0)
+            .updating($held) { touch, held, _ in held = PolkaCatchField.holds(touch.location, face) }
+            .onEnded { touch in
+                if PolkaCatchField.holds(touch.location, face) { configuration.trigger() }
+            }
+    }
+}
+
+/// Where the buttons of one bar stand in it, by which each knows how far its touch goes. The bar's own (`polkaCatches`).
+@MainActor
+final class PolkaCatchField: ObservableObject {
+    nonisolated static let space = "polka-catch"
+
+    @Published private(set) var frames: [UUID: CGRect] = [:]
+
+    func stands(_ button: UUID, at frame: CGRect) { frames[button] = frame }
+
+    func leaves(_ button: UUID) { frames[button] = nil }
+
+    func reach(of button: UUID) -> EdgeInsets {
+        guard let frame = frames[button] else { return EdgeInsets() }
+        return Self.reach(of: frame, among: frames.filter { $0.key != button }.map(\.value))
+    }
+
+    /// How far past its own `frame` a button takes a touch on each side: `touch-catch`, or half the way to the button that
+    /// stands there, if that is less.
+    nonisolated static func reach(of frame: CGRect, among others: [CGRect]) -> EdgeInsets {
+        let most = PolkaBehavior.touchCatch
+        var reach = EdgeInsets(top: most, leading: most, bottom: most, trailing: most)
+        for other in others {
+            let across = max(other.minX - frame.maxX, frame.minX - other.maxX)
+            let along = max(other.minY - frame.maxY, frame.minY - other.maxY)
+            // One laid over the other is no neighbour: whichever lies on top has the touch.
+            guard max(across, along) >= 0 else { continue }
+            let half = max(across, along) / 2
+            switch (across >= along, across >= along ? other.midX > frame.midX : other.midY > frame.midY) {
+            case (true, true): reach.trailing = min(reach.trailing, half)
+            case (true, false): reach.leading = min(reach.leading, half)
+            case (false, true): reach.bottom = min(reach.bottom, half)
+            case (false, false): reach.top = min(reach.top, half)
+            }
+        }
+        return reach
+    }
+
+    /// Whether a finger at `place` still presses the button it came down on, whose own frame is `face`.
+    nonisolated static func holds(_ place: CGPoint, _ face: CGRect) -> Bool {
+        let across = max(face.minX - place.x, place.x - face.maxX, 0)
+        let along = max(face.minY - place.y, place.y - face.maxY, 0)
+        return hypot(across, along) <= PolkaBehavior.touchHold
+    }
+}
+
+/// A control's place and as far past its sides as it takes a touch.
+struct PolkaReach: Shape {
+    let by: EdgeInsets
+
+    func path(in rect: CGRect) -> Path {
+        Path(CGRect(x: rect.minX - by.leading, y: rect.minY - by.top,
+                    width: by.leading + rect.width + by.trailing, height: by.top + rect.height + by.bottom))
+    }
+}
+
+extension EdgeInsets {
+    /// The piece's line, only as high as its picture, takes a touch over it too: on the page's margin, never on the shelf.
+    static let line = EdgeInsets(top: PolkaBehavior.lineCatch, leading: 0, bottom: 0, trailing: 0)
+}
+
+/// Gives a bar's buttons their field.
+private struct PolkaCatches: ViewModifier {
+    @StateObject private var field = PolkaCatchField()
+
+    func body(content: Content) -> some View {
+        content.environment(\.polkaCatchField, field).coordinateSpace(.named(PolkaCatchField.space))
+    }
+}
+
+private struct PolkaCatchFieldKey: EnvironmentKey {
+    static let defaultValue: PolkaCatchField? = nil
+}
+
+extension EnvironmentValues {
+    /// The bar the button stands in; nil where it stands in none.
+    fileprivate var polkaCatchField: PolkaCatchField? {
+        get { self[PolkaCatchFieldKey.self] }
+        set { self[PolkaCatchFieldKey.self] = newValue }
+    }
+}
+
+extension View {
+    /// A bar whose buttons take the touches beside them (PolkaPress): the shelf, the top bar, the line, a window's header. Never
+    /// round what scrolls, whose drag would press.
+    func polkaCatches() -> some View { modifier(PolkaCatches()) }
+}

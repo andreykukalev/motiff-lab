@@ -256,6 +256,8 @@ export interface PageCommands {
     writing(stroke: { on: boolean }): void;
     /** The stylus lifted where it came down: a sign there is pressed as by a finger (page-stylus.ts); whether one was. */
     pressSign(at: PagePoint): boolean;
+    /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts). */
+    touched(at: PagePoint): void;
     /** The first of the boxes that stands over no margin note's sign and no bookmark (page-stylus.ts); 0 when each does. */
     freeSpot(asked: { spots: Rect[] }): number;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */

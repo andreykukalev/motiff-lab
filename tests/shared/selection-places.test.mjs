@@ -142,8 +142,8 @@ test("the kit «Полка»'s touch (2.0): it scrolls and holds as a finger bes
     assert.equal(placeEnded(held), "draw");
 
     const edge = placePress("edge-end", "touch");
-    assert.equal(placeMoved(edge, 5), "none", "within the drag's distance");
-    assert.equal(placeMoved(edge, 7), "edge", "the edge's handle moves at once, without a hold");
+    assert.equal(placeMoved(edge, 9, 10), "none", "a finger that slips by less than `drag-start` still touches it (IN-01)");
+    assert.equal(placeMoved(edge, 10, 10), "edge", "from there the edge's handle moves at once, without a hold");
     assert.equal(placeEnded(edge), "edge");
 
     const inside = placePress("inside", "touch");
