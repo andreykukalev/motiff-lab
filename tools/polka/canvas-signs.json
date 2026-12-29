@@ -17,6 +17,5 @@
     "$source": "canvas PS-04: строка «Отсчёт» панели места, три доли, первая крупнее",
     "viewBox": "0 0 24 24",
     "drawing": "<g fill=\"#000000\" stroke=\"none\"><circle cx=\"5\" cy=\"12\" r=\"2.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\"/><circle cx=\"19\" cy=\"12\" r=\"1.9\"/></g>"
-  },
-  "phrases": { "$source": "canvas C-07, F-04: «Фразы» в раскрытой полосе и в заголовке панели", "viewBox": "0 0 24 24", "strokeWidth": "2", "drawing": "<path d=\"M4 7h4\"/><path d=\"M11 7h9\"/><path d=\"M4 12h7\"/><path d=\"M14 12h6\"/><path d=\"M4 17h3\"/><path d=\"M10 17h10\"/>" }
+  }
 }

@@ -68,7 +68,7 @@ globalThis.window = {
 };
 globalThis.Element = FakeElement;
 // The kit's measures the layer reads (polka-tokens.css): an edge's ring 18 under brackets 3 wide, the edge's zone 48, a tap's slop 10.
-const TOKENS = { "--polka-measure-place-bracket-width": "3px", "--polka-measure-place-ring": "18px", "--polka-size-hit-place-edge": "48px", "--polka-behavior-tap-slop": "10px" };
+const TOKENS = { "--polka-measure-place-bracket-width": "3px", "--polka-measure-place-ring": "18px", "--polka-size-hit-place-edge": "48px", "--polka-measure-drag-start": "10px" };
 globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => TOKENS[name] ?? "" });
 
 const { PlaceLayer } = await import("../../src/shared/wwwroot/js/score/selection-place-layer.js");
@@ -408,7 +408,7 @@ test("a sign pressed by the stylus (a label's, a phrase's number, the next page'
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]]), tapped);
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { palm: true }), tapped, "the hand coming down meanwhile takes nothing from it");
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { together: true }), tapped, "nor both in one event");
-    assert.deepEqual(press("stylus", [[400, 140], [410, 140]]).tapped, [], "moved by the kit's tap-slop: no tap");
+    assert.deepEqual(press("stylus", [[400, 140], [410, 140]]).tapped, [], "moved by drag-start: no tap");
     assert.deepEqual(press("stylus", [[400, 140], [403, 140]], { ends: "touchcancel" }).tapped, [], "taken by the system: no tap");
     assert.deepEqual(press("direct", [[305, 140], [308, 140]]), { kept: false, tapped: [], swallows: false }, "a finger, over the place's edge too");
 });
@@ -434,7 +434,7 @@ test("under the kit's touch a tap on an edge, its ring too, is the page's tap; o
     assert.deepEqual(press([[500, 335]]), tap, "the end's ring, below the reach of its line");
     assert.deepEqual(press([[305, 140], [309, 142]]), tap, "a finger that trembles still taps");
     assert.deepEqual(press([[400, 140]], "stylus"), tap, "the stylus, whose touch is always kept");
-    assert.deepEqual(press([[750, 600], [759, 600]], "stylus"), tap, "on the paper, moved less than the kit's tap-slop");
+    assert.deepEqual(press([[750, 600], [759, 600]], "stylus"), tap, "on the paper, moved less than drag-start");
     assert.deepEqual(press([[750, 600], [760, 600]], "stylus"), { ...tap, tapped: 0 }, "moved by it: no tap");
     assert.deepEqual(press([[400, 140]]), { kept: false, tapped: 0, chosen: undefined, swallows: false }, "inside, the browser's own click brings the tap");
     const moved = press([[495, 140], [700, 140]]);

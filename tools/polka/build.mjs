@@ -1,6 +1,6 @@
 // The kit «Полка» in code (0041). Sources: design/polka/tokens.json (DTCG, Andrei's), the measures the kit's rules or the
 // canvas state that tokens.json has no token for (kit-measures.json beside this file, each a size with its source; a
-// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 82 icons of
+// measure moves into tokens.json when the kit gets it), the faces the app carries (faces.json), the 98 icons of
 // design/polka/icons and the signs the canvas draws that the icons lack (canvas-signs.json, each with its source). This
 // writes
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaTokens.swift    the typed tokens the iPad's SwiftUI reads: the colours,
@@ -281,7 +281,7 @@ function numbers(group) {
  * so the kind is declared here by name, never read from how the value is written: a fraction written as 1 stays a
  * Double, and a count written as 5.5 fails the build.
  */
-export const WHOLE_BEHAVIOURS = new Set(["speed-step"]);
+export const WHOLE_BEHAVIOURS = new Set(["speed-step", "tempo-fine-step", "count-in-bars-short", "count-in-bars-long", "tuning-hint"]);
 
 /** A behaviour token's Swift type and value: a duration in seconds, a distance in points, a declared count an Int, any other number a Double. */
 export function behaviourType(name, token) {
@@ -518,7 +518,7 @@ export function css(tokens, measures, faces, icons = {}) {
             return `  ${cssName("shadow", name)}: ${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color};`;
         }),
         ...entries(tokens.motion).map(([name, t]) => `  ${cssName("motion", name)}: ${t.$value};`),
-        // A behaviour the page itself keeps is a distance (`tap-slop`); the times and steps are the app's.
+        // A behaviour the page itself keeps is a distance (`touch-slop`); the times and steps are the app's.
         ...entries(tokens.behavior).filter(([, t]) => t.$type === "dimension").map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         ...PAGE_ICONS.filter((name) => icons[name] !== undefined).map((name) => cssIcon(name, icons[name])),

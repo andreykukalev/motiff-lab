@@ -25,7 +25,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     (`tools/polka/kit-measures.json`), and `PolkaPdfMeasures.swift`: `PolkaPdfMeasure`, those of a PDF's screens (`pdf-…`),
     `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), and `PolkaSigninMeasures.swift`:
     `PolkaSigninMeasure`, those of the account's windows (`signin-…`).
-  - `PolkaIconName.swift`: the 82 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
+  - `PolkaIconName.swift`: the 98 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
     rules for the app's web pages (dark colours under `:root[data-polka-theme="dark"]`, which only the falling notes' page sets), and the icons the page draws as

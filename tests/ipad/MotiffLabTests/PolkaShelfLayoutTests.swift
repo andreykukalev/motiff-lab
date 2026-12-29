@@ -118,13 +118,13 @@ final class PolkaShelfLayoutTests: XCTestCase {
         XCTAssertEqual(narrowest[.right].width, reach + PolkaSize.shelfTempo, "the metronome and the number alone")
     }
 
-    /// Andrei, 23.12: one width for the whole piece, 232 where any of its phrases has a long name, on a mini and in a
-    /// narrow window always 204.
-    func testALongNameMakesTheMiddleWiderButNotOnAMiniOrInANarrowWindow() {
-        for width in [1_366, 1_210, 1_194, 1_180, 1_080, 1_024, 834, 820, 768] as [CGFloat] {
+    /// Andrei, 23.12: one width for the whole piece, 232 where any of its phrases has a long name, in a narrow window always
+    /// 204. The narrower tempo of 26.12 leaves a mini the room too, until its shelf is of two rows (`size.shelf-one-row`).
+    func testALongNameMakesTheMiddleWiderButNotInANarrowWindow() {
+        for width in [1_366, 1_210, 1_194, 1_180, 1_133, 1_080, 1_024, 834, 820, 768] as [CGFloat] {
             XCTAssertEqual(notes(width, long: true)[.middle].width, middle(long: true), "\(width)")
         }
-        for width in [1_133, 744, 683, 590, 375] as [CGFloat] {
+        for width in [744, 683, 590, 375] as [CGFloat] {
             XCTAssertEqual(notes(width, long: true)[.middle].width, middle(long: false), "\(width)")
             XCTAssertEqual(notes(width, long: true), notes(width), "nothing else moves, \(width)")
         }
@@ -134,7 +134,7 @@ final class PolkaShelfLayoutTests: XCTestCase {
     }
 
     /// Issue #1220: a recording has the same shelf; where the notes have the metronome its place stays empty, so the tempo
-    /// is where it is on the notes, and only a mini gives that place up.
+    /// is where it is on the notes, and only a window narrower than a mini gives that place up.
     func testARecordingsShelfStandsAsTheNotesAndKeepsTheMetronomesPlace() {
         for width in [1_366, 1_210, 1_194, 1_180] as [CGFloat] {
             let (notes, recording) = (notes(width), recording(width))
@@ -145,9 +145,10 @@ final class PolkaShelfLayoutTests: XCTestCase {
             XCTAssertEqual(recording(width)[.right].maxX, notes(width)[.right].maxX, accuracy: 1, "the tempo, \(width)")
         }
         XCTAssertEqual(recording(1_180)[.right].maxX, notes(1_180)[.right].maxX, accuracy: PolkaSpace.sm, "six points short of the room")
-        let mini = recording(1_133)
-        XCTAssertEqual(rows(mini), 1)
-        XCTAssertEqual(mini[.right].minX, mini[.middle].maxX + PolkaMeasure.shelfBeside, accuracy: 1, "nearer the middle")
+        XCTAssertGreaterThanOrEqual(recording(1_133)[.right].minX, recording(1_133)[.middle].maxX + reach, "a mini keeps it")
+        let narrow = recording(1_112)
+        XCTAssertEqual(rows(narrow), 1)
+        XCTAssertEqual(narrow[.right].minX, narrow[.middle].maxX + PolkaMeasure.shelfBeside, accuracy: 1, "nearer the middle")
         for width in [1_024, 834, 744, 590] as [CGFloat] { XCTAssertEqual(rows(recording(width)), 2, "\(width)") }
         XCTAssertEqual(rows(recording(375)), 3)
     }
@@ -182,9 +183,9 @@ final class PolkaShelfLayoutTests: XCTestCase {
         let half = PolkaShelfLayout.plan(width: 590, sizes: pdf)
         XCTAssertEqual(half.size.height, PolkaSize.shelf)
         XCTAssertEqual(half[.middle].width, narrow)
-        XCTAssertEqual(590 / 2 - half[.middle].midX, 121, accuracy: 1, "the kit's «сдвиг 121»")
+        XCTAssertEqual(590 / 2 - half[.middle].midX, 103, accuracy: 1, "the kit's «сдвиг 121», less the narrower tempo")
         XCTAssertEqual(half[.right].width, whole.right(nil).width, "no target is smaller")
-        XCTAssertEqual(744 / 2 - PolkaShelfLayout.plan(width: 744, sizes: pdf)[.middle].midX, 66, accuracy: 1, "a mini upright")
+        XCTAssertEqual(744 / 2 - PolkaShelfLayout.plan(width: 744, sizes: pdf)[.middle].midX, 48, accuracy: 1, "a mini upright")
         let third = PolkaShelfLayout.plan(width: 375, sizes: pdf)
         XCTAssertEqual(third.size.height, PolkaSize.shelfPortrait)
         XCTAssertEqual(third[.middle].width, middle(long: false))

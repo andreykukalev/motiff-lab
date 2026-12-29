@@ -13,8 +13,6 @@ enum PolkaMeasure {
     static let iconLarge: CGFloat = 22
     /// kit rules, «Компоненты и состояния» и «Файлы для агентов»: на полке значок 26
     static let iconShelf: CGFloat = 26
-    /// kit rules, «Общие правила состояний»: черта 22×3 под подписью
-    static let selectedBarHeight: CGFloat = 3
     /// kit rules, «Общие правила состояний»: на бумаге рамка ink 2 pt
     static let selectedBorder: CGFloat = 2
     /// kit rules, «Компоненты и состояния»: обычная кнопка, рамка 1.5 control-border
@@ -31,6 +29,8 @@ enum PolkaMeasure {
     static let answerStripe: CGFloat = 4
     /// canvas B-103: шов половины страницы, пунктир 2 control-border
     static let aheadSeam: CGFloat = 2
+    /// Andrei's answer of 26.12: a hold, the place's edge and the sound's line start at 10 pt, where iPadOS begins to scroll; the falling notes keep it for their tap
+    static let dragStart: CGFloat = 10
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): курсор звука, красная линия 2.5 pt
     static let soundLine: CGFloat = 2.5
     /// kit rules, «Боковая панель и страница» (25.12) and size.panel-width: панель 376 от 1024 pt ширины окна, уже 320
