@@ -338,7 +338,7 @@ internal static class ProjectSync
         if (RemovedNotesMerge.Merged(winner, loser, @base) is not { } merged)
         {
             // The app that sends "file" sends it on the next pass; one that does not never sends what it keeps (as below).
-            Project unmerged = OnlineId(SourcesMerge.Merged(winner, loser, @base).Project, here, online);
+            Project unmerged = OnlineId(RemovedNotesMerge.Unmerged(winner, loser, @base).Project, here, online);
             Project? beside = sendsKept ? Lost(lost, unmerged, copyTitle, newId) : Lost(here, fetched, copyTitle, newId);
             return new SyncResolution(unmerged, Upload: false, beside) { Merged = false };
         }

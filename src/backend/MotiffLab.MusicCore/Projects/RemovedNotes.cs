@@ -33,7 +33,7 @@ internal static class NotesRemoval
 {
     /// <summary>
     /// The piece without the Notes <paramref name="id"/>, kept whole for <see cref="WithNotesBack"/>. The working notes go only
-    /// from a piece with a PDF, which it is then; the title and composer they said stay the piece's, and the musician's work in
+    /// from a piece with a PDF, which it is then; the title and composer they said stay the piece's (<see cref="PieceDetails"/>), and the musician's work in
     /// their ticks waits (<see cref="RemovedNotes.HoldsWork"/>). A version compared goes for good (<see cref="NotesOperations.DeleteNotes"/>).
     /// </summary>
     /// <exception cref="KeyNotFoundException">The piece has no Notes with the id.</exception>
@@ -128,8 +128,6 @@ internal static class NotesRemoval
             return project with { Sources = project.Sources with { Notes = [.. project.Sources.Notes.Where(notes => notes != other)], RemovedNotes = [.. project.Sources.RemovedNotes, new RemovedNotes(other, at)] } };
         }
 
-        PieceDetails details = project.Details;
-        static string? Written(Attributed<string>? detail) => detail is { } said && said.Attribution == Attribution.Imported ? said.Value : null;
         return project with
         {
             NotesId = Project.FirstNotesId,
@@ -144,7 +142,6 @@ internal static class NotesRemoval
             ReadFrom = null,
             Layout = null,
             Marks = Marks.Empty,
-            Metadata = new PieceMetadata(project.Metadata.Title ?? Written(details.Title), project.Metadata.Composer ?? Written(details.Composer), project.Metadata.Tags, project.Metadata.Playlists),
             // What was made on these notes names them, as when others are working.
             Motifs = [.. project.Motifs.Select(motif => motif with { Notes = motif.Notes ?? id })],
             Observations = [.. project.Observations.Select(observation => observation.Variation is null ? observation : observation with { Notes = observation.Notes ?? id })],

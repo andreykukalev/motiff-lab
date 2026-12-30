@@ -10,29 +10,34 @@ namespace MotiffLab.MusicCore.Projects;
 internal static class RemovedNotesMerge
 {
     /// <summary>As <see cref="ProjectMerge.Merged"/>, null when that refuses.</summary>
-    public static MergedProject? Merged(Project winner, Project loser, Project? @base)
+    public static MergedProject? Merged(Project winner, Project loser, Project? @base) => Over(winner, loser, @base, ProjectMerge.Merged);
+
+    /// <summary>The winner with the loser's sources (<see cref="SourcesMerge.Merged"/>), where <see cref="Merged"/> refuses and the loser is kept beside.</summary>
+    public static MergedProject Unmerged(Project winner, Project loser, Project? @base) => Over(winner, loser, @base, SourcesMerge.Merged)!;
+
+    private static MergedProject? Over(Project winner, Project loser, Project? @base, Func<Project, Project, Project?, MergedProject?> merge)
     {
         ArgumentNullException.ThrowIfNull(winner);
         ArgumentNullException.ThrowIfNull(loser);
         if (new[] { winner, loser, @base }.All(static copy => copy is null || copy.Sources.RemovedNotes.Count == 0))
         {
-            return ProjectMerge.Merged(winner, loser, @base);
+            return merge(winner, loser, @base);
         }
 
         (Project mine, Project theirs, Project? before) = OnOneNotes(Back(winner), Back(loser), @base is null ? null : Back(@base));
-        if (ProjectMerge.Merged(mine, theirs, before) is not { } merged)
+        if (merge(mine, theirs, before) is not { } merged)
         {
             return null;
         }
 
-        Project kept = StillRemoved(winner, loser, @base).Aggregate(merged.Project, static (project, removed) => Removed(project, removed.Notes.Id, removed.At));
+        Project kept = StillRemoved(winner, loser, @base).Aggregate(merged.Project, Removed);
         return merged with { Project = ProjectFile.Write(kept).AsSpan().SequenceEqual(ProjectFile.Write(winner)) ? winner : kept };
     }
 
     /// <summary>The copy with every removed Notes back in it.</summary>
     private static Project Back(Project copy) => copy.Sources.RemovedNotes.Aggregate(copy, static (project, removed) => project.WithNotesBack(removed.Notes.Id));
 
-    /// <summary>The Notes removed in both copies, and in one where the other did not take them back since the base; the time is the later.</summary>
+    /// <summary>The Notes removed in both copies, and in one where the other did not take them back since the base; the time is the later, and they were the working ones if either copy removed them so.</summary>
     private static IEnumerable<RemovedNotes> StillRemoved(Project winner, Project loser, Project? @base)
     {
         static RemovedNotes? In(Project? copy, string id) => copy?.Sources.RemovedNotes.FirstOrDefault(removed => removed.Notes.Id == id);
@@ -43,7 +48,7 @@ internal static class RemovedNotesMerge
             RemovedNotes? mine = In(winner, id), theirs = In(loser, id);
             if (mine is not null && theirs is not null)
             {
-                yield return mine.At >= theirs.At ? mine : theirs;
+                yield return (mine.At >= theirs.At ? mine : theirs) with { HoldsWork = mine.HoldsWork || theirs.HoldsWork };
             }
             else if (In(@base, id) is null || !Has(mine is null ? winner : loser, id))
             {
@@ -52,11 +57,18 @@ internal static class RemovedNotesMerge
         }
     }
 
-    /// <summary>The merged piece without the Notes, as they were removed; with them where bars were taken into them meanwhile, which only the musician undoes.</summary>
-    private static Project Removed(Project project, string id, DateTimeOffset at)
+    /// <summary>
+    /// The merged piece without the Notes, as they were removed. With them where they are its working ones and one iPad removed them
+    /// only as others, which the other made the main ones since; where bars were taken into them, which only the musician undoes; and
+    /// where the PDF is gone, for they are all the piece has.
+    /// </summary>
+    private static Project Removed(Project project, RemovedNotes removed)
     {
-        bool working = project.HasNotes && project.NotesId == id;
-        return (working && !project.TakesBars) || project.Sources.Notes.Any(notes => notes.Id == id) ? project.Without(id, at) : project;
+        string id = removed.Notes.Id;
+        bool goes = project.HasNotes && project.NotesId == id
+            ? removed.HoldsWork && !project.TakesBars && (project.DescribesDocument || project.Document is not null)
+            : project.Sources.Notes.Any(notes => notes.Id == id);
+        return goes ? project.Without(id, removed.At) : project;
     }
 
     /// <summary>

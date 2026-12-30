@@ -99,8 +99,9 @@ final class PolkaMainNotes: ObservableObject {
         return (try? Data(made.before.utf8).write(to: made.file, options: .atomic)) != nil
     }
 
+    /// What the piece has, each with its name and whether it is in the list of sources: what the musician can change of them in «Материалы пьесы».
     private static func materials(_ layers: SourceLayers) -> Set<String> {
-        Set(layers.originals.filter { !$0.isRemoved }.map(\.id) + layers.notes.map(\.id))
+        Set(layers.originals.filter { !$0.isRemoved }.map { "\($0.id) \($0.hidden) \($0.shown)" } + layers.notes.map { "\($0.id) \($0.hidden) \($0.name ?? "")" })
     }
 
     /// The notes `id` made the main ones of the open `piece`, with the file before, the main notes until now, the words of what followed the

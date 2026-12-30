@@ -238,6 +238,22 @@ final class PolkaOtherNotesTests: OwnLibraryTestCase {
         XCTAssertEqual(Set(kept), ["Theme", "Since"])
     }
 
+    /// So do a material's new name and its place in the list of sources, given in «Материалы пьесы».
+    func testTheWayBackKeepsWhatWasChangedInTheMaterialsSince() async throws {
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
+        let (_, was, session, materials) = try await made(by: mainNotes)
+        let recording = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording))
+        await PolkaMaterialsKeeper(library: library, mainNotes: mainNotes).rename(recording.id, "Slow one", in: materials)
+        XCTAssertFalse(PieceEdits.shared.isWorked(session.piece.id))
+        mainNotes.bringBack(from: session)
+        await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
+        let back = try XCTUnwrap(library.piece)
+        opened.insert(back.id)
+        let layers = SourceLayers(answer: await call(back.id, "sources.layers"))
+        XCTAssertEqual(layers?.working, was)
+        XCTAssertEqual(layers?.original(recording.id)?.shown, "Slow one")
+    }
+
     /// The disk refuses the file: nothing is changed, for the piece opened again from it would have lost what is only in music-core.
     func testNothingChangesWhileTheFileCannotBeWritten() async throws {
         let (session, materials, others) = try await piece()

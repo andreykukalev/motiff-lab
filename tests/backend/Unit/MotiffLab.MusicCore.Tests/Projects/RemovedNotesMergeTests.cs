@@ -154,6 +154,82 @@ public class RemovedNotesMergeTests
         Assert.Empty(met.Kept.Sources.Notes);
     }
 
+    /// <summary>A piece of notes alone, or beside its PDF, with other notes: one iPad removed those, the other made them the main ones and worked in them.</summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Other_notes_removed_on_one_ipad_stay_where_the_other_made_them_the_main_ones(bool pdf, bool hereLast)
+    {
+        Project alone = Project.Create("p_1", "minuet.musicxml", Original(), s_now);
+        Project project = pdf ? alone.WithDocument(s_pdf, Pages(Original())) : alone;
+        Project @base = RoundTrip(project.AddNotes(new OtherNotes("n_2", "minuet.musicxml", Original(), new NotesProvenance(NotesProvenance.Import))));
+        Project main = @base.MakeWorking("n_2", out _) with { Phrases = s_later };
+
+        SyncResolution met = Meet(@base.RemoveNotes("n_2", s_removed), main, @base, hereLast);
+
+        Assert.Null(met.PreviousCopy);
+        Assert.Equal(("n_2", s_later), (met.Kept.NotesId, met.Kept.Phrases));
+        Assert.True(met.Kept.HasNotes);
+        Assert.Equal("n_1", Assert.Single(met.Kept.Sources.Notes).Id);
+        Assert.Empty(met.Kept.Sources.RemovedNotes);
+
+        // Made the main ones and then removed there too, they go.
+        if (pdf)
+        {
+            Assert.Equal("n_2", Meet(@base.RemoveNotes("n_2", s_removed.AddMinutes(5)), main.RemoveNotes("n_2", s_removed), @base, hereLast).Kept.WaitedFor()?.Notes.Id);
+        }
+    }
+
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Notes_removed_on_one_ipad_stay_where_the_other_took_the_pdf_away(bool removedHere, bool hereLast)
+    {
+        Project @base = RoundTrip(Worked());
+        Project removed = @base.RemoveNotes("n_1", s_removed), bare = RoundTrip(@base.RemoveOriginal(PieceOriginal.DocumentId, s_removed));
+
+        (Project here, Project online) = removedHere ? (removed, bare) : (bare, removed);
+        SyncResolution met = ProjectSync.Resolve(here, s_removed.AddHours(hereLast ? 2 : 1), Sent(online), s_removed.AddHours(hereLast ? 1 : 2), "{0} (2)", "p_copy", HoldingDevice.Ipad, Sent(@base));
+
+        // The piece opens whatever came of it, and its notes are in it or in the copy beside.
+        Project kept = RoundTrip(met.Kept);
+        Assert.Contains((Project[])[kept, .. met.PreviousCopy is { } beside ? [RoundTrip(beside)] : Array.Empty<Project>()],
+            static piece => piece.Source.AsSpan().SequenceEqual(Worked().Source) || piece.WaitedFor()?.Notes.Music.AsSpan().SequenceEqual(Worked().Source) == true);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Notes_that_said_the_title_are_removed_beside_a_tag_given_on_the_other_ipad(bool hereLast)
+    {
+        Project @base = RoundTrip(Project.Create("p_1", "scan7.musicxml", Original(), s_now).WithDocument(s_pdf, Pages(Original())));
+        Project tagged = @base with { Metadata = new PieceMetadata(null, null, ["этюд"], []) };
+
+        SyncResolution met = Meet(@base.RemoveNotes("n_1", s_removed), tagged, @base, hereLast);
+
+        Assert.Null(met.PreviousCopy);
+        Assert.False(met.Kept.HasNotes);
+        Assert.Equal(tagged.Metadata, met.Kept.Metadata);
+        Assert.Equal(@base.Details.Title, met.Kept.Details.Title);
+    }
+
+    [Fact]
+    public void One_pdf_read_on_two_ipads_is_joined_only_where_the_removed_notes_hold_the_same_work()
+    {
+        Project corrected = ScannedPdf(), plain = corrected with { Id = "p_2", CreatedAt = s_now.AddDays(1), Edits = NoteEditLog.Empty };
+        Project other = plain with { Source = Original(), DocumentPages = Pages(Original()) };
+        Assert.False(corrected.Edits.IsEmpty);
+        static Project Gone(Project project) => RoundTrip(RoundTrip(project).RemoveNotes("n_1", s_removed));
+
+        Assert.False(SamePiece.AddsNothingTo(Gone(corrected), Gone(plain)));
+        Assert.True(SamePiece.AddsNothingTo(Gone(plain), Gone(corrected)));
+        Assert.False(SamePiece.AddsNothingTo(Gone(other), Gone(plain)));
+    }
+
     [Fact]
     public void A_piece_whose_other_notes_were_read_from_its_pdf_opens_without_it_and_keeps_their_pages_where_it_is()
     {

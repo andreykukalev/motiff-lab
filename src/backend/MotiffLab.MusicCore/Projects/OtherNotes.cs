@@ -53,6 +53,12 @@ public sealed record OtherNotes(string Id, string FileName, byte[] Music, NotesP
         other is not null && Id == other.Id && FileName == other.FileName && Music.AsSpan().SequenceEqual(other.Music) && Provenance.Equals(other.Provenance)
         && Name == other.Name && SameWork(other) && Equals(Scan, other.Scan) && Equals(Transcription, other.Transcription);
 
+    /// <summary>Whether <paramref name="other"/> are the same music and hold all the musician did in these: the name, corrections, marks «что не так» and marks on the score, each none here or the same there.</summary>
+    internal bool IsAmong(OtherNotes other) =>
+        Id == other.Id && Music.AsSpan().SequenceEqual(other.Music) && (Name is null || Name == other.Name)
+        && (Edits.IsEmpty || Edits.Edits.SequenceEqual(other.Edits.Edits)) && (Marks.IsEmpty || Marks.Equals(other.Marks))
+        && (Scan is not { Marks.Count: > 0 } scan || scan.Marks.SequenceEqual(other.Scan?.Marks ?? []));
+
     /// <summary>The same corrections, Check flags, page maps, layout and marks.</summary>
     private bool SameWork(OtherNotes other) =>
         Edits.Edits.SequenceEqual(other.Edits.Edits) && (Check ?? []).SequenceEqual(other.Check ?? []) && (Check is null) == (other.Check is null)

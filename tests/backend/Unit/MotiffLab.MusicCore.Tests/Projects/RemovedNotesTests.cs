@@ -120,10 +120,16 @@ public class RemovedNotesTests
     public void A_title_only_the_notes_said_stays_the_pieces()
     {
         Project project = Project.Create("p_1", "scan7.musicxml", Original(), s_now).WithDocument(s_pdf, Pages(Original()));
-        string title = project.Details.Title.Value;
-        Assert.NotEqual("scan7", title);
+        PieceDetails details = project.Details;
+        Assert.NotEqual("scan7", details.Title.Value);
 
-        Assert.Equal(title, project.RemoveNotes(project.NotesId, s_removed).Details.Title.Value);
+        Project removed = RoundTrip(project.RemoveNotes(project.NotesId, s_removed));
+
+        // Said by the notes still, and never written down as the musician's own.
+        Assert.Equal((details.Title, details.Composer), (removed.Details.Title, removed.Details.Composer));
+        Assert.Equal(project.Metadata, removed.Metadata);
+        Assert.Equal(details.Title, removed.ReadAgain(Read(removed, Scanned())).Project.Details.Title);
+        Assert.Equal(ProjectFile.Write(RoundTrip(project)), ProjectFile.Write(removed.WithNotesBack(project.NotesId)));
     }
 
     [Fact]

@@ -300,7 +300,7 @@ internal static class SamePiece
         && (copy.ReadFrom is not { } read || read.ProjectId == other.ReadFrom?.ProjectId)
         && copy.Originals.All(original => other.Originals.Any(each => SameOriginal(original, each)))
         && copy.Sources.Removed.All(removed => other.Sources.RemovedWith(removed.Original.Id) is not null)
-        && copy.Sources.RemovedNotes.All(removed => other.Sources.RemovedNotes.Any(each => each.Notes.Id == removed.Notes.Id))
+        && copy.Sources.RemovedNotes.All(removed => other.Sources.RemovedNotes.Any(each => removed.Notes.IsAmong(each.Notes)))
         && copy.Sources.Data.All(pair => other.Sources.Data.TryGetValue(pair.Key, out byte[]? bytes) && bytes.AsSpan().SequenceEqual(pair.Value));
 
     private static bool SameNotesOrNone(Project copy, Project other) =>
