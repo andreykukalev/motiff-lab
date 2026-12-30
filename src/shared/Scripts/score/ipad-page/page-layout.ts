@@ -30,6 +30,7 @@ import { keepView, turningPages } from "./page-turning.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
+import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
 import { coverCut } from "./page-cut-line.js";
 
@@ -44,6 +45,7 @@ let standing: PageGeometry[] = [];
  */
 export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): LaidOut {
     reported = "";
+    forgetSheet();
     forgetRings();
     forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
@@ -123,6 +125,7 @@ export function layout(): LaidOut {
     placeCount();
     coverCut();
     reportPages();
+    reportSheet();
     post({ laid: true });
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
 }
@@ -203,6 +206,7 @@ export function listenScroll(): void {
         cancelAnimationFrame(scrolling);
         scrolling = requestAnimationFrame(() => {
             reportPages();
+            reportSheet();
             reportPlayheadAway();
             selection.placeMenu();
             tellMarkMoved(true);

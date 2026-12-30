@@ -17,7 +17,7 @@ import { inView, layout, roomInView } from "./page-layout.js";
 import { showPage } from "./page-navigation.js";
 import { aheadCovers, aheadShown, hideAhead, hideAheadScrolledAway, partOn, showAhead, type AheadPart } from "./page-ahead.js";
 import { turnedByHand } from "./page-following.js";
-import { clearFoot, heldReach, ownReach, releaseFoot } from "./page-foot.js";
+import { heldReach, ownReach, releaseFoot } from "./page-foot.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 import { stepWithin } from "./page-cut-line.js";
 import { goTo } from "./page-top.js";
@@ -47,9 +47,9 @@ export function zoomed(): boolean {
     return (window.visualViewport?.scale ?? 1) > 1.01;
 }
 
-/** The pages of the view shown while the pages turn; undefined in «Лентой», where every page is. */
-export function pagesOfView(): { first: number; last: number } | undefined {
-    return turningPages() && chosen !== null ? viewPages(first, pages().length, chosen.size) : undefined;
+/** The pages of the view that holds page `of` (the one shown) while the pages turn; undefined in «Лентой», where every page is. */
+export function pagesOfView(of = first): { first: number; last: number } | undefined {
+    return turningPages() && chosen !== null ? viewPages(of, pages().length, chosen.size) : undefined;
 }
 
 /**
@@ -100,11 +100,10 @@ export function showView(page: number, top = 0): boolean {
     }
     const placed = placeView(page, top);
     hideAhead();
-    clearFoot();
     return placed;
 }
 
-/** The view shown scrolled to `top` within itself, where it is taller than the room or the strip has room under it; nothing in «Лентой». */
+/** The view shown scrolled to `top` within itself, where it is taller than the room or has room held under it; nothing in «Лентой». */
 export function placeWithin(top: number): void {
     placeView(first, top);
 }
@@ -173,10 +172,6 @@ export function turn({ by }: Parameters<PageCommands["turn"]>[0]): boolean {
     // E-score-21: a turn by hand holds the view while the music plays, until the next Play or a touch on the playhead.
     if (moved && by !== 0) {
         turnedByHand();
-    }
-    // Nothing to turn to: the view stands as it stood, the cursor's line above the open strip.
-    if (!moved) {
-        clearFoot();
     }
     return moved;
 }

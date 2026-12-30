@@ -71,8 +71,8 @@ facade; the pencil and «Распознать» of a recording are later parts.
   записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it, the strip; the session's notice over the foot of the wave, not over the line under it) and
   `PolkaRecordingHeader` (the top bar: «Библиотека», «Запись», the title, the source picker of a piece with notes, which leads to them, «Ещё» with «Сведения о пьесе»; the recording's length
   is the strip's to say).
-- `PolkaRecordingStrip.swift`: `PolkaRecordingStrip`, the whole recording in the shared `PolkaStrip`
-  ([polka-shared](polka-shared.md); kit «у записи та же тонкая линия волны с отрезком латунью», R-01): the wave as a
+- `PolkaRecordingStrip.swift`: `PolkaRecordingStrip`, the whole recording in `PolkaStrip.swift`, thin or open, by the rule of
+  `PolkaStripOpening.swift` (`PolkaStripModel`, its owner; tests `PolkaStripOpeningTests`), until the piece's map takes its place in build 1.34 (kit «у записи та же тонкая линия волны с отрезком латунью», R-01): the wave as a
   thin line of bars (`PolkaRecordingStripBars`, `Equatable`, `Look.strip`), the segment as an `edge` line, the stretch
   on the screen (`PolkaRecordingSession.stretchInView`, from the rows the wave's view reports, `sawRows`, or the zoom)
   and the cursor; open, taller, with the segment's name and ends and the cursor's moment of the length; a touch of the

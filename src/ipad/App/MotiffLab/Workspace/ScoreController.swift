@@ -129,7 +129,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     private(set) var piece: OpenPiece?
     private var pageReady = false
     /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`. Published for
-    /// what is read from the page once it is drawn (the piece screen's strip).
+    /// what is read from the page once it is drawn (the piece screen's map).
     @Published var shown = false
     /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).
     private var contentWatch: WebContentWatch?
@@ -362,7 +362,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
             placeTapped?(start..<max(end, start + 1))
-        case .heads, .laid:
+        case .heads, .laid, .sheet:
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)

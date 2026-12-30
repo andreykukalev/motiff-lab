@@ -2,7 +2,7 @@ import Foundation
 
 /// What the reading of a piece's PDF left in doubt (kit rules, «PDF: все состояния», «Ноты из PDF»; canvas PD-18): the bars
 /// that may be wrong and the pages not read, at their place in the notes. The page draws them (page-doubts.ts,
-/// page-unread.ts), the piece's strip marks them and VoiceOver says them; a touch opens the piece's PDF there.
+/// page-unread.ts), the piece's map marks them and VoiceOver says them; a touch opens the piece's PDF there.
 @MainActor
 final class ScoreDoubts: ObservableObject {
     /// Pages of the PDF not read, one after another, that have one place in the notes.

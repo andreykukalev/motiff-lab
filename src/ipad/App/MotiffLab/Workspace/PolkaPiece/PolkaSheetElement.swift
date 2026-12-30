@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The sheet of notes for VoiceOver and Switch Control: «Ноты», its value the pages in view (`pages`; said here and in the
-/// open strip, Andrei's answer 6 of 21.12), whose actions do what the gestures do. «Показать панели» is the first of
+/// The sheet of notes for VoiceOver and Switch Control: «Ноты», its value the pages in view (`pages`; said here and by the
+/// map), whose actions do what the gestures do. «Показать панели» is the first of
 /// them while the panels are away, «Спрятать панели» the last while they are not (brief 4.2.16).
 struct PolkaSheetElement: View {
     let session: PolkaPieceSession

@@ -1,53 +1,47 @@
 import Combine
 import Foundation
 
-/// «Место не выбрано» (Andrei's answer 6 of 23.12; canvas PS-07): «Повтор» touched with no place opens the strip with
+/// «Место не выбрано» (Andrei's answer 6 of 23.12; canvas PS-07): «Повтор» touched with no place is told so in a notice with
 /// one button, «Выбрать фразу N» where the cursor stands in one of the musician's own phrases, else «Выбрать строку
-/// N–M», the system with the cursor, whose edges stand dashed in the notes. Chosen, it is the place as any other: the
-/// repeat on, the cursor at its start, no sound. Where a panel keeps the strip thin, a notice has the same button.
-/// What there is to choose is PolkaPlaceAtCursor's; this owns whether the strip offers it.
+/// N–M», the system with the cursor, whose edges stand dashed in the notes while the notice shows. Chosen, it is the place as
+/// any other: the repeat on, the cursor at its start, no sound. What there is to choose is PolkaPlaceAtCursor's.
 @MainActor
-final class PolkaNoPlaceOffer: ObservableObject {
-    /// What the open strip offers; nil while it is not open for this.
-    @Published private(set) var offer: PolkaPlaceAtCursor.Found?
-    /// Tells the notice where the strip cannot open; set once by the session.
-    var tell: ((PolkaSessionNotice) -> Void)?
+final class PolkaNoPlaceOffer {
+    /// Where the notice is told; set once by the session.
+    weak var told: PolkaTold?
     private let score: ScoreController
     private let atCursor: PolkaPlaceAtCursor
     private let player: Player
-    private let strip: PolkaStripModel
     private let text: UIText
-    private var following: Set<AnyCancellable> = []
+    /// The edges of a line stand dashed in the notes.
+    private var dashed = false
+    private var following: AnyCancellable?
 
-    init(score: ScoreController, player: Player, strip: PolkaStripModel, atCursor: PolkaPlaceAtCursor, text: UIText) {
+    init(score: ScoreController, player: Player, atCursor: PolkaPlaceAtCursor, text: UIText) {
         self.score = score
         self.player = player
-        self.strip = strip
         self.atCursor = atCursor
         self.text = text
     }
 
-    /// What follows the strip and the cursor: the offer goes with the strip, and is another as the cursor leaves it or
-    /// the pages are laid out anew. Once, from the session's `wire`.
-    func wire() {
-        strip.$opening.removeDuplicates().filter { $0 != .held(.noPlace) }.sink { [weak self] _ in self?.show(nil) }.store(in: &following)
-        atCursor.$found.sink { [weak self] found in
-            if self?.offer != nil { self?.show(found) }
-        }.store(in: &following)
+    /// The dashed edges follow the notice `told`. Once, from the session's `wire`.
+    func wire(_ told: PolkaTold) {
+        self.told = told
+        following = told.$notice.sink { [weak self] notice in
+            if case .choosePlace? = notice?.offer { return }
+            self?.dash(nil)
+        }
     }
 
-    /// «Повтор» touched with no place. Opens the strip with what to offer, or tells the notice.
+    /// «Повтор» touched with no place. Tells the notice.
     func ask() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        strip.take(.noPlace)
-        guard strip.opening == .held(.noPlace) else {
-            Task {
-                let found = await atCursor.place()
-                tell?(.noPlace(text, choose: found.map { (ticks: $0.ticks, title: title($0)) }))
-            }
-            return
+        Task {
+            let found = await atCursor.place()
+            told?.show(.noPlace(text, choose: found.map { .init(ticks: $0.ticks, title: title($0), spoken: spoken($0)) }))
+            // An own phrase has its signs in the notes.
+            if case .line(let ticks)? = found { dash(ticks) } else { dash(nil) }
         }
-        show(atCursor.found)
     }
 
     /// The button, and the shelf's dashed frame: `ticks` becomes the place, a new place as any other. Changes the place,
@@ -74,14 +68,11 @@ final class PolkaNoPlaceOffer: ObservableObject {
         }
     }
 
-    /// The strip offers `now`, or nothing any more: the edges of a line offered stand dashed in the notes (an own phrase
-    /// has its signs there), and go with it. Changes `offer` and the page.
-    private func show(_ now: PolkaPlaceAtCursor.Found?) {
-        guard offer != now else { return }
-        offer = now
-        Task { [score] in
-            guard case .place(.line(let ticks))? = now else { return await score.scorePage.send(.placeOffer, NSNull()) }
-            await score.scorePage.send(.placeOffer, ["start": ticks.lowerBound, "end": ticks.upperBound])
-        }
+    /// The edges of a line offered dashed in the notes, or gone. Changes the page.
+    private func dash(_ line: Range<Double>?) {
+        guard dashed || line != nil else { return }
+        dashed = line != nil
+        let place: Any = line.map { ["start": $0.lowerBound, "end": $0.upperBound] as Any } ?? NSNull()
+        Task { [score] in await score.scorePage.send(.placeOffer, place) }
     }
 }

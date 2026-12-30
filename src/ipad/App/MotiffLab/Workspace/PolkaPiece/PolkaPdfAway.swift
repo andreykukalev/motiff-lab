@@ -107,10 +107,13 @@ struct PolkaPdfAwayScreen: View {
         .accessibilityIdentifier("ml-pdf-away")
     }
 
-    /// The line of the pages there would be, none of them in view.
+    /// The map of the pages there would be, none of them in view.
     private var line: some View {
-        Canvas { context, size in
-            if pages > 0 { PolkaPdfStrip.draw(PolkaPdfLineMap(count: pages, shown: nil, width: size.width), in: &context, size: size) }
+        GeometryReader { proxy in
+            if pages > 0 {
+                PolkaMapPicture(track: PolkaMapTrack(length: Double(pages), across: proxy.size.width, leading: PolkaMapMeasure.pdfInset, trailing: PolkaMapMeasure.pdfInset),
+                                grown: false, what: PolkaPdfMap.what(count: pages, pale: true))
+            }
         }
         .frame(height: PolkaSize.stripRest)
         .background(PolkaColor.paper)
