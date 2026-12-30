@@ -12,6 +12,7 @@ internal static class ContextParts
     public static IReadOnlyList<ContextPart> All { get; } =
     [
         new PlaceNotesPart(),
+        new AttachedNotesPart(),
         new NamedNotesPart(),
         new TakeNotesPart(),
         new WrittenPart(),
@@ -33,10 +34,10 @@ internal static class ContextParts
     public static string Id(ContextLayer layer) => ToolSchema.Camel(layer.ToString());
 
     /// <summary>
-    /// Why <paramref name="layers"/> is not what the consent covers, in English, or null: a layer or a part that is not in
-    /// the table, or stands in another layer. The relay's second lock behind the app's.
+    /// Why <paramref name="layers"/> is not what the consent to the list <paramref name="consent"/> covers, in English, or null: a
+    /// layer or a part that is not in the table, stands in another layer or is not on that list. The relay's second lock behind the app's.
     /// </summary>
-    public static string? Refusal(JsonElement layers)
+    public static string? Refusal(JsonElement layers, string consent)
     {
         foreach (JsonProperty layer in layers.EnumerateObject())
         {
@@ -48,7 +49,7 @@ internal static class ContextParts
             foreach (JsonElement part in layer.Value.EnumerateArray())
             {
                 string? name = part.ValueKind == JsonValueKind.Object && part.TryGetProperty("part", out JsonElement named) && named.ValueKind == JsonValueKind.String ? named.GetString() : null;
-                if (!All.Any(known => known.Name == name && Id(known.Layer) == layer.Name))
+                if (!All.Any(known => known.Name == name && Id(known.Layer) == layer.Name && AssistantConsent.Lets(consent, known.Item)))
                 {
                     return $"The consent does not cover \"{name}\" in the layer \"{layer.Name}\".";
                 }

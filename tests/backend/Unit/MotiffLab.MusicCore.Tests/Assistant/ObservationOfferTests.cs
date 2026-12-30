@@ -16,7 +16,7 @@ public class ObservationOfferTests
     private static AssistantPiece Asked(string question, string? before = null, string language = "ru")
     {
         AssistantPiece piece = new(FurElise(), FurElise().Notes, [], Words.For(language));
-        Assert.NotNull(ContextQuestion.About(piece, null, AskScope.Selection, question, before));
+        Assert.NotNull(ContextQuestion.About(piece, [], question, before));
         return piece;
     }
 

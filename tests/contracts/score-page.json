@@ -70,7 +70,8 @@
     "signs",
     "signFrame",
     "chords",
-    "trace"
+    "trace",
+    "asked"
   ],
   "events": [
     "pages",

@@ -265,10 +265,14 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `Player.hearAlone`: which one sounds, its passes one after another, the place's loop and the cursor put back; the rhythm's findings and
   the assistant's answers each have one),
   `PolkaPieceAssistant.swift` (brief 4.14: the assistant with the piece's own words and notes, no state: `about`, `send`,
-  `show` rings an answer's bars, `showPlace` goes to the chosen place, `answer(ready:)` answers a ready question and rings its places, `hear` sounds bars, both variants of a comparison or places one after another, `delete` with «Вернуть»; the models
+  `show` rings an answer's bars or goes to a place of the question, `begin` and `mark` («Отметить в нотах»), `answer(ready:)` answers a ready question and rings its places, `hear` sounds bars, both variants of a comparison or places one after another, `delete` with «Вернуть»; the models
   are `Assistant/`, [assistant](assistant.md); `PolkaAssistantLinks`, the consent and the ways to the sign-in and the settings' parts from the root),
   `PolkaAssistantPanel.swift` (canvas B-24, NE-24: one frame in every state: the header, what the question is about, the middle that alone
-  scrolls, the foot), `PolkaAssistantAbout.swift` (the place's chip or «Вся пьеса», «‹ К разговору» over the list),
+  scrolls, the foot), `PolkaAssistantAbout.swift` (a chip for each place with «+», or «Вся пьеса», «‹ К разговору» over the list),
+  `PolkaAssistantAddList.swift` (NT-15: what «+» offers), `PolkaAskedPlaces.swift` (no state: the question's places, and the phrases and
+  bookmarks not among them, as the panel names them; `PolkaAttachedPlace`), `PolkaAskedInNotes.swift` (`PolkaPieceTools.askedInNotes`: the place
+  chosen in the notes told to the question, its places tinted there while the panel is open; `PolkaAssistantMarking`, the panel put away
+  while «Отметить в нотах» waits; tests `PolkaAskedPlacesTests`),
   `PolkaAssistantFoot.swift` (the field, always in the same place, with dictation, «Отправить» or «Остановить»), `PolkaAssistantFootLine.swift` (the one
   line over it, pure `of`: no network, Pro, the ready questions or back to the conversation), `PolkaAssistantReady.swift` (the ready questions), `PolkaAssistantChats.swift` (B-132: the
   list), `PolkaAssistantConversation.swift` (the questions and answers, the one on its way growing in its place, shown

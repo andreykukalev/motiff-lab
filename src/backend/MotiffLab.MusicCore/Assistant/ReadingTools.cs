@@ -29,25 +29,25 @@ internal static class ReadingTools
             ToolKind.Read,
             "The facts digest of a range: meter and key, the strongest facts music-core found with their certainty and places (note addresses), the chords, the Check flags and each hand's range. Link only the ids it lists, as written: each starts with the bars and the hand it was read in.",
             range,
-            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).NamedByRange().Write(json))));
+            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => FactsDigest.OfRange(piece, from, to, HandOf(parameters)).NamedByRange().Write(json))));
         yield return new AssistantTool(
             "notes.list",
             ToolKind.Read,
             "The notes of a range, each by its address (bar.hand.index, such as 7.R.4), with pitch, where it starts in its bar and its length (fractions of a whole note), velocity and whether it was recognised or imported.",
             range,
-            static (piece, parameters) => Ranged(piece, parameters, notes: true, (from, to) => ToolResult.Read(json => WriteNotes(json, piece, piece.Read(from, to, HandOf(parameters))))));
+            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WriteNotes(json, piece, piece.Read(from, to, HandOf(parameters))))));
         yield return new AssistantTool(
             "harmony.chords",
             ToolKind.Read,
             "The chords music-core reads in a range, in time order, with their place, confidence (0-100), alternatives and the notes (addresses) they rest on. Chords are inferred, never imported; one with \"own\" is the musician's, to be told as theirs. They have no ids: to link one, read its bars with facts.get.",
             bars,
-            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WriteChords(json, piece, piece.Read(from, to)))));
+            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WriteChords(json, piece, piece.Read(from, to)))));
         yield return new AssistantTool(
             "check.flags",
             ToolKind.Read,
             "The Check flags of a range: the bars worth checking against the page or the recording, why, and whether the player resolved them. Only the player resolves a flag.",
             bars,
-            static (piece, parameters) => Ranged(piece, parameters, notes: false, (from, to) => ToolResult.Read(json => WriteFlags(json, piece, from, to))));
+            static (piece, parameters) => Ranged(piece, parameters, (from, to) => ToolResult.Read(json => WriteFlags(json, piece, from, to))));
     }
 
     private static void WriteNotes(Utf8JsonWriter json, AssistantPiece piece, RangeReading reading)

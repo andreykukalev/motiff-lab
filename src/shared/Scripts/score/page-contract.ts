@@ -266,6 +266,9 @@ export interface PageCommands {
     /** The trace of the musician's work (brief 4.3.16, page-trace.ts): the stretches worked at, a dotted line under each
      * while the musician asks to see them; none takes it away. Answers how many lines it drew. */
     trace(shown: { places?: TickRange[] }): number;
+    /** The places a question to the assistant is about (canvas NT-14, page-asked.ts), filled as the chosen place is; none takes
+     * them away. Answers how many bands it drew. */
+    asked(shown: { places?: TickRange[] }): number;
 }
 
 /** A sign of the open place: its kind (music-core's) and the tick of the bar it is first drawn in; none for one each line starts with. */

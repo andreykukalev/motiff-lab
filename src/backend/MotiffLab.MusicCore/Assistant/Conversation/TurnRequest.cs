@@ -9,8 +9,8 @@ namespace MotiffLab.MusicCore.Assistant.Conversation;
 /// One turn of a conversation as the device sends it to the Motiff Lab API (0028 section 4; 0045 section 4): the consent
 /// it goes under, the language, the context of the question and the history so far, where an earlier question is
 /// its words, what it was asked about and its answer: its context and its tools' answers told the piece as it was then, so
-/// they do not go again. A turn whose consent is not the one of now, or whose context holds something the consent does not
-/// cover, is refused. The server keeps nothing between turns: the device holds the conversation (<see cref="AssistantSession"/>),
+/// they do not go again. A turn whose consent the relay does not accept
+/// (<see cref="AssistantConsent.Accepts"/>), or whose context holds something that consent does not cover, is refused. The server keeps nothing between turns: the device holds the conversation (<see cref="AssistantSession"/>),
 /// runs the model's tool calls itself (<see cref="TurnRunner"/>) and sends their results in the next turn.
 /// </summary>
 /// <param name="Context">What <see cref="AssistantContext"/> writes.</param>
@@ -124,7 +124,7 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
             return $"The request is not version {Version} of the turn format.";
         }
 
-        if (!AssistantConsent.Covers(ConsentOf(json), company))
+        if (!AssistantConsent.Accepts(ConsentOf(json), company))
         {
             return "The consent is not the one the assistant asks for now.";
         }
@@ -144,7 +144,7 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
             return "The turn has no context.";
         }
 
-        if (AssistantContext.Refusal(context) is { } refusal)
+        if (AssistantContext.Refusal(context, ConsentOf(json)!.Version) is { } refusal)
         {
             return refusal;
         }

@@ -45,7 +45,7 @@ public sealed record ModelTurn(string Instructions, string Language, JsonElement
     public bool MayCallTools { get; init; } = true;
 
     /// <summary>
-    /// The context as the model reads it: what the question is about (the bars selected, a draft's place, or the whole
+    /// The context as the model reads it: what the question is about (the places attached, a draft's place, or the whole
     /// piece), how its layers are read, then music-core's JSON.
     /// </summary>
     public string ContextText
@@ -54,15 +54,19 @@ public sealed record ModelTurn(string Instructions, string Language, JsonElement
         {
             JsonElement question = Context.TryGetProperty("question", out JsonElement asked) ? asked : default;
             string? kind = question.ValueKind == JsonValueKind.Object && question.TryGetProperty("about", out JsonElement named) ? named.GetString() : null;
+            bool attached = Given("attached.notes");
             string about = kind switch
             {
-                "place" when question.TryGetProperty("bars", out JsonElement bars) && bars.TryGetProperty("from", out JsonElement from) && bars.TryGetProperty("to", out JsonElement to) =>
-                    $"The player selected {Bars(from.GetInt32(), to.GetInt32())} in the score, "
-                    + "and the next question is about them (\"here\", \"this\", \"these bars\" mean them): place.notes and place.facts",
+                "place" when Bars(question) is { } bars =>
+                    $"The player selected {bars} in the score, "
+                    + $"and the next question is about them (\"here\", \"this\", \"these bars\" mean them): {(attached ? "attached.notes" : "place.notes")} and place.facts",
+                "places" when question.TryGetProperty("places", out JsonElement places) && places.ValueKind == JsonValueKind.Array =>
+                    $"The player attached {places.GetArrayLength()} places, {string.Join(", ", places.EnumerateArray().Select(Bars))}, "
+                    + "and the next question is about all of them (\"here\", \"these places\" mean them): attached.notes and place.facts",
                 "draft" =>
                     "The player is assembling a draft, and the next question is about one place of it (\"here\", \"this place\" mean it): "
                     + "place.facts, the base's notes in place.notes and the variant's (variantNotes) in draft.notes, each in its own bars from 1",
-                _ => "The next question is about the whole piece: piece.facts",
+                _ => $"The next question is about the whole piece: {(attached ? "all its notes in attached.notes, " : "")}piece.facts",
             };
             string left = LeftOut == 0 ? "" : $" The {LeftOut} oldest questions of this conversation were left out for length.";
             return $"{about}. What music-core gives, as it is now, in three layers of parts, each part with a line about itself: "
@@ -71,8 +75,17 @@ public sealed record ModelTurn(string Instructions, string Language, JsonElement
         }
     }
 
-    /// <summary>"bar 3" or "bars 3-4".</summary>
-    private static string Bars(int from, int to) => from == to ? $"bar {from}" : $"bars {from}-{to}";
+    /// <summary>Whether the context's layer of notes gives something in the part <paramref name="name"/>; an app of before 1.33 sends none of attached.notes.</summary>
+    private bool Given(string name) =>
+        Context.TryGetProperty("layers", out JsonElement layers) && layers.TryGetProperty("notes", out JsonElement notes) && notes.EnumerateArray().Any(part =>
+            part.GetProperty("part").GetString() == name && part.TryGetProperty("items", out JsonElement items) && items.GetArrayLength() > 0);
+
+    /// <summary>"bar 3" or "bars 3-4" of an object with "bars"; null when it names none.</summary>
+    private static string? Bars(JsonElement place) =>
+        place.ValueKind == JsonValueKind.Object && place.TryGetProperty("bars", out JsonElement bars) && bars.ValueKind == JsonValueKind.Object
+            && bars.TryGetProperty("from", out JsonElement from) && bars.TryGetProperty("to", out JsonElement to)
+            ? from.GetInt32() == to.GetInt32() ? $"bar {from.GetInt32()}" : $"bars {from.GetInt32()}-{to.GetInt32()}"
+            : null;
 }
 
 /// <summary>How the model's step ended: the tool calls it asks for, or none when the text it wrote is its answer; and what it cost, in tokens.</summary>

@@ -23,6 +23,7 @@ import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
 import { openRooms } from "./page-unread.js";
+import { placeAsked } from "./page-asked.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
@@ -113,6 +114,7 @@ export function layout(): LaidOut {
     placeNotes();
     drawDiffers();
     placeTrace();
+    placeAsked();
     placeRings();
     placeHeadPick();
     placeSignFrame();

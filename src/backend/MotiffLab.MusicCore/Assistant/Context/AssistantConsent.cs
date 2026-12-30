@@ -14,8 +14,11 @@ public enum ConsentItem
     /// <summary>The notes of the place asked about, with the musician's corrections of them.</summary>
     PlaceNotes,
 
-    /// <summary>The notes of the places the musician named in the question, and of a take in a draft.</summary>
+    /// <summary>The notes of the places the musician named in the question, and of a take in a draft: on the list of 2.0, part of <see cref="AttachedNotes"/> since.</summary>
     QuestionNotes,
+
+    /// <summary>The notes of every place attached to the question or named in it, all the piece's when the whole piece is, and of a take in a draft.</summary>
+    AttachedNotes,
 
     /// <summary>What music-core found in the place and in the whole piece.</summary>
     Facts,
@@ -39,12 +42,19 @@ public sealed record ConsentGiven(string Version, string? Provider);
 /// <summary>
 /// The assistant's one consent (decision record 0045, section 4): the version of its list, the items, and the company whose
 /// model answers. The apps show it and keep what was agreed to; each turn carries that, and the relay refuses a turn whose
-/// consent is not this one (<see cref="Conversation.TurnRequest"/>). A change of the list or of the company asks again.
+/// consent is not this one, or the one before it while iPads still ask under that (<see cref="Accepts"/>). A change of the
+/// list or of the company asks again.
 /// </summary>
 public static class AssistantConsent
 {
     /// <summary>The version of the list as it is now: another one whenever the items change.</summary>
-    public const string Version = "2.0";
+    public const string Version = "2.1";
+
+    /// <summary>
+    /// The list the builds up to 1.32 ask consent to: one place's notes, and no whole piece's. The relay is released before the app, so it still
+    /// answers a turn under it, which holds only what it covers (<see cref="Lets"/>); a device with this list asks again.
+    /// </summary>
+    public const string EarlierVersion = "2.0";
 
     /// <summary>The list a 1.x build asked consent to, named here so the first consent of 2.0 can say what is new since then.</summary>
     public const string FirstVersion = "1";
@@ -62,7 +72,8 @@ public static class AssistantConsent
     private static readonly Dictionary<string, ConsentItem[]> s_lists = new(StringComparer.Ordinal)
     {
         [FirstVersion] = [ConsentItem.PlaceNotes, ConsentItem.Facts, ConsentItem.Conversation],
-        [Version] = Enum.GetValues<ConsentItem>(),
+        [EarlierVersion] = [.. Enum.GetValues<ConsentItem>().Where(static item => item != ConsentItem.AttachedNotes)],
+        [Version] = [.. Enum.GetValues<ConsentItem>().Where(static item => item != ConsentItem.QuestionNotes)],
     };
 
     /// <summary>What a question sends, in the list's order.</summary>
@@ -70,7 +81,15 @@ public static class AssistantConsent
 
     /// <summary>Whether <paramref name="given"/> is consent to what a question sends now, to <paramref name="company"/>'s model (null: the app's).</summary>
     public static bool Covers(ConsentGiven? given, string? company = null) =>
-        given is not null && given.Version == Version && given.Provider == (company ?? Provider);
+        given?.Version == Version && Accepts(given, company);
+
+    /// <summary>Whether the relay answers a turn under <paramref name="given"/>: the list of now or <see cref="EarlierVersion"/>, given to <paramref name="company"/>'s model (null: the app's).</summary>
+    public static bool Accepts(ConsentGiven? given, string? company = null) =>
+        given is { Version: Version or EarlierVersion } && given.Provider == (company ?? Provider);
+
+    /// <summary>Whether the list <paramref name="version"/> lets <paramref name="item"/> go.</summary>
+    internal static bool Lets(string version, ConsentItem item) =>
+        s_lists.GetValueOrDefault(version) is { } list && (list.Contains(item) || (item == ConsentItem.QuestionNotes && list.Contains(ConsentItem.AttachedNotes)));
 
     /// <summary>The items that are not on the list <paramref name="given"/> agreed to; none for a first consent, which has nothing to compare with.</summary>
     public static IReadOnlyList<ConsentItem> NewSince(ConsentGiven? given) =>

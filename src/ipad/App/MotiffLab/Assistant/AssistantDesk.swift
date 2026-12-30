@@ -31,7 +31,8 @@ final class AssistantDesk: ObservableObject {
     }
 
     let question = AssistantQuestion()
-    @Published private(set) var scope = AssistantScope.selection
+    /// What the next question is about; it stays for the next ones of the conversation.
+    @Published private(set) var places = AssistantPlaces()
     @Published private(set) var asked: Asked?
     @Published private(set) var phase = AssistantPhase.idle
     /// Why there is no answer now, as a UI text key; nil when nothing is known to stand in the way.
@@ -168,15 +169,13 @@ final class AssistantDesk: ObservableObject {
         standing = nil
     }
 
-    /// What the next question looks at: the whole piece, or the selection.
-    func choose(wholePiece: Bool, selection: ScoreSelection?) {
-        scope = .choose(wholePiece: wholePiece, selection: selection)
-        placeChanged()
-    }
-
-    /// The place asked about is another: what was wrong with the one before is no longer said.
-    func placeChanged() {
-        if AssistantRecovery.isAboutPlace(standing) { standing = nil }
+    /// Changes what the next question is about (`AssistantPlaces`): what was wrong with the places before is no longer said.
+    func place(_ change: (inout AssistantPlaces) -> Void) {
+        var changed = places
+        change(&changed)
+        guard changed != places else { return }
+        if changed.attached != places.attached, AssistantRecovery.isAboutPlace(standing) { standing = nil }
+        places = changed
     }
 
     /// «Спросить ещё раз»: a question kept with no answer goes from its conversation back to the field; one whose answer

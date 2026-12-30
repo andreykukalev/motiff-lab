@@ -10,15 +10,15 @@ struct PolkaAssistantChats: View {
     let text: UIText
     let rename: (AssistantChat) -> Void
     let delete: (AssistantChat) -> Void
-    /// A conversation was opened or begun: it shows in the list's place.
-    let done: () -> Void
+    /// A conversation was opened or begun, `another` than the one before: it shows in the list's place.
+    let done: (_ another: Bool) -> Void
     @PolkaLeftOpen("kept") private var keptShown
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             Button {
                 conversations.startNew()
-                done()
+                done(true)
             } label: {
                 Label { Text(text["polkaPiece.assistant.chats.new"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
                     .frame(maxWidth: .infinity)
@@ -41,8 +41,9 @@ struct PolkaAssistantChats: View {
                 if chat.id != conversations.chats.first?.id { PolkaRule() }
                 PolkaAssistantChatRow(chat: chat, open: chat.id == conversations.currentId, waits: chat.id == waiting, text: text,
                                       show: {
+                                          let another = chat.id != conversations.currentId
                                           conversations.open(chat.id)
-                                          done()
+                                          done(another)
                                       }, rename: { rename(chat) }, delete: { delete(chat) })
             }
         }

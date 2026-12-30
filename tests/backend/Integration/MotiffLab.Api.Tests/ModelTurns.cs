@@ -19,7 +19,7 @@ internal static class ModelTurns
 
     /// <summary>A context whose app layer holds these facts (JSON objects) and nothing else.</summary>
     public static string Context(string facts) => $$"""
-        {"version": 3, "question": {"about": "piece"}, "title": null, "composer": null, "bars": {"from": 1, "to": 40, "beats": [{"fromBar": 1, "beats": 3}]},
+        {"version": 4, "question": {"about": "piece"}, "title": null, "composer": null, "bars": {"from": 1, "to": 40, "beats": [{"fromBar": 1, "beats": 3}]},
          "layers": {"notes": [], "app": [{"part": "piece.facts", "about": "", "state": "given", "items": [{{facts}}] }], "musician": [] } }
         """;
 

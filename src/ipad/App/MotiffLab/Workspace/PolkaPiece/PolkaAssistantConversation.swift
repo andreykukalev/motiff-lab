@@ -71,7 +71,7 @@ struct PolkaAssistantConversation: View {
         let begun = !exchanges.isEmpty || desk.askedHere != nil
         // The one on its way among the others, so that its answer stays the same view once it is whole.
         ForEach(exchanges + (desk.askedHere.map { [$0] } ?? [])) { exchange in
-            PolkaAssistantQuestion(question: exchange.question)
+            PolkaAssistantQuestion(question: exchange.question, about: PolkaPieceAssistant.about(exchange, text), text: text)
             answer(exchange).id(exchange.id)
         }
         // Once some of it is there, its own card says that it goes on.

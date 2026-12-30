@@ -12,9 +12,11 @@ namespace MotiffLab.MusicCore.Tests.Assistant;
 /// <summary>The questions the app answers itself (canvas NT-13, B-05, B-07b, B-07c, NT-16): only those it can, from the notes alone.</summary>
 public class ReadyAnswersTests
 {
-    private static IReadOnlyList<ReadyAnswer> Asked(ImportedPiece score, (int From, int To)? place) => ReadyAnswers.Of(
+    private static IReadOnlyList<ReadyAnswer> Asked(ImportedPiece score, (int From, int To)? place) => place is { } bars ? AskedOf(score, bars) : AskedOf(score);
+
+    private static IReadOnlyList<ReadyAnswer> AskedOf(ImportedPiece score, params (int From, int To)[] places) => ReadyAnswers.Of(
         new AssistantPiece(score, score.Notes, [], Words.Russian),
-        place is { } bars ? TickSpan.FromBounds(score.Meter.GetBar(bars.From).Span.Onset, score.Meter.GetBar(bars.To).Span.End) : null);
+        [.. places.Select(bars => TickSpan.FromBounds(score.Meter.GetBar(bars.From).Span.Onset, score.Meter.GetBar(bars.To).Span.End))]);
 
     private static ReadyAnswer Of(IReadOnlyList<ReadyAnswer> all, string id) => Assert.Single(all, ready => ready.Id == id);
 
@@ -121,5 +123,55 @@ public class ReadyAnswersTests
     }
 
     [Fact]
-    public void A_piece_with_no_notes_has_no_questions() => Assert.Empty(ReadyAnswers.Of(new AssistantPiece(FurElise(), [], [], Words.Russian), null));
+    public void Two_places_are_told_how_many_bars_are_the_same_and_where_the_notes_differ()
+    {
+        // Bars 1-4 and 5-8: the third bars differ.
+        ReadyAnswer notes = Of(AskedOf(Score(Bar("C"), Bar("F"), Bar("G"), Bar("C"), Bar("C"), Bar("F"), Bar("C"), Bar("C")), (1, 4), (5, 8)), "places.notes");
+
+        Assert.Equal("Чем различаются ноты?", notes.Question);
+        Assert.Equal("Одинаковых тактов 3 из 4.", Lead(notes));
+        AnswerTable other = Assert.Single(notes.Answer.More.OfType<AnswerTable>());
+        Assert.Equal(["1–4", "5–8"], other.Columns);
+        Assert.Equal([new AnswerPlace(1, 4), new AnswerPlace(5, 8)], Assert.Single(notes.Answer.Actions).Places);
+    }
+
+    [Fact]
+    public void Places_that_hold_the_same_notes_and_ones_of_unlike_length_are_told_so()
+    {
+        ImportedPiece score = Score(Bar("C"), Bar("F"), Bar("C"), Bar("F"), Bar("G"));
+
+        Assert.Equal("Такт за тактом ноты одинаковые.", Lead(Of(AskedOf(score, (1, 2), (3, 4)), "places.notes")));
+        Assert.Contains("«3–5» длиннее на 1 такт.", Of(AskedOf(score, (1, 2), (3, 5)), "places.notes").Text, StringComparison.Ordinal);
+        Assert.Equal("Одинаковых по нотам тактов в этих двух местах нет.", Lead(Of(AskedOf(score, (1, 1), (5, 5)), "places.notes")));
+    }
+
+    [Fact]
+    public void The_harmony_all_the_places_share_is_told_by_the_move_they_hold_else_by_their_chords()
+    {
+        ImportedPiece score = Score(Bar("C"), Bar("F"), Bar("G"), Bar("C"), Bar("F"), Bar("G"), Bar("G"), Bar("C"));
+
+        ReadyAnswer move = Of(AskedOf(score, (1, 3), (4, 6)), "places.harmony");
+        Assert.Equal("Похоже, в каждом звучит один и тот же ход гармонии.", Lead(move));
+        Assert.Equal([new AnswerRow(new(1, 3), "C → F → G"), new AnswerRow(new(4, 6), "C → F → G")], Assert.IsType<AnswerRows>(Assert.Single(move.Answer.More)).Rows);
+
+        Assert.Equal("Похоже, общих аккордов в этих местах нет.", Lead(Of(AskedOf(score, (1, 1), (2, 2)), "places.harmony")));
+        Assert.Equal("Похоже, в этих местах общие аккорды C и G, но идут они в разном порядке.", Lead(Of(AskedOf(Score(Bar("C"), Bar("G"), Bar("F"), Bar("G"), Bar("C")), (1, 2), (4, 5)), "places.harmony")));
+    }
+
+    /// <summary>What differs is laid side by side for two places only; what they share is asked of any number.</summary>
+    [Fact]
+    public void Three_places_are_asked_only_what_they_share_and_one_place_as_before()
+    {
+        ImportedPiece score = Score(Bar("C"), Bar("F"), Bar("C"), Bar("F"), Bar("C"), Bar("F"));
+
+        Assert.Equal(["places.harmony"], AskedOf(score, (1, 2), (3, 4), (5, 6)).Select(static ready => ready.Id));
+        Assert.All(AskedOf(score, (1, 2)), static ready => Assert.StartsWith("place.", ready.Id, StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Places_whose_chords_have_no_names_are_not_asked_what_their_harmony_shares() =>
+        Assert.Equal(["places.notes"], AskedOf(Score(Bar("C"), Bar("?"), Bar("?")), (1, 1), (2, 3)).Select(static ready => ready.Id));
+
+    [Fact]
+    public void A_piece_with_no_notes_has_no_questions() => Assert.Empty(ReadyAnswers.Of(new AssistantPiece(FurElise(), [], [], Words.Russian), []));
 }

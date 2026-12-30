@@ -129,11 +129,12 @@ body:is(.hide-ink, [data-ink-hidden]) :is(#ink, .ink, .hl) { display: none; }
    without one is `plain`); no line down its height. A press near an end takes it (selection-place-layer.ts `placeAt`),
    and in a touch target centred on its ring (`edgeRings`, `handleAt`, E-pagecursor-3). The brackets are drawn by a mask
    over one bordered box. */
-.sel-band { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
+:is(.sel-band, .asked-band) { position: absolute; box-sizing: border-box; background: var(--polka-color-band); border-radius: var(--polka-radius-xs); pointer-events: none; }
 /* The band and the lead bar's stripes multiply with what is under them: on the white page they are the kit's `band` as
    before, and a note head under them stays `ink`, untinted (kit rules: a mark over the notes never tints them; S10 of the
    1.22 screen check). */
-:is(.sel-band, .lead-bar) { mix-blend-mode: multiply; }
+/* `.asked-band`: a place the assistant's question is about (page-asked.ts), filled the same, with no brackets. */
+:is(.sel-band, .asked-band, .lead-bar) { mix-blend-mode: multiply; }
 .sel-edge { position: absolute; z-index: 2; width: 0; pointer-events: none; }
 .sel-edge::before {
   --bracket: var(--polka-measure-place-bracket);
@@ -419,7 +420,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. The same with the eye closed (NT-10, page-notes-only.ts), touches taken. */
-body:is([data-concert], [data-notes-only]) :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, .label-carried, .label-room, .label-corner, .label-address, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.name, .head-pick, .sign-frame, .round-chord, .work-trace, .ring, .place-offer, .way-back) { display: none; }
+body:is([data-concert], [data-notes-only]) :is(.sel-band, .asked-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, .label-carried, .label-room, .label-corner, .label-address, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.name, .head-pick, .sign-frame, .round-chord, .work-trace, .ring, .place-offer, .way-back) { display: none; }
 body[data-notes-only] .hl { display: none; }
 /* The button's room stays, as its page is not laid out again. */
 body:is([data-concert], [data-notes-only]) .unread-words button { visibility: hidden; }

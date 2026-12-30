@@ -1,31 +1,5 @@
 import Foundation
 
-/// What a question looks at (music-core's AskScope, 0028 section 5; the bug "the assistant does not see the selected
-/// bars"): the selection, unless the player chose the whole piece while that very selection stood. Bars selected after
-/// that are what the next question is about, whatever was chosen before, so the bars just selected always reach the
-/// model; with nothing selected it is the whole piece. Ask about the piece chooses the whole piece for the selection that
-/// stands then.
-struct AssistantScope: Equatable, Sendable {
-    /// The passage (onset and end in ticks) that stood when the player chose the whole piece; nil while the selection is
-    /// the scope.
-    private(set) var wholeFor: [Double]?
-
-    /// The selection, whichever it is.
-    static let selection = AssistantScope(wholeFor: nil)
-
-    /// The player's choice: the whole piece (true) or the selection, while `selection` stands.
-    static func choose(wholePiece: Bool, selection: ScoreSelection?) -> AssistantScope {
-        guard wholePiece, let selection else { return .selection }
-        return AssistantScope(wholeFor: [selection.onset, selection.end])
-    }
-
-    /// Whether a question now is about the whole piece, with `selection` selected (nil: nothing is).
-    func isWholePiece(_ selection: ScoreSelection?) -> Bool {
-        guard let selection else { return true }
-        return wholeFor == [selection.onset, selection.end]
-    }
-}
-
 /// Where a question is on its way, as the panel and the chat at the selection say it, under what is ready of its answer:
 /// sending (the API's status and the passage's context), the model answering, and looking in the score while music-core
 /// runs the model's tool calls on the iPad.
@@ -75,9 +49,11 @@ enum AssistantRecovery: Equatable, Sendable {
         of(note) == .retry || isAboutPlace(note) || ["mentor.reason.declined", RelayProblem.refused.note].contains(note)
     }
 
+    private static let aboutPlace: Set = ["mentor.placeGone", "mentor.tooLarge", "mentor.placesTooLarge", "mentor.pieceTooLarge", "mentor.noNotes"]
+
     /// Whether the note is about the place asked about, so another place may be asked about.
     static func isAboutPlace(_ note: String?) -> Bool {
-        note.map { ["mentor.tooManyBars", "mentor.tooLarge", "mentor.noNotes"].contains($0) } ?? false
+        note.map { aboutPlace.contains($0) } ?? false
     }
 }
 

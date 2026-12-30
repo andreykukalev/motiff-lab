@@ -3,9 +3,11 @@ import XCTest
 @testable import MotiffLab
 
 /// What stands between a question and its answer (brief 4.14.6), as the API's answers become the states the panel says,
-/// each with what to do about it; what a question looks at; and the turns a question makes.
+/// each with what to do about it; and the turns a question makes.
 @MainActor
 final class AssistantStatesTests: XCTestCase {
+    private static let aboutPlace = ["mentor.placeGone", "mentor.tooLarge", "mentor.placesTooLarge", "mentor.pieceTooLarge", "mentor.noNotes"]
+
     func testEachProblemSaysWhatToDo() {
         XCTAssertEqual(AssistantRecovery.of("mentor.signIn"), .signIn)
         XCTAssertEqual(AssistantRecovery.of("mentor.pro"), .pro)
@@ -16,20 +18,20 @@ final class AssistantStatesTests: XCTestCase {
         for retried in ["padAssistant.serverError", "mentor.reason.timeout", "mentor.reason.other"] {
             XCTAssertEqual(AssistantRecovery.of(retried), .retry, retried)
         }
-        for said in ["mentor.notAllowed", "mentor.dailyCap", "mentor.tooLarge", "mentor.tooManyBars", "mentor.refused", "mentor.outdated", "mentor.reason.declined"] {
+        for said in ["mentor.notAllowed", "mentor.dailyCap", "mentor.tooLarge", "mentor.placeGone", "mentor.refused", "mentor.outdated", "mentor.reason.declined"] {
             XCTAssertEqual(AssistantRecovery.of(said), .nothing, said)
         }
         for gate in ["mentor.signIn", "mentor.pro", "mentor.noConsent"] { XCTAssertTrue(AssistantRecovery.isGate(gate), gate) }
         XCTAssertFalse(AssistantRecovery.isGate("mentor.offline"))
         XCTAssertFalse(AssistantRecovery.isGate(nil))
-        XCTAssertTrue(AssistantRecovery.isAboutPlace("mentor.tooManyBars"))
+        for place in Self.aboutPlace { XCTAssertTrue(AssistantRecovery.isAboutPlace(place), place) }
         XCTAssertFalse(AssistantRecovery.isAboutPlace("mentor.dailyCap"))
     }
 
     func testEveryStateAndProblemIsSaidInBothLanguages() {
         let problems: [RelayProblem] = [.notSignedIn, .offline, .unreachable, .notAllowed, .pro, .consent, .tooLarge, .dailyCap, .refused, .server, .closed, .noKey]
         let reasons = ["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "modelNotAllowed", "noCredit", "rateLimit", nil].map { AssistantReply.note(unanswered: $0) }
-        let notes = problems.map(\.note) + reasons + ["mentor.notConfigured", "mentor.tooManyBars", "mentor.noNotes", "mentor.outdated"]
+        let notes = problems.map(\.note) + reasons + Self.aboutPlace + ["mentor.notConfigured", "mentor.outdated"]
         let lines = notes.flatMap { [AssistantStanding.line($0, question: true), AssistantStanding.line($0, question: false)] }.compactMap { $0 }
         let keys = notes + notes.map(AssistantBrokenOff.line) + lines + [AssistantPhase.sending, .answering, .lookingUp].compactMap(\.key)
         XCTAssertNil(AssistantPhase.idle.key)
@@ -46,18 +48,6 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertNil(AssistantStanding.line("mentor.reason.timeout", question: true))
         XCTAssertNil(AssistantStanding.line("mentor.dailyCap", question: false), "no question is written")
         XCTAssertNil(AssistantStanding.line("mentor.signIn", question: true), "the question is seen in the field")
-    }
-
-    /// What a question looks at: the bars just selected, unless the whole piece was chosen while that very place stood.
-    func testTheScopeFollowsTheSelection() {
-        let bar3 = ScoreSelection(onset: 3840, end: 5760, firstBar: 3, lastBar: 3)
-        let bar4 = ScoreSelection(onset: 5760, end: 7680, firstBar: 4, lastBar: 4)
-        XCTAssertFalse(AssistantScope.selection.isWholePiece(bar3))
-        XCTAssertTrue(AssistantScope.selection.isWholePiece(nil), "nothing is chosen")
-        let whole = AssistantScope.choose(wholePiece: true, selection: bar3)
-        XCTAssertTrue(whole.isWholePiece(bar3))
-        XCTAssertFalse(whole.isWholePiece(bar4), "a place chosen since is what the question is about")
-        XCTAssertFalse(AssistantScope.choose(wholePiece: false, selection: bar3).isWholePiece(bar3))
     }
 
     func testTheAPIsAnswersBecomeTheStatesThePanelShows() async {

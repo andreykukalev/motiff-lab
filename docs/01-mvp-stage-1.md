@@ -339,16 +339,16 @@ Hints follow progressive disclosure: the first AI hint points at a property ("li
 
 ### What is sent and what is not
 
-The assistant of 2.0 ([0045](architecture/adr/0045-assistant-full-strength.md), section 4, with Andrei's answers of 2026-12-22): only for an open piece with notes, only when the musician asks, and only after one consent that lists it. The list is music-core's (`AssistantConsent`, version 2.0); a change of it, or of the company whose model answers, asks for the consent again.
+The assistant of 2.0 ([0045](architecture/adr/0045-assistant-full-strength.md), section 4, with Andrei's answers of 2026-12-22): only for an open piece with notes, only when the musician asks, and only after one consent that lists it. The list is music-core's (`AssistantConsent`, version 2.1); a change of it, or of the company whose model answers, asks for the consent again.
 
 | Sent to the Motiff Lab API, which relays it to the model provider (Pro) | Never sent |
 | --- | --- |
 | The piece's title, as the library shows it (for a piece nobody named, its file's name, tidied), and its composer | Files: PDF, photos, recordings, the project file |
-| The notes of the chosen place, at most 32 bars; in a draft, those of the place's base and of its variant, at most 32 bars each | Sound, the musician's own takes included |
-| The notes of the places the musician names in the question, at most 32 bars together | The notes of the rest of the piece |
-| The app's facts about the place and about the whole piece | Drawings by hand: ink and highlighter |
+| The notes of every place attached to the question; when the whole piece is attached, all its notes; in a draft, those of the place's base and of its variant, at most 32 bars each | Sound, the musician's own takes included |
+| The notes of the places the musician names in the question, at most 32 bars together | The notes of the rest of the piece, unless the whole piece is attached |
+| The app's facts about the places and about the whole piece | Drawings by hand: ink and highlighter |
 | The key, the meter and the tempo the musician named | Another piece's title, notes or conversations, except a fragment the musician put in this piece's draft |
-| The musician's work on the piece: phrases and parts with their names, labels, bookmarks, finger numbers | What the consent does not name, though the piece holds it: tags, playlists, takes, the trace of the work |
+| The musician's work on the piece: phrases and parts with their names, labels, bookmarks and the names of places, finger numbers | What the consent does not name, though the piece holds it: tags, playlists, takes, the trace of the work |
 | The musician's own observations, once there are any | |
 | The question and the conversation | |
 | The sign-in's account, for Pro and the daily limit; the relay does not pass it to the model | |

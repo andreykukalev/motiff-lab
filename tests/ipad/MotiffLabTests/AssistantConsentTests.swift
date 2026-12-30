@@ -37,12 +37,25 @@ final class AssistantConsentTests: XCTestCase {
         XCTAssertFalse(consent.isGiven)
         let list = try XCTUnwrap(consent.list)
         XCTAssertEqual(list.state, .again)
-        XCTAssertEqual(list.added.map(\.id), ["title", "questionNotes", "named", "work", "observations"])
+        XCTAssertEqual(list.added.map(\.id), ["title", "attachedNotes", "named", "work", "observations"])
         XCTAssertEqual(list.title, "padAssistant.consent.titleMore")
         XCTAssertEqual(list.asBefore(UIText(language: "ru")), "Ноты выбранного места, факты о месте и обо всей пьесе, ваш вопрос и разговор.")
         let unanswered = AssistantConsent(defaults: defaults)
         await unanswered.refresh()
         XCTAssertEqual(unanswered.list?.state, .again, "«Не сейчас» leaves it to be asked with the next question")
+    }
+
+    /// 1.33: who agreed to 2.0's list is asked again, since the notes of every attached place go now, and nothing goes before that.
+    func testAConsentTo2_0IsAskedAgainAboutTheNotesAlone() async throws {
+        let defaults = try settings()
+        defaults.set(try JSONEncoder().encode(AssistantAgreement(version: "2.0")), forKey: AssistantConsent.key)
+        let consent = AssistantConsent(defaults: defaults)
+        let covered = await consent.covering()
+        XCTAssertNil(covered)
+        let list = try XCTUnwrap(consent.list)
+        XCTAssertEqual(list.state, .again)
+        XCTAssertEqual(list.added.map(\.id), ["attachedNotes"])
+        XCTAssertTrue(UIText(language: "ru")[list.added[0].key].contains("если приложена вся пьеса, все её ноты"))
     }
 
     func testAWithdrawnConsentSendsNothingUntilItIsGivenAgain() async throws {
@@ -66,7 +79,7 @@ final class AssistantConsentTests: XCTestCase {
 
     /// Andrei, 2026-12-22: before the release the consent names the company whose model answers, and another company asks again.
     func testAnotherCompanyIsAskedAboutWithOneListAndIsNamed() throws {
-        let sent = Data(#"{"version": "2.0", "provider": "Example", "state": "again", "items": [{"id": "title", "new": false}]}"#.utf8)
+        let sent = Data(#"{"version": "2.1", "provider": "Example", "state": "again", "items": [{"id": "title", "new": false}]}"#.utf8)
         let list = try JSONDecoder().decode(AssistantConsentList.self, from: sent)
         XCTAssertEqual(list.title, "padAssistant.consent.title")
         XCTAssertTrue(list.goes(UIText(language: "ru")).contains("Example"))

@@ -44,7 +44,7 @@ final class PolkaAssistantActsTests: XCTestCase {
     @discardableResult
     private func ask(_ session: PolkaPieceSession, _ tool: String, _ arguments: String = "{}", words: String = "?", question: String = "q1") async throws -> Bool {
         let call = AssistantToolCall(id: "c", name: tool, arguments: try XCTUnwrap(JSONValue.parse(arguments), arguments))
-        let answer = await AssistantAsker.run(call, asked: ["wholePiece": .bool(true), "question": .string(words)], place: nil, piece: session.piece.id)
+        let answer = await AssistantAsker.run(call, asked: ["question": .string(words)], place: nil, piece: session.piece.id)
         let act = try XCTUnwrap(AssistantActCall(answer), "\(tool): \(answer.text)")
         return await session.tools.acts.act(act.tool, act.action, for: question)
     }
@@ -296,7 +296,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.labels.places.names(at: span), ["сексты"])
         XCTAssertNil(chosen(session), "the chosen place stays as it was")
         // The model reads the labels as they are now, from the context music-core writes (ADR 0045, section 2).
-        let context = await AssistantAsker.context(piece: session.piece.id, asked: ["wholePiece": .bool(true)], place: nil)
+        let context = await AssistantAsker.context(piece: session.piece.id, asked: [:], place: nil)
         let call = try XCTUnwrap(AssistantActCall(XCTUnwrap(JSONValue.parse(#"{"tool": "mark.label", "kind": "mark", "ok": true, "action": {}}"#))))
         let part = try XCTUnwrap(call.result(done: true, context: context, language: "ru")["labels"])
         XCTAssertEqual(part["items"]?.items.count, 1)
@@ -314,7 +314,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         let bar = units[2].lastBar + 3
         try await ask(session, "mark.boundary", #"{"bar": \#(bar), "beat": null, "side": "before"}"#, words: "Поставь границу фразы перед тактом \(bar)")
         XCTAssertEqual(model.phrases?.units.count, 4)
-        let context = await AssistantAsker.context(piece: session.piece.id, asked: ["wholePiece": .bool(true)], place: nil)
+        let context = await AssistantAsker.context(piece: session.piece.id, asked: [:], place: nil)
         let call = try XCTUnwrap(AssistantActCall(XCTUnwrap(JSONValue.parse(#"{"tool": "mark.boundary", "kind": "mark", "ok": true, "action": {}}"#))))
         XCTAssertEqual(call.result(done: true, context: context, language: "ru")["phrases"]?["items"]?.items.count, 4)
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Граница фразы: \(bar).")

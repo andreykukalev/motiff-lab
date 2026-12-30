@@ -628,6 +628,11 @@
   --polka-measure-assistant-move-bars: 44px;
   --polka-measure-assistant-move-text: 18px;
   --polka-measure-assistant-place-columns: 3;
+  --polka-measure-assistant-add-width: 332px;
+  --polka-measure-assistant-add-row: 54px;
+  --polka-measure-assistant-add-heading: 14px;
+  --polka-measure-assistant-places-still: 4;
+  --polka-measure-assistant-places-room: 178px;
   --polka-measure-assistant-dot: 9px;
   --polka-measure-assistant-dot-second: 0.55;
   --polka-measure-assistant-dot-third: 0.25;

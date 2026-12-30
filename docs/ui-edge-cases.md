@@ -1647,7 +1647,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   v2.0 A2 (`AssistantConsentTests`).
 - **E-assistant-3** · The consent withdrawn while the model is answering · no further turn goes; the question stays with
   «mentor.noConsent», and parts already shown stay as in E-assistant-9. v2.0 A2, A3.
-- **E-assistant-4** · The question names more than 32 bars beyond the chosen place · none of their notes go and the context
+- **E-assistant-4** · The question names more than 32 bars beyond the places attached · none of their notes go and the context
   says they are too long, never a part of them; bars the piece does not have are not places, nor a number that may count
   something else («на долях 2–3», «такты 5–8, 10 раз» names 5–8). v2.0 A2 (`QuestionPlacesTests`).
 - **E-assistant-5** · A piece with no notes, or every note of it removed · no context: «mentor.noNotes». v2.0 A2.
@@ -1735,6 +1735,20 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   notes has none. #1181. Build 1.33 (`ReadyAnswersTests`, `AssistantStopTests`).
 - **E-assistant-31** · «Послушать все места подряд» with a place where nothing begins · it is passed over; pressed again, it all stops.
   Self-decided. Build 1.33 (`PolkaHeardAloneTests`).
+- **E-assistant-32** · Another place chosen in the notes, or none, with the assistant open · one place attached: the new one takes its
+  stead; two and more, or the same place again: nothing changes. The attached place taken off in the notes: «Вся пьеса», unless it was
+  attached from «+». «Вся пьеса» taken from «+» stays until another place is chosen. Brief 4.14.10, the last two self-decided.
+  #1450. Build 1.33 (`AssistantPlacesTests`, `PolkaAskedPlacesTests`).
+- **E-assistant-33** · «Отметить в нотах» touched and no place chosen, or the one chosen already touched again · the panel waits behind the
+  notes and a line says what to do; the assistant's button or another panel ends the waiting and attaches nothing; the same place
+  chosen again counts. Self-decided. Build 1.33 (`AssistantPlacesTests`, `PolkaAskedPlacesTests`).
+- **E-assistant-34** · A new conversation, another one opened, the open one deleted · the question is about the place chosen in the notes,
+  or the whole piece; the open conversation touched again in the list keeps its places. Self-decided but for the new one.
+  Build 1.33 (`PolkaAskedPlacesTests`).
+- **E-assistant-35** · The places or the whole piece are more than one question takes, or a place is gone from the notes · nothing is sent
+  or cut, a line says which it is and what to do; the question stays in the field. Build 1.33 (`AssistantDeskTests`, `AskedPlacesTests`).
+- **E-assistant-36** · More than four places attached · they scroll within three rows and a half, so that the conversation keeps its
+  room. Self-decided. Build 1.33 (none, layout).
 
 ## Assistant links (2026-12-09)
 

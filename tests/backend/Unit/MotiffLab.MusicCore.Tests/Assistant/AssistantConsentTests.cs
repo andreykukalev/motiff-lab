@@ -19,6 +19,7 @@ public class AssistantConsentTests
     private static readonly Dictionary<string, string[]> s_asked = new()
     {
         ["2.0"] = ["title", "placeNotes", "questionNotes", "facts", "named", "work", "observations", "conversation"],
+        ["2.1"] = ["title", "placeNotes", "attachedNotes", "facts", "named", "work", "observations", "conversation"],
     };
 
     /// <summary>
@@ -27,7 +28,7 @@ public class AssistantConsentTests
     /// </summary>
     private static readonly string[] s_covered =
     [
-        "place.notes: placeNotes", "question.notes: questionNotes", "draft.notes: questionNotes", "written: facts", "doubt: facts",
+        "place.notes: placeNotes", "attached.notes: attachedNotes", "question.notes: questionNotes", "draft.notes: questionNotes", "written: facts", "doubt: facts",
         "place.facts: facts", "piece.facts: facts",
         "named: named", "phrases: work", "sections: work", "chords: work", "labels: work", "bookmarks: work", "fingers: work", "corrections: placeNotes", "observations: observations",
     ];
@@ -42,13 +43,13 @@ public class AssistantConsentTests
     [Fact]
     public void Every_part_is_covered_by_an_item_and_every_item_covers_something_that_goes()
     {
-        Assert.All(ContextParts.All, part => Assert.Contains(part.Item, AssistantConsent.Items));
+        Assert.All(ContextParts.All, part => Assert.True(AssistantConsent.Lets(AssistantConsent.Version, part.Item)));
         Assert.Equal(ContextParts.All.Count, ContextParts.All.Select(part => part.Name).Distinct().Count());
 
         // The title and composer are the context's header, the question and the conversation the turn's own.
         Assert.Equal(
             AssistantConsent.Items.Order(),
-            ContextParts.All.Select(part => part.Item).Append(ConsentItem.Title).Append(ConsentItem.Conversation).Distinct().Order());
+            ContextParts.All.Select(part => part.Item).Where(AssistantConsent.Items.Contains).Append(ConsentItem.Title).Append(ConsentItem.Conversation).Distinct().Order());
     }
 
     [Fact]
@@ -74,7 +75,8 @@ public class AssistantConsentTests
     public void The_first_consent_has_nothing_new_and_one_after_1x_names_what_was_added()
     {
         Assert.Equal(("first", ""), Asked(null));
-        Assert.Equal(("again", "title questionNotes named work observations"), Asked(new ConsentGiven(AssistantConsent.FirstVersion, null)));
+        Assert.Equal(("again", "title attachedNotes named work observations"), Asked(new ConsentGiven(AssistantConsent.FirstVersion, null)));
+        Assert.Equal(("again", "attachedNotes"), Asked(new ConsentGiven("2.0", AssistantConsent.Provider)));
         Assert.Equal(("given", ""), Asked(new ConsentGiven(AssistantConsent.Version, AssistantConsent.Provider)));
         Assert.Equal(("again", ""), Asked(new ConsentGiven(AssistantConsent.Version, "Another company")));
 

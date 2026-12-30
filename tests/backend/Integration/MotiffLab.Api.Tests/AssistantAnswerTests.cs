@@ -36,7 +36,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
     {
         HttpClient client = api.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", ProjectApiTests.Api.Token("allowed-answer", "Projects.ReadWrite", ["Pro"]));
-        string turn = $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "ru", "context": {{s_context}}, "history": [{{History(question, callsBefore)}}]}""";
+        string turn = $$"""{"version": 2, "consent": {"version": "2.1", "provider": null}, "language": "ru", "context": {{s_context}}, "history": [{{History(question, callsBefore)}}]}""";
         HttpResponseMessage response = await client.PostAsync("/assistant/turn", new StringContent(turn, Encoding.UTF8, "application/json"));
         return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
     }
@@ -57,7 +57,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
         Assert.EndsWith(longer, reply.GetProperty("text").GetString(), StringComparison.Ordinal);
         Assert.DoesNotContain("density.99", reply.GetRawText(), StringComparison.Ordinal);
         Assert.Equal("Answer", Logged());
-        Assert.Contains(api.Logs, static line => line.Contains("prompt assistant-v3", StringComparison.Ordinal) && line.Contains("tokens 100/10", StringComparison.Ordinal));
+        Assert.Contains(api.Logs, static line => line.Contains("prompt assistant-v4", StringComparison.Ordinal) && line.Contains("tokens 100/10", StringComparison.Ordinal));
     }
 
     [Theory]

@@ -176,11 +176,14 @@ internal sealed class Request : IDisposable
     public TickSpan? Span(string name)
     {
         Request span = Object(name);
-        if (span._root is null)
-        {
-            return null;
-        }
+        return span._root is null ? null : Span(span, name);
+    }
 
+    /// <summary>A list of spans, each {"onset", "end"} in ticks; empty when it is not sent.</summary>
+    public IReadOnlyList<TickSpan> Spans(string name) => [.. Elements(name).Select(element => Span(Of(element), name))];
+
+    private static TickSpan Span(Request span, string name)
+    {
         long onset = span.Long("onset") ?? throw FacadeException.BadRequest($"\"{name}\" needs \"onset\".");
         long end = span.Long("end") ?? throw FacadeException.BadRequest($"\"{name}\" needs \"end\".");
         return onset >= 0 && end > onset ? TickSpan.FromBounds(new Tick(onset), new Tick(end)) : throw FacadeException.BadRequest($"\"{name}\" must end after it starts.");

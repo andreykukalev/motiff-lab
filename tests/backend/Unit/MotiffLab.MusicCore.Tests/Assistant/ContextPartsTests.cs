@@ -42,7 +42,7 @@ public class ContextPartsTests
         JsonElement[] parts = [.. context.GetProperty("layers").EnumerateObject().SelectMany(static layer => layer.Value.EnumerateArray())];
         Assert.Equal(ContextParts.All.Select(static part => part.Name), parts.Select(static part => part.GetProperty("part").GetString()));
         Assert.All(parts, static part => Assert.NotEqual("", part.GetProperty("about").GetString()));
-        Assert.All(["question.notes", "draft.notes", "named", "phrases", "sections", "chords", "labels", "bookmarks", "fingers", "corrections", "observations"], part => Assert.Equal("none", State(context, part)));
+        Assert.All(["attached.notes", "question.notes", "draft.notes", "named", "phrases", "sections", "chords", "labels", "bookmarks", "fingers", "corrections", "observations"], part => Assert.Equal("none", State(context, part)));
         Assert.All(["place.notes", "written", "place.facts", "piece.facts"], part => Assert.Equal("given", State(context, part)));
         Assert.Equal(JsonValueKind.Null, context.GetProperty("composer").ValueKind);
     }
@@ -70,11 +70,12 @@ public class ContextPartsTests
     }
 
     [Fact]
-    public void The_whole_piece_gives_facts_and_no_notes_but_those_of_a_place_named()
+    public void The_whole_piece_gives_its_facts_and_all_its_notes_once()
     {
-        JsonElement whole = AssistantContext.OfPiece(Worked());
+        AssistantPiece piece = Worked();
+        JsonElement whole = AssistantContext.OfPiece(piece, "Что в тактах 9–10?");
         Assert.Equal(("none", "none", "none", "given"), (State(whole, "place.notes"), State(whole, "question.notes"), State(whole, "place.facts"), State(whole, "piece.facts")));
-        Assert.Equal([9, 10], BarsWithNotes(Assert.Single(Part(AssistantContext.OfPiece(Worked(), "Что в тактах 9–10?"), "question.notes")).GetProperty("notes").EnumerateArray()));
+        Assert.Equal(Enumerable.Range(piece.FirstBar, piece.LastBar - piece.FirstBar + 1), Part(whole, "attached.notes").Select(static bar => bar.GetProperty("bar").GetInt32()));
     }
 
     [Fact]
@@ -94,11 +95,11 @@ public class ContextPartsTests
         AssistantPiece piece = With(QuestionPlacesTests.Worked(Words.Russian), static project => project with { Metadata = new PieceMetadata("К Элизе", "Бетховен", null, null) });
         TickSpan phrase = piece.OwnPhrases.Phrases[0].Span;
 
-        JsonElement context = AssistantContext.OfQuestion(piece, phrase, AskScope.Selection)!.Value;
+        JsonElement context = AssistantContext.OfPlaces(piece, [phrase])!.Value;
         Assert.Equal(("К Элизе", "Бетховен"), (context.GetProperty("title").GetString(), context.GetProperty("composer").GetString()));
         Assert.Equal(("Фраза 1", "Вопрос"), (context.GetProperty("question").GetProperty("own").GetString(), context.GetProperty("question").GetProperty("name").GetString()));
 
-        JsonElement part = AssistantContext.OfQuestion(piece, piece.OwnPhrases.Phrases[0].Parts[1].Span, AskScope.Selection)!.Value.GetProperty("question");
+        JsonElement part = AssistantContext.OfPlaces(piece, [piece.OwnPhrases.Phrases[0].Parts[1].Span])!.Value.GetProperty("question");
         Assert.Equal(("Часть 1б", "ответ"), (part.GetProperty("own").GetString(), part.GetProperty("name").GetString()));
         Assert.False(AssistantContext.OfRange(piece, 5, 7).GetProperty("question").TryGetProperty("own", out _));
     }
@@ -133,7 +134,7 @@ public class ContextPartsTests
                 .WithSection(new OwnSection(first, "Тема")),
         });
 
-        JsonElement context = AssistantContext.OfQuestion(piece, first, AskScope.Selection)!.Value;
+        JsonElement context = AssistantContext.OfPlaces(piece, [first])!.Value;
 
         Assert.Equal("0.3–4.2", context.GetProperty("question").GetProperty("address").GetString());
         Assert.Equal("""{"from":0,"to":4}""", context.GetProperty("question").GetProperty("bars").GetRawText());
@@ -187,7 +188,7 @@ public class ContextPartsTests
 
     private static JsonElement WithObservations(OwnObservations observations)
     {
-        ContextQuestion question = ContextQuestion.About(Worked(), null, AskScope.Selection)!;
+        ContextQuestion question = ContextQuestion.About(Worked(), [])!;
         question.Observations = observations;
         return AssistantContext.Of(question);
     }
@@ -213,7 +214,7 @@ public class ContextPartsTests
         Assert.Equal((near.Pitch.ToString(), 1), (Assert.Single(corrections.GetProperty("items").EnumerateArray()).GetProperty("was").GetString(), corrections.GetProperty("left").GetInt32()));
 
         JsonElement whole = PartOf(AssistantContext.OfPiece(worked), "corrections");
-        Assert.Equal(("given", 0, 2), (whole.GetProperty("state").GetString(), whole.GetProperty("items").GetArrayLength(), whole.GetProperty("left").GetInt32()));
+        Assert.Equal((2, false), (whole.GetProperty("items").GetArrayLength(), whole.TryGetProperty("left", out _)));
     }
 
     [Fact]
@@ -269,8 +270,7 @@ public class ContextPartsTests
         Assert.Equal(["""{"bars":{"from":13,"to":13},"chord":"E"}"""], Part(context, "chords").Select(static item => item.GetRawText()));
         Assert.Equal(["""{"fromBar":0,"key":"A minor"}"""], Part(context, "named").Select(static item => item.GetRawText()));
         Assert.Equal(["""{"bars":{"from":1,"to":23},"name":"Theme"}""", """{"bars":{"from":24,"to":39}}"""], Part(context, "sections").Select(static item => item.GetRawText()));
-        Assert.Null(AssistantContext.Refusal(context));
-        Assert.Equal("2.0", AssistantConsent.Version);
+        Assert.Null(AssistantContext.Refusal(context, AssistantConsent.Version));
     }
 
     [Fact]
@@ -289,7 +289,7 @@ public class ContextPartsTests
 
     [Fact]
     public void A_piece_with_no_notes_is_not_asked_about() =>
-        Assert.Null(AssistantContext.OfQuestion(new AssistantPiece(FurElise(), [], []), null, AskScope.Selection));
+        Assert.Null(AssistantContext.OfPlaces(new AssistantPiece(FurElise(), [], []), []));
 
     [Theory]
     [InlineData("notes.list", """{"bars": {"from": 17, "to": 20}, "hand": "both"}""", true)]
@@ -308,20 +308,15 @@ public class ContextPartsTests
         Assert.Equal(runs, Answer(piece, tool, parameters).GetProperty("ok").GetBoolean());
     }
 
-    [Fact]
-    public void About_the_whole_piece_no_tool_tells_the_notes_of_bars_nobody_named()
+    [Theory]
+    [InlineData("facts.get")]
+    [InlineData("notes.list")]
+    public void About_the_whole_piece_a_tool_reads_any_of_its_bars(string tool)
     {
         AssistantPiece piece = Worked();
-        _ = AssistantContext.OfPiece(piece, "Что в тактах 9–10?");
-        const string Unnamed = """{"bars": {"from": 30, "to": 31}, "hand": "both"}""", Named = """{"bars": {"from": 9, "to": 10}, "hand": "both"}""";
+        _ = AssistantContext.OfPiece(piece);
 
-        // A range's facts name single notes by pitch and address («начало, E5», 30.R.1), so they reach as far as the notes.
-        Assert.All(["facts.get", "notes.list"], tool =>
-        {
-            Assert.Contains("only the place asked about", Answer(piece, tool, Unnamed).GetProperty("refusal").GetString(), StringComparison.Ordinal);
-            Assert.True(Answer(piece, tool, Named).GetProperty("ok").GetBoolean());
-        });
-        Assert.True(Answer(piece, "harmony.chords", """{"bars": {"from": 30, "to": 31}}""").GetProperty("ok").GetBoolean());
+        Assert.True(Answer(piece, tool, """{"bars": {"from": 30, "to": 31}, "hand": "both"}""").GetProperty("ok").GetBoolean());
     }
 
     [Fact]
@@ -333,10 +328,10 @@ public class ContextPartsTests
     {
         string context = AssistantContext.OfRange(Worked(), 5, 8).GetRawText();
 
-        Assert.Null(AssistantContext.Refusal(Json(context)));
-        Assert.Contains("\"recording\"", AssistantContext.Refusal(Json(context.Replace("\"title\":", "\"recording\":1,\"title\":", StringComparison.Ordinal))), StringComparison.Ordinal);
-        Assert.Contains("\"ink\"", AssistantContext.Refusal(Json(context.Replace("\"part\":\"labels\"", "\"part\":\"ink\"", StringComparison.Ordinal))), StringComparison.Ordinal);
-        Assert.Contains("\"files\"", AssistantContext.Refusal(Json(context.Replace("\"app\":[", "\"files\":[],\"app\":[", StringComparison.Ordinal))), StringComparison.Ordinal);
-        Assert.Contains("version 3", AssistantContext.Refusal(Json(context.Replace("\"version\":3", "\"version\":2", StringComparison.Ordinal))), StringComparison.Ordinal);
+        Assert.Null(AssistantContext.Refusal(Json(context), AssistantConsent.Version));
+        Assert.Contains("\"recording\"", AssistantContext.Refusal(Json(context.Replace("\"title\":", "\"recording\":1,\"title\":", StringComparison.Ordinal)), AssistantConsent.Version), StringComparison.Ordinal);
+        Assert.Contains("\"ink\"", AssistantContext.Refusal(Json(context.Replace("\"part\":\"labels\"", "\"part\":\"ink\"", StringComparison.Ordinal)), AssistantConsent.Version), StringComparison.Ordinal);
+        Assert.Contains("\"files\"", AssistantContext.Refusal(Json(context.Replace("\"app\":[", "\"files\":[],\"app\":[", StringComparison.Ordinal)), AssistantConsent.Version), StringComparison.Ordinal);
+        Assert.Contains("version 4", AssistantContext.Refusal(Json(context.Replace("\"version\":4", "\"version\":2", StringComparison.Ordinal)), AssistantConsent.Version), StringComparison.Ordinal);
     }
 }

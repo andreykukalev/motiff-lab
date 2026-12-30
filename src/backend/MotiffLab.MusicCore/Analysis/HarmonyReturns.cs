@@ -119,7 +119,8 @@ internal static class HarmonyReturns
         return found;
     }
 
-    private static (string, HarmonicFunction) Step(ChordProgressions.Link link) => (link.Chord.Degree, link.Chord.Function);
+    /// <summary>What a chord is in its key, by which one move is another heard elsewhere.</summary>
+    internal static (string, HarmonicFunction) Step(ChordProgressions.Link link) => (link.Chord.Degree, link.Chord.Function);
 
     /// <summary>"Am → E → Am · T → D → T": the move by its chords and its steps, cut after <see cref="MostNamed"/> chords; also «Сам»'s «Аккорды» (<see cref="TryFirstHints"/>).</summary>
     internal static string Said(IReadOnlyList<ChordProgressions.Link> moves, Words w)

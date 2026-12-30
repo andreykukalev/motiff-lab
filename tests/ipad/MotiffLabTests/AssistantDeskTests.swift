@@ -147,15 +147,17 @@ final class AssistantDeskTests: AssistantTestCase {
         let fixture = await make()
         let desk = fixture.desk
         AssistantStub.answers = ["status": status(), "turn": answer]
-        let long = ScoreSelection(onset: 0, end: 200_000, firstBar: 1, lastBar: 100)
         var ask = try await aboutThePiece()
-        ask.selection = long
-        ask.wholePiece = false
+        let gone = 9_000_000.0..<9_001_920.0
+        desk.place { $0.add(gone) }
+        ask.places = desk.places.attached
         desk.question.text = "Why?"
         await desk.send(about: ask)
-        XCTAssertEqual(desk.standing, "mentor.tooManyBars")
-        desk.choose(wholePiece: true, selection: long)
-        XCTAssertTrue(desk.scope.isWholePiece(long))
+        XCTAssertEqual(desk.standing, "mentor.placeGone")
+        desk.place { $0.mark(true) }
+        XCTAssertEqual(desk.standing, "mentor.placeGone", "the places are the same")
+        desk.place { $0.whole() }
+        XCTAssertEqual(desk.places.attached, [])
         XCTAssertNil(desk.standing)
         XCTAssertEqual(desk.question.text, "Why?")
     }

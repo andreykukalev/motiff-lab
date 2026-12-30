@@ -87,7 +87,7 @@ final class AssistantStopTests: AssistantTestCase {
         XCTAssertEqual(desk.standing, "mentor.offline")
         AssistantStub.asked = []
         desk.question.text = "Why?"
-        await ready.read(try await aboutThePiece().piece, about: nil, scope: "The whole piece")
+        await ready.read(try await aboutThePiece().piece, about: [], scope: "The whole piece")
         let question = try XCTUnwrap(ready.listed.first)
         let id = desk.answer(question, about: ready.scope)
         let kept = try XCTUnwrap(fixture.conversations.current?.exchanges.first)
@@ -105,7 +105,7 @@ final class AssistantStopTests: AssistantTestCase {
         let fixture = await make()
         let desk = fixture.desk
         let ask = try await aboutThePiece()
-        await fixture.assistant.ready.read(ask.piece, about: nil, scope: ask.scope)
+        await fixture.assistant.ready.read(ask.piece, about: [], scope: ask.scope)
         let question = try XCTUnwrap(fixture.assistant.ready.listed.first)
         let sending = try await held("Why?", desk, ask)
         XCTAssertNil(desk.answer(question, about: ask.scope))

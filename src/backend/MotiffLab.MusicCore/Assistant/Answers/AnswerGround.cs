@@ -34,7 +34,7 @@ internal sealed class AnswerGround
 
     public AnswerBars Bars { get; }
 
-    /// <summary>The bars the question is about; null for the whole piece and a draft's place.</summary>
+    /// <summary>The bars of the one place the question is about; null for several, the whole piece and a draft's place.</summary>
     public (int From, int To)? Place { get; }
 
     /// <summary>Whether the question is asked in a draft's place, whose bars are its base's and not the piece's.</summary>

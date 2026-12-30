@@ -7,7 +7,7 @@ internal static class Contexts
 {
     /// <summary>A context whose app layer holds these facts (JSON objects), and nothing else but <paramref name="more"/> fields.</summary>
     public static JsonElement ContextOf(string facts, string more = "") => AssistantScores.Json($$"""
-        {"version": 3, "question": {"about": "piece"}, "title": null, "composer": null,
+        {"version": 4, "question": {"about": "piece"}, "title": null, "composer": null,
          "layers": {"notes": [], "app": [{"part": "piece.facts", "about": "", "state": "given", "items": [{{facts}}] }], "musician": [] }{{more}} }
         """);
 

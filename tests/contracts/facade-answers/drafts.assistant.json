@@ -183,7 +183,7 @@
    },
    "answer": {
     "context": {
-     "version": 3,
+     "version": 4,
      "question": {
       "about": "draft"
      },
@@ -203,7 +203,7 @@
       "notes": [
        {
         "part": "place.notes",
-        "about": "The notes of the place the question is about, as they are now with the musician's corrections; in a draft, the notes of the place's base, in its own bars from 1. Each by its address, bar.hand.index. A question about the whole piece gives none: say so rather than guess notes.",
+        "about": "The notes of the place the question is about, as they are now with the musician's corrections; in a draft, the notes of the place's base, in its own bars from 1. Each by its address, bar.hand.index. For several places, a place longer than 32 bars and the whole piece they are in attached.notes instead.",
         "state": "given",
         "items": [
          {
@@ -452,8 +452,14 @@
         ]
        },
        {
+        "part": "attached.notes",
+        "about": "The notes of every place the question is about, or of the whole piece, as they are now with the musician's corrections, bar by bar. \"R\" is the right hand, \"L\" the left, \"T1\" a track with no hand: its notes in the order of their addresses, so the third of bar 7's \"R\" is 7.R.3. Each is pitch@start:length, the start from the bar's and the length as shares of a whole note. \"provenance\" names what of the bar was not imported, \"handsInferred\" that the app worked out the hands. Every bar asked about is here: one that is missing has no note starting in it.",
+        "state": "none",
+        "items": []
+       },
+       {
         "part": "question.notes",
-        "about": "The notes of other places the musician named in the question, each stretch with its bars; bars also in place.notes are not repeated. \"tooLong\" with no notes: the named places are longer than 32 bars together, so their notes were not sent; tell the musician so and ask for a shorter place.",
+        "about": "The notes of other places the musician named in the question, each stretch with its bars; bars the question is about are not repeated. \"tooLong\" with no notes: the named places are longer than 32 bars together, so their notes were not sent; tell the musician so and ask for a shorter place.",
         "state": "none",
         "items": []
        },
@@ -705,7 +711,7 @@
       "app": [
        {
         "part": "place.facts",
-        "about": "What the app found in the place the question is about, each fact with an id to link and how sure it is (detected, inferred, uncertain). In a draft: where the base and the take came from, the techniques of the take against the base and the seams, in the place's own bars from 1. An item with \"own\" is the musician's own chord or key, not the app's finding; \"supports\" names what of theirs a fact stands on: tell both as theirs.",
+        "about": "What the app found in the place the question is about, each fact with an id to link and how sure it is (detected, inferred, uncertain). In a draft: where the base and the take came from, the techniques of the take against the base and the seams, in the place's own bars from 1. For several places, or one longer than 32 bars, each id starts with the bars its fact was read in. An item with \"own\" is the musician's own chord or key, not the app's finding; \"supports\" names what of theirs a fact stands on: tell both as theirs.",
         "state": "given",
         "items": [
          {
@@ -744,7 +750,7 @@
        },
        {
         "part": "piece.facts",
-        "about": "What the app found in the whole piece, each fact with an id to link, how sure it is and the piece's bars it is about. It gives no notes. An item with \"own\" is the musician's own chord or key, not the app's finding; \"supports\" names what of theirs a fact stands on: tell both as theirs.",
+        "about": "What the app found in the whole piece, each fact with an id to link, how sure it is and the piece's bars it is about. An item with \"own\" is the musician's own chord or key, not the app's finding; \"supports\" names what of theirs a fact stands on: tell both as theirs.",
         "state": "given",
         "items": [
          {

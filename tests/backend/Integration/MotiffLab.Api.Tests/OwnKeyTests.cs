@@ -26,7 +26,7 @@ public sealed class OwnKeyTests
         """;
 
     private static string Turn(string? company, string question = "Why?") => $$"""
-        {"version": 2, "consent": {"version": "2.0", "provider": {{(company is null ? "null" : $"\"{company}\"")}}}, "language": "en",
+        {"version": 2, "consent": {"version": "2.1", "provider": {{(company is null ? "null" : $"\"{company}\"")}}}, "language": "en",
          "context": {{ModelTurns.Context("")}}, "history": [{"kind": "question", "text": "{{question}}"}]}
         """;
 

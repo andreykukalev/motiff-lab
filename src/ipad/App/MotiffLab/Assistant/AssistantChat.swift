@@ -200,8 +200,10 @@ enum AssistantReply: Equatable, Sendable {
 struct AssistantExchange: Codable, Equatable, Sendable, Identifiable {
     var id: String
     var question: String
-    /// What it looked at: "This selection · bars 3–4" or "The whole piece".
+    /// What it looked at: "Фраза 2, такты 5–8; такты 13–16" or "The whole piece".
     var scope: String
+    /// The other bars it named in its words, whose notes went with it; nil for none.
+    var named: [ClosedRange<Int>]?
     /// The checked answer, or the parts of one that broke off (`note` says why); nil when there is none, and for one kept
     /// by 1.x (`earlier`).
     var reply: AssistantAnswer?
@@ -248,6 +250,7 @@ extension AssistantExchange {
         id = try fields.decode(String.self, forKey: .id)
         question = try fields.decode(String.self, forKey: .question)
         scope = try fields.decode(String.self, forKey: .scope)
+        named = try fields.decodeIfPresent([ClosedRange<Int>].self, forKey: .named)
         reply = try fields.decodeIfPresent(AssistantAnswer.self, forKey: .reply)
         earlier = try fields.decodeIfPresent(String.self, forKey: .earlier)
         note = try fields.decodeIfPresent(String.self, forKey: .note)

@@ -34,7 +34,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     private static string Turn(string question = Question) => Raw($$"""{"kind": "question", "text": "{{question}}"}""");
 
     private static string Raw(string history) =>
-        $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
+        $$"""{"version": 2, "consent": {"version": "2.1", "provider": null}, "language": "en", "context": {{s_context}}, "history": [{{history}}]}""";
 
     private static StringContent Body(string json) => new(json, Encoding.UTF8, "application/json");
 
@@ -70,7 +70,7 @@ public sealed class AssistantApiTests : IClassFixture<AssistantApiTests.WithMode
     }
 
     [Theory]
-    [InlineData("\"version\": \"2.0\"", "\"version\": \"1\"")]
+    [InlineData("\"version\": \"2.1\"", "\"version\": \"1\"")]
     [InlineData("\"provider\": null", "\"provider\": \"Another company\"")]
     [InlineData("\"consent\"", "\"agreed\"")]
     public async Task A_turn_under_another_consent_or_none_is_refused_before_the_model(string now, string other)

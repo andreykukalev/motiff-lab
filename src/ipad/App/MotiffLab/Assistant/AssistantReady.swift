@@ -18,7 +18,7 @@ struct AssistantReadyAnswer: Decodable, Sendable {
     let questions: [AssistantReadyQuestion]
 }
 
-/// The ready questions about the place chosen or the whole piece: the one owner of what is offered now. Music-core tells
+/// The ready questions about the places the question is about, or the whole piece: the one owner of what is offered now. Music-core tells
 /// only those it can answer there.
 @MainActor
 final class AssistantReadyQuestions: ObservableObject {
@@ -32,11 +32,11 @@ final class AssistantReadyQuestions: ObservableObject {
 
     func question(_ id: String) -> AssistantReadyQuestion? { questions.first { $0.id == id } }
 
-    /// Reads them anew about `place` of `piece` (nil: the whole piece), off the main thread. Another reading begun meanwhile wins.
-    func read(_ piece: Int32, about place: ScoreSelection?, scope: String) async {
+    /// Reads them anew about `places` of `piece` (none: the whole piece), off the main thread. Another reading begun meanwhile wins.
+    func read(_ piece: Int32, about places: [Range<Double>], scope: String) async {
         reading += 1
         let mine = reading
-        let read: PieceCore.Answer<AssistantReadyAnswer> = await PieceCore(piece: piece).readyQuestions(about: place.map { $0.onset..<$0.end })
+        let read: PieceCore.Answer<AssistantReadyAnswer> = await PieceCore(piece: piece).readyQuestions(about: places)
         guard mine == reading else { return }
         self.scope = scope
         questions = read.value?.questions ?? []

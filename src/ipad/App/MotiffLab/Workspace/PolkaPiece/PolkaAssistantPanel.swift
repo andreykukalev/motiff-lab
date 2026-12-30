@@ -82,14 +82,13 @@ struct PolkaAssistantPanel: View {
         .task { await desk.opened(relay) }
         .task(id: model.source) { await parts.consent.refresh() }
         .task { await assistant.loadConversations() }
-        .task(id: assistant.place) { await assistant.readReady() }
+        .task(id: assistant.places) { await assistant.readReady() }
         .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
             if now == nil { check() } else { Task { await desk.opened(relay) } }
         }
         // The same account signed in again, where the API refused the sign-in the iPad held: the account did not change.
         .onChange(of: windows.welcome) { _, _ in Task { await desk.opened(relay) } }
         .onChange(of: model.standing) { _, _ in Task { await desk.opened(relay) } }
-        .onChange(of: selection.selection) { _, _ in desk.placeChanged() }
         // A container of its own, else its id takes the place of the panel's (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-assistant")
@@ -98,7 +97,8 @@ struct PolkaAssistantPanel: View {
     @ViewBuilder private func content(_ scroll: ScrollViewProxy) -> some View {
         if listing {
             PolkaAssistantChats(conversations: conversations, waiting: desk.asked?.chat.id, text: text, rename: rename,
-                                delete: assistant.delete) {
+                                delete: assistant.delete) { another in
+                if another { assistant.begin() }
                 choosing = false
                 listing = false
             }

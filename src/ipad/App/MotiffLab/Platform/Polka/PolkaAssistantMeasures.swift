@@ -35,6 +35,16 @@ enum PolkaAssistantMeasure {
     static let moveText: CGFloat = 18
     /// canvas B-05 (29.12): места в ответе по три в ряд
     static let placeColumns: Int = 3
+    /// canvas NT-15 (28.12): список «+» у вопроса 332 шириной
+    static let addWidth: CGFloat = 332
+    /// canvas NT-15 (28.12): строка списка «+», не ниже 54
+    static let addRow: CGFloat = 54
+    /// canvas NT-15 (28.12): «Фразы», «Закладки» в списке «+» 14
+    static let addHeading: CGFloat = 14
+    /// нет на холсте (1.33): больше четырёх мест у вопроса прокручиваются (E-assistant-36)
+    static let placesStill: Int = 4
+    /// нет на холсте (1.33): прокручиваемые места у вопроса, три с половиной ряда (E-assistant-36)
+    static let placesRoom: CGFloat = 178
     /// canvas B-24l (29.12): три точки, пока ответ пишется, 9
     static let dot: CGFloat = 9
     /// canvas B-24l (29.12): вторая точка бледнее

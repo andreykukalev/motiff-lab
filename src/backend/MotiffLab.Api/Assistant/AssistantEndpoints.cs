@@ -129,7 +129,7 @@ internal static class AssistantEndpoints
         try
         {
             using JsonDocument json = JsonDocument.Parse(body.ToArray());
-            if (!AssistantConsent.Covers(TurnRequest.ConsentOf(json.RootElement), company))
+            if (!AssistantConsent.Accepts(TurnRequest.ConsentOf(json.RootElement), company))
             {
                 return (null, ProjectEndpoints.Problem(StatusCodes.Status403Forbidden, "The player agreed to another list, or to none.", "consent"));
             }
@@ -145,7 +145,7 @@ internal static class AssistantEndpoints
     }
 
     private static IResult TooLarge() =>
-        ProjectEndpoints.Problem(StatusCodes.Status413RequestEntityTooLarge, $"A turn is at most {TurnRequest.MaxBytes / 1024} KB; select fewer bars.", "tooLarge");
+        ProjectEndpoints.Problem(StatusCodes.Status413RequestEntityTooLarge, $"A turn is at most {TurnRequest.MaxBytes / 1024} KB; attach fewer or shorter places.", "tooLarge");
 
     /// <summary>What the log says of a reply: its kind, and why there is no answer.</summary>
     private static string Outcome(TurnReply reply) => reply.Reason is { } reason ? $"{reply.Kind}:{reason}" : $"{reply.Kind}";

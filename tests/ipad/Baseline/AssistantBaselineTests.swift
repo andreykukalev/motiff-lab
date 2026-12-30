@@ -55,4 +55,20 @@ final class AssistantBaselineTests: XCTestCase {
         XCTAssertNotNil(after, "asked once, for the piece and its drafts alike")
         XCTAssertEqual(later.list?.added, [])
     }
+
+    /// ASST-03: since 1.33 the notes of every place attached to the question go, with the whole piece all of them; a player who
+    /// agreed to 2.0's list, where they did not, is asked again about that alone, and until then nothing goes.
+    func testASST03TheNotesOfTheWholePieceGoOnlyUnderANewConsent() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "assistant-baseline-\(UUID().uuidString)"))
+        defaults.set(try JSONEncoder().encode(AssistantAgreement(version: "2.0")), forKey: AssistantConsent.key)
+        let earlier = assistant(over: defaults).consent
+        let before = await earlier.covering()
+        XCTAssertNil(before, "the consent to 2.0's list does not cover the notes of the whole piece")
+        let added = try XCTUnwrap(earlier.list).added
+        XCTAssertEqual(added.map { russian[$0.key] },
+                       ["ноты всех мест, приложенных к вопросу или названных в нём; если приложена вся пьеса, все её ноты; пробы в черновике"])
+        await earlier.agree()
+        let after = await assistant(over: defaults).consent.covering()
+        XCTAssertNotNil(after)
+    }
 }

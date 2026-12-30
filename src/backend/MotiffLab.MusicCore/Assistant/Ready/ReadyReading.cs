@@ -26,6 +26,9 @@ internal sealed class ReadyReading(AssistantPiece piece)
         ? new AnswerPlace(from, to) { FromBeat = pickup.Beat, FromPart = pickup.Part?.Sign }
         : new AnswerPlace(from, to);
 
+    /// <summary>«5–8» as a place that can be opened, where an answer writes it in a line or a table.</summary>
+    public AnswerInline Link(int from, int to) => new(_shown.Run(from, to)) { Bars = Bars(from, to) };
+
     /// <summary>«в 4.», «в 5–8»: the bars inside a sentence.</summary>
     public string In(int from, int to) => _shown.In([.. Enumerable.Range(from, to - from + 1)], 1);
 

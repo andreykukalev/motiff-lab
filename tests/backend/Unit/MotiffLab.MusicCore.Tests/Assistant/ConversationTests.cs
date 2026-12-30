@@ -86,7 +86,7 @@ public class ConversationTests
         string question = """{"kind": "question", "text": "Why?"}""";
         string Calls(int count, string tool = "check.flags") => $$"""{"kind": "toolCalls", "calls": [{{string.Join(",", Enumerable.Range(1, count).Select(i => "{\"id\": \"c" + i + "\", \"name\": \"" + tool + "\", \"arguments\": {}}"))}}]}""";
         string Results(int count) => $$"""{"kind": "toolResults", "results": [{{string.Join(",", Enumerable.Range(1, count).Select(i => "{\"id\": \"c" + i + "\", \"name\": \"check.flags\", \"content\": {}}"))}}]}""";
-        string Turn(params string[] history) => $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "en", "context": {{context}}, "history": [{{string.Join(",", history)}}]}""";
+        string Turn(params string[] history) => $$"""{"version": 2, "consent": {"version": "2.1", "provider": null}, "language": "en", "context": {{context}}, "history": [{{string.Join(",", history)}}]}""";
 
         Assert.Null(Refusal(Turn(question, Calls(2), Results(2))));
         Assert.Contains("at most 8", Refusal(Turn(question, Calls(9), Results(9))), StringComparison.Ordinal);
@@ -96,12 +96,12 @@ public class ConversationTests
         Assert.Contains("one result with its id", Refusal(Turn(question, Calls(2), Results(1))), StringComparison.Ordinal);
         Assert.Contains("1 to 1000", Refusal(Turn($$"""{"kind": "question", "text": "{{new string('x', 1001)}}"}""")), StringComparison.Ordinal);
         Assert.Contains("version 2", Refusal(Turn(question).Replace("\"version\": 2,", "\"version\": 1,", StringComparison.Ordinal)), StringComparison.Ordinal);
-        Assert.Contains("version 3", Refusal(Turn(question).Replace(context, "{}", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("version 4", Refusal(Turn(question).Replace(context, "{}", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Contains("en or ru", Refusal(Turn(question).Replace("\"en\"", "\"lt\"", StringComparison.Ordinal)), StringComparison.Ordinal);
 
         // The consent of now, and earlier questions without what their tools answered then (0045, sections 3 and 4).
         const string answer = """{"kind": "answer", "text": "So [[a]]"}""";
-        Assert.Contains("consent", Refusal(Turn(question).Replace("\"2.0\"", "\"1\"", StringComparison.Ordinal)), StringComparison.Ordinal);
+        Assert.Contains("consent", Refusal(Turn(question).Replace("\"2.1\"", "\"1\"", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Contains("consent", Refusal(Turn(question).Replace("\"provider\": null", "\"provider\": \"Another company\"", StringComparison.Ordinal)), StringComparison.Ordinal);
         Assert.Null(Refusal(Turn(question, answer, question)));
         Assert.Contains("without its tool calls", Refusal(Turn(question, Calls(1), Results(1), answer, question)), StringComparison.Ordinal);
@@ -198,40 +198,6 @@ public class ConversationTests
         Assert.Equal("""{"kind":"unanswered","reason":"cutOff"}""", Written(TurnReply.Unanswered(UnansweredReason.CutOff).Write));
         Assert.Equal(["declined", "cutOff", "empty", "toolLimit", "timeout", "modelError", "keyRefused", "modelNotAllowed", "noCredit", "rateLimit"], Enum.GetValues<UnansweredReason>().Select(static reason => Json(Written(TurnReply.Unanswered(reason).Write)).GetProperty("reason").GetString()));
         Assert.Equal("""{"kind":"notConfigured"}""", Written(TurnReply.NotConfigured.Write));
-    }
-
-    [Fact]
-    public void The_scope_follows_the_selection_unless_the_whole_piece_was_chosen_for_it()
-    {
-        AssistantPiece piece = Open(FurElise());
-        TickSpan bars3To4 = TickSpan.FromBounds(piece.Meter.GetBar(3).Span.Onset, piece.Meter.GetBar(4).Span.End);
-        TickSpan bar7 = piece.Meter.GetBar(7).Span;
-
-        // The assistant opened with nothing selected: the whole piece. Bars selected afterwards are what it looks at (#582).
-        AskScope opened = AskScope.Choose(false, null);
-        Assert.True(opened.IsWholePiece(null));
-        Assert.False(opened.IsWholePiece(bars3To4));
-        Assert.False(AskScope.Choose(true, null).IsWholePiece(bars3To4));
-
-        // The whole piece chosen while bars 3-4 stand holds for them, and gives way to the next selection.
-        AskScope whole = AskScope.Choose(true, bars3To4);
-        Assert.True(whole.IsWholePiece(bars3To4));
-        Assert.False(whole.IsWholePiece(bar7));
-
-        // The context of a question about the selection is its bars, read whole: their facts and their notes.
-        JsonElement context = AssistantContext.OfQuestion(piece, TickSpan.FromBounds(new Tick(bars3To4.Onset.Value + 120), new Tick(bars3To4.End.Value - 120)), opened)!.Value;
-        Assert.Equal(("place", """{"from":3,"to":4}""", "3.1½–4.3½"), (
-            context.GetProperty("question").GetProperty("about").GetString(),
-            context.GetProperty("question").GetProperty("bars").GetRawText(),
-            context.GetProperty("question").GetProperty("address").GetString()));
-        string[] addresses = [.. Part(context, "place.notes").Select(note => note.GetProperty("address").GetString()!)];
-        Assert.NotEmpty(addresses);
-        Assert.All(addresses, address => Assert.Matches(@"^[34]\.", address));
-        Assert.Equal("""{"about":"piece"}""", AssistantContext.OfQuestion(piece, bars3To4, whole)!.Value.GetProperty("question").GetRawText());
-
-        // More bars than a range holds give no context, rather than another one.
-        TickSpan tooLong = TickSpan.FromBounds(piece.Meter.GetBar(1).Span.Onset, piece.Meter.GetBar(1 + MusicCore.Motifs.MotifSelection.MaxBars).Span.End);
-        Assert.Null(AssistantContext.OfQuestion(piece, tooLong, opened));
     }
 
     private static string Written(Action<Utf8JsonWriter> write)
