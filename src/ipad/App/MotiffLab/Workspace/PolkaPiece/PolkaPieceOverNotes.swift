@@ -150,12 +150,13 @@ struct PolkaPieceTells: View {
 
     var body: some View {
         if let shown = told.notice {
-            PolkaPieceTold(notice: shown, text: text, bringBack: { session.bringPlaceBack() }, offer: shown.offer.map(action))
+            PolkaPieceTold(notice: shown, text: text, bringBack: { session.bringPlaceBack() }, offer: shown.offer.flatMap(action))
         }
     }
 
-    /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it.
-    private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction {
+    /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it; nil for what every screen
+    /// of the piece does alike (PolkaPieceTold).
+    private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction? {
         let title = offer.title(text)
         switch offer {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
@@ -168,6 +169,7 @@ struct PolkaPieceTells: View {
                 told.close()
                 mainNotes?.bringBack(from: session)
             }
+        case .bringMaterialBack: return nil
         case .openNotes:
             return PolkaAction(title: title) {
                 told.close()

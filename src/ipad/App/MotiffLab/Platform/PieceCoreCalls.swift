@@ -67,6 +67,8 @@ extension PieceCore {
         case sourcesViewHide = "sources.view.hide"
         case sourcesOriginalAdd = "sources.original.add"
         case sourcesOriginalRemove = "sources.original.remove"
+        case sourcesOriginalRestore = "sources.original.restore"
+        case sourcesRename = "sources.rename"
         case sourcesRelink = "sources.relink"
         case sourcesHeld = "sources.held"
         // Drafts: made, renamed, removed, undone, and each step of one.

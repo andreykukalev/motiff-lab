@@ -34,6 +34,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
     /// «Сделать основными» of other notes of the piece on the screen, which opens it again.
     @StateObject private var mainNotes: PolkaMainNotes
+    /// What changes the materials of the piece on the screen, and asks about them over it.
+    @StateObject private var materials: PolkaMaterialsKeeper
     /// The sound of the piece left for the library while it plays.
     @StateObject private var sound = PolkaLibrarySound()
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
@@ -59,7 +61,9 @@ struct PolkaLibraryRoot: View {
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)
         _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
-        _mainNotes = StateObject(wrappedValue: PolkaMainNotes(library: library))
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
+        _mainNotes = StateObject(wrappedValue: mainNotes)
+        _materials = StateObject(wrappedValue: PolkaMaterialsKeeper(library: library, mainNotes: mainNotes))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
     }
 
@@ -85,6 +89,7 @@ struct PolkaLibraryRoot: View {
         // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
         .environmentObject(sync)
         .environmentObject(consent)
+        .modifier(PolkaMaterialsHost(keeper: materials, library: library))
         .modifier(PolkaIntakeHost(intake: intake, library: library))
         .modifier(PolkaPdfChecksHost(checks: browser.checks, readings: browser.readings, away: library.away, isResting: !launched || library.opening || (shownPiece != nil && !sound.holds(shownPiece))))
         .task { await launch() }
@@ -106,6 +111,7 @@ struct PolkaLibraryRoot: View {
         }
         // A recording added from another app to the piece that sounds under the library is shown on its screen.
         .onChange(of: intake.landing?.file) { _, file in if let file, file == library.piece?.file { sound.comeBack() } }
+        .onChange(of: materials.told) { _, told in if let told { pieceTold = told } }
         .onChange(of: windows.welcome) { _, welcome in
             if let welcome { pieceTold = PolkaSessionNotice(text: welcome.words(UIText.of(library.language))) }
         }
@@ -240,16 +246,16 @@ struct PolkaLibraryRoot: View {
     /// The notes being read from PDFs; not observed here, for a page read changes nothing of the root.
     private var readings: PdfNotesReadings { browser.readings }
 
-    /// A recording just added to it from outside, the PDF its notes were just read from, or the notes just made its main ones.
+    /// A recording just added to it from outside, the PDF its notes were just read from, or what is told of a change it opened again after.
     private func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
         if let recording = intake.landing, recording.file == piece.file { return .recording(recording.original) }
-        return mainNotes.landing(of: piece) ?? readings.landing(of: piece)
+        return mainNotes.reopening.landing(of: piece) ?? readings.landing(of: piece)
     }
 
     private func landed(_ piece: OpenPiece) {
         intake.landed()
         readings.landed(piece)
-        mainNotes.landed(piece)
+        mainNotes.reopening.landed(piece)
     }
 
     /// The reading of the notes of a piece that is only a PDF, for its screen.

@@ -84,7 +84,7 @@ struct PolkaPieceHeader: View {
                 PolkaPencilButton(text: text, on: lens) { pencil(lens ? nil : .boundary) }
             }
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
+                PolkaPieceMore(session: session, landscape: landscape, details: details?.open,
                                openSettings: settings, contents: contents, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
             }
         }

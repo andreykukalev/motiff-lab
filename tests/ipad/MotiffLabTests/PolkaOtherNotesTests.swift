@@ -206,20 +206,20 @@ final class PolkaOtherNotesTests: XCTestCase {
         await others.becomeMain(by: mainNotes)
         let again = try XCTUnwrap(library.piece)
         XCTAssertNotEqual(again.id, session.piece.id, "the piece opened again")
-        let landing = try XCTUnwrap(mainNotes.landing(of: again))
-        guard case .madeMain(let at, let told) = landing else { throw CancellationError() }
+        let landing = try XCTUnwrap(mainNotes.reopening.landing(of: again))
+        guard case .again(let at?, let told) = landing else { throw CancellationError() }
         XCTAssertEqual(at, tick, accuracy: 1)
         XCTAssertEqual(landing.landing(again).landing?.tick, at)
         XCTAssertEqual(told.offer, .bringMainBack)
         XCTAssertTrue(told.detail?.contains("1 bookmark") == true, told.detail ?? "nothing told of the work")
-        mainNotes.landed(again)
-        XCTAssertNil(mainNotes.landing(of: again), "once")
+        mainNotes.reopening.landed(again)
+        XCTAssertNil(mainNotes.reopening.landing(of: again), "once")
         let now = try await screen(again)
         return (session.piece.id, was, now.session, now.materials)
     }
 
     func testTheOthersMadeMainTakeTheWorkAndTheNotesBeforeAreStillThere() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, materials) = try await made(by: mainNotes)
         let id = session.piece.id
         let (now, count, kept) = (await working(id), await phrases(id), await bookmarks(id))
@@ -233,7 +233,7 @@ final class PolkaOtherNotesTests: XCTestCase {
 
     /// The way back with nothing done since: the piece is as it was, to the tick.
     func testTheWayBackBringsThePieceBackAsItWas() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, _) = try await made(by: mainNotes)
         mainNotes.bringBack(from: session)
         await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
@@ -242,12 +242,12 @@ final class PolkaOtherNotesTests: XCTestCase {
         let (now, ends) = (await working(back.id), PiecePhrases(answer: await call(back.id, "phrases"))?.units.map(\.end))
         XCTAssertEqual(now, was)
         XCTAssertEqual(ends, KitPiece.phraseEnds.map(Double.init))
-        XCTAssertNil(mainNotes.landing(of: back))
+        XCTAssertNil(mainNotes.reopening.landing(of: back))
     }
 
     /// Work done in the piece since stays: the notes change places once more, and it follows them.
     func testTheWayBackKeepsTheWorkDoneSince() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, _) = try await made(by: mainNotes)
         let id = session.piece.id
         let added = await MusicCore.run {
@@ -272,7 +272,7 @@ final class PolkaOtherNotesTests: XCTestCase {
         let place = try XCTUnwrap(session.piece.file).deletingLastPathComponent()
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: place.path)
         addTeardownBlock { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: place.path) }
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         await others.becomeMain(by: mainNotes)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: place.path)
         let (now, count) = (await working(session.piece.id), await phrases(session.piece.id))
@@ -284,7 +284,7 @@ final class PolkaOtherNotesTests: XCTestCase {
 
     /// The piece left right after «Вернуть»: its screen writes nothing over the file brought back.
     func testAPieceLeftWhileItIsBroughtBackStaysBroughtBack() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, _) = try await made(by: mainNotes)
         let file = try XCTUnwrap(session.piece.file)
         mainNotes.bringBack(from: session)

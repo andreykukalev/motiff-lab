@@ -8,14 +8,14 @@ import SwiftUI
 /// the piece shows over the pages, as over the notes.
 struct PolkaPdfScreen: View {
     /// The panels the screen opens.
-    private enum Panel { case metronome, notes, tools, takes }
+    private enum Panel { case metronome, notes, tools, takes, materials }
 
     @StateObject private var session: PolkaPdfSession
     @StateObject private var materials: PolkaPieceMaterials
     /// The reading of its notes; nil where they could not be kept.
     let notes: PolkaPdfNotes?
     let details: PolkaPieceDetails?
-    /// A recording just added to the piece, shown first; `landed` then says that it is.
+    /// A recording just added to the piece, shown first, or what is told of the piece opened again; `landed` then says that it is.
     let landing: PolkaPieceLanding?
     let landed: () -> Void
     /// Opens «Настройки» over the piece.
@@ -59,8 +59,12 @@ struct PolkaPdfScreen: View {
         .onAppear { if let notes { materials.opensRead = { notes.show(true) } } }
         .task(id: landing) {
             await materials.read()
-            guard case .recording(let added)? = landing, !Task.isCancelled else { return }
-            materials.show(recording: added)
+            guard let landing, !Task.isCancelled else { return }
+            switch landing {
+            case .recording(let added): materials.show(recording: added)
+            case .again(_, let told): session.told.show(told)
+            case .notesOfPdf: return
+            }
             landed()
         }
     }
@@ -75,6 +79,7 @@ struct PolkaPdfScreen: View {
             PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome, toolsOpen: panel == .tools || panel == .takes,
                           metronome: { toggle(.metronome) }, tools: { toggle(panel == .takes ? .takes : .tools) })
         }
+        .environment(\.polkaOpensMaterials) { toggle(.materials) }
     }
 
     @ViewBuilder private func panel(_ layout: PolkaPiecePanelLayout) -> some View {
@@ -85,6 +90,8 @@ struct PolkaPdfScreen: View {
             PolkaPdfToolsPanel(reading: notes?.reading, takes: takes, layout: layout, text: text, close: { panel = nil },
                                recognise: { toggle(.notes) }, record: { toggle(.takes) })
                 .polkaPanelLeft(Panel.tools)
+        } else if panel == .materials {
+            PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.materials)
         } else if panel == .takes, let takes = session.takes {
             PolkaPdfTakesPanel(takes: takes, layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.takes)
                 .environment(\.polkaPanelBack, PolkaPanelBack(title: tools, spoken: text.format("polkaPiece.panelBack.spoken", tools)) { panel = .tools })
@@ -205,7 +212,7 @@ struct PolkaPdfHeader: View {
             PolkaBarPlace()
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                PolkaPdfMore(session: session, room: room, materials: materials, details: details?.open, settings: settings, takes: takes, close: close)
+                PolkaPdfMore(session: session, room: room, details: details?.open, settings: settings, takes: takes, close: close)
             }
         }
     }

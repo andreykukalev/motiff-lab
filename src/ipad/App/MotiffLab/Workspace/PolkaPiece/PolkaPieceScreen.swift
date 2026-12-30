@@ -53,6 +53,7 @@ struct PolkaPieceScreen: View {
     /// A panel stands beside the notes.
     @State private var besidePanel = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.polkaMainNotes) private var mainNotes
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
@@ -95,6 +96,7 @@ struct PolkaPieceScreen: View {
         .background { PolkaPieceTempoAhead(session: session) }
         .modifier(PolkaSoundsUnderLibrary(source: session))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
+        .environment(\.polkaOpensMaterials) { opens(.materials) }
         .onChange(of: materials.on, initial: true) { _, on in covers(on) }
     }
 
@@ -147,7 +149,7 @@ struct PolkaPieceScreen: View {
                     .polkaPanelLeft("the PDF's metronome")
             } else if let framePanel {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
-                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, details: details)
+                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, materials: materials, details: details)
             }
         }
         // Over a window too, which hides the one over the notes.
@@ -224,6 +226,7 @@ struct PolkaPieceScreen: View {
             session.tools.acts.beside = beside
             pdf.wire(session, materials)
             others.wire(session, materials)
+            mainNotes?.reopening.notes = session
             await session.appeared(at: links?.arrival?.walk)
         }
         .onDisappear {

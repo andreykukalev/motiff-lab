@@ -20,7 +20,7 @@ internal static class SourceRequest
     /// <summary>
     /// The sources' calls that need no notes open, on a piece with notes and on one without (<see cref="CallRegistry"/>), each
     /// on the project the <see cref="SourceOwner"/> holds: the sources answer, «Распознать» on a recording, the layers, hiding a
-    /// view, removing Notes, removing and adding an original.
+    /// view, removing Notes, removing, bringing back, renaming and adding an original.
     /// </summary>
     public static readonly FacadeCall<SourceOwner>[] Calls =
     [
@@ -30,6 +30,8 @@ internal static class SourceRequest
         new("sources.view.hide", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.ViewHidden(request.Required("id"), request.Bool("hidden") ?? throw FacadeException.BadRequest("Send \"hidden\", true or false.")))),
         new("sources.notes.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.DeleteNotes(request.Required("id")))),
         new("sources.original.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.RemoveOriginal(request.Required("id"), request.Now(), request.Bool("withNotes") ?? false))),
+        new("sources.original.restore", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.WithRemovedBack(request.Required("id"), request.Now()))),
+        new("sources.rename", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.Renamed(request.Required("id"), request.Text("name")))),
         new("sources.original.add", static (on, request) => AddOriginal(request, on)),
     ];
 

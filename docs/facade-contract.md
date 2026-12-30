@@ -270,8 +270,10 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `sources.notes.remove` | piece, pdf, recording |  |
 | `sources.original.add` | piece, pdf, recording |  |
 | `sources.original.remove` | piece, pdf, recording |  |
+| `sources.original.restore` | piece, pdf, recording |  |
 | `sources.pdf` | piece |  |
 | `sources.relink` | piece |  |
+| `sources.rename` | piece, pdf, recording |  |
 | `sources.view.hide` | piece, pdf, recording |  |
 | `tempo` | piece |  |
 | `tempo.set` | piece | Showing |

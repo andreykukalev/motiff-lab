@@ -62,7 +62,7 @@ struct PolkaOtherNotesScreen: View {
         } panel: { layout in
             if let panel = open.kept {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: panel, layout: layout, panel: $open.shown,
-                                 marked: .constant(nil), ask: { _ in }, pencil: { _ in }, compare: { _ in }, assistant: nil, details: details)
+                                 marked: .constant(nil), ask: { _ in }, pencil: { _ in }, compare: { _ in }, assistant: nil, materials: materials, details: details)
                     .polkaStepsBack(from: panel, session.text) { open.shown = $0 }
             }
         } strip: {
@@ -72,6 +72,7 @@ struct PolkaOtherNotesScreen: View {
         } over: {
             if away { PolkaAwayFoot(text: session.text, takes: nil) { PolkaPieceTells(session: session, openNotes: {}) } }
         }
+        .environment(\.polkaOpensMaterials) { open.shown = .materials }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: .constant(false), answer: false, open: [open.shown != nil]))
         .onChange(of: falling) { _, _ in fitPages() }
         // A tool opened with no place takes the line with the cursor, as in the main notes (PolkaToolsLine).
@@ -86,7 +87,7 @@ struct PolkaOtherNotesScreen: View {
             PolkaEyeButton(text: text, eye: session.sheet.eye)
             PolkaPencilButton(text: text, on: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open, openSettings: settings, close: close)
+                PolkaPieceMore(session: session, landscape: landscape, details: details?.open, openSettings: settings, close: close)
             }
         }
     }

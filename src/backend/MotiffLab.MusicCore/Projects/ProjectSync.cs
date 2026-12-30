@@ -323,12 +323,14 @@ internal static class ProjectSync
             return apart;
         }
 
+        bool hereWins = savedHere >= savedOnline;
+        fetched = PieceOriginals.Named(fetched, hereWins ? here : online, hereWins ? online : here, @base);
+
         // This device's copy wins with the page marks it does not write as the pull brings them, so it never sends old ones,
         // and with the originals of both (PieceOriginals.Merge, as the pull unites them), so an original only online stays.
         Project mine = fetched.WritesDocumentMarks(device) || here.DocumentMarks.Equals(fetched.DocumentMarks) ? here : here with { DocumentMarks = fetched.DocumentMarks };
         // A recording's segments and sound follow it to the id the united originals know it by (version 24).
         mine = mine.Originals.SequenceEqual(fetched.Originals) ? mine : mine with { KeptOriginals = fetched.Originals, Sources = mine.Sources with { Recordings = mine.RecordingsOnto(fetched.Originals) } };
-        bool hereWins = savedHere >= savedOnline;
         (Project winner, Project loser, Project lost) = hereWins ? (mine, fetched, online) : (fetched, here, here);
         if (ProjectMerge.Merged(winner, loser, @base) is not { } merged)
         {
