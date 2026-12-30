@@ -17,8 +17,8 @@ final class HeldPieces: ObservableObject {
     @Published private(set) var left: [OpenPiece] = []
     /// Whether the piece of a file stays open as another takes the screen: the stack's.
     var stays: (URL) -> Bool = { _ in false }
-    /// The piece on the screen is about to go aside: what sounds of it stops, a take being recorded is kept.
-    var quiets: () -> Void = {}
+    /// The piece on the screen is about to go aside: returns once what sounded of it has stopped and a take being recorded is kept.
+    var quiets: () async -> Void = {}
     /// The piece asked for is the one open, which may lie under the library.
     var again: () -> Void = {}
     /// A piece opened before it is asked for (PiecesAhead).
@@ -85,10 +85,20 @@ final class HeldPieces: ObservableObject {
         guard let own = earlier.file, own.standardizedFileURL != file?.standardizedFileURL, stays(own), !earlier.readOnly, PieceFileKeeper.shared.isOwn(earlier.id) else {
             return await close([earlier])
         }
-        quiets()
+        await quiets()
         await PieceFileKeeper.shared.settled(earlier.id)
         left.removeAll { $0.id == earlier.id }
         left.append(earlier)
+    }
+
+    /// Returns once `sounds` no more, a third of a second at most: a player tells that it stopped a moment later, and where is kept then.
+    static func silence(_ sounds: () -> Bool) async {
+        for _ in 0..<10 where sounds() { try? await Task.sleep(for: .milliseconds(33)) }
+    }
+
+    /// The piece of `file` is to be opened anew: those open aside with that file, another's by now, are closed first.
+    func opensAnew(_ file: URL) async {
+        await close(left.filter { $0.file?.standardizedFileURL == file.standardizedFileURL })
     }
 
     /// The pieces aside that are of the stack no more are closed, as any piece left is.

@@ -212,4 +212,15 @@ final class PieceFileKeeperTests: XCTestCase {
         keeper.closed(9_100_050)
         XCTAssertTrue(keeper.isOwn(9_100_050), "nothing of it is kept")
     }
+
+    /// Opened again from its file, the piece before is not to be written there any more, however late somebody asks.
+    func testTheFileOfAPieceOpenedAgainIsTheLastOnes() throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("own-\(UUID().uuidString).motiff.json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data("one".utf8).write(to: file, options: .atomic)
+        let keeper = PieceFileKeeper(edits: edits) { _, _, _ in }
+        for id: Int32 in [9_100_051, 9_100_052] { keeper.keep(OpenPiece(id: id, title: "Elise", pages: [], timemap: "", file: file)) }
+        XCTAssertFalse(keeper.isOwn(9_100_051))
+        XCTAssertTrue(keeper.isOwn(9_100_052))
+    }
 }
