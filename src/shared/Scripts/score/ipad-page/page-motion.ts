@@ -74,11 +74,16 @@ export async function arrive({ more }: Parameters<PageCommands["arrive"]>[0]): P
 /** What is on its way over the notes, and what more goes with it; null for none. */
 let moving: { copy: HTMLElement; motions: readonly Animation[]; gone: () => void } | null = null;
 
+/** Whether the notes may be seen on their way: not with «Уменьшение движения», nor while the app moves them. */
+export function mayMove(): boolean {
+    return left === null && !matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 /** The pages came to stand where they do now from where `from` stood: shows them on the way. Nothing with «Уменьшение движения», nor while the app moves them. */
 export function moveFrom(from: PageOnScreen): void {
     stopMoving();
     const now = boxOf(from.page);
-    if (left !== null || now === undefined || now.height <= 0 || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (!mayMove() || now === undefined || now.height <= 0) {
         return;
     }
     const scale = from.height / now.height;
@@ -131,6 +136,30 @@ export function stopMoving(): void {
     last?.motions.forEach((motion) => { motion.cancel(); });
     last?.copy.remove();
     last?.gone();
+}
+
+/** Whether something is on its way over the notes. */
+export function isMoving(): boolean {
+    return moving !== null;
+}
+
+/** What is on its way stops as it is seen now, and is taken off the notes, to be a part of another picture; null for none. */
+export function freeze(): HTMLElement | null {
+    const last = moving;
+    if (last === null) {
+        return null;
+    }
+    moving = null;
+    last.motions.forEach((motion) => {
+        motion.commitStyles();
+        motion.cancel();
+    });
+    last.gone();
+    last.copy.remove();
+    last.copy.removeAttribute("id");
+    last.copy.classList.add("moved");
+    Object.assign(last.copy.style, { left: "0", top: "0" });
+    return last.copy;
 }
 
 /** The marks drawn over the pages, each an element of its own. */

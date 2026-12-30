@@ -18,7 +18,8 @@ import { lineAt, placeAt, standAt } from "./page-navigation.js";
 import { movedMeanwhile, ownMove, waitHere, waitNoMore } from "./page-lines-wait.js";
 import { cursorBefore, cursorOn, type CursorPlace, leadCursor, type SeenCursor } from "./page-lines-cursor.js";
 import { cursorTick } from "./page-playheads.js";
-import { keepView, turningPages, writingNow, zoomed } from "./page-turning.js";
+import { keepView, turningPages, zoomed } from "./page-turning.js";
+import { writingNow } from "./page-row-rest.js";
 
 /** What changed its line fades over the first of the way, comes over the last, and in between the old picture of a piece gives way to the new (behavior.md, part 10). */
 const GONE_BY = 0.35;

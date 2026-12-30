@@ -42,6 +42,9 @@ export class Element {
         return false;
     }
     remove() {}
+    animate() {
+        return {};
+    }
     removeAttribute() {}
 }
 
@@ -54,6 +57,8 @@ export const posted = [];
 export const page = Object.assign(new Element(), { body, documentElement: root, fonts: { status: "loaded" }, createElement: () => new Element(), createElementNS: () => new Element(), getElementById: () => new Element() });
 Object.assign(globalThis, {
     Element, HTMLElement: Element, SVGElement: Element, document: page, getComputedStyle: () => ({ getPropertyValue: (name) => TOKENS[name] ?? "" }),
+    // «Уменьшение движения»: nothing is drawn on its way here, the notes change at once.
+    matchMedia: () => ({ matches: true }),
     MutationObserver: class { observe() {} disconnect() {} }, ResizeObserver: class { observe() {} }, requestAnimationFrame: () => 0, cancelAnimationFrame() {},
 });
 globalThis.window = Object.assign(new Element(), {

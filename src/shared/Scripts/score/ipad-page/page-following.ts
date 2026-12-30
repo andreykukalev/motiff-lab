@@ -8,6 +8,7 @@ import { followed } from "../page-turn.js";
 import type { Playhead } from "../score-geometry.js";
 import { state } from "./page-state.js";
 import { roomInView } from "./page-layout.js";
+import { travel } from "./page-travel.js";
 import { topFor } from "./page-whole-line.js";
 import { aheadShown, hideAhead } from "./page-ahead.js";
 import { aheadPart, showNextAhead, showPlace, showView, viewAtSize } from "./page-turning.js";
@@ -32,16 +33,28 @@ export function followPlaying(at: Playhead | undefined): number | null {
     const part = aheadPart(page);
     const lower = part !== null && at.top >= part.line;
     const shown = followed({ first: view.first, half: aheadShown() }, page, lower, view.count, view.size, part !== null && !loopReturns(page, part.line));
-    if (!shown.half) {
-        hideAhead();
+    const halfAhead = (): void => {
+        if (shown.half && part !== null) {
+            showNextAhead(part);
+        }
+    };
+    const turns = shown.first !== view.first;
+    if (turns || (aheadShown() && !shown.half)) {
+        travel(() => {
+            if (!shown.half) {
+                hideAhead();
+            }
+            if (turns) {
+                showView(shown.first, topFor(at, roomInView(), page));
+                halfAhead();
+            }
+        });
     }
-    if (shown.first !== view.first) {
-        showView(shown.first, topFor(at, roomInView(), page));
-    } else {
+    if (!turns) {
         showPlace(page, at.top, at.bottom, FOLLOW_SHARE);
     }
-    if (shown.half && !aheadShown() && part !== null) {
-        showNextAhead(part);
+    if (shown.half && !aheadShown()) {
+        travel(halfAhead);
     }
     return window.scrollY;
 }

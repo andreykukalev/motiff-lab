@@ -110,6 +110,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   where the lines in view stand and cuts pictures of their pieces out of the old and the new pages; `page-lines-cursor.ts` leads the cursor
   over them by the sound; `page-lines-wait.ts` tells whether the musician moved the notes before `arriveLines` (`ownMove`: the page did); which piece goes where, and what fades: the pure `../lines-motion.ts`. While they move the page does not
   follow the music (`linesMove`). Tests: `lines-motion.test.mjs`, `tests/pages/lines-motion.mjs`.
+- `page-travel.ts` (#1500): the sheet on its way to another place of the same notes. `travel(change)` lets `change` bring the view there at once
+  and passes pictures of what was seen and of what is over it (`page-lines-seen.ts` `sheetBefore`), the cursor on them led by the sound; which way, how
+  far and over which part of the screen (half a page ahead moves the top half alone): the pure `../sheet-travel.ts`. Turned again on the way it goes on
+  from where it is; from any other motion, from the picture of it (`page-motion.ts` `freeze`). Through it go `turn`, a place gone to (`page-top.ts`
+  `rideTo`, `goTo`), the page's own turns while it plays (`page-following.ts`); a finger, the map's frame and «Лентой» following the music scroll as before.
+  `dissolve` shows one view through another. `page-view-change.ts` `changeView`: «Вид страницы», the line worked on at its height.
+  `page-gone-to.ts`: the bar just gone to, marked for a moment (`.gone-to`). Tests: `sheet-travel.test.mjs`, `tests/pages/travel.mjs`.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new
   layout (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-sheet-view.ts`: what of the piece the sheet shows, told as `sheet` with every step of a scroll, a turn or a zoom (`reportSheet`, `forgetSheet`), and the sheet
