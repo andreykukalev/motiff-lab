@@ -51,9 +51,9 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .polkaAway(away)
+            .polkaAway(away, slides: true)
             // The beats are still seen with the panels away, as in the usual bar.
-            .overlay { if away { count } }
+            .overlay { if away { PolkaTopBeats(session.tools.counting).polkaStaysAsTheBarGoes() } }
             // A container of its own, else its id takes the place of its buttons'.
             .accessibilityElement(children: .contain)
             .accessibilityAction(.escape, window.close)
@@ -89,8 +89,8 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
     private var count: some View {
         let counting = session.tools.counting
         return ZStack {
-            if !away { PolkaBeatsCover(notes: counting.notes, take: counting.take) }
-            PolkaTopBeats(counting)
+            PolkaBeatsCover(notes: counting.notes, take: counting.take)
+            if !away { PolkaTopBeats(counting) }
         }
     }
 }

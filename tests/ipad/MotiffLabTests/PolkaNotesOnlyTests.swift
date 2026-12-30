@@ -184,10 +184,9 @@ final class PolkaNotesOnlyTests: XCTestCase {
     }
 
     func testATakeOverAPdfEndsWhereNothingShowsIt() {
-        XCTAssertTrue(PolkaPdfScreen.takeGoesOn(listed: true, covered: false, sightReading: false))
-        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: true, covered: false, sightReading: true))
-        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: true, covered: true, sightReading: false))
-        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: false, covered: false, sightReading: false))
+        XCTAssertTrue(PolkaPdfScreen.recordingGoesOn(covered: false, sightReading: false))
+        XCTAssertFalse(PolkaPdfScreen.recordingGoesOn(covered: false, sightReading: true))
+        XCTAssertFalse(PolkaPdfScreen.recordingGoesOn(covered: true, sightReading: false))
     }
 
     func testTheRowSaysWhichLineAndWhere() throws {

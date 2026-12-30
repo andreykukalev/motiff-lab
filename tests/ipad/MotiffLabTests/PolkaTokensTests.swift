@@ -86,7 +86,7 @@ final class PolkaTokensTests: XCTestCase {
         XCTAssertEqual(PolkaSize.segmentGroup, 52)
         XCTAssertEqual(PolkaSize.guessDash, [8, 5])
         XCTAssertEqual(PolkaSize.placeSwatch, CGSize(width: 12, height: 20))
-        XCTAssertEqual(PolkaMotion.panel, 0.22, accuracy: 0.0001)
+        XCTAssertEqual(PolkaMotion.panel, 0.36, accuracy: 0.0001)
     }
 
     private func rgb(_ colour: UIColor) -> [CGFloat] {

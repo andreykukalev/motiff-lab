@@ -54,8 +54,10 @@ struct PolkaPdfScreen: View {
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.told.show(told) } }
         // One sound at a time, and only of what is on the screen.
         .onChange(of: covered) { _, covered in if covered { Metronome.shared.stop() } }
-        // A take goes on in its panel and in the list of the tools, not in sight-reading, where nothing shows it, as over the notes (PolkaToolsGoOn).
-        .onChange(of: Self.takeGoesOn(listed: panel == .tools || panel == .takes, covered: covered, sightReading: pageViews.concert)) { _, on in if !on { session.takes?.leave() } }
+        // A take being recorded goes on whatever panel opens or closes, not in sight-reading, where nothing shows it; one that is heard stops with
+        // the tools, as over the notes (PolkaToolsGoOn).
+        .onChange(of: Self.recordingGoesOn(covered: covered, sightReading: pageViews.concert)) { _, on in if !on { session.takes?.leave() } }
+        .onChange(of: panel == .tools || panel == .takes) { _, listed in if !listed { session.takes?.stopPlaying() } }
         .onAppear { if let notes { materials.opensRead = { notes.show(true) } } }
         .task(id: landing) {
             await materials.read()
@@ -70,11 +72,13 @@ struct PolkaPdfScreen: View {
     }
 
     private func pages(covered: Bool) -> some View {
-        PolkaPdfFrame(session: session, covered: covered, panelOpen: panel != nil, leavePanel: { panel = nil }) { room in
+        PolkaPdfFrame(session: session, covered: covered, panelOpen: panel != nil, takesOpen: panel == .takes, leavePanel: { panel = nil }) { room in
             PolkaPdfHeader(session: session, room: room, details: details, materials: materials, asking: panel == .notes,
                            ask: { toggle(.notes) }, settings: settings, leavePanel: { panel = nil }, back: back)
         } panel: { layout in
             panel(layout)
+                // Over a window too, which hides the one over the pages.
+                .overlay(alignment: .bottom) { if layout.side == nil, panel != .takes, let takes = session.takes { PolkaTakeSign(takes: takes, text: session.text).overSheet() } }
         } shelf: {
             PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome, toolsOpen: panel == .tools || panel == .takes,
                           metronome: { toggle(.metronome) }, tools: { toggle(panel == .takes ? .takes : .tools) })
@@ -86,8 +90,8 @@ struct PolkaPdfScreen: View {
         let text = session.text, tools = text["polkaPiece.tools"]
         if panel == .notes, let notes {
             PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.notes)
-        } else if panel == .tools, let takes = session.takes {
-            PolkaPdfToolsPanel(reading: notes?.reading, takes: takes, layout: layout, text: text, close: { panel = nil },
+        } else if panel == .tools {
+            PolkaPdfToolsPanel(reading: notes?.reading, layout: layout, text: text, close: { panel = nil },
                                recognise: { toggle(.notes) }, record: { toggle(.takes) })
                 .polkaPanelLeft(Panel.tools)
         } else if panel == .materials {
@@ -100,8 +104,8 @@ struct PolkaPdfScreen: View {
         }
     }
 
-    /// Whether a take goes on: with its panel or the tools' list open (`listed`), seen or behind the pages, and nothing over the pages.
-    nonisolated static func takeGoesOn(listed: Bool, covered: Bool, sightReading: Bool) -> Bool { listed && !covered && !sightReading }
+    /// Whether a take being recorded goes on: nothing is over the pages, and its sign can show.
+    nonisolated static func recordingGoesOn(covered: Bool, sightReading: Bool) -> Bool { !covered && !sightReading }
 
     /// A panel opens in place of the other, or closes.
     private func toggle(_ pressed: Panel) {
@@ -118,6 +122,8 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     var covered = false
     let panelOpen: Bool
     var panelBehind = false
+    /// The panel of the takes is open: it shows the one being recorded itself.
+    var takesOpen = false
     /// Back to the pages from the panel's window: it is closed, or kept behind them (`panelBehind`).
     let leavePanel: () -> Void
     @ViewBuilder let header: (PolkaPdfRoom) -> Header
@@ -136,13 +142,15 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
             // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(covered: covered, panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away, fills: true,
+            PolkaPieceFrame(covered: covered, panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away,
+                            notes: session.contents.open ? nil : PolkaCarriedPdf(session.pdf), fills: true,
                             clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, beside in
-                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, covered: covered, beside: beside && !away, sight: sight,
+                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, covered: covered, beside: beside, sight: sight,
                               window: layout.covers(panel: panelOpen && !panelBehind && !away))
                     .accessibilityHidden(covered)
+                    .overlay(alignment: .bottom) { if !away, !takesOpen, let takes = session.takes { PolkaTakeSign(takes: takes, text: session.text).overSheet() } }
             } panel: { layout in
                 panel(layout)
             } strip: {
