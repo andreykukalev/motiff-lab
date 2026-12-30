@@ -116,9 +116,22 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
   `RecordingChooser.blocker`, what hearing needs first, said in Sources. `ProTag.swift`: the plum «Pro» tag (out of
   `Recording.swift` in v2.0 stage 0).
 
+- `RecordingNotes/` (1.34, #1453; decision record 0049): the notes of a recording heard on the iPad, no screen yet.
+  - `RecordingNotes`: the one thing a screen asks. `look(at:)` starts the hearing and says what comes first,
+    `notes(in:)` the notes of a stretch (nil until it was heard), `rest()` when the screen leaves; `state`, `windows`, `pace`.
+  - `RecordingNotesSource`: the engine's protocol, `RecordingNotesSources.current()` the engine the app uses (nil: none).
+  - `HearingWindows`: 16 s windows in steps of 13 s, their order, and `joined`, the windows' notes as one list
+    (`HeardSpan` → `HeardNote`). `RecordingNotesStore`: what was heard, kept in `Caches/RecordingNotes`, a line a window.
+  - `WindowSound`: a window's sound at the engine's rate, by `RecordingSound.decode`.
+  - `Transkun/`: `TranskunSource` (the actor that runs the two models), `TranskunSpectrum` (what the network takes),
+    `TranskunPath` (its scores → a key's notes), `TranskunTouch` (how hard and exactly when), `TranskunAnswer` (a model's table
+    of numbers). Models, licence and what is open about it: `tools/transkun/README.md`.
+  - Tests: `HearingWindowsTests`, `RecordingNotesTests`, `TranskunNotesTests`, and `TranskunSourceTests`, the real models on
+    the app's own piano (a slow suite).
+
 ## The contract others may rely on
 
-Not recorded yet.
+`RecordingNotes` and `HeardNote`: what it gives is approximate and shown as such. The rest is not recorded yet.
 
 ## The state it owns
 

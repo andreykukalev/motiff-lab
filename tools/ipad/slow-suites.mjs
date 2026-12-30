@@ -19,6 +19,7 @@ export const SLOW_SUITES = {
   PlayerInterruptionTests: SOUND,
   RecordingPlayerTests: SOUND,
   ScanTests: /Scan|Photo|\/Import\//,
+  TranskunSourceTests: /\/RecordingNotes\/|\/Import\/Recording\.swift$|Instrument/,
 };
 
 /** What every suite is built or chosen by, and the helpers the slow ones share: a change here skips nothing. */
