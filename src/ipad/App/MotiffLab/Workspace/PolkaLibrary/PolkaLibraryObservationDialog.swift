@@ -88,7 +88,7 @@ struct PolkaLibraryObservationDialog: View {
                 .accessibilityIdentifier("ml-observation-dictate")
         }
         .padding(.leading, PolkaSpace.md)
-        .polkaField(focused: focused)
+        .polkaField(focused: focused, opensEmpty: isNew)
     }
 
     private func begin() {

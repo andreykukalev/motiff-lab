@@ -116,6 +116,7 @@ struct PolkaLibraryLabelPlaces: View {
                           options: [PolkaOption(value: LabelOrder.pieces, title: text["polkaLibrary.labels.order.pieces"]),
                                     PolkaOption(value: LabelOrder.date, title: text["polkaLibrary.labels.order.date"])],
                           selection: $order)
+                .polkaWindowTones()
                 .fixedSize()
             if let ticked {
                 Button(text["polkaLibrary.labels.pair.show"]) { showPair(ticked) }

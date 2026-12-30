@@ -80,7 +80,7 @@ struct PolkaIntakeTargetRows: View {
 }
 
 /// The piece a recording goes to, as a field that opens the pieces to choose from (canvas B-149, B-152: the title in
-/// the list's face, the composer beside it, an arrow down): 48 high in a `control-border` frame, as a drop-down list.
+/// the list's face, the composer beside it, an arrow down), which looks as the fields whose value is chosen from a list.
 struct PolkaIntakePieceField: View {
     let title: String
     let detail: String?
@@ -88,7 +88,6 @@ struct PolkaIntakePieceField: View {
     let action: () -> Void
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: action) {
             HStack(spacing: PolkaSpace.md) {
                 Text(title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
@@ -99,10 +98,7 @@ struct PolkaIntakePieceField: View {
                 PolkaIcon(.down, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
             }
             .padding(.horizontal, PolkaSpace.md)
-            .frame(minHeight: PolkaSize.control)
-            .background(PolkaColor.paper, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
-            .contentShape(shape)
+            .polkaFieldFace()
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(text.format("polkaIntake.piece.spoken", title))
@@ -147,7 +143,7 @@ struct PolkaIntakePieceList: View {
     }
 }
 
-/// The file or video a dialog is about, on a `surface-2` plate (canvas B-149, B-151, B-152): the wave's icon, its
+/// The file or video a dialog is about, on the window's plate (canvas B-149, B-151, B-152): the wave's icon, its
 /// name and one line about it.
 struct PolkaIntakeCard: View {
     let name: String
@@ -159,9 +155,7 @@ struct PolkaIntakeCard: View {
             PolkaTitleAndDetail(title: name, detail: detail)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, PolkaSpace.lg)
-        .padding(.vertical, PolkaSpace.md)
-        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+        .polkaPlate()
         .accessibilityElement(children: .combine)
     }
 }
