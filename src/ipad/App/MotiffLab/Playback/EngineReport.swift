@@ -44,7 +44,26 @@ struct CountInReport: Sendable, Equatable {
     }
 }
 
+/// A beat of the meter reached while the metronome clicks with the notes, for the dots at the top (`MetronomeDots`).
+struct ClickBeat: Sendable, Equatable {
+    /// Its place in its bar, from 0, and the bar's beats.
+    let index: Int
+    let of: Int
+    /// Whether its bar clicks: not in a bar of silence, nor once «Только отсчёт» has faded.
+    let sounds: Bool
+}
+
 enum EngineReport: Sendable, Equatable {
     case position(PositionReport)
+    case beat(ClickBeat, frame: Int)
     case ended(tick: Double)
+
+    /// The frame it belongs to, counted from the engine's first block; nil where it has none.
+    var frame: Int? {
+        switch self {
+        case .position(let position): position.frame >= 0 ? position.frame : nil
+        case .beat(_, let frame): frame
+        case .ended: nil
+        }
+    }
 }

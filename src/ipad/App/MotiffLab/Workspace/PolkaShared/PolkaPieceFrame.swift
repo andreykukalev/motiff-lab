@@ -64,9 +64,9 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     @State private var shelfHeight = PolkaSize.shelf
     /// The ends of the screen where the content is no page of notes now.
     @State private var themed: VerticalEdge.Set = []
-    /// A count's beats show at the top.
+    /// The beats of a count or of the metronome show at the top.
     @State private var counts = false
-    /// A count took the top while the panels are away: the notes leave it free until they are back, so nothing moves as the music starts.
+    /// They took the top while the panels are away: the notes leave it free until these are back, so nothing moves as the music starts.
     @State private var countedAway = false
     @StateObject private var motion = PolkaFrameMotion()
     /// The panel as it was built last, which goes away after it is closed.
