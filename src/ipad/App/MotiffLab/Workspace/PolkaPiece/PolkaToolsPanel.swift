@@ -6,7 +6,7 @@ import SwiftUI
 /// «Спрятать снова»); which hand is hidden is with the hints on the shelf (PolkaHiddenHints). «Записать себя», «Ритм», «Аккорды по
 /// кругу» and «Помощь в чтении» open their panels in this one's place, as the metronome's row does, last, for the shelf has its button.
 /// With no place the row under the header says which line they take, the one with the cursor (PolkaToolsLine), and follows it; a
-/// row is pale only where there are no notes to take, and says so beside its name.
+/// row is pale only where there are no notes to take, or over notes that are not the main ones, and says so beside its name.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -39,6 +39,9 @@ struct PolkaToolsPanel: View {
         selection.selection == nil && atCursor.found == .nothing ? text["polkaPiece.tools.needNotes"] : nil
     }
 
+    /// Why one that works in the main notes alone cannot act.
+    private var waitsForMain: String? { session.piece.shownOnly ? text["polkaPiece.tools.mainOnly"] : waits }
+
     /// The chosen place, or the line the tools take, as the row under the header names it.
     private var place: PolkaPanelPlace? {
         if let chosen = selection.selection { return session.toolPlace(chosen, list: true) }
@@ -52,10 +55,10 @@ struct PolkaToolsPanel: View {
             PolkaCard {
                 VStack(alignment: .leading, spacing: 0) {
                     hideRow
-                    row(text["polkaPiece.takes"], .mic, waits, id: "ml-tools-takes") { open(.takes) }
-                    row(text["polkaPiece.rhythm"], .rhythm, waits, id: "ml-tools-rhythm") { open(.rhythm) }
+                    row(text["polkaPiece.takes"], .mic, waitsForMain, id: "ml-tools-takes") { open(.takes) }
+                    row(text["polkaPiece.rhythm"], .rhythm, waitsForMain, id: "ml-tools-rhythm") { open(.rhythm) }
                     row(text["polkaPiece.chords"], .loop, waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil), id: "ml-tools-chords") { open(.chords) }
-                    row(text["polkaPiece.reading"], .read, waits, id: "ml-tools-reading") { open(.reading) }
+                    row(text["polkaPiece.reading"], .read, waitsForMain, id: "ml-tools-reading") { open(.reading) }
                     row(text["polkaPiece.metronome"], .metro, nil, id: "ml-tools-metronome") { open(.metronome) }
                 }
             }
@@ -82,10 +85,10 @@ struct PolkaToolsPanel: View {
             PolkaMoreItem(title: text["polkaPiece.hidden.again"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hideAgain) }
                 .accessibilityIdentifier("ml-tools-hide-again")
         } else {
-            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), reason: waits, close: {}) {
+            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), reason: waitsForMain, close: {}) {
                 Task { if await line.take() { hide(hiding.hide) } }
             }
-            .polkaUnavailable(waits)
+            .polkaUnavailable(waitsForMain)
             .accessibilityIdentifier("ml-tools-hide")
         }
     }

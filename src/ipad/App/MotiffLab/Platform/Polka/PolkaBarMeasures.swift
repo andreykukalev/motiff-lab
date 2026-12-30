@@ -49,6 +49,14 @@ enum PolkaBarMeasure {
     static let sourceDoneWidth: CGFloat = 150
     /// canvas B-75: полоса чтения нот 150×5
     static let sourceDoneHeight: CGFloat = 5
+    /// canvas B-23: строка под верхней строкой 60
+    static let status: CGFloat = 60
+    /// canvas B-23: отступ строки слева 32
+    static let statusLead: CGFloat = 32
+    /// canvas B-23: отступ строки справа 20
+    static let statusTrail: CGFloat = 20
+    /// canvas B-23: между знаком, словами и кнопкой 14; поля кнопки 14
+    static let statusGap: CGFloat = 14
     /// canvas NE-34: окно «Пьеса сохранена в новой версии» 416 шириной, с полями по 8
     static let readOnlyWindow: CGFloat = 400
 }

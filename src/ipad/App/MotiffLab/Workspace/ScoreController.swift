@@ -156,7 +156,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         didSet { if covered != (oldValue != nil) { coverChanged() } }
     }
     var covered: Bool { cover != nil }
-    enum Cover { case recording, pdf, library }
+    enum Cover { case recording, others, pdf, library }
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
     /// What Esc or Cmd+. (`TurningWebView`) leaves now, asked of the screen over the notes (the piece screen's
@@ -269,7 +269,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             self.piece = piece
             checkModel.open(edits: piece.edits)
             #if DEBUG
-            ScreensProbe.score = self
+            if !piece.shownOnly { ScreensProbe.score = self }
             #endif
             ProbeCounts.shared.mark("show")
             // The pages wait out of sight for the place they land on (#533 6), so the top of the first one never shows first.
