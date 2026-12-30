@@ -12,7 +12,7 @@ import SwiftUI
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
 /// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
-/// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»). While the panels are away
+/// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»), in half the screen and less under it (E-toprow-18). While the panels are away
 /// (PolkaPanelsAway) nothing of it is seen but the count before the music and the dots of the metronome, where they always
 /// stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what closes by a ×
 /// («Два места рядом»), whose title they would hide.
@@ -34,8 +34,9 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     let way: PolkaTopBarWay
     @ViewBuilder let trailing: Trailing
     @State private var width = CGFloat.infinity
-    /// How wide the pair and the controls are, for `holdsPair`.
+    /// How wide the pair, the state's plate and the controls are, for `holdsPair`.
     @State private var pairWidth: CGFloat = 0
+    @State private var plateWidth: CGFloat = 0
     @State private var controlsWidth: CGFloat = 0
     @Environment(\.polkaPanelsAway) private var away
 
@@ -46,16 +47,22 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     private var upright: Bool { width < PolkaBarMeasure.titleMiddleLeast }
 
     /// Whether a bar `width` wide has room for a pair `pair` wide beside controls `controls` wide: a third of the screen has none, and half
-    /// of it keeps the title `titleLeast` of it.
-    static func holdsPair(_ pair: CGFloat, in width: CGFloat, controls: CGFloat) -> Bool {
+    /// of it keeps the title `titleLeast` of it, or what the plate under the title needs (`plate`).
+    static func holdsPair(_ pair: CGFloat, in width: CGFloat, controls: CGFloat, plate: CGFloat = 0) -> Bool {
         if width < PolkaBarMeasure.composerLeast { return false }
         if width >= PolkaBarMeasure.half { return true }
         let before = PolkaSpace.sm + PolkaSize.control + PolkaSpace.sm + pair + PolkaSpace.xs
-        return width - before - PolkaSpace.xs - controls - PolkaSpace.xs >= PolkaBarMeasure.titleLeast
+        return width - before - PolkaSpace.xs - controls - PolkaSpace.xs >= max(PolkaBarMeasure.titleLeast, plate)
+    }
+
+    /// Whether a bar `width` wide has room for «Закладки»: in a third of the screen it is the pencil's capsule's, or the plate's, while
+    /// one stands there (`beside`; E-toprow-18).
+    static func holdsBookmarks(in width: CGFloat, beside: Bool) -> Bool {
+        width >= (beside ? PolkaBarMeasure.composerLeast : PolkaBarMeasure.bookmarksLeast)
     }
 
     var body: some View {
-        let holds = Self.holdsPair(pairWidth, in: width, controls: controlsWidth)
+        let holds = Self.holdsPair(pairWidth, in: width, controls: controlsWidth, plate: plate == nil ? 0 : plateWidth)
         PolkaTopBarRow(leading: pair != nil && upright) {
             HStack(spacing: PolkaSpace.sm) {
                 if case .library(let library) = way { PolkaLibraryButton(library: library, worded: width >= PolkaSize.libraryWordMin) }
@@ -64,7 +71,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .polkaAway(away)
             heading
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                // Two lines of the bar's height, the plate the second, have less room to grow.
+                .dynamicTypeSize(...(half && plate != nil ? DynamicTypeSize.xLarge : .accessibility1))
                 .polkaAway(away || middle != nil)
             ZStack {
                 middle.polkaAway(away)
@@ -72,6 +80,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             }
             HStack(spacing: half ? 0 : PolkaSpace.sm) {
                 trailing.environment(\.polkaTopBarWidth, width).environment(\.polkaSourceInMore, holds ? nil : pair)
+                    .environment(\.polkaBarHoldsBookmarks, Self.holdsBookmarks(in: width, beside: middle != nil || plate != nil))
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { controlsWidth = $0 }
@@ -86,11 +95,16 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .padding(.trailing, half ? PolkaSpace.xs : PolkaBarMeasure.end)
         .frame(height: PolkaSize.topbar)
         .background {
-            // How wide the pair is or would be, while that decides where it stands.
+            // How wide the pair and the plate are or would be, while that decides where the pair stands.
             if half, !third, let pair {
                 inset(pair).dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize()
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pairWidth = $0 }
                     .hidden()
+                if let plate {
+                    state(plate).fixedSize().padding(.horizontal, PolkaSpace.sm).dynamicTypeSize(...DynamicTypeSize.xLarge)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plateWidth = $0 }
+                        .hidden()
+                }
             }
         }
         .background(PolkaColor.paper)
@@ -115,20 +129,14 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     /// The title with its state before it and its composer under it.
     private var heading: some View {
         HStack(spacing: PolkaSpace.md) {
-            if let plate {
-                Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                    .padding(.horizontal, PolkaSpace.md)
-                    .padding(.vertical, PolkaSpace.xs)
-                    .background(PolkaColor.surface3, in: Capsule())
-                    // Whole before the title, but never over the controls in half the screen.
-                    .layoutPriority(1)
-                    .accessibilityIdentifier("ml-notes-plate")
-            }
-            VStack(alignment: pair != nil && upright ? .leading : .center, spacing: PolkaBarMeasure.composerGap) {
+            if let plate, !half { state(plate).fixedSize() }
+            VStack(alignment: pair != nil && upright ? .leading : .center, spacing: half && plate != nil ? PolkaSpace.xs : PolkaBarMeasure.composerGap) {
                 Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
                     .accessibilityLabel(titleSpoken ?? title)
                     .accessibilityAddTraits(.isHeader)
-                if let composer, !composer.isEmpty, !third {
+                if let plate, half {
+                    state(plate)
+                } else if let composer, !composer.isEmpty, !third {
                     Text(composer).polkaText(PolkaType.caption.sized(PolkaBarMeasure.composer)).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
             }
@@ -136,6 +144,14 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .padding(.horizontal, PolkaSpace.sm)
         .accessibilityElement(children: .combine)
         .help(title)
+    }
+
+    private func state(_ plate: String) -> some View {
+        Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
+            .padding(.horizontal, PolkaSpace.md)
+            .padding(.vertical, PolkaSpace.xs)
+            .background(PolkaColor.surface3, in: Capsule())
+            .accessibilityIdentifier("ml-notes-plate")
     }
 }
 

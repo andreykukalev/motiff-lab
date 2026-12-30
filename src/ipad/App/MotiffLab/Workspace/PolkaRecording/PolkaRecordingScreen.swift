@@ -118,12 +118,24 @@ struct PolkaRecordingHeader: View {
             PolkaBarPlace()
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                VStack(spacing: PolkaSpace.sm) {
-                    if let open = details?.open { PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open) }
-                    PolkaMaterialsRow(text: text, close: close)
-                }
-                .frame(width: PolkaSize.panelWidth)
+                PolkaRecordingMore(text: text, details: details?.open, close: close)
             }
         }
+    }
+}
+
+/// What «Ещё» opens on a recording: the piece's details and «Материалы пьесы».
+private struct PolkaRecordingMore: View {
+    let text: UIText
+    let details: (() -> Void)?
+    let close: () -> Void
+    @Environment(\.polkaPopoverWidth) private var room
+
+    var body: some View {
+        VStack(spacing: PolkaSpace.sm) {
+            if let details { PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }
+            PolkaMaterialsRow(text: text, close: close)
+        }
+        .frame(width: min(PolkaSize.panelWidth, room ?? .infinity))
     }
 }

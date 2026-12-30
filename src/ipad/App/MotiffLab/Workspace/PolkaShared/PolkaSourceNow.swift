@@ -86,7 +86,8 @@ extension PolkaPieceMaterials {
     var nowRows: [PolkaSourceNow.Row] {
         guard let open else { return [] }
         let others = sources.filter { $0.id != open.id }.map { $0.kind == .notes ? PolkaSourceNow.Row.notes($0) : .original($0) }
-        return (open.kind == .notes ? [] : [.original(open)]) + [.notes(open)] + others
+        let own: [PolkaSourceNow.Row] = open.kind == .notes ? [.notes(open)] : [.original(open), .notes(open)]
+        return own + others
     }
 
     /// The notes of `source` by their name, «Ноты из PDF»; what gets them where there are none, «Распознать».
