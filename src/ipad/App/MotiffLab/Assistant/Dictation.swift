@@ -170,6 +170,8 @@ final class Dictation: ObservableObject {
     @Published private(set) var flow: DictationFlow
     /// The field's new text, as words are heard.
     var write: (String) -> Void = { _ in }
+    /// Called as a press asks to hear, before the microphone is taken: what else of the screen holds it lets go.
+    var begins: () -> Void = {}
     private let recognizer: SFSpeechRecognizer?
     private let engine = AVAudioEngine()
     private var request: SFSpeechAudioBufferRecognitionRequest?
@@ -206,7 +208,9 @@ final class Dictation: ObservableObject {
     }
 
     func press(draft: String) {
-        run(flow.apply(.press, draft: draft))
+        let command = flow.apply(.press, draft: draft)
+        if command == .start { begins() }
+        run(command)
     }
 
     /// A dictation going stops (DictationFlow.Event.halt).

@@ -306,7 +306,7 @@ test("the tokens of 23 December, revision 143, are the kit's tokens: the place i
     const sizes = { play: 64, shelfPlace: 244, shelfStep: 70, shelfHand: 46, shelfTempoStep: 48, shelfTempo: 108,
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
-    assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);
+    assert.match(swift, /static let panels: TimeInterval = 0\.36\n/);
     assert.match(swift, /static let touchSlop: CGFloat = 24\n/);
     assert.match(css, /--polka-size-hit-place-edge: 48px;/);
 });

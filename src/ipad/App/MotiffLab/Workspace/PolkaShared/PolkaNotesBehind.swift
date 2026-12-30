@@ -20,7 +20,8 @@ struct PolkaNotesBehind: View {
     }
 }
 
-private struct PolkaPicture: UIViewRepresentable {
+/// A picture of a view that UIKit took (`snapshotView`), in SwiftUI.
+struct PolkaPicture: UIViewRepresentable {
     let picture: UIView
 
     func makeUIView(context: Context) -> UIView { picture }
