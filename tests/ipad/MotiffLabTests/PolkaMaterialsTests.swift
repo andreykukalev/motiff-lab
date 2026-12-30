@@ -195,7 +195,7 @@ final class PolkaMaterialsTests: OwnLibraryTestCase {
     private func pages(of piece: OpenPiece) async -> PdfStylus {
         let pdf = PdfController()
         await pdf.load(piece: piece.id, beside: !piece.isDocument, text: UIText.of("en"))
-        let stylus = PdfStylus(pdf, readOnly: false)
+        let stylus = PdfStylus(pdf, of: piece)
         PieceFileKeeper.shared.keep(piece, with: stylus)
         stylus.away = false
         await stylus.keepLast()

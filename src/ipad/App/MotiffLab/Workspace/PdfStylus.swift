@@ -25,17 +25,18 @@ final class PdfStylus: SheetStylus {
     let leading = false
 
     private let pdf: PdfController
-    /// The piece is opened only to read (0026).
-    private let readOnly: Bool
+    /// Whose pages they are: not written on where it is opened only to read (0026), and its steps are kept by its own id, which the
+    /// pages themselves know only without notes.
+    private let piece: OpenPiece
     private lazy var palm = PalmTouches(hand: hand)
     private var following: Set<AnyCancellable> = []
 
     var pen: (any PenHolder)? { writes }
     var ink: InkInput? { pdf.ink }
 
-    init(_ pdf: PdfController, readOnly: Bool) {
+    init(_ pdf: PdfController, of piece: OpenPiece) {
         self.pdf = pdf
-        self.readOnly = readOnly
+        self.piece = piece
         writes = PdfPen(pdf)
         if !Self.used { writes.pen.writeOnChoosing() }
         palette.follow(self)
@@ -69,7 +70,7 @@ final class PdfStylus: SheetStylus {
     }
 
     /// Whether the pages are open for writing: not while they are covered or read at sight, nor on a piece opened only to read.
-    var opens: Bool { pdf.document != nil && !readOnly && !away }
+    var opens: Bool { pdf.document != nil && !piece.readOnly && !away }
 
     /// Looks again whether the stylus writes, and turns the pen on or off as it does.
     private func look() {
@@ -83,7 +84,7 @@ final class PdfStylus: SheetStylus {
         // What was chosen on the notes meanwhile.
         if opens { writes.pen = PenMemory.saved() }
         writes.penOn = opens
-        if opens, let own = pdf.projectId { writes.open(InkJournal(piece: own, file: InkJournal.pages)) }
+        if opens, let own = piece.own?.id { writes.open(InkJournal(piece: own, file: InkJournal.pages)) }
     }
 
     /// The piece's screen goes: what was written stays. Ends once the last stroke is kept.
