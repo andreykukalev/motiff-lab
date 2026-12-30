@@ -8,7 +8,7 @@ import { anchorAt, lineOf, systemSpans } from "../view-anchor.js";
 import { state } from "./page-state.js";
 import { holdView } from "./page-foot.js";
 import { keepView, pagesOfView } from "./page-turning.js";
-import { heldOver, holdOver, keptLine, noteBoxes, setOver, stoodAt } from "./page-kept-line.js";
+import { heldOver, holdOver, keptLine, noteBoxes, setOver, stoodAt, wholeInRoom } from "./page-kept-line.js";
 import { moveFrom } from "./page-motion.js";
 
 interface Room {
@@ -95,7 +95,8 @@ let stood: Stood | null = null;
  * its height on the screen, else the same place of the same system to the view's top. The page's very top stays the top, and
  * back in the room before, the notes stand as they stood there, if nobody moved them nor chose another line meanwhile. Where
  * the pages end too soon for that, room is held under them; not after a turn of the iPad, which makes both sides of the room
- * others: there the notes fill the screen. `within`: the room is the same and the systems will lie elsewhere (page-unread.ts).
+ * others: there the notes fill the screen. `within`: the room is the same and the systems will lie elsewhere (page-layout.ts
+ * `layoutInView`); then no paper is laid, and the line stands as near to its height as the pages reach.
  */
 export function keepTop(within = false): () => void {
     const now = room();
@@ -106,7 +107,7 @@ export function keepTop(within = false): () => void {
     // In the same room the page stands where it is scrolled now, told or not yet.
     const from = within ? window.scrollY : top;
     const turned = now.width !== laid.width && now.height !== laid.height;
-    const line = within || turned ? null : keptLine(from, laid.height);
+    const line = turned ? null : keptLine(from, laid.height);
     const place = line?.place ?? (from > 0 ? anchorAt(spans(), from) : null);
     const mine = { page: pagesOfView()?.first, key: line?.place.key };
     const back = !within && stood !== null && same(now, stood.was.room) && Math.abs(from - stood.top) <= 1
@@ -118,8 +119,8 @@ export function keepTop(within = false): () => void {
         setOver(back.over);
     }
     return () => {
-        const kept = Math.max(0, ((place === null ? null : lineOf(spans(), place)) ?? 0) - (over?.at ?? 0));
-        const to = back?.top ?? (over?.whole === true ? 0 : kept);
+        const kept = Math.max(0, ((place === null ? null : lineOf(spans(), place)) ?? 0) - ((within ? line : over)?.at ?? 0));
+        const to = back?.top ?? (over?.whole === true || (within && line !== null && wholeInRoom(line.page)) ? 0 : kept);
         holdView(turned ? 0 : to);
         keepView(to);
         if (going !== null && performance.now() < going.until) {

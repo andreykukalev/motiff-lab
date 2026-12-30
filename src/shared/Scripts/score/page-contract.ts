@@ -155,8 +155,8 @@ export interface Rubbed {
 
 /** The functions of `window.motiff`, the app's PageCommand. */
 export interface PageCommands {
-    /** The pages and their timemap. */
-    show(shown: { pages: string[]; timemap: TimemapEntry[] }): LaidOut;
+    /** The pages and their timemap. `moves`: the same piece on other lines, which the notes seen now go to once `arriveLines` comes. */
+    show(shown: { pages: string[]; timemap: TimemapEntry[]; moves?: boolean }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     rub(path: { points?: PagePoint[]; reach: number }): number;
@@ -237,6 +237,8 @@ export interface PageCommands {
     leave(): void;
     /** Once the notes stand in the room given since `leave`: how their page came there; null where no page was in view. `more`: the way goes on with another call. */
     arrive(asked: { more: boolean }): Promise<PageMove | null>;
+    /** The pages shown have all their marks: the notes stand with the line worked on at its height, else at the place given (a ViewAnchor), and go there (page-lines-motion.ts). False where they do not move from the pages before. */
+    arriveLines(place?: unknown): boolean;
     /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
     turn(turned: { by: number }): boolean;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */

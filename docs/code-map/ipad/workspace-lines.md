@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-paging.md`](workspace-paging.md). Build 1.28, decision record
 0047, brief 4.2.7: a piece keeps the first bar of each of its lines and pages in its file, so nothing but the musician's
 choice moves a bar. «Тактов в строке» and «Ровные | Плотные» in «Ещё» (canvas NE-31) are that choice.
-Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 18.
+Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 30.
 
 ## Laying out (`Platform/`)
 
@@ -29,7 +29,8 @@ Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 18.
 - `PolkaPiece/PolkaLinesChoice.swift`: the two rows and what the list holds (`options`, pure), over
   `Platform/Polka/PolkaList.swift` (the kit's drop-down list: `PolkaListButton`, `PolkaList`, drawn over the popover by
   `polkaListHost`, a touch outside closing it alone). `PolkaPieceReading.swift` `choose`: the notes laid out again with the
-  bar at the top in its place, the former ones seen until then; `KeptPlace.swift`: choices one after another made in turn,
+  line worked on, else the bar at the top, in its place, the former ones seen until they go there (`ScoreRender.swift` `render(at:)`, the page's
+  `arriveLines`); `KeptPlace.swift`: choices one after another made in turn,
   the last laid out, all of them coming back to the place of before the first.
 - `PaperLines.swift`: «Как в PDF» for notes read before their lines were kept: the piece's PDF read again by `PdfReader` for
   them alone (`lines.read`), as it is chosen (`PieceLinesModel.paperIsRead`); `PolkaLibrary/PolkaLibraryLinesUnread.swift`

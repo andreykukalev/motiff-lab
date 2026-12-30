@@ -6,6 +6,7 @@
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
+import { linesMove } from "./page-lines-motion.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
 import { followPlaying, followTurnsAgain, handHolds, turnedByHand } from "./page-following.js";
 import { isClosed } from "./page-closed-state.js";
@@ -99,7 +100,8 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     drawPlayer();
     const onPage = playing && state.timeline !== null ? state.timeline.soundingAt(tick) : [];
     const key = onPage.join(" ");
-    const still = handHolds() || performance.now() < sounding.still;
+    // On their way to other lines the notes come to rest first (page-lines-motion.ts).
+    const still = handHolds() || linesMove() || performance.now() < sounding.still;
     // Swift says `auto` false too while a stroke is written: the page is behind then as well.
     const follows = playing && auto && !still;
     if (key === sounding.key && !(follows && sounding.behind)) {

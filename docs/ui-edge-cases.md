@@ -2326,7 +2326,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   was: the one with the chosen place, else with the cursor, else the first; and both again when it closes, as they stood
   unless a page was turned; the half page ahead comes meanwhile · Andrei, 2026-12-25; which of the two self-decided · #1348,
   #1351 · `PageViewTests`, `tests/pages/panel-beside.mjs`
-- `E-lines-15` · The bar at the top of the view stands in the middle of a line, or of a page, on the new lines · its line comes to the
+- `E-lines-15` · Neither the chosen place nor the cursor is in view (else E-lines-19), and the bar at the top stands in the middle of a line, or of a page, on the new lines · its line comes to the
   view's top whole; a page's first line with the page's own top, and a line near a page's end as high as the page's
   lowest screen has it; back on the same lines the view stands exactly as before; of two pages side by side the left
   one's bar is kept, though its title puts its lines lower · a reader app's reflow keeps the reading place · #1348, #1374 · `tests/pages/new-lines.mjs`
@@ -2336,6 +2336,30 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   over the notes, which stay as they were, and it can be chosen again: nothing was learnt of the paper · #1349
 - `E-lines-18` · Notes an earlier version read from a scan or photos · «Как на снимке» is not in the list: the iPad reads no picture
   itself, and nothing is sent to the server for the lines alone; read again, the notes bring them · #1349 · `PolkaLinesChoiceTests`
+- `E-lines-19` · «Тактов в строке» changed, a label or other notes that move the lines, with the chosen place or the cursor in view · its line, on
+  other lines the one that holds that bar now, stays at its height on the screen, with clean paper over the page or room under it where the page ends
+  too soon; larger notes whole over the foot of the view; a page whole in the room stands still, and the line goes to its place on it · behavior.md,
+  part 10, «Опора»; the paper as beside a panel (E-paper-15) · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-20` · A line other than the one worked on · it goes only where it begins with the same bar on the new lines, as the designer's film has
+  it, and where it crosses no other on its way; the rest of its bars fade and come · #1500 · `lines-motion.test.mjs`
+- `E-lines-21` · Another choice while the notes are on their way · they go on from where they are seen; its two staves may close up by a few points
+  at that moment · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-22` · The music plays meanwhile · the cursor goes with its bar and with the sound; the page follows the music again once the notes stand ·
+  #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-23` · A finger on the notes, a scroll, a turn or another room while they are on their way · the notes stand at once where they go ·
+  as with a panel (E-paper-33) · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-24` · The notes zoomed in by a pinch · they change at once, back at the zoom and the place · the page cannot be moved inside a pinch · #1500
+- `E-lines-25` · Notes engraved again that stand as they stood (the same choice, a tempo of the same length) · nothing moves · #1500 ·
+  `tests/pages/lines-motion.mjs`
+- `E-lines-26` · A piece just opened: its labels and numbers come one after another and move the lines apart · at once, no motion before the page has
+  them all · opening is not a change the musician made · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-27` · The app does not say within two seconds that the new pages have their marks · the notes are seen as they are, and once it says so
+  the line worked on comes to its height without a motion · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-28` · A page turned, a scroll or a place gone to before the new pages have their marks · seen at once, and the notes stay where the
+  musician brought them; another room meanwhile (a panel, a turn of the iPad) is no such move, and the line worked on is kept · the musician's own move wins, as with E-lines-23 · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-29` · The line worked on began over the view's top, and other lines come · it stands whole under the top: a smaller line would be out of
+  sight at the old height · «Опора видна в каждом кадре» (behavior.md, part 10) · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-30` · The pen writes as the notes change · at once, with no picture over them, so its stroke is seen as it lifts · as E-stylus-24 · #1500
 - `E-list-1` · A list opened in a popover (canvas NE-31) with little room under its button · it moves up over the button, and
   scrolls where the whole screen is lower than it; a touch outside or VoiceOver's escape closes the list alone, and
   VoiceOver reads nothing under it meanwhile · as the system's menus · #1348 · `PolkaLinesChoiceTests`
