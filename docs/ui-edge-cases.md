@@ -2593,7 +2593,8 @@ Kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV
 
 - `E-recwave-1` · The wave moved by hand while the sound plays (a finger, the strip, the map) · the sound plays on and the wave stays
   where it was put until the next Play; the cursor put somewhere brings its row into view and no more · kit rules (four ways to scroll),
-  `behavior.ru.md` · `PolkaRecordingSheetTests.testTheMapLeadsTheWaveWhichThenFollowsTheSoundNoMoreUntilPlay`
+  `behavior.ru.md` · `PolkaRecordingSheetTests.testTheMapLeadsTheWaveWhichThenFollowsTheSoundNoMoreUntilPlay`,
+  `PolkaRecordingTouchTests.testTheWaveMovedByHandStaysAsTheFingerLetsTheSoundGoOn`
 - `E-recwave-2` · The playing sound enters a row that does not show whole · the row comes to the top of the view, without motion where iPadOS reduces it ·
   kit rules · `RecordingWaveLayoutTests.testAMomentsRowIsBroughtToTheTopUnlessItShows`
 - `E-recwave-3` · The iPad turned, the window's width changed or the wave drawn closer · the first row that showed is first again; the cursor's
