@@ -14,19 +14,19 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class OwnPhrasesFormatTests
 {
-    private const string Golden = "v27-phrases.motiff.json";
+    private const string Golden = "v28-phrases.motiff.json";
 
     /// <summary>The worked piece as version 24 saved it, the musician having changed no boundary.</summary>
     private const string Earlier = "v24-worked.motiff.json";
 
     private static readonly OwnPhrases s_phrases = OwnPhrases.Of(
-        [new Tick(2880), new Tick(5760), new Tick(10560)],
+        OwnPhrases.InRow([new Tick(2880), new Tick(5760), new Tick(10560)]),
         [new Tick(1440), new Tick(4320)],
         [new PhraseName(Tick.Zero, "Вопрос"), new PhraseName(new Tick(2880), "Ответ")],
         [new PhraseName(new Tick(4320), "повтор")],
         new Tick(4320));
 
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v27-worked.motiff.json"));
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v28-worked.motiff.json"));
 
     private static JsonObject Node(byte[] file) => JsonNode.Parse(file)!.AsObject();
 
@@ -53,13 +53,13 @@ public class OwnPhrasesFormatTests
     {
         byte[] written = ProjectFile.Write(Worked() with { Phrases = s_phrases });
 
-        GoldenFiles.AssertIs(Golden, written, ["v25-phrases.motiff.json", "v26-phrases.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, written, ["v25-phrases.motiff.json", "v26-phrases.motiff.json", "v27-phrases.motiff.json"]);
         Project read = ProjectFile.Read(written);
         Assert.Equal(s_phrases, read.Phrases);
         Assert.Null(read.PhrasesBefore25);
         Assert.Equal(written, ProjectFile.Write(read));
         Assert.Equal(
-            """{"ends":[2880,5760,10560],"cuts":[1440,4320],"names":[{"at":0,"name":"Вопрос"},{"at":2880,"name":"Ответ"}],"partNames":[{"at":4320,"name":"повтор"}],"remembered":4320}""",
+            """{"spans":[{"onset":0,"duration":2880},{"onset":2880,"duration":2880},{"onset":5760,"duration":4800}],"cuts":[1440,4320],"names":[{"at":0,"name":"Вопрос"},{"at":2880,"name":"Ответ"}],"partNames":[{"at":4320,"name":"повтор"}],"remembered":4320}""",
             Node(written)["workspace"]!["phrases"]!.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
     }
 
@@ -70,7 +70,7 @@ public class OwnPhrasesFormatTests
     [Fact]
     public void The_file_tells_a_phrase_to_the_end_of_the_piece_from_an_unmarked_rest()
     {
-        OwnPhrases closed = OwnPhrases.Of(s_phrases.Ends, s_phrases.Cuts, s_phrases.Names, s_phrases.PartNames, s_phrases.Remembered, toEnd: true);
+        OwnPhrases closed = OwnPhrases.Of(s_phrases.Spans, s_phrases.Cuts, s_phrases.Names, s_phrases.PartNames, s_phrases.Remembered, toEnd: true);
 
         byte[] unmarked = ProjectFile.Write(Worked() with { Phrases = s_phrases });
         byte[] toEnd = ProjectFile.Write(Worked() with { Phrases = closed });
@@ -144,7 +144,7 @@ public class OwnPhrasesFormatTests
 
         Project read = ProjectFile.Read(Bytes(EarlierWith(Phrases)));
 
-        Assert.Equal(OwnPhrases.Of([new Tick(1920), new Tick(3000)], [], [], [], null), read.Phrases);
+        Assert.Equal(OwnPhrases.Of(OwnPhrases.InRow([new Tick(1920), new Tick(3000)]), [], [], [], null), read.Phrases);
         // The earlier versions' last found phrase ran to the piece's end by itself: the musician never closed it, so after
         // their last boundary the piece is unmarked.
         Assert.False(read.Phrases.ToEnd);
@@ -159,7 +159,7 @@ public class OwnPhrasesFormatTests
 
         Project read = ProjectFile.Read(Bytes(EarlierWith(Phrases)));
 
-        Assert.Equal(OwnPhrases.Of([new Tick(1920), new Tick(7680)], [new Tick(960)], [], [], null), read.Phrases);
+        Assert.Equal(OwnPhrases.Of(OwnPhrases.InRow([new Tick(1920), new Tick(7680)]), [new Tick(960)], [], [], null), read.Phrases);
         Assert.Equal([2, 0], read.Phrases.Phrases.Select(static phrase => phrase.Parts.Count));
     }
 
@@ -196,7 +196,7 @@ public class OwnPhrasesFormatTests
         Project read = ProjectFile.Read(earlier);
         byte[] written = ProjectFile.Write(read);
 
-        GoldenFiles.AssertIs("v27-anchors.motiff.json", written, ["v25-anchors.motiff.json", "v26-anchors.motiff.json"]);
+        GoldenFiles.AssertIs("v28-anchors.motiff.json", written, ["v25-anchors.motiff.json", "v26-anchors.motiff.json", "v27-anchors.motiff.json"]);
         JsonObject after = Node(written)["workspace"]!.AsObject();
         Assert.True(read.Phrases.IsEmpty);
         Assert.All(after["observations"]!.AsArray(), static idea => Assert.Null(idea!["anchor"]));
@@ -223,10 +223,6 @@ public class OwnPhrasesFormatTests
     }
 
     [Theory]
-    [InlineData("ends", "{}")]
-    [InlineData("ends", "[0]")]
-    [InlineData("ends", "[2880,2880]")]
-    [InlineData("ends", "[2880.5]")]
     [InlineData("cuts", "[\"1440\"]")]
     [InlineData("cuts", "[-1]")]
     [InlineData("names", "[{\"at\":0}]")]
@@ -266,11 +262,11 @@ public class OwnPhrasesFormatTests
         Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Bytes(file)));
     }
 
-    /// <summary>A build before version 25 would read these phrases as its own and lose them: it is told the file is newer.</summary>
+    /// <summary>A build before version 28 would read phrases with music between them as none: it is told the file is newer.</summary>
     [Fact]
-    public void No_reader_before_version_25_may_read_the_file()
+    public void No_reader_before_version_28_may_read_the_file()
     {
-        Assert.Equal((27, 25), (ProjectFile.Version, ProjectFile.MinReader));
-        Assert.Equal(25, Node(ProjectFile.Write(Worked()))["minReader"]!.GetValue<int>());
+        Assert.Equal((28, 28), (ProjectFile.Version, ProjectFile.MinReader));
+        Assert.Equal(28, Node(ProjectFile.Write(Worked()))["minReader"]!.GetValue<int>());
     }
 }

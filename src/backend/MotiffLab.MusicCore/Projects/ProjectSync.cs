@@ -188,6 +188,8 @@ internal static class ProjectSync
         ["workspace.variations"] = FieldClass.Player,
         ["workspace.observations"] = FieldClass.Player,
         ["workspace.phrases"] = FieldClass.Player,
+        // Version 25: read from where the last phrase ends, so the merge works it out with the phrases (LaidMerge.Merged).
+        ["workspace.phrases.toEnd"] = FieldClass.Derived,
         ["workspace.marks"] = FieldClass.Player,
         ["workspace.bookmarks"] = FieldClass.Player,
         ["workspace.resumePoints"] = FieldClass.Player,
@@ -199,6 +201,7 @@ internal static class ProjectSync
         [MergeRules.PathPath] = FieldClass.Player,
         [MergeRules.LabelsPath] = FieldClass.Player,
         [MergeRules.OwnReadingPath] = FieldClass.Player,
+        [MergeRules.TriesPath] = FieldClass.Player,
     };
 
     /// <summary>The next step for a project from what the device knows about it.</summary>

@@ -18,10 +18,10 @@ internal static class OwnPhrasesAnswer
     /// "phrases", each {number, name, parts, splitLetters} with its place (<see cref="PhrasePlace"/>), a part {index,
     /// letter, name} with its place, and "splitLetters", the letters its parts would have with one part more («Разделить
     /// здесь» says what it makes, «станет 5а … и 5б …», so the alphabet is here alone); "remembered", the phrase or part the musician stopped at ({onset, end, phrase, part: its index or null}),
-    /// or null; "unmarked", the rest of the piece after the last boundary ({onset, end, firstBar, lastBar}; the whole piece
-    /// while there are no phrases), which is no phrase: no number, a plain line in the strip, not in the phrase map and no
-    /// arrow goes into it (brief 4.3.11, 4.3.18), or null once the musician closed the last phrase at the piece's
-    /// <paramref name="end"/>; "state", what the project keeps (<see cref="State"/>); and "sections", where each
+    /// or null; "unmarked", the rest of the piece after the last phrase ({onset, end, firstBar, lastBar}; the whole piece
+    /// while there are no phrases), or null where the last one ends with the piece (<paramref name="end"/>). It and the music
+    /// between two phrases that do not touch are no phrase: no number, a plain line in the strip, not in the phrase map and
+    /// no arrow goes into them (brief 4.3.11, 4.3.18); "state", what the project keeps (<see cref="State"/>); and "sections", where each
     /// section of the form starts: the section as Piece DNA writes it, with the phrase and the bar and beat it starts at.
     /// </summary>
     public static void Write(Utf8JsonWriter json, PieceStructure structure, Words words, MeterMap meter, Tick end)
@@ -96,14 +96,23 @@ internal static class OwnPhrasesAnswer
     }
 
     /// <summary>
-    /// What the project keeps of the phrases: {ends, cuts, names, partNames, remembered}. An edit answers the one before
+    /// What the project keeps of the phrases: {spans (each {onset, end}), cuts, names, partNames, remembered}. An edit answers the one before
     /// it as "previous", and phrases.edit "restore" takes one back (Undo, Redo). The file's "toEnd" is not in it: on an
-    /// open piece the last phrase is closed exactly when the last of "ends" is the piece's end ("unmarked" is then null).
+    /// open piece the last phrase is closed exactly when it ends at the piece's end ("unmarked" is then null).
     /// </summary>
     public static void State(Utf8JsonWriter json, string name, OwnPhrases phrases)
     {
         json.WriteStartObject(name);
-        JsonWrite.Numbers(json, "ends", phrases.Ends.Select(static tick => tick.Value));
+        json.WriteStartArray("spans");
+        foreach (TickSpan span in phrases.Spans)
+        {
+            json.WriteStartObject();
+            json.WriteNumber("onset", span.Onset.Value);
+            json.WriteNumber("end", span.End.Value);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
         JsonWrite.Numbers(json, "cuts", phrases.Cuts.Select(static tick => tick.Value));
         foreach ((string list, IReadOnlyList<PhraseName> names) in new[] { ("names", phrases.Names), ("partNames", phrases.PartNames) })
         {
