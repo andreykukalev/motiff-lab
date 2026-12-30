@@ -12,7 +12,7 @@ struct PolkaPieceShelfTools: View {
     /// Whether the falling notes are open, and what a press of their button does with them.
     let fallingOpen: Bool
     /// Why «Спросить» cannot be pressed; nil where it can.
-    var asksNothing: String?
+    var asksNothing: PolkaAction?
     let falling: () -> Void
 
     var body: some View {
@@ -22,7 +22,8 @@ struct PolkaPieceShelfTools: View {
         } else {
             quietButton(.fall, text["polkaPiece.falling"], selected: fallingOpen, press: falling).accessibilityIdentifier("ml-falling")
             quietButton(.tools, text["polkaPiece.tools"], opens: .tools).accessibilityIdentifier("ml-tools")
-            quietButton(.ask, text["polkaPiece.ask"], opens: .assistant, unavailable: asksNothing).accessibilityIdentifier("ml-ask")
+            quietButton(.ask, text["polkaPiece.ask"], opens: .assistant, unavailable: asksNothing?.title).accessibilityIdentifier("ml-ask")
+                .polkaTells(asksNothing)
         }
     }
 

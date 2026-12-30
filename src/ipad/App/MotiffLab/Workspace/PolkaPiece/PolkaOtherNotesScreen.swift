@@ -44,7 +44,8 @@ struct PolkaOtherNotesScreen: View {
         } content: { layout, panelBeside in
             VStack(spacing: 0) {
                 if falling == nil {
-                    PolkaOtherNotesLine(notes: shown.notes, check: session.score.checkModel, text: session.text) { await others.becomeMain(by: $0) }
+                    PolkaOtherNotesLine(notes: shown.notes, check: session.score.checkModel, text: session.text,
+                                        make: others.mayBecomeMain ? { await others.becomeMain(by: $0) } : nil)
                         .polkaAway(away)
                 }
                 PolkaFallingContent(shown: falling, session: session, told: !away, labelling: false) {
@@ -77,12 +78,11 @@ struct PolkaOtherNotesScreen: View {
 
     private var topBar: some View {
         let text = session.text
-        let only = text["polkaPiece.others.only"]
         return PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
                                 counting: session.tools.counting, way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            PolkaBookmarksButton(text: text, open: false, press: {}).polkaUnavailable(only)
+            PolkaBookmarksButton(text: text, open: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaBarPlace()
-            PolkaPencilButton(text: text, on: false, press: {}).polkaUnavailable(only)
+            PolkaPencilButton(text: text, on: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open, openSettings: settings, close: close)
             }
@@ -100,7 +100,7 @@ struct PolkaOtherNotesLine: View {
     let notes: SourceLayers.Notes
     @ObservedObject var check: CheckModel
     let text: UIText
-    let make: (PolkaMainNotes) async -> Void
+    let make: ((PolkaMainNotes) async -> Void)?
     @Environment(\.polkaMainNotes) private var mainNotes
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width = CGFloat.infinity
@@ -118,7 +118,7 @@ struct PolkaOtherNotesLine: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("ml-others-line")
-            if let mainNotes { PolkaMakeMainButton(mainNotes: mainNotes, title: text["polkaPiece.others.make"], make: make) }
+            if let mainNotes, let make { PolkaMakeMainButton(mainNotes: mainNotes, title: text["polkaPiece.others.make"], make: make) }
         }
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, stacked ? PolkaSpace.lg : PolkaBarMeasure.statusLead)

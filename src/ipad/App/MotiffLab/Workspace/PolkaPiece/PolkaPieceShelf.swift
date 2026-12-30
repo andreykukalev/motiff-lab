@@ -71,7 +71,7 @@ struct PolkaPieceShelf: View {
             }
         } edge: {
             PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: window.open,
-                                 asksNothing: session.piece.shownOnly ? text["polkaPiece.others.only"] : nil) {
+                                 asksNothing: session.onlyInMain) {
                 // Over the PDF the notes come back for them, and the PDF as they close.
                 if let pages { pages.openFalling() } else { session.pressFalling() }
             }

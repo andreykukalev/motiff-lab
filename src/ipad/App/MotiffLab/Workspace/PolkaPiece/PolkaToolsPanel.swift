@@ -50,20 +50,20 @@ struct PolkaToolsPanel: View {
     }
 
     /// Why what works in the main notes alone cannot act over others.
-    private var others: String? { session.piece.shownOnly ? text["polkaPiece.others.only"] : nil }
+    private var others: PolkaAction? { session.onlyInMain }
 
     private var rows: some View {
         PolkaCard {
             VStack(alignment: .leading, spacing: 0) {
                 PolkaMoreItem(title: text["polkaPiece.rhythm"], sign: .icon(.rhythm), close: {}) { open(.rhythm) }
-                    .polkaUnavailable(others)
+                    .polkaUnavailable(telling: others)
                 PolkaRule(colour: PolkaColor.hair)
                 PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
                 PolkaRule(colour: PolkaColor.hair)
                 hideRow
                 PolkaRule(colour: PolkaColor.hair)
                 PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
-                    .polkaUnavailable(others ?? waits)
+                    .polkaUnavailable(others?.title ?? waits).polkaTells(others)
                     .accessibilityIdentifier("ml-tools-takes")
                 PolkaRule(colour: PolkaColor.hair)
                 PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
@@ -71,7 +71,7 @@ struct PolkaToolsPanel: View {
                     .accessibilityIdentifier("ml-tools-chords")
                 PolkaRule(colour: PolkaColor.hair)
                 PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
-                    .polkaUnavailable(others)
+                    .polkaUnavailable(telling: others)
                     .accessibilityIdentifier("ml-tools-reading")
             }
         }
@@ -87,7 +87,7 @@ struct PolkaToolsPanel: View {
                 .accessibilityIdentifier("ml-tools-hide-again")
         } else {
             PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hide) }
-                .polkaUnavailable(others ?? waits)
+                .polkaUnavailable(others?.title ?? waits).polkaTells(others)
                 .accessibilityIdentifier("ml-tools-hide")
         }
     }

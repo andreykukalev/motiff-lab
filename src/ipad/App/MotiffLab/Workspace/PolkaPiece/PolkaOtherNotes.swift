@@ -16,10 +16,18 @@ final class PolkaOtherNotes: ObservableObject, PolkaOtherNotesOpening {
     /// The bar the main notes and these last met at.
     private var met: Int?
     private weak var main: PolkaPieceSession?
+    /// The piece's screen has gone: notes still on their way are not for it.
+    private var gone = false
+    /// They are being made the main ones.
+    private var becoming = false
+
+    /// The piece's main notes can be changed: it is not only to be read.
+    var mayBecomeMain: Bool { main?.piece.own?.readOnly != true }
 
     /// The piece's own session, and the way for its materials to open the others. Once, as the screen appears.
     func wire(_ main: PolkaPieceSession, _ materials: PolkaPieceMaterials) {
         self.main = main
+        gone = false
         materials.otherNotes = self
     }
 
@@ -38,13 +46,18 @@ final class PolkaOtherNotes: ObservableObject, PolkaOtherNotesOpening {
 
     func open(_ source: PolkaPieceSource) async -> Bool {
         guard let main, let notes = source.others else { return false }
-        let bar = main.player.barNumber(at: Self.seen(in: main))
+        // From others to others the main notes, which the bar went to, have not drawn it yet.
+        let bar = shown == nil ? main.player.barNumber(at: Self.seen(in: main)) : met
         let sources = SourcesController(piece: main.piece.id)
         guard var piece = await sources.openNotes(notes, title: main.piece.title, at: nil) else {
             main.show(PolkaSessionNotice(text: main.text["polkaPiece.others.notOpened"]))
             return false
         }
         let bars = await PieceCore(piece: piece.id).playback().value.map { PlaybackScore($0).barNumbers } ?? []
+        guard !gone else {
+            close(piece.id)
+            return false
+        }
         piece.landing = Self.start(of: bar, in: bars).map { .tick($0) }
         met = bar
         show(Shown(session: PolkaPieceSession(piece: piece), notes: notes))
@@ -63,10 +76,18 @@ final class PolkaOtherNotes: ObservableObject, PolkaOtherNotesOpening {
         show(nil)
     }
 
+    /// The piece's screen goes, and the others with it.
+    func screenGone() {
+        gone = true
+        forget()
+    }
+
     /// «Сделать основными»: these are the piece's main notes from here on, at the bar they are looked at; said on their screen where they
     /// could not be.
     func becomeMain(by mainNotes: PolkaMainNotes) async {
-        guard let main, let shown else { return }
+        guard let main, let shown, !becoming else { return }
+        becoming = true
+        defer { becoming = false }
         shown.session.stopSound()
         await leave()
         guard await !mainNotes.make(shown.notes, of: main, at: Self.seen(in: shown.session)) else { return }
@@ -75,8 +96,21 @@ final class PolkaOtherNotes: ObservableObject, PolkaOtherNotesOpening {
 
     /// Changes `shown`, and closes the notes there were: their number is only of this screen.
     private func show(_ now: Shown?) {
-        let gone = shown?.session.piece.id
+        let before = shown?.session.piece.id
         shown = now
-        if let gone { Task { _ = await MusicCore.run { MusicCore.close(piece: gone) } } }
+        if let before { close(before) }
+    }
+
+    private func close(_ piece: Int32) {
+        Task { _ = await MusicCore.run { MusicCore.close(piece: piece) } }
+    }
+}
+
+extension PolkaPieceSession {
+    /// What a control of the main notes alone says over others, and a touch of it that says so; nil in the main notes.
+    var onlyInMain: PolkaAction? {
+        guard piece.shownOnly else { return nil }
+        let words = text["polkaPiece.others.only"]
+        return PolkaAction(title: words) { [weak self] in self?.show(PolkaSessionNotice(text: words)) }
     }
 }

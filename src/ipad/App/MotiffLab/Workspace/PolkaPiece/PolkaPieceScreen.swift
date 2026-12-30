@@ -228,7 +228,7 @@ struct PolkaPieceScreen: View {
         }
         .onDisappear {
             session.disappeared(saved: saved)
-            others.forget()
+            others.screenGone()
         }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
         .onChange(of: details?.title) { _, title in if let title { session.retitled(title) } }
