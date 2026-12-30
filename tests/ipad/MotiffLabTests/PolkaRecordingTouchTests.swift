@@ -212,6 +212,24 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         XCTAssertNil(session.drawing)
     }
 
+    /// E-recwave-1: a sound that waited for a finger and plays on does not take the wave the musician moved; the next Play does.
+    func testTheWaveMovedByHandStaysAsTheFingerLetsTheSoundGoOn() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        session.player.hold(segment: RecordingSegment(start: 500, end: 2_000))
+        session.play()
+        XCTAssertTrue(session.sheet.follows)
+        session.sheet.lead(to: 2_000)
+        session.beginDraw(.edge(.end), at: 2_000)
+        session.draw(to: 3_000, moved: far)
+        session.endDraw()
+        XCTAssertEqual(session.player.state, .playing)
+        XCTAssertFalse(session.sheet.follows)
+        session.play()
+        session.play()
+        XCTAssertTrue(session.sheet.follows)
+    }
+
     // MARK: - The cursor and the edges dragged (R-03, R-04)
 
     /// R-04: the cursor dragged goes under the finger and the sound follows it; the playing waits meanwhile and goes on

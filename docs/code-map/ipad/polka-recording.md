@@ -12,7 +12,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   ([polka-library](polka-library.md), `PolkaLibraryScreen.mayOpen`), and its «Библиотека» comes back.
 - `PolkaRecordingSession.swift`: the open recording (`init(piece:original:)`). It owns the `RecordingPlayer`, the `RecordingWorkKeeper`
   (`settings`), the wave's `sheet`, the sound's state (`Sound`), the levels (`wave`), the notice, and `moves`, which counts every change of the
-  player's and every touch. The musician's actions: `play`, `place(at:)`, `step(later:)`, `scrub(to:jump:)`, `toggleRepeat`, `markEdge(_:)`
+  player's and every touch. The musician's actions: `play` (`press`, the same with the wave left as it stands), `place(at:)`, `step(later:)`, `scrub(to:jump:)`, `toggleRepeat`, `markEdge(_:)`
   (an edge at the cursor), `nudge(_:later:)`, `moveEdge(_:to:)`, `clearSegment`, `scale(closer:)`; `grown(at:)`, a segment whose end is open;
   `wholeSegment`, the one rule «the segment has both ends». The words: `placeWords`, `span(from:to:)` and `length(from:to:)` (the one way a
   segment is written, E-recsaved-16), `hint` (only what stands in the way of the sound), `soundWaits`, `listenTitle`. `heard(at:)` asks the

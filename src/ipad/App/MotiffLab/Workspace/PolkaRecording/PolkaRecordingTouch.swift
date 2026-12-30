@@ -111,7 +111,7 @@ extension PolkaRecordingSession {
             announceSegment()
             tellTaken(drawn.before)
         }
-        if drawn.resumes, drawn.taken != .cursor { play() }
+        if drawn.resumes, drawn.taken != .cursor { press() }
     }
 
     /// The segment before the finger, shown dashed while a new one is drawn (R-02, E-reccursor-12); nil with none, or while nothing is
