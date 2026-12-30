@@ -8,7 +8,7 @@ import SwiftUI
 /// is not offered and a grey line says so, with the way to mark one where the screen has it (`markPhrase`); «Что
 /// выбрано и чем платите», the facts of the way chosen; «Закрепить свой палец», which lets a touch of a note and a
 /// digit of the row under it (PolkaFingerDigits) pin a finger the rest is worked out again around; «Как подобрано», who chose the fingers for
-/// which hand; and at the foot «Убрать» and «Оставить как свои». The suggested digits are drawn in the notes printed,
+/// which hand; and at the foot «Убрать», then «Показать в нотах» in its place, and «Оставить как свои»: neither closes the panel. The suggested digits are drawn in the notes printed,
 /// in the app's frame, only at the way's points, broken where the ways differ. Asked off the main thread as the panel
 /// opens and as the place changes; the suggestion stays through the other tools and goes as they are closed (PolkaToolsGoOn). No row counts or rates anything.
 struct PolkaFingeringPanel: View {
@@ -19,9 +19,9 @@ struct PolkaFingeringPanel: View {
     let close: () -> Void
     /// Opens the way to mark a phrase (the pencil's boundary tool); nil where the screen has none yet.
     let markPhrase: (() -> Void)?
-    @State private var basisShown = false
-    /// From a window back to the notes, where a note to pin a finger at is touched.
-    @Environment(\.polkaPanelLeave) private var leave
+    @PolkaLeftOpen("basis") private var basisShown
+    /// «Убрать» took the suggested digits out of the notes: they stay out until «Показать в нотах» in its place (E-polka-panel-23).
+    @PolkaLeftOpen("removed") private var removed
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, markPhrase: (() -> Void)?) {
         self.session = session
@@ -56,10 +56,10 @@ struct PolkaFingeringPanel: View {
             }
             .accessibilityIdentifier("ml-fingers-panel")
         } footer: {
-            if fingering.suggestion != nil { footer }
+            if place?.noteIds.isEmpty == false { footer }
         }
         // The place's fingers change with the musician's own marks too: asked again by the controller (`ScoreFingering.choose(finger:)`).
-        .task(id: place.map { [$0.onset, $0.end] }) { score.fingering.suggest() }
+        .task(id: place.map { [$0.onset, $0.end] }) { if !removed { score.fingering.suggest() } }
     }
 
     @ViewBuilder private func content(_ suggestion: FingeringModel.Suggestion) -> some View {
@@ -92,10 +92,7 @@ struct PolkaFingeringPanel: View {
         PolkaCard {
             VStack(alignment: .leading, spacing: 0) {
                 PolkaToggle(title: text["polkaPiece.fingers.pin"], detail: text["polkaPiece.fingers.pin.detail"],
-                            isOn: Binding(get: { fingering.taking == .pinning }, set: { on in
-                                score.fingering.take(on ? .pinning : nil)
-                                if on { leave?() }
-                            }))
+                            isOn: Binding(get: { fingering.taking == .pinning }, set: { score.fingering.take($0 ? .pinning : nil) }))
                     .accessibilityIdentifier("ml-fingers-pin")
                 if fingering.taking == .pinning {
                     PolkaFingerDigits(score: score, text: text).padding(.bottom, PolkaSpace.md)
@@ -151,24 +148,30 @@ struct PolkaFingeringPanel: View {
         }
     }
 
-    private var footer: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            Button(text["polkaPiece.fingers.remove"]) {
-                score.fingering.close()
-                close()
+    @ViewBuilder private var footer: some View {
+        if removed {
+            Button(text["polkaPiece.reading.show"]) {
+                removed = false
+                score.fingering.suggest()
             }
             .buttonStyle(.polka(.normal, place: .panel))
-            .accessibilityHint(text["polkaPiece.fingers.remove.hint"])
-            .help(text["polkaPiece.fingers.remove.hint"])
-            .accessibilityIdentifier("ml-fingers-remove")
-            Button(text["polkaPiece.fingers.keep"]) {
-                score.fingering.keep()
-                close()
+            .accessibilityIdentifier("ml-fingers-show")
+        } else if fingering.suggestion != nil {
+            HStack(spacing: PolkaSpace.sm) {
+                Button(text["polkaPiece.fingers.remove"]) {
+                    removed = true
+                    score.fingering.close()
+                }
+                .buttonStyle(.polka(.normal, place: .panel))
+                .accessibilityHint(text["polkaPiece.fingers.remove.hint"])
+                .help(text["polkaPiece.fingers.remove.hint"])
+                .accessibilityIdentifier("ml-fingers-remove")
+                Button(text["polkaPiece.fingers.keep"], action: score.fingering.keep)
+                    .buttonStyle(.polka(.main, place: .panel))
+                    .polkaUnavailable(keepWaits, hint: text["polkaPiece.fingers.keep.hint"])
+                    .help(keepWaits ?? text["polkaPiece.fingers.keep.hint"])
+                    .accessibilityIdentifier("ml-fingers-keep")
             }
-            .buttonStyle(.polka(.main, place: .panel))
-            .polkaUnavailable(keepWaits, hint: text["polkaPiece.fingers.keep.hint"])
-            .help(keepWaits ?? text["polkaPiece.fingers.keep.hint"])
-            .accessibilityIdentifier("ml-fingers-keep")
         }
     }
 
