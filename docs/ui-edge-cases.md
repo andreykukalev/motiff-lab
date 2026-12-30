@@ -4760,3 +4760,11 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   another, «Отмена» over the main one; a button's words are never cut · self-decided
 - `E-form-9` · VoiceOver as a window opens and closes · it comes to the title, a message's words are said over it, and it goes back to the
   button that opened the window; where that button is gone, to where iPadOS puts it · instruction, part 4; not tried on an iPad
+- `E-form-10` · A piece's title and composer do not fit the field «Куда» · the composer goes under the title and both wrap; neither is
+  cut · instruction, part 4; the place of the composer self-decided · `PolkaFieldsTests.swift`
+- `E-form-11` · A tag or a label is renamed in the list of all of them · its whole row is the field, with the `ink` line round it: no
+  frame inside the white sheet · self-decided by the instruction's «no frame within a frame»
+- `E-form-12` · «Новый плейлист» is pressed in «Сведения о пьесе» · its row gives way to a field with its name under the sheet; with no
+  playlists yet there is only the field · self-decided
+- `E-form-13` · What is typed as a video's link is no such link (the test build) · nothing is said while it is typed; the field is refused, with
+  the line under it, once the typing ends, and a failed download is said the same way · self-decided, as `E-form-3`

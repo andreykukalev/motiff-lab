@@ -157,8 +157,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver, which comes to the title as it
   opens and back to the button that opened it, `polkaSaysOnOpening`: a dialog whose message is said over that; its controls are in a window's tones, `polkaWindowTones`),
-  `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the foot: a line at the start, `note`, and the buttons at the end, under it where they do not fit), `PolkaNameDialog` (a name
-  asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
+  `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the foot: a line, `note`, or a field, `lead`, at the start, and the buttons at the end, under it where they do not fit), `PolkaNameDialog` (a name
+  asked for: a new playlist, a selection saved, a recording's segment or mark; `field` is the name over it, `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces); the fields themselves are the kit's, `PolkaFields.swift`.
 - `PolkaDictation.swift`: `PolkaDictateButton` and `PolkaDictationLine`, a field's words dictated on the device
   (`Assistant/Dictation`), in «Мои наблюдения» and the assistant's field. `PolkaProMark.swift`: the small «Pro».

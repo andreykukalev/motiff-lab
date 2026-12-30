@@ -90,14 +90,24 @@ struct PolkaIntakePieceField: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: PolkaSpace.md) {
-                Text(title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                Spacer(minLength: 0)
-                if let detail {
-                    Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                // Side by side, or the composer under the title: a value is never cut.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: PolkaSpace.md) {
+                        name
+                        Spacer(minLength: 0)
+                        composer
+                    }
+                    VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                        name
+                        composer
+                    }
                 }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 PolkaIcon(.down, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
             }
-            .padding(.horizontal, PolkaSpace.md)
+            .padding(.horizontal, PolkaFormMeasure.inset)
+            .padding(.vertical, PolkaSpace.xs)
             .polkaFieldFace()
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
@@ -105,6 +115,14 @@ struct PolkaIntakePieceField: View {
         .accessibilityHint(text["polkaIntake.piece.choose"])
         .accessibilityInputLabels([title])
         .accessibilityIdentifier("ml-intake-piece")
+    }
+
+    private var name: some View {
+        Text(title).polkaText(PolkaType.titleItem).foregroundStyle(PolkaColor.ink)
+    }
+
+    @ViewBuilder private var composer: some View {
+        if let detail { Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
     }
 }
 

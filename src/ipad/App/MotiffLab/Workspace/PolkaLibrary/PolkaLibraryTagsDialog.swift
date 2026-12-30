@@ -59,13 +59,16 @@ struct PolkaLibraryNamesDialog: View {
         PolkaDialog(title: title, width: PolkaMeasure.dialogNarrowWidth, close: close) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, PolkaSpace.sm)
-                ForEach(items) { item in
-                    row(item).overlay(alignment: .bottom) { PolkaRule() }
+                VStack(spacing: 0) {
+                    ForEach(items) { item in
+                        if item.id != items.first?.id { PolkaRule() }
+                        row(item)
+                    }
                 }
+                .polkaRaised()
             }
         } footer: {
             EmptyView()
@@ -88,7 +91,7 @@ struct PolkaLibraryNamesDialog: View {
                     .disabled(saving || clean(name) == nil)
             } else {
                 Text(tag).polkaText(hand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.label)
-                    .foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    .foregroundStyle(PolkaColor.ink)
                 Text(item.count)
                     .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 Spacer(minLength: PolkaSpace.sm)
@@ -110,7 +113,15 @@ struct PolkaLibraryNamesDialog: View {
                 .help(removeSpoken(tag))
             }
         }
-        .frame(minHeight: PolkaSize.touchMin)
+        .padding(.leading, PolkaSpace.md)
+        .frame(minHeight: PolkaSize.control)
+        // The row whose name is typed is the field itself: no frame stands inside the white, its `ink` line goes round the row.
+        .overlay {
+            if renaming == tag {
+                RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.selectedBorder)
+                    .allowsHitTesting(false)
+            }
+        }
     }
 
     /// The name typed saved for `old`; the same name closes the field with nothing changed.

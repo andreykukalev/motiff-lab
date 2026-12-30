@@ -16,13 +16,11 @@ struct PolkaPdfNotAddedDialog: View {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaCard(row: true) {
-                    HStack(spacing: PolkaSpace.md) {
-                        PolkaIcon(.pdf, size: PolkaMeasure.iconShelf)
-                        PolkaTitleAndDetail(title: file.name, detail: size)
-                    }
-                    .frame(minHeight: PolkaSize.touchMin)
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaIcon(.pdf, size: PolkaMeasure.iconShelf)
+                    PolkaTitleAndDetail(title: file.name, detail: size)
                 }
+                .polkaPlate()
                 .accessibilityElement(children: .combine)
                 Text(text[key + ".line"]).polkaText(PolkaType.body)
                 Text(text[key + ".todo"]).polkaText(PolkaType.body)

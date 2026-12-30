@@ -98,9 +98,7 @@ struct PolkaLibraryDetails: View {
                 PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text, opensEmpty: opened.tags.isEmpty)
                 playlistsList
                 if let source = starter?.source { PolkaLibraryEdition(source: source, text: text) }
-                if let problem {
-                    Text(problem).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
-                }
+                if let problem { PolkaProblemLine(line: problem) }
             }
         } footer: {
             Button(action: delete) {
@@ -110,17 +108,13 @@ struct PolkaLibraryDetails: View {
             .buttonStyle(.polka(.danger))
             .accessibilityHint(text["polkaLibrary.delete.hint"])
             .padding(PolkaSpace.xl)
-            .overlay(alignment: .top) { PolkaRule() }
+            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
         }
         .task { await readFile() }
         .task { lines = await LinesAnswer.read(entry.url, open: open) }
     }
 
     private var typed: Typed { Typed(title: title, composer: composer, tags: tags, playlists: playlists) }
-
-    private func caption(_ key: String) -> some View {
-        Text(text[key]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted).accessibilityAddTraits(.isHeader)
-    }
 
     private var titleField: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
@@ -161,44 +155,66 @@ struct PolkaLibraryDetails: View {
         }
     }
 
-    /// The key, metre and tempo as the piece's card says them, the key the app assumed marked as on the card.
+    /// The key, metre and tempo as the piece's card says them, the key the app assumed marked as on the card; only read.
     @ViewBuilder private var musicLine: some View {
         let card = facts.cards[entry.url]
         if let words = PolkaLibraryFactsWords.music(card, text: text) {
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                caption("polkaLibrary.details.music")
-                Text(PolkaTempoMark.line(words, PolkaType.body)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                    .accessibilityLabel(PolkaLibraryFactsWords.music(card, spoken: true, text: text) ?? words)
-            }
+            Text(PolkaTempoMark.line(words, PolkaType.body)).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+                .accessibilityLabel(PolkaLibraryFactsWords.music(card, spoken: true, text: text) ?? words)
+                .polkaPlate()
+                .polkaFieldNamed(text["polkaLibrary.details.music"])
         }
     }
 
     private var playlistsList: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            caption("polkaLibrary.playlists")
-            ForEach(known, id: \.self) { name in
-                PolkaLibraryCheckbox(title: name, isOn: Binding { ticked(name) } set: { tick(name, $0) })
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            if !known.isEmpty || !addingPlaylist {
+                VStack(spacing: 0) {
+                    ForEach(known, id: \.self) { name in
+                        if name != known.first { PolkaRule() }
+                        PolkaLibraryCheckbox(title: name, isOn: Binding { ticked(name) } set: { tick(name, $0) })
+                    }
+                    if !addingPlaylist {
+                        if !known.isEmpty { PolkaRule() }
+                        newPlaylistRow
+                    }
+                }
+                .polkaRaised()
             }
             if addingPlaylist {
-                TextField(text["polkaLibrary.details.playlistName"], text: $newPlaylist)
-                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                    .focused($focus, equals: .playlist)
-                    .submitLabel(.done)
-                    .onSubmit(addTypedPlaylist)
-                    .padding(.horizontal, PolkaSpace.md)
-                    .polkaField(focused: focus == .playlist, opensEmpty: true)
-            } else {
-                Button {
-                    addingPlaylist = true
-                    focus = .playlist
-                } label: {
-                    Label { Text(text["polkaLibrary.details.newPlaylist"]) } icon: { PolkaIcon(.plus, size: PolkaMeasure.iconMedium) }
+                PolkaLabelledField(label: text["polkaLibrary.details.playlistName"], focused: focus == .playlist, opensEmpty: true) {
+                    TextField("", text: $newPlaylist)
+                        .focused($focus, equals: .playlist)
+                        .submitLabel(.done)
+                        .onSubmit(addTypedPlaylist)
+                        .accessibilityLabel(text["polkaLibrary.details.playlistName"])
+                        .padding(.trailing, PolkaFormMeasure.inset)
                 }
-                .buttonStyle(.polka(.text))
-                .polkaTextButtonAtColumnStart()
             }
         }
+        .polkaFieldNamed(text["polkaLibrary.playlists"])
         .polkaUnavailable(library.playlistsEditable ? nil : text["polkaLibrary.details.playlistsLocked"])
+    }
+
+    /// «Новый плейлист», the last row of the sheet (B-61), its plus where the rows over it have their tick.
+    private var newPlaylistRow: some View {
+        Button {
+            addingPlaylist = true
+            focus = .playlist
+        } label: {
+            HStack(spacing: PolkaSpace.md) {
+                PolkaIcon(.plus, size: PolkaMeasure.iconSmall)
+                    .frame(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge)
+                    .background(PolkaColor.surface3, in: Circle())
+                Text(text["polkaLibrary.details.newPlaylist"]).polkaText(PolkaType.label).multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(PolkaColor.ink)
+            .padding(.horizontal, PolkaSpace.md)
+            .frame(minHeight: PolkaSize.control)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: 0))
     }
 
     private func ticked(_ name: String) -> Bool {
@@ -278,118 +294,5 @@ struct PolkaLibraryDetails: View {
             return
         }
         saved = kept
-    }
-}
-
-/// The tags of a piece in B-61's field: each a chip with its cross, then the tag being typed; under the field while it is
-/// typed in, the library's tags (all of them before a letter is typed, then those holding what is typed) with how many
-/// pieces each has, and the typed one as a new tag (brief 4.1.14: «с подсказками»). `offersAll` keeps them there with the
-/// field not typed in, where putting a tag is all the dialog does (S7 of the 1.22 screen check).
-struct PolkaLibraryTagsField: View {
-    @Binding var tags: [String]
-    @Binding var typed: String
-    let library: LibraryModel
-    let text: UIText
-    let opensEmpty: Bool
-    var offersAll = false
-    @FocusState private var focused: Bool
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(text["polkaLibrary.tags"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
-                .accessibilityAddTraits(.isHeader)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: PolkaSpace.xs) {
-                    ForEach(tags, id: \.self) { tag in chip(tag) }
-                    TextField(text["polkaLibrary.details.newTag"], text: $typed)
-                        .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                        .focused($focused)
-                        .submitLabel(.done)
-                        .onSubmit(add)
-                        .frame(minWidth: PolkaLibraryMeasure.materialsColumn)
-                        .accessibilityLabel(text["polkaLibrary.details.newTag"])
-                }
-                .padding(.horizontal, PolkaSpace.sm)
-            }
-            .polkaField(focused: focused, opensEmpty: opensEmpty)
-            if focused || offersAll { PolkaLibrarySuggestions(rows: suggestions) }
-        }
-    }
-
-    private func chip(_ tag: String) -> some View {
-        Button {
-            tags.removeAll { $0 == tag }
-        } label: {
-            HStack(spacing: PolkaSpace.xs) {
-                Text(tag).polkaText(PolkaType.labelSm)
-                PolkaIcon(.x, size: PolkaMeasure.iconSmall)
-            }
-            .foregroundStyle(PolkaColor.ink)
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-        .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
-        .accessibilityLabel(text.format("polkaLibrary.details.removeTag", tag))
-    }
-
-    private var suggestions: [PolkaLibrarySuggestion] {
-        var rows = LibraryShelf.suggestions(library.tags, excluding: tags, typed: typed).map { tag in
-            let count = text.count("polkaLibrary.pieces", PolkaLibraryList.tagged(tag, in: library.entries))
-            return PolkaLibrarySuggestion(icon: .tag, title: tag, detail: count) { pick(tag) }
-        }
-        if let typedTag = LibraryShelf.clean(typed), !library.tags.contains(where: { $0.caseInsensitiveCompare(typedTag) == .orderedSame }) {
-            let isNew = text.format("polkaLibrary.details.isNewTag", typedTag)
-            rows.append(PolkaLibrarySuggestion(icon: .tag, title: isNew, detail: nil, pick: add))
-        }
-        return rows
-    }
-
-    private func add() {
-        tags = LibraryShelf.adding(typed, to: tags, library: library.tags)
-        typed = ""
-    }
-
-    private func pick(_ tag: String) {
-        tags = LibraryShelf.adding(tag, to: tags, library: library.tags)
-        typed = ""
-    }
-}
-
-/// One line offered under a field: its icon, its words and, at its end, a count.
-struct PolkaLibrarySuggestion: Identifiable {
-    let icon: PolkaIconName
-    let title: String
-    let detail: String?
-    let pick: () -> Void
-    var id: String { title }
-}
-
-/// The lines offered under a field (B-61): on the window's white, ruled between, each 44 high.
-struct PolkaLibrarySuggestions: View {
-    let rows: [PolkaLibrarySuggestion]
-
-    var body: some View {
-        if !rows.isEmpty {
-            VStack(spacing: 0) {
-                ForEach(rows) { row in
-                    Button(action: row.pick) {
-                        HStack(spacing: PolkaSpace.sm) {
-                            PolkaIcon(row.icon, size: PolkaMeasure.iconSmall)
-                            Text(row.title).polkaText(PolkaType.label)
-                            Spacer(minLength: PolkaSpace.sm)
-                            if let detail = row.detail { Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted) }
-                        }
-                        .foregroundStyle(PolkaColor.ink)
-                        .padding(.horizontal, PolkaSpace.md)
-                        .frame(minHeight: PolkaSize.touchMin)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PolkaPressStyle(cornerRadius: 0))
-                    .overlay(alignment: .bottom) { if row.id != rows.last?.id { PolkaRule() } }
-                }
-            }
-            .polkaRaised()
-        }
     }
 }

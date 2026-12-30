@@ -114,29 +114,38 @@ struct PolkaDialogSaved: View {
 }
 
 /// A dialog's foot, which does not scroll (instruction of 29 December, part 4, «Низ окна»; canvas B-119): at the start one line,
-/// what is sent and what is in Pro (`note`), at the end the buttons, «Отмена» first, the main one last. The line wraps and the
-/// buttons do not: short of room they stand under it, and at the last one under another.
-struct PolkaDialogButtons<Buttons: View>: View {
-    var note: String?
-    @ViewBuilder let buttons: Buttons
-    @ScaledMetric(relativeTo: .body) private var noteLeast = PolkaFormMeasure.noteLeast
+/// what is sent and what is in Pro (`note`), or a field apart from the buttons (`lead`, B-152: «Куда»), at the end the buttons,
+/// «Отмена» first, the main one last. The line wraps and the buttons do not: short of room they stand under it, and at the last
+/// one under another.
+struct PolkaDialogButtons<Lead: View, Buttons: View>: View {
+    private let lead: Lead?
+    /// How the lead stands beside the buttons: a field on their line, its name over it.
+    private let alignment: VerticalAlignment
+    private let buttons: Buttons
+    @ScaledMetric(relativeTo: .body) private var leadLeast = PolkaFormMeasure.noteLeast
+
+    init(@ViewBuilder lead: () -> Lead, @ViewBuilder buttons: () -> Buttons) {
+        self.lead = lead()
+        alignment = .bottom
+        self.buttons = buttons()
+    }
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.md) {
-                said?.frame(minWidth: noteLeast, idealWidth: noteLeast, maxWidth: .infinity, alignment: .leading)
-                if note == nil { Spacer(minLength: 0) }
+            HStack(alignment: alignment, spacing: PolkaSpace.md) {
+                lead?.frame(minWidth: leadLeast, idealWidth: leadLeast, maxWidth: .infinity, alignment: .leading)
+                if lead == nil { Spacer(minLength: 0) }
                 buttons
             }
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                said
+                lead
                 HStack(spacing: PolkaSpace.md) {
                     Spacer(minLength: 0)
                     buttons
                 }
             }
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                said
+                lead
                 VStack(alignment: .trailing, spacing: PolkaSpace.sm) { buttons }
                     .frame(maxWidth: .infinity, alignment: .trailing)
             }
@@ -146,11 +155,22 @@ struct PolkaDialogButtons<Buttons: View>: View {
         .polkaCatches()
         .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
     }
+}
 
-    private var said: (some View)? {
-        note.map { line in
-            Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
-        }
+/// The line at the start of a dialog's foot.
+struct PolkaDialogNote: View {
+    let line: String
+
+    var body: some View {
+        Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+extension PolkaDialogButtons where Lead == PolkaDialogNote {
+    init(note: String? = nil, @ViewBuilder buttons: () -> Buttons) {
+        lead = note.map { PolkaDialogNote(line: $0) }
+        alignment = .center
+        self.buttons = buttons()
     }
 }
 
@@ -161,7 +181,8 @@ struct PolkaDialogButtons<Buttons: View>: View {
 /// shown again.
 struct PolkaNameDialog: View {
     let title: String
-    let placeholder: String
+    /// The field's name.
+    let field: String
     let action: String
     let text: UIText
     let line: String?
@@ -172,10 +193,10 @@ struct PolkaNameDialog: View {
     @State private var name: String
     @FocusState private var focused: Bool
 
-    init(title: String, placeholder: String, action: String, text: UIText, line: String? = nil, initial: String = "",
+    init(title: String, field: String, action: String, text: UIText, line: String? = nil, initial: String = "",
          mayBeEmpty: Bool = false, save: @escaping (String) -> Void, close: @escaping () -> Void) {
         self.title = title
-        self.placeholder = placeholder
+        self.field = field
         self.action = action
         self.text = text
         self.line = line
@@ -190,19 +211,19 @@ struct PolkaNameDialog: View {
         PolkaDialog(title: title, width: PolkaMeasure.dialogNarrowWidth, close: close) {
             EmptyView()
         } content: {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if let line {
                     Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                TextField(placeholder, text: $name)
-                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit(done)
-                    .accessibilityLabel(placeholder)
-                    .padding(.horizontal, PolkaSpace.md)
-                    .polkaField(focused: focused, opensEmpty: opensEmpty)
+                PolkaLabelledField(label: field, focused: focused, opensEmpty: opensEmpty) {
+                    TextField("", text: $name)
+                        .focused($focused)
+                        .submitLabel(.done)
+                        .onSubmit(done)
+                        .accessibilityLabel(field)
+                        .padding(.trailing, PolkaFormMeasure.inset)
+                }
             }
         } footer: {
             PolkaDialogButtons {
