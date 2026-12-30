@@ -137,15 +137,15 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     func testThePedalPlaysTheSegmentFromItsStart() async throws {
         let session = try await ready()
         defer { session.disappeared() }
-        session.playSegment()
+        session.turn(later: true)
         XCTAssertEqual(session.player.state, .stopped)
         session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
         session.place(at: 3_500)
-        session.playSegment()
+        session.turn(later: true)
         XCTAssertEqual(session.player.state, .playing)
         XCTAssertTrue((1_000..<1_500).contains(session.player.heard), "\(session.player.heard)")
         await until { session.player.heard > 1_600 }
-        session.playSegment()
+        session.turn(later: true)
         XCTAssertEqual(session.player.state, .playing)
         XCTAssertTrue((1_000..<1_500).contains(session.player.heard), "again from its start (\(session.player.heard))")
     }
@@ -285,17 +285,17 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
 
         session.player.hold(segment: RecordingSegment(start: 1_000, end: 1_300))
         XCTAssertEqual(session.wholeSegment, 1_000..<1_300)
-        session.nudge(.start, later: true)
-        session.nudge(.end, later: false)
+        session.edges.nudge(.start, later: true)
+        session.edges.nudge(.end, later: false)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_100, end: 1_200))
-        XCTAssertEqual(session.moment(of: .start), 1_100)
-        XCTAssertEqual(session.moment(of: .end), 1_200)
+        XCTAssertEqual(session.edges.moment(of: .start), 1_100)
+        XCTAssertEqual(session.edges.moment(of: .end), 1_200)
 
-        session.moveEdge(.end, to: 9_000)
+        session.edges.move(.end, to: 9_000)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_100, end: 4_000), "no further than the recording's end")
-        session.moveEdge(.start, to: -500)
+        session.edges.move(.start, to: -500)
         XCTAssertEqual(session.player.segment?.start, 0)
-        session.moveEdge(.start, to: 3_990)
+        session.edges.move(.start, to: 3_990)
         XCTAssertEqual(session.player.segment?.start, 3_900, "the least segment from the other edge")
         XCTAssertEqual(session.exact(12_437), session.text.format("polkaRecording.exact", "0:12", "4"))
     }

@@ -195,4 +195,40 @@ enum PolkaRecordMeasure {
     static let bassFoot: CGFloat = 14
     /// canvas ZV-22: имя на метке баса 16/700
     static let bassName: CGFloat = 16
+    /// canvas ZV-13: точка начала звука под волной 5,2
+    static let dot: CGFloat = 5.2
+    /// canvas ZV-13: один звук на волне латунью brass 55 %, плотнее участка
+    static let soundFill: CGFloat = 0.55
+    /// canvas ZV-13: метка с длиной звука, фон; цвета нет в tokens.json
+    static let soundWordGround = Color(polka: PolkaColorPair(light: PolkaRGBA(0xF8ECD4), dark: PolkaRGBA(0x3A3226)))
+    /// canvas ZV-13: метка с длиной звука шириной 92
+    static let soundWordWidth: CGFloat = 92
+    /// canvas ZV-13: метка с длиной звука высотой 28
+    static let soundWordHeight: CGFloat = 28
+    /// canvas ZV-13: метка с длиной звука, скругление 9
+    static let soundWordRadius: CGFloat = 9
+    /// canvas ZV-13: метка с длиной звука, от знака до слов 7
+    static let soundWordGap: CGFloat = 7
+    /// canvas ZV-13: метка с длиной звука, знак затухания 18
+    static let soundWordSign: CGFloat = 18
+    /// canvas ZV-13: метка с длиной звука, слова 15/600
+    static let soundWordText: CGFloat = 15
+    /// canvas ZV-13: верх метки в 67 над столбиками волны
+    static let soundWordRise: CGFloat = 67
+    /// canvas ZV-13: плашка одного звука шириной 324
+    static let soundPlate: CGFloat = 324
+    /// canvas ZV-13: плашка одного звука высотой 80
+    static let soundPlateHeight: CGFloat = 80
+    /// canvas ZV-13: плашка одного звука, скругление 22
+    static let soundPlateRadius: CGFloat = 22
+    /// canvas ZV-13: плашка одного звука, между кнопками 10
+    static let soundPlateGap: CGFloat = 10
+    /// kit rules, «Плашка одного звука»: кнопки 68×60
+    static let soundButton: CGFloat = 68
+    /// kit rules, «Плашка одного звука»: кнопки 68×60
+    static let soundButtonHeight: CGFloat = 60
+    /// canvas ZV-13: знак повтора одного звука шириной 36, в клетке значка
+    static let soundAgainWidth: CGFloat = 36
+    /// canvas ZV-13: крестик плашки одного звука 56×60
+    static let soundCross: CGFloat = 56
 }

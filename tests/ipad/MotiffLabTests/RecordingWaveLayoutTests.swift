@@ -81,6 +81,16 @@ final class RecordingWaveLayoutTests: XCTestCase {
         XCTAssertEqual(sheet.stands(over: 5_000..<5_000, width: 104, height: 90).middle, sheet.margin + sheet.rows.x(of: 5_000, in: 0), "a mark's point")
     }
 
+    /// The plate of one sound over the wave's foot (#1453): a row under it does not show, and the sheet scrolls until it does.
+    func testARowUnderThePlateDoesNotShow() {
+        let clear = RecordingWaveLayout(length: 100_000, across: 1_194, height: 640, closer: 1)
+        let covered = RecordingWaveLayout(length: 100_000, across: 1_194, height: 640, closer: 1, foot: 92)
+        XCTAssertEqual([clear.whole, covered.whole], [3, 2])
+        XCTAssertTrue(clear.shows(25_000, at: 0))
+        XCTAssertFalse(covered.shows(25_000, at: 0))
+        XCTAssertTrue(covered.shows(100_000, at: covered.end), "the last row too")
+    }
+
     func testBeforeItsLengthOrItsRoomIsKnownThereIsOneRow() {
         let empty = RecordingWaveLayout(length: 0, across: 0, height: 0, closer: 1)
         XCTAssertEqual([empty.rows.count, empty.whole], [1, 1])

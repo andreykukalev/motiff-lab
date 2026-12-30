@@ -70,4 +70,21 @@ struct RecordingWave: Equatable, Sendable {
             return Self.height(of: levels[first..<last].max() ?? 0)
         }
     }
+
+    /// The wave with each of the sounds shown as one hump (canvas ZV-35): from its start it only falls, so a weaker start that does not show
+    /// is under it, and the first levels of the next sound, which a start heard late leaves before it, are not a hump of their own.
+    func humped(_ humps: RecordingHumps) -> RecordingWave {
+        var shaped = levels
+        for hump in humps.all {
+            let from = hump.lowerBound / window, to = min(hump.upperBound / window, levels.count)
+            guard from < to else { continue }
+            let foot = max(from + 1, to - Self.late)
+            for index in foot..<max(foot, to) { shaped[index] = min(shaped[index], shaped[foot - 1]) }
+            for index in stride(from: to - 2, through: from, by: -1) { shaped[index] = max(shaped[index], shaped[index + 1]) }
+        }
+        return RecordingWave(levels: shaped, window: window)
+    }
+
+    /// How many levels before its heard start a sound may already be rising.
+    private static let late = 2
 }

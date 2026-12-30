@@ -175,12 +175,12 @@ final class PolkaRecordingBookmarksTests: RecordingSessionTestCase {
         session.draw(to: 1_600, moved: 40)
         session.endDraw(cancelled: true)
         XCTAssertEqual(bookmarks.entries.first?.startMs, 1_000, "taken away: as it was")
-        session.nudge(.start, later: true)
+        session.edges.nudge(.start, later: true)
         await until { session.settings.work?.segments.first?.startMs == 1_100 }
         XCTAssertEqual(session.settings.work?.segments.first?.startMs, 1_100)
 
         session.player.hold(segment: RecordingSegment(start: 100, end: 600))
-        session.nudge(.end, later: true)
+        session.edges.nudge(.end, later: true)
         await session.settings.kept()
         XCTAssertEqual(session.settings.work?.segments.map(\.startMs), [1_100])
         session.disappeared()
@@ -233,7 +233,7 @@ final class PolkaRecordingBookmarksTests: RecordingSessionTestCase {
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000))
         XCTAssertEqual(tries.count, 0, "listened to")
 
-        session.nudge(.end, later: true)
+        session.edges.nudge(.end, later: true)
         await tries.reach(1)
         XCTAssertNil(bookmarks.current, "the edge moved makes a segment of its own")
         XCTAssertNil(bookmarks.flagWaits, "it can be pressed, and says why")

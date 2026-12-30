@@ -2697,7 +2697,7 @@ Kit rules, «Запись: подбор на слух»; canvas ZV-16, ZV-17, ZV
   while the recording is open · `RecordingSoundingKeysTests`
 - `E-reckeys-3` · The sound moved by semitones · the keys lit are those that sound now; the bass an octave up and the cents move no key
 - `E-reckeys-4` · The cursor stands · the keys of its place stay lit
-- `E-reckeys-5` · The next opening · the wave alone: «Клавиши» is not kept, so the iPad does not start to hear by itself
+- `E-reckeys-5` · The next opening · the wave alone: «Клавиши» is not kept
 - `E-reckeys-6` · The app goes away or the screen closes · the hearing stops; back, it goes on from the place
 - `E-reckeys-7` · A panel at the side with «Клавиши» on · the keyboard ends at the panel
 - `E-reckeys-8` · The bar in a narrow window · the arrows are left out first, «EQ» loses its word, then all but the speed narrow to 44, so a window of 320 holds them; none is hidden
@@ -2730,6 +2730,35 @@ Kit rules, «Запись: участок и закладки», «Цикл», �
   VoiceOver's swipe goes to the next of them · self-decided; the iPad's check
 - `E-recmark-10` · The pedal's way forward with no segment, its way back, and any key while a name is typed · nothing; the field keeps its keys ·
   self-decided · `PolkaRecordingSessionTests.testThePedalPlaysTheSegmentFromItsStart`
+
+## One sound of a recording (#1453)
+
+Kit rules, «Плашка одного звука»; instruction of 29 December, part 2; canvas ZV-13, ZV-15, ZV-35, ZV-39; tests 51 to 53. Rules:
+`Workspace/RecordingAttacks`, `Playback/RecordingOneSound`, `PolkaRecording/PolkaRecordingSounds`. What the design is silent about is self-decided.
+
+- `E-onesound-1` · Two starts nearer than 22 pt or a tenth of a second · the stronger one shows, the weaker is in its hump; of two alike the earlier.
+  Closer it is a sound of its own · canvas ZV-35 · `RecordingAttacksTests`
+- `E-onesound-2` · The iPad has not heard all of the recording · the dots come window by window, what shows first; the last sound before what was not
+  heard ends there, and grows as the next window comes. An iPad that hears too slowly or not at all has the dots it has, and no words about it ·
+  `RecordingAttacksTests.testNothingIsKnownWhereNothingWasHeard`
+- `E-onesound-3` · The wave made closer or farther with the plate open · the sound chosen is the hump its start is in, the band and the label at once, what
+  is heard from the next round on; back, it is itself again · `PolkaRecordingSoundsTests.testFartherAWeakSoundIsTheHumpItWentInto`
+- `E-onesound-4` · The cursor before the first sound as the plate opens · the next sound is chosen, after the last heard the last one
+- `E-onesound-5` · A touch before the first sound, or where nothing was heard yet · the plate closes and the cursor goes there, silent
+- `E-onesound-6` · Another segment, an edge or the cursor led, a bookmark with another segment · the plate closes, as with its cross. A finger that
+  slipped within the segment still touches the sound · `PolkaRecordingSoundsTests.testAnotherPlaceClosesThePlate`
+- `E-onesound-7` · «Цикл» pressed with the plate open, where it shows off · the plate closes and «Цикл» is on ·
+  `PolkaRecordingSoundsTests.testCycleShowsOffMeanwhileAndAPressTurnsItOn`
+- `E-onesound-8` · «Повторять звук» turned off in the silence · it is over; turned on while nothing sounds, the sound is heard at once ·
+  `RecordingOneSoundTests.testTheSoundComesAgainAfterItsSilenceWithTheCursorAtItsStart`
+- `E-onesound-9` · The start heard a little late · the sound is taken 20 ms early at both its ends and falls to silence over its last 75 ms, so neither the
+  next one nor a click is heard; the recording's own end is kept · `RecordingOneSoundTests`
+- `E-onesound-10` · A call or the headphones gone · the sound stops, the plate stays, Play goes on with it; another audio route plays it anew
+- `E-onesound-11` · The first or the last sound · the arrow with nowhere to go is pale and says why
+- `E-onesound-12` · The chosen sound's row under the plate · the row comes up from under it: the wave scrolls that much farther while the plate is open ·
+  `RecordingWaveLayoutTests.testARowUnderThePlateDoesNotShow`
+- `E-onesound-13` · An edge of a segment led or drawn within 14 pt of a dot · it stands at that sound's start; VoiceOver has the way there as an action of the
+  edge · `behavior.ru.md` · `PolkaRecordingSoundsTests.testAnEdgeLedNearASoundStandsAtItsStart`
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 

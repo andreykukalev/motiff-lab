@@ -6,7 +6,7 @@ import SwiftUI
 /// the sound. A touch puts the cursor there; a finger along a row draws a segment, or drags the cursor or an edge (PolkaRecordingTouches);
 /// two fingers make the wave closer or farther about the moment between them. While the sound plays the row it enters comes to the top,
 /// until the musician moves the wave by hand; the next Play sets it going again (PolkaRecordingSheet). Over the segment stand its signs
-/// (PolkaRecordingSigns). Under the wave a
+/// (PolkaRecordingSigns), over one sound its length, and at the wave's foot the plate of one sound (PolkaRecordingSoundViews.swift). Under the wave a
 /// line only for what stands in the way of the sound (`PolkaRecordingSession.hint`). Until the recording's length is known (its sound
 /// still being opened, or not to be had) there is no wave, only the line.
 struct PolkaRecordingWaveView: View {
@@ -17,6 +17,7 @@ struct PolkaRecordingWaveView: View {
             if session.player.length > 0 {
                 PolkaRecordingRows(session: session, sheet: session.sheet)
                     .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
+                    .overlay(alignment: .bottom) { PolkaRecordingSoundPlate(session: session, sounds: session.sounds) }
             } else {
                 Color.clear
             }
@@ -70,7 +71,8 @@ private struct PolkaRecordingRows: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let layout = RecordingWaveLayout(length: session.player.length, across: proxy.size.width, height: proxy.size.height, closer: sheet.closer)
+            let layout = RecordingWaveLayout(length: session.player.length, across: proxy.size.width, height: proxy.size.height, closer: sheet.closer,
+                                             foot: session.sounds.open ? PolkaRecordingSoundPlate.room : 0)
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(0..<layout.rows.count, id: \.self) { row in
@@ -83,6 +85,7 @@ private struct PolkaRecordingRows: View {
                 .frame(width: layout.margin + layout.rows.width, height: layout.content, alignment: .top)
                 .modifier(PolkaRecordingTouches(session: session, rows: layout.rows))
                 .overlay(alignment: .topLeading) { PolkaRecordingSigns(session: session, bookmarks: session.bookmarks, layout: layout) }
+                .overlay(alignment: .topLeading) { PolkaRecordingSoundLabel(session: session, sounds: session.sounds, layout: layout) }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background { PolkaRecordingScroll(sheet: sheet).accessibilityHidden(true) }
             }

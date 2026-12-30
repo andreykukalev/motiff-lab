@@ -109,7 +109,7 @@ struct PolkaRecordingShelf: View {
 
     private func loopButton(worded: Bool, least: CGFloat? = nil) -> some View {
         PolkaRecordingButton(title: text["polkaRecording.repeat.spoken"], width: worded ? PolkaRecordMeasure.loop : PolkaRecordMeasure.signAlone, least: least,
-                             lit: player.cycle, unavailable: session.soundWaits, action: session.toggleCycle) {
+                             lit: player.cycle && !session.sounds.open, unavailable: session.soundWaits, action: session.toggleCycle) {
             PolkaIcon(.loop, size: PolkaRecordMeasure.iconLoop)
             if worded { Text(text["polkaRecording.cycle"]) }
         }
@@ -184,6 +184,20 @@ struct PolkaRecordingRegion: View {
         var mark: String?
         let detail: String
         let spoken: String
+
+        /// `grown`: as far as a segment whose end is open has grown.
+        init(_ segment: RecordingSegment, grown: Range<Int>?, mark: String?, text: UIText) {
+            let from = PolkaWaveLabels.exact(segment.start, text)
+            let drawn = segment.end.map { segment.start..<max(segment.start, $0) } ?? grown ?? segment.start..<segment.start
+            detail = text.format("polkaRecording.segment.words", PolkaWaveLabels.exact(drawn.lowerBound, text), PolkaWaveLabels.exact(drawn.upperBound, text),
+                                 PolkaWaveLabels.length(from: drawn.lowerBound, to: drawn.upperBound, text))
+            guard let end = segment.end.map({ PolkaWaveLabels.exact($0, text) }) else {
+                spoken = text.format("polkaRecording.open.spoken", from)
+                return
+            }
+            self.mark = mark
+            spoken = mark.map { text.format("polkaRecording.segment.named.spoken", $0, from, end) } ?? text.format("polkaRecording.segment.spoken", from, end)
+        }
     }
 
     var body: some View {

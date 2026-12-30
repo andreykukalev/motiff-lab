@@ -10,7 +10,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 `ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomeChoices`, `MetronomeDots`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`,
-`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
+`PositionTransportView`, `Practice`, `RecordingOneSound`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSoundFile`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
 `TempoRamp`, `TempoShare`, `TempoTaps` (`.swift`).
 
 - The count-in (NT-41, IN-27): the bars counted before the notes or a take. `CountIn.swift`: which beats, how long before the
@@ -62,6 +62,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   frame heard (`RecordingRun.wait`; E-recloop-12, Andrei 18.12). Its own `EngineKeeper` pauses it; a route change starts the run anew (`engineChanged`).
   `halt` says why the sound stopped when the musician did not stop it (`.interrupted`, `.ended`), until the
   musician's next act on the sound: the recording's screen words it ([polka-recording](polka-recording.md)).
+  `RecordingOneSound.swift` (#1453): one sound by itself, `hear(one:again:)`, `change(one:)`, `comes(again:)`, `leaveOne()` of the player: the place at its
+  start, the transport playing in its silences too; `RecordingOneSoundCut`, pure, how it is cut and faded. Edge cases `E-onesound-8` to `10`.
+  `RecordingSoundFile.swift`: the file opened, a stretch of it read, silence in its format.
   `RecordingSegment.swift`: the segment's rules in ms, pure (an open end, `from`, `until`, `between`, `moved`,
   `within`; step and least length 100 ms). `RecordingRun.swift`: what the node plays since its last start, pure (frames
   played → the place and the laps, the laps to queue, `heard` less what the stretch unit holds, the silence behind the

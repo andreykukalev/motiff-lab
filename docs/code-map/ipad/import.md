@@ -118,7 +118,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 
 - `RecordingTuning.swift` (1.34, #1451): how many cents a recording lies from A 440, from its clear tones; nil where they do not agree.
 - `RecordingNotes/` (1.34, #1453; decision record 0049): the notes of a recording heard on the iPad, no screen yet.
-  - `RecordingNotes`: the one thing a screen asks. `look(at:for:)` starts the hearing and says what comes first (`Asker`: the hints' segment before the keyboard's place),
+  - `RecordingNotes`: the one thing a screen asks. `look(at:for:)` starts the hearing and says what comes first (`Asker`: the hints' segment, the keyboard's place, then the dots' view),
     `notes(in:)` the notes of a stretch (nil until it was heard), `rest()` when the screen leaves; `state`, `windows`, `pace`.
   - `RecordingNotesSource`: the engine's protocol, `RecordingNotesSources.current()` the engine the app uses (nil: none).
   - `HearingWindows`: 16 s windows in steps of 13 s, their order, and `joined`, the windows' notes as one list

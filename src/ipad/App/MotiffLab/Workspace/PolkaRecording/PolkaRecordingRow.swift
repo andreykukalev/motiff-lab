@@ -3,7 +3,7 @@ import SwiftUI
 /// One row of the wave (canvas ZV-01): its bars about a thin line, `ink` within the segment and `control-border` outside it, all `ink` with
 /// no segment; nothing is drawn anew for having been heard. The segment as a place in the notes (`band` with corner brackets), growing
 /// behind the cursor while its end is open, and the one it replaces dashed while a new one is drawn (R-02); the red cursor with its knob,
-/// which says its time while it is dragged (R-04), and its dot under the bars; the time written under the row (PolkaWaveMarks.swift); over
+/// which says its time while it is dragged (R-04), and its dot under the bars, among the dots at the sounds' starts, the sound chosen denser than the segment (canvas ZV-13); the time written under the row (PolkaWaveMarks.swift); over
 /// it the bookmarks' brackets or the basses of an open hint (PolkaRecordingOverRow) and the handles under the segment's edges. A touch puts the
 /// cursor there; what a finger moved along it does is the wave's one gesture's (PolkaRecordingTouches), told where the row's bars lie
 /// (`PolkaRecordingBarsKey`). For VoiceOver the row is one element, «Запись с 0:00 по 0:10», that says where the cursor is, moves it a
@@ -63,9 +63,14 @@ struct PolkaRecordingRow: View {
                         ZStack(alignment: .leading) { grown(heard) }
                     }
                 }
+                if let sound = session.sounds.chosen, let span = rows.span(of: sound, in: row) {
+                    PolkaRecordingSoundBand(span: span, height: look.tintHeight)
+                }
                 Rectangle().fill(PolkaColor.controlBorder)
                     .frame(width: rows.x(of: held.upperBound, in: row), height: PolkaSize.lineWidth)
                 bars
+                PolkaRecordingDots(session.sounds.shown, segment: session.wholeSegment, rows: rows, row: row).equatable()
+                    .offset(y: look.height / 2 + PolkaRecordMeasure.cursorDotGap)
                 PolkaRecordingFollowing(session: session) { heard in
                     ZStack(alignment: .leading) { sound(heard) }
                 }
@@ -99,7 +104,7 @@ struct PolkaRecordingRow: View {
 
     /// The row's bars, those of the segment in `ink`.
     @ViewBuilder private var bars: some View {
-        if let wave = session.wave {
+        if let wave = session.sounds.wave {
             let chosen = session.wholeSegment.map { rows.span(of: $0, in: row) }
             PolkaRecordingBars(wave: wave, rows: rows, row: row, lit: chosen == nil, look: look).equatable()
             if let span = chosen ?? nil {
@@ -132,7 +137,7 @@ struct PolkaRecordingRow: View {
     /// A segment whose end is open, grown to the cursor (R-06), its brackets at its start.
     @ViewBuilder
     private func grown(_ heard: Int) -> some View {
-        if let start = session.moment(of: .start), let grown = session.grown(at: heard) { place(grown, start: start) }
+        if let start = session.edges.moment(of: .start), let grown = session.grown(at: heard) { place(grown, start: start) }
     }
 
     /// What moves with the sound in this row: the cursor.
@@ -173,14 +178,21 @@ struct PolkaRecordingRow: View {
 
     @ViewBuilder
     private func handle(_ edge: RecordingSegment.Edge, at x: Double?) -> some View {
-        if let x, let moment = session.moment(of: edge) {
+        if let x, let moment = session.edges.moment(of: edge) {
             PolkaWaveRing()
                 .offset(x: x - PolkaSize.touchMin / 2, y: (look.height + look.tintHeight - PolkaSize.touchMin) / 2)
                 .allowsHitTesting(false)
                 .accessibilityElement()
                 .accessibilityLabel(text[edge == .start ? "polkaRecording.edge.start" : "polkaRecording.edge.end"])
                 .accessibilityValue(session.exact(moment))
-                .accessibilityAdjustableAction { direction in session.nudge(edge, later: direction == .increment) }
+                .accessibilityAdjustableAction { direction in session.edges.nudge(edge, later: direction == .increment) }
+                .accessibilityActions {
+                    ForEach([true, false], id: \.self) { later in
+                        if let start = session.sounds.start(beside: moment, later: later) {
+                            Button(text[later ? "polkaRecording.edge.nextSound" : "polkaRecording.edge.previousSound"]) { session.edges.lead(edge, to: start) }
+                        }
+                    }
+                }
         }
     }
 }

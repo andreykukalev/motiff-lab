@@ -61,7 +61,7 @@ struct PolkaRecordingScreen: View {
                 EmptyView()
             }
         } strip: {
-            PolkaRecordingMap(session: session).overlay(alignment: .bottom) { PolkaRecordingTells(session: session) }
+            PolkaRecordingMap(session: session).overlay(alignment: .bottom) { PolkaRecordingTells(session: session, told: session.told) }
         } shelf: {
             PolkaRecordingShelf(session: session)
         } over: {
@@ -87,10 +87,11 @@ struct PolkaRecordingScreen: View {
 
 /// What the session tells, on the map's line as on the notes', with the way back of a segment taken off or an entry removed.
 private struct PolkaRecordingTells: View {
-    @ObservedObject var session: PolkaRecordingSession
+    let session: PolkaRecordingSession
+    @ObservedObject var told: PolkaTold
 
     var body: some View {
-        if let shown = session.notice {
+        if let shown = told.notice {
             PolkaOnLine(clears: PolkaNotice.shownFor != nil) {
                 PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack)
             }

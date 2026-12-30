@@ -146,6 +146,43 @@ final class RecordingPlayer: ObservableObject {
         if state != .playing { apply(.press) }
     }
 
+    // MARK: - One sound
+
+    /// One sound of the recording heard from its start (canvas ZV-13; `RecordingOneSound`), once or `again` and again, in place of what
+    /// plays: the place stays at its start and the transport plays, the silence between too. Nothing while the audio cannot run. Any other
+    /// event, and `leaveOne`, ends it. Changes the place, what plays and the transport.
+    func hear(one sound: Range<Int>, again: Bool) {
+        guard ready else { return }
+        settle()
+        stand(at: sound)
+        if begin() { single.start(sound, again: again) }
+        if halt != nil { halt = nil }
+        show(.stopped)
+    }
+
+    /// The place at another sound's start; the one that is heard gives way to it after the round under way.
+    func change(one sound: Range<Int>) {
+        stand(at: sound)
+        single.change(to: sound)
+    }
+
+    /// Whether the sound comes again, from now on.
+    func comes(again: Bool) {
+        single.comes(again: again)
+    }
+
+    /// No sound by itself any more: silent, the place where it is.
+    func leaveOne() {
+        guard single.sounds else { return }
+        settle()
+        show(.stopped)
+    }
+
+    private func stand(at sound: Range<Int>) {
+        place = min(max(0, RecordingRun.frame(at: Double(sound.lowerBound), rate: sampleRate)), frames)
+        passage = plays(from: place)
+    }
+
     /// The segment changed. The cursor stays where the new one holds it, else it goes to its start (kit rules, «Курсор
     /// звука, место и что звучит»); a sound that plays goes on from there, to the end of what plays now. Changes `segment`,
     /// the place and the run. `atStart`: to its start in any case, as at an end put where the cursor is, a frame's rounding inside it.
@@ -157,7 +194,7 @@ final class RecordingPlayer: ObservableObject {
         let from = segmentFrames.map { !atStart && $0.contains(at) ? at : $0.lowerBound } ?? at
         let next = plays(from: from)
         guard from != at || next != passage else { return }
-        let playing = state == .playing
+        let playing = state == .playing && !single.sounds
         settle()
         (place, passage) = (from, next)
         if playing { start() }
@@ -206,6 +243,11 @@ final class RecordingPlayer: ObservableObject {
     private var resting: Task<Void, Never>?
     /// What a gesture over the wave sounds apart from the playing (`RecordingScrub`), in milliseconds; nil with none.
     private var aside: Range<Int>?
+    /// One sound by itself (`hear(one:)`).
+    private lazy var single = RecordingOneSound(through: { [weak self] in self?.way }, over: { [weak self] in self?.show(.stopped) })
+    private var way: RecordingOneSound.Way? {
+        file.map { RecordingOneSound.Way(audio: audio, node: node, unit: unit, file: $0, held: held, silence: silence) }
+    }
     /// Pauses the sound on a call, in the background and when the headphones go, and starts the engine again
     /// (brief 6.6, `EngineKeeper`); none once shut down.
     private var keeper: EngineKeeper?
@@ -233,18 +275,6 @@ final class RecordingPlayer: ObservableObject {
         var furthest: Int64 = 0
     }
 
-    /// The file opened off the main thread, handed to the main actor once.
-    private struct Opened: @unchecked Sendable {
-        let file: AVAudioFile
-
-        /// Nil when the iPad reads no sound in the file, or more channels than the unit takes.
-        init?(_ url: URL) {
-            guard let file = try? AVAudioFile(forReading: url), file.length > 0, file.processingFormat.sampleRate > 0,
-                  (1...2).contains(file.processingFormat.channelCount) else { return nil }
-            self.file = file
-        }
-    }
-
     init() {
         tempo.changed = { [weak self] percent in self?.setSpeed(percent) }
     }
@@ -259,7 +289,7 @@ final class RecordingPlayer: ObservableObject {
     func load(_ url: URL) async {
         guard !asked else { return }
         asked = true
-        let opened = await Task.detached(priority: .userInitiated) { Opened(url) }.value
+        let opened = await Task.detached(priority: .userInitiated) { RecordingSoundFile(url) }.value
         guard !shutDown else { return }
         guard let opened else {
             failure = .unreadable
@@ -296,7 +326,7 @@ final class RecordingPlayer: ObservableObject {
         unit.rate = Float(percent) / 100
         guard let format = file?.processingFormat else { return }
         held = Int64((max(0, unit.latency) * sampleRate).rounded(.up))
-        silence = Self.silence(lasting: RecordingRun.flush(held: held, rate: sampleRate), format: format)
+        silence = AVAudioPCMBuffer.silence(lasting: RecordingRun.flush(held: held, rate: sampleRate), format: format)
     }
 
     /// Stops the sound and the audio engine; the screen calls this when it closes.
@@ -317,10 +347,8 @@ final class RecordingPlayer: ObservableObject {
     private func sound(_ stretch: Range<Int>, loops: Bool) {
         guard let file, run == nil, resting == nil, audio.isRunning else { return }
         let from = RecordingRun.frame(at: Double(stretch.lowerBound), rate: sampleRate)
-        let count = AVAudioFrameCount(clamping: min(frames, RecordingRun.frame(at: Double(stretch.upperBound), rate: sampleRate)) - from)
-        guard count > 0, let buffer = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: count) else { return quiet() }
-        file.framePosition = from
-        guard (try? file.read(into: buffer, frameCount: count)) != nil else { return quiet() }
+        let to = min(frames, RecordingRun.frame(at: Double(stretch.upperBound), rate: sampleRate))
+        guard let buffer = file.buffer(of: from..<max(from, to)) else { return quiet() }
         let done: AVAudioPlayerNodeCompletionHandler? = loops ? nil : Self.heard(aside: stretch, of: self)
         node.stop()
         node.scheduleBuffer(buffer, at: nil, options: loops ? .loops : [], completionCallbackType: .dataPlayedBack, completionHandler: done)
@@ -494,8 +522,9 @@ final class RecordingPlayer: ObservableObject {
     }
 
     /// The run or the pause between laps under way ends where the sound is heard, and the place waits there (in the
-    /// pause, at the lap's start, where it already is). Changes the place and the laps.
+    /// pause, at the lap's start, where it already is); one sound by itself is silent. Changes the place and the laps.
     private func settle() {
+        single.stop()
         resting?.cancel()
         resting = nil
         guard run != nil else { return }
@@ -517,7 +546,8 @@ final class RecordingPlayer: ObservableObject {
     /// The transport as the views read it.
     private func show(_ transport: TransportState) {
         // E-recloop-7: the pause between laps is part of the playing: Play shows its pause, and a press ends the wait.
-        let shown = resting != nil ? .playing : transport
+        // So is the silence before one sound comes again.
+        let shown = resting != nil || single.sounds ? .playing : transport
         if state != shown { state = shown }
     }
 
@@ -540,16 +570,6 @@ final class RecordingPlayer: ObservableObject {
         return running.plan.place(after: running.furthest)
     }
 
-    /// `frames` of silence in the file's format, for the node to play out the stretch unit; nil when none can be made.
-    private static func silence(lasting frames: Int64, format: AVAudioFormat) -> AVAudioPCMBuffer? {
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: AVAudioFrameCount(clamping: max(1, frames))) else { return nil }
-        buffer.frameLength = buffer.frameCapacity
-        for channel in UnsafeMutableAudioBufferListPointer(buffer.mutableAudioBufferList) {
-            if let data = channel.mData { memset(data, 0, Int(channel.mDataByteSize)) }
-        }
-        return buffer
-    }
-
     /// A call, Siri or another app's sound took the audio, the app went to the background or the headphones went
     /// (`EngineKeeper`): the sound pauses where it was heard and plays on only from Play.
     private func interrupted() {
@@ -563,6 +583,7 @@ final class RecordingPlayer: ObservableObject {
     /// paused while the engine cannot run.
     private func engineChanged() {
         guard !shutDown else { return }
+        single.renew()
         restart()
     }
 }

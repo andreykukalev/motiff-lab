@@ -10,7 +10,8 @@ struct RecordingWaveLayout: Equatable, Sendable {
     let content: Double
     /// The wave's margin at the left.
     let margin: Double
-    /// How many rows the view shows whole.
+    /// How much of the view's foot something stands over (the plate of one sound), and how many rows show whole above it.
+    let foot: Double
     let whole: Int
     /// The seconds a row opens with.
     private let opens: Int
@@ -21,8 +22,8 @@ struct RecordingWaveLayout: Equatable, Sendable {
     private static let row = Double(PolkaRecordMeasure.waveRow + PolkaRecordMeasure.timeGap + PolkaRecordMeasure.time)
 
     /// The wave in a view `across` wide: as it opens at `closer` 1, 10 seconds a row or, where the screen is narrow, 7; twice as
-    /// close at 2.
-    init(length: Int, across: Double, height: Double, closer: Double) {
+    /// close at 2. `foot`: what of the height is covered.
+    init(length: Int, across: Double, height: Double, closer: Double, foot: Double = 0) {
         let wide = across >= Double(PolkaRecordMeasure.wide)
         margin = Double(wide ? PolkaRecordMeasure.margin
             : across >= Double(PolkaSize.libraryWordMin) ? PolkaRecordMeasure.marginUpright : PolkaRecordMeasure.marginNarrow)
@@ -31,7 +32,8 @@ struct RecordingWaveLayout: Equatable, Sendable {
         let seconds = Self.seconds(opens: opens, closer: closer, width: width)
         rows = RecordingWaveRows(length: length, width: width, secondWidth: width / Double(seconds))
         self.height = max(0, height)
-        whole = max(1, Int((self.height - Self.top - Self.row) / Self.step) + 1)
+        self.foot = foot
+        whole = max(1, Int((self.height - foot - Self.top - Self.row) / Self.step) + 1)
         content = self.height + Double(max(0, rows.count - whole)) * Self.step
     }
 
@@ -97,7 +99,7 @@ struct RecordingWaveLayout: Equatable, Sendable {
     /// Whether the row a moment is in shows whole.
     func shows(_ moment: Int, at offset: Double) -> Bool {
         let top = top(of: rows.row(of: moment))
-        return top >= offset && top + Self.row <= offset + height
+        return top >= offset && top + Self.row <= offset + height - foot
     }
 
     /// The sheet with the row of a moment first.

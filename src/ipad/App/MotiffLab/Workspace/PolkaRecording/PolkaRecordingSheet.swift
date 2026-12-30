@@ -68,8 +68,8 @@ final class PolkaRecordingSheet: ObservableObject {
             coming = now.offset(showing: wanted)
         } else if let pinched {
             coming = now.offset(keeping: pinched.moment, into: pinched.into, at: pinched.at)
-        } else if was.rows.length > 0, now.rows != was.rows {
-            let first = now.offset(showing: Int(was.shown(at: stood).lowerBound))
+        } else if was.rows.length > 0, now.rows != was.rows || now.foot != was.foot {
+            let first = now.rows == was.rows ? min(stood, now.end) : now.offset(showing: Int(was.shown(at: stood).lowerBound))
             coming = was.shows(cursor, at: stood) && !now.shows(cursor, at: first) ? now.offset(showing: cursor) : first
         }
         DispatchQueue.main.async { [weak self] in self?.settle() }

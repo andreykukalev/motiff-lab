@@ -55,7 +55,7 @@ struct PolkaRecordingTouches: ViewModifier {
             guard let at = place(point) else { return }
             from = point
             finger = point
-            session.beginDraw(session.taken(at: at.x, over: at.over, in: at.row, of: rows), at: at.moment, finger: hand.finger)
+            session.beginDraw(session.taken(at: at.x, over: at.over, in: at.row, of: rows), at: at.moment, finger: hand.finger, knob: at.over)
         case .moved:
             guard let from, let at = place(point) else { return }
             finger = point

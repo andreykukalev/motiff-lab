@@ -4,8 +4,8 @@ import Foundation
 /// The notes of one recording, heard on this iPad in the background and kept (1.34, #1453): the one thing screens ask for
 /// them. What they get is approximate, a machine's hearing and never the truth, and is shown as such. The recording is
 /// heard window by window, what the musician looks at first; a screen says where that is (`look`) and lets go when it
-/// leaves (`rest`), or the hearing goes on without it. Two may ask at once, each for itself (`Asker`): it is heard until
-/// both have let go.
+/// leaves (`rest`), or the hearing goes on without it. Several may ask at once, each for itself (`Asker`): it is heard until
+/// all have let go.
 @MainActor
 final class RecordingNotes: ObservableObject {
     /// Who asks, the one heard for first before the others.
@@ -14,6 +14,8 @@ final class RecordingNotes: ObservableObject {
         case hints
         /// The keyboard, round the place heard.
         case keys
+        /// The dots under the wave, of all the recording, from what shows on.
+        case sounds
     }
 
     enum State: Equatable, Sendable {

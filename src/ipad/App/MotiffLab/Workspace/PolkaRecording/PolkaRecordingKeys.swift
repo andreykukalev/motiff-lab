@@ -3,7 +3,7 @@ import SwiftUI
 import UIKit
 
 /// The keyboard and the page-turner pedal on a recording's screen (kit rules, «Запись: экран»): the pedal's way forward plays the segment
-/// from its start, Space plays and stops. The keys go to the first responder, so this view with nothing to see is it while the screen
+/// from its start, or with the plate «Один звук» open both its ways go by the sounds; Space plays and stops. The keys go to the first responder, so this view with nothing to see is it while the screen
 /// `takes` them; a field typed in takes them over, and with the field gone they are this view's again.
 struct PolkaRecordingKeys: UIViewRepresentable {
     let session: PolkaRecordingSession
@@ -12,7 +12,7 @@ struct PolkaRecordingKeys: UIViewRepresentable {
     func makeUIView(context: Context) -> Keys {
         let view = Keys()
         view.pageKeys.turns = { true }
-        view.pageKeys.turned = { [weak session] in if $0 > 0 { session?.playSegment() } }
+        view.pageKeys.turned = { [weak session] in session?.turn(later: $0 > 0) }
         view.play = { [weak session] in session?.play() }
         return view
     }

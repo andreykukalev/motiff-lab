@@ -25,7 +25,7 @@ struct PolkaRecordingKeyboard: View {
                 } else {
                     wait.frame(height: PolkaRecordMeasure.keysOver)
                     PolkaRecordingFollowing(session: session) { heard in
-                        let sounding = keys.sounding(at: heard)
+                        let sounding = keys.sounding(at: session.sounds.struck ?? heard)
                         piano(keys.range, RecordingKeyMarks(sounding: sounding ?? []), PolkaKeyNames.current(session.text), said: said(sounding))
                             .accessibilityAddTraits(.updatesFrequently)
                     }
