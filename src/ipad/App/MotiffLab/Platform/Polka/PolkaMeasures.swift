@@ -49,8 +49,6 @@ enum PolkaMeasure {
     static let sliderThumbBorder: CGFloat = 2
     /// canvas B-145: строка волны записи 104 высотой
     static let waveRowHeight: CGFloat = 104
-    /// canvas B-145: строки волны через 174, блок строки с подписями времени 130
-    static let waveRowGap: CGFloat = 44
     /// canvas B-145: столбики волны через 4
     static let waveBarStep: CGFloat = 4
     /// canvas B-145: столбик волны 2.48 шириной
@@ -63,16 +61,8 @@ enum PolkaMeasure {
     static let segmentsRow: CGFloat = 60
     /// canvas B-145, B-146: время под строкой волны через 282 pt (каждые 10 с) и через 126 pt (каждые 2 с); более частый шаг встаёт, когда между подписями не меньше 100 (предложено)
     static let waveLabelGap: CGFloat = 100
-    /// canvas B-146: строка волны крупно 250 высотой
-    static let waveCloseHeight: CGFloat = 250
     /// canvas B-146: столбики волны крупно через 6
     static let waveCloseBarStep: CGFloat = 6
-    /// canvas B-146: столбик волны крупно 3.72 шириной
-    static let waveCloseBarWidth: CGFloat = 3.72
-    /// canvas B-146: карточка границы, колонка времени не уже 120
-    static let waveEdgeTimeWidth: CGFloat = 120
-    /// canvas B-146: подсказка у карточек границ не шире 210
-    static let waveEdgeHintWidth: CGFloat = 210
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): треугольная головка курсора 18×13
     static let playheadHeadWidth: CGFloat = 18
     /// kit rules, «Курсор звука, место и что звучит» (17.12, C-01…C-08): треугольная головка курсора 18×13
@@ -145,8 +135,6 @@ enum PolkaMeasure {
     static let placeSide: CGFloat = 54
     /// kit rules, «Лист на пюпитре»: справа тихие «Инструменты» и «Спросить» (значки 24 цвета text-muted)
     static let iconShelfQuiet: CGFloat = 24
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-06: значок «Отсюда» и «Досюда» 28
-    static let iconShelfEdge: CGFloat = 28
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-01: курсор записи с кружком-ручкой 20 наверху
     static let playheadKnob: CGFloat = 20
     /// canvas R-01: кружок-ручка курсора в белом кольце 3
@@ -161,14 +149,6 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
-    /// kit rules, «Лист на пюпитре»: в полосе в покое выбранное место линией edge 6; окно видимого той же высоты (PS-01)
-    static let stripPlaceLine: CGFloat = 6
-    /// canvas PS-01, PS-03: черта курсора в тонкой полосе и риска в конце линии пьесы, 12 высотой
-    static let stripMark: CGFloat = 12
-    /// kit rules, «Лист на пюпитре»: раскрытая полоса, ячейки фраз высотой 40
-    static let stripCell: CGFloat = 40
-    /// canvas PS-03: ячейка выбранного места в раскрытой полосе, рамка edge 2.5
-    static let stripCellChosen: CGFloat = 2.5
     /// canvas R-01: тонкая линия волны в полосе записи, столбики через 3
     static let stripWaveStep: CGFloat = 3
     /// canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной
@@ -207,8 +187,6 @@ enum PolkaMeasure {
     static let labelColumnWidth: CGFloat = 250
     /// canvas T-03: имя метки над списком её мест рукописным 30
     static let labelTitle: CGFloat = 30
-    /// kit rules, «Лист на пюпитре»: раскрытую полосу закрывают касание мимо или 3 с без касаний
-    static let stripCloses: TimeInterval = 3
     /// kit rules, «Скрыть панели»: строка карандашом «Коснитесь пустой бумаги, чтобы вернуть» держится 3 с, один раз
     static let paperHint: TimeInterval = 3
     /// kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted

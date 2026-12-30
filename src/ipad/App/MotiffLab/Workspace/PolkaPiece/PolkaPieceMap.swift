@@ -23,7 +23,8 @@ struct PolkaPieceMap: View {
 
     var body: some View {
         PolkaPieceMapFrame(session: session, sheet: session.score.drawnPlaces.sheet, score: session.score, byPages: leafing.by == .pages,
-                           leading: leafing.choosable ? PolkaPieceLeafToggle.room : PolkaMapMeasure.inset, place: selection.selection, what: what)
+                           leading: leafing.choosable ? PolkaPieceLeafToggle.room : PolkaMapMeasure.inset, place: selection.selection, what: what,
+                           doubts: doubts.bars, unread: doubts.unread)
             .overlay(alignment: .bottomLeading) { PolkaPieceLeafToggle(leafing: leafing, text: session.text) }
     }
 
@@ -37,7 +38,6 @@ struct PolkaPieceMap: View {
         what.left = wayBack.leads?.place?.ticks
         what.flags = bookmarks.shelf?.bookmarks.map(\.onset) ?? []
         what.bars = Self.bars(session.player.barBeats.bars, phrases: what.hand ? units : [])
-        (what.doubts, what.unread) = (doubts.bars, doubts.unread)
         return what
     }
 
@@ -62,6 +62,20 @@ struct PolkaPieceMap: View {
     }
 }
 
+/// The notes' picture on their map: the piece, and over it what the reading of its PDF left in doubt. Equal while both are.
+private struct PolkaPieceMapPicture: View, Equatable {
+    let track: PolkaMapTrack
+    let grown: Bool
+    let what: PolkaMapPicture.What
+    let doubts: [CheckShelf.DoubtfulBar]
+    let unread: [ScoreDoubts.Unread]
+
+    var body: some View {
+        PolkaMapPicture(track: track, grown: grown, what: what)
+            .overlay { PolkaStripDoubts(track: track, grown: grown, bars: doubts, unread: unread) }
+    }
+}
+
 /// The map as the sheet moves: the frame, and the words of what shows, on the plate over the finger and for VoiceOver.
 private struct PolkaPieceMapFrame: View {
     let session: PolkaPieceSession
@@ -71,13 +85,15 @@ private struct PolkaPieceMapFrame: View {
     let leading: CGFloat
     let place: ScoreSelection?
     let what: PolkaMapPicture.What
+    let doubts: [CheckShelf.DoubtfulBar]
+    let unread: [ScoreDoubts.Unread]
 
     var body: some View {
         let shown = session.pieceEnd > 0 ? sheet.shown : nil
         PolkaMap(length: max(session.pieceEnd, 1), shown: shown?.stretch, leading: leading, trailing: PolkaMapMeasure.inset,
                  words: words(shown?.lines), identifier: "ml-map", lead: session.sheet.lead,
                  step: step) { track, grown in
-            PolkaMapPicture(track: track, grown: grown, what: what)
+            PolkaPieceMapPicture(track: track, grown: grown, what: what, doubts: doubts, unread: unread)
         } cursor: { track, grown in
             PolkaPieceMapCursor(player: session.player, track: track, grown: grown)
         }

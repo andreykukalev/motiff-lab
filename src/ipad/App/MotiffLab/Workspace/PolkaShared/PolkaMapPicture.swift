@@ -2,8 +2,8 @@ import SwiftUI
 
 /// What is drawn of a piece on its map and never moves under the finger (kit rules, «Карта пьесы»; canvas NT-07, NT-08, IN-20, PS-09), of
 /// notes and of a PDF: brackets with a number at the start of each (the musician's own phrases in pencil by hand, or the pages), the thin
-/// divisions of a phrase's parts, the piece's line to its end with the place and the frame of the place left on it, the bookmarks' flags and what the reading of a PDF left
-/// in doubt; grown, the phrases' names and the numbers of bars too, where they have room. Equal while all of it is, so it is drawn once.
+/// divisions of a phrase's parts, the piece's line to its end with the place and the frame of the place left on it, and the bookmarks'
+/// flags; grown, the phrases' names and the numbers of bars too, where they have room. Equal while all of it is, so it is drawn once.
 struct PolkaMapPicture: View, Equatable {
     struct Section: Equatable {
         let number: Int
@@ -22,6 +22,8 @@ struct PolkaMapPicture: View, Equatable {
         var sections: [Section] = []
         /// The sections are the musician's phrases, else pages.
         var hand = false
+        /// Laid over another picture, a recording's wave: no line of the piece, and numbers only on the grown map.
+        var over = false
         /// Between a bracket's end and its section's.
         var inset = PolkaMapMeasure.phraseInset
         var place: Range<Double>?
@@ -30,8 +32,6 @@ struct PolkaMapPicture: View, Equatable {
         var flags: [Double] = []
         /// The bars numbered under the line, the first to have room first.
         var bars: [Bar] = []
-        var doubts: [CheckShelf.DoubtfulBar] = []
-        var unread: [ScoreDoubts.Unread] = []
         /// No page can be shown: the file is not on this iPad.
         var pale = false
     }
@@ -58,7 +58,7 @@ struct PolkaMapPicture: View, Equatable {
     private func draw(in context: inout GraphicsContext) {
         let line = grown ? PolkaMapMeasure.lineY : PolkaMapMeasure.restLineY
         let tick = PolkaMapMeasure.lineTick
-        let piece = Path { path in
+        let piece = what.over ? Path() : Path { path in
             path.move(to: CGPoint(x: track.from, y: line))
             path.addLine(to: CGPoint(x: track.end, y: line))
             path.move(to: CGPoint(x: track.end, y: line - tick))
@@ -70,8 +70,6 @@ struct PolkaMapPicture: View, Equatable {
         if let left = what.left { self.left(left, line: line, in: &context) }
         if let place = what.place { self.place(place, line: line, in: &context) }
         if grown { bars(in: &context) }
-        PolkaStripDoubts(bars: what.doubts, unread: what.unread)
-            .draw(in: &context, line: line, ringsAt: line - PolkaPdfMeasure.doubtStripAbove, width: track.end) { track.x($0) }
     }
 
     // MARK: - The sections
@@ -97,7 +95,7 @@ struct PolkaMapPicture: View, Equatable {
             }
             let from = left + (grown ? PolkaMapMeasure.numberGap : PolkaMapMeasure.restNumberGap)
             // A number that would stand on the one before is left out.
-            if numbered.contains(section.number), from > (words.last?.upperBound ?? -.infinity) + PolkaSpace.xxs {
+            if grown || !what.over, numbered.contains(section.number), from > (words.last?.upperBound ?? -.infinity) + PolkaSpace.xxs {
                 words.append(from...title(section, from: from, to: right, in: &context))
             }
         }

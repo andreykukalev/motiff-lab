@@ -1,12 +1,10 @@
 import SwiftUI
 
-/// The speed on the recording's shelf (canvas R-05; brief 4.13.10, 7.26), until build 1.34 gives it five values of its own
-/// (ZV-37); the notes' tempo is PolkaPieceTempo. «−, число, +» (PolkaTempo; the number alone where the shelf has no room for − and
-/// +, a third of the screen: they stand in the popover then, Andrei, 23.12), whose − and + go to the next value of 5 %
-/// (`ClosedRange.stepped`: no steps of 1 %; a value between stays until then), faster the longer they are held (PolkaHold), and
-/// whose number opens the popover: the title with the speed large, the presets 50 … 110 % (none chosen at a speed between them),
-/// the slider 25–150 % in the same steps with its ticks, and a hint. The speed is the caller's, read and written through
-/// `percent` (`RecordingWorkKeeper`).
+/// The speed in the recording's bar (kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-05): «0.7×», lit while it is not the recording's
+/// own, with its sign where it is `record-speed` wide. It opens the popover: the title with the speed between − and + (`ClosedRange.stepped`:
+/// 5 % a step, faster the longer they are held, PolkaHold), the presets 50 … 110 % (none chosen at a speed between them), the slider 25–150 %
+/// in the same steps with its ticks, and a hint; five values of its own come with ZV-37 (build 1.34, part 2). The speed is the caller's,
+/// read and written through `percent` (`RecordingWorkKeeper`).
 struct PolkaSpeedControl: View {
     /// The speed in percent; its `get` is read at each step, so a held − or + steps on from the speed as it now is.
     let percent: Binding<Int>
@@ -14,34 +12,26 @@ struct PolkaSpeedControl: View {
     var range = RecordingSpeed.range
     /// What the hint under the slider adds («Высота звука не меняется»).
     let hint: String
+    var width = PolkaRecordMeasure.speed
     /// Why the speed cannot change now (the sound not ready).
     var unavailable: String?
-    /// Whether the popover is open, kept by the caller, where the speed changes its place in the view as the iPad turns (from
-    /// the shelf's first row to its second), so the popover stays open (E-speed-4).
+    /// Whether the popover is open, kept by the caller, where the button changes its place in the view as the iPad turns, so the popover
+    /// stays open (E-speed-4).
     @Binding var isOpen: Bool
-    /// The shelf shows the number alone, so − and + are the popover's.
-    @State private var stepsInside = false
 
     var body: some View {
-        // «− N +» where the shelf gives it the room, else the number alone (PolkaShelfLayout decides the room).
-        ViewThatFits(in: .horizontal) {
-            tempo(compact: false).onAppear { stepsInside = false }
-            tempo(compact: true).onAppear { stepsInside = true }
-        }
-        .polkaPopover(isPresented: $isOpen, arrowEdge: .bottom) {
-            PolkaSpeedPopover(percent: percent, text: text, range: range, hint: hint, step: stepsInside ? { step(up: $0) } : nil)
-        }
-    }
-
-    private func tempo(compact: Bool) -> some View {
         let now = percent.wrappedValue
-        return PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
-                          slower: PolkaAction(title: text["polkaPiece.slower"]) { step(up: false) },
-                          faster: PolkaAction(title: text["polkaPiece.faster"]) { step(up: true) },
-                          canSlow: now > range.lowerBound, canSpeed: now < range.upperBound,
-                          open: PolkaAction(title: text["polkaPiece.speed.open"], perform: show), accelerates: true,
-                          look: .shelfCount, compact: compact)
-            .polkaUnavailable(unavailable)
+        PolkaRecordingButton(title: text["polkaPiece.speed"], width: width, lit: now != RecordingSpeed.own, saysLit: false,
+                             unavailable: unavailable, action: show) {
+            if width >= PolkaRecordMeasure.speed { PolkaIcon(.speed, size: PolkaRecordMeasure.iconLoop) }
+            Text(TempoShare.text(TempoShare.share(now)) + "×")
+        }
+        .accessibilityValue(text.percent(now))
+        .accessibilityAdjustableAction { step(up: $0 == .increment) }
+        .accessibilityIdentifier("ml-recording-speed")
+        .polkaPopover(isPresented: $isOpen, arrowEdge: .bottom) {
+            PolkaSpeedPopover(percent: percent, text: text, range: range, hint: hint, step: { step(up: $0) })
+        }
     }
 
     /// A step of − or + to the next value of the grid; none past the range's end.
@@ -63,8 +53,8 @@ struct PolkaSpeedPopover: View {
     let text: UIText
     let range: ClosedRange<Int>
     let hint: String
-    /// A step slower or faster, where the shelf shows the number alone; nil where it has − and + itself.
-    let step: ((_ up: Bool) -> Void)?
+    /// A step slower or faster.
+    let step: (_ up: Bool) -> Void
     @Environment(\.polkaPopoverWidth) private var room
 
     var body: some View {
@@ -74,14 +64,10 @@ struct PolkaSpeedPopover: View {
                 Text(text["polkaPiece.speed"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                if let step {
-                    PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
-                               slower: PolkaAction(title: text["polkaPiece.slower"]) { step(false) },
-                               faster: PolkaAction(title: text["polkaPiece.faster"]) { step(true) },
-                               canSlow: now > range.lowerBound, canSpeed: now < range.upperBound, accelerates: true)
-                } else {
-                    Text(text.percent(now)).polkaText(PolkaType.speedValue).monospacedDigit()
-                }
+                PolkaTempo(value: text.percent(now), caption: nil, name: text["polkaPiece.tempo.name"],
+                           slower: PolkaAction(title: text["polkaPiece.slower"]) { step(false) },
+                           faster: PolkaAction(title: text["polkaPiece.faster"]) { step(true) },
+                           canSlow: now > range.lowerBound, canSpeed: now < range.upperBound, accelerates: true)
             }
             PolkaPresets(name: text["polkaPiece.speed.steps"], options: RecordingSpeed.presets.filter(range.contains).map {
                 PolkaOption(value: $0, title: String($0), spoken: text.percent($0))
