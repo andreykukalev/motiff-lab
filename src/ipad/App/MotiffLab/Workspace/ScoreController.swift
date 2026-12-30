@@ -356,7 +356,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
+        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -408,7 +408,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             fingering.pick(note: id)
         default:
-            if !phraseSigns.tapped(event), !labelSigns.took(event) { pickMarker(event) }
+            if !reading.took(event), !phraseSigns.tapped(event), !labelSigns.took(event) { pickMarker(event) }
         }
     }
 

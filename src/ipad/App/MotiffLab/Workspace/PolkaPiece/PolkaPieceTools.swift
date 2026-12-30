@@ -43,6 +43,9 @@ final class PolkaPieceTools {
         trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
         assistant = AssistantController(consent: consent)
         answersSound = PolkaHeardAlone(player: player)
+        PolkaPieceNames.follow(for: piece, language: text.language, shown: [
+            score.reading.renamed, score.fingering.renamed, window.falling.roll.reload, hiding.renamed,
+        ]).store(in: &following)
     }
 
     /// The tools wired to the `piece` they were made for. Once, from the session's `wire`, which gives what is its own: `cursorMoved` after

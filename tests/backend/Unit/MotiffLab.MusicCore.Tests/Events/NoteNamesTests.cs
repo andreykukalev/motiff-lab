@@ -37,25 +37,27 @@ public class NoteNamesTests
     [InlineData(66, -6, nameof(NoteNaming.Letters), "G♭")]
     [InlineData(45, 0, nameof(NoteNaming.Syllables), "ля")]
     [InlineData(75, 0, nameof(NoteNaming.Syllables), "ре♯")]
+    [InlineData(70, -1, nameof(NoteNaming.LatinSyllables), "si♭")]
+    [InlineData(70, -1, nameof(NoteNaming.Letters), "B♭")]
     public void Without_the_octave_a_name_is_the_spelled_step_alone(int pitch, int fifths, string naming, string name) =>
         Assert.Equal(name, NoteNames.Name(pitch, fifths, Enum.Parse<NoteNaming>(naming), octave: false));
 
     [Fact]
-    public void Auto_follows_the_language_and_a_choice_wins_over_it()
+    public void Notes_are_letters_in_either_language_until_syllables_are_chosen()
     {
-        Assert.Equal(NoteNaming.Syllables, NoteNames.For("auto", Words.Russian));
-        Assert.Equal(NoteNaming.Letters, NoteNames.For("auto", Words.English));
-        Assert.Equal(NoteNaming.Letters, NoteNames.For("letters", Words.Russian));
-        Assert.Equal(NoteNaming.Syllables, NoteNames.For("syllables", Words.English));
-        Assert.Equal(NoteNaming.Letters, NoteNames.For(null, Words.English));
+        Assert.Equal(NoteNaming.Syllables, Words.NamingOf("syllables", TextLanguage.Russian));
+        Assert.Equal(NoteNaming.Letters, Words.NamingOf("auto", TextLanguage.Russian));
+        Assert.Equal(NoteNaming.Letters, Words.NamingOf("letters", TextLanguage.Russian));
+        Assert.Equal(NoteNaming.LatinSyllables, Words.NamingOf("syllables", TextLanguage.English));
+        Assert.Equal(NoteNaming.Letters, Words.NamingOf(null, TextLanguage.Russian));
     }
 
     [Fact]
-    public void The_naming_setting_is_on_the_device_and_follows_the_language_by_default()
+    public void The_naming_setting_is_letters_by_default()
     {
-        var setting = MotiffLab.MusicCore.Settings.SettingsCatalogue.Get(NoteNames.Setting);
-        Assert.Equal("auto", setting.Default);
-        Assert.Equal(["auto", "letters", "syllables"], setting.Choices);
+        var setting = MotiffLab.MusicCore.Settings.SettingsCatalogue.Get(Words.NotesSetting);
+        Assert.Equal("letters", setting.Default);
+        Assert.Equal(["letters", "syllables"], setting.Choices);
     }
 
     [Theory]

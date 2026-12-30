@@ -33,10 +33,12 @@ final class HowToPlayTests: XCTestCase {
     func testTheSignsAreMusicCoresInItsOrder() throws {
         let read = try XCTUnwrap(Understanding(answer: """
         {"motif": {"facts": []}, "structure": {"facts": []}, "character": [], "harmony": {"facts": []}, "main": [], "strongest": [], "inStream": [],
-         "signs": [{"kind": "timeSignature", "text": "Размер 3/8: в такте 3 восьмых, считайте до 3", "where": "такт 1"},
-                   {"kind": "treble", "text": "Скрипичный ключ: нота на второй линии снизу — соль первой октавы", "where": "в начале каждой строки"}]}
+         "signs": [{"kind": "timeSignature", "name": "Размер 3/8", "detail": "В такте три восьмые.", "where": "такт 1"},
+                   {"kind": "treble", "name": "Скрипичный ключ", "detail": "Нота на второй линии снизу G.", "where": "в начале каждой строки"}]}
         """))
         XCTAssertEqual(read.signs.map(\.kind), ["timeSignature", "treble"])
+        XCTAssertEqual(read.signs.first?.name, "Размер 3/8")
+        XCTAssertEqual(read.signs.first.map(PolkaSignRow.said), "Размер 3/8. В такте три восьмые. такт 1")
         XCTAssertEqual(read.signs.last?.place, "в начале каждой строки")
         let unsigned = try understanding(recurrencePlaces: "[]", simplify: false)
         XCTAssertEqual(unsigned.signs, [], "none drawn: no row")

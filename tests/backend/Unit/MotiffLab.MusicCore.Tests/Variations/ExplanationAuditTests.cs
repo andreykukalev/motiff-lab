@@ -276,8 +276,8 @@ public partial class ExplanationAuditTests
         if ((m = Mirrored().Match(sentence)).Success)
         {
             (int From, int To)[] intervals = Measure(m.Groups[2].Value, before, variation);
-            string first = MotifTexture.Read(before).Melody[0].Pitch.ToString();
-            return m.Groups[1].Value != first || MotifTexture.Read(variation.Notes).Melody[0].Pitch.ToString() != first ? "but the first note is not that note"
+            Pitch first = MotifTexture.Read(before).Melody[0].Pitch;
+            return m.Groups[1].Value != Words.English.Name(first) || MotifTexture.Read(variation.Notes).Melody[0].Pitch != first ? "but the first note is not that note"
                 : intervals.All(static interval => interval.To == -interval.From) ? null : "but an interval did not turn over";
         }
 

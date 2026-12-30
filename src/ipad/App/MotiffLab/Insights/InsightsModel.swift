@@ -95,7 +95,9 @@ struct Understanding: Equatable, Sendable {
     /// frame it there (2.0 stage 3); no tick for a sign every line starts with.
     struct Sign: Equatable, Sendable {
         var kind: String
-        var text: String
+        /// What it is called here, and what it means in a sentence or two.
+        var name: String
+        var detail: String
         var place: String
         var tick: Double?
     }
@@ -133,8 +135,8 @@ struct Understanding: Equatable, Sendable {
         strongest = object["strongest"] as? [String] ?? []
         inStream = object["inStream"] as? [String] ?? []
         signs = (object["signs"] as? [[String: Any]] ?? []).compactMap { sign in
-            guard let kind = sign["kind"] as? String, let text = sign["text"] as? String else { return nil }
-            return Sign(kind: kind, text: text, place: sign["where"] as? String ?? "", tick: (sign["tick"] as? NSNumber)?.doubleValue)
+            guard let kind = sign["kind"] as? String, let name = sign["name"] as? String else { return nil }
+            return Sign(kind: kind, name: name, detail: sign["detail"] as? String ?? "", place: sign["where"] as? String ?? "", tick: (sign["tick"] as? NSNumber)?.doubleValue)
         }
         returns = (object["returns"] as? [String: Any]).flatMap(Fact.init(answer:))
         tryFirst = read(object["tryFirst"])

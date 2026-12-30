@@ -117,11 +117,11 @@ public class HandEditTests
         VariationChain chain = Start();
 
         Assert.StartsWith(
-            "By hand, E4 at beat 3 of bar 1 changes: pitch to F4, start to 1 eighth after beat 3 of bar 1, velocity from 80 to 70.",
+            "By hand, E at beat 3 of bar 1 changes: pitch to F, start to 1 eighth after beat 3 of bar 1, velocity from 80 to 70.",
             Edited(chain, new HandEditParameters(HandEditKind.Change, "n3", Values(65, (2 * Quarter) + (Quarter / 2), Quarter, 70))).Steps[^1].Result.Explanation);
-        Assert.StartsWith("By hand, D4 at beat 2 of bar 1 is removed.", Edited(chain, new HandEditParameters(HandEditKind.Remove, "n2", null)).Steps[^1].Result.Explanation);
+        Assert.StartsWith("By hand, D at beat 2 of bar 1 is removed.", Edited(chain, new HandEditParameters(HandEditKind.Remove, "n2", null)).Steps[^1].Result.Explanation);
         Assert.StartsWith(
-            "By hand, C5 is added at beat 1 of bar 2, lasting 1 quarter note.",
+            "By hand, C is added at beat 1 of bar 2, lasting 1 quarter note.",
             Edited(chain, HandEditParameters.Add("h1", Values(72, 4 * Quarter, Quarter))).Steps[^1].Result.Explanation);
         Assert.Contains(
             "1 of 4 notes change velocity (0 louder, 1 softer).",

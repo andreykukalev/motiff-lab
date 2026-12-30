@@ -1599,98 +1599,98 @@
        "at": 2760,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 4 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 8,
        "at": 5280,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 8 · Am. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 8 · Am. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 12,
        "at": 8520,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 12 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 12 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 26,
        "at": 18600,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 26 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 26 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 30,
        "at": 21120,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 30 · Am. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 30 · Am. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 34,
        "at": 24360,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 34 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 34 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 48,
        "at": 34440,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 48 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 48 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 52,
        "at": 36960,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 52 · Am. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 52 · Am. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 56,
        "at": 40200,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 56 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 56 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 70,
        "at": 50280,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 70 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 70 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 74,
        "at": 52800,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 74 · Am. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 74 · Am. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 78,
        "at": 56040,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 78 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 78 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 92,
        "at": 66120,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 92 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 92 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 96,
        "at": 68640,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 96. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 96. A full close: the melody comes to the tonic (A), and the music comes to rest."
       }
      ]
     },
@@ -5109,98 +5109,98 @@
        "at": 2760,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 4 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 4 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 8,
        "at": 5280,
        "kind": "full",
        "title": "Полный каданс",
-       "explanation": "Такт 8 · Am. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+       "explanation": "Такт 8 · Am. Полный каданс: мелодия приходит к тонике (A), музыка приходит к устою."
       },
       {
        "bar": 12,
        "at": 8520,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 12 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 12 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 26,
        "at": 18600,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 26 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 26 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 30,
        "at": 21120,
        "kind": "full",
        "title": "Полный каданс",
-       "explanation": "Такт 30 · Am. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+       "explanation": "Такт 30 · Am. Полный каданс: мелодия приходит к тонике (A), музыка приходит к устою."
       },
       {
        "bar": 34,
        "at": 24360,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 34 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 34 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 48,
        "at": 34440,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 48 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 48 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 52,
        "at": 36960,
        "kind": "full",
        "title": "Полный каданс",
-       "explanation": "Такт 52 · Am. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+       "explanation": "Такт 52 · Am. Полный каданс: мелодия приходит к тонике (A), музыка приходит к устою."
       },
       {
        "bar": 56,
        "at": 40200,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 56 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 56 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 70,
        "at": 50280,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 70 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 70 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 74,
        "at": 52800,
        "kind": "full",
        "title": "Полный каданс",
-       "explanation": "Такт 74 · Am. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+       "explanation": "Такт 74 · Am. Полный каданс: мелодия приходит к тонике (A), музыка приходит к устою."
       },
       {
        "bar": 78,
        "at": 56040,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 78 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 78 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 92,
        "at": 66120,
        "kind": "half",
        "title": "Половинный каданс",
-       "explanation": "Такт 92 · Am. Половинный каданс: мелодия останавливается на E4, не на тонике, музыка ждёт продолжения."
+       "explanation": "Такт 92 · Am. Половинный каданс: мелодия останавливается на ноте E, не на тонике, музыка ждёт продолжения."
       },
       {
        "bar": 96,
        "at": 68640,
        "kind": "full",
        "title": "Полный каданс",
-       "explanation": "Такт 96. Полный каданс: мелодия приходит к тонике (A4), музыка приходит к устою."
+       "explanation": "Такт 96. Полный каданс: мелодия приходит к тонике (A), музыка приходит к устою."
       }
      ]
     },

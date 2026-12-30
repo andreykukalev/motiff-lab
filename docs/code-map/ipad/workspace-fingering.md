@@ -29,12 +29,14 @@ and E-reading-* (the 1.10 card's E-fingering-1 to 20 went with the old interface
   one `fingering.set`, the page told, the file saved; nothing engraved).
 - `FingerNotes.swift`: `FingerNotes`, the piece's notes in order from music-core's roll answer, and `step`, the next
   or previous note that takes a digit.
-- `ReadingHelpModel.swift`: `ReadingHelpModel`: `anchorsOn`, the `anchors` drawn, the `signs` of the place
-  (`Understanding.Sign`, with `tick`) and `chosenSign`; nothing saved.
+- `ReadingHelpModel.swift`: `ReadingHelpModel`: the `help` in the notes (`ReadingHelp`: names, fingers, signs; one at a time, so
+  `namesShown` and `fingersShown`), `namesOn`, `onlyAnchors`, the `signs` of the place (`Understanding.Sign`), their
+  `pictures`, `chosenSign` (kept as the panel closes) and what is `framed`; nothing saved.
 - `ScoreReading.swift`: `ScoreReading` (the controller's `reading`, a type of its own that holds the `model`):
-  `follow` (holds the score and follows its chosen place: the names read for the new one, no sign framed),
-  `showAnchors`, `sendNow` (after each render, the switch and the place: `reading.anchors` on the core's thread, then
-  the page's `anchors`), `readSigns` (`understand`), `chooseSign` (the page's `signFrame`), `closeSigns`.
+  `follow` (holds the score and follows its chosen place), `turn(to:)` (a panel opened or the tools closed: the names, the
+  suggested digits and the frame drawn or taken away), `rendered`, `showNames`, `name(onlyAnchors:)`, `renamed`, `sendNow`
+  (`reading.anchors` on the core's thread, then the page's `noteNames`), `readSigns` (`understand`, then the page's
+  `signs` for the pictures), `chooseSign`, `took` (the page's `sign` event).
 - Elsewhere: `MarksShelf.fingers` (the marks' "fingering"); `Workspace/FingerChanges.swift`, `FingerChanges`: the digits set one after another
   through `FingerScore` and taken back (`takeBack`), a `FingerChange` each, apart from the pen's steps; `MarksModel.fingeringHidden` and
   `fingeringShown` (the page's layer "fingering": the musician's digits). `Engraver.engrave`, `OpenPiece` and
@@ -51,9 +53,9 @@ their view went with the guitar's interface (ADR 0041 decision 5).
 `nearestHead`, the notehead a touch means), `ipad-page/page-head-marks.ts` (`showHeadMarks` by layer, `showHeadPick`,
 `placeOwnDigits` and `placeMarks` with the phrases' signs, from `layout` and as notes close), `head-mark-room.ts` (pure:
 the app's marks clear of each other and of what is round them), `ipad-page/page-fingering.ts` (`fingering`; `fingerNoteAt`, half a
-touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/page-reading.ts` (`anchors`,
+touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/page-reading.ts` (`noteNames`,
 `signFrame`), `page-taps.ts` (`finger` posted, followed), `page-marks.ts` (layer `fingering`), `Web/score.css`
-(`.head-mark.own`, `.suggested`, `.anchor`, `[data-differ]`, `.head-pick`, `.sign-frame`).
+(`.head-mark.own`, `.suggested`, `.name`, `[data-differ]`, `.head-pick`, `.sign-frame`).
 
 ## Rules not to break
 

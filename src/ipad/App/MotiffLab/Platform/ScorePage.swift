@@ -14,7 +14,7 @@ enum PageCommand: String, CaseIterable {
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
-    case anchors, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
+    case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown, touched
 }
 
@@ -96,7 +96,7 @@ enum PageEvent {
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank, wayBack
-        case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
+        case leave, cardLayout, coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
     }
 
     case pages(first: Int, last: Int, count: Int)
@@ -159,6 +159,8 @@ enum PageEvent {
     /// A digit of the fingering tapped, or a notehead while the page takes them (v1.10): the note's id, and where it is,
     /// for the 1–5 pad.
     case finger(String, left: Double, bottom: Double, top: Double? = nil)
+    /// A sign listed in «Знаки» touched in the notes (page-signs.ts): its place in the list, and the tick of the bar it stands in.
+    case sign(Int, tick: Double)
     /// The mark a card shows at (a `performanceBar`, a `tabNote` or a `chordName`) moved on the page, a scroll or a new layout: where
     /// its bottom left is now (r-1), and its top (v1.4 a-1).
     case markMoved(CGPoint, top: Double? = nil)
@@ -268,6 +270,9 @@ enum PageEvent {
                   let left = number(fields["left"]), let top = number(fields["top"]), let right = number(fields["right"]),
                   let bottom = number(fields["bottom"]) else { return nil }
             return .labelMark(onset..<end, at: CGRect(x: left, y: top, width: right - left, height: bottom - top))
+        case .sign:
+            guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
+            return .sign(Int(index), tick: tick)
         case .labelSpots:
             return (value as? [[String: Any]]).map { .labelSpots($0.compactMap(labelSpot)) }
         case .phraseBoundary:

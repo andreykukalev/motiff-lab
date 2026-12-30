@@ -253,9 +253,12 @@ export interface PageCommands {
     /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
      * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
     differs(given: { bars?: PageDifferBar[]; word?: string }): number;
-    /** «Подписи опорных нот» (2.0 stage 3, page-reading.ts): the reference notes' names, each at its note; none for none. */
-    anchors(shown: { names?: NoteText[] }): void;
-    /** «Знаки в тактах» (2.0 stage 3, page-reading.ts): the sign of `kind` (music-core's, `understand`) in the bar at `tick`
+    /** «Названия» (canvas IN-28, page-reading.ts): the notes' names, each at its note; none for none. */
+    noteNames(shown: { names?: NoteText[] }): void;
+    /** «Знаки» (canvas IN-31, page-signs.ts): the signs whose rows show, of the place [start, end), so a tap on one means its
+     * row (`sign`); none for none. Answers a picture of each, at most `width` by `height` points, null where there is none. */
+    signs(shown: { signs?: ListedSign[]; start?: number; end?: number; width?: number; height?: number; scale?: number }): Promise<(string | null)[]>;
+    /** The sign of `kind` (music-core's, `understand`) in the bar at `tick`
      * framed and brought into view; no kind for none. Answers whether it was found on the pages. */
     signFrame(sign: { kind?: string | null; tick?: number | null }): boolean;
     /** «Аккорды по кругу» (brief 4.4.15, page-chords.ts): the round's marks over their bars while it sounds; none takes them
@@ -266,7 +269,13 @@ export interface PageCommands {
     trace(shown: { places?: TickRange[] }): number;
 }
 
-/** A short text at a note: a finger's digit, a reference note's name. */
+/** A sign of the open place: its kind (music-core's) and the tick of the bar it is first drawn in; none for one each line starts with. */
+export interface ListedSign {
+    kind: string;
+    tick?: number | null;
+}
+
+/** A short text at a note: a finger's digit, a note's name. */
 export interface NoteText {
     id: string;
     text: string;
@@ -326,6 +335,8 @@ export interface PageEvents {
     chordName: number;
     /** A notehead tapped while the page takes them (`fingering`): the note's id, with where it is (`MarkPlace`). */
     finger: string;
+    /** A sign listed tapped in the notes (`signs`): its place among them, and the tick of the bar it stands in. */
+    sign: { index: number; tick: number };
     /** The mark whose card Swift shows (a `performanceBar`, `tabNote` or `chordName`) moved: where it is now, in the web view's points (r-1). */
     markMoved: MarkPlace;
     /** That mark has left the visible part of the page (playback turned the page): its card closes (v1.4 a-1). */

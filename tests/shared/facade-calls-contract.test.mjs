@@ -508,6 +508,8 @@ const notWritten = {
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
         "sources.layers", "sources.notes.open", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
+    // Which words the app writes about the piece, kept by the settings.
+    words: ["language"],
     // The place chosen and what is tried on it: the resume point keeps the place, «Оставить» the idea.
     place: ["select", "try", "variation.clear"],
     // The note editor's draft, which `corrections.save` keeps.
@@ -520,7 +522,7 @@ test("every call that changes an open piece is written to its file after it, or 
     const source = readFileSync(join(swiftRoot, "Platform", "PieceFileKeeper.swift"), "utf8");
     const written = new Set([.../static let calls: Set<String> = \[([^\]]*)\]/.exec(source)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
     const names = new Set(sent.filter((s) => s.piece !== "piece0").map((s) => s.name));
-    const known = (name) => [notWritten.reads, notWritten.place, notWritten.draft].some((list) => list.includes(name));
+    const known = (name) => [notWritten.reads, notWritten.words, notWritten.place, notWritten.draft].some((list) => list.includes(name));
     const step = (name) => notWritten.steps.some((start) => name.startsWith(start));
     const unsorted = [...names].filter((name) => !written.has(name) && !known(name) && !step(name));
     assert.deepEqual(unsorted, [], "say in PieceEdits.calls that it changes the piece, or here why it is not written");

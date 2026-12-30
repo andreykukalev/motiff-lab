@@ -1,17 +1,18 @@
 using System.Xml.Linq;
 
+using MotiffLab.MusicCore.Events;
+
 namespace MotiffLab.MusicCore.Notation;
 
 /// <summary>
-/// The lines of «Как читать эти знаки» (v1.16 plan item 3): one short line a sign, what it is and how to play it, in English
+/// The lines of «Как читать эти знаки» (v1.16 plan item 3): one short line a sign, its name, a colon and how to play it, in English
 /// and Russian, for the signs <see cref="MeiWriter"/> draws; <see cref="DrawnSigns"/> picks the ones drawn. Templates only,
 /// no AI; only words, no reading of the notes.
 /// </summary>
 internal static class SignCatalogue
 {
-    private static readonly string[] s_sharpLetters = ["F", "C", "G", "D", "A", "E", "B"];
-
-    private static readonly string[] s_sharpSyllables = ["фа", "до", "соль", "ре", "ля", "ми", "си"];
+    /// <summary>The steps the sharps of a key signature are on, in their order (0 for C); the flats go the other way.</summary>
+    private static readonly int[] s_sharps = [3, 0, 4, 1, 5, 2, 6];
 
     /// <summary>"at the start of each line"; «в начале каждой строки»: where the page repeats a clef or a key signature.</summary>
     public static string EveryLine(Words w) => w.T("at the start of each line", "в начале каждой строки");
@@ -33,11 +34,14 @@ internal static class SignCatalogue
             $"Размер {count}/{unit}: в такте {count} {Words.RussianForm(count, ruOne, ruFew, ruMany)}, считайте до {count}");
     }
 
+    /// <summary>The note on a step (0 for C) as the musician names notes: "G"; «соль».</summary>
+    private static string Named(int step, Words w) => NoteNames.Name(new SpelledPitch(step, 0, 0), w.Notes, octave: false);
+
     /// <summary>A clef by its kind: "treble", "bass", "trebleOctave" (a guitar's), "tablature".</summary>
     public static string Clef(string kind, Words w) => kind switch
     {
-        "treble" => w.T("Treble clef: the note on the second line from the bottom is the G above middle C", "Скрипичный ключ: нота на второй линии снизу — соль первой октавы"),
-        "bass" => w.T("Bass clef: the note on the fourth line from the bottom is the F below middle C", "Басовый ключ: нота на четвёртой линии снизу — фа малой октавы"),
+        "treble" => w.T($"Treble clef: the note on the second line from the bottom is the {Named(4, w)} above middle C", $"Скрипичный ключ: нота на второй линии снизу — {Named(4, w)} первой октавы"),
+        "bass" => w.T($"Bass clef: the note on the fourth line from the bottom is the {Named(3, w)} below middle C", $"Басовый ключ: нота на четвёртой линии снизу — {Named(3, w)} малой октавы"),
         "trebleOctave" => w.T("Treble clef with an 8 below: the notes sound an octave lower than written", "Скрипичный ключ с восьмёркой внизу: ноты звучат на октаву ниже написанного"),
         _ => w.T("Tablature: the lines are the strings, the numbers the frets", "Табулатура: линии — струны, числа — лады"),
     };
@@ -54,9 +58,8 @@ internal static class SignCatalogue
         }
 
         int count = Math.Abs(fifths);
-        string[] order = w.IsRussian ? s_sharpSyllables : s_sharpLetters;
-        IEnumerable<string> named = fifths > 0 ? order.Take(count) : order.Reverse().Take(count);
-        string notes = string.Join(", ", named);
+        IEnumerable<int> steps = fifths > 0 ? s_sharps.Take(count) : s_sharps.Reverse().Take(count);
+        string notes = string.Join(", ", steps.Select(step => Named(step, w)));
         string what = fifths > 0
             ? w.T($"{w.Count(count, "sharp", "sharps", "диез", "диеза", "диезов")} ({notes}): these notes are a semitone higher", $"{w.Count(count, "", "", "диез", "диеза", "диезов")} ({notes}): эти ноты на полтона выше")
             : w.T($"{w.Count(count, "flat", "flats", "бемоль", "бемоля", "бемолей")} ({notes}): these notes are a semitone lower", $"{w.Count(count, "", "", "бемоль", "бемоля", "бемолей")} ({notes}): эти ноты на полтона ниже");
@@ -78,9 +81,9 @@ internal static class SignCatalogue
 
     public static string Dot(Words w) => w.T("Dot after a note: it lasts half as long again", "Точка после ноты: нота длиннее на половину");
 
-    public static string Tie(Words w) => w.T("Tie, an arc joining the same note: hold it on, do not strike the second", "Залиговка — дуга между одинаковыми нотами: вторую не играть, а держать");
+    public static string Tie(Words w) => w.T("Tie: an arc joining the same note, held on, the second not struck", "Залиговка: дуга между одинаковыми нотами, вторую не играть, а держать");
 
-    public static string Grace(Words w) => w.T("Grace note, the small one: play it quickly, just before the main note", "Форшлаг — маленькая нота: сыграть быстро, перед основной");
+    public static string Grace(Words w) => w.T("Grace note: the small one, played quickly just before the main note", "Форшлаг: маленькая нота, сыграть быстро, перед основной");
 
     public static string RepeatStart(Words w) => w.T("Repeat sign with its dots on the right: the repeated part starts here", "Знак повтора, точки справа: отсюда начинается повторяемое место");
 
@@ -90,18 +93,18 @@ internal static class SignCatalogue
 
     public static string DoubleLine(Words w) => w.T("Double bar line: a section ends here", "Двойная тактовая черта: здесь кончается раздел");
 
-    public static string FinalLine(Words w) => w.T("Final bar line, a thin and a thick line: the piece or a movement ends here", "Заключительная тактовая черта, тонкая и толстая линии: здесь кончается пьеса или её часть");
+    public static string FinalLine(Words w) => w.T("Final bar line: a thin and a thick line, the piece or a movement ends here", "Заключительная тактовая черта: тонкая и толстая линии, здесь кончается пьеса или её часть");
 
     public static string Ending(Words w) => w.T(
-        "Endings, the numbered brackets: play the bars under 1 the first time, and on the repeat skip them for the bars under 2",
-        "Вольты, скобки с цифрами: в первый раз играть такты под цифрой 1, при повторе вместо них такты под цифрой 2");
+        "Endings: numbered brackets, play the bars under 1 the first time, and on the repeat skip them for the bars under 2",
+        "Вольты: скобки с цифрами, в первый раз играть такты под цифрой 1, при повторе вместо них такты под цифрой 2");
 
     /// <summary>The sign an element of a bar is by itself: a rest, a tuplet, a slur, a tie between voices (<see cref="LayerTies"/>), a hairpin, an accent, a fermata, the pedal, a metronome mark, a finger, a chord name; null for another.</summary>
     public static (string Kind, string Text)? Element(XElement element, Words w) => element.Name.LocalName switch
     {
         "rest" or "mRest" => ("rest", w.T("Rest: silence for as long as that note would last", "Пауза: молчать столько, сколько длилась бы такая нота")),
         "tuplet" => Tuplet(DrawnSigns.Attribute(element, "num"), DrawnSigns.Attribute(element, "numbase"), w),
-        "slur" => ("slur", w.T("Slur, an arc over different notes: play them smoothly joined", "Лига — дуга над разными нотами: играть их связно")),
+        "slur" => ("slur", w.T("Slur: an arc over different notes, played smoothly joined", "Лига: дуга над разными нотами, играть их связно")),
         "tie" => ("tie", Tie(w)),
         "hairpin" => DrawnSigns.Attribute(element, "form") == "dim"
             ? ("diminuendo", w.T("Hairpin >: gradually softer", "Вилка >: постепенно тише"))
@@ -110,8 +113,8 @@ internal static class SignCatalogue
         "fermata" => ("fermata", w.T("Fermata: hold the note longer, as long as feels right", "Фермата: задержать ноту дольше, сколько хочется")),
         "pedal" => ("pedal", w.T("Ped. and *: the right pedal, down at Ped., up at *", "Ped. и *: правая педаль — нажать на Ped., отпустить на *")),
         "tempo" => Metronome(DrawnSigns.Attribute(element, "mm"), DrawnSigns.Attribute(element, "mm.dots") is not null, element.Value, w),
-        "fing" => ("fingering", w.T("Numbers by the notes are fingers: 1 the thumb, 5 the little finger", "Цифры у нот — пальцы: 1 — большой, 5 — мизинец")),
-        "harm" => ("chordName", w.T("Letters over the notes are the chords' names", "Буквы над нотами — названия аккордов")),
+        "fing" => ("fingering", w.T("Numbers by the notes: fingers, 1 the thumb, 5 the little finger", "Цифры у нот: пальцы, 1 — большой, 5 — мизинец")),
+        "harm" => ("chordName", w.T("Letters over the notes: the chords' names", "Буквы над нотами: названия аккордов")),
         _ => null,
     };
 
@@ -130,7 +133,7 @@ internal static class SignCatalogue
     public static string Dynamics(IReadOnlyList<string> levels, Words w)
     {
         string[] said = [.. levels.Select(level => (level, Meaning(level, w)) is (var mark, { } meaning) ? w.T($"{mark} {meaning}", $"{mark} — {meaning}") : level)];
-        return w.T($"{string.Join(", ", levels)}: how loud: {string.Join(", ", said)}", $"{string.Join(", ", levels)} — громкость: {string.Join(", ", said)}");
+        return w.T($"{string.Join(", ", levels)}: how loud, {string.Join(", ", said)}", $"{string.Join(", ", levels)}: громкость, {string.Join(", ", said)}");
     }
 
     private static string? Meaning(string level, Words w) => level switch

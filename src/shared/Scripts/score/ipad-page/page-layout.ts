@@ -14,7 +14,7 @@ import { placeNotes } from "./page-marks.js";
 import { tintUnheard } from "./page-versions.js";
 import { forgetRings, placeRings } from "./page-rings.js";
 import { placeHeadPick } from "./page-head-marks.js";
-import { placeSignFrame } from "./page-reading.js";
+import { placeSignFrame } from "./page-signs.js";
 import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
 import { placeCount } from "./page-count.js";
@@ -106,7 +106,8 @@ export function layout(): LaidOut {
     state.byTick = framesByTick(state.frames);
     laidOut();
     redraw();
-    // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them.
+    placeCount();
+    // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them and the count.
     placePhrases();
     drawPlaceOffer();
     drawWayBack();
@@ -122,7 +123,6 @@ export function layout(): LaidOut {
     if (state.heads !== null) {
         reportPlace(drawHeads());
     }
-    placeCount();
     coverCut();
     reportPages();
     reportSheet();

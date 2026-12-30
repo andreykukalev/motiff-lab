@@ -27,6 +27,8 @@ export interface MarkDrawn {
     mark: PlacedHeadMark;
     width: number;
     height: number;
+    /** How far right of its left edge the middle over its note is; half its width where it is not given. */
+    middle?: number;
 }
 
 /** A mark of the app's with its notehead and what is round its staff. */
@@ -40,19 +42,19 @@ export interface MarkToSettle extends MarkDrawn {
  * height apart from the one before and `gap` more.
  */
 export function homeBox(each: MarkDrawn, x = each.mark.x, gap = 0): Rect {
-    const { mark: { y, at, row }, width, height } = each;
+    const { mark: { y, at, row }, height } = each;
     const pitch = height + gap;
     if (at === "beside") {
         return boxAt(x, y - height / 2 + row * pitch, each);
     }
-    return boxAt(x - width / 2, at === "below" ? y + row * pitch : y - height - row * pitch, each);
+    return boxAt(x - middleOf(each), at === "below" ? y + row * pitch : y - height - row * pitch, each);
 }
 
 /** Where each of the app's `marks` lies, in their order, `clear` of what it moved past; null for one with no room by its note. */
 export function settleHeadMarks(marks: readonly MarkToSettle[], clear: number): (Rect | null)[] {
     const settled = new Map<MarkToSettle, Rect>();
     const middles = spread(marks, clear);
-    const names = ({ mark }: MarkToSettle): number => Number(mark.kind === "anchor");
+    const names = ({ mark }: MarkToSettle): number => Number(mark.kind === "name");
     for (const each of [...marks].sort((a, b) => names(a) - names(b) || a.mark.x - b.mark.x || a.mark.row - b.mark.row)) {
         const around = [...settled.values(), ...each.room.around];
         const home = homeBox(each, middles.get(each), clear);
@@ -62,6 +64,10 @@ export function settleHeadMarks(marks: readonly MarkToSettle[], clear: number): 
         }
     }
     return marks.map((each) => settled.get(each) ?? null);
+}
+
+function middleOf({ middle, width }: MarkDrawn): number {
+    return middle ?? width / 2;
 }
 
 function boxAt(left: number, top: number, { width, height }: MarkDrawn): Rect {
@@ -88,7 +94,7 @@ function spread(marks: readonly MarkToSettle[], clear: number): Map<MarkToSettle
     for (const run of [...lines.values()].flatMap((line) => runsOf(line, clear))) {
         let left = run.left;
         for (const each of run.marks) {
-            middles.set(each, byItsHead(left, each) ? left + each.width / 2 : each.mark.x);
+            middles.set(each, byItsHead(left, each) ? left + middleOf(each) : each.mark.x);
             left += each.width + clear;
         }
     }
@@ -106,7 +112,7 @@ interface MarkRun {
 function runsOf(line: readonly MarkToSettle[], clear: number): MarkRun[] {
     const runs: MarkRun[] = [];
     for (const each of [...line].sort((a, b) => a.mark.x - b.mark.x)) {
-        let run: MarkRun = { marks: [each], width: each.width + clear, left: each.mark.x - each.width / 2 };
+        let run: MarkRun = { marks: [each], width: each.width + clear, left: each.mark.x - middleOf(each) };
         for (let last = runs.at(-1); last !== undefined && last.left + last.width > run.left; last = runs.at(-1)) {
             runs.pop();
             const count = last.marks.length + run.marks.length;

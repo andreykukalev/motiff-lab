@@ -70,7 +70,7 @@ public class HarmonyAnalyzerTests
         Assert.Contains("Am from bar 8: A.", chords.Basis, StringComparison.Ordinal);
         Assert.Equal(FactCertainty.Uncertain, chords.Certainty);
         Assert.Equal("The chord changes 4 times in 8 bars: about every 2 bars.", harmony.Facts.Single(fact => fact.Id == "harmony.rhythm").Text);
-        Assert.StartsWith("The bass plays 6 notes: A2 E2 A2 A2 E2 A2.", harmony.Facts.Single(fact => fact.Id == "harmony.bass").Text, StringComparison.Ordinal);
+        Assert.StartsWith("The bass plays 6 notes: A E A A E A.", harmony.Facts.Single(fact => fact.Id == "harmony.bass").Text, StringComparison.Ordinal);
         Assert.Contains("Am–E: E", harmony.Facts.Single(fact => fact.Id == "harmony.shared").Text, StringComparison.Ordinal);
 
         HarmonyAnalysis russian = HarmonyAnalyzer.Analyze(piece.Notes, piece.Meter, selection, new MusicalKey(0, KeyMode.Minor), Words.Russian);

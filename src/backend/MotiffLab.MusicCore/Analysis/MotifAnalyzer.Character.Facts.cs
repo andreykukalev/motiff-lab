@@ -204,11 +204,11 @@ internal static partial class MotifAnalyzer
                     : $"{above} of {Words.EnglishCount(count, "note", "notes")} are at or above middle C";
         string text = w.IsRussian
             ? low == high
-                ? $"Регистр: одна высота, {key.Spell(low)}; {where}."
-                : $"Регистр: от {key.Spell(low)} до {key.Spell(high)}, диапазон {w.Count(high - low, "", "", "полутон", "полутона", "полутонов")}; {where}, средняя высота {key.Spell(median)}."
+                ? $"Регистр: одна высота, {key.Spell(low, w)}; {where}."
+                : $"Регистр: от {key.Spell(low, w)} до {key.Spell(high, w)}, диапазон {w.Count(high - low, "", "", "полутон", "полутона", "полутонов")}; {where}, средняя высота {key.Spell(median, w)}."
             : low == high
-                ? $"Register: one pitch, {key.Spell(low)}; {where}."
-                : $"Register: {key.Spell(low)} to {key.Spell(high)}, a range of {Words.EnglishCount(high - low, "semitone", "semitones")}; {where}, and the middle pitch is {key.Spell(median)}.";
+                ? $"Register: one pitch, {key.Spell(low, w)}; {where}."
+                : $"Register: {key.Spell(low, w)} to {key.Spell(high, w)}, a range of {Words.EnglishCount(high - low, "semitone", "semitones")}; {where}, and the middle pitch is {key.Spell(median, w)}.";
         return new MotifFact(
             "character.register",
             FactLens.Character,
@@ -221,9 +221,9 @@ internal static partial class MotifAnalyzer
             Brief = low == high
                 ? null
                 : w.IsRussian
-                    ? $"Ноты лежат от {key.Spell(low)} до {key.Spell(high)}; {where}."
-                    : $"The notes lie between {key.Spell(low)} and {key.Spell(high)}; {where}.",
-            Places = low == high ? ExtremePlaces(notes, measure, key, w) : [.. ExtremePlaces(notes, measure, key, w), FactPlace.Of($"{w.T("middle pitch", "средняя высота")}, {key.Spell(median)}", notes.Where(note => note.Pitch.MidiNumber == median))],
+                    ? $"Ноты лежат от {key.Spell(low, w)} до {key.Spell(high, w)}; {where}."
+                    : $"The notes lie between {key.Spell(low, w)} and {key.Spell(high, w)}; {where}.",
+            Places = low == high ? ExtremePlaces(notes, measure, key, w) : [.. ExtremePlaces(notes, measure, key, w), FactPlace.Of($"{w.T("middle pitch", "средняя высота")}, {key.Spell(median, w)}", notes.Where(note => note.Pitch.MidiNumber == median))],
         };
     }
 

@@ -65,7 +65,7 @@ internal static partial class CheckRepairs
 
                 long end = Math.Max(first.Span.End.Value, second.Span.End.Value);
                 IEnumerable<Note> after = context.Notes.Where(note => note.Id != second.Id).Select(note => note.Id == first.Id ? Lasting(note, end - note.Span.Onset.Value) : note);
-                string title = w.T($"Merge the doubled {first.Pitch} ({context.Address(first)}, {context.Address(second)})", $"Слить удвоенную {first.Pitch} ({context.Address(first)}, {context.Address(second)})");
+                string title = w.T($"Merge the doubled {w.Name(first.Pitch)} ({context.Address(first)}, {context.Address(second)})", $"Слить удвоенную {w.Name(first.Pitch)} ({context.Address(first)}, {context.Address(second)})");
                 if (Candidate(context, $"merge.{context.Address(first)}", title, context.Notes, after) is { } candidate)
                 {
                     candidates.Add(candidate);
@@ -142,7 +142,7 @@ internal static partial class CheckRepairs
         RepairCandidate?[] candidates = [.. quietest.Take(MostCandidates).Select(note => Candidate(
             context,
             $"quiet.{context.Address(note)}",
-            w.T($"Remove the quiet {note.Pitch} ({context.Address(note)})", $"Убрать тихую {note.Pitch} ({context.Address(note)})"),
+            w.T($"Remove the quiet {w.Name(note.Pitch)} ({context.Address(note)})", $"Убрать тихую {w.Name(note.Pitch)} ({context.Address(note)})"),
             context.Notes,
             context.Notes.Where(other => other.Id != note.Id)))];
         return ([.. candidates.OfType<RepairCandidate>()], null);
