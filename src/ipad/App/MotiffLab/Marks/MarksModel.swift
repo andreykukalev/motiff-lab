@@ -106,13 +106,18 @@ final class MarksModel: ObservableObject {
     }
 
     /// A change to the marks through music-core; the answer is drawn unless `draws` is false, for the first of two calls
-    /// that make one change, so the page never shows it half done. Whether music-core took it.
+    /// that make one change, so the page never shows it half done. Whether music-core took it; where it did not, the marks as
+    /// they are kept are drawn, for the page may show the change already (what the eraser passed is gone from it).
     @discardableResult
     func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool = true) async -> Bool {
         let text = facadeRequest(request)
         let answer = await MusicCore.run { PieceCore(piece: piece).send(call, text) }
-        if draws { await draw(answer) }
-        return Self.taken(answer) != nil
+        let taken = Self.taken(answer) != nil
+        if draws {
+            let kept = taken ? answer : await MusicCore.run { PieceCore(piece: piece).send(.marks) }
+            await draw(kept)
+        }
+        return taken
     }
 
     /// The marks music-core answers a change with; nil where it refused it.

@@ -315,7 +315,7 @@ struct PolkaPieceScreen: View {
     /// under the dialog), a list stays, to show the name given.
     private func ask(_ asked: PolkaPieceDialog) {
         if panel == .place { panel = nil }
-        dialog = asked
+        if !asked.changesPiece || session.piece.triesChange() { dialog = asked }
     }
 
     /// «Метка приёма» of the place's panel or «Ещё метка этому месту»: it opens over the shelf, in place of the place's panel (one

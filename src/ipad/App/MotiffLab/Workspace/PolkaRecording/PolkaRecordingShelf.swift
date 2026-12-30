@@ -11,7 +11,7 @@ import SwiftUI
 /// alone: its place stays empty, so the speed stands where the notes have it, with the pitch kept (PolkaSpeedControl; brief 4.13.10, 7.26). At the side the bookmark, which puts one
 /// where the cursor is, «Отрезки», which opens «Отрезки записи» and is lit while it is open (B-148), and «Звук записи»
 /// (B-147). What needs the sound cannot act and says why while the sound is being opened, is not on this iPad or could not
-/// be read; the bookmark also when the piece keeps nothing new (opened to read).
+/// be read; the bookmark also when what the piece keeps could not be.
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: RecordingSpeed

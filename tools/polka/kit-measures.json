@@ -45,6 +45,7 @@
   "bar-source-line-gap": { "$type": "dimension", "$value": "5px", "$source": "canvas B-75: между строками источника 5" },
   "bar-source-done-width": { "$type": "dimension", "$value": "150px", "$source": "canvas B-75: полоса чтения нот 150×5" },
   "bar-source-done-height": { "$type": "dimension", "$value": "5px", "$source": "canvas B-75: полоса чтения нот 150×5" },
+  "bar-read-only-window": { "$type": "dimension", "$value": "400px", "$source": "canvas NE-34: окно «Пьеса сохранена в новой версии» 416 шириной, с полями по 8" },
   "more-piece-width": { "$type": "dimension", "$value": "300px", "$source": "canvas B-102: столбец «Эта пьеса» в «Ещё» 300 шириной" },
   "more-icon-tile": { "$type": "dimension", "$value": "28px", "$source": "canvas B-102: круглая плитка значка 28 в начале строки «Ещё», фон surface-3" },
   "more-icon": { "$type": "dimension", "$value": "16px", "$source": "canvas B-102: значок 16 в плитке строки «Ещё»" },
