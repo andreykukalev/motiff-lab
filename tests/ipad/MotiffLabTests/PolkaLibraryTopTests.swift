@@ -50,10 +50,10 @@ final class PolkaLibraryTopTests: XCTestCase {
         }
     }
 
-    /// A long composer, a tag with «Только PDF без нот» and a playlist, at every text size and down to a third of the
+    /// A long composer, «Только PDF без нот», a tag and a playlist, at every text size and down to a third of the
     /// screen: the row grows in height, never past its room.
     func testNothingInTheRowGoesPastItsRoom() throws {
-        let query = LibraryQuery(composer: "Николай Андреевич Римский-Корсаков", tag: "разучиваю", playlist: "Концерт 22 марта", withoutNotes: true)
+        let query = LibraryQuery(composer: "Николай Андреевич Римский-Корсаков", tag: "разучиваю", playlist: "Концерт 22 марта", material: .onlyPdf)
         let third: CGFloat = 375 - 2 * PolkaSpace.lg
         for size in [DynamicTypeSize.large, .xxxLarge, .accessibility1, .accessibility3] {
             for (width, wide, narrow) in [(landscape, true, false), (mini, false, false), (third, false, true)] {
@@ -83,14 +83,9 @@ final class PolkaLibraryTopTests: XCTestCase {
         XCTAssertGreaterThan(height(0), height(nil) + PolkaSize.controlCompact)
     }
 
-    /// «Только PDF без нот» is the last of the tag's menu, so the tag's plate says it too; in «Отбор» it is a box of its own.
-    func testTheTagsOvalSaysWhatItsMenuNarrowsBy() {
+    func testTheMaterialsPlateSaysWhatIsChosen() {
         let text = UIText.of("ru")
-        XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(), text), "все")
-        XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(tag: "учу"), text), "учу")
-        XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(withoutNotes: true), text), "только PDF без нот")
-        XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(tag: "учу", withoutNotes: true), text), "учу, только PDF без нот")
-        XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(tag: "учу", withoutNotes: true), listed: true, text), "учу")
+        XCTAssertEqual([nil, .onlyPdf, .readable].map { PolkaLibraryMaterialPlate.value($0, text) }, ["все", "только PDF", "iPad прочитает"])
     }
 
     /// A long title keeps its second line in a third of the screen, where a list offers the row less height than it takes
@@ -100,6 +95,7 @@ final class PolkaLibraryTopTests: XCTestCase {
             let entry = LibraryEntry(url: URL(fileURLWithPath: "/pieces/minuet.motiff.json"), title: title, composer: "Кристиан Петцольд", tags: ["барокко"], modified: .now)
             return PolkaLibraryRow(entry: entry, compact: true, place: PolkaLibraryRowPlace(), open: open, text: UIText.of("ru"), act: {}, more: [])
                 .environmentObject(PolkaLibraryFacts(language: "ru"))
+                .environmentObject(PdfChecks(library: LibraryModel(language: "ru", folder: { FileManager.default.temporaryDirectory })))
         }
         let width = 375 - 2 * PolkaSpace.lg
         let long = row("Менуэт соль мажор, BWV Anh. 114, из нотной тетради Анны Магдалены Бах")

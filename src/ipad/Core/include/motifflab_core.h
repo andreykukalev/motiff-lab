@@ -11,7 +11,7 @@
 extern "C" {
 #endif
 
-// The facade's version: {"contract": n, "projectFile": n, "runtime": ".NET 10.0.x; ios-arm64; NativeAOT"}.
+// The facade's version: {"contract": n, "projectFile": n, "runtime": ".NET 10.0.x; ios-arm64; NativeAOT", "reader": "vector n"}.
 char *ml_version(void);
 
 // Opens a MIDI or MusicXML file as a new project, a project file (.motiff.json), a PDF or a recording, and returns

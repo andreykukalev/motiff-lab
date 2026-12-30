@@ -82,6 +82,12 @@ enum PolkaLabelArrival: Equatable, Sendable {
     }
 }
 
+/// A piece opened from a label: its file and how it is opened.
+struct PolkaLabelArriving: Equatable {
+    let file: URL
+    let arrival: PolkaLabelArrival
+}
+
 /// What a piece's screen has of the labels across the library (the root gives it): the catalogue, how this piece was
 /// opened from a label, and the ways out of the piece that a label gives.
 struct PolkaLabelLinks {

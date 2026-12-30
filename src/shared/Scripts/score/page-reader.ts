@@ -39,8 +39,6 @@ export interface PageNote extends Rect {
     staff: number;
     cx: number;
     cy: number;
-    /** The free width right of the notehead: to the next note or sign on its staff in its bar, else to the barline. */
-    room: number;
     /** The y of the end of its stem (its chord's) away from the notehead; none for a note without a stem. */
     stemEnd?: number;
 }
@@ -66,9 +64,6 @@ export interface PageGeometry {
 const NOTEHEAD_WIDTH = 1.18;
 const WHOLE_NOTEHEAD_WIDTH = 1.69;
 const WHOLE_NOTEHEADS = new Set(["E0A2", "E0A0"]);
-
-/** The signs that stand in a staff beside its notes: Verovio's groups of an accidental, a note's dots, a rest, a clef, a key and a time signature. */
-const SIGNS = ["accid", "dots", "rest", "mRest", "clef", "keySig", "meterSig"];
 
 const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0];
 
@@ -171,16 +166,6 @@ function staffOf(lines: readonly [number, number, number, number][], n: number):
     };
 }
 
-/** The left edges of a sign's glyphs and dots (`SIGNS`), drawn with `matrix`. */
-function signLefts(node: SvgNode, matrix: Matrix): number[] {
-    return node.children.flatMap((child) => {
-        if (child.name === "use") {
-            return [apply(multiply(matrix, parseTransform(child.attrs.transform) ?? IDENTITY), 0, 0)[0]];
-        }
-        return child.name === "ellipse" ? [apply(matrix, Number(child.attrs.cx) - Number(child.attrs.rx), Number(child.attrs.cy))[0]] : [];
-    });
-}
-
 /** The y of the end, away from a notehead at `cy`, of the stem drawn in `node` (a note or a chord); none without a stem. */
 function stemEndOf(node: SvgNode | undefined, matrix: Matrix, cy: number): number | undefined {
     const stem = node?.children.find((child) => isGroup(child, "stem"))?.children.find((child) => child.name === "path");
@@ -190,17 +175,6 @@ function stemEndOf(node: SvgNode | undefined, matrix: Matrix, cy: number): numbe
     }
     const ends = [apply(matrix, line[0], line[1])[1], apply(matrix, line[2], line[3])[1]];
     return Math.abs(ends[0] - cy) > Math.abs(ends[1] - cy) ? ends[0] : ends[1];
-}
-
-/**
- * Sets the room right of each of a staff's `notes` in a bar: to the nearest left edge, of another of them or of a sign
- * (`signs`), that lies right of its middle, else to the staff's right end, the barline. Changes the notes.
- */
-function giveRoom(notes: readonly PageNote[], signs: readonly number[], right: number): void {
-    const lefts = [...notes.map((note) => note.left), ...signs];
-    for (const note of notes) {
-        note.room = Math.min(right, ...lefts.filter((left) => left > note.cx)) - note.right;
-    }
 }
 
 /** A note's notehead on its staff, from the glyph's origin and the staff space; none for a note without one. */
@@ -215,7 +189,7 @@ function noteOf(node: SvgNode, id: string, bar: number, staff: StaffBox, matrix:
     const href = glyph.attrs["xlink:href"] ?? glyph.attrs.href ?? "";
     const wide = WHOLE_NOTEHEADS.has(href.replace(/^#/, "").split("-")[0]);
     const headWidth = staff.space * (wide ? WHOLE_NOTEHEAD_WIDTH : NOTEHEAD_WIDTH);
-    return { id, bar, staff: staff.n, left, right: left + headWidth, top: middle - staff.space / 2, bottom: middle + staff.space / 2, cx: left + headWidth / 2, cy: middle, room: 0 };
+    return { id, bar, staff: staff.n, left, right: left + headWidth, top: middle - staff.space / 2, bottom: middle + staff.space / 2, cx: left + headWidth / 2, cy: middle };
 }
 
 /** Walks one page's SVG tree once, keeping the system, the bar and the staff it is inside. */
@@ -224,9 +198,8 @@ class PageReader {
     private system: PageSystem | null = null;
     private bar: PageBar | null = null;
     private staff: StaffBox | null = null;
-    /** The chord being read with its matrix (its notes share its stem), and the left edges of the signs of the staff being read. */
+    /** The chord being read with its matrix: its notes share its stem. */
     private chord: { node: SvgNode; matrix: Matrix } | null = null;
-    private signs: number[] = [];
 
     constructor(private readonly outer: SvgNode, number: number) {
         const [x, y, width, height] = viewBoxOf(outer);
@@ -256,8 +229,6 @@ class PageReader {
         }
         if (isGroup(node, "note") && node.attrs.id !== undefined && this.bar !== null && this.staff !== null) {
             this.readNote(node, node.attrs.id, this.bar, this.staff, current);
-        } else if (this.staff !== null && SIGNS.some((name) => isGroup(node, name))) {
-            this.signs.push(...signLefts(node, current));
         }
         this.visitChildren(node, current);
     }
@@ -310,19 +281,14 @@ class PageReader {
         }
     }
 
-    /** A staff of the bar, from its first paths, straight and level; the notes inside it are on it, each given its room. */
+    /** A staff of the bar, from its first paths, straight and level; the notes inside it are on it. */
     private readStaff(node: SvgNode, bar: PageBar, matrix: Matrix): void {
         const lines = staffLines(node, matrix);
         if (lines.length >= 2) {
             this.staff = staffOf(lines, bar.staves.length + 1);
             bar.staves.push(this.staff);
         }
-        const first = this.page.notes.length;
-        this.signs = [];
         this.visitChildren(node, matrix);
-        if (this.staff !== null) {
-            giveRoom(this.page.notes.slice(first), this.signs, this.staff.right);
-        }
         this.staff = null;
     }
 }
@@ -330,8 +296,8 @@ class PageReader {
 /**
  * Reads one engraved page (Verovio's SVG for it) in page units: the outer view box, y downwards. A bar's
  * box is its staves, from the top line of the first to the bottom line of the last; its ink adds the
- * noteheads. A note's box is its notehead's, from the glyph's origin and the staff space; its room and its stem's end
- * are for a mark that stands beside it or beyond it (head-marks.ts).
+ * noteheads. A note's box is its notehead's, from the glyph's origin and the staff space; its stem's end
+ * is for a mark that stands beyond it (head-marks.ts).
  */
 export function readPage(svg: string, number: number): PageGeometry {
     const root = parseSvg(svg);

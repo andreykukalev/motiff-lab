@@ -36,8 +36,7 @@ export interface ScoreNote extends Rect {
     staff: number;
     cx: number;
     cy: number;
-    /** The free width right of the notehead, and the y of its stem's far end if it has a stem (PageNote), on screen. */
-    room: number;
+    /** The y of its stem's far end if it has a stem (PageNote), on screen. */
     stemEnd?: number;
 }
 
@@ -209,7 +208,7 @@ export class ScoreGeometry {
                 const bar = barIndex.get(note.bar);
                 if (bar !== undefined) {
                     const stemEnd = note.stemEnd === undefined ? undefined : at.top + note.stemEnd * at.scale;
-                    notes.push({ id: note.id, page: page.number, bar, staff: note.staff, cx: at.left + note.cx * at.scale, cy: at.top + note.cy * at.scale, room: note.room * at.scale, stemEnd, ...place(note, at) });
+                    notes.push({ id: note.id, page: page.number, bar, staff: note.staff, cx: at.left + note.cx * at.scale, cy: at.top + note.cy * at.scale, stemEnd, ...place(note, at) });
                 }
             }
         });

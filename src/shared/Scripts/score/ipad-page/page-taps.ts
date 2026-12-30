@@ -8,7 +8,7 @@
 import { beatUnder, modeOf } from "../score-modes.js";
 import { ScoreBeats } from "../selection-beats.js";
 import type { ScoreBar } from "../score-geometry.js";
-import type { PageCommands } from "../page-contract.js";
+import type { PageCommands, PagePoint } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
 import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
@@ -206,12 +206,11 @@ function tapOnTabNote(target: Element): boolean {
 }
 
 /**
- * A tap on or beside a notehead while the page takes them (`fingering`, by a pointer that does not write): the note goes
- * to Swift with where the head is, for the 1–5 row, and is followed.
+ * A tap at a point of the document on or beside a notehead or its digit while the page takes them (`fingering`; the stylus within a
+ * `reach` of its own): the note goes to Swift with where the head is, for the 1–5 row, and is followed.
  */
-function tapOnFinger(event: MouseEvent): boolean {
-    const { x, y } = documentPoint(event);
-    const tapped = fingerNoteAt(x, y);
+export function tapOnFinger({ x, y }: PagePoint, reach?: number): boolean {
+    const tapped = fingerNoteAt(x, y, reach);
     if (tapped === null) {
         return false;
     }
@@ -275,8 +274,8 @@ export function listenTaps(): void {
         if (state.mode !== "select" && tapOnTabNote(target)) {
             return;
         }
-        // A notehead while the fingers' tool is on or a finger is being pinned: its note, for the 1–5 row; a sign while «Знаки» lists it: its row.
-        if (tapOnFinger(event) || tapOnSign(event)) {
+        // A notehead while the fingers' tool is on or «Пальцы» is open: its note, for the 1–5 row; a sign while «Знаки» lists it: its row.
+        if (tapOnFinger(documentPoint(event)) || tapOnSign(event)) {
             return;
         }
         if (byKit(lastPointer)) {

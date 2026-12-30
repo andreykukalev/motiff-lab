@@ -38,15 +38,12 @@ export interface MarkToSettle extends MarkDrawn {
 }
 
 /**
- * The box of a mark at its place by head-marks.ts, its middle at `x` (its left edge, beside the note), each row its own
+ * The box of a mark at its place by head-marks.ts, its middle at `x`, each row its own
  * height apart from the one before and `gap` more.
  */
 export function homeBox(each: MarkDrawn, x = each.mark.x, gap = 0): Rect {
     const { mark: { y, at, row }, height } = each;
     const pitch = height + gap;
-    if (at === "beside") {
-        return boxAt(x, y - height / 2 + row * pitch, each);
-    }
     return boxAt(x - middleOf(each), at === "below" ? y + row * pitch : y - height - row * pitch, each);
 }
 

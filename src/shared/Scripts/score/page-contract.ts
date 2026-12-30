@@ -212,7 +212,7 @@ export interface PageCommands {
     mode(chosen: { name: string | null | undefined }): void;
     playheads(model: PagePlayheads | null | undefined): void;
     writing(stroke: { on: boolean }): void;
-    /** The stylus lifted where it came down: a sign there is pressed as by a finger (page-stylus.ts); whether one was. */
+    /** The stylus lifted where it came down: a sign, or a note that waits for its digit, is pressed there as by a finger (page-stylus.ts); whether one was. */
     pressSign(at: PagePoint): boolean;
     /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts); `held`, of the notes and never of the empty paper. */
     touched(at: PagePoint & { held: boolean }): void;
@@ -231,10 +231,10 @@ export interface PageCommands {
     /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
-    /** Piano fingering (ADR 0039, 2.0 stage 3; page-fingering.ts), drawn over the notes: whether a tap on a notehead names
-     * its note (the fingers' tool on, a finger being pinned), the musician's `own` digits and the `suggested` ones by note,
-     * the notes whose digits the suggestion's ways give differently, `differ`, and the note `picked` for a digit. */
-    fingering(shown: { notes: boolean; own?: NoteText[]; suggested?: NoteText[]; differ?: string[]; picked?: string | null }): void;
+    /** Piano fingering (ADR 0039, 2.0 stage 3; page-fingering.ts), drawn over the notes: which `notes` a tap on their
+     * notehead or digit names (all with the fingers' tool, the place's with «Пальцы» open), the musician's `own` digits and the
+     * `suggested` ones by note, and the note `picked` for a digit. */
+    fingering(shown: { notes: "all" | string[]; own?: NoteText[]; suggested?: NoteText[]; picked?: string | null }): void;
     /** The player's ink hidden, not deleted, while the notes shown are not the written ones (v1.10: a guitar version, the
      * piece in another key), as the strokes lie over the written notes (page-ink-hidden.ts). */
     inkHidden(chosen: { on: boolean }): void;

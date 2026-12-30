@@ -165,13 +165,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-notes-only.ts` (#1445): `notesOnly`, the eye closed: `data-notes-only`, by which `Web/score.css` hides all the app draws, handwriting, own digits and
   the hidden notes' covers aside; `openEyeForGesture`, a gesture that chooses opens it and tells the app `eyeOpened`. Tests: `page-notes-only.test.mjs`.
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
-  pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
+  pages, by named layer (`showHeadMarks`: "fingers", "names") and the ring round the note picked (`showHeadPick`);
   by `../head-marks.ts` and `../head-mark-room.ts`, engraving nothing: `placeOwnDigits` before the phrases' signs, which
   keep clear of them (`printedOn`), `placeMarks` the app's after them and the labels, all run by `placePhrases` in
   `page-phrases.ts`; `headMarkBoxes`, a system's marks, for `lineBox`. Tests: `head-marks`, `head-mark-room`, `page-fingering`.
-- `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, `differ`, whether a
-  notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
-  `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
+- `page-fingering.ts`: `fingering` (the musician's `own` digits and the `suggested` ones, the `notes` a tap
+  names, the note `picked`); `fingerNoteAt` (the notehead or digit within half a touch target, the stylus's 12), which
+  `page-taps.ts` `tapOnFinger` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
   `page-fingering`.
 - `page-reading.ts` (2.0 stage 3, B-22, B-107): `noteNames` (the notes' names, a layer of the head marks).
 - `page-signs.ts` (IN-31, B-107): `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
