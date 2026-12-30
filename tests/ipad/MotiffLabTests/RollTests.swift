@@ -116,7 +116,7 @@ final class RollLoadTests: XCTestCase {
         await shown(roll)
 
         // A piece music-core does not hold: no roll.
-        roll.show(9_000_777, semitones: 0, dark: false)
+        roll.show(9_000_777, semitones: 0, hand: .both, dark: false)
         await until { roll.problem != nil }
         let failedFirst = roll.failed
         XCTAssertTrue(failedFirst, "the roll says it could not be shown")
@@ -124,7 +124,7 @@ final class RollLoadTests: XCTestCase {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
-        roll.show(piece.id, semitones: 0, dark: false)
+        roll.show(piece.id, semitones: 0, hand: .both, dark: false)
         await until { roll.problem == nil }
         let failedAfter = roll.failed
         XCTAssertNil(roll.problem, "a load that showed the notes leaves no failure behind")

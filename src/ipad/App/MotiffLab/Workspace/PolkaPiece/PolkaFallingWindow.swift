@@ -29,6 +29,8 @@ final class PolkaFallingWindow: ObservableObject {
     private var back: (() -> Void)?
     /// The place, or the line of the sound, is to be brought into view once the sheet over the lanes has its height.
     private var bringsPlace = false
+    /// Where the cursor was just sent as the window opened, before the player says it is there.
+    private var opensAt: Double?
     private let score: ScoreController
     private let player: Player
     private var following: Set<AnyCancellable> = []
@@ -67,10 +69,12 @@ final class PolkaFallingWindow: ObservableObject {
 
     // MARK: - What the musician chooses
 
-    /// The window opens in the view it was left in; `back` is where its closing leads, when not to the notes.
-    func present(back: (() -> Void)? = nil) {
+    /// The window opens in the view it was left in; `back` is where its closing leads, when not to the notes;
+    /// `at`, where the cursor was sent for it.
+    func present(at tick: Double? = nil, back: (() -> Void)? = nil) {
         guard !open else { return }
         self.back = back
+        opensAt = tick
         behind = back == nil ? score.webView.snapshotView(afterScreenUpdates: false) : nil
         open = true
         // The sheet gets its lower height only now (`sheetResized`).
@@ -99,6 +103,7 @@ final class PolkaFallingWindow: ObservableObject {
         open = false
         behind = nil
         bringsPlace = false
+        opensAt = nil
         hideLanes()
     }
 
@@ -107,7 +112,8 @@ final class PolkaFallingWindow: ObservableObject {
     func sheetResized() {
         guard open, bringsPlace else { return }
         bringsPlace = false
-        let tick = place?.lowerBound ?? player.tick
+        let tick = place?.lowerBound ?? opensAt ?? player.tick
+        opensAt = nil
         Task { await score.reveal(tick) }
     }
 

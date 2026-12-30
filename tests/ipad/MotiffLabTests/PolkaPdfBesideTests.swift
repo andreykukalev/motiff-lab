@@ -107,7 +107,8 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertEqual(window.shown, .hands)
         XCTAssertEqual(beside.met, 4, "the sheet stands at the window's place, not at the page's middle line")
         let start = try XCTUnwrap(materials.pages?.starts[3])
-        XCTAssertEqual(session.player.tick, start, accuracy: 1, "with no place the lanes fall from the page in view")
+        // With no place the lanes fall from the page in view.
+        try await until("the cursor at the page") { abs(session.player.tick - start) < 1 }
         session.pressFalling()
         XCTAssertFalse(window.open)
         try await until("the PDF again") { materials.on == .pdf }

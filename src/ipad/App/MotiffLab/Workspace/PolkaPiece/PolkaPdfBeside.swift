@@ -85,11 +85,14 @@ final class PolkaPdfBeside: ObservableObject {
     /// place is chosen and the sound's line stands on a page not in view, and closed it leads back to the pages. Its place, not the pages', is what the
     /// notes then stand at. Moves the cursor there.
     private func openFalling(from pdf: PdfController, _ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials, _ pages: PageMap) {
+        var start: Double?
         if notes.score.selectionModel.selection == nil, pages.starts.count > 1, pdf.page > 0, !pdf.inView.contains(pages.page(of: notes.player.tick)) {
-            notes.player.apply(.place(pages.start(of: pdf.page)))
+            let tick = pages.start(of: pdf.page)
+            notes.player.apply(.place(tick))
+            start = tick
         }
         showChange(materials)
-        notes.tools.window.present { [weak materials] in materials?.showPdf() }
+        notes.tools.window.present(at: start) { [weak materials] in materials?.showPdf() }
     }
 
     /// The PDF comes: at the page asked for, else at the line in view, else at the page, by its first bar.
