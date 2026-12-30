@@ -249,11 +249,12 @@ final class PolkaOtherNotesTests: XCTestCase {
     func testTheWayBackKeepsTheWorkDoneSince() async throws {
         let mainNotes = PolkaMainNotes(library: library)
         let (_, was, session, _) = try await made(by: mainNotes)
+        let id = session.piece.id
         let added = await MusicCore.run {
-            MusicCore.call(piece: session.piece.id, "bookmark.add", #"{"span": {"onset": 10560, "end": 12000}, "title": "Since", "now": "2026-12-30T11:00:00Z"}"#)
+            MusicCore.call(piece: id, "bookmark.add", #"{"span": {"onset": 10560, "end": 12000}, "title": "Since", "now": "2026-12-30T11:00:00Z"}"#)
         }
         XCTAssertNil(facadeObject(added)?["error"], added)
-        XCTAssertTrue(PieceEdits.shared.isWorked(session.piece.id))
+        XCTAssertTrue(PieceEdits.shared.isWorked(id))
         mainNotes.bringBack(from: session)
         await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
         let back = try XCTUnwrap(library.piece)
