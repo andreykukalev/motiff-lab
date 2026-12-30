@@ -229,9 +229,9 @@ final class PolkaPieceMaterialsTests: XCTestCase {
                 SourceLayers.Notes(id: id, role: role, name: nil, op: made.op, engine: nil, at: nil, original: made.original, state: nil, edits: 0, taken: 0,
                                    hidden: false)
             }
-            var layers = layers(document ? [pdf, original("a")] : [original("a")])
-            layers.notes = [notes("notes_1", "working", working), notes("notes_2", "other", other)]
-            return PolkaPieceSource.all(layers, document: document, notes: true)
+            var read = layers(document ? [pdf, original("a")] : [original("a")])
+            read.notes = [notes("notes_1", "working", working), notes("notes_2", "other", other)]
+            return PolkaPieceSource.all(read, document: document, notes: true)
         }
         let heard = (op: "audioRecognition", original: String?("a")), file = (op: "import", original: String?.none)
         let read = (op: "pdfRecognition", original: String?(OriginalEntry.documentId))

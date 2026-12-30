@@ -38,17 +38,17 @@ struct PolkaPieceSource: Identifiable, Equatable {
         let ofRecording = working.map { $0.isHeard || layers.originals.contains { $0.isRecording && $0.id == working?.original } } ?? false
         let heard = ofRecording ? (working?.original == nil ? recordings.first : recordings.first { $0.id == working?.original }) : nil
         let others = layers.notes.filter(\.canMakeWorking)
-        func others(of id: String) -> SourceLayers.Notes? { others.last { $0.original == id } }
+        func last(of id: String) -> SourceLayers.Notes? { others.last { $0.original == id } }
         var sources = recordings.map {
             PolkaPieceSource(id: $0.id, kind: .recording, name: $0.shown, durationMs: $0.durationMs, here: $0.isHere,
-                             main: notes && $0.id == heard?.id, others: others(of: $0.id))
+                             main: notes && $0.id == heard?.id, others: last(of: $0.id))
         }
         let onPaper = document && ofRecording ? others.last { $0.op == "import" } : nil
         if document {
             let pdf = live.first { $0.id == OriginalEntry.documentId }
             sources.insert(PolkaPieceSource(id: OriginalEntry.documentId, kind: pdf?.kind == "images" ? .photos : .pdf, name: pdf?.shown ?? "",
                                             pages: pdf?.pages, main: notes && !ofRecording,
-                                            others: others(of: OriginalEntry.documentId) ?? onPaper), at: 0)
+                                            others: last(of: OriginalEntry.documentId) ?? onPaper), at: 0)
         }
         if notes, !sources.contains(where: \.main) {
             let file = live.first { $0.id == OriginalEntry.sourceFileId }
