@@ -107,6 +107,7 @@ struct PolkaLibraryRoot: View {
         .environmentObject(sync)
         .environmentObject(consent)
         .modifier(PolkaIntakeHost(intake: intake, library: library))
+        .modifier(PolkaPdfChecksHost(checks: browser.checks, away: library.away, isResting: !launched || library.opening || (shownPiece != nil && !sound.holds(shownPiece))))
         .task { await launch() }
         // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it. A piece opened
         // from the library leaves none, and its opening is not slowed by reading every project (LibraryModel.show).

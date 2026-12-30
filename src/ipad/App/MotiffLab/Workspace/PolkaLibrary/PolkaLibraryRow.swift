@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// A piece in the library, a row of the dense list (kit rules, «Библиотека: плотный список», 29.12; canvas L2-01…L2-05,
-/// L2-10): its whole title (a long one in two lines, the row then higher) over its composer, what it has as five signs in
+/// L2-10): its whole title (a long one in two lines, the row then higher) over its composer and, for a PDF without notes,
+/// what the iPad would read of it, what it has as five signs in
 /// places of their own, faint where it has none (`PolkaLibraryMaterials`), where it was left, and «⋯» with `more`. The
 /// piece opened last stands on `band` with «Открыта» after its title. `compact` (under 640, and at the accessibility text
 /// sizes), the signs of what it has follow the composer and the place ends the second line. Where it was left is asked
@@ -23,6 +24,8 @@ struct PolkaLibraryRow: View {
     /// What «⋯» offers, in the kit's order.
     let more: [PolkaAction]
     @EnvironmentObject private var facts: PolkaLibraryFacts
+    @EnvironmentObject private var checks: PdfChecks
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var left: PolkaLibraryFactsWords.Place {
         PolkaLibraryFactsWords.place(facts.cards[entry.url], entry: entry, text: text)
@@ -39,13 +42,21 @@ struct PolkaLibraryRow: View {
             }
         }
         .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
+        .onAppear { if entry.withoutNotes { checks.row(of: entry.url, inView: true) } }
+        .onDisappear { if entry.withoutNotes { checks.row(of: entry.url, inView: false) } }
     }
 
     private var columns: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
                 title
-                if let composer { composer.fixedSize(horizontal: false, vertical: true) }
+                if entry.composer != nil || pdfWords != nil {
+                    HStack(spacing: 0) {
+                        composer
+                        ofPdf(after: entry.composer)
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             PolkaLibraryMaterials(sources: entry.sources)
@@ -57,8 +68,14 @@ struct PolkaLibraryRow: View {
     private var small: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
             title
+            // At the accessibility sizes the PDF's words have a line of their own: beside a composer they would be cut.
+            if typeSize.isAccessibilitySize { ofPdf(after: nil) }
             HStack(spacing: PolkaSpace.sm) {
-                composer?.layoutPriority(-1)
+                HStack(spacing: 0) {
+                    composer
+                    if !typeSize.isAccessibilitySize { ofPdf(after: entry.composer) }
+                }
+                .layoutPriority(-1)
                 PolkaLibraryMaterials(sources: entry.sources, small: true)
                 Spacer(minLength: PolkaSpace.sm)
                 PolkaLibraryPlace(place: left, text: text)
@@ -74,6 +91,19 @@ struct PolkaLibraryRow: View {
         }
     }
 
+    /// What the iPad would read of a PDF without notes; nil for any other piece.
+    private var pdfWords: String? { PolkaLibraryPdfWords.of(checks.marks.of(entry), text) }
+
+    /// Those words in the composer's grey, after the composer (canvas L2-07, L2-11).
+    @ViewBuilder private func ofPdf(after composer: String?) -> some View {
+        if let words = pdfWords {
+            Text((composer == nil ? "" : PolkaLibraryFactsWords.separator) + words)
+                .polkaText(PolkaType.cardKey).foregroundStyle(PolkaColor.textMuted)
+                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+                .layoutPriority(1)
+        }
+    }
+
     /// The composer; a piece without one has its title alone, in the middle of the row.
     private var composer: (some View)? {
         entry.composer.map { name in
@@ -85,7 +115,7 @@ struct PolkaLibraryRow: View {
     /// The row's description for VoiceOver (kit rules, «Доступность»): what the piece has, where it was left, whether it is
     /// the open one.
     private var described: String {
-        [LibrarySource.cardWords(entry.sources, text), PolkaLibraryFactsWords.spoken(left, text: text),
+        [LibrarySource.cardWords(entry.sources, pdf: pdfWords, text), PolkaLibraryFactsWords.spoken(left, text: text),
          open ? text["polkaLibrary.open"] : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 }
@@ -320,43 +350,6 @@ struct PolkaLibraryCheck: View {
     }
 }
 
-/// «⋯» beside a row (kit rules, «Библиотека: плотный список»): 44×44, named «„Название“: сведения, плейлист, тег, удалить» (`name`); its
-/// rows close it and open what they name, as «Ещё» does on the piece screen (B-102).
-struct PolkaLibraryMoreButton: View {
-    let title: String
-    let actions: [PolkaAction]
-    let text: UIText
-
-    /// Its VoiceOver name, which says «плейлист» only where its menu offers «Добавить в плейлист» (the playlists can
-    /// change, `PolkaLibraryScreen.more`).
-    static func name(_ title: String, actions: [PolkaAction], text: UIText) -> String {
-        let playlist = actions.contains { $0.title == text["polkaLibrary.choose.playlist"] }
-        return text.format(playlist ? "polkaLibrary.card.more" : "polkaLibrary.card.moreNoPlaylist", title)
-    }
-
-    var body: some View {
-        PolkaMoreButton(name: Self.name(title, actions: actions, text: text)) { close in
-            PolkaLibraryMoreItems(actions: actions, close: close)
-        }
-    }
-}
-
-/// What a «⋯» of the library holds, a row's or an observation's: its actions, one under the other.
-struct PolkaLibraryMoreItems: View {
-    let actions: [PolkaAction]
-    let close: () -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(actions.enumerated()), id: \.offset) { at, action in
-                if at > 0 { PolkaRule() }
-                PolkaMoreItem(title: action.title, close: close, action: action.perform)
-            }
-        }
-        .fixedSize(horizontal: true, vertical: false)
-    }
-}
-
 extension LibrarySource {
     /// What VoiceOver says a piece has (Andrei's answer 7 of 17.12): its materials in their
     /// order, the notes named by where they came from in place of «Ноты» («Ноты распознаны» from a scan or photos, «Ноты
@@ -366,9 +359,9 @@ extension LibrarySource {
         return sources.filter { $0.polkaWords != nil && !(named && $0 == .notes) }
     }
 
-    /// The materials in words, for VoiceOver: «PDF, Ноты распознаны».
-    static func cardWords(_ sources: [LibrarySource], _ text: UIText) -> String {
-        onCard(sources).compactMap { source in source.polkaWords.map { text[$0] } }.joined(separator: ", ")
+    /// The materials in words, for VoiceOver: «PDF, Ноты распознаны»; right after «PDF» what is said of it (`pdf`).
+    static func cardWords(_ sources: [LibrarySource], pdf: String? = nil, _ text: UIText) -> String {
+        onCard(sources).flatMap { source in [source.polkaWords.map { text[$0] }, source == .pdf ? pdf : nil].compactMap { $0 } }.joined(separator: ", ")
     }
 
     /// The material's word, its key.

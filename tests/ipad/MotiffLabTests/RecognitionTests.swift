@@ -79,13 +79,13 @@ final class RecognitionTests: XCTestCase {
         away.pages = 5
         let notes = LibraryEntry(url: URL(fileURLWithPath: "/p/b.motiff.json"), title: "Ballade", composer: nil, tags: [], modified: Date())
         var query = LibraryQuery()
-        query.withoutNotes = true
+        query.material = .onlyPdf
 
         let shown = LibraryShelf.apply([away, notes], query, locale: Locale(identifier: "en"))
 
         XCTAssertEqual(shown.map(\.title), ["Arabesque"])
         XCTAssertTrue(query.narrows)
-        XCTAssertFalse(query.cleared.withoutNotes)
+        XCTAssertNil(query.cleared.material)
     }
 
     func testAPdfPieceOnTheShelfSaysItHasNoNotesAndItsPages() async throws {

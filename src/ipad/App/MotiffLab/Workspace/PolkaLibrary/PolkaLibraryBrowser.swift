@@ -36,6 +36,8 @@ final class PolkaLibraryBrowser: ObservableObject {
     @Published private(set) var open: URL?
 
     let library: LibraryModel
+    /// The checks of the PDFs without notes, by which the list and the saved selections find those the iPad reads.
+    let checks: PdfChecks
     private let locale: Locale
     private let defaults: UserDefaults
     private var listing: Task<Void, Never>?
@@ -43,24 +45,31 @@ final class PolkaLibraryBrowser: ObservableObject {
 
     init(library: LibraryModel, defaults: UserDefaults = .standard) {
         self.library = library
+        checks = PdfChecks(library: library)
         locale = Locale(identifier: library.language)
         self.defaults = defaults
         selections = PolkaLibrarySelections.read(defaults)
         library.$query.combineLatest(library.$entries, $selections)
             .sink { [weak self] query, entries, selections in self?.relist(entries, query, selections) }
             .store(in: &watching)
+        // A PDF just checked takes its place in the list; at most once a second while many are.
+        checks.$marks.dropFirst().throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true).sink { [weak self] marks in
+            guard let self, library.query.material != nil || selections.contains(where: { $0.material != nil }) else { return }
+            relist(library.entries, library.query, selections, marks)
+        }.store(in: &watching)
         library.$piece.compactMap { $0?.file }.removeDuplicates().sink { [weak self] file in self?.open = file }.store(in: &watching)
     }
 
     /// The list made again for the query and pieces given (the model's values as they change), off the main thread.
-    private func relist(_ entries: [LibraryEntry], _ query: LibraryQuery, _ selections: [PolkaLibrarySelection]) {
+    private func relist(_ entries: [LibraryEntry], _ query: LibraryQuery, _ selections: [PolkaLibrarySelection], _ marks: PdfMarks? = nil) {
         listing?.cancel()
+        let pdfs = marks ?? checks.marks
         let mark = PolkaSpeed.begin(PolkaSpeed.librarySearch)
         let locale = locale
         listing = Task { [weak self] in
             let (made, counts) = await Task.detached(priority: .userInitiated) {
-                let list = PolkaLibraryList.of(entries, query, locale: locale, now: Date(), calendar: .current)
-                let counts = Dictionary(selections.map { ($0.name, LibraryShelf.apply(entries, $0.query(sort: .title), locale: locale).count) },
+                let list = PolkaLibraryList.of(entries, query, pdfs: pdfs, locale: locale, now: Date(), calendar: .current)
+                let counts = Dictionary(selections.map { ($0.name, LibraryShelf.apply(entries, $0.query(sort: .title), pdfs: pdfs, locale: locale).count) },
                                         uniquingKeysWith: { first, _ in first })
                 return (list, counts)
             }.value
@@ -150,24 +159,24 @@ final class PolkaLibraryBrowser: ObservableObject {
     var onlyTag: String? {
         let query = library.query
         guard !recentShown, listsPieces, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.playlist == nil,
-              !query.withoutNotes else { return nil }
+              query.material == nil else { return nil }
         return query.tag
     }
 
     var onlyPlaylist: String? {
         let query = library.query
         guard !recentShown, listsPieces, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.tag == nil,
-              !query.withoutNotes else { return nil }
+              query.material == nil else { return nil }
         return query.playlist
     }
 
     /// Whether «Все пьесы» shows, narrowed to no section of its own (the column marks it).
     var allShown: Bool { listsPieces && !recentShown && onlyTag == nil && onlyPlaylist == nil && shownSelection == nil }
 
-    /// Whether a filter narrows the pieces (composer, tag, playlist or «Только PDF без нот»), for «Отбор» (L2-04).
+    /// Whether a filter narrows the pieces (composer, tag, playlist or what the pieces hold), for «Отбор» (L2-04).
     var filtered: Bool {
         let query = library.query
-        return query.composer != nil || query.tag != nil || query.playlist != nil || query.withoutNotes
+        return query.composer != nil || query.tag != nil || query.playlist != nil || query.material != nil
     }
 
     /// The search and every filter cleared at once (brief 4.1.6: «сбросить всё разом»).

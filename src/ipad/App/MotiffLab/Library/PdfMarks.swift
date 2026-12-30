@@ -1,0 +1,54 @@
+import Foundation
+
+/// The PDF of a piece that is only a PDF, as its project file describes it.
+struct LibraryPdf: Equatable, Sendable {
+    /// Its fingerprint, by which its check is kept: the same file under another name is checked once.
+    let sha256: String?
+    /// It is not on this iPad, as far as the links say.
+    let isAway: Bool
+}
+
+/// What the library knows of a PDF without notes.
+enum PdfMark: Equatable, Sendable {
+    case checked(PdfCheck)
+    /// It is not on this iPad: there is nothing to check, and nothing to read.
+    case away
+}
+
+/// A check as it is kept, with the reader that made it: one that has learned something since checks again what was not read.
+struct KeptPdfCheck: Codable, Equatable, Sendable {
+    let engine: String
+    let check: PdfCheck
+}
+
+/// The checks of the library's PDFs, by content, and the PDFs found not to be where their links lead. Written by
+/// `PdfChecks` alone.
+struct PdfMarks: Equatable, Sendable {
+    var kept: [String: KeptPdfCheck] = [:]
+    /// The pieces whose PDF was looked for since the app started and is not there.
+    var away: Set<URL> = []
+    /// The PDFs music-core gave no answer to since the app started, by content: nothing is said of them.
+    var unanswered: Set<String> = []
+
+    /// Nil for a piece with notes, and for a PDF not checked yet.
+    func of(_ entry: LibraryEntry) -> PdfMark? {
+        guard entry.withoutNotes, let pdf = entry.pdf else { return nil }
+        if pdf.isAway || away.contains(entry.url) { return .away }
+        return pdf.sha256.flatMap { kept[$0] }.map { .checked($0.check) }
+    }
+
+    /// Whether a piece without notes waits for its check no more.
+    func isChecked(_ entry: LibraryEntry) -> Bool {
+        of(entry) != nil || entry.pdf?.sha256.map(unanswered.contains) == true
+    }
+
+    /// Whether `entry` is one the list «Материалы» narrows to.
+    func holds(_ material: LibraryMaterial, _ entry: LibraryEntry) -> Bool {
+        switch material {
+        case .onlyPdf: return entry.withoutNotes
+        case .readable:
+            guard case .checked(let check) = of(entry) else { return false }
+            return check.isReadable
+        }
+    }
+}

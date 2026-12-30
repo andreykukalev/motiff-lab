@@ -9,7 +9,7 @@ struct PolkaLibrarySelection: Codable, Equatable, Identifiable, Sendable {
     var composer: String?
     var tag: String?
     var playlist: String?
-    var withoutNotes = false
+    var material: LibraryMaterial?
 
     var id: String { name }
 
@@ -20,17 +20,34 @@ struct PolkaLibrarySelection: Codable, Equatable, Identifiable, Sendable {
         composer = query.composer
         tag = query.tag
         playlist = query.playlist
-        withoutNotes = query.withoutNotes
+        material = query.material
     }
 
     /// The query it lists, in the order given.
     func query(sort: LibrarySort) -> LibraryQuery {
-        LibraryQuery(search: search, sort: sort, composer: composer, tag: tag, playlist: playlist, withoutNotes: withoutNotes)
+        LibraryQuery(search: search, sort: sort, composer: composer, tag: tag, playlist: playlist, material: material)
     }
 
     /// Whether `query` searches and filters as it does.
     func lists(_ query: LibraryQuery) -> Bool {
         self == PolkaLibrarySelection(name: name, query: query)
+    }
+}
+
+extension PolkaLibrarySelection {
+    /// What a build before 1.31 kept in place of `material`.
+    private enum FormerKeys: String, CodingKey { case withoutNotes }
+
+    init(from decoder: Decoder) throws {
+        let kept = try decoder.container(keyedBy: CodingKeys.self)
+        name = try kept.decode(String.self, forKey: .name)
+        search = try kept.decode(String.self, forKey: .search)
+        composer = try kept.decodeIfPresent(String.self, forKey: .composer)
+        tag = try kept.decodeIfPresent(String.self, forKey: .tag)
+        playlist = try kept.decodeIfPresent(String.self, forKey: .playlist)
+        material = try kept.decodeIfPresent(LibraryMaterial.self, forKey: .material)
+        let former = try decoder.container(keyedBy: FormerKeys.self)
+        if try former.decodeIfPresent(Bool.self, forKey: .withoutNotes) == true { material = .onlyPdf }
     }
 }
 

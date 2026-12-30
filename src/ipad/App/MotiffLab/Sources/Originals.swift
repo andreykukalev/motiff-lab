@@ -306,6 +306,33 @@ enum LinkedFile {
         }
     }
 
+    /// The file's bytes when they are on the iPad already, else `.offline`: nothing is downloaded, so it is no coordinated
+    /// read, for which iOS would first bring the file.
+    static func readHere(_ url: URL) async -> Result<Data, LinkProblem> {
+        await Task.detached(priority: .utility) {
+            let lent = url.startAccessingSecurityScopedResource()
+            defer { if lent { url.stopAccessingSecurityScopedResource() } }
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                return .failure((try? url.checkPromisedItemIsReachable()) == true ? .offline : .missing)
+            }
+            guard isHere(url) else { return .failure(.offline) }
+            do {
+                return .success(try Data(contentsOf: url))
+            } catch {
+                return .failure(LinkProblem.of(error))
+            }
+        }.value
+    }
+
+    /// Whether the bytes of a file that is there are on the iPad: not of one iCloud keeps, nor of one whose provider keeps
+    /// its bytes elsewhere (`SF_DATALESS`), which reading would download.
+    private static func isHere(_ url: URL) -> Bool {
+        if let cloud = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]).ubiquitousItemDownloadingStatus, cloud != .current { return false }
+        let dataless: UInt32 = 0x4000_0000
+        var file = stat()
+        return stat(url.path, &file) != 0 || file.st_flags & dataless == 0
+    }
+
     private static func readNow(_ url: URL) -> Result<Data, LinkProblem> {
         let lent = url.startAccessingSecurityScopedResource()
         defer { if lent { url.stopAccessingSecurityScopedResource() } }

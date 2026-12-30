@@ -16,7 +16,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Import`.
 
 - `PdfReader.swift` (#1133; canvas PD-15, PD-16): `PdfReader`, a PDF piece's notes read on the iPad page by page
   (`document.vector`) from a copy of the PDF open in music-core as a piece of its own; `PdfPagesRead`, what the pages said
-  so far (`next`, `read`, `unread`, `blank`, `isScan`) and `document.read` for them. Used by
+  so far (`next`, `read`, `unread`, `blank`, `check`) and `document.read` for them. `Platform/PdfCheck.swift`: `PdfCheck`, music-core's verdict on the whole PDF, in the last page's answer. `PdfReader(withMusic: false)` reads the pages for the check alone (`Workspace/PdfChecks.swift`). Used by
   `Workspace/PdfNotesReading.swift` ([`polka-piece.md`](polka-piece.md)). Tests: `PdfNotesReadingTests`.
 
 - v2.0 stage 0 (`docs/v20-kept-layer.md`): the scan, the batch and the photos keep no words or views. `ScanProblem` is a

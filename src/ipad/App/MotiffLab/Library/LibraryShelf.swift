@@ -51,39 +51,6 @@ struct LibrarySection: Identifiable, Equatable, Sendable {
     var id: String { composer ?? "" }
 }
 
-/// What the library is narrowed to: words to find in a title, composer, tag or playlist, and one composer, one tag and one
-/// playlist; and the order of the list, by the column chosen, either way.
-struct LibraryQuery: Equatable, Sendable {
-    var search = ""
-    var sort = LibrarySort.title
-    var ascending = true
-    var composer: String?
-    var tag: String?
-    var playlist: String?
-    /// «Без нот» (version 0.5): only the pieces that are only a PDF.
-    var withoutNotes = false
-    /// «Для гитары» (v1.9 и-4; UX «Гитара в приложении», «Библиотека»): only the pieces with a guitar draft.
-    var forGuitar = false
-
-    var narrows: Bool {
-        !search.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || composer != nil || tag != nil || playlist != nil || withoutNotes || forGuitar
-    }
-
-    /// Search and filters cleared; the order stays.
-    var cleared: LibraryQuery {
-        LibraryQuery(sort: sort, ascending: ascending)
-    }
-
-    /// Ordered by this column: the same column again turns the order round, another one starts its natural way (titles
-    /// and composers from A, the last opened first).
-    func sorted(by column: LibrarySort) -> LibraryQuery {
-        var next = self
-        next.ascending = column == sort ? !ascending : true
-        next.sort = column
-        return next
-    }
-}
-
 /// One piece on the shelf: its project file and the title, composer, tags and playlists its line shows.
 struct LibraryEntry: Identifiable, Equatable, Sendable {
     let url: URL
@@ -104,6 +71,8 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     /// A piece that is only a PDF, whose notes can be recognised (version 0.5, «Распознать ноты» for several), and its pages.
     var withoutNotes = false
     var pages = 0
+    /// The PDF of such a piece, by which its check is found (`PdfMarks`).
+    var pdf: LibraryPdf?
     /// A piece that is only its recording: the recording's original as music-core opens it (its first), for «Ваше место»
     /// (`ViewStates.recordingPlace`); nil for any other piece.
     var recording: String?
@@ -146,7 +115,7 @@ struct LibraryPage: Equatable, Sendable {
             return LibraryPage(pieces: LibraryShelf.apply(entries, query, locale: locale), groups: nil, indexed: fromA)
         case .playlists:
             // The playlist is picked here, not by a filter; search still narrows.
-            let searched = LibraryShelf.apply(entries, LibraryQuery(search: query.search, sort: query.sort, ascending: query.ascending, withoutNotes: query.withoutNotes, forGuitar: query.forGuitar), locale: locale)
+            let searched = LibraryShelf.apply(entries, LibraryQuery(search: query.search, sort: query.sort, ascending: query.ascending, material: query.material, forGuitar: query.forGuitar), locale: locale)
             if let picked {
                 return LibraryPage(pieces: LibraryShelf.pieces(on: picked, searched, own: query.sort == .own), groups: nil, indexed: fromA)
             }
@@ -218,19 +187,20 @@ enum LibraryShelf {
         return on.enumerated().sorted { (place[$0.element.project ?? ""] ?? 0, $0.offset) < (place[$1.element.project ?? ""] ?? 0, $1.offset) }.map(\.element)
     }
 
-    static func apply(_ entries: [LibraryEntry], _ query: LibraryQuery, locale: Locale) -> [LibraryEntry] {
-        let ordered = order(filter(entries, query), query.sort, locale: locale)
+    /// `pdfs`: the checks of the PDFs, which «iPad прочитает ноты» asks.
+    static func apply(_ entries: [LibraryEntry], _ query: LibraryQuery, pdfs: PdfMarks = PdfMarks(), locale: Locale) -> [LibraryEntry] {
+        let ordered = order(filter(entries, query, pdfs), query.sort, locale: locale)
         return query.ascending ? ordered : ordered.reversed()
     }
 
-    private static func filter(_ entries: [LibraryEntry], _ query: LibraryQuery) -> [LibraryEntry] {
+    private static func filter(_ entries: [LibraryEntry], _ query: LibraryQuery, _ pdfs: PdfMarks) -> [LibraryEntry] {
         let words = fold(query.search).split(whereSeparator: \.isWhitespace).map(String.init)
         return entries.filter { entry in
             words.allSatisfy { entry.folded.contains($0) }
                 && (query.composer.map { same(entry.composer, $0) } ?? true)
                 && (query.tag.map { tag in entry.tags.contains { same($0, tag) } } ?? true)
                 && (query.playlist.map { playlist in entry.playlists.contains { same($0, playlist) } } ?? true)
-                && (!query.withoutNotes || entry.withoutNotes)
+                && (query.material.map { pdfs.holds($0, entry) } ?? true)
                 && (!query.forGuitar || entry.sources.contains(.guitar))
         }
     }
@@ -484,6 +454,7 @@ extension LibraryEntry {
         if let summary, !summary.hasNotes, summary.document || AwayPdf.isAway(summary) {
             line.withoutNotes = true
             line.pages = max(1, summary.originals.first(where: \.isDocument)?.pages ?? summary.documentPages.count)
+            line.pdf = LibraryPdf.of(summary)
         } else if let summary, summary.isRecordingOnly {
             line.recording = summary.originals.first { $0.kind == "audio" }?.id
         }

@@ -78,7 +78,7 @@ final class PdfNotesReading: ObservableObject {
             guard self.reader === reader else { return reader.close() }
             if !reader.pages.read.isEmpty { return step = .offered }
             // Pages left unasked: music-core did not answer, which says nothing of the PDF.
-            end(reader.pages.next == nil ? .refused(scan: reader.pages.isScan) : .failed)
+            end(reader.pages.next == nil ? .refused(scan: reader.pages.check?.kind == .scan) : .failed)
         }
     }
 

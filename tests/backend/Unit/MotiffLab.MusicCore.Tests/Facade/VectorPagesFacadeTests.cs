@@ -69,13 +69,32 @@ public class VectorPagesFacadeTests
         for (int number = 1; number <= whole.Count; number++)
         {
             JsonNode answer = Call(pdf, "document.vector", Page(number));
-            Assert.Equal(("vector 5", whole.Count), ((string)answer["engine"]!, (int)answer["pages"]!));
+            Assert.Equal((VectorReader.EngineAndVersion, whole.Count), ((string)answer["engine"]!, (int)answer["pages"]!));
             foreach ((string name, JsonNode? value) in whole[number - 1]!.AsObject())
             {
                 Assert.True(JsonNode.DeepEquals(value, answer[name]), $"page {number}, {name}");
             }
         }
     }
+
+    /// <summary>#1428: the check in the background asks for the pages without their music, and the last one brings what they say together.</summary>
+    [Fact]
+    public void The_last_page_brings_what_the_pages_say_together()
+    {
+        int pdf = Open("promenade.pdf", s_pdf);
+
+        JsonNode first = Call(pdf, "document.vector", new JsonObject { ["page"] = 1, ["music"] = false });
+        Assert.Equal((null, null, null), (first["check"], first["musicxml"], first["report"]));
+
+        JsonNode check = Call(pdf, "document.vector", new JsonObject { ["page"] = 2, ["music"] = false })["check"]!;
+        Assert.Equal("whole", (string?)check["kind"]);
+        Assert.Equal([1, 2], Numbers(check["read"]));
+        Assert.Empty(check["unread"]!.AsArray());
+    }
+
+    /// <summary>The app checks a PDF again when the reader has learned something, which its version says.</summary>
+    [Fact]
+    public void The_version_names_the_reader() => Assert.Equal(VectorReader.EngineAndVersion, (string?)JsonNode.Parse(MusicCoreFacade.Version())!["reader"]);
 
     [Fact]
     public void The_pages_are_read_in_their_order()

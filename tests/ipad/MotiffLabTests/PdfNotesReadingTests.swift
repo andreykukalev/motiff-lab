@@ -24,9 +24,10 @@ final class PdfNotesReadingTests: XCTestCase {
 
     // MARK: - The pages read
 
-    private func answer(_ page: Int, of count: Int, _ kind: String, reason: String? = nil) -> String {
+    private func answer(_ page: Int, of count: Int, _ kind: String, reason: String? = nil, check: String? = nil) -> String {
         var object: [String: Any] = ["engine": "vector 2", "pages": count, "page": page, "kind": kind]
         object["reason"] = reason
+        if let check { object["check"] = ["kind": check, "read": [3], "unread": [["page": 2, "reason": "image"]]] }
         if kind == "read" {
             object["musicxml"] = "<page \(page)>"
             object["report"] = ["engine": "vector 2"]
@@ -41,12 +42,11 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertEqual(pages.next, 1, "nothing was read")
         XCTAssertTrue(pages.take(answer(1, of: 3, "blank")))
         XCTAssertEqual([pages.count, pages.next], [3, 2])
-        XCTAssertFalse(pages.isScan, "a title page is no picture of music")
         XCTAssertTrue(pages.take(answer(2, of: 3, "scan", reason: "image")))
-        XCTAssertTrue(pages.isScan)
-        XCTAssertTrue(pages.take(answer(3, of: 3, "read")))
+        XCTAssertNil(pages.check, "the last page brings what they say together")
+        XCTAssertTrue(pages.take(answer(3, of: 3, "read", check: "part")))
         XCTAssertNil(pages.next)
-        XCTAssertFalse(pages.isScan)
+        XCTAssertEqual(pages.check, PdfCheck(kind: .part, read: [3], unread: [PdfCheck.Unread(page: 2, reason: "image")]))
         XCTAssertEqual([pages.blank, pages.unread, pages.read], [[1], [2], [3]])
 
         let request = pages.request(score: "<score/>", language: "en", now: Date())
@@ -55,14 +55,6 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertEqual(request["pages"] as? Int, 3)
         XCTAssertEqual(["blank", "unread", "read"].map { request[$0] as? [Int] }, [[1], [2], [3]])
         XCTAssertEqual((request["reports"] as? [String])?.count, 1, "one for each page of the notes")
-    }
-
-    func testPagesDrawnInAWayTheReaderDoesNotKnowAreNoScan() {
-        var pages = PdfPagesRead()
-        XCTAssertTrue(pages.take(answer(1, of: 2, "scan", reason: "image")))
-        XCTAssertTrue(pages.take(answer(2, of: 2, "scan", reason: "font")))
-        XCTAssertEqual(pages.unread, [1, 2])
-        XCTAssertFalse(pages.isScan)
     }
 
     // MARK: - The reading

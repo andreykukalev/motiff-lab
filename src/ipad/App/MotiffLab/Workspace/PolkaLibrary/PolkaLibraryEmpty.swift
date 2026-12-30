@@ -54,7 +54,7 @@ struct PolkaLibraryNothingFound: View {
         if let composer = query.composer { said.append(text.format("polkaLibrary.filter.composer", composer)) }
         if let tag = query.tag { said.append(text.format("polkaLibrary.filter.tag", tag)) }
         if let playlist = query.playlist { said.append(text.format("polkaLibrary.filter.playlist", playlist)) }
-        if query.withoutNotes { said.append(text["polkaLibrary.filter.withoutNotes"]) }
+        if let material = query.material { said.append(text["polkaLibrary.filter." + material.rawValue]) }
         return said
     }
 }

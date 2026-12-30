@@ -1,0 +1,155 @@
+import Combine
+import Foundation
+
+/// The file the checks of PDFs are kept in on this iPad, by the PDFs' content, never in a piece: one JSON file in
+/// Application Support. One that cannot be read is no loss: the PDFs are checked again.
+struct PdfCheckFile: Sendable {
+    let url: URL
+
+    static var standard: PdfCheckFile {
+        PdfCheckFile(url: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("PdfChecks.json"))
+    }
+
+    func read() -> [String: KeptPdfCheck] {
+        (try? Data(contentsOf: url)).flatMap { try? JSONDecoder().decode([String: KeptPdfCheck].self, from: $0) } ?? [:]
+    }
+
+    func write(_ kept: [String: KeptPdfCheck]) async {
+        await Task.detached(priority: .utility) {
+            try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            if let data = try? JSONEncoder().encode(kept) { try? data.write(to: url, options: .atomic) }
+        }.value
+    }
+}
+
+/// The PDFs without notes in the library checked in the background, on the iPad and with no network, for what it would read
+/// of their notes (#1428; canvas L2-11): each file once, kept by its content; again once the reader has learned something,
+/// if it was not read whole. One at a time: the pieces just added, then those whose rows are in view, then the rest. A PDF
+/// is read page by page, so music-core is free for whatever else is asked between two pages, and the check rests while
+/// `isResting` says so. A PDF that is only in the cloud is not downloaded for it.
+@MainActor
+final class PdfChecks: ObservableObject {
+    @Published private(set) var marks: PdfMarks
+    /// A piece is on the screen or being opened, or the library is not read yet. At first it rests.
+    var isResting = true {
+        didSet {
+            guard !isResting, oldValue else { return }
+            // A PDF that could not be reached may be here by now.
+            tried = []
+            goOn()
+        }
+    }
+
+    private let library: LibraryModel
+    private let file: PdfCheckFile
+    /// Where the links to PDFs in the player's folders are kept.
+    private let links: URL
+    private let folders: URL
+    /// The reader's name with its version; nil until music-core said it.
+    private var engine: String?
+    /// The library's pieces when it was read last; nil until it was. The pieces that came to it since are `added`.
+    private var known: Set<URL>?
+    private var added: [URL] = []
+    /// The pieces whose rows are in view, in the order they came into it.
+    private var inView: [URL] = []
+    /// The pieces whose PDF could not be reached, since the check rested last.
+    private var tried: Set<URL> = []
+    private var running: Task<Void, Never>?
+    private var watching: AnyCancellable?
+
+    init(library: LibraryModel, file: PdfCheckFile = .standard, links: URL = OriginalLinks.folder, folders: URL = ImportFolders.root) {
+        (self.library, self.file, self.links, self.folders) = (library, file, links, folders)
+        marks = PdfMarks(kept: file.read())
+        watching = library.$entries.sink { [weak self] in self?.listed($0) }
+    }
+
+    /// The row of a piece without notes came into view, or went out of it.
+    func row(of piece: URL, inView now: Bool) {
+        inView.removeAll { $0 == piece }
+        if now { inView.append(piece) }
+    }
+
+    /// The PDF of a piece was looked for as the piece was opened and is not on this iPad.
+    func isNotHere(_ piece: URL) {
+        marks.away.insert(piece)
+    }
+
+    private func listed(_ entries: [LibraryEntry]) {
+        guard known != nil || !entries.isEmpty else { return }
+        let files = Set(entries.map(\.url))
+        if let known { added += entries.map(\.url).filter { !known.contains($0) } }
+        added.removeAll { !files.contains($0) }
+        known = files
+        goOn()
+    }
+
+    /// Starts the checks where there is one to do and none goes on.
+    private func goOn() {
+        guard !isResting, running == nil else { return }
+        running = Task { [weak self] in await self?.checkAll() }
+    }
+
+    private func checkAll() async {
+        defer { running = nil }
+        if engine == nil { engine = await MusicCore.run { facadeObject(MusicCore.version())?["reader"] as? String } ?? "" }
+        while !isResting, let entry = next() { await check(entry) }
+    }
+
+    private func next() -> LibraryEntry? {
+        let due = library.entries.filter(isDue)
+        let first = (added + inView).first { url in due.contains { $0.url == url } }
+        return due.first { $0.url == first } ?? due.first
+    }
+
+    private func isDue(_ entry: LibraryEntry) -> Bool {
+        guard entry.withoutNotes, let pdf = entry.pdf, let content = pdf.sha256, !pdf.isAway, !tried.contains(entry.url),
+              !marks.unanswered.contains(content) else { return false }
+        return marks.away.contains(entry.url) || isNew(content)
+    }
+
+    /// Whether a PDF of this content is to be read: never checked, or by a reader that knew less and did not read it whole.
+    private func isNew(_ content: String) -> Bool {
+        guard let kept = marks.kept[content] else { return true }
+        return kept.check.kind != .whole && kept.engine != engine
+    }
+
+    /// Checks the PDF of one piece; left where it is when the check is to rest meanwhile.
+    private func check(_ entry: LibraryEntry) async {
+        guard let content = entry.pdf?.sha256 else { return }
+        let found: (name: String, data: Data)
+        switch await pdf(of: entry) {
+        case .success(let read): found = read
+        case .failure(let reason):
+            tried.insert(entry.url)
+            if reason.isAway, !marks.away.contains(entry.url) { marks.away.insert(entry.url) }
+            return
+        }
+        if marks.away.contains(entry.url) { marks.away.remove(entry.url) }
+        guard isNew(content) else { return }
+        let reader = PdfReader(withMusic: false)
+        defer { reader.close() }
+        var answers = await reader.open(fileName: found.name, data: found.data)
+        while answers, reader.pages.next != nil {
+            guard !isResting else { return }
+            answers = await reader.readNext()
+        }
+        guard let check = reader.pages.check else {
+            marks.unanswered.insert(content)
+            return
+        }
+        marks.kept[content] = KeptPdfCheck(engine: engine ?? "", check: check)
+        await file.write(marks.kept)
+    }
+
+    /// The PDF of a piece, in its project file or read where this iPad links it, if it is on the iPad.
+    private func pdf(of entry: LibraryEntry) async -> Result<(name: String, data: Data), AwayReason> {
+        guard let summary = library.summaries[entry.url] else { return .failure(.unreadable) }
+        if AwayPdf.isAway(summary) {
+            return await AwayPdf.read(entry.url, summary, links: links, folders: folders, reading: LinkedFile.readHere).map { ("score.pdf", $0.data) }
+        }
+        let url = entry.url
+        let data = await Task.detached(priority: .utility) { try? Data(contentsOf: url) }.value
+        guard let data else { return .failure(.unreadable) }
+        return .success((url.lastPathComponent, data))
+    }
+}

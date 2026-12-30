@@ -492,6 +492,7 @@ public sealed partial class MusicCoreFacade
         json.WriteNumber("contract", Contract);
         json.WriteNumber("projectFile", ProjectFile.Version);
         json.WriteString("runtime", Runtime);
+        json.WriteString("reader", VectorRequest.Reader);
     });
 
     /// <summary>A PDF the player added to read as it is (0023): by its first bytes, or by its name with bytes that are not a project file.</summary>
