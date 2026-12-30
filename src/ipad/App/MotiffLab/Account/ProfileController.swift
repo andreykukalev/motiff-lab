@@ -2,7 +2,7 @@ import Combine
 import UIKit
 
 /// The profile being edited (Andrei, 2026-11-06): the name typed and the photo chosen, from the profile the account
-/// has, and their save with the account. `ProfileEditor` shows it and sends the player's taps here.
+/// has, and their save with the account. `PolkaProfileDialog` shows it and sends the player's taps here.
 @MainActor
 final class ProfileController: ObservableObject {
     /// What the editor says under it: a picture that could not be read, or why the profile was not saved.
@@ -24,16 +24,28 @@ final class ProfileController: ObservableObject {
     @Published private(set) var photo: String?
     @Published private(set) var message: Message?
     @Published private(set) var saving = false
+    /// What was saved here last; nil before the first save.
+    @Published private(set) var kept: PlayerProfile?
 
-    /// Keeps the name (nil clears it) and the photo with the account; nil when kept, else why not in the player's words.
-    private let keep: @MainActor (String?, String?) async -> String?
+    /// Keeps the profile (no name clears it) with the account, given what it was edited from; nil when kept, else why not in
+    /// the player's words.
+    private let keep: @MainActor (PlayerProfile, _ opened: PlayerProfile?) async -> String?
+    /// What the editing began from: what the account had, then what was saved here last.
+    private var opened: PlayerProfile?
     /// Counts the photos chosen and removed, so only the latest choice is shown (E-settings-3).
     private var choices = 0
 
-    init(profile: PlayerProfile?, keep: @escaping @MainActor (String?, String?) async -> String?) {
+    init(profile: PlayerProfile?, keep: @escaping @MainActor (PlayerProfile, _ opened: PlayerProfile?) async -> String?) {
         self.keep = keep
+        opened = profile
         name = profile?.name ?? ""
         photo = profile?.photo
+    }
+
+    /// The profile as it would be saved: no name when it is only spaces.
+    var edited: PlayerProfile {
+        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        return PlayerProfile(name: trimmed.isEmpty ? nil : trimmed, photo: photo)
     }
 
     /// The picture `load` reads, cut to its middle square; a picture that cannot be read says so. A picture chosen or
@@ -56,18 +68,19 @@ final class ProfileController: ObservableObject {
         photo = nil
     }
 
-    /// Saves the name (none when it is only spaces) and the photo; true once kept. One save at a time: a tap while one is
-    /// under way saves nothing more (E-settings-2).
-    func save() async -> Bool {
-        guard !saving else { return false }
+    /// Saves the name and the photo: `kept` once they are, else `message`. One save at a time: a tap while one is under way
+    /// saves nothing more (E-settings-2).
+    func save() async {
+        guard !saving else { return }
         saving = true
         defer { saving = false }
-        let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
-        if let problem = await keep(trimmed.isEmpty ? nil : trimmed, photo) {
+        let edited = edited
+        if let problem = await keep(edited, opened) {
             message = .notSaved(problem)
-            return false
+            return
         }
-        return true
+        message = nil
+        (opened, kept) = (edited, edited)
     }
 }
 

@@ -13,8 +13,9 @@ struct PolkaRecordingSoundPanel: View {
     @ObservedObject var settings: RecordingWorkKeeper
     @ObservedObject var player: RecordingPlayer
     let text: UIText
-    /// The headings whose footnote is shown, by their words' key.
-    @State private var notesShown: Set<String> = []
+    /// The headings' footnotes shown.
+    @PolkaLeftOpen("pause") private var pauseNoted
+    @PolkaLeftOpen("pitch") private var pitchNoted
 
     init(session: PolkaRecordingSession) {
         settings = session.settings
@@ -26,10 +27,10 @@ struct PolkaRecordingSoundPanel: View {
         if let limits = settings.work?.limits {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if settings.readOnly { note("polkaRecording.sound.readOnly").accessibilityIdentifier("ml-sound-read-only") }
-                heading("polkaRecording.sound.pause", note: "polkaRecording.sound.pause.note")
+                heading("polkaRecording.sound.pause", note: "polkaRecording.sound.pause.note", shown: $pauseNoted)
                 PolkaSegments(name: text["polkaRecording.sound.pause"], options: limits.pauses.map { PolkaOption(value: $0, title: pause($0)) },
                               selection: Binding(get: { player.lapPause }, set: { settings.set(.pause($0)) }))
-                heading("polkaRecording.sound.pitch", note: "polkaRecording.sound.pitch.note")
+                heading("polkaRecording.sound.pitch", note: "polkaRecording.sound.pitch.note", shown: $pitchNoted)
                 pitch(limits)
                 Button(text["polkaRecording.sound.resetPitch"]) { settings.reset(pitchOnly: true) }
                     .buttonStyle(.polka(.normal, place: .panel))
@@ -58,18 +59,16 @@ struct PolkaRecordingSoundPanel: View {
 
     /// A section's name before a rule (B-147: «Пауза между повторами», «Высота») with the (i) of its footnote at the
     /// rule's end, the footnote under them while it is shown.
-    private func heading(_ key: String, note: String) -> some View {
+    private func heading(_ key: String, note: String, shown: Binding<Bool>) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: PolkaSpace.sm) {
                 Text(text[key]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted).fixedSize()
                     .accessibilityAddTraits(.isHeader)
                     .accessibilityHint(text[note])
                 PolkaRule()
-                PolkaInfoButton(detail: text[note], shown: Binding(get: { notesShown.contains(key) }, set: { shown in
-                    if shown { notesShown.insert(key) } else { notesShown.remove(key) }
-                }))
+                PolkaInfoButton(detail: text[note], shown: shown)
             }
-            if notesShown.contains(key) { PolkaInfoText(detail: text[note]) }
+            if shown.wrappedValue { PolkaInfoText(detail: text[note]) }
         }
     }
 

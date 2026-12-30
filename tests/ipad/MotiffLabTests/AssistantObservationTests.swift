@@ -190,14 +190,14 @@ final class AssistantObservationTests: AssistantTestCase {
         XCTAssertEqual(exchange.observations?.map(\.text), ["Бас стоит."])
     }
 
-    /// The panel closed while the answer grows: its card stays with the parts shown.
+    /// The piece closed while the answer grows: its card stays with the parts shown.
     func testAnAnswerClosedMidwayKeepsItsCard() async throws {
         let fixture = await ready()
         AssistantStub.turns = [called]
         AssistantStub.begun = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 1))
         let asking = Task { try await ask("Запомни: бас стоит", fixture) }
         await until { fixture.desk.askedHere?.reply != nil }
-        fixture.desk.stop()
+        fixture.desk.leave()
         AssistantStub.release.signal()
         try await asking.value
         let exchange = try XCTUnwrap(fixture.conversations.current?.exchanges.first)

@@ -2,7 +2,7 @@ import XCTest
 
 /// A panel where the notes beside it would keep less than 90 mm of the glass, in half of the screen: a window over them
 /// (IN-47; PolkaPiecePanelLayout), closed by its × or pulled down by its bar past a quarter of the screen, and let go sooner
-/// back in its place. What opened it brings it back as it was, after what shows something in the notes too. The same upright
+/// back in its place. What opened it brings it back as it was. The same upright
 /// on a mini, which the runner's one iPad cannot show at its density; which screens have a window is PolkaPanelLayoutTests'.
 /// Which of the two is in front is told by who takes a touch: behind the notes the window stays in the tree, as the panels put
 /// away do (SheetPaper).
@@ -42,13 +42,14 @@ final class PolkaPanelWindowUITests: XCTestCase {
         }
     }
 
-    func testARowOfThePhrasesLeadsToTheNotes() throws {
+    func testAPhraseChosenLeavesTheWindowOpen() throws {
         try WorkedPiece.journey("window-phrases", .half, of: self) { piece in
             let walk = piece.walk
             try walk.touchInStrip("Фразы")
             try piece.pressInPanel("Выбрать фразу 4")
             try piece.chosen(WorkedPiece.themeAgain)
             walk.shot("window-2-phrase")
+            try walk.press(walk.button("Закрыть панель"), "the window's ×, the window still there")
             try notesTake(16, in: WorkedPiece.themeAgain, walk)
         }
     }

@@ -90,6 +90,8 @@ final class FingeringModel: ObservableObject {
     /// The digits the musician set or took away with the pencil's tool since it was taken, the last one last: what the
     /// capsule's «Отменить» takes back, one at a time (`undoneDigit`).
     @Published private(set) var digits: [FingerChange] = []
+    /// The suggestion closed last, for the same passage's to come back as it was left: its way chosen, its fingers pinned (IN-02).
+    private var left: (passage: Passage, suggestion: Suggestion)?
     private var asked = 0
     private let defaults: UserDefaults
 
@@ -110,19 +112,22 @@ final class FingeringModel: ObservableObject {
         _ = close()
         take(nil)
         kept = nil
+        left = nil
     }
 
     /// The card opens for `passage` (another passage drops the fingers fixed for the last one) and the call to ask:
-    /// with the fingers fixed so far, for the hand kept on this iPad now.
-    func ask(for passage: Passage) -> Ask {
+    /// with the fingers fixed so far, but where the musician has their `own` now, for the hand kept on this iPad now.
+    func ask(for passage: Passage, own: [String: Int] = [:]) -> Ask {
         if self.passage != passage {
             suggestion = nil
             picked = nil
+            if left?.passage != passage { left = nil }
         }
         self.passage = passage
         asking = true
         asked += 1
-        let fields = Self.request(passage, hand: HandSize.saved(in: defaults), fixed: suggestion?.fixed ?? [:])
+        let fixed = (suggestion ?? left?.suggestion)?.fixed.filter { own[$0.key] == nil }
+        let fields = Self.request(passage, hand: HandSize.saved(in: defaults), fixed: fixed ?? [:])
         return Ask(request: facadeRequest(fields), number: asked)
     }
 
@@ -133,9 +138,9 @@ final class FingeringModel: ObservableObject {
         guard ask.number == asked, passage != nil else { return false }
         asking = false
         guard let value = answer.value else { return false }
-        let before = suggestion
-        let strategy = before.map(\.strategy).flatMap { kept in value.strategies.contains(where: { $0.strategy == kept }) ? kept : nil }
-        suggestion = Suggestion(answer: value, strategy: strategy ?? value.strategies.first?.strategy ?? "", fixed: before?.fixed ?? [:])
+        let before = suggestion, stood = before ?? left?.suggestion
+        let strategy = stood.map(\.strategy).flatMap { kept in value.strategies.contains(where: { $0.strategy == kept }) ? kept : nil }
+        suggestion = Suggestion(answer: value, strategy: strategy ?? value.strategies.first?.strategy ?? "", fixed: stood?.fixed ?? [:])
         return suggestion != before
     }
 
@@ -150,6 +155,7 @@ final class FingeringModel: ObservableObject {
     /// A finger being pinned goes with it; the pencil's tool stays.
     func close() -> Bool {
         let shown = suggestion != nil
+        if let passage, let suggestion { left = (passage, suggestion) }
         passage = nil
         suggestion = nil
         asking = false
