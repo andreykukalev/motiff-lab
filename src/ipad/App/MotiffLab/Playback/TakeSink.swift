@@ -46,7 +46,7 @@ final class TakeSink: @unchecked Sendable {
     func empty() {
         lock.withLock {
             _ = splice.end()
-            (from, written, converter) = (nil, 0, nil)
+            (from, early, written, converter) = (nil, 0, 0, nil)
             try? handle.truncate(atOffset: 0)
         }
     }

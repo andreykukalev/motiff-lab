@@ -238,8 +238,7 @@ final class TakesStoreTests: XCTestCase {
     }
 
     func testAPlaceIsKeptInWholeTicks() {
-        let place = ScoreSelection(onset: 959.6, end: 2400.2, firstBar: 2, lastBar: 3)
-        XCTAssertEqual(PolkaTakes.ticks(of: place), 960..<2400)
+        XCTAssertEqual(PolkaTakes.ticks(of: 959.6..<2400.2), 960..<2400)
     }
 
     /// Canvas TL-02: «сегодня, 0:19»; an own mark of the metronome, and the stretch where it is not the chosen place's.

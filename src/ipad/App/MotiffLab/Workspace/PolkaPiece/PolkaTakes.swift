@@ -85,8 +85,7 @@ final class PolkaTakes: ObservableObject {
     /// What follows the place: the musician's, never a line a tool took by itself (PolkaToolsLine). Once, from the session's `wire`.
     func wire(piece: OpenPiece, score: ScoreController) {
         list.open(TryFirstMemory.project(of: piece))
-        score.selectionModel.$selection.combineLatest(score.selectionModel.$taken)
-            .map { chosen, taken in chosen.flatMap { taken == $0.onset..<$0.end ? nil : Self.ticks(of: $0) } }.removeDuplicates()
+        score.selectionModel.$chosenPlace.map { $0.map(Self.ticks) }.removeDuplicates()
             .sink { [weak self] in self?.placeChanged(to: $0) }.store(in: &following)
     }
 
@@ -98,9 +97,9 @@ final class PolkaTakes: ObservableObject {
     }
 
     /// A place's start and end in whole ticks, as a take keeps them.
-    nonisolated static func ticks(of place: ScoreSelection) -> Range<Int> {
-        let start = Int(place.onset.rounded())
-        return start..<max(start, Int(place.end.rounded()))
+    nonisolated static func ticks(of place: Range<Double>) -> Range<Int> {
+        let start = Int(place.lowerBound.rounded())
+        return start..<max(start, Int(place.upperBound.rounded()))
     }
 
     // MARK: - What the panel reads
