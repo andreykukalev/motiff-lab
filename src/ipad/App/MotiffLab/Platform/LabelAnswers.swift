@@ -24,6 +24,8 @@ struct PieceLabelsAnswer: Decodable, Equatable, Sendable {
         let name: String?
         let labels: [Label]
         let draft: Bool
+        /// Where the musician led its sign; nil where the page places it.
+        var sign: LabelSign?
 
         var ticks: Range<Double> { Double(onset)..<Double(end) }
         var names: [String] { labels.map(\.name) }

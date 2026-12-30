@@ -7,7 +7,7 @@
   `ScoreController` holds as `labelSigns` and serves through `LabelSignsScore` (the page, the piece): the signs of
   the labelled places given to the page (`show`, `draw`, the page's `labelMarks`), drawn again after each layout
   (`ScoreRender`), none on a view only shown; where the page drew them (`spots`, the page's `labelSpots`) and a sign's
-  tap (the page's `labelMark`) told to the piece's screen (`signTapped`), both taken by `took(_:)`, handed on by
+  tap (the page's `labelMark`) told to the piece's screen (`signTapped`); a place led elsewhere (`moved`, the page's `labelMoved`) and the one «Перенести» asks for (`ask`, `moving`, `put`); all taken by `took(_:)`, handed on by
   `ScoreController.markEvent`.
 - `PhraseSignsModel.swift` (the musician's own phrases on the sheet, 0043): `PhraseSignsModel`, a type of its own that
   `ScoreController` holds as `phraseSigns` and serves through `PhraseSignsScore` (the page, the piece, the selection
@@ -47,6 +47,8 @@
   a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened and
   `leave`; the Pencil's gestures; tests: `ScoreStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
   and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
+  `StylusLead.swift` (`ScoreStylus.lead`: an edge's ring or a label's word led in place of a stroke, by the page's `lead`) and
+  `PlaceRings.swift` (`ScoreStylus.rings`: when the rings show; the one writer of `ScoreController.placeHandles`); tests: `StylusLeadTests`;
   `PalmTouches.swift` (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back
   should it be the palm's);
   `ScoreTouches.swift` (wires the two fingers' double tap and `Platform/SheetTouch`, whose touches the page is told of, `touched`;

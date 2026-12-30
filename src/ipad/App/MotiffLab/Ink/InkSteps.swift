@@ -3,8 +3,8 @@ import Foundation
 /// One step Undo takes back: the strokes a stroke of the pen or a press of the eraser added, by id, and the strokes the
 /// eraser took, whole, as music-core keeps them, to put back. A press of the eraser is one step, however much it took
 /// (BUG-05). Where the step keeps the strokes it added whole too, Redo does it again (#521 9, #533 9). On the score a step
-/// of the colour bars is its `colouring` (v1.4 i-5), which the pen sends reversed for Undo and as it is for Redo: one history
-/// for the pen's strokes and its colours.
+/// of the colour bars is its `colouring` (v1.4 i-5) and of a label led to another place its `labels` (#1434), which the pen sends
+/// reversed for Undo and as they are for Redo: one history for all the margin's «назад» takes back.
 struct InkStep {
     var added: [String] = []
     var removed: [[String: Any]] = []
@@ -12,19 +12,26 @@ struct InkStep {
     var strokes: [[String: Any]] = []
     /// The highlights it changed (the score's colour bars, finding 31); none on a PDF's pages.
     var colouring = Recolouring()
+    /// The labels a place led on the notes moved; nil for any other step, and on a PDF's pages.
+    var labels: LabelStep?
 
     /// Whether the step added or took strokes, so its Undo and Redo make a call of the ink, whose last one draws.
     var changesInk: Bool { !added.isEmpty || !removed.isEmpty }
 
     /// Whether the step changed nothing: a press of the eraser that met no mark.
-    var isEmpty: Bool { !changesInk && colouring.isEmpty }
+    var isEmpty: Bool { !isKept && colouring.isEmpty }
+
+    /// Whether the step is kept on the iPad for the piece opened again: one of the ink or of the labels, which music-core itself
+    /// refuses where the labels are no longer so.
+    var isKept: Bool { changesInk || labels != nil }
 
     /// The strokes it took, by id.
     var taken: [String] { removed.compactMap { $0["id"] as? String } }
 
-    /// Where on the notes it is, in ticks: the bar its first stroke is kept against; nil on a PDF's pages.
+    /// Where on the notes it is, in ticks: the bar its first stroke is kept against, or where a label was led; nil on a PDF's pages.
     var tick: Double? {
-        ((strokes.first ?? removed.first)?["bar"] as? NSNumber)?.doubleValue ?? colouring.reversed.taken.first?.onset ?? colouring.taken.first?.onset
+        if let place = labels?.put.first { return Double(place.onset) }
+        return ((strokes.first ?? removed.first)?["bar"] as? NSNumber)?.doubleValue ?? colouring.reversed.taken.first?.onset ?? colouring.taken.first?.onset
     }
 
     /// Takes the step back through `change(call, request, draws)`: the strokes it added go, then the strokes it took come
@@ -83,13 +90,13 @@ struct InkHistory {
             done.append(undone.removeLast())
         }
         var strokes = present
-        for step in done.reversed() where step.changesInk && strokes.isSuperset(of: step.added) && strokes.isDisjoint(with: step.taken) {
+        for step in done.reversed() where step.isKept && strokes.isSuperset(of: step.added) && strokes.isDisjoint(with: step.taken) {
             fits.done.insert(step, at: 0)
             strokes = strokes.subtracting(step.added).union(step.taken)
         }
         strokes = present
         for step in undone.reversed() {
-            guard step.changesInk, strokes.isDisjoint(with: step.added), strokes.isSuperset(of: step.taken) else { break }
+            guard step.isKept, strokes.isDisjoint(with: step.added), strokes.isSuperset(of: step.taken) else { break }
             fits.undone.insert(step, at: 0)
             strokes = strokes.subtracting(step.taken).union(step.added)
         }

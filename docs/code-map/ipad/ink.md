@@ -4,7 +4,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
 
 ## Files
 
-`InkGeometry`, `InkGesture`, `InkInput`, `InkJournal`, `InkQueue`, `InkSteps`, `InputRules`, `InteractionMode`, `LastStroke`, `LiveInkView`, `PdfInk`, `PenModel`, `PenPalette`, `PenState`,
+`InkGeometry`, `InkGesture`, `InkInput`, `InkJournal`, `InkQueue`, `InkSteps`, `InputRules`, `InteractionMode`, `LabelStep`, `LastStroke`, `LiveInkView`, `PdfInk`, `PenModel`, `PenPalette`, `PenState`,
 `PenTools`, `PencilGestures`, `StylusHand` (`.swift`).
 
 - `PenModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `PenModel`, the score's pen (a `PenHolder`, as `PdfController`
@@ -27,6 +27,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Ink`.
   whether a touch of the sheet is the palm's now (`rests`). Who acts on the sheet's touches asks it: `Workspace/PalmTouches`
   (the place, the scroll and the pinch), `PolkaPiece/PolkaPalm` (the cursor held), the piece's session (a tap) and tools (the paper).
 - `InteractionMode.swift`: how the page answers a tap; 2.0's piece screen is always in `select`.
+- `LabelStep.swift`: a labelled place's move as such a step (`PenModel.keep`, `exchangeLabels`).
 - `InkSteps.swift`: `InkStep`, one step, and `InkHistory`, the steps for «назад» and «вперёд»; `fitting`, those a piece still
   shows. `InkJournal.swift`: the notes' steps on the iPad's disk while the piece is open, a line as each is made
   (`Application Support/InkSteps/notes.jsonl`), gone with the piece's screen. Tests: `InkJournalTests`, `SelectionHistoryTests`.

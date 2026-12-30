@@ -8,7 +8,8 @@ import { keyLines } from "../selection-beats.js";
 import { noteUnit } from "../colour-bars.js";
 import type { TickRange } from "../page-contract.js";
 import { pointerRules, post, state } from "./page-state.js";
-import { noteIdOf, scoreView, selection, selectionGrid } from "./page-selection.js";
+import { noteIdOf, selection, selectionGrid } from "./page-selection.js";
+import { scoreView } from "./page-sheet.js";
 import { highlightBand, highlightRuns } from "./page-marks.js";
 
 /** The colour bars' place layer, made by `installColouring`. */

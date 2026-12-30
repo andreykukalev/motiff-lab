@@ -49,8 +49,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   (`#grain`), the same as the live line's (`Ink/LiveInkView`, `InkPaint`). Tests: `page-ink`, `mark-room`.
 - `page-flags.ts` (NT-02, #1440): the flags where the places in the bookmarks start, signs that take no tap: `flagOf` and `putFlag` beside a
   phrase's number or a part's letter (`page-phrases.ts`), `makeFlags` alone. Which ticks: the command `bookmarks`. Tests: `tests/pages/flags.mjs`.
+- `page-label-carry.ts` (#1434): a label's word led over the notes, by a held finger (`listenLabelCarry`), by the stylus
+  (`takeLabel`, `leadLabel`, `dropLabel`) or by a tap once «Перенести» asks (`moveLabel`, `labelTap`); posts `labelMoved` and changes no
+  label. Where the word would go: `../label-carry.ts` (`barUnderWord`, `carriedPlace`). `page-lead.ts`: the command `lead`, the app's
+  stylus on a word or an edge's ring (`PlaceLayer.lead`). Both scroll at the view's ends by `../edge-scroll.ts`. Tests:
+  `tests/shared/label-carry.test.mjs`, `tests/pages/label-carry.mjs`.
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
-  (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
+  (`labelMarks`, each { onset, end, text, label, sign? }: one with a `sign` stands where it was led), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
   `label-signs.ts` `placeLabel` clear of what is printed on its system and the one above, of the title and of the phrases' signs
   (`page-phrase-places.ts` `printedOn`, `startAnchor`, `systemRight`; cut with `page-phrase-elements.ts` `cutTo`; `page-phrases.ts` `phraseSignBoxes`, `phraseTargetBoxes`, `phraseNames`, `phraseStrokeBoxes`). Its 44 pt target (`button.label-mark`, which the

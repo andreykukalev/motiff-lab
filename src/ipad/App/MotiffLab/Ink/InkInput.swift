@@ -26,8 +26,8 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The eraser's newest points in the host's coordinates, as they come, the reported ones only (never the predicted:
     /// the eraser takes only where it has been); `lifted` is true once, last, when it lifts or the touch is let go.
     var rubbed: (_ points: [CGPoint], _ lifted: Bool) -> Void = { _, _ in }
-    /// The place's handles' centres in the host's coordinates: a finger there moves the handle and never writes; the stylus
-    /// writes there.
+    /// The place's handles' centres in the host's coordinates, while they show: a finger there moves the handle and never writes;
+    /// the stylus moves it too (StylusLead).
     var handles: () -> [CGPoint] = { [] }
     /// The cursor in the host's coordinates (#495 UX-08), the line from its top to its bottom: a finger there drags it and
     /// never writes; the stylus writes there.
@@ -136,6 +136,14 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
             writing = nil
             live.clear()
         }
+    }
+
+    /// The stroke being written is none: it leads something on the page (StylusLead), and what it drew goes. The host's `style` gives
+    /// it no look from here on.
+    func letGo() {
+        guard writing != nil else { return }
+        writing = nil
+        live.clear()
     }
 
     /// Whether a stroke whose touch the iPad took back is kept (E-stylus-25): the stylus's, once it is a line. A finger's goes,

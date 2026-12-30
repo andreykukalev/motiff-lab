@@ -27,6 +27,15 @@ export function sheetOwner(point: PagePoint, cursor: SheetNow["cursor"] = null):
     return tapOwner(state.geometry, { view, place, rings: edgeRings(document.body, place).rings, cursor }, zones(), point.x, point.y);
 }
 
+/**
+ * The part of the window the score shows, in window pixels: below the floating bar and above the pill (the body's padding,
+ * score.css --pad-top and --pad-bottom, the bottom grown by a drawer's inset), where the place layer's autoscroll starts.
+ */
+export function scoreView(): { top: number; bottom: number } {
+    const style = getComputedStyle(document.body);
+    return { top: parseFloat(style.paddingTop) || 0, bottom: window.innerHeight - (parseFloat(style.paddingBottom) || 0) };
+}
+
 /** Tells Swift of a short tap on the empty paper (`blank`), which hides the panels or brings them back; false where it is none. */
 export function paperTap(owner: TapOwner): boolean {
     if (owner !== "paper" || !shortPress.wasTap()) {

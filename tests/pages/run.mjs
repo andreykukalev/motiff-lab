@@ -5,7 +5,7 @@
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
-// words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs) and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
+// words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs), leads a label's word and an edge of the place (label-carry.mjs), and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
 // round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
 // are to be seen (shown-places.mjs) that the musician's strokes are (ink.mjs) and that the picture of the whole piece has the pages' lines
 // in its columns and hides what the pages hide (whole-piece.mjs).
@@ -26,6 +26,7 @@ import { newLineFaults } from "./new-lines.mjs";
 import { byHandFaults } from "./by-hand.mjs";
 import { endingFaults } from "./endings.mjs";
 import { flagFaults } from "./flags.mjs";
+import { carryFaults } from "./label-carry.mjs";
 import { headMarkFaults } from "./head-marks.mjs";
 import { readingHelpFaults } from "./reading-help.mjs";
 import { roundChordFaults } from "./round-chords.mjs";
@@ -204,6 +205,7 @@ try {
         { says: "the standing cursor's head lies on no tempo (E-pagecursor-10) · cursor-head.mjs", faults: cursorHeadFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
         { says: "a bookmark's flag stands at its place, by the phrase's number or alone (NT-02) · flags.mjs", faults: flagFaults },
+        { says: "a label's word held is led to other bars, or within its own, and an edge of the place by its ring (#1434, #1302) · label-carry.mjs", faults: carryFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
         { says: "a name stands at every note and on none, and each sign listed has its picture and its tap (IN-28, IN-31) · reading-help.mjs", faults: readingHelpFaults },
         { says: "the round's chords lie on no number, sign or note (E-chords-14) · round-chords.mjs", faults: roundChordFaults },

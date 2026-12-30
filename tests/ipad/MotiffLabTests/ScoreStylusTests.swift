@@ -82,6 +82,15 @@ final class ScoreStylusTests: XCTestCase {
     }
 
     /// 1.x left its eraser or its colour in hand with nothing on the screen to say so; an eraser taken since has its sign.
+    func testTheStylusTapsLikeAFingerWhileALabelsNewPlaceIsAsked() async throws {
+        let score = try await notes()
+        await comes { score.penModel.penOn }
+        score.labelSigns.ask(0..<1_920)
+        await comes({ !score.penModel.penOn }, "its tap is the new place")
+        score.labelSigns.ask(nil)
+        await comes { score.penModel.penOn }
+    }
+
     func testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays() {
         let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
         defer {

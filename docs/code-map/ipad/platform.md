@@ -83,6 +83,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PieceLayout.engrave`, which `Engraver.engrave` calls with no options: lines not kept yet are laid out by Verovio, those
   of «Обычно» with even bars, and written into the piece, the kept ones are laid out as they are (`breaks: encoded`), in
   another key and with dense bars too. Test: `PieceLinesTests`.
+- `LabelMoved.swift` (#1434): `LabelMoved`, a place led on the page, and `LabelSign`.
 - `LabelAnswers.swift` (2.0 PR 8): music-core's answers about the labels, typed, no words: `PieceLabelsAnswer`
   (`labels`, `labels.edit`, `project.labels`: the labelled places with their bars, the phrase's name, the labels in
   order, `draft`; `place(at:)`, `names(at:)` by exact span; `read(_:of:)` with the `state` and `previous`),
