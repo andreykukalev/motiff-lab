@@ -3722,7 +3722,7 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
 - `E-label-14` · The last place of a label · no «Следующее место с меткой»; «К списку» stays. No «N из M» anywhere ·
   kit «Идти по метке» · `LabelsFacadeTests` (core)
 - `E-label-15` · The next place is in another piece that does not open · the piece on the screen stays and a notice
-  says why, in the words the library uses · degrade without blocking · read in the code (`PolkaLibraryRoot.openPlace`)
+  says why, in the words the library uses · degrade without blocking · read in the code (`PolkaAnotherPiece.openFile`)
 - `E-label-16` · «Выбрать два места рядом» with a third row touched · it is not ticked, and says «Два места уже
   отмечены»; with one place alone the button cannot act («Нужны два места с этой меткой») · canvas T-05 ·
   `PolkaLabelRulesTests.testNoMoreThanTwoPlacesAreTicked`
@@ -5056,3 +5056,19 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stack-9` · The stack's file is damaged · it is put aside and the stack is empty; one that cannot be read for now is left as it is,
   and nothing is put on the stack until it can be · self-decided · `LibraryStackTests.testAFileThatIsNoStackIsPutAsideAndOneThatCannotBeReadIsLeft`
 - `E-stack-10` · Main and Test · each has a stack of its own; clearing Test's library clears its stack · as the library's · `TestLibraryTests`
+
+### The list under the piece's title (canvas SP-01, SP-02)
+
+- `E-title-1` · What stands first · «Добавить в стопку», then the search, as the table of part 11 has them (the canvas draws the search first) · part 11 wins where they differ · none (layout)
+- `E-title-2` · A piece taken off with its sign, one by one or by «Убрать все» · its row stays with the sign «добавить» until the list closes, and a
+  second touch puts it back at its place; the number counts what is on the stack · part 11 · `PolkaStackListTests.testAPieceTakenOffStaysWhereItWas`
+- `E-title-3` · The keyboard comes up under the search · the list keeps its place under the title and is lower, its rows scroll and the search stays · kit
+  «Список под названием» · none (layout)
+- `E-title-4` · «Недавние» while the list is open · as they were when it opened: a piece put on the stack from there stays with the sign «лежит» and
+  stands on the stack too; the open piece is not among them · no row goes from under the finger · `PolkaStackListTests.testRecentIsAFewPiecesNeitherOnTheStackNorOpen`
+- `E-title-5` · A touch of the open piece's own row · the list closes, nothing is opened again · none (a guard in `PolkaAnotherPiece.open`)
+- `E-title-6` · The piece touched does not open · the one on the screen stays and says why; one whose PDF is not on this iPad shows its own screen, and the
+  one before is closed with its changes in its file · as from the library, E-label-15 · none (read in the code, `PolkaAnotherPiece`)
+- `E-title-7` · «Отменить» beside «Добавлена в стопку» · the piece leaves the stack and its row goes; «Добавить в стопку» is back in the same place · `PolkaStackListTests.testAnAddedPieceTakenBackLeavesNoRow`
+- `E-title-8` · A change of the stack that could not be written · the rows go back, and a line under the search says so · E-stack-7's rule · none (layout)
+- `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes · none (layout)

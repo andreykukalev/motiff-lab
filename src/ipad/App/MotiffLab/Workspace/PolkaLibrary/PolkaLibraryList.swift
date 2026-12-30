@@ -152,7 +152,7 @@ struct PolkaLibraryList: Equatable, Sendable {
 
     /// The query's words as the kept search splits and folds them (`LibraryShelf.apply`).
     static func words(_ search: String) -> [String] {
-        LibraryShelf.fold(search).split(whereSeparator: \.isWhitespace).map(String.init)
+        LibraryShelf.words(search)
     }
 
     /// The fields in which a word of the search is found in at least one of the pieces found.

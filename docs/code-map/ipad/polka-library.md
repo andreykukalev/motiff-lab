@@ -17,6 +17,10 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
+- The list under a piece's title (1.35, part 11; SP-01, SP-02), over the stack's data (`LibraryStack`, [library](library.md)): `PolkaStackList.swift`: `PolkaStackList`, what the root puts under
+  `polkaPieceList`: «Добавить в стопку» and the search (`LibrarySearch`) stay, the rows scroll under them; `PolkaStackShown.swift`, pure: the rows as they stand while it is open (a piece taken off keeps its row) and
+  «Недавние»; `PolkaStackRow.swift`: `PolkaStackSign`, the sign that puts a piece on the stack or takes it off, for every list of pieces, and the row; `PolkaStackRows.swift`: the rows with their grips; `PolkaStackFoot.swift`: saved or not, the
+  name after saving, «Убрать все». `PolkaAnotherPiece.swift`: the one way to open another piece from a piece's screen (a row here, a place of a label) and what is told when it does not open. Tests: `PolkaStackListTests`.
 - `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
   back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
   (`PolkaPiece/PolkaPieceReopening.swift`: the one way the open piece opens again from its file, for the reading of its PDF and other main notes too, one opening after another, nothing written

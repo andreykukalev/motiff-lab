@@ -234,7 +234,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   phrase, «10–13» for any other), the cards themselves, one design for the notes and a PDF: `PolkaTool.swift` (`PolkaTool`, a new tool is a case here and its contents in the panel, and
   `PolkaToolOrder`, the one owner of the cards' order, `motiff.tools.order` on this iPad), `PolkaToolCards.swift` (the one owner of which cards are open and which act, a screen's
   `@State`; the tools' models are followed, `follow`, never told), `PolkaToolList.swift` (the list, its drag and where it comes open), `PolkaToolCard.swift` (`PolkaToolLook`, the card, `polkaToolRow`, a row
-  inside it, `PolkaToolLink`), `PolkaToolDrag.swift` (pure: a card on its way, `PolkaToolArrival`), `PolkaToolGrip.swift` (the grip, its touch in UIKit, the arrows and VoiceOver's actions); tests `PolkaToolCardsTests`;
+  inside it, `PolkaToolLink`), `PolkaToolArrival.swift` (pure: which card is in view as the panel opens); a card on its way and its grip are `PolkaRowDrag` and `PolkaRowGrip` ([polka-shared](polka-shared.md)); tests `PolkaToolCardsTests`;
   `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `window`, `repeats`, `rhythm`,
   `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take

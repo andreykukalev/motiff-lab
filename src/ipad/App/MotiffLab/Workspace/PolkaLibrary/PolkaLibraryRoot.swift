@@ -31,7 +31,10 @@ struct PolkaLibraryRoot: View {
     /// The assistant's one consent, for «Настройки» and every piece's assistant: withdrawn in one, it is withdrawn in all.
     @StateObject private var consent = AssistantConsent()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
-    @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
+    @StateObject private var facts: PolkaLibraryFacts
+    /// Another piece opened from a piece's screen, and the list under its title, which opens it.
+    @StateObject private var another: PolkaAnotherPiece
+    @State private var pieceList: PolkaPieceList
     /// «Сделать основными» of other notes of the piece on the screen, which opens it again.
     @StateObject private var mainNotes: PolkaMainNotes
     /// What changes the materials of the piece on the screen, and asks about them over it.
@@ -70,7 +73,11 @@ struct PolkaLibraryRoot: View {
         _mainNotes = StateObject(wrappedValue: mainNotes)
         _materials = StateObject(wrappedValue: PolkaMaterialsKeeper(library: library, mainNotes: mainNotes))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
-        _stack = StateObject(wrappedValue: LibraryStack(library: library))
+        let stack = LibraryStack(library: library), facts = PolkaLibraryFacts(language: AppLanguage.current), another = PolkaAnotherPiece(library: library)
+        _stack = StateObject(wrappedValue: stack)
+        _facts = StateObject(wrappedValue: facts)
+        _another = StateObject(wrappedValue: another)
+        _pieceList = State(initialValue: PolkaPieceList(text: another.text) { AnyView(PolkaStackList(stack: stack, facts: facts, another: another, close: $0)) })
     }
 
     var body: some View {
@@ -89,6 +96,7 @@ struct PolkaLibraryRoot: View {
         }
         .environment(\.librarySound, sound)
         .environment(\.polkaMainNotes, mainNotes)
+        .environment(\.polkaPieceList, pieceList)
         .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
         .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
         .environmentObject(windows)
@@ -119,6 +127,7 @@ struct PolkaLibraryRoot: View {
         // A recording added from another app to the piece that sounds under the library is shown on its screen.
         .onChange(of: intake.landing?.file) { _, file in if let file, file == library.piece?.file { sound.comeBack() } }
         .onChange(of: materials.told) { _, told in if let told { pieceTold = told } }
+        .onChange(of: another.told) { _, told in pieceTold = told }
         .onChange(of: windows.welcome) { _, welcome in
             if let welcome { pieceTold = PolkaSessionNotice(text: welcome.words(UIText.of(library.language))) }
         }
@@ -375,14 +384,7 @@ struct PolkaLibraryRoot: View {
         guard let file = labels.file(of: arrival.walk.place.project) else { return }
         arriving = PolkaLabelArriving(file: file, arrival: arrival)
         PolkaSpeed.beginOpening()
-        Task {
-            library.showProblem(nil)
-            await library.openProject(file)
-            library.away = nil
-            guard library.piece?.file != file, let problem = library.failure else { return }
-            library.showProblem(nil)
-            pieceTold = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language)).told
-        }
+        Task { await another.openFile(file, entry(of: file)?.title ?? "") }
     }
 
     private func refreshOnline() async {

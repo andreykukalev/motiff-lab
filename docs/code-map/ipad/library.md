@@ -41,6 +41,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
   drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
+- `LibrarySearch.swift`: the search for one piece to open (part 11): what the shelf's search finds, the titles that begin with it first, then words inside a title, then the rest; the stack's pieces first among equals.
 - `RecentPieces.swift`: `RecentPiece` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there (`reading`: with

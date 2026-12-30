@@ -39,6 +39,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     @State private var plateWidth: CGFloat = 0
     @State private var controlsWidth: CGFloat = 0
     @Environment(\.polkaPanelsAway) private var away
+    @Environment(\.polkaPieceList) private var pieces
 
     private var third: Bool { width < PolkaBarMeasure.composerLeast }
     /// Half the screen or less.
@@ -63,7 +64,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
 
     var body: some View {
         let holds = Self.holdsPair(pairWidth, in: width, controls: controlsWidth, plate: plate == nil ? 0 : plateWidth)
-        PolkaTopBarRow(leading: pair != nil && upright) {
+        PolkaTopBarRow(leading: leading) {
             HStack(spacing: PolkaSpace.sm) {
                 if case .library(let library) = way { PolkaLibraryButton(library: library, worded: width >= PolkaSize.libraryWordMin) }
                 if let pair, holds, middle == nil || !upright { inset(pair) }
@@ -127,24 +128,39 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         return shown
     }
 
-    /// The title with its state before it and its composer under it.
+    /// The title with its state before it and its composer under it; on the piece's own screens they open its list (PolkaTitleButton).
     private var heading: some View {
         HStack(spacing: PolkaSpace.md) {
             if let plate, !half { state(plate).fixedSize() }
-            VStack(alignment: pair != nil && upright ? .leading : .center, spacing: half && plate != nil ? PolkaSpace.xs : PolkaBarMeasure.composerGap) {
-                Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                    .accessibilityLabel(titleSpoken ?? title)
-                    .accessibilityAddTraits(.isHeader)
-                if let plate, half {
-                    state(plate)
-                } else if let composer, !composer.isEmpty, !third {
-                    Text(composer).polkaText(PolkaType.caption.sized(PolkaBarMeasure.composer)).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
-                }
+            if case .library = way, let pieces {
+                PolkaTitleButton(list: pieces, spoken: headingSpoken, centred: !leading) { words }
+            } else {
+                words.padding(.horizontal, PolkaSpace.sm).accessibilityElement(children: .combine)
             }
         }
-        .padding(.horizontal, PolkaSpace.sm)
-        .accessibilityElement(children: .combine)
+        .accessibilityElement(children: .contain)
         .help(title)
+    }
+
+    /// The title begins at its room's start, right after the pair.
+    private var leading: Bool { pair != nil && upright }
+
+    private var words: some View {
+        VStack(alignment: leading ? .leading : .center, spacing: half && plate != nil ? PolkaSpace.xs : PolkaBarMeasure.composerGap) {
+            Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                .accessibilityLabel(titleSpoken ?? title)
+                .accessibilityAddTraits(.isHeader)
+            if let plate, half {
+                state(plate)
+            } else if let composer, !composer.isEmpty, !third {
+                Text(composer).polkaText(PolkaType.caption.sized(PolkaBarMeasure.composer)).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+            }
+        }
+    }
+
+    /// The words of the button: the composer where a narrow bar has no room for it too, and the state that stands under the title.
+    private var headingSpoken: String {
+        [titleSpoken ?? title, composer ?? "", half ? plate ?? "" : ""].filter { !$0.isEmpty }.joined(separator: ", ")
     }
 
     private func state(_ plate: String) -> some View {

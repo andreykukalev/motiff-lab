@@ -302,6 +302,8 @@
   --polka-measure-bar-title-middle-least: 1000px;
   --polka-measure-bar-half: 700px;
   --polka-measure-bar-title-least: 72px;
+  --polka-measure-bar-title-arrow: 14px;
+  --polka-measure-bar-title-radius: 15px;
   --polka-measure-bar-bookmarks-least: 375px;
   --polka-measure-bar-source-list: 420px;
   --polka-measure-bar-source-row: 68px;
@@ -800,6 +802,12 @@
   --polka-measure-tool-chord-gap: 6px;
   --polka-measure-tool-hints: 384px;
   --polka-measure-tool-scroll-speed: 360px;
+  --polka-measure-stack-row: 60px;
+  --polka-measure-stack-add: 52px;
+  --polka-measure-stack-icon: 26px;
+  --polka-measure-stack-title: 20px;
+  --polka-measure-stack-name: 300px;
+  --polka-measure-stack-recent: 4;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

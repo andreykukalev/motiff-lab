@@ -355,14 +355,7 @@ struct PolkaLibraryScreen: View {
 
     /// After an opening: a PDF that cannot be read now, or a failure, is said; one not on this iPad has its screen (PD-03).
     private func settled(_ title: String) {
-        if let away = library.away {
-            guard !away.reason.isAway else { return }
-            library.away = nil
-            tell(.pdfUnread(title))
-        } else if let problem = library.failure {
-            library.showProblem(nil)
-            tell(.notOpened(PolkaNotAdded.reason(problem, nil)))
-        }
+        if let what = PolkaLibraryNotice.What.unopened(title, in: library) { tell(what) }
     }
 
     private func add(_ result: Result<[URL], Error>, as way: PolkaLibraryWay) {

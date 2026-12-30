@@ -67,3 +67,18 @@ struct PolkaLibraryNotice: Equatable {
         }
     }
 }
+
+extension PolkaLibraryNotice.What {
+    /// What is told of an opening that is over and brought no piece: a failure, or a PDF that cannot be read now; the library is rid
+    /// of it. Nil for a piece that opened and for one whose PDF is not on this iPad, which has its screen (PD-03).
+    @MainActor
+    static func unopened(_ title: String, in library: LibraryModel) -> Self? {
+        if let problem = library.failure {
+            library.showProblem(nil)
+            return .notOpened(PolkaNotAdded.reason(problem, nil))
+        }
+        guard let away = library.away, !away.reason.isAway else { return nil }
+        library.away = nil
+        return .pdfUnread(title)
+    }
+}
