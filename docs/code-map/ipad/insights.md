@@ -23,8 +23,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     counts `sectionCount`, `barCount`, `newBarCount`, `repeatsCounted`, `functionLetter`, `Key.name`; since v1.19 the
     harmony scheme `harmonyMap`, read typed through `FacadeAnswer.decode`). `DnaMap.read(piece:request:)` asks
     `dna` and `tempo` in one turn: the one way the map is read (`init?(answer:)` reads each part by its own private
-    `init(json:)`, so no body passes SwiftLint's 80 lines), by `Marks/Bookmarks.swift` (`ContentsController.loadMap`:
-    the memo and the form's sections for the Contents) and `Workspace/ScoreScreenReactions.swift` (`openDna`).
+    `init(json:)`, so no body passes SwiftLint's 80 lines), by `Workspace/ScoreScreenReactions.swift` (`openDna`).
   - `DnaScreen.swift`: `DnaScreen`, what it is given (the map, the player, `showInScore`, `addBookmarks`, `ask`, `keyNote`: Insights' line
     while the notes show in another key, v1.10 E-key-16; `playNow`: «Сыграть сразу», the screen's `playFromMap`; `slowly`: a
     place's «Медленно», `slowlyAt`; `guitar`: a guitar version, E-map-11; `art`: the Reference's views the scheme's cards

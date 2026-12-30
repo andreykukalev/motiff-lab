@@ -57,18 +57,19 @@ struct PhrasePlace: Equatable, Sendable {
 
 /// What a chosen place goes by where it is named, the shelf's block and a panel's row (Andrei's answer 5 of 22.12;
 /// canvas F-02, F-10, T-01): the musician's own phrase or part by «Фраза 2», «Часть 3б» over its bars («5–8»); any
-/// other place by its bars alone («10–13»), which are its name, with nothing under them.
+/// other place by the name its bookmark was given («трудный поворот», #1440) over them, else by its bars alone («10–13»), which are its name, with nothing under them.
 struct PlaceName: Equatable {
     let name: String
     /// Its bars beside its name; "" where the bars are the name.
     let bars: String
-    /// An own phrase or part: its name is the musician's, written in their hand.
+    /// An own phrase or part, or a place the musician named: its name is theirs, written in their hand.
     let own: Bool
 
     /// The name of the place at `address` that is the phrase or part `own` (nil: any other place). `titled`: a phrase
     /// the musician named goes by that name alone («тема», the shelf), else by its number too («Фраза 2», a panel's row).
-    static func of(_ own: PhrasePlace?, at address: BarSpan, titled: Bool, _ text: UIText) -> PlaceName {
-        guard let own else { return PlaceName(name: address.text, bars: "", own: false) }
+    /// `named`, the name of any other place, where it has one.
+    static func of(_ own: PhrasePlace?, at address: BarSpan, titled: Bool, named: String? = nil, _ text: UIText) -> PlaceName {
+        guard let own else { return PlaceName(name: named ?? address.text, bars: named == nil ? "" : address.text, own: named != nil) }
         return PlaceName(name: titled ? own.title(text) : own.kind(text), bars: address.text, own: true)
     }
 }

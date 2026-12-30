@@ -1,6 +1,6 @@
 // Where the signs of the musician's own phrases stand over the notes (kit «Полка», «Знак своей фразы» and «Части фразы»,
 // canvas F-01…F-13; brief 4.3.9, 4.3.19): the phrase's number by hand right of its first barline with its name beside
-// it, a breath comma left of the barline it ends at, a short stroke at a part's boundary, and the parts' letters only on
+// it, after the number the flag of a bookmark that starts there, a breath comma left of the barline it ends at, a short stroke at a part's boundary, and the parts' letters only on
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
 // a printed mark: it moves right past it inside its bar; a name never lies on one nor reaches the next sign: it is cut before it.
 // And the rule of the pencil's boundary tool (canvas B-17; brief 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
@@ -41,6 +41,8 @@ export interface SignInk {
     number: number;
     /** The first part's letter, 0 while the phrase is not the chosen one or is not divided. */
     letter: number;
+    /** The bookmark's flag, 0 or left out for none. */
+    flag?: number;
     /** The name, 0 for none. */
     name: number;
     height: number;
@@ -52,6 +54,7 @@ export interface PlacedSign {
     top: number;
     number: number;
     letter: number | null;
+    flag: number | null;
     /** Null with no name, and where not even its first letters have room before the next sign. */
     name: number | null;
     /** How wide the name is drawn: less than its words are where it is cut before the next sign. */
@@ -119,9 +122,14 @@ interface SignRow {
     name: Reach;
 }
 
-/** How wide a number is with its first part's letter. */
+/** How wide a number is with its first part's letter and a bookmark's flag. */
 function headWidth(ink: SignInk, sizes: SignSizes): number {
-    return ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0);
+    return flagAt(ink, sizes) + (ink.flag ?? 0);
+}
+
+/** How far right of the number's left a bookmark's flag stands: after the letter; with no flag, where the two end. */
+function flagAt(ink: SignInk, sizes: SignSizes): number {
+    return ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0) + ((ink.flag ?? 0) > 0 ? sizes.gap : 0);
 }
 
 /** The top of the name's box, centred beside a number whose box starts at `top`. */
@@ -142,7 +150,7 @@ function downFrom(box: Rect, { above, clear }: CloseSystems): number {
 
 /**
  * A sign in its `row`: from the kit's place right of the barline, moved right past whatever is printed where it would
- * lie (`printed`, the boxes on its system), as long as the number and the letter still end inside their bar; where there
+ * lie (`printed`, the boxes on its system), as long as the number, the letter and the flag still end inside their bar; where there
  * is no such room they stay at the kit's place, `clear` or not. The name reaches to `end` at most, where the next sign
  * begins or the system ends, and never lies on what is printed: of the number's places the first with room for the whole
  * name is taken, else the one with the most, and the name is cut there; with no room for a letter of it beside any of
@@ -179,6 +187,7 @@ function placeInRow(anchor: SignAnchor, ink: SignInk, row: SignRow, printed: rea
     const nameWidth = ink.name > 0 && name.room >= least ? name.room : 0;
     const sign = {
         top: row.top, number: left, letter: ink.letter > 0 ? left + ink.number + sizes.gap : null,
+        flag: (ink.flag ?? 0) > 0 ? left + flagAt(ink, sizes) : null,
         name: nameWidth > 0 ? name.nameAt : null, nameWidth, right: nameWidth > 0 ? name.nameAt + nameWidth : left + head,
     };
     // A number wider than its bar is clear too with nothing printed under it.

@@ -20,9 +20,9 @@ final class SelectionModel: ObservableObject {
 
     /// The musician's own phrases of the piece, whose starts are marked on the score (decision record 0043).
     @Published private(set) var phrases: PiecePhrases?
-    /// The edits of the phrases, each one step of their own Undo and Redo: from the state before it (`previous`) to the
-    /// one it left (`state`), while the screen is open.
-    @Published private(set) var phraseSteps = SelectionHistory<PhraseState>()
+    /// The edits of the phrases, each one step of their own Undo and Redo: from the phrases before it (`previous`) to those
+    /// it left (`state`), each with where the bookmarks stood, while the screen is open.
+    @Published private(set) var phraseSteps = SelectionHistory<PhraseStand>()
     /// The passage selected on the score: a bar tapped, or bars chosen by a long press and a drag.
     @Published private(set) var selection: ScoreSelection?
     /// The selection's Undo and Redo (#511 11, SelectionHistory), kept for the piece beside the screen (SelectionHistories).
@@ -76,18 +76,19 @@ final class SelectionModel: ObservableObject {
         guard let edited = PiecePhrases(answer: answer) else { return false }
         phrases = edited
         if let previous = edited.previous, previous != edited.state {
-            _ = phraseSteps.record(from: previous, to: edited.state)
+            _ = phraseSteps.record(from: PhraseStand(state: previous, bookmarks: edited.previousBookmarks),
+                                   to: PhraseStand(state: edited.state, bookmarks: edited.bookmarks))
         }
         return true
     }
 
     /// Undo (`redo` false) or Redo of an edit of the phrases: music-core puts back the state the step went from (or to),
-    /// once the one it left is the state in force; otherwise the step goes from the history (`restore` and `expected`).
+    /// once the one it left is the state in force; otherwise the step goes from the history (`PhraseStand.request`). The bookmarks go back with it.
     /// The selection stays as it is. Returns false when music-core refused it or there was no step.
     func stepPhrases(in piece: Int32, redo: Bool) async -> Bool {
         guard let step = redo ? phraseSteps.redo() : phraseSteps.undo(), let from = redo ? step.before : step.after,
               let to = redo ? step.after : step.before else { return false }
-        let request = "{\"restore\": \(to.json), \"expected\": \(from.json)}"
+        let request = to.request(from: from)
         let answer = await MusicCore.run { PieceCore(piece: piece).send(.phrasesEdit, request) }
         guard let restored = PiecePhrases(answer: answer) else {
             phraseSteps.dropLast(undone: !redo)

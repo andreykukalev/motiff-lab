@@ -160,6 +160,7 @@ struct PolkaPieceTells: View {
         switch offer {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
+        case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
         case .openNotes:

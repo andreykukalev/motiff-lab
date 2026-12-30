@@ -378,5 +378,11 @@
   "tempo-recording-step": { "$type": "number", "$value": 5, "$source": "canvas R-05: скорость записи шагами по 5 %, до её пяти значений в 1.34 (ZV-37)" },
   "shelf-count-width": { "$type": "dimension", "$value": "72px", "$source": "canvas PS-09: темп метронома на полке PDF 72; так же «150 %» у записи" },
   "shelf-count-caption": { "$type": "dimension", "$value": "14px", "$source": "canvas PS-09: «в минуту» 14/500" },
-  "tempo-caption-gap": { "$type": "dimension", "$value": "7px", "$source": "canvas NT-01: 7 между темпом на полке и долей" }
+  "tempo-caption-gap": { "$type": "dimension", "$value": "7px", "$source": "canvas NT-01: 7 между темпом на полке и долей" },
+  "bookmark-word-least": { "$type": "dimension", "$value": "1000px", "$source": "kit rules, «Верхняя строка» (28.12): уже 1000 «Закладки» значком" },
+  "bookmark-row": { "$type": "dimension", "$value": "72px", "$source": "kit rules, «Закладка в нотах», canvas NT-05: строка списка 72" },
+  "bookmark-stripe": { "$type": "dimension", "$value": "4px", "$source": "canvas NT-05: полоса edge 4 слева у выбранной строки" },
+  "bookmark-bars": { "$type": "dimension", "$value": "15px", "$source": "kit rules, «Закладка в нотах»: отрезок 15" },
+  "bookmark-bars-alone": { "$type": "dimension", "$value": "17px", "$source": "canvas NT-05: отрезок без имени 17" },
+  "bookmark-more": { "$type": "dimension", "$value": "56px", "$source": "canvas NT-05: «•••» строки 56×56" }
 }
