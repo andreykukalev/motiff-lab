@@ -24,7 +24,15 @@ struct PolkaPiecePanels: View {
     private var text: UIText { session.text }
 
     /// The chosen place as a panel's header names it.
-    private var place: PolkaPanelPlace? { selection.selection.map { session.panelPlace($0) } }
+    private var place: PolkaPanelPlace? { selection.selection.map { session.toolPlace($0) } }
+
+    /// «Названия | Пальцы | Знаки», the row of the three helps' panel.
+    private var helps: PolkaHelpSegments {
+        PolkaHelpSegments(open: open, text: text) { next in
+            PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+            panel = next
+        }
+    }
 
     var body: some View {
         shown.polkaPanelLeft(open, at: open.isAboutPlace ? selection.selection.map { $0.onset..<$0.end } : nil)
@@ -68,18 +76,12 @@ struct PolkaPiecePanels: View {
         case .chords:
             PolkaChordsPanel(session: session, layout: layout, close: { panel = nil })
         case .reading:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read, place: place, text: text,
-                                close: { panel = nil }) {
-                PolkaReadingPanel(session: session, selection: selection, reading: session.score.reading.model, close: { panel = nil }) { next in
-                    PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-                    panel = next
-                }
-            }
+            PolkaNamesPanel(session: session, layout: layout, helps: helps, close: { panel = nil })
         case .signs:
-            PolkaSignsPanel(session: session, layout: layout, close: { panel = nil })
+            PolkaSignsPanel(session: session, layout: layout, helps: helps, close: { panel = nil })
         case .fingering:
             // «Поставить границу», where the place is no own phrase: the pencil with its boundary tool.
-            PolkaFingeringPanel(session: session, layout: layout, close: { panel = nil },
+            PolkaFingeringPanel(session: session, layout: layout, helps: helps, close: { panel = nil },
                                 markPhrase: { pencil(.boundary) })
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },

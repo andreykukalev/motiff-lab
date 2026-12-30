@@ -32,6 +32,8 @@ struct OpenPiece: Identifiable, Sendable {
     /// notes and a PDF, and its originals; nil when it was not said. PDF | Notes takes the piece's two views from it
     /// (#495 BUG-02), and Sources its originals before they are read again.
     var own: PieceSummary?
+    /// A later build saved the piece (0026): it is looked at, listened to and played, and music-core takes no change of it.
+    var readOnly: Bool { own?.readOnly == true }
     /// «Мои правки» as the piece opened (version 0.5, contract 12): whether the player's corrections are laid over the
     /// notes, how many there are and those that no longer fit; nil for a PDF piece and for notes opened only to be shown.
     var edits: EditsLayerState?
@@ -126,11 +128,11 @@ struct OpenPiece: Identifiable, Sendable {
         return document
     }
 
-    /// The open request's fields: the language and "edits": "piece", so a project file lays the player's corrections one
+    /// The open request's fields: the language, how notes are named, and "edits": "piece", so a project file lays the player's corrections one
     /// by one, or leaves them out when its file says they are off (version 0.5), and opens even when some no longer fit.
     /// music-core reads "edits" only for a project file.
     static func openRequest(language: String, asPdf: Bool = false, pdf: Data? = nil) -> [String: Any] {
-        var fields: [String: Any] = ["language": language, "edits": "piece"]
+        var fields: [String: Any] = ["language": language, "naming": NoteNaming.kept().rawValue, "edits": "piece"]
         if asPdf { fields["view"] = "pdf" }
         if let pdf { fields["pdf"] = pdf.base64EncodedString() }
         return fields

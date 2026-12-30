@@ -162,6 +162,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`, `standAt` (the bar the view
   began at back at its top once the notes stand on other lines; with `y`, a line at the height the PDF had it, #1352; `tests/pages/new-lines.mjs`).
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
+- `page-notes-only.ts` (#1445): `notesOnly`, the eye closed: `data-notes-only`, by which `Web/score.css` hides all the app draws, handwriting, own digits and
+  the hidden notes' covers aside; `openEyeForGesture`, a gesture that chooses opens it and tells the app `eyeOpened`. Tests: `page-notes-only.test.mjs`.
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
   by `../head-marks.ts` and `../head-mark-room.ts`, engraving nothing: `placeOwnDigits` before the phrases' signs, which
@@ -171,10 +173,14 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
   `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
   `page-fingering`.
-- `page-reading.ts` (2.0 stage 3, B-22, B-107): `anchors` (the reference notes' names, a layer of the head marks) and
-  `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
+- `page-reading.ts` (2.0 stage 3, B-22, B-107): `noteNames` (the notes' names, a layer of the head marks).
+- `page-signs.ts` (IN-31, B-107): `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
   SMuFL glyph, a `dir`'s words, the way a hairpin opens, which bar line a repeat is, `showsSign`; a bracket over the bar,
-  `isOver`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
+  `isOver`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). `signs` (the signs of «Знаки»: a picture of each cut out of the engraved notes, PNG, and
+  which a touch may mean from then on) and `tapOnSign` (posts `sign`, from `page-taps.ts`); the geometry in
+  `../sign-places.ts` (`cutRound`, `signUnder`). `page-help-type.ts`: the size of what the app writes over the notes by
+  the staff's height, never below the kit's smallest (`helpSize`, `betweenSize`; the names and the count).
+  Tests: `sign-frames`, `sign-places`, `tests/pages/reading-help.mjs`.
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
   drawn by `../closed-notes.ts` on the pages with what `show` read of them (`engravedPages`), again by `show`;
   `page-closed-state.ts` holds what was closed (`closing`, written by `closed` alone) and

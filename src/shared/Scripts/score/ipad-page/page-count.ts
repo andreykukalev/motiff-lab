@@ -1,12 +1,13 @@
 // «Счёт над нотами» (brief 4.4.14; canvas B-43): the count of the place written over its top staff, each beat's number
 // and, where the place divides the beat, the syllables between. It is the app's layer, never part of the engraving: marks
-// laid over the pages in the app's colour (Web/score.css `.count-mark`), placed again whenever the pages are laid out and
+// laid over the pages (Web/score.css `.count-mark`), as large as the notes ask for (page-help-type.ts), placed again whenever the pages are laid out and
 // engraving nothing. music-core counts (`rhythm.count`: where each mark stands and what it says); this only puts each at
 // its tick over the system that holds it. Hidden while sight-reading (score.css), as the place's other marks,
 // and while notes are hidden (brief 4.9.1: with the notes goes all that is tied to them; page-closed.ts says when).
 import { overlayMark } from "../playheads.js";
 import type { PageCommands } from "../page-contract.js";
 import type { PageCountMark } from "../page-tool-marks.js";
+import { betweenSize, helpSize } from "./page-help-type.js";
 import { state } from "./page-state.js";
 
 const COUNT_CLASS = "count-mark";
@@ -48,6 +49,8 @@ export function placeCount(): number {
         const element = overlayMark(COUNT_CLASS);
         element.textContent = mark.text;
         element.dataset.kind = mark.kind;
+        const space = at.bar.staves[0]?.space ?? 0;
+        element.style.fontSize = `${mark.kind === "beat" ? helpSize(space) : betweenSize(space)}px`;
         element.style.left = `${at.x}px`;
         element.style.top = `${at.top}px`;
         element.hidden = false;

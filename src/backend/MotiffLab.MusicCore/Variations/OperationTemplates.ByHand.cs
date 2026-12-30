@@ -7,8 +7,8 @@ namespace MotiffLab.MusicCore.Variations;
 internal static partial class OperationTemplates
 {
     /// <summary>
-    /// "By hand, E5 at beat 2 of bar 1 is removed.", "By hand, F5 is added at beat 3 of bar 1, lasting
-    /// 1 eighth.", or "By hand, E5 at beat 2 of bar 1 changes: pitch to F5, velocity from 80 to 90.",
+    /// "By hand, E at beat 2 of bar 1 is removed.", "By hand, F is added at beat 3 of bar 1, lasting
+    /// 1 eighth.", or "By hand, E at beat 2 of bar 1 changes: pitch to F, velocity from 80 to 90.",
     /// when exactly one note was removed, added or changed.
     /// </summary>
     private static string? Edited(IReadOnlyList<NoteChange> changes, MotifTexture before, MotifTexture after, MeterMap meter, Words w)
@@ -19,14 +19,14 @@ internal static partial class OperationTemplates
         return (removed.Length, added.Length, changed.Length) switch
         {
             (1, 0, 0) => w.T(
-                $"By hand, {removed[0].Pitch} at {Place(removed[0].Span.Onset, meter, w)} is removed.",
-                $"Вручную удалена нота {removed[0].Pitch} ({Place(removed[0].Span.Onset, meter, w)})."),
+                $"By hand, {w.Name(removed[0].Pitch)} at {Place(removed[0].Span.Onset, meter, w)} is removed.",
+                $"Вручную удалена нота {w.Name(removed[0].Pitch)} ({Place(removed[0].Span.Onset, meter, w)})."),
             (0, 1, 0) => w.T(
-                $"By hand, {added[0].Pitch} is added at {Place(added[0].Span.Onset, meter, w)}, lasting {VariationFacts.Length(added[0].Span.Duration)}.",
-                $"Вручную добавлена нота {added[0].Pitch} ({Place(added[0].Span.Onset, meter, w)}), длина: {VariationFacts.Length(added[0].Span.Duration, w)}."),
+                $"By hand, {w.Name(added[0].Pitch)} is added at {Place(added[0].Span.Onset, meter, w)}, lasting {VariationFacts.Length(added[0].Span.Duration)}.",
+                $"Вручную добавлена нота {w.Name(added[0].Pitch)} ({Place(added[0].Span.Onset, meter, w)}), длина: {VariationFacts.Length(added[0].Span.Duration, w)}."),
             (0, 0, 1) => w.T(
-                $"By hand, {changed[0].Before.Pitch} at {Place(changed[0].Before.Span.Onset, meter, w)} changes: {string.Join(", ", Edits(changed[0], meter, w))}.",
-                $"Вручную изменена нота {changed[0].Before.Pitch} ({Place(changed[0].Before.Span.Onset, meter, w)}): {string.Join(", ", Edits(changed[0], meter, w))}."),
+                $"By hand, {w.Name(changed[0].Before.Pitch)} at {Place(changed[0].Before.Span.Onset, meter, w)} changes: {string.Join(", ", Edits(changed[0], meter, w))}.",
+                $"Вручную изменена нота {w.Name(changed[0].Before.Pitch)} ({Place(changed[0].Before.Span.Onset, meter, w)}): {string.Join(", ", Edits(changed[0], meter, w))}."),
             _ => null,
         };
     }
@@ -35,7 +35,7 @@ internal static partial class OperationTemplates
     {
         if (change.PitchChanged)
         {
-            yield return w.T($"pitch to {change.After.Pitch}", $"высота: {change.After.Pitch}");
+            yield return w.T($"pitch to {w.Name(change.After.Pitch)}", $"высота: {w.Name(change.After.Pitch)}");
         }
 
         if (change.OnsetChanged)

@@ -148,7 +148,7 @@ public sealed class PhraseCloses
             (not (1 or 2 or 5 or 7), 5) => CloseKind.Half,
             _ => On(topDegree),
         };
-        string name = key.Key.Spell(top.Pitch.MidiNumber);
+        string name = key.Key.Spell(top.Pitch.MidiNumber, words);
         string place = words.T($"the last notes of phrase {phrase.Number}, {name}", $"последние ноты фразы {phrase.Number}, {name}");
         return new PhraseClose(phrase, kind, name, topDegree, attribution, FactPlace.Of(place, lastNotes));
     }

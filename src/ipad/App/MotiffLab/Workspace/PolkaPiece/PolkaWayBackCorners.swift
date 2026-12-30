@@ -13,15 +13,18 @@ final class PolkaWayBackCorners {
         self.score = score
     }
 
-    /// The place to draw by its corners: where `way` leads from `place` with the panels `away`; nil for none, as where the cursor alone comes back.
-    nonisolated static func shown(_ way: PolkaWayBack.Way, from place: Range<Double>?, away: Bool) -> Range<Double>? {
-        away ? way.leads(from: place)?.place?.ticks : nil
+    /// The place to draw by its corners: where `way` leads from the musician's `place`, or with the one a tool took (`taken`), with the panels `away`; nil for none, as where the cursor alone comes back.
+    nonisolated static func shown(_ way: PolkaWayBack.Way, from place: Range<Double>?, taken: Range<Double>? = nil, away: Bool) -> Range<Double>? {
+        away ? way.leads(from: place, taken: taken)?.place?.ticks : nil
     }
 
     /// The corners drawn and taken away on the page, told again to a page that shows anew. Once, from the session's `wire`.
     func follow(_ wayBack: PolkaWayBack, panels: PolkaPanelsAway) {
         following = panels.$away.combineLatest(wayBack.$way, score.selectionModel.$selection)
-            .map { away, way, chosen in Self.shown(way, from: SelectionSpan(chosen)?.ticks, away: away) }
+            .map { [selection = score.selectionModel] away, way, now in
+                let byTool = now.map(selection.took) == true
+                return Self.shown(way, from: byTool ? nil : SelectionSpan(now)?.ticks, taken: byTool ? selection.taken : nil, away: away)
+            }
             .removeDuplicates()
             .combineLatest(score.$shown.removeDuplicates())
             .filter { $1 }

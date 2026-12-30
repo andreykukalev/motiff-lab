@@ -175,7 +175,7 @@ test("the count over the notes goes while notes are hidden and is back as they s
     });
     const before = { timeline: state.timeline, geometry: state.geometry };
     state.timeline = { spans: [], rests: [], onsetOf: () => undefined };
-    state.geometry = { playhead: (tick) => ({ x: tick, top: 90, bottom: 210 }) };
+    state.geometry = { playhead: (tick) => ({ x: tick, top: 90, bottom: 210, bar: { staves: [{ space: 8.75 }] } }) };
     try {
         assert.equal(count({ marks: [{ at: 0, text: "1", kind: "beat" }, { at: 480, text: "2", kind: "beat" }] }), 2);
         closed({ notes: ["n_1"], start: 0, end: 960 });

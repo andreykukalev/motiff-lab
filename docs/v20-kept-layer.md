@@ -212,7 +212,7 @@ file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that s
 - `Import/`: FolderPlan, FolderReview, FolderScan, ImportFolders, ImportJob, PartHearing, PhotoCapture, PhotoPages, PhotoReadings, PhotoReview, Recognition, RecordingPiece, Scan, ScanCrops, ScanJobs, ScanMarkedPages, ScanPageAgain, ScanParts, VectorPages
 - `Ink/`: InkGeometry, InkInput, InputRules, InteractionMode
 - `Insights/`: Circle, HarmonyMap, InsightsController, InsightsModel, TryFirst, TryFirstMemory
-- `Library/`: AwayPieces, LibraryModel, LibraryPlaylists, LibraryShelf, PieceMemoLines, PiecePictures, RecentPieces
+- `Library/`: AwayPieces, LibraryModel, LibraryPlaylists, LibraryShelf, RecentPieces
 - `Marks/`: BookmarkShelf, Check, CheckPageStart, EditsLayer, HighlightPaint, Marks, ReadingMarks
 - `Pdf/`: PdfNotes
 - `Platform/`: AccessToken, AppLanguage, BackgroundTime, BarBeat, BundleSchemeHandler, CheckPageEntry, Connection, DeviceSettings, DraftAnswers, EngineKeeper, Engraver, FingeringAnswer, FormSection, GuitarAnswer, GuitarChoice, HighlightInk, IdeasAnswer, InterfaceLanguage, KeyArc, KeyChoice, MusicCore, OnlineFailure, OpenPiece, OriginalSounds, PageTurnInput, PageViewSettings, PathAnswer, PieceAnswers, PieceChoice, PieceCore, PieceCoreCalls, PlaylistsRecord, ProbeCounts, ProjectFiles, Recolouring, RecordingFrameAnswer, ReferenceStart, RollPage, ScanReview, ScorePage, ScreenPage, StarterPieces, VersionEntry, ViewStates, WebContentWatch

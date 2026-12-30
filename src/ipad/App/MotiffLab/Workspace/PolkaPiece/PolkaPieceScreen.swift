@@ -36,8 +36,8 @@ struct PolkaPieceScreen: View {
         case rhythmFacts
         case takes
         case chords
-        /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
-        /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
+        /// «Помощь в чтении» in its three parts (PolkaHelpSegments): «Названия» (PolkaNamesPanel, IN-28), «Знаки»
+        /// (PolkaSignsPanel, IN-31) and «Пальцы» (PolkaFingeringPanel, B-92, O-01).
         case reading
         case signs
         case fingering
@@ -120,6 +120,7 @@ struct PolkaPieceScreen: View {
             if let dialog { PolkaPieceDialogView(dialog: dialog, session: session) { self.dialog = nil } }
         }
         .background { PolkaPieceTempoAhead(session: session) }
+        .modifier(PolkaSoundsUnderLibrary(source: session))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .onChange(of: materials.on, initial: true) { _, on in covers(on) }
     }
@@ -209,7 +210,7 @@ struct PolkaPieceScreen: View {
                         if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
                     }
                     .overlay {
-                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
+                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, eye: session.sheet.eye, text: text).polkaOnPage() }
                     }
             }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
@@ -314,7 +315,7 @@ struct PolkaPieceScreen: View {
     /// under the dialog), a list stays, to show the name given.
     private func ask(_ asked: PolkaPieceDialog) {
         if panel == .place { panel = nil }
-        dialog = asked
+        if !asked.changesPiece || session.piece.triesChange() { dialog = asked }
     }
 
     /// «Метка приёма» of the place's panel or «Ещё метка этому месту»: it opens over the shelf, in place of the place's panel (one

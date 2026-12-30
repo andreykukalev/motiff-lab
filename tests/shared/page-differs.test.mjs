@@ -73,5 +73,5 @@ test("a mark is pressed for its own sake, and a touch of it names its bar", () =
     assert.match(readFileSync(new URL("ipad-page/page-taps.ts", root), "utf8"), /tapOnMark\(target\) \|\| tapOnDiffer\(target\)/, "before a tap on the notes under it");
     const css = readFileSync(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
     assert.match(css, /button\.differ-mark \{[^}]*height: var\(--polka-size-touch-min\)/, "a touch target of 44");
-    assert.match(css, /body\[data-concert\] :is\([^)]*\.differ-mark/, "never in sight-reading");
+    assert.match(css, /body:is\(\[data-concert\], \[data-notes-only\]\) :is\([^)]*\.differ-mark/, "never in sight-reading, nor with the eye closed");
 });

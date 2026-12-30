@@ -154,12 +154,13 @@ final class PolkaPieceLabelsModel: ObservableObject {
 
     /// One change of the piece's labels made in music-core (`labels.edit`): the signs drawn again and the library's
     /// catalogue told, and the way back of a label taken off before gone; answers what the piece keeps after it and kept
-    /// before. A refusal is said in a notice, in music-core's words, and answers nil.
+    /// before. A refusal is said in a notice, in music-core's words, and answers nil; a piece opened only to read says it itself
+    /// (`PieceEdits.readOnlyTried`).
     private func edit(_ request: String) async -> (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])? {
         let id = piece.id
         let answer = await MusicCore.run { PieceCore(piece: id).send(.labelsEdit, request) }
         guard let read = PieceLabelsAnswer.read(answer, of: "labels.edit") else {
-            if let refused = facadeObject(answer)?["message"] as? String { host?.show(PolkaSessionNotice(text: refused, ofLabels: true)) }
+            if !PieceEdits.refusedReadOnly(answer), let refused = facadeObject(answer)?["message"] as? String { host?.show(PolkaSessionNotice(text: refused, ofLabels: true)) }
             return nil
         }
         show(read.labels, kept: read.state)

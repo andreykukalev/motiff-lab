@@ -3,7 +3,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// What stands over the library's list (PolkaLibraryTop; canvas L2-01, L2-02, L2-04, B-59, B-143): one row of ovals at the
+/// What stands over the library's list (PolkaLibraryTop; canvas L2-01, L2-02, L2-04, B-59, B-143): one row of plates at the
 /// ordinary text size, scrolled sideways where a filter's name is long, more rows where the text is larger
 /// (E-polka-library-8).
 @MainActor
@@ -24,7 +24,8 @@ final class PolkaLibraryTopTests: XCTestCase {
         library.query = query
         let text = UIText.of(language)
         return PolkaLibraryTop(library: library, browser: PolkaLibraryBrowser(library: library, defaults: defaults), wide: wide, narrow: narrow,
-                               title: text["polkaLibrary.all"], count: 214, text: text, ask: { _ in })
+                               title: text["polkaLibrary.all"], count: 214, text: text,
+                               sections: {}, add: {}, ask: { _ in })
     }
 
     /// The row is one line where the canvas draws it so, with room left for «Выбрать», which an empty library lacks.
@@ -40,19 +41,11 @@ final class PolkaLibraryTopTests: XCTestCase {
         }
     }
 
-    /// In portrait the section's title beside the bar's buttons, as L2-02 draws it; a playlist's or a tag's with no room
-    /// there stands under them on a line of its own, whole (E-polka-library-11).
-    func testALongTitleStandsUnderThePortraitBarsButtons() throws {
-        let browser = try top(wide: false, language: "ru").browser
-        func bar(_ title: String, looks: Bool = true) -> PolkaLibraryPortraitBar {
-            PolkaLibraryPortraitBar(browser: browser, title: title, count: 214, looks: looks, text: UIText.of("ru"), sections: {}, add: {})
-        }
-        let short = UIText.of("ru")["polkaLibrary.all"], long = "Программа для концерта в музыкальной школе"
-        let one = OfferedSize.of(bar(short), width: portrait).height
-        XCTAssertEqual(OfferedSize.of(bar(long), width: 2 * portrait).height, one, accuracy: 1, "with room it stays beside them")
-        for (width, looks) in [(portrait, true), (mini, true), (half, false), (375 - 2 * PolkaSpace.lg, false)] {
-            let size = OfferedSize.of(bar(long, looks: looks), width: width)
-            XCTAssertGreaterThan(size.height, one + PolkaSpace.lg, "\(width)")
+    /// The bar of the search and «+ Добавить» beside the title as L2-02 and L2-04 draw it; the search under the title where
+    /// a third of the screen leaves the title no room (E-polka-library-11).
+    func testTheTitleKeepsItsRoomInANarrowWindow() throws {
+        for (width, narrow) in [(portrait, false), (mini, false), (half, true), (375 - 2 * PolkaSpace.lg, true)] {
+            let size = OfferedSize.of(try top(wide: false, narrow: narrow, language: "ru"), width: width)
             XCTAssertLessThanOrEqual(size.width, width + 1, "\(width)")
         }
     }
@@ -90,7 +83,7 @@ final class PolkaLibraryTopTests: XCTestCase {
         XCTAssertGreaterThan(height(0), height(nil) + PolkaSize.controlCompact)
     }
 
-    /// «Только PDF без нот» is the last of the tag's menu, so the tag's oval says it too; in «Отбор» it is a box of its own.
+    /// «Только PDF без нот» is the last of the tag's menu, so the tag's plate says it too; in «Отбор» it is a box of its own.
     func testTheTagsOvalSaysWhatItsMenuNarrowsBy() {
         let text = UIText.of("ru")
         XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(), text), "все")
@@ -100,15 +93,28 @@ final class PolkaLibraryTopTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryFilters.tagValue(LibraryQuery(tag: "учу", withoutNotes: true), listed: true, text), "учу")
     }
 
-    /// A card's title and composer keep their second lines in a third of the screen, where a stack of cards offers it less
-    /// height than it takes too (E-polka-library-12).
-    func testALongTitleIsNotCutInANarrowCard() {
-        let entry = LibraryEntry(url: URL(fileURLWithPath: "/pieces/minuet.motiff.json"), title: "Менуэт соль мажор, BWV Anh. 114, из нотной тетради",
-                                 composer: "Кристиан Петцольд, раньше приписывали Иоганну Себастьяну Баху", tags: ["барокко"], modified: .now)
-        let card = PolkaLibraryCard(entry: entry, layout: .narrow, text: UIText.of("ru"), open: {}, more: [])
-            .environmentObject(PolkaLibraryFacts(language: "ru"))
+    /// A long title keeps its second line in a third of the screen, where a list offers the row less height than it takes
+    /// too; a short one takes the row's own height, and the open piece's mark no more (E-polka-library-12).
+    func testALongTitleIsNotCutInANarrowRow() {
+        func row(_ title: String, open: Bool = false) -> some View {
+            let entry = LibraryEntry(url: URL(fileURLWithPath: "/pieces/minuet.motiff.json"), title: title, composer: "Кристиан Петцольд", tags: ["барокко"], modified: .now)
+            return PolkaLibraryRow(entry: entry, compact: true, place: PolkaLibraryRowPlace(), open: open, text: UIText.of("ru"), act: {}, more: [])
+                .environmentObject(PolkaLibraryFacts(language: "ru"))
+        }
         let width = 375 - 2 * PolkaSpace.lg
-        let whole = OfferedSize.of(card, width: width).height
-        XCTAssertEqual(OfferedSize.of(card, width: width, height: whole / 2).height, whole, accuracy: 1)
+        let long = row("Менуэт соль мажор, BWV Anh. 114, из нотной тетради Анны Магдалены Бах")
+        let whole = OfferedSize.of(long, width: width).height
+        XCTAssertGreaterThan(whole, PolkaSize.libraryRow)
+        XCTAssertEqual(OfferedSize.of(long, width: width, height: whole / 2).height, whole, accuracy: 1)
+        for open in [false, true] {
+            XCTAssertEqual(OfferedSize.of(row("Менуэт", open: open), width: width).height, PolkaSize.libraryRow, accuracy: 1)
+        }
+    }
+
+    /// The column of sections beside the list is counted: a low window 700 wide has compact rows, the 11″ iPad its columns.
+    func testTheRowsAreCompactWhereTheColumnLeavesThemNoRoom() {
+        for (width, height, compact) in [(1210.0, 834.0, false), (834, 1210, false), (744, 1133, false), (1133, 744, false), (700, 600, true), (900, 700, true), (600, 834, true)] {
+            XCTAssertEqual(PolkaLibraryScreen.narrowList(CGSize(width: width, height: height)), compact, "\(width)×\(height)")
+        }
     }
 }

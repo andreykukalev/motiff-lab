@@ -13,7 +13,7 @@ facade; the pencil and «Распознать» of a recording are later parts.
 ## Files
 
 - The way in: the library opens a piece whose `OpenPiece.recording` is set on this screen
-  ([polka-library](polka-library.md), `PolkaLibraryRoot.opens`, `mayOpen`), and its «Библиотека» comes back.
+  ([polka-library](polka-library.md), `PolkaLibraryScreen.mayOpen`), and its «Библиотека» comes back.
 - `PolkaRecordingSession.swift`: the open recording (`init(piece:original:)`: the piece's own recording, or the one
   of `sources.layers` named). It owns the `RecordingPlayer`, the `RecordingWorkKeeper` (`settings`), how close the
   wave is drawn (`zoom`: nil is the whole recording in rows), the sound's state (`Sound`:
@@ -135,7 +135,7 @@ facade; the pencil and «Распознать» of a recording are later parts.
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
   `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-recording-segments`, `ml-recording-mark`, `ml-segments-save`,
-  `ml-segments-row`, `ml-segments-empty`, `ml-segments-read-only`, `ml-recording-flag`; the probe line names the screen `recording` with
+  `ml-segments-row`, `ml-segments-empty`, `ml-segments-unread`, `ml-recording-flag`; the probe line names the screen `recording` with
   ` at= length= sel= loop= playing= tempo= wave= zoom= pause= pitch= kept=` (`ScreensProbe.recording`, set by the session;
   `zoom` is the milliseconds a row shows, 0 for the whole recording; `kept` the saved segments and the marks, counted).
 - The words: `polkaRecording.*` in `Workspace/Words/Workspace.{en,ru}.json`.

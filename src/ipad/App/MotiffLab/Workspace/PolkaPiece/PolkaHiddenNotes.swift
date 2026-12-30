@@ -219,13 +219,17 @@ final class PolkaHiddenNotes: ObservableObject {
         readHints()
     }
 
+    /// «Как называть ноты» changed: the hints of the place hidden name notes so.
+    func renamed() {
+        if closed.span != nil { readHints() }
+    }
+
     /// The hints of the place hidden now, read off the main thread; an answer for a place no longer hidden is dropped.
     private func readHints() {
         understanding = nil
         guard let piece = score.piece, let span = closed.span else { return }
-        let request = facadeRequest(["naming": DeviceSettings.shared["notes.naming"]])
         Task { [weak self] in
-            let answer = await MusicCore.run { PieceCore(piece: piece.id).send(.understand, request) }
+            let answer = await MusicCore.run { PieceCore(piece: piece.id).send(.understand) }
             guard let self, closed.span == span else { return }
             understanding = Understanding(answer: answer)
         }

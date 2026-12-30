@@ -242,7 +242,7 @@ public class ProjectV12Tests
     [Fact]
     public void A_newer_file_is_still_refused()
     {
-        string json = Encoding.UTF8.GetString(ProjectFile.Write(Worked())).Replace($"\"version\": {ProjectFile.Version}", $"\"version\": {ProjectFile.Version + 1}", StringComparison.Ordinal).Replace($"\"minReader\": {ProjectFile.MinReader}", $"\"minReader\": {ProjectFile.Version + 1}", StringComparison.Ordinal);
+        string json = Encoding.UTF8.GetString(ProjectFile.Write(Worked())).Replace($"\"version\": {ProjectFile.Version}", $"\"version\": {ProjectFile.Readable + 1}", StringComparison.Ordinal).Replace($"\"minReader\": {ProjectFile.MinReader}", $"\"minReader\": {ProjectFile.Readable + 1}", StringComparison.Ordinal);
 
         ProjectFileException exception = Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Encoding.UTF8.GetBytes(json)));
 

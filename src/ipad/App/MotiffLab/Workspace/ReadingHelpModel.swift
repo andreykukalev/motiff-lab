@@ -1,67 +1,106 @@
 import SwiftUI
 
-/// «Помощь в чтении» (2.0 stage 3; brief 4.5.7 and 4.5.8; canvas B-22, B-107): whether the reference notes' names show
-/// for the chosen place, and the signs of its bars with the one whose explanation is chosen. Which notes and which
-/// signs is music-core's (`reading.anchors`, `understand`); the page draws the names at the notes and a frame round the
-/// sign (`ScoreReading.sendNow`). Nothing here is saved: the names show until the musician turns them off or
-/// leaves the piece. Free (on the device).
+/// The three helps of «Помощь в чтении» (canvas IN-28 to IN-31): one is in the notes at a time.
+enum ReadingHelp: CaseIterable {
+    case names, fingers, signs
+}
+
+/// «Помощь в чтении»: which help was opened last, whether the notes' names show and by which notes, and the signs of the
+/// chosen place with the one whose explanation is chosen. The names and the signs are music-core's (`reading.anchors`,
+/// `understand`); the page draws them (`ScoreReading`). Nothing here is saved: it is as the musician left it until they
+/// leave the piece. Free (on the device).
 @MainActor
 final class ReadingHelpModel: ObservableObject {
-    /// «Подписи опорных нот» is on.
-    @Published private(set) var anchorsOn = false
-    /// The names drawn now, for the place they were read for; none while off or before music-core answered.
-    @Published private(set) var anchors: [ReadingAnchorsAnswer.Anchor] = []
+    /// The help opened last, the one in the notes; nil before any was.
+    @Published private(set) var help: ReadingHelp?
+    /// «Показывать в нотах» of «Названия» is on.
+    @Published private(set) var namesOn = false
+    /// «Опорные»: by the reference notes alone, not by all.
+    @Published private(set) var onlyAnchors = false
     /// The signs of the chosen place's bars; nil until read, and after the place changed.
     @Published private(set) var signs: [Understanding.Sign]?
+    /// Each sign's picture out of the notes, in the order of `signs`; nil where the page has none.
+    @Published private(set) var pictures: [UIImage?] = []
     /// The sign whose explanation is chosen, by its place in `signs`; nil for none.
     @Published private(set) var chosenSign: Int?
+    /// The bar the chosen sign was touched in, where it was the notes that were touched.
+    private(set) var touchedAt: Double?
+    /// Counts the signs touched in the notes: each brings its row into view, the one chosen already too.
+    @Published private(set) var touches = 0
     private var asked = 0
+
+    /// Whether the names are in the notes now: not while another help is.
+    var namesShown: Bool { namesOn && (help == nil || help == .names) }
+    /// Whether the suggested fingers are.
+    var fingersShown: Bool { help == nil || help == .fingers }
 
     /// Another piece: nothing of the last one's.
     func open() {
-        anchorsOn = false
-        anchors = []
+        help = nil
+        namesOn = false
+        onlyAnchors = false
         forgetSigns()
     }
 
-    /// «Подписи опорных нот» turned; off, the names go at once.
-    func turnAnchors(_ on: Bool) {
-        anchorsOn = on
-        if !on { anchors = [] }
+    /// `help` is the one in the notes now; false where it was already.
+    func turn(to help: ReadingHelp?) -> Bool {
+        guard help != self.help else { return false }
+        self.help = help
+        return true
     }
 
-    /// A call for the names begins; its number tells an answer to an older one (`answered`).
+    func turnNames(_ on: Bool) { namesOn = on }
+
+    func name(onlyAnchors: Bool) { self.onlyAnchors = onlyAnchors }
+
+    /// A call for the names begins; its number tells an answer to an older one (`isLast`).
     func ask() -> Int {
         asked += 1
         return asked
     }
 
-    /// music-core's names for the call `number`: kept while the switch is still on and no later call was made; true
-    /// when they are the ones to draw.
-    func answered(_ found: [ReadingAnchorsAnswer.Anchor], to number: Int) -> Bool {
-        guard number == asked, anchorsOn else { return false }
-        anchors = found
-        return true
-    }
+    /// Whether no later call was made than the call `number`.
+    func isLast(_ number: Int) -> Bool { number == asked }
 
-    /// The signs read for the place; the same ones, as the panel is opened again on them, keep the one chosen. True when
-    /// one was chosen among others and is let go.
-    func show(signs: [Understanding.Sign]) -> Bool {
-        guard signs != self.signs else { return false }
+    /// The signs read for the place; the same ones, as the panel is opened again on them or notes are named another way,
+    /// keep the one chosen.
+    func show(signs: [Understanding.Sign]) {
+        guard signs != self.signs else { return }
+        let same = self.signs?.elementsEqual(signs) { $0.kind == $1.kind && $0.tick == $1.tick } == true
+        if !same { forgetSigns() }
         self.signs = signs
-        defer { chosenSign = nil }
-        return chosenSign != nil
     }
 
-    /// A sign's row chosen, or chosen again, which lets it go: the sign to frame, nil for none.
-    func choose(sign index: Int) -> Understanding.Sign? {
+    /// The pictures of `signs`, if they are the ones shown still.
+    func show(pictures: [UIImage?], of signs: [Understanding.Sign]) {
+        if signs == self.signs { self.pictures = pictures }
+    }
+
+    /// A sign's row chosen, or chosen again, which lets it go.
+    func choose(sign index: Int) {
         chosenSign = chosenSign == index ? nil : index
-        return chosenSign.flatMap { signs?.indices.contains($0) == true ? signs?[$0] : nil }
+        touchedAt = nil
     }
 
-    /// The place changed or the tools closed: its signs are read again when next asked, and none is chosen.
+    /// The sign touched in the notes of the bar at `tick`: its row is the one chosen.
+    func touched(sign index: Int, at tick: Double) {
+        guard signs?.indices.contains(index) == true else { return }
+        chosenSign = index
+        touchedAt = tick
+        touches += 1
+    }
+
+    /// The sign to frame in the notes, and the tick of its bar where it has one; nil for none.
+    var framed: (sign: Understanding.Sign, tick: Double?)? {
+        guard help == .signs, let chosenSign, let signs, signs.indices.contains(chosenSign) else { return nil }
+        return (signs[chosenSign], touchedAt ?? signs[chosenSign].tick)
+    }
+
+    /// The place changed: its signs are read again when next asked, and none is chosen.
     func forgetSigns() {
         signs = nil
+        pictures = []
         chosenSign = nil
+        touchedAt = nil
     }
 }

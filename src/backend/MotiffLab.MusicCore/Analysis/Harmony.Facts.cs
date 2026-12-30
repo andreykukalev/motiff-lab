@@ -187,7 +187,7 @@ internal static partial class HarmonyAnalyzer
 
     private static MotifFact BassFact(IReadOnlyList<Note> bass, BassMoves moves, HeldBass? pedal, MusicalKey spelling, Words w)
     {
-        string[] names = [.. bass.Take(MaxNamedBassNotes).Select(note => spelling.Spell(note.Pitch.MidiNumber))];
+        string[] names = [.. bass.Take(MaxNamedBassNotes).Select(note => spelling.Spell(note.Pitch.MidiNumber, w))];
         string line = string.Join(" ", names) + (bass.Count > MaxNamedBassNotes ? " …" : "");
         string text = w.IsRussian
             ? $"Бас: {w.Count(bass.Count, "", "", "нота", "ноты", "нот")} — {line}."
@@ -216,11 +216,11 @@ internal static partial class HarmonyAnalyzer
         var places = new List<FactPlace> { FactPlace.Of(w.T("the bass line", "линия баса"), bass) };
         if (pedal is { } held)
         {
-            string pitch = spelling.Spell(held.Notes[0].Pitch.MidiNumber);
+            string pitch = spelling.Spell(held.Notes[0].Pitch.MidiNumber, w);
             string inBars = w.InBars(held.FirstBar, held.LastBar);
-            text += w.T($" It stays on {pitch} {inBars}.", $" {Words.Capitalize(inBars)} бас держится на {pitch}.");
-            brief += w.T($" It stays on {pitch} {inBars}.", $" {Words.Capitalize(inBars)} бас держится на {pitch}.");
-            places.Add(FactPlace.Of(w.T($"stays on {pitch}", $"на {pitch}"), held.Notes));
+            text += w.T($" It stays on the note {pitch} {inBars}.", $" {Words.Capitalize(inBars)} бас держится на ноте {pitch}.");
+            brief += w.T($" It stays on the note {pitch} {inBars}.", $" {Words.Capitalize(inBars)} бас держится на ноте {pitch}.");
+            places.Add(FactPlace.Of(w.T($"stays on the note {pitch}", $"на ноте {pitch}"), held.Notes));
         }
 
         return new MotifFact("harmony.bass", FactLens.Harmony, FactCertainty.Inferred, text, w.T(
@@ -299,7 +299,7 @@ internal static partial class HarmonyAnalyzer
     {
         Change[] sharing = [.. pairs.Where(static pair => pair.Shared.Length > 0)];
         string Pair(Change pair) =>
-            $"{pair.From.Symbol(spelling)}–{pair.To.Symbol(spelling)}: {w.Joined([.. pair.Shared.Select(spelling.SpellClass)])}";
+            $"{pair.From.Symbol(spelling)}–{pair.To.Symbol(spelling)}: {w.Joined([.. pair.Shared.Select(shared => spelling.Spell(shared + 60, w))])}";
         string text = sharing.Length == 0
             ? w.T(
                 $"Neighbouring chords share no notes at any of the {(pairs.Count == 1 ? "1 change" : $"{pairs.Count} changes")}.",

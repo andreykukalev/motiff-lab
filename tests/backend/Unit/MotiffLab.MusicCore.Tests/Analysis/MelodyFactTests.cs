@@ -71,11 +71,11 @@ public class MelodyFactTests
         MotifAnalysis ode = Analyze(OdeToJoy(), MeterMap.Default, 0, 8 * Quarter, s_cMajor);
         MotifAnalysis elise = Analyze(FurElise(), s_threeEight, 0, 9 * Sixteenth, s_aMinor);
 
-        Assert.Equal("Repeated straight away: E4 twice from bar 1 beat 1; G4 twice from bar 1 beat 4. E4 sounds most often, 3 of 8 notes.", Fact(ode, "melody.repeated-notes").Text);
+        Assert.Equal("Repeated straight away: E twice from bar 1 beat 1; G twice from bar 1 beat 4. E sounds most often, 3 of 8 notes.", Fact(ode, "melody.repeated-notes").Text);
         Assert.Equal(
             "Intervals by name: unison, minor 2nd up, major 2nd up, unison, major 2nd down, minor 2nd down, major 2nd down. The most common interval is a major 2nd: 3 of 7 intervals.",
             Fact(ode, "melody.interval-names").Text);
-        Assert.Equal("No note is repeated straight away. E5 sounds most often, 3 of 9 notes.", Fact(elise, "melody.repeated-notes").Text);
+        Assert.Equal("No note is repeated straight away. E sounds most often, 3 of 9 notes.", Fact(elise, "melody.repeated-notes").Text);
     }
 
     [Fact]
@@ -84,14 +84,14 @@ public class MelodyFactTests
         MotifAnalysis analysis = Analyze(FurElise(), s_threeEight, 0, 9 * Sixteenth, s_aMinor);
 
         Assert.Equal(["the melody: n1 n2 n3 n4 n5 n6 n7 n8 n9"], Places(Fact(analysis, "melody.line")));
-        Assert.Equal(["largest leap, E5 to B4: n5 n6"], Places(Fact(analysis, "melody.intervals")));
+        Assert.Equal(["largest leap, E to B: n5 n6"], Places(Fact(analysis, "melody.intervals")));
         Assert.Equal(
-            ["start, E5: n1", "low point, D♯5: n2", "peak, E5: n3", "low point, D♯5: n4", "peak, E5: n5", "low point, B4: n6", "peak, D5: n7", "end, A4: n9"],
+            ["start, E: n1", "low point, D♯: n2", "peak, E: n3", "low point, D♯: n4", "peak, E: n5", "low point, B: n6", "peak, D: n7", "end, A: n9"],
             Places(Fact(analysis, "melody.contour")));
-        Assert.Equal(["lowest, A4: n9", "highest, E5: n1 n3 n5"], Places(Fact(analysis, "melody.range")));
-        Assert.Equal(["D♯5, degree ♯4: n2", "D♯5, degree ♯4: n4"], Places(Fact(analysis, "melody.degrees")));
+        Assert.Equal(["lowest, A: n9", "highest, E: n1 n3 n5"], Places(Fact(analysis, "melody.range")));
+        Assert.Equal(["D♯, degree ♯4: n2", "D♯, degree ♯4: n4"], Places(Fact(analysis, "melody.degrees")));
         Assert.Equal(["most common, minor 2nd: n1 n2 n3 n4 n5"], Places(Fact(analysis, "melody.interval-names")));
-        Assert.Equal(["most often, E5: n1 n3 n5"], Places(Fact(analysis, "melody.repeated-notes")));
+        Assert.Equal(["most often, E: n1 n3 n5"], Places(Fact(analysis, "melody.repeated-notes")));
         Assert.Empty(Fact(analysis, "key").Places);
 
         // A place spans its notes: the highest E5s from the first onset to the end of the last.
@@ -103,8 +103,8 @@ public class MelodyFactTests
     {
         MotifAnalysis ode = Analyze(OdeToJoy(), MeterMap.Default, 0, 8 * Quarter, s_cMajor);
 
-        Assert.Equal(["E4 twice from bar 1 beat 1: o1 o2", "G4 twice from bar 1 beat 4: o4 o5", "most often, E4: o1 o2 o7"], Places(Fact(ode, "melody.repeated-notes")));
-        Assert.Equal(["start, E4: o1", "peak, G4: o5", "end, D4: o8"], Places(Fact(ode, "melody.contour")));
+        Assert.Equal(["E twice from bar 1 beat 1: o1 o2", "G twice from bar 1 beat 4: o4 o5", "most often, E: o1 o2 o7"], Places(Fact(ode, "melody.repeated-notes")));
+        Assert.Equal(["start, E: o1", "peak, G: o5", "end, D: o8"], Places(Fact(ode, "melody.contour")));
         Assert.Empty(Fact(ode, "melody.intervals").Places);
     }
 
@@ -201,11 +201,11 @@ public class MelodyFactTests
 
         MotifFact fact = Fact(analysis, "melody.over-chords");
         Assert.Equal(
-            "3 of 3 melody notes sound over lower notes: 2 struck together with them, 1 over notes still held. 1 shares its pitch class with a lower note, so it is also part of the chord below: E5 (with E4).",
+            "3 of 3 melody notes sound over lower notes: 2 struck together with them, 1 over notes still held. 1 shares its pitch class with a lower note, so it is also part of the chord below: E (with E).",
             fact.Text);
         Assert.Equal(FactCertainty.Inferred, fact.Certainty);
         Assert.Equal(["e5", "d5", "f5"], analysis.Line.Select(note => note.Id));
-        Assert.Equal(["E5 (with E4): e4 e5"], Places(fact));
+        Assert.Equal(["E (with E): e4 e5"], Places(fact));
         Assert.Equal(["the top line: e5 d5 f5"], Places(Fact(analysis, "melody.line")));
     }
 

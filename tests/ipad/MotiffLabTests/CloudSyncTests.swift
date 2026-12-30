@@ -325,44 +325,6 @@ final class CloudSyncTests: XCTestCase {
         XCTAssertEqual(SyncRecords.load(from: records)[id]?.etag, "\"e2\"")
     }
 
-    /// The lead's decision 39 (amending 36 for a later build's copy online): a later build's copy online meets this iPad's
-    /// changed one. The later build's stays the piece, here read-only and never sent, since writing over it would remove
-    /// what that build wrote (`ProjectSync.Apart`); this iPad's goes beside as a piece of its own, which the next pass sends
-    /// as new.
-    func testALaterBuildsCopyOnlineTakesThePieceAndThisIPadsGoesBeside() async throws {
-        let id = "p_" + String(repeating: "l", count: 32)
-        let here = folder.appendingPathComponent("Elise.motiff.json")
-        try Data(try projectFile(id: id, tags: ["Here"]).utf8).write(to: here)
-        known(id, base: try projectFile(id: id))
-        StubAPI.reset(try listing(id, savedAt: "2020-01-02T09:00:00+00:00").merging([
-            try url("projects/" + id): .init(status: 200, body: Data(try laterBuild(try projectFile(id: id, tags: ["Later"])).utf8), headers: ["ETag": "\"e2\""]),
-        ]) { first, _ in first })
-
-        let outcome = await sync().run()
-
-        XCTAssertTrue(outcome.changed)
-        XCTAssertFalse(StubAPI.requests.contains { $0.httpMethod == "PUT" }, "nothing goes over a later build's copy")
-        let kept = await PieceSummary.read(here)
-        XCTAssertEqual(kept?.readOnly, true)
-        XCTAssertEqual(kept?.tags, ["Later"])
-        let beside = ProjectFiles.list(in: folder).filter { $0.url != here }
-        XCTAssertEqual(beside.count, 1)
-        let first = try XCTUnwrap(beside.first)
-        let copied = await PieceSummary.read(first.url)
-        let copy = try XCTUnwrap(copied)
-        XCTAssertEqual(copy.tags, ["Here"])
-        XCTAssertFalse(copy.readOnly)
-        let copyId = try XCTUnwrap(copy.id)
-        XCTAssertNotEqual(copyId, id)
-
-        StubAPI.answer([try "PUT " + url("projects/" + copyId): .init(status: 204, body: Data(), headers: ["ETag": "\"e3\""])])
-        _ = await sync().run()
-
-        let puts = StubAPI.requests.filter { $0.httpMethod == "PUT" }
-        XCTAssertEqual(puts.map { $0.url?.absoluteString }, [try url("projects/" + copyId)], "only this iPad's copy, as a new piece")
-        XCTAssertNil(puts.first?.value(forHTTPHeaderField: "If-Match"))
-    }
-
     /// A later build's copy here is kept and never sent (project.online refuses it): not asked again on every pass (E-sync-5).
     func testALaterBuildsCopyHereIsNeverSent() async throws {
         let id = "p_" + String(repeating: "m", count: 32)

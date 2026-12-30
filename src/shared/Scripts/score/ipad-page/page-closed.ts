@@ -29,9 +29,9 @@ export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>
     closing.now = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
     const count = closePages();
     placeRings();
+    putCountAway(closing.now !== null);
     placePhrases();
     placeHeadPick();
-    putCountAway(closing.now !== null);
     return count;
 }
 

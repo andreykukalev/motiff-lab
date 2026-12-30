@@ -126,6 +126,16 @@ public static class ProjectFile
     /// </summary>
     public const int MinReader = 25;
 
+    /// <summary>
+    /// The newest version this build reads, always read-only above <see cref="Version"/> (docs/project-file.md, "Version 28"):
+    /// build 1.31 learns the shape 1.32 begins to write, whose "minReader" is 28 as its phrases say where each starts and
+    /// ends. A later version still is read when its "minReader" is this or lower.
+    /// </summary>
+    public const int Readable = 28;
+
+    /// <summary>The first version whose phrases may leave music between them ("spans").</summary>
+    internal const int PhrasesWithGaps = 28;
+
     /// <summary>The first version whose files carry "minReader" (#315).</summary>
     private const int FirstWithMinReader = 18;
 
@@ -146,6 +156,12 @@ public static class ProjectFile
     /// 19): written back in its place, never clamped, until the piece's lines are written down here (<see cref="LargerNotes.WithoutLargerNotes"/>).
     /// </summary>
     internal const string LargerNotesPath = "workspace/largerNotes";
+
+    /// <summary>
+    /// Where the phrases of a file of version 28 stand in <see cref="Project.UnknownFields"/> as the file held them: this
+    /// build shows them (<see cref="OwnPhrases.Spans"/>) and writes them back in their place.
+    /// </summary>
+    internal const string PhrasesPath = "workspace/phrases";
 
     /// <summary>
     /// Where a recording's "segments" and "sound" stand in <see cref="Project.UnknownFields"/> as a later version's file held
@@ -201,18 +217,21 @@ public static class ProjectFile
     public static byte[] Save(Project project)
     {
         ArgumentNullException.ThrowIfNull(project);
-        return project.Newer is null ? Write(project) : throw new ProjectFileException("This project was saved by a newer version of Motiff Lab: it opens read-only here and is not saved. Update the app to work on it.")
-        {
-            RussianMessage = "Этот проект сохранён более новой версией Motiff Lab: здесь он открыт только для чтения и не сохраняется. Обновите приложение, чтобы работать с ним.",
-            ReadOnly = true,
-        };
+        return project.Newer is null ? Write(project) : throw SavedByLaterBuild();
     }
+
+    /// <summary>Why a project a later build saved is neither kept nor changed here, and what the musician can do.</summary>
+    internal static ProjectFileException SavedByLaterBuild() => new("This project was saved by a newer version of Motiff Lab: it opens read-only here and is not saved. Update the app to work on it.")
+    {
+        RussianMessage = "Этот проект сохранён более новой версией Motiff Lab: здесь он открыт только для чтения и не сохраняется. Обновите приложение, чтобы работать с ним.",
+        ReadOnly = true,
+    };
 
     /// <summary>
     /// The project a file holds, of any version from 1 to <see cref="Version"/>, converted to <see cref="Version"/> in
-    /// memory: the same file always gives the same project. A file of a later version whose "minReader" is this build's
-    /// version or lower is read as a file of this layout and opens read-only (<see cref="Project.Newer"/>, 0026 S6); one
-    /// without "minReader", or with a larger one, is refused before any other field is read.
+    /// memory: the same file always gives the same project. A file of a later version whose "minReader" is
+    /// <see cref="Readable"/> or lower is read as a file of this layout and opens read-only (<see cref="Project.Newer"/>,
+    /// 0026 S6); one without "minReader", or with a larger one, is refused before any other field is read.
     /// </summary>
     public static Project Read(ReadOnlySpan<byte> data)
     {
@@ -225,26 +244,7 @@ public static class ProjectFile
             }
 
             int version = Integer(root, "version");
-            int? minReader = root.TryGetProperty("minReader", out _) ? Integer(root, "minReader") : null;
-            if (minReader > Version || (version > Version && minReader is null))
-            {
-                throw new ProjectFileException("This project was saved by a newer version of Motiff Lab. Update the app and try again.")
-                {
-                    RussianMessage = "Этот проект сохранён более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз.",
-                };
-            }
-
-            if (version < 1)
-            {
-                throw Damaged("version");
-            }
-
-            // Every file of version 18 or later carries "minReader" (#315); one above this build's was refused above as newer.
-            if (version >= FirstWithMinReader && minReader is not (>= 1 and <= Version))
-            {
-                throw Damaged("minReader");
-            }
-
+            int? minReader = MinReaderOf(root, version);
             // Versions 16 to 21 share a layout, and builds 0.6 to 1.0 wrote version 16 with the values they knew: an unknown
             // value, setting or operation in any of them is read as in a file of today's version (0026 S6).
             var unknowns = new Unknowns(version >= LayersVersion);
@@ -254,6 +254,36 @@ public static class ProjectFile
             project = version < 27 ? BarsBefore27.Migrated(project) : project;
             return version > Version ? project with { Newer = new NewerFile(version, minReader!.Value) } : project;
         }
+    }
+
+    /// <summary>
+    /// The oldest version whose reader may open the file, null before version 18; refuses a file this build may not read as
+    /// saved by a newer version, and one that names no version or no reader it should as damaged.
+    /// </summary>
+    private static int? MinReaderOf(JsonElement root, int version)
+    {
+        int? minReader = root.TryGetProperty("minReader", out _) ? Integer(root, "minReader") : null;
+        int newest = version > Version ? Readable : Version;
+        if (minReader > newest || (version > Version && minReader is null))
+        {
+            throw new ProjectFileException("This project was saved by a newer version of Motiff Lab. Update the app and try again.")
+            {
+                RussianMessage = "Этот проект сохранён более новой версией Motiff Lab. Обновите приложение и попробуйте ещё раз.",
+            };
+        }
+
+        if (version < 1)
+        {
+            throw Damaged("version");
+        }
+
+        // Every file of version 18 or later carries "minReader" (#315); one above this build's was refused above as newer.
+        if (version >= FirstWithMinReader && minReader is null or < 1)
+        {
+            throw Damaged("minReader");
+        }
+
+        return minReader;
     }
 
     private static Project ReadLayers(JsonElement root, int version, Unknowns unknowns)

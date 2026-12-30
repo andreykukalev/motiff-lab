@@ -114,6 +114,7 @@ public sealed class AssistantAnswerTests(AssistantAnswerTests.WithQuickModel api
         Assert.Contains("(Russian unless", AssistantPrompts.For("ru"), StringComparison.Ordinal);
         Assert.Contains("(English unless", AssistantPrompts.For("en"), StringComparison.Ordinal);
         Assert.DoesNotContain("{language}", AssistantPrompts.For("ru"), StringComparison.Ordinal);
+        Assert.Contains("no octave number", AssistantPrompts.For("ru"), StringComparison.Ordinal);
         Assert.Contains($"At most {OfferedTools.MostToolCalls} calls", AssistantPrompts.For("en"), StringComparison.Ordinal);
     }
 

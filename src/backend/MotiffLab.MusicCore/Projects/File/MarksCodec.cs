@@ -1,9 +1,7 @@
 using System.Globalization;
 using System.Text.Json;
 
-using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
-using MotiffLab.MusicCore.Motifs;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
@@ -16,7 +14,7 @@ namespace MotiffLab.MusicCore.Projects.File;
 /// <summary>
 /// The player's marks in the project file (version 12, decision record 0018): ink strokes, in the shape the pencil
 /// layer saves too; the marks on a PDF's pages (0023); the marks on the score (ink, margin notes, highlights,
-/// fingering); the bookmarks and their categories; the resume points; and the Check flags.
+/// fingering); the bookmarks and their categories; and the Check flags.
 /// </summary>
 internal static class MarksCodec
 {
@@ -255,15 +253,10 @@ internal static class MarksCodec
         json.WriteEndArray();
     }
 
-    /// <summary>The fields of a bookmark category, a bookmark and a resume point this build reads; a file's others are kept (version 18).</summary>
+    /// <summary>The fields of a bookmark category and a bookmark this build reads; a file's others are kept (version 18).</summary>
     private static readonly HashSet<string> s_categoryFields = new(StringComparer.Ordinal) { "id", "name", "ink" };
 
     private static readonly HashSet<string> s_bookmarkFields = new(StringComparer.Ordinal) { "id", "title", "category", "onset", "duration", "fromPhrase", "createdAt" };
-
-    internal static readonly HashSet<string> s_resumePointFields = new(StringComparer.Ordinal)
-    {
-        "id", "name", "at", "passage", "anchor", "focused", "overlays", "tempoPercent", "hands", "loop", "createdAt", "lastActive",
-    };
 
     internal static void WriteBookmarks(Utf8JsonWriter json, Project project)
     {
@@ -375,75 +368,6 @@ internal static class MarksCodec
         catch (ArgumentException)
         {
             throw Damaged("bookmarks");
-        }
-    }
-
-    internal static void WriteResumePoints(Utf8JsonWriter json, Project project) =>
-        WriteList(json, "resumePoints", project.ResumePoints, KeptUnknown(project.Unknown, "resumePoints", project.ResumePoints.Select(static point => point.Id), null, out _), point =>
-        {
-            json.WriteStartObject();
-            json.WriteString("id", point.Id);
-            if (point.Name is { } pointName)
-            {
-                json.WriteString("name", pointName);
-            }
-
-            json.WriteNumber("at", point.At.Value);
-            if (point.Passage is { } passage)
-            {
-                json.WriteStartObject("passage");
-                WriteRange(json, passage.Span, passage.Filter);
-                json.WriteEndObject();
-            }
-
-            json.WriteBoolean("focused", point.Focused);
-            JsonWrite.Texts(json, "overlays", point.Overlays.Select(static overlay => overlay.ToString()));
-            json.WriteNumber("tempoPercent", point.TempoPercent);
-            if (point.Hands is { } hands)
-            {
-                json.WriteString("hands", hands.ToString());
-            }
-
-            json.WriteBoolean("loop", point.Loop);
-            json.WriteString("createdAt", point.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
-            json.WriteString("lastActive", point.LastActive.ToString("O", CultureInfo.InvariantCulture));
-            WriteUnknownFields(json, project.UnknownFieldsAt(FieldsPath("resumePoints", point.Id)));
-            json.WriteEndObject();
-        });
-
-    internal static ResumePoint ReadResumePoint(JsonElement point)
-    {
-        Expect(point, JsonValueKind.Object, "resume points");
-        SavedPassage? passage = null;
-        if (point.TryGetProperty("passage", out _))
-        {
-            (TickSpan span, SelectionFilter filter) = ReadRange(Property(point, "passage", JsonValueKind.Object), "resume point passage");
-            passage = new SavedPassage(span, filter);
-        }
-
-        long at = Long(point, "at");
-        List<Overlay> overlays = Property(point, "overlays", JsonValueKind.Array)
-            .EnumerateArray()
-            .Select(overlay => overlay.ValueKind == JsonValueKind.String && TryName(overlay.GetString(), out Overlay value) ? value : throw Damaged("resume point overlays"))
-            .ToList();
-        try
-        {
-            return new ResumePoint(
-                Text(point, "id"),
-                point.TryGetProperty("name", out _) ? Text(point, "name") : null,
-                at >= 0 ? new Tick(at) : throw Damaged("resume point"),
-                passage,
-                Boolean(point, "focused"),
-                overlays,
-                Integer(point, "tempoPercent"),
-                point.TryGetProperty("hands", out _) ? Name<Hand>(point, "hands") : null,
-                Boolean(point, "loop"),
-                JsonRead.Time(point, "createdAt"),
-                JsonRead.Time(point, "lastActive"));
-        }
-        catch (ArgumentException)
-        {
-            throw Damaged("resume point");
         }
     }
 

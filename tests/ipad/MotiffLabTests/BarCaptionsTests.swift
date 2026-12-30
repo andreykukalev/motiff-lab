@@ -212,21 +212,9 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertEqual(listed.said, "9 фраз, с затакта по такт 39")
     }
 
-    /// What stage 3 writes of bars (reviews of #1080 and #1081): the bars a rhythm figure goes by, a sign's bar and the
-    /// signs' title are numerals; VoiceOver has the title in words.
-    func testAFiguresBarsASignsBarAndTheSignsTitleAreNumerals() {
+    /// What stage 3 writes of bars (reviews of #1080 and #1081): the bars a rhythm figure goes by are numerals.
+    func testAFiguresBarsAreNumerals() {
         XCTAssertEqual(barsList([1, 3, 5, 6, 7, 8], pickupBeat: nil), "1., 3., 5–8")
-        let beats = BarBeats(marks: (0...9).map { BarBeats.Mark(at: Double($0 * 1920), place: BarBeat(bar: $0 + 1, beat: 1)) })
-        let sign = Understanding.Sign(kind: "sharp", text: "Диез: на полтона выше", place: "такт 9", tick: 8 * 1920)
-        XCTAssertEqual(PolkaSignWords.place(sign, beats: beats), "9.")
-        var everyLine = sign
-        everyLine.tick = nil
-        everyLine.place = "в начале каждой строки"
-        XCTAssertEqual(PolkaSignWords.place(everyLine, beats: beats), "в начале каждой строки", "in no one bar: music-core's words")
-        XCTAssertEqual(PolkaSignWords.place(sign, beats: BarBeats()), "такт 9", "before the beats are read")
-        XCTAssertEqual(PolkaSignWords.title(BarSpan(1, 8), russian).shown, "Знаки в 1–8")
-        XCTAssertEqual(PolkaSignWords.title(BarSpan(1, 8), russian).spoken, "Знаки, такты 1–8")
-        XCTAssertEqual(PolkaSignWords.title(nil, russian).shown, "Знаки")
     }
 
     /// The place panel's two rows and the shelf's chip (kit, «Такты числами»; canvas PS-04, C-04, C-05).

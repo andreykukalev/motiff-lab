@@ -98,16 +98,16 @@ final class PolkaToolsUITests: XCTestCase {
         }
     }
 
-    /// The third phrase read: its anchor notes named on the sheet, its signs explained, and fingers suggested for it and
+    /// The third phrase read: its notes named on the sheet, its signs explained, and fingers suggested for it and
     /// kept as the musician's own.
     private func reading(_ look: ScreensLook) throws {
         try WorkedPiece.journey("reading", look, of: self) { piece in
             let walk = piece.walk
             try piece.chooseThird()
             try piece.tool("Помощь в чтении")
-            try piece.turn("Подписи опорных нот", on: true)
-            walk.shot("reading-1-anchors", settle: 2)
-            try piece.pressInPanel("Объяснить знаки в этих тактах")
+            try piece.turn("Показывать в нотах", on: true)
+            walk.shot("reading-1-names", settle: 2)
+            try piece.pressInPanel("Знаки")
             let signs = walk.element(id: "ml-panel").buttons.matching(NSPredicate(format: "label CONTAINS %@", "такт"))
             try walk.need(signs.firstMatch, "the signs of the place", timeout: 10)
             walk.shot("reading-2-signs")
@@ -119,7 +119,7 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.see("the panel closed by its button") { !walk.element(id: "ml-panel").exists }
 
             try piece.tool("Помощь в чтении")
-            try piece.pressInPanel("Подсказка пальцев")
+            try piece.pressInPanel("Пальцы")
             try walk.need(walk.said("Меньше перемещений"), "the ways to finger the place", timeout: 15)
             walk.shot("reading-3-fingers", settle: 2)
             try walk.press(walk.button("Оставить как свои"), "«Оставить как свои»")

@@ -33,6 +33,11 @@ enum ProjectFiles {
             .sorted { $0.modified > $1.modified }
     }
 
+    /// An id as a file name: letters, digits, "_" and "-" stay, anything else becomes "_".
+    static func safe(_ id: String) -> String {
+        String(id.map { $0.isLetter || $0.isNumber || $0 == "_" || $0 == "-" ? $0 : "_" })
+    }
+
     static func isProject(_ fileName: String) -> Bool {
         fileName.lowercased().hasSuffix(suffix)
     }

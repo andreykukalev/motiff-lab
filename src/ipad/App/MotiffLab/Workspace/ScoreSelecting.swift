@@ -111,6 +111,8 @@ extension ScoreController {
 
     /// The selection as it was, selected again with no step of the history (Undo, Redo; the palm's touch, PalmTouches).
     func restore(_ span: SelectionSpan?) async {
+        // What comes back is the musician's, the very place a tool had taken too.
+        selectionModel.taken = nil
         guard let span else {
             clearSelection(step: false)
             return

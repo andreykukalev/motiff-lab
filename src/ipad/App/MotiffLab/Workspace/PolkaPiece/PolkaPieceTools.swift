@@ -28,6 +28,12 @@ final class PolkaPieceTools {
     private let player: Player
     /// The count before the notes and before a take, for the beats at the top (PolkaCountCover).
     var counting: PolkaCounting { PolkaCounting(notes: player.counting, take: takes.run.beats) }
+    /// Whether a tool works in the chosen place: its notes are hidden, a take of it is made, its chords sound or the lanes show it.
+    var workInPlace: Bool { hiding.hidden || takes.run.stage != .none || chords.on || window.open }
+    /// One of these came to its end or began; notes opened after a try keep their place until the cursor moves, for «Спрятать снова».
+    var workChanged: AnyPublisher<Void, Never> {
+        hiding.closed.$span.map { _ in () }.merge(with: takes.run.$stage.map { _ in () }, chords.$on.map { _ in () }, window.$open.map { _ in () }).eraseToAnyPublisher()
+    }
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText, consent: AssistantConsent) {
@@ -43,6 +49,9 @@ final class PolkaPieceTools {
         trace = PolkaWorkTrace(piece: piece, score: score, player: player, text: text)
         assistant = AssistantController(consent: consent)
         answersSound = PolkaHeardAlone(player: player)
+        PolkaPieceNames.follow(for: piece, language: text.language, shown: [
+            score.reading.renamed, score.fingering.renamed, window.falling.roll.reload, hiding.renamed,
+        ]).store(in: &following)
     }
 
     /// The tools wired to the `piece` they were made for. Once, from the session's `wire`, which gives what is its own: `cursorMoved` after
@@ -51,10 +60,10 @@ final class PolkaPieceTools {
     /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
     /// notes while they are hidden; the trace follows the sound. The window is told to the session too (`opened`), and the
     /// page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3). `goBack`: a finger touched a corner of the
-    /// place left on the paper, which leaves the panels away.
+    /// place left on the paper, which leaves the panels away; `eyeOpened`: a gesture in the notes opened the eye.
     func wire(to piece: OpenPiece, cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void,
               playPlace: @escaping () -> Void, opened: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void,
-              goBack: @escaping @MainActor () -> Void) {
+              goBack: @escaping @MainActor () -> Void, eyeOpened: @escaping @MainActor () -> Void) {
         rhythm.wire()
         window.wire(moved: cursorMoved)
         repeats.wire()
@@ -77,7 +86,11 @@ final class PolkaPieceTools {
             .store(in: &following)
         trace.wire()
         score.paperTapped = { [weak self] touched in
-            if case .wayBack = touched { goBack() } else { self?.paperTouched() }
+            switch touched {
+            case .wayBack: goBack()
+            case .eyeOpened: eyeOpened()
+            default: self?.paperTouched()
+            }
         }
         window.falling.roll.blankTapped = { [weak self] in
             // The touch gave the lanes the keyboard's keys: the notes' page takes them back, for Escape.

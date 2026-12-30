@@ -43,6 +43,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaStatusBar.swift`: `polkaStatusBarOnPage`, the time and the battery dark while the frame's screen is the white page in
   the dark theme (E-page-white-2), by a clear window over the app's that takes no touch (`PolkaStatusBarWindow`), there
   only meanwhile. Test: `PolkaPageTests`.
+- `PolkaLibrarySound.swift`: the open piece's sound going on under the library ([polka-library](polka-library.md)); the
+  sessions' side is `PolkaPiece/PolkaPieceUnderLibrary.swift` and `PolkaRecording/PolkaRecordingUnderLibrary.swift`.
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'
@@ -101,7 +103,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   (`PolkaSourcePair`; one button under 700, one with the title under 500), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
   middle of the whole bar or, under 1000, right after the pair (`PolkaTopBarRow`; E-pdf-21, E-toprow-3), with
   `plate`, the screen's state on a light plate («Фраза 3 спрятана»); `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 500 (PD-10), and `PolkaBookmarksPlace`, its empty place on a PDF and a recording; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
-  PDF and the recording in their screens. While a count goes (`counting`) its beats lie over the title's room:
+  PDF and the recording in their screens. `PolkaReadOnly.swift` (NE-34): `PolkaReadOnlySign`, «Только чтение» before «Закладки» of a piece a
+  later build saved; `PolkaReadOnlyHost`, on every piece's screen from the library's root, its one window (`PolkaReadOnlyWindow`), opened by
+  the sign and by any change tried (`PieceEdits.readOnlyTried`; E-later-2 to 5). While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
   sounding one on brass, where they do not fit the bar counted or that beat alone; hidden from VoiceOver, no animation. It observes `CountInBeats` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),

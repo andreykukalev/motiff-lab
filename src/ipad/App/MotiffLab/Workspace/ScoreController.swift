@@ -74,7 +74,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
     /// A short tap of the empty paper round the notes (`blank`, Scripts/score/sheet-taps.ts), which hides the panels or brings
-    /// them back, or of a corner of the place left on it (`wayBack`): PolkaPieceTools takes both.
+    /// them back, or of a corner of the place left on it (`wayBack`), or the eye opened by a gesture (`eyeOpened`): PolkaPieceTools takes all.
     var paperTapped: (@MainActor (PageEvent) -> Void)?
 
     /// A version's notes to hear over a span, once (a marker's «Как в версии»): the screen's player plays them on their own.
@@ -150,13 +150,13 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// «Вид страницы» as the page was last told it for the screen's shape, sent again after each render; nil before the
     /// screen said (ScorePaging.swift).
     var pageViewWanted: PageViewSettings.Shown?
-    /// The piece's screen that stands over the notes (written by `PolkaPieceSession.coverNotes` alone): the page gives the
+    /// What stands over the notes (written by `PolkaPieceSession.coverNotes` and, for the library, `covered(byLibrary:)`): the page gives the
     /// keyboard's keys up and takes none until the notes show again (ScorePaging.swift).
     var cover: Cover? {
         didSet { if covered != (oldValue != nil) { coverChanged() } }
     }
     var covered: Bool { cover != nil }
-    enum Cover { case recording, pdf }
+    enum Cover { case recording, pdf, library }
     /// Concert mode as the page was last told it, sent again after each render (ScoreConcert.swift).
     var concertWanted = false
     /// What Esc or Cmd+. (`TurningWebView`) leaves now, asked of the screen over the notes (the piece screen's
@@ -354,7 +354,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
+        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -364,7 +364,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)
-        case .blank, .wayBack:
+        case .blank, .wayBack, .eyeOpened:
             paperTapped?(event)
         case let .coloured(start, end):
             penModel.colour(start, end)
@@ -402,7 +402,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             // A notehead while the page takes them: the note the 1–5 row gives a digit (ScoreFingering.swift).
             fingering.pick(note: id)
         default:
-            if !phraseSigns.tapped(event), !labelSigns.took(event) { pickMarker(event) }
+            if !reading.took(event), !phraseSigns.tapped(event), !labelSigns.took(event) { pickMarker(event) }
         }
     }
 

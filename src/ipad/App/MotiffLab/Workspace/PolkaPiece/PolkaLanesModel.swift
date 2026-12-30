@@ -87,15 +87,8 @@ final class PolkaLanesModel {
 
     nonisolated static func spoken(at place: String, _ notes: [RollAnswer.Sounding], _ text: UIText) -> String {
         guard !notes.isEmpty else { return place }
-        let names = notes.map { text.format("polkaPiece.lanes.octave.\($0.pitch / RollAnswer.octave)", signSaid($0.name, text)) }
+        let names = notes.map { text.format("polkaPiece.lanes.octave.\($0.pitch / RollAnswer.octave)", NoteNaming.said($0.name, text)) }
         return text.format("polkaPiece.lanes.sounding", place, text.listed(names))
-    }
-
-    /// A note's name with its sign as a word: «D диез».
-    nonisolated private static func signSaid(_ name: String, _ text: UIText) -> String {
-        let signs: [Character: String] = ["♯": "sharp", "♭": "flat", "𝄪": "doubleSharp", "𝄫": "doubleFlat"]
-        guard let sign = name.last, let key = signs[sign] else { return name }
-        return text.format("polkaPiece.lanes.\(key)", String(name.dropLast()))
     }
 
     private func load() {

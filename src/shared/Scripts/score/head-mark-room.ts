@@ -27,6 +27,8 @@ export interface MarkDrawn {
     mark: PlacedHeadMark;
     width: number;
     height: number;
+    /** How far right of its left edge the middle over its note is; half its width where it is not given. */
+    middle?: number;
 }
 
 /** A mark of the app's with its notehead and what is round its staff. */
@@ -40,28 +42,49 @@ export interface MarkToSettle extends MarkDrawn {
  * height apart from the one before and `gap` more.
  */
 export function homeBox(each: MarkDrawn, x = each.mark.x, gap = 0): Rect {
-    const { mark: { y, at, row }, width, height } = each;
+    const { mark: { y, at, row }, height } = each;
     const pitch = height + gap;
     if (at === "beside") {
         return boxAt(x, y - height / 2 + row * pitch, each);
     }
-    return boxAt(x - width / 2, at === "below" ? y + row * pitch : y - height - row * pitch, each);
+    return boxAt(x - middleOf(each), at === "below" ? y + row * pitch : y - height - row * pitch, each);
+}
+
+/** A mark with the box it was given. */
+type Settled = readonly [MarkToSettle, Rect];
+
+/**
+ * For each system of the `rooms`, told by what is round it (`around`, one list for all its marks), those whose marks its
+ * own may meet, itself with them: a mark is not compared with all the piece's.
+ */
+function roomsThatMeet(rooms: readonly MarkRoom[]): Map<MarkRoom["around"], MarkRoom["around"][]> {
+    const systems = new Map(rooms.map((room) => [room.around, room]));
+    return new Map([...systems].map(([around, room]) => [around,
+        [...systems.values()].filter((other) => other.ceiling <= room.floor && other.floor >= room.ceiling).map((other) => other.around)]));
 }
 
 /** Where each of the app's `marks` lies, in their order, `clear` of what it moved past; null for one with no room by its note. */
 export function settleHeadMarks(marks: readonly MarkToSettle[], clear: number): (Rect | null)[] {
     const settled = new Map<MarkToSettle, Rect>();
+    const settledIn = new Map<MarkRoom["around"], Settled[]>(marks.map(({ room }) => [room.around, []]));
+    const neighbours = roomsThatMeet(marks.map(({ room }) => room));
     const middles = spread(marks, clear);
-    const names = ({ mark }: MarkToSettle): number => Number(mark.kind === "anchor");
+    const names = ({ mark }: MarkToSettle): number => Number(mark.kind === "name");
     for (const each of [...marks].sort((a, b) => names(a) - names(b) || a.mark.x - b.mark.x || a.mark.row - b.mark.row)) {
-        const around = [...settled.values(), ...each.room.around];
+        const near = (neighbours.get(each.room.around) ?? []).flatMap((system) => settledIn.get(system) ?? []);
         const home = homeBox(each, middles.get(each), clear);
-        const box = around.some((other) => meet(other, home)) ? nearestSpot(each, home, settled, clear) : home;
+        const taken = near.some(([, other]) => meet(other, home)) || each.room.around.some((other) => meet(other, home));
+        const box = taken ? nearestSpot(each, home, near, clear) : home;
         if (box !== null) {
             settled.set(each, box);
+            settledIn.get(each.room.around)?.push([each, box]);
         }
     }
     return marks.map((each) => settled.get(each) ?? null);
+}
+
+function middleOf({ middle, width }: MarkDrawn): number {
+    return middle ?? width / 2;
 }
 
 function boxAt(left: number, top: number, { width, height }: MarkDrawn): Rect {
@@ -88,7 +111,7 @@ function spread(marks: readonly MarkToSettle[], clear: number): Map<MarkToSettle
     for (const run of [...lines.values()].flatMap((line) => runsOf(line, clear))) {
         let left = run.left;
         for (const each of run.marks) {
-            middles.set(each, byItsHead(left, each) ? left + each.width / 2 : each.mark.x);
+            middles.set(each, byItsHead(left, each) ? left + middleOf(each) : each.mark.x);
             left += each.width + clear;
         }
     }
@@ -106,7 +129,7 @@ interface MarkRun {
 function runsOf(line: readonly MarkToSettle[], clear: number): MarkRun[] {
     const runs: MarkRun[] = [];
     for (const each of [...line].sort((a, b) => a.mark.x - b.mark.x)) {
-        let run: MarkRun = { marks: [each], width: each.width + clear, left: each.mark.x - each.width / 2 };
+        let run: MarkRun = { marks: [each], width: each.width + clear, left: each.mark.x - middleOf(each) };
         for (let last = runs.at(-1); last !== undefined && last.left + last.width > run.left; last = runs.at(-1)) {
             runs.pop();
             const count = last.marks.length + run.marks.length;
@@ -129,11 +152,11 @@ function sameColumn({ mark: one }: MarkToSettle, { mark: other }: MarkToSettle):
  * the staff than its home, which is clear of the whole bar's notes. A digit of a chord stays past those of its column
  * `settled` before it, so the column keeps the order of the notes.
  */
-function nearestSpot(each: MarkToSettle, home: Rect, settled: ReadonlyMap<MarkToSettle, Rect>, clear: number): Rect | null {
+function nearestSpot(each: MarkToSettle, home: Rect, settled: readonly Settled[], clear: number): Rect | null {
     const { mark, width, height, room } = each;
     const below = mark.at === "below";
-    const around = [...settled.values(), ...room.around];
-    const column = [...settled].filter(([other]) => sameColumn(other, each)).map(([, box]) => box);
+    const around = [...settled.map(([, box]) => box), ...room.around];
+    const column = settled.filter(([other]) => sameColumn(other, each)).map(([, box]) => box);
     const nearest = below ? Math.max(room.staff.bottom, ...column.map((box) => box.bottom)) + clear
         : Math.min(room.staff.top, ...column.map((box) => box.top)) - clear - height;
     const starts = [below ? Math.max(home.top, nearest) : Math.min(home.top, nearest), nearest];

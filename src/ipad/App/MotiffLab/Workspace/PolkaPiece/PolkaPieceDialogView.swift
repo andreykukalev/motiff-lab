@@ -8,6 +8,14 @@ enum PolkaPieceDialog {
     case place(PolkaPlaceNaming)
     /// A conversation with the assistant named («Переименовать», B-132).
     case conversation(AssistantChat)
+
+    /// What it asks for is kept in the piece.
+    var changesPiece: Bool {
+        switch self {
+        case .name, .place: true
+        case .touches, .conversation: false
+        }
+    }
 }
 
 /// The dialog open over the piece screen (PolkaPieceScreen), its notes or its PDF: the screen owns which, this chooses its

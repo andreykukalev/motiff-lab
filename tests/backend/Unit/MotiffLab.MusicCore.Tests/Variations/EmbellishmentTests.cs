@@ -47,7 +47,7 @@ public class EmbellishmentTests
             [("a", 0, 240, 72), ("a~p1", 240, 240, 74), ("b", 480, 240, 76), ("b~p1", 720, 240, 77), ("c", 960, 240, 79), ("c~p1", 1200, 120, 81), ("c~p2", 1320, 120, 83), ("d", 1440, 480, 84)],
             Shapes(variation.Notes));
         Assert.Equal(
-            "Passing notes are added after 3 melody notes (D5 after C5, F5 after E5, A5 and B5 after G5), in the second half of each; every main note keeps its pitch and onset.",
+            "Passing notes are added after 3 melody notes (D after C, F after E, A and B after G), in the second half of each; every main note keeps its pitch and onset.",
             variation.Explanation.Split(" 4 notes are added.")[0]);
     }
 
@@ -59,7 +59,7 @@ public class EmbellishmentTests
 
         Assert.Equal([("a", 0, 240, 72), ("a~p1", 240, 240, 74)], Shapes(upper.Notes).Take(2));
         Assert.Equal(("b~p1", 720, 240, 74), Shapes(lower.Notes).Single(shape => shape.Id == "b~p1"));
-        Assert.StartsWith("Вспомогательные ноты добавлены после 1 ноты мелодии (D5 после E5)", lower.Explanation, StringComparison.Ordinal);
+        Assert.StartsWith("Вспомогательные ноты добавлены после 1 ноты мелодии (D после E)", lower.Explanation, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -125,8 +125,8 @@ public class EmbellishmentTests
 
         Assert.Equal([("a~o1", 0, 60, 74), ("a", 60, 420, 72)], Shapes(above.Notes).Take(2));
         Assert.Equal([("a~o1", 0, 60, 71), ("a", 60, 420, 72)], Shapes(below.Notes).Take(2));
-        Assert.StartsWith("A grace note from above on 4 long notes (C5, E5, G5 and C6): the note above on the note's beat", above.Explanation, StringComparison.Ordinal);
-        Assert.StartsWith("Форшлаг снизу на 4 долгих нотах (C5, E5, G5 и C6): нижняя соседняя на месте ноты", below.Explanation, StringComparison.Ordinal);
+        Assert.StartsWith("A grace note from above on 4 long notes (C, E, G and C): the note above on the note's beat", above.Explanation, StringComparison.Ordinal);
+        Assert.StartsWith("Форшлаг снизу на 4 долгих нотах (C, E, G и C): нижняя соседняя на месте ноты", below.Explanation, StringComparison.Ordinal);
     }
 
     public static TheoryData<string, OperationParameters> Steps() => new()

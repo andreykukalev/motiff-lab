@@ -57,6 +57,7 @@ struct PolkaRecordingScreen: View {
         } over: {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }
+        .modifier(PolkaSoundsUnderLibrary(source: materials == nil ? PolkaRecordingUnderLibrary(session) : nil))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }
@@ -104,10 +105,11 @@ struct PolkaRecordingHeader: View {
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaReadOnlySign(piece: session.piece, text: text)
             // The places of «Закладки», the eye and the pencil on the notes.
             PolkaBookmarksPlace(text: text)
             PolkaBarPlace()
-            PolkaBarPlace()
+            PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             if let open = details?.open {
                 PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                     PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)

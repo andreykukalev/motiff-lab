@@ -33,7 +33,7 @@ struct PolkaRhythmPanel: View {
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.rhythm"], icon: .rhythm,
-                            place: selection.selection.map { session.panelPlace($0) }, text: text,
+                            place: selection.selection.map { session.toolPlace($0) }, text: text,
                             close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if selection.selection == nil { PolkaNoPlaceLine(session: session) }

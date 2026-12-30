@@ -71,7 +71,7 @@ struct PieceCore: Sendable {
         await typed("fingering.suggest", request)
     }
 
-    /// `reading.anchors` (2.0 stage 3): the reference notes of a passage, the few whose names the app writes at them.
+    /// `reading.anchors` (2.0 stage 3): the notes of a passage with their names, the reference notes told.
     func readingAnchors(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<ReadingAnchorsAnswer> {
         await typed("reading.anchors", request)
     }
@@ -82,8 +82,7 @@ struct PieceCore: Sendable {
         await typed("notation", facadeRequest(KeyChoice.fields(["bars": ["first": 1, "last": 1]], moved: semitones)))
     }
 
-    /// `roll`: the piano roll's data; the request's "naming" ("letters" or "syllables") spells the names, else the piece's
-    /// language's.
+    /// `roll`: the piano roll's data, its names as «Как называть ноты» says.
     func roll(_ request: String?, isolation: isolated (any Actor)? = #isolation) async -> Answer<RollAnswer> {
         await typed("roll", request)
     }

@@ -19,7 +19,7 @@ function fakeBody() {
         document: {
             createElement: element,
             body: { append: (child) => children.push(child) },
-            querySelectorAll: () => children.filter((child) => child.className === "count-mark"),
+            querySelectorAll: (selector) => children.filter((child) => selector === `body > .${child.className}`),
         },
     };
 }
@@ -27,16 +27,19 @@ function fakeBody() {
 test("the count's marks stand over the top staff at their ticks, drawn again not twice", async () => {
     const { children, document } = fakeBody();
     globalThis.document = document;
+    const measures = { "--polka-type-score-help": "700 15px/1 x", "--polka-measure-help-least": "13px", "--polka-measure-help-space": "8.75px", "--polka-measure-help-count-between": "14px" };
+    globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => measures[name] ?? "" });
     try {
         const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
         const { count, placeCount, putCountAway } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-count.js");
         state.timeline = { onsetOf: () => undefined };
         // A tick past the pages has no place: its mark is left out.
-        state.geometry = { playhead: (tick) => (tick < 1920 ? { x: 100 + tick / 10, top: 90, bottom: 210 } : undefined) };
+        state.geometry = { playhead: (tick) => (tick < 1920 ? { x: 100 + tick / 10, top: 90, bottom: 210, bar: { staves: [{ space: 8.75 }] } } : undefined) };
         const marks = [{ at: 0, text: "1", kind: "beat" }, { at: 240, text: "и", kind: "half" }, { at: 480, text: "2", kind: "beat" }, { at: 4800, text: "3", kind: "beat" }];
         assert.equal(count({ marks }), 3);
         assert.deepEqual(children.map((mark) => [mark.textContent, mark.dataset.kind, mark.style.left, mark.style.top]),
             [["1", "beat", "100px", "90px"], ["и", "half", "124px", "90px"], ["2", "beat", "148px", "90px"]]);
+        assert.deepEqual(children.map((mark) => mark.style.fontSize), ["15px", "14px", "15px"], "as large as the notes ask for");
 
         assert.equal(placeCount(), 3, "the pages laid out again");
         assert.equal(children.length, 3);
@@ -51,5 +54,6 @@ test("the count's marks stand over the top staff at their ticks, drawn again not
         assert.equal(children.length, 0);
     } finally {
         delete globalThis.document;
+        delete globalThis.getComputedStyle;
     }
 });

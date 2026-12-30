@@ -74,6 +74,13 @@ final class PolkaTakes: ObservableObject {
             .sink { [weak self] chosen in self?.placeChanged(to: chosen.map { Self.ticks(of: $0) }) }.store(in: &following)
     }
 
+    /// The takes of a piece that is only a PDF, of the whole of it: it has no bars to tell a place by. Kept apart from those of the
+    /// notes the piece may get later (`TakesStore.pdf`). Once, from the PDF's session.
+    func wire(pdf piece: OpenPiece) {
+        self.piece = TryFirstMemory.project(of: piece).map(TakesStore.pdf)
+        placeChanged(to: 0..<1)
+    }
+
     /// A place's start and end in whole ticks, as a take keeps them.
     nonisolated static func ticks(of place: ScoreSelection) -> Range<Int> {
         let start = Int(place.onset.rounded())

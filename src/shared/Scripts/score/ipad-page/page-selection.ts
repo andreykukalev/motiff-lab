@@ -17,6 +17,7 @@ import { besideView } from "./page-turning.js";
 import { sheetOwner } from "./page-sheet.js";
 import { onAheadChanged } from "./page-ahead.js";
 import { pieceNoteId } from "./page-guitar.js";
+import { openEyeForGesture } from "./page-notes-only.js";
 
 /** The selection layer, made by `installSelection`. */
 export let selection: SelectionLayer;
@@ -95,7 +96,12 @@ export function installSelection(): void {
             return rule === "now" || rule === "longPress" || rule === "touch" ? rule : "none";
         },
         selection: () => (chosen ? { start: chosen.start, end: chosen.end } : null),
-        show: (range) => selection.showPlaced(range),
+        show: (range) => {
+            if (places.active()) {
+                openEyeForGesture();
+            }
+            selection.showPlaced(range);
+        },
         chosen: (range, how, gesture) => post({ chosen: { start: range.start, end: range.end, beats: true, places: true, how, gesture } }),
         picked: (id, how, gesture) => {
             const note = noteIdOf(id);

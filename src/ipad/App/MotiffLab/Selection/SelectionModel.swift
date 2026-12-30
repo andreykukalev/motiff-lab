@@ -25,6 +25,9 @@ final class SelectionModel: ObservableObject {
     @Published private(set) var phraseSteps = SelectionHistory<PhraseStand>()
     /// The passage selected on the score: a bar tapped, or bars chosen by a long press and a drag.
     @Published private(set) var selection: ScoreSelection?
+    /// The place a tool took by itself where none was chosen (PolkaToolsLine, the one who sets it). Selected as any other, it is
+    /// none of the musician's (`chosen`): a step from it is one from no place, and the piece is not left at it.
+    @Published var taken: Range<Double>?
     /// The selection's Undo and Redo (#511 11, SelectionHistory), kept for the piece beside the screen (SelectionHistories).
     @Published private(set) var steps = SelectionHistory<SelectionSpan>()
     /// A clear or a replace, for a while after it (#511 11); nil while none is recent.
@@ -38,8 +41,15 @@ final class SelectionModel: ObservableObject {
     /// The piece as its selection's history knows it (SelectionHistories.key).
     private var historyKey: String?
 
+    /// The place the musician chose, or none.
+    var chosen: ScoreSelection? { selection.flatMap { took($0) ? nil : $0 } }
+
+    /// Whether `place` is the one a tool took.
+    func took(_ place: ScoreSelection) -> Bool { taken == place.onset..<place.end }
+
     /// The selection as music-core answered it (a select, a clear), or none.
     func answered(_ selection: ScoreSelection?) {
+        if selection == nil { taken = nil }
         self.selection = selection
     }
 
@@ -126,6 +136,7 @@ final class SelectionModel: ObservableObject {
             changed = nil
             return
         }
+        let before = before.flatMap { took($0) ? nil : $0 }
         let step = steps.record(from: SelectionSpan(before), to: SelectionSpan(after), gesture: gesture, replaces: replaces)
         changed = step?.kind ?? (gesture == nil ? nil : .change)
         SelectionHistories.keep(steps, of: historyKey)
