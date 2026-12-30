@@ -20,7 +20,7 @@ final class PolkaTempoTests: XCTestCase {
     func testTheNumberIsNeverCutHoweverLittleWidthTheGroupIsOffered() {
         for size in sizes {
             for value in ["144", "100 %", "−50", "16"] {
-                let number = width(of: Text(value).polkaText(PolkaType.tempo).monospacedDigit().lineLimit(1), offered: nil, at: size)
+                let number = width(of: Text(value).polkaText(PolkaTempoLook.panel.number).monospacedDigit().lineLimit(1), offered: nil, at: size)
                 XCTAssertGreaterThan(number, 0)
                 let least = number + 2 * PolkaSize.touchMin
                 XCTAssertGreaterThanOrEqual(width(of: tempo(value, wide: false), offered: 60, at: size), least + 2 * PolkaSpace.sm - 1,
@@ -30,6 +30,17 @@ final class PolkaTempoTests: XCTestCase {
                                                 "\(value) over \(caption ?? "nothing") at \(size)")
                 }
             }
+        }
+    }
+
+    /// On the shelf «− ♪ = 101 +» is as wide whatever the number is, so nothing beside it moves, and as high as its targets.
+    func testTheShelfsTempoIsOfOneSizeWhateverItReads() {
+        for (value, caption) in [("♪ = 101", "(0.7×)"), ("♩. = 60", "до 60"), ("♩ ≈ 180", "(1.25×)"), ("0.72×", nil)] as [(String, String?)] {
+            let shelf = PolkaTempo(value: value, caption: caption, marked: PolkaTempoMark.line(value, PolkaTempoLook.shelf.number), captionIcon: .stopwatch,
+                                   name: "", slower: PolkaAction(title: "") {}, faster: PolkaAction(title: "") {}, look: .shelf)
+            let size = OfferedSize.of(shelf, width: nil, at: .large)
+            XCTAssertEqual(size.width, PolkaSize.shelfTempo + 2 * PolkaSize.shelfTempoStep, accuracy: 1, value)
+            XCTAssertEqual(size.height, PolkaSize.reach, accuracy: 1, value)
         }
     }
 

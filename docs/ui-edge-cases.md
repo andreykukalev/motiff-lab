@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-30, panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-30, the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -581,16 +581,16 @@ Version 1.13 (tempo-ramp, plan item 3, the lead's decision 3: by times round, of
 on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.swift`), the wraps the engine's
 (`PositionReport.laps`); tests `TempoRampTests`.
 
-- `E-ramp-1` · Turning «Постепенно ускорять» on · only from Цикл's menu, so only with a selection out of «Фокус»; Цикл
-  goes on if it was off (the position to the selection's start, T7), the pace goes to the ramp's start at once, playing
+- `E-ramp-1` · Turning «Ускорять по кругу» on · in the tempo's window, over a chosen place, else the switch is off and says why; Цикл
+  goes on if it was off (the position to the place's start, T7), the tempo goes to the ramp's start at once, playing
   or not, and the times round are counted from then · a practice loop starts at its slow tempo (the speed trainers of
-  practice apps) · v1.13 tempo-ramp
+  practice apps); canvas IN-23 · #1420
 - `E-ramp-2` · The ramp turned off or ended · the pace stays where the ramp brought it, never put back to the one before
   it: one pace with one owner (`CLAUDE.md` rule 3, no second copy to restore), and what the player hears is what stays;
   the shelf's tempo shows it · v1.13 tempo-ramp
-- `E-ramp-3` · The player's hand on the pace while it runs (the tempo's popover: slider, − +, steps, a typed pace; the
-  assistant's practice action; a resume point) · the hand wins: the ramp ends and the pace is the hand's; while the ramp
-  runs the popover says so under the pace · as a scroll by hand stops following the playhead (#521 16) · v1.13 tempo-ramp
+- `E-ramp-3` · The player's hand on the tempo while it runs (the shelf's − and +, the window's −1, +1, slider and ready shares; the
+  assistant's practice action; a resume point) · the hand wins: the ramp ends and the tempo is the hand's · as a scroll by hand
+  stops following the playhead (#521 16) · #1420
 - `E-ramp-4` · The loop no longer its passage: Цикл off, the selection changed (an edge moved too) or cleared, another
   passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
   let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
@@ -598,31 +598,27 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   the ramp goes on over what sounds now, its times round kept; that it ended is said behind the (i) of the notice of the
   place that ended it, which takes the place of its own notice at once, and to VoiceOver · the ramp belongs to the place it counts · v1.13 tempo-ramp,
   `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`, `testTheArrowsNoticeSaysTheRampStopped`
-- `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
-  the place stays, as any pace does); VoiceOver says «Скорость игры 75 %», at the target «…: цель достигнута»; the
-  shelf's tempo and Цикл show it; at the target it holds and stays on until ended; reports missed between two reads lose
-  no wrap (a count, not an event) · v1.13 tempo-ramp
+- `E-ramp-5` · A step · on the wrap, so the next time round plays at the new tempo (the engine changes its rate at once,
+  the place stays, as any tempo does); VoiceOver says the tempo it came to, and at the target that it is reached; the shelf says the
+  tempo over «до 144» until the target, then its share; at the target it holds and the repeat goes on until it is ended; reports missed
+  between two reads lose no wrap (a count, not an event) · #1420
 - `E-ramp-6` · The numbers changed while it runs · apply at once to the times round counted (no restart, no new start
-  pace); kept on this iPad for every piece (`motiff.tempoRamp`), never in a project; the ramp itself is never kept, so a
-  piece opens with it off; the pace heard is what the resume point keeps, as any pace before · v1.13 tempo-ramp
-- `E-ramp-7` · A start at or above the target · «Ускорять до» offers only targets above the start; a start picked at or
-  above the target raises it to the first above; numbers that still say so hold at the start · v1.13 tempo-ramp
+  tempo), but the target raised, to those that climbed alone: a target held for long is climbed on from, never jumped from; kept on this iPad for every piece (`motiff.tempoRamp.shares`, in shares of the piece's tempo; the percents kept before 1.30
+  are not read), never in a project; the ramp itself is never kept, so a piece opens with it off; the tempo heard is what the
+  resume point keeps, as any tempo before · #1420
+- `E-ramp-7` · An end of the ladder pulled past the other · it stops at it; with both ends at one tempo there is no step and the ramp
+  holds; the last step is what is left to the target (from ♪ = 97 to 113) · #1420 · `TempoRampTests`
 - `E-ramp-8` · Pause, the app in the background, a call, concert mode (which pauses) · the ramp waits with its count and
   pace, and Play goes on climbing; leaving the piece ends it (it lives with the screen's player). The metronome clicking
   with the piece follows the pace, as with any pace (the engine's clicks at its rate); on its own it keeps its tempo ·
   a pause keeps the rest of playback's state (PLAY-07) · v1.13 tempo-ramp
-- `E-ramp-9` · Where it lives · Цикл's tap as before; held, its menu: «Постепенно ускорять» with its numbers in words,
-  «Начать с», «Ускорять до», «Шаг», «Как часто» (a long press on a shelf element opens its own settings,
-  `docs/ui-conventions.md`, as the metronome's hold); VoiceOver: the double tap is Цикл, the ramp a named action
-  («Постепенно ускорять», «Остановить ускорение»), a double tap held opens the menu; listed in «Жесты»; while it runs Цикл
-  reads «такты 9–12 · 75 %», held at the width of «888 %» so a step never resizes the shelf, and in the shortest shelf
-  its icon alone with the pace in its VoiceOver label; not in «Фокус» (no Цикл, PLAY-03), on the PDF or the recording
-  view (no loop), in concert mode (no strips); on a draft's view as on the notes · v1.13 tempo-ramp
-- `E-ramp-10` · The ramp's four numbers in a popover too narrow for them (a large text, a narrow window) · each keeps its
-  caption on one line and its value whole, whichever is chosen, so the four are of one height; they stand in one row, each
-  as wide as its words and an equal share of the rest, else two by two («начать с» over «дойти до», «шаг» over «через»),
-  else one under another · canvas B-65; CLAUDE.md (Dynamic Type) ·
-  `PolkaNarrowRowsTests.testTheRampsNumbersAreNeverCut`
+- `E-ramp-9` · Where it lives · the tempo's window alone (canvas IN-23): the switch with «круг 3 из 14, дальше ♪ = 115» under its
+  name, the ladder of its tempos with the one that sounds dark under «сейчас», the rail whose two ends are pulled, «На 0.05× каждые
+  2 круга». An end stays where it is while it is pulled, only its tempo changes, the rail's length being the tempo's whole range; for VoiceOver
+  each end is adjustable by a metronome's marks · self-decided: the canvas shows the ends, not how they move · #1420
+- `E-ramp-10` · The ramp's step and rounds in a window too narrow for them (a large text, a narrow window) · one row, else two, else
+  every word over its number; no number is cut · CLAUDE.md (Dynamic Type) ·
+  `PolkaNarrowRowsTests.testTheRowsOfTheTempoWindowStayInsideIt`
 
 ## Concert mode
 
@@ -1665,9 +1661,10 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   place, one hand where the notes do not tell them apart, a speed at its end, a place longer than 32 bars, the sound not
   loaded, the app left meanwhile) · nothing changes and the app's line says why; the request's other actions are done. v2.0
   A5 (`PolkaAssistantActsTests`).
-- **E-assistant-18** · A step of the speed («ещё медленнее») · from the speed there is, which only the iPad knows, up to the
-  end of the range; «Повтор», the way back and the line of a chosen place are those of the place there is. v2.0 A5
-  (`PolkaAssistantActsTests`).
+- **E-assistant-18** · A tempo asked for by words · a number of beats, a share of the piece's («70 %» too) or a step from the tempo
+  there is, which only the iPad knows; past the limits it stands at the limit, and where it stood there already the app says so; beats of a
+  piece whose beats are not known are not done, and the line says so; «Повтор», the way back and the line of a chosen place are those of the
+  place there is. v2.0 A5, #1419 (`PolkaAssistantActsTests`).
 - **E-assistant-19** · The app did what was asked and then the answer was lost, or the piece was closed · the question stays
   in the conversation with the app's line, its way back and why there is no answer, without «Спросить ещё раз», which would
   do it twice; where nothing was done, it waits in the field as any question without an answer. The piece closed while the app
@@ -2795,27 +2792,31 @@ L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `Pol
 Brief 4.4.5, 4.13.10, 7.26; kit rules, «Скорость (и у нот, и у записи)»; canvas R-05.
 Format: id · the case · what the app does · source · tests.
 
-- `E-speed-1` · − or + pressed on a speed between the steps of 5 % (a tempo typed, the ramp's step, an older file) ·
-  it goes to the next value of 5 % in its direction (69 → 65 or 70), and the value stays as it is until then; in the
-  popover no preset is chosen while the speed is none of them (95 %, 69 %); the grid is the multiples of 5, whatever
-  the range's start (a recording's lower limit from music-core, 63 → 65), its two ends stops too · Andrei's answer 3 of
-  18.12 (the exact value kept, `behavior.speed-step`) · `TempoTests.testAStepOfTheSpeedGoesToTheNextFivePercent…`,
-  `testTheSpeedsGridStaysOnFivesFromALowerLimitOffIt`,
-  `PolkaPieceUITests.speed` (at 95 % no preset chosen)
+- `E-speed-1` · − or + on the shelf from a number between a metronome's marks · it goes to the next mark in its direction (♪ = 101 → 104 or
+  100), or to the limit before it; at 0.1× or 1.25× the button turns off; the number is always a whole number of beats, and the share under
+  it is said to hundredths · kit of 29.12, `behavior.speed-step` ·
+  `TempoTests.testMinusAndPlusGoByAMetronomesMarks`, `testTheMarksOfEveryBand`
 - `E-speed-2` · − or + held, then let go, or the finger slid off it · the hold that has stepped takes no step more as
-  it is let go; a slide off ends the hold; at 25 or 150 % it steps no further and the button turns off; its times are
+  it is let go; a slide off ends the hold; at a limit it steps no further and the button turns off; its times are
   the kit's `behavior.repeat-…` (400 ms, every 150 ms, after 1.5 s every 80 ms, Andrei's answer 1 of 18.12) · the
-  system's repeating buttons (UIKit's stepper) · `TempoTests.testAHeldStepRepeatsAfterItsDelay…`,
+  system's repeating buttons (UIKit's stepper) · `RecordingSpeedTests.testAHeldStepRepeatsAfterItsDelay…`,
   `testAHoldThatHasSteppedTakesNoStepMoreOnItsLift`, `testASlideOffEndsTheHoldAndLeavesTheNextTapItsStep` (`PolkaHold.Press`)
-- `E-speed-3` · The speed's popover with the notes' ramp in a short window (Split View, portrait with the keyboard
-  gone) · a popover taller than the room on its side of its control scrolls inside, so it never leaves the screen;
-  narrower than `size.speed-popover` (430) the popover takes the room there is, and the slider's ticks and numbers
-  close up with it · HIG, popovers · `PolkaPieceUITests` (the popover opened)
-- `E-speed-4` · The iPad turned with the speed's popover open · it stays open over the tempo in its new place, on the
-  notes and on a recording, whose speed moves from the first row to the second (the shelf keeps whether it is open,
-  `PolkaSpeedControl.isOpen`) · kit rules, «Поворот … сохраняет открытую панель»; HIG, popovers · `ScreensUITests.turn`
-- `E-speed-5` · «Ввести свой» pressed in the popover · the popover closes and «Свой темп» opens over the screen, so
-  no popover stays under a dialog; «Изменить» opens «Темп пьесы» the same way · as «Ещё»'s rows that open something (PolkaMoreItem) · `PolkaPieceUITests.ownTempo`
+- `E-speed-3` · The tempo's window with the ramp in a short window (Split View) · a popover taller than the room on its side of its
+  control scrolls inside, so it never leaves the screen; narrower than `size.speed-popover` (470) it takes the room there is · HIG, popovers
+- `E-speed-4` · The iPad turned with the tempo's window open · it stays open over the tempo in its new place, on the
+  notes and on a recording, whose speed moves from the first row to the second (the shelf keeps whether it is open) · kit rules,
+  «Поворот … сохраняет открытую панель»; HIG, popovers
+- `E-speed-7` · A tempo of an older build or another iPad above 1.25× or under 0.1× · it opens at the limit; the piece's file is not
+  changed until the musician changes something · Andrei's assignment of 29.12, 1.30/10 · `TempoTests`
+- `E-speed-8` · The exact share and the piece's file, which keeps a whole percent from 25 to 150 · the exact share is kept on this iPad
+  beside it (`KeptTempo`) and counts while the file says the same percent; changed on another iPad, the file wins. Into the file with
+  1.32 · `TempoTests.testTheExactShareComesBackWhileThePiecesFileSaysTheSamePercent`
+- `E-speed-9` · A tempo not known (a recording's own clock) · the number is the share alone, «0.7×»; − and + go by 0.05, −1 and +1 by 0.01;
+  no «Темп пьесы» · self-decided · `TempoTests.testAnUnknownTempoGoesByShares`
+- `E-speed-10` · The finger near the piece's own tempo on the slider · within `tempo-snap` of its line the thumb stands on it, 1.0
+  exactly · self-decided, the line of IN-22 · `TempoTests.testTheTempoSliderStandsOnThePiecesOwnTempo`
+- `E-speed-11` · The tempo's window opened where the shelf has no room for − and + (a third of the screen) · the window's −1 and +1, its
+  slider and ready shares set it; there are no steps by marks there · self-decided
 
 ## The shelf's bars, the overview strip and sight-reading's exit, of 2.0 «Полка» (lanes T, S, D of 17 December)
 
@@ -4008,7 +4009,7 @@ Format: id · the case · what the app does · source · tests.
   70 % «♪ = 101»; one given a tempo of its own keeps it · brief 4.4.8 ·
   `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`
 - `E-metro-12` · The notes play while the metronome has a tempo of its own · its clicks go with the notes, so the
-  panel shows the notes' tempo and says «вместе с нотами, 70 % темпа»; − and + are off until the notes stop, as they
+  panel shows the notes' tempo and says «вместе с нотами, 0.7× темпа пьесы»; − and + are off until the notes stop, as they
   would change nothing that is heard; its own tempo is kept and is back, shown and heard, at the pause; the speed
   changed meanwhile leaves it as it was; «Записать себя» goes on saying its own, which a take, stopping the notes,
   clicks at · brief 4.4.8, issue #1334; − and + off decided without Andrei, 2026-12-25 ·
@@ -4016,7 +4017,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-metro-11` · «−, число, +» with a number of three digits, a large text or longer English words in a narrow panel ·
   the number always shows whole: the words beside it wrap, and at the accessibility sizes of text stand under it (the
   metronome's «♪ в минуту», «Размер нот» in «Ещё»); two groups side by side (the bars of «Щелчок с перерывами», the
-  pitch of «Звук записи») go one under the other; the four numbers of «Ускорять по кругу»: E-ramp-10 · CLAUDE.md (Dynamic
+  pitch of «Звук записи») go one under the other; the rows of the tempo's window: E-ramp-10 · CLAUDE.md (Dynamic
   Type); as the settings' rows · `PolkaTempoTests`
 - `E-notice-1` · A notice whose words, (i) and action do not fit on one line (half the screen, a large text, «Назвать
   закладку») · the action's words are never cut: the notice's words wrap, and where they would have less than about one
@@ -4048,9 +4049,10 @@ Format: id · the case · what the app does · source · tests.
   one line together, the button goes under the words, which then have the row's whole width (the run of 1.26 had «+1
   посл…»); at the ordinary sizes it stands beside them · as E-metro-11, issue #1255 ·
   `testARowOfThePlacesPanelAtTheLargestTextPutsItsButtonUnderItsWords`
-- `E-speed-6` · «Темп пьесы» in a meter that counts a note shorter than a quarter (3/8) · the line says eighths and what the
-  notes say, «♪ = 144 · в нотах ♩ = 72»; the dialog asks in quarters, as music-core keeps whole quarters a minute; a
-  dotted quarter or a half is typed as counted · self-decided · `TempoTests`
+- `E-speed-6` · «Темп пьесы» corrected · the share stays and the tempo heard follows (♪ = 144 at 0.7× is 101, corrected to 120 it is 84); it
+  goes by a beat of the meter, in 3/8 by two eighths, as music-core keeps whole quarters a minute, from 20 to 300 quarters; the number shows at
+  once and the notes are read with it when the finger rests; «вернуть 144» gives the notes' own back · canvas IN-22; the two eighths
+  self-decided · `TempoTests`
 
 ## The musician's own chords, key and sections, of 2.0 «Полка» (stage 4 PR 2, the engine)
 

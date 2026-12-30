@@ -430,14 +430,16 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
 
     /// The piece's tempo the player read in the printed notes, or nil to play it as it states again (version 0.5.4, #511
     /// section 17, `tempo.set`): kept in the project file, heard from the player's next playback score and marked on the
-    /// score engraved again.
-    func setPieceTempo(_ perMinute: Int?) async {
-        guard let piece else { return }
+    /// score engraved again; false where music-core refused it.
+    @discardableResult
+    func setPieceTempo(_ perMinute: Int?) async -> Bool {
+        guard let piece else { return false }
         let request = perMinute.map { "{\"perMinute\": \($0)}" } ?? "{}"
         let answer = await MusicCore.run { PieceCore(piece: piece.id).send(.tempoSet, request) }
-        if let failure = facadeObject(answer), failure["error"] != nil { return }
+        if let failure = facadeObject(answer), failure["error"] != nil { return false }
         notesChanged?()
         await engraveScore()
+        return true
     }
 
     /// The notes changed: the player and the roll take the new notes, and the score is engraved again and drawn with its

@@ -124,6 +124,8 @@ extension PolkaPieceSession {
 
     // MARK: - The tempo
 
+    private var tempoWords: PolkaTempoWords { PolkaTempoWords(text, player.tempo.reading) }
+
     /// «Ускорять по кругу» on (the place loops, the tempo starts at the ramp's start) or off (the tempo stays).
     func setRamp(_ on: Bool) {
         if on {
@@ -137,10 +139,10 @@ extension PolkaPieceSession {
     /// A step of the ramp: VoiceOver hears the tempo; the target reached is a notice too.
     private func rampStepped(_ step: TempoRamp.Step) {
         guard step.reached else {
-            UIAccessibility.post(notification: .announcement, argument: text.format("polkaPiece.rampStep", String(step.pace)))
+            UIAccessibility.post(notification: .announcement, argument: text.format("polkaPiece.rampStep", tempoWords.spokenNumber(step.pace)))
             return
         }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", String(step.pace)), detail: text["polkaPiece.rampReached.more"], waits: true))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", tempoWords.beats(step.pace)), detail: text["polkaPiece.rampReached.more"], waits: true))
     }
 
     /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so,
@@ -150,6 +152,6 @@ extension PolkaPieceSession {
             rampTurnedOff = false
             return
         }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.rampStopped", String(player.tempoPercent)), saidOn: true))
+        show(PolkaSessionNotice(text: text.format("polkaPiece.rampStopped", tempoWords.beats(player.tempo.share)), saidOn: true))
     }
 }

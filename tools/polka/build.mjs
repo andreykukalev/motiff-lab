@@ -12,6 +12,7 @@
 //   …/PolkaLibraryMeasures.swift, …/PolkaAssistantMeasures.swift, the library (`library-…`), the assistant (`assistant-…`)
 //   …/PolkaTouchMeasures.swift, …/PolkaBarMeasures.swift      a touch (`touch-…`), the bars over the screens (`bar-…`)
 //   …/PolkaMapMeasures.swift                                   the map of the piece (`map-…`)
+//   …/PolkaTempoMeasures.swift                                the tempo's window (`tempo-…`)
 //   …/PolkaShelfMeasures.swift                                 and the piece screens' shelf (`shelf-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
@@ -59,6 +60,8 @@ export const SWIFT_ASSISTANT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/P
 export const SWIFT_TOUCH_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTouchMeasures.swift";
 /** those of the map of the piece and what stands with it at the edges of the notes, `map-`, */
 export const SWIFT_MAP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMapMeasures.swift";
+/** the tempo's window, `tempo-`, */
+export const SWIFT_TEMPO_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTempoMeasures.swift";
 /** those of the bars over the screens and the windows, `bar-`, */
 export const SWIFT_BAR_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBarMeasures.swift";
 /** and those of the shelf, `shelf-`. */
@@ -314,19 +317,20 @@ function numbers(group) {
 }
 
 /**
- * The behaviour numbers that count whole things (the speed's step in percent), typed Int. DTCG has one `number` type,
+ * The behaviour numbers that count whole things (the beats of «−1» and «+1»), typed Int. DTCG has one `number` type,
  * so the kind is declared here by name, never read from how the value is written: a fraction written as 1 stays a
  * Double, and a count written as 5.5 fails the build.
  */
-export const WHOLE_BEHAVIOURS = new Set(["speed-step", "tempo-fine-step", "count-in-bars-short", "count-in-bars-long", "tuning-hint"]);
+export const WHOLE_BEHAVIOURS = new Set(["tempo-fine-step", "count-in-bars-short", "count-in-bars-long", "tuning-hint"]);
 
-/** A behaviour token's Swift type and value: a duration in seconds, a distance in points, a list of numbers, a declared count an Int, any other number a Double. */
+/** A behaviour token's Swift type and value: a duration in seconds, a distance in points, a list of numbers, a declared count an Int, any other number a Double, a word a String (the shelf's step by the metronome's marks). */
 export function behaviourType(name, token) {
     const v = token.$value;
     // The kit of 29.12 leaves some tokens without `$type`: a time is told by its unit.
     if (token.$type === "duration" || /^[\d.]+m?s$/.test(v)) return `TimeInterval = ${seconds(v)}`;
     if (Array.isArray(v)) return `[Double] = [${v.join(", ")}]`;
     if (token.$type === "dimension") return `CGFloat = ${points(v)}`;
+    if (typeof v === "string") return `String = "${v}"`;
     if (!WHOLE_BEHAVIOURS.has(name)) return `Double = ${v}`;
     if (!Number.isInteger(v)) throw new Error(`behavior.${name} counts whole things, but is ${v}`);
     return `Int = ${v}`;
@@ -407,11 +411,12 @@ function swiftMeasureFile(name, about, measures) {
 
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
- * a touch's (`touch-…`), the bars' (`bar-…`), the piece's map's (`map-…`) and the shelf's (`shelf-…`), named without it, and the rest. */
+ * a touch's (`touch-…`), the bars' (`bar-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`)
+ * and the shelf's (`shelf-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|map|shelf)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|map|tempo|shelf)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -422,6 +427,7 @@ export function swiftMeasures(measures) {
         [SWIFT_ASSISTANT_MEASURES]: swiftMeasureFile("PolkaAssistantMeasure", "for the assistant", those("assistant-")),
         [SWIFT_TOUCH_MEASURES]: swiftMeasureFile("PolkaTouchMeasure", "for a touch and the dialog of what touches do", those("touch-")),
         [SWIFT_MAP_MEASURES]: swiftMeasureFile("PolkaMapMeasure", "for the map of the piece", those("map-")),
+        [SWIFT_TEMPO_MEASURES]: swiftMeasureFile("PolkaTempoMeasure", "for the tempo's window", those("tempo-")),
         [SWIFT_BAR_MEASURES]: swiftMeasureFile("PolkaBarMeasure", "for the bars over the screens and the windows", those("bar-")),
         [SWIFT_SHELF_MEASURES]: swiftMeasureFile("PolkaShelfMeasure", "for the piece screens' shelf", those("shelf-")),
     };

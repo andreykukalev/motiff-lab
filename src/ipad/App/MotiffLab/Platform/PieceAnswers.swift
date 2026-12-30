@@ -51,7 +51,9 @@ struct PlaybackAnswer: Decodable, Sendable {
         let microsecondsPerQuarter: Double
 
         /// Quarter notes a minute, exact.
-        var perMinute: Double { 60_000_000 / microsecondsPerQuarter }
+        var perMinute: Double { Self.perMinute(microsecondsPerQuarter) }
+
+        static func perMinute(_ microsecondsPerQuarter: Double) -> Double { 60_000_000 / microsecondsPerQuarter }
     }
 
     /// A beat; "bar" and "beat" (within contract 12) were read with none when missing, so they stay optional.
@@ -93,9 +95,14 @@ struct PlaybackAnswer: Decodable, Sendable {
 
     struct PieceTempo: Decodable, Sendable {
         let perMinute: Int?
+        /// The same tempo exact: ♪ = 145 is 72.5 quarters.
+        let microsecondsPerQuarter: Double?
         let source: String?
         let beatsPerMinute: Int?
         let from: String?
+
+        /// Quarter notes a minute, exact.
+        var exact: Double? { microsecondsPerQuarter.map { TempoChange.perMinute($0) } ?? perMinute.map(Double.init) }
     }
 
     let end: Double

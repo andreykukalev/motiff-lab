@@ -40,11 +40,11 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         let kit = try await opened()
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         let cursor = second.span.lowerBound + 720
-        await kit.leave(passage: second.span, at: cursor, tempoPercent: 70, hands: .right, loop: false)
+        await kit.leave(passage: second.span, at: cursor, share: 0.7, hands: .right, loop: false)
         await resume(kit, cursor: cursor)
         XCTAssertEqual(chosen(session), second.span)
         XCTAssertFalse(session.player.cycle, "the repeat as it was left, off")
-        XCTAssertEqual(session.player.tempoPercent, 70)
+        XCTAssertEqual(session.player.tempo.share, 0.7)
         XCTAssertEqual(session.player.sound.hands, .right)
         XCTAssertEqual(session.offers.asLeft.asking, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor), "the shelf asks where to begin")
         XCTAssertNil(session.notice)
@@ -60,7 +60,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         await until { session.phrases.place == second && session.player.selection == second.span && session.player.cycle }
         session.player.apply(.cycle)
         session.player.apply(.place(cursor))
-        session.player.tempoPercent = 85
+        session.player.tempo.share = 97.0 / 144
         session.player.sound.hands = .left
         await until { abs(session.player.tick - cursor) < 1 }
         await leave(session)
@@ -70,7 +70,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         again.session.score.rendered = true
         await resume(again, cursor: cursor)
         XCTAssertEqual(chosen(again.session), second.span)
-        XCTAssertEqual(again.session.player.tempoPercent, 85)
+        XCTAssertEqual(again.session.player.tempo.share, 97.0 / 144, "exactly, though the file keeps a whole percent")
         XCTAssertEqual(again.session.player.sound.hands, .left)
         XCTAssertFalse(again.session.player.cycle)
         XCTAssertNotNil(again.session.offers.asLeft.asking)
@@ -132,7 +132,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         let kit = try await opened(sound: false)
         let second = PhrasePlace(unit: kit.units[1])
         let cursor = second.span.lowerBound + 720
-        await kit.leave(passage: second.span, at: cursor, tempoPercent: 70, hands: .right, loop: false)
+        await kit.leave(passage: second.span, at: cursor, share: 0.7, hands: .right, loop: false)
         await kit.session.offers.asLeft.resume()
         XCTAssertEqual(chosen(kit.session), second.span)
         await leave(kit.session)
@@ -280,7 +280,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         let asLeft = session.offers.asLeft
         let cursor = second.span.lowerBound + 720
-        await kit.leave(passage: second.span, at: cursor, tempoPercent: 70, hands: .right)
+        await kit.leave(passage: second.span, at: cursor, share: 0.7, hands: .right)
         await resume(kit, cursor: cursor)
 
         asLeft.toStart()
@@ -288,7 +288,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertNil(chosen(session))
         XCTAssertEqual(session.player.tick, 0, accuracy: 1)
         XCTAssertNotEqual(session.player.state, .playing)
-        XCTAssertEqual(session.player.tempoPercent, 70, "the speed and the hand stay")
+        XCTAssertEqual(session.player.tempo.share, 0.7, "the speed and the hand stay")
         XCTAssertEqual(session.player.sound.hands, .right)
         XCTAssertNil(session.notice, "the way back stands on the piece's line")
         XCTAssertNil(asLeft.asking)

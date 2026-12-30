@@ -46,7 +46,7 @@ struct PolkaActState {
         case .phrases: .phrases(score.selectionModel.phrases?.state)
         case .beside: .beside(beside?.shown)
         case .hands: .hands(player.sound.hands)
-        case .speed: .speed(player.tempoPercent)
+        case .speed: .tempo(player.tempo.share)
         case .repeats: .repeats(score.selectionModel.selection == nil ? nil : player.cycle)
         case .place: .place(SelectionSpan(score.selectionModel.selection))
         case .cursor: .cursor(player.tick, playing: sounds)
@@ -81,7 +81,7 @@ struct PolkaActState {
         if case .phrases(let state)? = before[.phrases], !(await stepPhrases(to: state)) { return false }
         if case .beside(let shown)? = before[.beside] { beside?.shown = shown }
         if case .hands(let hands)? = before[.hands] { player.sound.hands = hands }
-        if case .speed(let percent)? = before[.speed] { player.tempoPercent = percent }
+        if case .tempo(let share)? = before[.speed] { player.tempo.share = share }
         // While the place it repeats is still chosen.
         if case .repeats(let on?)? = before[.repeats], player.cycle != on { player.apply(.cycle) }
         if case .place(let span)? = before[.place], !(await bringPlace(to: span, cursor: cursor)) { return false }

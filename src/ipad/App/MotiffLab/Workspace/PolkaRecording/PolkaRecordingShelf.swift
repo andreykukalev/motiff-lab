@@ -14,7 +14,7 @@ import SwiftUI
 /// be read; the bookmark also when the piece keeps nothing new (opened to read).
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
-    @ObservedObject var tempo: TempoSetting
+    @ObservedObject var tempo: RecordingSpeed
     /// The panel open, and what a press of a panel's button does with it.
     let panel: PolkaRecordingScreen.Panel?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
@@ -150,7 +150,7 @@ struct PolkaRecordingShelf: View {
     /// The speed, kept as any setting of the sound (RecordingWorkKeeper) within music-core's limits.
     private var tempoControl: some View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
-                          range: session.settings.work?.limits.speeds ?? TempoReading.percentRange,
+                          range: session.settings.work?.limits.speeds ?? RecordingSpeed.range,
                           hint: text["polkaRecording.speed.keepsPitch"], unavailable: session.soundWaits, isOpen: $speedOpen)
     }
 }

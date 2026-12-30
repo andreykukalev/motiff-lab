@@ -17,14 +17,14 @@ struct PolkaAssistantQuestion: View {
     }
 }
 
-/// Words of a card of the conversation.
+/// Words of a card of the conversation, a note's sign among them in the music face.
 struct PolkaAssistantLine: View {
     let words: String
     var style = PolkaType.body
     var colour = PolkaColor.ink
 
     var body: some View {
-        Text(words).polkaText(style).foregroundStyle(colour)
+        Text(PolkaTempoMark.line(words, style)).polkaText(style).foregroundStyle(colour)
             .fixedSize(horizontal: false, vertical: true)
     }
 }

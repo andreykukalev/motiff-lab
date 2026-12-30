@@ -49,8 +49,8 @@ enum PolkaType {
     static let overline = PolkaTextStyle(family: .ui, weight: 700, size: 12, lineHeight: 1, trackingEm: 0.07, uppercase: true)
     /// Подписи пунктов полки
     static let shelfLabel = PolkaTextStyle(family: .ui, weight: 600, size: 13, lineHeight: 1, trackingEm: 0, uppercase: false)
-    /// build 1.29, also for a place's name, a take's time and a page's number; the kit of 29.12: 24, the shelf's tempo alone; until 1.30/10, the tempo by its number (#1419)
-    static let tempo = PolkaTextStyle(family: .ui, weight: 700, size: 18, lineHeight: 1, trackingEm: 0, uppercase: false)
+    /// Темп на полке: «♪ = 101»
+    static let tempo = PolkaTextStyle(family: .ui, weight: 700, size: 24, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Доля под темпом: секундомер 18 и «(0.7×)», цвет text-muted
     static let tempoShare = PolkaTextStyle(family: .ui, weight: 500, size: 15, lineHeight: 1, trackingEm: 0, uppercase: false)
     /// Имя места на полке

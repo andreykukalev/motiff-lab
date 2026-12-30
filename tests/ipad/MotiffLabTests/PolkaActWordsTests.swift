@@ -12,18 +12,24 @@ final class PolkaActWordsTests: XCTestCase {
         PolkaActWords(text: UIText(language: language)).line(deeds, sounding: sounding)
     }
 
+    /// The tempo as the piece of ♪ = 144 says it.
+    private func tempo(_ beats: Int, _ share: String) -> SaidWords {
+        SaidWords(shown: "♪ = \(beats) (\(share)×)", spoken: "восьмая \(beats) в минуту, \(share) от темпа пьесы")
+    }
+
     func testWhatSoundsIsOneSentence() {
-        let asked: [PolkaDeed] = [.chose(theme), .setSpeed(60), .setRepeat(true), .played]
+        let asked: [PolkaDeed] = [.chose(theme), .setTempo(tempo(86, "0.6")), .setRepeat(true), .played]
         XCTAssertEqual(line(asked, .init(place: theme, repeats: true)),
-                       SaidWords(shown: "Тема, 1–8, звучит по кругу на 60 %.", spoken: "Тема, такты 1–8, звучит по кругу на 60 %."))
+                       SaidWords(shown: "Тема, 1–8, звучит по кругу, ♪ = 86 (0.6×).",
+                                 spoken: "Тема, такты 1–8, звучит по кругу, восьмая 86 в минуту, 0.6 от темпа пьесы."))
         XCTAssertEqual(line([.setHands(.right), .setRepeat(false), .played], .init(place: bars, repeats: false)),
                        SaidWords(shown: "Звучит: 5–8 без повтора, правая рука.", spoken: "Звучит: такты 5–8 без повтора, правая рука."))
-        XCTAssertEqual(line([.setSpeed(80)], .init(place: nil, repeats: false))?.shown, "Звучит на 80 %.")
-        XCTAssertEqual(line(asked, .init(place: bars, repeats: true), language: "en")?.shown, "Playing: 5–8 on repeat at 60 %.")
+        XCTAssertEqual(line([.setTempo(tempo(115, "0.8"))], .init(place: nil, repeats: false))?.shown, "Звучит, ♪ = 115 (0.8×).")
+        XCTAssertEqual(line(asked, .init(place: bars, repeats: true), language: "en")?.shown, "Playing: 5–8 on repeat, ♪ = 86 (0.6×).")
     }
 
     func testInSilenceEachChangeIsSaidOnceAsItWasLeft() {
-        XCTAssertEqual(line([.setSpeed(70), .chose(bars), .setSpeed(60)])?.shown, "Место: 5–8. Скорость 60 %.")
+        XCTAssertEqual(line([.setTempo(tempo(101, "0.7")), .chose(bars), .setTempo(tempo(86, "0.6"))])?.shown, "Место: 5–8. Темп: ♪ = 86 (0.6×).")
         XCTAssertEqual(line([.stopped])?.shown, "Звук остановлен.")
     }
 
@@ -38,8 +44,8 @@ final class PolkaActWordsTests: XCTestCase {
     }
 
     func testWhatCouldNotBeDoneSaysWhyAfterWhatWas() {
-        XCTAssertEqual(line([.setSpeed(60), .couldNot(.handsTogether)])?.shown,
-                       "Скорость 60 %. Одну руку не включить: в этих нотах руки не разделены.")
+        XCTAssertEqual(line([.setTempo(tempo(86, "0.6")), .couldNot(.handsTogether)])?.shown,
+                       "Темп: ♪ = 86 (0.6×). Одну руку не включить: в этих нотах руки не разделены.")
         let long = PolkaActPlace(name: PlaceName(name: "1–60", bars: "", own: false), spokenBars: "такты 1–60")
         XCTAssertEqual(line([.couldNot(.tooLong(long))])?.spoken, "Не выбрано: такты 1–60. Самое длинное место: 32 такта.")
     }
@@ -48,7 +54,7 @@ final class PolkaActWordsTests: XCTestCase {
     func testEveryTroubleHasItsWords() {
         let troubles: [PolkaActTrouble] = [
             .unknown, .recordingOpen, .sightReading, .largeOpen, .alwaysRepeats, .noPlaceToRepeat, .soundWaits("…"), .away, .notPlayed, .silent,
-            .fastest(150), .slowest(25), .handsTogether, .tooLong(bars), .notChosen(bars), .notLabelled("x"), .noBoundary,
+            .fastest(tempo(180, "1.25")), .slowest(tempo(14, "0.1")), .handsTogether, .tooLong(bars), .notChosen(bars), .notLabelled("x"), .noBoundary,
         ]
         for language in ["ru", "en"] {
             for trouble in troubles {
@@ -70,17 +76,17 @@ final class PolkaActWordsTests: XCTestCase {
     }
 
     func testWhatStandsAsItWasLeftGoesBack() {
-        let made = changes([([.speed: .speed(100)], [.speed: .speed(60)]), ([.sound: .sound(false)], [.sound: .sound(true)])])
+        let made = changes([([.speed: .tempo(1.0)], [.speed: .tempo(0.6)]), ([.sound: .sound(false)], [.sound: .sound(true)])])
         XCTAssertTrue(made.any)
-        XCTAssertEqual(made.toPutBack([.speed: .speed(60), .sound: .sound(true)]), [.speed: .speed(100), .sound: .sound(false)])
-        XCTAssertEqual(made.toPutBack([.speed: .speed(60), .sound: .sound(false)]), [.speed: .speed(100)], "stopped by the musician already")
-        XCTAssertNil(made.toPutBack([.speed: .speed(70), .sound: .sound(true)]), "another speed since")
-        XCTAssertFalse(changes([([.speed: .speed(60)], [.speed: .speed(60)])]).any, "asked for what already was")
+        XCTAssertEqual(made.toPutBack([.speed: .tempo(0.6), .sound: .sound(true)]), [.speed: .tempo(1.0), .sound: .sound(false)])
+        XCTAssertEqual(made.toPutBack([.speed: .tempo(0.6), .sound: .sound(false)]), [.speed: .tempo(1.0)], "stopped by the musician already")
+        XCTAssertNil(made.toPutBack([.speed: .tempo(0.7), .sound: .sound(true)]), "another tempo since")
+        XCTAssertFalse(changes([([.speed: .tempo(0.6)], [.speed: .tempo(0.6)])]).any, "asked for what already was")
     }
 
     func testAChangeBetweenTwoActionsOfOneRequestKeepsAll() {
-        let made = changes([([.speed: .speed(100)], [.speed: .speed(60)]), ([.speed: .speed(80)], [.speed: .speed(70)])])
-        XCTAssertNil(made.toPutBack([.speed: .speed(70)]))
+        let made = changes([([.speed: .tempo(1.0)], [.speed: .tempo(0.6)]), ([.speed: .tempo(0.8)], [.speed: .tempo(0.7)])])
+        XCTAssertNil(made.toPutBack([.speed: .tempo(0.7)]))
     }
 
     /// «Покажи 12», then «сыграй» after the music ended by itself: the first left the sound as it was, so what the second

@@ -186,7 +186,7 @@ final class PolkaPdfBesideTests: XCTestCase {
         session.player.tempo.reading = TempoReading(perMinute: 72, source: "notated", piecePerMinute: 72, pieceSource: "notated")
         func shelf(_ pages: PolkaPdfSession?) -> PolkaPieceShelf {
             PolkaPieceShelf(session: session, pages: pages, placePanel: .constant(false), labelling: .constant(false),
-                            panel: .constant(PolkaOpenPanel()), askTempo: { _ in }, name: { _ in })
+                            panel: .constant(PolkaOpenPanel()), name: { _ in })
         }
         for size in [DynamicTypeSize.large, .accessibility1, .accessibility5] {
             // 348: beside the way back (NE-27).
@@ -202,13 +202,14 @@ final class PolkaPdfBesideTests: XCTestCase {
                 XCTAssertEqual(OfferedSize.of(place, width: width, at: size).width, OfferedSize.of(shown, width: width, at: size).width,
                                accuracy: 0.5, "the middle, \(String(describing: width)) at \(size)")
             }
-            for width in [nil, 1_194, 834, 507, 375, 320] as [CGFloat?] {
+            // As wide as it wants (nil), a larger text widens the notes' number (NT-02, 108) more than the metronome's (PS-09, 72).
+            for width in (size == .large ? [nil] : []) + [1_194, 834, 507, 375, 320] as [CGFloat?] {
                 let notes = OfferedSize.of(shelf(nil), width: width, at: size), pdf = OfferedSize.of(shelf(pages), width: width, at: size)
                 XCTAssertEqual(notes.width, pdf.width, accuracy: 0.5, "\(String(describing: width)) at \(size)")
                 // At the accessibility sizes a row is as high as the words under the tempo, which are not the same.
                 if size == .large { XCTAssertEqual(notes.height, pdf.height, accuracy: 0.5, "\(String(describing: width))") }
             }
-            let speed = PolkaSpeedControl(percent: .constant(70), text: session.text) { _ in EmptyView() }
+            let speed = PolkaSpeedControl(percent: .constant(70), text: session.text, hint: "", isOpen: .constant(false))
             for width in [nil, 0] as [CGFloat?] {
                 XCTAssertEqual(OfferedSize.of(speed, width: width, at: size).width,
                                OfferedSize.of(PolkaPdfTempo(text: session.text) {}, width: width, at: size).width, accuracy: 0.5, "\(size)")

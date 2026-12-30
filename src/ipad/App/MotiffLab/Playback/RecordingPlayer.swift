@@ -35,10 +35,9 @@ final class RecordingPlayer: ObservableObject {
         case ended
     }
 
-    /// The speed, 25 % to 150 % of the recording's own with the pitch kept, «так же, как у нот» (brief 4.13.10): the
-    /// notes' one model of the pace, whose ramp is never started here. A change is heard at once, the lap going on
+    /// The speed, 25 % to 150 % of the recording's own with the pitch kept (brief 4.13.10). A change is heard at once, the lap going on
     /// from where it is (E-recloop-8).
-    let tempo = TempoSetting()
+    let tempo = RecordingSpeed()
 
     static let semitoneRange = -12...12
     static let centRange = -50...50
@@ -46,7 +45,7 @@ final class RecordingPlayer: ObservableObject {
     static let lapPauseRange = 0...3000
 
     /// The shift of the pitch in semitones and, for a recording between the piano's keys, in cents (Andrei's answer 2 of
-    /// 16 December), heard at once; a value out of range is kept as the nearest in it, as `TempoSetting.percent`.
+    /// 16 December), heard at once; a value out of range is kept as the nearest in it, as `RecordingSpeed.percent`.
     @Published var semitones = 0 {
         didSet {
             let kept = Self.nearest(semitones, in: Self.semitoneRange)
@@ -237,7 +236,7 @@ final class RecordingPlayer: ObservableObject {
     /// of the file.
     private static let endSlack = 0.5
     /// The most frames of the file a second of the listener's time can hold, as a share of its rate: the fastest speed.
-    private static let fastest = Double(TempoReading.percentRange.upperBound) / 100
+    private static let fastest = Double(RecordingSpeed.range.upperBound) / 100
 
     private struct Running {
         let plan: RecordingRun

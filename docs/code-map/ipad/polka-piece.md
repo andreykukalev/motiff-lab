@@ -294,9 +294,12 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   in the meter's beats a minute with the switch; «Отсчёт», «Что щёлкает» as six choice rows with a picture of each one's bar, «Щелчок с
   перерывами» with its two counts and the bars in turn; the choice is `Metronome.pattern`, the pictures are music-core's
   `metronome.clicks` answers, read off the main thread after the panel's first frame),
-  `PolkaPieceSpeed.swift` (the notes' `extra` of the shared `PolkaSpeedControl`, B-65: the ramp
-  «Ускорять по кругу» with its four numbers, `PolkaRampNumbers.swift`, in a row while they fit, E-ramp-10, and the lap and the next step in its line, `rampLine`; the piece's tempo on one line in the note the meter counts, `pieceLine` with
-  `TempoReading.countedText`, «Темп пьесы: ♪ = 144 · в нотах ♩ = 72», and «Изменить»), `PolkaTempoDialog.swift` (the dialog with one number field, the docked keyboard on its digits when touched, for «Свой темп» in the meter's beat, its percent or the bound it passed beside it, `OwnTempo`, and for «Темп пьесы» in the note its own is written in, `TempoReading.printed`),
+  `PolkaPieceTempo.swift` (NT-01: the notes' tempo on the shelf, «♪ = 101» over «(0.7×)» or «до 144» while the ramp climbs, its − and + by a
+  metronome's marks; `PolkaPieceTempoAhead`, its window made once ahead), `PolkaPieceTempoWindow.swift` (IN-22: the number large between −1 and
+  +1, the slider, five ready shares, then the next two), `PolkaPieceOwnTempo.swift` («Темп пьесы» with where it comes from and «вернуть 144»;
+  `PolkaPieceTempoEdit` tells music-core once the finger rests), `PolkaTempoRamp.swift` (IN-23: «Ускорять по кругу», `line` the round and the next
+  tempo, the step and the rounds) and `PolkaTempoLadder.swift` (its columns and the two ends of its rail), `PolkaTempoWords.swift` (the tempo in
+  words, shown and said, one way for the shelf, the window, the notices and the assistant's line; `TempoSetting` owns what they show),
   `PolkaPieceBarFrame.swift` (the bars and their systems from the page's `frames`, for VoiceOver and the line at the
   cursor), `PolkaOpenPanel.swift` (`PolkaOpenPanel`: the panel `kept`, whether its window is `behind` the notes, the one `shown`,
   the tool «Инструменты» brings back; `press` and `shows` for the shelf's buttons, `leave` for a window's way back, E-polka-panel-8, 22; `Panel.stepBack`,

@@ -279,7 +279,7 @@ final class RecordingPlayerTests: XCTestCase {
         player.cents = -80
         player.lapPause = 9_000
         let (percent, semitones, cents, pause) = (player.tempo.percent, player.semitones, player.cents, player.lapPause)
-        XCTAssertEqual(percent, TempoReading.percentRange.lowerBound)
+        XCTAssertEqual(percent, RecordingSpeed.range.lowerBound)
         XCTAssertEqual(semitones, 12)
         XCTAssertEqual(cents, -50)
         XCTAssertEqual(pause, 3_000)
