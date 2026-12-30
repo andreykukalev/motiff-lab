@@ -69,7 +69,7 @@ internal static class DraftLabels
     /// A variant on the draft's map: what it was copied from with the bars there, and the part taken when not all:
     /// «Запись 9–12 · правая рука», "Recording 9–12 · right hand"; a bridge candidate by its kind, «Доминанта»; a carried
     /// приём by its kind, «Перенесённый приём: октава», "Carried technique: octave"; a try by its name and changes, «Проба
-    /// «тяжёлый бас»: бас октавами».
+    /// «тяжёлый бас»: левая рука аккордами».
     /// </summary>
     public static string Variant(DraftVariant variant, Words words)
     {
