@@ -366,8 +366,7 @@ final class PolkaPdfUITests: XCTestCase {
     }
 
     private func askForNotes(_ walk: Walk) throws {
-        try walk.press(walk.button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
-        try walk.press(walk.element(id: "ml-more-get-notes"), "«Получить ноты»")
+        try walk.press(walk.element(id: "ml-source-notes"), "«Распознать»")
         try walk.need(walk.element(id: "ml-notes-panel"), "its panel")
     }
 

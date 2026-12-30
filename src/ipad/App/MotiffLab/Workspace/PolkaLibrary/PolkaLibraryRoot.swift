@@ -102,7 +102,8 @@ struct PolkaLibraryRoot: View {
                             .modifier(PolkaRemembersPanels()).id(piece.id)
                     } else if piece.isDocument {
                         PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
-                                       settings: { windows.openSettings() }, saved: saved) { library.piece = nil }
+                                       landing: landing(of: piece), landed: { landed(piece) }, settings: { windows.openSettings() },
+                                       saved: saved) { library.piece = nil }
                             .modifier(PolkaRemembersPanels()).id(piece.id)
                     } else {
                         PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
@@ -233,7 +234,7 @@ struct PolkaLibraryRoot: View {
 
     private func details(of entry: LibraryEntry?) -> PolkaPieceDetails? {
         entry.map {
-            PolkaPieceDetails(title: $0.title, told: pieceTold) {
+            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: pieceTold) {
                 pieceAsking = .details
             }
         }

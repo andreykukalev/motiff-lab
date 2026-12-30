@@ -13,8 +13,8 @@ import SwiftUI
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
-    /// The piece's notes and recordings, when the piece has notes too; nil for a piece that is only its recording.
-    let materials: PolkaPieceMaterials?
+    /// The piece's sources: those of the screen it stands over, or its own for a piece that is only its recording.
+    @StateObject private var materials: PolkaPieceMaterials
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
@@ -28,8 +28,8 @@ struct PolkaRecordingScreen: View {
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
          back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaRecordingSession(piece: piece, original: original))
+        _materials = StateObject(wrappedValue: materials ?? PolkaPieceMaterials(piece: piece))
         self.details = details
-        self.materials = materials
         self.back = back
     }
 
@@ -82,24 +82,24 @@ struct PolkaRecordingScreen: View {
     }
 }
 
-/// The top bar of a recording's screen (canvas R-01, B-10; B-118 for a piece that is only its recording): «Библиотека»,
-/// «Запись» before the title, the source's button in a piece with notes, whose main source the recording is not
-/// (PolkaMaterialsButton) and which leads to them, and «Ещё» at the end
-/// with «Сведения о пьесе», the one thing of «Ещё» that is a recording's too. The pencil and «Получить ноты из
-/// записи» come with their parts. The title is the one of the piece's line in the library (`details`), so what the
-/// details write shows at once.
+/// The top bar of a recording's screen (canvas ZV-01, B-75; B-118 for a piece that is only its recording): «Библиотека»,
+/// «Запись | Ноты» or «Запись | Распознать» with the way to the piece's other sources (PolkaSourcePair), and «Ещё» at the end
+/// with «Сведения о пьесе», the one thing of «Ещё» that is a recording's too. The title is the one of the piece's line in the
+/// library (`details`), so what the details write shows at once.
 struct PolkaRecordingHeader: View {
     @ObservedObject var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
-    let materials: PolkaPieceMaterials?
+    @ObservedObject var materials: PolkaPieceMaterials
     let back: () -> Void
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: details?.title ?? session.piece.title,
-                         plate: text["polkaRecording.badge"],
+        PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
+                         pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            if let materials { PolkaMaterialsButton(materials: materials) }
+            // The eye's place and the pencil's on the notes.
+            PolkaBarPlace()
+            PolkaBarPlace()
             if let open = details?.open {
                 PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                     PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)

@@ -3,12 +3,12 @@
 Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folder:
 `src/ipad/App/MotiffLab/Workspace/PolkaRecording`. Version 2.0, stage 2 (brief 4.13.10, 4.13.11, 4.16; canvas B-145,
 B-146, B-147, B-118, B-10): the screen of a recording, for picking music up by ear: of a piece that is only its
-recording, and of a recording of a piece with notes, opened from the notes' materials button
+recording, and of a recording of a piece with notes, opened from the top bar's pair or its list of sources
 ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). Built of the kit ([polka-kit](polka-kit.md)) on the piece
 screen's one frame (`PolkaPieceFrame`, [polka-shared](polka-shared.md)) and the recording's player ([playback](playback.md), `RecordingPlayer`). It
 opens the recording, plays it with a looped segment, draws the wave close with the exact edges, and keeps the
 recording's sound («Звук записи») and its saved segments and marks («Отрезки записи», «Метка», B-148) through the
-facade; the pencil and «Получить ноты из записи» are later parts.
+facade; the pencil and «Распознать» of a recording are later parts.
 
 ## Files
 
