@@ -6,7 +6,7 @@ before the first such build (section 4).
 
 ## Context
 
-Build 1.34 helps a musician pick a piece up by ear: hints on a stretch of the recording and «один звук», both free and with
+The recording's screens of build 1.35 help a musician pick a piece up by ear: hints on a stretch of the recording and «один звук», both free and with
 no network (0025: what runs on the device is free). Both need the notes of that stretch. The scan server hears whole
 recordings (0014), for Pro and online. The trial of 2026-12-30 compared what can run on an iPad: Basic Pitch is small but
 not good enough; Transkun V2, one of the server's engines, found 2,145 of 2,224 starts and gave 25 that are not there.
