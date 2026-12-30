@@ -3,11 +3,13 @@ import Foundation
 /// What music-core's vector reader has read of one PDF so far, page by page (`document.vector`): the pages with their notes,
 /// those it left and why, and those with no music.
 struct PdfPagesRead: Sendable {
-    /// The reader's name, "vector 5".
+    /// The reader's name, "vector 6".
     private(set) var engine = ""
     /// How many pages the PDF has; 0 until one was asked for.
     private(set) var count = 0
     private(set) var pages: [VectorPage] = []
+    /// What the pages say together, once each was read.
+    private(set) var check: PdfCheck?
 
     /// Takes the answer to a page asked for; false when it is none.
     mutating func take(_ answer: String) -> Bool {
@@ -15,6 +17,7 @@ struct PdfPagesRead: Sendable {
               let count = object["pages"] as? Int, let page = VectorPage(object) else { return false }
         (self.engine, self.count) = (engine, count)
         pages.append(page)
+        check = PdfCheck(object)
         return true
     }
 
@@ -25,9 +28,6 @@ struct PdfPagesRead: Sendable {
     var read: [Int] { pages.filter { $0.musicXml != nil }.map(\.number) }
     var unread: [Int] { pages.filter { $0.musicXml == nil && $0.kind != "blank" }.map(\.number) }
     var blank: [Int] { pages.filter { $0.kind == "blank" }.map(\.number) }
-
-    /// Every page with music is a picture of one: a scan, or photos.
-    var isScan: Bool { read.isEmpty && !unread.isEmpty && !pages.contains { $0.kind == "scan" && $0.reason != "image" } }
 
     /// `document.read` for the pages read, joined into `score`.
     func request(score: String, language: String, now: Date) -> [String: Any] {
@@ -42,13 +42,25 @@ struct PdfPagesRead: Sendable {
 @MainActor
 final class PdfReader {
     private(set) var pages = PdfPagesRead()
+    /// Whether the pages come with their music; without it only what can be read is found (`PdfChecks`).
+    private let withMusic: Bool
     private var copy: Int32?
+
+    init(withMusic: Bool = true) {
+        self.withMusic = withMusic
+    }
 
     /// Opens the copy of the PDF of the open `piece`; false when there is none to read. `beside`: the PDF kept in a piece open
     /// as its notes.
     func open(_ piece: Int32, beside: Bool = false) async -> Bool {
         let document = await MusicCore.run { facadeObject(PieceCore(piece: piece).send(beside ? .sourcesPdf : .document)).flatMap { $0["pdf"] as? String }.flatMap { Data(base64Encoded: $0) } }
-        guard let document, case .success(let opened) = await OpenPiece.open(fileName: "score.pdf", data: document, language: AppLanguage.current) else { return false }
+        guard let document else { return false }
+        return await open(fileName: "score.pdf", data: document)
+    }
+
+    /// Opens the copy from a PDF, or from the project file of a piece that is only a PDF kept in it; false when it does not open.
+    func open(fileName: String, data: Data) async -> Bool {
+        guard case .success(let opened) = await OpenPiece.open(fileName: fileName, data: data, language: AppLanguage.current) else { return false }
         copy = opened.id
         return true
     }
@@ -56,7 +68,7 @@ final class PdfReader {
     /// Reads the next page; false when music-core does not answer it, or there is none.
     func readNext() async -> Bool {
         guard let copy, let page = pages.next else { return false }
-        let request = facadeRequest(["page": page])
+        let request = facadeRequest(withMusic ? ["page": page] : ["page": page, "music": false])
         return pages.take(await MusicCore.run { PieceCore(piece: copy).send(.documentVector, request) })
     }
 

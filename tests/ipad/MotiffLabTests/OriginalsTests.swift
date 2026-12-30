@@ -224,19 +224,6 @@ final class OriginalsTests: XCTestCase {
         XCTAssertNil(SourcesController.hint(nil))
     }
 
-    func testTheLibraryLineNamesTheFirstOriginalNotHere() {
-        let ru = UIText(language: "ru")
-        let away = OriginalAway.of([original(held: ["web"])]) { _ in nil }
-        XCTAssertEqual(away, OriginalAway(kind: "pdf", badge: .inBrowser))
-        XCTAssertEqual(away?.text(ru), "PDF: только в браузере на компьютере")
-        let linkedPdf = OriginalAway.of([original(held: ["web"]), original(held: ["web"], kind: "audio")]) { $0.kind == "pdf" ? self.link() : nil }
-        XCTAssertEqual(linkedPdf?.kind, "audio", "a linked PDF is here; the recording is not")
-        XCTAssertNil(OriginalAway.of([original(inFile: true)]) { _ in nil })
-        let midi = OriginalEntry(id: "src_file", kind: "midi", shown: "a.mid", fileName: "a.mid", sha256: nil, bytes: nil, pages: nil, kept: "file", inFile: false, held: [])
-        XCTAssertNil(OriginalAway.of([midi]) { _ in nil }, "a MIDI file is the notes, not an original to show")
-        XCTAssertEqual(OriginalAway(kind: "pdf", badge: .changed).text(UIText(language: "en")), "PDF: the original has changed")
-    }
-
     func testOriginalsAreReadFromTheFacadesAnswer() throws {
         let answer = #"{"originals": [{"id": "src_pdf", "kind": "pdf", "shown": "Nocturne", "fileName": "Nocturne.pdf", "sha256": null, "bytes": 12, "pages": null, "durationMs": null, "kept": "file", "inFile": false, "held": [{"device": "web", "at": "2026-11-12T01:00:00Z"}]}]}"#
         let list = OriginalEntry.list(facadeObject(answer)?["originals"])

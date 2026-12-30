@@ -199,6 +199,19 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibrarySelections.read(defaults), saved)
     }
 
+    /// A selection a build before 1.31 kept has «Только PDF без нот» as a flag, and none of what is not set.
+    func testTheSelectionsOfAnEarlierBuildStay() throws {
+        let kept = #"[{"name":"Сканы","search":"","withoutNotes":true},{"name":"Бах","search":"бах","tag":"учу","withoutNotes":false}]"#
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaLibrarySelections"))
+        defaults.set(Data(kept.utf8), forKey: PolkaLibrarySelections.key)
+
+        let read = PolkaLibrarySelections.read(defaults)
+
+        XCTAssertEqual(read.map { $0.query(sort: .title) }, [LibraryQuery(material: .onlyPdf), LibraryQuery(search: "бах", tag: "учу")])
+        PolkaLibrarySelections.write(read, defaults)
+        XCTAssertEqual(PolkaLibrarySelections.read(defaults), read)
+    }
+
     /// S5 of the 1.22 screen check: the title of a saved selection, as of a tag (B-60), counts the pieces it finds, as the
     /// column does, not the library's, and none while nothing is found (B-143). What is found is told on its line, unless
     /// the title says it all or there is nothing to tell (B-59, E-polka-library-7).

@@ -261,13 +261,48 @@ public class PageAnswerTests
     [Fact]
     public void A_picture_is_a_scan_and_an_empty_page_has_no_music()
     {
-        var picture = new VectorPage { Number = 1, Width = 595, Height = 842, Images = 1 };
+        var picture = new VectorPage { Number = 1, Width = 595, Height = 842, Pictured = 1 };
         var empty = new VectorPage { Number = 2, Width = 595, Height = 842 };
 
         VectorPageReading scan = VectorReader.ReadPage(picture, new ReadingState()), blank = VectorReader.ReadPage(empty, new ReadingState());
 
         Assert.Equal((VectorPageKind.Scan, VectorPageReason.Image), (scan.Kind, scan.Reason));
         Assert.Equal((VectorPageKind.Blank, null), (blank.Kind, blank.Reason));
+    }
+
+    /// <summary>A logo on a title page and a figure among words are no scan, and neither is a lone sign of a music font.</summary>
+    [Fact]
+    public void A_page_with_a_picture_on_a_part_of_it_has_no_music()
+    {
+        var title = new VectorPage { Number = 1, Width = 595, Height = 842, Pictured = 0.4, MusicGlyphs = 1 };
+        title.Glyphs.Add(new PlacedGlyph(MusicGlyph.AccidentalSharp, 100, 100, 20, 105));
+
+        VectorPageReading read = VectorReader.ReadPage(title, new ReadingState());
+
+        Assert.Equal((VectorPageKind.Blank, null), (read.Kind, read.Reason));
+    }
+
+    /// <summary>Notes to be checked bar by bar are no notes read; three such bars on a short last page are.</summary>
+    [Theory]
+    [InlineData(4, 4, false)]
+    [InlineData(8, 4, true)]
+    [InlineData(3, 3, true)]
+    public void A_page_with_more_than_half_of_its_bars_in_doubt_is_not_read(int bars, int doubtful, bool isRead)
+    {
+        var page = new DrawnPage(right: 40 + (100 * bars));
+        for (int bar = 0; bar < bars; bar++)
+        {
+            page.BarLine(140 + (100 * bar));
+            page.Whole(60 + (100 * bar), 4);
+            if (bar < doubtful)
+            {
+                page.Glyph(MusicGlyph.AccidentalSharp, 110 + (100 * bar), 7);
+            }
+        }
+
+        VectorPageReading read = page.Read();
+
+        Assert.Equal(isRead ? (VectorPageKind.Read, null, doubtful) : (VectorPageKind.Scan, VectorPageReason.Unsure, 0), (read.Kind, read.Reason, read.Doubtful.Count));
     }
 
     [Fact]

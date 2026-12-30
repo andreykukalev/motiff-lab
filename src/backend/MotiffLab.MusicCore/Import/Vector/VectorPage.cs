@@ -51,7 +51,7 @@ internal readonly record struct Quad(double Left, double Right, double TopLeft, 
 
 /// <summary>
 /// What one page of a PDF draws, as the vector reader needs it (decision record 0029): the glyphs of its music fonts, its
-/// straight strokes and thin bars, its filled quadrilaterals, and how many images it holds. Read with PdfPig; nothing else
+/// straight strokes and thin bars, its filled quadrilaterals, and how much of it pictures cover. Read with PdfPig; nothing else
 /// of the page is kept.
 /// </summary>
 internal sealed class VectorPage
@@ -84,7 +84,8 @@ internal sealed class VectorPage
     /// <summary>Letters in text fonts: the "va" or "vb" after an octave line's 8 among them, and metronome marks.</summary>
     public List<PlacedLetter> Text { get; } = [];
 
-    public int Images { get; init; }
+    /// <summary>The share of the page its pictures cover, 0 to 1: a scan is one over the page, or strips of one; a logo or a figure covers little.</summary>
+    public double Pictured { get; init; }
 
     /// <summary>Glyphs of the music fonts the reader knows.</summary>
     public int MusicGlyphs { get; set; }
@@ -95,7 +96,7 @@ internal sealed class VectorPage
     /// <summary>The page as PdfPig reads it.</summary>
     public static VectorPage Read(PigDocument document, Page page)
     {
-        var read = new VectorPage { Number = page.Number, Width = page.Width, Height = page.Height, Images = page.GetImages().Count() };
+        var read = new VectorPage { Number = page.Number, Width = page.Width, Height = page.Height, Pictured = PagePictures.Share(page) };
         var emmentaler = new Dictionary<string, CompactFontFormatFontCollection?>(StringComparer.Ordinal);
         HashSet<string?> macRoman = [.. page.Letters.Where(letter => letter.Value.Length > 0 && LegacyCharacters.IsMacRoman(letter.Value[0])).Select(letter => letter.FontName)];
         foreach (Letter letter in page.Letters)
