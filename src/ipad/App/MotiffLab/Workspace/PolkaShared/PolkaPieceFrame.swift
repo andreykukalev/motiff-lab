@@ -214,7 +214,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled,
                                          lowered: plaque != nil && !alone && (away || !window) ? PolkaFramePlaque.room + (filled && beatsAway ? PolkaSize.topbar : 0) : 0)
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, bars: !away || alone,
-                                            raised: notes != nil && !fills && !alone && away && !beatsAway)
+                                            raised: notes != nil && !fills && !alone && away && !beatsAway, beats: beatsAway)
         let shown = motion.seen ?? wanted
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
                      raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? PolkaSize.strip : 0) + safe.bottom,
@@ -261,7 +261,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         }
         .padding(.leading, PolkaTakeMeasure.plaqueEnd)
         .padding(.trailing, PolkaTakeMeasure.plaqueEnd + (window ? 0 : beside))
-        .padding(.top, window ? 0 : (stand.shown.bars || beatsAway ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
+        .padding(.top, window ? 0 : (stand.shown.bars || stand.shown.beats ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
         .padding(.bottom, window ? shelfHeight + stripRest + PolkaFramePlaque.gap : 0)
     }
 
@@ -270,7 +270,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let lift = stand.shown.bars ? 0 : PolkaSize.topbar + stand.safe.top
         return header(stand.layout.landscape)
             .environment(\.polkaPanelsAway, away)
-            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top) || filled))
+            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top) || filled && stand.laid.lowered == 0))
             .offset(y: -lift)
             .overlay { if stand.raised == 0 { paper } }
             // Over the content as it goes; and its buttons take a touch a little under them (PolkaPress), before the content.

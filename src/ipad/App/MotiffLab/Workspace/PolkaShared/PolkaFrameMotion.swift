@@ -56,6 +56,8 @@ final class PolkaFrameMotion: ObservableObject {
         var bars: Bool
         /// The notes stand in the top bar's place, at the size they have.
         var raised = false
+        /// The bars are away, and the beats are seen in the top bar's place.
+        var beats = false
     }
 
     /// The notes as they were, over the notes as they are.
