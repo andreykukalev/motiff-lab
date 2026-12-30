@@ -94,17 +94,19 @@ final class PolkaRecordingBookmarks: ObservableObject {
         let chosen = current.flatMap { chosen in
             chosen.segment?.range?.contains(Double(cursor)) == true ? entries.firstIndex { $0.id == chosen.id } : nil
         }
-        return Self.neighbour(of: chosen, cursor: cursor, starts: entries.map(\.startMs), after: after).map { entries[$0] }
+        return Self.neighbour(of: chosen, cursor: cursor, in: entries, after: after).map { entries[$0] }
     }
 
-    /// Which of the bookmarks, given by their `starts` in order, an arrow goes to: the one beside the `chosen`, else the nearest that
-    /// starts after the cursor or before it. Nil where there is none on that side.
-    nonisolated static func neighbour(of chosen: Int?, cursor: Int, starts: [Int], after: Bool) -> Int? {
-        if let chosen {
-            let next = after ? chosen + 1 : chosen - 1
-            return starts.indices.contains(next) ? next : nil
+    /// Which of the bookmarks, in their order, an arrow goes to: the one beside the `chosen`, else the nearest that starts after the
+    /// cursor or before it. Nil where there is none on that side. A mark within the chosen one leaves it chosen, so it is a neighbour
+    /// only on its own side of the cursor: the arrows go through such marks and on.
+    nonisolated static func neighbour(of chosen: Int?, cursor: Int, in entries: [Entry], after: Bool) -> Int? {
+        func ahead(_ index: Int) -> Bool { after ? entries[index].startMs > cursor : entries[index].startMs < cursor }
+        let found = entries.indices.filter { index in
+            guard let chosen else { return ahead(index) }
+            return entries[index].isMark ? ahead(index) : after ? index > chosen : index < chosen
         }
-        return after ? starts.firstIndex { $0 > cursor } : starts.lastIndex { $0 < cursor }
+        return after ? found.first : found.last
     }
 
     // MARK: - The flag and the name
@@ -120,7 +122,7 @@ final class PolkaRecordingBookmarks: ObservableObject {
     /// The segment kept with no name, which may be left so. It stays the segment as music-core holds it.
     func keep(_ segment: RecordingSegment) async {
         guard let made = await settings.add(start: segment.start, end: segment.end, name: nil) else { return tellNotKept() }
-        guard player.segment == segment else { return }
+        guard player.segment == segment, settings.work?.segments.contains(where: { $0.id == made.id }) == true else { return }
         player.hold(segment: made.segment)
         naming = made
     }
@@ -181,6 +183,7 @@ final class PolkaRecordingBookmarks: ObservableObject {
         let words = described(entry)
         guard let gone = await settings.remove(entry)?.removed else { return tellNotKept() }
         letEdgesGo()
+        if naming?.id == gone.id { naming = nil }
         removed = gone
         screen?.show(PolkaSessionNotice(text: text["polkaRecording.bookmark.removed"], detail: words, bringsBack: true))
     }

@@ -60,7 +60,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `within`; step and least length 100 ms). `RecordingRun.swift`: what the node plays since its last start, pure (frames
   played → the place and the laps, the laps to queue, `heard` less what the stretch unit holds, the silence behind the
   last stretch `flush`, the pause's `wait`, frames ↔ ms). `RecordingScrub.swift`: what a gesture sounds, pure (`grain`,
-  `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`,
+  `edgeSecond`, `near`). Edge cases `E-recloop-1` to `14`, `E-reccursor-8`. Tests: `RecordingPlayerTests`, `RecordingPlayerSegmentTests`,
   `RecordingSegmentTests`, `RecordingRunTests`, `PolkaRecordingTouchTests` (`RecordingScrub`).
 
 - `Metronome.swift`, `ClickClock.swift` (its own clock on the audio thread, a count before its bars too), `ClickPattern.swift`

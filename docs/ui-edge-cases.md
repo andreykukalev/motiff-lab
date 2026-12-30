@@ -2345,12 +2345,14 @@ are `Playback/RecordingSegment` and `RecordingPlayer`, following the notes' play
   a stepper that stops at its limit (HIG: steppers), as the tempo's · 2.0 stage 2 lane sound
   (`RecordingSegmentTests.testAnEdgeMovesByAStepAndStopsAtTheRecordingAndTheOtherEdge`)
 - `E-recloop-5` · A segment set while the sound stands (its end put by VoiceOver, drawn, a bookmark chosen) · nothing starts to sound and
-  «Цикл» stays as it was; the cursor goes to the segment's start unless it is in it, and Play starts there · kit rules, «Цикл» ·
-  `RecordingPlayerTests.testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart`
+  «Цикл» stays as it was; the cursor goes to the segment's start unless it is in it, and Play starts there; an end put at the cursor always takes it to
+  the start, and so does a pause at the very end of a segment played once · kit rules, «Цикл» ·
+  `RecordingPlayerSegmentTests.testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart`, `.testUntilHereAfterAPauseGoesToTheSegmentsStart`,
+  `.testAPauseAtTheVeryEndOfTheSegmentGoesBackToItsStart`
 - `E-recloop-6` · A touch of the wave, or a mark, in the pause between laps · the wait is over and the sound plays
   from that place at once, by the rules of a touch while it plays (brief 6.8.4, rule 5); an edge moved in the pause
   the same · the touch asks for the sound there · 2.0 stage 2 lane sound
-  (`RecordingPlayerTests.testAPauseBetweenLapsWaitsAtTheSegmentsStart`)
+  (`RecordingPlayerSegmentTests.testAPauseBetweenLapsWaitsAtTheSegmentsStart`)
 - `E-recloop-7` · What the pause between laps is to Play and to the place · it is part of the playing: Play shows its
   pause, a press of it pauses and no lap follows; the place waits at the segment's start, where «Отсюда» and «Досюда»
   read it · the pauses of «Слушать подряд» (`PlacesInTurn`) · 2.0 stage 2 lane sound (the same test)
@@ -2651,9 +2653,9 @@ Kit rules, «Запись: участок и закладки», «Цикл», �
 
 - `E-recmark-1` · «Цикл» touched while the sound goes on · what plays plays to its end, then goes round or stops back at its start; in the
   pause between laps that end has come, so off stops there · self-decided for the pause ·
-  `RecordingPlayerTests.testTheEdgesPutWhileItPlaysGoRoundAndCycleOffStopsAtTheSegmentsEnd`, `testCycleIsAStateThatStartsNothingAndTheWholeRecordingGoesRound`
+  `RecordingPlayerSegmentTests.testTheEdgesPutWhileItPlaysGoRoundAndCycleOffStopsAtTheSegmentsEnd`, `testCycleIsAStateThatStartsNothingAndTheWholeRecordingGoesRound`
 - `E-recmark-2` · The sound put outside the segment with «Цикл» on · the recording plays on through the segment and past it, and at its end the
-  whole recording goes round; the segment stays · self-decided · `RecordingPlayerTests.testATouchInTheSegmentGoesRoundItAndOneOutsidePlaysTheRecordingOn`
+  whole recording goes round; the segment stays · self-decided · `RecordingPlayerSegmentTests.testATouchInTheSegmentGoesRoundItAndOneOutsidePlaysTheRecordingOn`
 - `E-recmark-3` · The words beside a finger with no room at its right · they stand at its left, within the wave; VoiceOver reads none of them,
   the edge says its time · self-decided; the iPad's check
 - `E-recmark-4` · The segment's signs, or a bookmark's name field, at the wave's edge, or a segment that runs over rows · they stand over the
@@ -2662,7 +2664,7 @@ Kit rules, «Запись: участок и закладки», «Цикл», �
 - `E-recmark-5` · The signs while the segment sounds · they are hidden, a touch of the segment brings them back till the next Play; the bar has
   the same flag and cross all the time · kit rules · `PolkaRecordingSessionTests.testATouchOfTheSoundingSegmentCallsItsSigns`
 - `E-recmark-6` · An arrow of the bar with no bookmark on its side · pale, VoiceOver says why; with no bookmark at all its place is empty.
-  Within the bookmark chosen the neighbours are that one's, wherever in it the sound is; at a bookmark's very start it is not «before» ·
+  Within the bookmark chosen the neighbours are that one's, wherever in it the sound is, and a mark within it one more, gone through and on; at a bookmark's very start it is not «before» ·
   kit rules; self-decided · `PolkaShelfTests.testOnARecordingAnArrowGoesToTheNeighbouringBookmark`, `PolkaRecordingBookmarksTests.testTheArrowsGoToTheNeighbouringBookmark`
 - `E-recmark-7` · An edge of a bookmark moved again before the last move was kept, or renamed meanwhile · the last edges and the last name stay:
   each call takes what music-core has when its turn comes · self-decided · `PolkaRecordingBookmarksTests.testAnEdgeMovedChangesTheBookmark`

@@ -24,18 +24,28 @@ final class PolkaShelfTests: XCTestCase {
     /// Kit rules, «Запись: участок и закладки» (test 50): from the cursor to the nearest bookmark on that side; from a chosen one to the
     /// one beside it; nothing past the last.
     func testOnARecordingAnArrowGoesToTheNeighbouringBookmark() {
-        let starts = [1_000, 4_000, 9_000]
+        func entry(_ start: Int, _ end: Int?) -> RecordingWorkAnswer.Segment {
+            RecordingWorkAnswer.Segment(id: String(start), name: nil, startMs: start, endMs: end, createdAt: "")
+        }
+        var entries = [entry(1_000, 2_000), entry(4_000, 8_000), entry(9_000, nil)]
         func go(_ chosen: Int?, _ cursor: Int = 0, after: Bool) -> Int? {
-            PolkaRecordingBookmarks.neighbour(of: chosen, cursor: cursor, starts: starts, after: after)
+            PolkaRecordingBookmarks.neighbour(of: chosen, cursor: cursor, in: entries, after: after)
         }
         XCTAssertEqual(go(1, after: true), 2)
         XCTAssertEqual(go(1, 4_500, after: false), 0, "past the chosen one's start, still the one before it")
-        XCTAssertNil(go(2, after: true), "the last one")
+        XCTAssertNil(go(nil, 9_000, after: true), "the last one")
         XCTAssertNil(go(0, 1_500, after: false))
         XCTAssertEqual(go(nil, 5_000, after: true), 2, "none chosen: from where the sound is")
         XCTAssertEqual(go(nil, 5_000, after: false), 1)
         XCTAssertNil(go(nil, 1_000, after: false), "at the first one's start there is none before")
-        XCTAssertNil(PolkaRecordingBookmarks.neighbour(of: nil, cursor: 0, starts: [], after: true))
+
+        entries.insert(entry(6_000, nil), at: 2)
+        XCTAssertEqual(go(1, 4_000, after: true), 2, "a mark within the chosen one")
+        XCTAssertEqual(go(1, 6_000, after: true), 3, "and on from it")
+        XCTAssertEqual(go(1, 7_000, after: false), 2, "back to it")
+        XCTAssertEqual(go(1, 6_000, after: false), 0, "and back past it")
+        entries = []
+        XCTAssertNil(go(nil, after: true))
     }
 
     // MARK: - What is on
@@ -105,6 +115,6 @@ final class PolkaShelfTests: XCTestCase {
         let russian = UIText(language: "ru")
         XCTAssertEqual(russian["polkaPiece.more"], "Ещё: о пьесе, источники нот, настройки")
         XCTAssertEqual(russian.format("polkaRecording.open.spoken", "0:12,4"), "Участок: с 0:12,4, конец не задан")
-        XCTAssertEqual(UIText(language: "en").format("polkaRecording.open.spoken", "0:12.4"), "Chosen: from 0:12.4, the end is not set")
+        XCTAssertEqual(UIText(language: "en").format("polkaRecording.open.spoken", "0:12.4"), "The segment: from 0:12.4, the end is not set")
     }
 }

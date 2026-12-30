@@ -15,7 +15,7 @@ const app = 'src/ipad/App/MotiffLab';
 test('every slow suite is a test class of the Swift tests, so a renamed one is noticed', () => {
   const swift = ['MotiffLabTests', 'Baseline'].flatMap((folder) => readdirSync(path.join(tests, folder))
     .filter((file) => file.endsWith('.swift')).map((file) => readFileSync(path.join(tests, folder, file), 'utf8'))).join('\n');
-  for (const suite of all) assert.match(swift, new RegExp(`class ${suite}: XCTestCase`), suite);
+  for (const suite of all) assert.match(swift, new RegExp(`class ${suite}: \\w*TestCase`), suite);
 });
 
 test('a change beside the slow suites\' areas leaves all of them for later', () => {
@@ -24,7 +24,7 @@ test('a change beside the slow suites\' areas leaves all of them for later', () 
 
 test('a change in a suite\'s area, or of the suite itself, runs it', () => {
   const runs = (file) => all.filter((suite) => !skipped([file]).includes(suite));
-  const sound = ['InstrumentTests', 'PlaybackBaselineTests', 'PlayerInterruptionTests', 'RecordingPlayerTests'];
+  const sound = ['InstrumentTests', 'PlaybackBaselineTests', 'PlayerInterruptionTests', 'RecordingPlayerSegmentTests', 'RecordingPlayerTests'];
   assert.deepEqual(runs(`${app}/Playback/Player.swift`), sound);
   assert.deepEqual(runs(`${app}/Platform/EngineKeeper.swift`), sound);
   assert.deepEqual(runs(`${app}/Reference/Reference.swift`), sound);

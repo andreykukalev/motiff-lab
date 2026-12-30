@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import UIKit
 
@@ -26,12 +27,15 @@ struct PolkaRecordingKeys: UIViewRepresentable {
         var takes = false {
             didSet { if takes != oldValue { claim() } }
         }
+        /// A field anywhere let the keyboard go, one over the screen included («Сведения о пьесе»).
+        private var untyped: AnyCancellable?
 
         override var canBecomeFirstResponder: Bool { takes }
 
         override func didMoveToWindow() {
             super.didMoveToWindow()
-            claim()
+            untyped = window == nil ? nil : Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }
+                .sink { [weak self] _ in self?.claim() }
         }
 
         private func claim() {

@@ -85,7 +85,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   again (the part of `appeared` that opens the sound and reads the wave); no second piece.
 - The accessibility ids: `ml-wave`, `ml-recording-hint`, `ml-map`, `ml-shelf`, `ml-recording-play`, `-loop`, `-speed`, `ml-region`, `ml-region-flag`,
   `ml-region-clear`, `ml-bookmarks`, `ml-recording-sound`, `ml-panel`, `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-bookmarks-row`,
-  `ml-bookmarks-none`, `ml-bookmarks-unread`, `ml-recording-flag`, `ml-recording-name`, `ml-speed-<percent>`; the probe names the screen `recording` with ` at= length= sel= loop=
+  `ml-bookmarks-none`, `ml-bookmarks-unread`, `ml-recording-bookmark`, `ml-signs-flag`, `ml-signs-clear`, `ml-recording-name`, `ml-speed-<percent>`; the probe names the screen `recording` with ` at= length= sel= loop=
   playing= tempo= wave= row= from= pause= pitch= kept=` (`row` the ms of a row, `from` the first that shows).
 - The words: `polkaRecording.*` in `Workspace/Words/Workspace.{en,ru}.json`.
 

@@ -2,8 +2,7 @@ import Foundation
 
 /// The segment of a recording a musician picks up by ear (brief 4.13.10; canvas B-145, B-146), in whole milliseconds: its
 /// start and its end, the end open between «Отсюда» and «Досюда». Only the rules of its two edges, with no sound:
-/// `RecordingPlayer` owns the segment and hands its range to `PlaybackModel` as the selection, which decides what loops
-/// and where a touch puts the sound.
+/// `RecordingPlayer` owns the segment and decides what plays and goes round.
 struct RecordingSegment: Equatable, Sendable {
     var start: Int
     /// Nil while only «Отсюда» was pressed.
@@ -18,7 +17,7 @@ struct RecordingSegment: Equatable, Sendable {
     /// E-recloop-3: the edges come no nearer than one step, so a segment is never empty or turned inside out.
     static let least = 100
 
-    /// The stretch that plays and loops, as the playback model's selection; nil while the end is open.
+    /// The stretch that plays and loops, in milliseconds; nil while the end is open.
     var range: Range<Double>? {
         guard let end, end > start else { return nil }
         return Double(start)..<Double(end)

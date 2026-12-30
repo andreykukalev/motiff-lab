@@ -128,7 +128,7 @@ final class RecordingPlayer: ObservableObject {
 
     /// The segment ends where the sound is, and the sound goes to its start (E-recloop-5: paused, it stays paused).
     func markEnd() {
-        put(.until(heard, after: segment, length: length))
+        put(.until(heard, after: segment, length: length), atStart: true)
     }
 
     /// An edge a step earlier or later.
@@ -169,13 +169,13 @@ final class RecordingPlayer: ObservableObject {
 
     /// The segment changed. The cursor stays where the new one holds it, else it goes to its start (kit rules, «Курсор
     /// звука, место и что звучит»); a sound that plays goes on from there, to the end of what plays now. Changes `segment`,
-    /// the place and the run.
-    private func put(_ new: RecordingSegment?) {
+    /// the place and the run. `atStart`: to its start in any case, as at an end put where the cursor is, a frame's rounding inside it.
+    private func put(_ new: RecordingSegment?, atStart: Bool = false) {
         guard ready, new != segment else { return }
         segment = new
         if halt != nil { halt = nil }
         let at = heardPlace().frame
-        let from = segmentFrames.map { $0.contains(at) ? at : $0.lowerBound } ?? at
+        let from = segmentFrames.map { !atStart && $0.contains(at) ? at : $0.lowerBound } ?? at
         let next = plays(from: from)
         guard from != at || next != passage else { return }
         let playing = state == .playing
@@ -383,6 +383,8 @@ final class RecordingPlayer: ObservableObject {
             switch step {
             case .pause:
                 settle()
+                // Its last frame was heard, only the stretch unit was still playing it out: over, as `end`.
+                if place >= passage.upperBound { place = passage.lowerBound }
                 playing = false
             case .play:
                 if !playing, begin() {

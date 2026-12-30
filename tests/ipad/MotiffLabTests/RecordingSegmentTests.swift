@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The segment of a recording picked up by ear (2.0 stage 2; brief 4.13.10, canvas B-145 and B-146): the rules of its two
-/// edges in whole milliseconds. What plays of it is RecordingPlayerTests'.
+/// edges in whole milliseconds. What plays of it is RecordingPlayerSegmentTests'.
 final class RecordingSegmentTests: XCTestCase {
     private let length = 120_000
 

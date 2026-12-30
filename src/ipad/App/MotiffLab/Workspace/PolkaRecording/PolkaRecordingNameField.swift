@@ -22,12 +22,16 @@ struct PolkaRecordingNameField: View {
 
     var body: some View {
         GeometryReader { proxy in
+            let width = min(PolkaRecordMeasure.nameWidth, proxy.size.width)
             let at = sheet.layout.stands(over: entry.startMs..<max(entry.endMs ?? entry.startMs, entry.startMs),
-                                         width: PolkaRecordMeasure.nameWidth, height: PolkaRecordMeasure.signsRise)
+                                         width: width, height: PolkaRecordMeasure.signsRise)
             let lowest = proxy.size.height - PolkaRecordMeasure.nameHeight - PolkaSpace.sm
             ZStack(alignment: .topLeading) {
                 Color.clear.contentShape(Rectangle()).onTapGesture(perform: done).accessibilityHidden(true)
                 field
+                    .frame(width: width, height: PolkaRecordMeasure.nameHeight)
+                    .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) }
+                    .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
                     .offset(x: at.x, y: min(max(PolkaSize.topbar + at.y - sheet.offset, PolkaSize.topbar + PolkaSpace.xs), lowest))
             }
         }
@@ -35,10 +39,11 @@ struct PolkaRecordingNameField: View {
         .onChange(of: focused) { _, now in if !now { done() } }
     }
 
+    private var shape: RoundedRectangle { RoundedRectangle(cornerRadius: PolkaRecordMeasure.buttonRadius) }
+
     private var field: some View {
         let text = session.text
         let number = session.bookmarks.number(of: entry)
-        let shape = RoundedRectangle(cornerRadius: PolkaRecordMeasure.buttonRadius)
         return HStack(spacing: PolkaSpace.sm) {
             Text(String(number)).polkaText(PolkaType.handPlace).foregroundStyle(PolkaColor.pencil).accessibilityHidden(true)
             TextField("", text: $name, prompt: Text(text["polkaRecording.bookmark.name"]).font(PolkaType.body.sized(PolkaRecordMeasure.word).font)
@@ -58,9 +63,6 @@ struct PolkaRecordingNameField: View {
         }
         .padding(.leading, PolkaSpace.lg)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .frame(width: PolkaRecordMeasure.nameWidth, height: PolkaRecordMeasure.nameHeight)
-        .background { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) }
-        .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
         .accessibilityAction(.escape, done)
