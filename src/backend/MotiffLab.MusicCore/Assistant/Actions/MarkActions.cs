@@ -8,12 +8,19 @@ using MotiffLab.MusicCore.Time;
 namespace MotiffLab.MusicCore.Assistant.Actions;
 
 /// <summary>
-/// The marks put at a place the musician named (decision record 0045, section 5): a label of a приём and a phrase boundary.
-/// Only the musician marks their piece (rule 4), so a place or a label's word they did not say
-/// (<see cref="MusicianSaid"/>) is refused whatever the model asks for. Nothing here takes a mark away.
+/// The marks put at a place the musician named (decision record 0045, section 5): a label of a приём, a bookmark and a phrase boundary.
+/// Only the musician marks their piece (rule 4), so a place, or a label's or a bookmark's word they did not say
+/// (<see cref="MusicianSaid"/>), is refused whatever the model asks for. Nothing here takes a mark away.
 /// </summary>
 internal static class MarkActions
 {
+    /// <summary>A label's or a bookmark's name: some words, not a sentence.</summary>
+    private const string NamePattern = @"^\S.{0,59}$";
+
+    /// <summary>The place a label or a bookmark goes on (<see cref="PlaceOf"/>).</summary>
+    private static (string Name, ToolSchema Schema, string Description) MarkedPlace =>
+        ("place", ToolSchema.OrNull(ActionPlace.Schema), "The place; null for exactly the place the question is about.");
+
     internal static IEnumerable<AssistantTool> All()
     {
         yield return new AssistantTool(
@@ -21,9 +28,17 @@ internal static class MarkActions
             ToolKind.Mark,
             "Puts a label on a place the musician named, in the words they said. Never choose the place or the words yourself.",
             ToolSchema.Object(
-                ("place", ToolSchema.OrNull(ActionPlace.Schema), "The place; null for exactly the place the question is about."),
-                ("name", ToolSchema.Text(@"^\S.{0,59}$"), "The label, as the musician said it, in the form a label has: \"скачки\" for «пометь скачками».")),
+                MarkedPlace,
+                ("name", ToolSchema.Text(NamePattern), "The label, as the musician said it, in the form a label has: \"скачки\" for «пометь скачками».")),
             Label);
+        yield return new AssistantTool(
+            "mark.bookmark",
+            ToolKind.Mark,
+            "Puts a place the musician named in their bookmarks. Never choose the place yourself.",
+            ToolSchema.Object(
+                MarkedPlace,
+                ("name", ToolSchema.OrNull(ToolSchema.Text(NamePattern)), "The bookmark's name, only when the musician said one, in their words; null when they did not: it goes by its bars.")),
+            Bookmark);
         yield return new AssistantTool(
             "mark.boundary",
             ToolKind.Mark,
@@ -37,12 +52,7 @@ internal static class MarkActions
 
     private static ToolResult Label(AssistantPiece piece, JsonElement parameters)
     {
-        JsonElement named = parameters.GetProperty("place");
-        (ActionPlace? place, string? refusal) = named.ValueKind != JsonValueKind.Null
-            ? ActionPlace.Of(piece, named)
-            : piece.Said.Asked is [var asked]
-                ? (new ActionPlace(asked, piece.OwnPhrases.Matching(asked)), null)
-                : (null, piece.Words.T("The question is not about one place: ask the musician which.", "Вопрос задан не об одном месте: спросите у музыканта, о каком."));
+        (ActionPlace? place, string? refusal) = PlaceOf(piece, parameters);
         if (place is null)
         {
             return ToolResult.Refused(refusal!);
@@ -50,7 +60,7 @@ internal static class MarkActions
 
         string name = PlaceLabels.Clean(parameters.GetProperty("name").GetString())!;
         IReadOnlyList<PlaceLabel> labels = piece.Project?.Labels ?? [];
-        if ((piece.Said.PlaceRefusal(piece, place) ?? piece.Said.NameRefusal(name, labels, piece.Words)) is { } unsaid)
+        if (piece.Said.NameRefusal(name, labels, piece.Words) is { } unsaid)
         {
             return ToolResult.Refused(unsaid);
         }
@@ -62,6 +72,46 @@ internal static class MarkActions
                 place.Write(json, "place", piece);
                 json.WriteString("name", name);
             }));
+    }
+
+    private static ToolResult Bookmark(AssistantPiece piece, JsonElement parameters)
+    {
+        (ActionPlace? place, string? refusal) = PlaceOf(piece, parameters);
+        if (place is null)
+        {
+            return ToolResult.Refused(refusal!);
+        }
+
+        string? name = parameters.GetProperty("name").GetString();
+        if (name is not null && piece.Said.NameRefusal(name, [], piece.Words) is { } unsaid)
+        {
+            return ToolResult.Refused(unsaid);
+        }
+
+        // The place a tap takes there, as the app's flag tells one bookmark from another.
+        TickSpan Chosen(TickSpan span) => FormAnalyzer.Selectable(span, piece.Meter.BarAt(span.Onset).Number, piece.Meter);
+        return (piece.Project?.Bookmarks ?? []).Any(bookmark => Chosen(bookmark.Span) == Chosen(place.Span))
+            ? ToolResult.Refused(piece.Words.T("The place is in the bookmarks already.", "Это место уже в закладках."))
+            : ToolResult.Acting(new(json =>
+            {
+                place.Write(json, "place", piece);
+                if (name is not null)
+                {
+                    json.WriteString("name", name);
+                }
+            }));
+    }
+
+    /// <summary>The place a label or a bookmark goes on: the one named, or the one the question is about; or why there is none, or the musician did not name it.</summary>
+    private static (ActionPlace? Place, string? Refusal) PlaceOf(AssistantPiece piece, JsonElement parameters)
+    {
+        JsonElement named = parameters.GetProperty("place");
+        (ActionPlace? place, string? refusal) = named.ValueKind != JsonValueKind.Null
+            ? ActionPlace.Of(piece, named)
+            : piece.Said.Asked is [var asked]
+                ? (new ActionPlace(asked, piece.OwnPhrases.Matching(asked)), null)
+                : (null, piece.Words.T("The question is not about one place: ask the musician which.", "Вопрос задан не об одном месте: спросите у музыканта, о каком."));
+        return place is not null && piece.Said.PlaceRefusal(piece, place) is { } unsaid ? (null, unsaid) : (place, refusal);
     }
 
     private static ToolResult Boundary(AssistantPiece piece, JsonElement parameters)
