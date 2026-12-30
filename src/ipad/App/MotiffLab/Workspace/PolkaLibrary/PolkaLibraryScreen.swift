@@ -76,9 +76,9 @@ struct PolkaLibraryScreen: View {
         .onChange(of: library.query.search) { _, _ in browser.searched() }
         .onChange(of: windows.welcome) { _, welcome in if let welcome { tell(.signedIn(welcome)) } }
         .onChange(of: library.failure) { _, failure in
-            guard case .deleteFailed(let title) = failure else { return }
+            guard case .deleteFailed = failure else { return }
             library.showProblem(nil)
-            tell(.notDeleted(title))
+            tell(.notDeleted)
         }
         .onAppear {
             PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame)

@@ -6,9 +6,9 @@ struct PolkaLibraryNotice: Equatable {
     enum What: Equatable {
         /// The tags of some pieces, or the playlists, were not written.
         case tags, playlists
-        /// The piece of this title would not be deleted, or has neither notes nor a PDF nor a recording to open, or its PDF
+        /// A piece would not be deleted, or the one of this title has neither notes nor a PDF nor a recording to open, or its PDF
         /// could not be read where it is kept, and why.
-        case notDeleted(String), noNotes(String), pdfUnread(String)
+        case notDeleted, noNotes(String), pdfUnread(String)
         /// Files gave nothing picked; a piece did not open, and why.
         case notPicked, notOpened(PolkaNotAdded.Reason)
         /// A label renamed or deleted in every piece, with the step that takes it back; that step taken back; a

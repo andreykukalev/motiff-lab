@@ -296,7 +296,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
     /// Kit, «Сообщение»: a library's message is a few words of what happened and then what to do, in one line.
     @MainActor
     func testALibraryNoticeSaysWhatHappenedThenWhatToDo() {
-        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted("Вальс"), .pdfUnread("Вальс"), .notPicked,
+        let whats: [PolkaLibraryNotice.What] = [.tags, .playlists, .notDeleted, .pdfUnread("Вальс"), .notPicked,
                                                 .notOpened(.locked), .notOpened(.unread(nil))]
         for text in [russian, UIText.of("en")] {
             for what in whats {
@@ -309,7 +309,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
         // No promise («пока») in what is missing (brief 7.1 rule 19).
         XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).told.words, "У пьесы «Вальс» нет ни нот, ни PDF, ни записи.")
         XCTAssertEqual(PolkaLibraryNotice(.noNotes("Waltz"), UIText.of("en")).told.words, "“Waltz” has no notes, no PDF and no recording.")
-        XCTAssertEqual(PolkaLibraryNotice(.notDeleted("Вальс"), russian).told.words,
+        XCTAssertEqual(PolkaLibraryNotice(.notDeleted, russian).told.words,
                        "Пьеса не удалилась. Попробуйте ещё раз.")
         XCTAssertEqual(PolkaLibraryNotice(.notOpened(.locked), russian).detail,
                        "Защищён паролем. Откройте его в приложении, где покупали, и сохраните копию без пароля.")

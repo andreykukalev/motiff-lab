@@ -268,13 +268,13 @@ struct PolkaLibraryRoot: View {
                 Task { try? await ProjectFiles.save(piece: piece.id, to: kept) }
             }
             guard library.piece?.id == piece.id else { return }
-            if let kept { tellNotDeleted(entry(of: kept)?.title ?? piece.title) } else { library.piece = nil }
+            if kept != nil { tellNotDeleted() } else { library.piece = nil }
         }
     }
 
-    private func tellNotDeleted(_ title: String) {
+    private func tellNotDeleted() {
         library.showProblem(nil)
-        pieceTold = PolkaLibraryNotice(.notDeleted(title), UIText.of(library.language)).told
+        pieceTold = PolkaLibraryNotice(.notDeleted, UIText.of(library.language)).told
     }
 
     // MARK: - The piece whose PDF is not on this iPad
@@ -290,7 +290,7 @@ struct PolkaLibraryRoot: View {
     private func deleteAway(_ files: [URL]) {
         sync.deleteHereAndOnline(files, account, library, syncOn: syncOn) {
             guard let away = library.away, files.contains(away.url) else { return }
-            if FileManager.default.fileExists(atPath: away.url.path) { tellNotDeleted(away.title) } else { leaveAway() }
+            if FileManager.default.fileExists(atPath: away.url.path) { tellNotDeleted() } else { leaveAway() }
         }
     }
 
