@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The fields of the form open in the sign-in's window (canvas AC-04, AC-05, AC-15): what went wrong with the service in a frame
-/// over them (AC-11, AC-12), with a field under it (AC-08, AC-09). What is typed stays.
+/// over them (AC-11, AC-12, AC-27), with a field under it (AC-08, AC-09, AC-26). What is typed stays.
 struct PolkaSignInForm: View {
     enum Field: Hashable { case mail, password, passwordShown, code }
 
@@ -23,8 +23,13 @@ struct PolkaSignInForm: View {
         .onAppear { if asksCode { focus = forms.codeTaken == nil ? .code : .password } }
         // The fields lose it while a step is under way: there the refused one is typed in again at once.
         .onChange(of: forms.problem) { _, problem in
-            guard asksCode, let refused = problem.flatMap({ Self.place(of: $0, among: fields) }) else { return }
+            // What the iPad itself refuses was no step: the field may just have been left, and is not taken back to.
+            guard asksCode, lack == nil, let refused = problem.flatMap({ Self.place(of: $0, among: fields) }) else { return }
             focus = refused == .password && shown ? .passwordShown : refused
+        }
+        .onChange(of: typesPassword) { _, typing in
+            // Asked once the focus has settled: the eye hands it from one field of the password to the other.
+            if !typing { Task { if !typesPassword { forms.passwordLeft() } } }
         }
     }
 
@@ -32,8 +37,9 @@ struct PolkaSignInForm: View {
 
     private var asksCode: Bool { form == .signInCode || form == .createCode || form == .reset }
     private var asksPassword: Bool { form != .signInCode && form != .createCode }
-    /// A new password, whose rule is told before it is sent.
-    private var newPassword: Bool { form == .create || form == .reset }
+    private var typesPassword: Bool { focus == .password || focus == .passwordShown }
+    /// What the rule still asks of the new password that was refused (AC-26); nil when only the service knows why.
+    private var lack: NewPasswordLack? { forms.problem == .passwordRule ? NewPasswordLack(forms.password) : nil }
 
     /// The field a problem is about; nil when it is about none, and stands over them all.
     static func field(_ problem: SignInProblem) -> Field? {
@@ -57,16 +63,24 @@ struct PolkaSignInForm: View {
         field(problem).flatMap { fields.contains($0) ? $0 : fields.last }
     }
 
-    /// What went wrong, said at `field`.
-    private func problem(at field: Field) -> SignInProblem? {
-        forms.problem.flatMap { Self.place(of: $0, among: fields) == field ? $0 : nil }
+    /// Whether it stands in the frame over the fields of `form`: what is about none of them, and the sign-in closed for a while after
+    /// too many wrong passwords, which another password does not open (AC-27).
+    static func isFramed(_ problem: SignInProblem, on form: SignInController.Form?) -> Bool {
+        field(problem) == nil || problem == .tooManyTries && form == .signIn
     }
+
+    /// The field what went wrong is said under now; nil when nothing did or it stands in the frame.
+    private var refused: Field? {
+        forms.problem.flatMap { Self.isFramed($0, on: form) ? nil : Self.place(of: $0, among: fields) }
+    }
+
+    /// What went wrong, said at `field`.
+    private func problem(at field: Field) -> SignInProblem? { refused == field ? forms.problem : nil }
 
     /// It under its field, in the room of the longest line of the form, which waits under the last field while nothing is said: the
     /// buttons under the fields stay where they are (instruction of 29 December, part 4; E-account-20).
     @ViewBuilder private func line(under field: Field) -> some View {
-        let roomed = forms.problem.flatMap { Self.place(of: $0, among: fields) } ?? fields.last
-        if field == roomed {
+        if field == refused ?? fields.last {
             ZStack(alignment: .topLeading) {
                 PolkaProblemLine(line: text["polkaSettings.problem." + longest.rawValue], silent: true)
                     .frame(minHeight: PolkaSize.touchMin)
@@ -77,12 +91,12 @@ struct PolkaSignInForm: View {
     }
 
     /// The problem of the form with the most words.
-    private var longest: SignInProblem { newPassword ? .newPasswordNotTaken : asksCode ? .wrongCode : .noAccount }
+    private var longest: SignInProblem { form.asksNewPassword ? .newPasswordNotTaken : asksCode ? .wrongCode : .noAccount }
 
     /// Its words, with the way on where the mail has an account already (AC-09).
     private func said(_ problem: SignInProblem) -> some View {
         HStack(spacing: PolkaSpace.xs) {
-            PolkaProblemLine(line: text["polkaSettings.problem." + problem.rawValue])
+            PolkaProblemLine(line: lack?.words(text) ?? text["polkaSettings.problem." + problem.rawValue])
             if problem == .accountExists {
                 Button { forms.open(.signIn) } label: {
                     Text(text["polkaAccount.signInWithIt"]).polkaText(PolkaType.labelSm).underline().foregroundStyle(PolkaColor.danger)
@@ -121,9 +135,8 @@ struct PolkaSignInForm: View {
 
     private var password: some View {
         let label = text[form == .reset ? "polkaSettings.form.newPassword" : form == .create ? "polkaAccount.choosePassword" : "polkaSettings.form.password"]
-        let typing = focus == .password || focus == .passwordShown
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaLabelledField(label: label, focused: typing, refused: problem(at: .password) != nil, opensEmpty: true,
+            PolkaLabelledField(label: label, focused: typesPassword, refused: problem(at: .password) != nil, opensEmpty: true,
                                height: PolkaSize.signinField) {
                 HStack(spacing: 0) {
                     Group {
@@ -133,17 +146,17 @@ struct PolkaSignInForm: View {
                             SecureField("", text: $forms.password).focused($focus, equals: .password)
                         }
                     }
-                    .textContentType(newPassword ? .newPassword : .password)
+                    .textContentType(form.asksNewPassword ? .newPassword : .password)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
                     .submitLabel(.go)
-                    .onSubmit { Task { await forms.go() } }
+                    .onSubmit { Task { await forms.press() } }
                     .accessibilityLabel(label)
                     .accessibilityIdentifier("ml-signin-password")
-                    eye(typing: typing)
+                    eye
                 }
             }
-            if newPassword {
+            if form.asksNewPassword {
                 Text(text["polkaSettings.form.rule"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -153,9 +166,10 @@ struct PolkaSignInForm: View {
     }
 
     /// Shows the password or hides it again; the field typed in stays so.
-    private func eye(typing: Bool) -> some View {
+    private var eye: some View {
         let name = text[shown ? "polkaSettings.form.hidePassword" : "polkaSettings.form.showPassword"]
         return Button {
+            let typing = typesPassword
             shown.toggle()
             if typing { focus = shown ? .passwordShown : .password }
         } label: {
@@ -187,7 +201,7 @@ struct PolkaSignInForm: View {
                         .textContentType(.oneTimeCode)
                         .keyboardType(.numberPad)
                         .submitLabel(form == .reset ? .next : .go)
-                        .onSubmit { if form == .reset { focus = shown ? .passwordShown : .password } else { Task { await forms.go() } } }
+                        .onSubmit { if form == .reset { focus = shown ? .passwordShown : .password } else { Task { await forms.press() } } }
                         .accessibilityLabel(text["polkaSettings.form.code"])
                 }
                 line(under: .code)
@@ -219,7 +233,7 @@ struct PolkaSignInActions: View {
                     .buttonStyle(.polka(.text, place: .panel))
                     .polkaTextButtonAtColumnStart()
             }
-            Button { Task { await forms.go() } } label: {
+            Button { Task { await forms.press() } } label: {
                 Text(text[forms.busy ? "polkaSettings.form.busy" : action]).frame(maxWidth: .infinity)
             }
             .buttonStyle(.polka(.main, place: .signIn))
@@ -256,14 +270,16 @@ struct PolkaSignInActions: View {
     }
 }
 
-/// What went wrong with the service or the connection, in a frame over the fields (canvas AC-11, AC-12): it is not about what is
-/// typed. Said aloud as it comes.
+/// What went wrong with the service or the connection, or too many tries, in a frame over the fields (canvas AC-11, AC-12, AC-27):
+/// typing something else does not help. Said aloud as it comes.
 private struct PolkaSignInBanner: View {
     let problem: SignInProblem
     let text: UIText
 
     var body: some View {
-        let (title, line) = (text["polkaSettings.problem.\(problem.rawValue).title"], text["polkaSettings.problem." + problem.rawValue])
+        let key = "polkaSettings.problem." + problem.rawValue
+        // The same is said under a field too, where there is no title over it.
+        let (title, line) = (text[key + ".title"], text[problem == .tooManyTries ? key + ".framed" : key])
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         HStack(alignment: .top, spacing: PolkaSpace.sm) {
             PolkaIcon(problem == .offline ? .wifioff : .info, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.danger)
@@ -282,8 +298,20 @@ private struct PolkaSignInBanner: View {
 }
 
 extension SignInController {
-    /// What stands in the frame over the fields: no connection while there is none, or what is about no field.
+    /// What stands in the frame over the fields: no connection while there is none, or what `isFramed`.
     var banner: SignInProblem? {
-        offline ? .offline : problem.flatMap { PolkaSignInForm.field($0) == nil ? $0 : nil }
+        offline ? .offline : problem.flatMap { PolkaSignInForm.isFramed($0, on: form) ? $0 : nil }
+    }
+}
+
+extension NewPasswordLack {
+    /// Only what is missing, all of it (canvas AC-26): the characters, then the kinds.
+    @MainActor func words(_ text: UIText) -> String {
+        if isNotLatin { return text["polkaSettings.lack.latin"] }
+        let named = absent.map { text["polkaSettings.lack.kind." + $0.rawValue] }
+        return [
+            characters > 0 ? text.count("polkaSettings.lack.characters", characters) : nil,
+            kinds > 0 ? text.format("polkaSettings.lack.kinds.\(kinds == 1 ? "one" : "two")", named) : nil,
+        ].compactMap { $0 }.joined(separator: " ")
     }
 }

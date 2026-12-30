@@ -106,8 +106,8 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   (AC-06, who is signed in; `PolkaWindowStepHeader`, the title with the way back in words under it; `PolkaAccountAsked`, the API asked until it answers, the settings' page too), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
   scrolling fields, the main button in view; `PolkaSignInShape`, the pure rule of its width and of what a low room leaves;
   `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
-  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `place`, the field it is said under; `PolkaSignInActions`). Tests:
-  `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, the walk `PolkaAccountUITests.swift`.
+  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `isFramed`, what stands in the frame; `place`, the field it is said under; the words of a `NewPasswordLack`; `PolkaSignInActions`). Tests:
+  `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, `NewPasswordLackTests.swift`, the walk `PolkaAccountUITests.swift`.
   `PolkaSettings.swift`: over `PolkaShared/PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
   its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы». `PolkaWritingHandPage.swift`: «Рука» over `Platform/WritingHand`.
   `PolkaSettingsPage`: a page's header and its scrolling content.
