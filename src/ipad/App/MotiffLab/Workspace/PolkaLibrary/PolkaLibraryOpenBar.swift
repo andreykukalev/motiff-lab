@@ -9,6 +9,7 @@ struct PolkaLibraryOpenBar: View {
     /// The piece sounds under the library (`PolkaLibrarySound`).
     let sounding: Bool
     let plaque: PolkaFramePlaque?
+    let narrow: Bool
     @ObservedObject var row: PolkaLibraryOpenRow
     let text: UIText
     let pause: () -> Void
@@ -33,10 +34,8 @@ struct PolkaLibraryOpenBar: View {
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
-                Button(text[entry.sources.contains(.recording) && !entry.sources.contains(.notes) ? "polkaLibrary.toRecording" : "polkaLibrary.toNotes"],
-                       action: show)
-                    .buttonStyle(.polka(.main, place: .panel))
-                    .fixedSize()
+                // In a narrow window the plaque's name alone leads back.
+                if plaque == nil || !narrow { back }
             }
             .padding(.horizontal, PolkaSpace.lg)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.libraryOpenBar)
@@ -47,6 +46,12 @@ struct PolkaLibraryOpenBar: View {
             .accessibilityIdentifier("ml-library-open")
             .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
         }
+    }
+
+    private var back: some View {
+        Button(text[entry.sources.contains(.recording) && !entry.sources.contains(.notes) ? "polkaLibrary.toRecording" : "polkaLibrary.toNotes"], action: show)
+            .buttonStyle(.polka(.main, place: .panel))
+            .fixedSize()
     }
 
     private var pauseButton: some View {

@@ -12,10 +12,13 @@ protocol PolkaLibrarySounding: AnyObject {
     func pause()
     /// The plaque of a take being recorded, told as it comes and goes; its name calls `open`.
     func plaque(open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never>
+    /// What went wrong with a take, in words.
+    var takeFailures: AnyPublisher<String, Never> { get }
 }
 
 extension PolkaLibrarySounding {
     func plaque(open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never> { Just(nil).eraseToAnyPublisher() }
+    var takeFailures: AnyPublisher<String, Never> { Empty().eraseToAnyPublisher() }
 }
 
 /// The sound that goes on as the musician leaves a sounding piece for the library (kit rules, «Библиотека: плотный список»,
@@ -30,6 +33,8 @@ final class PolkaLibrarySound: ObservableObject {
     @Published private(set) var behind: Int32?
     /// Of a take of that piece being recorded; nil while none is, and with the piece's own screen in view, which shows it itself.
     @Published private(set) var plaque: PolkaFramePlaque?
+    /// A take of the piece followed last failed, for the library to tell: it may be kept, or not, only after the piece is left.
+    let takeFailed = PassthroughSubject<String, Never>()
     /// The piece under the library, by its id, no longer sounds.
     var ended: (Int32) -> Void = { _ in }
     private weak var source: (any PolkaLibrarySounding)?
@@ -37,12 +42,14 @@ final class PolkaLibrarySound: ObservableObject {
     /// The plaque there would be under the library.
     private var taken: PolkaFramePlaque?
     private var following: [AnyCancellable] = []
+    private var failures: AnyCancellable?
 
     /// The sound of the piece whose screen has just appeared, in place of the one before.
     func follow(_ piece: any PolkaLibrarySounding) {
         source = piece
         sounding = false
         leaveBehind()
+        failures = piece.takeFailures.sink { [takeFailed] in takeFailed.send($0) }
         following = [
             piece.plaque { [weak self] in self?.comeBack() }.sink { [weak self] now in
                 guard let self else { return }

@@ -2889,7 +2889,7 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   «Мои наблюдения» the strip always stands, and what they show ends above it · self-decided, 1.31 ·
   `PolkaLibrarySoundTests.testTheOpenPiecesRowIsInViewWhileAnyOfItsRowsIs`
 - `E-polka-library-17` · A recording or a PDF beside a piece's notes, or a recording shown over them, left for the library ·
-  only what the piece's own screen plays goes on; a PDF alone has no sound and is closed · self-decided, 1.31
+  only what the piece's own screen plays goes on; a PDF alone has no sound and is closed, but while a take is recorded over it (E-takes-19) · self-decided, 1.31
 - `E-polka-library-18` · The PDFs being checked while a piece is opened or on the screen · the check rests, a PDF half read
   is begun again once the library shows; it goes on while a piece sounds under the library · behavior, «Отметка у PDF без
   нот» · 1.31, #1428 · `PdfChecksTests.testTheCheckRestsWhileAPieceIsOpened`
@@ -4138,9 +4138,10 @@ listed in the pull request.
 - `E-takes-14` · A panel's window over the whole width while a take goes on (Slide Over, a third of the screen) · the plaque stands at the window's foot, over the shelf, and the
   notes under it do not move; where its words have no room the signs stay, with their names for VoiceOver · self-decided · device check
 - `E-takes-19` · Out to the library while a take is counted in, recorded or stands · it goes on: the piece's screen stays under the library, and the strip of the open piece has the
-  plaque in place of «Звучит», with a narrow window's signs alone where words have no room; the plaque's name and «К нотам» lead back. «Стоп» there keeps the take and leaves the piece, as a sound
-  paused there does (E-polka-library-14); another piece opened keeps the take in the first · instruction of 30 December, part 11 (the strip self-decided) ·
-  `PolkaTakeGoesOnTests.testTheLibraryLeavesTheRecording`
+  plaque in place of «Звучит»; its name and «К нотам» lead back, in a narrow window the name alone. The pages of a PDF have neither the keys nor the stylus meanwhile, and notes read from it
+  wait for the piece to be shown again; a take that fails is told by the library. «Стоп» there keeps the take and leaves the piece, as a sound
+  paused there does (E-polka-library-14); another piece opened, one whose PDF is away too, keeps the take in the first · instruction of 30 December, part 11 (the strip self-decided) ·
+  `PolkaTakeGoesOnTests.testTheLibraryLeavesTheRecording`, `testTheLibraryLeavesTheRecordingOverAPdf`
 - `E-takes-15` · A call, or another app takes the microphone · a take on stands, «Пауза», and goes on by «Продолжить»; one only counted goes. Headphones or another microphone connected · it goes on (Bluetooth headphones play, the iPad's microphone records),
   with no click where they meet · self-decided · `TakeRunTests.testAMicrophoneTakenAwayLeavesTheTakeStanding`, `TakeSpliceTests`
 - `E-takes-16` · The app ends in the middle of a take, or before it is kept · the take is in the list as the piece is opened again, up to the last moment heard; what was only counted is none ·

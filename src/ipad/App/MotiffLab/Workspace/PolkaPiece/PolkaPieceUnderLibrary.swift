@@ -18,6 +18,7 @@ extension PolkaPieceSession: PolkaLibrarySounding {
     }
 
     func plaque(open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never> { tools.takes.plaque(text, open: open) }
+    var takeFailures: AnyPublisher<String, Never> { tools.takes.failures(text) }
 }
 
 /// A PDF alone has no sound to go on, only a take being recorded.
@@ -33,11 +34,15 @@ extension PolkaPdfSession: PolkaLibrarySounding {
     func plaque(open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never> {
         takes?.plaque(text, open: open) ?? Just(nil).eraseToAnyPublisher()
     }
+
+    var takeFailures: AnyPublisher<String, Never> { takes?.failures(text) ?? Empty().eraseToAnyPublisher() }
 }
 
 private extension PolkaTakes {
     /// Whether a take is counted, recorded or stands.
     var taken: AnyPublisher<Bool, Never> { run.$stage.map { $0 != .none }.removeDuplicates().eraseToAnyPublisher() }
+
+    func failures(_ text: UIText) -> AnyPublisher<String, Never> { $problem.compactMap { $0?.said(text) }.eraseToAnyPublisher() }
 
     func plaque(_ text: UIText, open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never> {
         taken.map { [weak self] on -> PolkaFramePlaque? in

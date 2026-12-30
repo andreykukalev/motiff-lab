@@ -288,6 +288,8 @@ private struct PolkaPdfSheet: View {
     /// A panel stands over the pages as a window.
     let window: Bool
     @ObservedObject private var view = PdfViewModel.shared
+    /// Off while the library stands over the screen and a take goes on: the keys and the stylus are not the pages' then.
+    @Environment(\.isEnabled) private var enabled
     /// The white at the side of every page of a document (`PdfWhites`), read once its pages stand upright: there a panel leaves
     /// them less than their width.
     @State private var white: (of: ObjectIdentifier, share: CGFloat)?
@@ -311,7 +313,7 @@ private struct PolkaPdfSheet: View {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside,
-                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away, covered: covered,
+                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away, covered: covered || !enabled,
                          touched: session.paperTouched)
                     .accessibilityHidden(true)
                     .task(id: layout.landscape ? nil : ObjectIdentifier(document), priority: .utility) {
@@ -331,7 +333,7 @@ private struct PolkaPdfSheet: View {
             }
         }
         // Neither the stylus nor its keys and gestures act on pages that are not in view (E-stylus-15), nor while they are read at sight.
-        .onChange(of: covered || sight || window || contents.open, initial: true) { _, away in session.stylus.away = away }
+        .onChange(of: covered || !enabled || sight || window || contents.open, initial: true) { _, away in session.stylus.away = away }
     }
 
     private var spoken: some View {
