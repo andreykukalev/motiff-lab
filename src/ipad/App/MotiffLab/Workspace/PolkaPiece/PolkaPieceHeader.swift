@@ -7,7 +7,8 @@ import SwiftUI
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
 /// (PolkaPencilCapsule) with the phrases' boundary tool, the fingers' tool (B-93), «Отменить» and «Готово»; nothing
 /// lies over the notes. Which tool is on is read from the two models (`PolkaPencil.tool`). While the
-/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate); while they are open after a try «Спрятать снова» stands before the pencil, in the place the eye will have.
+/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate); while they are open after a try «Спрятать снова»
+/// stands before «Закладки» (PolkaHideAgainButton). Between «Закладки» and the pencil is the eye (PolkaEyeButton).
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
     /// Observed for the plate: «Ноты спрятаны», «Фраза 3 спрятана», and for a moment «Ноты показаны».
@@ -73,22 +74,10 @@ struct PolkaPieceHeader: View {
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, counting: session.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            if hiding.opened, !lens { PolkaHideAgainButton(text: text, again: hiding.hideAgain) }
             PolkaReadOnlySign(piece: session.piece, text: text)
             PolkaBookmarksButton(text: text, open: bookmarksOpen, press: bookmarks)
-            // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken; not
-            // while the pencil's lens is on.
-            if hiding.opened, !lens {
-                Button(action: hiding.hideAgain) {
-                    PolkaIcon(.eyeoff, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
-                }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-                .accessibilityLabel(text["polkaPiece.hidden.again"])
-                .accessibilityHint(text["polkaPiece.hidden.again.hint"])
-                .accessibilityIdentifier("ml-hidden-again")
-                .help(text["polkaPiece.hidden.again"])
-            } else {
-                PolkaBarPlace()
-            }
+            PolkaEyeButton(text: text, eye: session.sheet.eye)
             if session.piece.readOnly {
                 PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             } else {
@@ -105,6 +94,27 @@ struct PolkaPieceHeader: View {
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
                                openSettings: settings, contents: contents, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
             }
+        }
+    }
+}
+
+/// The way back after a try, by one action (brief 4.9.4): in the top bar, for on the shelf every place is taken. A third of the screen
+/// has no room for it; there it is the row of «Инструменты».
+private struct PolkaHideAgainButton: View {
+    let text: UIText
+    let again: () -> Void
+    @Environment(\.polkaTopBarWidth) private var width
+
+    var body: some View {
+        if width >= PolkaBarMeasure.composerLeast {
+            Button(action: again) {
+                PolkaIcon(.eyeoff, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+            }
+            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+            .accessibilityLabel(text["polkaPiece.hidden.again"])
+            .accessibilityHint(text["polkaPiece.hidden.again.hint"])
+            .accessibilityIdentifier("ml-hidden-again")
+            .help(text["polkaPiece.hidden.again"])
         }
     }
 }

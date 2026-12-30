@@ -131,7 +131,7 @@ struct PolkaSignsPanel: View {
         let place = selection.selection
         let title = PolkaSignWords.title(place.map { session.address(of: $0) }, text)
         PolkaPiecePanelHost(layout: layout, title: title.shown, titleSpoken: title.spoken, icon: .read,
-                            place: place.map { session.panelPlace($0) }, text: text, close: close) {
+                            place: place.map { session.toolPlace($0) }, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 if place == nil {
                     PolkaNoPlaceLine(session: session)

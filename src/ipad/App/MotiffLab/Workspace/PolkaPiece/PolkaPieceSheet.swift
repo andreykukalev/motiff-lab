@@ -1,11 +1,13 @@
 import UIKit
 
-/// The notes' sheet led from outside it: by the frame of the piece's map (`lead`) and by the strip at its right edge (`scrolling`). Both
-/// are the musician's hand, so while the piece plays the sheet no longer follows the cursor until the next Play or the way back. The
+/// The notes' sheet as the musician has it: with only the notes on it (`eye`), or led from outside it, by the frame of the piece's map
+/// (`lead`) and by the strip at its right edge (`scrolling`). Both of these are the musician's hand, so while the piece plays the sheet no longer follows the cursor until the next Play or the way back. The
 /// cursor, the place and the sound stay.
 @MainActor
 final class PolkaPieceSheet {
     let scrolling = PolkaScrollWatch()
+    /// The eye of the top bar: what of the sheet shows.
+    let eye = PolkaNotesOnly()
     private let score: ScoreController
     /// Where the finger wants the sheet, while the page still goes where it wanted it before.
     private var wanted: Range<Double>?

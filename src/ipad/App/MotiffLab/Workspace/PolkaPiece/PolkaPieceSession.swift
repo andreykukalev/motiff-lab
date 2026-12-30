@@ -14,7 +14,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     let score: ScoreController
     let player: Player
     let text: UIText
-    /// The notes led by the piece's map and by the strip at their right edge.
+    /// The notes led by the piece's map and by the strip at their right edge, and the eye of the top bar.
     let sheet: PolkaPieceSheet
     /// The piece's labels of приёмы, the walk along a label and a sign's menu (PolkaPieceLabelsModel): the one owner
     /// of its state.
@@ -120,7 +120,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire(told: told)
         labels.wire()
-        offers.wire(host: self, repeats: tools.repeats, panels: tools.panels)
+        offers.wire(host: self, tools: tools)
+        offers.line.sounding = { [weak self] in self?.sounding($0) ?? $0 }
         wayBack.repeats = tools.repeats
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         wayBack.corners.follow(wayBack, panels: tools.panels)
@@ -130,7 +131,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
                    // The pencil's lens has the notes to itself: it goes as the window opens.
                    opened: { [weak self] in self.map { PolkaPencil($0).putAway() } },
                    stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) },
-                   goBack: { [weak self] in self.map { PolkaPalm($0).goesBack() } })
+                   goBack: { [weak self] in self.map { PolkaPalm($0).goesBack() } }, eyeOpened: { [weak self] in self?.sheet.eye.open() })
+        sheet.eye.wire(score: score, tools: tools)
         // The neighbouring own phrase arrives with its notes hidden while the notes are (brief 4.9.5).
         phrases.arrows.choosing = { [weak self] on in
             self.map { $0.tools.hiding.carries = on && $0.tools.hiding.closed.span != nil }
@@ -145,7 +147,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     private func placeTapped(_ beat: Range<Double>) {
         guard !score.stylus.hand.rests else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        tools.trace.touched(at: beat.lowerBound)
+        if !sheet.eye.on { tools.trace.touched(at: beat.lowerBound) }
         let stood = player.tick
         wayBack.cursor.tapped(from: stood, beat: beat, at: .now)
         offers.asLeft.answer()
