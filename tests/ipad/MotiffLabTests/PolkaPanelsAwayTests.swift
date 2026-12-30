@@ -311,9 +311,13 @@ final class PolkaPanelsAwayTests: XCTestCase {
 /// A microphone that starts and gives nothing back.
 @MainActor
 private final class SilentMicrophone: TakeMicrophone {
-    func prepare() async -> TakeRecorder.Problem? { nil }
+    var lost: @MainActor () -> Void = {}
+
+    func prepare(_ file: URL) async -> TakeRecorder.Problem? { nil }
     func record(after seconds: Double) -> Bool { true }
     func again() -> Bool { true }
     func cancel() {}
-    func stop() -> TakeRecorder.Recorded? { nil }
+    func pause() {}
+    func goOn() -> Bool { true }
+    func stop() -> Bool { false }
 }

@@ -1,3 +1,4 @@
+import SwiftUI
 import XCTest
 
 @testable import MotiffLab
@@ -45,15 +46,19 @@ final class PolkaTakeGroupsTests: XCTestCase {
         XCTAssertEqual(PolkaTakes.groups(of: listed, at: nil).own, [], "no place")
     }
 
-    /// E-takes-3: a take goes on when its place is cleared, so its card with the time and Stop stays; «Место не выбрано»
-    /// takes the card's place only when nothing is recorded.
-    func testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared() {
-        let place = ScoreSelection(onset: 7_680, end: 15_360, firstBar: 5, lastBar: 8)
-        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: nil, recording: true, keepsTakes: true), "the microphone runs: Stop stays")
-        XCTAssertTrue(PolkaTakes.saysNoPlace(chosen: nil, recording: false, keepsTakes: true))
-        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: place, recording: false, keepsTakes: true))
-        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: place, recording: true, keepsTakes: true))
-        XCTAssertFalse(PolkaTakes.saysNoPlace(chosen: nil, recording: false, keepsTakes: false), "a view shown over the piece says its own reason")
+    /// Brief of 30 December, part 10: with no place a take goes from the cursor to «Стоп»; it is of no place, and with none chosen every take shows.
+    func testATakeWithNoPlaceShowsWithNoneChosen() throws {
+        let from = Take(id: "from", onset: 5 * bar, end: 5 * bar, recorded: Date(), milliseconds: 6000)
+        let pages = Take(id: "pages", onset: 0, end: 0, recorded: Date(), milliseconds: 6000, page: 3)
+        let listed = [from, pages, take("own", 5, 8, day: 21)]
+        XCTAssertEqual(PolkaTakes.shown(listed, at: 0..<12 * bar).map(\.id), ["own"])
+        XCTAssertEqual(PolkaTakes.shown(listed, at: nil), listed)
+        XCTAssertEqual(PolkaTakes.groups(of: listed, at: nil).inside, listed)
+        let shown = try XCTUnwrap(PolkaTakes.stretch(of: from, phrases: nil, beats: beats, russian))
+        XCTAssertEqual([shown.shown, shown.spoken], ["с 6.", "с такта 6"])
+        XCTAssertEqual(PolkaTakes.stretch(of: pages, phrases: nil, beats: beats, russian)?.shown, "стр. 3")
+        XCTAssertEqual(PolkaTakes.atCursor(bar: 6, russian).shown, "с 6., где курсор")
+        XCTAssertEqual(PolkaTakes.atCursor(bar: 0, russian).shown, "с затакта, где курсор")
     }
 
     /// The phrase «Выбрать фразу N» offers with no place (PolkaPlaceAtCursor): the one that holds the cursor,
@@ -86,14 +91,31 @@ final class PolkaTakeGroupsTests: XCTestCase {
         XCTAssertNil(PolkaTakes.stretch(of: take("d", 5, 6, day: 20), phrases: phrases, beats: BarBeats(), russian), "the beats not read yet")
     }
 
-    /// The sign of a take while the panels are away (BP-05): VoiceOver has its time in words, and a clock put back gives none
-    /// below nothing.
-    func testTheSignSaysTheTakesTimeInWords() {
-        let began = Date(timeIntervalSince1970: 1_000)
-        XCTAssertEqual(PolkaTakeTime.seconds(began, at: began.addingTimeInterval(65.9)), 65)
-        XCTAssertEqual(PolkaTakeTime.seconds(began, at: began.addingTimeInterval(-3)), 0)
-        XCTAssertEqual(PolkaTakeSign.spoken(12, russian), "12 секунд")
-        XCTAssertEqual(PolkaTakeSign.spoken(1, .of("en")), "1 second")
+    /// VoiceOver has the take's time in words, a clock put back gives none below nothing, and a take that stands has the time it stood at.
+    func testTheTakesTimeInWords() {
+        let began = Date(timeIntervalSince1970: 1_000), on = TakeRun.Stage.recording(since: began)
+        XCTAssertEqual(on.seconds(at: began.addingTimeInterval(65.9)), 65)
+        XCTAssertEqual(on.seconds(at: began.addingTimeInterval(-3)), 0)
+        XCTAssertEqual(TakeRun.Stage.paused(at: 12.7).seconds(at: began), 12)
+        XCTAssertNil(TakeRun.Stage.counting.seconds(at: began))
+        XCTAssertEqual(PolkaTakes.spoken(12, russian), "12 секунд")
+        XCTAssertEqual(PolkaTakes.spoken(1, .of("en")), "1 second")
+    }
+
+    /// The plaque (instruction of 30 December, part 10): a take on its way shows whatever hides the panels, but not beside its card; a take made
+    /// goes with the eye and the paper, and with its card.
+    func testThePlaqueStandsWhileATakeIsOnAndItsCardIsNotInView() {
+        func shown(_ going: Bool, _ made: Bool, listed: Bool = false, away: Bool = false, hidden: Bool = false) -> Bool {
+            PolkaTakePlaqueReader<EmptyView>.shown(going: going, made: made, listed: listed, away: away, hidden: hidden) != nil
+        }
+        XCTAssertTrue(shown(true, false))
+        XCTAssertFalse(shown(true, false, listed: true), "its card shows it")
+        XCTAssertTrue(shown(true, false, listed: true, away: true, hidden: true), "the card is away with the panels")
+        XCTAssertTrue(shown(false, true))
+        XCTAssertFalse(shown(false, true, away: true, hidden: true))
+        XCTAssertTrue(shown(false, true, away: true), "stopped with the panels away already")
+        XCTAssertFalse(shown(false, true, listed: true))
+        XCTAssertFalse(shown(false, false))
     }
 
     /// «Если музыкант передвинул границу фразы, старые записи не удаляй и не переписывай: у них остаются свои такты».

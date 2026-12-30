@@ -49,6 +49,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// on none of it (sight-reading's slider and numbers).
     let clear: EdgeInsets
     let bringBack: () -> Void
+    /// What stands at the notes' top right corner, while a panel's window lies over them at its foot; the notes stand lower by its height. Nil: no room is kept.
+    let plaque: PolkaFramePlaque?
     /// The notes behind the window the header and the content are; nil: they are no window.
     let behind: PolkaNotesBehind?
     /// The screen's shape as laid out, first and after each turn of the iPad.
@@ -75,7 +77,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelBehind: Bool = false,
          leave: (() -> Void)? = nil, hasStrip: Bool = false, away: Bool = false, notes: PolkaCarriedNotes? = nil, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
-         bringBack: @escaping () -> Void = {}, behind: PolkaNotesBehind? = nil,
+         bringBack: @escaping () -> Void = {}, plaque: PolkaFramePlaque? = nil, behind: PolkaNotesBehind? = nil,
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ beside: Bool) -> Content,
@@ -94,6 +96,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.fills = fills
         self.clear = clear
         self.bringBack = bringBack
+        self.plaque = plaque
         self.behind = behind
         self.turned = turned
         self.header = header
@@ -156,6 +159,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                         .offset(y: stand.sunk)
                 }
             }
+            .overlay(alignment: stand.window && !away ? .bottomTrailing : .topTrailing) { if !stand.alone { plaque(stand) } }
             // Covered, the content stays under the top bar's place, which is not built.
             .padding(.top, covered && !bare ? PolkaSize.topbar : 0)
             // The content lies over where the two meet.
@@ -204,7 +208,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let seen = panelOpen && !bare && !panelBehind
         let window = layout.covers(panel: seen)
         // Covered, it is not laid out again for panels that go and come over what covers it.
-        let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled)
+        let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled, lowered: plaque != nil && !alone && (away || !window))
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, bars: !away || alone,
                                             raised: notes != nil && !fills && !alone && away && !countedAway)
         let shown = motion.seen ?? wanted
@@ -230,10 +234,32 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// What the content laid out as `laid` leaves of its place on every side: a panel's room beside it; less than none where it takes the
     /// whole screen, but what it leaves `clear`.
     private func insets(_ laid: PolkaFrameMotion.Room, _ stand: Stand) -> EdgeInsets {
-        guard laid.filled else { return laid.beside ? stand.layout.notesInset : EdgeInsets() }
-        let safe = stand.safe
-        return EdgeInsets(top: (clear.top > 0 ? clear.top : -safe.top) - PolkaSize.topbar, leading: -safe.leading,
+        let under = laid.lowered ? PolkaFramePlaque.room : 0
+        guard laid.filled else {
+            var left = laid.beside ? stand.layout.notesInset : EdgeInsets()
+            left.top += under
+            return left
+        }
+        let safe = stand.safe, top = max(clear.top, under)
+        return EdgeInsets(top: (top > 0 ? top : -safe.top) - PolkaSize.topbar, leading: -safe.leading,
                           bottom: clear.bottom - (shelfHeight + stripRest + safe.bottom), trailing: -safe.trailing)
+    }
+
+    /// The plaque under the top bar, or in its place with the bars away, and beside a side panel. It comes in the last part of the frame's motion, as the notes are
+    /// nearly there, and goes with it.
+    private func plaque(_ stand: Stand) -> some View {
+        let window = stand.window && !away, beside = stand.shown.panel ? stand.layout.side ?? 0 : 0
+        let comes = PolkaMotion.panelMove.speed(1 / (1 - PolkaTakeMeasure.plaqueComes)).delay(PolkaMotion.panel * PolkaTakeMeasure.plaqueComes)
+        return ZStack {
+            if let plaque {
+                plaque.view.polkaOnPage(!window && !fills)
+                    .transition(still ? .identity : .asymmetric(insertion: .opacity.animation(comes), removal: .opacity.animation(PolkaMotion.panelMove)))
+            }
+        }
+        .padding(.leading, PolkaTakeMeasure.plaqueEnd)
+        .padding(.trailing, PolkaTakeMeasure.plaqueEnd + (window ? 0 : beside))
+        .padding(.top, window ? 0 : (stand.shown.bars || countedAway ? PolkaSize.topbar : 0) + PolkaFramePlaque.gap)
+        .padding(.bottom, window ? shelfHeight + stripRest + PolkaFramePlaque.gap : 0)
     }
 
     /// The top bar in its place or over the screen's edge.
