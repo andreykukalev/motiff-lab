@@ -60,7 +60,7 @@ struct PolkaFingersRow: View {
 }
 
 /// 1 to 5 and «Убрать цифру» for the note picked (B-93), in the fingers' row and in «Пальцы» of «Помощь
-/// в чтении» (PolkaFingeringPanel): the finger the note has now is the chosen one; until a note is picked, and where
+/// в чтении» (PolkaFingersHelp): the finger the note has now is the chosen one; until a note is picked, and where
 /// the musician's fingers cannot be set, they cannot act and say why. On two lines where one is too narrow.
 struct PolkaFingerDigits: View {
     @ObservedObject var fingering: FingeringModel

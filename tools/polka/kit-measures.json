@@ -509,5 +509,20 @@
   "divide-dash-gap": { "$type": "dimension", "$value": "6px", "$source": "canvas F-11, «Разделить здесь»: 6 между штрихами пунктира" },
   "divide-shadow-drop": { "$type": "dimension", "$value": "6px", "$source": "canvas F-11, «Разделить здесь»: тень кнопки 0 6 18" },
   "divide-shadow-blur": { "$type": "dimension", "$value": "18px", "$source": "canvas F-11, «Разделить здесь»: тень кнопки 0 6 18" },
-  "divide-shadow": { "$type": "color", "$value": "rgba(20,16,8,0.25)", "$source": "canvas F-11, «Разделить здесь»: тень кнопки; такой тени нет в tokens.json" }
+  "divide-shadow": { "$type": "color", "$value": "rgba(20,16,8,0.25)", "$source": "canvas F-11, «Разделить здесь»: тень кнопки; такой тени нет в tokens.json" },
+  "tool-gap": { "$type": "dimension", "$value": "10px", "$source": "kit rules 30.12, «Карточка инструмента»; canvas TL-01: между карточками 10" },
+  "tool-radius": { "$type": "dimension", "$value": "16px", "$source": "kit rules 30.12, «Карточка инструмента»; canvas TL-01: скругление карточки 16" },
+  "tool-header": { "$type": "dimension", "$value": "54px", "$source": "canvas TL-01: свёрнутая карточка 54" },
+  "tool-header-told": { "$type": "dimension", "$value": "60px", "$source": "canvas IN-32: карточка со второй строкой 60" },
+  "tool-header-acting": { "$type": "dimension", "$value": "46px", "$source": "canvas TL-01: заголовок действующей карточки не ниже 46" },
+  "tool-acting-line": { "$type": "dimension", "$value": "2px", "$source": "kit rules 30.12: рамка действующей карточки edge 2; canvas TL-01: пунктир будущего места 2" },
+  "tool-lead": { "$type": "dimension", "$value": "14px", "$source": "canvas TL-01, B-41: от края карточки до значка и слов 14" },
+  "tool-row": { "$type": "dimension", "$value": "60px", "$source": "canvas B-41, B-49: строка внутри карточки не ниже 60" },
+  "tool-show": { "$type": "dimension", "$value": "56px", "$source": "canvas B-09: строка «Показать ноты» 56" },
+  "tool-seen": { "$type": "dimension", "$value": "120px", "$source": "canvas TL-01: действующая карточка видна, если видны её первые 120" },
+  "tool-chord-columns": { "$type": "number", "$value": 4, "$source": "canvas B-49: клетки аккордов по четыре в ряд" },
+  "tool-chord-cell": { "$type": "dimension", "$value": "56px", "$source": "canvas B-49: клетка аккорда 56" },
+  "tool-chord-radius": { "$type": "dimension", "$value": "11px", "$source": "canvas B-49: скругление клетки аккорда 11" },
+  "tool-chord-gap": { "$type": "dimension", "$value": "6px", "$source": "canvas B-49: между клетками аккордов 6" },
+  "tool-scroll-speed": { "$type": "dimension", "$value": "360px", "$source": "предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет" }
 }

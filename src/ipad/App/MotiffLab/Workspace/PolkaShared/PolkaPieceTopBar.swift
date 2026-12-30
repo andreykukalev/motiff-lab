@@ -21,8 +21,8 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     var composer: String?
     /// The open source and its notes; nil where there is nothing to choose (`PolkaPieceMaterials.paired`).
     var pair: PolkaSourcePair?
-    /// The screen's state told before the title: «Два места рядом», «Фраза 3 спрятана» (canvas B-08b,
-    /// B-21, O-04): `ink` on a light `surface-3` plate, in the middle with the title.
+    /// The screen's state told before the title: «Два места рядом», «Ноты показаны» (canvas B-08b,
+    /// B-21): `ink` on a light `surface-3` plate, in the middle with the title.
     var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
     var middle: AnyView?

@@ -45,7 +45,7 @@ private struct PolkaPanelBackKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
-    /// To the panel this one was opened from, by its name («‹ Инструменты», «‹ Ритм»); nil for one that opens by itself.
+    /// To the panel this one was opened from, by its name («‹ Инструменты»); nil for one that opens by itself.
     var polkaPanelBack: PolkaPanelBack? {
         get { self[PolkaPanelBackKey.self] }
         set { self[PolkaPanelBackKey.self] = newValue }

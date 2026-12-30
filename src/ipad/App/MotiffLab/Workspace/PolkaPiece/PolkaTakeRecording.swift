@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The record card of the takes' panel (O-03, B-48), of the notes and of a PDF: the button, and beside it what it records
+/// The record card of «Записать себя» (O-03, B-48), of the notes and of a PDF: the button, and beside it what it records
 /// (`invitation`); while a take is counted, «Идёт отсчёт», while it is recorded, «Идёт запись» and the time, and the button lets it go
 /// or stops it. `waits`: why no take is made here.
 struct PolkaTakeRecordCard<Invitation: View>: View {
@@ -154,7 +154,7 @@ extension PolkaTakes.Problem {
     }
 }
 
-/// The ground of a row of the takes' panel (O-03): `paper` in a `line` frame, corners `radius.lg`.
+/// The ground of a row of «Записать себя» (O-03): `paper` in a `line` frame, corners `radius.lg`.
 struct PolkaTakeCard: ViewModifier {
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)

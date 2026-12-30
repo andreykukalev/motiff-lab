@@ -8,7 +8,7 @@ import SwiftUI
 /// silent, a chord too unsure to name stays silent and says so): this asks for them off the main thread as what
 /// sounds changes, tells the player what to sound (`PlayerSound.chords`) and the page which chords to show over the
 /// bars. The round stays on as the place changes and ends with the place, or where the new place has no chord to sound.
-/// Not here: the views (PolkaChordsPanel.swift), the sound itself (Player), the place's block on the shelf.
+/// Not here: the views (PolkaChordsContents.swift), the sound itself (Player), the place's block on the shelf.
 @MainActor
 final class PolkaChordRound: ObservableObject {
     typealias Bar = ChordRoundAnswer.Bar
