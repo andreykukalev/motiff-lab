@@ -71,7 +71,7 @@ struct PolkaNotesStand {
 
 extension PolkaWholePicture {
     /// The bars as they are seen in the window; none while the picture is not on the screen.
-    private var seen: [PolkaPieceBarFrame] {
+    private var barsSeen: [PolkaPieceBarFrame] {
         guard let drawn, let sheet, drawn.size.width > 0 else { return [] }
         let fit = sheet.width / drawn.size.width
         return drawn.bars.bars.map { bar in
@@ -82,7 +82,7 @@ extension PolkaWholePicture {
 
     /// The place `ticks` as the whole piece shows it in the `room`.
     func seen(_ ticks: Range<Double>, in room: CGRect) -> PolkaPlaceSeen? {
-        PolkaPlaceSeen.first(of: ticks, among: seen, in: room)
+        PolkaPlaceSeen.first(of: ticks, among: barsSeen, in: room)
     }
 
     /// Where the whole piece has the `place` seen in the notes, once it is on the screen and has gone to the cursor's line.
@@ -91,6 +91,6 @@ extension PolkaWholePicture {
         let last = ContinuousClock.now + PolkaViewCrossing.notesPatience
         while sheet == nil, ContinuousClock.now < last { try? await Task.sleep(for: PolkaFrameMotion.frame) }
         try? await Task.sleep(for: PolkaFrameMotion.frame)
-        return place.frame(among: seen, in: room)
+        return place.frame(among: barsSeen, in: room)
     }
 }
