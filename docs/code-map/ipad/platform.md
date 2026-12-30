@@ -67,7 +67,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `labels.edit` and the app's save), and `undo(_:open:language:write:)` with the `Step` it returned (its `restoring`
   is the redo). No screen calls it yet (PR 8). `EarlierCopies.swift` (Andrei's answers of 22.12 and 25.12): each project file an earlier build wrote
   (by the version in the file's head) copied once, before this build can save it, to the projects folder's "Before 2.0"
-  (version 24 or earlier) or "Before 1.28" (25 or 26), a `Step` for each (`keepAll(in:)`, called by
+  (version 24 or earlier), "Before 1.28" (25 or 26) or "Before 1.32" (27), a `Step` for each (`keepAll(in:)`, called by
   `LibraryModel.reload` and `CloudSync.run`; `keep`, `step(of:)`); a copy there is never written again. `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once (`Picked.addition`, its fields of
   `sources.original.add`), `add` (the one way a recording becomes an original whose sound this iPad keeps, for

@@ -19,7 +19,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class LayoutFormatTests
 {
-    private const string Golden = "v27-layout.motiff.json";
+    private const string Golden = "v28-layout.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 25, 9, 0, 0, TimeSpan.Zero);
 
@@ -61,7 +61,7 @@ public class LayoutFormatTests
 
         GoldenFiles.AssertIs(Golden, written);
         Assert.Equal(s_layout, ProjectFile.Read(written).Layout);
-        Assert.Equal((27, 25), (Node(written)["version"]!.GetValue<int>(), Node(written)["minReader"]!.GetValue<int>()));
+        Assert.Equal((28, 28), (Node(written)["version"]!.GetValue<int>(), Node(written)["minReader"]!.GetValue<int>()));
         Assert.Equal(
             """{"choice":"bars","barsInLine":3,"spacing":"even","kept":[{"for":"usual","lines":[0,7680],"pages":[0]},{"for":"source","from":"pdf","lines":[0,3840,9600],"pages":[0,9600],"size":{"staff":6.35,"line":180.5}},{"for":"bars","lines":[0,5760,11520]}]}""",
             Notes(Node(written))["layout"]!.ToJsonString());

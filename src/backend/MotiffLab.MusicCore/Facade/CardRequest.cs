@@ -17,9 +17,6 @@ namespace MotiffLab.MusicCore.Facade;
 /// </summary>
 internal static class CardRequest
 {
-    /// <summary>The piece's own tempo, in percent of it.</summary>
-    private const int WholeTempo = 100;
-
     /// <summary>
     /// The request's "file" (a project file's text), or "fileName" and "source" (base64, a file the app carries, such as the
     /// pieces it starts with), and "language" → {"card": {"key" ({"name", "inferred"}: the key the piece starts in, as the
@@ -28,7 +25,7 @@ internal static class CardRequest
     /// plays, the player's own tempo included; null without bars), "tempoInferred" (a recording's, worked out from its
     /// beat), "stopped" ({"address", "addressSpoken", "start"}: the resume point worked from last, its passage or the bar
     /// it is at, as <see cref="BarText"/> writes it for the screen («0.3–4.2») and says it, "start" when it is at the very
-    /// start with no passage, and "tempoPercent" (null at the piece's own tempo), "loop" and "hands" as `resume` answers
+    /// start with no passage, and "tempoShare" (null at the piece's own tempo), "loop" and "hands" as `resume` answers
     /// them, and "phrase" ({"number", "letter" (a part's, а, б… or a, b… by the language; null for the phrase whole),
     /// "name" (the musician's, or null)}: the musician's own phrase or part the resume point's passage is exactly, as
     /// <see cref="OwnPhrases.Matching"/> reads it; null for any other place); null for none or without notes)}}. A source
@@ -133,13 +130,13 @@ internal static class CardRequest
         PlaceAnswer.Address(json, latest.Passage?.Span ?? piece.Meter.BarAt(latest.At).Span, piece, words);
         json.WriteBoolean("start", latest.Passage is null && latest.At == Tick.Zero);
         // Null at the piece's own tempo, so a line says only how the musician played it differently.
-        if (latest.TempoPercent == WholeTempo)
+        if (latest.TempoShare == 1)
         {
-            json.WriteNull("tempoPercent");
+            json.WriteNull("tempoShare");
         }
         else
         {
-            json.WriteNumber("tempoPercent", latest.TempoPercent);
+            json.WriteNumber("tempoShare", latest.TempoShare);
         }
 
         json.WriteBoolean("loop", latest.Loop);
