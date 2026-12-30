@@ -45,6 +45,19 @@ final class PdfPastEndsTests: XCTestCase {
         XCTAssertFalse(pdf.atEnd)
     }
 
+    /// E-inturn-3: brought to its end, a PDF has no picture of where it was over it (review of the joins, MUST 1).
+    func testBroughtToItsEndNothingOfTheFormerPlaceIsSeen() async throws {
+        let (pdf, view, window) = try shown()
+        defer { window.isHidden = true }
+        view.showView(2)
+        await until { pdf.page == 2 }
+        pdf.restoreSize()
+        pdf.showEnd(last: true)
+        XCTAssertFalse(view.subviews.contains { $0 is PdfPassing })
+        await until { pdf.atEnd }
+        XCTAssertEqual(view.first, 3)
+    }
+
     /// A PDF that cannot be read stops nobody on the way through the stack.
     func testATurnOnAPdfThatCannotBeReadIsPastIt() {
         let pdf = PdfController()
