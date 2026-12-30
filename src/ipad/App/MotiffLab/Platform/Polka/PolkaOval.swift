@@ -6,10 +6,12 @@ import SwiftUI
 /// app's colours, its frame and words `app` on `app-bg`.
 struct PolkaOvalStyle: PolkaPressable {
     var on = false
+    /// The room at the words' two sides; none round a `PolkaOvalFace`, which has its own.
+    var sides = PolkaSpace.lg
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         Self.look(on: on, state: state) {
-            label.padding(.horizontal, PolkaSpace.lg)
+            label.padding(.horizontal, sides)
         }
     }
 
@@ -43,18 +45,7 @@ struct PolkaOvalMenu<Items: View>: View {
     var body: some View {
         Menu(content: items) {
             PolkaOvalStyle.look(on: on) {
-                HStack(spacing: PolkaSpace.xs) {
-                    if let icon {
-                        PolkaIcon(icon, size: PolkaMeasure.iconSmall)
-                        Text(value)
-                    } else {
-                        Text(caption + ":").fixedSize()
-                        Text(value).polkaText(PolkaType.preset)
-                    }
-                    PolkaIcon(.down, size: PolkaMeasure.iconSmall)
-                }
-                .padding(.leading, PolkaSpace.lg)
-                .padding(.trailing, PolkaSpace.md)
+                PolkaOvalFace(caption: caption, value: value, icon: icon)
             }
         }
         .menuIndicator(.hidden)
@@ -64,5 +55,28 @@ struct PolkaOvalMenu<Items: View>: View {
         .animation(nil, value: value)
         .accessibilityLabel(caption)
         .accessibilityValue(value)
+    }
+}
+
+/// The words of a list closed to a plate, for the system's menu and for a list of the kit's own (`PolkaOvalStyle` with no
+/// `sides`).
+struct PolkaOvalFace: View {
+    let caption: String
+    let value: String
+    var icon: PolkaIconName?
+
+    var body: some View {
+        HStack(spacing: PolkaSpace.xs) {
+            if let icon {
+                PolkaIcon(icon, size: PolkaMeasure.iconSmall)
+                Text(value)
+            } else {
+                Text(caption + ":").fixedSize()
+                Text(value).polkaText(PolkaType.preset)
+            }
+            PolkaIcon(.down, size: PolkaMeasure.iconSmall)
+        }
+        .padding(.leading, PolkaSpace.lg)
+        .padding(.trailing, PolkaSpace.md)
     }
 }

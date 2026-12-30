@@ -2778,13 +2778,14 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   as the system's section index · 2.0 stage 1 lane library-redo; dense list 29.12 ·
   `PolkaLibraryListTests.testALetterSteppedToStaysCurrentWhereItLedTheList`
 - `E-polka-library-5` · «Отбор» (filters in a narrow window) opened, then a tap outside it · it closes and keeps what
-  was chosen; the button is blue while a filter is on · as every popover of the app (`E-popover-1`) · 2.0
+  was chosen; the button is blue while a filter is on. «Показать N» closes it too, «Сбросить» in it takes the filters off
+  and keeps the search · as every popover of the app (`E-popover-1`) · 2.0
   stage 1 lane library-redo
 - `E-polka-library-6` · «⋯» of a row while pieces are being chosen («Выбрать») · it is not shown; the row's press
   ticks the piece, and the actions are the bar's of the choice · one action for one press (HIG: editing mode) · 2.0
   stage 1 lane library-redo
 - `E-polka-library-7` · The pieces narrowed by one tag or one playlist alone, or by filters that find nothing · no line
-  «N из M» with «Сохранить подборку» and «Сбросить всё»: the title names the tag or playlist and counts its pieces
+  «N из M» with «Сохранить отбор» and «Сбросить»: the title names the tag or playlist and counts its pieces
   (B-60), and «Все пьесы» or its plate's «Все» brings the rest back; with nothing found the title has no number and
   «Искать без фильтров» stands under the words while a filter is on, though the search alone finds nothing either (B-143). Any other search or filter, a saved selection too, has the line
   (B-59) · one way out, said once · `PolkaLibraryRulesTests.testTheTitleCountsWhatItNames`,
@@ -2796,10 +2797,11 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
 - `E-polka-library-9` · A playlist and the filters · the row has no list of playlists (L2-01): one is chosen in
   «Разделы» or its tab, and its plate stands in the row while it narrows the pieces, with other filters too, to change it or take
   it off; «Отбор» of a narrow window always has it (L2-04) · brief 4.1.6
-- `E-polka-library-10` · «Материалы» with a composer, a tag or the search · all narrow the pieces; one of «Только PDF без
-  нот» and «iPad прочитает ноты» at a time; their numbers in the list are the whole library's. The plate stands there only
-  while the library has a PDF without notes, or while it is on; photos of pages are no PDF ·
-  behavior, «Отметка у PDF без нот» · 1.31, #1428 · `PdfChecksTests.testTheMaterialsNarrowToWhatTheChecksSay`
+- `E-polka-library-10` · «Материалы» with a composer, a tag or the search · all narrow the pieces; one line of the list
+  at a time; the numbers in the list are the whole library's. «PDF» has the pieces whose row has the PDF's sign, photos of
+  pages too; «Только PDF без нот» has not the photos ·
+  behavior, «Отметка у PDF без нот» · 1.31, #1428 · `PdfChecksTests.testTheMaterialsNarrowToWhatTheChecksSay`,
+  `PolkaLibraryFiltersTests.testTheFiltersAddUp`
 - `E-polka-library-11` · The title beside the search and «+ Добавить» in a narrow window · it takes two lines; where it
   would have less room than «+ Добавить» takes (a third of the screen), and at the accessibility sizes, the search
   stands under it, as wide as the window · self-decided, 24.12, dense list 29.12 ·

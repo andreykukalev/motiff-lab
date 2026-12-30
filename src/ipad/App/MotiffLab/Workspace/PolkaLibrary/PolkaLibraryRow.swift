@@ -184,30 +184,14 @@ struct PolkaLibraryMaterials: View {
     var small = false
 
     /// The five places side by side and the room after them.
-    static let width = PolkaLibraryMeasure.materialSlot * CGFloat(Material.allCases.count) + PolkaSpace.md
-
-    /// The five places in their order.
-    enum Material: CaseIterable {
-        case notes, pdf, recording, draft, marks
-
-        /// Whether a piece of `sources` has it: notes wherever they came from, photos of pages as the PDF they are read as.
-        func isIn(_ sources: [LibrarySource]) -> Bool {
-            switch self {
-            case .notes: sources.contains(.notes)
-            case .pdf: sources.contains(.pdf) || sources.contains(.photos)
-            case .recording: sources.contains(.recording)
-            case .draft: sources.contains(.drafts)
-            case .marks: sources.contains(.marks)
-            }
-        }
-    }
+    static let width = PolkaLibraryMeasure.materialSlot * CGFloat(LibraryMaterial.signs.count) + PolkaSpace.md
 
     var body: some View {
         HStack(spacing: small ? PolkaSpace.xs : 0) {
-            ForEach(Material.allCases, id: \.self) { material in
+            ForEach(LibraryMaterial.signs, id: \.self) { material in
                 let has = material.isIn(sources)
                 if has || !small {
-                    sign(material, size: small ? PolkaLibraryMeasure.materialSmall : PolkaMeasure.iconMedium)
+                    PolkaLibraryMaterialSign(material: material, size: small ? PolkaLibraryMeasure.materialSmall : PolkaMeasure.iconMedium)
                         .opacity(has ? 1 : PolkaLibraryMeasure.missing)
                         .frame(width: small ? nil : PolkaLibraryMeasure.materialSlot)
                 }
@@ -216,16 +200,6 @@ struct PolkaLibraryMaterials: View {
         .foregroundStyle(PolkaColor.text2)
         .padding(.trailing, small ? 0 : PolkaSpace.md)
         .accessibilityHidden(true)
-    }
-
-    @ViewBuilder private func sign(_ material: Material, size: CGFloat) -> some View {
-        switch material {
-        case .notes: PolkaIcon(.note, size: size)
-        case .pdf: PolkaSign(.pdfMark, size: CGSize(width: size * PolkaLibraryMeasure.pdfMarkShape, height: size))
-        case .recording: PolkaIcon(.wave, size: size)
-        case .draft: PolkaIcon(.draft, size: size)
-        case .marks: PolkaIcon(.pencil, size: size)
-        }
     }
 }
 

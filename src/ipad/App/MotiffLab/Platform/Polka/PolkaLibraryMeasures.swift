@@ -17,6 +17,10 @@ enum PolkaLibraryMeasure {
     static let addWidth: CGFloat = 130
     /// kit rules, «Библиотека: плотный список»: пять мест материалов по 30
     static let materialSlot: CGFloat = 30
+    /// canvas L2-08: список «Материалы» 316 с полями 8
+    static let materialsList: CGFloat = 300
+    /// canvas L2-10: «Отбор» 376 с полями 8
+    static let filtersList: CGFloat = 360
     /// kit rules, «Библиотека: плотный список», «Ширины»: меньше 640 иконки 16
     static let materialSmall: CGFloat = 16
     /// kit rules, «Библиотека: плотный список»: столбец «Место» 104

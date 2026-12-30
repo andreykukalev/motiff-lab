@@ -58,7 +58,7 @@ final class PolkaLibraryBrowser: ObservableObject {
             .store(in: &watching)
         // A PDF just checked takes its place in the list; at most once a second while many are.
         checks.$marks.dropFirst().throttle(for: .seconds(1), scheduler: DispatchQueue.main, latest: true).sink { [weak self] marks in
-            guard let self, library.query.material != nil || selections.contains(where: { $0.material != nil }) else { return }
+            guard let self, ([library.query.material] + selections.map(\.material)).contains(where: { $0?.isOfPdfsAlone == true }) else { return }
             relist(library.entries, library.query, selections, marks)
         }.store(in: &watching)
         library.$piece.compactMap { $0?.file }.removeDuplicates().sink { [weak self] file in self?.open = file }.store(in: &watching)
@@ -231,7 +231,7 @@ final class PolkaLibraryBrowser: ObservableObject {
         return selections.first { $0.lists(library.query) }
     }
 
-    /// «Сохранить подборку»: the search and filters now kept as `name` (one of that name takes them), written on the iPad.
+    /// «Сохранить отбор»: the search and filters now kept as `name` (one of that name takes them), written on the iPad.
     func saveSelection(_ name: String) {
         selections = PolkaLibrarySelections.saving(name, library.query, in: selections)
         PolkaLibrarySelections.write(selections, defaults)
@@ -244,7 +244,7 @@ final class PolkaLibraryBrowser: ObservableObject {
         library.query = selection.query(sort: library.query.sort)
     }
 
-    /// «Удалить подборку»: the selection goes; the pieces it found stay.
+    /// «Удалить отбор»: the selection goes; the pieces it found stay.
     func deleteSelection(_ selection: PolkaLibrarySelection) {
         selections.removeAll { $0.name == selection.name }
         PolkaLibrarySelections.write(selections, defaults)

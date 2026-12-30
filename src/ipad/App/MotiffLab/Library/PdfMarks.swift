@@ -54,6 +54,7 @@ struct PdfMarks: Equatable, Sendable {
             if staying.contains(entry.url) { return true }
             guard case .checked(let check) = of(entry) else { return false }
             return check.isReadable
+        case .notes, .pdf, .recording, .drafts, .marks: return material.isIn(entry.sources)
         }
     }
 }

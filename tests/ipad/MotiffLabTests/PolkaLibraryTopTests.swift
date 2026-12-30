@@ -85,7 +85,8 @@ final class PolkaLibraryTopTests: XCTestCase {
 
     func testTheMaterialsPlateSaysWhatIsChosen() {
         let text = UIText.of("ru")
-        XCTAssertEqual([nil, .onlyPdf, .readable].map { PolkaLibraryMaterialPlate.value($0, text) }, ["все", "только PDF", "iPad прочитает"])
+        XCTAssertEqual(([nil] + LibraryMaterial.allCases.map(Optional.some)).map { PolkaLibraryMaterialPlate.value($0, text) },
+                       ["все", "ноты", "PDF", "запись", "черновик", "пометки", "только PDF", "iPad прочитает"])
     }
 
     /// A long title keeps its second line in a third of the screen, where a list offers the row less height than it takes
