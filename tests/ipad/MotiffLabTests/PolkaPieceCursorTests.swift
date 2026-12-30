@@ -240,7 +240,7 @@ final class PolkaPieceCursorTests: XCTestCase {
         session.phrases.arrows.go(after: true)
         await until { session.player.selection == second.span && session.notice?.bringsBack == true }
         XCTAssertNil(session.player.tempo.ramp)
-        let stopped = session.text.format("polkaPiece.rampStopped", PolkaTempoWords(session.text, session.player.tempo.reading).number(session.player.tempo.share)) + "."
+        let stopped = session.text.format("polkaPiece.rampStopped", PolkaTempoWords(session.text, session.player.tempo.reading).beats(session.player.tempo.share)) + "."
         XCTAssertEqual(session.notice?.detail, [session.text["polkaPiece.newPlace.more.stopped"], stopped].joined(separator: " "))
         XCTAssertEqual(session.notice?.spoken?.hasSuffix(stopped), true, "VoiceOver hears it")
         session.phrases.arrows.go(after: false)

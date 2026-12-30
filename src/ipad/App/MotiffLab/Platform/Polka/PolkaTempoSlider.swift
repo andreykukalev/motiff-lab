@@ -80,7 +80,7 @@ struct PolkaAlong: Layout {
     let part: CGFloat
     var inset: CGFloat = 0
 
-    func sizeThatFits(_ proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let own = subviews.first?.sizeThatFits(.unspecified) ?? .zero
         return CGSize(width: max(proposal.width ?? own.width, own.width), height: own.height)
     }
