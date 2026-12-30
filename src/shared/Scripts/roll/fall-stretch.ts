@@ -10,6 +10,12 @@ import type { RollModel } from "./roll-model.js";
 /** By when the player has told where the sound stands after another stretch was chosen, in ms: until then its place is the one before. */
 export const TOLD_MS = 150;
 
+/** The lowest and the highest pitch of notes; middle C where there are none. */
+function ends(notes: readonly { pitch: number }[]): [number, number] {
+    const pitches = notes.map((note) => note.pitch);
+    return pitches.length > 0 ? [Math.min(...pitches), Math.max(...pitches)] : [60, 60];
+}
+
 export class FallStretch {
     span: Span | null = null;
     private once = false;
@@ -53,13 +59,16 @@ export class FallStretch {
         }
         const model = this.model();
         const inside = model.inRange(span.start, span.end).map((index) => model.notes[index]).filter((note) => note.onset >= span.start);
-        const pitches = (this.wide ? model.notes : inside).map((note) => note.pitch);
+        const [ownLowest, ownHighest] = ends(inside);
+        const [lowest, highest] = this.wide ? ends(model.notes) : [ownLowest, ownHighest];
         const bars = model.bars.filter((bar) => bar.end > span.start && bar.onset < span.end);
         return {
             span,
             barTicks: Math.max(1, ...bars.map((bar) => bar.end - bar.onset)),
-            lowest: pitches.length > 0 ? Math.min(...pitches) : 60,
-            highest: pitches.length > 0 ? Math.max(...pitches) : 60,
+            lowest,
+            highest,
+            ownLowest,
+            ownHighest,
             whole: this.isPiece(span),
         };
     }

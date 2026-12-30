@@ -13,7 +13,7 @@ const BAR = 720, PACE = 101 * 240 / 60;
 /** The lanes' heights on the boards, from the red line to the top: IN-06 in landscape, IN-05 upright. */
 const LANDSCAPE = 296, UPRIGHT = 404;
 
-const place = { span: { start: 0, end: 8 * BAR }, barTicks: BAR, lowest: 40, highest: 76 };
+const place = { span: { start: 0, end: 8 * BAR }, barTicks: BAR, lowest: 40, highest: 76, ownLowest: 40, ownHighest: 76 };
 const opened = (height = UPRIGHT) => {
     const zoom = new FallZoom(() => LIMITS);
     zoom.setPace(PACE);
@@ -141,6 +141,15 @@ test("two fingers spread the bars freely, and whole ones stay once they are lift
     assert.equal(zoom.report().bars, 2, "said in whole ones meanwhile");
     zoom.settle();
     assert.equal(zoom.scale, UPRIGHT / (2 * BAR));
+});
+
+test("a bar more while the keys are widened for the sound outside the place leaves the place its own keys", () => {
+    const zoom = opened();
+    const { low, high } = zoom.range;
+    zoom.show({ ...place, lowest: 24, highest: 100 });
+    zoom.step("timeOut");
+    zoom.show(place);
+    assert.deepEqual([zoom.range.low, zoom.range.high, zoom.report().auto], [low, high, false]);
 });
 
 test("with no place chosen «Авто» is the same, and the steps end at sixteen bars however long the rest is", () => {
