@@ -43,6 +43,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaStatusBar.swift`: `polkaStatusBarOnPage`, the time and the battery dark while the frame's screen is the white page in
   the dark theme (E-page-white-2), by a clear window over the app's that takes no touch (`PolkaStatusBarWindow`), there
   only meanwhile. Test: `PolkaPageTests`.
+- `PolkaLibrarySound.swift`: the open piece's sound going on under the library ([polka-library](polka-library.md)); the
+  sessions' side is `PolkaPiece/PolkaPieceUnderLibrary.swift` and `PolkaRecording/PolkaRecordingUnderLibrary.swift`.
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'

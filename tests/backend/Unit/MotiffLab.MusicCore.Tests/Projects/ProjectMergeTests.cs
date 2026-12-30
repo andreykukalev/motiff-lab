@@ -539,7 +539,7 @@ public class ProjectMergeTests
     public void A_copy_a_later_build_saved_online_is_fetched_read_only_and_never_sent()
     {
         // The 1.6 plan's decision 14 (c-14a's decision 10): it can be fetched, it is never written over by this build;
-        // resolved with this device's copy, that one is kept beside (SyncAnswerTests).
+        // resolved with this device's copy, that one waits for the update (SyncAnswerTests).
         var facade = new MusicCoreFacade();
         JsonElement Call(string name, object request) => JsonDocument.Parse(facade.Call(0, name, JsonSerializer.Serialize(request))).RootElement;
         (string future, Project here) = SyncAnswerTests.LaterBuildOnline();

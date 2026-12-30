@@ -79,7 +79,6 @@ final class LibrarySync: ObservableObject {
             overQuota = outcome.overQuota
             // Kept until the player hides them or a later pass resolves others (E-sync-4).
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
-            library.playlistsNewerOnline = outcome.playlistsNewerOnline
             // The pass may have written the playlists file: it is read again with the pieces, or alone.
             if outcome.changed { await library.reload() } else { await library.reloadPlaylists() }
         }
@@ -179,5 +178,22 @@ final class LibrarySync: ObservableObject {
         kept = .unknown
         overQuota = 0
         conflicts = []
+    }
+
+    /// A previous copy's title in `text`'s words, «{0} (прежняя копия, 11.11.2026, 20:40)», "{0}" standing for the
+    /// piece's title.
+    static func copyTitle(_ text: UIText) -> @Sendable (Date) -> String {
+        let previous = text.format("sync.previousCopy", "{0}", "%@")
+        let language = text.language
+        return { made in previous.replacingOccurrences(of: "%@", with: when(made, language: language)) }
+    }
+
+    /// "11.11.2026, 20:40" in the interface's language, for a previous copy's title.
+    nonisolated private static func when(_ date: Date, language: String) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: language)
+        formatter.dateStyle = .short
+        formatter.timeStyle = .short
+        return formatter.string(from: date)
     }
 }

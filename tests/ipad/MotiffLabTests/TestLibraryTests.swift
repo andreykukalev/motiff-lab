@@ -29,6 +29,7 @@ final class TestLibraryTests: XCTestCase {
             "/container/Documents/Test/.Playlists-moved.json",
             "/container/Library/Application Support/sync-test.json",
             "/container/Library/Application Support/sync-test-bases",
+            "/container/Library/Application Support/sync-test-waiting",
             "/container/Library/Application Support/sync-test-playlists.json",
             "/container/Library/Application Support/LibraryImport/test",
         ])
@@ -45,6 +46,7 @@ final class TestLibraryTests: XCTestCase {
             "/container/Library/Application Support/sync.json",
             "/container/Library/Application Support/sync-bases",
             "/container/Library/Application Support/sync-bases/p_1.json",
+            "/container/Library/Application Support/sync-waiting",
             "/container/Library/Application Support/sync-playlists.json",
             "/container/Library/Application Support/LibraryImport",
             "/container/Library/Application Support/LibraryImport/main",

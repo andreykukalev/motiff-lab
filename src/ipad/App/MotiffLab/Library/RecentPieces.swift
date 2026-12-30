@@ -8,8 +8,8 @@ struct RecentPiece: Codable, Equatable, Sendable {
     var pdf: Bool
 }
 
-/// One card of «Продолжить»: a piece on the shelf and when it was opened last on this iPad.
-struct ContinueItem: Identifiable, Equatable, Sendable {
+/// A row of «Недавние»: a piece on the shelf and when it was opened last on this iPad.
+struct RecentItem: Identifiable, Equatable, Sendable {
     let entry: LibraryEntry
     let opened: Date
 
@@ -17,14 +17,14 @@ struct ContinueItem: Identifiable, Equatable, Sendable {
 }
 
 /// The pieces opened last on this iPad, the last first (spec library-on-call §1 and §3, the lead's decisions 2 and 3): the
-/// piece the app opens on at launch and the cards of «Продолжить». Kept in the device's settings, one list for each
+/// piece the app opens on at launch and the rows of «Недавние». Kept in the device's settings, one list for each
 /// environment's folder (Main's Documents, Test's Documents/Test), never in a project file and never online. A piece the
 /// player deletes leaves it (`LibraryModel.delete`); one whose file has gone otherwise (synced away, cleared) is dropped as
 /// the library reads its folder (`LibraryModel.reload`).
 enum RecentPieces {
-    /// How many are kept: «Продолжить» shows `shown` besides the piece open.
+    /// How many are kept, one more than `shown`: a piece deleted leaves the rows full.
     static let kept = 9
-    /// How many cards «Продолжить» shows at most.
+    /// How many rows «Недавние» shows at most.
     static let shown = 8
 
     /// The device's key for the list of the environment's folder.
@@ -58,13 +58,9 @@ enum RecentPieces {
         list.filter { files.contains($0.file) }
     }
 
-    /// «Продолжить»: the pieces of the list on the shelf, the last opened first, without the piece `open` now (the panel
-    /// shows it under the notes), at most `shown`.
-    static func continuing(_ list: [RecentPiece], entries: [LibraryEntry], open: URL?) -> [ContinueItem] {
+    /// «Недавние»: the pieces of the list on the shelf, the last opened first, at most `shown`.
+    static func shelved(_ list: [RecentPiece], entries: [LibraryEntry]) -> [RecentItem] {
         let byName = Dictionary(entries.map { ($0.url.lastPathComponent, $0) }, uniquingKeysWith: { first, _ in first })
-        let items = list.compactMap { recent in
-            byName[recent.file].flatMap { entry in entry.url.lastPathComponent == open?.lastPathComponent ? nil : ContinueItem(entry: entry, opened: recent.opened) }
-        }
-        return Array(items.prefix(shown))
+        return Array(list.compactMap { recent in byName[recent.file].map { RecentItem(entry: $0, opened: recent.opened) } }.prefix(shown))
     }
 }

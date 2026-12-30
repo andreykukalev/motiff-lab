@@ -22,7 +22,7 @@ enum KeptCopies {
     }
 
     static func url(project: String, in folder: URL = folder) -> URL {
-        folder.appendingPathComponent(OriginalLinks.safe(project) + ".pdf")
+        folder.appendingPathComponent(ProjectFiles.safe(project) + ".pdf")
     }
 
     static func has(project: String, in folder: URL = folder) -> Bool {

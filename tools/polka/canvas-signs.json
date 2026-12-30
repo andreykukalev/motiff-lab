@@ -18,5 +18,7 @@
     "viewBox": "0 0 24 24",
     "drawing": "<g fill=\"#000000\" stroke=\"none\"><circle cx=\"5\" cy=\"12\" r=\"2.6\"/><circle cx=\"12\" cy=\"12\" r=\"1.9\"/><circle cx=\"19\" cy=\"12\" r=\"1.9\"/></g>"
   },
+  "pdf-mark": { "$source": "canvas L2-01: материал PDF в строке библиотеки, 27×20 (буквы PDF контуром)", "viewBox": "0 0 32 24", "strokeWidth": "1.9", "drawing": "<rect x=\"1.5\" y=\"3\" width=\"29\" height=\"18\" rx=\"4.5\"/><path d=\"M7 16V8.500h2.300a2.300 2.300 0 0 1 0 4.600H7M14 8.500V16h1.500a3.750 3.750 0 0 0 0-7.500zM22 16V8.500h4M22 12.300h3.300\"/>" },
+  "classics": { "$source": "canvas L2-01: раздел «Классика» в столбце и на вкладке", "viewBox": "0 0 24 24", "strokeWidth": "1.75", "drawing": "<path d=\"M4 20h16M5.500 9h13M12 3.500L5 7v2h14V7zM7.500 9v11M12 9v11M16.500 9v11\"/>" },
   "bookmark-on": { "$source": "canvas NT-02: флажок места в закладках залит", "viewBox": "0 0 24 24", "strokeWidth": "1.75", "drawing": "<path d=\"M18 20.5l-6-4.3-6 4.3V5.2A1.7 1.7 0 0 1 7.7 3.5h8.6A1.7 1.7 0 0 1 18 5.2z\" fill=\"#000000\"/>" }
 }

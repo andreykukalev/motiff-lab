@@ -150,7 +150,8 @@ public partial class ProjectFileGoldenTests
 
     /// <summary>A file whose "minReader" is above this build, or of a later version without one, is refused before any other field is read (#315 criterion 4).</summary>
     [Theory]
-    [InlineData(28, 28)]
+    [InlineData(29, 29)]
+    [InlineData(28, 29)]
     [InlineData(28, null)]
     [InlineData(27, 28)]
     public void A_file_this_build_may_not_read_is_refused_as_saved_by_a_newer_version(int version, int? minReader)

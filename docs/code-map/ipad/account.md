@@ -38,10 +38,10 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
 
 ### Sync (version 0.2; v1.6 c-17b)
 
-- `CloudSync.swift`: one pass (`run`), which first copies aside the files a build before 2.0 wrote
+- `CloudSync.swift`: one pass (`run`), which first copies aside the files an earlier build wrote
   (`EarlierCopies.keepAll`), music-core deciding each step (`project.sync`); the files `inUse` (the piece on
   screen and the one being opened, asked as the pass reaches each piece) are left as they are, also by `join`. `SyncRecords` (per environment,
-  `sync.json` / `sync-test.json`): the ETag, save time and hash last seen, `deletedHere`. `SyncBases`: the copy last
+  `sync.json` / `sync-test.json`): the ETag, save time and hash last seen, `deletedHere`. `SyncBases` (`SyncBases.swift`): the copy last
   sent or fetched per piece (`sync-bases/`, `sync-test-bases/`; a piece synced before c-17b gets one while neither side
   changed it, `seedBase`), sent as `project.resolve`'s "base" with "sendsFile": `keep` writes the previous copy, then
   "file" (the copy goes again when "file" cannot be written, E-sync-3); "file" goes online itself when "upload" is true
@@ -49,7 +49,9 @@ servers) stays at the top of `src/ipad/App/MotiffLab`, where `src/ipad/build-ver
   no If-Match (create only; 412 → resolved next pass). `markDeletedHere` (the library's Delete) and `join` (a copy that
   joined another) mark a piece → "deleteOnline" → DELETE with If-Match (204/404 drop the record and base, 412 keeps
   them); `offered` leaves the marked out of «Нет на этом iPad» (E-sync-2). A later build's copy here
-  (`PieceSummary.readOnly`) is never sent; one online stays the piece (decision 39). `Outcome.conflicts`: `SyncConflict` (`SyncConflict.swift`), the
+  (`PieceSummary.readOnly`) is never sent; one online stays the piece and this iPad's waits (`waits`): `WaitingCopies`
+  keeps it with its base (`sync-waiting/`, `sync-test-waiting/`), and `settle`, first in a pass, merges it with the file
+  here once this build saves that file (E-sync-9). `Outcome.conflicts`: `SyncConflict` (`SyncConflict.swift`), the
   pieces resolved with a conflict, named by kind from the core's "in" for the library's line (E-sync-4); v2.0: a recording's segments (`originals.segments`) and sound (`originals.sound`) are kinds of their own. A copy
   fetched (downloaded or resolved) that still names an earlier build's `metadata.playlists` puts its piece on them
   first (`PlaylistsRecord.move`, v1.7 p-4 reviews 1-2) and is not taken while they cannot be moved;

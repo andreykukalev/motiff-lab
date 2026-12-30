@@ -134,6 +134,12 @@ internal static class SamePiece
             return false;
         }
 
+        // Said apart: a later build's phrases may have music between them, which this build writes only as their file held it.
+        if (!copy.Phrases.IsEmpty && !copy.Phrases.Equals(other.Phrases))
+        {
+            return false;
+        }
+
         Project probe = Probe(other);
         foreach (Func<Project, Project, Project> field in s_work)
         {
@@ -312,9 +318,13 @@ internal static class SamePiece
         && copy.Tags.All(tag => other.Tags.Contains(tag, StringComparer.OrdinalIgnoreCase))
         && copy.Playlists.All(playlist => other.Playlists.Contains(playlist, StringComparer.OrdinalIgnoreCase));
 
-    /// <summary>A project to write the player's fields on for comparing: the other's notes and originals, without its PDF bytes.</summary>
+    /// <summary>
+    /// A project to write the player's fields on for comparing: the other's notes and originals, without its PDF bytes and
+    /// without the fields only a later build knows. The copy has none of those, and some are written in the place of a field
+    /// compared here (<see cref="ProjectFile.PhrasesPath"/>), so that a difference in it would not be seen.
+    /// </summary>
     private static Project Probe(Project project) =>
-        project with { Document = null, KeptOriginals = [.. project.Originals], Sources = project.Sources with { Data = SourcesLayer.None.Data } };
+        project with { Document = null, KeptOriginals = [.. project.Originals], Sources = project.Sources with { Data = SourcesLayer.None.Data }, UnknownFields = s_blank.UnknownFields };
 
     /// <summary>A project with none of the player's fields, whose empty values a copy's are compared with.</summary>
     private static readonly Project s_blank = Project.Create("p_blank", "blank.musicxml", [], DateTimeOffset.UnixEpoch);

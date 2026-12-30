@@ -29,7 +29,7 @@ public sealed partial record OwnPhrases
             throw new ArgumentOutOfRangeException(nameof(at), at, "The first phrase starts with the piece: a boundary stands after its start.");
         }
 
-        return Ends.Contains(at) ? this : new OwnPhrases(Ordered(Ends.Append(at)), [.. Cuts.Where(cut => cut != at)], Names, PartNames, Remembered, ToEnd && at < Ends[^1]).Tidy();
+        return InRow().Contains(at) ? this : new OwnPhrases(Ordered(Ends.Append(at)), [.. Cuts.Where(cut => cut != at)], Names, PartNames, Remembered, ToEnd && at < Ends[^1]).Tidy();
     }
 
     /// <summary>
@@ -44,7 +44,7 @@ public sealed partial record OwnPhrases
             throw new ArgumentOutOfRangeException(nameof(at), at, "A part's boundary stands inside one of the phrases.");
         }
 
-        return Cuts.Contains(at) ? this : new OwnPhrases(Ends, Ordered(Cuts.Append(at)), Names, PartNames, Remembered, ToEnd).Tidy();
+        return Cuts.Contains(at) ? this : new OwnPhrases(Spans, Ordered(Cuts.Append(at)), Names, PartNames, Remembered, ToEnd).Tidy();
     }
 
     /// <summary>
@@ -59,7 +59,7 @@ public sealed partial record OwnPhrases
         if (!Ends.Contains(at) && Cuts.Contains(at) && PhraseAt(at) is { } divided)
         {
             Tick before = divided.Parts.Last(part => part.Span.Onset < at).Span.Onset;
-            return new OwnPhrases(Ends, [.. Cuts.Where(cut => cut != at)], Names, Handed(PartNames, at, before), Remembered, ToEnd).Tidy();
+            return new OwnPhrases(Spans, [.. Cuts.Where(cut => cut != at)], Names, Handed(PartNames, at, before), Remembered, ToEnd).Tidy();
         }
 
         int index = IndexOfEnd(at);
@@ -85,7 +85,7 @@ public sealed partial record OwnPhrases
         {
             Tick[] around = [divided.Span.Onset, .. Cuts.Where(cut => cut > divided.Span.Onset && cut < divided.Span.End), divided.Span.End];
             Between(around, from, to);
-            return new OwnPhrases(Ends, Ordered(Cuts.Where(cut => cut != from).Append(to)), Names, Rekeyed(PartNames, from, to), Remembered == from ? to : Remembered, ToEnd).Tidy();
+            return new OwnPhrases(Spans, Ordered(Cuts.Where(cut => cut != from).Append(to)), Names, Rekeyed(PartNames, from, to), Remembered == from ? to : Remembered, ToEnd).Tidy();
         }
 
         int index = IndexOfEnd(from);
@@ -138,7 +138,7 @@ public sealed partial record OwnPhrases
         }
 
         PhraseName[] Renamed(IReadOnlyList<PhraseName> names) => Cleaned(Without(names, at).Append(new PhraseName(at, name ?? "")));
-        return part ? new OwnPhrases(Ends, Cuts, Names, Renamed(PartNames), Remembered, ToEnd) : new OwnPhrases(Ends, Cuts, Renamed(Names), PartNames, Remembered, ToEnd);
+        return part ? new OwnPhrases(Spans, Cuts, Names, Renamed(PartNames), Remembered, ToEnd) : new OwnPhrases(Spans, Cuts, Renamed(Names), PartNames, Remembered, ToEnd);
     }
 
     /// <summary>
@@ -146,7 +146,7 @@ public sealed partial record OwnPhrases
     /// <paramref name="at"/>, its part where it is divided. Unchanged where nothing is marked.
     /// </summary>
     public OwnPhrases Remember(Tick at) =>
-        PlaceAt(at) is { } place && place.Span.Onset != Remembered ? new OwnPhrases(Ends, Cuts, Names, PartNames, place.Span.Onset, ToEnd) : this;
+        PlaceAt(at) is { } place && place.Span.Onset != Remembered ? new OwnPhrases(Spans, Cuts, Names, PartNames, place.Span.Onset, ToEnd) : this;
 
     /// <summary>
     /// The phrases with every place after the piece's start put where <paramref name="placed"/> says (the notes read again,
@@ -158,7 +158,7 @@ public sealed partial record OwnPhrases
         ArgumentNullException.ThrowIfNull(placed);
         Tick At(Tick tick) => tick == Tick.Zero ? tick : placed(tick);
         PhraseName[] Moved(IReadOnlyList<PhraseName> names) => Cleaned(names.Select(name => name with { At = At(name.At) }));
-        return new OwnPhrases(Ordered(Ends.Select(At)), Ordered(Cuts.Select(At)), Moved(Names), Moved(PartNames), Remembered is { } at ? At(at) : null, ToEnd).Tidy();
+        return new OwnPhrases(Ordered(InRow().Select(At)), Ordered(Cuts.Select(At)), Moved(Names), Moved(PartNames), Remembered is { } at ? At(at) : null, ToEnd).Tidy();
     }
 
     /// <summary>The phrases without what no phrase holds: a part's boundary outside every phrase or on a phrase's own, a name where no phrase or part starts.</summary>
@@ -170,14 +170,18 @@ public sealed partial record OwnPhrases
         Tick[] cuts = [.. Cuts.Where(cut => parts.Contains(cut) && !starts.Contains(cut))];
         PhraseName[] names = [.. Names.Where(name => starts.Contains(name.At))];
         PhraseName[] partNames = [.. PartNames.Where(name => parts.Contains(name.At))];
-        return cuts.Length == Cuts.Count && names.Length == Names.Count && partNames.Length == PartNames.Count ? this : new OwnPhrases(Ends, cuts, names, partNames, Remembered, ToEnd);
+        return cuts.Length == Cuts.Count && names.Length == Names.Count && partNames.Length == PartNames.Count ? this : new OwnPhrases(Spans, cuts, names, partNames, Remembered, ToEnd);
     }
+
+    /// <summary><see cref="Ends"/>, for an edit that takes each as the next phrase's start: the facade refuses it on a later build's piece before it comes here.</summary>
+    private IReadOnlyList<Tick> InRow() => HasGaps ? throw new InvalidOperationException("Phrases with gaps are only shown by this build.") : Ends;
 
     private int IndexOfEnd(Tick at)
     {
-        for (int index = 0; index < Ends.Count; index++)
+        IReadOnlyList<Tick> ends = InRow();
+        for (int index = 0; index < ends.Count; index++)
         {
-            if (Ends[index] == at)
+            if (ends[index] == at)
             {
                 return index;
             }
