@@ -42,7 +42,7 @@ motiff-lab/
 ├── docs/                         specifications; architecture/adr/ holds the decision records
 ├── governance/                   how the work is run (agents' rules: Andrei merges)
 ├── infra/                        Azure (Bicep, scripts)
-├── tools/                        repository tools: quality, polka, piano, guitar, fur-elise, verovio, pencil-grain
+├── tools/                        repository tools: quality, polka, piano, guitar, fur-elise, verovio, pencil-grain, transkun
 ├── MotiffLab.slnx                the .NET solution: backend, shared, iPad core and their tests
 └── Directory.Build.props, global.json, .editorconfig, …
 ```
