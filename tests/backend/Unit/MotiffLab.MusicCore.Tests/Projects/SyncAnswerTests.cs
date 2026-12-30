@@ -3,7 +3,9 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 
 using MotiffLab.MusicCore.Facade;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Time;
 
 using static MotiffLab.MusicCore.Tests.Projects.ProjectMergeTests;
 
@@ -13,7 +15,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// What an iPad keeps of project.resolve's answer once it acted on it (the second review of c-17a): a "file" it does not
 /// upload is never sent (the iPad before c-17b records its hash, and no build sends a later build's file), so the next
 /// download (project.pulled) writes over it, and whatever only this iPad had must be in "copy", a piece of its own that the
-/// next pass sends as a new one.
+/// next pass sends as a new one, or the iPad is told that its copy "waits" and keeps it for the update.
 /// </summary>
 public class SyncAnswerTests
 {
@@ -100,26 +102,78 @@ public class SyncAnswerTests
     [Theory]
     [InlineData(null)]
     [InlineData(true)]
-    public void A_later_builds_copy_online_is_kept_as_fetched_and_this_ipads_beside_to_be_sent_as_a_new_piece(bool? sendsFile)
+    public void A_later_builds_copy_online_is_kept_as_fetched_and_this_ipads_waits_for_the_update(bool? sendsFile)
     {
         // Finding 2: merged into a later build's copy, this iPad's idea was in a read-only "file" no build sends, and the next
-        // download wrote over it.
+        // download wrote over it. Kept beside as a piece of its own, the library held the piece twice (test 34 of 2026-12-29).
         (string future, Project here) = LaterBuildOnline();
         JsonElement resolved = Resolved(here, "2026-11-27T11:00:00Z", future, @base: null, sendsFile);
         Assert.True(resolved.GetProperty("readOnly").GetBoolean());
+        Assert.True(resolved.GetProperty("waits").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, resolved.GetProperty("copy").ValueKind);
+        Assert.False(resolved.GetProperty("upload").GetBoolean());
         Assert.False(resolved.GetProperty("merged").GetBoolean());
         Assert.Equal("[]", resolved.GetProperty("conflicts").GetRawText());
         Project kept = Read(resolved, "file");
         Assert.True(kept.IsReadOnly);
+        Assert.Equal(here.Id, kept.Id);
         Assert.DoesNotContain(kept.Observations, idea => idea.Id == "o_here");
         Assert.Equal(1, JsonNode.Parse(resolved.GetProperty("file").GetString()!)!["workspace"]!["future"]!.GetValue<int>());
+    }
 
-        Project copy = Read(resolved, "copy");
-        Assert.False(copy.IsReadOnly);
-        Assert.NotEqual(kept.Id, copy.Id);
-        Assert.Contains("o_here:Here.", AfterTheNextDownload(resolved, future));
-        // The copy can be sent: project.online takes it.
-        Assert.NotNull(Call("project.online", new { file = resolved.GetProperty("copy").GetString() }).GetProperty("file").GetString());
+    [Fact]
+    public void A_copy_here_with_nothing_of_its_own_does_not_wait_for_the_update()
+    {
+        Project here = ProjectFile.Read(GoldenFiles.Kept("v27-drafts.motiff.json"));
+        string online = Encoding.UTF8.GetString(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden));
+
+        JsonElement resolved = Resolved(here, "2026-12-30T11:00:00Z", online, @base: null, sendsFile: true);
+
+        Assert.True(resolved.GetProperty("readOnly").GetBoolean());
+        Assert.False(resolved.GetProperty("waits").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, resolved.GetProperty("copy").ValueKind);
+    }
+
+    /// <summary>What this iPad's copy says of the same phrases or the same place is seen though the later file says it in another shape.</summary>
+    [Fact]
+    public void A_copy_here_that_differs_only_where_the_later_file_has_another_shape_waits_too()
+    {
+        Project later = ProjectFile.Read(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden));
+        Project same = later with { Newer = null, UnknownFields = new Dictionary<string, IReadOnlyList<UnknownField>>() };
+        Assert.True(SamePiece.AddsNothingTo(same, later, joining: false));
+
+        // The boundaries alone are the same; the second phrase here starts where the first ends.
+        Assert.False(SamePiece.AddsNothingTo(same with { Phrases = OwnPhrases.Of(later.Phrases.Ends, later.Phrases.Cuts, later.Phrases.Names, later.Phrases.PartNames, later.Phrases.Remembered, later.Phrases.ToEnd) }, later, joining: false));
+        Project faster = ProjectFile.Read(Encoding.UTF8.GetBytes(Text(same).Replace("\"tempoPercent\": 63", "\"tempoPercent\": 80", StringComparison.Ordinal)));
+        Assert.Equal(80, Assert.Single(faster.ResumePoints).TempoPercent);
+        Assert.False(SamePiece.AddsNothingTo(same with { ResumePoints = faster.ResumePoints }, later, joining: false));
+    }
+
+    /// <summary>
+    /// Test 34 of the assignment of 2026-12-29 on two files: this iPad, still 1.31, marked a phrase offline; the other, on
+    /// 1.32, marked another with music between. The other's copy comes whole and read-only, this one's waits; once this iPad
+    /// is updated (its reader then gives the online file as one of its own version) the two merge into one piece with both.
+    /// </summary>
+    [Fact]
+    public void Two_phrases_set_in_two_versions_are_both_in_the_one_piece_after_the_update()
+    {
+        Project @base = ProjectFile.Read(GoldenFiles.Kept("v27-drafts.motiff.json"));
+        Project here = @base with { Phrases = @base.Phrases.StartAt(new Tick(1920)) };
+        string online = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", LaterPhrasesFormatTests.Golden));
+
+        JsonElement before = Resolved(here, "2026-12-30T11:00:00Z", online, @base, sendsFile: true);
+
+        Assert.True(before.GetProperty("waits").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, before.GetProperty("copy").ValueKind);
+        Assert.True(JsonNode.DeepEquals(JsonNode.Parse(online), JsonNode.Parse(before.GetProperty("file").GetString()!)), before.GetProperty("file").GetString());
+
+        Project updated = @base with { Phrases = @base.Phrases.StartAt(new Tick(5760)) };
+        JsonElement after = Resolved(here, "2026-12-30T11:00:00Z", Text(updated), @base, sendsFile: true);
+
+        Assert.False(after.GetProperty("waits").GetBoolean());
+        Assert.True(after.GetProperty("upload").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, after.GetProperty("copy").ValueKind);
+        Assert.Equal([1920L, 5760], Read(after, "file").Phrases.Ends.Select(static end => end.Value));
     }
 
     [Fact]

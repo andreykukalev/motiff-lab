@@ -61,6 +61,13 @@ internal sealed record SyncResolution(Project Kept, bool Upload, Project? Previo
 
     /// <summary>False when the two copies were not merged entity by entity (<see cref="ProjectMerge.Merged"/> failed its self-check, or one is a later build's): nothing is sent, and the other copy is kept beside.</summary>
     public bool Merged { get; init; } = true;
+
+    /// <summary>
+    /// A later build's copy is <paramref name="Kept"/> and this device's own, which it lacks something of, cannot go into it
+    /// yet: the app keeps that one, with the copy both last agreed on, until a build that reads the later file resolves the
+    /// two (docs/project-file.md, "Sync"). No piece is made of it.
+    /// </summary>
+    public bool Waits { get; init; }
 }
 
 /// <summary>
@@ -280,8 +287,8 @@ internal static class ProjectSync
     /// A different piece that only carries the same id (an old numbered id, V8) is no previous copy: the online one is kept
     /// beside under a new id as it is, and this device's goes online; when either is a later build's, the online one is kept
     /// here as it came and this device's beside instead. A later build's copy (<see cref="Project.IsReadOnly"/>) is never
-    /// merged nor sent (the 1.6 plan's decision 14): the online copy is kept as a pull keeps it and this device's beside
-    /// (<see cref="Apart"/>).
+    /// merged nor sent (the 1.6 plan's decision 14): the online copy is kept as a pull keeps it, and this device's waits for
+    /// the update when the online one is the later (<see cref="SyncResolution.Waits"/>), else goes beside (<see cref="Apart"/>).
     /// </summary>
     /// <param name="here">The project on this device.</param>
     /// <param name="savedHere">When it was saved here last.</param>
@@ -343,9 +350,9 @@ internal static class ProjectSync
     /// Two copies that are not merged, or null: of different pieces (see <see cref="Resolve"/>); the same, this device's kept;
     /// or one a later build's (<see cref="Project.IsReadOnly"/>), which this build neither merges nor sends, as a merged file it
     /// could not send would be written over by the next pull. Then the online copy is kept here as a pull keeps it, read-only
-    /// when it is a later build's (the 1.6 plan's decisions 14 and 27), and this device's beside as a piece of its own, so the
-    /// next pass sends it as a new one: always when it is a later build's (what that build added is not compared), else
-    /// unless it adds nothing.
+    /// when it is a later build's (the 1.6 plan's decisions 14 and 27). This device's own waits for the update when it adds
+    /// something, so the piece is once in the library and the two merge then (Andrei's test 34 of 2026-12-29); a later
+    /// build's here goes beside as a piece of its own, as what that build added is not compared.
     /// </summary>
     private static SyncResolution? Apart(Project here, Project online, Project fetched, string copyTitle, string newId)
     {
@@ -367,8 +374,9 @@ internal static class ProjectSync
             return null;
         }
 
-        Project? beside = here.IsReadOnly ? PreviousCopy(here, copyTitle, newId) : Lost(here, fetched, copyTitle, newId);
-        return new SyncResolution(fetched, Upload: false, beside) { Merged = false };
+        return here.IsReadOnly
+            ? new SyncResolution(fetched, Upload: false, PreviousCopy(here, copyTitle, newId)) { Merged = false }
+            : new SyncResolution(fetched, Upload: false, PreviousCopy: null) { Merged = false, Waits = !SamePiece.AddsNothingTo(here, fetched, joining: false) };
     }
 
     /// <summary>

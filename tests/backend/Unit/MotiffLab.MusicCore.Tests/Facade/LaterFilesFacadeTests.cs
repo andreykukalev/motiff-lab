@@ -23,7 +23,7 @@ public class LaterFilesFacadeTests
     private static byte[] Refused()
     {
         JsonObject file = JsonNode.Parse(Golden("v28-future.motiff.json"))!.AsObject();
-        file["minReader"] = ProjectFile.Version + 1;
+        file["minReader"] = ProjectFile.Readable + 1;
         return Encoding.UTF8.GetBytes(file.ToJsonString());
     }
 

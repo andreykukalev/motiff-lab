@@ -124,10 +124,13 @@ internal sealed class OpenDocument
     /// The registry's call named <paramref name="name"/> on this piece (<see cref="CallRegistry.OnDocument"/>); "noNotes" for
     /// any other, and for a call flagged <see cref="CallFlags.NeedsPdf"/> on a piece that is only its recording.
     /// </summary>
-    public string Call(string name, Request request) =>
-        CallRegistry.OnDocument.TryGetValue(name, out FacadeCall<OpenDocument>? call) && (Project.Document is not null || !call.Flags.HasFlag(CallFlags.NeedsPdf)) ? call.Run(this, request)
-        : Project.Document is null ? throw new FacadeException("noNotes", $"This piece is a recording with no notes yet, so there is no call \"{name}\" on it. Recognise its notes first.")
-        : throw new FacadeException("noNotes", $"This piece is a PDF with no notes yet, so there is no call \"{name}\" on it. Read the notes from it first.");
+    public string Call(string name, Request request)
+    {
+        LaterBuildsPiece.Refuse(name, Project, () => Words.For(request.Text("language")));
+        return CallRegistry.OnDocument.TryGetValue(name, out FacadeCall<OpenDocument>? call) && (Project.Document is not null || !call.Flags.HasFlag(CallFlags.NeedsPdf)) ? call.Run(this, request)
+            : Project.Document is null ? throw new FacadeException("noNotes", $"This piece is a recording with no notes yet, so there is no call \"{name}\" on it. Recognise its notes first.")
+            : throw new FacadeException("noNotes", $"This piece is a PDF with no notes yet, so there is no call \"{name}\" on it. Read the notes from it first.");
+    }
 
     /// <summary>The calls on a piece without notes (<see cref="CallRegistry.OnDocument"/>), the sources' apart (<see cref="SourceRequest.Calls"/>).</summary>
     internal static readonly FacadeCall<OpenDocument>[] Calls =

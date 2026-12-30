@@ -235,7 +235,7 @@ public class EditsAndMetersFormatTests
 
     /// <summary>
     /// Every field a project file holds has its class for the merge (0026 S8): the top-level fields of every golden this
-    /// build reads and of the files it writes, the fields of a version 16 file's originals, workspace and Notes and of a
+    /// build may save and of the files it writes, the fields of a version 16 file's originals, workspace and Notes and of a
     /// Notes' scan (where a field with none is a later build's, the player's), and the fields within one that a version
     /// added on its own.
     /// </summary>
@@ -243,7 +243,7 @@ public class EditsAndMetersFormatTests
     public void Every_field_of_the_file_has_a_class_for_the_merge()
     {
         string[] goldens = [.. Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "Golden"), "v*.motiff.json")
-            .Select(path => Path.GetFileName(path)).Where(name => !name.Contains("-future", StringComparison.Ordinal))];
+            .Select(path => Path.GetFileName(path)).Where(name => !name.Contains("-future", StringComparison.Ordinal) && ProjectFile.ReadEnvelope(Kept(name)).Version <= ProjectFile.Version)];
         Assert.Contains(Golden, goldens);
         Assert.Contains(Earlier, goldens);
         IEnumerable<JsonObject> files = goldens.Select(name => JsonNode.Parse(Kept(name))!.AsObject())

@@ -204,6 +204,7 @@ public sealed partial class MusicCoreFacade
             throw new FacadeException("readOnly", "These notes are open only to be shown; make them the working notes to work on them.");
         }
 
+        LaterBuildsPiece.Refuse(name, open.Project, () => open.Words);
         if (name.StartsWith("corrections", StringComparison.Ordinal) && !flags.HasFlag(CallFlags.WhileCorrectionsOff))
         {
             open.Corrections.RefuseWhileOff(open.Words);
