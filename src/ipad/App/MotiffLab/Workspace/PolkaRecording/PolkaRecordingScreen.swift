@@ -15,6 +15,9 @@ struct PolkaRecordingScreen: View {
     let details: PolkaPieceDetails?
     /// The piece's sources: those of the screen it stands over, or its own for a piece that is only its recording.
     @StateObject private var materials: PolkaPieceMaterials
+    /// The piece is only its recording, so its sound goes on under the library; over the notes' or the PDF's screen, which
+    /// gives its `materials`, it stops as that screen is left.
+    private let isWholePiece: Bool
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
@@ -29,6 +32,7 @@ struct PolkaRecordingScreen: View {
          back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaRecordingSession(piece: piece, original: original))
         _materials = StateObject(wrappedValue: materials ?? PolkaPieceMaterials(piece: piece))
+        isWholePiece = materials == nil
         self.details = details
         self.back = back
     }
@@ -60,7 +64,7 @@ struct PolkaRecordingScreen: View {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
-        .modifier(PolkaSoundsUnderLibrary(source: materials == nil ? PolkaRecordingUnderLibrary(session) : nil))
+        .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }

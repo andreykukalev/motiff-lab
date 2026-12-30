@@ -2815,7 +2815,8 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   strip at the foot says «Звучит»; paused there, or heard to its end, it is left as any other. A tap on its row, on «К
   нотам» or on its piece in «Классика» brings the same screen back; another piece opened takes its
   place, and one closed by the library (a label edited, files added, it deleted) no longer says «Звучит» · kit rules,
-  «Открытая пьеса» · 1.31, #1426 · `PolkaLibrarySoundTests`
+  «Открытая пьеса»; a piece that is only its recording too, while a recording shown over its piece's notes or PDF is left with
+  that screen · 1.31, #1426, mended in 1.32 · `PolkaLibrarySoundTests`
 - `E-polka-library-15` · What changes the file of the piece that sounds under the library · «Сведения о пьесе» and the tags
   are written through the open piece; deleting it, and renaming or deleting a label, close it first (its sound stops)
   with every change in its file · nothing the musician did is lost or written back · self-decided, 1.31
