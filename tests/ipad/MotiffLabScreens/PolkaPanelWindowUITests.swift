@@ -26,7 +26,7 @@ final class PolkaPanelWindowUITests: XCTestCase {
             XCTAssertEqual(walk.element(id: "ml-notes").frame, notes, "the notes as they were")
             try notesTake(6, in: WorkedPiece.second, walk)
             try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
-            try walk.see("the tool left for the notes, at once") { piece.inPanel("Показывать в нотах").exists }
+            try walk.see("the tool left for the notes, at once") { piece.inPanel("Названия").exists }
 
             pull(window, by: screen.height / 8, walk)
             XCTAssertEqual(try walk.settled(walk.element(id: "ml-panel"), "the window let go too soon").frame, window, "back in its place")

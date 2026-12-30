@@ -136,6 +136,6 @@ final class ScoreReading {
         guard let score else { return }
         guard let framed = model.framed else { return await score.scorePage.send(.signFrame, [String: Any]()) }
         let tick = framed.tick ?? score.selectionModel.selection?.onset
-        await score.scorePage.send(.signFrame, ["kind": framed.sign.kind, "tick": tick as Any? ?? NSNull(), "reveal": reveal])
+        await score.scorePage.send(.signFrame, ["kind": framed.sign.kind, "tick": tick as Any? ?? NSNull(), "reveal": reveal] as [String: Any])
     }
 }
