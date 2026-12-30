@@ -174,11 +174,11 @@ struct PolkaPieceNotes: View {
             .accessibilityAction { session.phrases.choose(phrase.place) }
     }
 
-    /// The boundaries in view while the pencil's tool is on: each phrase's end and each part's, at the right of the
+    /// The boundaries in view while the pencil's tool is on: each phrase's end, its start where none ends there, and each part's, at the right of the
     /// bar it closes.
     private var spokenBoundaries: [SpokenBoundary] {
         let units = selection.phrases?.units ?? []
-        let ends = units.map { (at: $0.end, part: false) }
+        let ends = units.map { (at: $0.end, part: false) } + PiecePhrases.freeStarts(units).map { (at: $0, part: false) }
         let cuts = units.flatMap { unit in unit.parts.dropFirst().map { (at: $0.onset, part: true) } }
         let side = PolkaSize.touchMin
         return (ends + cuts).compactMap { boundary in

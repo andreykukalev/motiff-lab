@@ -97,8 +97,8 @@ Request fields are optional unless marked; a tick span is `{"onset", "end"}`; a 
 | `bookmarks` | – | `categories` (id, name in the language, ink, builtIn, bookmarks count), `bookmarks` in the player's order (id, title, category, span, bars, fromPhrase, ideas count, createdAt) |
 | `bookmark.add` / `.change` / `.move` / `.remove` | a place, `title` (default "bars 1–8"), `category` (default practise) / `id` and any of title, category, place / `id`, `index` / `id` | as `bookmarks` |
 | `category.add` / `.rename` / `.remove` | `name`, `ink` / `id`, `name` / `id` (own categories only; their bookmarks move to practise) | as `bookmarks` |
-| `resume` | – | `resumePoints`, most recent first: id, name, at, bar, passage (span, bars, filter), focused, overlays, tempoPercent, hands (`both` / `left` / `right`), loop, createdAt, lastActive |
-| `resume.save` | `id` (an existing point; none starts a new one), `name`, `at`, `passage` {span, filter}, `focused`, `overlays`, `tempoPercent` 25–150, `hands`, `loop`, `now`; fields not sent keep their values | `saved` (the point), `resumePoints` |
+| `resume` | – | `resumePoints`, most recent first: id, name, at, bar, passage (span, bars, filter), focused, overlays, tempoShare (`tempoPercent` until 1.32), hands (`both` / `left` / `right`), loop, createdAt, lastActive |
+| `resume.save` | `id` (an existing point; none starts a new one), `name`, `at`, `passage` {span, filter}, `focused`, `overlays`, `tempoShare` (above 0, at most 10), `hands`, `loop`, `now`; fields not sent keep their values | `saved` (the point), `resumePoints` |
 | `resume.rename` / `resume.remove` | `id`, `name` / `id` | as `resume` |
 | `ideas` | – | `ideas`: id, name, note, factId, passage, experiment, hasVariation, createdAt |
 | `idea.keep` | `name`, `note`, `factId`, `now`; keeps the variation heard now with the fact sent | as `ideas` |

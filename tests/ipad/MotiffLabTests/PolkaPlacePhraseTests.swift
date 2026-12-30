@@ -1,0 +1,91 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// «Фраза» in the place's panel (`PolkaPlacePhrase.swift`, `PolkaPiecePhrases.make` and `remove`; canvas F-14…F-16; #1430,
+/// #1431): what it offers for a place in empty music, over a phrase and across their borders, and the two edits with their
+/// way back. Which phrases music-core makes of them are its own tests' (`OwnPhrasesApartTests`).
+@MainActor
+final class PolkaPlacePhraseTests: XCTestCase {
+    private let russian = UIText(language: "ru")
+
+    private var kit: OpenedKitSession!
+    private var session: PolkaPieceSession { kit.session }
+
+    override func setUp() async throws {
+        kit = try await OpenedKitSession.open(sound: false)
+    }
+
+    override func tearDown() async throws {
+        kit.close()
+        kit = nil
+    }
+
+    /// The first of the kit's phrases taken away: 2880–5760 is phrase 1 and 5760–10560 phrase 2.
+    private func freeTheStart() async {
+        let done = await session.score.phraseSigns.editPhrases(facadeRequest(["unmake": 0]))
+        XCTAssertTrue(done)
+    }
+
+    private func units() -> [[Double]] {
+        (session.score.selectionModel.phrases?.units ?? []).map { [$0.onset, $0.end] }
+    }
+
+    func testAPlaceIsFreeAPhraseInsideOneOrOverSome() async throws {
+        await freeTheStart()
+        let phrases = try XCTUnwrap(session.score.selectionModel.phrases).units
+        func place(_ from: Double, _ to: Double) -> PolkaPlacePhrase { PolkaPlacePhrase(of: from..<to, among: phrases) }
+        XCTAssertEqual(place(0, 1440), .free(number: 1, before: true), "nearer the beginning than any: the first, the old first the second")
+        XCTAssertEqual(place(1440, 2880), .free(number: 1, before: true), "up to the phrase after it")
+        XCTAssertEqual(place(10560, 12000), .free(number: 3, before: false))
+        XCTAssertEqual(PolkaPlacePhrase(of: 4320..<5760, among: []), .free(number: 1, before: false))
+        XCTAssertEqual(place(phrases[0].selectableOnset, phrases[0].selectableEnd), .own(phrases[0]))
+        XCTAssertEqual(place(2880, 4320), .inside(1))
+        XCTAssertEqual(place(4320, 7200), .over(1...2))
+        XCTAssertEqual(place(1440, 4320), .over(1...1))
+        XCTAssertEqual(place(0, 12000), .over(1...2), "all of both and more")
+    }
+
+    /// The panel says why no phrase is made, and that a name can be given.
+    func testAPlaceThatCannotBeAPhraseSaysWhy() {
+        XCTAssertNil(PolkaPlacePhrase.free(number: 1, before: false).refusal(russian))
+        XCTAssertEqual(PolkaPlacePhrase.inside(2).refusal(russian), "внутри фразы 2, а дать имя можно")
+        XCTAssertEqual(PolkaPlacePhrase.over(1...1).refusal(russian), "задевает фразу 1, а дать имя можно")
+        XCTAssertEqual(PolkaPlacePhrase.over(1...2).refusal(russian), "задевает фразы 1 и 2, а дать имя можно")
+        XCTAssertEqual(PolkaPlacePhrase.over(2...4).refusal(russian), "задевает фразы 2–4, а дать имя можно")
+    }
+
+    /// Bars in empty music made a phrase: nothing beside it is marked, the later ones count one more, «Отменить» takes it back.
+    func testAPlaceIsMadeAPhraseAndTakenBack() async throws {
+        await freeTheStart()
+        session.phrases.make(ScoreSelection(onset: 0, end: 1440, firstBar: 0, lastBar: 2))
+        await until { self.session.told.notice != nil }
+        XCTAssertEqual(units(), [[0, 1440], [2880, 5760], [5760, 10560]])
+        XCTAssertEqual(session.told.notice?.text, session.text.format("polkaPiece.makePhrase.done", "1"))
+        XCTAssertEqual(session.told.notice?.offer, .undoPhrases)
+        session.phrases.undoEdit()
+        await until { self.units().count == 2 }
+        XCTAssertEqual(units(), [[2880, 5760], [5760, 10560]])
+    }
+
+    /// The middle one of three taken away: the two beside it are as they were, and «Вернуть» brings it back with its name.
+    func testAPhraseTakenAwayComesBackWithItsName() async throws {
+        let all = units()
+        let named = await session.score.phraseSigns.editPhrases(facadeRequest(["name": ["at": Int(all[1][0]), "part": false, "name": "тема"] as [String: Any]]))
+        XCTAssertTrue(named)
+        let middle = try XCTUnwrap(session.score.selectionModel.phrases?.units[1])
+        XCTAssertEqual(middle.name, "тема")
+
+        session.phrases.remove(middle)
+        await until { self.session.told.notice != nil }
+        XCTAssertEqual(units(), [all[0], all[2]])
+        XCTAssertEqual(session.told.notice?.text, session.text.format("polkaPiece.phrase.removed", "2"))
+        XCTAssertEqual(session.told.notice?.offer, .putPhraseBack)
+
+        session.phrases.putPhraseBack()
+        await until { self.units().count == 3 }
+        XCTAssertEqual(units(), all)
+        XCTAssertEqual(session.score.selectionModel.phrases?.units.map(\.name), ["", "тема", ""])
+        XCTAssertNil(session.told.notice)
+    }
+}

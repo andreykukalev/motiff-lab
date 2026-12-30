@@ -140,7 +140,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(left?.passage, second.span)
         XCTAssertEqual(left?.at ?? -1, cursor, accuracy: 1)
         XCTAssertEqual(left?.hands, .right)
-        XCTAssertEqual(left?.tempoPercent, 70)
+        XCTAssertEqual(left?.tempoShare, 0.7)
         XCTAssertEqual(left?.loop, false)
     }
 

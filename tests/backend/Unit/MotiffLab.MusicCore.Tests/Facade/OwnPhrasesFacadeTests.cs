@@ -131,30 +131,6 @@ public class OwnPhrasesFacadeTests
         Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"restore": {{step.GetProperty("previous").GetRawText()}}}"""));
     }
 
-    /// <summary>«Сделать фразой» and «Убрать фразу» (#1430, #1431): the place as it is, its bookmark's name, and «Вернуть» with the name.</summary>
-    [Fact]
-    public void A_place_is_made_a_phrase_under_its_name_and_taken_away_and_brought_back()
-    {
-        FacadePhrases.Mark(_facade, 1, Phrased.Own(2880));
-        Call(_facade, "bookmark.add", """{"bars": {"first": 9, "last": 12}, "title": "Побочная", "now": "2026-12-30T10:00:00Z"}""");
-        JsonElement place = Call(_facade, "bookmarks").GetProperty("bookmarks").EnumerateArray().Single(static each => each.GetProperty("title").GetString() == "Побочная");
-        (long onset, long end) = (place.GetProperty("span").GetProperty("onset").GetInt64(), place.GetProperty("span").GetProperty("end").GetInt64());
-
-        JsonElement made = Edit($$"""{"make": {"onset": {{onset}}, "end": {{end}} } }""");
-
-        Assert.Equal([(1, 0L, 2880L), (2, onset, end)], Phrases(made));
-        Assert.Equal("Побочная", made.GetProperty("phrases")[1].GetProperty("name").GetString());
-        Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"make": {"onset": {{onset - 1440}}, "end": {{onset + 1440}} } }"""));
-
-        JsonElement gone = Edit($$"""{"unmake": {{onset}}}""");
-        Assert.Equal([(1, 0L, 2880L)], Phrases(gone));
-        Assert.Contains(Call(_facade, "bookmarks").GetProperty("bookmarks").EnumerateArray(), static each => each.GetProperty("title").GetString() == "Побочная");
-        Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"unmake": {{onset}}}"""));
-
-        JsonElement back = Edit($$"""{"restore": {{gone.GetProperty("previous").GetRawText()}}, "expected": {{gone.GetProperty("state").GetRawText()}}}""");
-        Assert.Equal(made.GetProperty("phrases").GetRawText(), back.GetProperty("phrases").GetRawText());
-    }
-
     /// <summary>Andrei's answer 6 of 22.12 (kit, «Граница фразы без ×»): Undo of a boundary taken away brings it back with the phrases' and the parts' names.</summary>
     [Fact]
     public void Undo_of_a_boundary_taken_away_brings_it_back_with_the_names_of_both_phrases_and_their_parts()

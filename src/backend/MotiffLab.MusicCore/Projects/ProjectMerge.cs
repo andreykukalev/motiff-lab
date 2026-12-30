@@ -26,7 +26,7 @@ internal sealed record MergedProject(Project Project, IReadOnlyList<MergeConflic
 /// The three-way merge of two copies of one project against the copy both last agreed on (0026 S5, S8, S9, #322), per
 /// entity rather than per file, by <see cref="MergeRules"/>: ideas, bookmarks and their categories, resume points, motifs
 /// and variations, the marks on the score and on a PDF's pages, the musician's phrases and their parts, settings, the scan's marks
-/// «что не так», the path memory's places (<see cref="PathMemory.Merged"/>), the labels of приёмы (<see cref="PlaceLabels.Merged"/>), the musician's own chords, keys and sections (<see cref="OwnReadingMerge.Merged"/>), where the phrases and the trials lie (<see cref="LaidMerge.Merged"/>), and, through <see cref="SourcesMerge"/>, Notes, corrections, versions compared and drafts. An entity changed
+/// «что не так», the path memory's places (<see cref="PathMemory.Merged"/>), the labels of приёмы (<see cref="PlaceLabels.Merged"/>), the musician's own chords, keys and sections (<see cref="OwnReadingMerge.Merged"/>), where the phrases and the trials lie, none over another (<see cref="LaidMerge.Merged"/>), and, through <see cref="SourcesMerge"/>, Notes, corrections, versions compared and drafts. An entity changed
 /// on one side only takes that side; added on either side, it comes in; removed on one side and unchanged on the other, it
 /// goes; changed on both differently, the copy that won keeps its own and the merge records a <see cref="MergeConflict"/>.
 /// Removed on one side and changed on the other, the change stays, so nothing is lost. Without a base the merge is a union
@@ -64,7 +64,6 @@ internal static class ProjectMerge
         withMarks = withMarks with { Labels = PlaceLabels.Merged(withMarks.Labels, loser.Labels, @base?.Labels) };
         // Version 26 (0046): the musician's own chords, keys and sections, place by place.
         withMarks = withMarks with { OwnReading = OwnReadingMerge.Merged(withMarks.OwnReading, loser.OwnReading, @base?.OwnReading, conflicts) };
-        // Version 28 (0048): the phrases and the trials by where they start, none laid over another.
         withMarks = LaidMerge.Merged(withMarks, loser, @base, conflicts);
 
         JsonObject merged = Json(withMarks);

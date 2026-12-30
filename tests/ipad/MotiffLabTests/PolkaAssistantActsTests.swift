@@ -310,7 +310,7 @@ final class PolkaAssistantActsTests: XCTestCase {
     func testABoundaryIsSetWhereItWasNamedAndTakenBack() async throws {
         let (session, units) = try await open()
         let model = session.score.selectionModel
-        let before = model.phrases?.state.ends
+        let before = model.phrases?.state.spans
         let bar = units[2].lastBar + 3
         try await ask(session, "mark.boundary", #"{"bar": \#(bar), "beat": null, "side": "before"}"#, words: "Поставь границу фразы перед тактом \(bar)")
         XCTAssertEqual(model.phrases?.units.count, 4)
@@ -321,7 +321,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.spoken, "Граница фразы: такт \(bar).")
         await session.tools.acts.takeBack("q1")
         XCTAssertEqual(session.tools.acts.backs["q1"], .done)
-        XCTAssertEqual(model.phrases?.state.ends, before)
+        XCTAssertEqual(model.phrases?.state.spans, before)
     }
 
     // MARK: - When nothing may happen

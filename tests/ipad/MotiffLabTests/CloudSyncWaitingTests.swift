@@ -11,14 +11,14 @@ extension CloudSyncTests {
     private func marked(_ id: String, _ ends: [Int]) throws -> String {
         try edited(try projectFile(id: id)) { object in
             var workspace = object["workspace"] as? [String: Any] ?? [:]
-            workspace["phrases"] = ["ends": ends, "cuts": [], "names": [], "partNames": []] as [String: [Int]]
+            workspace["phrases"] = ["spans": zip([0] + ends, ends).map { ["onset": $0, "duration": $1 - $0] }, "cuts": [], "names": [], "partNames": []] as [String: Any]
             object["workspace"] = workspace
         }
     }
 
     private func ends(_ file: Data) throws -> [Int]? {
         let object = try JSONSerialization.jsonObject(with: file) as? [String: Any]
-        return ((object?["workspace"] as? [String: Any])?["phrases"] as? [String: Any])?["ends"] as? [Int]
+        return (((object?["workspace"] as? [String: Any])?["phrases"] as? [String: Any])?["spans"] as? [[String: Int]])?.map { ($0["onset"] ?? 0) + ($0["duration"] ?? 0) }
     }
 
     /// This iPad marked a phrase to 1920 since both last agreed, the later build one to 3840; one pass has met both.
@@ -45,7 +45,7 @@ extension CloudSyncTests {
     /// The update, as far as the sync sees it: the file here is one this build saves.
     private func update(_ file: URL) throws {
         let updated = try edited(try String(contentsOf: file, encoding: .utf8)) { object in
-            object["version"] = 27
+            object["version"] = 28
             object["future"] = nil
         }
         try Data(updated.utf8).write(to: file)

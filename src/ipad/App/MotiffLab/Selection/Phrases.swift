@@ -13,9 +13,9 @@ struct PiecePhrases: Equatable, Sendable {
     /// Where the bookmarks stand after the edit, and stood before it.
     var bookmarks: [BookmarkPlace]
     var previousBookmarks: [BookmarkPlace]
-    /// The rest of the piece after the last boundary, as music-core answers it (brief 4.3.11, 4.3.18; Andrei's answer
-    /// of 22.12): no phrase, so it has no number and no arrow goes into it; nil once the last phrase is closed at the
-    /// piece's end.
+    /// The rest of the piece after the last phrase, as music-core answers it (brief 4.3.11, 4.3.18; Andrei's answer
+    /// of 22.12): no phrase, as the music between two of them is none, so it has no number and no arrow goes into it; nil
+    /// once the last phrase ends where the piece does.
     var unmarked: Range<Double>?
 
     /// The phrases music-core answers (`PhrasesAnswer`, music-core's `OwnPhrasesAnswer`).
@@ -38,6 +38,18 @@ struct PiecePhrases: Equatable, Sendable {
     init?(answer: String) {
         guard let answer = FacadeAnswer.decode(PhrasesAnswer.self, answer, of: "phrases") else { return nil }
         self.init(answer)
+    }
+
+    /// Where the phrases start that begin where none ends: a start with music no phrase holds before it.
+    static func freeStarts(_ units: [PhraseUnit]) -> [Double] {
+        let ends = Set(units.map(\.end))
+        return units.map(\.onset).filter { $0 > 0 && !ends.contains($0) }
+    }
+
+    /// The phrase whose own the boundary at `tick` is: no other starts or ends there; nil for one two phrases share, or a part's.
+    func alone(at tick: Double) -> PhraseUnit? {
+        let beside = units.filter { $0.onset == tick || $0.end == tick }
+        return beside.count == 1 ? beside.first : nil
     }
 
     /// The unit with this number, from 1.
