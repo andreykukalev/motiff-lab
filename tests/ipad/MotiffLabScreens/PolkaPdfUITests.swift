@@ -35,6 +35,12 @@ final class PolkaPdfUITests: XCTestCase {
             walk.shot("pdf-2-upright")
             try walk.press(forward, "the arrow forward, upright")
             try pages(walk, "3-3", "the arrow forward, upright")
+
+            // «Инструменты» of a piece that is only a PDF (#1424): one works, the rest say what they need.
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try walk.need(walk.element(id: "ml-tools-panel"), "the tools beside the page")
+            try walk.need(walk.element("У пьесы пока только PDF"), "what the piece lacks")
+            XCTAssertTrue(walk.element(id: "ml-tools-takes").isEnabled, "«Записать себя» can act")
         }
     }
 

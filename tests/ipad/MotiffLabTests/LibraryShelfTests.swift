@@ -63,8 +63,8 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertEqual(LibraryQuery(sort: .title, ascending: false).sorted(by: .recent), LibraryQuery(sort: .recent))
     }
 
-    /// «Продолжить» and the piece the app opens on (spec library-on-call §1, §3): the piece opened goes first, once; at most
-    /// nine are kept; the cards are those on the shelf, without the piece open, at most eight; a file gone leaves the list.
+    /// «Недавние» and the piece the app opens on (spec library-on-call §1; canvas IN-42): the piece opened goes first, once; at
+    /// most nine are kept; the pieces shown are those on the shelf, at most eight; a file gone leaves the list.
     func testThePiecesOpenedLastAreKeptOnceTheLastFirst() {
         let day = Date(timeIntervalSince1970: 86_400)
         var list: [RecentPiece] = []
@@ -79,11 +79,10 @@ final class LibraryShelfTests: XCTestCase {
         let opened = ["Ode to Joy, theme", "Gone", "Waltz sketch", "Für Elise, opening"].reduce(into: [RecentPiece]()) { kept, title in
             kept = RecentPieces.opening("\(title).motiff.json", pdf: false, at: day, in: kept)
         }
-        let cards = RecentPieces.continuing(opened, entries: shelf, open: URL(fileURLWithPath: "/pieces/Für Elise, opening.motiff.json"))
-        XCTAssertEqual(cards.map(\.entry.title), ["Waltz sketch", "Ode to Joy, theme"], "on the shelf, without the piece open")
-        XCTAssertEqual(RecentPieces.continuing(opened, entries: shelf, open: nil).count, 3)
+        XCTAssertEqual(RecentPieces.shelved(opened, entries: shelf).map(\.entry.title), ["Für Elise, opening", "Waltz sketch", "Ode to Joy, theme"],
+                       "on the shelf, the one open too")
         let full = (0..<12).map { entry("Piece \($0)") }
-        XCTAssertEqual(RecentPieces.continuing(many, entries: full, open: nil).count, RecentPieces.shown)
+        XCTAssertEqual(RecentPieces.shelved(many, entries: full).count, RecentPieces.shown)
         XCTAssertEqual(RecentPieces.existing(opened, files: ["Waltz sketch.motiff.json"]).map(\.file), ["Waltz sketch.motiff.json"])
     }
 
@@ -102,48 +101,29 @@ final class LibraryShelfTests: XCTestCase {
         XCTAssertEqual(RecentPieces.load(test, from: defaults), [], "a list that cannot be read is none")
     }
 
-    func testTheIndexIsThinnedWithDotsToTheLinesItsRoomHoldsTheOtherAlphabetFirst() {
-        let both = [LibraryShelf.cyrillic, LibraryShelf.latin]
-        let whole = LibraryShelf.indexMarks(both, lines: 60)
-        XCTAssertEqual(whole.map(\.letter), LibraryShelf.cyrillic + LibraryShelf.latin, "every letter while they fit")
+    func testTheIndexIsThinnedWithDotsToTheLinesItsRoomHolds() {
+        let letters = LibraryShelf.cyrillic + ["A–Z"]
+        let whole = LibraryShelf.indexMarks(letters, lines: letters.count)
+        XCTAssertEqual(whole.map(\.letter), letters, "every letter while they fit")
         XCTAssertTrue(whole.allSatisfy(\.drawn))
-
-        // 54 letters in 50 lines (B-58): the second alphabet at every third letter, a dot between two, its last kept.
-        let thinned = LibraryShelf.indexMarks(both, lines: 50)
-        XCTAssertEqual(Array(thinned.prefix(LibraryShelf.cyrillic.count)).map(\.letter), LibraryShelf.cyrillic, "the first alphabet whole")
-        let latin = Array(thinned.dropFirst(LibraryShelf.cyrillic.count))
-        XCTAssertEqual(latin.filter(\.drawn).map(\.letter), ["A", "D", "G", "J", "M", "P", "S", "V", "Y", "Z"])
-        XCTAssertEqual(Array(latin.prefix(3)), [
-            LibraryIndexMark(letter: "A", drawn: true), LibraryIndexMark(letter: "B", drawn: false), LibraryIndexMark(letter: "D", drawn: true),
-        ], "a dot leads to the first letter left out")
-        XCTAssertEqual(latin.suffix(2).map(\.drawn), [true, true], "no dot between neighbours")
-        XCTAssertLessThanOrEqual(thinned.count, 50)
-
-        // Less room still (the keyboard up): both thinned until they fit.
-        for lines in [40, 30, 20, 12] {
-            let marks = LibraryShelf.indexMarks(both, lines: lines)
+        // Less room (a low window, the keyboard up): thinned until they fit.
+        for lines in [20, 12] {
+            let marks = LibraryShelf.indexMarks(letters, lines: lines)
             XCTAssertLessThanOrEqual(marks.count, lines, "\(lines) lines")
-            XCTAssertEqual([marks.first?.letter, marks.last?.letter], ["А", "Z"], "the ends stay")
+            XCTAssertEqual([marks.first?.letter, marks.last?.letter], ["А", "A–Z"], "the ends stay")
             XCTAssertEqual(Set(marks.map(\.letter)).count, marks.count, "each line its own letter")
         }
-        XCTAssertEqual(LibraryShelf.indexMarks([LibraryShelf.latin], lines: 0).filter(\.drawn).map(\.letter), ["A", "Z"],
+        XCTAssertEqual(LibraryShelf.indexMarks(LibraryShelf.latin, lines: 0).filter(\.drawn).map(\.letter), ["A", "Z"],
                        "no room at all: the ends and a dot, never an endless thinning")
     }
 
-    func testTheIndexLeadsToTheFirstTitleUnderOrAfterItsLetter() {
-        let byTitle = LibraryShelf.apply(shelf + [entry("Élégie")], LibraryQuery(), locale: english)
-        let initials = byTitle.map(\.initial)
-        XCTAssertEqual(initials, ["E", "F", "O", "W", "Е", "И"])
-        XCTAssertEqual(LibraryShelf.indexAlphabets(initials, language: "en"), [LibraryShelf.latin, LibraryShelf.cyrillic])
-        XCTAssertEqual(LibraryShelf.indexAlphabets(initials, language: "ru"), [LibraryShelf.cyrillic, LibraryShelf.latin],
-                       "the interface language's alphabet first")
-        XCTAssertFalse(LibraryShelf.cyrillic.contains("Й"))
-        XCTAssertEqual(LibraryShelf.indexAlphabets(["A"], language: "en"), [LibraryShelf.latin], "the other only when a title needs it")
-        XCTAssertEqual(LibraryShelf.indexAlphabets(["A"], language: "ru"), [LibraryShelf.cyrillic, LibraryShelf.latin])
-        XCTAssertEqual(LibraryShelf.target("E", in: initials, locale: english), 0)
-        XCTAssertEqual(LibraryShelf.target("P", in: initials, locale: english), 3)
-        XCTAssertEqual(LibraryShelf.target("И", in: initials, locale: english), 5)
-        XCTAssertNil(LibraryShelf.target("A", in: [], locale: english))
+    /// Kit rules, «Указатель букв»: the letters of the interface's alphabet each, the other alphabet's as one line.
+    func testTheOtherAlphabetIsOneLineOfTheIndex() {
+        XCTAssertEqual(LibraryShelf.indexLine("В", language: "ru"), "В")
+        XCTAssertEqual(LibraryShelf.indexLine("F", language: "ru"), "A–Z")
+        XCTAssertEqual(LibraryShelf.indexLine("F", language: "en"), "F")
+        XCTAssertEqual(LibraryShelf.indexLine("В", language: "en"), "А–Я")
+        XCTAssertEqual(LibraryShelf.indexLine("3", language: "ru"), "3")
     }
 
     /// The panel's «По композитору» (spec library-on-call §2): each composer once whatever its letter case, by surname, their

@@ -24,7 +24,7 @@ struct PolkaPiecePanels: View {
     private var text: UIText { session.text }
 
     /// The chosen place as a panel's header names it.
-    private var place: PolkaPanelPlace? { selection.selection.map { session.panelPlace($0) } }
+    private var place: PolkaPanelPlace? { selection.selection.map { session.toolPlace($0) } }
 
     /// «Названия | Пальцы | Знаки», the row of the three helps' panel.
     private var helps: PolkaHelpSegments {

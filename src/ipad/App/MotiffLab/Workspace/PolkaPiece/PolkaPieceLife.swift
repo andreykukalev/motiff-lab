@@ -61,7 +61,7 @@ extension PolkaPieceSession {
     /// A recording of the piece or its PDF covers the notes, or they show again (nil; the screen, by what the piece's
     /// materials show). Covered, their sound stops: a recording has its own, one sound at a time, and a PDF has none
     /// (Andrei, 26.12). Hidden notes show again (brief 4.9.1), a take stops, and the page gives the keyboard's keys up
-    /// (`ScoreController.cover`, written here alone); shown again, the page takes the keys back and nothing starts to sound by
+    /// (`ScoreController.cover`); shown again, the page takes the keys back and nothing starts to sound by
     /// itself.
     func coverNotes(_ cover: ScoreController.Cover?) {
         if cover != nil {
@@ -103,6 +103,8 @@ extension PolkaPieceSession {
     func leavingNow() -> ResumePlace.Now? {
         guard !labels.walking, var now = offers.asLeft.leaving else { return nil }
         now.loop = tools.repeats.ownRepeat ?? now.loop
+        // The line a tool took by itself is no place of theirs, and its repeat came with it (PolkaToolsLine).
+        if let place = score.selectionModel.selection, score.selectionModel.took(place) { (now.passage, now.loop) = (nil, false) }
         return now
     }
 }

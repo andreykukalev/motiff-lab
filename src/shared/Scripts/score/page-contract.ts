@@ -234,6 +234,8 @@ export interface PageCommands {
     turn(turned: { by: number }): boolean;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */
     concert(chosen: { on: boolean }): void;
+    /** The eye of the top bar (page-notes-only.ts): only the notes, the handwriting and the musician's own digits. */
+    notesOnly(chosen: { on: boolean }): void;
     /** The guitar view (0038, v1.9 и-1): its chord legend, the count of its chord names and those uncertain (page-guitar.ts);
      * in a guitar draft (и-4) the notes the player put on another string, `moved`. */
     guitar(chosen: { on: boolean; legend?: ChordLegend | null; chords?: number; uncertain?: number[]; moved?: string[] }): void;
@@ -326,6 +328,8 @@ export interface PageEvents {
     drag: DragMessage;
     blank: true;
     wayBack: true;
+    /** A gesture that chooses a place opened the eye (page-notes-only.ts). */
+    eyeOpened: true;
     leave: true;
     cardLayout: Record<string, unknown>;
     coloured: TickRange;

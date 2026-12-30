@@ -163,6 +163,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`, `standAt` (the bar the view
   began at back at its top once the notes stand on other lines; with `y`, a line at the height the PDF had it, #1352; `tests/pages/new-lines.mjs`).
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
+- `page-notes-only.ts` (#1445): `notesOnly`, the eye closed: `data-notes-only`, by which `Web/score.css` hides all the app draws, handwriting, own digits and
+  the hidden notes' covers aside; `openEyeForGesture`, a gesture that chooses opens it and tells the app `eyeOpened`. Tests: `page-notes-only.test.mjs`.
 - `page-head-marks.ts` (2.0 stage 3; ADR 0039's note of 22 Dec 2026): the marks at noteheads as a layer over the
   pages, by named layer (`showHeadMarks`: "fingers", "anchors") and the ring round the note picked (`showHeadPick`);
   by `../head-marks.ts` and `../head-mark-room.ts`, engraving nothing: `placeOwnDigits` before the phrases' signs, which

@@ -9,13 +9,18 @@ final class ScoreReading {
     /// Which help is in the notes, and what it shows there: what the panels show.
     let model = ReadingHelpModel()
     private weak var score: ScoreController?
-    private var following: AnyCancellable?
+    private var following: Set<AnyCancellable> = []
 
     /// Holds `score` and from now follows its chosen place (`placeChanged`). Once, by the controller that holds this.
     func follow(_ score: ScoreController) {
         self.score = score
-        following = score.selectionModel.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()
-            .sink { [weak self] _ in self?.placeChanged() }
+        let selection = score.selectionModel
+        selection.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()
+            .sink { [weak self] _ in self?.placeChanged() }.store(in: &following)
+        // The names are the musician's own place's: the line a tool took by itself leaves the piece named (PolkaToolsLine).
+        selection.$selection.combineLatest(selection.$taken)
+            .map { place, taken in place.flatMap { taken == $0.onset..<$0.end ? nil : $0.onset..<$0.end } }.removeDuplicates().dropFirst()
+            .sink { [weak self] _ in self?.nameAgain() }.store(in: &following)
     }
 
     // MARK: - Which help is in the notes
@@ -60,23 +65,25 @@ final class ScoreReading {
         }
     }
 
-    /// The chosen place changed: the names are read for the new one, and its signs when next asked.
-    private func placeChanged() {
-        model.forgetSigns()
-        Task {
-            await sendSigns()
-            if model.namesShown { await sendNow() }
-        }
+    /// The musician's place changed: the names are read for the new one, if they show.
+    private func nameAgain() {
+        Task { if model.namesShown { await sendNow() } }
     }
 
-    /// The page told as the names, the help or the place change: the names of the chosen place's
-    /// notes, of the piece's with no place chosen, in the key shown, read from music-core on its thread; none while they do not
+    /// The place changed, one a tool took too: its signs are read when next asked.
+    private func placeChanged() {
+        model.forgetSigns()
+        Task { await sendSigns() }
+    }
+
+    /// The page told as the names, the help or the place change: the names of the notes of the place the musician chose,
+    /// of the piece's with none, in the key shown, read from music-core on its thread; none while they do not
     /// show. Sight-reading's own layer hides them on the page.
     func sendNow() async {
         guard let score else { return }
         let number = model.ask()
         guard let piece = score.piece, model.namesShown else { return await score.scorePage.send(.noteNames, ["names": [[String: Any]]()]) }
-        let fields = score.selectionModel.selection.map { ["span": ["onset": Int($0.onset), "end": Int($0.end)]] as [String: Any] } ?? [:]
+        let fields = score.selectionModel.chosen.map { ["span": ["onset": Int($0.onset), "end": Int($0.end)]] as [String: Any] } ?? [:]
         let answer = await PieceCore(piece: piece.id).readingAnchors(facadeRequest(KeyChoice.fields(fields, moved: score.semitonesShown)))
         // Another place, another way to name or another help meanwhile: their own call draws.
         guard score.piece?.id == piece.id, model.isLast(number) else { return }

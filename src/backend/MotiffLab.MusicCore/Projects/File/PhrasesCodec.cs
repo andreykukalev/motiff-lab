@@ -4,6 +4,7 @@ using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Time;
 
 using static MotiffLab.MusicCore.Projects.File.JsonRead;
+using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
 
 namespace MotiffLab.MusicCore.Projects.File;
 
@@ -15,7 +16,9 @@ namespace MotiffLab.MusicCore.Projects.File;
 /// last boundary; Andrei's answer 2 of 22.12); "remembered", the tick the phrase or part the musician stopped at starts
 /// at, while there is one; and "before25", the phrasing of an earlier file kept for a way back
 /// (<see cref="Legacy.PhrasesBefore25"/>), while the piece had any. A boundary or a name that no phrase holds, as a merge
-/// of two copies can leave, is kept as it is and read as nothing (<see cref="OwnPhrases"/>).
+/// of two copies can leave, is kept as it is and read as nothing (<see cref="OwnPhrases"/>). Version 28 has "spans",
+/// [{onset, duration}] in time order, in the place of "ends", so music may lie between two phrases that neither holds;
+/// this build reads it to show the phrases and writes the whole back as its file held it.
 /// </summary>
 internal static class PhrasesCodec
 {
@@ -23,6 +26,12 @@ internal static class PhrasesCodec
 
     internal static void WritePhrases(Utf8JsonWriter json, Project project)
     {
+        if (project.IsReadOnly && project.UnknownFieldsAt(ProjectFile.PhrasesPath) is { Count: > 0 } kept)
+        {
+            WriteUnknownFields(json, kept);
+            return;
+        }
+
         OwnPhrases phrases = project.Phrases;
         json.WriteStartObject("phrases");
         JsonWrite.Numbers(json, "ends", phrases.Ends.Select(static tick => tick.Value));
@@ -68,7 +77,7 @@ internal static class PhrasesCodec
     /// boundaries the musician set, the found ones gone, with what the file held kept beside them
     /// (<see cref="Legacy.PhrasesBefore25.Migrated"/>).
     /// </summary>
-    internal static Project WithPhrasesIn(this Project project, JsonElement work, int version)
+    internal static Project WithPhrasesIn(this Project project, JsonElement work, int version, Unknowns unknowns)
     {
         if (version < 25)
         {
@@ -77,11 +86,33 @@ internal static class PhrasesCodec
 
         JsonElement phrases = Property(work, "phrases", JsonValueKind.Object);
         Tick? remembered = phrases.TryGetProperty("remembered", out _) ? At(Long(phrases, "remembered"), 0) : null;
+        bool spans = version >= ProjectFile.PhrasesWithGaps && phrases.TryGetProperty("spans", out _);
+        OwnPhrases own = OwnPhrases.Of(spans ? [] : Ticks(phrases, "ends"), Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered, ToEnd(phrases));
+        if (spans)
+        {
+            own = Laid(own, phrases);
+            unknowns.Fields[ProjectFile.PhrasesPath] = [new UnknownField(What, phrases.GetRawText())];
+        }
+
         return project with
         {
-            Phrases = OwnPhrases.Of(Ticks(phrases, "ends"), Ticks(phrases, "cuts"), Names(phrases, "names"), Names(phrases, "partNames"), remembered, ToEnd(phrases)),
+            Phrases = own,
             PhrasesBefore25 = phrases.TryGetProperty("before25", out JsonElement before) ? Expected(before, What).GetRawText() : null,
         };
+    }
+
+    /// <summary>The phrases at the places "spans" gives them, in any order; one over another is damage.</summary>
+    private static OwnPhrases Laid(OwnPhrases own, JsonElement phrases)
+    {
+        TickSpan[] spans = [.. Elements(Property(phrases, "spans", JsonValueKind.Array), What).Select(static span => SpanCodec.ReadSpan(Expected(span, What), What))];
+        try
+        {
+            return own.LaidAt(spans, ToEnd(phrases));
+        }
+        catch (ArgumentException)
+        {
+            throw Damaged(What);
+        }
     }
 
     /// <summary>"toEnd" where the file has it, true or false; false without it.</summary>

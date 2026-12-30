@@ -22,7 +22,7 @@ public sealed partial class MusicCoreFacade
 
         (int ownerNumber, OpenPiece owner) = Owner(number, open, fields);
         return CallRegistry.OnDrafts.TryGetValue(name, out FacadeCall<DraftCall>? call)
-            ? call.Run(new DraftCall(this, open, ownerNumber, owner), fields)
+            ? new DraftCall(this, open, ownerNumber, owner).Run(call, fields)
             : throw new FacadeException("unknownCall", $"There is no call \"{name}\".");
     }
 

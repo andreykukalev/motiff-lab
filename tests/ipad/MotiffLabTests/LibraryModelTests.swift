@@ -120,7 +120,7 @@ final class LibraryModelTests: XCTestCase {
     }
 
     /// The app opens on the piece left last (spec library-on-call §1 and §3): the piece opened goes first among those opened
-    /// last, Back to the library keeps it, the next launch opens it again, the piece open is not among «Продолжить», and a
+    /// last, Back to the library keeps it, the next launch opens it again, it is the first of «Недавние», and a
     /// deleted piece, or one whose file has gone otherwise, leaves the list.
     func testThePieceOpenedLastOpensAgainAndADeletedOneLeavesTheList() async throws {
         let library = model()
@@ -130,10 +130,10 @@ final class LibraryModelTests: XCTestCase {
         let name = try XCTUnwrap(piece.file?.lastPathComponent)
         XCTAssertEqual(library.recent.map(\.file), [name])
         XCTAssertEqual(library.recent.first?.pdf, false, "shown as its notes")
-        XCTAssertTrue(library.continuing.isEmpty, "the piece open is not a card")
+        XCTAssertEqual(library.recentItems.map(\.entry.url.lastPathComponent), [name])
         library.piece = nil
         XCTAssertEqual(library.lastPiece?.file, name, "Back to the library keeps it")
-        XCTAssertEqual(library.continuing.map(\.entry.url.lastPathComponent), [name])
+        XCTAssertEqual(library.recentItems.map(\.entry.url.lastPathComponent), [name])
 
         let next = model()
         await next.reload()

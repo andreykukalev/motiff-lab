@@ -1,17 +1,20 @@
 import SwiftUI
 
 /// The search field of the library and of the intake's list of pieces (brief 4.1.4, 6.8.2 item 2; canvas B-12, B-59, B-143, P-05): on `paper` in a
-/// `control-border` frame of 44, its magnifier, the words typed as the list narrows with each key, and «Очистить поиск»
+/// `control-border` frame of 44 or the `height` over the library's list, its magnifier, the words typed as the list narrows with each key, and «Очистить поиск»
 /// while something is typed. Focused, its frame is `ink`, as B-59 draws it.
 struct PolkaSearchField: View {
     @Binding var search: String
     let text: UIText
+    /// The words of the empty field.
+    var prompt = "polkaLibrary.search"
+    var height = PolkaSize.touchMin
     @FocusState private var focused: Bool
 
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
             PolkaIcon(.search, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
-            TextField(text["polkaLibrary.search"], text: $search)
+            TextField(text[prompt], text: $search)
                 .polkaText(PolkaType.body)
                 .foregroundStyle(PolkaColor.ink)
                 .focused($focused)
@@ -32,7 +35,7 @@ struct PolkaSearchField: View {
             }
         }
         .padding(.leading, PolkaSpace.md)
-        .polkaField(focused: focused)
+        .polkaField(focused: focused, height: height)
         .onTapGesture { focused = true }
     }
 }

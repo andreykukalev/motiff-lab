@@ -1,130 +1,115 @@
 import SwiftUI
 
-/// The pieces of the library in their groups (brief 6.8.2 items 1, 3, 5; kit rules, «Библиотека: карточка пьесы»; canvas
-/// L2-01…L2-04, L2-06, B-60): a lazy list of cards on `ground`, so hundreds of pieces scroll without making a card out of
-/// sight; from 20 pieces the groups' headers (`group-letter` and the count) stay at the top while their pieces scroll; a
-/// composer's or a date's group folds; the letters at the list's edge, in every width, lead to a letter without scrolling
-/// the whole list, the letter of the group at the top marked. Under the pieces, `footer` (the pieces the app carries,
-/// while the library is small). While pieces are chosen («Выбрать», `chosen` not nil) a tap on a card ticks it instead of
-/// opening it.
+/// The pieces of the library in their sheets (kit rules, «Библиотека: плотный список»; canvas L2-01…L2-05, IN-42): a lazy
+/// list of rows (PolkaLibraryRow), so hundreds of pieces scroll without making a row out of sight; one sheet, or one for
+/// each composer or date under its name; the letters beside it lead to a letter without scrolling the whole list, the
+/// letter of the piece at the top marked. Under the pieces, `footer` (the pieces the app carries, while the library is
+/// small). While pieces are chosen («Выбрать», `chosen` not nil) a tap on a row ticks it instead of opening it. `open` is
+/// the piece opened last, whose row tells `openRow` whether it is in view.
 struct PolkaLibraryPieces<Footer: View>: View {
     let list: PolkaLibraryList
-    let layout: PolkaLibraryCardLayout
+    let compact: Bool
+    /// The room at the list's sides, its header's.
+    let edge: CGFloat
     let text: UIText
-    let folded: Set<String>
-    let fold: (PolkaLibraryList.Group) -> Void
-    let open: (LibraryEntry) -> Void
-    /// What a card's «⋯» offers for its piece.
+    let open: URL?
+    let openRow: PolkaLibraryOpenRow
+    let act: (LibraryEntry) -> Void
+    /// What a row's «⋯» offers for its piece.
     let more: (LibraryEntry) -> [PolkaAction]
     var chosen: Set<URL>?
-    var choose: (LibraryEntry) -> Void = { _ in }
     @ViewBuilder let footer: Footer
-    /// The groups whose headers are in view, which only the index reads (no per-card reader: docs/performance.md).
-    @State private var shown = PolkaLibraryShownGroups()
+    /// The piece at the list's top, which only the index reads (docs/performance.md: no reader in a row).
+    @State private var top = PolkaLibraryListTop()
 
     var body: some View {
-        let index = list.index
         ScrollViewReader { proxy in
             ScrollView {
-                LazyVStack(alignment: .leading, spacing: PolkaSpace.sm, pinnedViews: [.sectionHeaders]) {
+                LazyVStack(alignment: .leading, spacing: 0) {
                     ForEach(list.groups) { group in
-                        if group.kind == .all {
-                            cards(group)
-                        } else {
-                            Section {
-                                if !folded.contains(group.id) { cards(group) }
-                            } header: {
-                                PolkaLibraryGroupHeader(group: group, folded: folded.contains(group.id), text: text) { fold(group) }
-                                    .id(group.id)
-                                    .onAppear { shown.appeared(group.id) }
-                                    .onDisappear { shown.left(group.id) }
-                            }
-                        }
+                        PolkaLibraryColumnHeads(group: name(of: group).map { ($0, text.count("polkaLibrary.pieces", group.pieces.count)) },
+                                                first: text["polkaLibrary.column.piece"],
+                                                columns: group.id == list.groups.first?.id ? PolkaLibraryColumnHeads.ofPieces(compact: compact, text: text) : [])
+                        ForEach(group.pieces) { row($0, in: group) }
                     }
-                    footer.padding(.vertical, PolkaSpace.xxl)
+                    footer.padding(.top, PolkaSpace.xxl)
                 }
-                .padding(.trailing, index.isEmpty ? 0 : PolkaSize.touchMin)
+                .scrollTargetLayout()
+                .padding(.leading, edge)
+                .padding(.trailing, list.index.isEmpty ? edge : PolkaSize.touchMin)
+                .padding(.bottom, PolkaSpace.xxl)
             }
+            // A group's name at the top is no piece: the one before it stays the letter's.
+            .scrollPosition(id: Binding(get: { top.piece }, set: { if let piece = $0 { top.piece = piece } }), anchor: .top)
+            .contentMargins(.bottom, open == nil ? 0 : PolkaSize.libraryOpenBar, for: .scrollContent)
             .scrollDismissesKeyboard(.immediately)
             .accessibilityIdentifier("ml-library-list")
             .overlay(alignment: .trailing) {
-                if !index.isEmpty {
-                    PolkaLibraryIndex(list: list, shown: shown, language: text.language, text: text) { letter in
-                        proxy.scrollTo(letter.group, anchor: .top)
-                    }
+                if !list.index.isEmpty {
+                    PolkaLibraryIndex(list: list, top: top, text: text) { proxy.scrollTo($0.first, anchor: .top) }
+                        .padding(.bottom, open == nil ? 0 : PolkaSize.libraryOpenBar)
                 }
             }
         }
     }
 
-    private func cards(_ group: PolkaLibraryList.Group) -> some View {
-        ForEach(group.pieces) { entry in
-            PolkaLibraryCard(entry: entry, layout: layout, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
-                             text: text, open: { chosen == nil ? open(entry) : choose(entry) }, more: more(entry))
-        }
-    }
-}
-
-/// The groups whose headers are in view, in no order (the list knows it): written as the headers come and go, read by the
-/// index for the letter at the top. Written only from the headers' appearing, on the main thread.
-final class PolkaLibraryShownGroups: ObservableObject {
-    @Published private(set) var ids: Set<String> = []
-
-    func appeared(_ id: String) { ids.insert(id) }
-    func left(_ id: String) { ids.remove(id) }
-}
-
-/// A group's header (kit rules, «Группы»; L2-01): its letter, composer or time in `group-letter` with its count muted, on
-/// `ground`, no rule; a composer's or a time's folds with its chevron (B-60), staying at the list's top while its pieces
-/// scroll.
-struct PolkaLibraryGroupHeader: View {
-    let group: PolkaLibraryList.Group
-    let folded: Bool
-    let text: UIText
-    let fold: () -> Void
-
-    var body: some View {
-        Group {
-            if case .letter = group.kind {
-                words.accessibilityElement(children: .combine).accessibilityAddTraits(.isHeader)
-            } else {
-                Button(action: fold) {
-                    HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-                        PolkaIcon(folded ? .right : .down, size: PolkaMeasure.iconSmall)
-                        words
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.xs))
-                .accessibilityLabel(text.format("polkaLibrary.group.spoken", name, count))
-                .accessibilityValue(text[folded ? "polkaLibrary.group.folded" : "polkaLibrary.group.open"])
-                .accessibilityAddTraits(.isHeader)
-            }
-        }
-        .foregroundStyle(PolkaColor.ink)
-        .padding(.horizontal, PolkaSpace.xs)
-        .padding(.top, PolkaSpace.lg)
-        .padding(.bottom, PolkaSpace.sm)
-        .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .bottomLeading)
-        .background(PolkaColor.ground)
+    private func row(_ entry: LibraryEntry, in group: PolkaLibraryList.Group) -> some View {
+        let isOpen = entry.url == open
+        return PolkaLibraryRow(entry: entry, compact: compact,
+                               place: PolkaLibraryRowPlace(first: entry.url == group.pieces.first?.url, last: entry.url == group.pieces.last?.url),
+                               open: isOpen, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
+                               text: text, act: { act(entry) }, more: more(entry))
+            .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
+            .id(entry.url)
     }
 
-    private var words: some View {
-        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            Text(name).polkaText(PolkaType.groupLetter).lineLimit(1)
-            Text(count).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-            Spacer(minLength: 0)
-        }
-    }
-
-    private var count: String { text.count("polkaLibrary.pieces", group.pieces.count) }
-
-    private var name: String {
+    /// The group's name; nil for the one sheet.
+    private func name(of group: PolkaLibraryList.Group) -> String? {
         switch group.kind {
-        case .letter(let letter): letter
         case .composer(let composer): composer ?? text["polkaLibrary.group.noComposer"]
         case .when(let when): text["polkaLibrary.group." + when.rawValue]
-        case .all: ""
+        case .all: nil
+        }
+    }
+}
+
+/// The piece at the list's top, written as the list scrolls and read by the index alone.
+@MainActor
+final class PolkaLibraryListTop: ObservableObject {
+    @Published var piece: URL?
+}
+
+/// Whether the row of the piece opened last is in view, for its strip (PolkaLibraryOpenBar), the one that reads it.
+@MainActor
+final class PolkaLibraryOpenRow: ObservableObject {
+    @Published private(set) var inView = false
+    /// The rows of the piece in view: as one section gives way to another, the row that comes is told before the one that
+    /// goes.
+    private var seen: Set<UUID> = []
+
+    func tell(_ row: UUID, inView now: Bool) {
+        if now { seen.insert(row) } else { seen.remove(row) }
+        if inView == seen.isEmpty { inView = !seen.isEmpty }
+    }
+}
+
+/// Tells `row` whether the view it is put on is in view over the strip's room at the list's foot, whether the strip stands
+/// there or not: counted without it, a row behind the strip would take it away and bring it back for ever.
+struct PolkaLibraryRowInView: ViewModifier {
+    let row: PolkaLibraryOpenRow?
+    @State private var id = UUID()
+
+    func body(content: Content) -> some View {
+        content.background {
+            if let row {
+                Color.clear
+                    .onGeometryChange(for: Bool.self) { proxy in
+                        guard let seen = proxy.bounds(of: .scrollView(axis: .vertical)) else { return false }
+                        let middle = proxy.size.height / 2
+                        return seen.minY <= middle && middle <= seen.maxY - PolkaSize.libraryOpenBar
+                    } action: { row.tell(id, inView: $0) }
+                    .onDisappear { row.tell(id, inView: false) }
+            }
         }
     }
 }

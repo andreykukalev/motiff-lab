@@ -1,14 +1,13 @@
 import Foundation
 
-/// What the library of «Полка» lists for a query (brief 4.1.4–4.1.6, 6.8.2; canvas B-58, B-59, B-60, B-143, L2-01, L2-03):
-/// the pieces the search and the filters find, in groups by the order chosen (by title under their letter, by composer
-/// under the composer with the pieces without one last, by the date opened under «сегодня», «на этой неделе», «раньше»;
-/// kit rules, «Библиотека: карточка пьесы»: letters and composers only from `LibraryShelf.groupsFrom` pieces found, fewer
-/// in one list without a header, the dates at any count, Andrei's answer 10 of 17.12), the index at the list's edge, and how
-/// many the search finds without the filters, for the empty result. Pure, off the main thread: the search's rules are the
-/// kept shelf's (`LibraryShelf.apply`: every word of the query in the title, composer, tags or playlists, whatever the
-/// letter case and the accents, «е» finding «ё»), over the folded text each line keeps (`LibraryEntry.folded`). No words
-/// here: the screen names the groups.
+/// What the library of «Полка» lists for a query (brief 4.1.4–4.1.6, 6.8.2; kit rules, «Библиотека: плотный список»;
+/// canvas L2-01…L2-05, IN-42, B-59, B-143): the pieces the search and the filters find, by title in one sheet, by
+/// composer under the composer with the pieces without one last (from `LibraryShelf.groupsFrom` pieces found, fewer in
+/// one sheet), by the date opened under «сегодня», «на этой неделе», «раньше»; the pieces opened last under the same
+/// three (`recent`); the letters at the list's edge, and how many the search finds without the filters, for the empty
+/// result. Pure, off the main thread: the search's rules are the kept shelf's (`LibraryShelf.apply`: every word of the
+/// query in the title, composer, tags or playlists, whatever the letter case and the accents, «е» finding «ё»), over the
+/// folded text each line keeps (`LibraryEntry.folded`). No words here: the screen names the groups.
 struct PolkaLibraryList: Equatable, Sendable {
     /// When a piece was opened, for the order by date (brief 6.8.2, item 5).
     enum When: String, Equatable, Sendable {
@@ -17,12 +16,10 @@ struct PolkaLibraryList: Equatable, Sendable {
 
     /// What a group gathers.
     enum Kind: Equatable, Sendable {
-        /// The first letter of the titles, folded and in capitals.
-        case letter(String)
         /// One composer; nil for the pieces without one.
         case composer(String?)
         case when(When)
-        /// Fewer pieces than `LibraryShelf.groupsFrom` by title or composer: one list without a header (L2-03).
+        /// By title, or fewer pieces than `LibraryShelf.groupsFrom` by composer: one sheet without a heading.
         case all
     }
 
@@ -32,7 +29,6 @@ struct PolkaLibraryList: Equatable, Sendable {
 
         var id: String {
             switch kind {
-            case .letter(let letter): "letter:" + letter
             case .composer(let name): "composer:" + (name ?? "")
             case .when(let when): "when:" + when.rawValue
             case .all: "all"
@@ -45,34 +41,32 @@ struct PolkaLibraryList: Equatable, Sendable {
         case title, composer, tags, playlists
     }
 
-    /// A letter of the index at the list's edge (kit rules: «Буква В, 18 пьес»): the first group under it, by its id, and
-    /// how many pieces the groups under it hold.
+    /// A letter of the index at the list's edge (kit rules: «Буква В, 18 пьес»): the first piece under it and how many
+    /// are. The letters of the alphabet that is not the interface's are one line, «A–Z».
     struct IndexLetter: Equatable, Sendable {
         let letter: String
-        let group: String
-        let pieces: Int
+        let first: URL
+        var pieces: Int
     }
 
-    /// The letter VoiceOver stepped to (E-polka-library-4): current at once, before the list has scrolled to it, and
-    /// while its header is in view, since near the list's end the list cannot bring it to the top and the group there is
-    /// an earlier one; once its header has been in view and leaves (the musician scrolled away), the headers decide again.
+    /// The letter touched or stepped to (E-polka-library-4): current at once, and while the list stands where the step
+    /// left it, since near the list's end the list cannot bring its first piece to the top; scrolled on from there, the
+    /// piece at the top decides again.
     struct SteppedLetter: Equatable {
         let letter: IndexLetter
-        /// Whether its header has been in view since the step.
-        private(set) var seen: Bool
+        /// The piece at the top when the step was made, and the one the step brought there.
+        private let from: URL?
+        private var landed: URL?
 
-        init(_ letter: IndexLetter, shown: Set<String>) {
+        init(_ letter: IndexLetter, top: URL?) {
             self.letter = letter
-            seen = shown.contains(letter.group)
+            from = top
         }
 
-        /// The headers in view changed to `shown`: whether the letter stays current.
-        mutating func stays(shown: Set<String>) -> Bool {
-            if shown.contains(letter.group) {
-                seen = true
-                return true
-            }
-            return !seen
+        /// `top` is now the piece at the list's top: whether the letter stays current.
+        mutating func stays(top: URL?) -> Bool {
+            if landed == nil, top != from { landed = top }
+            return top == landed ?? from
         }
     }
 
@@ -86,6 +80,17 @@ struct PolkaLibraryList: Equatable, Sendable {
     let total: Int
     /// While a filter narrows and nothing is found: how many the search alone finds (B-143, «без него нашлась 1 пьеса»).
     let withoutFilters: Int?
+    /// The index at the list's edge, in the list's order; empty where the list has none (`letters(of:)`).
+    var index: [IndexLetter] = [] // E-polka-library-3
+    /// The place in `index` each piece is under.
+    private var letterOf: [URL: Int] = [:]
+
+    init(groups: [Group], found: Int, total: Int, withoutFilters: Int?) {
+        self.groups = groups
+        self.found = found
+        self.total = total
+        self.withoutFilters = withoutFilters
+    }
 
     static let empty = PolkaLibraryList(groups: [], found: 0, total: 0, withoutFilters: nil)
 
@@ -97,14 +102,14 @@ struct PolkaLibraryList: Equatable, Sendable {
         let groups: [Group]
         switch asked.sort {
         case .recent:
-            groups = byWhen(found, now: now, calendar: calendar)
-        case _ where found.count < LibraryShelf.groupsFrom: // E-polka-library-2
-            let ordered = asked.sort == .composer ? LibraryShelf.byComposer(found, locale: locale).flatMap(\.pieces) : found
-            groups = ordered.isEmpty ? [] : [Group(kind: .all, pieces: ordered)]
+            groups = byWhen(found.map { ($0, $0.modified) }, now: now, calendar: calendar)
         case .composer:
-            groups = LibraryShelf.byComposer(found, locale: locale).map { Group(kind: .composer($0.composer), pieces: $0.pieces) }
+            let composers = LibraryShelf.byComposer(found, locale: locale)
+            groups = found.count < LibraryShelf.groupsFrom // E-polka-library-2
+                ? one(composers.flatMap(\.pieces))
+                : composers.map { Group(kind: .composer($0.composer), pieces: $0.pieces) }
         case .title, .own:
-            groups = byLetter(found)
+            groups = one(found)
         }
         let filtered = asked.composer != nil || asked.tag != nil || asked.playlist != nil || asked.withoutNotes
         let searchAlone = found.isEmpty && filtered
@@ -113,7 +118,20 @@ struct PolkaLibraryList: Equatable, Sendable {
         var list = PolkaLibraryList(groups: groups, found: found.count, total: entries.count, withoutFilters: searchAlone)
         list.searched = Self.words(asked.search)
         list.matchedBy = Self.matchedBy(found, list.searched)
+        if found.count >= LibraryShelf.groupsFrom, asked.sort != .recent {
+            list.letter(groups.flatMap(\.pieces), by: asked.sort, language: locale.language.languageCode?.identifier ?? "")
+        }
         return list
+    }
+
+    /// «Недавние» (canvas IN-42): the pieces opened last, each under when it was opened on this iPad.
+    static func recent(_ items: [RecentItem], now: Date, calendar: Calendar) -> PolkaLibraryList {
+        PolkaLibraryList(groups: byWhen(items.map { ($0.entry, $0.opened) }, now: now, calendar: calendar),
+                         found: items.count, total: items.count, withoutFilters: nil)
+    }
+
+    private static func one(_ pieces: [LibraryEntry]) -> [Group] {
+        pieces.isEmpty ? [] : [Group(kind: .all, pieces: pieces)]
     }
 
     /// The query's words as the kept search splits and folds them (`LibraryShelf.apply`).
@@ -157,39 +175,28 @@ struct PolkaLibraryList: Equatable, Sendable {
         return ranges
     }
 
-    /// The index at the list's edge, in the list's order: the groups' letters, or by composer the first letters of the
-    /// composers' surnames, which the list is sorted by (`LibraryShelf.surname`; folded, in capitals); none for a list
-    /// without letter or composer groups, nor for the pieces without a composer.
-    var index: [IndexLetter] { // E-polka-library-3
-        var letters: [IndexLetter] = []
-        for group in groups {
-            let letter: String
-            switch group.kind {
-            case .letter(let initial): letter = initial
-            case .composer(let name?):
-                letter = LibraryShelf.fold(LibraryShelf.surname(name)).first.map { String($0).uppercased() } ?? ""
-            case .composer(nil), .when, .all: continue
-            }
-            if let last = letters.last, last.letter == letter {
-                letters[letters.count - 1] = IndexLetter(letter: letter, group: last.group, pieces: last.pieces + group.pieces.count)
-            } else if !letter.isEmpty {
-                letters.append(IndexLetter(letter: letter, group: group.id, pieces: group.pieces.count))
-            }
+    /// Sets the index and the letter of each of `pieces`, in the order shown: the titles' initials, or by composer the
+    /// initials of the composers' surnames, which the list is sorted by (`LibraryShelf.surname`); the pieces without a
+    /// composer have none.
+    private mutating func letter(_ pieces: [LibraryEntry], by sort: LibrarySort, language: String) {
+        for piece in pieces {
+            let initial = sort == .composer
+                ? piece.composer.flatMap { LibraryShelf.fold(LibraryShelf.surname($0)).first.map { String($0).uppercased() } }
+                : piece.initial
+            guard let initial else { continue }
+            let line = LibraryShelf.indexLine(initial, language: language)
+            let at = index.lastIndex { $0.letter == line } ?? index.count
+            if at == index.count { index.append(IndexLetter(letter: line, first: piece.url, pieces: 0)) }
+            index[at].pieces += 1
+            letterOf[piece.url] = at
         }
-        return letters
     }
 
-    /// The index's letter of the first group, in the list's order, among `shown` (the group at the list's top), which the
-    /// index marks; nil while none of the groups under a letter is shown.
-    func indexLetter(shown: Set<String>) -> IndexLetter? {
-        let starts = Dictionary(index.map { ($0.group, $0) }, uniquingKeysWith: { first, _ in first })
-        var under: IndexLetter?
-        for group in groups {
-            if let start = starts[group.id] { under = start }
-            if group.kind == .composer(nil) { under = nil }
-            if shown.contains(group.id) { return under }
-        }
-        return nil
+    /// The letter of the piece at the list's top, which the index marks; the first one before the list has scrolled, nil
+    /// among the pieces without a letter.
+    func indexLetter(top: URL?) -> IndexLetter? {
+        guard let top else { return index.first }
+        return letterOf[top].map { index[$0] }
     }
 
     /// How many of the pieces have the tag, whatever its letter case (the column's count, B-61's suggestions).
@@ -197,30 +204,15 @@ struct PolkaLibraryList: Equatable, Sendable {
         PolkaLibraryTagEdit.pieces(with: tag, in: entries).count
     }
 
-    /// The pieces in a row, in the order shown.
-    private static func byLetter(_ pieces: [LibraryEntry]) -> [Group] {
-        var groups: [Group] = []
-        var run: [LibraryEntry] = []
-        for piece in pieces {
-            if let first = run.first, first.initial != piece.initial {
-                groups.append(Group(kind: .letter(first.initial), pieces: run))
-                run = []
-            }
-            run.append(piece)
-        }
-        if let first = run.first { groups.append(Group(kind: .letter(first.initial), pieces: run)) }
-        return groups
-    }
-
     /// The pieces opened today, this week before today, and earlier, each the last opened first; an empty group left out.
-    private static func byWhen(_ pieces: [LibraryEntry], now: Date, calendar: Calendar) -> [Group] {
+    private static func byWhen(_ pieces: [(entry: LibraryEntry, opened: Date)], now: Date, calendar: Calendar) -> [Group] {
         func when(_ date: Date) -> When {
             if calendar.isDate(date, inSameDayAs: now) { return .today }
             return calendar.isDate(date, equalTo: now, toGranularity: .weekOfYear) ? .week : .earlier
         }
-        let sorted = pieces.sorted { $0.modified > $1.modified }
+        let sorted = pieces.sorted { $0.opened > $1.opened }
         return [When.today, .week, .earlier].compactMap { bucket in
-            let inIt = sorted.filter { when($0.modified) == bucket }
+            let inIt = sorted.filter { when($0.opened) == bucket }.map(\.entry)
             return inIt.isEmpty ? nil : Group(kind: .when(bucket), pieces: inIt)
         }
     }

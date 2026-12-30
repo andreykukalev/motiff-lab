@@ -102,6 +102,7 @@ struct PolkaObservationOnLine: View {
     /// for an answer's place (PolkaPieceAssistant).
     private func show() {
         session.tools.acts.beside?.leave(in: session)
+        session.sheet.eye.open()
         observation.show()
         session.tools.window.leave()
     }

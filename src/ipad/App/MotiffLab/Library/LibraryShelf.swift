@@ -8,7 +8,7 @@ enum LibrarySort: String, CaseIterable, Sendable {
 
 /// The library's tabs (spec library-on-call §3, Andrei 2026-12-01): every piece as a list, and the playlists with their
 /// pieces. The composers are an order of the list («По композитору»), the pieces opened last are its order by «Открыто» and
-/// the work to come back to is «Продолжить» (`RecentPieces`); the pieces saved online that are not here are a section at
+/// the work to come back to is «Недавние» (`RecentPieces`); the pieces saved online that are not here are a section at
 /// the list's end while there are some.
 enum LibraryTab: String, CaseIterable, Sendable {
     case all, playlists
@@ -272,7 +272,7 @@ enum LibraryShelf {
 
     /// The order of two composers wherever they are listed: by surname in the language's order, two of one surname by
     /// the whole name.
-    private static func compareComposers(_ one: String, _ other: String, locale: Locale) -> ComparisonResult {
+    static func compareComposers(_ one: String, _ other: String, locale: Locale) -> ComparisonResult {
         let bySurname = compare(surname(one), surname(other), locale: locale)
         return bySurname == .orderedSame ? compare(one, other, locale: locale) : bySurname
     }
@@ -329,26 +329,23 @@ enum LibraryShelf {
         return kept
     }
 
-    /// The alphabets of the index at the list's edge: the interface language's own first (Russian: the Cyrillic
-    /// capitals), the other after it only when a line starts with one of its letters.
-    static func indexAlphabets(_ initials: [String], language: String) -> [[String]] {
-        let own = language == "ru" ? cyrillic : latin
+    /// The line of the index at the list's edge an initial is under (kit rules, «Указатель букв»): a letter of the interface
+    /// language's own alphabet its own; the letters of the other alphabet share one line, «A–Z»; a digit or a sign its own.
+    static func indexLine(_ initial: String, language: String) -> String {
         let other = language == "ru" ? latin : cyrillic
-        return [own] + (initials.contains { other.contains($0) } ? [other] : [])
+        guard other.contains(initial), let first = other.first, let last = other.last else { return initial }
+        return first + "–" + last
     }
 
-    /// The index in the `lines` its room holds (canvas B-58): every letter while they fit; else the alphabets thinned
-    /// until they do, the last one first, each to every third letter, then every fourth and so on, with the alphabet's
-    /// last letter kept and a dot between two letters for the ones left out between them. Never longer than `lines`
-    /// while an alphabet can still be thinned.
-    static func indexMarks(_ alphabets: [[String]], lines: Int) -> [LibraryIndexMark] {
-        var steps = alphabets.map { _ in 1 }
-        var marks = alphabets.flatMap { thinned($0, every: 1) }
-        var turn = alphabets.count - 1
-        while marks.count > lines, zip(alphabets, steps).contains(where: { $0.count > $1 }) {
-            if alphabets[turn].count > steps[turn] { steps[turn] = max(steps[turn] + 1, 3) }
-            marks = zip(alphabets, steps).flatMap { thinned($0, every: $1) }
-            turn = turn == 0 ? alphabets.count - 1 : turn - 1
+    /// The index in the `lines` its room holds: every letter while they fit; else thinned until they do, to every third
+    /// letter, then every fourth and so on, the last letter kept and a dot between two letters for the ones left out
+    /// between them. Never longer than `lines` while the letters can still be thinned.
+    static func indexMarks(_ letters: [String], lines: Int) -> [LibraryIndexMark] {
+        var step = 1
+        var marks = thinned(letters, every: step)
+        while marks.count > lines, letters.count > step {
+            step = max(step + 1, 3)
+            marks = thinned(letters, every: step)
         }
         return marks
     }
@@ -366,15 +363,6 @@ enum LibraryShelf {
             }
         }
         return marks
-    }
-
-    /// Where a letter of the index leads in a list ordered from A, given each line's initial: the first line filed under
-    /// it, else the first after it, else the last line; nil for an empty list.
-    static func target(_ letter: String, in initials: [String], locale: Locale) -> Int? {
-        let found = initials.firstIndex { initial in
-            initial == letter || compare(initial, letter, locale: locale) == .orderedDescending
-        }
-        return found ?? (initials.isEmpty ? nil : initials.count - 1)
     }
 
     /// The composers in the library that hold what is typed, to pick instead of typing on; none once one is typed whole.
