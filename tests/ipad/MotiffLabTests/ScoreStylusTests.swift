@@ -94,6 +94,8 @@ final class ScoreStylusTests: XCTestCase {
     /// #1434: «назад» on the margin puts a label led to other bars back, and «вперёд» leads it again.
     func testALabelLedIsTakenBackAndLedAgain() async throws {
         let score = try await notes(), model = score.penModel
+        // The steps begin once the notes open for writing; one kept before that goes with the journal's opening.
+        await comes { score.penModel.penOn }
         let was = try XCTUnwrap(PlaceLabelEntry(["onset": 240, "end": 1680, "name": "трель", "at": "2026-12-30T09:00:00Z"]))
         let now = try XCTUnwrap(PlaceLabelEntry(["onset": 3120, "end": 4560, "name": "трель", "at": "2026-12-30T09:00:00Z"]))
         var exchanged: [LabelStep] = []
