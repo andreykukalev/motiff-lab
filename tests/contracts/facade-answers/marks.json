@@ -341,6 +341,7 @@
      {
       "id": "b_0001",
       "title": "A",
+      "named": true,
       "category": "practise",
       "span": {
        "onset": 240,
@@ -397,6 +398,7 @@
      {
       "id": "b_0001",
       "title": "A",
+      "named": true,
       "category": "practise",
       "span": {
        "onset": 240,

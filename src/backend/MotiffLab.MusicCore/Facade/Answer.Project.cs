@@ -184,18 +184,25 @@ internal static partial class Answer
         foreach (Bookmark bookmark in project.Bookmarks)
         {
             json.WriteStartObject();
-            json.WriteString("id", bookmark.Id);
-            json.WriteString("title", bookmark.Title);
-            json.WriteString("category", bookmark.CategoryId);
-            PlaceAnswer.Bars(json, bookmark.Span, piece.Meter);
-            PlaceAnswer.Address(json, bookmark.Span, piece, words);
-            json.WriteBoolean("fromPhrase", bookmark.FromPhrase);
-            json.WriteNumber("ideas", project.Observations.Count(idea => idea.IsAbout(bookmark.Span)));
-            json.WriteString("createdAt", bookmark.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
+            BookmarkFields(json, bookmark, project, piece, words);
             json.WriteEndObject();
         }
 
         json.WriteEndArray();
+    }
+
+    /// <summary>A bookmark's fields; "named" false says that its "title" is only its bars, so an app shows the address alone.</summary>
+    public static void BookmarkFields(Utf8JsonWriter json, Bookmark bookmark, Project project, ImportedPiece piece, Words words)
+    {
+        json.WriteString("id", bookmark.Id);
+        json.WriteString("title", bookmark.Title);
+        json.WriteBoolean("named", bookmark.IsNamed(piece.Meter));
+        json.WriteString("category", bookmark.CategoryId);
+        PlaceAnswer.Bars(json, bookmark.Span, piece.Meter);
+        PlaceAnswer.Address(json, bookmark.Span, piece, words);
+        json.WriteBoolean("fromPhrase", bookmark.FromPhrase);
+        json.WriteNumber("ideas", project.Observations.Count(idea => idea.IsAbout(bookmark.Span)));
+        json.WriteString("createdAt", bookmark.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
     }
 
     public static void ResumePoints(Utf8JsonWriter json, Project project, MeterMap meter)

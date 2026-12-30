@@ -64,6 +64,36 @@ public sealed partial record Project
         return this with { Bookmarks = order };
     }
 
+    /// <summary>The project with a bookmark taken out put back as it was, at <paramref name="index"/> in the player's order or, with fewer there now, at its end.</summary>
+    /// <exception cref="ArgumentException">Its id is taken again, or its category is gone.</exception>
+    public Project RestoreBookmark(Bookmark bookmark, int index) =>
+        AddBookmark(bookmark).MoveBookmark(bookmark.Id, Math.Clamp(index, 0, Bookmarks.Count));
+
+    /// <summary>
+    /// The project with the musician's phrases as an edit left them. Where one boundary moved, by the edit or by its Undo
+    /// (<see cref="OwnPhrases.MovedTo"/>), a bookmark over a phrase or a part beside it, whole or as a tap selects it
+    /// (<see cref="FormAnalyzer.Selectable(TickSpan, int, MeterMap)"/>), moves with that place; every other stays on its bars,
+    /// as all do when a phrase goes.
+    /// </summary>
+    public Project WithPhrases(OwnPhrases phrases, MeterMap meter)
+    {
+        ArgumentNullException.ThrowIfNull(phrases);
+        ArgumentNullException.ThrowIfNull(meter);
+        TickSpan Selected(TickSpan span) => FormAnalyzer.Selectable(span, meter.BarAt(span.Onset).Number, meter);
+        Dictionary<TickSpan, TickSpan> moved = [];
+        foreach ((TickSpan was, TickSpan now) in Phrases.MovedTo(phrases))
+        {
+            moved.TryAdd(Selected(was), Selected(now));
+            moved[was] = now;
+        }
+
+        return this with
+        {
+            Phrases = phrases,
+            Bookmarks = moved.Count == 0 ? Bookmarks : [.. Bookmarks.Select(bookmark => moved.TryGetValue(bookmark.Span, out TickSpan now) ? bookmark.At(now, meter, meter) : bookmark)],
+        };
+    }
+
     /// <exception cref="KeyNotFoundException">No bookmark has the id.</exception>
     public Project RemoveBookmark(string id)
     {

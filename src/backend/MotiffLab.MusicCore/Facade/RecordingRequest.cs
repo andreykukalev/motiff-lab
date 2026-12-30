@@ -133,7 +133,7 @@ internal static class RecordingRequest
         entry.Text("name"),
         StartOf(entry),
         entry.Long("endMs"),
-        DateTimeOffset.TryParseExact(entry.Required("createdAt"), "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTimeOffset at) ? at : throw FacadeException.BadRequest("\"createdAt\" is a time as it was answered."));
+        entry.Time("createdAt"));
 
     /// <summary>Any of "speedPercent", "pauseMs", "semitones" and "cents"; what is not sent stays as it is.</summary>
     private static RecordingSound Sound(Request request, RecordingSound kept) => new(

@@ -23,14 +23,15 @@ internal sealed partial class OpenPiece
     /// phrase, or with "part" true the part, that starts at "at"; a null or blank name takes it away), "remember" (a tick:
     /// the phrase or part there is the one to go on from) or "restore" (a "state" or "previous" an answer gave, with
     /// "expected", the "state" the step being undone or redone left; refused when the phrases have changed since). The
-    /// answer is the phrases with "previous", the state before the edit.
+    /// answer is the phrases with "previous", the state before the edit. A boundary moved takes the bookmarks of the
+    /// phrases beside it along (<see cref="Projects.Project.WithPhrases"/>).
     /// </summary>
     private string EditPhrases(Request request)
     {
         OwnPhrases before = Project.Phrases;
         try
         {
-            Project = Project with { Phrases = Edited(before, request) };
+            Project = Project.WithPhrases(Edited(before, request), Piece.Meter);
         }
         catch (ArgumentOutOfRangeException exception)
         {
