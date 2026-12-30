@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// The piece screen's top bar (kit rules, «Верхняя строка», 28 and 29.12; canvas B-75, NT-01, PD-09, PD-10, PS-09; `topbar` high):
+/// The piece screen's top bar (kit rules, «Верхняя строка», 28.12 to 30.12; canvas B-75, NT-01, PD-09, PS-09, SP-06; `topbar` high):
 /// the way out (PolkaTopBarWay) and right after it the open source and its notes (`pair`), in one place on the notes, a PDF and a
 /// recording; the piece's title in `title-page` with its composer under it, in the middle of the bar, in an upright iPad's right
 /// after the pair, on `paper` over a `hair` line; and the controls at its end (`trailing`: the pencil, «Ещё»), each always in its
-/// place (PolkaBarPlace). In a window of half the screen the pair is one button, in a third it is one with the title. While the
+/// place (PolkaBarPlace). In a window of half the screen the controls stand close together; in a third, and where the pair would leave the
+/// title no room (`holdsPair`), the pair is not here but first in «Ещё» (`polkaSourceInMore`). While the
 /// pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between what stands before it
 /// and the controls and never over them; on an upright iPad and in a window it takes the pair's room too (E-toprow-4). Nothing else of
 /// the piece stands here: its key, metre and tempo are in «Сведения о
@@ -33,35 +34,48 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     let way: PolkaTopBarWay
     @ViewBuilder let trailing: Trailing
     @State private var width = CGFloat.infinity
+    /// How wide the pair and the controls are, for `holdsPair`.
+    @State private var pairWidth: CGFloat = 0
+    @State private var controlsWidth: CGFloat = 0
     @Environment(\.polkaPanelsAway) private var away
 
-    /// A third of the screen: the title and the source are one button.
     private var third: Bool { width < PolkaBarMeasure.composerLeast }
+    /// Half the screen or less.
+    private var half: Bool { width < PolkaBarMeasure.half }
     /// The title stands right after the pair, not in the middle of the bar.
     private var upright: Bool { width < PolkaBarMeasure.titleMiddleLeast }
 
+    /// Whether a bar `width` wide has room for a pair `pair` wide beside controls `controls` wide: a third of the screen has none, and half
+    /// of it keeps the title `titleLeast` of it.
+    static func holdsPair(_ pair: CGFloat, in width: CGFloat, controls: CGFloat) -> Bool {
+        if width < PolkaBarMeasure.composerLeast { return false }
+        if width >= PolkaBarMeasure.half { return true }
+        let before = PolkaSpace.sm + PolkaSize.control + PolkaSpace.sm + pair + PolkaSpace.xs
+        return width - before - PolkaSpace.xs - controls - PolkaSpace.xs >= PolkaBarMeasure.titleLeast
+    }
+
     var body: some View {
+        let holds = Self.holdsPair(pairWidth, in: width, controls: controlsWidth)
         PolkaTopBarRow(leading: pair != nil && upright) {
             HStack(spacing: PolkaSpace.sm) {
                 if case .library(let library) = way { PolkaLibraryButton(library: library, worded: width >= PolkaSize.libraryWordMin) }
-                if let pair, !third, middle == nil || !upright { folding(pair) }
+                if let pair, holds, middle == nil || !upright { inset(pair) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .polkaAway(away, slides: true)
-            Group {
-                if let pair, third { titled(pair) } else { heading }
-            }
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .opacity(middle == nil ? 1 : 0)
-            .polkaAway(away || middle != nil, slides: true)
+            heading
+                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                .opacity(middle == nil ? 1 : 0)
+                .polkaAway(away || middle != nil, slides: true)
             ZStack {
                 middle.polkaAway(away, slides: true)
                 if let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
             }
-            HStack(spacing: third ? 0 : PolkaSpace.sm) {
-                trailing.environment(\.polkaTopBarWidth, width)
+            HStack(spacing: half ? 0 : PolkaSpace.sm) {
+                trailing.environment(\.polkaTopBarWidth, width).environment(\.polkaSourceInMore, holds ? nil : pair)
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { controlsWidth = $0 }
             .polkaAway(away, slides: true)
             ZStack {
                 if let counted { PolkaTopBeats(counted, taken: middle != nil && !away).polkaStaysAsTheBarGoes() }
@@ -70,8 +84,16 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .polkaCatches(overNotes: true)
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.sm)
-        .padding(.trailing, third ? PolkaSpace.xs : PolkaBarMeasure.end)
+        .padding(.trailing, half ? PolkaSpace.xs : PolkaBarMeasure.end)
         .frame(height: PolkaSize.topbar)
+        .background {
+            // How wide the pair is or would be, while that decides where it stands.
+            if half, !third, let pair {
+                inset(pair).dynamicTypeSize(...DynamicTypeSize.accessibility1).fixedSize()
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pairWidth = $0 }
+                    .hidden()
+            }
+        }
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) {
             Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
@@ -84,10 +106,10 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         if case .library = way { counting ?? .nothing } else { counting }
     }
 
-    /// The pair, in a window of half the screen its one button.
-    private func folding(_ pair: PolkaSourcePair) -> PolkaSourcePair {
+    /// The pair with the room round its words that this width has.
+    private func inset(_ pair: PolkaSourcePair) -> PolkaSourcePair {
         var shown = pair
-        shown.folded = width < PolkaBarMeasure.pairLeast
+        if half { shown.inset = PolkaSpace.md }
         return shown
     }
 
@@ -96,10 +118,11 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         HStack(spacing: PolkaSpace.md) {
             if let plate {
                 Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                    .fixedSize()
                     .padding(.horizontal, PolkaSpace.md)
                     .padding(.vertical, PolkaSpace.xs)
                     .background(PolkaColor.surface3, in: Capsule())
+                    // Whole before the title, but never over the controls in half the screen.
+                    .layoutPriority(1)
                     .accessibilityIdentifier("ml-notes-plate")
             }
             VStack(alignment: pair != nil && upright ? .leading : .center, spacing: PolkaBarMeasure.composerGap) {
@@ -114,21 +137,6 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .padding(.horizontal, PolkaSpace.sm)
         .accessibilityElement(children: .combine)
         .help(title)
-    }
-
-    /// The title and the source in one button (PD-10).
-    private func titled(_ pair: PolkaSourcePair) -> some View {
-        PolkaSourceButton(materials: pair.materials, asking: pair.asking, ask: pair.ask, title: [title, plate].compactMap { $0 }.joined(separator: ". ")) { shown in
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                Text(title).polkaText(PolkaType.cardTitle).lineLimit(1)
-                HStack(spacing: PolkaSpace.xs) {
-                    Text([plate, shown].compactMap { $0 }.joined(separator: " · ")).polkaText(PolkaType.labelSm).lineLimit(1)
-                    PolkaIcon(.down, size: PolkaMeasure.iconSmall)
-                }
-            }
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaBarMeasure.sourceTitled)
-        }
     }
 }
 

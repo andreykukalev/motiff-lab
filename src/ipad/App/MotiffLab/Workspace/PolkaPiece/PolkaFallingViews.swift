@@ -45,7 +45,8 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
                     .frame(maxWidth: .infinity)
                     // The beats of the count and of the metronome stand over the place.
                     .overlay { count }
-                    bookmarks.environment(\.polkaTopBarWidth, width)
+                    // A third of the screen has room for the two views alone.
+                    if width >= PolkaBarMeasure.composerLeast { bookmarks.environment(\.polkaTopBarWidth, width) }
                     // The pencil's place beside the ×, empty until notes are edited here (canvas IN-05).
                     Color.clear.frame(width: PolkaSize.control, height: PolkaSize.touchMin).accessibilityHidden(true)
                 }
