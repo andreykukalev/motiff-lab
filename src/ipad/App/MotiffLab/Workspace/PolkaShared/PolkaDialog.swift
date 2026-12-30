@@ -183,6 +183,8 @@ struct PolkaNameDialog: View {
     let title: String
     /// The field's name.
     let field: String
+    /// What stands for the name while the field is empty: a material's own file name (E-materials-1).
+    let unnamed: String?
     let action: String
     let text: UIText
     let line: String?
@@ -193,10 +195,11 @@ struct PolkaNameDialog: View {
     @State private var name: String
     @FocusState private var focused: Bool
 
-    init(title: String, field: String, action: String, text: UIText, line: String? = nil, initial: String = "",
+    init(title: String, field: String, unnamed: String? = nil, action: String, text: UIText, line: String? = nil, initial: String = "",
          mayBeEmpty: Bool = false, save: @escaping (String) -> Void, close: @escaping () -> Void) {
         self.title = title
         self.field = field
+        self.unnamed = unnamed
         self.action = action
         self.text = text
         self.line = line
@@ -217,7 +220,7 @@ struct PolkaNameDialog: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 PolkaLabelledField(label: field, focused: focused, opensEmpty: opensEmpty) {
-                    TextField("", text: $name)
+                    TextField("", text: $name, prompt: unnamed.map { Text($0) })
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(done)
