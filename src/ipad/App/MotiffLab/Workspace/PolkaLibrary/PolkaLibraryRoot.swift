@@ -32,8 +32,6 @@ struct PolkaLibraryRoot: View {
     @StateObject private var consent = AssistantConsent()
     /// The pieces' key, meter, tempo and where they stopped, read as their lines show (kept while a piece is open).
     @StateObject private var facts = PolkaLibraryFacts(language: AppLanguage.current)
-    /// The notes being read from the PDFs, which go on while their pieces are left.
-    @StateObject private var readings: PdfNotesReadings
     /// The sound of the piece left for the library while it plays.
     @StateObject private var sound = PolkaLibrarySound()
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
@@ -75,7 +73,6 @@ struct PolkaLibraryRoot: View {
                                    pieceLeft: { PageViewModel.shared.pieceClosed() })
         _library = StateObject(wrappedValue: library)
         _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
-        _readings = StateObject(wrappedValue: PdfNotesReadings(library: library))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
     }
 
@@ -101,7 +98,7 @@ struct PolkaLibraryRoot: View {
         .environmentObject(sync)
         .environmentObject(consent)
         .modifier(PolkaIntakeHost(intake: intake, library: library))
-        .modifier(PolkaPdfChecksHost(checks: browser.checks, away: library.away, isResting: !launched || library.opening || (shownPiece != nil && !sound.holds(shownPiece))))
+        .modifier(PolkaPdfChecksHost(checks: browser.checks, readings: browser.readings, away: library.away, isResting: !launched || library.opening || (shownPiece != nil && !sound.holds(shownPiece))))
         .task { await launch() }
         // Another piece, or back to the library: the piece left was saved as its screen went; a pass syncs it. A piece opened
         // from the library leaves none, and its opening is not slowed by reading every project (LibraryModel.show).
@@ -251,6 +248,9 @@ struct PolkaLibraryRoot: View {
     }
 
     // MARK: - What a piece shows first
+
+    /// The notes being read from PDFs; not observed here, for a page read changes nothing of the root.
+    private var readings: PdfNotesReadings { browser.readings }
 
     /// A recording just added to it from outside, or the PDF its notes were just read from.
     private func landing(of piece: OpenPiece) -> PolkaPieceLanding? {

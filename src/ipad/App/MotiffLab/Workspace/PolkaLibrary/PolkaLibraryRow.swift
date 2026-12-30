@@ -7,8 +7,9 @@ import SwiftUI
 /// piece opened last stands on `band` with «Открыта» after its title. `compact` (under 640, and at the accessibility text
 /// sizes), the signs of what it has follow the composer and the place ends the second line. Where it was left is asked
 /// for as the row comes into view (`PolkaLibraryFacts`). A tap opens the piece where it was left; while pieces are chosen
-/// («Выбрать») a circle leads the row, a tap ticks it and «⋯» is hidden. No picture and no geometry is read here: 214 of
-/// them scroll within the budget (docs/performance.md).
+/// («Выбрать») a circle leads the row, a tap ticks it and «⋯» is hidden. While its notes are read from its PDF that stands
+/// in the composer's place; `reads`, in the list «iPad прочитает ноты» (L2-09), «Прочитать ноты» stands before «⋯», under the
+/// words of a compact row, in place of the signs. No picture and no geometry is read here: 214 of them scroll within the budget (docs/performance.md).
 struct PolkaLibraryRow: View {
     let entry: LibraryEntry
     let compact: Bool
@@ -19,38 +20,58 @@ struct PolkaLibraryRow: View {
     var marked: [String] = []
     /// Ticked or not while pieces are chosen; nil otherwise.
     var choice: Bool?
+    var reads = false
     let text: UIText
     let act: () -> Void
     /// What «⋯» offers, in the kit's order.
     let more: [PolkaAction]
     @EnvironmentObject private var facts: PolkaLibraryFacts
     @EnvironmentObject private var checks: PdfChecks
+    @EnvironmentObject private var readings: PdfNotesReadings
     @Environment(\.dynamicTypeSize) private var typeSize
 
     private var left: PolkaLibraryFactsWords.Place {
         PolkaLibraryFactsWords.place(facts.cards[entry.url], entry: entry, text: text)
     }
 
+    /// How far the notes are; nothing for a piece that has them.
+    private var reading: PolkaLibraryReading {
+        guard entry.pdf != nil else { return PolkaLibraryReading() }
+        return PolkaLibraryReading.of(readings.reading(of: entry), checks.marks.of(entry), text)
+    }
+
     var body: some View {
-        PolkaLibraryRowFrame(place: place, chosen: choice, open: open,
+        PolkaLibraryRowFrame(place: place, chosen: choice, open: open, height: reads ? PolkaLibraryMeasure.readRow : PolkaSize.libraryRow,
                              spoken: entry.composer.map { text.format("polkaLibrary.row.spoken", entry.title, $0) } ?? entry.title,
                              described: described, act: act) {
             if compact { small } else { columns }
         } side: {
             if choice == nil { // E-polka-library-6
-                PolkaLibraryMoreButton(title: entry.title, actions: more, text: text).foregroundStyle(PolkaColor.textMuted)
+                HStack(spacing: PolkaSpace.xs) {
+                    // Its room is kept where there is nothing to press, for the columns to stand.
+                    if reads, !compact { ZStack { read }.frame(minWidth: PolkaLibraryMeasure.readButton) }
+                    PolkaLibraryMoreButton(title: entry.title, actions: more, text: text).foregroundStyle(PolkaColor.textMuted)
+                }
             }
+        } foot: {
+            if reads, compact, choice == nil { read.padding(.leading, PolkaSpace.lg).padding(.bottom, PolkaSpace.sm) }
         }
         .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
         .onAppear { if entry.pdf != nil { checks.row(of: entry.url, inView: true) } }
         .onDisappear { if entry.pdf != nil { checks.row(of: entry.url, inView: false) } }
     }
 
+    @ViewBuilder private var read: some View {
+        if let offer = reading.offer, readings.mayKeep(entry) { PolkaLibraryReadButton(entry: entry, offer: offer, text: text) }
+    }
+
     private var columns: some View {
         HStack(spacing: 0) {
             VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
                 title
-                if entry.composer != nil || pdfWords != nil {
+                if let words = reading.words {
+                    ofReading(words)
+                } else if entry.composer != nil || pdfWords != nil {
                     HStack(spacing: 0) {
                         composer
                         ofPdf(after: entry.composer)
@@ -59,9 +80,9 @@ struct PolkaLibraryRow: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            PolkaLibraryMaterials(sources: entry.sources)
+            if !reads { PolkaLibraryMaterials(sources: entry.sources) }
             PolkaLibraryPlace(place: left, text: text)
-                .frame(width: PolkaLibraryMeasure.placeColumn, alignment: .leading)
+                .frame(width: reads ? PolkaLibraryMeasure.readPlace : PolkaLibraryMeasure.placeColumn, alignment: .leading)
         }
     }
 
@@ -69,11 +90,11 @@ struct PolkaLibraryRow: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
             title
             // At the accessibility sizes the PDF's words have a line of their own: beside a composer they would be cut.
-            if typeSize.isAccessibilitySize { ofPdf(after: nil) }
+            if let words = reading.words { ofReading(words) } else if typeSize.isAccessibilitySize { ofPdf(after: nil) }
             HStack(spacing: PolkaSpace.sm) {
                 HStack(spacing: 0) {
-                    composer
-                    if !typeSize.isAccessibilitySize { ofPdf(after: entry.composer) }
+                    if reading.words == nil { composer }
+                    if reading.words == nil, !typeSize.isAccessibilitySize { ofPdf(after: entry.composer) }
                 }
                 .layoutPriority(-1)
                 PolkaLibraryMaterials(sources: entry.sources, small: true)
@@ -91,8 +112,17 @@ struct PolkaLibraryRow: View {
         }
     }
 
-    /// What the iPad would read of a PDF without notes; nil for any other piece.
-    private var pdfWords: String? { PolkaLibraryPdfWords.of(checks.marks.of(entry), text) }
+    /// What the iPad would read of a PDF without notes, and that it has, while the piece stays in the list of those; nil for
+    /// any other piece.
+    private var pdfWords: String? {
+        if reads, entry.pdf == nil { return text["polkaLibrary.material.scanned"] }
+        return PolkaLibraryPdfWords.of(checks.marks.of(entry), text)
+    }
+
+    private func ofReading(_ words: String) -> some View {
+        Text(words).polkaText(PolkaType.cardKey.strong).foregroundStyle(PolkaColor.brassText).monospacedDigit()
+            .fixedSize(horizontal: false, vertical: true)
+    }
 
     /// Those words in the composer's grey, after the composer (canvas L2-07, L2-11).
     @ViewBuilder private func ofPdf(after composer: String?) -> some View {
@@ -115,83 +145,9 @@ struct PolkaLibraryRow: View {
     /// The row's description for VoiceOver (kit rules, «Доступность»): what the piece has, where it was left, whether it is
     /// the open one.
     private var described: String {
-        [LibrarySource.cardWords(entry.sources, pdf: pdfWords, text), PolkaLibraryFactsWords.spoken(left, text: text),
+        [reading.words ?? "", LibrarySource.cardWords(entry.sources, pdf: entry.pdf == nil ? nil : pdfWords, text),
+         PolkaLibraryFactsWords.spoken(left, text: text),
          open ? text["polkaLibrary.open"] : ""].filter { !$0.isEmpty }.joined(separator: ", ")
-    }
-}
-
-/// Where a row stands on its sheet: the first and the last round the sheet's corners, all but the last have the line under
-/// them.
-struct PolkaLibraryRowPlace: Equatable {
-    var first = false
-    var last = false
-}
-
-/// A row's frame: `size.library-row` high at least, on the white sheet of its group, a line under it from the title's edge
-/// to the sheet's; the piece opened last on `band`, a ticked one on `surface-selected`, the one under the finger on
-/// `surface-2`. The row's button holds `content`; `side` («⋯», «Добавить») stands beside it, a button of its own, so
-/// VoiceOver reads the row as a group of the two (kit rules, «Доступность»). A piece of the app's own is a row of the same
-/// frame (PolkaLibraryStarters).
-struct PolkaLibraryRowFrame<Content: View, Side: View>: View {
-    let place: PolkaLibraryRowPlace
-    var chosen: Bool?
-    var open = false
-    var height = PolkaSize.libraryRow
-    /// The button's name for VoiceOver («Название, композитор») and its description.
-    let spoken: String
-    var described = ""
-    var hint = ""
-    let act: () -> Void
-    @ViewBuilder let content: () -> Content
-    @ViewBuilder let side: () -> Side
-    @State private var pressed = false
-
-    var body: some View {
-        let top = place.first ? PolkaRadius.lg : 0
-        let foot = place.last ? PolkaRadius.lg : 0
-        let shape = UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: foot, bottomTrailingRadius: foot, topTrailingRadius: top)
-        HStack(spacing: 0) {
-            Button(action: act) {
-                HStack(spacing: PolkaSpace.sm) {
-                    if let chosen { PolkaLibraryCheck(on: chosen) }
-                    content()
-                }
-                .padding(.vertical, PolkaSpace.xs)
-                .padding(.leading, PolkaSpace.lg)
-                .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
-                // As high as its words are: offered less, a stack cuts the second line of the title.
-                .fixedSize(horizontal: false, vertical: true)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(PolkaLibraryRowPress(pressed: $pressed))
-            .accessibilityLabel(spoken)
-            .accessibilityValue(described)
-            .accessibilityHint(hint)
-            .accessibilityAddTraits(chosen == true ? [.isButton, .isSelected] : .isButton)
-            side().padding(.trailing, PolkaSpace.xxs)
-        }
-        .background(tint, in: shape)
-        .background(PolkaColor.paper, in: shape)
-        .overlay(alignment: .bottom) { if !place.last { PolkaRule().padding(.leading, PolkaSpace.lg) } }
-        .accessibilityElement(children: .contain)
-    }
-
-    private var tint: Color {
-        if pressed { return PolkaColor.surface2 }
-        if chosen == true { return PolkaColor.surfaceSelected }
-        return open ? PolkaColor.band : Color.clear
-    }
-}
-
-/// The row's button: its press drawn by the frame under the whole row (`pressed`), its focus ring.
-struct PolkaLibraryRowPress: PolkaPressable {
-    @Binding var pressed: Bool
-
-    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        label
-            .foregroundStyle(PolkaColor.ink)
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xs)
-            .onChange(of: state.pressed) { _, now in pressed = now }
     }
 }
 
@@ -295,10 +251,11 @@ struct PolkaLibraryColumnHeads: View {
     let columns: [Column]
     var side = PolkaSize.touchMin + PolkaSpace.xxs
 
-    /// The columns of a piece's row.
-    static func ofPieces(compact: Bool, text: UIText) -> [Column] {
-        let place = Column(name: text["polkaLibrary.column.place"], width: compact ? nil : PolkaLibraryMeasure.placeColumn)
-        if compact { return [place] }
+    /// The columns of a piece's row, `reads` with the button.
+    static func ofPieces(compact: Bool, reads: Bool, text: UIText) -> [Column] {
+        let width = reads ? PolkaLibraryMeasure.readPlace : PolkaLibraryMeasure.placeColumn
+        let place = Column(name: text["polkaLibrary.column.place"], width: compact ? nil : width)
+        if compact || reads { return [place] }
         return [Column(name: text["polkaLibrary.column.materials"], width: PolkaLibraryMaterials.width,
                        inset: (PolkaLibraryMeasure.materialSlot - PolkaMeasure.iconMedium) / 2), place]
     }

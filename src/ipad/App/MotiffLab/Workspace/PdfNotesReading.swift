@@ -1,18 +1,22 @@
 import Foundation
 
-/// The notes of one PDF piece got on the iPad (canvas PD-15 to PD-17, PD-19): looked whether they can be read, read page by
-/// page when the musician asks, on while they play or leave the piece, and put into the piece's own file. The piece's
-/// screen shows how far it is and shows the notes (PolkaPdfNotes); what reads is PdfReader. Not kept over a relaunch.
+/// The notes of one PDF piece got on the iPad (canvas PD-15 to PD-17, PD-19, PD-21, PD-22, L2-09): what the check of the PDF
+/// says of them, then read page by page when the musician asks and the turn has come (PdfNotesQueue), on while they play or
+/// leave the piece, and put into the piece's own file. The piece's screen shows how far it is and shows the notes
+/// (PolkaPdfNotes), the library its row (PolkaLibraryReading); what reads is PdfReader. Not kept over a relaunch.
 @MainActor
 final class PdfNotesReading: ObservableObject {
     enum Step: Equatable {
         /// Nothing is asked: not yet, or it was stopped.
         case none
-        /// «Распознать ноты» is open: the first pages are read, to one whose notes can be.
+        /// «Распознать ноты» is open, and the PDF is being checked first.
         case looking
-        case offered
-        /// Of no page can they be: all are pictures (`scan`), or drawn in a way the reader does not know.
-        case refused(scan: Bool)
+        /// The iPad reads the notes of the pages the check names.
+        case offered(PdfCheck)
+        /// It reads none: the check says why.
+        case refused(PdfCheck)
+        /// Asked for, and another PDF is being read.
+        case queued
         case reading
         /// Every page was read and the notes are being put into the piece's file: there is nothing left to stop.
         case placing
@@ -22,9 +26,9 @@ final class PdfNotesReading: ObservableObject {
     }
 
     @Published private(set) var step = Step.none
-    /// The page being read, from 1, of `count`; `count` 0 until the first is.
+    /// The page being read, from 1, of `count`.
     @Published private(set) var page = 1
-    @Published private(set) var count = 0
+    @Published private(set) var count: Int
     /// The notes show at once as the piece opens with them, asked for in the top bar, rather than its PDF.
     var showsNotes = false
 
@@ -32,20 +36,26 @@ final class PdfNotesReading: ObservableObject {
     let file: URL
     /// The piece itself: another may come to the file once this one is deleted.
     let project: String?
+    private let checks: PdfChecks
+    private let queue: PdfNotesQueue
     /// Told as the notes are in the file, before `step` is.
     private let finished: () async -> Void
     /// The piece while its screen shows it and until the screen's last save: the notes go into it, and its save has them.
     private var screen: Int32?
+    /// The check being made for «Распознать ноты».
+    private var looking: Task<Void, Never>?
     /// What reads now; another, or nil, ends the reading before.
     private var reader: PdfReader?
     private var notes: [String: Any]?
 
-    init(file: URL, project: String?, finished: @escaping () async -> Void) {
-        (self.file, self.project, self.finished) = (file, project, finished)
+    /// `pages`: how many the PDF has, as the piece's file says.
+    init(file: URL, project: String?, pages: Int, checks: PdfChecks, queue: PdfNotesQueue, finished: @escaping () async -> Void) {
+        (self.file, self.project, self.checks, self.queue, self.finished) = (file, project, checks, queue, finished)
+        count = pages
     }
 
-    /// Whether «Распознать ноты» has something to offer.
-    var mayAsk: Bool { ![.reading, .placing, .ready].contains(step) }
+    /// Whether the notes may still be asked for: they are neither on their way nor there.
+    var mayAsk: Bool { ![.queued, .reading, .placing, .ready].contains(step) }
 
     // MARK: - The piece's screen
 
@@ -66,47 +76,74 @@ final class PdfNotesReading: ObservableObject {
 
     // MARK: - The steps
 
-    /// «Распознать ноты» opened: whether the notes can be read is found by reading, from the first page to one that is read.
+    /// «Распознать ноты» opened: the answer is the check's, at once where the PDF was checked, else once it is.
     func look() {
         guard step == .none || step == .failed, let screen else { return }
-        let reader = begin(.looking)
-        Task {
-            let open = await reader.open(screen)
-            while open, self.reader === reader, reader.pages.read.isEmpty, reader.pages.next != nil {
-                guard await read(reader) else { break }
-            }
-            guard self.reader === reader else { return reader.close() }
-            if !reader.pages.read.isEmpty { return step = .offered }
-            // Pages left unasked: music-core did not answer, which says nothing of the PDF.
-            end(reader.pages.next == nil ? .refused(scan: reader.pages.check?.kind == .scan) : .failed)
+        if let check = checks.result(of: file) { return answer(check) }
+        step = .looking
+        looking = Task {
+            let check = await checks.check(file, open: screen)
+            guard !Task.isCancelled else { return }
+            // No answer says nothing of the PDF.
+            if let check { answer(check) } else { step = .failed }
         }
     }
 
-    /// «Прочитать ноты»: the other pages are read and the notes put into the piece's file, with the iPad's time for it when
-    /// the app is left.
-    func start() {
-        guard step == .offered, let reader else { return }
-        step = .reading
-        BackgroundTime.run { [self] in
-            while reader.pages.next != nil {
-                guard await read(reader) else {
-                    if self.reader === reader { end(.failed) }
-                    return
-                }
-            }
-            let notes = await reader.notes()
+    private func answer(_ check: PdfCheck) {
+        step = check.isReadable ? .offered(check) : .refused(check)
+    }
+
+    /// «Прочитать ноты»: the notes are read once the turn has come, `ahead` of the others that wait.
+    func start(ahead: Bool) {
+        guard mayAsk else { return }
+        if case .refused = step { return }
+        looking?.cancel()
+        (step, page) = (.queued, 1)
+        queue.add(self, ahead: ahead)
+    }
+
+    /// The turn has come: the pages are read and the notes put into the piece's file.
+    func read() async {
+        guard step == .queued else { return }
+        let reader = PdfReader()
+        (self.reader, step) = (reader, .reading)
+        let opened = await open(reader)
+        guard self.reader === reader else { return reader.close() }
+        guard opened else { return end(.failed) }
+        while let next = reader.pages.next {
+            page = next
+            let answered = await reader.readNext()
             guard self.reader === reader else { return }
-            step = .placing
-            guard let notes, await put(notes) else { return end(.failed) }
-            self.notes = notes
-            await finished()
-            end(.ready)
+            guard answered else { return end(.failed) }
+            count = reader.pages.count
         }
+        await place(reader)
     }
 
-    /// «Остановить», until the last page is read: no notes come, and the PDF is as it was.
+    /// What `reader` has read, put into the piece's file; the check says from here on what came of the PDF.
+    private func place(_ reader: PdfReader) async {
+        guard let check = reader.pages.check else { return end(.failed) }
+        var joined: [String: Any]?
+        if check.isReadable { joined = await reader.notes() }
+        guard self.reader === reader else { return }
+        guard let notes = joined else {
+            let unread = check.isReadable ? check.unjoined : check
+            end(.refused(unread))
+            return await checks.keep(unread, of: file)
+        }
+        step = .placing
+        await checks.keep(check, of: file)
+        guard await put(notes) else { return end(.failed) }
+        self.notes = notes
+        await finished()
+        end(.ready)
+    }
+
+    /// «Остановить», «Отменить», until the last page is read: no notes come, and the PDF is as it was.
     func stop() {
         guard step != .placing else { return }
+        looking?.cancel()
+        queue.remove(self)
         end(.none)
     }
 
@@ -115,23 +152,30 @@ final class PdfNotesReading: ObservableObject {
         if step == .failed { step = .none }
     }
 
-    private func begin(_ step: Step) -> PdfReader {
-        let reader = PdfReader()
-        (self.reader, self.step, page) = (reader, step, 1)
-        return reader
-    }
-
     private func end(_ step: Step) {
         reader?.close()
         (reader, self.step) = (nil, step)
     }
 
-    /// The next page read; false when it is not, or the reading is over.
-    private func read(_ reader: PdfReader) async -> Bool {
-        page = reader.pages.next ?? page
-        guard await reader.readNext(), self.reader === reader else { return false }
-        count = reader.pages.count
-        return true
+    /// The PDF opened to be read: that of the piece on the screen, else the one its file leads to; again where the screen
+    /// came or went meanwhile.
+    private func open(_ reader: PdfReader) async -> Bool {
+        while true {
+            let piece = screen
+            let done: Bool
+            if let piece { done = await reader.open(piece) } else { done = await openFile(reader) }
+            if done || screen == piece { return done }
+        }
+    }
+
+    private func openFile(_ reader: PdfReader) async -> Bool {
+        guard let summary = await PieceSummary.read(file), summary.id == project, !summary.hasNotes else { return false }
+        switch await AwayPdf.document(file, summary) {
+        case .success(let pdf): return await reader.open(fileName: pdf.name, data: pdf.data)
+        case .failure(let reason):
+            if reason.isAway { checks.isNotHere(file) }
+            return false
+        }
     }
 
     // MARK: - The notes into the piece's file
@@ -175,57 +219,10 @@ extension PdfNotesReading: PolkaNotesReading {
         switch step {
         case .none, .looking, .offered, .failed: .none
         case .refused: .refused
+        case .queued: .queued
         case .reading: .reading(page: page, count: count, stoppable: true)
         case .placing: .reading(page: page, count: count, stoppable: false)
         case .ready: .ready
         }
-    }
-}
-
-/// The PDFs whose notes are being read, by their files, kept by the library while their pieces are left, and until the
-/// notes that came are shown: such a piece opens on its PDF, which tells that they are ready (canvas PD-17).
-@MainActor
-final class PdfNotesReadings: ObservableObject {
-    private var readings: [URL: PdfNotesReading] = [:]
-    private let library: LibraryModel
-
-    init(library: LibraryModel) {
-        self.library = library
-    }
-
-    /// The reading of the PDF of `piece`, the same while the app runs; nil where the notes could not be kept. That of a piece
-    /// deleted, whose file's name this one has now, is over.
-    func reading(of piece: OpenPiece) -> PdfNotesReading? {
-        guard let file = piece.file, !piece.readOnly else { return nil }
-        if let reading = kept(for: piece) { return reading }
-        let key = file.standardizedFileURL
-        readings[key]?.stop()
-        let reading = PdfNotesReading(file: file, project: piece.own?.id) { [library] in await library.reload() }
-        readings[key] = reading
-        return reading
-    }
-
-    /// How the piece on the screen came by its notes, for its screen to begin on its PDF; nil for one that did not just now.
-    func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
-        guard !piece.isDocument, let reading = kept(for: piece), [.placing, .ready].contains(reading.step) else { return nil }
-        return .notesOfPdf(shown: reading.showsNotes)
-    }
-
-    /// `piece` opened again in its place, with its notes: on its PDF, or `onNotes`; not once it is left.
-    func show(_ piece: OpenPiece, onNotes: Bool) {
-        kept(for: piece)?.showsNotes = onNotes
-        let library = library
-        Task { await library.reopen(piece) }
-    }
-
-    /// The notes of `piece` are on its screen, or told of: it opens as any other from here on. A piece that is still only a PDF
-    /// landed on something else.
-    func landed(_ piece: OpenPiece) {
-        guard !piece.isDocument, kept(for: piece) != nil, let file = piece.file else { return }
-        readings[file.standardizedFileURL] = nil
-    }
-
-    private func kept(for piece: OpenPiece) -> PdfNotesReading? {
-        piece.file.flatMap { readings[$0.standardizedFileURL] }.flatMap { $0.project == piece.own?.id ? $0 : nil }
     }
 }

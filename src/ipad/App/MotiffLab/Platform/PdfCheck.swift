@@ -28,6 +28,11 @@ struct PdfCheck: Codable, Equatable, Sendable {
     var pages: Int { read.count + unread.count }
 
     var isReadable: Bool { kind == .whole || kind == .part }
+
+    /// The same PDF once its pages, each read, came to no notes together.
+    var unjoined: PdfCheck {
+        PdfCheck(kind: .unreadable, read: [], unread: (unread + read.map { Unread(page: $0, reason: "join") }).sorted { $0.page < $1.page })
+    }
 }
 
 extension PdfCheck {

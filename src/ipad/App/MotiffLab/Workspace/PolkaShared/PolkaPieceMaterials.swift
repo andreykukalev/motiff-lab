@@ -13,6 +13,8 @@ enum PolkaNotesStage: Equatable {
     /// Not begun, or it came to nothing.
     case none
     case refused
+    /// Another piece's notes are being read.
+    case queued
     /// `stoppable` until the last page is read.
     case reading(page: Int, count: Int, stoppable: Bool)
     case ready
@@ -39,9 +41,19 @@ final class PolkaPieceMaterials: ObservableObject {
         case none
         /// The iPad cannot read them in this file; the panel says why.
         case refused
+        /// Asked for: behind another piece's, or being read.
+        case queued
         case reading(page: Int, count: Int)
         /// They cannot open or be read in this version, or there is nowhere to keep them (`why`).
         case others, away
+
+        /// Asked for and not there yet.
+        var isComing: Bool {
+            switch self {
+            case .queued, .reading: true
+            case .main, .ready, .none, .refused, .others, .away: false
+            }
+        }
     }
 
     let piece: OpenPiece
@@ -137,14 +149,18 @@ final class PolkaPieceMaterials: ObservableObject {
         case .ready: return .ready
         case .reading(let page, let count, _): return .reading(page: page, count: count)
         case .refused: return .refused
+        case .queued: return .queued
         case .none: return .none
         }
     }
 
     /// Stops the reading of the notes; nil once there is nothing left to stop.
     var stopReading: (() -> Void)? {
-        guard let reading, case .reading(_, _, true) = reading.stage else { return nil }
-        return { reading.stop() }
+        guard let reading else { return nil }
+        switch reading.stage {
+        case .queued, .reading(_, _, true): return { reading.stop() }
+        case .none, .refused, .reading, .ready: return nil
+        }
     }
 
     /// Why the notes of `source` neither open nor can be read now; nil where they do.
@@ -154,7 +170,7 @@ final class PolkaPieceMaterials: ObservableObject {
         case .away where source.kind == .recording: text["polkaPiece.source.recording.why"]
         case .away where absent: text["polkaPiece.source.absent.why"]
         case .away: text[piece.isDocument ? "polkaPiece.source.unkept.why" : "polkaPiece.source.pdf.why"]
-        case .main, .ready, .none, .refused, .reading: nil
+        case .main, .ready, .none, .refused, .queued, .reading: nil
         }
     }
 
@@ -288,6 +304,7 @@ final class PolkaPieceMaterials: ObservableObject {
         case .ready, .others: return text["polkaPiece.source.state.there"]
         case .none, .away: return text["polkaPiece.source.state.none"]
         case .refused: return text["polkaPiece.source.state.refused"]
+        case .queued: return text["polkaPiece.source.state.queued"]
         case .reading(let page, let count): return text.format("polkaPiece.source.state.reading", String(page), String(count))
         }
     }

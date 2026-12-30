@@ -93,9 +93,12 @@ final class PolkaLibraryTopTests: XCTestCase {
     func testALongTitleIsNotCutInANarrowRow() {
         func row(_ title: String, open: Bool = false) -> some View {
             let entry = LibraryEntry(url: URL(fileURLWithPath: "/pieces/minuet.motiff.json"), title: title, composer: "Кристиан Петцольд", tags: ["барокко"], modified: .now)
+            let library = LibraryModel(language: "ru", folder: { FileManager.default.temporaryDirectory })
+            let checks = PdfChecks(library: library)
             return PolkaLibraryRow(entry: entry, compact: true, place: PolkaLibraryRowPlace(), open: open, text: UIText.of("ru"), act: {}, more: [])
                 .environmentObject(PolkaLibraryFacts(language: "ru"))
-                .environmentObject(PdfChecks(library: LibraryModel(language: "ru", folder: { FileManager.default.temporaryDirectory })))
+                .environmentObject(checks)
+                .environmentObject(PdfNotesReadings(library: library, checks: checks))
         }
         let width = 375 - 2 * PolkaSpace.lg
         let long = row("Менуэт соль мажор, BWV Anh. 114, из нотной тетради Анны Магдалены Бах")
