@@ -29,22 +29,19 @@ struct PolkaPresets<Value: Hashable>: View {
 }
 
 /// One ready value's frame and fill in each state.
-struct PolkaPresetStyle: ButtonStyle {
+struct PolkaPresetStyle: PolkaPressable {
     let chosen: Bool
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
-            let fill = chosen ? PolkaColor.surface3 : state.pressed ? PolkaColor.surface2 : PolkaColor.paper
-            configuration.label
-                .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-                .background(fill, in: shape)
-                .overlay {
-                    shape.strokeBorder(chosen ? PolkaColor.ink : PolkaColor.controlBorder,
-                                       lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
-                }
-                .contentShape(shape)
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
+        let fill = chosen ? PolkaColor.surface3 : state.pressed ? PolkaColor.surface2 : PolkaColor.paper
+        return label
+            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
+            .background(fill, in: shape)
+            .overlay {
+                shape.strokeBorder(chosen ? PolkaColor.ink : PolkaColor.controlBorder,
+                                   lineWidth: chosen ? PolkaMeasure.selectedBorder : PolkaMeasure.controlBorderWidth)
+            }
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

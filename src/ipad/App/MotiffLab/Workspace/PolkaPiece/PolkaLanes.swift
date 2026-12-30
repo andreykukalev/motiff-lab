@@ -80,6 +80,7 @@ struct PolkaLanes: View {
         .padding(.trailing, PolkaSpace.lg)
         .padding(.vertical, PolkaSpace.xs)
         .frame(maxWidth: .infinity, minHeight: PolkaSize.zoomRow, alignment: .leading)
+        .polkaCatches()
         .overlay { if panels.away { PolkaCleanPaper(touched: panels.bringBack) } }
     }
 

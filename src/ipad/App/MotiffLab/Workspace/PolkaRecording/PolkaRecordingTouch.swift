@@ -14,6 +14,10 @@ extension PolkaRecordingSession {
         let anchor: Int
         let before: RecordingSegment?
         var cursor = 0
+        /// A finger, not the stylus or a pointer.
+        var finger = true
+        /// The farthest it was from where it went down, in points.
+        var slip: Double = 0
         var resumes = false
         var drew = false
     }
@@ -40,21 +44,23 @@ extension PolkaRecordingSession {
     /// gesture never told its end is taken back first, as one the system took away (E-recsaved-9): the segment it
     /// replaced is the segment again and a sound it made wait plays on. With no sound ready it takes nothing
     /// (E-reccursor-9).
-    func beginDraw(_ taken: RecordingWaveTouch = .draw, at moment: Int) {
+    func beginDraw(_ taken: RecordingWaveTouch = .draw, at moment: Int, finger: Bool = true) {
         endDraw(cancelled: true)
         guard sound == .ready else { return }
-        drawing = Drawing(taken: taken, anchor: moment, before: player.segment, cursor: player.heard)
+        drawing = Drawing(taken: taken, anchor: moment, before: player.segment, cursor: player.heard, finger: finger)
     }
 
     /// The finger moved to a moment, `moved` points from where it went down. A new segment starts only once the finger
-    /// has gone `PolkaMeasure.waveDrawThreshold` (R-02), then lies between where it went down and where it is, in either
+    /// has gone past a touch's slip (`RecordingWaveTouch.draws`), then lies between where it went down and where it is, in either
     /// order and across rows (`RecordingSegment.between`); an edge moves as far as the finger, as far as an edge may
     /// (`moveEdge`, E-reccursor-5); the cursor goes under the finger and the sound follows it (the playback model's drag of the cursor).
     /// The playing sound waits from the first move (E-recsaved-7).
     func draw(to moment: Int, moved: Double) {
         guard var drawn = drawing else { return }
         if !drawn.drew {
-            if drawn.taken == .draw, !RecordingWaveTouch.draws(after: moved) || moment == drawn.anchor { return }
+            drawn.slip = max(drawn.slip, moved)
+            drawing = drawn
+            if drawn.taken == .draw, !RecordingWaveTouch.draws(after: moved, finger: drawn.finger) || moment == drawn.anchor { return }
             drawn.resumes = player.state == .playing
             drawn.drew = true
             drawing = drawn
@@ -88,7 +94,11 @@ extension PolkaRecordingSession {
     func endDraw(cancelled: Bool = false) {
         guard let drawn = drawing else { return }
         drawing = nil
-        guard drawn.drew else { return }
+        guard drawn.drew else {
+            // A finger that only slipped touched the wave where it came down (IN-01).
+            if !cancelled, drawn.taken == .draw, drawn.finger, !RecordingWaveTouch.draws(after: drawn.slip, finger: true) { place(at: drawn.anchor) }
+            return
+        }
         if case .edge = drawn.taken { player.audition(nil) }
         if drawn.taken == .cursor {
             if cancelled { scrub(to: drawn.cursor, jump: true) }

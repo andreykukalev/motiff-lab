@@ -127,27 +127,24 @@ struct PolkaHiddenHints: View {
 /// `label` style in an `edge` frame, `control` high, corners `radius.md`; pressed, the playing Play's pressed brass. One
 /// `width` whatever its words, which go on two lines in a large text and grow no further than the button holds: the
 /// shelf's set never moves.
-struct PolkaBrassButtonStyle: ButtonStyle {
+struct PolkaBrassButtonStyle: PolkaPressable {
     let width: CGFloat
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-            configuration.label
-                .polkaText(PolkaType.label)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-                .foregroundStyle(PolkaColor.onBrass)
-                .padding(.horizontal, PolkaSpace.xs)
-                .frame(width: width)
-                .frame(minHeight: PolkaSize.control, maxHeight: PolkaSize.reach)
-                .fixedSize(horizontal: false, vertical: true)
-                .background(state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass, in: shape)
-                .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
-                .contentShape(shape)
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+        return label
+            .polkaText(PolkaType.label)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+            .foregroundStyle(PolkaColor.onBrass)
+            .padding(.horizontal, PolkaSpace.xs)
+            .frame(width: width)
+            .frame(minHeight: PolkaSize.control, maxHeight: PolkaSize.reach)
+            .fixedSize(horizontal: false, vertical: true)
+            .background(state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass, in: shape)
+            .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
 

@@ -17,7 +17,7 @@ nothing, `playback` only `selection`).
 ## Modules
 
 - `selection-gesture.ts`: who takes a handle (`handleTakes`, `handlesShown`, `staleGesture`); the pages' hold (`HOLD_MS`
-  450, `HOLD_SLOP` 8, `DRAG_DISTANCE` 6); `snapEdge`, `editedRange`, `extendedRange`, `nextGestureId`, `TickRange`, `SelectionChange`.
+  450, `HOLD_SLOP` 8, `DRAG_DISTANCE` 6, the stylus' and the mouse's; a finger drags from `tapSlop` on, [`score.md`](score.md)); `snapEdge`, `editedRange`, `extendedRange`, `nextGestureId`, `TickRange`, `SelectionChange`.
 - `selection-places.ts` (v0.6.2, the iPad only): the rule of the three places on the score: `placeAt` →
   `edge-start | edge-end | inside | outside | margin` (`EDGE_REACH` 20), `placePress`, `placeMoved`, `placeHeld`,
   `placeEnded`, `placeChange`, `drawnRange`, `movedEdge`, `targetLines`, `edgeHandles`, `onEdgeHandle`,

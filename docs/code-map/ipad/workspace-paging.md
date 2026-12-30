@@ -16,6 +16,7 @@ screen shape, one choice for both views. The lines the notes stand on, the same 
   same keys dropped, none while a field is typed in, and `press`) and `PageTurnGestures`:
   with `swipes` (the PDF; on the notes a finger moves the row itself, v1.7.1) the swipes, by the pointers and fingers of
   the scroll view's pan (`follow`), none where the view `refuses` the touch; two fingers tapped twice restore the size.
+  A flick shorter than UIKit's swipe turns too (`flicked`, told by `SheetTouch`).
   No tap turns: a PDF's page is paper (PS-14), and so is the notes' edge.
 - `ScorePaging.swift`, `ScoreController`'s part: `showPageView` (the page is told the view now and after every render,
   `sendPageViewNow`), `focusPage` (the web view takes the keys while it `takesKeys`: nothing typed in, and the notes not `covered` by
@@ -23,7 +24,7 @@ screen shape, one choice for both views. The lines the notes stand on, the same 
   `holdPinchWhilePlaying`, `turnsNow` (no turn from Swift while a stroke is written, `InkInput.down`, or while covered). `TurningWebView`,
   the controller's web view, which takes the page-turn keys, and Esc and Cmd+. while in concert mode (`leaves`, `left`; Cmd-Z and Shift-Cmd-Z and the iPad's
   undo gesture go to `steps`, `Platform/StepsUndo.swift`, whose keeper is `ScoreStylus`:
-  the controller's `leaving`, the piece screen's: sight-reading, else the panels put away). The controller's `pageTurns` only restore the size: a
+  the controller's `leaving`, the piece screen's: sight-reading, else the panels put away). The controller's `pageTurns` (`ScoreTouches`) only restore the size: a
   finger moves the notes' row of pages itself (the web view's scroll, its direction locked in «По страницам»).
 - The pinch's one writer is `InkInput` (`pinchHeld` with a stroke's hold, [`ink.md`](ink.md)); held, each position the
   music reports holds it again, should WebKit have let it go.

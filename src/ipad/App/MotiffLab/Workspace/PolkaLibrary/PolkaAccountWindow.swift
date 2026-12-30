@@ -20,7 +20,7 @@ struct PolkaAccountWindow: View {
                 PolkaWindowStepHeader(title: text["polkaSettings.account.noName"], back: nil,
                                       close: PolkaAction(title: text["polkaLibrary.close"], perform: windows.closeWindow))
                 ViewThatFits(in: .vertical) {
-                    content
+                    content.polkaCatches()
                     ScrollView { content }
                 }
             }

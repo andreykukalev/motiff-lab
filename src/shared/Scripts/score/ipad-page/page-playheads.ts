@@ -12,6 +12,7 @@ import { PlayheadDrag, lineTakesHead } from "../../playback/playhead-drag.js";
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, documentPoint, pointerRules, post, state } from "./page-state.js";
 import { places, placesOn } from "./page-selection.js";
+import { shortPress } from "./page-sheet.js";
 import { cardGrabs, cardHeads, drawCardHeads } from "./page-card.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
@@ -69,6 +70,8 @@ export const grabs = new ScoreGrab({
     tapped: (handle, event) => {
         if (handle === "black") {
             places.tapped(event);
+            // Held long, it is no short tap by itself: said, so that the app's word of the same touch makes no second one of it (page-touch.ts).
+            shortPress.forgive();
         }
     },
 }, new PlayheadDrag((message) => post({ drag: message })));

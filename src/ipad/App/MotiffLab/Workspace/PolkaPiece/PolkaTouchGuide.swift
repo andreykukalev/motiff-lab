@@ -41,7 +41,7 @@ struct PolkaTouchGuide: View {
     @Environment(\.horizontalSizeClass) private var width
 
     var body: some View {
-        PolkaDialog(title: text["polkaPiece.more.touches"], width: PolkaMeasure.touchGuideWidth, close: close) {
+        PolkaDialog(title: text["polkaPiece.more.touches"], width: PolkaTouchMeasure.guideWidth, close: close) {
             Button(text["polkaPiece.touches.close"], action: close).buttonStyle(.polka(.text))
         } content: {
             VStack(alignment: .leading, spacing: 0) {
@@ -66,14 +66,14 @@ struct PolkaTouchGuide: View {
         let name = Text(text[touch.name]).polkaText(PolkaType.label)
         let does = Text(text[touch.does]).polkaText(PolkaType.body).frame(maxWidth: .infinity, alignment: .leading)
         return HStack(spacing: PolkaSpace.lg) {
-            PolkaSign(touch.sign, size: CGSize(width: PolkaMeasure.touchSignWidth, height: PolkaMeasure.touchSignHeight))
+            PolkaSign(touch.sign, size: CGSize(width: PolkaTouchMeasure.signWidth, height: PolkaTouchMeasure.signHeight))
             if width == .compact {
                 VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                     name
                     does
                 }
             } else {
-                name.frame(width: PolkaMeasure.touchGuideNameColumn, alignment: .leading)
+                name.frame(width: PolkaTouchMeasure.guideNameColumn, alignment: .leading)
                 does
             }
         }
@@ -81,7 +81,7 @@ struct PolkaTouchGuide: View {
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.vertical, PolkaSpace.xs)
-        .frame(minHeight: PolkaMeasure.touchGuideRow)
+        .frame(minHeight: PolkaTouchMeasure.guideRow)
         .accessibilityElement(children: .combine)
     }
 }

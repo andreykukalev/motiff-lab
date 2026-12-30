@@ -15,7 +15,7 @@ struct PolkaPdfStrip: View {
             Canvas { context, size in
                 if pdf.page > 0 { Self.draw(map, in: &context, size: size) }
             }
-            .contentShape(PolkaStripReach())
+            .contentShape(PolkaReach(by: .line))
             .gesture(leading(map))
             .overlay(alignment: .topLeading) {
                 if let touched {

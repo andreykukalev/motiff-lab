@@ -4,14 +4,12 @@ import SwiftUI
 /// list that names itself and its value on one line («Композитор: все», `PolkaOvalMenu`) and a button («Выбрать»,
 /// «Отбор»), on `paper` in a `control-border` frame; one that narrows the list now (`on`) in the app's colours, its frame
 /// and words `app` on `app-bg`. The segments standing in the row are drawn as an oval too (`PolkaSegments.oval`).
-struct PolkaOvalStyle: ButtonStyle {
+struct PolkaOvalStyle: PolkaPressable {
     var on = false
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(on: on, state: state) {
-                configuration.label.padding(.horizontal, PolkaSpace.lg)
-            }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(on: on, state: state) {
+            label.padding(.horizontal, PolkaSpace.lg)
         }
     }
 
@@ -53,6 +51,7 @@ struct PolkaOvalMenu<Items: View>: View {
             }
         }
         .menuIndicator(.hidden)
+        .polkaListTouch(nil)
         .tint(PolkaColor.ink)
         // The closed list takes the new value's width at once: animated, the system cuts the words until it ends.
         .animation(nil, value: value)

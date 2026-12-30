@@ -241,6 +241,7 @@ struct PolkaNotice: View {
         .frame(minHeight: PolkaSize.control)
         .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
         .overlay { edge }
+        .polkaCatches()
         .accessibilityElement(children: .contain)
         .polkaPopover(isPresented: $detailShown) {
             if let detail { PolkaNoticeDetail(detail: detail) }
@@ -302,11 +303,9 @@ struct PolkaSmallClose: View {
 
 /// The notice's action: `ink` words in a `control-border` outline on the paper strip, 44 high, or higher where a large
 /// text takes more lines than one.
-struct PolkaNoticeActionStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(state: state) { configuration.label }
-        }
+struct PolkaNoticeActionStyle: PolkaPressable {
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(state: state) { label }
     }
 
     static func look<Label: View>(state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
@@ -319,7 +318,6 @@ struct PolkaNoticeActionStyle: ButtonStyle {
             .frame(minHeight: PolkaSize.touchMin)
             .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
-            .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

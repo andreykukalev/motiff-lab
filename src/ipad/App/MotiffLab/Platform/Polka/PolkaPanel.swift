@@ -46,7 +46,7 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(narrow ? PolkaSpace.lg : PolkaSpace.xl)
             }
-            footer
+            VStack(spacing: 0) { footer }.polkaCatches()
         }
         .background(PolkaColor.ground)
         .overlay(alignment: .leading) {
