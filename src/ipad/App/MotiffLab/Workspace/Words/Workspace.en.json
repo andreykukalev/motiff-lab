@@ -1131,7 +1131,7 @@
   "polkaIntake.toPiece.line": "The recording becomes one more material of the piece, beside its notes or PDF",
   "polkaIntake.pdfAway": "The PDF of this piece does not open now, so the recording was not added to it.",
   "polkaIntake.pdfAway.todo": "Open the piece in the library: it says where the PDF is. Then add the recording again.",
-  "polkaIntake.toPiece.none": "No pieces with notes or a PDF",
+  "polkaIntake.toPiece.none": "No pieces with notes",
   "polkaIntake.newPiece": "As a new piece",
   "polkaIntake.newPiece.line": "A piece of the recording alone; notes can be added later",
   "polkaIntake.add.toPiece": "Add to the piece",

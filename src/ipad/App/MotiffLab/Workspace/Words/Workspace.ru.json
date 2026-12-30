@@ -1160,7 +1160,7 @@
   "polkaIntake.toPiece.line": "Запись станет ещё одним материалом пьесы, рядом с нотами или PDF",
   "polkaIntake.pdfAway": "PDF этой пьесы сейчас не открывается, запись в неё не добавлена.",
   "polkaIntake.pdfAway.todo": "Откройте пьесу в библиотеке: там сказано, где её PDF. Потом добавьте запись ещё раз.",
-  "polkaIntake.toPiece.none": "Пьес с нотами или PDF нет",
+  "polkaIntake.toPiece.none": "Пьес с нотами нет",
   "polkaIntake.newPiece": "Новой пьесой",
   "polkaIntake.newPiece.line": "Пьеса только из записи; ноты можно добавить потом",
   "polkaIntake.add.toPiece": "Добавить к пьесе",

@@ -269,7 +269,7 @@ final class PolkaIntakeTests: XCTestCase {
 
     /// E-toprow-13: a piece whose PDF is not on this iPad does not open for the recording, and says so.
     func testAPieceWhosePdfIsElsewhereSaysSoAndLeavesNoScreen() async throws {
-        let made = await LibraryLink.create(fileName: "Ballade.pdf", folder: "Chopin", sha256: "0", bytes: 1, pages: 1)
+        let made = await LibraryLink.create(fileName: "Ballade.pdf", folder: "Chopin", sha256: CloudSync.hash(Data("pdf".utf8)), bytes: 3, pages: 1)
         let file = folder.appendingPathComponent("Ballade.motiff.json")
         try Data(try XCTUnwrap(made).utf8).write(to: file)
         let library = library()
