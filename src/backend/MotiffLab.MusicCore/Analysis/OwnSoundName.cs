@@ -14,16 +14,44 @@ internal sealed partial record OwnSoundName(long StartMs, long EndMs, int PitchC
 {
     private static readonly Dictionary<string, int> s_steps = new(StringComparer.OrdinalIgnoreCase)
     {
-        ["C"] = 0, ["D"] = 1, ["E"] = 2, ["F"] = 3, ["G"] = 4, ["A"] = 5, ["B"] = 6, ["H"] = 6,
-        ["до"] = 0, ["ре"] = 1, ["ми"] = 2, ["фа"] = 3, ["соль"] = 4, ["ля"] = 5, ["си"] = 6,
-        ["do"] = 0, ["re"] = 1, ["mi"] = 2, ["fa"] = 3, ["sol"] = 4, ["la"] = 5, ["si"] = 6,
+        ["C"] = 0,
+        ["D"] = 1,
+        ["E"] = 2,
+        ["F"] = 3,
+        ["G"] = 4,
+        ["A"] = 5,
+        ["B"] = 6,
+        ["H"] = 6,
+        ["до"] = 0,
+        ["ре"] = 1,
+        ["ми"] = 2,
+        ["фа"] = 3,
+        ["соль"] = 4,
+        ["ля"] = 5,
+        ["си"] = 6,
+        ["do"] = 0,
+        ["re"] = 1,
+        ["mi"] = 2,
+        ["fa"] = 3,
+        ["sol"] = 4,
+        ["la"] = 5,
+        ["si"] = 6,
     };
 
     private static readonly Dictionary<string, ChordQuality> s_kinds = new(StringComparer.Ordinal)
     {
-        [""] = ChordQuality.Major, ["m"] = ChordQuality.Minor, ["min"] = ChordQuality.Minor, ["dim"] = ChordQuality.Diminished,
-        ["+"] = ChordQuality.Augmented, ["aug"] = ChordQuality.Augmented, ["sus4"] = ChordQuality.Suspended4, ["7"] = ChordQuality.Dominant7,
-        ["maj7"] = ChordQuality.Major7, ["m7"] = ChordQuality.Minor7, ["m7♭5"] = ChordQuality.HalfDiminished7, ["m7b5"] = ChordQuality.HalfDiminished7,
+        [""] = ChordQuality.Major,
+        ["m"] = ChordQuality.Minor,
+        ["min"] = ChordQuality.Minor,
+        ["dim"] = ChordQuality.Diminished,
+        ["+"] = ChordQuality.Augmented,
+        ["aug"] = ChordQuality.Augmented,
+        ["sus4"] = ChordQuality.Suspended4,
+        ["7"] = ChordQuality.Dominant7,
+        ["maj7"] = ChordQuality.Major7,
+        ["m7"] = ChordQuality.Minor7,
+        ["m7♭5"] = ChordQuality.HalfDiminished7,
+        ["m7b5"] = ChordQuality.HalfDiminished7,
         ["dim7"] = ChordQuality.Diminished7,
     };
 
