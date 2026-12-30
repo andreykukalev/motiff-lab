@@ -112,6 +112,20 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
 
     // MARK: - Drawing
 
+    /// E-reccursor-13: a second finger takes back what the first began to draw, as the system does with a gesture it takes away.
+    func testAPinchTakesBackWhatItsFirstFingerBeganToDraw() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        session.place(at: 500)
+        session.beginDraw(at: 1_000)
+        session.draw(to: 2_000, moved: far * 2)
+        XCTAssertNotNil(session.player.segment, "the finger drew")
+        session.endDraw(cancelled: true)
+        XCTAssertNil(session.drawing)
+        XCTAssertNil(session.player.segment)
+        XCTAssertEqual(session.player.heard, 500)
+    }
+
     /// Brief 4.13.10, R-02: a segment drawn by a finger moved along the wave, in either direction, with the rules of
     /// the edges set by «Отсюда» and «Досюда»: the least length, the recording's ends. Under 24 pt it is a touch, which puts the cursor; a
     /// gesture the system took away leaves the segment as it was; the playing sound waits and then goes round; the one

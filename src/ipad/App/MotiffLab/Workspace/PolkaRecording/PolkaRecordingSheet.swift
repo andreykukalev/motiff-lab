@@ -96,7 +96,7 @@ final class PolkaRecordingSheet: ObservableObject {
         scrolling.go(to: to, animated: animated)
     }
 
-    /// Play, or the cursor put somewhere: the wave goes with the sound from here on.
+    /// Play: the wave goes with the sound from here on.
     func follow(_ moment: Int) {
         follows = true
         show(moment)
