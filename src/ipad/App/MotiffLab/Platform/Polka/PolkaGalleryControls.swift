@@ -157,14 +157,11 @@ struct PolkaGalleryChoices: View {
                     ], selection: $order)
                 }
             }
-            PolkaGallerySample(name: "Овалы над списком: обычный, включённый фильтр, сегменты, кнопка") {
+            PolkaGallerySample(name: "Плашки над списком: порядок, обычная, включённый фильтр, кнопка") {
                 PolkaFlow(spacing: PolkaSpace.sm) {
+                    PolkaOvalMenu(caption: "Порядок", value: "По названию", icon: .sort) {}
                     PolkaOvalMenu(caption: "Композитор", value: "все") {}
                     PolkaOvalMenu(caption: "Композитор", value: "Фредерик Шопен", on: true) {}
-                    PolkaSegments(name: "Вид списка", options: [
-                        PolkaOption(value: "dense", title: "Подробно"), PolkaOption(value: "even", title: "Кратко"),
-                    ], selection: $bars, oval: true)
-                    .fixedSize()
                     Button("Выбрать") {}.buttonStyle(PolkaOvalStyle())
                 }
             }

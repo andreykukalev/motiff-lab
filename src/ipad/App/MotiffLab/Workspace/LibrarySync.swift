@@ -79,7 +79,6 @@ final class LibrarySync: ObservableObject {
             overQuota = outcome.overQuota
             // Kept until the player hides them or a later pass resolves others (E-sync-4).
             if !outcome.conflicts.isEmpty { conflicts = outcome.conflicts }
-            library.playlistsNewerOnline = outcome.playlistsNewerOnline
             // The pass may have written the playlists file: it is read again with the pieces, or alone.
             if outcome.changed { await library.reload() } else { await library.reloadPlaylists() }
         }

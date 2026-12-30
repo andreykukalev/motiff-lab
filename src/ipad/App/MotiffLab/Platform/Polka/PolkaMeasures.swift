@@ -147,16 +147,6 @@ enum PolkaMeasure {
     static let placeOfferDash: CGFloat = 5
     /// canvas PS-07: края строки, где курсор, скобками пунктиром в нотах, просвет пунктира 4
     static let placeOfferDashGap: CGFloat = 4
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): отступ внутри карточки 14×16 (14 сверху и снизу; 16 по бокам space.lg)
-    static let cardInset: CGFloat = 14
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): колонка «Ваше место» справа 132
-    static let cardPlaceColumn: CGFloat = 132
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): что есть у пьесы: значок 16 и слово
-    static let cardMaterialIcon: CGFloat = 16
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): режим «Выбрать»: слева круг 26 с галочкой
-    static let cardCheck: CGFloat = 26
-    /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): вид «Кратко»: строка 64
-    static let cardShortRow: CGFloat = 64
     /// canvas B-152: диалог «Звук из видео» 900 шириной
     static let videoDialogWidth: CGFloat = 900
     /// canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)

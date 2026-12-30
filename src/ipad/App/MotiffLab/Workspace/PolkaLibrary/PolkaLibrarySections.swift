@@ -1,21 +1,17 @@
 import SwiftUI
 
-/// The library's column of sections (kit rules, «Области»: 304 wide; canvas B-12, B-58, B-99): «Библиотека» with «Добавить
-/// пьесу», then «Недавние» and «Все пьесы», the playlists and the tags, each with its count. The section shown is marked
-/// as anything chosen is in «Лист на пюпитре» (kit, «Весь холст…»; canvas L2-01, B-99 of 21.12): a row filled `band` in
-/// an `edge` frame, its words still `ink`, and read as selected. Under the playlists «Новый плейлист»
-/// (B-99); «Места» with «Метки приёмов» (T-03), apart from the tags; of the tags the three most used (`LibraryShelf.columnTags`; brief 7.22, item 5) and under them «Все теги · 14:
-/// переименовать, слить» (B-58), then the saved selections («Подборки», each
-/// deleted from its context menu) and «Не пьесы»: «Мои наблюдения» (B-155), «Справка» and «Играть поверх» coming
-/// with their screens; at the foot the account and «Настройки» (PolkaLibraryFoot, AC-03). In portrait the same
-/// column opens from «Разделы» (P-05).
+/// The library's column of sections (kit rules, «Области»: 304 wide; canvas L2-01, IN-45), in three groups: «Недавние», «Все
+/// пьесы» and «Классика»; «Плейлисты», with «Новый плейлист» under them; «Теги и отборы», the three most used tags
+/// (`LibraryShelf.columnTags`; brief 7.22, item 5), the saved selections (each deleted from its context menu) and, the
+/// last, «Метки приёмов» (T-03), always there and with no number, all the tags opening from the group's name, «Все · 14».
+/// Under a rule «Мои наблюдения» (B-155); «Справка» and «Играть поверх» of the canvas come with their screens: a row
+/// always opens something. The section shown is a row filled `band` in an `edge` frame, its words still `ink`, and read as
+/// selected (kit, «Весь холст…»). At the foot the account and «Настройки» (PolkaLibraryFoot, AC-03). In portrait the
+/// same column opens from «Разделы» (P-05).
 struct PolkaLibrarySections: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
     let text: UIText
-    /// The header with its title and «Добавить пьесу» (landscape); in portrait the screen's bar holds them.
-    var header = true
-    let add: () -> Void
     let ask: (PolkaLibraryAsking) -> Void
     /// A section was chosen (portrait closes the column).
     var chosen: () -> Void = {}
@@ -23,18 +19,12 @@ struct PolkaLibrarySections: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
-                if header { PolkaLibraryTitleRow(title: text["polkaLibrary.title"], text: text, add: add) }
-                // Nothing opened yet (the first launch, B-99): «Недавние» is not there.
-                if !library.continuing.isEmpty {
-                    row(.clock, text["polkaLibrary.recent"], count: library.continuing.count,
-                        chosen: browser.recentShown) { browser.showRecent() }
-                }
-                row(.stack, text["polkaLibrary.all"], count: library.entries.count,
-                    chosen: !browser.recentShown && browser.listsPieces && browser.onlyTag == nil && browser.onlyPlaylist == nil
-                        && browser.shownSelection == nil) {
-                        browser.showAll()
-                    }
-                overline(text["polkaLibrary.playlists"])
+                Text(text["polkaLibrary.title"]).polkaText(PolkaType.display).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    .accessibilityAddTraits(.isHeader)
+                    .padding(.leading, PolkaSpace.sm)
+                    .frame(minHeight: PolkaSize.topbar)
+                pieces
+                heading(text["polkaLibrary.playlists"])
                 if library.shelfPlaylists.isEmpty {
                     caption(text["polkaLibrary.playlists.none"])
                 }
@@ -42,19 +32,10 @@ struct PolkaLibrarySections: View {
                     row(.list, playlist.name, count: LibraryGroup.of(playlist, library.entries).count,
                         chosen: browser.onlyPlaylist == playlist.name) { browser.showPlaylist(playlist.name) }
                 }
-                if library.playlistsEditable { textButton(text["polkaLibrary.details.newPlaylist"], icon: .plus) { ask(.newPlaylist) } }
-                if !library.tags.isEmpty {
-                    overline(text["polkaLibrary.tags"])
-                    caption(text["polkaLibrary.tags.line"])
-                    ForEach(LibraryShelf.columnTags(library.tagsByUse, chosen: browser.onlyTag), id: \.self) { tag in
-                        row(.tag, tag, count: PolkaLibraryList.tagged(tag, in: library.entries),
-                            chosen: browser.onlyTag == tag) { browser.showTag(tag) }
-                    }
-                    textButton(text.format("polkaLibrary.tags.allLine", String(library.tags.count)), icon: nil) { ask(.allTags) }
-                }
-                places
-                selections
-                notPieces
+                if library.playlistsEditable { newPlaylist }
+                tagsAndSelections
+                PolkaRule().padding(.horizontal, PolkaSpace.sm).padding(.vertical, PolkaSpace.sm)
+                row(.draft, text["polkaLibrary.observations"], count: nil, chosen: browser.observationsShown) { browser.showObservations() }
             }
             .padding(.horizontal, PolkaSpace.md)
             .padding(.vertical, PolkaSpace.sm)
@@ -71,49 +52,67 @@ struct PolkaLibrarySections: View {
         .accessibilityIdentifier("ml-library-sections")
     }
 
-    /// «Места» (canvas T-03; brief 6.8.2 item 10), apart from the tags, which are of a piece whole: «Метки приёмов»,
-    /// with no number beside it.
-    @ViewBuilder private var places: some View {
-        overline(text["polkaLibrary.places"])
-        caption(text["polkaLibrary.places.line"])
+    @ViewBuilder private var pieces: some View {
+        // Nothing opened yet (the first launch, B-99): «Недавние» is not there.
+        if !library.recentItems.isEmpty {
+            row(.clock, text["polkaLibrary.recent"], count: library.recentItems.count, chosen: browser.recentShown) { browser.showRecent() }
+        }
+        row(.stack, text["polkaLibrary.all"], count: library.entries.count, chosen: browser.allShown) { browser.showAll() }
+        PolkaSectionRow(sign: .classics, title: text["polkaLibrary.classics"], count: StarterPieces.all.count, chosen: browser.classicsShown) {
+            browser.showClassics()
+            chosen()
+        }
+        .accessibilityLabel(text.format("polkaLibrary.section.spoken", text["polkaLibrary.classics"], String(StarterPieces.all.count)))
+    }
+
+    @ViewBuilder private var tagsAndSelections: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            heading(text["polkaLibrary.tagsAndSelections"])
+            Spacer(minLength: 0)
+            if !library.tags.isEmpty { allTags }
+        }
+        ForEach(LibraryShelf.columnTags(library.tagsByUse, chosen: browser.onlyTag), id: \.self) { tag in
+            row(.tag, tag, count: PolkaLibraryList.tagged(tag, in: library.entries), chosen: browser.onlyTag == tag) { browser.showTag(tag) }
+        }
+        ForEach(browser.selections) { selection in
+            row(.filter, selection.name, count: browser.selectionCounts[selection.name] ?? 0,
+                chosen: browser.shownSelection == selection) { browser.showSelection(selection) }
+                .contextMenu {
+                    Button(role: .destructive) { browser.deleteSelection(selection) } label: {
+                        Label { Text(text["polkaLibrary.selections.delete"]) } icon: { PolkaIcon(.trash) }
+                    }
+                }
+                .accessibilityAction(named: text["polkaLibrary.selections.delete"]) { browser.deleteSelection(selection) }
+        }
         row(.mtag, text["polkaLibrary.labels"], count: nil, chosen: browser.labelsShown) { browser.showLabels() }
     }
 
-    /// «Подборки»: each saved selection with how many pieces it finds now.
-    @ViewBuilder private var selections: some View {
-        if !browser.selections.isEmpty {
-            overline(text["polkaLibrary.selections"])
-            ForEach(browser.selections) { selection in
-                row(.search, selection.name, count: browser.selectionCounts[selection.name] ?? 0,
-                    chosen: browser.shownSelection == selection) { browser.showSelection(selection) }
-                    .contextMenu {
-                        Button(role: .destructive) { browser.deleteSelection(selection) } label: {
-                            Label { Text(text["polkaLibrary.selections.delete"]) } icon: { PolkaIcon(.trash) }
-                        }
-                    }
-                    .accessibilityAction(named: text["polkaLibrary.selections.delete"]) { browser.deleteSelection(selection) }
-            }
-        }
-    }
-
-    /// «Не пьесы» (B-58, B-155): «Мои наблюдения», with no number beside it. «Справка» and «Играть поверх» of the canvas
-    /// are not here until their screens are: a row always opens something.
-    @ViewBuilder private var notPieces: some View {
-        overline(text["polkaLibrary.notPieces"])
-        row(.draft, text["polkaLibrary.observations"], count: nil, chosen: browser.observationsShown) { browser.showObservations() }
-    }
-
-    /// A text button of the column (B-58's «Все теги», B-99's «Новый плейлист»).
-    private func textButton(_ title: String, icon: PolkaIconName?, _ action: @escaping () -> Void) -> some View {
+    /// «Все · 14» at the end of the tags' name: all of them, to rename and merge.
+    private var allTags: some View {
         Button {
-            action()
+            ask(.allTags)
             chosen()
         } label: {
-            HStack(spacing: PolkaSpace.sm) {
-                if let icon { PolkaIcon(icon, size: PolkaMeasure.iconMedium) }
-                Text(title).polkaText(PolkaType.labelSm).multilineTextAlignment(.leading)
+            Text(text.format("polkaLibrary.tags.allLine", String(library.tags.count))).polkaText(PolkaType.shelfLabel)
+                .foregroundStyle(PolkaColor.textMuted)
+                .padding(.horizontal, PolkaSpace.sm)
+                .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .accessibilityLabel(text.format("polkaLibrary.section.spoken", text["polkaLibrary.tags.all"], String(library.tags.count)))
+    }
+
+    /// «Новый плейлист» (B-99), which L2-01 leaves out: there is no other way to make an empty one.
+    private var newPlaylist: some View {
+        Button {
+            ask(.newPlaylist)
+            chosen()
+        } label: {
+            HStack(spacing: PolkaSpace.md) {
+                PolkaIcon(.plus)
+                Text(text["polkaLibrary.details.newPlaylist"]).polkaText(PolkaType.labelSm).multilineTextAlignment(.leading)
             }
-            .foregroundStyle(icon == nil ? PolkaColor.textMuted : PolkaColor.ink)
+            .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
             .contentShape(Rectangle())
@@ -128,13 +127,12 @@ struct PolkaLibrarySections: View {
             .padding(.horizontal, PolkaSpace.sm)
     }
 
-    private func overline(_ title: String) -> some View {
+    private func heading(_ title: String) -> some View {
         Text(title)
-            .polkaText(PolkaType.overline)
+            .polkaText(PolkaType.shelfLabel)
             .foregroundStyle(PolkaColor.textMuted)
             .padding(.horizontal, PolkaSpace.sm)
-            .padding(.top, PolkaSpace.lg)
-            .padding(.bottom, PolkaSpace.xs)
+            .frame(minHeight: PolkaSize.touchMin)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -150,7 +148,9 @@ struct PolkaLibrarySections: View {
 /// A row of a column of sections (the library's, the settings'): its icon, its name and how many it holds; the one shown
 /// filled `band` in an `edge` frame, its words still `ink`, and read as selected (kit, «Весь холст…»; L2-01, B-97).
 struct PolkaSectionRow: View {
-    let icon: PolkaIconName
+    var icon: PolkaIconName?
+    /// The canvas's sign where the kit has no icon.
+    var sign: PolkaSignName?
     let title: String
     var count: Int?
     let chosen: Bool
@@ -160,7 +160,8 @@ struct PolkaSectionRow: View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         Button(action: show) {
             HStack(spacing: PolkaSpace.md) {
-                PolkaIcon(icon)
+                if let icon { PolkaIcon(icon) }
+                if let sign { PolkaSign(sign, size: CGSize(width: PolkaMeasure.iconMedium, height: PolkaMeasure.iconMedium)) }
                 Text(title).polkaText(PolkaType.labelSm).lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
                 if let count {
                     Text(String(count)).polkaText(PolkaType.small).monospacedDigit()
@@ -178,36 +179,22 @@ struct PolkaSectionRow: View {
     }
 }
 
-/// «Библиотека» in `display` and «Добавить пьесу», a dark square of 44 with its plus (canvas B-12, B-99, P-05).
-struct PolkaLibraryTitleRow: View {
-    let title: String
-    let text: UIText
-    let add: () -> Void
-
-    var body: some View {
-        HStack(spacing: PolkaSpace.md) {
-            Text(title).polkaText(PolkaType.display).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
-            PolkaLibraryAddButton(text: text, add: add)
-        }
-        .padding(.leading, PolkaSpace.sm)
-        .frame(minHeight: PolkaSize.topbar)
-    }
-}
-
-/// «Добавить пьесу»: the plus in the main button's colours (kit rules: `ink` with `paper` on it, so in the dark theme a
-/// light button, not a black one lost on the dark column; `state.primary-pressed` under the finger), 44 square, corners
-/// `radius.md`. It stays the kit's dark main button in «Лист на пюпитре» too (canvas B-12 of 21.12; tokens rev 52,
-/// `ledge`: «основная тёмная кнопка»).
+/// «+ Добавить» beside the search (kit rules, «Библиотека: плотный список»: 130×46), in the main button's colours (`ink`
+/// with `paper` on it, so in the dark theme a light button; `state.primary-pressed` under the finger); not `worded`
+/// (under 640), a square with its plus.
 struct PolkaLibraryAddButton: View {
     let text: UIText
+    let worded: Bool
     let add: () -> Void
 
     var body: some View {
         Button(action: add) {
-            PolkaIcon(.plus, size: PolkaMeasure.iconLarge)
-                .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            HStack(spacing: PolkaSpace.sm) {
+                PolkaIcon(.plus)
+                if worded { Text(text["polkaLibrary.starter.add"]).polkaText(PolkaType.label).lineLimit(1).fixedSize() }
+            }
+            .padding(.horizontal, worded ? PolkaSpace.lg : 0)
+            .frame(minWidth: worded ? PolkaLibraryMeasure.addWidth : PolkaLibraryMeasure.searchHeight, minHeight: PolkaLibraryMeasure.searchHeight)
         }
         .buttonStyle(Look())
         .accessibilityLabel(text["polkaLibrary.add"])

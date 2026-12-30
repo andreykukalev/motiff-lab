@@ -131,7 +131,7 @@ extension PolkaIconName {
     var assetName: String { "Polka/" + rawValue }
 }
 
-/// The 14 signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of
+/// The 16 signs the canvas draws that the kit's icons lack (tools/polka/canvas-signs.json, each with its source): an image of
 /// PolkaIcons.xcassets each, under PolkaCanvas/.
 enum PolkaSignName: String, CaseIterable, Sendable {
     case sightReading = "sight-reading"
@@ -148,6 +148,8 @@ enum PolkaSignName: String, CaseIterable, Sendable {
     case split
     case chooseLine = "choose-line"
     case countIn = "count-in"
+    case pdfMark = "pdf-mark"
+    case classics
 }
 
 extension PolkaSignName {

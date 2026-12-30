@@ -115,6 +115,7 @@ struct PolkaPieceScreen: View {
             if let dialog { PolkaPieceDialogView(dialog: dialog, session: session) { self.dialog = nil } }
         }
         .background { PolkaPieceSpeedAhead(session: session) }
+        .modifier(PolkaSoundsUnderLibrary(source: session))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .onChange(of: materials.on, initial: true) { _, on in covers(on) }
     }

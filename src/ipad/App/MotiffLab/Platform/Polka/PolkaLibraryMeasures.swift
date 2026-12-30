@@ -5,16 +5,42 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the library in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaLibraryMeasure {
-    /// canvas L2-01, B-59, B-143: поле поиска библиотеки 330 шириной
-    static let searchWidth: CGFloat = 330
     /// canvas B-58, B-59: столбец «Материалы» списка пьес 120
     static let materialsColumn: CGFloat = 120
     /// kit rules, «Библиотека: карточка пьесы» (17.12, L2-01…L2-06): уже 640 (Split View, Slide Over): карточка компактная, фильтры за кнопкой «Отбор»
     static let narrow: CGFloat = 640
+    /// canvas L2-01, L2-02: поле поиска библиотеки 318×46
+    static let searchWidth: CGFloat = 318
+    /// kit rules, «Библиотека: плотный список»: поиск 46, рядом «+ Добавить» 130×46
+    static let searchHeight: CGFloat = 46
+    /// kit rules, «Библиотека: плотный список»: «+ Добавить» 130×46
+    static let addWidth: CGFloat = 130
+    /// kit rules, «Библиотека: плотный список»: пять мест материалов по 30
+    static let materialSlot: CGFloat = 30
+    /// kit rules, «Библиотека: плотный список», «Ширины»: меньше 640 иконки 16
+    static let materialSmall: CGFloat = 16
+    /// kit rules, «Библиотека: плотный список»: столбец «Место» 104
+    static let placeColumn: CGFloat = 104
+    /// canvas L2-01, L2-02: строка названий столбцов 26
+    static let columnsHead: CGFloat = 26
+    /// kit rules, «Библиотека: плотный список», «Режим „Выбрать“»: круг 26
+    static let check: CGFloat = 26
+    /// canvas IN-43, IN-45: строка «Классики» 60
+    static let starterRow: CGFloat = 60
+    /// canvas IN-43, IN-45: столбец «Уровень» 120
+    static let levelColumn: CGFloat = 120
+    /// kit rules, «Библиотека: плотный список», «Группы»: заголовок группы 20/700; canvas L2-01: название в полосе открытой пьесы 20/700
+    static let titleSize: CGFloat = 20
+    /// kit rules, «Библиотека: плотный список»: имя места рукой 23/600 pencil
+    static let placeNameSize: CGFloat = 23
+    /// kit rules, «Библиотека: плотный список», «Открытая пьеса»: плашка «Открыта», скругление 8
+    static let pillRadius: CGFloat = 8
+    /// canvas L2-01, L2-04: строка указателя букв 22
+    static let indexLine: CGFloat = 22
+    /// canvas L2-02: дорожка вкладок, отступ 3 вокруг выбранной
+    static let tabsInset: CGFloat = 3
+    /// kit rules, «Библиотека: плотный список»: чего нет, та же иконка с непрозрачностью 14 %
+    static let missing: CGFloat = 0.14
     /// canvas L2-01, IN-45: кружок с буквой композитора в строке отбора; цвета нет в tokens.json (instruction 29.12, part 7)
     static let monogram = Color(polka: PolkaRGBA(0xE9E3D4))
-    /// canvas L2-01: черта между кнопками в верхней строке библиотеки; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let divider = Color(polka: PolkaRGBA(0xC9C2B2))
-    /// canvas L2-01, L2-05, IN-45: имя места рукой музыканта в библиотеке; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let placeName = Color(polka: PolkaRGBA(0x4A4F58))
 }

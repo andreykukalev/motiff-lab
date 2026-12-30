@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The filters over the pieces (brief 4.1.6, 6.8.2 item 6; canvas L2-01, B-59, B-60): one composer and one tag, with «Только
-/// PDF без нот» the last of the tag's menu (kit rules, «Ширины»), each an oval in the app's colours while it narrows the
+/// PDF без нот» the last of the tag's menu (kit rules, «Ширины»), each a plate in the app's colours while it narrows the
 /// pieces. A playlist is chosen in the column of sections, which the canvas's row leaves out: it stands in the row only
 /// while it narrows the pieces. `listed`, one under the other in «Отбор» (L2-04): the playlists always, «Только PDF без
 /// нот» a tick box of its own.
@@ -11,7 +11,7 @@ struct PolkaLibraryFilters: View {
     var listed = false
 
     var body: some View {
-        oval("polkaLibrary.composer.caption", library.composers, $library.query.composer)
+        plate("polkaLibrary.composer.caption", library.composers, $library.query.composer)
         PolkaOvalMenu(caption: text["polkaLibrary.tag.caption"], value: Self.tagValue(library.query, listed: listed, text),
                       on: library.query.tag != nil || (!listed && library.query.withoutNotes)) {
             choices("polkaLibrary.tag.caption", library.tags, $library.query.tag)
@@ -20,7 +20,7 @@ struct PolkaLibraryFilters: View {
             }
         }
         if library.query.playlist != nil || (listed && !library.playlists.isEmpty) {
-            oval("polkaLibrary.playlist.caption", library.playlists, $library.query.playlist)
+            plate("polkaLibrary.playlist.caption", library.playlists, $library.query.playlist)
         }
         if listed && offersWithoutNotes {
             PolkaLibraryCheckbox(title: text["polkaLibrary.withoutNotes"], isOn: $library.query.withoutNotes)
@@ -32,13 +32,13 @@ struct PolkaLibraryFilters: View {
         library.query.withoutNotes || library.entries.contains(where: \.withoutNotes)
     }
 
-    /// The tag's oval names what its menu narrows by: the tag, «только PDF без нот», both, or «все».
+    /// The tag's plate names what its menu narrows by: the tag, «только PDF без нот», both, or «все».
     static func tagValue(_ query: LibraryQuery, listed: Bool = false, _ text: UIText) -> String {
         let set = [query.tag, !listed && query.withoutNotes ? text["polkaLibrary.foundWith.withoutNotes"] : nil].compactMap { $0 }
         return set.isEmpty ? text["polkaLibrary.any.value"] : set.joined(separator: ", ")
     }
 
-    private func oval(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
+    private func plate(_ caption: String, _ values: [String], _ selection: Binding<String?>) -> some View {
         PolkaOvalMenu(caption: text[caption], value: selection.wrappedValue ?? text["polkaLibrary.any.value"],
                       on: selection.wrappedValue != nil) {
             choices(caption, values, selection)
@@ -63,7 +63,7 @@ struct PolkaLibraryOrder: View {
     private static let offered: [LibrarySort] = [.title, .composer, .recent]
 
     var body: some View {
-        PolkaOvalMenu(caption: text["polkaLibrary.order"], value: text["polkaLibrary.order.\(sort.rawValue).value"]) {
+        PolkaOvalMenu(caption: text["polkaLibrary.order"], value: text["polkaLibrary.order." + sort.rawValue], icon: .sort) {
             Picker(text["polkaLibrary.order"], selection: $sort) {
                 ForEach(Self.offered, id: \.self) { Text(text["polkaLibrary.order." + $0.rawValue]).tag($0) }
             }

@@ -2,31 +2,24 @@ import Combine
 import SwiftUI
 
 /// What the library of «Полка» shows now (brief 4.1.2–4.1.6, 6.8.2; canvas B-12, B-58–B-60, B-143, P-05, T-03): the section
-/// chosen in its column («Недавние», the pieces, all or narrowed to a tag or a playlist, «Метки приёмов» or «Мои наблюдения»), the list made for the
-/// library's query, and the groups folded. The query itself (search, filters, order) is the library's model's
+/// chosen in its column («Недавние», the pieces, all or narrowed to a tag or a playlist, «Классика», «Метки приёмов» or
+/// «Мои наблюдения»), the list made for the library's query, and the piece opened last. The query itself (search, filters, order) is the library's model's
 /// (`LibraryModel.query`), the one owner; this only writes it as a section is chosen. The list is made off the main
 /// thread for each change of the query or the pieces, the one before cancelled, and timed per key
 /// (`PolkaSpeed.librarySearch`), so typing never waits on it (docs/performance.md: within 100 ms of each key); with it,
 /// how many pieces each saved selection finds now. It also owns the saved selections (`PolkaLibrarySelections`) and the
-/// pieces chosen with «Выбрать» (brief 6.8.2 items 7, 8), and the cards' look, «Подробно» or «Кратко» (kit rules,
-/// «Библиотека: карточка пьесы»: chosen in the header, kept on this iPad beside the selections).
+/// pieces chosen with «Выбрать» (brief 6.8.2 items 7, 8).
 @MainActor
 final class PolkaLibraryBrowser: ObservableObject {
     enum Section: Equatable {
         case recent, pieces
-        /// «Метки приёмов» of «Места»: the labels and the places of the one chosen (PolkaLibraryLabels).
+        /// «Классика»: the pieces the app carries (PolkaLibraryStarters).
+        case classics
+        /// «Метки приёмов»: the labels and the places of the one chosen (PolkaLibraryLabels).
         case labels
-        /// «Мои наблюдения» of «Не пьесы» (PolkaLibraryObservations).
+        /// «Мои наблюдения» (PolkaLibraryObservations).
         case observations
     }
-
-    /// The cards whole («Подробно», L2-01) or one row of 64 each («Кратко», L2-06).
-    enum Look: String, CaseIterable, Sendable {
-        case detailed, brief
-    }
-
-    /// Where the look chosen is kept, beside `PolkaLibrarySelections.key`.
-    static let lookKey = "motiff.polka.libraryLook"
 
     /// The section chosen; «Недавние» at first, which shows the pieces instead while none has been opened.
     @Published var section = Section.recent
@@ -34,32 +27,29 @@ final class PolkaLibraryBrowser: ObservableObject {
     @Published var label: String?
     @Published var labelOrder = LabelOrder.pieces
     @Published private(set) var list = PolkaLibraryList.empty
-    /// The groups folded by the musician (brief 6.8.2, item 5), by their ids; every group shows unfolded at first.
-    @Published var folded: Set<String> = []
     /// The saved selections, in the column's order, and how many pieces each finds now, by name.
     @Published private(set) var selections: [PolkaLibrarySelection]
     @Published private(set) var selectionCounts: [String: Int] = [:]
     /// The pieces ticked while «Выбрать» is on; nil while it is off.
     @Published private(set) var chosen: Set<URL>?
-    /// The cards' look, written to the iPad's defaults as it is chosen.
-    @Published var look: Look {
-        didSet { defaults.set(look.rawValue, forKey: Self.lookKey) }
-    }
+    /// The file of the piece opened last since the app started, which the library marks «Открыта» until another is opened.
+    @Published private(set) var open: URL?
 
     let library: LibraryModel
     private let locale: Locale
     private let defaults: UserDefaults
     private var listing: Task<Void, Never>?
-    private var watching: AnyCancellable?
+    private var watching: Set<AnyCancellable> = []
 
     init(library: LibraryModel, defaults: UserDefaults = .standard) {
         self.library = library
         locale = Locale(identifier: library.language)
         self.defaults = defaults
         selections = PolkaLibrarySelections.read(defaults)
-        look = defaults.string(forKey: Self.lookKey).flatMap(Look.init(rawValue:)) ?? .detailed
-        watching = library.$query.combineLatest(library.$entries, $selections)
+        library.$query.combineLatest(library.$entries, $selections)
             .sink { [weak self] query, entries, selections in self?.relist(entries, query, selections) }
+            .store(in: &watching)
+        library.$piece.compactMap { $0?.file }.removeDuplicates().sink { [weak self] file in self?.open = file }.store(in: &watching)
     }
 
     /// The list made again for the query and pieces given (the model's values as they change), off the main thread.
@@ -89,11 +79,19 @@ final class PolkaLibraryBrowser: ObservableObject {
 
     /// Whether «Недавние» shows: chosen, with a piece opened before.
     var recentShown: Bool {
-        section == .recent && !library.continuing.isEmpty
+        section == .recent && !library.recentItems.isEmpty
     }
 
     func showRecent() {
         section = .recent
+        chosen = nil
+    }
+
+    /// Whether «Классика» shows.
+    var classicsShown: Bool { section == .classics }
+
+    func showClassics() {
+        section = .classics
         chosen = nil
     }
 
@@ -115,8 +113,11 @@ final class PolkaLibraryBrowser: ObservableObject {
         chosen = nil
     }
 
-    /// Whether the list is of pieces: «Недавние» or the pieces, whose search, filters and count stand over it.
+    /// Whether the list is of the library's pieces: «Недавние» or the pieces, whose count and filters stand over it.
     var listsPieces: Bool { section == .recent || section == .pieces }
+
+    /// Whether the search stands over what is shown: over the pieces, and over «Классика», from which it finds them.
+    var searches: Bool { listsPieces || classicsShown }
 
     /// «Все пьесы»: the search and filters cleared, the order kept.
     func showAll() {
@@ -140,9 +141,9 @@ final class PolkaLibraryBrowser: ObservableObject {
         library.query = query
     }
 
-    /// Typed in the search from «Недавние»: the search runs over all the pieces (brief 6.8.2, item 2: «из любого вида»).
+    /// Typed in the search from «Недавние» or «Классика»: the search runs over all the pieces (brief 6.8.2, item 2: «из любого вида»).
     func searched() {
-        if section == .recent && !library.query.search.isEmpty { section = .pieces }
+        if section != .pieces && searches && !library.query.search.isEmpty { section = .pieces }
     }
 
     /// The section's one filter, when the pieces are narrowed to a tag or a playlist alone (the column marks it).
@@ -159,6 +160,9 @@ final class PolkaLibraryBrowser: ObservableObject {
               !query.withoutNotes else { return nil }
         return query.playlist
     }
+
+    /// Whether «Все пьесы» shows, narrowed to no section of its own (the column marks it).
+    var allShown: Bool { listsPieces && !recentShown && onlyTag == nil && onlyPlaylist == nil && shownSelection == nil }
 
     /// Whether a filter narrows the pieces (composer, tag, playlist or «Только PDF без нот»), for «Отбор» (L2-04).
     var filtered: Bool {
@@ -178,15 +182,12 @@ final class PolkaLibraryBrowser: ObservableObject {
         library.query = query
     }
 
-    func fold(_ group: PolkaLibraryList.Group) {
-        if folded.contains(group.id) { folded.remove(group.id) } else { folded.insert(group.id) }
-    }
-
     /// The count beside the section's title: the pieces opened last; the pieces of a saved selection, a tag or a playlist
     /// the title names, as the column counts them (S5 of the 1.22 screen check: the title said the library's 3 of a
     /// selection of 1; canvas B-60); else the library's, and none while nothing is found (B-143).
     var shownCount: Int? {
-        if recentShown { return library.continuing.count }
+        if recentShown { return library.recentItems.count }
+        if classicsShown { return StarterPieces.all.count }
         if list.found == 0 && library.query.narrows { return nil }
         return shownSelection != nil || namesOneFilter ? list.found : list.total
     }
