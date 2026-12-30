@@ -38,7 +38,7 @@ extension ScoreController {
 
     /// Back at the zoom and the place kept, within what the scroll view reaches.
     func showPlace(_ place: ViewAnchor?, zoom: Double, left: Double) async {
-        guard rendered else { return }
+        guard shown else { return }
         let scroll = webView.scrollView
         let scale = min(max(CGFloat(zoom), scroll.minimumZoomScale), scroll.maximumZoomScale)
         if abs(scroll.zoomScale - scale) > 0.001 { scroll.setZoomScale(scale, animated: false) }

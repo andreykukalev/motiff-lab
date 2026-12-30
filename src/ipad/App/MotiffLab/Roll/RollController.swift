@@ -50,10 +50,26 @@ final class RollController: NSObject, ObservableObject {
         webView.isOpaque = false
         webView.backgroundColor = .clear
         webView.scrollView.isScrollEnabled = false
-        let watch = WebContentWatch(phase: "roll") { [weak self] in self?.pageLost() }
+        let watch = WebContentWatch(phase: "roll") { [weak self] in
+            self?.pageLost()
+            return true
+        }
         contentWatch = watch
         webView.navigationDelegate = watch
+        loadPage()
+    }
+
+    private func loadPage() {
         webView.load(URLRequest(url: BundleSchemeHandler.url("Web/roll.html")))
+    }
+
+    /// Another piece takes the screen, and the page gives its memory back; or it is wanted again, and shows what it was told last.
+    func rests(_ on: Bool) {
+        guard let contentWatch, on != contentWatch.rests else { return }
+        contentWatch.rests = on
+        guard on else { return loadPage() }
+        pageLost()
+        webView.loadHTMLString("", baseURL: nil)
     }
 
     /// The web view's process ended: what was held on its page is let go, as the page can no longer say so, and the notes

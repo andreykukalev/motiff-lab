@@ -145,12 +145,13 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     @State private var erasing: ClosedRange<Int>?
     @ObservedObject private var pageViews = PageViewModel.shared
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isEnabled) private var enabled
 
     var body: some View {
         PolkaPanelsReader(panels: session.panels) { hidden in
             // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
             // numbers lie on no page.
-            let sight = pageViews.concert, away = hidden || sight
+            let sight = pageViews.concert && enabled, away = hidden || sight
             PolkaTakePlaqueReader(takes: session.takes, away: away, listed: takesOpen, text: session.text, open: openTakes) { plaque in
                 PolkaPieceFrame(covered: covered, panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away,
                                 notes: session.contents.open ? nil : PolkaCarriedPdf(session.pdf), fills: true,
@@ -288,7 +289,7 @@ private struct PolkaPdfSheet: View {
     /// A panel stands over the pages as a window.
     let window: Bool
     @ObservedObject private var view = PdfViewModel.shared
-    /// Off while the library stands over the screen and a take goes on: the keys and the stylus are not the pages' then.
+    /// Off while the library or another piece stands over the screen: the keys and the stylus are not the pages' then.
     @Environment(\.isEnabled) private var enabled
     /// The white at the side of every page of a document (`PdfWhites`), read once its pages stand upright: there a panel leaves
     /// them less than their width.

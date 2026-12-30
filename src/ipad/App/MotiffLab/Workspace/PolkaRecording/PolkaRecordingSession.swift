@@ -18,7 +18,7 @@ final class PolkaRecordingSession: ObservableObject {
         case ready
         /// No copy of the sound on this iPad: the piece came from online, where a recording's sound never goes (0030).
         case missing
-        case failed(RecordingPlayer.Failure)
+        case failed(RecordingFailure)
     }
 
     let piece: OpenPiece
@@ -142,9 +142,7 @@ final class PolkaRecordingSession: ObservableObject {
         settings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
         // The strip opened or closed: what stands over the wave's foot stands over the open strip.
         strip.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
-        #if DEBUG
-        ScreensProbe.recording = { [weak self] in self?.probed }
-        #endif
+        probe()
     }
 
     /// Why what needs the sound cannot act: it is being opened, it is not on this iPad, or it could not be read.
@@ -488,7 +486,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// Why the sound stopped by itself, in the interface's words: what happened, where the sound waits and what to do.
-    private func words(_ halt: RecordingPlayer.Halt) -> String {
+    private func words(_ halt: RecordingHalt) -> String {
         switch halt {
         case .interrupted: return text.format("polkaRecording.interrupted", SourceLayers.duration(player.heard), listenTitle)
         case .ended: return text.format("polkaRecording.ended", listenTitle)
@@ -497,7 +495,7 @@ final class PolkaRecordingSession: ObservableObject {
 
     /// The sound stopped by itself: the line under the wave says why for as long as it is so, and VoiceOver hears it
     /// now. On the next turn of the main queue, when the player has stopped and its place is the one to tell.
-    private func say(_ halt: RecordingPlayer.Halt) {
+    private func say(_ halt: RecordingHalt) {
         DispatchQueue.main.async { [weak self] in
             guard let self, player.halt == halt else { return }
             UIAccessibility.post(notification: .announcement, argument: words(halt))
@@ -510,6 +508,13 @@ final class PolkaRecordingSession: ObservableObject {
         noticeWait.begin(shown) { [weak self] in
             if self?.notice?.id == shown.id { self?.notice = nil }
         }
+    }
+
+    /// The UI tests' probe reads this recording from here on. Changes `ScreensProbe`.
+    func probe() {
+        #if DEBUG
+        ScreensProbe.recording = { [weak self] in self?.probed }
+        #endif
     }
 
     #if DEBUG

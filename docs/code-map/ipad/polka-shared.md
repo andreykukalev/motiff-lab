@@ -52,6 +52,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   only meanwhile. Test: `PolkaPageTests`.
 - `PolkaLibrarySound.swift`: the open piece's sound going on under the library ([polka-library](polka-library.md)); the
   sessions' side is `PolkaPiece/PolkaPieceUnderLibrary.swift` and `PolkaRecording/PolkaRecordingUnderLibrary.swift`.
+- `PolkaHeldScreens.swift` (1.35): `PolkaHeldScreen`, a piece's screen that stays built out of sight, told where it `stands`
+  (`PolkaPieceStand`: shown, under the library, aside) and to `sleep` (its page gives its memory back); `PolkaHeldScreens`, those there are, two
+  aside kept drawn. A screen over the piece's own goes with it by `PolkaGoesWithPiece` (`PolkaLibrarySound.swift`).
 - `PolkaPanelsAway.swift` (kit rules, «Скрыть панели»; brief 4.2.16; PS-13…PS-15): `PolkaPanelsAway`, the one owner of
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'

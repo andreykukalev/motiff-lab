@@ -123,7 +123,7 @@ struct PolkaLibraryScreen: View {
                 noticeView
                 PolkaLibraryObservationsTold(text: text)
                 if let last = openEntry {
-                    PolkaLibraryOpenBar(entry: last, sounding: sound.holds(library.piece), plaque: sound.plaque, narrow: narrowList, row: openRow,
+                    PolkaLibraryOpenBar(entry: last, sounding: sound.isHeard, plaque: sound.plaque, narrow: narrowList, row: openRow,
                                         text: text, pause: sound.pause) { open(last) }
                 }
             }
@@ -264,7 +264,7 @@ struct PolkaLibraryScreen: View {
         } else if let report = adding.notAdded {
             PolkaNotAddedDialog(report: report, text: text) { adding.notAdded = nil }
         } else if let entry = details {
-            PolkaLibraryDetails(entry: entry, library: library, text: text, open: isOpen(entry.url) ? library.piece?.id : nil, close: { details = nil }, delete: {
+            PolkaLibraryDetails(entry: entry, library: library, text: text, open: library.held.piece(of: entry.url, shown: library.piece)?.id, close: { details = nil }, delete: {
                 details = nil
                 asking = .delete([entry.url])
             })
@@ -283,13 +283,10 @@ struct PolkaLibraryScreen: View {
 
     // MARK: - Opening and adding
 
-    /// Whether the piece of `file` is open under the library, sounding.
-    private func isOpen(_ file: URL?) -> Bool { file != nil && file == library.piece?.file }
-
-    /// A piece opened on its screen where it was left, the one that sounds under the library as it stands; one with neither notes nor a PDF nor a recording, or one that did
+    /// A piece opened on its screen where it was left, the one that lies under the library as it stands; one with neither notes nor a PDF nor a recording, or one that did
     /// not open, is told.
     private func open(_ entry: LibraryEntry) {
-        if isOpen(entry.url) { sound.comeBack() } else { openAnew(entry) }
+        if entry.url == library.piece?.file { sound.comeBack() } else { openAnew(entry) }
     }
 
     private func openAnew(_ entry: LibraryEntry) {
@@ -303,11 +300,11 @@ struct PolkaLibraryScreen: View {
     }
 
     /// A place of a label opened from its list (or two of them side by side): the root is told how the piece is
-    /// opened, and the piece opens as from its row, the one that sounds under the library anew.
+    /// opened, and the piece opens as from its row.
     private func openPlace(_ arrival: PolkaLabelArrival) {
         guard let file = labels.file(of: arrival.walk.place.project), let entry = library.entries.first(where: { $0.url == file }) else { return }
         arrive(arrival)
-        openAnew(entry)
+        open(entry)
     }
 
     /// A label renamed or deleted in every piece, told with «Вернуть»; a refusal is told in its own words.
@@ -315,7 +312,7 @@ struct PolkaLibraryScreen: View {
         labelAsking = nil
         Task {
             // Its labels are written into its file, past the piece open under the library.
-            await library.closeOpen()
+            await library.closeInUse()
             do {
                 let step = try await PolkaLibraryLabelEdit.apply(edit, in: labels)
                 if case .rename = edit { tell(.labelRenamed(step)) } else { tell(.labelDeleted(step)) }
@@ -334,7 +331,7 @@ struct PolkaLibraryScreen: View {
     private func bringLabelsBack(_ step: LabelFiles.Step) {
         notice = nil
         Task {
-            await library.closeOpen()
+            await library.closeInUse()
             do {
                 try await PolkaLibraryLabelEdit.undo(step, in: labels)
                 tell(.labelsBack)

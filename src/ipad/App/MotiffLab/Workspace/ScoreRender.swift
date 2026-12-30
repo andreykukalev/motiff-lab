@@ -102,6 +102,7 @@ extension ScoreController {
             if !rendered, let tick = piece.landing?.tick {
                 await scorePage.send(.showTick, ["tick": tick, "instant": true])
             }
+            await rest.standsAsLeft()
             if Landing.notesShowOnRender(piece.landing) { land() }
             stylus.look()
             applyInput()
@@ -124,8 +125,10 @@ extension ScoreController {
             if !ringed.isEmpty { await showRings(scroll: false) }
             await applyBeats()
             rendered = true
+            rest.drawn()
             ProbeCounts.shared.mark("rendered")
         } catch {
+            rest.clear()
             land()
         }
     }

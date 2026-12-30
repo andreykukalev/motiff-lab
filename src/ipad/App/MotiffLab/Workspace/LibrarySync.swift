@@ -67,8 +67,8 @@ final class LibrarySync: ObservableObject {
             // The library's playlists file goes with the pieces (v1.7 p-4); the pieces' old playlists are moved into it
             // whenever they come, before or after a pass (`PlaylistsRecord.move`).
             let playlists = PlaylistsRecord.of(environment.projectsFolder)
-            // The piece on screen and the one being opened are left to their screen (spec library-on-call, decision 1).
-            let inUse: @MainActor () -> Set<String> = { Set([library.piece?.file?.lastPathComponent, RecognitionQueue.shared.open].compactMap { $0 }) }
+            // The piece on screen or sounding and the one being opened are left to their screen (spec library-on-call, decision 1).
+            let inUse: @MainActor () -> Set<String> = { Set([library.held.inUse(library.piece)?.lastPathComponent, RecognitionQueue.shared.open].compactMap { $0 }) }
             let outcome = await CloudSync(online: account.online, folder: environment.projectsFolder, recordsURL: environment.syncRecordsURL, account: signedIn, playlists: playlists, inUse: inUse, copyTitle: copyTitle).run()
             syncing = false
             // Switched meanwhile, or another account signed in: the pass stopped, and what is chosen now gets one of its own.

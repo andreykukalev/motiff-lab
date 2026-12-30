@@ -9,9 +9,12 @@ import WebKit
 /// page, "roll" for the roll's).
 final class WebContentWatch: NSObject, WKNavigationDelegate {
     private let phase: String
-    private let ended: @MainActor () -> Void
+    private let ended: @MainActor () -> Bool
+    /// The controller emptied the page and loads it again as it is wanted: until then nothing else does.
+    @MainActor var rests = false
 
-    init(phase: String, ended: @escaping @MainActor () -> Void) {
+    /// `ended`: the process is gone; whether the page is to be loaded again now, or by its controller later.
+    init(phase: String, ended: @escaping @MainActor () -> Bool) {
         self.phase = phase
         self.ended = ended
     }
@@ -39,8 +42,7 @@ final class WebContentWatch: NSObject, WKNavigationDelegate {
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         ProbeCounts.shared.mark(phase + "lost")
         MainActor.assumeIsolated {
-            ended()
-            webView.reload()
+            if ended(), !rests { webView.reload() }
         }
     }
 }

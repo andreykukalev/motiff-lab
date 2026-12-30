@@ -43,7 +43,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `ClickPattern`. No click rule here.
 
 - The recording picked up by ear (2.0 stage 2; brief 4.13.10, B-145 to B-147), no view and no words.
-  `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
+  `RecordingPlayerTrouble.swift`: `RecordingFailure`, `RecordingHalt`, why it does not sound or stopped. `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
   kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
   within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
   from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with R-05's ready values), `semitones`

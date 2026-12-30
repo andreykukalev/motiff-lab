@@ -55,6 +55,8 @@ final class PieceFileKeeper {
     private var asked: [Int32: Int] = [:]
     private var written: [Int32: Int] = [:]
     private var number = 0
+    /// Each open piece's file as it was read, or written from it last.
+    private var stamps: [Int32: FileStamp] = [:]
 
     init(edits: PieceEdits = .shared, writing: Writing? = nil) {
         self.edits = edits
@@ -71,6 +73,19 @@ final class PieceFileKeeper {
         guard let file = piece.file?.standardizedFileURL, !piece.readOnly else { return }
         files = files.filter { $0.value != file }
         files[piece.id] = file
+        if stamps[piece.id] == nil { stamps[piece.id] = FileStamp(file) }
+    }
+
+    /// Whether the open piece's file is still what the piece was read from or wrote there: nobody else has written it since, nor taken it
+    /// away. One whose changes go to no file has none to differ from.
+    func isOwn(_ piece: Int32) -> Bool {
+        guard let file = files[piece], let stamp = stamps[piece], last[file] == nil else { return true }
+        return FileStamp(file) == stamp
+    }
+
+    /// The piece is closed: nothing of it is kept here any more.
+    func closed(_ piece: Int32) {
+        (files[piece], stamps[piece], keepers[piece]) = (nil, nil, nil)
     }
 
     /// music-core has made a change to the piece (`PieceEdits`): its file is written, unless a write that began since
@@ -121,6 +136,7 @@ final class PieceFileKeeper {
             defer { if last[file]?.number == mine { last[file] = nil } }
             try await writing(piece, file, now)
             written[piece] = count
+            if files[piece] == file { stamps[piece] = FileStamp(file) }
         }
         last[file] = Write(number: mine, piece: piece, task: task)
         waiting[file] = last[file]

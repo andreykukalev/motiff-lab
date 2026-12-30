@@ -198,12 +198,12 @@ final class SpeedUITests: XCTestCase {
 
     // MARK: - The recording's screen
 
-    /// The recording opened from the library until Play can answer (`open-piece`), then «Библиотека», not timed.
+    /// The recording opened from the library until Play can answer (`open-piece`), then another piece and «Библиотека», not timed.
     func testRecordingOpen() throws {
         try session(.landscapeLeft, Self.recording) { walk in
             let line = walk.button(beginning: "Этюд на слух")
             try walk.openRecording()
-            try walk.press(walk.button("Библиотека"), "«Библиотека»")
+            try walk.leaveForAnother()
             try walk.need(line, "the recording's line in the library", timeout: 10)
             Speed.signposts([SpeedMark(action: "open-piece.recording", signpost: "open-piece", budget: .openPiece)], in: self, timeout: 30, act: {
                 line.tap()
@@ -211,7 +211,7 @@ final class SpeedUITests: XCTestCase {
                 walk.probe().map { $0.screen == "recording" && $0.ready } ?? false
             }, back: {
                 if let probe = walk.probe() { print("SPEED-PHASES open-piece.recording \(probe["phases"] ?? "-") stall=\(probe["stall"] ?? "-")") }
-                walk.button("Библиотека").tap()
+                try? walk.leaveForAnother()
                 _ = line.waitForExistence(timeout: 10)
                 walk.pause(0.5)
             })
