@@ -225,7 +225,7 @@ struct PolkaLibraryMaterials: View {
     @ViewBuilder private func sign(_ material: Material, size: CGFloat) -> some View {
         switch material {
         case .notes: PolkaIcon(.note, size: size)
-        case .pdf: PolkaSign(.pdfMark, size: CGSize(width: size * 4 / 3, height: size))
+        case .pdf: PolkaSign(.pdfMark, size: CGSize(width: size * PolkaLibraryMeasure.pdfMarkShape, height: size))
         case .recording: PolkaIcon(.wave, size: size)
         case .draft: PolkaIcon(.draft, size: size)
         case .marks: PolkaIcon(.pencil, size: size)

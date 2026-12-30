@@ -88,6 +88,7 @@
   "library-pill-radius": { "$type": "dimension", "$value": "8px", "$source": "kit rules, «Библиотека: плотный список», «Открытая пьеса»: плашка «Открыта», скругление 8" },
   "library-index-line": { "$type": "dimension", "$value": "22px", "$source": "canvas L2-01, L2-04: строка указателя букв 22" },
   "library-tabs-inset": { "$type": "dimension", "$value": "3px", "$source": "canvas L2-02: дорожка вкладок, отступ 3 вокруг выбранной" },
+  "library-pdf-mark-shape": { "$type": "number", "$value": 1.333, "$source": "canvas L2-01: знак PDF 32×24, шириной 4/3 высоты" },
   "library-missing": { "$type": "number", "$value": 0.14, "$source": "kit rules, «Библиотека: плотный список»: чего нет, та же иконка с непрозрачностью 14 %" },
   "video-dialog-width": { "$type": "dimension", "$value": "900px", "$source": "canvas B-152: диалог «Звук из видео» 900 шириной" },
   "play-circle": { "$type": "dimension", "$value": "48px", "$source": "canvas B-152: круглая кнопка звука 48 в диалоге «Звук из видео»; на полке круга нет (kit rules, «Полка „Место в центре“», 23.12)" },

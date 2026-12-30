@@ -39,6 +39,8 @@ enum PolkaLibraryMeasure {
     static let indexLine: CGFloat = 22
     /// canvas L2-02: дорожка вкладок, отступ 3 вокруг выбранной
     static let tabsInset: CGFloat = 3
+    /// canvas L2-01: знак PDF 32×24, шириной 4/3 высоты
+    static let pdfMarkShape: CGFloat = 1.333
     /// kit rules, «Библиотека: плотный список»: чего нет, та же иконка с непрозрачностью 14 %
     static let missing: CGFloat = 0.14
     /// canvas L2-01, IN-45: кружок с буквой композитора в строке отбора; цвета нет в tokens.json (instruction 29.12, part 7)

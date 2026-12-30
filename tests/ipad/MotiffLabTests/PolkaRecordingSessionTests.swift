@@ -24,7 +24,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     }
 
     /// Andrei's answer 4 of 18.12 (E-recscreen-33, E-polka-library-1): the recording opens where the musician stopped,
-    /// paused, as the notes open at their resume point, and the library's card says it, «0:01 записи»; heard to its
+    /// paused, as the notes open at their resume point, and the library's row says it, «0:01»; heard to its
     /// end, or kept past the end of the sound this iPad has, it opens at 0:00; a sound not on this iPad keeps nothing.
     func testARecordingReopensPausedWhereTheMusicianStoppedAndItsCardSaysIt() async throws {
         let suite = "PolkaRecordingSessionTests.place"
@@ -41,11 +41,11 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         }
         let first = try await ready(opened, defaults: defaults)
         XCTAssertNil(first.left.kept)
-        XCTAssertEqual(card(), .notOpened, "«ещё не открывали»")
+        XCTAssertEqual(card(), .nowhere, "never opened")
         first.place(at: 1_200)
         first.disappeared()
         XCTAssertEqual(ViewStates.recordingPlace(project, original, in: defaults), 1_200)
-        XCTAssertEqual(card(), .at("0:01 записи"))
+        XCTAssertEqual(card(), .recording("0:01"))
 
         let again = try await ready(reopened(file), defaults: defaults)
         XCTAssertEqual(again.player.heard, 1_200, "back where the musician stopped")
