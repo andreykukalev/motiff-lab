@@ -36,7 +36,6 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
     let press: () -> Void
     @ViewBuilder let grip: Grip
     @ViewBuilder let content: Content
-    @Environment(\.colorScheme) private var theme
 
     private var acting: Bool { look == .acting }
 
@@ -99,7 +98,7 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
             Spacer(minLength: 0)
             sign
         }
-        .foregroundStyle(acting ? PolkaColor.onBrass : why == nil ? PolkaColor.ink : PolkaColor.nodata)
+        .foregroundStyle(why == nil ? PolkaColor.ink : PolkaColor.nodata)
         .padding(.leading, PolkaToolMeasure.lead)
         .padding(.trailing, look.movable ? 0 : PolkaToolMeasure.lead)
         .padding(.vertical, PolkaSpace.sm)
@@ -116,9 +115,8 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
         case .does: EmptyView()
         case .leads: PolkaIcon(.right, size: PolkaMeasure.iconSmall)
         case .acting:
-            // The plate is light in the dark theme too, where `brass-text` is light as well.
             Text(text["polkaPiece.tools.acts"]).polkaText(PolkaType.labelSm)
-                .foregroundStyle(theme == .dark ? PolkaColor.onBrass : PolkaColor.brassText)
+                .foregroundStyle(PolkaColor.brassText)
         case .waits(let why): Text(why).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
         }
     }
