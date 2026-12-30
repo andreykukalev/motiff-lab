@@ -141,13 +141,15 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertEqual(told.notice, own)
     }
 
-    /// BP-08: a take that failed is told over the clean paper, and with the panels there only in its own panel.
+    /// BP-08: a take that failed is told at once, with its card in view only there (E-takes-7).
     func testAFailedTakeIsToldWithThePanelsAway() async {
         WalkMicrophone.asked = SilentMicrophone()
         defer { WalkMicrophone.asked = nil }
         for away in [false, true] {
             let session = session()
             if away { session.score.handle(.blank) }
+            // The plaque's reader says so.
+            session.tools.takes.listed = !away
             let refused = await session.tools.takes.run.start()
             XCTAssertNil(refused)
             session.tools.takes.toggleRecording()

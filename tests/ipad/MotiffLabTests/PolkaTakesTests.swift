@@ -72,6 +72,10 @@ final class PolkaTakesTests: XCTestCase {
         var cursor = 960
         takes.open = { PolkaTakes.Spot(span: cursor..<cursor) }
         takes.playNotes = { _ in cursor += 60 }
+        // Counted, the notes come in a moment before the take is seen to be on.
+        let timeline = PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 250_000)], beats: [],
+                                        bars: [0, 960].map { .init(start: $0, beatTicks: 480, beatsPerBar: 2, origin: $0, countTicks: 480) }, end: 1920)
+        takes.count = { timeline.count(to: $0, rate: 1, beatsPerMinute: $1) }
         await record()
         takes.toggleRecording()
         await until { !self.takes.takes.isEmpty }
