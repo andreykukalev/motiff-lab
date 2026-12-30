@@ -34,8 +34,8 @@ struct PolkaPlaceWords {
                                   made: place.onset..<place.end)
     }
 
-    /// «+1 после места» added `bar` (C-05; behaviour 4.3.13): «Добавлен 15.» with «Убрать 15.», the `place` it made behind
-    /// the (i); for VoiceOver «Добавлен такт 15», «Убрать такт 15».
+    /// «+1 после места» added `bar` (C-05; behaviour 4.3.13): «Добавлен 15.» with «Убрать 15.»; for VoiceOver
+    /// «Добавлен такт 15» with the `place` it made, «Убрать такт 15».
     func added(_ bar: Int, place: BarSpan) -> PolkaSessionNotice {
         func words(_ written: (BarSpan) -> String) -> (added: String, place: String, back: String) {
             let one = written(BarSpan(bar, bar))
@@ -43,7 +43,7 @@ struct PolkaPlaceWords {
         }
         let shown = words(\.text)
         let said = words { $0.words(text) }
-        return PolkaSessionNotice(text: shown.added, detail: shown.place, spoken: [said.added, said.place].joined(separator: ". "),
+        return PolkaSessionNotice(text: shown.added, spoken: [said.added, said.place].joined(separator: ". "),
                                   bringsBack: true, backTitle: shown.back, backSpoken: said.back)
     }
 }

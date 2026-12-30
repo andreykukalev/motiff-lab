@@ -42,7 +42,9 @@ extension PolkaPieceSession {
     /// the piece plays: the page follows the sound by itself then, and the halves have their names.
     private func tellHalfTurned() {
         guard !(tools.panels.away && playing) else { return }
-        show(PolkaSessionNotice(text: text["polkaPiece.halfTurned"], detail: text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))))
+        let words = text["polkaPiece.halfTurned"]
+        let more = text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))
+        show(PolkaSessionNotice(text: words, spoken: PolkaSessionNotice.sentences(words, more)))
     }
 
     /// «Обычный размер»: the chosen size back, on the view nearest.

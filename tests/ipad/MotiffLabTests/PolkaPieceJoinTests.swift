@@ -113,7 +113,7 @@ final class PolkaPieceJoinTests: XCTestCase {
         let session = session(at: ScoreSelection(onset: 1_920, end: 2_880, firstBar: 5, lastBar: 6))
         session.tellAdded(6, to: before)
         XCTAssertEqual(session.notice?.text, session.text.format("polkaPiece.added", "6."), "C-05: the bar in numerals")
-        XCTAssertEqual(session.notice?.detail, session.text.format("polkaPiece.newPlace", "5–6"))
+        XCTAssertNil(session.notice?.detail, "the shelf shows the place")
         XCTAssertEqual(session.notice?.spoken, session.placeWords.added(6, place: BarSpan(5, 6)).spoken, "VoiceOver's words (BarCaptionsTests)")
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6."), "«Убрать 6.», not «Вернуть прежнее»")

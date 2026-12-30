@@ -5,7 +5,7 @@ import SwiftUI
 /// screen (PolkaPieceScreen, `materials`). Laid out by the piece screen's one frame (PolkaPieceFrame), which the notes'
 /// screen shares: the top bar, the recording's wave (PolkaRecordingWaveView), the shelf to listen, slow down and loop a
 /// segment (PolkaRecordingShelf), and one panel at a time, «Отрезки записи» from the shelf's «Отрезки» (B-148) or
-/// «Звук записи» from its «Звук» (B-147), and over the shelf the recording's whole strip (PolkaRecordingStrip, R-01). A notice over the wave's foot says what the library tells
+/// «Звук записи» from its «Звук» (B-147), and over the shelf the recording's whole strip (PolkaRecordingStrip, R-01). A message on that strip says what the library tells
 /// of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the
 /// way back, and a mark put, with the offer of a name; the name's dialog stands over the whole screen. All its state
 /// is its session's (PolkaRecordingSession) and the player's, but the open panel, which is the
@@ -40,7 +40,7 @@ struct PolkaRecordingScreen: View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
         } content: { _, _ in
-            PolkaRecordingWaveView(session: session) { told }
+            PolkaRecordingWaveView(session: session)
         } panel: { layout in
             switch panel {
             case .segments:
@@ -51,7 +51,7 @@ struct PolkaRecordingScreen: View {
                 EmptyView()
             }
         } strip: {
-            PolkaRecordingStrip(session: session)
+            PolkaRecordingStrip(session: session).overlay(alignment: .bottom) { PolkaRecordingTells(session: session, strip: session.strip) }
         } shelf: {
             PolkaRecordingShelf(session: session, panel: panel, toggle: toggle)
         } over: {
@@ -71,13 +71,20 @@ struct PolkaRecordingScreen: View {
         if panel != pressed { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
         panel = panel == pressed ? nil : pressed
     }
+}
 
-    /// The notice over the wave's foot, as the notes' stands over the foot of the notes: what the session tells, with
-    /// what it offers (the way back of a segment taken off or an entry removed, a name for a mark just put).
-    @ViewBuilder private var told: some View {
+/// What the session tells, on the recording's strip as on the piece's line, or over the open one, with what it offers (the way back of a
+/// segment taken off or an entry removed, a name for a mark just put).
+private struct PolkaRecordingTells: View {
+    @ObservedObject var session: PolkaRecordingSession
+    @ObservedObject var strip: PolkaStripModel
+
+    var body: some View {
         if let shown = session.notice {
-            PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer,
-                           read: session.noticeWait.setRead)
+            PolkaOnLine(clears: !strip.isOpen && PolkaNotice.shownFor != nil) {
+                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer)
+            }
+            .padding(.bottom, strip.isOpen ? PolkaSize.strip : 0)
         }
     }
 }

@@ -172,7 +172,7 @@ private struct PolkaLibraryObservationRow: View {
 }
 
 /// What «Мои наблюдения» lays over the library's screen: the dialog an observation is written in, under which the
-/// screen is out of VoiceOver's reach, and the notice with «Вернуть». It owns the section's model.
+/// screen is out of VoiceOver's reach. It owns the section's model, which tells at the list's foot (PolkaLibraryObservationsTold).
 struct PolkaLibraryObservationsHost: ViewModifier {
     let text: UIText
     @StateObject private var model: PolkaLibraryObservationsModel
@@ -186,7 +186,6 @@ struct PolkaLibraryObservationsHost: ViewModifier {
         content
             .environmentObject(model)
             .accessibilityHidden(model.writing != nil)
-            .overlay(alignment: .bottom) { PolkaLibraryObservationsNotice(model: model, told: model.told, text: text) }
             .overlay {
                 if let writing = model.writing {
                     PolkaLibraryObservationDialog(writing: writing, unsaved: model.unsaved, text: text, keep: model.keep, save: model.save,
@@ -194,6 +193,14 @@ struct PolkaLibraryObservationsHost: ViewModifier {
                 }
             }
     }
+}
+
+/// What the observations tell, at the list's foot, with «Вернуть».
+struct PolkaLibraryObservationsTold: View {
+    @EnvironmentObject private var model: PolkaLibraryObservationsModel
+    let text: UIText
+
+    var body: some View { PolkaLibraryObservationsNotice(model: model, told: model.told, text: text) }
 }
 
 private struct PolkaLibraryObservationsNotice: View {
@@ -205,8 +212,7 @@ private struct PolkaLibraryObservationsNotice: View {
         if let notice = told.notice {
             PolkaNotice(text: notice.text, action: model.bringsBack(notice.id)
                 ? PolkaAction(title: text["polkaPiece.bringBack"]) { Task { await model.bringBack() } } : nil)
-                .padding(PolkaSpace.lg)
-                .frame(maxWidth: PolkaMeasure.dialogWidth)
+                .polkaMessageBand()
                 .id(notice.id)
         }
     }

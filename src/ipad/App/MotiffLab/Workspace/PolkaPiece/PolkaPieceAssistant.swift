@@ -113,7 +113,7 @@ struct PolkaPieceAssistant {
         session.score.highlight(places, scroll: false)
     }
 
-    /// «Удалить разговор», told above the shelf with «Вернуть».
+    /// «Удалить разговор», told on the piece's line with «Вернуть».
     func delete(_ chat: AssistantChat) {
         assistant.conversations.delete(chat.id)
         session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.chats.deleted"], offer: .putConversationBack))

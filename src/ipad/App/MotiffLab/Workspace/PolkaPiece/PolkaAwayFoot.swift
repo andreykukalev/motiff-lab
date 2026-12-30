@@ -9,15 +9,20 @@ struct PolkaAwayFoot<Told: View>: View {
     let takes: PolkaTakes?
     @ViewBuilder let told: () -> Told
 
+    /// How far a message stands over the screen's edge.
+    private static var foot: CGFloat { PolkaMessageMeasure.foot - PolkaSize.messageLine }
+
     var body: some View {
         VStack(spacing: PolkaSpace.sm) {
             Spacer(minLength: 0)
-            told()
+            // Over the message, whose place it leaves alone while it shows nothing.
             PolkaPaperHint(text: text)
-            if let takes { PolkaTakeSign(takes: takes, text: text) }
+            told().frame(minHeight: PolkaSize.messageLine)
+            if let takes { PolkaTakeSign(takes: takes, text: text).padding(.bottom, PolkaSpace.xl - Self.foot) }
         }
         .frame(maxWidth: .infinity)
-        .padding(PolkaSpace.xl)
+        .padding(.horizontal, PolkaSpace.xl)
+        .padding(.bottom, Self.foot)
         // The kit's distance is from the screen's edge, not from the system's bar there.
         .ignoresSafeArea(.container, edges: .bottom)
     }

@@ -148,7 +148,7 @@ extension PolkaRecordingSession {
 
     // MARK: - Removing, with the way back
 
-    /// A saved segment or a mark removed from «Отрезки»: told with «Вернуть» (kit rules, «Уведомление»), so
+    /// A saved segment or a mark removed from «Отрезки»: told with «Вернуть» (kit rules, «Сообщение»), so
     /// nothing is asked first. A removed segment that is in the loop stays the segment there.
     func remove(_ entry: Entry) {
         Task { await drop(entry) }
