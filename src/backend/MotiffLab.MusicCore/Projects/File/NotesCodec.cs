@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Events;
@@ -27,22 +28,31 @@ internal static class NotesCodec
 {
     internal const string NotesList = "notes";
 
-    private static readonly HashSet<string> s_notesFields = new(["id", "name", "fileName", "provenance", "music", "edits", "check", "scan", "transcription", "pageMap", "performance", LayoutCodec.Field, .. ReferenceCodec.Fields], StringComparer.Ordinal);
+    /// <summary>When the Notes were removed (version 28); left out for any that are not.</summary>
+    private const string RemovedAt = "removed";
+
+    /// <summary>True on the removed Notes whose bars the musician's work waits in (<see cref="RemovedNotes.HoldsWork"/>); left out otherwise.</summary>
+    private const string HoldsWork = "holdsWork";
+
+    private static readonly HashSet<string> s_notesFields = new(["id", "name", "fileName", "provenance", "music", "edits", "check", "scan", "transcription", "pageMap", "performance", RemovedAt, HoldsWork, LayoutCodec.Field, .. ReferenceCodec.Fields], StringComparer.Ordinal);
 
     /// <summary>
-    /// The working notes first, when the piece has notes, then the other Notes and the compared ones, each in the order
-    /// they were added.
+    /// The working notes first, when the piece has notes, then the other Notes, the removed ones and the compared ones, each in
+    /// the order they were added or removed.
     /// </summary>
     internal static void WriteNotesLayer(Utf8JsonWriter json, Project project)
     {
-        List<object> entries = [.. project.HasNotes ? [project] : Array.Empty<object>(), .. project.Sources.Notes, .. project.Performances];
-        IEnumerable<string> ids = entries.Select(entry => entry switch { OtherNotes other => other.Id, SavedPerformance performance => performance.Id, _ => project.NotesId });
+        List<object> entries = [.. project.HasNotes ? [project] : Array.Empty<object>(), .. project.Sources.Notes, .. project.Sources.RemovedNotes, .. project.Performances];
+        IEnumerable<string> ids = entries.Select(entry => entry switch { OtherNotes other => other.Id, RemovedNotes removed => removed.Notes.Id, SavedPerformance performance => performance.Id, _ => project.NotesId });
         WriteList(json, NotesList, entries, KeptUnknown(project.Unknown, NotesList, ids, null, out _), entry =>
         {
             switch (entry)
             {
                 case OtherNotes other:
                     WriteOtherNotes(json, project, other);
+                    break;
+                case RemovedNotes removed:
+                    WriteOtherNotes(json, project, removed.Notes, removed);
                     break;
                 case SavedPerformance performance:
                     WritePerformanceNotes(json, project, performance);
@@ -69,14 +79,23 @@ internal static class NotesCodec
         json.WriteEndObject();
     }
 
-    /// <summary>Other Notes: the working notes' fields, with their name and the file name their music is read by.</summary>
-    private static void WriteOtherNotes(Utf8JsonWriter json, Project project, OtherNotes notes)
+    /// <summary>Other Notes: the working notes' fields, with their name and the file name their music is read by, and when they were <paramref name="removed"/>.</summary>
+    private static void WriteOtherNotes(Utf8JsonWriter json, Project project, OtherNotes notes, RemovedNotes? removed = null)
     {
         json.WriteStartObject();
         json.WriteString("id", notes.Id);
         if (notes.Name is { } name)
         {
             json.WriteString("name", name);
+        }
+
+        if (removed is not null)
+        {
+            json.WriteString(RemovedAt, removed.At.ToString("O", CultureInfo.InvariantCulture));
+            if (removed.HoldsWork)
+            {
+                json.WriteBoolean(HoldsWork, true);
+            }
         }
 
         json.WriteString("fileName", notes.FileName);
@@ -133,6 +152,7 @@ internal static class NotesCodec
     {
         List<SavedPerformance> performances = [];
         List<OtherNotes> others = [];
+        List<RemovedNotes> removed = [];
         HashSet<string> ids = new(StringComparer.Ordinal);
         bool found = false;
         int index = 0;
@@ -157,7 +177,16 @@ internal static class NotesCodec
             }
             else if (entry.TryGetProperty("fileName", out _) && ReadOther(project, entry, unknowns, fields) is { } other)
             {
-                others.Add(other with { Layout = LayoutCodec.ReadLayout(entry, later) });
+                other = other with { Layout = LayoutCodec.ReadLayout(entry, later) };
+                if (entry.TryGetProperty(RemovedAt, out _))
+                {
+                    // The work has one place to wait in, and only while the piece has no notes.
+                    removed.Add(new RemovedNotes(other, JsonRead.Time(entry, RemovedAt)) { HoldsWork = working is null && entry.TryGetProperty(HoldsWork, out _) && Boolean(entry, HoldsWork) && !removed.Any(static each => each.HoldsWork) });
+                }
+                else
+                {
+                    others.Add(other);
+                }
             }
             else
             {
@@ -167,7 +196,7 @@ internal static class NotesCodec
             index++;
         }
 
-        return found || working is null ? project with { Performances = performances, Sources = project.Sources with { Notes = others } } : throw Damaged("working notes");
+        return found || working is null ? project with { Performances = performances, Sources = project.Sources with { Notes = others, RemovedNotes = removed } } : throw Damaged("working notes");
     }
 
     /// <summary>Other Notes, or null when a value in them is one this build does not know and the read keeps such entities whole.</summary>
@@ -290,7 +319,7 @@ internal static class NotesCodec
     /// <summary>
     /// A Notes' page map: of another piece's PDF they were read from (0023), else of this piece's PDF. While that PDF's
     /// description holds a value this build does not know, or the PDF was removed, the map is kept as the file held it, to
-    /// be written back with it.
+    /// be written back with it; while its bytes are on another device there is none (builds up to 1.31 sent other Notes' so).
     /// </summary>
     private static (ReadFromPdf? ReadFrom, PageMap? Pages) ReadPagesOf(Project project, JsonElement entry, string id, Unknowns? unknowns, Dictionary<string, IReadOnlyList<UnknownField>> fields)
     {
@@ -314,6 +343,11 @@ internal static class NotesCodec
         if (project.Document is not null)
         {
             return (null, starts);
+        }
+
+        if (project.FindOriginal(PieceOriginal.DocumentId) is not null)
+        {
+            return (null, null);
         }
 
         bool unknownPdf = (unknowns?.Kept ?? []).Concat(project.Unknown).Any(static entity => entity.List == OriginalsList && entity.Id == PieceOriginal.DocumentId);

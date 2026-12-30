@@ -238,15 +238,15 @@ internal static class OriginalOperations
     /// </summary>
     internal static Project Gone(Project project, string id)
     {
+        SourcesLayer sources = id == PieceOriginal.DocumentId ? project.Sources.WithPages(static _ => null) : project.Sources;
         Project gone = project with
         {
             KeptOriginals = [.. project.KeptOriginals.Where(kept => kept.Id != id)],
-            Sources = project.Sources with
+            Sources = sources with
             {
                 Data = Without(project.Sources.Data, id),
                 Marks = Without(project.Sources.Marks, id),
                 Recordings = Without(project.Sources.Recordings, id),
-                Notes = id == PieceOriginal.DocumentId ? [.. project.Sources.Notes.Select(static notes => notes with { Pages = null })] : project.Sources.Notes,
             },
         };
         return id == PieceOriginal.DocumentId ? gone with { Document = null, DocumentMarks = DocumentMarks.Empty, DocumentPages = null } : gone;

@@ -129,6 +129,9 @@ internal static class ProjectSync
         // and the workspace is the player's, except whether the corrections are off.
         ["notes"] = FieldClass.Import,
         ["notes.id"] = FieldClass.Bookkeeping,
+        // Version 28 (#1435): Notes removed and kept for their return; which stay removed is said on the project (RemovedNotesMerge).
+        ["notes.removed"] = FieldClass.Import,
+        ["notes.holdsWork"] = FieldClass.Derived,
         ["notes.name"] = FieldClass.Player,
 
         ["notes.fileName"] = FieldClass.Player,
@@ -252,7 +255,7 @@ internal static class ProjectSync
         }
 
         bool keepsPdf = here.Document is not null && online.Document is null;
-        Project kept = keepsPdf ? online with { Document = here.Document, DocumentPages = here.DocumentPages } : online;
+        Project kept = keepsPdf ? online with { Document = here.Document, DocumentPages = online.HasNotes ? here.PagesOf(online.WorkingNotes()) ?? here.DocumentPages : null, Sources = online.Sources.WithPages(here.PagesOf) } : online;
         IReadOnlyList<PieceOriginal> originals = PieceOriginals.Merge(online.Originals, here.Originals, device);
         if (!originals.SequenceEqual(kept.Originals))
         {
@@ -332,7 +335,7 @@ internal static class ProjectSync
         // A recording's segments and sound follow it to the id the united originals know it by (version 24).
         mine = mine.Originals.SequenceEqual(fetched.Originals) ? mine : mine with { KeptOriginals = fetched.Originals, Sources = mine.Sources with { Recordings = mine.RecordingsOnto(fetched.Originals) } };
         (Project winner, Project loser, Project lost) = hereWins ? (mine, fetched, online) : (fetched, here, here);
-        if (ProjectMerge.Merged(winner, loser, @base) is not { } merged)
+        if (RemovedNotesMerge.Merged(winner, loser, @base) is not { } merged)
         {
             // The app that sends "file" sends it on the next pass; one that does not never sends what it keeps (as below).
             Project unmerged = OnlineId(SourcesMerge.Merged(winner, loser, @base).Project, here, online);

@@ -77,6 +77,9 @@ public sealed record SourcesLayer
     /// <summary>The Notes that are neither the working notes nor a version, in the order they were added.</summary>
     public IReadOnlyList<OtherNotes> Notes { get; init; } = [];
 
+    /// <summary>The Notes the musician removed, kept whole for their return, in the order they were removed (version 28).</summary>
+    public IReadOnlyList<RemovedNotes> RemovedNotes { get; init; } = [];
+
     /// <summary>The bytes of each original kept in the file (kept "file") other than the first PDF, by the original's id.</summary>
     public IReadOnlyDictionary<string, byte[]> Data { get; init; } = new Dictionary<string, byte[]>(StringComparer.Ordinal);
 
@@ -95,11 +98,18 @@ public sealed record SourcesLayer
     /// <summary>The tombstone of the original <paramref name="id"/>; null while it is not removed.</summary>
     public RemovedOriginal? RemovedWith(string id) => Removed.FirstOrDefault(removed => removed.Original.Id == id);
 
+    /// <summary>With the page map of each of its Notes, the removed ones too, as <paramref name="pages"/> gives it.</summary>
+    internal SourcesLayer WithPages(Func<OtherNotes, PageMap?> pages) => this with
+    {
+        Notes = [.. Notes.Select(notes => notes with { Pages = pages(notes) })],
+        RemovedNotes = [.. RemovedNotes.Select(removed => removed with { Notes = removed.Notes with { Pages = pages(removed.Notes) } })],
+    };
+
     public bool Equals(SourcesLayer? other) =>
-        other is not null && Removed.SequenceEqual(other.Removed) && Notes.SequenceEqual(other.Notes)
+        other is not null && Removed.SequenceEqual(other.Removed) && Notes.SequenceEqual(other.Notes) && RemovedNotes.SequenceEqual(other.RemovedNotes)
         && Data.Count == other.Data.Count && Data.All(pair => other.Data.TryGetValue(pair.Key, out byte[]? bytes) && bytes.AsSpan().SequenceEqual(pair.Value))
         && Marks.Count == other.Marks.Count && Marks.All(pair => other.Marks.TryGetValue(pair.Key, out DocumentMarks? marks) && marks.Equals(pair.Value))
         && Recordings.Count == other.Recordings.Count && Recordings.All(pair => other.Recordings.TryGetValue(pair.Key, out RecordingWork? work) && work.Equals(pair.Value));
 
-    public override int GetHashCode() => HashCode.Combine(Removed.Count, Notes.Count, Data.Count, Marks.Count, Recordings.Count);
+    public override int GetHashCode() => HashCode.Combine(Removed.Count, Notes.Count, RemovedNotes.Count, Data.Count, Marks.Count, Recordings.Count);
 }

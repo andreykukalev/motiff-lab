@@ -120,12 +120,13 @@ internal static class NotesOperations
             At = at,
         };
         string fileName = Path.ChangeExtension(project.FileName, ".mid");
-        if (!project.HasNotes)
+        if (!project.HasNotes && project.WaitedFor() is null)
         {
             return project with { FileName = fileName, Source = midi, Transcription = from, Check = [.. check], KeptProvenance = provenance, DocumentPages = null };
         }
 
-        return project.AddNotes(new OtherNotes(project.NextNotesId(ids), fileName, midi, provenance) { Transcription = from, Check = [.. check] });
+        var notes = new OtherNotes(project.NextNotesId(ids), fileName, midi, provenance) { Transcription = from, Check = [.. check] };
+        return project.HasNotes ? project.AddNotes(notes) : project.ReadAgain(notes).Project;
     }
 
     /// <summary>The piece with other Notes added at the end of its Notes.</summary>
@@ -134,8 +135,7 @@ internal static class NotesOperations
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(notes);
-        bool taken = notes.Id == project.NotesId || project.Sources.Notes.Any(each => each.Id == notes.Id) || project.FindPerformance(notes.Id) is not null
-            || Project.UnknownIds(project.Unknown, "notes").Contains(notes.Id, StringComparer.Ordinal);
+        bool taken = (project.HasNotes && notes.Id == project.NotesId) || project.OtherNotesIds().Contains(notes.Id, StringComparer.Ordinal) || project.FindPerformance(notes.Id) is not null;
         return taken
             ? throw new ArgumentException($"The piece has Notes {notes.Id} already.", nameof(notes))
             : project with { Sources = project.Sources with { Notes = [.. project.Sources.Notes, notes] } };
@@ -143,14 +143,18 @@ internal static class NotesOperations
 
     /// <summary>
     /// A new Notes id from <paramref name="ids"/> that the piece's Notes do not use, the working ones, the other ones and
-    /// those kept unknown: numbered, "n_" and one more than the highest number, as the first is "n_1".
+    /// the removed ones and those kept unknown: numbered, "n_" and one more than the highest number, as the first is "n_1".
     /// </summary>
     public static string NextNotesId(this Project project, IdSource ids)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(ids);
-        return ids.Next("n_", [project.NotesId, .. project.Sources.Notes.Select(static notes => notes.Id), .. Project.UnknownIds(project.Unknown, "notes")], digits: 1);
+        return ids.Next("n_", [project.NotesId, .. project.OtherNotesIds()], digits: 1);
     }
+
+    /// <summary>The ids of the piece's Notes beside the working ones and the versions compared: the other ones, the removed ones and those kept unknown.</summary>
+    internal static IEnumerable<string> OtherNotesIds(this Project project) =>
+        [.. project.Sources.Notes.Select(static notes => notes.Id), .. project.Sources.RemovedNotes.Select(static removed => removed.Notes.Id), .. Project.UnknownIds(project.Unknown, "notes")];
 
     /// <summary>
     /// The piece with other Notes made the working notes (Andrei, 2026-11-14: «Сделать рабочими» on the iPad, amending
@@ -162,16 +166,20 @@ internal static class NotesOperations
     /// variations and kept variations are made on particular notes: those of the notes until now wait with them, kept in the
     /// file and hidden while the piece opens, and those of the Notes made working come back. The Check flags of the
     /// comparisons with versions stay with the piece, at their bars now. The piece's title and name stay; only the music's kind (MusicXML or
-    /// MIDI) follows the new working notes.
+    /// MIDI) follows the new working notes. Where the working notes were removed, the work follows from those, which stay removed.
     /// </summary>
     /// <param name="followed">What of the work followed the music; null when there was none, or either notes do not open and it stays in its ticks.</param>
     /// <exception cref="KeyNotFoundException">The piece has no other Notes with the id (a compared version is made the working notes through the assembly).</exception>
     /// <exception cref="InvalidOperationException">Bars are taken from versions into the working notes or an assembly is applied: undo them first.</exception>
     public static Project MakeWorking(this Project project, string id, out FollowedWork? followed)
     {
-        Project made = Swap(project, id);
-        followed = FollowedWork.Of(project, made);
-        return followed?.Project ?? made;
+        ArgumentNullException.ThrowIfNull(project);
+        RemovedNotes? removed = project.WaitedFor();
+        Project was = removed is null ? project : project.WithNotesBack(removed.Notes.Id);
+        Project made = Swap(was, id);
+        followed = FollowedWork.Of(was, made);
+        made = followed?.Project ?? made;
+        return removed is null ? made : made.Without(removed.Notes.Id, removed.At);
     }
 
     /// <summary>
@@ -182,7 +190,7 @@ internal static class NotesOperations
     {
         ArgumentNullException.ThrowIfNull(project);
         OtherNotes notes = project.Sources.Notes.FirstOrDefault(each => each.Id == id) ?? throw new KeyNotFoundException($"There are no other Notes {id}.");
-        if (project.TakenBars.Any() || project.Assembly.Applied is not null)
+        if (project.TakesBars)
         {
             throw new InvalidOperationException("The working notes take bars from versions or an assembly: undo it before other Notes become the working ones.");
         }
@@ -191,23 +199,43 @@ internal static class NotesOperations
         List<OtherNotes> others = [.. project.Sources.Notes.Where(each => each.Id != id)];
         if (project.HasNotes)
         {
-            others.Add(new OtherNotes(was, project.FileName, project.Source, project.WorkingProvenance)
-            {
-                Edits = project.Edits,
-                Check = project.Check is { } check ? [.. check.Where(static flag => flag.Source != CheckSource.Performance)] : null,
-                Scan = project.Scan,
-                Transcription = project.Transcription,
-                Pages = project.DocumentPages,
-                ReadFrom = project.ReadFrom,
-                Layout = project.Layout,
-                Marks = project.Marks,
-            });
+            others.Add(project.WorkingNotes() with { Check = project.Check is { } check ? [.. check.Where(static flag => flag.Source != CheckSource.Performance)] : null });
         }
 
+        return (project with { Sources = project.Sources with { Notes = others } }).Working(notes, was);
+    }
+
+    /// <summary>The working notes as other Notes keep them, with everything that is theirs.</summary>
+    internal static OtherNotes WorkingNotes(this Project project) => new(project.NotesId, project.FileName, project.Source, project.WorkingProvenance)
+    {
+        Edits = project.Edits,
+        Check = project.Check,
+        Scan = project.Scan,
+        Transcription = project.Transcription,
+        Pages = project.DocumentPages,
+        ReadFrom = project.ReadFrom,
+        Layout = project.Layout,
+        Marks = project.Marks,
+    };
+
+    /// <summary>Where the pages of the piece's PDF start in <paramref name="notes"/>, as the piece knows them, working, other or removed; null when it has not these notes, or no map of them.</summary>
+    internal static PageMap? PagesOf(this Project project, OtherNotes notes)
+    {
+        bool Same(OtherNotes own) => own.Id == notes.Id && own.Music.AsSpan().SequenceEqual(notes.Music);
+        return project.HasNotes && Same(project.WorkingNotes()) ? project.DocumentPages
+            : project.Sources.Notes.Concat(project.Sources.RemovedNotes.Select(static removed => removed.Notes)).FirstOrDefault(Same)?.Pages;
+    }
+
+    /// <summary>
+    /// The piece with <paramref name="notes"/> as its working notes in place of <paramref name="was"/>, the flags of the versions compared staying with
+    /// the piece, and what was made on particular notes naming them.
+    /// </summary>
+    internal static Project Working(this Project project, OtherNotes notes, string was)
+    {
         CheckFlag[] compared = [.. (project.Check ?? []).Where(static flag => flag.Source == CheckSource.Performance)];
         return project with
         {
-            NotesId = id,
+            NotesId = notes.Id,
             FileName = Path.ChangeExtension(project.FileName, Path.GetExtension(notes.FileName)),
             Source = notes.Music,
             KeptProvenance = notes.Provenance,
@@ -219,10 +247,9 @@ internal static class NotesOperations
             ReadFrom = notes.ReadFrom,
             Layout = notes.Layout,
             Marks = notes.Marks,
-            HiddenViews = [.. project.HiddenViews.Where(view => view != id)],
-            Sources = project.Sources with { Notes = others },
-            Motifs = [.. project.Motifs.Select(motif => motif with { Notes = Swapped(motif.Notes, was, id) })],
-            Observations = [.. project.Observations.Select(observation => observation.Variation is null ? observation : observation with { Notes = Swapped(observation.Notes, was, id) })],
+            HiddenViews = [.. project.HiddenViews.Where(view => view != notes.Id)],
+            Motifs = [.. project.Motifs.Select(motif => motif with { Notes = Swapped(motif.Notes, was, notes.Id) })],
+            Observations = [.. project.Observations.Select(observation => observation.Variation is null ? observation : observation with { Notes = Swapped(observation.Notes, was, notes.Id) })],
         };
     }
 
@@ -253,5 +280,5 @@ internal static class NotesOperations
     }
 
     /// <summary>The Notes a motif or kept variation names once <paramref name="now"/> are the working notes instead of <paramref name="was"/>.</summary>
-    private static string? Swapped(string? notes, string was, string now) => notes is null ? was : notes == now ? null : notes;
+    private static string? Swapped(string? notes, string was, string now) => (notes ?? was) is var on && on == now ? null : on;
 }

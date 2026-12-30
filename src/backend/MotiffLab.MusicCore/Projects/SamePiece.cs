@@ -292,7 +292,7 @@ internal static class SamePiece
     private static bool PreviousCopy(Project one, Project other) => one.CreatedAt == other.CreatedAt;
 
     /// <summary>
-    /// Whether the copy's place in a collection, notes, originals, removals and bytes are all the other's too, and it holds
+    /// Whether the copy's place in a collection, notes, originals, removals (of originals and of Notes) and bytes are all the other's too, and it holds
     /// nothing a later build wrote that this one cannot compare.
     /// </summary>
     private static bool SourcesAmong(Project copy, Project other) =>
@@ -300,6 +300,7 @@ internal static class SamePiece
         && (copy.ReadFrom is not { } read || read.ProjectId == other.ReadFrom?.ProjectId)
         && copy.Originals.All(original => other.Originals.Any(each => SameOriginal(original, each)))
         && copy.Sources.Removed.All(removed => other.Sources.RemovedWith(removed.Original.Id) is not null)
+        && copy.Sources.RemovedNotes.All(removed => other.Sources.RemovedNotes.Any(each => each.Notes.Id == removed.Notes.Id))
         && copy.Sources.Data.All(pair => other.Sources.Data.TryGetValue(pair.Key, out byte[]? bytes) && bytes.AsSpan().SequenceEqual(pair.Value));
 
     private static bool SameNotesOrNone(Project copy, Project other) =>
