@@ -706,6 +706,23 @@ Build 1.31 reads this shape and build 1.32 writes it ([0048](architecture/adr/00
 - **From version 27 to 28:** `ends` become spans in a row, the first from the piece's start, each next from the end of the one before; `toEnd`, cuts, names and the rest stay. `tempoPercent` becomes `tempoShare`, the percent over 100. A file of version 27 has no `tries`.
 - **Merge:** `LaidMerge` ("Sync"). `base` may be a file of version 27; it is converted first.
 
+### Removed notes
+
+Build 1.32 also lets the musician delete the notes of a piece and keep its PDF (#1435). The notes are not taken out of the file: their entry in `notes` stays whole, as other notes stand there, with two fields more. The piece then has no `working` notes and is a piece that is only its PDF.
+
+```jsonc
+{ "id": "n_1", "fileName": "…", "source": "…", "marks": { … }, "edits": { … },   // as other notes
+  "removed": "2026-12-30T12:00:00.0000000+00:00",   // when they were removed; only on removed notes
+  "holdsWork": true }                               // they were the working notes, and the piece has had none since
+```
+
+- **What waits:** the phrases, bookmarks, labels, own chords, resume points and trials stay where they stood in the ticks of the notes with `holdsWork`; there is at most one, and only without `working`. Fingers, margin notes, highlights, strokes and corrections are in the entry itself. Motifs and observations made on the notes name them (`notes`) and are not shown; a draft made only of removed notes is not shown either. Nothing of it is deleted.
+- **The way back** (`NotesRemoval.WithNotesBack`) gives the file as it was. **Notes read again** from the PDF, or others made the working ones, take the work by its bars (`FollowedWork`), and the fingers and margin notes too where the music is the same; the removed notes stay in the file.
+- **Refused:** the working notes of a piece with no PDF, and those with bars taken from versions or an assembly.
+- **Merge** (`RemovedNotesMerge`): the removed notes are laid back in every copy, the copies merge as ever, and then they are removed again. So work done in the notes on another iPad meanwhile is kept with them. A removal since `base` stands, one taken back since `base` is taken back; with no `base` the removal stands, for it loses nothing.
+- **Build 1.31** opens such a file read-only as it does any of version 28, shows the removed notes among the other notes, and writes nothing.
+- A piece whose other notes were read from its PDF no longer sends their page maps with the copy that has no PDF; a copy sent with them was refused by the other iPad as damaged.
+
 ## Opening an older file
 
 Every version since 1 opens (`ProjectFile.Read`) and is converted to the current version in memory, deterministically: the same file always gives the same project, and writing it gives the same bytes.

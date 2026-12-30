@@ -2,6 +2,7 @@ using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Performance;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects.Drafts;
 
 namespace MotiffLab.MusicCore.Projects;
 

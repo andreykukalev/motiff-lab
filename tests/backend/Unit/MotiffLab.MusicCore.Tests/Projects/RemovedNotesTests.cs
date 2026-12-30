@@ -57,6 +57,41 @@ public class RemovedNotesTests
         Assert.Throws<KeyNotFoundException>(() => project.WithNotesBack(project.NotesId));
     }
 
+    /// <summary>The pieces of earlier versions with a PDF beside their notes lose nothing of the musician's by the removal and the way back.</summary>
+    [Fact]
+    public void The_notes_of_every_earlier_versions_piece_go_and_come_back_as_they_were()
+    {
+        int pieces = 0;
+        foreach (string file in Directory.EnumerateFiles(Path.Combine(AppContext.BaseDirectory, "Golden"), "v*.motiff.json").Order(StringComparer.Ordinal))
+        {
+            if (Opened(file) is not { HasNotes: true, Document: not null, TakesBars: false } project)
+            {
+                continue;
+            }
+
+            project = RoundTrip(project);
+            Project removed = RoundTrip(project.RemoveNotes(project.NotesId, s_removed));
+            Assert.Equal((project.Phrases, project.Bookmarks.Count), (removed.Phrases, removed.Bookmarks.Count));
+            Assert.Equal(GoldenFiles.Text(ProjectFile.Write(project)), GoldenFiles.Text(ProjectFile.Write(removed.WithNotesBack(project.NotesId))));
+            pieces++;
+        }
+
+        Assert.True(pieces > 5, $"{pieces} pieces");
+
+        // A later build's file does not open, or is only shown.
+        static Project? Opened(string file)
+        {
+            try
+            {
+                return ProjectFile.Read(File.ReadAllBytes(file));
+            }
+            catch (ProjectFileException)
+            {
+                return null;
+            }
+        }
+    }
+
     [Fact]
     public void Notes_that_are_all_the_piece_has_are_not_removed()
     {

@@ -82,7 +82,8 @@ struct PolkaRemoveNotesDialog: View {
 
     static func goes(_ goes: NotesRemovingAnswer.Goes, _ text: UIText) -> [String] {
         var rows = [text["polkaMaterials.notes.goes.notes"]]
-        let marks = [("fingers", goes.fingers), ("written", goes.marginNotes)].filter { $0.1 > 0 }.map { text.count("polkaMaterials.notes.goes." + $0.0, $0.1) }
+        let marks = [(name: "fingers", count: goes.fingers), (name: "written", count: goes.marginNotes)].filter { $0.count > 0 }
+            .map { text.count("polkaMaterials.notes.goes." + $0.name, $0.count) }
         if marks.count == 2 { rows.append(text.format("polkaMaterials.notes.goes.both", marks[0], marks[1])) } else { rows += marks }
         if goes.drawn > 0 { rows.append(text["polkaMaterials.notes.goes.drawn"]) }
         if goes.corrections > 0 { rows.append(text.count("polkaMaterials.notes.goes.corrections", goes.corrections)) }
