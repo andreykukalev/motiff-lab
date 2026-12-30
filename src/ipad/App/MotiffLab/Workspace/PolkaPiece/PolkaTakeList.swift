@@ -14,16 +14,18 @@ final class PolkaTakeList: ObservableObject {
     private var opening: Task<Void, Never>?
     /// The take deleted last.
     private var removed: Take?
+    /// The highest number given here: one of a take not listed yet, or deleted since, is given to no other.
+    private var given = 0
 
     init(store: TakesStore = .standard) { self.store = store }
 
     /// The number the next take gets.
-    var next: Int { (all.compactMap(\.number).max() ?? 0) + 1 }
+    var next: Int { max(all.compactMap(\.number).max() ?? 0, given) + 1 }
 
     /// The takes of `piece`, with what an earlier end of the app left of one (`TakesStore.tidy`). Once.
     func open(_ piece: String?) {
         self.piece = piece
-        opening = change { store, piece in store.tidy(piece) }
+        opening = change { store, piece in store.tidy(piece, recorded: TakesRecorded.shared.contains) }
     }
 
     /// Waits until the piece's takes are in order: a take begun before that would be taken for one cut off.
@@ -31,19 +33,25 @@ final class PolkaTakeList: ObservableObject {
 
     func sound(of take: Take) -> URL? { piece.map { store.sound(of: take, in: $0) } }
 
-    /// Where the sound of a take being recorded goes; nil where none is kept.
-    func heard(_ id: String) -> URL? { piece.map { store.heard(id, in: $0) } }
+    /// The take `id` is about to be recorded: where its sound goes; nil where none is kept.
+    func prepare(_ id: String) -> URL? {
+        guard let piece else { return nil }
+        TakesRecorded.shared.begin(id)
+        return store.heard(id, in: piece)
+    }
 
-    /// A take began: what it is goes beside its sound.
+    /// A take began: what it is goes beside its sound, at once and not over the desk, where the take before may still be encoded.
     func begin(_ take: Take) {
         guard let piece else { return }
-        Task { [store] in await TakesDesk.shared.run { try? store.begin(take, in: piece) } }
+        given = max(given, take.number ?? 0)
+        Task.detached(priority: .userInitiated) { [store] in try? store.begin(take, in: piece) }
     }
 
     /// A take ended: it is listed. Nil where it could not be kept.
     func finish(_ take: Take) async -> Take? {
         guard let piece else { return nil }
         let kept = await TakesDesk.shared.run { [store] in store.finish(take, in: piece) }
+        TakesRecorded.shared.end(take.id)
         await read()
         return kept
     }

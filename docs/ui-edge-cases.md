@@ -4119,7 +4119,7 @@ listed in the pull request.
 - `E-takes-6` · A take and the notes' sound · a take heard stops the notes, and the notes' Play stops it; a take begun stops the notes, whose Play then sounds and stops while it goes on;
   its «Стоп» ends both. «Играть со звуком»: the notes come in with the first note, from the place's start or the playhead; not loaded yet, they do not, and the take goes on alone.
   «Сравнить со звуком нот» plays the take once, then the place's notes from its start · instruction of 30 December, part 10 · `TakeRunTests.testTheNotesComeInWithTheFirstNote`, device check
-- `E-takes-7` · A take that cannot be kept now (no room), or read · a line says so; what was heard stays beside the list and is made a take as the piece is opened again; a list that cannot be read is
+- `E-takes-7` · A take that cannot be kept now (no room), or read · a line says so, in the card, or with it out of view on the notes' line; what was heard stays beside the list and is made a take as the piece is opened again; a list that cannot be read is
   never written over · self-decided · `TakesStoreTests.testAListThatCannotBeReadLosesNothing`, `testASoundThatIsNotThereKeepsNoTake`
 - `E-takes-8` · A piece deleted · its takes go from this iPad with it, once no file here holds the piece ·
   brief 4.9.6 (kept on the device only) · `TakesStoreTests.testADeletedPiecesTakesAllGoAndOtherPiecesStay`
@@ -4137,7 +4137,7 @@ listed in the pull request.
   `TakesStoreTests` (kept, the clock's place), device check (the sound)
 - `E-takes-14` · A panel's window over the whole width while a take goes on (Slide Over, a third of the screen) · the plaque stands at the window's foot, over the shelf, and the
   notes under it do not move; where its words have no room the signs stay, with their names for VoiceOver · self-decided · device check
-- `E-takes-15` · A call, or another app takes the microphone · a take on stands, «Пауза», and goes on by «Продолжить»; one only counted goes. Headphones or another microphone connected · it goes on,
+- `E-takes-15` · A call, or another app takes the microphone · a take on stands, «Пауза», and goes on by «Продолжить»; one only counted goes. Headphones or another microphone connected · it goes on (Bluetooth headphones play, the iPad's microphone records),
   with no click where they meet · self-decided · `TakeRunTests.testAMicrophoneTakenAwayLeavesTheTakeStanding`, `TakeSpliceTests`
 - `E-takes-16` · The app ends in the middle of a take, or before it is kept · the take is in the list as the piece is opened again, up to the last moment heard; what was only counted is none ·
   note 1.34 PR 03 («Файл дубля при сбое не теряется») · `TakesStoreTests.testATakeCutOffIsThereAsThePieceIsOpenedAgain`

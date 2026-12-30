@@ -52,7 +52,7 @@ final class TakeRecorder: TakeMicrophone {
         // One asked for while the iPad was asking gives way to this.
         discard()
         self.file = file
-        sink = TakeSink(file) { Task { @MainActor [weak self] in self?.lost() } }
+        sink = TakeSink(file) { [weak self] in Task { @MainActor [weak self] in self?.lost() } }
         guard sink != nil, listen() else {
             cancel()
             return .failed
@@ -128,7 +128,8 @@ final class TakeRecorder: TakeMicrophone {
         guard let sink else { return false }
         let session = AVAudioSession.sharedInstance()
         do {
-            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .mixWithOthers])
+            // Without A2DP the notes would leave Bluetooth headphones for the speaker, and be recorded.
+            try session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP, .mixWithOthers])
             try session.setActive(true)
             if engine.isRunning { engine.stop() }
             let input = engine.inputNode, format = input.outputFormat(forBus: 0)

@@ -115,6 +115,7 @@ final class PolkaTakeGroupsTests: XCTestCase {
         XCTAssertFalse(shown(false, true, away: true, hidden: true))
         XCTAssertTrue(shown(false, true, away: true), "stopped with the panels away already")
         XCTAssertFalse(shown(false, true, listed: true))
+        XCTAssertTrue(shown(false, true, listed: true, away: true), "stopped with the panels away over the open card")
         XCTAssertFalse(shown(false, false))
     }
 

@@ -141,8 +141,9 @@ struct PolkaTakePlaqueReader<Content: View>: View {
     enum Shown { case going, made }
 
     nonisolated static func shown(going: Bool, made: Bool, listed: Bool, away: Bool, hidden: Bool) -> Shown? {
-        if going { return listed && !away ? nil : .going }
-        return made && !listed && !hidden ? .made : nil
+        if listed, !away { return nil }
+        if going { return .going }
+        return made && !hidden ? .made : nil
     }
 
     var body: some View {
@@ -157,7 +158,10 @@ struct PolkaTakePlaqueReader<Content: View>: View {
             }
             .onReceive(clean) { if $0 != closed { closed = $0 } }
             .onChange(of: away || closed) { _, alone in hidden = alone }
-            // The card lists the take the plaque offered.
-            .onChange(of: listed) { _, on in if on { takes?.closeMade() } }
+            // The card lists the take the plaque offered, and shows what went wrong.
+            .onChange(of: listed && !away, initial: true) { _, seen in
+                takes?.listed = seen
+                if seen { takes?.closeMade() }
+            }
     }
 }

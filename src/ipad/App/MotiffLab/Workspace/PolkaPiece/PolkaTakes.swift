@@ -44,6 +44,8 @@ final class PolkaTakes: ObservableObject {
     let run = TakeRun(recorder: WalkMicrophone.asked)
     @Published private(set) var problem: Problem?
     @Published private(set) var made: Made?
+    /// Its card is in view and shows what goes wrong; else that is told at once (PolkaAwayTold). The screen's (PolkaTakePlaqueReader).
+    var listed = false
     /// Stops the notes' sound, and plays the notes from a tick, or the chosen place from its start (nil): the session's.
     var stopNotes: () -> Void = {} { didSet { sound.stopNotes = stopNotes } }
     var playNotes: (_ tick: Double?) -> Void = { _ in }
@@ -56,8 +58,7 @@ final class PolkaTakes: ObservableObject {
 
     /// The chosen place in whole ticks.
     private var place: Range<Int>?
-    /// The take on its way: its id from the start asked for, all of it once it is recorded.
-    private var id = ""
+    /// The take on its way, from the start asked for; where it is and its number once its first note is due.
     private var going: Take?
     /// «Ещё раз»: where with no place chosen the take is recorded instead of `open`.
     private var asBefore: Spot?
@@ -74,17 +75,11 @@ final class PolkaTakes: ObservableObject {
         }
         run.file = { [weak self, temporary = run.file] in
             guard let self else { return temporary() }
-            self.id = UUID().uuidString
-            return self.list.heard(self.id) ?? temporary()
+            let take = Take(id: UUID().uuidString, onset: 0, end: 0, recorded: Date(), milliseconds: 0)
+            self.going = take
+            return self.list.prepare(take.id) ?? temporary()
         }
-        run.enters = { [weak self] in
-            guard let self, TakeSwitch.withSound.on, self.spot.page == nil else { return }
-            self.playNotes(Double(self.spot.span.lowerBound))
-        }
-        // What the count comes to is the place chosen then.
-        run.$stage.sink { [weak self] stage in
-            if case .recording = stage { self?.began() }
-        }.store(in: &following)
+        run.enters = { [weak self] in self?.began() }
     }
 
     /// What follows the place: the musician's, never a line a tool took by itself (PolkaToolsLine). Once, from the session's `wire`.
@@ -196,14 +191,16 @@ final class PolkaTakes: ObservableObject {
         if let refused = await run.start() { problem = refused == .denied ? .denied : .failed }
     }
 
-    /// Recording: what the take is goes to its file. Not as it goes on after a pause.
+    /// The first note is due: the take is of the place chosen now, and what it is goes to its file; then the notes come in, which move the cursor, with
+    /// «Играть со звуком» on.
     private func began() {
-        guard going == nil else { return }
+        guard var take = going else { return }
         let spot = spot
-        let take = Take(id: id, onset: spot.span.lowerBound, end: spot.span.upperBound, recorded: Date(), milliseconds: 0,
-                        click: run.click, number: list.next, page: spot.page)
+        (take.onset, take.end, take.page) = (spot.span.lowerBound, spot.span.upperBound, spot.page)
+        (take.click, take.number) = (run.click, list.next)
         going = take
         list.begin(take)
+        if TakeSwitch.withSound.on, spot.page == nil { playNotes(Double(take.onset)) }
     }
 
     private func stop(offered: Bool = false) {

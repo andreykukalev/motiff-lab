@@ -172,11 +172,11 @@ struct TakesStore: Sendable {
     // MARK: - As the piece is opened
 
     /// The takes made over the piece's PDF join the others, a take that was cut off is finished, and the sounds of deleted ones go. Called
-    /// before any take of the piece begins.
-    func tidy(_ piece: String) {
-        try? joinPdf(piece)
+    /// before any take of the piece begins there; one another screen of the piece still records (`recorded`, by its id) is left alone.
+    func tidy(_ piece: String, recorded: (String) -> Bool = { _ in false }) {
+        let joined = (try? joinPdf(piece)) != nil
         let files = (try? FileManager.default.contentsOfDirectory(at: folder(of: piece), includingPropertiesForKeys: nil)) ?? []
-        for heard in files where heard.pathExtension == "pcm" {
+        for heard in files where heard.pathExtension == "pcm" && !recorded(Self.id(heard)) {
             let told = file(Self.id(heard), "json", in: piece)
             if let data = try? Data(contentsOf: told), let take = try? Self.decoder.decode(Take.self, from: data) {
                 _ = finish(take, in: piece)
@@ -185,8 +185,12 @@ struct TakesStore: Sendable {
                 try? FileManager.default.removeItem(at: heard)
             }
         }
-        // With no list, or one that cannot be read now, nobody knows which sounds are nobody's.
-        guard FileManager.default.fileExists(atPath: index(of: piece).path), let kept = try? read(piece) else { return }
+        for told in files where told.pathExtension == "json" && Self.id(told) != "index" && !recorded(Self.id(told))
+            && !FileManager.default.fileExists(atPath: heard(Self.id(told), in: piece).path) {
+            try? FileManager.default.removeItem(at: told)
+        }
+        // With no list, or one that cannot be read now, or with sounds moved here that are in none yet, nobody knows which are nobody's.
+        guard joined, FileManager.default.fileExists(atPath: index(of: piece).path), let kept = try? read(piece) else { return }
         let ids = Set(kept.map(\.id))
         for sound in files where sound.pathExtension == "m4a" && !ids.contains(Self.id(sound))
             && !FileManager.default.fileExists(atPath: heard(Self.id(sound), in: piece).path) {
@@ -257,4 +261,15 @@ actor TakesDesk {
     static let shared = TakesDesk()
 
     func run<Answer: Sendable>(_ work: @Sendable () -> Answer) -> Answer { work() }
+}
+
+/// The takes on now, by their ids: the piece opened anew meanwhile, as its PDF alone, takes none of them for one cut off (`TakesStore.tidy`).
+final class TakesRecorded: @unchecked Sendable {
+    static let shared = TakesRecorded()
+    private let lock = NSLock()
+    private var ids: Set<String> = []
+
+    func begin(_ id: String) { lock.withLock { _ = ids.insert(id) } }
+    func end(_ id: String) { lock.withLock { _ = ids.remove(id) } }
+    func contains(_ id: String) -> Bool { lock.withLock { ids.contains(id) } }
 }

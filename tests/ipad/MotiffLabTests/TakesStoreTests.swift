@@ -153,6 +153,35 @@ final class TakesStoreTests: XCTestCase {
         XCTAssertEqual(store.takes(of: "elise"), listed, "once")
     }
 
+    /// The sounds moved and the list could not be written: none of them is taken for a deleted take's, and the next opening finishes it.
+    func testTakesHalfJoinedLoseNoSound() throws {
+        let notes = try XCTUnwrap(store.add(recorded(), to: "elise", place: 960..<2400, milliseconds: 1000, recorded: date("2026-12-21T10:00:00Z")))
+        let apart = TakesStore.pdf("elise")
+        let one = try XCTUnwrap(store.add(recorded(), to: apart, place: 0..<1, milliseconds: 2000, recorded: date("2026-12-20T10:00:00Z")))
+        let two = try XCTUnwrap(store.add(recorded(), to: apart, place: 0..<1, milliseconds: 2000, recorded: date("2026-12-19T10:00:00Z")))
+        // One of the two cannot move: something stands at its place.
+        let blocked = store.sound(of: one, in: "elise")
+        try Data([9]).write(to: blocked)
+        let moved = store.sound(of: two, in: "elise")
+        try FileManager.default.moveItem(at: store.sound(of: two, in: apart), to: moved)
+        store.tidy("elise")
+        XCTAssertTrue(FileManager.default.fileExists(atPath: moved.path), "in no list yet, and not nobody's")
+        try FileManager.default.removeItem(at: blocked)
+        store.tidy("elise")
+        XCTAssertEqual(store.takes(of: "elise").map(\.id), [notes.id, one.id, two.id])
+        XCTAssertTrue(FileManager.default.fileExists(atPath: moved.path))
+    }
+
+    /// The piece opened anew, as its PDF alone, while another screen of it still records.
+    func testATakeStillRecordedIsNotTakenForOneCutOff() throws {
+        let take = Take(id: "on", onset: 0, end: 480, recorded: try date("2026-12-21T10:00:00Z"), milliseconds: 0, number: 1)
+        try store.begin(take, in: "elise")
+        try TakeSound.data([0.5, 0.5]).write(to: store.heard("on", in: "elise"))
+        store.tidy("elise", recorded: { $0 == "on" })
+        XCTAssertTrue(FileManager.default.fileExists(atPath: store.heard("on", in: "elise").path))
+        XCTAssertEqual(store.takes(of: "elise"), [])
+    }
+
     /// A take is written as it is heard: whatever ended the app, it is in the list as the piece is opened again.
     func testATakeCutOffIsThereAsThePieceIsOpenedAgain() throws {
         let take = Take(id: "cut", onset: 960, end: 2400, recorded: try date("2026-12-21T10:00:00Z"), milliseconds: 0, number: 4)

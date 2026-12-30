@@ -12,6 +12,7 @@ final class TakeSink: @unchecked Sendable {
     private var converter: AVAudioConverter?
     /// The moment sound is written from, in the system's seconds; nil while none is.
     private var from: Double?
+    /// Bytes.
     private var written = 0
 
     /// Nil where no file can be made at `file`.
@@ -75,10 +76,13 @@ final class TakeSink: @unchecked Sendable {
 
     private func write(_ samples: [Float]) {
         guard !samples.isEmpty else { return }
+        let data = TakeSound.data(samples)
         do {
-            try handle.write(contentsOf: TakeSound.data(samples))
-            written += samples.count
+            try handle.write(contentsOf: data)
+            written += data.count
         } catch {
+            // Never half a sample: whatever is written on would be noise.
+            try? handle.truncate(atOffset: UInt64(written))
             if from != nil { full() }
             from = nil
         }

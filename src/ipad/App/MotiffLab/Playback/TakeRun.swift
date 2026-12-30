@@ -96,8 +96,8 @@ final class TakeRun: ObservableObject {
             return .failed
         }
         click = Metronome.shared.clicking.map { TakeClick($0) }
-        stage = .recording(since: Date())
         enter()
+        stage = .recording(since: Date())
         return nil
     }
 
@@ -207,8 +207,8 @@ final class TakeRun: ObservableObject {
     private func comesIn() {
         guard due else { return cancel() } // The iPad stood still through the microphone's moment: no take without it.
         endCount(metronomeGoesOn: true)
-        stage = .recording(since: Date())
         if !entered { enter() }
+        stage = .recording(since: Date())
     }
 
     private func again(_ next: (report: CountInReport, byMetronome: Bool)) {

@@ -65,6 +65,52 @@ final class PolkaTakesTests: XCTestCase {
         XCTAssertEqual(takes.takes.map(\.number), [2, 1])
     }
 
+    /// The notes that come in with the take move the cursor: the take begins where they do.
+    func testATakeBeginsWhereItsNotesDo() async {
+        TakeSwitch.withSound.on = true
+        defer { TakeSwitch.withSound.on = false }
+        var cursor = 960
+        takes.open = { PolkaTakes.Spot(span: cursor..<cursor) }
+        takes.playNotes = { _ in cursor += 60 }
+        await record()
+        takes.toggleRecording()
+        await until { !self.takes.takes.isEmpty }
+        XCTAssertEqual(takes.takes.first?.onset, 960)
+    }
+
+    /// The number of a take deleted is given to no other while it can come back.
+    func testANumberIsGivenOnce() async throws {
+        await record()
+        takes.toggleRecording()
+        await until { !self.takes.takes.isEmpty }
+        try takes.remove(XCTUnwrap(takes.takes.first))
+        await until { self.takes.takes.isEmpty }
+        await record()
+        takes.toggleRecording()
+        await until { !self.takes.takes.isEmpty }
+        XCTAssertEqual(takes.takes.first?.number, 2)
+    }
+
+    /// What goes wrong while the card is not in view is told at once.
+    func testAFailureIsToldWhileTheCardIsNotInView() async throws {
+        await record()
+        takes.toggleRecording()
+        await until { !self.takes.takes.isEmpty }
+        let take = try XCTUnwrap(takes.takes.first), told = PolkaTold()
+        try Data([1]).write(to: XCTUnwrap(takes.list.sound(of: take)))
+        let following = PolkaAwayTold.takes(takes, told, text: UIText(language: "ru"))
+        takes.listed = true
+        takes.play(take)
+        await until { self.takes.problem != nil }
+        XCTAssertNil(told.notice, "the card shows it")
+        takes.listed = false
+        takes.closeProblem()
+        takes.play(take)
+        await until { told.notice != nil }
+        XCTAssertEqual(told.notice?.text, PolkaTakes.Problem.unreadable.said(UIText(language: "ru")))
+        following.cancel()
+    }
+
     func testADeletedTakeIsToldAndPutBack() async throws {
         await record()
         takes.stopOnPlaque()
