@@ -2779,8 +2779,8 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   it off; «Отбор» of a narrow window always has it (L2-04) · brief 4.1.6
 - `E-polka-library-10` · «Материалы» with a composer, a tag or the search · all narrow the pieces; one of «Только PDF без
   нот» and «iPad прочитает ноты» at a time; their numbers in the list are the whole library's. The plate stands there only
-  while the library has a piece without notes, or while it is on · behavior, «Отметка у PDF без нот» · 1.31, #1428 ·
-  `PdfChecksTests.testTheMaterialsNarrowToWhatTheChecksSay`
+  while the library has a PDF without notes, or while it is on; photos of pages are no PDF ·
+  behavior, «Отметка у PDF без нот» · 1.31, #1428 · `PdfChecksTests.testTheMaterialsNarrowToWhatTheChecksSay`
 - `E-polka-library-11` · The title beside the search and «+ Добавить» in a narrow window · it takes two lines; where it
   would have less room than «+ Добавить» takes (a third of the screen), and at the accessibility sizes, the search
   stands under it, as wide as the window · self-decided, 24.12, dense list 29.12 ·

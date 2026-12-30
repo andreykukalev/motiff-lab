@@ -95,7 +95,9 @@ final class PdfChecksTests: XCTestCase {
             entry.pdf = content.map { LibraryPdf(content: $0, isAway: false) }
             return entry
         }
-        let shelf = [piece("Ария", "whole"), piece("Вальс", "scan"), piece("Грёзы", "new"), piece("Думка", nil)]
+        var photos = piece("Думка", nil)
+        photos.withoutNotes = true
+        let shelf = [piece("Ария", "whole"), piece("Вальс", "scan"), piece("Грёзы", "new"), photos]
         func kept(_ kind: PdfCheck.Kind) -> KeptPdfCheck { KeptPdfCheck(engine: "vector 6", check: PdfCheck(kind: kind, read: [], unread: [])) }
         var marks = PdfMarks(kept: ["whole": kept(.whole), "scan": kept(.scan)])
         func list(_ material: LibraryMaterial, search: String = "") -> (titles: [String], line: String, empty: Bool) {
@@ -110,7 +112,7 @@ final class PdfChecksTests: XCTestCase {
         XCTAssertEqual(list(.readable, search: "грёзы").line, "0 из 4, проверено 0", "it may still be found")
         XCTAssertFalse(list(.readable, search: "грёзы").empty)
         XCTAssertTrue(list(.readable, search: "вальс").empty, "checked, and the iPad does not read it")
-        XCTAssertTrue(list(.readable, search: "думка").empty, "no PDF is found")
+        XCTAssertTrue(list(.readable, search: "думка").empty, "photos of pages are no PDF and wait for no check")
         XCTAssertEqual(list(.onlyPdf, search: "ари").line, "1 из 4, проверены все. Найдено по названию, только PDF без нот.")
         marks.kept["new"] = kept(.part)
         XCTAssertEqual(list(.readable).titles, ["Ария", "Грёзы"])

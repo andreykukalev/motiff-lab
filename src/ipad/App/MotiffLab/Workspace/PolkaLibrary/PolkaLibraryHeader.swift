@@ -12,7 +12,7 @@ struct PolkaLibraryFilters: View {
 
     var body: some View {
         plate("polkaLibrary.composer.caption", library.composers, $library.query.composer)
-        if library.query.material != nil || library.entries.contains(where: \.withoutNotes) {
+        if library.query.material != nil || library.entries.contains(where: { $0.pdf != nil }) {
             PolkaLibraryMaterialPlate(entries: library.entries, checks: checks, chosen: $library.query.material, text: text)
         }
         plate("polkaLibrary.tag.caption", library.tags, $library.query.tag)

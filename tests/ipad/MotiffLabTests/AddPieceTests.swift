@@ -208,6 +208,7 @@ final class AddPieceTests: XCTestCase {
             XCTAssertFalse(summary.hasNotes, name)
             XCTAssertEqual(summary.originals.map(\.kind), ["images"], name)
             XCTAssertEqual(summary.originals.first?.pages, 1, name)
+            XCTAssertNil(LibraryPdf.of(summary), "photos of pages are not checked nor listed as a PDF")
             XCTAssertTrue(ProjectFiles.title(of: project.lastPathComponent).hasPrefix("Prelude page"), name)
         }
     }

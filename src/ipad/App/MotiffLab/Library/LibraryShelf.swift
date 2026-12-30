@@ -69,7 +69,7 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     /// A piece that is only a PDF, whose notes can be recognised (version 0.5, «Распознать ноты» for several), and its pages.
     var withoutNotes = false
     var pages = 0
-    /// The PDF of such a piece, by which its check is found (`PdfMarks`).
+    /// The PDF of such a piece, by which its check is found (`PdfMarks`); nil for photos of pages, a material of their own.
     var pdf: LibraryPdf?
     /// A piece that is only its recording: the recording's original as music-core opens it (its first), for «Ваше место»
     /// (`ViewStates.recordingPlace`); nil for any other piece.

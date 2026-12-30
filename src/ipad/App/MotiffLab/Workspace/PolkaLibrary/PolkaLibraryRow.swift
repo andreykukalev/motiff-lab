@@ -42,8 +42,8 @@ struct PolkaLibraryRow: View {
             }
         }
         .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
-        .onAppear { if entry.withoutNotes { checks.row(of: entry.url, inView: true) } }
-        .onDisappear { if entry.withoutNotes { checks.row(of: entry.url, inView: false) } }
+        .onAppear { if entry.pdf != nil { checks.row(of: entry.url, inView: true) } }
+        .onDisappear { if entry.pdf != nil { checks.row(of: entry.url, inView: false) } }
     }
 
     private var columns: some View {

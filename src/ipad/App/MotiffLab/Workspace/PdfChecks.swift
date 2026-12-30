@@ -112,7 +112,7 @@ final class PdfChecks: ObservableObject {
     }
 
     private func isDue(_ entry: LibraryEntry) -> Bool {
-        guard entry.withoutNotes, let pdf = entry.pdf, let content = pdf.content, !pdf.isAway, !tried.contains(entry.url),
+        guard let pdf = entry.pdf, let content = pdf.content, !pdf.isAway, !tried.contains(entry.url),
               !marks.unanswered.contains(content) else { return false }
         return marks.away.contains(entry.url) || isNew(content)
     }

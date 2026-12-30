@@ -33,20 +33,20 @@ struct PdfMarks: Equatable, Sendable {
 
     /// Nil for a piece with notes, and for a PDF not checked yet.
     func of(_ entry: LibraryEntry) -> PdfMark? {
-        guard entry.withoutNotes, let pdf = entry.pdf else { return nil }
+        guard let pdf = entry.pdf else { return nil }
         if pdf.isAway || away.contains(entry.url) { return .away }
         return pdf.content.flatMap { kept[$0] }.map { .checked($0.check) }
     }
 
     /// Whether a piece without notes waits for its check no more.
     func isChecked(_ entry: LibraryEntry) -> Bool {
-        of(entry) != nil || entry.pdf?.content.map(unanswered.contains) == true
+        of(entry) != nil || entry.pdf?.content.map(unanswered.contains) != false
     }
 
     /// Whether `entry` is one the list «Материалы» narrows to.
     func holds(_ material: LibraryMaterial, _ entry: LibraryEntry) -> Bool {
         switch material {
-        case .onlyPdf: return entry.withoutNotes
+        case .onlyPdf: return entry.pdf != nil
         case .readable:
             guard case .checked(let check) = of(entry) else { return false }
             return check.isReadable

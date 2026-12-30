@@ -76,6 +76,7 @@ final class RecognitionTests: XCTestCase {
         let pdf = LibraryEntry(url: URL(fileURLWithPath: "/p/a.motiff.json"), title: "Arabesque", composer: nil, tags: [], modified: Date())
         var away = pdf
         away.withoutNotes = true
+        away.pdf = LibraryPdf(content: "a", isAway: true)
         away.pages = 5
         let notes = LibraryEntry(url: URL(fileURLWithPath: "/p/b.motiff.json"), title: "Ballade", composer: nil, tags: [], modified: Date())
         var query = LibraryQuery()
