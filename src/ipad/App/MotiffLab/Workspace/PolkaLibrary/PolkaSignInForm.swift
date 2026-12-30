@@ -68,13 +68,16 @@ struct PolkaSignInForm: View {
         let roomed = forms.problem.flatMap { Self.place(of: $0, among: fields) } ?? fields.last
         if field == roomed {
             ZStack(alignment: .topLeading) {
-                Text(verbatim: " ").polkaText(PolkaType.caption).lineLimit(newPassword ? 3 : 2, reservesSpace: true)
+                PolkaProblemLine(line: text["polkaSettings.problem." + longest.rawValue], silent: true)
                     .frame(minHeight: PolkaSize.touchMin)
-                    .accessibilityHidden(true)
+                    .hidden()
                 if let wrong = problem(at: field) { said(wrong) }
             }
         }
     }
+
+    /// The problem of the form with the most words.
+    private var longest: SignInProblem { newPassword ? .newPasswordNotTaken : asksCode ? .wrongCode : .noAccount }
 
     /// Its words, with the way on where the mail has an account already (AC-09).
     private func said(_ problem: SignInProblem) -> some View {

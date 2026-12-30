@@ -84,10 +84,10 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   10, 20 and then every 30 s until the plan and the number are there; not without a sign-in, one that ran out, or with the
   window closed (a sync pass begun goes on) · #1389, the times self-decided · review of the code: MSAL's accounts cannot be made in a test
 - `E-account-20` · Something typed into the sign-in is refused · its field is framed and the line stands in the room kept for it under
-  the last field (two lines, three with a new password), or under its own; the main button and what is under it do not move. A line
+  the last field (as high as the longest line the form may say), or under its own; the main button and what is under it do not move. A line
   about a field the form does not show (too many tries as the code is sent again) stands under its last one. The window still changes its height where a frame
-  comes over the fields (no connection, the service: AC-11, AC-12), where the code is taken and its row goes (E-account-6), and where the
-  text is much larger than usual · instruction of 29 December, part 4 · `PolkaAccountWindowsTests.testARefusalIsSaidUnderAFieldTheFormShows`
+  comes over the fields (no connection, the service: AC-11, AC-12), where the code is taken and its row goes
+  (E-account-6) · instruction of 29 December, part 4 · `PolkaAccountWindowsTests.testARefusalIsSaidUnderAFieldTheFormShows`
 - `E-account-21` · The way back of the windows with a code · «‹ Вход» or «‹ Новая учётная запись» on its own row under the title, as in
   the panels · kit IN-03: an arrow never stands alone; no board draws it in a small window · device check
 - `E-account-22` · «Учётная запись и тариф» with nothing to buy yet · the plan is only read, so it stands on the window's grey plate; what is
