@@ -95,6 +95,70 @@ final class PolkaSightInTurnTests: OwnLibraryTestCase {
         XCTAssertEqual(pieces.piece?.id, id, "the same open piece")
     }
 
+    /// `piece` as its screen has it, `during` while its pages come to rest.
+    private final class Pages: PolkaPagesAtSight {
+        let piece: OpenPiece
+        var during: () -> Void = {}
+        private(set) var steps: [String] = []
+        init(_ piece: OpenPiece) { self.piece = piece }
+        func tellsPast(_ past: @escaping (_ by: Int) -> Void) {}
+        func comeToRest() async {
+            during()
+            steps.append("rest")
+        }
+        func startSightReading() { steps.append("prepared") }
+        func showEnd(last: Bool) async { steps.append(last ? "last" : "first") }
+        var said: String { "" }
+    }
+
+    /// E-inturn-3: the pages are brought to their end only once nothing else moves them, and then the piece stands.
+    func testAPieceThatComesIsPreparedAtRestAndBroughtToItsEnd() async throws {
+        try lies("AB")
+        await pieces.openProject(stack[0].url)
+        let pages = Pages(try XCTUnwrap(pieces.piece))
+        var came = await pages.comes(sight)
+        XCTAssertFalse(came, "opened any other way, it stands as it was left")
+        XCTAssertEqual(pages.steps, [])
+        sight.begin { _ in }
+        pages.during = { [sight] in XCTAssertNotNil(sight?.arriving, "under the clean paper until then") }
+        came = await pages.comes(sight)
+        XCTAssertTrue(came)
+        XCTAssertEqual(pages.steps, ["rest", "prepared", "first"])
+        XCTAssertNil(sight.arriving)
+        sight.go(1)
+        _ = try await comes()
+        sight.go(-1)
+        for _ in 0..<200 where pieces.opening || pieces.piece?.file != stack[0].url || views.nextAtSight { try await Task.sleep(for: .milliseconds(50)) }
+        let back = Pages(try XCTUnwrap(pieces.piece))
+        came = await back.comes(sight)
+        XCTAssertTrue(came)
+        XCTAssertEqual(back.steps, ["rest", "prepared", "last"])
+    }
+
+    /// E-inturn-6: the mode left while the piece comes is not brought back by it.
+    func testTheModeLeftAsAPieceComesStaysOff() async throws {
+        try lies("AB")
+        await pieces.openProject(stack[0].url)
+        sight.begin { _ in }
+        let pages = Pages(try XCTUnwrap(pieces.piece))
+        pages.during = { [views] in views?.choose(concert: false) }
+        let came = await pages.comes(sight)
+        XCTAssertFalse(came)
+        XCTAssertEqual(pages.steps, ["rest"])
+        XCTAssertFalse(views.concert)
+    }
+
+    /// Canvas SP-05: «дальше» and the next piece's name at the end of a piece alone, and none after the last.
+    func testTheFootNamesTheNextPieceAtTheEndAlone() async throws {
+        try lies("AB")
+        await pieces.openProject(stack[0].url)
+        XCTAssertNil(PolkaSightFoot.next(sight, atEnd: false))
+        XCTAssertEqual(PolkaSightFoot.next(sight, atEnd: true), "B")
+        XCTAssertNil(PolkaSightFoot.next(nil, atEnd: true), "with no stack behind the piece")
+        await pieces.openProject(stack[1].url)
+        XCTAssertNil(PolkaSightFoot.next(sight, atEnd: true))
+    }
+
     func testAPieceNotOfTheStackHasNoNeighbours() async throws {
         try lies("ABC")
         await pieces.openProject(stack[2].url)

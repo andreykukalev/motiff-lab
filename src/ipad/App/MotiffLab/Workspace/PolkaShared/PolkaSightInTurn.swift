@@ -7,6 +7,7 @@ import SwiftUI
 /// sight-reading began, are passed over. The one owner of the piece on its way (`arriving`), which its screen asks for as it comes
 /// (PolkaSightArrival). Built by the library (PolkaOpenPieces), in the environment of every piece's screen.
 @MainActor
+@Observable
 final class PolkaSightInTurn {
     /// Where the piece that comes is read from.
     enum End { case first, last }
@@ -19,7 +20,7 @@ final class PolkaSightInTurn {
     private let reads: (URL) -> Bool
     private let pageViews: PageViewModel
     private var unopened: Set<URL> = []
-    private var following: AnyCancellable?
+    @ObservationIgnored private var following: AnyCancellable?
 
     init(library: LibraryModel, rows: @escaping () -> [LibraryEntry], reads: @escaping (URL) -> Bool, pageViews: PageViewModel = .shared) {
         (self.library, self.rows, self.reads, self.pageViews) = (library, rows, reads, pageViews)
@@ -38,7 +39,9 @@ final class PolkaSightInTurn {
 
     /// «Играть с листа» at the stack: from the first page of `start`. `refused`: a piece did not open, and none after it.
     func begin(refused: @escaping (LibraryEntry) -> Void) {
-        guard arriving == nil, !library.opening, let start else { return }
+        guard arriving == nil, !library.opening else { return }
+        unopened = []
+        guard let start else { return }
         guard start.url != shown else {
             arriving = (start.url, .first)
             return pageViews.choose(concert: true)
@@ -84,7 +87,7 @@ final class PolkaSightInTurn {
             var entry: LibraryEntry? = entry
             while let file = entry?.url {
                 arriving = (file, end)
-                if await opens(file) { break }
+                if await opens(file) || !pageViews.nextAtSight { break }
                 unopened.insert(file)
                 entry = neighbour(by, from: file)
             }

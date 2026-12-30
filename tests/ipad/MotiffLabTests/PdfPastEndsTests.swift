@@ -3,29 +3,55 @@ import XCTest
 
 @testable import MotiffLab
 
-/// What a turn does at the ends of a PDF (`PdfPaging.swift`).
+/// What a turn does at the ends of a PDF (`PdfPaging.swift`), its pages in a window, for the stack read at sight in a row.
 @MainActor
 final class PdfPastEndsTests: XCTestCase {
-    /// The stack read at sight in a row: the piece's own first and last page, and a turn past them told, by a key too.
-    func testATurnPastTheEndsOfThePdfIsTold() throws {
+    private func shown() throws -> (PdfController, BarPdfView, UIWindow) {
         let pdf = PdfController()
-        let view = BarPdfView(frame: CGRect(x: 0, y: 0, width: 820, height: 1050))
+        let frame = CGRect(x: 0, y: 0, width: 820, height: 1050)
+        let view = BarPdfView(frame: frame)
         view.apply(PageViewSettings.Shown(turning: .pages, size: .page))
         view.document = try XCTUnwrap(PDFDocument(data: ScanSupport.scannedPdf(pages: 3)))
         pdf.view = view
         pdf.attachTurns(to: view)
+        let window = UIWindow(frame: frame)
+        window.addSubview(view)
+        window.isHidden = false
+        return (pdf, view, window)
+    }
+
+    /// The piece's own first and last page, and a turn past them told, by a key too.
+    func testATurnPastTheEndsOfThePdfIsTold() async throws {
+        let (pdf, view, window) = try shown()
+        defer { window.isHidden = true }
         var past: [Int] = []
         pdf.pageTurns.past = { past.append($0) }
         view.showView(2)
-        pdf.turn(-1)
-        XCTAssertEqual([view.first, past.count], [1, 0])
+        await until { pdf.page == 2 }
         XCTAssertFalse(pdf.atEnd)
+        pdf.turn(-1)
+        await until { pdf.page == 1 }
+        XCTAssertEqual(past, [])
         view.pageKeys.turned(-1)
-        XCTAssertEqual([view.first, past.count], [1, 1])
+        XCTAssertEqual(past, [-1])
         view.showView(3)
-        XCTAssertTrue(pdf.atEnd)
+        await until { pdf.atEnd }
+        XCTAssertTrue(pdf.atEnd, "told as the last page came to rest")
         view.pageKeys.turned(1)
         XCTAssertEqual(past, [-1, 1])
         XCTAssertEqual(view.first, 3)
+        view.showView(1)
+        await until { !pdf.atEnd }
+        XCTAssertFalse(pdf.atEnd)
+    }
+
+    /// A PDF that cannot be read stops nobody on the way through the stack.
+    func testATurnOnAPdfThatCannotBeReadIsPastIt() {
+        let pdf = PdfController()
+        var past: [Int] = []
+        pdf.pageTurns.past = { past.append($0) }
+        pdf.turn(1)
+        pdf.turn(-1)
+        XCTAssertEqual(past, [1, -1])
     }
 }

@@ -5141,10 +5141,11 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   screen self-decided · `tests/pages/ends.mjs`
 - `E-inturn-3` · A piece that comes was left at another place, zoomed, with notes hidden, a place chosen, a recording, other notes or two places over its pages
   · clean paper until its pages stand at their beginning, or their end on the way back; the chosen size, the hidden notes shown, the place kept and not
-  seen, the notes in place of what lay over them, but the PDF stays where it was open. Nothing is asked · brief 4.2.11; the paper self-decided · `PolkaSightInTurnTests`
+  seen, the notes in place of what lay over them, but the PDF stays where it was open. Nothing is asked · brief 4.2.11; the paper self-decided · `PolkaSightInTurnTests`,
+  `PolkaPieceMaterialsTests`, `PolkaHiddenNotesTests`; the fade by eye
 - `E-inturn-4` · A piece that is only a recording, one whose PDF is on its way here, one that does not open · passed over, and named by no «дальше»; one that
   did not open is tried again the next time sight-reading begins. None opens: the piece on the screen stays, and only «Играть с листа» at the stack
-  says why · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`
+  says why. A PDF that opens and cannot be read: a turn goes on past it · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`, `PdfPastEndsTests`
 - `E-inturn-5` · «Играть с листа» at the stack with the open piece in its middle · from the first page of that piece, not where it stood; the button is not there
   while nothing on the stack has pages to read · as the canvas' live view · `PolkaSightInTurnTests.testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst`
 - `E-inturn-6` · Turned again, or the mode left, while the next piece opens · the second turn does nothing; left, the piece comes in the usual view, as it was

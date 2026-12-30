@@ -12,7 +12,7 @@ protocol PolkaPagesAtSight {
     func comeToRest() async
     /// The sound off, a take kept, the pencil away, the hidden notes shown and the chosen size back.
     func startSightReading()
-    /// The first screen of the first page, or the last of the last.
+    /// The first screen of the first page, or the last of the last; returns once `said` is about it.
     func showEnd(last: Bool) async
     /// The pages in view in words.
     var said: String { get }
@@ -22,9 +22,14 @@ extension PolkaPieceSession: PolkaPagesAtSight {
     func tellsPast(_ past: @escaping (_ by: Int) -> Void) { score.tellsPast(past) }
     func comeToRest() async {
         guard await score.whenRendered() else { return }
-        _ = await settled { offers.asLeft.isBack && score.renders.idle }
+        // As long as it takes: the sound is loaded first, and the way back moves the pages.
+        while !Task.isCancelled, !offers.asLeft.isBack { try? await Task.sleep(for: PositionReport.toldWithin) }
+        _ = await settled { score.renders.idle }
     }
-    func showEnd(last: Bool) async { await score.showEnd(last: last) }
+    func showEnd(last: Bool) async {
+        await score.showEnd(last: last)
+        _ = await settled { last ? score.pages.atEnd : score.pages.first == 1 }
+    }
     var said: String { sightReadingPages }
 }
 
@@ -34,7 +39,10 @@ extension PolkaPdfSession: PolkaPagesAtSight {
         await appeared()
         _ = await settled { pdf.document == nil || pdf.turnsPages }
     }
-    func showEnd(last: Bool) async { pdf.showEnd(last: last) }
+    func showEnd(last: Bool) async {
+        pdf.showEnd(last: last)
+        _ = await settled { pdf.document == nil || (last ? pdf.atEnd : pdf.page == 1) }
+    }
     var said: String { PolkaPdfShelf.spoken(pdf, text) }
 }
 
@@ -48,17 +56,25 @@ struct PolkaSightArrival: ViewModifier {
         content.task {
             guard let inTurn else { return stands = true }
             pages.tellsPast { [weak inTurn] in inTurn?.go($0) }
-            if let end = inTurn.end(of: pages.piece) {
-                await pages.comeToRest()
-                // Another piece took the screen, or the mode was left.
-                guard !Task.isCancelled else { return }
-                pages.startSightReading()
-                await pages.showEnd(last: end == .last)
-                inTurn.stands(pages.piece)
+            if await pages.comes(inTurn) {
                 UIAccessibility.post(notification: .announcement, argument: PolkaSessionNotice.sentences(pages.piece.title, pages.said))
             }
             stands = true
         }
+    }
+}
+
+extension PolkaPagesAtSight {
+    /// The piece that comes in its turn brought to the end it is read from; false for one opened any other way, and once another piece took the
+    /// screen or the mode was left meanwhile. Changes what `startSightReading` does and `inTurn`'s piece on its way.
+    func comes(_ inTurn: PolkaSightInTurn) async -> Bool {
+        guard let end = inTurn.end(of: piece) else { return false }
+        await comeToRest()
+        guard !Task.isCancelled, inTurn.end(of: piece) != nil else { return false }
+        startSightReading()
+        await showEnd(last: end == .last)
+        defer { inTurn.stands(piece) }
+        return inTurn.end(of: piece) != nil
     }
 }
 

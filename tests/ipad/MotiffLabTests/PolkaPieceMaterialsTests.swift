@@ -58,6 +58,21 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         PolkaPieceMaterials(piece: OpenPiece(id: 9_000_010, title: "Both", pages: [], timemap: "", isDocument: document, own: own))
     }
 
+    /// The stack read at sight in a row: a recording over the notes gives way to them, a PDF stays.
+    func testThePagesToReadAtSightTakeARecordingsPlace() async throws {
+        let materials = materials(own: try summary(originals: ["a": "audio", OriginalEntry.documentId: "pdf"]))
+        materials.take(layers([pdf, original("a")]))
+        materials.show(recording: "a")
+        await until { materials.on == .recording("a") }
+        materials.showPages()
+        await until { materials.on == .notes }
+        XCTAssertEqual(materials.on, .notes)
+        materials.showPdf()
+        await until { materials.on == .pdf }
+        materials.showPages()
+        XCTAssertEqual(materials.on, .pdf)
+    }
+
     func testNotesFromAFileAloneHaveNoPairAndOneButtonBesideARecording() {
         let materials = materials()
         XCTAssertFalse(materials.paired, "nothing read yet")

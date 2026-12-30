@@ -212,6 +212,7 @@ extension BarPdfView {
             ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
         guard step.turn != 0 else {
             scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: rest + step.top), animated: false)
+            rested()
             return true
         }
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
@@ -269,20 +270,13 @@ extension PdfController {
     /// while a stroke is being written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
     /// Past the first or the last view the gestures' `past` is told.
     func turn(_ by: Int, whole: Bool = false) {
-        guard !ink.down, let pages else { return }
-        if pages.turn(by, whole: whole) {
-            // Within a tall page no number changes, but whether it is its end does.
-            objectWillChange.send()
-        } else {
-            pageTurns.past(by)
-        }
+        // A PDF that cannot be read has no pages: any turn is past them.
+        guard !ink.down, let pages else { return document == nil ? pageTurns.past(by) : () }
+        if !pages.turn(by, whole: whole) { pageTurns.past(by) }
     }
 
     /// Whether the pages are on the screen and turn one view at a time.
     var turnsPages: Bool { pages.map { $0.paging != nil && $0.window != nil } ?? false }
-
-    /// Whether a turn forward has nowhere to go.
-    var atEnd: Bool { pages?.atEnd ?? false }
 
     /// The first page's top, or the last page's end, at the chosen size; nothing until the pages turn one view at a time.
     func showEnd(last: Bool) {
@@ -328,6 +322,7 @@ extension PdfController {
         view.pageKeys.turned = { [weak self] by in self?.turn(by) }
         view.rested = { [weak self, weak view] in
             if let shown = view?.pagesShown { self?.shown(first: shown.first, last: shown.last) }
+            self?.ends(view?.atEnd == true)
             self?.rested()
         }
         if let pan = view.scroll?.panGestureRecognizer { pageTurns.follow(pan) }
