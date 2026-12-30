@@ -101,6 +101,8 @@
   "library-search-height": { "$type": "dimension", "$value": "46px", "$source": "kit rules, «Библиотека: плотный список»: поиск 46, рядом «+ Добавить» 130×46" },
   "library-add-width": { "$type": "dimension", "$value": "130px", "$source": "kit rules, «Библиотека: плотный список»: «+ Добавить» 130×46" },
   "library-material-slot": { "$type": "dimension", "$value": "30px", "$source": "kit rules, «Библиотека: плотный список»: пять мест материалов по 30" },
+  "library-materials-list": { "$type": "dimension", "$value": "300px", "$source": "canvas L2-08: список «Материалы» 316 с полями 8" },
+  "library-filters-list": { "$type": "dimension", "$value": "360px", "$source": "canvas L2-10: «Отбор» 376 с полями 8" },
   "library-material-small": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Библиотека: плотный список», «Ширины»: меньше 640 иконки 16" },
   "library-place-column": { "$type": "dimension", "$value": "104px", "$source": "kit rules, «Библиотека: плотный список»: столбец «Место» 104" },
   "library-columns-head": { "$type": "dimension", "$value": "26px", "$source": "canvas L2-01, L2-02: строка названий столбцов 26" },
