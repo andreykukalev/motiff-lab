@@ -20,6 +20,8 @@ import SwiftUI
 /// in sight-reading, and what is still seen there lies on the page (`onPage`; BP-10); beside a content that is no page at
 /// that end, the lanes or two places side by side, it follows the theme as they do (`PolkaThemedEnds`).
 /// A content that is all paper, a PDF's pages, takes the whole screen meanwhile (`fills`; PS-14).
+/// While a window stands over the notes (`behind`; «Падающие ноты», IN-05) the top bar's place is its bar, as high,
+/// and the content is pulled down with it over the notes as they were, a side panel, the strip and the shelf staying.
 /// It only places: every state is its slots' owners'.
 struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Shelf: View, Over: View>: View {
     /// Only the content shows, with nothing around it (sight-reading, B-27).
@@ -45,6 +47,8 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
     /// on none of it (sight-reading's slider and numbers).
     let clear: EdgeInsets
     let bringBack: () -> Void
+    /// The notes behind the window the header and the content are; nil: they are no window.
+    let behind: PolkaNotesBehind?
     /// The screen's shape as laid out, first and after each turn of the iPad.
     let turned: (_ landscape: Bool) -> Void
     let header: (_ landscape: Bool) -> Header
@@ -62,7 +66,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
 
     init(bare: Bool = false, covered: Bool = false, panelOpen: Bool = false, panelBehind: Bool = false,
          leave: (() -> Void)? = nil, hasStrip: Bool = false, away: Bool = false, fills: Bool = false, clear: EdgeInsets = EdgeInsets(),
-         bringBack: @escaping () -> Void = {},
+         bringBack: @escaping () -> Void = {}, behind: PolkaNotesBehind? = nil,
          turned: @escaping (_ landscape: Bool) -> Void = { _ in },
          @ViewBuilder header: @escaping (_ landscape: Bool) -> Header,
          @ViewBuilder content: @escaping (_ layout: PolkaPiecePanelLayout, _ beside: Bool) -> Content,
@@ -80,6 +84,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         self.fills = fills
         self.clear = clear
         self.bringBack = bringBack
+        self.behind = behind
         self.turned = turned
         self.header = header
         self.content = content
@@ -145,6 +150,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
                         .frame(height: room.height)
                         .modifier(PolkaContentEdge(clips: !fills))
                 }
+                .modifier(PolkaWindowOverNotes(behind: behind, seen: !away && !covered, on: proxy))
                 // Here in the tree, so VoiceOver reads the panel after the notes and before the strip and the shelf (the kit's order).
                 .overlay(alignment: .topTrailing) { comes(open && !covered, layout, on: proxy) }
                 if !alone {

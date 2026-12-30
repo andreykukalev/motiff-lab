@@ -24,6 +24,8 @@ let laid: Room = { width: 0, height: 0 };
 const CLOSING_MS = 1000;
 /** The place gone to under «Крупно» and where that left the view; null once the page was scrolled from there or «Крупно» is long closed. */
 let gone: { show: () => void; x: number; y: number } | null = null;
+/** The place the page goes to smoothly, on its way until `until`: another room meanwhile (the falling notes' window closed for it) stops the scroll. */
+let going: { show: () => void; until: number } | null = null;
 /** Whether the page goes to a place at once now, not smoothly. */
 let atOnce = false;
 
@@ -65,14 +67,16 @@ export function goTo(to: number): void {
 
 /**
  * A place is gone to, `show` bringing it into view. Under «Крупно», which hides the notes, at once, and again in the room
- * that closing it gives them (its lanes leave them a third of it), until the page is scrolled elsewhere.
- * `forgetGone` ends it.
+ * that closing it gives them, until the page is scrolled elsewhere; else smoothly,
+ * and at once again in another room that comes on its way. `forgetGone` ends both.
  */
 export function goThere(show: () => void): void {
     gone = null;
+    going = null;
     if (state.focus) {
         showAtOnce(show);
     } else {
+        going = { show, until: performance.now() + CLOSING_MS };
         show();
     }
 }
@@ -80,6 +84,7 @@ export function goThere(show: () => void): void {
 /** Other pages are there: the place gone to under «Крупно» is not shown again, and there is no way back to how the former ones stood. */
 export function forgetGone(): void {
     gone = null;
+    going = null;
     stood = null;
 }
 
@@ -146,6 +151,9 @@ export function keepTop(within = false): () => void {
         keepView(to);
         if (gone !== null) {
             showAtOnce(gone.show);
+        } else if (going !== null && performance.now() < going.until) {
+            showAtOnce(going.show);
+            gone = null;
         }
         top = window.scrollY;
         left = window.scrollX;

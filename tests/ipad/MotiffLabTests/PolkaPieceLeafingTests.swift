@@ -58,6 +58,13 @@ final class PolkaPieceLeafingTests: XCTestCase {
         XCTAssertEqual(try leafing("one").chosen, .pages)
     }
 
+    /// The window's sheet is one strip: there they go by phrases, whatever is chosen (E-leaf-10).
+    func testTheArrowsGoByPhrasesInTheWindowOfTheFallingNotes() {
+        XCTAssertTrue(PolkaPieceShelfMiddle.turnsPages(by: .pages, inWindow: false))
+        XCTAssertFalse(PolkaPieceShelfMiddle.turnsPages(by: .pages, inWindow: true))
+        XCTAssertFalse(PolkaPieceShelfMiddle.turnsPages(by: .phrases, inWindow: false))
+    }
+
     /// The arrows lead to the page beside those in view, and nowhere at an end or before the pages are drawn.
     func testAnArrowBringsThePageBeside() {
         typealias Next = PolkaPieceLeafing.Next

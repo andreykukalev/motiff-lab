@@ -1,18 +1,23 @@
-/* The falling notes of «Крупно» (kit «Полка», canvas B-08, B-42): three canvases, one over another, fill the room Swift
-   gives the page. Every value is a token of polka-tokens.css. */
+/* The falling notes of the window «Падающие ноты» (kit «Полка», canvas IN-05 to IN-10): three canvases, one over another,
+   fill the room Swift gives the page. Every value is a token of polka-tokens.css. */
 /* The page never scrolls or zooms itself: a finger leads the lanes. */
 html, body { height: 100%; overflow: hidden; }
 body { margin: 0; background: var(--polka-color-paper); color: var(--polka-color-ink); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .roll { position: absolute; inset: 0; }
 .roll canvas { position: absolute; left: 0; top: 0; display: block; touch-action: none; }
 .roll[hidden] { display: none; }
+/* The lanes come out of the paper at the top edge. */
+.roll::after { content: ""; position: absolute; inset: 0 0 auto; height: var(--polka-measure-lane-fade); background: linear-gradient(var(--polka-color-paper), transparent); pointer-events: none; }
 /* The two hands' rhythm in the lanes' place (roll-rhythm.ts): its rows scroll down when the place has more than fit. */
-.roll-rhythm { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: var(--polka-space-md); box-sizing: border-box; }
+.roll-rhythm { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; -webkit-overflow-scrolling: touch; }
 .roll-rhythm[hidden] { display: none; }
 .roll-rhythm canvas { display: block; }
-/* The sound's cursor over the strokes, moved alone as the sound goes: a line with its knob at the top, in the one
+/* The hands' signs before their lines, the left one mirrored. */
+.roll-rhythm-hand { position: absolute; left: calc((var(--polka-measure-lane-rhythm-gutter) - var(--polka-measure-lane-rhythm-hand)) / 2); width: var(--polka-measure-lane-rhythm-hand); height: var(--polka-measure-lane-rhythm-hand); transform: translateY(-50%); background: var(--polka-color-ink); -webkit-mask: var(--polka-icon-hand) center / contain no-repeat; mask: var(--polka-icon-hand) center / contain no-repeat; pointer-events: none; }
+.roll-rhythm-hand.left { transform: translateY(-50%) scaleX(-1); }
+/* The sound's cursor over the strokes, moved alone as the sound goes: a line with its head at the top, in the one
    playhead red. */
 .roll-rhythm-sheet { position: relative; }
-.roll-rhythm-cursor { position: absolute; left: 0; top: 0; width: 2px; background: var(--polka-color-playhead); pointer-events: none; will-change: transform; }
+.roll-rhythm-cursor { position: absolute; left: calc(var(--polka-measure-lane-sound-line) / -2); top: 0; width: var(--polka-measure-lane-sound-line); background: var(--polka-color-playhead); pointer-events: none; will-change: transform; }
 .roll-rhythm-cursor[hidden] { display: none; }
-.roll-rhythm-cursor::before { content: ""; position: absolute; left: 50%; top: 0; width: calc(var(--polka-radius-xs) * 2); height: calc(var(--polka-radius-xs) * 2); border-radius: 50%; background: inherit; transform: translate(-50%, -50%); }
+.roll-rhythm-cursor::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: var(--polka-measure-playhead-head-width); height: var(--polka-measure-playhead-head-height); background: inherit; clip-path: polygon(0 0, 100% 0, 50% 100%); transform: translateX(-50%); }
