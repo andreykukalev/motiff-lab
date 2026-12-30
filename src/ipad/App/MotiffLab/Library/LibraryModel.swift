@@ -89,7 +89,7 @@ final class LibraryModel: ObservableObject {
         }
     }
     /// The pieces opened last on this iPad in the environment's folder, the last first (`RecentPieces`): the piece the app
-    /// opens on and «Продолжить».
+    /// opens on, and «Недавние».
     @Published private(set) var recent: [RecentPiece] = []
     /// The folder `recent` was read for: another environment's folder reads its own.
     private var recentFolder: URL?
@@ -318,15 +318,12 @@ final class LibraryModel: ObservableObject {
         RecentPieces.save(recent, folder(), to: defaults)
     }
 
-    /// Pieces deleted or gone leave the pieces opened last, and their pictures and memo lines go (the lead's decision 3).
+    /// Pieces deleted or gone leave the pieces opened last.
     private func forgetRecent(_ files: [String]) {
         let gone = Set(files)
-        PieceMemoLines.forget(gone, folder: folder(), in: defaults)
         guard recent.contains(where: { gone.contains($0.file) }) else { return }
-        let folder = folder()
         recent.removeAll { gone.contains($0.file) }
-        RecentPieces.save(recent, folder, to: defaults)
-        for file in gone { PiecePictures.remove(file, folder: folder) }
+        RecentPieces.save(recent, folder(), to: defaults)
     }
 
     // MARK: - Opening a piece

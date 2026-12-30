@@ -554,13 +554,6 @@ shows it (`DoorPath`).
   remembers a place, the place passed last named as music-core names it (the musician's own name of its
   phrase, else its bars), and selects it (E-path-5 for its doors); a piece with no phrases has it too · places are named
   only by music-core (`OwnPhrases.NameOf`, `PathAnswer`) · v1.16 path, named so since v2.0 stage 4 (`PathFacadeTests`)
-- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Такты 9–12: разбирали, как
-  сыграть. Дальше — понять», the place's full name, the last door as what was done there («послушали», «сделали своё»,
-  «перешли дальше»), in each language, kept on this iPad as the piece closes; «…: перешли дальше.» alone when every door
-  was passed;
-  none before a place was worked at; it goes with the piece; a piece handed to its PDF view keeps the line it had
-  until it closes from its notes; worked on the other iPad, the line here waits for the piece to close here · as the
-  memo line (E-memo) · v1.16 path (`PieceMemoLinesTests`, `DoorPathTests`)
 - `E-path-9` · A file from 1.15, and back · a file of 21 or earlier opens with no place; a 1.16 file opens read-only in
   1.6 to 1.15, which keep `path` whole and write it back, never save it; a later version's file open read-only here
   shows its places and keeps no step · the tolerant reader (0026 S6) · v1.16 path (`PathFormatTests`, Golden README)
@@ -1522,7 +1515,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   chords; a move tapped plays once where it is first heard (cobalt while it sounds), tapped while it sounds stops, its
   «В нотах» selects those bars; another sound of the map gives way to it · as an idea card's Hear (`hearButton`,
   `DnaPlaying.card`); the app shows only music-core's output (`docs/ui-conventions.md`) · v1.15 map-extras
-  (`DnaIntroTests`, `PieceMemoLinesTests`, `ChordProgressionsTests`)
+  (`DnaIntroTests`, `ChordProgressionsTests`)
 - `E-map-13` · a place the map names (a place of work, a close, the opening, the bass and the motif of «Сыграть сразу»,
   the memo's work line) in a phrase the musician gave no name · with a name: it leads, then what happens there, its bars
   after it; without one the bars lead, never a role in the app's form, whose letters only a view that asks for the app's
@@ -1534,10 +1527,6 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   · v1.15 map (`DnaIntroTests`)
 - `E-memo-2` · «Вся карта» pressed again while the map of a long piece is still worked out · as `E-dna-1`: the Contents
   close at once, the map opens once · v1.15 map
-- `E-memo-3` · a «Продолжить» card of a piece whose map was never read on this iPad, or that states nothing of its key,
-  metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, kept in each interface language so a language switch shows it at once, replaced at
-  the next reading, gone with the piece · as the card's picture, taken on this iPad and gone with the piece
-  (`PiecePictures`) · v1.15 map (`PieceMemoLinesTests`)
 - `E-howto-1` · «Как сыграть» on a passage music-core hears nowhere else, with no texture stated, where no fact offers
   «Упростить», on a guitar version, or on notes whose hands cannot be told apart · that row is left out, never said
   empty: «Учить меньше, чем кажется» only with places elsewhere, «Руки» with the texture or the hands, «Пальцы» not on the

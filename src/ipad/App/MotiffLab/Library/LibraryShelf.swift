@@ -8,7 +8,7 @@ enum LibrarySort: String, CaseIterable, Sendable {
 
 /// The library's tabs (spec library-on-call §3, Andrei 2026-12-01): every piece as a list, and the playlists with their
 /// pieces. The composers are an order of the list («По композитору»), the pieces opened last are its order by «Открыто» and
-/// the work to come back to is «Продолжить» (`RecentPieces`); the pieces saved online that are not here are a section at
+/// the work to come back to is «Недавние» (`RecentPieces`); the pieces saved online that are not here are a section at
 /// the list's end while there are some.
 enum LibraryTab: String, CaseIterable, Sendable {
     case all, playlists
