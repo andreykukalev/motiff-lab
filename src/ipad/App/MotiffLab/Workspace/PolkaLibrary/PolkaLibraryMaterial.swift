@@ -74,12 +74,13 @@ struct PolkaLibraryMaterialList: View {
                     }
                 }
                 .frame(width: PolkaLibraryMeasure.materialSlot)
-                Text(material?.title(text) ?? text["polkaLibrary.any"]).polkaText(PolkaType.label).multilineTextAlignment(.leading)
+                Text(material?.title(text) ?? text["polkaLibrary.any"]).polkaText(on ? PolkaType.preset : PolkaType.cardComposer).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Text(String(count)).polkaText(PolkaType.small).monospacedDigit().foregroundStyle(PolkaColor.textMuted)
             }
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
+            .padding(.vertical, PolkaSpace.xs)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin)
             .background(on ? PolkaColor.surface3 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
         }
