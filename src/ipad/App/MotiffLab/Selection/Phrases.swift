@@ -1,7 +1,7 @@
 import Foundation
 
 /// The musician's own phrases of a piece (facade `phrases`, decision record 0043): the unit of work. A piece has none
-/// until the musician sets them. Each start is marked on the score (PhraseSignsModel.swift); focus steps by them, and a
+/// until the musician sets them. Each start is marked on the score (PhraseSignsModel.swift), and a
 /// selection that is one exactly is named by it.
 struct PiecePhrases: Equatable, Sendable {
     var units: [PhraseUnit]

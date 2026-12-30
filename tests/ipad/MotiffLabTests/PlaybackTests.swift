@@ -553,19 +553,3 @@ final class PlaybackScoreAndProjectTests: XCTestCase {
         XCTAssertEqual(file["version"] as? Int, 27)
     }
 }
-
-/// Where the playhead may go when the player moves it on the roll (v0.2): inside the loop, before its end.
-final class PlayheadPlaceTests: XCTestCase {
-    func testThePlayheadStaysInsideTheLoopBeforeItsEnd() {
-        let loop = 1920.0..<3840.0
-        XCTAssertEqual(Player.place(2400, inside: loop), 2400)
-        XCTAssertEqual(Player.place(100, inside: loop), 1920)
-        XCTAssertEqual(Player.place(9000, inside: loop), 3839, "never on the loop's end, where playing would run past it")
-    }
-
-    func testWithNoLoopThePlayheadGoesAnywhereFromTheStart() {
-        XCTAssertEqual(Player.place(-5, inside: nil), 0)
-        XCTAssertEqual(Player.place(5000, inside: nil), 5000)
-        XCTAssertEqual(Player.place(700, inside: 960.0..<960.0), 700, "an empty loop is no loop")
-    }
-}

@@ -34,7 +34,7 @@ test("the notes' pages know of no theme, and their ground is the page's white", 
         assert.doesNotMatch(readFileSync(new URL(path, root), "utf8"), /data-polka-theme/, path);
     }
     const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
-    for (const ground of ["body", ".page", "#ahead", "#focus"]) {
+    for (const ground of ["body", ".page", "#ahead"]) {
         const rule = new RegExp(`(?:^|\\n)${ground.replace(".", "\\.")} \\{([^}]*)\\}`).exec(text)?.[1] ?? "";
         assert.match(rule, /background: var\(--polka-color-page\)/, ground);
     }

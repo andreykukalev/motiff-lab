@@ -106,7 +106,7 @@ enum PlaybackModel {
     }
 
     /// The passage the engine loops for this model: the selection while Цикл is on, else none. Other owners of the engine's
-    /// loop (hearing in turn, a variation, the circle's scale, focus) put this one back when they end.
+    /// loop (hearing in turn, a variation, the circle's scale) put this one back when they end.
     static func engineLoop(_ state: State) -> Range<Double>? {
         state.loop ? state.selection : nil
     }

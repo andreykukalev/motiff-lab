@@ -8,7 +8,7 @@ const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fix
 
 /**
  * The notes' room on an 11-inch iPad with a panel open beside them and with it gone (`size.panel-width`,
- * `size.panel-width-narrow`), and one that only its height changes (the lanes of «Крупно» under them).
+ * `size.panel-width-narrow`), and one that only its height changes (the falling notes under them).
  */
 const ROOMS = {
     landscape: { open: { width: 1194 - 376, height: 662 }, gone: { width: 1194, height: 662 } },
@@ -199,17 +199,13 @@ async function motionFaults(page, { open, gone }) {
     await resized(page, gone);
     const still = await copy();
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.evaluate(() => window.motiff.focus({ open: true }));
     await resized(page, open);
-    const large = await copy();
-    await page.evaluate(() => window.motiff.focus({ open: false }));
     // The page beside this one, just out of sight, is not seen beside a page on its way to grow.
     await resized(page, gone);
     const grown = await page.evaluate(() => ({ pages: document.querySelectorAll("#moving .page").length, seen: [...document.querySelectorAll("#pages > .page")]
         .filter((page) => { const box = page.getBoundingClientRect(); return box.right > 0 && box.left < innerWidth && box.top < innerHeight * 2; }).length }));
     return [
         ...(grown.pages > 0 && grown.pages <= grown.seen ? [] : [`${grown.pages} pages are on their way to grow, and ${grown.seen} are there`]),
-        ...(large.shown ? ["the notes move over «Крупно»"] : []),
         ...(left ? ["the copy of the notes on their way stays over them"] : []),
         ...(way.shown && way.moving > way.page && way.moving <= before + 1 ? [] : [`on the way from ${before} the page is ${way.moving} high, and ${way.page} under it`]),
         ...(pressed.shown ? ["a finger on the notes finds their copy"] : []),

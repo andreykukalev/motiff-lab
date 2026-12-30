@@ -57,11 +57,11 @@ extension ScoreController {
         await scorePage.send(.pageView, pageViewWanted.page)
     }
 
-    /// Whether a turn from Swift (a key, a pedal, VoiceOver) turns now: in «По страницам», outside Expand, which
-    /// stays on its passage, while no stroke is being written, so the stroke stays on its page's bars (#521 10,
-    /// E-score-9; the PDF's alike, E-pdf-6), and while the notes are not `covered`, so the place they come back at is
-    /// the one they were left at (E-recscreen-24).
-    var turnsNow: Bool { turnsPages && !covered && !focusModel.focused && !ink.down }
+    /// Whether a turn from Swift (a key, a pedal, VoiceOver) turns now: in «По страницам», while no
+    /// stroke is being written, so the stroke stays on its page's bars (#521 10, E-score-9; the PDF's alike,
+    /// E-pdf-6), and while the notes are not `covered`, so the place they come back at is the one they were left at
+    /// (E-recscreen-24).
+    var turnsNow: Bool { turnsPages && !covered && !ink.down }
 
     /// Turns `by` views forward (1) or back (-1) in «По страницам», at the chosen size: zoomed in, the size comes back
     /// first. Nothing unless it `turnsNow`.
@@ -98,7 +98,7 @@ extension ScoreController {
     }
 }
 
-/// The score's web view, which takes the page-turn keys (`pageKeys`) while they turn («По страницам», outside Expand,
+/// The score's web view, which takes the page-turn keys (`pageKeys`) while they turn («По страницам»,
 /// nothing typed in), ahead of WebKit's own scrolling by the same keys. A field with the focus is the first responder
 /// instead, so its keys stay its own; in «Лентой» the keys do what the web view does with them, as before. While
 /// sight-reading is on or the panels are away (`leaves`, ScoreController's `leaving`), Esc and Cmd+. leave that (`left`;

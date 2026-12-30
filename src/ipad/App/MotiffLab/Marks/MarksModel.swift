@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What the marks need of the score they are drawn on (ADR 0031 section 3, v1.6 i-10b), as `PenScore`, `CheckScore`,
-/// `SourcesScore` and `FocusScore`: the page and the piece, whether the pages are drawn and the Pen is on, whether the
+/// What the marks need of the score they are drawn on (ADR 0031 section 3, v1.6 i-10b), as `PenScore`, `CheckScore`
+/// and `SourcesScore`: the page and the piece, whether the pages are drawn and the Pen is on, whether the
 /// Check drawer is open (handed in as a value), a passage selected, a tick brought into view, the versions drawn again with the layers, and the problem line. ScoreController, the
 /// composition root, is it.
 @MainActor

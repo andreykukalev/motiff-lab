@@ -26,7 +26,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   `SelectionModel` and is given the device's settings resolved for a piece (`DeviceSettings.resolved`). Since v1.6
   i-10b it draws and changes the marks (`draw`, `changeMarks`), the bookmarks' flags and margin notes, the layers and the
   settings followed, and what the page hides (`applyLayers`), through `MarksScore` (what Marks may not name: Check's
-  drawer, Expand, the versions). The lists of layers and of the kinds of extra information (`layers`,
+  drawer, the versions). The lists of layers and of the kinds of extra information (`layers`,
   `extra`) are here, which `tests/shared/i18n.test.mjs` reads. Tests: `MotiffLabTests/MarksModelTests` (fake score);
   the baseline calls `score.marksModel`.
 
@@ -68,8 +68,7 @@ too). The note editor's calls send the selection's first bar, else none, and mus
 
 `MarksModel`: `draw` keeps and draws what a mark call answered (a refusal goes to the problem line); `showLayers`,
 `clearOverrides` change the piece's own settings at once and keep them through music-core (`settings.override`; only
-`layers.*` are read as the piece's), `showPhraseMarks` the device's choice of the phrases' marks; a bookmark gone to
-again with the selection it gave lifts into focus, but with the Pen on.
+`layers.*` are read as the piece's), `showPhraseMarks` the device's choice of the phrases' marks.
 
 ## The state it owns
 

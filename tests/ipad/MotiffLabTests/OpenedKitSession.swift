@@ -75,7 +75,7 @@ final class OpenedKitSession {
     /// Keeps `passage` and the cursor `at` as where the piece was left, as a visit before would have.
     func leave(passage: Range<Double>?, at: Double, share: Double = TempoShare.whole, hands: PlayerHands? = nil, loop: Bool = true) async {
         let id = session.piece.id
-        let request = ResumePlace.saveRequest(id: nil, passage: passage, at: at, focused: false, share: share,
+        let request = ResumePlace.saveRequest(id: nil, passage: passage, at: at, share: share,
                                               hands: hands, loop: loop, now: Date())
         _ = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
     }

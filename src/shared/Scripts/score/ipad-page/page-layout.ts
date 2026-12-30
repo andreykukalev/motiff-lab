@@ -19,7 +19,6 @@ import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
 import { placeCount } from "./page-count.js";
 import { forgetSounding } from "./page-sounding.js";
-import { drawCardHeads, layoutCard, placeOssias, reportCardWidth } from "./page-card.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
@@ -53,7 +52,7 @@ export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): L
     forgetMark();
     hideAhead();
     releaseFoot();
-    forgetSounding("page");
+    forgetSounding();
     const host = document.getElementById("pages") as HTMLElement;
     host.innerHTML = pages.map((svg, index) => `<div class="page" data-page="${index + 1}">${svg}</div>`).join("");
     state.svgs = pages;
@@ -215,7 +214,7 @@ export function listenScroll(): void {
 }
 
 /**
- * Listens to the window's size: the pages, the card in focus and its marks are laid out again, the view turned to stays in
+ * Listens to the window's size: the pages and their marks are laid out again, the view turned to stays in
  * view with its first system the first (a turn of the iPad, Split View, a panel beside the notes), and a card follows its
  * mark. `resize` comes only after a frame with the pages in their new size and none of this done (#1387: a staff flashed as a
  * panel opened), so a new room is seen by an element of its size (score.css `.room`), before that frame is painted.
@@ -229,10 +228,6 @@ export function listenResize(): void {
         const bringBack = keepTop();
         layout();
         bringBack();
-        placeOssias();
-        layoutCard();
-        drawCardHeads();
-        reportCardWidth();
         tellMarkMoved(false);
     };
     window.addEventListener("resize", () => {

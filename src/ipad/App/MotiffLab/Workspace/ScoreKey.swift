@@ -90,7 +90,7 @@ extension ScoreController {
     /// edit would write a moved pitch into the written notes.
     var noteEditRefusal: String? { keyModel.moved ? "key.noEdit" : nil }
 
-    /// The semitones Expand's card shows its bars moved by (`FocusScore`), as the pages are.
+    /// The semitones from the written notes the pages show them in.
     var semitonesShown: Int { keyModel.shown }
 
     /// The page told after a render whether the player's ink shows: not on notes that are not the written ones.

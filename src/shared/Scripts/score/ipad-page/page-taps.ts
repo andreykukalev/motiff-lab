@@ -14,7 +14,6 @@ import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
-import { cardGrabs, cardOwner, cardTapped } from "./page-card.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
@@ -40,7 +39,6 @@ export function listenPointerKind(): void {
     document.addEventListener("pointerdown", (event) => {
         lastPointer = event.pointerType;
         grabs.pressed();
-        cardGrabs.pressed();
     }, true);
 }
 
@@ -235,7 +233,7 @@ function sameMarker({ bar, technique, seam, anchor }: DOMStringMap): Element | n
  * lies beneath it, as if the line were not there.
  */
 function tapTarget(event: MouseEvent): Element | null | undefined {
-    if (grabs.swallowsClick() || cardGrabs.swallowsClick()) {
+    if (grabs.swallowsClick()) {
         return undefined;
     }
     const target = event.target instanceof Element ? event.target : null;
@@ -246,14 +244,6 @@ function tapTarget(event: MouseEvent): Element | null | undefined {
     return document.elementsFromPoint(event.clientX, event.clientY).find((element) => !line.contains(element)) ?? null;
 }
 
-/** A tap in «Крупно»: the paper round the card's bars is the panels', as the pages' is (canvas BP-06), the notes the card's. */
-function tapInLarge(event: MouseEvent, target: Element): void {
-    const owner = byKit(lastPointer) ? cardOwner(event) : "notes";
-    if (!paperTap(owner) && owner === "notes" && target.closest(".card-score") !== null) {
-        cardTapped(event);
-    }
-}
-
 /**
  * Listens for a tap on the score: a tap anywhere in a bar, on a note or between them, names that bar to Swift, which
  * selects it when nothing is selected. A tap never plays (#338): the music starts only with Play or Loop.
@@ -262,10 +252,6 @@ export function listenTaps(): void {
     document.body.addEventListener("click", (event) => {
         const target = tapTarget(event);
         if (target === undefined) {
-            return;
-        }
-        if (target?.closest("#focus")) {
-            tapInLarge(event, target);
             return;
         }
         // The pencil's boundary tool takes every tap on the sheet while it is on (canvas B-17).

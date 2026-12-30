@@ -1,12 +1,11 @@
-// What sounds, on the iPad's score page: while the piece plays, the notes sounding turn cobalt on the page and on the card
-// in focus (`playing`), and the page follows unless the player turned that off: the system playing is kept below the bar,
+// What sounds, on the iPad's score page: while the piece plays, the notes sounding turn cobalt on the page
+// (`playing`), and the page follows unless the player turned that off: the system playing is kept below the bar,
 // so the next one shows beneath it (0018 section 7); «По страницам» turns the pages to it instead (page-following.ts). A
 // scroll by hand wins until the next Play or the way back to the cursor (canvas NT-07); a page written on stands while the stylus is on
 // the screen and the kit's two seconds more, then catches up with the cursor (canvas ST-01).
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
-import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
 import { followPlaying, followTurnsAgain, handHolds, turnedByHand } from "./page-following.js";
 import { isClosed } from "./page-closed-state.js";
@@ -23,11 +22,11 @@ const SCROLLED_PX = 4;
 const FLICKED_PX = 10;
 
 /**
- * The notes sounding now, marked on the page or on the card; until when the page stays where the hand or the stylus left it
+ * The notes sounding now, marked on the page; until when the page stays where the hand or the stylus left it
  * (`still`), and whether the music went on meanwhile, so that the page has it to catch up with (`behind`), at the next
  * note that sounds, the same one too.
  */
-const sounding = { page: new Set<string>(), card: new Set<string>(), key: "", still: -Infinity, behind: false };
+const sounding = { page: new Set<string>(), key: "", still: -Infinity, behind: false };
 
 /** Where the player is, as Swift last said (`playing`): what the playheads are drawn at when no drag shows another place. */
 export const heard = { tick: 0, playing: false };
@@ -35,9 +34,9 @@ export const heard = { tick: 0, playing: false };
 /** Whether the piece has played, so a pause leaves the playhead resting where it stopped (testing item 28). */
 let played = false;
 
-/** New pages, or a new card, have nothing marked as sounding. */
-export function forgetSounding(where: "page" | "card"): void {
-    sounding[where] = new Set();
+/** New pages have nothing marked as sounding. */
+export function forgetSounding(): void {
+    sounding.page = new Set();
     sounding.key = "";
 }
 
@@ -85,7 +84,7 @@ export function writing({ on }: Parameters<PageCommands["writing"]>[0]): void {
 }
 
 /**
- * Marks the notes sounding at `tick` on the page, or on the card in focus, as the web app's score view does; while
+ * Marks the notes sounding at `tick` on the page, as the web app's score view does; while
  * `playing`, the page keeps the system with them below the bar. Called about thirty times a second from Swift with the
  * player's position; `follow` true (a new Play) follows again at once after a scroll by hand. Returns the top the page
  * scrolls to when it follows, or null.
@@ -99,11 +98,10 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     heard.playing = playing;
     drawPlayer();
     const onPage = playing && state.timeline !== null ? state.timeline.soundingAt(tick) : [];
-    const onCard = playing && state.focus && card.timeline ? card.timeline.soundingAt(tick - (card.offset ?? 0)) : [];
-    const key = `${onPage.join(" ")}|${onCard.join(" ")}`;
+    const key = onPage.join(" ");
     const still = handHolds() || performance.now() < sounding.still;
     // Swift says `auto` false too while a stroke is written: the page is behind then as well.
-    const follows = playing && auto && !state.focus && !still;
+    const follows = playing && auto && !still;
     if (key === sounding.key && !(follows && sounding.behind)) {
         return null;
     }
@@ -111,7 +109,6 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     const onPageElement = (id: string): Element | null => document.querySelector(`#pages [id="${CSS.escape(id)}"]`);
     // Closed notes (v1.18, page-closed.ts) are not lit as they sound: the playhead alone moves over them.
     sounding.page = mark(sounding.page, onPage.filter((id) => !isClosed(id)), onPageElement);
-    sounding.card = mark(sounding.card, onCard.filter((id) => !isClosed(id)), (id) => cardScore.querySelector(`[id="${CSS.escape(id)}"]`));
     if (!follows || onPage.length === 0) {
         sounding.behind ||= playing && still;
         return null;
@@ -124,12 +121,11 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
 function drawPlayer(): void {
     if (state.heads !== null) {
         reportPlace(drawHeads());
-        drawCardHeads();
         return;
     }
     // Stopped, the playhead stays where playing stopped, in graphite, so the place is not lost (testing item 28).
     const resting = !heard.playing && played && heard.tick > 0;
-    placePlayhead((heard.playing || resting) && !state.focus ? heard.tick : null, !heard.playing);
+    placePlayhead((heard.playing || resting) ? heard.tick : null, !heard.playing);
 }
 
 /**

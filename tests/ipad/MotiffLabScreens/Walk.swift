@@ -14,7 +14,7 @@ struct WalkMiss: Error, CustomStringConvertible {
 }
 
 /// The app's own state as its Debug probe says it (`ScreensProbe.line()`, read from the element `ml-screens-probe`):
-/// `screen=score ready=1 piece=3 … sel=480-2400 range=480-2400 focus=0 …`.
+/// `screen=score ready=1 piece=3 … sel=480-2400 range=480-2400 …`.
 struct Probe {
     let line: String
     private let fields: [String: String]
