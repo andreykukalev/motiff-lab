@@ -34,9 +34,9 @@ struct PolkaPieceShelfTools: View {
             .accessibilityIdentifier("ml-hidden-show")
     }
 
-    /// «Инструменты», «Спросить»: pressed again, the panel closes; one left behind the notes comes back (`PolkaOpenPanel.press`).
+    /// «Инструменты», «Спросить»: pressed again, the panel closes, and once more it is back (`PolkaOpenPanel.press`).
     private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel) -> some View {
-        quietButton(icon, title, selected: panel.shown == wanted) { panel.press(wanted) }
+        quietButton(icon, title, selected: panel.shows(wanted)) { panel.press(wanted) }
     }
 
     /// One of the three: quiet (`text-muted`, the kit's 24) until what it opens is open, then selected as any shelf icon.

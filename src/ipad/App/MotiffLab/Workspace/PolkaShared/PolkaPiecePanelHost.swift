@@ -74,6 +74,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     @ViewBuilder let footer: Footer
     @Environment(\.polkaPanelLeave) private var leave
     @Environment(\.polkaPanelBack) private var back
+    @Environment(\.polkaPanelLeft) private var stood
 
     var body: some View {
         PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
@@ -84,7 +85,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
                 PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, close: away)
             }
         } content: {
-            content
+            content.background { if let stood { PolkaPanelScroll(left: stood) } }
         } footer: {
             footer
         }

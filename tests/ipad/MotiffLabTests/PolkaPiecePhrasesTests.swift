@@ -105,6 +105,7 @@ final class PolkaPiecePhrasesTests: XCTestCase {
     /// marked, and the pair stands in the piece's order, a phrase before its own part.
     func testTwoRowsAreMarkedAndStandInThePiecesOrder() throws {
         let rows = PolkaPhraseMap.rows(try phrases())
+        XCTAssertEqual(PolkaPhraseMap.still([rows[4], rows[0]], in: Array(rows.dropFirst())), [rows[4]], "marked, one is no row any more")
         var marked = PolkaPhraseMap.marked([], touching: rows[4])
         XCTAssertNil(PolkaPhraseMap.pair(marked), "one is no pair")
         marked = PolkaPhraseMap.marked(marked, touching: rows[0])

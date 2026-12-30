@@ -270,12 +270,12 @@ final class AssistantDeskTests: AssistantTestCase {
         }
     }
 
-    /// E-assistant-15: the panel closed stops the model; the parts shown stay, and with none the question is in the field.
-    func testClosingThePanelStopsTheModel() async throws {
+    /// E-assistant-13: the piece closed stops the model, and the parts shown stay.
+    func testClosingThePieceStopsTheModel() async throws {
         let fixture = await make()
         let desk = fixture.desk
         let sending = try await begun(desk)
-        desk.stop()
+        desk.leave()
         XCTAssertNil(desk.asked)
         XCTAssertEqual(desk.phase, .idle)
         let kept = fixture.conversations.current?.exchanges.first
@@ -287,14 +287,6 @@ final class AssistantDeskTests: AssistantTestCase {
         XCTAssertTrue(AssistantStub.stopped, "the connection is closed, which stops the provider's request")
         letGo()
         XCTAssertEqual(fixture.conversations.current?.exchanges.count, 1, "once")
-
-        let another = try await held("And then?", desk, try await aboutThePiece())
-        desk.stop()
-        letGo()
-        await another.value
-        XCTAssertNil(desk.standing)
-        XCTAssertEqual(desk.question.text, "And then?")
-        XCTAssertEqual(fixture.conversations.current?.exchanges.map(\.question), ["Why?"])
     }
 
     /// E-assistant-13: a piece closed while an answer is on its way keeps the parts shown; with none, the question.
@@ -323,7 +315,7 @@ final class AssistantDeskTests: AssistantTestCase {
         let fixture = await make()
         let desk = fixture.desk
         let sending = try await begun(desk)
-        desk.stop()
+        desk.leave()
         letGo()
         await sending.value
         let broken = try XCTUnwrap(fixture.conversations.current?.exchanges.first)

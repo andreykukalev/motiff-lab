@@ -12,7 +12,7 @@ struct PolkaAssistantChats: View {
     let delete: (AssistantChat) -> Void
     /// A conversation was opened or begun: it shows in the list's place.
     let done: () -> Void
-    @State private var keptShown = false
+    @PolkaLeftOpen("kept") private var keptShown
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {

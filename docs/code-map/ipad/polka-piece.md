@@ -153,7 +153,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   reaches from the shelf's middle, for the notices beside it),
   `PolkaPhrasesPanel.swift` («Фразы», F-04, F-06, F-12, `Panel.phrases`, opened by the strip's last action:
   `PolkaPhraseMap`, the pure rules: `rows`, every phrase then its parts, never the unmarked rest; `marked` and `pair`,
-  the two rows marked; `PolkaPhrasesPanel`, the rows in a lazy stack: number by hand, name, bars, the start in notes
+  the two rows marked, `still`, those of them there are yet (they stay with the panel closed); `PolkaPhrasesPanel`, the rows in a lazy stack: number by hand, name, bars, the start in notes
   (`PolkaExcerptStart`, a picture made once, [polka-shared](polka-shared.md); rows keyed by the place's number), a touch brings the notes there (`showInNotes`), «Выбрать»
   (`choose`) and «Назвать» (the screen's `Dialog.name`, the panel stays), part rows behind a `line` stripe, with no
   phrases «Своих фраз нет» and the pencil; `PolkaPhrasesFooter`, «Две фразы рядом», then «Показать рядом 2 и 5» and
@@ -298,9 +298,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Ускорять по кругу» with its four numbers, `PolkaRampNumbers.swift`, in a row while they fit, E-ramp-10, and the lap and the next step in its line, `rampLine`; the piece's tempo on one line in the note the meter counts, `pieceLine` with
   `TempoReading.countedText`, «Темп пьесы: ♪ = 144 · в нотах ♩ = 72», and «Изменить»), `PolkaTempoDialog.swift` (the dialog with one number field, the docked keyboard on its digits when touched, for «Свой темп» in the meter's beat, its percent or the bound it passed beside it, `OwnTempo`, and for «Темп пьесы» in the note its own is written in, `TempoReading.printed`),
   `PolkaPieceBarFrame.swift` (the bars and their systems from the page's `frames`, for VoiceOver and the line at the
-  cursor), `PolkaOpenPanel.swift` (`PolkaOpenPanel`: the panel `kept`, whether it is `behind` the notes, the one `shown`;
-  `press` for the shelf's buttons, `leave` for a window's way back, E-polka-panel-8; `Panel.stepBack`, where a tool's «‹» leads), `PolkaToolsGoOn.swift` (what a tool
-  does goes on in the list and in another tool and ends as they are closed, E-polka-panel-24).
+  cursor), `PolkaOpenPanel.swift` (`PolkaOpenPanel`: the panel `kept`, whether its window is `behind` the notes, the one `shown`,
+  the tool «Инструменты» brings back; `press` and `shows` for the shelf's buttons, `leave` for a window's way back, E-polka-panel-8, 22; `Panel.stepBack`,
+  where a tool's «‹» leads, and `isAboutPlace`, whether a panel is of the place), `PolkaToolsGoOn.swift` (what a tool does goes on in the
+  list and in another tool and ends as they are closed, E-polka-panel-24).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
   `ml-tools-takes`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome` with `ml-metronome-settings` («^»), `ml-falling`, `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
@@ -339,7 +340,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `PdfNotesReadings`, the root's: the readings by the piece's file and project, which go on while it is left and stay until the notes
   that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
   piece for the one with notes (`PolkaPdfNotesFollow`), «PDF | Ноты: 3 из 5» (`PolkaPdfNotesSwitch`).
-  `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё».
+  `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё», open while they are read (`PolkaPdfNotesProgress`, shared
+  with the switch; E-pdf-55).
 - Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 

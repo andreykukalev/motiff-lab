@@ -22,7 +22,7 @@ struct PolkaPieceScreen: View {
     /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
     /// (PolkaTakesPanel, O-03), «Аккорды по кругу» (PolkaChordsPanel, B-49), or a Debug build's sample panel by its
     /// title (the speed is the shelf's popover, PolkaSpeedControl).
-    enum Panel: Equatable {
+    enum Panel: Hashable {
         case place
         /// «Фразы», from «Ещё» (PolkaPhrasesPanel).
         case phrases
@@ -139,6 +139,7 @@ struct PolkaPieceScreen: View {
 
     /// The materials put `on` the screen: the notes are covered or show again, and a panel of theirs goes under the PDF.
     private func covers(_ on: PolkaPieceMaterials.Source) {
+        open.overPdf = on == .pdf
         switch on {
         case .notes:
             session.coverNotes(nil)
@@ -156,6 +157,7 @@ struct PolkaPieceScreen: View {
         Group {
             if framePanel == .metronome, materials.on == .pdf {
                 PolkaPdfMetronomePanel(layout: layout, text: text, metreKnown: true) { panel = nil }
+                    .polkaPanelLeft("the PDF's metronome")
             } else if let framePanel {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
                                  marked: $marked, name: askName, pencil: turnPencil, compare: compare, assistant: assistant, details: details,
@@ -230,6 +232,7 @@ struct PolkaPieceScreen: View {
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
                     session.score.stylus.notesAway = on
                 }
+                .onChange(of: layout.side == nil, initial: true) { _, window in open.isWindow = window }
                 // «Две рядом» shows one page while a panel takes the other's room.
                 .onChange(of: panelBeside, initial: true) { _, now in
                     guard now != besidePanel else { return }
@@ -255,18 +258,14 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: $open.shown.place, answer: open.kept == .assistant,
                                     open: [panel != nil, labelling, comparing]))
-        // Marking two rows of «Фразы» ends with its panel; a panel of what only the notes show or sound brings them back.
+        .onChange(of: open.behind) { _, behind in if behind { Typing.shared.hide() } }
+        // A panel of what only the notes show or sound brings them back.
         .onChange(of: open.kept) { _, kept in
-            if kept != .phrases { marked = nil }
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
         .modifier(PolkaToolsGoOn(session: session, open: $open.shown, kept: open.kept, notesSeen: materials.on == .notes && !atSight))
-        // An answer is written for who reads it: its panel closed, the model stops, and no bars of an answer stay ringed.
-        .onChange(of: open.kept == .assistant) { _, open in
-            guard !open else { return }
-            session.tools.assistant.desk.stop()
-            PolkaPieceAssistant(session).clearShown()
-        }
+        // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
+        .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
         .onChange(of: pageViews.settings) { _, _ in showPageView() }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.rhythm.falling.dark = scheme == .dark }
         .onChange(of: pageViews.concert, initial: true) { _, on in
@@ -365,11 +364,8 @@ struct PolkaPieceScreen: View {
         open.kept == .place ? nil : open.kept
     }
 
-    /// Back to the notes from a panel's window, by its × or pull or by what shows something in them: the panel stays behind them.
-    private func leavePanel() {
-        Typing.shared.hide()
-        open.leave()
-    }
+    /// Back to the notes from a panel's window, by its × or pull or by what shows something in them.
+    private func leavePanel() { open.leave() }
 
     /// The iPad turned (or the screen first laid out): the page gets the view for the new shape; the notes keep their
     /// place (the page's own `keepView`), the place chosen and the panel theirs, as this screen's state.
