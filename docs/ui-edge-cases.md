@@ -5023,3 +5023,27 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   playlists yet there is only the field · self-decided
 - `E-form-13` · What is typed as a video's link is no such link (the test build) · nothing is said while it is typed; the field is refused, with
   the line under it, once the typing ends, and a failed download is said the same way · self-decided, as `E-form-3`
+
+## The stack of pieces (build 1.35, brief 4.1.22; what is kept, without the screens)
+
+- `E-stack-1` · The app ends in the middle of a replacement of a stack saved nowhere · its playlist is made first, then the stack is
+  replaced, so it is still on the stack, on a playlist or on both; asked again, no second playlist is made · brief 4.1.22; the order
+  self-decided · `LibraryStackTests.testAReplacementCutShortLosesNothing`
+- `E-stack-2` · The stack cannot be saved as a playlist (the playlists are a later build's, damaged, or not written) · it is not
+  replaced · self-decided · `LibraryStackTests.testAStackThatCannotBeSavedIsNotReplaced`
+- `E-stack-3` · Some playlist already holds the same pieces in the same order · the stack counts as saved: replaced, it makes no
+  other · self-decided · `LibraryStackTests.testAReplacementCutShortLosesNothing`
+- `E-stack-4` · A playlist made the stack has pieces that are not on this iPad · they keep their places unseen and come to the stack when
+  downloaded; «Обновить плейлист» leaves them on the playlist · self-decided, as `E-playlists-2` · `PieceStackTests`
+- `E-stack-5` · A piece is put on the stack while another change waits for the playlists, or before a step is taken back · it stays; a
+  second change with the playlists meanwhile does nothing · self-decided · `LibraryStackTests.testAPiecePutWhileTheStackIsReplacedStays`
+- `E-stack-6` · «Отменить» after the playlist the step made or updated was renamed or changed, or when the stack is not
+  as that playlist holds it · the playlist stays as it is now, never the one copy deleted · self-decided ·
+  `LibraryStackTests.testAPlaylistChangedSinceStays`, `testAStepTakenBackLateDeletesNoOnlyCopy`
+- `E-stack-7` · A second playlist of the stack on one day · «Стопка 30 декабря (2)» · self-decided · `LibraryStackTests`
+- `E-stack-8` · A piece of the stack is deleted, or its file has another name · deleted, it leaves the stack; renamed, or
+  its file cannot be read for now, it stays, and can be taken off and moved (one
+  renamed in Files leaves it if the playlists change before its new file is read) · brief 4.1.22, the rest self-decided · `PieceStackTests`, `LibraryStackTests`
+- `E-stack-9` · The stack's file is damaged · it is put aside and the stack is empty; one that cannot be read for now is left as it is,
+  and nothing is put on the stack until it can be · self-decided · `LibraryStackTests.testAFileThatIsNoStackIsPutAsideAndOneThatCannotBeReadIsLeft`
+- `E-stack-10` · Main and Test · each has a stack of its own; clearing Test's library clears its stack · as the library's · `TestLibraryTests`

@@ -27,23 +27,10 @@ final class LibraryPlaylistsTests: XCTestCase {
         return LibraryModel(language: "en", folder: { folder }, defaults: defaults)
     }
 
-    /// A project file of the kit's Für Elise titled `title`, with its id, as a build before 1.7 wrote it: the playlists
-    /// in its `metadata` (and the ids it had before, when re-keyed).
+    /// A project file as a build before 1.7 wrote it (`KitPiece.file`).
     @discardableResult
     private func piece(_ title: String, id: String, on playlists: [String] = [], formerIds: [String] = []) throws -> URL {
-        let example = try XCTUnwrap(KitPiece.example)
-        let opened = facadeObject(MusicCore.open(fileName: example.fileName, data: example.data, request: #"{"id": "\#(id)"}"#))
-        let number = try XCTUnwrap((opened?["piece"] as? NSNumber)?.int32Value)
-        defer { MusicCore.close(piece: number) }
-        let saved = MusicCore.call(piece: number, "project.save")
-        var file = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(saved.utf8)) as? [String: Any])
-        var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
-        workspace["metadata"] = ["title": title, "playlists": playlists]
-        file["workspace"] = workspace
-        if !formerIds.isEmpty { file["formerIds"] = formerIds }
-        let url = folder.appendingPathComponent("\(title).motiff.json")
-        try JSONSerialization.data(withJSONObject: file).write(to: url)
-        return url
+        try KitPiece.file(title, id: id, on: playlists, formerIds: formerIds, in: folder)
     }
 
     private func names(_ library: LibraryModel) -> [String] {

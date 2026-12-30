@@ -170,6 +170,7 @@
     { "name": "playlists.remove", "on": ["piece0"] },
     { "name": "playlists.rename", "on": ["piece0"] },
     { "name": "playlists.resolve", "on": ["piece0"] },
+    { "name": "playlists.set", "on": ["piece0"] },
     { "name": "project", "on": ["pdf", "recording"] },
     { "name": "project.card", "on": ["piece0"] },
     { "name": "project.drafts", "on": ["piece0"] },
