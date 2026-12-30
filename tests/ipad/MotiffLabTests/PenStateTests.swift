@@ -191,4 +191,23 @@ final class PenStateTests: XCTestCase {
         XCTAssertEqual(fresh.active, .pencil)
     }
 
+
+    /// #1135: what the capsule takes in hand, and what its pencil's button goes back to.
+    func testWhatIsInHandIsOneOfTheFour() {
+        var pen = PenState()
+        for hand in PenState.Hand.allCases {
+            pen.take(hand)
+            XCTAssertEqual(pen.inHand, hand)
+        }
+        XCTAssertEqual(pen.writing, .marker, "the last that writes, under the fill and before the eraser")
+        pen.take(.fill)
+        XCTAssertEqual(pen.filling, .lay(.pink))
+        pen.fill(.clear)
+        pen.take(.fill)
+        XCTAssertEqual(pen.filling, .clear, "in hand already: as it is")
+        pen.take(.eraser)
+        XCTAssertNil(pen.filling)
+        XCTAssertEqual(pen.writing, .marker)
+        XCTAssertEqual(PenState(active: .eraser, previous: .eraser).writing, .pencil)
+    }
 }

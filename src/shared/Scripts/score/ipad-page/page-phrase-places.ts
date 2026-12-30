@@ -3,9 +3,8 @@
 // nothing here draws.
 import type { Rect } from "../page-reader.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
-import type { CloseSystems, SignAnchor, SignSizes } from "../phrase-signs.js";
+import type { SignAnchor, SignSizes } from "../phrase-signs.js";
 import { token } from "../../layout/tokens.js";
-import { inkOf } from "./page-phrase-elements.js";
 import { state } from "./page-state.js";
 import { shown } from "./page-phrase-state.js";
 
@@ -16,6 +15,9 @@ import { shown } from "./page-phrase-state.js";
  */
 const PRINTED = "g.dir, g.dynam, g.reh, g.harm, g.mNum, g.ending text, g.fermata, g.note, g.chord, g.rest, g.beam, g.ledgerLines, "
     + "g.slur, g.tie, g.tuplet, g.octave, g.pedal, g.hairpin, g.fing, g.artic, g.trill, g.mordent, g.turn";
+
+/** The headings' place among what is read of each system, which are numbered from 0. */
+const HEADINGS = -1;
 
 /** The signs' measures, the kit's tokens read from the page. */
 export function sizes(): SignSizes {
@@ -68,18 +70,27 @@ export function endAnchor(geometry: ScoreGeometry, tick: number): (SignAnchor & 
 }
 
 /**
- * The boxes of what is printed on a bar's system, of the musician's own digits at its notes, which stand there as if
- * printed, and of the pages' headings (the title and what stands beside it), in the document's pixels, read once for
- * each system drawn on.
+ * The boxes of what is engraved on a bar's system and of the musician's own digits at its notes, which stand there as if
+ * printed, in the document's pixels, read once for each system drawn on: what a sign by hand over it moves past.
  */
-export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+export function engravedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     let boxes = seen.get(bar.system);
     if (boxes === undefined) {
         const system = systemOf(bar);
-        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...tempoBoxes(system), ...boxesOf(document.querySelectorAll(`#pages g.pgHead text, body > .head-mark.own[data-system="${bar.system}"]`))];
+        boxes = [...boxesOf(system?.querySelectorAll(PRINTED) ?? []), ...tempoBoxes(system), ...boxesOf(document.querySelectorAll(`body > .head-mark.own[data-system="${bar.system}"]`))];
         seen.set(bar.system, boxes);
     }
     return boxes;
+}
+
+/** `engravedOn` with the pages' headings (the title and what stands beside it), which only the musician's signs have their system moved from. */
+export function printedOn(bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
+    let headings = seen.get(HEADINGS);
+    if (headings === undefined) {
+        headings = boxesOf(document.querySelectorAll("#pages g.pgHead text"));
+        seen.set(HEADINGS, headings);
+    }
+    return [...engravedOn(bar, seen), ...headings];
 }
 
 /** The engraved system a bar is on. */
@@ -91,27 +102,6 @@ export function systemOf(bar: ScoreBar): Element | null | undefined {
 export function printedAbove(geometry: ScoreGeometry, bar: ScoreBar, seen: Map<number, Rect[]>): Rect[] {
     const above = geometry.bars.find((other) => other.system === bar.system - 1);
     return above === undefined ? [] : printedOn(above, seen);
-}
-
-/** What is round the signs of one drawing, read once for it: what is printed (`printedOn`), and the commas and the parts' strokes drawn. */
-export interface Surroundings {
-    printed: Map<number, Rect[]>;
-    written: Rect[];
-}
-
-/** What a sign over `bar` comes down for where its system stands close to the one above (phrase-signs.ts `placeSign`); undefined with none above. */
-export function closeSystems(geometry: ScoreGeometry, bar: ScoreBar, { printed, written }: Surroundings, head: HTMLElement, name: HTMLElement | null): CloseSystems | undefined {
-    const above = [...printedAbove(geometry, bar, printed), ...stavesAbove(geometry, bar)];
-    if (above.length === 0) {
-        return undefined;
-    }
-    const ink = inkOf(head);
-    return { above, written, head: ink, name: name === null ? ink : inkOf(name), clear: Number.parseFloat(token("polka-space-2xs")) || 0 };
-}
-
-/** The bars' staves of the system above a bar's, each from its top staff to its lowest. */
-export function stavesAbove(geometry: ScoreGeometry, bar: ScoreBar): Rect[] {
-    return stavesOn(geometry, bar.system - 1);
 }
 
 /** The bars' staves of a system, each from its top staff to its lowest. */

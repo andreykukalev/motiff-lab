@@ -110,6 +110,14 @@ internal sealed record ReadingCarry(NoteEditLog Edits, IReadOnlyList<CarriedCorr
         return new ReadingCarry(carried, [.. made.Select(static each => each.Correction)], carry.Confirmed(confirmed, was.Notes, carried.ApplyEach(after.Notes).Notes));
     }
 
+    /// <summary>The notes of <paramref name="before"/> that are the same in <paramref name="after"/>, by id: of one pitch and length at the place their music has there.</summary>
+    public static IReadOnlyDictionary<string, string> SameNotes(ImportedPiece before, ImportedPiece after)
+    {
+        ArgumentNullException.ThrowIfNull(before);
+        ArgumentNullException.ThrowIfNull(after);
+        return new Carrying(before, after).Pairs;
+    }
+
     /// <summary>The notes the corrections change, remove or add on the earlier reading, each with the last correction laid on it, in the order they were first corrected.</summary>
     private static IEnumerable<(int Last, string Id)> TouchedIds(EditsApplied was, NoteEditLog edits)
     {
@@ -144,6 +152,9 @@ internal sealed record ReadingCarry(NoteEditLog Edits, IReadOnlyList<CarriedCorr
                 }
             }
         }
+
+        /// <summary>The ids of the notes paired, the earlier one's with the new one's.</summary>
+        public Dictionary<string, string> Pairs => _pairOf.ToDictionary(static pair => pair.Key, static pair => pair.Value.Id, StringComparer.Ordinal);
 
         /// <summary>The bar of the new reading where values of the earlier lie.</summary>
         public int BarAfter(NoteValues? values) => _after.Meter.BarAt(values is { } found ? Placed(found).Span.Onset : Tick.Zero).Number;

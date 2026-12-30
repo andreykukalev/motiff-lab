@@ -38,7 +38,7 @@ struct PolkaPdfToolsPanel: View {
             .accessibilityIdentifier("ml-tools-panel")
         }
         // A take goes on while the list is read: it is seen, with its «Стоп».
-        .overlay(alignment: .bottom) { PolkaTakeSign(takes: takes, text: text).padding(PolkaSpace.sm).polkaCatches() }
+        .overlay(alignment: .bottom) { PolkaTakeSign(takes: takes, text: text).padding(PolkaSpace.sm).polkaCatches(overNotes: true) }
     }
 
     /// The tools of the notes, in the order they stand over them.

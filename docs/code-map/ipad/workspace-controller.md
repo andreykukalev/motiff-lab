@@ -15,8 +15,8 @@
   `tool` (whether the pencil's boundary tool is on, drawn again as it changes) and `barBeats` (`setBarBeats`); `marks`
   (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver reads; `end`,
   where the piece ends, the boundary tool's last stop; with `tool` the bars with their beats (`numberedBars`) and the boundary's words; none on
-  a view only shown, `OpenPiece.shownOnly`), `draw`, `showSplit(at:)`; `tapped(_:)` (the page's `phraseMark`,
-  `partMark`, `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markEvent`), `pickPhrase`, `pickPart`
+  a view only shown, `OpenPiece.shownOnly`), `draw`; `tapped(_:)` (the page's `phraseMark`,
+  `partMark`, `placeMark` (the name of any other place), `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markEvent`), `pickPhrase`, `pickPart`
   and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace with «Вернуть»),
   `selectWholePhrase`; the edits through `SelectionModel` (`phrases.edit`): `editBoundary` (tells `boundaryEdited`
   what was before), `startPhrase`, `editPhrases` and `stepPhraseEdit` (Undo and Redo of an edit, both say whether
@@ -45,7 +45,8 @@
   `penTurned`, the mode sent, the handles on screen); `ScoreStylus.swift` (`ScoreController.stylus`, a type of its own: whether
   the notes are open for writing, `opens`, looked at again by `look`; the strokes and the eraser in the page's pixels, a press of
   a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened and
-  `leave`; the Pencil's gestures; tests: `ScoreStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
+  `leave`; tests: `ScoreStylusTests`); `SheetStylus.swift` (what the stylus does on both sheets, the notes and a PDF: the steps, the Pencil's gestures, the hand), `PdfStylus.swift` and `PdfPen.swift` (it and the pen on
+  a PDF's pages, with their own steps; tests: `PdfStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
   and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
   `StylusLead.swift` (`ScoreStylus.lead`: the fill, an edge's ring or a label's word led in place of a stroke, by the page's `lead`) and
   `PlaceRings.swift` (`ScoreStylus.rings`: when the rings show; the one writer of `ScoreController.placeHandles`); tests: `StylusLeadTests`;

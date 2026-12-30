@@ -52,6 +52,16 @@ final class PageTurnKey {
         }
     }
 
+    /// The stylus's steps for the iPad's own gestures, three fingers to the left and to the right, and for the keyboard: the view's
+    /// `undoManager`.
+    let steps = StepsUndo()
+
+    /// A key of `stepCommands` pressed.
+    func stepped(back: Bool) {
+        if back, steps.canUndo { steps.undo() }
+        if !back, steps.canRedo { steps.redo() }
+    }
+
     /// Whether the keys turn the pages now, and the turn a key asks for (ScoreController, PdfController.attachTurns).
     var turns: () -> Bool = { false }
     var turned: (Int) -> Void = { _ in }

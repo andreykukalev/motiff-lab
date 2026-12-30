@@ -46,6 +46,26 @@ public class OwnPhraseMadeFacadeTests
         Assert.Equal(made.GetProperty("phrases").GetRawText(), back.GetProperty("phrases").GetRawText());
     }
 
+    /// <summary>A boundary that makes a phrase of a named place gives it the place's name, and Undo takes it back (E-phrase-divide-6).</summary>
+    [Fact]
+    public void A_named_place_a_boundary_makes_a_phrase_gives_it_its_name()
+    {
+        Call(_facade, "bookmark.add", """{"bars": {"first": 9, "last": 12}, "title": "Побочная", "now": "2026-12-30T10:00:00Z"}""");
+        JsonElement span = Call(_facade, "bookmarks").GetProperty("bookmarks").EnumerateArray().Single(static each => each.GetProperty("title").GetString() == "Побочная").GetProperty("span");
+        (long onset, long end) = (span.GetProperty("onset").GetInt64(), span.GetProperty("end").GetInt64());
+        Edit($$"""{"make": {"onset": 0, "end": {{end}} } }""");
+
+        JsonElement divided = Edit($$"""{"start": {{onset}}}""");
+
+        Assert.Equal([(1, 0L, onset), (2, onset, end)], Phrases(divided));
+        Assert.Equal([null, "Побочная"], divided.GetProperty("phrases").EnumerateArray().Select(static phrase => phrase.TryGetProperty("name", out JsonElement name) ? name.GetString() : null));
+
+        JsonElement whole = Edit($$"""{"remove": {{onset}}}""");
+        Edit($$"""{"name": {"at": 0, "part": false, "name": "Всё"} }""");
+        Assert.Equal([(1, 0L, end)], Phrases(whole));
+        Assert.Equal("Всё", Edit($$"""{"start": {{onset}}}""").GetProperty("phrases")[0].GetProperty("name").GetString());
+    }
+
     /// <summary>
     /// The last bar chosen whole reaches past the last note, where the piece ends: the phrase made of it ends with the
     /// piece, is told as it is kept, and the same place chosen again is that phrase.

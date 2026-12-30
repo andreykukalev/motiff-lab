@@ -53,6 +53,18 @@ struct Bookmark: Identifiable, Equatable, Sendable {
     }
 }
 
+/// A named place that is no own phrase as its name stands in the notes (kit rules, «Имя места»; #1433): its bookmark, what a touch
+/// takes, the name and what VoiceOver says of it.
+struct PlaceNameSign: Identifiable, Equatable {
+    let id: String
+    let place: Range<Double>
+    let name: String
+    let spoken: String
+
+    /// The sign as the page takes it (`bookmarks`, Scripts/score/page-sign-marks.ts `PagePlaceName`).
+    var fields: [String: Any] { ["onset": place.lowerBound, "end": place.upperBound, "name": name, "label": spoken] }
+}
+
 /// The piece's bookmarks and their categories, as music-core answers every bookmark call: the bookmarks in the player's
 /// own order, the categories in theirs.
 struct BookmarkShelf: Equatable, Sendable {

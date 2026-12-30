@@ -19,6 +19,7 @@ struct PolkaPiecePanels: View {
     /// «Показать рядом» of two marked rows.
     let compare: ([PhrasePlace]) -> Void
     let assistant: PolkaAssistantLinks?
+    let materials: PolkaPieceMaterials
     let details: PolkaPieceDetails?
 
     private var text: UIText { session.text }
@@ -84,6 +85,8 @@ struct PolkaPiecePanels: View {
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })
+        case .materials:
+            PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,
                                 close: { panel = nil }) {

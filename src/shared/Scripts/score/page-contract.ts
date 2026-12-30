@@ -9,7 +9,7 @@ import type { ChordLegend } from "./chord-legend.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
-import type { PageLabelMark, PagePhraseMark } from "./page-sign-marks.js";
+import type { PageLabelMark, PagePhraseMark, PagePlaceName } from "./page-sign-marks.js";
 import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
@@ -157,6 +157,7 @@ export interface PageCommands {
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
     strokeShown(mark: { id: string }): Promise<boolean>;
+    pagesInk(pages: { first: number; last: number }): { marks: PencilMark[] };
     frames(): BarFrame[];
     inView(): PagesInView;
     select(chosen: PageSelection | null | undefined): number;
@@ -167,8 +168,8 @@ export interface PageCommands {
     beats(given: { lines?: number[] | null }): void;
     inset(room: { bottom: number }): LaidOut;
     highlight(fact: { places?: FactPlace[]; scroll?: boolean }): number;
-    /** Where the bookmarks start: a pencil flag stands at each, by the phrases' signs (page-phrases.ts); answers how many are drawn. */
-    bookmarks(given: { ticks?: number[] }): number;
+    /** Where the bookmarks start: a pencil flag stands at each, by the phrases' signs (page-phrases.ts), and `names`, the places the musician named, which stand by their names instead; answers how many flags are drawn. */
+    bookmarks(given: { ticks?: number[]; names?: PagePlaceName[] }): number;
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
@@ -191,11 +192,9 @@ export interface PageCommands {
     /**
      * The musician's phrases drawn as pencil signs, and `end`, where the piece ends (the last barline, where a boundary
      * closes the last phrase); with `tool` the pencil's boundary tool is on, `bars` (each bar with its printed number
-     * and its beats) and `boundary` (a boundary's label) are its words (page-phrases.ts).
+     * and its beats), `boundary` (a boundary's label) and `divide` («Разделить здесь») are its words (page-phrases.ts).
      */
-    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string }): number;
-    /** Where «Разделить здесь» would set a part's boundary, dashed; no tick takes the line away. */
-    phraseSplit(given: { tick?: number | null }): boolean;
+    phraseMarks(given: { phrases?: PagePhraseMark[]; end?: number; tool?: boolean; bars?: NumberedBar[]; boundary?: string; divide?: string }): number;
     /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
     placeOffer(given: { start: number; end: number } | null | undefined): boolean;
     /** The place left, its two corners on the paper while the panels are away (page-way-back.ts), a touch of one posting `wayBack`; null takes them away. */
@@ -315,6 +314,8 @@ export interface PageEvents {
     phraseMark: number;
     /** A part's letter tapped: its phrase's number and the part's place in it, from 0. */
     partMark: { phrase: number; part: number };
+    /** The name of a place tapped over its start: the place (ticks). */
+    placeMark: { onset: number; end: number };
     /** The sign of a place's labels tapped: the place (ticks), with where the sign is, its right edge too (`MarkPlace`). */
     labelMark: MarkPlace & { onset: number; end: number; right: number };
     /** Where the signs of the labelled places are after each drawing of them, their touch targets in the document's pixels. */

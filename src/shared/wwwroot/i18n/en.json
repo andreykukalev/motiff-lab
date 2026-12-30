@@ -14,5 +14,6 @@
 
   "scan.whereAddress": "Your own scan server's address is set in Settings: About → For testing (hold the version number to show it).",
 
-  "account.signInAgain": "Sign in again: the sign-in on this iPad has expired."
+  "account.signInAgain": "Sign in again: the sign-in on this iPad has expired.",
+  "sources.sheet.toastWorking": "These are the main notes now: {0}"
 }

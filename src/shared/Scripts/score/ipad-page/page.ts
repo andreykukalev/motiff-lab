@@ -6,8 +6,8 @@
 // Swift. The phrases are not brackets (Andrei, 2026-11-13, #479 item 14: the strip above the top staff read as an extra
 // staff line): the musician's own phrases are pencil signs (kit «Полка», page-phrases.ts).
 import type { PageCommands } from "../page-contract.js";
-import { frames, inView, inset, layout, listenResize, listenScroll, show } from "./page-layout.js";
-import { anchor, draw, rub, rubEnd, strokeShown } from "./page-ink.js";
+import { frames, inView, inset, layout, listenResize, listenScroll, roomForSigns, show } from "./page-layout.js";
+import { anchor, draw, pagesInk, rub, rubEnd, strokeShown } from "./page-ink.js";
 import { inkHidden } from "./page-ink-hidden.js";
 import { layers, notes } from "./page-marks.js";
 import { checks } from "./page-checks.js";
@@ -17,7 +17,7 @@ import { labelMarks } from "./page-labels.js";
 import { listenLabelCarry, moveLabel } from "./page-label-carry.js";
 import { lead } from "./page-lead.js";
 import { listenPhraseTool } from "./page-phrase-tool.js";
-import { bookmarks, phraseMarks, phraseSplit, placePhrases } from "./page-phrases.js";
+import { bookmarks, followFonts, phraseMarks, placePhrases } from "./page-phrases.js";
 import { placeOffer } from "./page-place-offer.js";
 import { wayBack } from "./page-way-back.js";
 import { coverCut, listenCutLine, onlyWholeLines } from "./page-cut-line.js";
@@ -69,11 +69,13 @@ listenTurning();
 listenSheetView();
 listenCutLine();
 listenMoving();
+followFonts(roomForSigns);
 
-/** A command that draws signs over the systems or puts sight-reading on or off, the standing cursor's head clear of them, and the paper over the system the view's foot cuts laid from the highest of them. */
+/** A command that draws signs over the systems or puts sight-reading on or off: the systems with room for them, the standing cursor's head clear of them, and the paper over the system the view's foot cuts laid from the highest of them. */
 function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Given) => Taken {
     return (given) => {
         const taken = command(given);
+        roomForSigns();
         drawHeads();
         coverCut();
         return taken;
@@ -87,5 +89,5 @@ const countAmongSigns: typeof count = (asked) => {
     return placed;
 };
 
-window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, inset, highlight, bookmarks: overPaper(bookmarks), clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, wayBack, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), moveLabel, lead, layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), notesOnly: overPaper(notesOnly), guitar, inkHidden, fingering, closed, count: countAmongSigns, differs, noteNames, signs, signFrame, chords, trace, wholePicture, strokeShown, touched } satisfies PageCommands;
+window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, inset, highlight, bookmarks: overPaper(bookmarks), clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), placeOffer, wayBack, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), moveLabel, lead, layers: overPaper(layers), playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), notesOnly: overPaper(notesOnly), guitar, inkHidden, fingering: overPaper(fingering), closed, count: countAmongSigns, differs, noteNames, signs, signFrame, chords, trace, wholePicture, strokeShown, pagesInk, touched } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");

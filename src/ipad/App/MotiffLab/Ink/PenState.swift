@@ -5,6 +5,14 @@ import Foundation
 /// (`PenState.filling`).
 enum ActiveTool: String, CaseIterable, Equatable {
     case pencil, marker, eraser
+
+    var hand: PenState.Hand {
+        switch self {
+        case .pencil: .pencil
+        case .marker: .marker
+        case .eraser: .eraser
+        }
+    }
 }
 
 /// The marker's colours, by their names in the project file, as the palette has them in turn (canvas ST-06): yellow, blue, pink
@@ -44,7 +52,7 @@ struct PenState: Equatable {
     /// The colour the fill lays, pink the first time.
     private(set) var fillInk: HighlightInk
     /// The next movement fills bars, or takes their colour off; nil while the stylus does what its tool does. The tool stays in
-    /// hand under it, and nothing keeps it: a piece opens writing.
+    /// hand under it, and nothing keeps it: a piece opens writing. While the capsule's fill is on, every movement does.
     private(set) var filling: BarFill?
 
     init(
@@ -58,6 +66,32 @@ struct PenState: Equatable {
         self.pencil = ToolSettings(width: Self.valid(pencil.width), ink: pencil.ink)
         self.marker = ToolSettings(width: Self.valid(marker.width), ink: marker.ink)
         self.fillInk = fillInk
+    }
+
+    /// What is in hand, as the palette and the capsule show it: a tool, or the fill over it.
+    enum Hand: String, CaseIterable, Equatable {
+        case pencil, marker, eraser, fill
+    }
+
+    var inHand: Hand {
+        if filling != nil { return .fill }
+        return active.hand
+    }
+
+    /// The writing tool in hand, or the one before the eraser.
+    var writing: ActiveTool {
+        guard active == .eraser else { return active }
+        return previous == .eraser ? .pencil : previous
+    }
+
+    /// Takes one of them in hand; the fill in the colour laid last, unless one is laid already.
+    mutating func take(_ hand: Hand) {
+        switch hand {
+        case .pencil: choose(.pencil)
+        case .marker: choose(.marker)
+        case .eraser: choose(.eraser)
+        case .fill: if filling == nil { fill() }
+        }
     }
 
     /// The thickness of the tool in hand; the eraser and the fill have none.
@@ -90,17 +124,12 @@ struct PenState: Equatable {
 
     /// The Pencil's «switch to eraser»: to the eraser, or from it back to the tool before.
     mutating func toggleEraser() {
-        if active == .eraser {
-            choose(previous == .eraser ? .pencil : previous)
-        } else {
-            choose(.eraser)
-        }
+        choose(active == .eraser ? writing : .eraser)
     }
 
     /// Back from the eraser to the writing tool before it, with its colour and thickness: the eraser's sign on the margin tapped, a fill taken.
     mutating func writeOnChoosing() {
-        guard active == .eraser else { return }
-        choose(previous == .eraser ? .pencil : previous)
+        if active == .eraser { choose(writing) }
     }
 
     /// The Pencil's «switch to previous»: the tool before, and the one now becomes the way back.
