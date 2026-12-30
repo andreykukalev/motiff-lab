@@ -71,6 +71,8 @@ export class FallZoom {
     /** The bars in view: whole, but while two fingers are spreading them. */
     private bars = 1;
     private shownRange: KeyRange = octaveRange(1, 60, 60);
+    /** The keys the musician's scale has, which the view goes back to from notes that needed others (E-fall-19). */
+    private own = this.shownRange;
     private auto = true;
 
     constructor(private readonly limits: () => AutoLimits) {}
@@ -91,7 +93,7 @@ export class FallZoom {
             this.fit();
         } else if (place !== null) {
             this.bars = Math.min(this.bars, this.mostBars(place));
-            this.shownRange = rangeFor(this.shownRange, place.lowest, place.highest);
+            this.shownRange = rangeFor(this.own, place.lowest, place.highest);
         }
     }
 
@@ -179,6 +181,7 @@ export class FallZoom {
         if (range.low !== this.shownRange.low || range.high !== this.shownRange.high) {
             this.auto = false;
             this.shownRange = range;
+            this.own = range;
         }
     }
 
@@ -207,6 +210,9 @@ export class FallZoom {
     private barsTo(bars: number): void {
         const within = Math.min(this.mostBars(this.place!), Math.max(1, bars));
         if (Math.abs(within - this.bars) > ROUNDING) {
+            if (this.auto) {
+                this.own = this.shownRange;
+            }
             this.auto = false;
             this.bars = within;
         }
