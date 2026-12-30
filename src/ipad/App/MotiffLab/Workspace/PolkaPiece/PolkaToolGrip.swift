@@ -43,7 +43,8 @@ struct PolkaToolGrip: View {
 }
 
 /// A touch on a grip, told from where it comes down until it lifts or is taken away, each time with how far down the scroll view's
-/// contents it is. Near the top or the foot of what is seen it scrolls them on under it. The scroll view's own pan waits for it.
+/// contents it is. Pulled to the top or the foot of what is seen it scrolls them on under it (PolkaGripScroll). The scroll view's own pan waits
+/// for it. One that only touched the grip ends as cancelled.
 struct PolkaGripTouch: UIViewRepresentable {
     enum Phase { case began, moved, ended, cancelled }
 
@@ -56,6 +57,9 @@ struct PolkaGripTouch: UIViewRepresentable {
     final class Grip: UIView, UIGestureRecognizerDelegate {
         var act: (Phase, CGFloat) -> Void = { _, _ in }
         private let press = UILongPressGestureRecognizer()
+        /// Where the finger came down on the screen, and whether it has gone from there.
+        private var began: CGFloat = 0
+        private var pulled = false
         /// Runs while the grip is held; it holds the grip until it is stopped.
         private var frames: CADisplayLink?
 
@@ -75,14 +79,21 @@ struct PolkaGripTouch: UIViewRepresentable {
 
         private var finger: CGFloat { press.location(in: scroll).y }
 
+        /// How far the finger is from where it came down, on the screen.
+        private var way: CGFloat { press.location(in: nil).y - began }
+
         @objc private func pressed() {
             switch press.state {
             case .began:
+                began = press.location(in: nil).y
+                pulled = false
                 frames = CADisplayLink(target: self, selector: #selector(frame(_:)))
                 frames?.add(to: .main, forMode: .common)
                 act(.began, finger)
-            case .changed: act(.moved, finger)
-            case .ended: finish(.ended)
+            case .changed:
+                if abs(way) >= PolkaMeasure.dragStart { pulled = true }
+                act(.moved, finger)
+            case .ended: finish(pulled ? .ended : .cancelled)
             case .cancelled, .failed: finish(.cancelled)
             default: break
             }
@@ -101,10 +112,10 @@ struct PolkaGripTouch: UIViewRepresentable {
             if window == nil { finish(.cancelled) }
         }
 
-        @objc private func frame(_: CADisplayLink) {
-            guard let scroll else { return }
+        @objc private func frame(_ link: CADisplayLink) {
+            guard pulled, let scroll else { return }
             let seen = scroll.bounds.inset(by: scroll.adjustedContentInset)
-            let step = finger < seen.minY + PolkaSize.toolGrip ? -PolkaToolMeasure.scrollStep : finger > seen.maxY - PolkaSize.toolGrip ? PolkaToolMeasure.scrollStep : 0
+            let step = PolkaGripScroll.step(finger: finger, way: way, seen: seen.minY...seen.maxY, time: link.targetTimestamp - link.timestamp)
             let top = -scroll.adjustedContentInset.top
             let foot = max(scroll.contentSize.height - seen.height, 0) + top
             let to = min(max(scroll.contentOffset.y + step, top), foot)

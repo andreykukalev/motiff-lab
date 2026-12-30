@@ -40,7 +40,15 @@ struct PolkaToolsGoOn: ViewModifier {
             .onChange(of: Self.goesOn(with: kept, notesSeen: notesSeen)) { _, on in
                 if !on { session.tools.takes.leave() }
             }
-            .onChange(of: Self.goesOn(with: kept, notesSeen: notesSeen) ? help : nil, initial: true) { _, help in score.reading.turn(to: help) }
+            .onChange(of: Self.goesOn(with: kept, notesSeen: notesSeen) ? help : nil, initial: true) { _, help in
+                score.reading.turn(to: help)
+                // The tools closed: they open again on the part that is in the notes, so opening them takes nothing away.
+                if help == nil, let shown = score.reading.model.inNotes { cards.help = shown }
+            }
+            .onChange(of: open) { before, now in
+                // Not by a note touched, whose digits are what is looked at.
+                if before == nil, now == .tools, score.fingering.model.picked == nil { cards.reopened() }
+            }
             // One more tool asks for a line; a place taken off with one open does not (E-toolsline-5).
             .onChange(of: needing, initial: true) { before, now in
                 if now.isEmpty || !now.isSubset(of: before) { session.offers.line.need(!now.isEmpty) }

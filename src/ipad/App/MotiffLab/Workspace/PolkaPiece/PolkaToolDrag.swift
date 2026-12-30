@@ -54,6 +54,16 @@ struct PolkaToolDrag: Equatable {
     }
 }
 
+/// How the list goes on under a card held at its edge.
+enum PolkaGripScroll {
+    /// How far in `time` with the finger at `finger` of what is `seen`, `way` from where it came down: only towards the edge it was pulled to.
+    static func step(finger: CGFloat, way: CGFloat, seen: ClosedRange<CGFloat>, time: Double) -> CGFloat {
+        if way < 0, finger < seen.lowerBound + PolkaSize.toolGrip { return -PolkaToolMeasure.scrollSpeed * time }
+        if way > 0, finger > seen.upperBound - PolkaSize.toolGrip { return PolkaToolMeasure.scrollSpeed * time }
+        return 0
+    }
+}
+
 /// Where the list of the cards goes as the panel opens.
 enum PolkaToolArrival {
     /// The first card that acts, where none that acts is seen with the list scrolled by `scroll` in its `room`; nil to stay there. `lead`: from

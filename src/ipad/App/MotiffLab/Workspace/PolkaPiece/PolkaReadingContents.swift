@@ -5,7 +5,7 @@ import SwiftUI
 struct PolkaReadingContents: View {
     let session: PolkaPieceSession
     @ObservedObject var cards: PolkaToolCards
-    /// Of the panel the card scrolls in: a sign touched in the notes brings its row into view.
+    /// Of the panel the card scrolls in: a sign or a note touched in the notes brings its row into view.
     let scroll: ScrollViewProxy
 
     var body: some View {
@@ -21,7 +21,7 @@ struct PolkaReadingContents: View {
                 .polkaToolRow()
             switch cards.help {
             case .names: PolkaNamesHelp(session: session)
-            case .fingers: PolkaFingersHelp(session: session)
+            case .fingers: PolkaFingersHelp(session: session, scroll: scroll)
             case .signs: PolkaSignsHelp(session: session, scroll: scroll)
             }
         }

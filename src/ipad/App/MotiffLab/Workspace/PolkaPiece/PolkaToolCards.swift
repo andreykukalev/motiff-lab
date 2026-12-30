@@ -13,6 +13,8 @@ final class PolkaToolCards: ObservableObject {
     @Published var help = ReadingHelp.names
     /// The card asked for from outside the panel, to be brought into view.
     @Published private(set) var wanted: PolkaTool?
+    /// Counts the times the panel came back from behind the notes by its button: its list looks for a card that acts anew.
+    @Published private(set) var openings = 0
     private var following: Set<AnyCancellable> = []
 
     var expanded: Set<PolkaTool> { opened.union(acting) }
@@ -70,6 +72,9 @@ final class PolkaToolCards: ObservableObject {
         opened.insert(tool)
         wanted = tool
     }
+
+    /// The panel, a window left behind the notes, is opened again by its button.
+    func reopened() { openings += 1 }
 
     /// `wanted` is in view.
     func shown() {

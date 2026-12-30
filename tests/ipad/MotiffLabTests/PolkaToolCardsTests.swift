@@ -80,6 +80,20 @@ final class PolkaToolCardsTests: XCTestCase {
         XCTAssertNil(cards.wanted)
     }
 
+    func testTheToolsOpenOnThePartOfTheHelpInTheNotes() {
+        let reading = ReadingHelpModel()
+        XCTAssertNil(reading.inNotes)
+        reading.turnNames(true)
+        _ = reading.turn(to: .signs)
+        XCTAssertNil(reading.inNotes, "the signs are looked at")
+        _ = reading.turn(to: nil)
+        XCTAssertEqual(reading.inNotes, .names, "the tools closed, the names are back")
+        reading.turnFingers(true)
+        _ = reading.turn(to: .fingers)
+        _ = reading.turn(to: nil)
+        XCTAssertEqual(reading.inNotes, .fingers)
+    }
+
     // MARK: - On its way
 
     private let three: [PolkaTool] = [.falling, .hide, .takes]
@@ -112,6 +126,16 @@ final class PolkaToolCardsTests: XCTestCase {
 
     func testACardIsNotTakenBeforeTheListIsLaidOut() {
         XCTAssertNil(PolkaToolDrag(.falling, in: three, heights: [.falling: 54], finger: 0))
+    }
+
+    func testTheListGoesOnOnlyTowardsTheEdgeTheCardIsPulledTo() {
+        func step(_ finger: CGFloat, _ way: CGFloat, _ time: Double = 0.1) -> CGFloat { PolkaGripScroll.step(finger: finger, way: way, seen: 100...600, time: time) }
+        XCTAssertEqual(step(590, 0), 0, "a grip touched at the foot and not pulled moves nothing")
+        XCTAssertEqual(step(590, -20), 0, "pulled away from the foot")
+        XCTAssertEqual(step(590, 20), PolkaToolMeasure.scrollSpeed / 10, accuracy: 0.001)
+        XCTAssertEqual(step(110, -20), -PolkaToolMeasure.scrollSpeed / 10, accuracy: 0.001)
+        XCTAssertEqual(step(590, 20, 0.05), PolkaToolMeasure.scrollSpeed / 20, accuracy: 0.001, "as fast on every screen")
+        XCTAssertEqual(step(300, 200), 0)
     }
 
     // MARK: - Where the list comes open

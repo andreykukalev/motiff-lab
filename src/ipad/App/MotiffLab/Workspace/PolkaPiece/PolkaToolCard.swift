@@ -8,6 +8,8 @@ enum PolkaToolLook: Equatable {
     case open
     /// It does something: amber and always unfolded; what turns it off is inside.
     case acting
+    /// A touch does it at once, with nothing to unfold.
+    case does
     /// It opens by itself, not in the card.
     case leads
     /// It cannot act here, and says why.
@@ -78,9 +80,9 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
 
     private var value: String {
         let state: String? = switch look {
-        case .folded where tool != .hide: text["polkaPiece.tools.folded"]
+        case .folded: text["polkaPiece.tools.folded"]
         case .open: text["polkaPiece.tools.unfolded"]
-        case .folded, .acting, .leads, .waits: nil
+        case .does, .acting, .leads, .waits: nil
         }
         return [detail?.spoken, state].compactMap { $0 }.joined(separator: ", ")
     }
@@ -110,6 +112,7 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
         switch look {
         case .folded: PolkaIcon(.down, size: PolkaMeasure.iconSmall)
         case .open: PolkaIcon(.up, size: PolkaMeasure.iconSmall)
+        case .does: EmptyView()
         case .leads: PolkaIcon(.right, size: PolkaMeasure.iconSmall)
         case .acting: Text(text["polkaPiece.tools.acts"]).polkaText(PolkaType.labelSm)
         case .waits(let why): Text(why).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)

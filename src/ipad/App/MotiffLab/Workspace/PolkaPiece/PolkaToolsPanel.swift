@@ -41,7 +41,7 @@ struct PolkaToolsPanel: View {
                                 row: PolkaToolsPlaceRow(place: selection.chosen.map(session.panelPlace), text: text), text: text, close: leads.close) {
                 PolkaToolList(cards: cards, text: text, scroll: scroll) { tool in
                     let look = look(tool)
-                    return .init(look: look, detail: detail(tool, look)) { press(tool) }
+                    return PolkaToolFace(look: look, detail: detail(tool, look)) { press(tool) }
                 } content: { tool in
                     contents(tool, scroll)
                 }
@@ -65,6 +65,7 @@ struct PolkaToolsPanel: View {
         if cards.acting.contains(tool) { return .acting }
         if let why = PolkaToolWaits.why(tool, at: place, shownOnly: session.piece.shownOnly, noChord: chords.noChord) { return .waits(text[why]) }
         if tool == .falling { return .leads }
+        if tool == .hide { return .does }
         return cards.opened.contains(tool) && !leads.overPdf ? .open : .folded
     }
 
@@ -131,11 +132,11 @@ struct PolkaToolsPanel: View {
         case .hide: hidden
         case .takes: PolkaTakesContents(session: session)
         case .rhythm:
-            PolkaRhythmContents(session: session, hands: {
+            PolkaRhythmContents(session: session, soundWaits: session.soundWaits, hands: {
                 leads.fall(.hands)
                 leave?()
             }, facts: leads.facts)
-        case .chords: PolkaChordsContents(session: session)
+        case .chords: PolkaChordsContents(session: session, soundWaits: session.soundWaits)
         case .reading: PolkaReadingContents(session: session, cards: cards, scroll: scroll)
         }
     }
@@ -183,7 +184,7 @@ enum PolkaToolWaits {
     }
 }
 
-/// The row under the header of «Инструменты»: «Выбрано:» and the musician's place, or that nothing is chosen (canvas TL-01, IN-32).
+/// The row under the header of «Инструменты»: «Выбрано:» and the musician's place, or that nothing is chosen (canvas TL-01, IN-32): amber with a place, grey without.
 struct PolkaToolsPlaceRow: View {
     let place: PolkaPanelPlace?
     let text: UIText
@@ -196,8 +197,8 @@ struct PolkaToolsPlaceRow: View {
         }
         .padding(.horizontal, PolkaSpace.lg)
         .frame(maxWidth: .infinity, minHeight: PolkaSize.panelContext, alignment: .leading)
-        .background(place == nil ? PolkaColor.surface2 : PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule() }
+        .background(place == nil ? PolkaColor.surface2 : PolkaColor.band)
+        .overlay(alignment: .bottom) { PolkaRule(colour: place == nil ? PolkaColor.line : PolkaColor.edge) }
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(place.map { text["polkaPiece.tools.chosen"] + " " + $0.said } ?? text["polkaPiece.tools.nothingChosen"])

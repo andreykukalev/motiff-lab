@@ -11,16 +11,19 @@ struct PolkaRhythmContents: View {
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var findings: PolkaRhythmFindings
     @ObservedObject var selection: SelectionModel
+    /// Why nothing can sound yet.
+    let soundWaits: String?
     /// Opens the two hands' rhythm over the notes.
     let hands: () -> Void
     /// Opens «Ритм места» in the panel's place.
     let facts: () -> Void
 
-    init(session: PolkaPieceSession, hands: @escaping () -> Void, facts: @escaping () -> Void) {
+    init(session: PolkaPieceSession, soundWaits: String?, hands: @escaping () -> Void, facts: @escaping () -> Void) {
         self.session = session
         rhythm = session.tools.rhythm
         findings = session.tools.findings
         selection = session.score.selectionModel
+        self.soundWaits = soundWaits
         self.hands = hands
         self.facts = facts
     }
@@ -34,7 +37,7 @@ struct PolkaRhythmContents: View {
         VStack(alignment: .leading, spacing: 0) {
             if selection.selection == nil { PolkaNoPlaceLine(session: session).polkaToolRow() }
             PolkaToggle(title: text["polkaPiece.rhythm.alone"], detail: text["polkaPiece.rhythm.alone.detail"],
-                        isOn: Binding(get: { rhythm.alone }, set: { rhythm.soundAlone($0) }), unavailable: waits ?? session.soundWaits)
+                        isOn: Binding(get: { rhythm.alone }, set: { rhythm.soundAlone($0) }), unavailable: waits ?? soundWaits)
                 .polkaToolRow()
             PolkaToggle(title: text["polkaPiece.rhythm.counting"], detail: text["polkaPiece.rhythm.counting.detail"],
                         isOn: Binding(get: { rhythm.counting }, set: { rhythm.count($0) }), unavailable: waits)

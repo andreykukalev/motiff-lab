@@ -120,7 +120,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, NT-01: the way back, the pair of the
-  open source, the title with its composer, «Закладки» (`PolkaBookmarksButton`, [polka-shared](polka-shared.md)), the eye (`PolkaEyeButton`, `ml-eye`; «Показать ноты» while hidden and «Спрятать ноты» after the check, `PolkaHidingButton`, before «Закладки») and «Ещё»; the pencil's
+  open source, the title with its composer, «Закладки» (`PolkaBookmarksButton`, [polka-shared](polka-shared.md)), the eye (`PolkaEyeButton`, `ml-eye`) and «Ещё»; the pencil's
   button, there but on a piece opened only to read (`PolkaReadOnlySign`), which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
   (the top bar's `middle`; the word gives way first in a narrow window) with the phrases' boundary, the fingers' digits (B-93) and what a finger draws with (#1135), Undo, Redo and
   ×, B-17, B-71…B-74; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which tool has the notes, one at a

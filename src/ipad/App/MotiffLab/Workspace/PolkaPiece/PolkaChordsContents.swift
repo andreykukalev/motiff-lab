@@ -12,19 +12,22 @@ struct PolkaChordsContents: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var chords: PolkaChordRound
+    /// Why nothing can sound yet.
+    let soundWaits: String?
     @Environment(\.dynamicTypeSize) private var size
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, soundWaits: String?) {
         self.session = session
         selection = session.score.selectionModel
         chords = session.tools.chords
+        self.soundWaits = soundWaits
     }
 
     private var text: UIText { session.text }
 
     /// Why the round cannot be turned on: no place, the sound still loading, or the place's chords not read yet.
     private var waits: String? {
-        PolkaNoPlaceLine.waits(selection.selection, text) ?? session.soundWaits ?? (chords.offered ? nil : text["polkaPiece.chords.none"])
+        PolkaNoPlaceLine.waits(selection.selection, text) ?? soundWaits ?? (chords.offered ? nil : text["polkaPiece.chords.none"])
     }
 
     var body: some View {

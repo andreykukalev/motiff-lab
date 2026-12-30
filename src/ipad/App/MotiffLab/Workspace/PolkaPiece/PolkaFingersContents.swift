@@ -12,13 +12,17 @@ struct PolkaFingersHelp: View {
     @ObservedObject var reading: ReadingHelpModel
     /// The musician's own digits, which the marks have.
     @ObservedObject var marks: MarksModel
+    /// Of the panel the card scrolls in: a note touched brings the row of digits into view.
+    let scroll: ScrollViewProxy
+    private static let digits = "the digits"
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, scroll: ScrollViewProxy) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         reading = session.score.reading.model
         marks = session.score.marksModel
+        self.scroll = scroll
     }
 
     private var text: UIText { session.text }
@@ -38,6 +42,10 @@ struct PolkaFingersHelp: View {
             }
             .padding(.vertical, PolkaSpace.xs)
             .polkaToolRow()
+            // Once the row stands.
+            .onChange(of: fingering.picked?.noteId) { _, note in
+                if note != nil, fingering.taking == .panel { Task { scroll.scrollTo(Self.digits) } }
+            }
         }
     }
 
@@ -79,7 +87,7 @@ struct PolkaFingersHelp: View {
             .padding(.horizontal, PolkaSpace.sm)
             .background(alignment: .topLeading) { if why == nil { PolkaFingerNote(score: score, text: text) } }
         if fingering.taking == .panel, fingering.picked != nil {
-            PolkaFingerDigits(score: score, text: text)
+            PolkaFingerDigits(score: score, text: text).id(Self.digits)
         }
     }
 

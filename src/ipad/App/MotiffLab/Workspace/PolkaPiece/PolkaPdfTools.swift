@@ -30,7 +30,7 @@ struct PolkaPdfToolsPanel: View {
                     }
                     .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { lead = PolkaSpace.md + $0 + PolkaToolMeasure.gap }
                     PolkaToolList(cards: cards, text: text, scroll: scroll, lead: lead) { tool in
-                        .init(look: look(tool), detail: tool == .takes && !cards.acting.contains(tool) ? untilStopped : nil) { cards.press(tool) }
+                        PolkaToolFace(look: look(tool), detail: tool == .takes && !cards.acting.contains(tool) ? untilStopped : nil) { cards.press(tool) }
                     } content: { tool in
                         if tool == .takes { PolkaPdfTakesContents(takes: takes, text: text) }
                     }
