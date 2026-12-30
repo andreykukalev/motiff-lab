@@ -36,7 +36,7 @@ final class PolkaToolsLine: ObservableObject {
 
     /// Follows the cursor, the place and, by `released`, the end of what held it. Once, from the session's `wire`.
     func wire(released: AnyPublisher<Void, Never>) {
-        score.selectionModel.chose.sink { [weak self] in self?.stay() }.store(in: &following)
+        score.selectionModel.chose.sink { [weak self] in self?.cursorIsBack() }.store(in: &following)
         // On the next turn, once what changed is set; while the notes sound nothing is asked.
         player.$tick.removeDuplicates().map { _ in () }.merge(with: player.$state.removeDuplicates().map { _ in () }).merge(with: released)
             .filter { [weak self] in self.map { $0.taken != nil || $0.waits } ?? false }
@@ -61,7 +61,7 @@ final class PolkaToolsLine: ObservableObject {
 
     private func choose(_ ticks: Range<Double>) async {
         left = false
-        await score.select(ticks.lowerBound, ticks.upperBound, step: false, byTool: true)
+        await score.select(request: ScoreController.spanRequest(ticks.lowerBound, ticks.upperBound), step: false, byTool: true)
     }
 
     private func follow() async {
@@ -81,13 +81,13 @@ final class PolkaToolsLine: ObservableObject {
         if let next {
             if next.ticks != taken { await choose(next.ticks) }
         } else {
-            stay()
+            cursorIsBack()
             score.clearSelection(step: false)
         }
     }
 
-    /// The cursor is out of no line of the tools.
-    private func stay() {
+    /// No line is held with the cursor out of it.
+    private func cursorIsBack() {
         if left { left = false }
     }
 }

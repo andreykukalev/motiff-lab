@@ -51,11 +51,9 @@ final class SelectionModel: ObservableObject {
 
     /// The selection as music-core answered it (a select, a clear), or none; `byTool` for one a tool asked for by itself.
     func answered(_ selection: ScoreSelection?, byTool: Bool = false) {
-        if selection == nil { taken = nil }
-        // Whoever reads a tool's selection as it is told reads whose it is with it.
-        if byTool { taken = selection.map { $0.onset..<$0.end } }
+        // First whose it is: whoever reads the selection as it is told reads that with it.
+        taken = byTool ? selection.map { $0.onset..<$0.end } : nil
         self.selection = selection
-        if !byTool, taken != nil { taken = nil }
         let place = chosen.map { $0.onset..<$0.end }
         if place != chosenPlace { chosenPlace = place }
     }

@@ -137,8 +137,11 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertTrue(there)
         XCTAssertEqual(chosen(session), phrases[0].span)
         XCTAssertNil(session.wayBack.leads)
+        session.sheet.eye.press()
+        XCTAssertTrue(session.sheet.eye.on)
         session.score.undoSelection()
         await until { session.score.selectionModel.taken == nil }
+        XCTAssertFalse(session.sheet.eye.on, "a place of theirs opens the eye")
         XCTAssertEqual(session.score.selectionModel.chosen.map { $0.onset..<$0.end }, phrases[0].span)
     }
 

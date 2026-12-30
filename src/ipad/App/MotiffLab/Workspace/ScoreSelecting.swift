@@ -8,8 +8,13 @@ extension ScoreController {
     /// Selects a passage through music-core, which keeps it within what a selection may hold; with `gesture`, as part of
     /// that gesture's step of the history; `replaces` for a new selection in place of the one there was (a phrase's
     /// number or a section's letter tapped, PhraseSignsModel.swift).
-    func select(_ start: Double, _ end: Double, gesture: String? = nil, step: Bool = true, replaces: Bool = false, byTool: Bool = false) async {
-        await select(request: "{\"span\": {\"onset\": \(Int(start)), \"end\": \(Int(end))}}", gesture: gesture, step: step, replaces: replaces, byTool: byTool)
+    func select(_ start: Double, _ end: Double, gesture: String? = nil, step: Bool = true, replaces: Bool = false) async {
+        await select(request: Self.spanRequest(start, end), gesture: gesture, step: step, replaces: replaces)
+    }
+
+    /// A passage as music-core's `select` takes it, refused where no note is in it.
+    static func spanRequest(_ start: Double, _ end: Double) -> String {
+        "{\"span\": {\"onset\": \(Int(start)), \"end\": \(Int(end))}}"
     }
 
     /// Selects a passage by beats (#349): music-core takes its edges out to the beat lines. A drag on the score or on the
