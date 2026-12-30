@@ -56,6 +56,6 @@ test("score.css multiplies the place's band with the page, so the heads under it
     const text = readFileSync(new URL("src/ipad/App/Web/score.css", root), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
     const rule = /(?:^|\n):is\(([^)]*)\)\s*\{([^}]*mix-blend-mode[^}]*)\}/.exec(text);
     assert.ok(rule, "a rule for the marks");
-    assert.deepEqual(rule[1].split(",").map((name) => name.trim()).sort(), [".lead-bar", ".sel-band"]);
+    assert.deepEqual(rule[1].split(",").map((name) => name.trim()).sort(), [".asked-band", ".lead-bar", ".sel-band"]);
     assert.match(rule[2], /(^|;)\s*mix-blend-mode:\s*multiply/);
 });

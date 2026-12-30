@@ -19,6 +19,8 @@ final class PolkaPieceTools {
     let trace: PolkaWorkTrace
     let panels = PolkaPanelsAway()
     let assistant: AssistantController
+    /// The places its question is about, in the notes.
+    let askedInNotes = PolkaAskedInNotes()
     /// The answer's action that sounds («Сыграть 1–8», «Сыграть оба варианта»), by its place in the conversation.
     let answersSound: PolkaHeardAlone<String>
     let acts = PolkaAssistantActs()
@@ -96,6 +98,7 @@ final class PolkaPieceTools {
         // With the panels away no system is cut at the foot of the notes (BP-11); told again to a page that shows anew.
         panels.$away.removeDuplicates().combineLatest(score.$shown.removeDuplicates()).filter { $1 }
             .sink { [weak self] away, _ in Task { await self?.score.scorePage.send(.onlyWholeLines, ["on": away]) } }.store(in: &following)
+        askedInNotes.wire(assistant.desk, score)
         window.$open.removeDuplicates().sink { [panels, score, hiding] open in
             score.focusModel.placeKeys = open ? stepPlace : nil
             guard open else { return }

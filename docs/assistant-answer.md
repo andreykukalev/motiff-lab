@@ -148,8 +148,8 @@ ids: their words are the app's.
 
 ## A ready answer
 
-The app answers some questions itself (`assistant.ready`, `Assistant/Ready`): about the place chosen, or about the whole
-piece with none, with no model, no network and nothing sent, so without Pro and the consent. Its answer has the shape
+The app answers some questions itself (`assistant.ready`, `Assistant/Ready`): about the place attached to the question, about
+several (how the notes of two differ, what the harmony of all has in common), or about the whole piece with none, with no model, no network and nothing sent, so without Pro and the consent. Its answer has the shape
 above and stands in the conversation as any other; its `text` goes to the model only as history, with a later question of
 the musician's own. Beside the lists above it has `actions` of its own (`answer.actions`; left out in the model's answers), since it
 has no parts. It states what the notes give as a likelihood («Похоже, …»), and says what they do not tell. Nothing the

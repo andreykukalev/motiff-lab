@@ -30,7 +30,7 @@ internal static class RepairTools
                 $"У такта {bar} нет флажка «{CheckFlag.NameOf(reason, piece.Words)}»."));
         }
 
-        if (piece.Reach?.Refusal(bar, bar, notes: true, piece.Words) is { } refusal)
+        if (piece.Reach?.Refusal(bar, bar, piece.Words) is { } refusal)
         {
             return ToolResult.Refused(refusal);
         }

@@ -20,7 +20,7 @@ internal static class ContextFacts
     public static string? Id(JsonElement item) =>
         item.ValueKind == JsonValueKind.Object && item.TryGetProperty("id", out JsonElement id) && id.ValueKind == JsonValueKind.String ? id.GetString() : null;
 
-    /// <summary>The bars of the place the question is about; null for the whole piece and a draft's place.</summary>
+    /// <summary>The bars of the one place the question is about; null for several, the whole piece and a draft's place.</summary>
     public static (int From, int To)? Place(JsonElement context) =>
         context.ValueKind == JsonValueKind.Object && context.TryGetProperty("question", out JsonElement question) ? JsonBars.Read(question) : null;
 }

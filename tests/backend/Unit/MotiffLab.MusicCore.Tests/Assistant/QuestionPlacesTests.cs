@@ -27,7 +27,7 @@ public class QuestionPlacesTests
     }
 
     private static string Named(string question, (int, int)? place = null) =>
-        string.Join(' ', QuestionPlaces.Of(question, Worked(), place).Stretches.Select(static run => $"{run.First}-{run.Last}"));
+        string.Join(' ', QuestionPlaces.Of(question, Worked(), place is { } bars ? [bars] : [(105, 105)]).Stretches.Select(static run => $"{run.First}-{run.Last}"));
 
     [Theory]
     [InlineData("Чем это отличается от 17–20?", "17-20")]
@@ -125,8 +125,8 @@ public class QuestionPlacesTests
         Assert.Equal("17-20", Named("Чем 5–8 отличаются от 17–20?", (5, 8)));
         Assert.Equal("9-10", Named("А такты 7–10?", (5, 8)));
 
-        Assert.False(QuestionPlaces.Of("Такты 9–40?", Worked(), (1, 8)).TooLong);
-        Assert.True(QuestionPlaces.Of("Такты 9–41?", Worked(), (1, 8)).TooLong);
-        Assert.False(QuestionPlaces.Of("Такты 1–40?", Worked(), (1, 8)).TooLong);
+        Assert.False(QuestionPlaces.Of("Такты 9–40?", Worked(), [(1, 8)]).TooLong);
+        Assert.True(QuestionPlaces.Of("Такты 9–41?", Worked(), [(1, 8)]).TooLong);
+        Assert.False(QuestionPlaces.Of("Такты 1–40?", Worked(), [(1, 8)]).TooLong);
     }
 }

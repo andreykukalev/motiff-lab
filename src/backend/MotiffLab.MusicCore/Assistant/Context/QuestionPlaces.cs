@@ -6,7 +6,7 @@ namespace MotiffLab.MusicCore.Assistant.Context;
 /// <summary>
 /// The places a question names in its own words («Чем это отличается от 17–20?», «сравни с фразой 2»), whose notes go with
 /// it (Andrei's answers of 2026-12-22): bars by number (<see cref="NumberedPlaces"/>), the musician's phrases and parts by number or name, bookmarks by
-/// title. Counted apart from the place asked about, together at most <see cref="MotifSelection.MaxBars"/> bars; more is
+/// title. Counted apart from the places asked about, together at most <see cref="MotifSelection.MaxBars"/> bars; more is
 /// not cut, but told as too long, so the musician is asked for a shorter place. Pure: the same words name the same bars.
 /// </summary>
 public sealed record QuestionPlaces
@@ -15,7 +15,7 @@ public sealed record QuestionPlaces
 
     public static QuestionPlaces None { get; } = new(new HashSet<int>());
 
-    /// <summary>The bars named that the place asked about does not hold.</summary>
+    /// <summary>The bars named that no place asked about holds.</summary>
     public IReadOnlySet<int> Bars { get; }
 
     /// <summary>Whether they are more than go with one question.</summary>
@@ -24,10 +24,10 @@ public sealed record QuestionPlaces
     /// <summary>The bars as stretches, in order.</summary>
     internal IReadOnlyList<(int First, int Last)> Stretches => Words.Runs([.. Bars.Order()]);
 
-    /// <summary>The places <paramref name="question"/> names in <paramref name="piece"/>, less the bars of <paramref name="place"/>, the one asked about.</summary>
-    internal static QuestionPlaces Of(string? question, AssistantPiece piece, (int From, int To)? place)
+    /// <summary>The places <paramref name="question"/> names in <paramref name="piece"/>, less the bars of <paramref name="asked"/>, the places asked about; none where that is the whole piece, whose notes all go.</summary>
+    internal static QuestionPlaces Of(string? question, AssistantPiece piece, IReadOnlyList<(int From, int To)> asked)
     {
-        if (string.IsNullOrWhiteSpace(question))
+        if (string.IsNullOrWhiteSpace(question) || asked.Count == 0)
         {
             return None;
         }
@@ -43,7 +43,7 @@ public sealed record QuestionPlaces
             }
         }
 
-        named.RemoveWhere(bar => place is { } asked && bar >= asked.From && bar <= asked.To);
+        named.RemoveWhere(bar => asked.Any(place => bar >= place.From && bar <= place.To));
         return named.Count == 0 ? None : new QuestionPlaces(named);
     }
 

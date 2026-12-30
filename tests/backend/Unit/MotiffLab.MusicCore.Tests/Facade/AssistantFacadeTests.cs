@@ -71,7 +71,7 @@ public class AssistantFacadeTests
         MusicCoreFacade facade = Opened();
         string before = facade.Call(1, "piece");
 
-        JsonElement[] place = [.. Call(facade, "assistant.ready", """{"selection": {"onset": 0, "end": 11520}}""").GetProperty("questions").EnumerateArray()];
+        JsonElement[] place = [.. Call(facade, "assistant.ready", """{"places": [{"onset": 0, "end": 11520}]}""").GetProperty("questions").EnumerateArray()];
         JsonElement[] piece = [.. Call(facade, "assistant.ready").GetProperty("questions").EnumerateArray()];
 
         Assert.All(place, static ready => Assert.StartsWith("place.", ready.GetProperty("id").GetString(), StringComparison.Ordinal));
@@ -80,7 +80,7 @@ public class AssistantFacadeTests
         Assert.Equal("notes", answer.GetProperty("sources")[0].GetString());
         Assert.True(answer.GetProperty("actions").GetArrayLength() > 0);
         Assert.False(string.IsNullOrEmpty(place[0].GetProperty("text").GetString()));
-        Assert.Equal("badRequest", Error(facade, "assistant.ready", """{"selection": {"onset": 9, "end": 9}}"""));
+        Assert.Equal("badRequest", Error(facade, "assistant.ready", """{"places": [{"onset": 9, "end": 9}]}"""));
         Assert.Equal(before, facade.Call(1, "piece"));
     }
 
@@ -92,7 +92,7 @@ public class AssistantFacadeTests
     public void The_musicians_phrases_go_as_theirs_and_no_fact_is_read_over_them()
     {
         MusicCoreFacade facade = Opened();
-        string[] asked = ["""{}""", """{"selection": {"onset": 0, "end": 2880}}"""];
+        string[] asked = ["""{}""", """{"places": [{"onset": 0, "end": 2880}]}"""];
         string[] Facts() => [.. asked.Select(request => Call(facade, "assistant.context", request).GetProperty("context").GetProperty("layers").GetProperty("app").GetRawText())];
         string[] before = Facts();
         string digest = Call(facade, "assistant.digest").GetRawText();
@@ -119,15 +119,15 @@ public class AssistantFacadeTests
         MusicCoreFacade facade = Opened();
 
         // Bars 1-2 of Für Elise's 3/8 after the pickup: from tick 240, two bars of 720.
-        JsonElement selected = Call(facade, "assistant.context", """{"selection": {"onset": 300, "end": 1500}}""").GetProperty("context");
-        JsonElement whole = Call(facade, "assistant.context", """{"selection": {"onset": 300, "end": 1500}, "wholePiece": true}""").GetProperty("context");
+        JsonElement selected = Call(facade, "assistant.context", """{"places": [{"onset": 300, "end": 1500}]}""").GetProperty("context");
+        JsonElement whole = Call(facade, "assistant.context", """{"places": []}""").GetProperty("context");
         JsonElement none = Call(facade, "assistant.context").GetProperty("context");
 
         Assert.Equal("place", selected.GetProperty("question").GetProperty("about").GetString());
         Assert.True(Part(selected, "place.notes").Length > 0);
         Assert.Equal("piece", whole.GetProperty("question").GetProperty("about").GetString());
         Assert.Equal("piece", none.GetProperty("question").GetProperty("about").GetString());
-        Assert.Equal("badRequest", Error(facade, "assistant.context", """{"selection": {"onset": 500, "end": 400}}"""));
+        Assert.Equal("badRequest", Error(facade, "assistant.context", """{"places": [{"onset": 500, "end": 400}]}"""));
         Assert.Contains("notes.join", Json(new MusicCoreFacade().Call(0, "assistant.tools")).GetProperty("tools").EnumerateArray().Select(tool => tool.GetProperty("name").GetString()));
     }
 
@@ -248,7 +248,7 @@ public class AssistantFacadeTests
     {
         MusicCoreFacade facade = Opened();
         const string Read = "\"tool\": \"notes.list\", \"parameters\": {\"bars\": {\"from\": 5, \"to\": 6}, \"hand\": \"both\"}";
-        const string Asked = "\"selection\": {\"onset\": 240, \"end\": 960}";
+        const string Asked = "\"places\": [{\"onset\": 240, \"end\": 960}]";
 
         Assert.False(Call(facade, "assistant.call", $"{{{Read}, {Asked}}}").GetProperty("ok").GetBoolean());
         Assert.True(Call(facade, "assistant.call", $"{{{Read}, {Asked}, \"question\": \"And bars 5–6?\"}}").GetProperty("ok").GetBoolean());
@@ -273,16 +273,16 @@ public class AssistantFacadeTests
         var facade = new MusicCoreFacade();
         JsonElement first = Json(facade.Call(0, "assistant.consent"));
         JsonElement again = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "1", "provider": null}}"""));
-        JsonElement given = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "2.0", "provider": null}}"""));
+        JsonElement given = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "2.1", "provider": null}}"""));
 
-        Assert.Equal(("2.0", "first", 8), (first.GetProperty("version").GetString(), first.GetProperty("state").GetString(), first.GetProperty("items").GetArrayLength()));
+        Assert.Equal(("2.1", "first", 8), (first.GetProperty("version").GetString(), first.GetProperty("state").GetString(), first.GetProperty("items").GetArrayLength()));
         Assert.Equal(JsonValueKind.Null, first.GetProperty("provider").ValueKind);
-        Assert.Equal(["title", "questionNotes", "named", "work", "observations"],
+        Assert.Equal(["title", "attachedNotes", "named", "work", "observations"],
             again.GetProperty("items").EnumerateArray().Where(static item => item.GetProperty("new").GetBoolean()).Select(static item => item.GetProperty("id").GetString()));
         Assert.Equal(("again", "given"), (again.GetProperty("state").GetString(), given.GetProperty("state").GetString()));
 
         JsonElement claude = Json(facade.Call(0, "assistant.consent", """{"provider": "Anthropic"}"""));
-        JsonElement toClaude = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "2.0", "provider": "Anthropic"}, "provider": "Anthropic"}"""));
+        JsonElement toClaude = Json(facade.Call(0, "assistant.consent", """{"agreed": {"version": "2.1", "provider": "Anthropic"}, "provider": "Anthropic"}"""));
         Assert.Equal(("first", "Anthropic"), (claude.GetProperty("state").GetString(), claude.GetProperty("provider").GetString()));
         Assert.Equal("given", toClaude.GetProperty("state").GetString());
     }
