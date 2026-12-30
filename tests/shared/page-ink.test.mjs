@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { Element, module, page } from "./page-stand-in.mjs";
 
-const { anchor, draw, rub, rubEnd, strokeShown } = await module("page-ink");
+const { anchor, draw, pagesInk, rub, rubEnd, strokeShown } = await module("page-ink");
 const { state } = await module("page-state");
 
 /** A drawn element with what it holds: the marks' layer, the highlighter's group in it and the marks' paths. */
@@ -110,6 +110,27 @@ test("the eraser takes as much as its ring shows, near and far", () => {
     };
     assert.ok(Math.abs(gap(11) - 23.6) < 0.5, `22 and the line's own round ends: ${gap(11)}`);
     assert.ok(Math.abs(gap(5.5) - 12.6) < 0.5, `the page twice as large: ${gap(5.5)}`);
+});
+
+test("the marks of a page are those at its bars, and no other page's (#1135)", () => {
+    const next = { ...frame, tick: 1920, top: 250, bottom: 290, staffTop: 250, staffBottom: 290 };
+    const own = { frames: state.frames, byTick: state.byTick, geometry: state.geometry };
+    state.geometry = { bars: [{ tick: 0, page: 1 }, { tick: 1920, page: 2 }] };
+    state.frames = [frame, next];
+    state.byTick = new Map([[0, frame], [1920, next]]);
+    try {
+        const marks = [anchor({ points: line(70), tool: "pen", colour: "graphite" }), anchor({ points: line(270), tool: "highlighter", colour: "amber" })];
+        assert.deepEqual(marks.map((mark) => mark.bar), [0, 1920]);
+        draw({ marks });
+        const on = (first, last) => pagesInk({ first, last }).marks.map((mark) => mark.id);
+        assert.deepEqual(on(1, 1), [marks[0].id]);
+        assert.deepEqual(on(2, 2), [marks[1].id]);
+        assert.deepEqual(on(1, 2), marks.map((mark) => mark.id), "two pages side by side");
+        assert.deepEqual(on(3, 3), []);
+    } finally {
+        Object.assign(state, own);
+        draw({ marks: [] });
+    }
 });
 
 test("a stroke kept is told to be seen once it is in the page's picture, or a moment later where there is none", async () => {

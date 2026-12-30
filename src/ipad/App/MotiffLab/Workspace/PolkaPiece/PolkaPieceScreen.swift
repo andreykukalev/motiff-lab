@@ -216,7 +216,7 @@ struct PolkaPieceScreen: View {
                     showPageView()
                 }
         } panel: { layout in panels(layout) } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling)
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, ask: ask)
         } shelf: {
             shelf()
         } over: {
@@ -229,7 +229,7 @@ struct PolkaPieceScreen: View {
             await session.appeared(at: links?.arrival?.walk)
         }
         .onDisappear {
-            session.disappeared(saved: saved)
+            session.disappeared(keeping: { [pages = pdf.session] in await pages?.stylus.leave() }, saved: saved)
             others.screenGone()
         }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
@@ -332,7 +332,7 @@ struct PolkaPieceScreen: View {
         beside.shown = .phrases(places)
     }
 
-    /// The pencil in the top bar, a tool of its capsule or its «Готово»: the pencil taken with `tool`, or put away
+    /// The pencil in the top bar, a tool of its capsule or its ×: the pencil taken with `tool`, or put away
     /// (nil); taken, the open panel closes, so nothing but the capsule and the shelf stands round the notes.
     private func turnPencil(_ tool: PolkaPencilTool?) {
         if tool != nil { panel = nil }

@@ -41,11 +41,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   pages in view or not: what Swift read from `frames` is old), `inView`, `inset`, `frames`; the scroll and resize listeners.
 - `page-mark-place.ts` (r-1): the mark a card shows at, followed (`markMoved` on a scroll or layout, in points with its
   top: `windowPoint`; taken out of sight by a scroll, not a new layout, `markAway` and forgotten, v1.4 a-1); forgotten by `markForgotten`, a press, `show`.
-- `page-ink.ts`: the pencil (`anchor`, `rub`, `rubEnd`, `draw`, `strokeShown`), owns the marks and the rubbing: a mark met is cut
+- `page-ink.ts`: the pencil (`anchor`, `rub`, `rubEnd`, `draw`, `strokeShown`, `pagesInk`), owns the marks and the rubbing: a mark met is cut
   under the eraser as it moves (`../eraser.ts`, pure), and only the paths that changed are drawn (`pathsOf`). `placed` says where a mark is shown, for
   the drawing and the eraser alike: at its bar, moved into its page's room (`../mark-room.ts`, pure; #1354) where its shape
   reaches past it, except a mark made since the last layout; `framesAt`
-  gives a new stroke the bars of its own page. `strokeShown`: whether a kept mark is to be seen. The look is `score.css`'s and the grain `score.html`'s
+  gives a new stroke the bars of its own page. `strokeShown`: whether a kept mark is to be seen; `pagesInk`: the marks at the bars of the pages given. The look is `score.css`'s and the grain `score.html`'s
   (`#grain`), the same as the live line's (`Ink/LiveInkView`, `InkPaint`). Tests: `page-ink`, `mark-room`.
 - `page-flags.ts` (NT-02, #1440): the flags where the places in the bookmarks start, signs that take no tap: `flagOf` and `putFlag` beside a
   phrase's number or a part's letter (`page-phrases.ts`), `makeFlags` alone. Which ticks: the command `bookmarks`. Tests: `tests/pages/flags.mjs`.

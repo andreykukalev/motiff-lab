@@ -18,6 +18,10 @@ final class InkGesture: UIGestureRecognizer {
     /// Whether the stroke is the Pencil's.
     var byPencil: Bool { tracked?.type == .pencil }
 
+    /// How wide the eraser is in the hand that rubs out (behavior.md, 4.11.9): one size for the stylus, one for a finger, on the
+    /// screen, so zooming in takes less of the notes.
+    var eraser: CGFloat { byPencil ? PolkaBehavior.eraserSize : PolkaBehavior.eraserSizeFinger }
+
     /// How far a stylus must lean to a side to tell which, of `lean`'s 1: held nearly upright it tells nothing.
     static let leansFrom = 0.1
 
@@ -69,6 +73,15 @@ final class InkGesture: UIGestureRecognizer {
             for touch in touches where touch !== tracked {
                 ignore(touch, for: event)
             }
+            return
+        }
+        // The palm wrote before the stylus came down, while a finger writes too: the stroke is the stylus's from here.
+        if let tracked, let pencil = touches.first(where: { $0.type == .pencil }), state == .began || state == .changed {
+            ignore(tracked, for: event)
+            self.tracked = pencil
+            samples = []
+            take(pencil, event)
+            state = .changed
             return
         }
         guard tracked == nil, touches.count == 1, let touch = touches.first else {

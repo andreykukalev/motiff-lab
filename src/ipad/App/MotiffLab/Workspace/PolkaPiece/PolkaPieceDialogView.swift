@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The dialog over the whole piece screen: «Что делает касание», or the
+/// The dialog over the whole piece screen: «Что делает касание», the question of the drawings, or the
 /// name of an own phrase or part, or of any other place, asked («Назвать»).
 enum PolkaPieceDialog {
     case touches
@@ -8,11 +8,13 @@ enum PolkaPieceDialog {
     case place(PolkaPlaceNaming)
     /// A conversation with the assistant named («Переименовать», B-132).
     case conversation(AssistantChat)
+    /// Whether every drawing on the pages of the notes goes.
+    case erase(ClosedRange<Int>)
 
     /// What it asks for is kept in the piece.
     var changesPiece: Bool {
         switch self {
-        case .name, .place: true
+        case .name, .place, .erase: true
         case .touches, .conversation: false
         }
     }
@@ -39,6 +41,8 @@ struct PolkaPieceDialogView: View {
             PolkaNameDialog(title: text["polkaPiece.name.place"], placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"],
                             text: text, line: text[asked.bookmark == nil ? "polkaPiece.name.place.line" : "polkaPiece.name.line"],
                             initial: asked.name, mayBeEmpty: true, save: { session.phrases.bookmarks.name(asked, $0) }, close: close)
+        case .erase(let pages):
+            PolkaPenErase.Question(sheet: .notes, pages: pages, text: text, erase: { PolkaPencil(session).erase(pages) }, close: close)
         case .conversation(let chat):
             PolkaNameDialog(title: text["polkaPiece.assistant.chats.rename.title"], placeholder: text["polkaPiece.name.field"],
                             action: text["polkaPiece.assistant.chats.rename"], text: text,
