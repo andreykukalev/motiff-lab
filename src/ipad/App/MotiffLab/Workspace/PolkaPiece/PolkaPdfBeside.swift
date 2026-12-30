@@ -45,8 +45,8 @@ final class PolkaPdfBeside: ObservableObject {
             if let self, let notes { await opens(session, from: notes, pages) }
         }
         session.openNotes = { [weak materials] in materials?.showNotes() }
-        session.openFalling = { [weak session, weak notes, weak materials] in
-            if let session, let notes, let materials { Self.openFalling(from: session.pdf, notes, materials, pages) }
+        session.openFalling = { [weak self, weak session, weak notes, weak materials] in
+            if let self, let session, let notes, let materials { openFalling(from: session.pdf, notes, materials, pages) }
         }
         materials.leavesPdf = { [weak self, weak notes] in
             // «Открыть ноты» is done, whichever way they come.
@@ -82,12 +82,13 @@ final class PolkaPdfBeside: ObservableObject {
     }
 
     /// The window «Падающие ноты» opened over the pages: over the notes, which come back for it, from the page in view where no
-    /// place is chosen and the sound's line stands on another page, and closed it leads back to the pages. Moves the cursor there.
-    private static func openFalling(from pdf: PdfController, _ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials, _ pages: PageMap) {
-        if notes.score.selectionModel.selection == nil, pages.starts.count > 1, pdf.page > 0, pages.page(of: notes.player.tick) != pdf.page {
+    /// place is chosen and the sound's line stands on a page not in view, and closed it leads back to the pages. Its place, not the pages', is what the
+    /// notes then stand at. Moves the cursor there.
+    private func openFalling(from pdf: PdfController, _ notes: PolkaPieceSession, _ materials: PolkaPieceMaterials, _ pages: PageMap) {
+        if notes.score.selectionModel.selection == nil, pages.starts.count > 1, pdf.page > 0, !pdf.inView.contains(pages.page(of: notes.player.tick)) {
             notes.player.apply(.place(pages.start(of: pdf.page)))
         }
-        materials.showNotes()
+        showChange(materials)
         notes.tools.window.present { [weak materials] in materials?.showPdf() }
     }
 

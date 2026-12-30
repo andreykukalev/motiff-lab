@@ -3193,7 +3193,7 @@ PS-09; issues #1414, #1441. Format: id · the case · what the app does · sourc
 - `E-leaf-5` · An arrow while the notes scroll («Лентой»), while a wide page shows half of itself, or zoomed in by a pinch · it brings the top of the page it
   names, whole; zoomed in, the size comes back first · as a PDF's arrow (E-pdf-12, 26) · `PolkaPieceLeafingTests.testThePagesAreReadAndBrought`
 - `E-leaf-6` · Two pages side by side · the arrows name the pages next to both · as a PDF · `PolkaPieceLeafingTests.testAnArrowBringsThePageBeside`
-- `E-leaf-10` · The window «Падающие ноты» open · the arrows go by phrases, whatever is chosen: the notes are one strip there · E-large-12 · none (device check)
+- `E-leaf-10` · The window «Падающие ноты» open · the arrows go by phrases, whatever is chosen: the notes are one strip there · E-large-12 · `PolkaPieceLeafingTests.testTheArrowsGoByPhrasesInTheWindowOfTheFallingNotes`
 - `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the map without their brackets until they are, a page with no bar without
   one; an answer about the pages of before is left out · nothing false on the map · `PolkaMapTests`
 

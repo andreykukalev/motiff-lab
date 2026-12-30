@@ -18,6 +18,7 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var leafing: PolkaPieceLeafing
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var rhythm: PolkaRhythmModel
+    @ObservedObject var window: PolkaFallingWindow
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var bookmarks: ContentsController
     @ObservedObject var asLeft: PolkaPieceAsLeft
@@ -36,6 +37,7 @@ struct PolkaPieceShelfMiddle: View {
         leafing = session.phrases.leafing
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
+        window = session.tools.window
         chords = session.tools.chords
         bookmarks = session.phrases.bookmarks
         asLeft = session.offers.asLeft
@@ -90,9 +92,12 @@ struct PolkaPieceShelfMiddle: View {
         if labelling { labelling = false } else { placePanel = false }
     }
 
+    /// Whether the arrows turn pages: not in the window «Падающие ноты», whose sheet is one strip (E-leaf-10).
+    nonisolated static func turnsPages(by: PolkaPieceLeafing.By, inWindow: Bool) -> Bool { by == .pages && !inWindow }
+
     /// An arrow to the next page or phrase that way.
     @ViewBuilder private func arrow(_ way: PolkaShelfArrow.Way) -> some View {
-        if leafing.by == .pages {
+        if Self.turnsPages(by: leafing.by, inWindow: window.open) {
             toPage(way, way == .back ? leafing.next.back : leafing.next.forward)
         } else if way == .back {
             toPhrase(way, text["polkaPiece.previous"], arrows.before)

@@ -60,8 +60,10 @@ final class PolkaHandsRhythm {
             let hands = await PieceCore(piece: piece.id).rhythmHands(of: asked).value
             // Another stretch or none while music-core answered: the newer call shows its own.
             guard stretch == asked else { return }
+            // No answer: asked again the next time it is shown.
+            if hands == nil { stretch = nil }
             inferred(hands?.inferred ?? player.handsHeld.inferred)
-            strip.show(hands, words: text["polkaPiece.lanes.strip"])
+            strip.show(hands, words: text[place == nil ? "polkaPiece.lanes.hands" : "polkaPiece.lanes.strip"])
         }
     }
 }

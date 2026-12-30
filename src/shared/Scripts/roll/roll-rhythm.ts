@@ -36,7 +36,7 @@ export class RollRhythm {
     private data: HandsRhythm | null = null;
     private layout: RhythmLayout | null = null;
     private tick = 0;
-    /** The stretch sounds once: its end is no repeat's. */
+    /** The stretch sounds once: no place is chosen, and the piece goes on past what is shown. */
     private once = false;
     /** The row the cursor stands in, so the strip scrolls only when the sound comes to another. */
     private row = -1;
@@ -122,8 +122,8 @@ export class RollRhythm {
             drawGrid(context, layout, row, data);
             drawStrokes(context, layout, row, data);
         }
-        if (layout.rows.length > 0) {
-            drawEnd(context, layout, !this.once);
+        if (layout.rows.length > 0 && !this.once) {
+            drawEnd(context, layout);
         }
         this.hands.replaceChildren(...layout.rows.flatMap((row) => [handSign(topOf(layout, row), "right"), handSign(lowerOf(layout, row), "left")]));
         this.placeCursor();
@@ -280,8 +280,8 @@ function drawStrokes(context: CanvasRenderingContext2D, layout: RhythmLayout, ro
 
 const BRIDGE_RADIUS = 3;
 
-/** The end of the stretch: a thin line and a thick one, with the repeat's dots where it comes round again. */
-function drawEnd(context: CanvasRenderingContext2D, layout: RhythmLayout, repeats: boolean): void {
+/** The end of a place, which comes round again: a thin line and a thick one with the repeat's dots. */
+function drawEnd(context: CanvasRenderingContext2D, layout: RhythmLayout): void {
     const row = layout.rows[layout.rows.length - 1];
     const x = xOfTick(layout, row, endOf(row))!;
     const top = topOf(layout, row) - LINES_OUT;
@@ -289,11 +289,9 @@ function drawEnd(context: CanvasRenderingContext2D, layout: RhythmLayout, repeat
     context.fillStyle = palette.ink;
     context.fillRect(x, top, END.thin, height);
     context.fillRect(x + END.apart - END.thin, top, END.thick, height);
-    if (repeats) {
-        for (const aside of [-1, 1]) {
-            context.beginPath();
-            context.arc(x - END.dot * 2, top + height / 2 + aside * END.dot * 2, END.dot, 0, Math.PI * 2);
-            context.fill();
-        }
+    for (const aside of [-1, 1]) {
+        context.beginPath();
+        context.arc(x - END.dot * 2, top + height / 2 + aside * END.dot * 2, END.dot, 0, Math.PI * 2);
+        context.fill();
     }
 }

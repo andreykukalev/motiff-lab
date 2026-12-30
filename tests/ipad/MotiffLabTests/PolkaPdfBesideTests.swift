@@ -92,6 +92,7 @@ final class PolkaPdfBesideTests: XCTestCase {
     /// were left in, and closed they lead to the PDF again.
     func testTheFallingNotesComeBackFromOverThePdf() async throws {
         let (session, materials, beside) = try await opened()
+        await session.player.load(piece: session.piece.id)
         let window = session.tools.window
         session.pressFalling()
         window.show(.hands)
@@ -99,9 +100,14 @@ final class PolkaPdfBesideTests: XCTestCase {
         try await until("the PDF") { materials.on == .pdf }
         session.coverNotes(.pdf)
         XCTAssertFalse(window.open, "not lit over the pages")
+        await beside.session?.appeared()
+        beside.session?.pdf.open(at: 4)
         beside.session?.openFalling()
         try await until("the notes") { materials.on == .notes }
         XCTAssertEqual(window.shown, .hands)
+        XCTAssertEqual(beside.met, 4, "the sheet stands at the window's place, not at the page's middle line")
+        let start = try XCTUnwrap(materials.pages?.starts[3])
+        XCTAssertEqual(session.player.tick, start, accuracy: 1, "with no place the lanes fall from the page in view")
         session.pressFalling()
         XCTAssertFalse(window.open)
         try await until("the PDF again") { materials.on == .pdf }

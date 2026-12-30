@@ -26,6 +26,7 @@ struct PolkaLanes: View {
         .background(PolkaColor.paper)
         .preference(key: PolkaThemedEnds.self, value: .bottom)
         .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape, window.close)
         .accessibilityIdentifier("ml-lanes")
     }
 
@@ -168,7 +169,7 @@ private struct PolkaHandsTogether: View {
 
 /// The lanes' scale: «Авто», which shows the place whole, the time and the keys' width (canvas IN-05 to IN-07); of the two
 /// hands' rhythm «Авто» and the bars in a row (IN-10).
-private struct PolkaLanesZoom: View {
+struct PolkaLanesZoom: View {
     let shown: PolkaFallingWindow.View
     @ObservedObject var roll: RollController
     let half: Bool
