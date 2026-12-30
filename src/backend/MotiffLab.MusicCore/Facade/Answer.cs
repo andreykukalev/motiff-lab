@@ -41,9 +41,15 @@ internal static partial class Answer
     public static void Span(Utf8JsonWriter json, string name, TickSpan span)
     {
         json.WriteStartObject(name);
+        Ends(json, span);
+        json.WriteEndObject();
+    }
+
+    /// <summary>The span's "onset" and "end" in the object being written.</summary>
+    public static void Ends(Utf8JsonWriter json, TickSpan span)
+    {
         json.WriteNumber("onset", span.Onset.Value);
         json.WriteNumber("end", span.End.Value);
-        json.WriteEndObject();
     }
 
     public static void Attribution(Utf8JsonWriter json, Attribution attribution)

@@ -112,6 +112,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.findOnRecording` | piece |  |
 | `drafts.guitar` | piece |  |
 | `drafts.guitarString` | piece |  |
+| `drafts.lanes` | piece |  |
 | `drafts.leave` | piece |  |
 | `drafts.leaveBridge` | piece |  |
 | `drafts.leaveSeam` | piece |  |
@@ -123,6 +124,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.place` | piece |  |
 | `drafts.proposal` | piece |  |
 | `drafts.remove` | piece |  |
+| `drafts.removeTry` | piece |  |
 | `drafts.rename` | piece |  |
 | `drafts.resize` | piece |  |
 | `drafts.seams` | piece |  |
@@ -133,6 +135,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `drafts.techniques` | piece |  |
 | `drafts.tempo` | piece |  |
 | `drafts.transpose` | piece |  |
+| `drafts.try` | piece |  |
 | `drafts.unanchor` | piece |  |
 | `drafts.undo` | piece |  |
 | `fingering.remove` | piece |  |
@@ -396,6 +399,14 @@ Also within 18 (version 2.0, build 1.30, bookmarks at any place; #1440), the pro
 Also within 18 (build 1.31, decision record [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), #1427): a file of project file version 28 opens read-only, with phrases that may have music between them (phrases answers each with its own "onset" and "end" as before; "unmarked" is still only the rest after the last). A call that changes the musician's work in a piece a later build saved answers `readOnly` in the piece's language and changes nothing. project.resolve answers "waits": true when "file" is a later build's copy and "here" has changes it lacks (something added, or taken away since "base"); "copy" is then null (it was "here" as a piece of its own), and the app keeps "here" and "base" to resolve them with the file here once it is updated. Nothing saved is new; the project file stays version 27.
 
 Also within 18 (build 1.32, decision record [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), #1430 to #1432): the project file is version 28. phrases.edit takes two more: "make" {"onset", "end"}, «Сделать фразой»: that stretch a phrase as it is, under the name its bookmark has, refused `badRequest` where it lies over a phrase or outside the piece; the last bar chosen whole goes on after the last note, where the piece ends, so the phrase made of it ends with the piece, and that bar chosen again is that phrase; and "unmake" (the tick a phrase starts at), «Убрать фразу»: the phrase goes with its parts and names, those beside it stay as they are. "start" sets a boundary: inside a phrase it divides it, in music no phrase holds it ends a new phrase that starts where the one before ends (the piece's start with none). "remove" makes two phrases that touch one, and takes away a phrase whose boundary touches no other; "move" moves the boundary of both where two touch, else of its phrase alone, up to the next phrase. In "state" and "previous" (and so in "restore" and "expected") "spans" [{"onset", "end"}] stands in the place of "ends". resume, resume.save and project.card's "stopped" give and take "tempoShare" (a share of the piece's own tempo, 1 being the piece's) in the place of "tempoPercent".
+
+Also within 18 (build 1.35, #1146; brief 4.10.6; `Projects/Drafts/DraftTries`, `TryRecipe`, `TryMusic`, `TryLane`, `TryFit`, `DraftTryRequest`), the tries of a draft's place, three calls added; the project file is unchanged and every older draft opens. All three take "draft" and "place" (the first when none).
+
+- drafts.lanes changes nothing and answers {"draft", "place", "written", "tries", "plain"}. "written" is the row of what is written: {"variant", "part", "size" («8 × 3/8»), "end", "bars", "inPiece" {"onset", "end"} (where it is in the piece's notes now, null when nothing of the draft can stand there), "reason" (why, in words, else null)}. "tries" are the rows under it, never none: {"variant", "number" (from 1), "name", "changes" (in words), "changeable", "change" (what drafts.try takes, only what is changed; null when not changeable), "size", "end", "time", "bars", "fits", "reason", "differences" [{"hand", "onset", "end"}] (whole bars of the row, bars that differ side by side as one)}. "variant" is the id drafts.open takes, "result" for what the steps of an older draft made (drafts.open without "variant"), or the written row's own id for «Проба 1» not changed yet. "bars" are [{"number", "onset", "end", "meter", "at", "atEnd"}], with "at" and "atEnd" the ticks of the written row its ends stand under, absent where nothing corresponds. "time" says how a row lines up: "same" (the written row's bars), "beats" (the same music in other bars, lined up by the beat), "bars" (bar under bar, each as wide as the written one: an accompaniment), "own" (nothing corresponds, the row goes at its own pace). "plain" is true when the one try is as written: ordinary notes, nothing to compare.
+- drafts.try changes the row "variant" (what is written when none), or with "copy": true makes a new try from it; a row that is not "changeable" always gives a new one (a try of a later build is refused, `unavailable`). It takes only what changes: "name" (null takes it away), "pattern" ("asWritten", "simpler", "leftChords", "bassOctaves", "bassSingle"), "rhythm" ("asWritten", "dotted", "longer", "shorter", "otherMeter" with "meter" [6, 8]), "octave" (−3 to 3), "semitones" (−12 to 12), and "written": true, which first takes every change back. The changes add to one another whatever the order they came in. "now" is its time. What the notes cannot take answers `unavailable` in the musician's words and nothing changes. It answers the sources with "draft", "place", "variant" (the try, whose id stays while it is changed) and "dropped".
+- drafts.removeTry takes the row "variant" away: a try goes, music an older draft held goes to its shelf. It answers as drafts.try.
+
+drafts.undo takes either back while the piece is open. drafts.open spells a try moved by an octave or to another key as the piece moved there. A try is no source of приёмы, so an older draft's drafts.techniques and counts are what they were.
 
 ### 17
 

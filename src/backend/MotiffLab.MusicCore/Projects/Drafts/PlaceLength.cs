@@ -32,7 +32,7 @@ internal static class PlaceLength
     /// the new span goes, the bars of the others are numbered again from the new start; the seam kept as it is («Оставить»)
     /// before the place goes when its start moved, the one after it (a step of the next place) when its end moved, as with a
     /// move (<see cref="Draft.WithPlaceAt"/>), and so does a bridge on a seam whose edge moved, with its steps. Each other variant keeps its anchors that fall inside the new base, moved with
-    /// its start, and is lined up with the new base anew.
+    /// its start, and is lined up with the new base anew; a try is made again over it (<see cref="DraftTries.Rebuilt"/>).
     /// </summary>
     /// <exception cref="KeyNotFoundException">No such place.</exception>
     /// <exception cref="InvalidOperationException">A place whose base is not cut again (<see cref="Refusal"/>).</exception>
@@ -64,7 +64,7 @@ internal static class PlaceLength
         string? next = cut.From.Span.End != was.From.Span.End && index + 1 < draft.Places.Count ? draft.Places[index + 1].Id : null;
         DraftVariant[] variants = [.. place.Variants.Select(variant => variant.Id == was.Id ? cut : variant with { Anchors = [.. moved.Anchors(variant.Anchors)] })];
         Draft resized = draft.WithPlace(place.With(variants, was.Id), Steps(draft, placeId, next, moved));
-        return WithoutBridge(WithoutBridge(resized, next), before);
+        return DraftTries.Rebuilt(WithoutBridge(WithoutBridge(resized, next), before), placeId);
     }
 
     /// <summary>

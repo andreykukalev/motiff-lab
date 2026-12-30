@@ -56,7 +56,7 @@ internal static class DraftCarryRequest
     }
 
     /// <summary>What <paramref name="make"/> gives; no such place, приём or bar is a bad request, what cannot be carried unavailable, its message the player's.</summary>
-    private static T Refused<T>(Func<T> make)
+    internal static T Refused<T>(Func<T> make)
     {
         try
         {

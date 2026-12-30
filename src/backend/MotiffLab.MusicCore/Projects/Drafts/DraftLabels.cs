@@ -25,6 +25,9 @@ internal enum DraftSourceKind
 
     /// <summary>A place's base with a приём of another place carried into it by music-core (<see cref="TechniqueCarry"/>).</summary>
     Carried,
+
+    /// <summary>A try music-core made of a row of the place by the musician's changes (<see cref="DraftTries"/>).</summary>
+    Try,
 }
 
 /// <summary>
@@ -40,6 +43,7 @@ internal static class DraftLabels
         ArgumentNullException.ThrowIfNull(variant);
         return DraftBridges.KindOf(variant) is not null ? DraftSourceKind.Bridge
             : TechniqueCarry.KindOf(variant) is not null ? DraftSourceKind.Carried
+            : TryRecipe.IsTry(variant) ? DraftSourceKind.Try
             : variant.From.Project is not null ? DraftSourceKind.OtherPiece
             : variant.Provenance.Op == NotesProvenance.AudioRecognition || variant.From.Milliseconds is not null ? DraftSourceKind.Recording
             : variant.Provenance.Op == NotesProvenance.PdfRecognition ? DraftSourceKind.PdfNotes
@@ -64,7 +68,8 @@ internal static class DraftLabels
     /// <summary>
     /// A variant on the draft's map: what it was copied from with the bars there, and the part taken when not all:
     /// «Запись 9–12 · правая рука», "Recording 9–12 · right hand"; a bridge candidate by its kind, «Доминанта»; a carried
-    /// приём by its kind, «Перенесённый приём: октава», "Carried technique: octave".
+    /// приём by its kind, «Перенесённый приём: октава», "Carried technique: octave"; a try by its name and changes, «Проба
+    /// «тяжёлый бас»: бас октавами».
     /// </summary>
     public static string Variant(DraftVariant variant, Words words)
     {
@@ -77,6 +82,12 @@ internal static class DraftLabels
         if (TechniqueCarry.KindOf(variant) is { } carried)
         {
             return words.T($"Carried technique: {Technique(carried, words)}", $"Перенесённый приём: {Technique(carried, words)}");
+        }
+
+        if (TryRecipe.Of(variant) is { } recipe)
+        {
+            string[] told = [recipe.Name is { } name ? words.T($"Try “{name}”", $"Проба «{name}»") : Name(DraftSourceKind.Try, words), TryLabels.Changes(recipe, variant.Music, words)];
+            return string.Join(": ", told.Where(static each => each.Length > 0));
         }
 
         string label = $"{Name(Kind(variant), words)}{Bars(variant)}";
@@ -211,6 +222,7 @@ internal static class DraftLabels
         DraftSourceKind.OtherPiece => words.T("Another piece", "Другая пьеса"),
         DraftSourceKind.Bridge => words.T("Bridge", "Связка"),
         DraftSourceKind.Carried => words.T("Technique", "Приём"),
+        DraftSourceKind.Try => words.T("Try", "Проба"),
         _ => words.T("Notes", "Ноты"),
     };
 
@@ -221,6 +233,7 @@ internal static class DraftLabels
         DraftSourceKind.OtherPiece => words.T("another piece", "другой пьесы"),
         DraftSourceKind.Bridge => words.T("a bridge", "связки"),
         DraftSourceKind.Carried => words.T("a carried technique", "перенесённого приёма"),
+        DraftSourceKind.Try => words.T("tries", "проб"),
         _ => words.T("the file's notes", "нот из файла"),
     };
 }

@@ -34,12 +34,15 @@ public class SourcesSessionTests
         var before = new Draft("d_1", "Coda", s_now, [], [], [], Next: 2);
         var now = new Draft("d_1", "Placed", s_now, [], [], [], Next: 4);
 
-        session.KeepDraftBefore(before);
+        session.KeepDraftBefore(before, now);
         Assert.Equal(before with { Next = 4 }, session.TakeDraftBefore(now));
         Assert.Null(session.TakeDraftBefore(now));
 
-        session.KeepDraftBefore(before);
+        session.KeepDraftBefore(before, now);
         session.ForgetDraftsBefore("d_1");
+        Assert.Null(session.TakeDraftBefore(now));
+
+        session.KeepDraftBefore(before, before);
         Assert.Null(session.TakeDraftBefore(now));
     }
 

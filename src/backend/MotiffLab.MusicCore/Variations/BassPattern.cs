@@ -106,6 +106,10 @@ internal sealed class BassPattern : VariationOperation<BassPatternParameters>
         return [.. notes.Where(note => !oldIds.Contains(note.Id)), .. bass];
     }
 
+    /// <summary>The bass line of <paramref name="notes"/> and the root of each chord held in its place (<see cref="BassPatternKind.RootsOnly"/>); both empty with no bass under a chord.</summary>
+    internal static (IReadOnlyList<Note> Old, IReadOnlyList<Note> Roots) Roots(IReadOnlyList<Note> notes, VariationContext context) =>
+        MotifTexture.Read(notes).IsSingleLine ? ([], []) : Plan(notes, context, new BassPatternParameters(BassPatternKind.RootsOnly));
+
     /// <summary>The bass notes the pattern replaces and the new ones.</summary>
     private static (Note[] Old, Note[] New) Plan(IReadOnlyList<Note> notes, VariationContext context, BassPatternParameters parameters)
     {

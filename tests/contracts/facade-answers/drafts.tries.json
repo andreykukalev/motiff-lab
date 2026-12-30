@@ -1,0 +1,714 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "drafts.add",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "bars": {
+     "first": 1,
+     "last": 4
+    },
+    "now": "2026-11-20T10:00:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0001",
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "call": "drafts.lanes",
+   "request": {
+    "draft": "d_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "written": {
+     "variant": "v_0001",
+     "part": "all",
+     "size": "4 × 3/8",
+     "end": 2880,
+     "bars": [
+      {
+       "number": 1,
+       "onset": 0,
+       "end": 720,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 0,
+       "atEnd": 720
+      },
+      {
+       "number": 2,
+       "onset": 720,
+       "end": 1440,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 720,
+       "atEnd": 1440
+      },
+      {
+       "number": 3,
+       "onset": 1440,
+       "end": 2160,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 1440,
+       "atEnd": 2160
+      },
+      {
+       "number": 4,
+       "onset": 2160,
+       "end": 2880,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 2160,
+       "atEnd": 2880
+      }
+     ],
+     "inPiece": {
+      "onset": 240,
+      "end": 3120
+     },
+     "reason": null
+    },
+    "tries": [
+     {
+      "variant": "v_0001",
+      "number": 1,
+      "name": null,
+      "changes": "",
+      "changeable": true,
+      "change": {},
+      "size": "4 × 3/8",
+      "end": 2880,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 0,
+        "atEnd": 720
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 720,
+        "atEnd": 1440
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 1440,
+        "atEnd": 2160
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 2160,
+        "atEnd": 2880
+       }
+      ],
+      "time": "same",
+      "fits": true,
+      "reason": null,
+      "differences": []
+     }
+    ],
+    "plain": true
+   }
+  },
+  {
+   "call": "drafts.try",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "pattern": "bassOctaves",
+    "octave": 1,
+    "now": "2026-11-20T10:05:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "call": "drafts.try",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "copy": true,
+    "rhythm": "longer",
+    "name": "Slow",
+    "now": "2026-11-20T10:10:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0003",
+    "dropped": [],
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ]
+   }
+  },
+  {
+   "call": "drafts.lanes",
+   "request": {
+    "draft": "d_0001",
+    "place": "pl_0001"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "written": {
+     "variant": "v_0001",
+     "part": "all",
+     "size": "4 × 3/8",
+     "end": 2880,
+     "bars": [
+      {
+       "number": 1,
+       "onset": 0,
+       "end": 720,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 0,
+       "atEnd": 720
+      },
+      {
+       "number": 2,
+       "onset": 720,
+       "end": 1440,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 720,
+       "atEnd": 1440
+      },
+      {
+       "number": 3,
+       "onset": 1440,
+       "end": 2160,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 1440,
+       "atEnd": 2160
+      },
+      {
+       "number": 4,
+       "onset": 2160,
+       "end": 2880,
+       "meter": [
+        3,
+        8
+       ],
+       "at": 2160,
+       "atEnd": 2880
+      }
+     ],
+     "inPiece": {
+      "onset": 240,
+      "end": 3120
+     },
+     "reason": null
+    },
+    "tries": [
+     {
+      "variant": "v_0002",
+      "number": 1,
+      "name": null,
+      "changes": "bass in octaves, an octave up",
+      "changeable": true,
+      "change": {
+       "pattern": "bassOctaves",
+       "octave": 1
+      },
+      "size": "4 × 3/8",
+      "end": 2880,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 0,
+        "atEnd": 720
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 720,
+        "atEnd": 1440
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 1440,
+        "atEnd": 2160
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ],
+        "at": 2160,
+        "atEnd": 2880
+       }
+      ],
+      "time": "same",
+      "fits": true,
+      "reason": null,
+      "differences": [
+       {
+        "hand": "right",
+        "onset": 0,
+        "end": 2880
+       },
+       {
+        "hand": "left",
+        "onset": 720,
+        "end": 2880
+       }
+      ]
+     },
+     {
+      "variant": "v_0003",
+      "number": 2,
+      "name": "Slow",
+      "changes": "twice as long",
+      "changeable": true,
+      "change": {
+       "rhythm": "longer"
+      },
+      "size": "8 × 3/8",
+      "end": 5760,
+      "bars": [
+       {
+        "number": 1,
+        "onset": 0,
+        "end": 720,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 2,
+        "onset": 720,
+        "end": 1440,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 3,
+        "onset": 1440,
+        "end": 2160,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 4,
+        "onset": 2160,
+        "end": 2880,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 5,
+        "onset": 2880,
+        "end": 3600,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 6,
+        "onset": 3600,
+        "end": 4320,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 7,
+        "onset": 4320,
+        "end": 5040,
+        "meter": [
+         3,
+         8
+        ]
+       },
+       {
+        "number": 8,
+        "onset": 5040,
+        "end": 5760,
+        "meter": [
+         3,
+         8
+        ]
+       }
+      ],
+      "time": "own",
+      "fits": false,
+      "reason": "The piece has 4 × 3/8 here. This try is heard and played in the draft; it will not stand in the piece.",
+      "differences": []
+     }
+    ],
+    "plain": false
+   }
+  },
+  {
+   "call": "drafts.removeTry",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "now": "2026-11-20T10:15:00Z"
+   },
+   "answer": {
+    "draft": "d_0001",
+    "place": "pl_0001",
+    "variant": "v_0002",
+    "dropped": [],
+    "working": "n_1",
+    "originals": [
+     {
+      "id": "src_file",
+      "kind": "musicxml",
+      "shown": "FurElise.musicxml",
+      "fileName": "FurElise.musicxml",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": null,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_1"
+      ],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_1",
+      "role": "working",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": "src_file",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "n_1",
+      "kind": "notes",
+      "group": "src_file",
+      "working": true,
+      "hidden": false,
+      "op": "import"
+     },
+     {
+      "id": "d_0001",
+      "kind": "draft",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "draft"
+     }
+    ],
+    "hidden": 0,
+    "drafts": [
+     {
+      "id": "d_0001",
+      "name": "Draft 1",
+      "caption": "from the file's notes and tries",
+      "createdAt": "2026-11-20T10:00:00.0000000+00:00",
+      "places": 1,
+      "shelf": 0,
+      "techniques": {
+       "taken": 0,
+       "total": 0
+      }
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -136,6 +136,10 @@ internal sealed class AccompanimentPattern : VariationOperation<AccompanimentPat
                 return (TickSpan.FromBounds(new Tick(from), new Tick(Math.Max(from + 1, to))), models.Select(static note => note.Pitch.MidiNumber).ToArray(), models);
             })];
 
+    /// <summary>Each bar's <paramref name="notes"/> struck together once and held to its end: a hand's own chords, for a try of a draft.</summary>
+    internal static IReadOnlyList<Note> HeldChords(Note[] notes, VariationContext context) =>
+        Pattern(notes, context, new AccompanimentPatternParameters(AccompanimentPatternKind.HeldChord));
+
     private static Note[] Pattern(Note[] accompaniment, VariationContext context, AccompanimentPatternParameters parameters)
     {
         long unit = parameters.Unit switch
