@@ -8,8 +8,6 @@ struct PolkaSignInForm: View {
     let form: SignInController.Form
     @ObservedObject var forms: SignInController
     let text: UIText
-    /// Two lines are kept for what may go wrong, so that nothing moves as it is said (E-account-20).
-    let keepsRoom: Bool
     @FocusState private var focus: Field?
     /// The password as typed, shown by the eye.
     @State private var shown = false
@@ -25,7 +23,7 @@ struct PolkaSignInForm: View {
         .onAppear { if asksCode { focus = forms.codeTaken == nil ? .code : .password } }
         // The fields lose it while a step is under way: there the refused one is typed in again at once.
         .onChange(of: forms.problem) { _, problem in
-            guard asksCode, let refused = problem.flatMap(Self.field) else { return }
+            guard asksCode, let refused = problem.flatMap({ Self.place(of: $0, among: fields) }) else { return }
             focus = refused == .password && shown ? .passwordShown : refused
         }
     }
@@ -47,29 +45,33 @@ struct PolkaSignInForm: View {
         }
     }
 
-    /// The one field with the room for a problem's line under it: the problem's, or the form's last.
-    static func roomed(last: Field, problem: SignInProblem?) -> Field {
-        problem.flatMap(field) ?? last
+    /// The fields the form shows, from the top.
+    private var fields: [Field] {
+        let first: [Field] = !asksCode ? [.mail] : forms.codeTaken == nil ? [.code] : []
+        return first + (asksPassword ? [.password] : [])
     }
 
-    /// What went wrong with `field`.
+    /// The field a problem is said under: its own, or the last where the form does not show that one (a new code refused for too
+    /// many tries); nil for a problem about none.
+    static func place(of problem: SignInProblem, among fields: [Field]) -> Field? {
+        field(problem).flatMap { fields.contains($0) ? $0 : fields.last }
+    }
+
+    /// What went wrong, said at `field`.
     private func problem(at field: Field) -> SignInProblem? {
-        forms.problem.flatMap { Self.field($0) == field ? $0 : nil }
+        forms.problem.flatMap { Self.place(of: $0, among: fields) == field ? $0 : nil }
     }
 
-    /// It under its field, in the room of two lines, which waits under the last field while nothing is said: the fields and the
-    /// buttons under them stay where they are (instruction of 29 December, part 4; E-account-20).
+    /// It under its field, in the room of the longest line of the form, which waits under the last field while nothing is said: the
+    /// buttons under the fields stay where they are (instruction of 29 December, part 4; E-account-20).
     @ViewBuilder private func line(under field: Field) -> some View {
-        let wrong = problem(at: field)
-        let roomed = Self.roomed(last: asksPassword ? .password : .code, problem: forms.problem)
-        if wrong != nil || (keepsRoom && field == roomed) {
+        let roomed = forms.problem.flatMap { Self.place(of: $0, among: fields) } ?? fields.last
+        if field == roomed {
             ZStack(alignment: .topLeading) {
-                if keepsRoom {
-                    Text(verbatim: " ").polkaText(PolkaType.caption).lineLimit(2, reservesSpace: true)
-                        .frame(minHeight: PolkaSize.touchMin)
-                        .accessibilityHidden(true)
-                }
-                if let wrong { said(wrong) }
+                Text(verbatim: " ").polkaText(PolkaType.caption).lineLimit(newPassword ? 3 : 2, reservesSpace: true)
+                    .frame(minHeight: PolkaSize.touchMin)
+                    .accessibilityHidden(true)
+                if let wrong = problem(at: field) { said(wrong) }
             }
         }
     }
@@ -193,7 +195,7 @@ struct PolkaSignInForm: View {
 
     /// Where the code went, the address in a stronger weight (AC-15, AC-24).
     private var sent: AttributedString {
-        let key = forms.sentAgain ? "polkaSettings.form.sentAgain" : form == .createCode ? "polkaSettings.form.sentTo.create" : "polkaSettings.form.sentTo"
+        let key = "polkaSettings.form.\(forms.sentAgain ? "sentAgain" : "sentTo")" + (form == .createCode ? ".create" : "")
         var words = AttributedString(text.format(key, forms.sentTo))
         if let address = words.range(of: forms.sentTo) { words[address].font = PolkaType.body.strong.font }
         return words

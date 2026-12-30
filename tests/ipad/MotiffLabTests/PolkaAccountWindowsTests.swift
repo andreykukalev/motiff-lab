@@ -121,13 +121,14 @@ final class PolkaAccountWindowsTests: XCTestCase {
         XCTAssertEqual(shape(.signIn, 1194, 790).other, .foot, "AC-04")
     }
 
-    func testTheRoomForARefusalStandsUnderOneField() {
+    func testARefusalIsSaidUnderAFieldTheFormShows() {
         typealias Form = PolkaSignInForm
-        XCTAssertEqual(Form.roomed(last: .password, problem: nil), .password, "it waits under the last field")
-        XCTAssertEqual(Form.roomed(last: .password, problem: .wrongPassword), .password)
-        XCTAssertEqual(Form.roomed(last: .password, problem: .mailMissing), .mail, "it goes to the mail, none is left under the password")
-        XCTAssertEqual(Form.roomed(last: .password, problem: .wrongCode), .code)
-        XCTAssertEqual(Form.roomed(last: .code, problem: .offline), .code, "a frame over the fields is not a field's")
+        XCTAssertEqual(Form.place(of: .wrongPassword, among: [.mail, .password]), .password)
+        XCTAssertEqual(Form.place(of: .mailMissing, among: [.mail, .password]), .mail)
+        XCTAssertEqual(Form.place(of: .wrongCode, among: [.code]), .code)
+        XCTAssertEqual(Form.place(of: .tooManyTries, among: [.code]), .code, "a new code refused: the form has no password")
+        XCTAssertEqual(Form.place(of: .accountExists, among: [.code]), .code)
+        XCTAssertNil(Form.place(of: .offline, among: [.mail, .password]), "a frame over the fields is not a field's")
     }
 
     func testOverAKeyboardOnlyTheFieldsAndTheMainButtonStay() {

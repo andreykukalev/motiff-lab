@@ -48,15 +48,16 @@ struct PolkaSignInWindow: View {
 
     private func column(_ form: SignInController.Form, _ shape: PolkaSignInShape) -> some View {
         VStack(spacing: 0) {
-            header(form, shape)
+            // Over the fields, which would take the touches of the way back's lower edge.
+            header(form, shape).zIndex(1)
             // As high as its fields, scrolling only when the room is lower: the same view either way, as in PolkaDialog, so a
             // field typed in keeps the keyboard.
             ScrollView {
                 VStack(spacing: 0) {
-                    PolkaSignInForm(form: form, forms: forms, text: text, keepsRoom: !shape.tight)
+                    PolkaSignInForm(form: form, forms: forms, text: text)
                         .padding(.horizontal, PolkaSpace.xxxl)
                         .padding(.top, PolkaSpace.lg)
-                        .padding(.bottom, shape.tight ? PolkaSpace.lg : PolkaSpace.sm)
+                        .padding(.bottom, PolkaSpace.sm)
                     if shape.other == .afterFields { foot(form) }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fieldsHeight = $0 }

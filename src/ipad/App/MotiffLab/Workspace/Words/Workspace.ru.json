@@ -1284,6 +1284,7 @@
   "polkaSettings.form.sentTo": "Код отправлен на {0}",
   "polkaSettings.form.sentTo.create": "Отправили его на {0}. Введите код, и учётная запись будет создана.",
   "polkaSettings.form.sentAgain": "Новый код отправлен на {0}",
+  "polkaSettings.form.sentAgain.create": "Отправили новый код на {0}. Введите его, и учётная запись будет создана.",
   "polkaSettings.form.code": "Код из письма",
   "polkaSettings.form.code.short": "Код",
   "polkaSettings.form.forgot": "Забыли пароль?",

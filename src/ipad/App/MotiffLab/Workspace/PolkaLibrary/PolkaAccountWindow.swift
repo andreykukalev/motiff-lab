@@ -111,7 +111,11 @@ struct PolkaWindowStepHeader: View {
             .padding(.top, PolkaSpace.md)
             if let back {
                 // Its row is higher than its words: what follows stands as close to them as on the canvas.
-                PolkaPanelBackButton(back: back).padding(.leading, PolkaSpace.xxl).padding(.bottom, -PolkaSpace.md)
+                PolkaPanelBackButton(back: back)
+                    // One line, which the largest text would make wider than the window.
+                    .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+                    .padding(.leading, PolkaSpace.xxl)
+                    .padding(.bottom, -PolkaSpace.md)
             }
         }
     }
