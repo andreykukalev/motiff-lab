@@ -73,7 +73,7 @@ struct PolkaGalleryPanels: View {
             }
             PolkaGallerySample(name: "Панель окном, половина экрана") {
                 PolkaPanel(name: "Звук записи", row: PolkaPanelPlaceRow(place: place), narrow: true, edged: false) {
-                    PolkaWindowHeader(title: "Звук записи", back: polkaGalleryAction("К записи"))
+                    PolkaPanelWindowBar(title: "Звук записи", close: polkaGalleryAction("Закрыть панель"))
                 } content: {
                     PolkaCard { Text("Послушали, сыграли сами, отрезок звучит снова.").polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink) }
                 } footer: {

@@ -198,7 +198,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.see("the cursor in sight again: nothing to return to") { !walk.button(beginning: "Вернуться к курсору").exists }
         try walk.need(pages, "the strip still open after the return")
         // Beside the strip, on the top bar's paper by its way back, where a touch does nothing else.
-        walk.button("Библиотека").coordinate(withNormalizedOffset: CGVector(dx: 3, dy: 0.5)).tap()
+        walk.button("Библиотека").coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 40, dy: 0)).tap()
         try walk.see("the strip thin again by a touch beside it") { !pages.exists }
     }
 

@@ -69,7 +69,7 @@ facade; the pencil and «Получить ноты из записи» are later
   cursor's knob, `lanes(of:gap:)`), and `PolkaRecordingFlagLines`, their lines down the row's bars.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave, the shelf and one of «Отрезки
   записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it, the strip; the session's notice over the foot of the wave, not over the line under it) and
-  `PolkaRecordingHeader` (the top bar: «Библиотека», or «К нотам» when the piece has notes; «Запись», the title, the source picker of a piece with notes, «Ещё» with «Сведения о пьесе»; the recording's length
+  `PolkaRecordingHeader` (the top bar: «Библиотека», «Запись», the title, the source picker of a piece with notes, which leads to them, «Ещё» with «Сведения о пьесе»; the recording's length
   is the strip's to say).
 - `PolkaRecordingStrip.swift`: `PolkaRecordingStrip`, the whole recording in the shared `PolkaStrip`
   ([polka-shared](polka-shared.md); kit «у записи та же тонкая линия волны с отрезком латунью», R-01): the wave as a

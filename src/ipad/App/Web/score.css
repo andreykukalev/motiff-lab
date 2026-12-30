@@ -388,7 +388,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 .count-mark:not([data-kind="beat"]) { font: var(--polka-type-caption); }
 
 /* «Крупно» (brief 4.4.9–4.4.10, canvas B-08; page-card.ts): the place alone on the sheet, its bars engraved large across
-   the room, over the pages. No dimmed page and no tap on it to leave: the way back is the top bar's «К нотам» (Swift).
+   the room, over the pages. No dimmed page and no tap on it to leave: the way back is the × of the bar over it (Swift).
    The room under the shelf is the body's own bottom padding (`inset`). */
 #focus {
   position: fixed;
