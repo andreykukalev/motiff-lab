@@ -4,8 +4,8 @@ import XCTest
 
 /// PenModel (S6, ADR 0031 section 3) against a fake score: a stroke is anchored on the page and kept through music-core as
 /// one step of the Pen's history, Undo and Redo take it back and do it again, a press of the eraser is sent as it moves and
-/// saved as one step when it lifts, and the stylus writing or not goes to the score. Since finding 31 (v0.10) the colour bars
-/// colour through the score, since v1.4 (i-5) as a step of the same history, which Undo sends back reversed and Redo as it was.
+/// saved as one step when it lifts, and the stylus writing or not goes to the score. The fill of bars (finding 31, #1303) is a
+/// step of the same history (v1.4 i-5), which Undo sends back reversed and Redo as it was.
 @MainActor
 final class PenModelTests: XCTestCase {
     /// The score as the pen sees it: a page that answers `anchor` and `rubEnd`, and the changes asked of the marks.
@@ -52,12 +52,11 @@ final class PenModelTests: XCTestCase {
         var pieceId: Int32? = 7
         private(set) var changes: [Change] = []
         private(set) var turned: [Bool] = []
-        private(set) var colouringChanges = 0
         private(set) var coloured: [String] = []
         /// The changes Undo and Redo sent back, and whether each was to be drawn.
         private(set) var recoloured: [Recolouring] = []
         private(set) var recolourDraws: [Bool] = []
-        /// What the colour bars changed, as the score answers it: nothing when it is empty, else the span laid in its colour.
+        /// What the fill changed, as the score answers it: nothing when it is empty, else the span laid in its colour.
         var colourChanges = true
         var changed: (() -> Void)?
         /// Whether music-core takes what is sent.
@@ -73,14 +72,10 @@ final class PenModelTests: XCTestCase {
             turned.append(on)
         }
 
-        func colouringChanged() {
-            colouringChanges += 1
-        }
-
-        func colourBars(_ span: Range<Double>, in colour: String) async -> Recolouring {
-            coloured.append("\(colour) \(Int(span.lowerBound))-\(Int(span.upperBound))")
+        func fillBars(_ span: Range<Double>, _ fill: BarFill) async -> Recolouring {
+            coloured.append("\(fill.pageName) \(Int(span.lowerBound))-\(Int(span.upperBound))")
             changed?()
-            return colourChanges ? Recolouring(laid: [Recolouring.Highlight(onset: span.lowerBound, end: span.upperBound, colour: colour)]) : Recolouring()
+            return colourChanges ? Recolouring(laid: [Recolouring.Highlight(onset: span.lowerBound, end: span.upperBound, colour: fill.pageName)]) : Recolouring()
         }
 
         func recolour(_ change: Recolouring, draws: Bool) async {
@@ -211,7 +206,7 @@ final class PenModelTests: XCTestCase {
     func testAStepIsShownFirstAndTheMarginToldOfEach() async {
         let (model, score) = made()
         var told = 0
-        model.stepped = { told += 1 }
+        model.stepped = { _, _ in told += 1 }
         score.page.anchored = ["id": "s1", "bar": 1920]
         model.keep(points, in: 7) { _ in }
         model.undo()
@@ -320,27 +315,45 @@ final class PenModelTests: XCTestCase {
         XCTAssertFalse(model.canUndo)
     }
 
-    func testTheColourBarsColourInTheirColourAndOnlyWhileTheyAreTheTool() async {
+    func testTheFillLaysItsColourForOneMovementAlone() async {
         let (model, score) = made()
-        model.colour(0, 1920)
-        model.pen.choose(.colour)
-        model.pen.setBarColour(.forest)
-        model.colour(480, 960)
-        model.colour(960, 960)
-        await coloured(score, 1)
-        XCTAssertEqual(score.coloured, ["forest 480-960"], "nothing with the pencil, nor for a passage of no length")
+        model.fill(0, 1920)
+        model.pen.fill(.lay(.forest))
+        model.fill(960, 960)
+        XCTAssertEqual(model.pen.filling, .lay(.forest), "a passage of no length is no movement")
+        model.fill(480, 960)
+        XCTAssertNil(model.pen.filling)
+        model.fill(960, 1920)
+        model.pen.fill(.clear)
+        model.fill(0, 480)
+        await coloured(score, 2)
+        XCTAssertEqual(score.coloured, ["forest 480-960", "none 0-480"], "nothing before the fill was taken, nor after its movement")
         XCTAssertEqual(score.changes, [], "the score keeps the highlights, the pen writes no stroke")
         XCTAssertTrue(model.canUndo, "a step of the Pen's history (v1.4 i-5)")
     }
 
-    /// Answer 4 (a) of the plan of 1.4: the Pen's Undo and Redo take back and do again what the colour bars coloured, in
+    func testTheMarginAndVoiceOverHearWhatEachStepWas() async {
+        let (model, score) = made()
+        var heard: [String] = []
+        model.stepped = { heard.append("\($0.rawValue) \($1.rawValue)") }
+        model.keep(points, in: 7) { _ in }
+        model.pen.fill(.lay(.blue))
+        model.fill(0, 1920)
+        model.undo()
+        model.undo()
+        model.redo()
+        await model.keepLast()
+        XCTAssertEqual(heard, ["stroke made", "fill made", "fill back", "stroke back", "stroke again"])
+        XCTAssertEqual(score.coloured.count, 1)
+    }
+
+    /// Answer 4 (a) of the plan of 1.4: the Pen's Undo and Redo take back and do again what the fill laid, in
     /// the one history with the strokes, newest first, and its buttons follow.
-    func testUndoAndRedoTakeBackAndDoAgainWhatTheColourBarsColoured() async {
+    func testUndoAndRedoTakeBackAndDoAgainWhatTheFillLaid() async {
         let (model, score) = made()
         model.keep(points, in: 7) { _ in }
-        model.pen.choose(.colour)
-        model.pen.setBarColour(.forest)
-        model.colour(480, 960)
+        model.pen.fill(.lay(.forest))
+        model.fill(480, 960)
         await coloured(score, 1)
         let laid = Recolouring(laid: [Recolouring.Highlight(onset: 480, end: 960, colour: "forest")])
         model.undo()
@@ -362,33 +375,20 @@ final class PenModelTests: XCTestCase {
         XCTAssertTrue(model.canRedo)
         model.redo()
         await changes(score, 3)
-        model.colour(0, 480)
-        await coloured(score, 2)
-        XCTAssertFalse(model.canRedo, "a new colouring drops what Redo had")
+        model.pen.fill()
+        model.fill(0, 480)
+        await model.keepLast()
+        XCTAssertFalse(model.canRedo, "a new fill drops what Redo had")
     }
 
-    func testAColouringThatChangedNothingIsNoStep() async {
+    func testAFillThatChangedNothingIsNoStep() async {
         let (model, score) = made()
         score.colourChanges = false
-        model.pen.choose(.colour)
-        model.colour(0, 1920)
-        await coloured(score, 1)
-        let settled = expectation(description: "the queue's turn is over")
-        model.keep(points, in: 7) { _ in settled.fulfill() }
-        await fulfillment(of: [settled], timeout: 5)
-        XCTAssertFalse(model.canUndo, "nothing to take back: nothing was coloured, and a stroke written with the colour bars is not kept")
-    }
-
-    func testTheScoreHearsWhenTheColourBarsComeOrGoOrChangeColour() {
-        let (model, score) = made()
-        let before = score.colouringChanges
-        model.pen.setWidth(2)
-        model.pen.setBarColour(.forest)
-        XCTAssertEqual(score.colouringChanges, before, "the pencil's thickness, or a colour while the pencil writes, colours nothing")
-        model.pen.choose(.colour)
-        model.pen.setBarColour(.ochre)
-        model.pen.choose(.eraser)
-        XCTAssertEqual(score.colouringChanges, before + 3)
+        model.pen.fill()
+        model.fill(0, 1920)
+        await model.keepLast()
+        XCTAssertEqual(score.coloured.count, 1)
+        XCTAssertFalse(model.canUndo, "nothing to take back")
     }
 
     func testTheStylusWritingOrNotGoesToTheScore() {

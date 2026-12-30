@@ -165,11 +165,10 @@ struct PageEraser {
 /// Strokes drawn by PDFKit with their page, kept only in memory: the PDF is never written back, the strokes live in the
 /// project. Each is InkOutline's shape, as the stroke looked while it was written (#479 item 7). A pen stroke is one mark
 /// in its ink, with its pressure and the pencil's grain, tiled from the page's top left corner as the stroke written was.
-/// All the highlighter's strokes on a page are one mark, a single layer: drawn opaque together, then laid on the page
-/// once at the highlighter's alpha, so where strokes overlap the amber is as light as anywhere else (#479 item 9).
+/// All the highlighter's strokes on a page are one mark, a single layer: drawn opaque together, each in its colour, then laid on
+/// the page once at the highlighter's alpha, so where strokes overlap the colour is as light as anywhere else (#479 item 9).
 final class InkMark: PDFAnnotation {
-    private var outlines: [CGPath] = []
-    private var colour = UIColor.black.cgColor
+    private var outlines: [InkPaint.Outline] = []
     /// The alpha the layer is laid at: 1 for the pen, the highlighter's for its layer.
     private var layerAlpha: CGFloat = 1
     private var grain: (origin: CGPoint, tile: CGFloat)?
@@ -181,22 +180,21 @@ final class InkMark: PDFAnnotation {
         return highlights.isEmpty ? pens : [InkMark(highlights, on: page)] + pens
     }
 
-    /// The strokes as one mark, in the first one's tool and ink.
+    /// The strokes as one mark, all of the first one's tool, each in its colour.
     init(_ strokes: [DocumentStroke], on page: PDFPage) {
         let box = page.bounds(for: .cropBox)
         let highlighter = strokes.first?.tool == "highlighter"
+        // The page is paper in both appearances, so the inks are the daylight ones.
         let outlines = strokes.map { stroke in
-            InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter)
+            InkPaint.Outline(path: InkOutline.path(stroke.samples(in: box), radius: stroke.radius(in: box), followsPressure: !highlighter),
+                             colour: (highlighter ? InkPaint.marker(stroke.colour) : InkPaint.pen(stroke.colour)).uiColor.cgColor)
         }
-        let bounds = outlines.reduce(CGRect.null) { $0.union($1.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
+        let bounds = outlines.reduce(CGRect.null) { $0.union($1.path.boundingBoxOfPath) }.insetBy(dx: -2, dy: -2)
         super.init(bounds: bounds.isNull ? .zero : bounds, forType: .square, withProperties: nil)
         self.outlines = outlines
-        // The page is paper in both appearances, so the inks are the daylight ones.
         if highlighter {
-            colour = InkPaint.marker.uiColor.cgColor
             layerAlpha = PenSizes.highlighterAlpha
         } else {
-            colour = InkPaint.pen(strokes.first?.colour ?? "graphite").uiColor.cgColor
             // The page's coordinates run up from its bottom edge: the first tile's bottom is a tile below the top.
             grain = (origin: CGPoint(x: box.minX, y: box.maxY - InkPaint.tile), tile: InkPaint.tile)
         }
@@ -210,7 +208,7 @@ final class InkMark: PDFAnnotation {
 
     override func draw(with box: PDFDisplayBox, in context: CGContext) {
         guard !outlines.isEmpty else { return }
-        InkPaint.fill(outlines, colour: colour, alpha: layerAlpha, grain: grain, in: context)
+        InkPaint.fill(outlines, alpha: layerAlpha, grain: grain, in: context)
     }
 }
 
@@ -218,16 +216,14 @@ extension PdfController {
     /// The pen's default size in the page's spaces (the web app's PEN_SIZE); the sizes of every thickness are PenSizes.
     static let penSize = PenSizes.pen[PenSizes.defaultWidth]
 
-    /// The pen over the pages (InkInput): it writes, and the PDF view's scroll view scrolls, as InputRules say. The pages
-    /// have no bars to colour, so a pen kept with the colour bars writes here with the tool before them.
+    /// The pen over the pages (InkInput): it writes, and the PDF view's scroll view scrolls, as InputRules say.
     func attach(to view: PDFView) {
         guard inkable else { return }
-        pen.leaveColourBars()
         ink.attach(to: view, pan: view.scroll?.panGestureRecognizer)
         ink.style = { [weak self] point in self?.liveStyle(at: point) }
         ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
         ink.rubs = { [weak self] in self?.tool == .eraser }
-        ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
+        ink.rubbed = { [weak self] points, lifted, _ in self?.rubbed(points, lifted: lifted) }
         applyInput()
     }
 
@@ -294,13 +290,13 @@ extension PdfController {
                 radius: max(0.25, PenSizes.pen[pen.pencil.width] * on.space / 2) * scale, followsPressure: true,
                 grain: (origin: origin, tile: InkPaint.tile * CGFloat(scale))
             )
-        case .highlighter:
+        case .highlighter(let colour):
             return LiveInkView.Style(
-                colour: InkPaint.marker.uiColor,
+                colour: InkPaint.marker(colour.rawValue).uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * on.space / 2 * scale, followsPressure: false,
                 alpha: PenSizes.highlighterAlpha
             )
-        case .colour, .eraser:
+        case .eraser:
             return nil
         }
     }
@@ -321,11 +317,10 @@ extension PdfController {
             switch pen.stroke {
             case .pen(let colour):
                 await self.keep(onPage, tool: "pen", colour: colour.rawValue, size: PenSizes.pen[pen.pencil.width], page: number, box: box)
-            case .highlighter:
-                await self.keep(onPage, tool: "highlighter", colour: "amber", size: PenSizes.highlighter[pen.marker.width], page: number, box: box)
-            case .colour, .eraser:
-                // The eraser rubs out as it moves (`rubbed`); a stroke written before it was chosen is not kept, nor one
-                // of the colour bars, which a PDF's pages never have (`leaveColourBars`).
+            case .highlighter(let colour):
+                await self.keep(onPage, tool: "highlighter", colour: colour.rawValue, size: PenSizes.highlighter[pen.marker.width], page: number, box: box)
+            case .eraser:
+                // The eraser rubs out as it moves (`rubbed`); a stroke written before it was chosen is not kept.
                 break
             }
             self.ink.live.dropOldest()

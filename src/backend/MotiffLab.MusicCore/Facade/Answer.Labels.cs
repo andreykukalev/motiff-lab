@@ -3,6 +3,7 @@ using System.Text.Json;
 
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Projects.File;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Facade;
@@ -14,7 +15,7 @@ internal static partial class Answer
     /// "places": each place that carries a label, by where it starts: {"onset", "end", "firstBar", "lastBar", "address" and
     /// "addressSpoken" (<see cref="PlaceAnswer.Address"/>; all four null where the piece's bars are not known), "name" (the
     /// musician's name of their phrase or part when the place is exactly one; else null), "labels": [{"name", "at"}] in the
-    /// order they were put, "draft" (whether the place has a draft: false until the drafts stage says what that is)}; and
+    /// order they were put, "sign" {"tick", "above"} where the musician led their sign (<see cref="LabelSign"/>), "draft" (whether the place has a draft: false until the drafts stage says what that is)}; and
     /// "state", what the file keeps (<see cref="LabelState"/>).
     /// </summary>
     public static void Labels(Utf8JsonWriter json, IReadOnlyList<PlaceLabel> labels, OwnPhrases phrases, ImportedPiece? piece, Words words)
@@ -39,6 +40,7 @@ internal static partial class Answer
             }
 
             json.WriteEndArray();
+            LabelsCodec.WriteSign(json, place.First().Sign);
             json.WriteBoolean("draft", false);
             json.WriteEndObject();
         }
@@ -48,7 +50,7 @@ internal static partial class Answer
     }
 
     /// <summary>
-    /// What a piece's file keeps of its labels: [{"onset", "end", "name", "at"}], one entry to a place and name. An edit
+    /// What a piece's file keeps of its labels: [{"onset", "end", "name", "at", "sign"}], one entry to a place and name. An edit
     /// answers the one before it as "previous" and takes one back with "restore" (Undo, Redo); a project's summary
     /// carries it as "labels", for the library's catalogue.
     /// </summary>
@@ -62,6 +64,7 @@ internal static partial class Answer
             json.WriteNumber("end", label.Span.End.Value);
             json.WriteString("name", label.Name);
             json.WriteString("at", label.At.ToString("O", CultureInfo.InvariantCulture));
+            LabelsCodec.WriteSign(json, label.Sign);
             json.WriteEndObject();
         }
 

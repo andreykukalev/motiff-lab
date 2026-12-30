@@ -31,4 +31,6 @@ export interface PageLabelMark {
     end: number;
     text: string;
     label: string;
+    /** Where the musician led the sign: its left end over a tick, and its top over its system's top line, in hundredths of a staff space; none where the page puts it. */
+    sign?: { tick: number; above: number };
 }

@@ -3,28 +3,42 @@ import Foundation
 /// One step Undo takes back: the strokes a stroke of the pen or a press of the eraser added, by id, and the strokes the
 /// eraser took, whole, as music-core keeps them, to put back. A press of the eraser is one step, however much it took
 /// (BUG-05). Where the step keeps the strokes it added whole too, Redo does it again (#521 9, #533 9). On the score a step
-/// of the colour bars is its `colouring` (v1.4 i-5), which the pen sends reversed for Undo and as it is for Redo: one history
-/// for the pen's strokes and its colours.
+/// of the filled bars is its `colouring` (v1.4 i-5) and of a label led to another place its `labels` (#1434), which the pen sends
+/// reversed for Undo and as they are for Redo: one history for all the margin's «назад» takes back.
 struct InkStep {
     var added: [String] = []
     var removed: [[String: Any]] = []
     /// The strokes it added, whole, for Redo (the score's and, since #533 9, a PDF's pages).
     var strokes: [[String: Any]] = []
-    /// The highlights it changed (the score's colour bars, finding 31); none on a PDF's pages.
+    /// The highlights it changed (the bars filled, finding 31); none on a PDF's pages.
     var colouring = Recolouring()
+    /// The labels a place led on the notes moved; nil for any other step, and on a PDF's pages.
+    var labels: LabelStep?
 
     /// Whether the step added or took strokes, so its Undo and Redo make a call of the ink, whose last one draws.
     var changesInk: Bool { !added.isEmpty || !removed.isEmpty }
 
     /// Whether the step changed nothing: a press of the eraser that met no mark.
-    var isEmpty: Bool { !changesInk && colouring.isEmpty }
+    var isEmpty: Bool { !changesInk && labels == nil && colouring.isEmpty }
+
+    /// What the step did, in the musician's words.
+    enum Kind: String, CaseIterable {
+        case stroke, eraser, fill, label
+    }
+
+    var kind: Kind {
+        if labels != nil { return .label }
+        if !colouring.isEmpty { return .fill }
+        return removed.isEmpty ? .stroke : .eraser
+    }
 
     /// The strokes it took, by id.
     var taken: [String] { removed.compactMap { $0["id"] as? String } }
 
-    /// Where on the notes it is, in ticks: the bar its first stroke is kept against; nil on a PDF's pages.
+    /// Where on the notes it is, in ticks: the bar its first stroke is kept against, or where a label was led; nil on a PDF's pages.
     var tick: Double? {
-        ((strokes.first ?? removed.first)?["bar"] as? NSNumber)?.doubleValue ?? colouring.reversed.taken.first?.onset ?? colouring.taken.first?.onset
+        if let place = labels?.put.first ?? labels?.taken.first { return Double(place.onset) }
+        return ((strokes.first ?? removed.first)?["bar"] as? NSNumber)?.doubleValue ?? colouring.reversed.taken.first?.onset ?? colouring.taken.first?.onset
     }
 
     /// Takes the step back through `change(call, request, draws)`: the strokes it added go, then the strokes it took come
@@ -45,9 +59,14 @@ struct InkStep {
 }
 
 /// The Pen's own history on the score (#521 9) and on a PDF's pages (#533 9): its steps for Undo and the steps undone for
-/// Redo, apart from the selection's; on the score its colours' steps too (v1.4 i-5). A new step drops what Redo had; switching
+/// Redo, apart from the selection's; on the score its fills' steps too (v1.4 i-5). A new step drops what Redo had; switching
 /// tools keeps both. The score's is kept on the iPad while the piece is open (InkJournal).
 struct InkHistory {
+    /// How the history went on: a step made, one taken back or one done again.
+    enum Move: String, CaseIterable {
+        case made, back, again
+    }
+
     private(set) var done: [InkStep] = []
     private(set) var undone: [InkStep] = []
 
@@ -83,13 +102,13 @@ struct InkHistory {
             done.append(undone.removeLast())
         }
         var strokes = present
-        for step in done.reversed() where step.changesInk && strokes.isSuperset(of: step.added) && strokes.isDisjoint(with: step.taken) {
+        for step in done.reversed() where !step.isEmpty && strokes.isSuperset(of: step.added) && strokes.isDisjoint(with: step.taken) {
             fits.done.insert(step, at: 0)
             strokes = strokes.subtracting(step.added).union(step.taken)
         }
         strokes = present
         for step in undone.reversed() {
-            guard step.changesInk, strokes.isDisjoint(with: step.added), strokes.isSuperset(of: step.taken) else { break }
+            guard !step.isEmpty, strokes.isDisjoint(with: step.added), strokes.isSuperset(of: step.taken) else { break }
             fits.undone.insert(step, at: 0)
             strokes = strokes.subtracting(step.taken).union(step.added)
         }

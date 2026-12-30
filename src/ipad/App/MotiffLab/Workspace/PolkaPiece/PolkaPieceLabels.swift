@@ -43,7 +43,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     weak var host: PolkaLabelsHost?
     /// A walk has chosen its place and waits for it (`arrive`).
     private var arriving = false
-    /// The label taken off last: the labels the piece keeps after it and kept before, for «Вернуть».
+    /// The label taken off or moved last: the labels the piece keeps after it and kept before, for «Вернуть».
     private var taken: (state: [PlaceLabelEntry], previous: [PlaceLabelEntry])?
     private let piece: OpenPiece
     private let score: ScoreController
@@ -61,6 +61,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     /// What follows a touch of a sign on the sheet. Once, from the session's `wire`.
     func wire() {
         score.labelSigns.signTapped = { [weak self] place, sign in self?.signTapped(place, at: sign) }
+        score.labelSigns.moved = { [weak self] there in self?.move(there) }
+        score.penModel.exchangeLabels = { [weak self] in _ = await self?.edit(facadeRequest(["exchange": $0.fields])) }
     }
 
     /// The chosen place, in ticks; nil with none.
@@ -81,7 +83,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
         places = answer
         kept = state
         score.labelSigns.show(answer.places.map { place in
-            ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names), spoken: spoken(place))
+            ScoreLabelMark(place: place.ticks, text: PolkaLabelWords.sign(place.names), spoken: spoken(place), sign: place.sign)
         })
     }
 
@@ -124,7 +126,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
         }
     }
 
-    /// «Вернуть» after «Метка снята»: the piece's labels as they were before it, while nothing changed them since
+    /// «Вернуть» after «Метка снята» or «Метка перенесена»: the piece's labels as they were before it, while nothing changed them since
     /// (music-core refuses the step then, and its words say so). Changes the piece's labels and the notice.
     func putBack() {
         host?.told.close(offering: .putLabelBack)
@@ -171,6 +173,31 @@ final class PolkaPieceLabelsModel: ObservableObject {
         if let file = piece.file { await catalogue?.keep(file, labels: read.state, previous: read.previous) }
         if let walk { await readNext(after: walk) }
         return (read.state, read.previous)
+    }
+
+    // MARK: - Moving
+
+    /// «Перенести» of a sign's menu: the next tap on the notes is the place's new start. Changes the menu and the signs.
+    func askMove(_ place: Range<Double>) {
+        closeMenu()
+        score.labelSigns.ask(place)
+    }
+
+    /// A labelled place led to other bars, or its sign within its own: one step for «назад» on the margin or, on notes where the
+    /// stylus does not write and has none, told with «Вернуть». Changes the piece's labels, the pen's history or the notice.
+    func move(_ moved: LabelMoved) {
+        Task {
+            guard let step = await edit(facadeRequest(moved.fields)), step.state != step.previous else { return }
+            if score.stylus.opens {
+                score.penModel.keep(LabelStep(from: step.previous, to: step.state))
+            } else if step.state == kept {
+                taken = step
+                host?.show(PolkaSessionNotice(text: text["polkaPiece.label.moved"], offer: .putLabelBack, ofLabels: true))
+            }
+            if case .to(let there) = moved.way, let place = places.place(at: Double(there.lowerBound)..<Double(there.upperBound)) {
+                UIAccessibility.post(notification: .announcement, argument: spoken(place))
+            }
+        }
     }
 
     // MARK: - The sign's menu

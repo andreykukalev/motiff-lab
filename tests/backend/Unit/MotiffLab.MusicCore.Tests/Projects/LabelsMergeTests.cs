@@ -86,4 +86,16 @@ public class LabelsMergeTests
         Assert.True(SamePiece.AddsNothingTo(Labelled(ProjectMergeTests.Piece(), s_leap, "Перелет левой", 0), keeper));
         Assert.False(SamePiece.AddsNothingTo(Labelled(ProjectMergeTests.Piece(), s_leap, "трель", 0), keeper));
     }
+
+    [Fact]
+    public void A_sign_led_on_one_device_stands_there_on_both_and_the_one_led_on_both_as_on_the_copy_kept()
+    {
+        Project @base = Labelled(ProjectMergeTests.Piece(), s_leap, "перелёт левой", 0);
+        Project led(int above) => @base with { Labels = PlaceLabels.Moved(@base.Labels, s_leap, s_leap, new LabelSign(new Tick(960), above)) };
+
+        LabelSign? kept(Project here, Project online) => Resolve(here, s_now.AddMinutes(30), online, s_now, @base).Kept.Labels.Single().Sign;
+        Assert.Equal(300, kept(led(300), @base)?.Above);
+        Assert.Equal(300, kept(@base with { Bookmarks = [] }, led(300))?.Above);
+        Assert.Equal(300, kept(led(300), led(700))?.Above);
+    }
 }

@@ -5,7 +5,7 @@ import { piece } from "./panel-beside.mjs";
 
 /** The notes' room of an 11-inch iPad: portrait, and landscape, where «Лентой» lays two pages to a row. */
 const ROOMS = [{ width: 834, height: 990 }, { width: 1194, height: 662 }];
-const VIEWS = [{ turning: "pages", size: "width" }, { turning: "scroll", size: "width" }];
+const VIEWS = [{ turning: "pages", size: "width" }, { turning: "scroll", size: "page" }];
 const SCROLLS = [0, 37, 180, 260];
 
 /** The notes at rest: past the time the paper waits. */

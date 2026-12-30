@@ -95,6 +95,20 @@ test("a tap on a lane brings its note's start to the line, of the next lap too; 
     assert.deepEqual(fall.told, []);
 });
 
+test("on the way to a note of the next lap the place's own notes go on falling, not the piece's after it", () => {
+    const fall = opened();
+    fall.view.setPassage({ start: 0, end: 1920 });
+    fall.view.position({ tick: 1680, playing: false, at: 0 });
+    page.frame(200);
+    const y = LINE - (240 + 490) * fall.view.scale;
+    fall.down(1, fall.over(64), y);
+    fall.up(1, fall.over(64), y);
+    page.frame(100);
+    assert.ok(fall.view.tickNow() > 1920, "past the place's end");
+    const falls = fall.view.scene(fall.view.layout).lanes.map(({ note, start }) => [note.pitch, start]);
+    assert.deepEqual(falls.slice(0, 3), [[60, 1920], [64, 2400], [67, 2880]]);
+});
+
 test("a short tap beside the lanes is the empty paper's, and moves no sound; the lanes keep a finger's slack round them", () => {
     const fall = opened({ tick: 0 });
     const tap = (x, y, held = 50, pointer = "touch") => {
@@ -256,6 +270,37 @@ test("led while the sound goes, the lanes go on with it from where they were let
 
 /** What the view last said is in view. */
 const zoomed = (fall) => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1];
+
+test("with the sound outside a place that repeats its lanes go with the finger from there, and a touch outside the place does nothing", () => {
+    const fall = opened({ tick: 480 });
+    fall.view.setPassage({ start: 1920, end: 3840 });
+    page.frame(200);
+    fall.view.position({ tick: 480, playing: false, at: 0 });
+    fall.told.length = 0;
+    const y = LINE - 240 * fall.view.scale;
+    fall.down(1, fall.over(64), y);
+    fall.up(1, fall.over(64), y);
+    assert.deepEqual(fall.told.filter(([kind]) => kind !== "zoom"), [], "E falls at the line, before the place");
+    fall.down(1, 600, 200);
+    fall.move(1, 600, 210);
+    fall.move(1, 600, 210 + 100 * fall.view.scale);
+    page.frame();
+    assert.deepEqual(dragged(fall.told).filter(([phase]) => phase === "move"), [["move", 580]], "from the cursor, not from the place's start");
+});
+
+test("the keys are the whole piece's while the sound is outside the place, and the place's own in it (E-fall-19)", () => {
+    const fall = opened({ tick: 3000 });
+    fall.view.load(packed([{ id: "low", name: "C", onset: 0, length: 480, pitch: 36 }, ...NOTES]));
+    fall.view.setPassage({ start: 1920, end: 3840 });
+    const { low } = fall.view.range;
+    fall.view.position({ tick: 0, playing: false, at: 0 });
+    assert.equal(fall.view.range.low, low, "the player has not yet told where the sound stands");
+    page.frame(200);
+    fall.view.position({ tick: 0, playing: false, at: 0 });
+    assert.ok(fall.view.range.low <= 36);
+    fall.view.position({ tick: 1920, playing: false, at: 0 });
+    assert.equal(fall.view.range.low, low);
+});
 
 test("with no place chosen the notes fall from the cursor to the end, and never come round", () => {
     const fall = opened({ tick: 1920 });

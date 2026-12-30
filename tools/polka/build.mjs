@@ -423,11 +423,12 @@ function swiftMeasureFile(name, about, measures) {
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
  * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`),
- * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`) and the windows' forms' (`form-…`), named without it, and the rest. */
+ * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`) and the windows' forms' (`form-…`), named without it, and the rest;
+ * a led label's (`carry-…`) are the page's alone. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message|help|form)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message|help|form|carry)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -589,8 +590,8 @@ export function css(tokens, measures, faces, icons = {}, signs = {}) {
             return `  ${cssName("shadow", name)}: ${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color};`;
         }),
         ...entries(tokens.motion).map(([name, t]) => `  ${cssName("motion", name)}: ${t.$value};`),
-        // The behaviour a page itself keeps: the distances (`touch-slop`) and the seconds «Авто» of the falling notes shows ahead; the other times and the steps are the app's.
-        ...entries(tokens.behavior).filter(([name, t]) => t.$type === "dimension" || name.startsWith("fall-")).map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
+        // The behaviour a page itself keeps: the distances (`touch-slop`), the hold that takes a label and the seconds «Авто» of the falling notes shows ahead; the other times and the steps are the app's.
+        ...entries(tokens.behavior).filter(([name, t]) => t.$type === "dimension" || name === "label-hold" || name.startsWith("fall-")).map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         ...PAGE_ICONS.filter((name) => icons[name] !== undefined).map((name) => cssIcon(name, icons[name])),
         ...PAGE_SIGNS.filter((name) => signs[name] !== undefined).map((name) => cssIcon(name, signs[name].drawing, signs[name].viewBox, signs[name].strokeWidth)),

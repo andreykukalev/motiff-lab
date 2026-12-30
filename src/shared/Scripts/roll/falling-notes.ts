@@ -1,6 +1,6 @@
 // The falling notes (brief 4.4.9; canvas B-08, B-08b): the keyboard at the bottom, and the place's notes coming down onto
 // its keys as they sound. This puts the parts together: the notes (roll-model.ts), the sound's place between the player's
-// words (fall-clock.ts), how much is in view (fall-zoom.ts), what stands where (fall-scene.ts), the drawing
+// words (fall-clock.ts), which stretch falls (fall-stretch.ts), how much is in view (fall-zoom.ts), what stands where (fall-scene.ts), the drawing
 // (fall-painter.ts) and the fingers (fall-input.ts). Frames are drawn only while something moves (docs/performance.md).
 
 import { type DragMessage, PlayheadDrag } from "../playback/playhead-drag.js";
@@ -11,8 +11,9 @@ import { type Heard, SoundClock } from "./fall-clock.js";
 import { FallInput, type LaneTarget } from "./fall-input.js";
 import { KeyLayout, type KeyRange } from "./fall-keys.js";
 import { type FallLayout, FallPainter, keysAt } from "./fall-painter.js";
-import { type FallScene, fallScene, laneNear } from "./fall-scene.js";
-import { FallZoom, type Place, type ZoomReport, type ZoomStep } from "./fall-zoom.js";
+import { type Course, type FallScene, fallScene, laneNear } from "./fall-scene.js";
+import { FallStretch, TOLD_MS } from "./fall-stretch.js";
+import { FallZoom, type ZoomReport, type ZoomStep } from "./fall-zoom.js";
 import { RollModel, type RollPayload } from "./roll-model.js";
 import { measures, readPalette } from "./roll-palette.js";
 
@@ -43,15 +44,11 @@ export class FallingNotes implements LaneTarget {
     private model = RollModel.fromPayload({ ids: [], notes: [], bars: [], names: [] });
     /** Whether the notes' names are written on the lanes. */
     private named = true;
-    private span: Span | null = null;
-    /** The stretch falls once: no place is chosen, and the piece goes on to its end. */
-    private once = false;
-    /** Where the place chosen begins: the bar that sounds before it is no part of it («+1 перед местом»). */
-    private from = 0;
+    private readonly stretch = new FallStretch(() => this.model);
     private layout: FallLayout | null = null;
-    /** The tick at the line as the lanes were taken. */
-    private takenAt = 0;
-    private glide: { from: number; to: number; since: number } | null = null;
+    /** The tick at the line as the lanes were taken, and what fell then. */
+    private taken: { at: number; course: Course } | null = null;
+    private glide: { from: number; to: number; since: number; course: Course | null } | null = null;
     /** The scale on its way from the one shown before. */
     private rescale: { from: number; since: number } | null = null;
     /** The tick at the line as another tempo came and the furthest since, until the view is fitted to it at the next bar line. */
@@ -73,7 +70,7 @@ export class FallingNotes implements LaneTarget {
     load(payload: RollPayload): void {
         this.input.cancel();
         this.model = RollModel.fromPayload(payload);
-        this.zoom.show(this.placeOf(this.span));
+        this.zoom.show(this.stretch.place());
         this.arrange();
     }
 
@@ -84,18 +81,17 @@ export class FallingNotes implements LaneTarget {
     }
 
     /**
-     * The stretch that falls, round and round, or `once` where no place is chosen: from the cursor to the piece's end; `from`, the
+     * The stretch that falls, round and round, or `once` where no place repeats: from the cursor to the piece's end; `from`, the
      * place's own start, later than the stretch's where the bar before it sounds too. None hides the view's notes and lets go of what
      * is held.
      */
     setPassage(span: Span | null, once = false, from = span?.start ?? 0): void {
         this.input.cancel();
         this.glide = null;
-        this.span = span;
-        this.once = once;
-        this.from = from;
+        this.stretch.take(span, once, from, performance.now());
         this.clock.repeat(span === null || once ? { start: 0, end: 0 } : span);
-        this.zoom.show(this.placeOf(span));
+        window.setTimeout(() => this.fitKeys(), TOLD_MS);
+        this.zoom.show(this.stretch.place());
         this.arrange();
     }
 
@@ -105,6 +101,7 @@ export class FallingNotes implements LaneTarget {
             this.glide = null;
             this.drag.resumed();
         }
+        this.fitKeys();
         this.wake();
     }
 
@@ -167,15 +164,17 @@ export class FallingNotes implements LaneTarget {
     }
 
     grab(pointer: number): void {
-        this.takenAt = this.tickNow();
+        const at = this.tickNow();
+        const course = this.courseAt(at);
+        this.taken = course && { at, course };
         this.glide = null;
         this.drag.grab("black", pointer, this.clock.playing);
     }
 
     lead(pointer: number, down: number): void {
-        if (this.span !== null && this.scale > 0) {
-            const tick = this.takenAt + down / this.scale;
-            this.drag.move(pointer, Math.round(Math.min(Math.max(tick, this.span.start), this.span.end - 1)));
+        if (this.taken !== null && this.scale > 0) {
+            const { at, course } = this.taken;
+            this.drag.move(pointer, Math.round(Math.min(Math.max(at + down / this.scale, course.from), course.span.end - 1)));
             this.wake();
         }
     }
@@ -186,10 +185,10 @@ export class FallingNotes implements LaneTarget {
         this.wake();
     }
 
-    /** A tap on a lane brings its note's start to the line, without a sound; a finger's short one beside them all is the empty paper's (canvas BP-06), and one on a note before the place does nothing (behavior.md, part 9). */
+    /** A tap on a lane brings its note's start to the line, without a sound; a finger's short one beside them all is the empty paper's (canvas BP-06), and one on a note outside the place does nothing (behavior.md, part 9). */
     tap(x: number, y: number): void {
-        const { layout, span } = this;
-        if (layout === null || span === null || this.scale <= 0) {
+        const { layout } = this;
+        if (layout === null || this.stretch.span === null || this.scale <= 0) {
             return;
         }
         const lane = laneNear(this.scene(layout).lanes, x, y, measures.laneReach);
@@ -199,7 +198,7 @@ export class FallingNotes implements LaneTarget {
             }
             return;
         }
-        if (lane.note.onset < this.from) {
+        if (!this.stretch.holds(lane.note.onset)) {
             return;
         }
         const from = this.tickNow();
@@ -225,21 +224,13 @@ export class FallingNotes implements LaneTarget {
 
     // MARK: Drawing
 
-    /** The place in the notes, for the zoom; the pitches of those that sound in it. */
-    private placeOf(span: Span | null): Place | null {
-        if (span === null || span.end <= span.start) {
-            return null;
+    /** Changes the keys shown as the sound leaves the place or comes into it: outside it the piece's other notes fall too (E-fall-19). */
+    private fitKeys(): void {
+        const now = performance.now();
+        if (this.stretch.widens(this.clock.at(now), now)) {
+            this.zoom.show(this.stretch.place());
+            this.arrange();
         }
-        const inside = this.model.inRange(span.start, span.end).map((index) => this.model.notes[index]).filter((note) => note.onset >= span.start);
-        const pitches = inside.map((note) => note.pitch);
-        const bars = this.model.bars.filter((bar) => bar.end > span.start && bar.onset < span.end);
-        return {
-            span,
-            barTicks: Math.max(1, ...bars.map((bar) => bar.end - bar.onset)),
-            lowest: pitches.length > 0 ? Math.min(...pitches) : 60,
-            highest: pitches.length > 0 ? Math.max(...pitches) : 60,
-            once: this.once,
-        };
     }
 
     /** The view laid out anew: its size, the keys or the colours changed. */
@@ -307,13 +298,18 @@ export class FallingNotes implements LaneTarget {
     /** What falls now. */
     private scene({ line, keys }: FallLayout): FallScene {
         const lane = { gap: measures.laneGap, width: LANE_WIDTH };
-        return this.span === null
-            ? { lanes: [], bars: [], beats: [] }
-            : fallScene(this.model, { span: this.span, once: this.once, tick: this.tickNow(), scale: this.scale, line, keys, lane });
+        const tick = this.tickNow();
+        const course = this.courseAt(tick);
+        return course === null ? { lanes: [], bars: [], beats: [] } : fallScene(this.model, { ...course, tick, scale: this.scale, line, keys, lane });
+    }
+
+    /** What falls with `tick` at the line: on the way to a place tapped what fell as it began, whose next laps are past the place's end (E-fall-2). */
+    private courseAt(tick: number): Course | null {
+        return this.glide?.course ?? this.stretch.course(tick);
     }
 
     private draw(): void {
-        const { layout, span } = this;
+        const { layout } = this;
         if (layout === null) {
             return;
         }
@@ -324,7 +320,7 @@ export class FallingNotes implements LaneTarget {
         if (this.rescale !== null && performance.now() - this.rescale.since >= GLIDE_MS) {
             this.rescale = null;
         }
-        if (span !== null && (held || this.glide !== null || this.rescale !== null || this.clock.playing)) {
+        if (this.stretch.span !== null && (held || this.glide !== null || this.rescale !== null || this.clock.playing)) {
             this.wake();
         }
     }
@@ -360,7 +356,7 @@ export class FallingNotes implements LaneTarget {
     }
 
     private glideTo(from: number, to: number): void {
-        this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now() };
+        this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now(), course: this.courseAt(from) };
         this.wake();
     }
 

@@ -63,11 +63,11 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   `input`, went in v1.6 r-3 (the lead's decision 33): every press on the notes is the place layer's.
 - `selection-place-layer.ts` (v0.6.2 S2): `PlaceLayer` takes the presses while `placesOn()` (`page-selection.ts`:
   `input.places` and Select), shows the gesture through `SelectionLayer.showPlaced`, posts `chosen`, `picked`,
-  `cleared`, `zoomSelection`; autoscroll in `view()`; `selection-place-touches.ts` (`PlaceTouches`) keeps from
+  `cleared`, `zoomSelection`, `edgeTouched`; autoscroll in `view()` (`edge-scroll.ts`); `lead`, the app's stylus on an edge's ring, and `rings`, where they are; `selection-place-touches.ts` (`PlaceTouches`) keeps from
   WebKit the stylus' touches while on, never where it writes (`takesStylus`: a touch kept from its start reaches no gesture over the
   web view, the pen's `InkGesture` neither, #1381) (on a sign too, `OWN_TARGETS`, whose click is then the layer's) and a finger's on an edge, and the layer hands a tap of such a touch, which brings no
   click, to the page (`PlaceHost.tapped`: a click at its point); where a press landed is `selection-place-press.ts`
-  (`pressedPlace`, `ringAt`, their `PressHost`; by the kit's gestures, `onNotes`, a tap off the notes is the page's by any pointer, and
+  (`pressedPlace`, `ringAt`, `ownTarget`, their `PressHost`; by the kit's gestures, `onNotes`, a tap off the notes is the page's by any pointer, and
   never takes the place away); `handleAt` (only an edge's
   ring, the kit's `hit-place-edge` round its centre under the foot, `edgeRings` of the draw file, beats a playhead's, 0.9: `onEdgeHandle`); a span let
   go is read as the selection until `settle()`. Its edges and
@@ -83,9 +83,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
   (`ScoreBeats`), `selection-menu.ts`, `menu-drag.ts` (the menu keeps below the top the page gives, `--menu-top`: on the
   iPad its strips, v1.7 e-1; else the web's bar, `MENU_TOP`).
-- `colour-bars.ts` (v0.10 d-5): the pen's colour bars. `page-colouring.ts` builds a second `PlaceLayer` for them (no
-  selection, `edges: false`), so they colour exactly as Select selects; it posts `coloured` {start, end} and never
-  changes the selection.
+- `page-colouring.ts` (v0.10 d-5, #1303): the stylus' fill of bars, a second `PlaceLayer` (no selection, `edges: false`, its grid the
+  barlines) that hears only what the app leads (`lead`, `what: "fill"`); it posts `coloured` {start, end} and never changes the selection.
   Highlights draw cut where they start and end inside a bar (`highlightRuns`, `ScoreBeats.cutEdges`).
 
 ## Phrases

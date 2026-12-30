@@ -36,7 +36,7 @@ struct PolkaPieceLabelPicker: View {
 
 /// The menu of a labelled place's sign (kit «Полка», «Метки приёмов»; canvas T-02; brief 4.11.10), over the notes
 /// beside the sign, so it does not cover the place: «Все места «…»» with how many places carry the label, «Ещё
-/// метка этому месту», «Снять метку с этого места». A place with several labels has «Все места» and «Снять метку»
+/// метка этому месту», «Перенести», «Снять метку с этого места». A place with several labels has «Все места» and «Снять метку»
 /// for each by its name. A touch beside the menu closes it; VoiceOver reads it as modal and its escape closes it.
 struct PolkaPieceLabelMenu: View {
     @ObservedObject var session: PolkaPieceSession
@@ -85,6 +85,12 @@ struct PolkaPieceLabelMenu: View {
                        y: min(max(sign.minY, gap), max(room.height - size.height - gap, gap)))
     }
 
+    /// «Перенести»: the new place is asked for on the piece's line, which comes back with the panels.
+    static func move(_ place: Range<Double>, in session: PolkaPieceSession) {
+        session.labels.askMove(place)
+        session.tools.panels.bringBack()
+    }
+
     private func plate(_ menu: PolkaPieceLabelsModel.Menu, names: [String]) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         let counts = labels.catalogue?.listed.labels ?? []
@@ -101,6 +107,8 @@ struct PolkaPieceLabelMenu: View {
                 session.labels.closeMenu()
                 another()
             }
+            PolkaRule()
+            row(.swap, text["polkaPiece.label.move"]) { Self.move(menu.place, in: session) }
             ForEach(names, id: \.self) { name in
                 PolkaRule()
                 row(.x, PolkaLabelWords.remove(name, among: names, text), danger: true) {

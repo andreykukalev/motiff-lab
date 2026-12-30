@@ -76,7 +76,7 @@ struct PolkaPieceHeader: View {
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             if hiding.opened, !lens { PolkaHideAgainButton(text: text, again: hiding.hideAgain) }
             PolkaReadOnlySign(piece: session.piece, text: text)
-            PolkaBookmarksButton(text: text, open: bookmarksOpen, press: bookmarks)
+            PolkaBookmarksButton(text: text, open: bookmarksOpen, worded: !lens, press: bookmarks)
             PolkaEyeButton(text: text, eye: session.sheet.eye)
             if session.piece.readOnly {
                 PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)

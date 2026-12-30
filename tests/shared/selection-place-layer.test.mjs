@@ -116,7 +116,7 @@ function page({ selection = { start: BAR, end: 2 * BAR }, on = true, view, grid,
             said.push({ show: range });
             drawBand(range ?? selection);
         },
-        chosen: (range, how) => said.push({ chosen: range, how }),
+        chosen: (range, how, _gesture, led) => said.push({ chosen: range, how, ...(led ? { led } : {}) }),
         picked: (id, how) => said.push({ picked: id, how }),
         cleared: () => said.push({ cleared: true }),
         zoom: () => said.push({ zoom: true }),
@@ -347,7 +347,7 @@ test("while the rule is on the stylus' touches never move the page; a finger's d
     root.listeners.touchstart(finger);
     root.listeners.touchmove(finger);
     assert.equal(finger.defaultPrevented, false, "a finger scrolls");
-    assert.match(readFileSync(new URL("../../src/shared/Scripts/score/selection-place-layer.ts", import.meta.url), "utf8"), /OWN_TARGETS = "#ahead, /, "the next page's half takes its own tap (E-score-22)");
+    assert.match(readFileSync(new URL("../../src/shared/Scripts/score/selection-place-press.ts", import.meta.url), "utf8"), /OWN_TARGETS = "#ahead, /, "the next page's half takes its own tap (E-score-22)");
     const off = page({ on: false });
     const navigate = touch("stylus");
     off.root.listeners.touchstart(navigate);
@@ -414,10 +414,10 @@ test("a sign pressed by the stylus (a label's, a phrase's number, the next page'
 });
 
 // #1117: a tap on the first note of the place lands in the reach of its edge.
-test("under the kit's touch a tap on an edge, its ring too, is the page's tap; only a move takes the edge", () => {
+test("under the kit's touch a tap on an edge is the page's tap, and on its ring none; only a move takes the edge", () => {
     const at = (type, x, y) => ({ ...touch(type), changedTouches: [{ touchType: type === "stylus" ? type : undefined, clientX: x, clientY: y }] });
-    const press = (points, type = "direct") => {
-        const { root, layer, said } = page({ rule: () => "touch" });
+    const press = (points, type = "direct", handles = true) => {
+        const { root, layer, said } = page({ rule: () => "touch", handles });
         const event = ([x, y]) => ({ pointerId: 1, pointerType: type === "stylus" ? "pen" : "touch", isPrimary: true, button: 0, clientX: x, clientY: y, target: null, timeStamp: 100 });
         const start = at(type, ...points[0]);
         start.preventDefault = () => (start.defaultPrevented = true);
@@ -431,7 +431,8 @@ test("under the kit's touch a tap on an edge, its ring too, is the page's tap; o
     assert.deepEqual(press([[305, 140]]), tap, "the start edge, inside the place");
     assert.deepEqual(press([[290, 140]]), tap, "the start edge, from the bar beside it");
     assert.deepEqual(press([[495, 140]]), tap, "the end edge");
-    assert.deepEqual(press([[500, 335]]), tap, "the end's ring, below the reach of its line");
+    assert.deepEqual(press([[500, 335]]), { ...tap, tapped: 0, swallows: true }, "the end's ring, below the reach of its line: nothing, #1302");
+    assert.deepEqual(press([[495, 300]], "direct", false), tap, "the same foot with no ring shown");
     assert.deepEqual(press([[305, 140], [309, 142]]), tap, "a finger that trembles still taps");
     assert.deepEqual(press([[400, 140]], "stylus"), tap, "the stylus, whose touch is always kept");
     assert.deepEqual(press([[750, 600], [759, 600]], "stylus"), tap, "on the paper, moved less than drag-start");
@@ -691,4 +692,22 @@ test("in Select the stylus on the black playhead's line selects, a finger takes 
     assert.equal(grab.held, "black");
     line.fire("pointerup", event("pointerup", 660, "pen"));
     delete globalThis.HTMLElement;
+});
+
+// #1302: the stylus on a ring where it writes: the app hears it and leads the edge through the layer.
+test("the app's pointer takes an edge by its ring only while the ring shows, and what it chose is told as led", () => {
+    const at = (x, y) => ({ clientX: x, clientY: y });
+    const shown = page({ rule: () => "touch" });
+    assert.equal(shown.layer.lead("down", at(400, 200)), false, "inside the place there is no ring");
+    assert.equal(shown.layer.lead("move", at(700, 200)), false, "so nothing is led");
+    assert.equal(shown.layer.lead("down", at(502, 318)), true);
+    shown.layer.lead("move", at(700, 318));
+    shown.layer.lead("up", at(700, 318));
+    assert.deepEqual(shown.said.filter((step) => step.chosen !== undefined).map((step) => [step.chosen, step.led]), [[{ start: BAR, end: 3 * BAR }, true]]);
+    shown.layer.settle();
+    shown.layer.lead("down", at(300, 318));
+    shown.layer.lead("move", at(120, 318));
+    shown.layer.lead("cancel", at(120, 318));
+    assert.equal(shown.said.filter((step) => step.chosen !== undefined).length, 1, "taken back, the edge stays");
+    assert.equal(page({ rule: () => "touch", handles: false }).layer.lead("down", at(502, 318)), false, "no ring shows");
 });

@@ -69,10 +69,12 @@ struct PageViewSettings: Equatable, Sendable {
         landscape ? landscapeSize : portraitSize
     }
 
-    /// What the page is told; `beside` a panel two pages have no room, and one shows, as large as each of them.
-    func shown(landscape: Bool, beside panel: Bool = false) -> Shown {
+    /// What the page is told; `beside` a panel two pages have no room, and one shows, as large as each of them. «Лентой» lays every page
+    /// at its own size, whatever size is kept for the pages that turn, as they do `atSight` whatever is chosen.
+    func shown(landscape: Bool, beside panel: Bool = false, atSight: Bool = false) -> Shown {
+        let turning = atSight ? .pages : turning
         let size = size(landscape: landscape)
-        return Shown(turning: turning, size: panel && size == .two ? .page : size, ahead: ahead)
+        return Shown(turning: turning, size: turning == .scroll || panel && size == .two ? .page : size, ahead: ahead)
     }
 
     /// The choices kept on the device, each one it does not know as its default.

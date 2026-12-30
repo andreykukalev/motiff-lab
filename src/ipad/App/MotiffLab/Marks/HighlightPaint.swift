@@ -1,17 +1,15 @@
 import Foundation
 
-/// What the pen's colour bars do to the highlights (finding 31, v0.10), as a `Recolouring` that the root
-/// sends as music-core's `highlight.remove` and `highlight.add` (span and colour, as the selection menu's «Выделить цветом»
-/// laid them): colouring a passage lays it in a colour, so the highlights of other colours under it give way there and the
-/// same colour's that overlap or touch it become one with it; a passage that is all that colour already loses it, so a
-/// second tap with the same colour takes it off. A highlight cut
-/// keeps its colour in the parts left. Pure: the root (ScoreController) sends the calls and draws music-core's answer.
+/// What the stylus' fill does to the highlights (finding 31, #1303), as a `Recolouring` that the root sends as music-core's
+/// `highlight.remove` and `highlight.add`: a passage filled lies in its colour, so the highlights of other colours under it give
+/// way there and the same colour's that overlap or touch it become one with it; one that is all that colour already stays as it
+/// is, as only the palette's empty circle takes a colour off (`uncolouring`). A highlight cut keeps its colour in the parts left. Pure: the root (ScoreController) sends the calls and draws music-core's answer.
 enum HighlightPaint {
-    /// Colours `span` in `colour`; where it is all that colour already, the colour goes from it instead.
+    /// Fills `span` in `colour`.
     static func colouring(_ span: Range<Double>, _ colour: String, over highlights: [HighlightMark]) -> Recolouring {
         guard !span.isEmpty else { return Recolouring() }
         let same = highlights.filter { $0.colour == colour }
-        if covers(same, span) { return uncolouring([span], over: same) }
+        if covers(same, span) { return Recolouring() }
         var change = uncolouring([span], over: highlights.filter { $0.colour != colour })
         let joined = same.filter { $0.onset <= span.upperBound && $0.end >= span.lowerBound }
         change.taken += joined.map(value)
