@@ -4,9 +4,9 @@ import SwiftUI
 /// only its recording, or one recording of a piece with notes, shown over the notes' screen (PolkaPieceScreen, `materials`). Laid out by the
 /// piece screen's one frame (PolkaPieceFrame), which the notes' screen shares: the top bar, the recording's wave (PolkaRecordingWaveView),
 /// the whole recording's map (PolkaRecordingMap) and the bar to listen, slow down and loop a segment (PolkaRecordingShelf); one panel at a
-/// time, the saved segments from «Закладки» (B-148) or «Звук записи» from «•••» (B-147). A message on the map's line says what the
+/// time, its bookmarks from «Закладки» (ZV-34) or «Звук записи» from «•••» (B-147). A message on the map's line says what the
 /// library tells of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the way
-/// back; the name's dialog stands over the whole screen. All its state is its session's (PolkaRecordingSession) and the player's, but the
+/// back; a bookmark's name is typed at its place over the wave. All its state is its session's (PolkaRecordingSession) and the player's, but the
 /// open panel, which is the screen's.
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
@@ -19,12 +19,13 @@ struct PolkaRecordingScreen: View {
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
-        case segments, sound, materials
+        case bookmarks, sound, materials
     }
 
     /// The panel open, kept through a turn of the iPad.
     @State private var panel: Panel?
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.isEnabled) private var isEnabled
 
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
          back: @escaping () -> Void) {
@@ -45,8 +46,8 @@ struct PolkaRecordingScreen: View {
             PolkaRecordingWaveView(session: session)
         } panel: { layout in
             switch panel {
-            case .segments:
-                PolkaRecordingSegmentsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.segments))
+            case .bookmarks:
+                PolkaRecordingBookmarksPanel(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.bookmarks))
             case .sound:
                 PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.sound))
             case .materials:
@@ -59,9 +60,10 @@ struct PolkaRecordingScreen: View {
         } shelf: {
             PolkaRecordingShelf(session: session)
         } over: {
-            if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
+            if let entry = session.bookmarks.naming { PolkaRecordingNameField(session: session, entry: entry).id(entry.id) }
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
+        .background { PolkaRecordingKeys(session: session, takes: isEnabled && session.bookmarks.naming == nil) }
         .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
@@ -91,7 +93,7 @@ private struct PolkaRecordingTells: View {
 }
 
 /// The top bar of a recording's screen (canvas ZV-01, B-75): «Библиотека», «Запись | Ноты» or «Запись | Распознать» with the way to the
-/// piece's other sources (PolkaSourcePair), the title over the recording's length and the composer, «Закладки» with the saved segments,
+/// piece's other sources (PolkaSourcePair), the title over the recording's length and the composer, «Закладки» with their list,
 /// and «•••». The title is the one of the piece's line in the library (`details`), so what the details write shows at once.
 struct PolkaRecordingHeader: View {
     @ObservedObject var session: PolkaRecordingSession
@@ -107,7 +109,7 @@ struct PolkaRecordingHeader: View {
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
-            PolkaBookmarksButton(text: text, open: panel == .segments) { toggle(.segments) }
+            PolkaBookmarksButton(text: text, open: panel == .bookmarks) { toggle(.bookmarks) }
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             PolkaRecordingMore(session: session, details: details?.open, toggle: toggle)
         }
@@ -132,7 +134,7 @@ private struct PolkaRecordingMore: View {
         PolkaMoreButton(name: text["polkaPiece.more"], lit: player.semitones != 0 || player.cents != 0 || player.lapPause != 0) { close in
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 if width < PolkaBarMeasure.composerLeast {
-                    PolkaMoreItem(title: text["polkaPiece.bookmarks"], sign: .icon(.bookmark), close: close) { toggle(.segments) }
+                    PolkaMoreItem(title: text["polkaPiece.bookmarks"], sign: .icon(.bookmark), close: close) { toggle(.bookmarks) }
                 }
                 PolkaMoreItem(title: text["polkaRecording.sound"], spoken: text["polkaRecording.sound.spoken"], sign: .icon(.wave), close: close) { toggle(.sound) }
                     .polkaUnavailable(session.soundWaits)

@@ -1,10 +1,10 @@
 import Foundation
 
 /// What a finger or the Pencil moved along the recording's wave does (kit rules, «Запись: отрезок, курсор, скорость»,
-/// 18.12; brief 4.13.10 and 7.26; canvas R-02 to R-04), by what it took as it went down (`RecordingWaveTouch`): an
-/// edge's handle moves the edge while the second at it goes round; the cursor, and any place inside the segment, moves
-/// the cursor with the sound following it; elsewhere a new segment is drawn by the player's rules of «Отсюда» and
-/// «Досюда», the segment before shown dashed until the finger lifts. The playing sound waits for the finger and plays
+/// 18.12; brief 4.13.10 and 7.26; canvas ZV-06, ZV-07, R-04), by what it took as it went down (`RecordingWaveTouch`): an
+/// edge's handle moves the edge, and a bookmark's edge with it, while the second at it goes round; the cursor, and any place inside
+/// the segment, moves the cursor with the sound following it; elsewhere a new segment is drawn, the segment before shown dashed until
+/// the finger lifts. The playing sound waits for the finger and plays
 /// on when it lifts. The gesture is the wave's views'; the segment and the cursor stay the player's.
 extension PolkaRecordingSession {
     /// A finger on the wave: what it took, the moment it went down at, the segment and the cursor before it, whether the
@@ -78,6 +78,7 @@ extension PolkaRecordingSession {
 
     /// The finger's first move: the playing sound waits for it, the cursor's own way (the model's grab) for the cursor.
     private func take(_ drawn: Drawing) {
+        if case .edge = drawn.taken { bookmarks.leadEdges() } else if drawn.taken == .draw { bookmarks.letEdgesGo() }
         if drawn.taken == .cursor {
             player.apply(.grab)
         } else if drawn.resumes {
@@ -86,17 +87,17 @@ extension PolkaRecordingSession {
     }
 
     /// The finger lifted, or the system took the gesture away (`cancelled`), which puts back what it changed. A segment
-    /// drawn is the segment, «Повтор» comes on as with «Досюда», the cursor goes to its start (kit rules, «Курсор звука,
+    /// drawn is the segment, the cursor goes to its start (kit rules, «Курсор звука,
     /// место и что звучит»: «Новое место любым путём: курсор в начало того, что звучит», E-reccursor-14), VoiceOver
-    /// hears it and a whole segment it replaced has its way back; an edge moved stops its second; the cursor dragged
-    /// stays where it was let go. A sound that waited plays on: round the segment drawn from its start, else from where
-    /// it was. Taken away, all goes back (E-reccursor-6).
+    /// hears it and a whole segment it replaced has its way back; an edge moved stops its second and is kept with its
+    /// bookmark; the cursor dragged stays where it was let go. A sound that waited plays on: the segment drawn from its
+    /// start, else from where it was. Taken away, all goes back (E-reccursor-6).
     func endDraw(cancelled: Bool = false) {
         guard let drawn = drawing else { return }
         drawing = nil
         guard drawn.drew else {
             // A finger that only slipped touched the wave where it came down (IN-01).
-            if !cancelled, drawn.taken == .draw, drawn.finger, !RecordingWaveTouch.draws(after: drawn.slip, finger: true) { place(at: drawn.anchor) }
+            if !cancelled, drawn.taken == .draw, drawn.finger, !RecordingWaveTouch.draws(after: drawn.slip, finger: true) { touch(at: drawn.anchor) }
             return
         }
         if case .edge = drawn.taken { player.audition(nil) }
@@ -104,14 +105,27 @@ extension PolkaRecordingSession {
             if cancelled { scrub(to: drawn.cursor, jump: true) }
             player.apply(.release(.black, resume: drawn.resumes))
         } else if cancelled {
+            bookmarks.letEdgesGo()
             player.hold(segment: drawn.before)
-        } else if drawn.taken == .draw {
-            player.turnRepeatOn()
+            player.apply(.place(Double(drawn.cursor)))
+        } else if case .edge = drawn.taken {
+            bookmarks.keepEdges()
+        } else {
             if let start = player.segment?.start { place(at: start) }
             announceSegment()
             tellTaken(drawn.before)
         }
         if drawn.resumes, drawn.taken != .cursor { press() }
+    }
+
+    /// What stands beside the finger (canvas ZV-06, ZV-07): how long the segment being drawn is, or where the edge being led stands.
+    var fingerWords: String? {
+        guard let drawn = drawing, drawn.drew, let whole = wholeSegment else { return nil }
+        switch drawn.taken {
+        case .draw: return length(from: whole.lowerBound, to: whole.upperBound)
+        case .edge(let edge): return moment(of: edge).map(exact)
+        case .cursor: return nil
+        }
     }
 
     /// The segment before the finger, shown dashed while a new one is drawn (R-02, E-reccursor-12); nil with none, or while nothing is

@@ -36,7 +36,8 @@ final class PolkaRecordingSheet: ObservableObject {
         }
     }
 
-    private var offset: Double { scrolling.place?.view.lowerBound ?? 0 }
+    /// How far the sheet is scrolled down.
+    var offset: Double { scrolling.place?.view.lowerBound ?? 0 }
 
     /// Where the sheet stands, or is about to.
     private var stands: Double { coming ?? heading ?? offset }

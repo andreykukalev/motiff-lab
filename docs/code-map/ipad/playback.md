@@ -40,12 +40,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
   kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
   within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
-  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with R-05's ready values), `semitones`
+  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with the five its popover offers, `choices`), `semitones`
   (±12), `cents` (±50), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
-  millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.cycle` «Повтор», `.place` a touch or a mark),
-  `model`, `cycle`, `leadIn`; its steps mean what they mean to `PlaybackEngine`. The segment is its own (`segment`),
-  changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`
-  to the model; `playOnce` holds a stretch and plays it once, its lap's end stopping the sound at its start (a draft's
+  millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.place` a touch or a mark, a cursor dragged); its steps mean what they mean to `PlaybackEngine`. The segment and «Цикл» are its own, not the
+  model's (kit rules, «Цикл»): `segment`, changed only by `markStart`, `markEnd`, `nudge`, `draw`, `hold(segment:)`, and `cycle`, a state that
+  starts nothing (`turnCycle`); what plays (`passage`, `plays(from:)`) is the segment from inside it, else the recording, and at its end goes
+  round or stops back at its start; `playOnce` holds a stretch and plays it once with «Цикл» off (a draft's
   «Как на записи», `ScoreDraftPlaces.hearTechnique`). What a gesture sounds while the run is stopped: the model's `.scrub` a grain under the dragged cursor,
   `audition(_:)` an edge's second round (Andrei 18.12), both one buffer on the node, quiet at the next start; a grain heard to its end is no longer `aside` (`heard(aside:of:)`, E-reccursor-15). Every start is a new run (`start`: the node stopped, the stretch scheduled, played); with no
   pause the laps are queued ahead, with one a lap's end (`played`, the node's `.dataPlayedBack`, dropped for a run that
@@ -173,7 +173,7 @@ the note of S3).
 
 `TempoSetting`: the pace and the ramp, ended by `Player.apply`/`applyLoop` looping another passage (E-ramp-4). `Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). `RecordingPlayer`: the
-recording's segment, «Повтор», lead-in, place, speed, pitch and pause between laps; nothing of it is saved there (the
+recording's segment, «Цикл», place, speed, pitch and pause between laps; nothing of it is saved there (the
 project file is stage 2's lane «format»). The rest: not recorded yet.
 
 ## Baseline entries that protect it

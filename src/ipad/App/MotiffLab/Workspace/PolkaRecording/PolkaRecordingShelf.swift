@@ -1,19 +1,21 @@
 import SwiftUI
 
 /// The bar of a recording's screen (kit rules, «Запись: подбор на слух», «Нижняя панель»; canvas ZV-01, ZV-04, ZV-05, ZV-29): Play, «Цикл»,
-/// the arrows to the saved segments before and after, the segment exactly in the middle of the screen, and the speed beside it. One row
+/// the arrows to the bookmarks before and after, the segment exactly in the middle of the screen, and the speed beside it. One row
 /// from `record-wide` on; narrower the segment has a row of its own over the buttons and «Цикл» is its sign alone. What there is nothing
-/// for leaves its place empty and nothing moves: the middle with no segment, the arrows with none saved. The places right of the speed
+/// for leaves its place empty and nothing moves: the middle with no segment, the arrows with no bookmark. The places right of the speed
 /// are the equaliser's and the keyboard's (build 1.34, part 4). What needs the sound cannot act and says why.
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: RecordingSpeed
+    @ObservedObject private var bookmarks: PolkaRecordingBookmarks
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
 
     init(session: PolkaRecordingSession) {
         self.session = session
         tempo = session.player.tempo
+        bookmarks = session.bookmarks
     }
 
     private var text: UIText { session.text }
@@ -86,33 +88,38 @@ struct PolkaRecordingShelf: View {
 
     private func loopButton(worded: Bool) -> some View {
         PolkaRecordingButton(title: text["polkaRecording.repeat.spoken"], width: worded ? PolkaRecordMeasure.loop : PolkaRecordMeasure.signAlone,
-                             lit: session.wholeSegment != nil && player.cycle,
-                             unavailable: session.soundWaits ?? PolkaSegmentLacks.words(player.segment, text), action: session.toggleRepeat) {
+                             lit: player.cycle, unavailable: session.soundWaits, action: session.toggleCycle) {
             PolkaIcon(.loop, size: PolkaRecordMeasure.iconLoop)
             if worded { Text(text["polkaRecording.cycle"]) }
         }
         .accessibilityIdentifier("ml-recording-loop")
     }
 
-    /// An arrow to the saved segment after or before; its place alone with none saved.
+    /// An arrow to the bookmark after or before the cursor, pale where there is none; its place alone with no bookmark at all.
     @ViewBuilder
     private func arrow(later: Bool) -> some View {
-        if session.savedSegments.isEmpty {
+        if bookmarks.entries.isEmpty {
             Color.clear.frame(minWidth: PolkaSize.touchMin, idealWidth: PolkaRecordMeasure.button, maxWidth: PolkaRecordMeasure.button)
                 .frame(height: PolkaRecordMeasure.button).accessibilityHidden(true)
         } else {
-            PolkaRecordingButton(title: text[later ? "polkaRecording.segment.next" : "polkaRecording.segment.previous"],
-                                 width: PolkaRecordMeasure.button, least: PolkaSize.touchMin, unavailable: session.soundWaits,
-                                 action: later ? session.nextSegment : session.previousSegment) {
+            PolkaRecordingButton(title: text[later ? "polkaRecording.bookmark.next" : "polkaRecording.bookmark.previous"],
+                                 width: PolkaRecordMeasure.button, least: PolkaSize.touchMin,
+                                 unavailable: session.soundWaits ?? (bookmarks.neighbour(after: later) != nil ? nil : text[later ? "polkaRecording.bookmark.last" : "polkaRecording.bookmark.first"]),
+                                 action: { step(later: later) }) {
                 PolkaIcon(later ? .skipnext : .skipprev, size: PolkaRecordMeasure.iconStep)
             }
         }
     }
 
+    private func step(later: Bool) {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        bookmarks.chooseNeighbour(after: later)
+    }
+
     /// The speed, kept as any setting of the sound (RecordingWorkKeeper) within music-core's limits.
     private func speedButton(_ width: CGFloat) -> some View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
-                          range: session.settings.work?.limits.speeds ?? RecordingSpeed.range, hint: text["polkaRecording.speed.keepsPitch"],
+                          range: session.settings.work?.limits.speeds ?? RecordingSpeed.range,
                           width: width, unavailable: session.soundWaits, isOpen: $speedOpen)
     }
 
@@ -136,24 +143,32 @@ struct PolkaRecordingShelf: View {
     }
 }
 
-/// The segment in the middle of the bar (kit rules, «Участок в панели»; canvas ZV-29): the flag that saves it or takes the saved one out,
-/// its name in the musician's hand over its times, or the times alone, and the cross that takes the segment off.
+/// The segment in the middle of the bar (kit rules, «Участок в панели»; canvas ZV-29, ZV-33): the flag that keeps it as a bookmark or
+/// takes the bookmark out, the bookmark's number and name in the musician's hand over its times, or the times alone, and the cross that
+/// takes the segment off.
 struct PolkaRecordingRegion: View {
     @ObservedObject var session: PolkaRecordingSession
-    let words: (name: String, detail: String, spoken: String, named: Bool)
+    let words: Words
+
+    struct Words: Equatable {
+        /// The bookmark's number and name, «2 дальше»; nil for a segment not kept.
+        var mark: String?
+        let detail: String
+        let spoken: String
+    }
 
     var body: some View {
         let text = session.text
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         HStack(spacing: 0) {
-            let saved = session.current
-            side(text[saved == nil ? "polkaRecording.saved.save" : "polkaRecording.saved.remove.segment"], saved == nil ? .save0 : .save1,
-                 PolkaRecordMeasure.iconStep, session.toggleSaved)
-                .polkaUnavailable(saved == nil ? session.cannotSave : session.keepsNothing)
+            let kept = words.mark != nil
+            side(text[kept ? "polkaRecording.bookmark.remove" : "polkaRecording.bookmark.add"], kept ? .save1 : .save0,
+                 PolkaRecordMeasure.iconStep, session.bookmarks.toggle)
+                .polkaUnavailable(session.bookmarks.flagWaits)
                 .accessibilityIdentifier("ml-region-flag")
             VStack(spacing: PolkaSpace.xxs) {
-                if words.named {
-                    Text(words.name).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
+                if let mark = words.mark {
+                    Text(mark).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
                     Text(words.detail).polkaText(PolkaType.tempoShare.sized(PolkaRecordMeasure.time)).foregroundStyle(PolkaColor.textMuted)
                 } else {
                     Text(words.detail).polkaText(PolkaType.label.sized(PolkaRecordMeasure.regionTime)).foregroundStyle(PolkaColor.ink)
@@ -167,7 +182,7 @@ struct PolkaRecordingRegion: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(words.spoken)
             .accessibilityIdentifier("ml-region")
-            side(text["polkaPiece.clear"], .x, PolkaRecordMeasure.iconLoop, session.clearSegment)
+            side(text["polkaRecording.segment.clear"], .x, PolkaRecordMeasure.iconLoop, session.clearSegment)
                 .accessibilityIdentifier("ml-region-clear")
         }
         .frame(maxHeight: .infinity)

@@ -69,4 +69,44 @@ enum PolkaRecordMeasure {
     static let mapWave: CGFloat = 11
     /// canvas ZV-40: волна на выросшей карте не выше 28
     static let mapWaveGrown: CGFloat = 28
+    /// canvas ZV-06, ZV-07: чёрная плашка у пальца высотой 40
+    static let bubble: CGFloat = 40
+    /// canvas ZV-06, ZV-07: в плашке у пальца по бокам 13
+    static let bubbleInset: CGFloat = 13
+    /// canvas ZV-06, ZV-07: скругление плашки у пальца 11
+    static let bubbleRadius: CGFloat = 11
+    /// canvas ZV-06: от пальца до плашки 31
+    static let bubbleGap: CGFloat = 31
+    /// kit rules, «Значки над участком»: плашка высотой 52
+    static let signs: CGFloat = 52
+    /// kit rules, «Значки над участком»: зона значка 64
+    static let signsZone: CGFloat = 64
+    /// canvas ZV-29: верх значков в 90 над столбиками строки
+    static let signsRise: CGFloat = 90
+    /// canvas ZV-29: хвостик плашки значков 8 вниз
+    static let signsTail: CGFloat = 8
+    /// canvas ZV-29: черта между значками 28
+    static let signsRule: CGFloat = 28
+    /// canvas ZV-29, ZV-33: скоба закладки в 19 над столбиками строки
+    static let bracketRise: CGFloat = 19
+    /// canvas ZV-29, ZV-33: концы скобы закладки 7 вниз
+    static let bracketTick: CGFloat = 7
+    /// canvas ZV-29, ZV-33: скоба закладки линией 2
+    static let bracketLine: CGFloat = 2
+    /// kit rules, «Закладки над волной»: номер и имя рукой 26
+    static let bookmark: CGFloat = 26
+    /// canvas ZV-33: от номера закладки до имени 9
+    static let bookmarkGap: CGFloat = 9
+    /// canvas ZV-32: поле имени закладки 330×50
+    static let nameWidth: CGFloat = 330
+    /// canvas ZV-32: поле имени закладки 330×50
+    static let nameHeight: CGFloat = 50
+    /// canvas ZV-32: зона галочки в поле имени 60
+    static let nameDone: CGFloat = 60
+    /// canvas ZV-37: пять скоростей по 76×52
+    static let speedChoiceWidth: CGFloat = 76
+    /// canvas ZV-37: пять скоростей по 76×52
+    static let speedChoiceHeight: CGFloat = 52
+    /// canvas ZV-37: скругление выбранной скорости 13
+    static let speedChoiceRadius: CGFloat = 13
 }

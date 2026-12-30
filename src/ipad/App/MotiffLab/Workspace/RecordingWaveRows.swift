@@ -2,7 +2,7 @@ import Foundation
 
 /// The recording's wave laid out in rows on its screen (canvas ZV-01): the whole recording in rows of whole seconds, each as many as its
 /// width holds at the width given to a second, so a second is as wide in every row; or one row that shows a stretch of a sound from
-/// `origin`, a video's whole sound (B-152) or the loupe's second. Only the arithmetic of rows, moments and points, in whole milliseconds:
+/// `origin`, a video's whole sound (B-152). Only the arithmetic of rows, moments and points, in whole milliseconds:
 /// the loudness is `RecordingWave`'s, the rows' places on the sheet `RecordingWaveLayout`'s.
 struct RecordingWaveRows: Equatable, Sendable {
     /// The recording's length and a row's, in milliseconds.
@@ -39,7 +39,7 @@ struct RecordingWaveRows: Equatable, Sendable {
         close = false
     }
 
-    /// One row that shows `stretch` milliseconds of the recording from `origin` on: a video's whole sound, the loupe.
+    /// One row that shows `stretch` milliseconds of the recording from `origin` on: a video's whole sound.
     init(length: Int, width: Double, stretch: Int, from origin: Int) {
         self.length = max(0, length)
         self.width = max(0, width)
@@ -47,12 +47,6 @@ struct RecordingWaveRows: Equatable, Sendable {
         self.origin = max(0, origin)
         count = 1
         close = true
-    }
-
-    /// One row about a moment, a second `secondWidth` wide, within the recording: the loupe's.
-    init(length: Int, width: Double, secondWidth: Double, about moment: Int) {
-        let stretch = max(1, Int((width / secondWidth * Double(Self.second)).rounded()))
-        self.init(length: length, width: width, stretch: stretch, from: min(max(0, moment - stretch / 2), max(0, length - stretch)))
     }
 
     /// The stretch of the recording a row holds; the last row's ends with the recording.

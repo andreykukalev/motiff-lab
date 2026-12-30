@@ -5,7 +5,7 @@ import XCTest
 
 /// The recording's screen (2.0 stage 2; brief 4.13.10; canvas B-145 to B-147, B-118) as its session holds it, on a
 /// piece made from a tone as «Добавить пьесу» makes one: the sound and the wave as it opens, the words of the place
-/// block and of the line under the wave through «Отсюда» and «Досюда», what is said when the sound is not on this
+/// in the bar's middle and of the line under the wave as the edges are put, what is said when the sound is not on this
 /// iPad, when the recording ends and when the iPad's audio is taken, which pieces the library opens; the wave drawn
 /// close and the segment's edges moved by tenths of a second (B-146); and the sound's settings heard at once, kept by
 /// music-core and there on the next opening, but never written for a piece opened read-only (B-147).
@@ -84,14 +84,15 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         XCTAssertNil(session.notice, "a press that cannot act says nothing more")
     }
 
-    /// B-145, R-06: «Отсюда» puts the start where the cursor is and the segment grows behind the cursor, the block saying
-    /// its length and ends as far as it has grown, «1,5 с», «0:01,0–0:02,5» (B5 of the 1.22 screen check: «конец ещё не
-    /// задан» did not fit the block), VoiceOver that its end is not set; the end closes it, «2,0 с», «0:01,0–0:03,0»
-    /// (R-01, the ends to the tenth: Andrei's answer 2 of 18.12), and «Цикл» is on.
+    /// VoiceOver's way to a segment (B-145, R-06): a start put at the cursor, the segment growing behind the cursor; the end closes it.
+    /// The bar says its ends to the tenth and its length, «0:01,0 – 0:03,0 · 2,0 с» (ZV-29), with no name while it is no bookmark.
     func testTheEdgesAtTheCursorMakeTheSegmentTheBarSays() async throws {
         let session = try await ready()
         defer { session.disappeared() }
         let text = session.text
+        func words(_ from: Int, _ to: Int) -> String {
+            text.format("polkaRecording.segment.words", session.exact(from), session.exact(to), session.length(from: from, to: to))
+        }
         session.place(at: 1_000)
         let moved = session.moves
         XCTAssertGreaterThan(moved, 0, "what shows the sound's place is drawn anew")
@@ -99,27 +100,74 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         session.markEdge(.start)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: nil))
         XCTAssertTrue(session.segmentOpen)
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.saved.length", "0", "0"), "not grown yet")
-        XCTAssertEqual(session.placeWords?.detail, text.format("polkaRecording.span", session.exact(1_000), session.exact(1_000)))
-        XCTAssertEqual(session.placeWords(at: 2_500)?.name, text.format("polkaRecording.saved.length", "1", "5"), "grown to the cursor (R-06)")
-        XCTAssertEqual(session.placeWords(at: 2_500)?.detail, text.format("polkaRecording.span", session.exact(1_000), session.exact(2_500)))
+        XCTAssertEqual(session.placeWords?.detail, words(1_000, 1_000), "not grown yet")
+        XCTAssertEqual(session.placeWords(at: 2_500)?.detail, words(1_000, 2_500), "grown to the cursor (R-06)")
         XCTAssertEqual(session.placeWords(at: 2_500)?.spoken, text.format("polkaRecording.open.spoken", session.exact(1_000)))
 
         session.place(at: 3_000)
         session.markEdge(.end)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000))
         XCTAssertFalse(session.segmentOpen)
-        XCTAssertTrue(session.player.cycle, "«Повтор» comes on with the end")
-        XCTAssertEqual(session.placeWords?.name, text.format("polkaRecording.saved.length", "2", "0"), "its length over its ends (R-01)")
-        XCTAssertEqual(session.placeWords?.detail, text.format("polkaRecording.span", session.exact(1_000), session.exact(3_000)))
+        XCTAssertNil(session.placeWords?.mark)
+        XCTAssertEqual(session.placeWords?.detail, words(1_000, 3_000))
+        XCTAssertEqual(session.listenTitle, text["polkaRecording.segment.listen"], "the cursor is at its start")
 
         session.clearSegment()
         XCTAssertNil(session.player.segment)
         XCTAssertNil(session.placeWords)
+        XCTAssertEqual(session.listenTitle, text["polkaRecording.listen"])
     }
 
-    /// Kit rules, «Сообщение»: a whole segment taken off, by «Снять выделение» or by «Отсюда» for the next one, is
-    /// told with the way back, and «Вернуть прежний» makes it the segment again; a start alone goes with no words.
+    /// Kit rules, «Цикл» (test 48): on the first time, then as it was left on this iPad, for every recording; its button starts nothing.
+    func testCycleIsRememberedOnThisIPadAndStartsNothing() async throws {
+        let session = try await ready()
+        XCTAssertTrue(session.player.cycle, "on the first time")
+        session.toggleCycle()
+        XCTAssertFalse(session.player.cycle)
+        XCTAssertEqual(session.player.state, .stopped)
+        session.disappeared()
+        let other = try await ready()
+        defer { other.disappeared() }
+        XCTAssertFalse(other.player.cycle, "as it was left, in another recording too")
+        other.player.hold(segment: RecordingSegment(start: 500, end: 900))
+        XCTAssertFalse(other.player.cycle, "a segment does not turn it on")
+    }
+
+    /// Kit rules, «Запись: экран»: the pedal's way forward plays the segment from its start, also while it sounds; with none, nothing.
+    func testThePedalPlaysTheSegmentFromItsStart() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        session.playSegment()
+        XCTAssertEqual(session.player.state, .stopped)
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
+        session.place(at: 3_500)
+        session.playSegment()
+        XCTAssertEqual(session.player.state, .playing)
+        XCTAssertTrue((1_000..<1_500).contains(session.player.heard), "\(session.player.heard)")
+        await until { session.player.heard > 1_600 }
+        session.playSegment()
+        XCTAssertEqual(session.player.state, .playing)
+        XCTAssertTrue((1_000..<1_500).contains(session.player.heard), "again from its start (\(session.player.heard))")
+    }
+
+    /// Kit rules, «Запись: участок и закладки»: a touch of the segment while it sounds calls its signs, until the next Play.
+    func testATouchOfTheSoundingSegmentCallsItsSigns() async throws {
+        let session = try await ready()
+        defer { session.disappeared() }
+        session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
+        session.play()
+        XCTAssertFalse(session.signsCalled)
+        session.touch(at: 1_500)
+        XCTAssertTrue(session.signsCalled)
+        session.touch(at: 3_200)
+        XCTAssertFalse(session.signsCalled, "beside the segment")
+        session.touch(at: 1_500)
+        session.play()
+        XCTAssertFalse(session.signsCalled)
+    }
+
+    /// Kit rules, «Сообщение»: a whole segment taken off, by its cross or by the next one's start, is
+    /// told with the way back, and «Вернуть» makes it the segment again; a start alone goes with no words.
     func testAWholeSegmentTakenOffComesBackFromItsNotice() async throws {
         let session = try await ready()
         defer { session.disappeared() }
@@ -136,9 +184,9 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
 
         session.place(at: 2_000)
         session.markEdge(.start)
-        XCTAssertEqual(session.player.segment, RecordingSegment(start: 2_000, end: nil), "«Отсюда» starts the next segment")
+        XCTAssertEqual(session.player.segment, RecordingSegment(start: 2_000, end: nil), "a start begins the next segment")
         XCTAssertEqual(session.notice?.text, said)
-        XCTAssertEqual(session.notice?.backTitle, session.text["polkaRecording.bringBack"], "«Вернуть прежний»")
+        XCTAssertEqual(session.notice?.backTitle, session.text["polkaRecording.bringBack"], "«Вернуть»")
         session.bringBack()
         XCTAssertEqual(session.player.segment, whole)
 
@@ -153,6 +201,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         let session = try await ready()
         defer { session.disappeared() }
         let text = session.text
+        session.toggleCycle()
         session.place(at: 3_700)
         session.play()
         XCTAssertEqual(session.player.state, .playing)
@@ -178,7 +227,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         // The shelf's speed writes through the keeper (PolkaSpeedControl), heard at once and held within the range.
         session.settings.set(.speed(70))
         XCTAssertEqual(session.player.tempo.percent, 70)
-        session.settings.set(.speed(RecordingSpeed.range.lowerBound - PolkaTempoMeasure.recordingStep))
+        session.settings.set(.speed(RecordingSpeed.range.lowerBound - 5))
         XCTAssertEqual(session.player.tempo.percent, RecordingSpeed.range.lowerBound)
         session.step(later: false)
         XCTAssertEqual(session.player.heard, 0)

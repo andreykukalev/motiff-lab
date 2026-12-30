@@ -2,21 +2,9 @@ import SwiftUI
 
 // What a row of a sound's wave draws about its bars, in a recording's row (PolkaRecordingRow, canvas ZV-01,
 // R-01) and in a video's (PolkaVideoSoundWave, B-152), alike (the stage 2 screens check, S1): the segment or the
-// video's stretch as a place in the notes, its handles and the red cursor; an edge's line in the loupe; and the times
+// video's stretch as a place in the notes, its handles and the red cursor; and the times
 // written under the row. Each stands at its place in points from the row's left, in a ZStack aligned to its leading
 // edge.
-
-/// An edge's line, as tall as the tint (in the loupe, PolkaRecordingLoupe).
-struct PolkaWaveEdge: View {
-    let x: Double
-    let height: CGFloat
-
-    var body: some View {
-        Rectangle().fill(PolkaColor.edge)
-            .frame(width: PolkaMeasure.placeEdge, height: height)
-            .offset(x: x - PolkaMeasure.placeEdge / 2)
-    }
-}
 
 /// The recording's segment in a row as a place in the notes (kit rules, «Запись: отрезок, курсор, скорость», 18.12;
 /// canvas R-01): the `band` fill with the `edge` corner brackets where it starts and ends in the row (`opens`,

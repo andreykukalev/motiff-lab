@@ -3,8 +3,8 @@ import XCTest
 @testable import MotiffLab
 
 /// What the light shelf says and offers (kit rules, «Полка „Место в центре“»): «+1 перед местом» in the place while it is on; the three
-/// hands in their order; a dimmed arrow's name says why; the arrows of a recording go to the saved segments; the place's
-/// handles show only while the place's panel is open; the recording's time mark is a «Закладка»; a place from the pickup
+/// hands in their order; a dimmed arrow's name says why; the arrows of a recording go to its bookmarks; the place's
+/// handles show only while the place's panel is open; a recording has «Участок» and «Закладка»; a place from the pickup
 /// is «с затакта по такт N». Where everything stands is PolkaShelfLayoutTests'.
 final class PolkaShelfTests: XCTestCase {
     // MARK: - The arrows
@@ -17,23 +17,25 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(PolkaShelfArrow.name(russian["polkaPiece.next"], why: russian["polkaPiece.lastPhrase"]),
                        "Следующая фраза. Это последняя фраза")
         XCTAssertEqual(PolkaShelfArrow.name(russian["polkaPiece.next"], why: nil), "Следующая фраза")
-        XCTAssertEqual(PolkaShelfArrow.name(russian["polkaRecording.segment.next"], why: russian["polkaRecording.segment.none"]),
-                       "Следующий отрезок. Сохранённых отрезков нет")
+        XCTAssertEqual(PolkaShelfArrow.name(russian["polkaRecording.bookmark.next"], why: russian["polkaRecording.bookmark.last"]),
+                       "Следующая закладка. Дальше закладок нет")
     }
 
-    func testOnARecordingAnArrowGoesToTheNeighbouringSavedSegment() {
+    /// Kit rules, «Запись: участок и закладки» (test 50): from the cursor to the nearest bookmark on that side; from a chosen one to the
+    /// one beside it; nothing past the last.
+    func testOnARecordingAnArrowGoesToTheNeighbouringBookmark() {
         let starts = [1_000, 4_000, 9_000]
-        func go(_ segment: Int?, _ cursor: Int = 0, after: Bool) -> Int? {
-            PolkaRecordingSession.neighbour(of: segment, cursor: cursor, starts: starts, after: after)
+        func go(_ chosen: Int?, _ cursor: Int = 0, after: Bool) -> Int? {
+            PolkaRecordingBookmarks.neighbour(of: chosen, cursor: cursor, starts: starts, after: after)
         }
-        XCTAssertEqual(go(4_000, after: true), 2)
-        XCTAssertEqual(go(4_000, after: false), 0)
-        XCTAssertNil(go(9_000, after: true), "the last one")
-        XCTAssertNil(go(1_000, after: false))
-        XCTAssertEqual(go(nil, 5_000, after: true), 2, "no segment: from where the sound is")
+        XCTAssertEqual(go(1, after: true), 2)
+        XCTAssertEqual(go(1, 4_500, after: false), 0, "past the chosen one's start, still the one before it")
+        XCTAssertNil(go(2, after: true), "the last one")
+        XCTAssertNil(go(0, 1_500, after: false))
+        XCTAssertEqual(go(nil, 5_000, after: true), 2, "none chosen: from where the sound is")
         XCTAssertEqual(go(nil, 5_000, after: false), 1)
-        XCTAssertEqual(go(2_000, 9_500, after: true), 1, "a segment not saved counts by its start, not the cursor")
-        XCTAssertNil(PolkaRecordingSession.neighbour(of: nil, cursor: 0, starts: [], after: true))
+        XCTAssertNil(go(nil, 1_000, after: false), "at the first one's start there is none before")
+        XCTAssertNil(PolkaRecordingBookmarks.neighbour(of: nil, cursor: 0, starts: [], after: true))
     }
 
     // MARK: - What is on
@@ -76,19 +78,12 @@ final class PolkaShelfTests: XCTestCase {
 
     // MARK: - Words
 
-    func testTheRecordingsTimeMarkIsABookmark() {
+    /// Kit rules, «Запись: участок и закладки»: the segment is «участок», one kept «закладка».
+    func testARecordingHasSegmentsAndBookmarks() {
         let russian = UIText(language: "ru")
-        let english = UIText(language: "en")
-        XCTAssertEqual(russian["polkaRecording.mark"], "Закладка")
-        XCTAssertEqual(english["polkaRecording.mark"], "Bookmark")
-        for key in ["polkaRecording.saved.name.mark", "polkaRecording.saved.rename.mark",
-                    "polkaRecording.saved.told.removed.mark", "polkaRecording.saved.goto"] {
-            XCTAssertTrue(russian[key].lowercased().contains("закладк"), key)
-            XCTAssertFalse(russian[key].lowercased().contains("метк"), key)
-            XCTAssertTrue(english[key].lowercased().contains("bookmark"), key)
-        }
-        XCTAssertEqual(russian["polkaRecording.segment.previous"], "Предыдущий отрезок")
-        XCTAssertEqual(russian["polkaRecording.segment.next"], "Следующий отрезок")
+        XCTAssertEqual(russian["polkaRecording.cycle"], "Цикл")
+        XCTAssertEqual(russian["polkaRecording.bookmark.previous"], "Предыдущая закладка")
+        XCTAssertEqual(russian["polkaRecording.segment.clear"], "Снять участок")
         XCTAssertEqual(russian["polkaPiece.noOwnPhrases"], "Своих фраз нет")
         XCTAssertEqual(russian["polkaPiece.clear"], "Снять место")
     }
@@ -109,7 +104,7 @@ final class PolkaShelfTests: XCTestCase {
     func testVoiceOversNamesOfMoreAndOfAnOpenSegment() {
         let russian = UIText(language: "ru")
         XCTAssertEqual(russian["polkaPiece.more"], "Ещё: о пьесе, источники нот, настройки")
-        XCTAssertEqual(russian.format("polkaRecording.open.spoken", "0:12,4"), "Выбрано: с 0:12,4, конец не задан")
+        XCTAssertEqual(russian.format("polkaRecording.open.spoken", "0:12,4"), "Участок: с 0:12,4, конец не задан")
         XCTAssertEqual(UIText(language: "en").format("polkaRecording.open.spoken", "0:12.4"), "Chosen: from 0:12.4, the end is not set")
     }
 }

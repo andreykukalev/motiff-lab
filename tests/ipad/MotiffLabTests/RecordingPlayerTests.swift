@@ -5,7 +5,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The recording's player (2.0 stage 2; brief 4.13.10 and 6.6, canvas B-145 to B-147) on a tone: Play and the place heard,
-/// the segment set while it plays and going round, with a pause between laps, a touch before and after it, the speed, the
+/// the segment set while it plays, «Цикл» on and off, the pause between laps, a touch before and after the segment, the speed, the
 /// recording's end and what the system does to the iPad's audio. Under the tests it is silent (`EngineKeeper.silent`).
 @MainActor
 final class RecordingPlayerTests: XCTestCase {
@@ -78,10 +78,11 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertEqual(touched, 1_500, accuracy: 1)
     }
 
-    /// E-recloop-10: the recording's end stops the sound back at the start, as the notes' end does.
+    /// E-recloop-10: with «Цикл» off the recording's end stops the sound back at the start, as the notes' end does.
     func testTheRecordingsEndStopsTheSoundBackAtTheStart() async throws {
         let player = try await loaded()
         defer { player.shutdown() }
+        player.turnCycle(false)
         player.apply(.place(1_700))
         player.apply(.press)
         await until { player.state == .stopped }
@@ -101,9 +102,9 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertEqual(from, 0)
     }
 
-    /// B-145: «Отсюда» puts the start where the sound is and leaves the end open; «Досюда» puts the end, turns «Повтор»
-    /// on, and the segment goes round from its start at once.
-    func testFromHereAndUntilHereSetTheSegmentWhileItPlaysAndItGoesRound() async throws {
+    /// An edge put where the sound is, the end left open, then the end: the sound goes round the segment from its start. «Цикл» off is
+    /// heard at the end of what plays: the segment to its end, once, and the cursor back at its start.
+    func testTheEdgesPutWhileItPlaysGoRoundAndCycleOffStopsAtTheSegmentsEnd() async throws {
         let player = try await loaded()
         defer { player.shutdown() }
         player.apply(.press)
@@ -115,11 +116,10 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertNil(open?.end, "its end is open")
         await until { player.heard >= start + 400 }
         player.markEnd()
-        let (closed, cycle, state, from) = (player.segment, player.cycle, player.state, player.heard)
+        let (closed, state, from) = (player.segment, player.state, player.heard)
         let end = try XCTUnwrap(closed?.end)
         XCTAssertEqual(closed?.start, start)
         XCTAssertGreaterThanOrEqual(end, start + 400)
-        XCTAssertTrue(cycle, "«Повтор» is on")
         XCTAssertEqual(state, .playing)
         XCTAssertEqual(from, start, accuracy: 1, "round from its start at once")
 
@@ -128,12 +128,43 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(laps, 2, "it goes round until it is stopped")
         XCTAssertTrue((start..<end).contains(heard), "inside the segment (\(heard))")
 
-        player.apply(.cycle)
-        let off = player.cycle
+        player.turnCycle(false)
+        let (off, still) = (player.cycle, player.state)
         XCTAssertFalse(off)
-        await until { player.heard > end || player.state == .stopped }
-        let past = player.heard
-        XCTAssertTrue(past > end || past == 0, "with «Повтор» off the sound plays on past the segment (\(past))")
+        XCTAssertEqual(still, .playing, "a sound that plays is not cut off")
+        await until { player.state == .stopped }
+        let (over, back) = (player.state, player.heard)
+        XCTAssertEqual(over, .stopped, "the lap played to its end")
+        XCTAssertEqual(back, start, accuracy: 1, "the cursor at the segment's start")
+    }
+
+    /// Kit rules, «Цикл» (test 48): on by itself, it starts no sound, and no segment set turns it on; with no segment the whole
+    /// recording goes round, and turned off in the pause between laps the sound stops there.
+    func testCycleIsAStateThatStartsNothingAndTheWholeRecordingGoesRound() async throws {
+        let player = try await loaded(600)
+        defer { player.shutdown() }
+        let first = player.cycle
+        XCTAssertTrue(first, "on the first time")
+        player.turnCycle(false)
+        player.draw(100, 400)
+        player.turnCycle(true)
+        player.turnCycle(false)
+        let (state, cycle) = (player.state, player.cycle)
+        XCTAssertEqual(state, .stopped)
+        XCTAssertFalse(cycle)
+
+        player.hold(segment: nil)
+        player.turnCycle(true)
+        player.lapPause = 1_000
+        player.apply(.press)
+        await until { player.laps >= 1 }
+        let (round, at) = (player.state, player.heard)
+        XCTAssertEqual(round, .playing, "the whole recording goes round")
+        XCTAssertEqual(at, 0)
+        player.turnCycle(false)
+        let (stopped, there) = (player.state, player.heard)
+        XCTAssertEqual(stopped, .stopped, "off in the pause between laps")
+        XCTAssertEqual(there, 0)
     }
 
     /// A draft's приём «Как на записи» (`ScoreController.hearTechnique`): the stretch is heard once from its start and
@@ -147,7 +178,7 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertEqual(playing, .playing)
         XCTAssertEqual(from, 500, accuracy: 1, "from the stretch's start, wherever the sound was")
         XCTAssertEqual(segment, RecordingSegment(start: 500, end: 800))
-        XCTAssertTrue(cycle)
+        XCTAssertFalse(cycle)
         await until { player.state == .stopped }
         let (ended, back, laps, halt) = (player.state, player.heard, player.laps, player.halt)
         XCTAssertEqual(ended, .stopped, "it stops at the stretch's end")
@@ -158,13 +189,14 @@ final class RecordingPlayerTests: XCTestCase {
         let still = player.state
         XCTAssertEqual(still, .stopped, "nothing goes round later")
 
+        player.turnCycle(true)
         player.apply(.press)
         await until { player.laps >= 1 }
         let round = player.laps
-        XCTAssertGreaterThanOrEqual(round, 1, "Play after it: the segment goes round as any")
+        XCTAssertGreaterThanOrEqual(round, 1, "Play after it with «Цикл»: the segment goes round as any")
     }
 
-    /// E-recloop-5: «Досюда» pressed while the sound stands sets the segment and «Повтор» and starts nothing; Play then
+    /// E-recloop-5: an end put while the sound stands sets the segment and starts nothing; Play then
     /// starts at the segment's start.
     func testUntilHerePressedWhilePausedWaitsForPlayAtTheSegmentsStart() async throws {
         let player = try await loaded()
@@ -173,10 +205,9 @@ final class RecordingPlayerTests: XCTestCase {
         player.markStart()
         player.apply(.place(900))
         player.markEnd()
-        let (segment, state, cycle) = (player.segment, player.state, player.cycle)
+        let (segment, state) = (player.segment, player.state)
         XCTAssertEqual(segment, RecordingSegment(start: 400, end: 900))
         XCTAssertEqual(state, .stopped, "nothing starts by itself")
-        XCTAssertTrue(cycle)
         player.apply(.press)
         let from = player.heard
         XCTAssertEqual(from, 400, accuracy: 1)
@@ -188,42 +219,36 @@ final class RecordingPlayerTests: XCTestCase {
         player.hold(segment: nil)
         let (cleared, kept, playing) = (player.segment, player.cycle, player.state)
         XCTAssertNil(cleared)
-        XCTAssertTrue(kept, "«Повтор» is kept for the next segment")
+        XCTAssertTrue(kept, "«Цикл» stays as it was")
         XCTAssertEqual(playing, .playing, "the sound plays on")
     }
 
-    /// Brief 6.8.4, rule 4: a touch before a looping segment leads into the loop; one after it plays on while the loop
-    /// waits, and the recording's end then puts the sound back at the segment's start.
-    func testATouchBeforeTheSegmentLeadsIntoItAndOneAfterItPlaysOn() async throws {
+    /// Kit rules, «Запись: участок и закладки» (test 49): a touch in the segment plays it from there and round; one outside plays the
+    /// recording on, past the segment, and with «Цикл» on the whole recording goes round.
+    func testATouchInTheSegmentGoesRoundItAndOneOutsidePlaysTheRecordingOn() async throws {
         let player = try await loaded()
         defer { player.shutdown() }
         player.draw(1_000, 600)
         player.apply(.press)
         let from = player.heard
-        XCTAssertEqual(from, 600, accuracy: 1, "Play starts the segment drawn, in either direction")
+        XCTAssertEqual(from, 600, accuracy: 1, "a segment drawn takes the cursor to its start, in either direction")
 
-        player.apply(.place(200))
-        let (leading, before, cycle) = (player.leadIn, player.heard, player.cycle)
-        XCTAssertTrue(leading)
-        XCTAssertTrue(cycle, "«Повтор» stays on")
-        XCTAssertEqual(before, 200, accuracy: 1)
-        await until { player.heard >= 600 }
-        let entered = player.model.leadIn
-        XCTAssertFalse(entered, "the lead-in ends in the segment")
+        player.apply(.place(300))
+        await until { player.heard > 1_100 }
+        let (past, none) = (player.heard, player.laps)
+        XCTAssertGreaterThan(past, 1_100, "from before the segment through it and on")
+        XCTAssertEqual(none, 0)
+        player.apply(.place(1_700))
         await until { player.laps >= 1 }
-        let (laps, inside) = (player.laps, player.heard)
-        XCTAssertGreaterThanOrEqual(laps, 1, "and the segment goes round")
-        XCTAssertTrue((600..<1_000).contains(inside), "inside it (\(inside))")
+        let (whole, segment) = (player.heard, player.segment)
+        XCTAssertLessThan(whole, 600, "round the whole recording")
+        XCTAssertEqual(segment, RecordingSegment(start: 600, end: 1_000), "the segment stays")
 
-        player.apply(.place(1_600))
-        let (waiting, after) = (player.leadIn, player.heard)
-        XCTAssertTrue(waiting, "after the segment the loop waits")
-        XCTAssertEqual(after, 1_600, accuracy: 1)
-        await until { player.state == .stopped }
-        let (ended, back, over) = (player.state, player.heard, player.leadIn)
-        XCTAssertEqual(ended, .stopped, "it played on to the recording's end")
-        XCTAssertEqual(back, 600, accuracy: 1, "back at the segment's start")
-        XCTAssertFalse(over)
+        player.apply(.place(800))
+        let laps = player.laps
+        await until { player.laps >= laps + 2 }
+        let inside = player.heard
+        XCTAssertTrue((600..<1_000).contains(inside), "round the segment (\(inside))")
     }
 
     /// B-147: with a pause between laps the sound waits at the segment's start, still playing, then goes round again.
@@ -295,6 +320,7 @@ final class RecordingPlayerTests: XCTestCase {
         player.apply(.press)
         let own = player.halt
         XCTAssertNil(own, "paused by the musician")
+        player.turnCycle(false)
 
         player.apply(.place(1_700))
         player.apply(.press)

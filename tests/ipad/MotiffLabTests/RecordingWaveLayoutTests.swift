@@ -66,6 +66,21 @@ final class RecordingWaveLayoutTests: XCTestCase {
         XCTAssertEqual(closer.top(of: closer.rows.row(of: moment)) + 54 - offset, middle - 188)
     }
 
+    /// What stands over the segment: over the middle of its part in its first row, within the wave, its height over the bars.
+    func testWhatStandsOverAStretchKeepsWithinTheWave() {
+        let sheet = layout()
+        let middle = sheet.margin + sheet.rows.x(of: 14_000, in: 1)
+        let over = sheet.stands(over: 13_000..<15_000, width: 104, height: 90)
+        XCTAssertEqual(over.middle, middle, accuracy: 0.001)
+        XCTAssertEqual(over.x, middle - 52, accuracy: 0.001)
+        XCTAssertEqual(over.y, sheet.top(of: 1) - 90)
+        let first = sheet.stands(over: 0..<200, width: 330, height: 90)
+        XCTAssertEqual(first.x, 0, "not past the left edge")
+        XCTAssertGreaterThan(first.middle, first.x, "it still points at the stretch")
+        XCTAssertEqual(sheet.stands(over: 9_900..<30_000, width: 330, height: 90).x, sheet.margin + sheet.rows.width - 330, "in its first row, not past the right edge")
+        XCTAssertEqual(sheet.stands(over: 5_000..<5_000, width: 104, height: 90).middle, sheet.margin + sheet.rows.x(of: 5_000, in: 0), "a mark's point")
+    }
+
     func testBeforeItsLengthOrItsRoomIsKnownThereIsOneRow() {
         let empty = RecordingWaveLayout(length: 0, across: 0, height: 0, closer: 1)
         XCTAssertEqual([empty.rows.count, empty.whole], [1, 1])

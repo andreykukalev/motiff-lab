@@ -31,7 +31,8 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
         /// A segment, or with no end a mark, made at `now` (the device's time, ISO 8601).
         case add(RecordingSegment, name: String?, now: String)
         case restore(RecordingWorkAnswer.Segment)
-        case rename(RecordingWorkAnswer.Segment, to: String?)
+        case rename(id: String, to: String?)
+        case move(id: String, to: RecordingSegment)
         case remove(id: String)
 
         /// The call changes what the piece keeps.
@@ -104,7 +105,12 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
 
     /// A segment or mark named anew, nil for no name; where it stands stays.
     func rename(_ entry: RecordingWorkAnswer.Segment, to name: String?) async -> RecordingWorkAnswer? {
-        await change(.rename(entry, to: name))?.work
+        await change(.rename(id: entry.id, to: name))?.work
+    }
+
+    /// A segment's edges moved, held as `add` holds a new one; its name stays.
+    func move(_ entry: RecordingWorkAnswer.Segment, to stretch: RecordingSegment) async -> RecordingWorkAnswer? {
+        await change(.move(id: entry.id, to: stretch))?.work
     }
 
     /// A segment or mark removed; the answer has it as `removed`, for `restore`.
@@ -170,7 +176,8 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
     }
 
     /// The facade call an ask is (decision record 0042, 11), and its answer; `had` is what music-core kept when the
-    /// call's turn came. A segment or mark is added only to a list that was read, held as music-core will hold it.
+    /// call's turn came, so a name and edges changed one after the other keep each other. A segment or mark is added only to a
+    /// list that was read, held as music-core will hold it.
     private static func answer(to ask: Ask, of core: PieceCore, _ original: String, had: RecordingWorkAnswer?) async -> RecordingWorkAnswer? {
         switch ask {
         case .read: return await core.recordingWork(original).value
@@ -183,8 +190,12 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
             guard let held = had?.held(stretch) else { return nil }
             return await core.addRecordingSegment(original, startMs: held.start, endMs: held.end, name: name, now: now).value
         case .restore(let entry): return await core.restoreRecordingSegment(original, entry).value
-        case .rename(let entry, let name):
-            return await core.changeRecordingSegment(original, id: entry.id, name: name, startMs: entry.startMs, endMs: entry.endMs).value
+        case .rename(let id, let name):
+            guard let kept = had?.segments.first(where: { $0.id == id }) else { return nil }
+            return await core.changeRecordingSegment(original, id: id, name: name, startMs: kept.startMs, endMs: kept.endMs).value
+        case .move(let id, let stretch):
+            guard let kept = had?.segments.first(where: { $0.id == id }), let held = had?.held(stretch) else { return nil }
+            return await core.changeRecordingSegment(original, id: id, name: kept.name, startMs: held.start, endMs: held.end).value
         case .remove(let id): return await core.removeRecordingSegment(original, id: id).value
         }
     }

@@ -35,8 +35,6 @@ enum PolkaTempoMeasure {
     static let handle: CGFloat = 24
     /// canvas IN-23: рамка ручки рельса edge 2.5
     static let handleBorder: CGFloat = 2.5
-    /// canvas R-05: скорость записи шагами по 5 %, до её пяти значений в 1.34 (ZV-37)
-    static let recordingStep: Int = 5
     /// canvas NT-01: 7 между темпом на полке и долей
     static let captionGap: CGFloat = 7
 }

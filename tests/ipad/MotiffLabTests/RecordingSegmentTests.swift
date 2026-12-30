@@ -3,8 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// The segment of a recording picked up by ear (2.0 stage 2; brief 4.13.10, canvas B-145 and B-146): the rules of its two
-/// edges in whole milliseconds, and what the app's one playback model, its tick a millisecond, decides for it: «Досюда»
-/// starts the loop, and a touch inside, before or after a looping segment.
+/// edges in whole milliseconds. What plays of it is RecordingPlayerTests'.
 final class RecordingSegmentTests: XCTestCase {
     private let length = 120_000
 
@@ -76,50 +75,5 @@ final class RecordingSegmentTests: XCTestCase {
         XCTAssertEqual(kept.within(length), kept)
         XCTAssertEqual(RecordingSegment(start: 500_000, end: 900_000).within(length), RecordingSegment(start: 119_900, end: 120_000))
         XCTAssertEqual(RecordingSegment(start: 500_000, end: nil).within(length), RecordingSegment(start: 119_900, end: nil))
-    }
-
-    private func state(_ selection: Range<Double>?, loop: Bool, at: Double, playing: Bool, leadIn: Bool = false) -> PlaybackModel.State {
-        PlaybackModel.State(selection: selection, loop: loop, tick: at, transport: playing ? .playing : .stopped, leadIn: leadIn)
-    }
-
-    /// «Досюда» is the model's selection appearing (T9): «Повтор» turns on, and a sound that plays goes to the segment's
-    /// start at once. E-recloop-5: paused, the place stays and Play names the start (T2).
-    func testUntilHereStartsTheLoopAtOnceWhileItPlaysAndWaitsForPlayWhilePaused() {
-        let segment = 12_000.0..<26_000.0
-        let playing = PlaybackModel.next(state(nil, loop: false, at: 26_000, playing: true), .select(segment))
-        XCTAssertTrue(playing.state.loop)
-        XCTAssertEqual(playing.steps, [.loop(segment), .seek(12_000)])
-        let paused = PlaybackModel.next(state(nil, loop: true, at: 26_000, playing: false), .select(segment))
-        XCTAssertEqual(paused.steps, [.loop(segment)])
-        XCTAssertEqual(PlaybackModel.view(of: paused.state).at, 12_000)
-        XCTAssertEqual(PlaybackModel.next(paused.state, .press).steps, [.seek(12_000), .play])
-    }
-
-    /// Brief 6.8.4, rule 4 («Повтор привязан к месту»): a touch inside a looping segment plays on inside it; before it, the sound
-    /// leads into the loop; after it, the sound plays on and the loop waits. «Повтор» stays on in all three.
-    func testATouchInsideBeforeAndAfterALoopingSegment() {
-        let segment = 12_000.0..<26_000.0
-        let looping = state(segment, loop: true, at: 15_000, playing: true)
-        let inside = PlaybackModel.next(looping, .place(20_000))
-        XCTAssertEqual(inside.steps, [.seek(20_000)])
-        XCTAssertTrue(inside.state.loop && !inside.state.leadIn)
-        for outside in [5_000.0, 40_000.0] {
-            let decided = PlaybackModel.next(looping, .place(outside))
-            XCTAssertEqual(decided.steps, [.seek(outside)])
-            XCTAssertTrue(decided.state.loop && decided.state.leadIn, "at \(outside)")
-        }
-        let waiting = state(segment, loop: true, at: 5_000, playing: false, leadIn: true)
-        XCTAssertEqual(PlaybackModel.next(waiting, .press).steps, [.loopOff, .play, .loop(segment)], "Play plays from there into the loop")
-    }
-
-    /// An edge moved is the model's selection changed (T10): a sound the segment no longer holds goes to its start;
-    /// «Отсюда» again is the selection gone (T11): «Повтор» is kept for the next segment.
-    func testAnEdgeMovedPastTheSoundSendsItToTheStartAndFromHereAgainKeepsTheLoopForLater() {
-        let shorter = 12_000.0..<25_900.0
-        let nudged = PlaybackModel.next(state(12_000..<26_000, loop: true, at: 25_950, playing: true), .select(shorter))
-        XCTAssertEqual(nudged.steps, [.loop(shorter), .seek(12_000)])
-        let opened = PlaybackModel.next(state(12_000..<26_000, loop: true, at: 15_000, playing: true), .select(nil))
-        XCTAssertEqual(opened.steps, [.loopOff])
-        XCTAssertTrue(opened.state.loop)
     }
 }

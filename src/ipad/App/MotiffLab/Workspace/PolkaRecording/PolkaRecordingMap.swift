@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The whole recording over the bar (kit rules, «Карта пьесы» and «Запись: подбор на слух»; canvas ZV-01, ZV-40): the shared PolkaMap with
-/// the recording in milliseconds. Its wave thin in the line's place, the saved segments as pencil brackets, the segment in the loop as an
+/// the recording in milliseconds. Its wave thin in the line's place, the bookmarks as pencil brackets, a mark as a flag, the segment as an
 /// `edge` line, the frame of what shows and the one red cursor; under the finger it grows and the brackets have their numbers, the wave
 /// its times, and the plate says where the wave starts. Led, it moves the wave alone (PolkaRecordingSheet).
 struct PolkaRecordingMap: View {
@@ -29,10 +29,11 @@ struct PolkaRecordingMap: View {
     }
 
     private var sections: PolkaMapPicture.What {
-        PolkaMapPicture.What(sections: Self.sections(session.savedSegments), hand: true, over: true)
+        let entries = session.bookmarks.entries
+        return PolkaMapPicture.What(sections: Self.sections(entries), hand: true, over: true, flags: entries.filter(\.isMark).map { Double($0.startMs) })
     }
 
-    /// The saved segments with their numbers in the recording's order.
+    /// The bookmarks that are segments, with their numbers in the recording's order, the marks counted.
     nonisolated static func sections(_ saved: [RecordingWorkAnswer.Segment]) -> [PolkaMapPicture.Section] {
         saved.enumerated().compactMap { index, segment in
             segment.endMs.map { .init(number: index + 1, name: segment.name ?? "", span: Double(segment.startMs)..<Double($0)) }

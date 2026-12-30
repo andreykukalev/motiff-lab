@@ -8,9 +8,8 @@ final class RecordingSpeed: ObservableObject {
     static let range = 25...150
     /// The recording's own.
     static let own = 100
-    /// The ready speeds of its popover (R-05), and every how many percent its slider has a long tick.
-    static let presets = [50, 60, 70, 80, 90, 100, 110]
-    static let sliderMarks = 25
+    /// The speeds its popover offers (kit rules, «Скорость» of a recording; canvas ZV-37).
+    static let choices = [25, 50, 75, 100, 125]
 
     /// Held within `range`; the player hears of a change once (`changed`).
     @Published var percent = RecordingSpeed.own {

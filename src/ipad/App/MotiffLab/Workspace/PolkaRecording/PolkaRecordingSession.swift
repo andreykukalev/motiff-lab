@@ -4,13 +4,13 @@ import SwiftUI
 /// One open recording on its screen of the kit «Полка» (version 2.0, stage 2; brief 4.13.10; canvas B-145 to B-148,
 /// B-118; ZV-01): the sound's player (`RecordingPlayer`, the one owner of the position, the segment, «Цикл» and of how the
 /// sound is heard now), the wave read from the sound's copy on this iPad, how it stands on the screen (PolkaRecordingSheet),
-/// the recording's saved segments, marks and sound as music-core keeps them (`RecordingWorkKeeper`, decision record
+/// the recording's bookmarks and sound as music-core keeps them (`RecordingWorkKeeper`, decision record
 /// 0042) and what the screen tells. The screen (PolkaRecordingScreen), its wave, its shelf and its panels only draw
-/// what this and the player hold and hand the musician's actions in. What it does with the saved segments and marks
-/// and with a segment drawn by a finger is in PolkaRecordingSaved.swift. A piece opened read-only (a later version's
-/// file) plays and takes the sound's settings as any other, keeps no new segment or mark, and its file is not written.
+/// what this and the player hold and hand the musician's actions in. Its bookmarks are
+/// PolkaRecordingBookmarks', what it does with a finger on the wave in PolkaRecordingTouch.swift. A piece opened read-only (a later version's
+/// file) plays and takes the sound's settings as any other, keeps no new bookmark, and its file is not written.
 @MainActor
-final class PolkaRecordingSession: ObservableObject {
+final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     /// The piece's sound as the screen has it.
     enum Sound: Equatable {
         /// Being opened: the screen is drawn and Play waits.
@@ -25,11 +25,11 @@ final class PolkaRecordingSession: ObservableObject {
     /// The recording on the screen, its id among the piece's originals: the piece's one, or one of a piece with notes.
     let original: String?
     let player = RecordingPlayer()
-    /// The recording's saved segments, marks and sound as music-core keeps them, with its limits («Отрезки записи»,
-    /// B-148; «Звук записи», B-147).
+    /// The recording's bookmarks (saved segments, and marks at a point) and sound as music-core keeps them, with its limits.
     let settings: RecordingWorkKeeper
     let text = UIText.current
     @Published private(set) var sound = Sound.loading
+    let bookmarks: PolkaRecordingBookmarks
     /// How loud the recording is along its length; nil until its levels are read, and when they cannot be.
     @Published private(set) var wave: RecordingWave?
     @Published private(set) var notice: PolkaSessionNotice?
@@ -41,12 +41,12 @@ final class PolkaRecordingSession: ObservableObject {
     @Published private(set) var moves = 0
     /// Where the sound was heard at the frame last drawn, read from the player once for all that shows it.
     private var read: (frame: Date, moves: Int, heard: Int)?
-    /// The whole segment the last press took off, or the saved segment or mark the last removal took, for the
-    /// notice's «Вернуть»: one of the two, the one the notice shown tells of.
-    var taken: RecordingSegment?
-    var removed: RecordingWorkAnswer.Segment?
-    /// The name asked for (PolkaRecordingNaming, over the screen): of a segment being saved, or of an entry kept.
-    @Published var naming: Naming?
+    /// The whole segment the last press took off, for the notice's «Вернуть».
+    private var taken: RecordingSegment?
+    /// The segment was touched while it sounds, so its signs show (PolkaRecordingSigns); until the next Play.
+    @Published private(set) var signsCalled = false
+    /// Whether there is a bookmark before the cursor and after it, as last drawn.
+    private var near = (before: false, after: false)
     /// What a finger on the wave does (PolkaRecordingTouch.swift); published, for the player tells nothing as it lifts (E-reccursor-17).
     @Published var drawing: Drawing?
     private var following: Set<AnyCancellable> = []
@@ -55,14 +55,19 @@ final class PolkaRecordingSession: ObservableObject {
     private var asked = false
     /// Where the musician stopped in the recording, kept on this iPad.
     let left: RecordingLeftPlace
+    private let defaults: UserDefaults
 
-    /// `defaults`: where the place the musician stopped at is kept; the tests give their own.
+    /// `defaults`: where the place the musician stopped at and «Цикл» are kept; the tests give their own.
     init(piece: OpenPiece, original: String? = nil, defaults: UserDefaults = .standard) {
         ProbeCounts.shared.mark("screen")
         self.piece = piece
         self.original = original ?? piece.recording
         left = RecordingLeftPlace(project: piece.own?.id, original: self.original, player: player, defaults: defaults)
         settings = RecordingWorkKeeper(piece: piece, original: self.original, player: player)
+        bookmarks = PolkaRecordingBookmarks(piece: piece, settings: settings, player: player, text: text)
+        self.defaults = defaults
+        bookmarks.screen = self
+        player.turnCycle(ViewStates.recordingCycle(in: defaults))
     }
 
     // MARK: - The sound and the wave
@@ -71,7 +76,7 @@ final class PolkaRecordingSession: ObservableObject {
     /// kept from the last opening, `RecordingLevelsCache`), and it sounds as music-core keeps its settings. The speed
     /// mark of the opening (from the library, or from the piece's notes) ends when Play can answer, or it is known that
     /// it cannot; the wave may come after. A recording whose sound is not on this iPad still has what the piece keeps
-    /// of it, its saved segments and marks, read (E-recsaved-15). Once.
+    /// of it, its bookmarks, read (E-recsaved-15). Once.
     func appeared() async {
         guard !asked else { return }
         asked = true
@@ -119,12 +124,12 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     private func wire() {
-        // Every change of the player's (a segment set, the sound started or stopped by a press or by itself, «Повтор»)
+        // Every change of the player's (a segment set, the sound started or stopped by a press or by itself, «Цикл»)
         // draws the screen anew, on the next turn of the main queue, when the change is made.
         player.objectWillChange.sink { [weak self] _ in self?.moves += 1 }.store(in: &following)
         $moves.dropFirst().sink { [weak self] _ in self?.left.changed() }.store(in: &following)
         player.$halt.compactMap { $0 }.sink { [weak self] halt in self?.say(halt) }.store(in: &following)
-        settings.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
+        settings.objectWillChange.merge(with: bookmarks.objectWillChange).sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &following)
         #if DEBUG
         ScreensProbe.recording = { [weak self] in self?.probed }
         #endif
@@ -135,11 +140,14 @@ final class PolkaRecordingSession: ObservableObject {
         sound.words(text)?.short
     }
 
-    /// What Play is called while the sound stands, the name the screen's texts send the musician to: «Слушать место»
-    /// with a whole segment, else «Слушать запись».
+    /// What Play is called while the sound stands, the name the screen's texts send the musician to: «Слушать участок»
+    /// with the cursor in it, else «Слушать запись».
     var listenTitle: String {
-        text[wholeSegment != nil ? "polkaPiece.listenPlace" : "polkaRecording.listen"]
+        text[inSegment ? "polkaRecording.segment.listen" : "polkaRecording.listen"]
     }
+
+    /// The cursor stands in the segment, so Play plays it.
+    private var inSegment: Bool { wholeSegment?.contains(player.heard) ?? false }
 
     // MARK: - Listening
 
@@ -153,6 +161,7 @@ final class PolkaRecordingSession: ObservableObject {
     /// (`play.sound`: the player answers within the press); a press the audio cannot take (a call goes on) says so.
     func press() {
         guard sound == .ready else { return }
+        signsCalled = false
         let pressed = player.state == .stopped ? PolkaSpeed.begin(PolkaSpeed.playSound) : nil
         player.apply(.press)
         guard let pressed else { return }
@@ -172,8 +181,20 @@ final class PolkaRecordingSession: ObservableObject {
         return heard
     }
 
-    /// A touch of the wave: the sound goes to the moment, and plays on from there when it plays; the wave
-    /// shows it.
+    /// The page-turner pedal's way forward (kit rules, «Запись: экран»): the segment from its start. Nothing with none.
+    func playSegment() {
+        guard sound == .ready, let whole = wholeSegment else { return }
+        place(at: whole.lowerBound)
+        if player.state == .stopped { play() }
+    }
+
+    /// A touch of the wave: `place`, and a touch of the segment while it sounds shows its signs.
+    func touch(at moment: Int) {
+        place(at: moment)
+        signsCalled = player.state == .playing && inSegment
+    }
+
+    /// The sound goes to the moment, and plays on from there when it plays; the wave shows it.
     func place(at moment: Int) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         player.apply(.place(Double(moment)))
@@ -190,10 +211,13 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// The wave looked where the playing sound is (PolkaRecordingWaveView). A row says the sound's place as it was last
-    /// drawn, so while VoiceOver runs this publishes a change with each look and the screen is drawn anew; with no
-    /// VoiceOver nothing is published.
+    /// drawn, so while VoiceOver runs this publishes a change with each look and the screen is drawn anew; else only as the
+    /// sound passes a bookmark after which an arrow of the bar has another one to go to, or none.
     func publishChange(forVoiceOver voiceOver: Bool) {
-        if voiceOver { objectWillChange.send() }
+        let now = (before: bookmarks.neighbour(after: false) != nil, after: bookmarks.neighbour(after: true) != nil)
+        guard voiceOver || now != near else { return }
+        near = now
+        objectWillChange.send()
     }
 
     /// VoiceOver's way for a touch and for the cursor dragged: the cursor a tenth of a second later or earlier
@@ -208,29 +232,30 @@ final class PolkaRecordingSession: ObservableObject {
         UIAccessibility.post(notification: .announcement, argument: text.count("polkaRecording.zoom.seconds", sheet.scale(closer: closer)))
     }
 
-    /// «Повтор»: the segment goes round, or the sound plays on past its end.
-    func toggleRepeat() {
+    /// «Цикл» on or off, by the player's rule (`RecordingPlayer.turnCycle`), and kept on this iPad for every recording.
+    func toggleCycle() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        player.apply(.cycle)
+        player.turnCycle(!player.cycle)
+        ViewStates.keepRecordingCycle(player.cycle, in: defaults)
     }
 
     // MARK: - The segment
 
-    /// The segment with both its ends, in milliseconds: what Play plays, «Повтор» repeats and the wave tints. Nil with
+    /// The segment with both its ends, in milliseconds: what Play plays from inside it and the wave tints. Nil with
     /// none and while its end is open.
     var wholeSegment: Range<Int>? {
         guard let segment = player.segment, let end = segment.end, end > segment.start else { return nil }
         return segment.start..<end
     }
 
-    /// The segment's start is set and its end is not: it grows behind the cursor and «Досюда» is lit (R-06).
+    /// The segment's start is set and its end is not: it grows behind the cursor (R-06).
     var segmentOpen: Bool {
         player.segment.map { $0.end == nil } ?? false
     }
 
     /// The segment as the wave draws it with the cursor at `heard`: a whole one, or one whose end is open from its start
     /// to the cursor, as far as it has grown (kit rules, 18.12: «пока конец не нажат, отрезок растёт за курсором»); a
-    /// cursor before the start draws it from the cursor, as «Досюда» there would make it. Nil with none.
+    /// cursor before the start draws it from the cursor, as an end set there would make it. Nil with none.
     func grown(at heard: Int) -> Range<Int>? {
         guard let segment = player.segment else { return nil }
         if let whole = wholeSegment { return whole }
@@ -240,10 +265,11 @@ final class PolkaRecordingSession: ObservableObject {
 
     /// VoiceOver's way to an edge without the finger: the edge goes where the cursor is at this instant, also while it plays. A start
     /// opens a segment whose end is open; an end closes it at any moment, before the start the two change places
-    /// (`RecordingSegment.until`), and the segment goes round at once (the player's rule). VoiceOver hears the segment it made
+    /// (`RecordingSegment.until`), and the cursor goes to its start. VoiceOver hears the segment it made
     /// (E-reccursor-10, 11).
     func markEdge(_ edge: RecordingSegment.Edge) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        bookmarks.letEdgesGo()
         let before = player.segment
         switch edge {
         case .start: player.markStart()
@@ -258,11 +284,13 @@ final class PolkaRecordingSession: ObservableObject {
         if let said = placeWords { UIAccessibility.post(notification: .announcement, argument: said.spoken) }
     }
 
-    /// «Чуть раньше» or «Чуть позже» (B-146): an edge a tenth of a second earlier or later, by the player's rule; the
-    /// wave shows the edge, and VoiceOver hears its new time.
+    /// VoiceOver's way to move an edge: a tenth of a second earlier or later, by the player's rule, a bookmark's edge with
+    /// it; the wave shows the edge, and VoiceOver hears its new time.
     func nudge(_ edge: RecordingSegment.Edge, later: Bool) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        bookmarks.leadEdges()
         player.nudge(edge, later: later)
+        bookmarks.keepEdges()
         guard let moment = moment(of: edge) else { return }
         sheet.show(moment)
         UIAccessibility.post(notification: .announcement, argument: exact(moment))
@@ -289,8 +317,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// A segment's ends to the tenth of a second, «0:12,4–0:25,8» (R-01; Andrei's answer 2 of 18.12): the one way a
-    /// segment of the recording is written, on the shelf, in «Отрезки» and its dialogs, in the notices and for
-    /// VoiceOver, so its ends add up to its length (E-recsaved-16).
+    /// segment of the recording is written in the notices and for VoiceOver, so its ends add up to its length (E-recsaved-16).
     func span(from start: Int, to end: Int) -> String {
         PolkaWaveLabels.span(from: start, to: end, text)
     }
@@ -300,62 +327,55 @@ final class PolkaRecordingSession: ObservableObject {
         PolkaWaveLabels.length(from: start, to: end, text)
     }
 
-    /// «Снять выделение»: no segment; the sound stays where it is, and «Повтор» is kept for the next one.
+    /// The cross: no segment; the cursor stays where it is, and a bookmark stays kept.
     func clearSegment() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        bookmarks.letEdgesGo()
         let before = player.segment
         player.hold(segment: nil)
         tellTaken(before)
     }
 
-    /// A whole segment was taken off, by «Снять выделение», by «Отсюда» for the next one or by a new one drawn: a notice
-    /// with the way back, «Вернуть» (kit rules, «Сообщение»; «Запись: отрезок, курсор, скорость»). A start
-    /// alone goes with no words, and so does a saved segment, which «Отрезки» still has.
+    /// A whole segment was taken off, by its cross or by a new one: a notice with the way back, «Вернуть» (kit rules,
+    /// «Сообщение»). A start alone goes with no words, and so does a bookmark, which «Закладки» still has.
     func tellTaken(_ segment: RecordingSegment?) {
         guard let segment, let end = segment.end, player.segment != segment,
               settings.work?.saved(as: segment, length: player.length) == nil else { return }
         taken = segment
-        removed = nil
+        bookmarks.forgetRemoved()
         show(PolkaSessionNotice(text: text.format("polkaPiece.cleared", span(from: segment.start, to: end)), bringsBack: true,
                                 backTitle: text["polkaRecording.bringBack"]))
     }
 
-    /// «Вернуть»: the segment taken off is the segment again, or the saved segment or mark removed is back
-    /// in «Отрезки» as it was.
+    /// «Вернуть»: the segment taken off is the segment again, or the bookmark removed is back as it was.
     func bringBack() {
         notice = nil
-        if let removed {
-            restore(removed)
-        } else {
-            player.hold(segment: taken)
-        }
+        if !bookmarks.bringBack() { player.hold(segment: taken) }
         taken = nil
-        removed = nil
     }
 
-    /// The segment in the place block's two lines and for VoiceOver, its ends to the tenth of a second (Andrei's answer
-    /// 2 of 18.12): its length over its ends, «13,4 с», «0:12,4–0:25,8» (R-01, R-06: so they fit the block's one width),
-    /// one whose end is open as far as it has grown behind the cursor at `heard` (R-06: «5,4 с», «0:41,6–0:47,0»; B-145's
-    /// «конец ещё не задан» did not fit, B5 of the 1.22 screen check), which VoiceOver hears as «с 0:41,6, конец не
-    /// задан» (B-145 of 22.12); a saved segment with a name by its name over its ends (B-148: «тема», «0:12,4–0:25,8»), `named`, which the
-    /// block writes in the musician's hand; nil with no segment.
-    func placeWords(at heard: Int) -> (name: String, detail: String, spoken: String, named: Bool)? {
+    /// The segment in the middle of the bar and for VoiceOver (kit rules, «Участок в панели»): its ends to the tenth of a second
+    /// with its length, «0:06,6 – 0:11,6 · 5,0 с», under a bookmark's number and name (`mark`, «2 дальше»); one whose end is
+    /// open as far as it has grown behind the cursor at `heard`. Nil with no segment.
+    func placeWords(at heard: Int) -> PolkaRecordingRegion.Words? {
         guard let segment = player.segment else { return nil }
         let from = exact(segment.start)
         guard let end = segment.end else {
             let grown = self.grown(at: heard) ?? segment.start..<segment.start
-            return (length(from: grown.lowerBound, to: grown.upperBound), span(from: grown.lowerBound, to: grown.upperBound),
-                    text.format("polkaRecording.open.spoken", from), false)
+            return .init(detail: ends(from: grown.lowerBound, to: grown.upperBound), spoken: text.format("polkaRecording.open.spoken", from))
         }
-        let ends = span(from: segment.start, to: end)
-        if let name = current?.name {
-            return (name, ends, text.format("polkaRecording.segment.named.spoken", name, from, exact(end)), true)
-        }
-        return (length(from: segment.start, to: end), ends, text.format("polkaRecording.segment.spoken", from, exact(end)), false)
+        let detail = ends(from: segment.start, to: end)
+        guard let current = bookmarks.current else { return .init(detail: detail, spoken: text.format("polkaRecording.segment.spoken", from, exact(end))) }
+        let mark = bookmarks.called(current)
+        return .init(mark: mark, detail: detail, spoken: text.format("polkaRecording.segment.named.spoken", mark, from, exact(end)))
     }
 
-    /// The place block's words with the cursor where the player has it now.
-    var placeWords: (name: String, detail: String, spoken: String, named: Bool)? {
+    private func ends(from start: Int, to end: Int) -> String {
+        text.format("polkaRecording.segment.words", exact(start), exact(end), length(from: start, to: end))
+    }
+
+    /// The segment's words with the cursor where the player has it now.
+    var placeWords: PolkaRecordingRegion.Words? {
         placeWords(at: player.heard)
     }
 
@@ -371,7 +391,7 @@ final class PolkaRecordingSession: ObservableObject {
     private func words(_ halt: RecordingPlayer.Halt) -> String {
         switch halt {
         case .interrupted: return text.format("polkaRecording.interrupted", SourceLayers.duration(player.heard), listenTitle)
-        case .ended: return text.format("polkaRecording.ended", listenTitle)
+        case .ended: return text.format(inSegment ? "polkaRecording.segment.ended" : "polkaRecording.ended", listenTitle)
         }
     }
 
@@ -393,7 +413,7 @@ final class PolkaRecordingSession: ObservableObject {
 
     #if DEBUG
     /// The screen's state for the UI tests' probe (`ScreensProbe.recording`): where the sound is and the segment in
-    /// milliseconds, «Повтор», whether it plays, the speed, whether the wave is drawn, the milliseconds of a row
+    /// milliseconds, «Цикл», whether it plays, the speed, whether the wave is drawn, the milliseconds of a row
     /// and where the rows that show start, the sound as it is heard: the pause between laps, the semitones
     /// and the cents, and what is kept: the saved segments and the marks, counted.
     private var probed: ScreensProbe.Recording {

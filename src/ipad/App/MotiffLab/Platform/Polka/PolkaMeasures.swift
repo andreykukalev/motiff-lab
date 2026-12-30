@@ -57,8 +57,6 @@ enum PolkaMeasure {
     static let waveSecondWidth: CGFloat = 28.25
     /// canvas B-145: флажок времени над линией позиции 52×28
     static let waveFlagHeight: CGFloat = 28
-    /// canvas B-148: строка списка «Отрезки записи» не ниже 60
-    static let segmentsRow: CGFloat = 60
     /// canvas B-145, B-146: время под строкой волны через 282 pt (каждые 10 с) и через 126 pt (каждые 2 с); более частый шаг встаёт, когда между подписями не меньше 100 (предложено)
     static let waveLabelGap: CGFloat = 100
     /// canvas B-146: столбики волны крупно через 6
@@ -143,12 +141,6 @@ enum PolkaMeasure {
     static let waveDrawThreshold: CGFloat = 10
     /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: отрезок короче 90 pt — ручки расходятся в стороны
     static let waveShortSegment: CGFloat = 90
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
-    static let waveLoupeWidth: CGFloat = 360
-    /// kit rules, «Запись: отрезок, курсор, скорость» (18.12), R-03: лупа 360×160 над пальцем
-    static let waveLoupeHeight: CGFloat = 160
-    /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
-    static let waveLoupeSecond: CGFloat = 150
     /// canvas R-01: тонкая линия волны в полосе записи, столбики через 3
     static let stripWaveStep: CGFloat = 3
     /// canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной

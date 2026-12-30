@@ -1,0 +1,54 @@
+import SwiftUI
+import UIKit
+
+/// The keyboard and the page-turner pedal on a recording's screen (kit rules, «Запись: экран»): the pedal's way forward plays the segment
+/// from its start, Space plays and stops. The keys go to the first responder, so this view with nothing to see is it while the screen
+/// `takes` them; a field typed in takes them over, and with the field gone they are this view's again.
+struct PolkaRecordingKeys: UIViewRepresentable {
+    let session: PolkaRecordingSession
+    let takes: Bool
+
+    func makeUIView(context: Context) -> Keys {
+        let view = Keys()
+        view.pageKeys.turns = { true }
+        view.pageKeys.turned = { [weak session] in if $0 > 0 { session?.playSegment() } }
+        view.play = { [weak session] in session?.play() }
+        return view
+    }
+
+    func updateUIView(_ view: Keys, context: Context) {
+        view.takes = takes
+    }
+
+    final class Keys: UIView {
+        let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
+        var play: () -> Void = {}
+        var takes = false {
+            didSet { if takes != oldValue { claim() } }
+        }
+
+        override var canBecomeFirstResponder: Bool { takes }
+
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            claim()
+        }
+
+        private func claim() {
+            guard window != nil else { return }
+            // After the update of the views in which a field may be on its way out.
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                if takes { becomeFirstResponder() } else if isFirstResponder { resignFirstResponder() }
+            }
+        }
+
+        override var keyCommands: [UIKeyCommand]? {
+            pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:))) + pageKeys.playCommand(#selector(playKey))
+        }
+
+        @objc private func turnKey(_ command: UIKeyCommand) { pageKeys.press(command) }
+
+        @objc private func playKey() { play() }
+    }
+}

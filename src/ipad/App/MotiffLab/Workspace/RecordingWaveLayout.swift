@@ -75,6 +75,16 @@ struct RecordingWaveLayout: Equatable, Sendable {
         return start..<(Double(rows.length) - lastStart + start)
     }
 
+    /// Where what stands over a stretch goes on the sheet, `width` wide and its top `height` over the bars: over the middle of the
+    /// stretch's part in its first row, within the wave. `middle` is that middle, which a plate moved aside still points at.
+    func stands(over stretch: Range<Int>, width: Double, height: Double) -> (x: Double, y: Double, middle: Double) {
+        let row = rows.row(of: stretch.lowerBound)
+        let start = rows.x(of: stretch.lowerBound, in: row)
+        let span = rows.span(of: stretch, in: row) ?? start..<start
+        let middle = margin + (span.lowerBound + span.upperBound) / 2
+        return (min(max(middle - width / 2, 0), max(margin + rows.width - width, 0)), top(of: row) - height, middle)
+    }
+
     /// Where the map's frame starts with its end at the recording's.
     private var lastStart: Double { Double(max(rows.length - whole * rows.rowLength, 0)) }
 

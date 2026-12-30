@@ -20,7 +20,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// Laid out in the very width it asked for, a notice keeps all of it: its action gives none of its words' room.
     func testANoticeInItsOwnWidthCutsNothing() {
         let notices = [notice("Место теперь 5–9", ru["polkaPiece.bringBack"]),
-                       notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"]),
+                       notice("Закладка на 0:11,8", "Назвать закладку"),
                        notice("Снято: 4.3–8", ru["polkaPiece.bringBack"])]
         for size in sizes {
             for notice in notices {
@@ -33,7 +33,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// Where one line is too narrow the words wrap, then the action goes under them; the notice stays in its room.
     func testANoticeInANarrowWindowGrowsInHeight() {
         let room = 6 * PolkaSize.control
-        let named = notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"])
+        let named = notice("Закладка на 0:11,8", "Назвать закладку")
         for size in sizes {
             let own = OfferedSize.of(named, width: nil, at: size)
             let narrow = OfferedSize.of(named, width: room, at: size)

@@ -191,6 +191,18 @@ enum ViewStates {
         defaults.set(milliseconds, forKey: recordingPlaceKey(project, original))
     }
 
+    /// «Цикл» of the recordings' screen as last set (kit rules, «Цикл»: on the very first time, then as it was left): one for
+    /// every recording on this iPad.
+    static let recordingCycleKey = "motiff.recording.cycle"
+
+    static func recordingCycle(in defaults: UserDefaults = .standard) -> Bool {
+        defaults.object(forKey: recordingCycleKey) as? Bool ?? true
+    }
+
+    static func keepRecordingCycle(_ on: Bool, in defaults: UserDefaults = .standard) {
+        defaults.set(on, forKey: recordingCycleKey)
+    }
+
     private static func read<T: Decodable>(_ data: Data?) -> T? {
         guard let data else { return nil }
         return try? JSONDecoder().decode(T.self, from: data)

@@ -95,7 +95,7 @@ struct PolkaRecordingSoundPanel: View {
 }
 
 /// «Звук записи» in the panel's place: its icon, the row of the segment it is heard on while there is a whole one
-/// (B-147: «отрезок 0:12–0:26»; no «о записи», kit rules of 21.12), and at its foot «Вернуть как в записи», off while the sound is the
+/// (B-147: «участок 0:12–0:26»; no «о записи», kit rules of 21.12), and at its foot «Вернуть как в записи», off while the sound is the
 /// recording's own.
 struct PolkaRecordingSoundPanelHost: View {
     @ObservedObject var session: PolkaRecordingSession

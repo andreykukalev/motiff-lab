@@ -4,7 +4,7 @@ import SwiftUI
 /// no segment; nothing is drawn anew for having been heard. The segment as a place in the notes (`band` with corner brackets), growing
 /// behind the cursor while its end is open, and the one it replaces dashed while a new one is drawn (R-02); the red cursor with its knob,
 /// which says its time while it is dragged (R-04), and its dot under the bars; the time written under the row (PolkaWaveMarks.swift); over
-/// it the saved segments and marks that start in it (PolkaRecordingFlags) and the handles under the segment's edges. A touch puts the
+/// it the bookmarks' brackets (PolkaRecordingBrackets) and the handles under the segment's edges. A touch puts the
 /// cursor there; what a finger moved along it does is the wave's one gesture's (PolkaRecordingTouches), told where the row's bars lie
 /// (`PolkaRecordingBarsKey`). For VoiceOver the row is one element, «Запись с 0:00 по 0:10», that says where the cursor is, moves it a
 /// tenth of a second by a swipe up or down, takes it to the row's start and has the ways without a finger's gesture as actions: the
@@ -47,9 +47,9 @@ struct PolkaRecordingRow: View {
     private var text: UIText { session.text }
 
     var body: some View {
-        // The flags over the row and outside its one element: each flag is a button of its own, each handle an element.
+        // The bookmarks over the row and outside its one element: each is a button of its own, each handle an element.
         element(rows.range(of: row))
-            .overlay(alignment: .topLeading) { PolkaRecordingFlags(session: session, rows: rows, row: row) }
+            .overlay(alignment: .topLeading) { PolkaRecordingBrackets(session: session, bookmarks: session.bookmarks, rows: rows, row: row) }
     }
 
     /// The row's one element for VoiceOver: its bars with what is drawn over them and the time under them, the handles
@@ -66,7 +66,6 @@ struct PolkaRecordingRow: View {
                 Rectangle().fill(PolkaColor.controlBorder)
                     .frame(width: rows.x(of: held.upperBound, in: row), height: PolkaSize.lineWidth)
                 bars
-                PolkaRecordingFlagLines(session: session, rows: rows, row: row, height: look.height)
                 PolkaRecordingFollowing(session: session) { heard in
                     ZStack(alignment: .leading) { sound(heard) }
                 }
@@ -74,8 +73,8 @@ struct PolkaRecordingRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .frame(height: look.height)
             .contentShape(Rectangle())
-            .gesture(SpatialTapGesture().onEnded { touch in session.place(at: rows.moment(at: touch.location.x, in: row)) })
-            .polkaListTouch { place in session.place(at: rows.moment(at: place.x, in: row)) }
+            .gesture(SpatialTapGesture().onEnded { touch in session.touch(at: rows.moment(at: touch.location.x, in: row)) })
+            .polkaListTouch { place in session.touch(at: rows.moment(at: place.x, in: row)) }
             .modifier(PolkaRecordingRowReach(session: session, rows: rows, row: row))
             PolkaWaveLabels(rows: rows, row: row, text: text, covered: covered)
                 .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -162,7 +161,7 @@ struct PolkaRecordingRow: View {
     }
 
     /// The whole segment's handles under its edges in this row (R-01), spread apart while it is short here; for
-    /// VoiceOver each is «Начало отрезка» or «Конец отрезка» with its time, a swipe up or down moving it a tenth.
+    /// VoiceOver each is «Начало участка» or «Конец участка» with its time, a swipe up or down moving it a tenth.
     private var handles: some View {
         let at = session.handles(in: row, of: rows)
         return ZStack(alignment: .topLeading) {

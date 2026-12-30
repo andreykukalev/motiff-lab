@@ -67,13 +67,14 @@ final class PolkaRecordingSheetTests: XCTestCase {
         XCTAssertTrue(scroll.isScrollEnabled)
     }
 
-    /// ZV-40: the saved segments have their numbers on the map in the recording's order, the marks none; the title's line.
+    /// ZV-40: the bookmarks have their numbers on the map in the recording's order, the marks counted; the title's line.
     func testTheMapsSegmentsAndTheTitlesLine() {
         func entry(_ id: String, _ name: String?, _ start: Int, _ end: Int?) -> RecordingWorkAnswer.Segment {
             RecordingWorkAnswer.Segment(id: id, name: name, startMs: start, endMs: end, createdAt: "")
         }
-        let saved = [entry("1", nil, 1_000, 3_000), entry("2", "A", 4_000, nil)]
-        XCTAssertEqual(PolkaRecordingMap.sections(saved), [PolkaMapPicture.Section(number: 1, name: "", span: 1_000..<3_000)])
+        let saved = [entry("1", nil, 1_000, 3_000), entry("2", "A", 4_000, nil), entry("3", "B", 5_000, 6_000)]
+        XCTAssertEqual(PolkaRecordingMap.sections(saved), [PolkaMapPicture.Section(number: 1, name: "", span: 1_000..<3_000),
+                                                           PolkaMapPicture.Section(number: 3, name: "B", span: 5_000..<6_000)])
         XCTAssertEqual(PolkaRecordingHeader.line(length: 174_000, composer: "Бетховен"), "2:54 · Бетховен")
         XCTAssertEqual(PolkaRecordingHeader.line(length: 0, composer: ""), "")
     }
