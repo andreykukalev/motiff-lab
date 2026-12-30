@@ -101,8 +101,8 @@ extension SheetStylus {
 
     /// A stroke of the stylus began, or a finger's: the hand's last touch goes before the stylus alone, and the margin learns which hand
     /// holds it. Whether it is the stylus's.
-    func came(_ gesture: InkGesture) -> Bool {
-        guard gesture.byPencil else { return false }
+    func came(_ gesture: InkGesture, byPencil: Bool) -> Bool {
+        guard byPencil else { return false }
         hand.stylus(down: true)
         hint.squeezes = gesture.turns && PencilGestures.squeezeOpensPalette
         margin.writes(leaning: gesture.lean)

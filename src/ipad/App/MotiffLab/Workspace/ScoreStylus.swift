@@ -69,7 +69,7 @@ final class ScoreStylus: SheetStylus {
             score?.penModel.leaveRub(in: score?.piece?.id)
         }
         ink.hover.look = { [weak self] in self?.hovers(at: $0) }
-        ink.penDown = { [weak self] down in self?.pressed(down) }
+        ink.penDown = { [weak self] in self?.pressed($0, byPencil: $1) }
         // Read on the next turn of the main queue, once the change each tells of is made.
         Publishers.MergeMany(
             score.$shown.map { _ in }.eraseToAnyPublisher(), score.keyModel.objectWillChange.map { _ in }.eraseToAnyPublisher(),
@@ -157,8 +157,8 @@ final class ScoreStylus: SheetStylus {
 
     /// The stylus came to the sheet (`down`) or left it: the page stands and hears no hand meanwhile (#521 10; page-sounding.ts
     /// `writing`), and what the hand did just before is put back.
-    private func pressed(_ down: Bool) {
-        if down, let gesture = score?.ink.stroke, came(gesture) {
+    private func pressed(_ down: Bool, byPencil: Bool) {
+        if down, let gesture = score?.ink.stroke, came(gesture, byPencil: byPencil) {
             if let point = gesture.samples.first?.point, !lead.takes(point) { rings.go() }
             if score?.penModel.tool != .eraser {
                 writing = LastStroke()

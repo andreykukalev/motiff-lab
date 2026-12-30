@@ -39,13 +39,15 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// страницы заранее», v1.7 e-5), a picture of a page not turned to yet, whose press shows that page whole instead.
     var refuses: (CGPoint) -> Bool = { _ in false }
     /// A stroke began (true) or ended (false), by the Pencil or a finger: the host keeps the music still under it (#521 10).
-    var penDown: (Bool) -> Void = { _ in }
+    var penDown: (_ down: Bool, _ pencil: Bool) -> Void = { _, _ in }
     private var writing: LiveInkView.Style?
     /// The eraser is down, and how many of its points have gone to `rubbed`.
     private var rubbing = false
     private var rubbedCount = 0
     /// A stroke is being written (the page's swipes turn nothing meanwhile, ScoreController).
-    private(set) var down = false
+    var down: Bool { holder != nil }
+    /// Whose the stroke being written is.
+    private var holder: InputRules.Pointer?
     /// The host holds the page's zoom (SheetStill).
     var pinchHeld: Bool {
         get { sheet.pinchHeld }
@@ -110,7 +112,9 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func drew(_ recognizer: InkGesture) {
-        if recognizer.state == .began { hold(true, pencil: recognizer.byPencil) }
+        // The stylus took its palm's stroke over (InkGesture): the finger's is over, and the stylus's begins.
+        if recognizer.state == .changed, recognizer.byPencil, holder == .finger { hold(false, pencil: false) }
+        if recognizer.state == .began || recognizer.state == .changed { hold(true, pencil: recognizer.byPencil) }
         defer {
             if recognizer.state != .began && recognizer.state != .changed { hold(false, pencil: recognizer.byPencil) }
         }
@@ -180,16 +184,16 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// A gesture belongs to one tool (#521 10): while the Pencil writes or rubs out, the music under it stays still
     /// (SheetStill), so a stroke never moves the score: a resting palm is a finger to the pan. A finger writing leaves
     /// the sheet to the second one: its stroke goes and two fingers scroll. The host hears every stroke begin and end, so playback does not move the page under
-    /// the pen either. Called by the pen's gesture as a stroke begins and ends (`drew`); sets `down`.
+    /// the pen either. Called by the pen's gesture as a stroke begins and ends (`drew`); sets `holder`.
     func hold(_ on: Bool, pencil: Bool) {
         guard on != down else { return }
-        down = on
+        holder = on ? (pencil ? .stylus : .finger) : nil
         if on, pencil {
             sheet.hold()
         } else if !on {
             sheet.letGo()
         }
-        penDown(on)
+        penDown(on, pencil)
     }
 
     /// Hands the eraser's points not handed yet to `rubbed`, and, when it lifts, ends the press.

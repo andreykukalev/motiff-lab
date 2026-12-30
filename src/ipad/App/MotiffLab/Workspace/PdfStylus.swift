@@ -50,7 +50,7 @@ final class PdfStylus: SheetStylus {
         ink.rubbed = { [weak self] in self?.rubbed($0, reach: $1, lifted: $2, press: $3) }
         ink.unrubbed = { [weak self] in self?.writes.leaveRub() }
         ink.hover.look = { [weak self] in self?.hovers(at: $0) }
-        ink.penDown = { [weak self] down in self?.pressed(down) }
+        ink.penDown = { [weak self] in self?.pressed($0, byPencil: $1) }
         pdf.$page.combineLatest(pdf.$lastPage) { [$0, $1] }.removeDuplicates().dropFirst().sink { [weak self] _ in self?.pageTurned() }.store(in: &following)
         // Read on the next turn of the main queue, once the change it tells of is made.
         pdf.$document.receive(on: DispatchQueue.main).sink { [weak self] _ in self?.look() }.store(in: &following)
@@ -105,10 +105,10 @@ final class PdfStylus: SheetStylus {
     // MARK: - What the stylus does on the pages
 
     /// The stylus or a finger that writes came to the page (`down`) or left it.
-    private func pressed(_ down: Bool) {
+    private func pressed(_ down: Bool, byPencil: Bool) {
         writes.writing = down
         if down {
-            _ = came(pdf.ink.stroke)
+            _ = came(pdf.ink.stroke, byPencil: byPencil)
         } else {
             hand.stylus(down: false)
         }
