@@ -44,6 +44,21 @@ final class PolkaMarkActsTests: PolkaActsTestCase {
         XCTAssertEqual(session.score.selectionModel.phrases?.units.count, 3)
     }
 
+    /// What the musician took out with the flag stays the one «Вернуть» and the flag bring back; the question's own do not come back.
+    func testTwoBookmarksTakenBackLeaveTheFlagsOwnWayBack() async throws {
+        let (session, units) = try await open()
+        let kept = session.phrases.bookmarks.kept
+        await kept.load(piece: session.piece.id)
+        let spans = units.map { PhrasePlace(unit: $0).span }
+        for number in 1...2 { try await ask(session, "mark.bookmark", #"{"place": \#(phrase(number)), "name": null}"#, words: "Фразы 1 и 2 в закладки") }
+        XCTAssertEqual(kept.shelf?.bookmarks.map(\.ticks), Array(spans.prefix(2)))
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .done)
+        XCTAssertEqual(kept.shelf?.bookmarks, [])
+        XCTAssertNil(kept.takenFrom, "the flag puts a new one, not these")
+    }
+
     func testABoundaryIsSetWhereItWasNamedAndTakenBack() async throws {
         let (session, units) = try await open()
         let model = session.score.selectionModel

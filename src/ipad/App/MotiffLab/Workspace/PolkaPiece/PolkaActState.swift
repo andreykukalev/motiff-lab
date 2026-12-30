@@ -105,7 +105,7 @@ struct PolkaActState {
     /// The bookmarks put in since `kept` taken out.
     private func takeOut(allBut kept: [Bookmark]) async -> Bool {
         let added = (bookmarks.shelf?.bookmarks ?? []).filter { bookmark in !kept.contains { $0.id == bookmark.id } }
-        return await bookmarks.remove(added)
+        return await bookmarks.drop(added)
     }
 
     /// The tempo as it was, and «Ускорять по кругу» from the round it had come to, once its place is played round again.

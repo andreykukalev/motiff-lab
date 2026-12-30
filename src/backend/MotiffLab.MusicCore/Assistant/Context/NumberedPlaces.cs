@@ -236,7 +236,7 @@ internal static partial class NumberedPlaces
     [GeneratedRegex(@"\G(?![\w%/:\u2011–—-])(?:\s*(?:$|[^\w\s%/№#])|\s+(?:и|или|а|но|с|со|от|до|из|в|во|на|по|к|ко|у|о|об|для|же|ли|не|это|как|что|чем|где|когда|если|при|перед|после|между|над|под|без|здесь|тут|там|тоже|также|\w+тся|звуч\w+|похож\w*|одинаков\w*|and|or|but|with|from|to|in|on|at|of|for|as|is|are|do|does|have|than|vs|here|there|differ\w*|sound\w*|relate\w*|compare\w*|similar|alike|the\s+same)\b)", Options, 100)]
     private static partial Regex NothingElse();
 
-    [GeneratedRegex(@"\G\s+(?:постав\w*|помет\w*|отмет\w*|сдела\w*|раздел\w*|напиш\w*|границ\w*|метк\w*|закладк\w*|нов\w+|начин\w*|начн\w*|конч\w*|законч\w*|заканч\w*|put|set|mark|label|bookmark|make|add|boundary|begin\w*|start\w*|end\w*)\b", Options, 100)]
+    [GeneratedRegex(@"\G\s+(?:постав\w*|помет\w*|отмет\w*|сдела\w*|раздел\w*|напиш\w*|границ\w*|метк\w*|закладк[ау]|нов\w+|начин\w*|начн\w*|конч\w*|законч\w*|заканч\w*|put|set|mark|label|bookmark|make|add|boundary|begin\w*|start\w*|end\w*)\b", Options, 100)]
     private static partial Regex Asks();
 
     [GeneratedRegex(@"\G\s+(?:раз|доля|times?)\b", Options, 100)]

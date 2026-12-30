@@ -13,7 +13,7 @@ enum PolkaActValue: Equatable {
     case beside(PolkaPlacesBeside.Shown?)
     case hands(PlayerHands)
     /// With «Ускорять по кругу» while it runs, which any other tempo and another place end.
-    case tempo(Double, ramp: TempoRamp.Run?)
+    case tempo(Double, ramp: TempoRamp.Run? = nil)
     /// nil with no place: nothing repeats.
     case repeats(Bool?)
     case place(SelectionSpan?)

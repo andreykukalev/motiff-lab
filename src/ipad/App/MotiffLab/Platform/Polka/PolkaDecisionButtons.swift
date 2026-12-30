@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// A card's question answered (canvas B-24d, B-24h): what refuses at the left in its own width, what does it at the right with a
-/// tick, over the rest of the row; one under the other where large text leaves no room for both.
+/// A card's question answered (canvas B-24d, B-24h): what refuses at the left, what does it at the right with a tick, one size
+/// (kit rules, «Ассистент в полную силу»); one under the other where large text leaves no room for both.
 struct PolkaDecisionButtons: View {
     let refuse: PolkaAction
     let accept: PolkaAction
@@ -14,24 +14,15 @@ struct PolkaDecisionButtons: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.sm) {
-                refuseButton()
-                acceptButton
-            }
-            VStack(spacing: PolkaSpace.sm) {
-                refuseButton(over: .infinity)
-                acceptButton
-            }
+            HStack(spacing: PolkaSpace.sm) { buttons }
+            VStack(spacing: PolkaSpace.sm) { buttons }
         }
     }
 
-    private func refuseButton(over width: CGFloat? = nil) -> some View {
-        Button(action: refuse.perform) { Text(refuse.title).lineLimit(1).frame(maxWidth: width) }
+    @ViewBuilder private var buttons: some View {
+        Button(action: refuse.perform) { Text(refuse.title).lineLimit(1).frame(maxWidth: .infinity) }
             .buttonStyle(.polka(.normal))
             .accessibilityIdentifier(id + "-no")
-    }
-
-    private var acceptButton: some View {
         Button(action: accept.perform) {
             Label { Text(accept.title).lineLimit(1) } icon: { PolkaIcon(.check, size: PolkaMeasure.iconMedium) }
                 .frame(maxWidth: .infinity)

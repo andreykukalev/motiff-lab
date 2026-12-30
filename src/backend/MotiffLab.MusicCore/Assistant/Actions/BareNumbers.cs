@@ -50,7 +50,7 @@ internal static partial class BareNumbers
         if (run.Groups["alone"].Success)
         {
             string before = said[..run.Index];
-            return first || Object().IsMatch(before) || (Made().IsMatch(before) && Becomes().IsMatch(said, run.Index + run.Length));
+            return first || Object().IsMatch(before) || Bookmarked().IsMatch(said, run.Index + run.Length) || (Made().IsMatch(before) && Becomes().IsMatch(said, run.Index + run.Length));
         }
 
         return first || (Mark().IsMatch(here) && !Played().IsMatch(here) && !Divides().IsMatch(here));
@@ -96,8 +96,8 @@ internal static partial class BareNumbers
     [GeneratedRegex(@"[.,;:!?]|\b(?:и|а|но|and|but|then)\b", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Breath();
 
-    /// <summary>Nothing said yet but a word that only leads in, «добавь 5–8 в закладки» too.</summary>
-    [GeneratedRegex(@"^\s*(?:(?:теперь|потом|затем|еще|ещё|пожалуйста|добав\w*|занес\w*|now|also|please|add|put)\s*)*$", Options, AnswerMarkup.PatternLimit)]
+    /// <summary>Nothing said yet but a word that only leads in.</summary>
+    [GeneratedRegex(@"^\s*(?:(?:теперь|потом|затем|еще|ещё|пожалуйста|now|also|please)\s*)*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Opens();
 
     [GeneratedRegex(@"\b" + Marking, Options, AnswerMarkup.PatternLimit)]
@@ -110,6 +110,10 @@ internal static partial class BareNumbers
     /// <summary>What a stretch alone stands right after: a marking word, a label's quoted name, or «фразы» as a heading of the list.</summary>
     [GeneratedRegex(@"(?:\b(?:" + Marking + @"|фраз[аыу]|phrases?)(?:\s+(?:мне|место|the|for\s+me))?|\|)(?:\s*[:—–-])?\s*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Object();
+
+    /// <summary>After a stretch, where it is put, whatever the verb: «добавь 5–8 в закладки», and not «добавь 2–3 закладки».</summary>
+    [GeneratedRegex(@"\G\s+(?:в|to|in|into)\s+(?:(?:мои|my|the)\s+)?(?:закладк\w*|bookmarks?)\b", Options, AnswerMarkup.PatternLimit)]
+    private static partial Regex Bookmarked();
 
     [GeneratedRegex(@"\b(?:сдела\w*|назов\w*|make|call)(?:\s+(?:мне|из|the))?\s*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Made();

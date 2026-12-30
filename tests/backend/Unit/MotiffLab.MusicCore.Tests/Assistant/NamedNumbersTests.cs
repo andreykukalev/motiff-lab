@@ -65,7 +65,11 @@ public class NamedNumbersTests
     [InlineData("Пометь с 5 до 8 как трудно", "5 8")]
     [InlineData("Play from 5 to 8 and mark it as hard", "5 8")]
     [InlineData("Добавь 5–8 в закладки", "5 8")]
+    [InlineData("Сохрани 5–8 в закладки", "5 8")]
+    [InlineData("Добавь место 5–8 в закладки", "5 8")]
+    [InlineData("Save 5–8 to bookmarks", "5 8")]
     [InlineData("Закладка на 7", "7")]
+    [InlineData("На 7 закладку", "7")]
     [InlineData("Поставь закладку на 5–8: трудно", "5 8")]
     [InlineData("Bookmark 5–8", "5 8")]
     [InlineData("Add 5–8 to my bookmarks", "5 8")]
@@ -119,6 +123,8 @@ public class NamedNumbersTests
     [InlineData("Поставь закладку и сыграй на 60")]
     [InlineData("Покажи 5 закладок")]
     [InlineData("Добавь 5 закладок")]
+    [InlineData("Добавь 2–3 закладки")]
+    [InlineData("Добавь 2–3 метки")]
     [InlineData("")]
     public void A_number_that_counts_or_says_something_else_names_no_place(string question)
     {
