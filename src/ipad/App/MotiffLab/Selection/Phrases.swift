@@ -75,6 +75,13 @@ struct PiecePhrases: Equatable, Sendable {
         units.first { $0.onset <= tick && tick < $0.end }
     }
 
+    /// Whether a boundary asked at `tick` makes two phrases of one, as music-core sets it at the first note from there on
+    /// (`onsets`, in any order): inside a phrase, past its first note and not past its last.
+    func divides(at tick: Double, onsets: some Sequence<Double>) -> Bool {
+        guard let phrase = unit(at: tick), phrase.onset < tick else { return false }
+        return onsets.contains { tick <= $0 && $0 < phrase.end }
+    }
+
     /// The phrase a selection lies inside without being it exactly, which «Вся фраза» selects (the phrases spec, decision 5,
     /// from option C); nil for a phrase selected exactly or a passage across a boundary.
     func unit(enclosing selection: ScoreSelection?) -> PhraseUnit? {

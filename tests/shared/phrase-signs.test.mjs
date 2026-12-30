@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, nearestStop, phraseBoundaries, placeSign, splitTargets, stopIn, targetOver,
+    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, divideStop, nearestStop, phraseBoundaries, placeSign, splitTargets, stopIn, targetOver,
 } from "../../src/shared/wwwroot/js/score/phrase-signs.js";
 
 const sizes = { numberRight: 12, numberAbove: 50, commaLeft: 19, commaAbove: 27, partLeft: 7, partAbove: 24, gap: 8, target: 44 };
@@ -165,6 +165,20 @@ test("a tap of the boundary tool sets a boundary, and takes away the one that st
 
 test("no boundary at the piece's start: the first phrase starts there", () => {
     assert.equal(boundaryTap([1920], 0), null);
+});
+
+test("«Разделить здесь» divides at the cursor's note or the next one, and only where two phrases come of one (#1446)", () => {
+    const phrases = [{ number: 1, tick: 0, end: 2880, label: "" }, { number: 2, tick: 3840, end: 5760, label: "" }];
+    const onsets = [0, 480, 1680, 1920, 2400, 2880, 3360, 3840];
+    const at = (tick) => divideStop(phrases, (end) => onsets.filter((onset) => onset < end), tick);
+    assert.equal(at(1920), 1920, "at a note: that note opens the new phrase");
+    assert.equal(at(2000), 2400, "between two: the next one");
+    assert.equal(at(600), 1680, "past a bar's last note: the next bar's first, which a rest or a held note comes before");
+    assert.equal(at(1440), 1680, "at such a bar's start");
+    assert.equal(at(0), null, "at a phrase's first note");
+    assert.equal(at(2500), null, "past a phrase's last note");
+    assert.equal(at(4320), null, "a held bar at a phrase's end");
+    assert.equal(at(3360), null, "in music no phrase holds");
 });
 
 const phrase = (number, tick, end, parts = []) => ({ number, tick, end, label: "", parts: parts.map((at, index) => ({ index, letter: "", tick: at, label: "" })) });
