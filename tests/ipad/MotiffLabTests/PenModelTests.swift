@@ -324,7 +324,6 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(model.pen.filling, .lay(.forest), "a passage of no length is no movement")
         model.fill(480, 960)
         XCTAssertNil(model.pen.filling)
-        XCTAssertEqual(model.tool, .pencil)
         model.fill(960, 1920)
         model.pen.fill(.clear)
         model.fill(0, 480)

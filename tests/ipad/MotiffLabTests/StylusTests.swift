@@ -14,7 +14,7 @@ final class StylusTests: XCTestCase {
     private let writes = InputRules(writers: [.stylus])
 
     func testWhereTheStylusWritesItOnlyWritesAndTheFingerDoesAllTheRest() {
-        XCTAssertTrue(writes.inks(.stylus))
+        XCTAssertTrue(writes.writes(.stylus))
         XCTAssertFalse(writes.taps(.stylus), "a tap of it is a dot")
         XCTAssertFalse(writes.scrolls(.stylus), "nor does a stroke from right to left turn the page")
         XCTAssertFalse(writes.choosesPlaces(.stylus))
@@ -45,7 +45,7 @@ final class StylusTests: XCTestCase {
         let rules = InputRules(surface: .pdf)
         XCTAssertFalse(rules.choosesPlaces(.stylus) || rules.choosesPlaces(.finger))
         XCTAssertTrue(rules.scrolls(.stylus))
-        XCTAssertTrue(InputRules(writers: [.stylus], surface: .pdf).inks(.stylus), "the same rules hold on a PDF's pages")
+        XCTAssertTrue(InputRules(writers: [.stylus], surface: .pdf).writes(.stylus), "the same rules hold on a PDF's pages")
     }
 
     /// The cursor is a line taken by itself, so a finger anywhere down it, within the 44 pt target, drags it; a handle of the
