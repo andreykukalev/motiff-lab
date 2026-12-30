@@ -68,7 +68,8 @@ struct PolkaPdfAwayScreen: View {
     private var header: some View {
         PolkaPieceTopBar(title: details?.title ?? away.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            // The eye's place and the pencil's stay empty (canvas PD-03).
+            // The places of «Закладки», the eye and the pencil stay empty (canvas PD-03).
+            PolkaBookmarksPlace(text: text)
             PolkaBarPlace()
             PolkaBarPlace()
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in

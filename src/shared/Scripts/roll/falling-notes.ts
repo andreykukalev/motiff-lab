@@ -10,10 +10,10 @@ import { ShortPress, tapSlop } from "../score/short-press.js";
 import { type Heard, SoundClock } from "./fall-clock.js";
 import { FallInput, type LaneTarget } from "./fall-input.js";
 import { KeyLayout, type KeyRange } from "./fall-keys.js";
-import { type FallLayout, FallPainter, type KeyMark, keysAt } from "./fall-painter.js";
+import { type FallLayout, FallPainter, keysAt } from "./fall-painter.js";
 import { type FallScene, fallScene } from "./fall-scene.js";
 import { FallZoom, type Place, type ZoomReport, type ZoomStep } from "./fall-zoom.js";
-import { HAND_LEFT, HAND_RIGHT, RollModel, type RollPayload } from "./roll-model.js";
+import { RollModel, type RollPayload } from "./roll-model.js";
 import { measures, readPalette } from "./roll-palette.js";
 
 /**
@@ -43,6 +43,8 @@ export class FallingNotes implements LaneTarget {
     private model = RollModel.fromPayload({ ids: [], notes: [], bars: [] });
     private names: ReadonlyMap<string, string> = new Map();
     private span: Span | null = null;
+    /** The stretch falls once: no place is chosen, and the piece goes on to its end. */
+    private once = false;
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken. */
     private takenAt = 0;
@@ -78,12 +80,16 @@ export class FallingNotes implements LaneTarget {
         this.wake();
     }
 
-    /** The stretch that falls, round and round; none hides the view's notes and lets go of what is held. */
-    setPassage(span: Span | null): void {
+    /**
+     * The stretch that falls, round and round, or `once` where no place is chosen: from the cursor to the piece's end. None
+     * hides the view's notes and lets go of what is held.
+     */
+    setPassage(span: Span | null, once = false): void {
         this.input.cancel();
         this.glide = null;
         this.span = span;
-        this.clock.repeat(span ?? { start: 0, end: 0 });
+        this.once = once;
+        this.clock.repeat(span === null || once ? { start: 0, end: 0 } : span);
         this.zoom.show(this.placeOf(span));
         this.arrange();
     }
@@ -224,6 +230,7 @@ export class FallingNotes implements LaneTarget {
             barTicks: Math.max(1, ...bars.map((bar) => bar.end - bar.onset)),
             lowest: pitches.length > 0 ? Math.min(...pitches) : 60,
             highest: pitches.length > 0 ? Math.max(...pitches) : 60,
+            once: this.once,
         };
     }
 
@@ -233,13 +240,13 @@ export class FallingNotes implements LaneTarget {
         const width = this.root.clientWidth;
         const height = this.root.clientHeight;
         const line = Math.max(0, height - measures.keyboard);
-        const margin = width < measures.wideFrom ? measures.laneMarginNarrow : measures.laneMargin;
-        if (width <= margin * 2 || line === 0) {
+        if (width === 0 || line === 0) {
             this.layout = null;
             return;
         }
         this.zoom.resize(line);
-        this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, margin, width - margin) };
+        const keyGap = width < measures.laneHalfUnder ? measures.keyGap / 2 : measures.keyGap;
+        this.layout = { width, height, line, keyGap, keys: new KeyLayout(this.zoom.range, 0, width) };
         this.painter.drawGround(this.layout);
         this.marked = "";
         this.draw();
@@ -249,6 +256,12 @@ export class FallingNotes implements LaneTarget {
             this.told = told;
             this.host.zoom(report);
         }
+    }
+
+    /** What is in view told again, after the host showed something else in the lanes' place. */
+    tellAgain(): void {
+        this.told = "";
+        this.arrange();
     }
 
     private wake(): void {
@@ -287,14 +300,14 @@ export class FallingNotes implements LaneTarget {
     private scene({ line, keys }: FallLayout): FallScene {
         const lane = { gap: measures.laneGap, width: LANE_WIDTH };
         return this.span === null
-            ? { lanes: [], bars: [] }
-            : fallScene(this.model, { span: this.span, tick: this.tickNow(), scale: this.scale, line, keys, lane });
+            ? { lanes: [], bars: [], beats: [] }
+            : fallScene(this.model, { span: this.span, once: this.once, tick: this.tickNow(), scale: this.scale, line, keys, lane });
     }
 
-    /** Whether a point is a lane's, with the slack round it; never in the margins beside the keys. */
+    /** Whether a point is a lane's, with the slack round it. */
     private onLane(layout: FallLayout, x: number, y: number): boolean {
         const reach = measures.laneReach;
-        return x >= layout.keys.left && x <= layout.keys.right && this.scene(layout).lanes.some((lane) =>
+        return this.scene(layout).lanes.some((lane) =>
             x >= lane.left - reach && x <= lane.left + lane.width + reach && y >= lane.top - reach && y <= lane.bottom + reach);
     }
 
@@ -317,17 +330,16 @@ export class FallingNotes implements LaneTarget {
 
     /** The keys the lanes touch while the sound goes or is led, and those pressed; the line held, thicker. */
     private drawMarks(layout: FallLayout, scene: FallScene, held: boolean): void {
-        const marks = new Map<number, KeyMark>([...this.pressed].map((pitch) => [pitch, { pitch, left: false, right: false }]));
+        const marked = new Set(this.pressed);
         if (held || this.clock.playing) {
             for (const { note } of scene.lanes.filter((lane) => lane.touches)) {
-                const mark = marks.get(note.pitch) ?? { pitch: note.pitch, left: false, right: false };
-                marks.set(note.pitch, { pitch: note.pitch, left: mark.left || note.hand === HAND_LEFT, right: mark.right || note.hand === HAND_RIGHT });
+                marked.add(note.pitch);
             }
         }
-        const drawn = JSON.stringify([held, ...marks.values()]);
+        const drawn = JSON.stringify([held, ...marked]);
         if (drawn !== this.marked) {
             this.marked = drawn;
-            this.painter.drawMarks(layout, [...marks.values()], held);
+            this.painter.drawMarks(layout, marked, held);
         }
     }
 
@@ -382,5 +394,5 @@ function stillness(): boolean {
     return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** A lane's width as a share of a white key's, over a white key and a black one alike (kit rules: 0.62). */
-const LANE_WIDTH = 0.62;
+/** A lane's width as a share of a white key's, over a white key and a black one alike (kit rules: 0,64). */
+const LANE_WIDTH = 0.64;

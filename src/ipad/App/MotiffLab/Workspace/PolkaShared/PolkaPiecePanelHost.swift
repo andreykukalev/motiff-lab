@@ -65,6 +65,8 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     let icon: PolkaIconName?
     var brassIcon = false
     var place: PolkaPanelPlace?
+    /// Its content goes from side to side.
+    var flush = false
     let row: Row
     let text: UIText
     let close: () -> Void
@@ -77,7 +79,7 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     @Environment(\.polkaPanelLeft) private var stood
 
     var body: some View {
-        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
+        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil, flush: flush) {
             let away = PolkaAction(title: text["polkaPiece.closePanel"], perform: goAway)
             if leave == nil {
                 PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, close: away)
@@ -125,8 +127,8 @@ extension PolkaPiecePanelHost where Row == EmptyView {
 extension PolkaPiecePanelHost where Row == EmptyView, Footer == EmptyView {
     /// The same with nothing at its foot.
     init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
-         text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content) {
-        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, text: text, close: close,
-                  content: content, footer: { EmptyView() })
+         flush: Bool = false, text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, flush: flush, row: EmptyView(),
+                  text: text, close: close, content: content, footer: { EmptyView() })
     }
 }

@@ -13,11 +13,13 @@ struct BookmarkCategory: Identifiable, Equatable, Sendable {
     var builtIn: Bool
 }
 
-/// A passage the player has named and filed (0018 section 5): its title, its category, where it is, and how many ideas
-/// were kept about passages inside it.
+/// A place the musician put in the bookmarks (0018 section 5): its title, its category, where it is, and how many ideas
+/// were kept about passages inside it. The categories are not shown (2.0), but every bookmark keeps its own.
 struct Bookmark: Identifiable, Equatable, Sendable {
     var id: String
     var title: String
+    /// The title is the musician's own name for it, not the bars music-core writes where there is none.
+    var named: Bool
     var category: String
     var onset: Double
     var end: Double
@@ -27,6 +29,9 @@ struct Bookmark: Identifiable, Equatable, Sendable {
     var addressSpoken: String
     var ideas: Int
 
+    /// What a touch of it takes in work: all of it, or its first bars where it is longer than a place may be (an older piece's section).
+    var ticks: Range<Double>
+
     init?(answer: [String: Any]) {
         func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
         let span = answer["span"] as? [String: Any]
@@ -34,9 +39,13 @@ struct Bookmark: Identifiable, Equatable, Sendable {
         guard let id = answer["id"] as? String, let onset = number(span?["onset"]), let end = number(span?["end"]) else { return nil }
         self.id = id
         title = answer["title"] as? String ?? ""
+        named = answer["named"] as? Bool ?? false
         category = answer["category"] as? String ?? "practise"
         self.onset = onset
         self.end = end
+        let taken = answer["selectable"] as? [String: Any]
+        let start = number(taken?["onset"]) ?? onset
+        ticks = start..<max(number(taken?["end"]) ?? end, start)
         firstBar = Int(number(bars?["first"]) ?? 0)
         lastBar = Int(number(bars?["last"]) ?? 0)
         addressSpoken = answer["addressSpoken"] as? String ?? ""
@@ -64,14 +73,15 @@ struct BookmarkShelf: Equatable, Sendable {
         self.bookmarks = bookmarks.compactMap(Bookmark.init(answer:))
     }
 
-    /// The bookmarks by where they are in the piece, as the web app's score order has them.
+    /// The bookmarks by where they are in the piece.
     var inScoreOrder: [Bookmark] {
         bookmarks.sorted { $0.onset != $1.onset ? $0.onset < $1.onset : $0.end < $1.end }
     }
 
-    /// The first bookmark exactly over `place`; nil for none.
-    func bookmark(over place: ScoreSelection) -> Bookmark? {
-        bookmarks.first { $0.onset == place.onset && $0.end == place.end }
+    /// The bookmarks exactly over `place`, a named one first: one, but in an older piece, where two could be filed apart.
+    func bookmarks(over place: Range<Double>) -> [Bookmark] {
+        let over = bookmarks.filter { $0.ticks == place }
+        return over.filter(\.named) + over.filter { !$0.named }
     }
 
     func category(of bookmark: Bookmark) -> BookmarkCategory? {

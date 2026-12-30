@@ -44,6 +44,19 @@ final class RollTests: XCTestCase {
         XCTAssertEqual(roll.sounding(at: 960), [])
     }
 
+    /// One hand chosen on the shelf: its notes alone, with their names.
+    func testTheNotesOfOneHand() {
+        let names = RollAnswer.Names(notes: ["E5", "A2", "B4"], keyTicks: [0], rows: [], short: ["ми", "ля", "си"], shortRows: [], octaves: [], voices: [])
+        let notes = [0, 480, 76, 0, 0, 2, 0, 0, 960, 45, 1, 0, 1, 0, 480, 480, 71, 0, 0, 0, 0]
+        let roll = RollAnswer(ids: ["n1", "n2", "n3"], notes: notes, bars: [0, 960, 240, 1], end: 960, names: names)
+        XCTAssertEqual(roll.of(.both).ids, ["n1", "n2", "n3"])
+        XCTAssertEqual(roll.of(.right).ids, ["n1"])
+        let left = roll.of(.left)
+        XCTAssertEqual(left.ids, ["n2"])
+        XCTAssertEqual(left.notes, [0, 960, 45, 1, 0, 1, 0])
+        XCTAssertEqual(left.sounding(at: 0), [.init(name: "ля", pitch: 45)])
+    }
+
     func testTheNotesThatSoundAreSaidWithTheirOctaves() {
         for (language, said) in [("ru", "4.1, звучат ля большой октавы и ми второй октавы"), ("en", "4.1, sounding: A2 and E5")] {
             let text = UIText(language: language)
@@ -103,7 +116,7 @@ final class RollLoadTests: XCTestCase {
         await shown(roll)
 
         // A piece music-core does not hold: no roll.
-        roll.show(9_000_777, semitones: 0, dark: false)
+        roll.show(9_000_777, semitones: 0, hand: .both, dark: false)
         await until { roll.problem != nil }
         let failedFirst = roll.failed
         XCTAssertTrue(failedFirst, "the roll says it could not be shown")
@@ -111,7 +124,7 @@ final class RollLoadTests: XCTestCase {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
         defer { _ = MusicCore.close(piece: piece.id) }
-        roll.show(piece.id, semitones: 0, dark: false)
+        roll.show(piece.id, semitones: 0, hand: .both, dark: false)
         await until { roll.problem == nil }
         let failedAfter = roll.failed
         XCTAssertNil(roll.problem, "a load that showed the notes leaves no failure behind")

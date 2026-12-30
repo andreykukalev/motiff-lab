@@ -129,6 +129,31 @@ struct PolkaMoreRow: View {
     }
 }
 
+/// «•••» at a list's row (canvas B-132, NT-06): what can be done with what the row is of, one item under another.
+struct PolkaRowMenu<Items: View>: View {
+    /// What the button does, «Переименовать, удалить», and of what, for VoiceOver.
+    let name: String
+    let of: String
+    var iconSize = PolkaMeasure.iconMedium
+    var target = PolkaSize.touchMin
+    @ViewBuilder let items: (_ close: @escaping () -> Void) -> Items
+    @State private var open = false
+
+    var body: some View {
+        Button { open = true } label: {
+            PolkaIcon(.more, size: iconSize).frame(width: target, height: target)
+        }
+        .buttonStyle(PolkaPressStyle())
+        .accessibilityLabel([name, of].joined(separator: ". "))
+        .help(name)
+        .polkaPopover(isPresented: $open) {
+            VStack(alignment: .leading, spacing: 0) { items { open = false } }
+                .frame(minWidth: PolkaMeasure.conversationMenu)
+                .fixedSize(horizontal: true, vertical: false)
+        }
+    }
+}
+
 /// A row of «Ещё» that closes it and opens what it names, its name alone and an arrow at its end (B-102), on the notes' screen and the
 /// recording's; in «Ещё» with its sign in a round `surface-3` tile at its start (B-102; answer 5 of 18.12), a kit icon
 /// or, where the kit has none, the canvas's sign. While it cannot act (`polkaUnavailable` round it) its name, arrow and

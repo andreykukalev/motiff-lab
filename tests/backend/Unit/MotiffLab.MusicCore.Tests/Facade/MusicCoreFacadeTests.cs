@@ -666,7 +666,7 @@ public class MusicCoreFacadeTests
         Assert.Equal(("4.3–8.2", "с такта 4, доли 3, по такт 8, долю 2"), (inside.GetProperty("address").GetString(), inside.GetProperty("addressSpoken").GetString()));
         Call(facade, "bookmark.remove", """{"id": "b_0002"}""");
 
-        // A bookmark never moves with a phrase boundary, even one made from a phrase (the phrases spec, 2026-11-20).
+        // A phrase taken away leaves its bookmark on its bars; only a boundary moved takes it along (BookmarksFacadeTests).
         Call(facade, "phrases.edit", $$$"""{"remove": {{{phrases[0].GetProperty("end").GetInt64()}}}}""");
         JsonElement kept = Call(facade, "bookmarks").GetProperty("bookmarks")[0];
         Assert.Equal(phrases[0].GetProperty("end").GetInt64(), kept.GetProperty("span").GetProperty("end").GetInt64());

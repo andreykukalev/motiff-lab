@@ -12,7 +12,7 @@ const anchor = { system: 0, x: 100, staffTop: 300, limit: 400 };
 
 test("a number stands 12 right of its barline, its top 50 above the top line", () => {
     const placed = placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [], sizes);
-    assert.deepEqual(placed, { top: 250, number: 112, letter: null, name: null, nameWidth: 0, right: 126 });
+    assert.deepEqual(placed, { top: 250, number: 112, letter: null, flag: null, name: null, nameWidth: 0, right: 126 });
 });
 
 test("the first part's letter comes right after the number, the name after both", () => {
@@ -20,6 +20,18 @@ test("the first part's letter comes right after the number, the name after both"
     assert.equal(placed.letter, 112 + 14 + 8);
     assert.equal(placed.name, 112 + 14 + 8 + 10 + 8);
     assert.equal(placed.right, 112 + 14 + 8 + 10 + 8 + 40);
+});
+
+test("a bookmark's flag stands after the number and the letter, before the name, and moves with them", () => {
+    const ink = { number: 14, letter: 0, flag: 20, name: 40, height: 28, nameHeight: 22 };
+    const placed = placeSign(anchor, ink, [], sizes);
+    assert.deepEqual([placed.flag, placed.name, placed.right], [134, 162, 202]);
+    const lettered = placeSign(anchor, { ...ink, letter: 10 }, [], sizes);
+    assert.deepEqual([lettered.letter, lettered.flag, lettered.name], [134, 152, 180]);
+    // The flag itself never lies on what is printed either: the number leaves it room.
+    const volta = { left: 140, top: 255, right: 150, bottom: 270 };
+    assert.deepEqual([placeSign(anchor, { ...ink, name: 0 }, [volta], sizes).number, placeSign(anchor, { ...ink, name: 0 }, [volta], sizes).flag], [158, 180]);
+    assert.equal(placeSign(anchor, { ...ink, flag: 0 }, [], sizes).flag, null);
 });
 
 test("a number never lies on a printed mark: it moves right past it", () => {

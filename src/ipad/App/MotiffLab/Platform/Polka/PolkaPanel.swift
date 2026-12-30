@@ -32,7 +32,7 @@ struct PolkaPanelPlace: Equatable {
 /// A panel (kit rules, «Компоненты и состояния» and «Боковая панель и страница»): `ground` under its header (PolkaPanelHeader,
 /// or a window's PolkaPanelWindowBar), a row of 44 under it (the place's, or the panel's own), the content and the buttons at its
 /// foot. At the side its left edge is a `control-border` line (`edged`); narrower than the kit's 376 (`narrow`: 320, or a
-/// window) its content stands closer to its sides (canvas NE-02, NE-24).
+/// window) its content stands closer to its sides (canvas NE-02, NE-24); `flush`, a list goes from side to side (NT-05).
 /// Its width and height are the screen's to set; one panel at a time is the screen's rule too.
 struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
     /// What VoiceOver calls the panel: its title.
@@ -40,6 +40,7 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
     let row: Row
     var narrow = false
     var edged = true
+    var flush = false
     @ViewBuilder let header: Header
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
@@ -55,7 +56,7 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
             ScrollView {
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(narrow ? PolkaSpace.lg : PolkaSpace.xl)
+                    .padding(flush ? 0 : narrow ? PolkaSpace.lg : PolkaSpace.xl)
             }
             VStack(spacing: 0) { footer }.polkaCatches()
         }

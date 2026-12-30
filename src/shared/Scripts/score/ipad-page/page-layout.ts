@@ -9,7 +9,6 @@ import type { LaidOut, PageCommands, PagesInView } from "../page-contract.js";
 import { markPageShape } from "../page-shape.js";
 import { READING_LINE_PX, post, state } from "./page-state.js";
 import { redraw } from "./page-ink.js";
-import { placeBookmarks } from "./page-bookmarks.js";
 import { placePhrases } from "./page-phrases.js";
 import { placeNotes } from "./page-marks.js";
 import { tintUnheard } from "./page-versions.js";
@@ -111,7 +110,6 @@ export function layout(): LaidOut {
     placePhrases();
     drawPlaceOffer();
     drawWayBack();
-    placeBookmarks();
     placeNotes();
     drawDiffers();
     placeTrace();

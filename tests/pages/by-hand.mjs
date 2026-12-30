@@ -97,13 +97,17 @@ async function fingerFaults(page) {
         await page.waitForTimeout(600);
         return page.evaluate(() => window.scrollY);
     };
-    const [second, far] = await page.evaluate(() => [window.motiff.frames()[1].tick, window.motiff.firstTickOn({ page: 3 })]);
+    const second = await page.evaluate(() => window.motiff.frames()[1].tick);
     await page.evaluate(() => window.motiff.playheads({ loop: false, selection: null }));
     await play(second, true);
     await drag(300);
     // Longer than the sheet runs on after the finger, and than the pause after a touch that moved nothing.
     await page.waitForTimeout(4200);
-    const left = await page.evaluate(() => window.scrollY);
+    // Music off the screen, and not the bar that sounds already: how far the sheet ran on after the finger goes by how busy the machine is.
+    const { left, far } = await page.evaluate(() => {
+        const { motiff } = window;
+        return { left: window.scrollY, far: motiff.inView().first > 1 ? motiff.frames()[2].tick : motiff.firstTickOn({ page: 3 }) };
+    });
     const faults = [];
     if (left < 100) faults.push(`a finger's drag scrolled to ${left} alone`);
     if (Math.abs(await play(far, false) - left) > 1) faults.push("what plays took the sheet from the finger that scrolled it");

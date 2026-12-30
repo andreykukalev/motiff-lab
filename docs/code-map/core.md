@@ -214,7 +214,8 @@ test takes an internal enum by its name (`nameof`, parsed in the test), since xU
 
 - No other project, web, cloud or AI package; no floating point for time.
 - Every note keeps its provenance and confidence; what is inferred says so. Variations are pure: same input and seed,
-  same notes and diff. A phrase edit never moves the selection or a bookmark; no analysis sets or finds a phrase (0043).
+  same notes and diff. A phrase edit never moves the selection; a boundary moved takes the bookmarks
+  exactly over the phrases and parts beside it along (`PhraseBookmarks.WithPhrases`), a phrase taken away leaves them on their bars (#1440); no analysis sets or finds a phrase (0043).
 - A session's state is written only by the session's own methods; its adapter reads the request and writes the answer.
 - A call is a registry entry in its feature's list, never a name compared elsewhere; a new one goes into
   `facade-calls.json` and `docs/facade-contract.md` (written again as above, its history line by hand); a change to the project file or to an answer the app reads is Andrei's

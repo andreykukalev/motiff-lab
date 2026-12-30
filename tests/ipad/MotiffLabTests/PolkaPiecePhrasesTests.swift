@@ -210,7 +210,15 @@ final class PolkaPiecePhrasesTests: XCTestCase {
     func testAStepOfUndoCarriesThePhrasesAndThePartsNames() throws {
         let state = PhraseState(ends: [7680, 15360], cuts: [11520], names: [.init(at: 0, name: "тема"), .init(at: 7680, name: "ответ")],
                                 partNames: [.init(at: 11520, name: "повтор")], remembered: nil)
-        let sent = try JSONDecoder().decode(PhraseState.self, from: Data(state.json.utf8))
+        let bookmarks = [BookmarkPlace(id: "b1", span: .init(onset: 0, end: 7680))]
+        let request = PhraseStand(state: state, bookmarks: bookmarks).request(from: PhraseStand(state: state, bookmarks: []))
+        let asked = try XCTUnwrap(facadeObject(request))
+        func read<Value: Decodable>(_ name: String, _ type: Value.Type) throws -> Value {
+            try JSONDecoder().decode(type, from: JSONSerialization.data(withJSONObject: XCTUnwrap(asked[name])))
+        }
+        let sent = try read("restore", PhraseState.self)
+        XCTAssertEqual(try read("bookmarks", [BookmarkPlace].self), bookmarks, "and where the bookmarks stood")
+        XCTAssertEqual(try read("expectedBookmarks", [BookmarkPlace].self), [])
         XCTAssertEqual(sent, state)
         XCTAssertEqual(sent.names.map(\.name), ["тема", "ответ"])
         XCTAssertEqual(sent.partNames.map(\.name), ["повтор"])

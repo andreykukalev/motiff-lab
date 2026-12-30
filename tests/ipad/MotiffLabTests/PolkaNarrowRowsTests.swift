@@ -77,7 +77,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     func testTheLanesScaleFitsAThirdOfTheScreen() {
         let room = third - PolkaSpace.xl - PolkaSpace.lg
         for text in [ru, UIText.of("en")] {
-            let zoom = PolkaLanesZoom(roll: RollController(), text: text)
+            let zoom = PolkaLanesZoom(shown: .falling, roll: RollController(), half: false, text: text)
             XCTAssertGreaterThan(OfferedSize.of(zoom, width: nil).width, room)
             for size in sizes.prefix(3) {
                 XCTAssertLessThanOrEqual(OfferedSize.of(zoom, width: room, at: size).width, room + 1, "at \(size)")

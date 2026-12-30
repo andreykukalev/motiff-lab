@@ -15,7 +15,7 @@ test("notes unpack from the payload in time order with their hands, and bars wit
     ], [[0, 240, 0], [240, 1920, 1]]);
     assert.deepEqual(roll.notes.map((note) => note.id), ["a", "c", "b"]);
     assert.deepEqual(roll.notes[0], { id: "a", onset: 0, end: 960, pitch: 48, hand: HAND_LEFT });
-    assert.deepEqual(roll.bars, [{ onset: 0, end: 240, number: 0 }, { onset: 240, end: 2160, number: 1 }]);
+    assert.deepEqual(roll.bars, [{ onset: 0, end: 240, beat: 480, number: 0 }, { onset: 240, end: 2160, beat: 480, number: 1 }]);
     assert.deepEqual(roll.onsets, [0, 480]);
 });
 

@@ -27,15 +27,15 @@ struct PolkaPieceLine: View {
         var walk = false
     }
 
-    /// What the line is of: the notes, the fingers' row in its place, or the notes' PDF.
+    /// What the line is of: the notes, the fingers' row in its place, the window «Падающие ноты», or the notes' PDF.
     enum Under {
-        case notes, fingers, pdf
+        case notes, fingers, window, pdf
     }
 
     /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's, whose button has no
-    /// other place; over a PDF none, all being the notes'.
+    /// other place; over a PDF and in the window none, all being the notes'.
     nonisolated static func lasting(_ under: Under, _ states: States) -> Lasting? {
-        if under == .pdf { return nil }
+        if under == .pdf || under == .window { return nil }
         if let zoomed = states.zoomed { return .zoomed(zoomed) }
         if under == .fingers { return nil }
         if states.walk { return .walk }
@@ -150,6 +150,7 @@ struct PolkaPieceTells: View {
         switch offer {
         case .undoPhrases: return PolkaAction(title: title, perform: session.phrases.undoEdit)
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
+        case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
         case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
         case .openNotes:

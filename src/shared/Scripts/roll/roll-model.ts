@@ -35,6 +35,8 @@ export interface RollBar {
     number: number;
     onset: number;
     end: number;
+    /** The ticks of a beat of its meter. */
+    beat: number;
 }
 
 export const LOWEST_KEY = 21;
@@ -70,7 +72,7 @@ export class RollModel {
         });
         const bars: RollBar[] = [];
         for (let at = 0; at + BAR_FIELDS <= payload.bars.length; at += BAR_FIELDS) {
-            bars.push({ onset: payload.bars[at], end: payload.bars[at] + payload.bars[at + 1], number: payload.bars[at + 3] });
+            bars.push({ onset: payload.bars[at], end: payload.bars[at] + payload.bars[at + 1], beat: payload.bars[at + 2], number: payload.bars[at + 3] });
         }
         return new RollModel(notes, bars);
     }

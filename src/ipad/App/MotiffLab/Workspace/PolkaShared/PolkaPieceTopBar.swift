@@ -17,11 +17,11 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
     var titleSpoken: String?
-    /// Under the title; nil where the library knows none, and on what is not the piece itself («Крупно», two places side by side).
+    /// Under the title; nil where the library knows none, and on what is not the piece itself (two places side by side).
     var composer: String?
     /// The open source and its notes; nil where there is nothing to choose (`PolkaPieceMaterials.paired`).
     var pair: PolkaSourcePair?
-    /// The screen's state told before the title: «Крупно», «Два места рядом», «Фраза 3 спрятана» (canvas B-08b,
+    /// The screen's state told before the title: «Два места рядом», «Фраза 3 спрятана» (canvas B-08b,
     /// B-21, O-04): `ink` on a light `surface-3` plate, in the middle with the title.
     var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
@@ -56,7 +56,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                 if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) }
             }
             HStack(spacing: third ? 0 : PolkaSpace.sm) {
-                trailing
+                trailing.environment(\.polkaTopBarWidth, width)
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
             .polkaAway(away)
