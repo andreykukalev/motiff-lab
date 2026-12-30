@@ -20,7 +20,7 @@ internal static class DraftTryRequest
     /// {"onset", "end"} where it is in the piece's notes now, null with "reason" when nothing of the draft can stand there};
     /// "tries", the rows under it, never none: [{"variant" (its id; "result" for what an older draft's steps made; the
     /// written one's own id for «Проба 1» not changed yet), "number" (from 1), "name" (the musician's, null when none),
-    /// "changes" («бас октавами, пунктир», or what an older draft copied it from), "changeable" (false for a row a change
+    /// "changes" («левая рука аккордами, пунктир», or what an older draft copied it from), "changeable" (false for a row a change
     /// makes a new try from), "change" (what drafts.try takes, only what is changed; null when not changeable), "removable"
     /// (whether drafts.removeTry takes it), "size", "end", "time" (same, beats, bars, own: <see cref="LaneTime"/>), "bars", "fits" (it can stand in the piece), "reason"
     /// (why not, in words; null when it can), "differences" [{"hand", "onset", "end"}] (the row's bars to frame)}]; and
@@ -79,7 +79,7 @@ internal static class DraftTryRequest
     /// «Изменить пробу» and «Новая проба»: the row "variant" (as drafts.lanes names it, what is written when none) of the
     /// place "place" (the first when none) of the draft "draft" changed, or with "copy": true a new try from it; a row that is
     /// not "changeable" always gives a new one, a try of a later build none. The change is only what is sent, the rest stays: "name" (null takes it away), "pattern"
-    /// (asWritten, simpler, leftChords, bassOctaves, bassSingle), "rhythm" (asWritten, dotted, longer, shorter, otherMeter
+    /// (asWritten, simpler, leftChords), "rhythm" (asWritten, dotted, longer, shorter, otherMeter
     /// with "meter" [6, 8]; "meter" alone says otherMeter), "octave" (−3 to 3), "semitones" (−12 to 12); "written": true first takes every change back, to
     /// what is written. They add to one another whatever their order (<see cref="TryMusic"/>). "now" is its time. What the
     /// notes cannot take is unavailable, in words, and nothing changes. Answers the sources with "draft", "place", "variant"

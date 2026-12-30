@@ -16,12 +16,6 @@ public enum TryPattern
 
     /// <summary>«Левая рука аккордами».</summary>
     LeftChords,
-
-    /// <summary>«Бас октавами».</summary>
-    BassOctaves,
-
-    /// <summary>«Бас одной нотой».</summary>
-    BassSingle,
 }
 
 /// <summary>«Ритм» of a try, one at a time (canvas B-46).</summary>

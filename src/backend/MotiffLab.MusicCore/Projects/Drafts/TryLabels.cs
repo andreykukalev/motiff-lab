@@ -3,7 +3,7 @@ using MotiffLab.MusicCore.Assembly;
 
 namespace MotiffLab.MusicCore.Projects.Drafts;
 
-/// <summary>What is changed in a try, in the words of its row (canvas B-38, B-46): «бас октавами, пунктир, в до миноре».</summary>
+/// <summary>What is changed in a try, in the words of its row (canvas B-38, B-46): «левая рука аккордами, пунктир, в до миноре».</summary>
 internal static class TryLabels
 {
     /// <summary>The changes in the order they are laid (<see cref="TryMusic"/>); empty for a try still as the row it starts from.</summary>
@@ -44,8 +44,6 @@ internal static class TryLabels
     {
         TryPattern.Simpler => words.T("simpler", "проще"),
         TryPattern.LeftChords => words.T("left hand in chords", "левая рука аккордами"),
-        TryPattern.BassOctaves => words.T("bass in octaves", "бас октавами"),
-        TryPattern.BassSingle => words.T("bass in single notes", "бас одной нотой"),
         _ => words.T("as written", "как написано"),
     };
 

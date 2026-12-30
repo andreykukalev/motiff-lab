@@ -226,7 +226,7 @@
     "here": [],
     "draft": "d_0001",
     "place": "pl_0001",
-    "pattern": "bassOctaves",
+    "pattern": "leftChords",
     "octave": 1,
     "now": "2026-11-20T10:05:00Z"
    },
@@ -465,10 +465,10 @@
       "variant": "v_0002",
       "number": 1,
       "name": null,
-      "changes": "bass in octaves, an octave up",
+      "changes": "left hand in chords, an octave up",
       "changeable": true,
       "change": {
-       "pattern": "bassOctaves",
+       "pattern": "leftChords",
        "octave": 1
       },
       "removable": true,

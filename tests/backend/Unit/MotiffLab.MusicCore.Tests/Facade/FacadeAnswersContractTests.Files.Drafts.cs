@@ -96,14 +96,14 @@ public partial class FacadeAnswersContractTests
             ("drafts.open", """{"draft":"d_0001"}"""),
             ("drafts.undo", """{"device":"ipad","here":[],"draft":"d_0001"}"""),
         ],
-        // The tries of a place (build 1.35, #1146): bars 1–4 with nothing tried yet, «Проба 1» with the bass in octaves and
+        // The tries of a place (build 1.35, #1146): bars 1–4 with nothing tried yet, «Проба 1» with the left hand in chords and
         // the dotted rhythm, a named try twice as long that cannot stand in the piece, the rows bar under bar, and the
         // first one taken away.
         ["drafts.tries"] =
         [
             ("drafts.add", """{"device":"ipad","here":[],"bars":{"first":1,"last":4},"now":"2026-11-20T10:00:00Z"}"""),
             ("drafts.lanes", """{"draft":"d_0001"}"""),
-            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","pattern":"bassOctaves","octave":1,"now":"2026-11-20T10:05:00Z"}"""),
+            ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","pattern":"leftChords","octave":1,"now":"2026-11-20T10:05:00Z"}"""),
             ("drafts.try", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","copy":true,"rhythm":"longer","name":"Slow","now":"2026-11-20T10:10:00Z"}"""),
             ("drafts.lanes", """{"draft":"d_0001","place":"pl_0001"}"""),
             ("drafts.removeTry", """{"device":"ipad","here":[],"draft":"d_0001","place":"pl_0001","variant":"v_0002","now":"2026-11-20T10:15:00Z"}"""),

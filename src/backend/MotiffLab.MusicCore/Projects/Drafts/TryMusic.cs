@@ -42,28 +42,22 @@ internal static class TryMusic
             return Simpler(start.Notes, context);
         }
 
-        if (!StaffHands.Of(start.Notes).ContainsValue(Hand.Left))
+        Note[] left = LeftHandOf(start.Notes);
+        if (left.Length == 0)
         {
             throw Refused(TryLabels.Pattern(pattern, words), words.T("the left hand plays nothing here", "левая рука здесь не играет"), words);
         }
 
-        IReadOnlyList<Note> changed = pattern switch
-        {
-            TryPattern.LeftChords => LeftChords(start.Notes, context),
-            TryPattern.BassOctaves => TryBass.Octaves(start),
-            _ => TryBass.Single(start),
-        };
-        if (TryLane.SameNotes(start.Notes, changed))
-        {
-            string why = pattern == TryPattern.BassSingle
-                ? words.T("the bass is in single notes already, or the app sees no clear broken chord to make it from", "бас здесь уже одной нотой, или приложение не видит ясного ломаного аккорда")
-                : words.T("it is written so already", "здесь уже так написано");
-            throw Refused(TryLabels.Pattern(pattern, words), why, words);
-        }
-
-        return OperationRules.Check(start.Notes, changed, words).Violation is { } violation
-            ? throw Refused(TryLabels.Pattern(pattern, words), words.T($"it {violation}", violation), words)
+        IReadOnlyList<Note> changed = LeftChords(start.Notes, left, context);
+        return TryLane.SameNotes(start.Notes, changed) ? throw Refused(TryLabels.Pattern(pattern, words), words.T("it is written so already", "здесь уже так написано"), words)
+            : OperationRules.Check(start.Notes, changed, words).Violation is { } violation ? throw Refused(TryLabels.Pattern(pattern, words), words.T($"it {violation}", violation), words)
             : changed;
+    }
+
+    private static Note[] LeftHandOf(IReadOnlyList<Note> notes)
+    {
+        Dictionary<string, Hand> hands = StaffHands.Of(notes);
+        return [.. notes.Where(note => hands[note.Id] == Hand.Left)];
     }
 
     /// <summary>The lowest level of V6 that changes something here: a hand playing one note at a time has no inner voice to leave out, but a bass to thin.</summary>
@@ -76,12 +70,8 @@ internal static class TryMusic
     }
 
     /// <summary>What the left hand plays in each bar struck together as one chord held for the bar (V2's held chord, over the hand and not the accompaniment, which the right hand may share), a note tied over the bar line in each bar it sounds in.</summary>
-    private static IReadOnlyList<Note> LeftChords(IReadOnlyList<Note> notes, VariationContext context)
-    {
-        Dictionary<string, Hand> hands = StaffHands.Of(notes);
-        Note[] left = [.. notes.Where(note => hands[note.Id] == Hand.Left)];
-        return [.. notes.Except(left), .. AccompanimentPattern.HeldChords([.. left.SelectMany(note => InItsBars(note, context.Beats, context.Span.End))], context)];
-    }
+    private static IReadOnlyList<Note> LeftChords(IReadOnlyList<Note> notes, Note[] left, VariationContext context) =>
+        [.. notes.Except(left), .. AccompanimentPattern.HeldChords([.. left.SelectMany(note => InItsBars(note, context.Beats, context.Span.End))], context)];
 
     /// <summary>The note, and what of it sounds in each later bar of the place for a beat or more: a release a little past the bar line is no note of the next bar.</summary>
     private static IEnumerable<Note> InItsBars(Note note, MeterMap meter, Tick end)
