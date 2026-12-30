@@ -49,6 +49,7 @@ final class SelectionModel: ObservableObject {
 
     /// The selection as music-core answered it (a select, a clear), or none.
     func answered(_ selection: ScoreSelection?) {
+        if selection == nil { taken = nil }
         self.selection = selection
     }
 
