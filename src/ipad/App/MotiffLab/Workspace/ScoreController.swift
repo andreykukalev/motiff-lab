@@ -450,8 +450,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         return true
     }
 
-    /// Engraves the score again and draws it with its marks.
-    func engraveScore() async {
+    /// Engraves the score again and draws it with its marks, at `view` (`render`).
+    func engraveScore(at view: ViewKept? = nil) async {
         guard let piece else { return }
         renders.notesEngraved()
         let id = piece.id
@@ -465,7 +465,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             self.piece = shown
             sourcesModel.keepEngraved(SourcesModel.Engraved(appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             keyModel.pages.forget()
-            await render()
+            await render(at: view)
         case .failure:
             break
         }

@@ -198,6 +198,35 @@ final class PageViewTests: XCTestCase {
         XCTAssertTrue(asked[pages...].contains(.pageView), "and once more after them, to bring its view into the room")
     }
 
+    /// #1500: the notes engraved again go from what is seen to where they stand, once every mark is there, and the page brings
+    /// the place back; the first pages of a piece come at once. Where the page moves nothing (zoomed in), the app brings it back.
+    func testNotesDrawnAgainGoToTheirPlaceOnceTheirMarksAreThere() async throws {
+        let example = try XCTUnwrap(KitPiece.example)
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru").get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let score = ScoreController()
+        let page = RecordingScorePage()
+        var asked: [(command: PageCommand, argument: Any?)] = []
+        page.called = { command, argument in asked.append((command, argument)) }
+        score.scorePage = page
+        score.showPageView(PageViewSettings.Shown(turning: .pages, size: .width))
+        let moves = { (asked.first { $0.command == .show }?.argument as? [String: Any])?["moves"] as? Bool }
+        score.show(piece)
+        await score.render()
+        XCTAssertEqual(moves(), false, "the first pages come at once")
+        let place = ViewAnchor(key: 3840, fraction: 0.25)
+        for moved in [true, false] {
+            asked = []
+            page.answer = moved
+            await score.render(at: (place: place, zoom: 1, left: 0))
+            XCTAssertEqual(moves(), true, "from what is seen")
+            let commands = asked.map(\.command)
+            let arrives = try XCTUnwrap(asked.firstIndex { $0.command == .arriveLines && $0.argument as? [String: Double] == place.page })
+            XCTAssertTrue(commands[..<arrives].contains(.bookmarks), "after the marks")
+            XCTAssertEqual(commands[arrives...].contains(.standAt), !moved)
+        }
+    }
+
     /// E-score-9, as the PDF (E-pdf-6): no key, pedal or VoiceOver action turns the page while a stroke is written.
     func testNoKeyPedalOrVoiceOverTurnsWhileAStrokeIsWritten() {
         let score = ScoreController()

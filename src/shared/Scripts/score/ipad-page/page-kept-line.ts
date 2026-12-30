@@ -3,18 +3,21 @@
 // begins above that height, so clean paper is held over the pages (the margin over `#pages`) until the room is another again
 // or, on a page taller than the room, until it is turned.
 import type { ViewAnchor } from "../view-anchor.js";
-import type { ScoreGeometry } from "../score-geometry.js";
+import type { ScoreBar, ScoreGeometry, ScoreSystem } from "../score-geometry.js";
 import type { PageOnScreen } from "./page-motion.js";
 import { state } from "./page-state.js";
 import { layout, roomInView } from "./page-layout.js";
 import { cursorPlace } from "./page-playheads.js";
 import { chosenPlace } from "./page-selection.js";
-import { pagesOfView, turningPages } from "./page-turning.js";
-import { lineSlack } from "./page-whole-line.js";
+import { holdView } from "./page-foot.js";
+import { keepView, pagesOfView, showView, turningPages } from "./page-turning.js";
+import { lineAround, lineSlack } from "./page-whole-line.js";
 
 /** The line kept: the start of its system, for the place it has once laid out again, and where that was on the screen and on its page. */
 export interface KeptLine {
     place: ViewAnchor;
+    /** The bar worked on, by its tick: the place's first on that system, or the cursor's. On other lines it is its line that is kept. */
+    bar: number;
     /** How far its staves' top is from the view's top, in pixels. */
     at: number;
     page: number;
@@ -62,19 +65,24 @@ export function keptLine(top: number, height: number): KeptLine | null {
         return null;
     }
     const pages = pagesOfView();
-    const at = [...placeSystems(geometry), geometry.barAt(cursorPlace()?.bar ?? NaN)?.system ?? -1].find((index) => {
-        const system = geometry.systems[index];
+    const bar = [...placeBars(geometry), geometry.barAt(cursorPlace()?.bar ?? NaN)].find((each) => {
+        const system = geometry.systems[each?.system ?? -1];
         return system !== undefined && system.bottom > top && system.top < top + height
             && (pages === undefined || (system.page >= pages.first && system.page <= pages.last));
     });
-    const system = at === undefined ? undefined : geometry.systems[at];
-    const box = boxes[(system?.page ?? 0) - 1];
-    if (system === undefined || box === undefined || box.height <= 0) {
+    return bar === undefined ? null : lineOfBar(geometry, bar, geometry.systems[bar.system].top - top);
+}
+
+/** The line that holds `bar`, to be kept `at` from the view's top, where the pages were laid out last. */
+function lineOfBar(geometry: ScoreGeometry, bar: ScoreBar, at: number): KeptLine | null {
+    const system = geometry.systems[bar.system];
+    const box = boxes[system.page - 1];
+    if (box === undefined || box.height <= 0) {
         return null;
     }
-    const key = Math.min(...system.bars.map((bar) => geometry.bars[bar].tick));
+    const key = Math.min(...system.bars.map((each) => geometry.bars[each].tick));
     return {
-        place: { key, fraction: 0 }, at: system.top - top, page: system.page,
+        place: { key, fraction: 0 }, bar: bar.tick, at, page: system.page,
         foot: (Math.max(...geometry.systems.flatMap((other, index) => other.page === system.page ? [geometry.lineInkBottom(index)] : [])) - box.top) / box.height,
         down: (system.top - box.top) / box.height, high: (system.bottom - system.top) / box.height,
     };
@@ -85,10 +93,45 @@ export function keptPage(): number | undefined {
     return keptLine(window.scrollY, roomInView())?.page;
 }
 
-/** The systems the chosen place is on, the first first. */
-function placeSystems(geometry: ScoreGeometry): number[] {
+/** The bars of the chosen place, the first first. */
+function placeBars(geometry: ScoreGeometry): ScoreBar[] {
     const place = chosenPlace();
-    return place === null ? [] : [...new Set(geometry.bars.filter((bar) => bar.end > place.start && bar.tick < place.end).map((bar) => bar.system))];
+    return place === null ? [] : geometry.bars.filter((bar) => bar.end > place.start && bar.tick < place.end);
+}
+
+/** The system that holds the bar at `tick` as the notes stand now. */
+function systemWith(tick: number): ScoreSystem | undefined {
+    const geometry = state.geometry;
+    return geometry?.systems[geometry.barAt(tick)?.system ?? -1];
+}
+
+/**
+ * The notes came on other lines: the one that holds the bar of `kept` now comes to the height that line stood at, with clean
+ * paper over the pages or room under them where they end too soon. A line that began over the view's top stands whole under it
+ * on other lines (not the `same`): smaller now, it could be out of sight at that height (E-lines-29). False where the notes
+ * have no such bar.
+ */
+export function standLine(kept: KeptLine, same: boolean): boolean {
+    const page = systemWith(kept.bar)?.page;
+    const shown = pagesOfView();
+    if (page === undefined) {
+        return false;
+    }
+    if (shown !== undefined && (page < shown.first || page > shown.last)) {
+        showView(page);
+    }
+    const geometry = state.geometry;
+    const bar = geometry?.barAt(kept.bar);
+    const before = over;
+    const height = same || kept.at >= 0 || bar === undefined ? kept.at : bar.top - lineAround(bar, bar.page).top;
+    const { at, whole } = holdOver(!geometry || bar === undefined ? null : lineOfBar(geometry, bar, height));
+    if (over !== before) {
+        layout();
+    }
+    const to = whole ? 0 : Math.max(0, (systemWith(kept.bar)?.top ?? 0) - at);
+    holdView(to);
+    keepView(to);
+    return true;
 }
 
 /**
@@ -109,6 +152,11 @@ export function holdOver(line: KeptLine | null): { at: number; whole: boolean } 
     // All the systems of a page whole in the room stay in it.
     setOver(Math.max(0, whole ? Math.min(needed, room - lineSlack() - box.top - line.foot * box.height) : needed));
     return { at, whole };
+}
+
+/** Whether a page of those that turn is whole in the room. */
+export function wholeInRoom(page: number): boolean {
+    return turningPages() && (pageBoxes()[page - 1]?.height ?? 0) <= roomInView();
 }
 
 /** The clean paper over the pages goes, before they are laid out again. */
