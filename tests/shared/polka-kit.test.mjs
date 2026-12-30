@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 122 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 126 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 122);
+    assert.equal(Object.keys(icons).length, 126);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {
@@ -309,4 +309,11 @@ test("the tokens of 23 December, revision 143, are the kit's tokens: the place i
     assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);
     assert.match(swift, /static let touchSlop: CGFloat = 24\n/);
     assert.match(css, /--polka-size-hit-place-edge: 48px;/);
+});
+
+test("the amber plate of 30 December is dark in the dark theme, so nothing on it is written in the brass's own dark ink", () => {
+    assert.match(SWIFT_TOKEN_FILES.map(read).join(""), /static let contextChip = PolkaColorPair\(light: PolkaRGBA\(0xF4D696\), dark: PolkaRGBA\(0x574318\)\)/);
+    const filled = filesUnder("src/ipad/App/MotiffLab").filter((path) => path.endsWith(".swift") && read(path).includes("PolkaColor.contextChip"));
+    assert.ok(filled.length > 0);
+    for (const path of filled) assert.doesNotMatch(read(path), /PolkaColor\.onBrass/, path);
 });
