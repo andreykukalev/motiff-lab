@@ -77,6 +77,15 @@ final class TempoSetting: ObservableObject {
         ramp = nil
     }
 
+    /// The ramp ended by the assistant's action going on from the round it had come to («Вернуть как было»), by the numbers as
+    /// they are now. Changes the pace.
+    func resumeRamp(_ run: TempoRamp.Run) {
+        var run = run
+        run.ramp = rampNumbers
+        ramp = run
+        stepPace(to: run.pace)
+    }
+
     /// What sounds of the place the ramp was started on is `passage` now («+1 перед местом» on or off): the ramp goes on over
     /// it with its times round and its pace (E-ramp-4).
     func carryRamp(to passage: Range<Double>) {

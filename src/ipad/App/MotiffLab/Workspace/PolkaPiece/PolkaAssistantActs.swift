@@ -35,6 +35,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         "app.hands": PolkaHandsAct(),
         "app.sideBySide": PolkaSideBySideAct(),
         "mark.label": PolkaLabelAct(),
+        "mark.bookmark": PolkaBookmarkAct(),
         "mark.boundary": PolkaBoundaryAct(),
     ]
 

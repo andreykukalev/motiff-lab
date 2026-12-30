@@ -37,6 +37,9 @@ final class PolkaActWordsTests: XCTestCase {
     func testAMarkIsSaidByItself() {
         let sounding = PolkaActWords.Sounding(place: theme, repeats: true)
         XCTAssertEqual(line([.labelled("сексты", bars)], sounding), SaidWords(shown: "Метка «сексты»: 5–8.", spoken: "Метка «сексты»: такты 5–8."))
+        XCTAssertEqual(line([.bookmarked("трудно", bars)], sounding), SaidWords(shown: "Закладка «трудно»: 5–8.", spoken: "Закладка «трудно»: такты 5–8."))
+        XCTAssertEqual(line([.bookmarked(nil, bars)])?.shown, "Закладка: 5–8.")
+        XCTAssertEqual(line([.couldNot(.notBookmarked)])?.shown, "Закладка не поставлена.")
         XCTAssertEqual(line([.bounded(BarBeat(bar: 9, beat: 1))], sounding), SaidWords(shown: "Граница фразы: 9.", spoken: "Граница фразы: такт 9."))
         XCTAssertEqual(line([.bounded(BarBeat(bar: 6, beat: 2))])?.shown, "Граница фразы: 6.2.")
         XCTAssertEqual(line([.bounded(nil)])?.shown, "Граница фразы: конец пьесы.")

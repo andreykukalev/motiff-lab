@@ -3,7 +3,7 @@ import SwiftUI
 /// The place chosen, a new place as a double tap or a phrase's number makes it, with its own notice; the notes go to it,
 /// and so does the cursor.
 struct PolkaChooseAct: PolkaAct {
-    let changes: Set<PolkaActPart> = [.place, .repeats, .cursor, .beside, .sound]
+    let changes: Set<PolkaActPart> = [.place, .repeats, .cursor, .beside, .sound, .speed]
     let seenInNotes = true
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {

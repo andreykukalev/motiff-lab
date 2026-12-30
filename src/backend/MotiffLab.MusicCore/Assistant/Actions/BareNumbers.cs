@@ -80,7 +80,7 @@ internal static partial class BareNumbers
     private const string Dash = @"\s*[-\u2011–—]\s*";
 
     /// <summary>What marks a place, or says where a phrase is; «пометь фразы» asks for all of them, wherever they are.</summary>
-    private const string Marking = @"(?:границ\w*|метк\w*|boundar\w*|(?:помет\w*|отмет\w*|подпи\w*|обознач\w*|mark|label)\b(?!\s+(?:(?:мне|все|the|my|all|me)\s+)*(?:фразы|phrases))|(?:начн\w*|начин\w*|конч\w*|законч\w*|нов\w+|start|begin|end|new)\s+(?:(?:нов\w+|a|the|new)\s+)*(?:фраз[ауые]|phrase))\b";
+    private const string Marking = @"(?:границ\w*|метк\w*|закладк\w*|boundar\w*|bookmark\w*|(?:помет\w*|отмет\w*|подпи\w*|обознач\w*|mark|label)\b(?!\s+(?:(?:мне|все|the|my|all|me)\s+)*(?:фразы|phrases))|(?:начн\w*|начин\w*|конч\w*|законч\w*|нов\w+|start|begin|end|new)\s+(?:(?:нов\w+|a|the|new)\s+)*(?:фраз[ауые]|phrase))\b";
 
     /// <summary>A number or a list after a preposition, or a list that starts with a stretch and has none.</summary>
     [GeneratedRegex(@"(?:\b(?:(?<beside>после|перед|before|after)|(?<since>с|со|от|между|from|between)|на|в|во|до|к|on|in|into|at|to|until|till)\s+(?:the\s+)?|(?<![\w.,:/\u2011–—-])(?<alone>)(?=\d{1,4}" + Dash + @"\d))(?<list>" + NumberedPlaces.List + @")(?![\w/%]|:\d)", Options, AnswerMarkup.PatternLimit)]
@@ -96,8 +96,8 @@ internal static partial class BareNumbers
     [GeneratedRegex(@"[.,;:!?]|\b(?:и|а|но|and|but|then)\b", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Breath();
 
-    /// <summary>Nothing said yet but a word that only leads in.</summary>
-    [GeneratedRegex(@"^\s*(?:(?:теперь|потом|затем|еще|ещё|пожалуйста|now|also|please)\s*)*$", Options, AnswerMarkup.PatternLimit)]
+    /// <summary>Nothing said yet but a word that only leads in, «добавь 5–8 в закладки» too.</summary>
+    [GeneratedRegex(@"^\s*(?:(?:теперь|потом|затем|еще|ещё|пожалуйста|добав\w*|занес\w*|now|also|please|add|put)\s*)*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Opens();
 
     [GeneratedRegex(@"\b" + Marking, Options, AnswerMarkup.PatternLimit)]

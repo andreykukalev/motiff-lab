@@ -51,13 +51,13 @@ internal sealed partial record MusicianSaid(string Text, NamedNumbers Numbers, I
         return named ? null : Unnamed(piece);
     }
 
-    /// <summary>Why a label may not be called <paramref name="name"/>; null for words the musician said, in any form, and for a label the piece has.</summary>
+    /// <summary>Why a mark may not be called <paramref name="name"/>; null for words the musician said, in any form, and for a label the piece has.</summary>
     public string? NameRefusal(string name, IReadOnlyList<PlaceLabel> labels, Words w) =>
         Said(name) || labels.Any(label => PlaceLabels.Same(label.Name, name))
             ? null
             : w.T(
-                $"The musician did not say \"{name}\": a label is their own words. Use the words they said, or ask what to write.",
-                $"Музыкант не говорил «{name}»: метка пишется его словами. Возьмите слова, которые он сказал, или спросите, что написать.");
+                $"The musician did not say \"{name}\": a mark is named in their own words. Use the words they said, or ask what to write.",
+                $"Музыкант не говорил «{name}»: пометка называется его словами. Возьмите слова, которые он сказал, или спросите, что написать.");
 
     private static string Unnamed(AssistantPiece piece) => piece.Words.T(
         "The musician did not name this place. Only they mark their piece: ask them to name the bars, and never choose the place yourself.",

@@ -64,6 +64,11 @@ public class NamedNumbersTests
     [InlineData("Поставь границу после 8 и метроном на 60", "8")]
     [InlineData("Пометь с 5 до 8 как трудно", "5 8")]
     [InlineData("Play from 5 to 8 and mark it as hard", "5 8")]
+    [InlineData("Добавь 5–8 в закладки", "5 8")]
+    [InlineData("Закладка на 7", "7")]
+    [InlineData("Поставь закладку на 5–8: трудно", "5 8")]
+    [InlineData("Bookmark 5–8", "5 8")]
+    [InlineData("Add 5–8 to my bookmarks", "5 8")]
     public void A_bar_named_beside_its_word_or_after_a_preposition_is_named(string question, string bars) => Assert.Equal(bars, Bars(question));
 
     [Theory]
@@ -111,6 +116,9 @@ public class NamedNumbersTests
     [InlineData("Раздели пьесу на 4–8 фраз")]
     [InlineData("Сделай 5–8 фраз")]
     [InlineData("Пометь доли 2–3")]
+    [InlineData("Поставь закладку и сыграй на 60")]
+    [InlineData("Покажи 5 закладок")]
+    [InlineData("Добавь 5 закладок")]
     [InlineData("")]
     public void A_number_that_counts_or_says_something_else_names_no_place(string question)
     {

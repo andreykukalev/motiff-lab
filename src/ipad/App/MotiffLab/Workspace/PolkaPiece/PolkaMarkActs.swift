@@ -11,6 +11,18 @@ struct PolkaLabelAct: PolkaAct {
     }
 }
 
+/// The place the musician named put in the bookmarks, as the shelf's flag puts the chosen one, under the name they gave it.
+struct PolkaBookmarkAct: PolkaAct {
+    let changes: Set<PolkaActPart> = [.bookmarks]
+    let seenInNotes = true
+
+    func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
+        guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }
+        let name = action["name"]?.string
+        return await piece.bookmarks.add(asked.span, name: name ?? "") ? .bookmarked(name, asked.words(in: piece)) : .couldNot(.notBookmarked)
+    }
+}
+
 /// A phrase's boundary set where the musician named it, as the pencil's tool sets it.
 struct PolkaBoundaryAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.phrases]

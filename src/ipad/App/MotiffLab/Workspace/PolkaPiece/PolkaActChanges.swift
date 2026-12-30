@@ -2,16 +2,18 @@ import Foundation
 
 /// What of the piece's screen an action by words changes, each with an owner of its own that takes it back.
 enum PolkaActPart: CaseIterable {
-    case labels, phrases, beside, hands, speed, repeats, place, cursor, sound
+    case labels, bookmarks, phrases, beside, hands, speed, repeats, place, cursor, sound
 }
 
 /// How one part stands.
 enum PolkaActValue: Equatable {
     case labels([PlaceLabelEntry])
+    case bookmarks([Bookmark])
     case phrases(PhraseState?)
     case beside(PolkaPlacesBeside.Shown?)
     case hands(PlayerHands)
-    case tempo(Double)
+    /// With «Ускорять по кругу» while it runs, which any other tempo and another place end.
+    case tempo(Double, ramp: TempoRamp.Run?)
     /// nil with no place: nothing repeats.
     case repeats(Bool?)
     case place(SelectionSpan?)
@@ -19,10 +21,13 @@ enum PolkaActValue: Equatable {
     case cursor(Double, playing: Bool)
     case sound(Bool)
 
-    /// Whether the part is as here `now`, a cursor to the tick.
+    /// Whether the part is as here `now`, a cursor to the tick; a ramp that went on by itself is the same one.
     func isSame(_ now: PolkaActValue) -> Bool {
-        guard case let .cursor(at, _) = self, case let .cursor(here, _) = now else { return self == now }
-        return abs(at - here) < 1
+        switch (self, now) {
+        case let (.cursor(at, _), .cursor(here, _)): abs(at - here) < 1
+        case let (.tempo(_, ramp?), .tempo(_, going?)): ramp.passage == going.passage
+        default: self == now
+        }
     }
 
     /// Whether the part, left so by an action, was not changed by the musician until `now`: a cursor left playing went on

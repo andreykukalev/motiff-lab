@@ -22,7 +22,7 @@ public class AssistantActionsTests
 
     private const string NoBars = "\"bars\": null";
 
-    /// <summary>Twenty-four bars of 3/4, a note on each beat, with the phrases «Тема» (bars 1–8, parts from bar 1 and 5) and «Ночь» (9–16), the rest unmarked, and a label «Скачки» on bar 3.</summary>
+    /// <summary>Twenty-four bars of 3/4, a note on each beat, with the phrases «Тема» (bars 1–8, parts from bar 1 and 5) and «Ночь» (9–16), the rest unmarked, a label «Скачки» on bar 3 and a bookmark «Поворот» on 13–14.</summary>
     private static AssistantPiece Piece(OwnPhrases? phrases = null, Words words = default)
     {
         ImportedPiece imported = Score([.. Enumerable.Repeat(Note("C", 5, 2) + Note("D", 5, 2) + Note("E", 5, 2), 24)]);
@@ -30,6 +30,7 @@ public class AssistantActionsTests
         Project project = Project.Create("p_1", "a.musicxml", FurEliseFile(), DateTimeOffset.UnixEpoch) with
         {
             Phrases = phrases,
+            Bookmarks = [new Bookmark("b_1", "Поворот", BookmarkCategory.PractiseId, TickSpan.FromBounds(At(13), At(15)), false, DateTimeOffset.UnixEpoch)],
             Labels = [new PlaceLabel(TickSpan.FromBounds(At(3), At(4)), "Скачки", DateTimeOffset.UnixEpoch)],
         };
         return new AssistantPiece(imported, imported.Notes, [], words) { Project = project };
@@ -77,9 +78,9 @@ public class AssistantActionsTests
         AssistantTool[] acting = [.. AssistantTools.All.Where(static tool => tool.Kind is ToolKind.Act or ToolKind.Mark or ToolKind.Offer)];
 
         Assert.Equal(
-            ["app.choose", "app.goTo", "app.play", "app.stop", "app.speed", "app.repeat", "app.hands", "app.sideBySide", "mark.label", "mark.boundary", "observation.offer"],
+            ["app.choose", "app.goTo", "app.play", "app.stop", "app.speed", "app.repeat", "app.hands", "app.sideBySide", "mark.label", "mark.bookmark", "mark.boundary", "observation.offer"],
             acting.Select(static tool => tool.Name));
-        Assert.Equal(["mark.label", "mark.boundary"], acting.Where(static tool => tool.Kind == ToolKind.Mark).Select(static tool => tool.Name));
+        Assert.Equal(["mark.label", "mark.bookmark", "mark.boundary"], acting.Where(static tool => tool.Kind == ToolKind.Mark).Select(static tool => tool.Name));
         Assert.DoesNotContain(OfferedTools.Of(inDraft: true), static tool => tool.Kind is ToolKind.Act or ToolKind.Mark or ToolKind.Offer);
     }
 
@@ -270,6 +271,24 @@ public class AssistantActionsTests
         Assert.StartsWith("The musician did not name this place.", Refused(Asked("поставь метку трудно"), "mark.label", Label(InBars(7, 7), "трудно")), StringComparison.Ordinal);
         Assert.Equal("The place has the label \"скачки\" already.", Refused(Asked("пометь скачки", (3, 3)), "mark.label", Label(null, "скачки")));
         Assert.Contains("text matching", Refused(Asked("пометь", (3, 3)), "mark.label", Label(null, " ")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_bookmark_goes_on_the_place_asked_about_or_named_with_a_name_only_the_musician_gave()
+    {
+        const string Unnamed = """{"place": null, "name": null}""";
+        JsonElement asked = Done(Asked("Добавь в закладки", (5, 6)), "mark.bookmark", Unnamed);
+        Assert.Equal((5, 6), (asked.GetProperty("place").GetProperty("from").GetInt32(), asked.GetProperty("place").GetProperty("to").GetInt32()));
+        Assert.False(asked.TryGetProperty("name", out _));
+
+        JsonElement named = Done(Asked("Закладка «трудный скачок» на 18–20"), "mark.bookmark", Label(InBars(18, 20), "трудный скачок"));
+        Assert.Equal((18, "трудный скачок"), (named.GetProperty("place").GetProperty("from").GetInt32(), named.GetProperty("name").GetString()));
+        Assert.Equal(2, Done(Asked("Ночь в закладки"), "mark.bookmark", $$"""{"place": {{InPhrase(2)}}, "name": null}""").GetProperty("place").GetProperty("phrase").GetInt32());
+
+        Assert.StartsWith("The musician did not say \"кульминация\"", Refused(Asked("Добавь в закладки", (5, 6)), "mark.bookmark", Label(null, "кульминация")), StringComparison.Ordinal);
+        Assert.StartsWith("The question is not about one place", Refused(Asked("Добавь в закладки"), "mark.bookmark", Unnamed), StringComparison.Ordinal);
+        Assert.StartsWith("The musician did not name this place.", Refused(Asked("Поставь закладки, где трудно"), "mark.bookmark", $$"""{"place": {{InBars(7, 7)}}, "name": null}"""), StringComparison.Ordinal);
+        Assert.Equal("The place is in the bookmarks already.", Refused(Asked("Добавь в закладки", (13, 14)), "mark.bookmark", Unnamed));
     }
 
     private static (int From, string Name) Labelled(AssistantPiece piece, string parameters)

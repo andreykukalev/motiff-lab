@@ -1749,6 +1749,13 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   or cut, a line says which it is and what to do; the question stays in the field. Build 1.33 (`AssistantDeskTests`, `AskedPlacesTests`).
 - **E-assistant-36** · More than four places attached · they scroll within three rows and a half, so that the conversation keeps its
   room. Self-decided. Build 1.33 (none, layout).
+- **E-assistant-37** · A bookmark asked for in words · put where the musician named the place or on the one asked about, under a name only
+  when they gave one; a place in the bookmarks already is refused, and the assistant says so; «Вернуть как было» takes out only
+  what the question put in. Build 1.33, #1467 (`AssistantActionsTests`, `PolkaMarkActsTests`).
+- **E-assistant-38** · «Помедленнее» comes while a take is counted in or recorded · the tempo stays, since the metronome is what the take is
+  played to, and the line says why. Self-decided. Build 1.33, #1462 (`PolkaAssistantActsTests`).
+- **E-assistant-39** · An action by words ends «Ускорять по кругу» (a tempo, another place, the repeat off) · «Вернуть как было» brings the
+  ramp back at the round it had come to, over its own place only. Build 1.33, #1182 (`PolkaAssistantActsTests`).
 
 ## Assistant links (2026-12-09)
 

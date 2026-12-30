@@ -9,6 +9,7 @@ struct PolkaActState {
 
     var score: ScoreController { session.score }
     var player: Player { session.player }
+    var bookmarks: ContentsController { session.phrases.bookmarks.kept }
 
     /// The notes are not what the musician looks at, so an action could not be seen: a recording or other notes lie over them, or they
     /// are read at sight. Over the piece's PDF they show again for what is done in them (`PolkaAssistantActs.toNotes`).
@@ -44,10 +45,11 @@ struct PolkaActState {
     private func value(of part: PolkaActPart) -> PolkaActValue {
         switch part {
         case .labels: .labels(session.labels.kept)
+        case .bookmarks: .bookmarks(bookmarks.shelf?.bookmarks ?? [])
         case .phrases: .phrases(score.selectionModel.phrases?.state)
         case .beside: .beside(beside?.shown)
         case .hands: .hands(player.sound.hands)
-        case .speed: .tempo(player.tempo.share)
+        case .speed: .tempo(player.tempo.share, ramp: player.tempo.ramp)
         case .repeats: .repeats(score.selectionModel.selection == nil ? nil : player.cycle)
         case .place: .place(SelectionSpan(score.selectionModel.chosen))
         case .cursor: .cursor(player.tick, playing: sounds)
@@ -79,13 +81,14 @@ struct PolkaActState {
         if case .place(let span)? = before[.place], !canBringPlace(to: span) { return false }
         if case .sound(false)? = before[.sound] { session.stopSound() }
         if case .labels(let labels)? = before[.labels], !(await session.labels.restore(labels, from: session.labels.kept)) { return false }
+        if case .bookmarks(let kept)? = before[.bookmarks], !(await takeOut(allBut: kept)) { return false }
         if case .phrases(let state)? = before[.phrases], !(await stepPhrases(to: state)) { return false }
         if case .beside(let shown)? = before[.beside] { beside?.shown = shown }
         if case .hands(let hands)? = before[.hands] { player.sound.hands = hands }
-        if case .tempo(let share)? = before[.speed] { player.tempo.share = share }
         // While the place it repeats is still chosen.
         if case .repeats(let on?)? = before[.repeats], player.cycle != on { player.apply(.cycle) }
         if case .place(let span)? = before[.place], !(await bringPlace(to: span, cursor: cursor)) { return false }
+        if case let .tempo(share, ramp)? = before[.speed] { await bringTempo(share, ramp) }
         if case .cursor(let at, _)? = before[.cursor] {
             player.apply(.place(at))
             await score.reveal(at)
@@ -97,6 +100,18 @@ struct PolkaActState {
             session.play()
         }
         return true
+    }
+
+    /// The bookmarks put in since `kept` taken out.
+    private func takeOut(allBut kept: [Bookmark]) async -> Bool {
+        let added = (bookmarks.shelf?.bookmarks ?? []).filter { bookmark in !kept.contains { $0.id == bookmark.id } }
+        return await bookmarks.remove(added)
+    }
+
+    /// The tempo as it was, and «Ускорять по кругу» from the round it had come to, once its place is played round again.
+    private func bringTempo(_ share: Double, _ ramp: TempoRamp.Run?) async {
+        player.tempo.share = share
+        if let ramp, await settled({ PlaybackModel.engineLoop(player.model) == ramp.passage }) { player.tempo.resumeRamp(ramp) }
     }
 
     /// The phrases' own Undo, a step for each boundary set.

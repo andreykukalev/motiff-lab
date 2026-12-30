@@ -294,9 +294,9 @@ only when its pull requests also bring, where they apply:
 
 | Stage | Parts | Actions |
 | --- | --- | --- |
-| Built already, taken by A2 and A5 | place notes and doubt; the notes of the places a question names; facts of the place and the piece; phrases, parts, labels, bookmarks, finger numbers; the key, meter and tempo named; corrected notes | choose, go, play, repeat, speed, hands, two places side by side, boundaries, labels; the rest of the brief's list as its screens come |
+| Built already, taken by A2 and A5 | place notes and doubt; the notes of the places a question names; facts of the place and the piece; phrases, parts, labels, bookmarks, finger numbers; the key, meter and tempo named; corrected notes | choose, go, play, repeat, speed, hands, two places side by side, boundaries, labels, bookmarks (build 1.33); the rest of the brief's list as its screens come |
 | 4 «Понять место и пьесу» | corrected chords, sections of the musician, facts of harmony and form | open the analysis |
-| 5 «Пометки и стилус» | notes in words | set a bookmark |
+| 5 «Пометки и стилус» | notes in words | none |
 | 6 «Сделать своим» | the take in a draft | change notes, put in an accompaniment, after consent |
 | 7 «Материалы пьесы» | the doubt of newly recognised notes, as it is checked | none |
 | 8 «Справка» | none | open a chord, a key or a term |

@@ -68,16 +68,16 @@ private struct PolkaAssistantObservationForm: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            Text(text["polkaPiece.assistant.remember"]).polkaText(PolkaType.cardTitle).foregroundStyle(PolkaColor.ink)
+            Text(text["polkaPiece.assistant.remember"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.textMuted)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
             field
             PolkaAssistantLine(words: text["polkaPiece.assistant.remember.line"], style: PolkaType.caption, colour: PolkaColor.textMuted)
             if let failure = cards.failures[offer.id] { PolkaProblemLine(line: text[failure.problem.words]).id(failure.id) }
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: PolkaSpace.sm) { buttons }
-                VStack(spacing: PolkaSpace.sm) { buttons }
-            }
+            PolkaDecisionButtons(refuse: action("polkaPiece.assistant.remember.no") { cards.decline(words, on: offer.id) },
+                                 accept: action("polkaLibrary.observations.write") { Task { await cards.write(words, on: offer.id) } },
+                                 acceptSpoken: text["polkaLibrary.observations.write.spoken"], waits: !OwnObservation.writes(words),
+                                 id: "ml-assistant-remember")
         }
         .disabled(cards.busy.contains(offer.id))
         .onDisappear { cards.keep(words, on: offer.id) }
@@ -94,24 +94,11 @@ private struct PolkaAssistantObservationForm: View {
             .accessibilityIdentifier("ml-assistant-remember-field")
     }
 
-    @ViewBuilder private var buttons: some View {
-        button("polkaPiece.assistant.remember.no", .x) { cards.decline(words, on: offer.id) }
-            .buttonStyle(.polka(.normal))
-            .accessibilityIdentifier("ml-assistant-remember-no")
-        button("polkaLibrary.observations.write", .check) { Task { await cards.write(words, on: offer.id) } }
-            .buttonStyle(.polka(.main))
-            .disabled(!OwnObservation.writes(words))
-            .accessibilityLabel(text["polkaLibrary.observations.write.spoken"])
-            .accessibilityIdentifier("ml-assistant-remember-write")
-    }
-
-    private func button(_ title: String, _ icon: PolkaIconName, action: @escaping () -> Void) -> some View {
-        Button {
+    /// A button's action, the field left first.
+    private func action(_ title: String, _ done: @escaping () -> Void) -> PolkaAction {
+        PolkaAction(title: text[title]) {
             focused = false
-            action()
-        } label: {
-            Label { Text(text[title]).lineLimit(1) } icon: { PolkaIcon(icon, size: PolkaMeasure.iconMedium) }
-                .frame(maxWidth: .infinity)
+            done()
         }
     }
 }

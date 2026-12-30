@@ -164,6 +164,24 @@ final class AssistantConversationsTests: XCTestCase {
         XCTAssertTrue(PolkaAssistantChatRow.line(chat, UIText.of("en")).hasSuffix(" · 4 questions"))
     }
 
+    /// B-132: «сегодня, 10:12 · 4 вопроса», «вчера · …», «12 декабря · …»; the year once it is another.
+    func testARowSaysWhenTheConversationWentOnLast() throws {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "UTC"))
+        func date(_ iso: String) throws -> Date { try XCTUnwrap(ISO8601DateFormatter().date(from: iso)) }
+        let now = try date("2026-12-22T11:00:00Z")
+        func when(_ iso: String, _ language: String = "ru") throws -> String? {
+            let chat = AssistantChat(id: "a", started: now, updated: try date(iso))
+            return PolkaAssistantChatRow.line(chat, now: now, calendar: calendar, UIText(language: language)).components(separatedBy: " · ").first
+        }
+        XCTAssertEqual(try when("2026-12-22T10:12:00Z"), "сегодня, 10:12")
+        XCTAssertEqual(try when("2026-12-21T23:59:00Z"), "вчера")
+        XCTAssertEqual(try when("2026-12-12T10:12:00Z"), "12 декабря")
+        XCTAssertEqual(try when("2026-12-22T10:12:00Z", "en"), "today, 10:12")
+        XCTAssertEqual(try when("2026-12-21T10:12:00Z", "en"), "yesterday")
+        XCTAssertTrue(try XCTUnwrap(when("2025-12-12T10:12:00Z")).contains("2025"))
+    }
+
     // MARK: - Drafts of the notes
 
     private func offer(_ id: String) -> AssistantDraftOffer {

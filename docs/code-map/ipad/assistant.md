@@ -21,7 +21,8 @@ stands in the way, the conversations, the consent and its card. The panel that d
 - `AssistantConsentStatus.swift`: how the consent stands as the page «ИИ» says it (never, given, withdrawn, outdated),
   its words, pure. `AssistantConsentViews.swift`: the list's look, shared by that page
   (`Workspace/PolkaLibrary/PolkaAssistantPage.swift`) and the card of the first question, `AssistantConsentCard` (B-24d),
-  which goes into the panel's content with `AssistantConsentButtons` as its footer. The app's one `AssistantConsent` is
+  which goes into the panel's content with `AssistantConsentButtons` over the field (`Platform/Polka/PolkaDecisionButtons`,
+  the two buttons that answer a card's question, B-24h's too). The app's one `AssistantConsent` is
   `PolkaLibraryRoot`'s, given to the piece's assistant by `PolkaAssistantLinks`.
 - `AssistantController.swift`: the assistant of one open piece: makes `conversations`, `desk`, `ready` and `observationCards` over the consent, no
   state of its own. A new concern is a type it makes, never a member of it (0045 section 9).

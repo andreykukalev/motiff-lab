@@ -289,7 +289,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the app's line and why something could not be done), `PolkaAssistantDone.swift` (the line with «Вернуть как было»),
   `PolkaPlacesBeside.swift` (what stands over the notes, two places side by side or the whole piece, the screen's `beside`, which the actions set too),
   `PolkaInsteadOfNotes.swift` (its views and their top bars);
-  tests `PolkaAssistantActsTests.swift`, `PolkaActWordsTests.swift`,
+  tests `PolkaAssistantActsTests.swift`, `PolkaMarkActsTests.swift` (over `PolkaActsTestCase`), `PolkaActWordsTests.swift`,
   `PolkaFallingViews.swift` (IN-05, IN-09: `PolkaFallingBar`, the window's bar with its two tabs, the place's name, the pencil's empty
   place and the ×; `PolkaFallingContent`, what the chosen tab shows under the notes, which stay the same view),
   `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the row with the hands' signs and colours and
