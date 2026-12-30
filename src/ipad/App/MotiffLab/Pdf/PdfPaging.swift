@@ -232,14 +232,6 @@ extension BarPdfView {
         return true
     }
 
-    /// Whether a turn forward has nowhere to go: the last view, at its end where it is taller than the room.
-    var atEnd: Bool {
-        guard let paging, let document, let scroll, ahead == nil, !zoomed, let page = document.page(at: first - 1) else { return false }
-        guard PdfTurn.viewPages(first, count: document.pageCount, size: paging).last == document.pageCount else { return false }
-        let rest = restOffset(page, at: 0, in: scroll)
-        return PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: restOffset(page, at: 1, in: scroll) - rest, by: 1).turn != 0
-    }
-
     /// Opens the view that begins with page `number` (from 1; past the last, the last), chosen by the musician; `led` by a finger, at once under it.
     func turn(to number: Int, led: Bool = false) {
         guard let document, let page = document.page(at: max(0, min(number, document.pageCount) - 1)) else { return }
@@ -343,7 +335,7 @@ extension PdfController {
         view.pageKeys.turned = { [weak self] by in self?.turn(by) }
         view.rested = { [weak self, weak view] in
             if let shown = view?.pagesShown { self?.shown(first: shown.first, last: shown.last) }
-            self?.ends(view?.atEnd == true)
+            self?.ends(view.map { PdfEnd(pages: $0).isReached } == true)
             self?.rested()
         }
         if let pan = view.scroll?.panGestureRecognizer { pageTurns.follow(pan) }

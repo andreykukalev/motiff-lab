@@ -68,7 +68,7 @@ ADR 0036 §4, spec §5. `PageViewModel.concert` (`choose(concert:)`), on and off
 slider of 17.12, Esc or Cmd+. leave). Not remembered (brief 4.2.11, answer 3 of 7.22): the model's state for the piece open, never kept on the
 device; `pieceClosed` (`LibraryModel`'s `pieceLeft`: the library or another piece) turns it off, but for the next piece of the stack (`nextAtSight`, set by
 `PolkaSightInTurn`, [polka-shared](polka-shared.md)). A turn past the first or the last view is told: `TurningWebView.past` (`tellsPast`), a PDF's `PageTurnGestures.past`;
-`showEnd` brings the first screen or the last, `atEnd` (`ScoreController.pages`, `PdfController`) says that a turn forward has nowhere to go. `ScoreConcert.swift`:
+`showEnd` brings the first screen or the last, `atEnd` (`ScoreController.pages`, `PdfController`, by `Pdf/PdfEnd.swift`) says that a turn forward has nowhere to go. `ScoreConcert.swift`:
 the page told (`showConcert`, `sendConcertNow`; `ipad-page/page-concert.ts`, `score.css` `data-concert`).
 
 ## Tests
