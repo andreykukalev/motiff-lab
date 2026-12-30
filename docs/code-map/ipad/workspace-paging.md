@@ -42,7 +42,7 @@ screen shape, one choice for both views. The lines the notes stand on, the same 
   (its `pageTurns`, follows the pan in `PdfInk.applyInput`). `BarPdfView` (`PdfPagesView.swift`) holds
   `paging` and `first` and takes the keys.
 - In «По страницам» PDFKit shows one view (`.singlePage`, `.twoUp`), so a turn is `go(to:)` at once and nothing scrolls to
-  another page; «Лентой» is the continuous document of before.
+  another page, the sheet being seen on its way in pictures (`PdfPassing.swift`, [pdf](pdf.md)); «Лентой» is the continuous document of before.
 
 ## The page
 

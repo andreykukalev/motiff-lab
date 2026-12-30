@@ -18,10 +18,10 @@ struct PolkaWholePiece: View {
     let landscape: Bool
     /// The panels round the notes are put away.
     let away: Bool
-    /// The notes come back, and the sound stops (`PolkaPlacesBeside.leave`).
-    let toNotes: () -> Void
+    /// The notes come back, at the bar if one was touched, and the sound stops (`PolkaPlacesBeside.leave`).
+    let toNotes: (Range<Double>?) -> Void
 
-    init(session: PolkaPieceSession, picture: PolkaWholePicture, landscape: Bool, away: Bool, toNotes: @escaping () -> Void) {
+    init(session: PolkaPieceSession, picture: PolkaWholePicture, landscape: Bool, away: Bool, toNotes: @escaping (Range<Double>?) -> Void) {
         self.session = session
         score = session.score
         selection = session.score.selectionModel
@@ -121,6 +121,7 @@ struct PolkaWholePiece: View {
             }
             .scaleEffect(fit, anchor: .topLeading)
             .frame(width: drawn.size.width * fit, height: drawn.size.height * fit, alignment: .topLeading)
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { picture.sheet = $0 }
             .polkaListTouch { place in touched(CGPoint(x: place.x / fit, y: place.y / fit)) }
         } else if picture.failed {
             Text(text["polkaPiece.whole.failed"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
@@ -139,16 +140,10 @@ struct PolkaWholePiece: View {
                         worked: trace.places.map(\.span), hidden: closed.opened ? nil : closed.span)
     }
 
-    /// A bar touched: it becomes the place, and the notes come back at it, without the sound. Changes the place and
-    /// scrolls the notes.
+    /// A bar touched: it becomes the place, and the notes come back at it, without the sound.
     private func show(_ bar: PolkaWholeBars.Bar) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        toNotes()
-        let score = self.score
-        Task {
-            await score.select(bar.tick, bar.end, replaces: true)
-            await score.reveal(bar.tick)
-        }
+        toNotes(bar.tick..<bar.end)
     }
 }
 

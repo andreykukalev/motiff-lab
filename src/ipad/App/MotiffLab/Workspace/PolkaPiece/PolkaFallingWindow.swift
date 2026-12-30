@@ -29,10 +29,10 @@ final class PolkaFallingWindow: ObservableObject {
     private(set) var behind: UIView?
     /// What the window was opened from, where it is not the notes: its closing leads back there.
     private var back: (() -> Void)?
-    /// The cursor is to be brought into view once the sheet over the lanes has its height.
-    private var bringsPlace = false
-    /// Where the cursor was just sent as the window opened, before the player says it is there.
+    /// Where the cursor is as the window opens, to be brought into view once the sheet over the lanes has its height.
     private var opensAt: Double?
+    /// The window's coming or going, for when the notes stand (PolkaViewCrossing).
+    private var crossing = 0
     private let score: ScoreController
     private let player: Player
     private var following: Set<AnyCancellable> = []
@@ -78,11 +78,14 @@ final class PolkaFallingWindow: ObservableObject {
     func present(at tick: Double? = nil, back: (() -> Void)? = nil) {
         guard !open else { return }
         self.back = back
-        opensAt = tick
+        // Over the notes alone their place is seen going (behavior.ru.md, part 10).
+        let notes = back == nil ? PolkaNotesStand(score) : nil
+        crossing = PolkaViewCrossing.shared.begin(in: score.webView.window) { await notes?.chosen() }
+        PolkaCarriedScore(score: score).leave()
+        // The sheet gets its lower height only now (`sheetResized`).
+        opensAt = tick ?? player.tick
         behind = back == nil ? score.webView.snapshotView(afterScreenUpdates: false) : nil
         open = true
-        // The sheet gets its lower height only now (`sheetResized`).
-        bringsPlace = true
         showLanes()
     }
 
@@ -95,29 +98,43 @@ final class PolkaFallingWindow: ObservableObject {
 
     /// The musician closes the window (its ×, pulled down, its button on the shelf, Escape): back to what it was opened from.
     func close() {
-        let back = self.back
-        leave()
-        back?()
+        guard let back else { return leave() }
+        // The notes are not seen on the way there.
+        PolkaViewCrossing.shared.begin(in: score.webView.window, patience: PolkaViewCrossing.pagesPatience)
+        goAway()
+        back()
     }
 
     /// The window goes for the notes to show something; the place stays as it is.
     func leave() {
         guard open else { return }
-        back = nil
-        open = false
-        behind = nil
-        bringsPlace = false
-        opensAt = nil
+        let notes = PolkaNotesStand(score)
+        crossing = PolkaViewCrossing.shared.begin(in: score.webView.window) { await notes.chosen() }
+        PolkaCarriedScore(score: score).leave()
+        goAway()
+        notesStand {}
+    }
+
+    private func goAway() {
+        (back, open, behind, opensAt) = (nil, false, nil, nil)
         hideLanes()
+    }
+
+    /// The notes are laid out in the room they have now, then `brought` where they are to be, at once: what is seen going is the crossing's.
+    private func notesStand(brought: @escaping @MainActor () async -> Void) {
+        let notes = PolkaCarriedScore(score: score)
+        Task { [score, crossing] in
+            _ = await notes.arrive()
+            await notes.still(brought)
+            PolkaViewCrossing.shared.arrive(crossing) { await PolkaNotesStand.frame(of: $0, in: score) }
+        }
     }
 
     /// The sheet over the lanes has another height: after the window opened the cursor comes into it, at whose moment the lanes stand.
     func sheetResized() {
-        guard open, bringsPlace else { return }
-        bringsPlace = false
-        let tick = opensAt ?? player.tick
+        guard open, let tick = opensAt else { return }
         opensAt = nil
-        Task { await score.reveal(tick) }
+        notesStand { [score] in await score.reveal(tick) }
     }
 
     // MARK: - What it follows

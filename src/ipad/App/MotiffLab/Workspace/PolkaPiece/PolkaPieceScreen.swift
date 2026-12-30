@@ -99,7 +99,7 @@ struct PolkaPieceScreen: View {
         .modifier(PolkaSoundsUnderLibrary(source: session))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .environment(\.polkaOpensMaterials) { opens(.materials) }
-        .onChange(of: materials.on, initial: true) { _, on in covers(on) }
+        .onChange(of: materials.on, initial: true) { was, on in covers(on, after: was) }
     }
 
     /// What of the piece stands over its notes: one of its recordings, its PDF or other notes of it.
@@ -127,7 +127,8 @@ struct PolkaPieceScreen: View {
     }
 
     /// The materials put `on` the screen: the notes are covered or show again, and a panel of theirs goes under the PDF.
-    private func covers(_ on: PolkaPieceMaterials.Source) {
+    private func covers(_ on: PolkaPieceMaterials.Source, after was: PolkaPieceMaterials.Source) {
+        defer { PolkaViewCrossing.shared.change(from: was, to: on, in: session.score.webView.window) }
         open.overPdf = on == .pdf
         switch on {
         case .notes:

@@ -2250,6 +2250,14 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   stands · self-decided; #1500 · page look `travel`
 - `E-motion-5` · Another size in «По страницам» · the page goes to it whole, as beside a panel; only pages and «Лентой» show one through the other ·
   self-decided; #1500 · page look `travel`
+- `E-motion-6` · Another view of the piece asked for while one gives way to another (the PDF, the whole piece, the falling notes) · what is seen at that
+  moment gives way to the view asked for: nothing jumps, nothing is waited for; a new view not laid out in 300 ms (a PDF: 500 ms) is
+  seen coming · part 10, «Нажали на полпути»; #1500 · device check
+- `E-motion-7` · A PDF's page turned again while the sheet is on its way · it goes on from where it is, back to the page it left; with a half standing,
+  what is seen goes as a whole · part 10; #1500 · `PdfPassingTests`
+- `E-motion-8` · The chosen place is on several lines, out of view in one of the two views, or there is none · its first line in view goes to its place;
+  where one of the views does not show it whole, all fades in place · self-decided; #1500 · `PolkaPlaceSeenTests`
+- `E-motion-9` · A recording comes over the notes or goes · at once: it is no view of the notes · self-decided; #1500 · device check
 - `E-polka-panel-29` · What stands beside a panel is no page of notes (the falling notes, two places side by side, the whole piece, a recording) · it is at its new
   width under a picture of it that fades as the panel comes; its lines are not followed · self-decided; #1500 · device check
 - `E-polka-panel-30` · A panel closed is still seen on its way out · it takes no touch and VoiceOver does not read it; it does not come back with the panels ·

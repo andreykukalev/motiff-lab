@@ -34,6 +34,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
 - `PdfAhead.swift` (v1.7 e-5): `PdfAhead`, the half page ahead's rules and where the ink of a page lies.
   `PdfHalves.swift`: `PdfHalves`, the next pages' tops made ready off the main thread while a page is at rest, and
   `BarPdfView`'s part that shows one.
+- `PdfPassing.swift` (behavior.md, part 10): `BarPdfView.way`, a `PdfWay`: a sheet turned passes (`leaf`), a half (`half`), a page by a part of itself
+  (`ride`), one view through the other (`dissolve`); the pages are there at once, pictures of what was seen lie over them in a `PdfPassing`,
+  `PdfRow` (pure) tells where. Test: `PdfPassingTests`.
 - `PdfPair.swift`: `PdfPair`, the two pages one takes the place of beside a panel (`beside`), and whether a page was turned by hand (`cameBack` where the finger only touched).
 - `PdfWhites.swift` (PD-13): `PdfWhites`, the white sides of the pages and how much larger a page shows without them beside a
   panel; `PdfPictures.whites` reads them once upright (`PolkaPdfSheet`), `BarPdfView.fitted` uses them, and
