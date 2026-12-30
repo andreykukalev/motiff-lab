@@ -45,8 +45,8 @@ internal static partial class OperationTemplates
     }
 
     /// <summary>
-    /// V12: "The bass line changes from A2 E2 A2 to A2 A2 E2 E2; the melody and the notes over the bass are unchanged.",
-    /// or "The bass now holds A2 as a pedal, struck once in each of bars 1–4; …", when only the bass changed.
+    /// V12: "The bass line changes from A E A to A A E E; the melody and the notes over the bass are unchanged.",
+    /// or "The bass now holds A as a pedal, struck once in each of bars 1–4; …", when only the bass changed.
     /// </summary>
     private static string? Rebassed(MotifTexture before, MotifTexture after, MeterMap meter, MusicalKey? key, Words w)
     {
@@ -65,12 +65,12 @@ internal static partial class OperationTemplates
         }
 
         MusicalKey spelling = key ?? MusicalKey.CMajor;
-        string Names(Note[] line) => string.Join(" ", line.Take(HarmonyAnalyzer.MaxNamedBassNotes).Select(note => spelling.Spell(note.Pitch.MidiNumber))) + (line.Length > HarmonyAnalyzer.MaxNamedBassNotes ? " …" : "");
+        string Names(Note[] line) => string.Join(" ", line.Take(HarmonyAnalyzer.MaxNamedBassNotes).Select(note => spelling.Spell(note.Pitch.MidiNumber, w))) + (line.Length > HarmonyAnalyzer.MaxNamedBassNotes ? " …" : "");
         string unchanged = w.T("the melody and the notes over the bass are unchanged", "мелодия и голоса над басом не изменились");
         if (now.All(note => note.Pitch == now[0].Pitch))
         {
             int[] bars = [.. now.Select(note => meter.BarAt(note.Span.Onset).Number)];
-            string pitch = spelling.Spell(now[0].Pitch.MidiNumber);
+            string pitch = spelling.Spell(now[0].Pitch.MidiNumber, w);
             if (bars.Distinct().Count() == bars.Length && bars.Length > 1 && bars[^1] - bars[0] == bars.Length - 1)
             {
                 return w.T(

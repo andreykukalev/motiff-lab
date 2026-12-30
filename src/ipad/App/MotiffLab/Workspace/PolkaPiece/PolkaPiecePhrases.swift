@@ -177,7 +177,8 @@ final class PolkaPiecePhrases: ObservableObject {
 
     /// The pencil's first-open line shown where the piece has no phrases, has not shown it and the line is not over
     /// for every piece (`PolkaPencilHint.shows`), and kept as shown on this iPad, so it never shows for the piece
-    /// again; a piece that opens with own phrases ends the line for every piece, as a boundary set does. Once, as the
+    /// again; a piece that opens with own phrases ends the line for every piece, as a boundary set does, and one opened only
+    /// to read, with no pencil, has none. Once, as the
     /// piece opens.
     func offerPencilHint(in defaults: UserDefaults = .standard) {
         guard let phrases = score.selectionModel.phrases else { return }
@@ -185,7 +186,7 @@ final class PolkaPiecePhrases: ObservableObject {
             ViewStates.keepPencilHintOver(in: defaults)
             return
         }
-        guard let id = piece.own?.id,
+        guard !piece.readOnly, let id = piece.own?.id,
               PolkaPencilHint.shows(phrases: phrases, seen: ViewStates.pencilHintSeen(id, in: defaults),
                                     over: ViewStates.pencilHintOver(in: defaults)) else { return }
         ViewStates.keepPencilHintSeen(id, in: defaults)

@@ -34,7 +34,7 @@ internal static partial class MotifAnalyzer
             "melody.line",
             FactLens.Melody,
             measure.Certainty,
-            $"{count}: {string.Join(" ", line.Select(note => key.Spell(note.Pitch.MidiNumber)))}.",
+            $"{count}: {string.Join(" ", line.Select(note => key.Spell(note.Pitch.MidiNumber, w)))}.",
             w.IsRussian ? $"{LineBasis(measure, w)} Ноты названы для тональности {keyName}." : $"{LineBasis(measure, w)} Spelled for {keyName}.")
         {
             Places = [FactPlace.Of(measure.TopNotes ? w.T("the top line", "верхний голос") : w.T("the melody", "мелодия"), line)],
@@ -102,8 +102,8 @@ internal static partial class MotifAnalyzer
             .Where(i => measure.Intervals[i] == steps.Largest)
             .Select(i => FactPlace.Of(
                 w.IsRussian
-                    ? $"самый большой скачок, {key.Spell(line[i].Pitch.MidiNumber)} – {key.Spell(line[i + 1].Pitch.MidiNumber)}"
-                    : $"largest leap, {key.Spell(line[i].Pitch.MidiNumber)} to {key.Spell(line[i + 1].Pitch.MidiNumber)}",
+                    ? $"самый большой скачок, {key.Spell(line[i].Pitch.MidiNumber, w)} – {key.Spell(line[i + 1].Pitch.MidiNumber, w)}"
+                    : $"largest leap, {key.Spell(line[i].Pitch.MidiNumber, w)} to {key.Spell(line[i + 1].Pitch.MidiNumber, w)}",
                 [line[i], line[i + 1]]))];
     }
 
@@ -151,11 +151,11 @@ internal static partial class MotifAnalyzer
 
         return
         [
-            FactPlace.Of($"{w.T("start", "начало")}, {key.Spell(line[0].Pitch.MidiNumber)}", [line[0]]),
+            FactPlace.Of($"{w.T("start", "начало")}, {key.Spell(line[0].Pitch.MidiNumber, w)}", [line[0]]),
             .. contour.Turns.Select(i => FactPlace.Of(
-                $"{(steps[i] == ContourStep.Down ? w.T("peak", "вершина") : w.T("low point", "нижняя точка"))}, {key.Spell(line[i].Pitch.MidiNumber)}",
+                $"{(steps[i] == ContourStep.Down ? w.T("peak", "вершина") : w.T("low point", "нижняя точка"))}, {key.Spell(line[i].Pitch.MidiNumber, w)}",
                 [line[i]])),
-            FactPlace.Of($"{w.T("end", "конец")}, {key.Spell(line[^1].Pitch.MidiNumber)}", [line[^1]]),
+            FactPlace.Of($"{w.T("end", "конец")}, {key.Spell(line[^1].Pitch.MidiNumber, w)}", [line[^1]]),
         ];
     }
 
@@ -163,10 +163,10 @@ internal static partial class MotifAnalyzer
     {
         int span = range.High - range.Low;
         string text = span == 0
-            ? w.T($"The motif stays on one pitch, {key.Spell(range.Low)}.", $"Мотив стоит на одной высоте, {key.Spell(range.Low)}.")
+            ? w.T($"The motif stays on one pitch, {key.Spell(range.Low, w)}.", $"Мотив стоит на одной высоте, {key.Spell(range.Low, w)}.")
             : w.IsRussian
-                ? $"Диапазон мотива — {w.IntervalName(span)} ({w.Count(span, "", "", "полутон", "полутона", "полутонов")}), от {key.Spell(range.Low)} до {key.Spell(range.High)}."
-                : $"The motif spans {w.IntervalBy(span)} ({Words.EnglishCount(span, "semitone", "semitones")}), from {key.Spell(range.Low)} to {key.Spell(range.High)}.";
+                ? $"Диапазон мотива — {w.IntervalName(span)} ({w.Count(span, "", "", "полутон", "полутона", "полутонов")}), от {key.Spell(range.Low, w)} до {key.Spell(range.High, w)}."
+                : $"The motif spans {w.IntervalBy(span)} ({Words.EnglishCount(span, "semitone", "semitones")}), from {key.Spell(range.Low, w)} to {key.Spell(range.High, w)}.";
         return new MotifFact("melody.range", FactLens.Melody, FactCertainty.Detected, text, w.T("Measured over every note of the motif.", "Измерено по всем нотам мотива."))
         {
             Places = ExtremePlaces(notes, range, key, w),
@@ -175,11 +175,11 @@ internal static partial class MotifAnalyzer
 
     /// <summary>The lowest and the highest notes, each pitch as one place with every note on it; one place when every note has one pitch.</summary>
     private static FactPlace[] ExtremePlaces(Note[] notes, RegisterMeasure range, MusicalKey key, Words w) => range.Low == range.High
-        ? [FactPlace.Of($"{w.T("one pitch", "одна высота")}, {key.Spell(range.Low)}", notes)]
+        ? [FactPlace.Of($"{w.T("one pitch", "одна высота")}, {key.Spell(range.Low, w)}", notes)]
         :
         [
-            FactPlace.Of($"{w.T("lowest", "самая низкая")}, {key.Spell(range.Low)}", notes.Where(note => note.Pitch.MidiNumber == range.Low)),
-            FactPlace.Of($"{w.T("highest", "самая высокая")}, {key.Spell(range.High)}", notes.Where(note => note.Pitch.MidiNumber == range.High)),
+            FactPlace.Of($"{w.T("lowest", "самая низкая")}, {key.Spell(range.Low, w)}", notes.Where(note => note.Pitch.MidiNumber == range.Low)),
+            FactPlace.Of($"{w.T("highest", "самая высокая")}, {key.Spell(range.High, w)}", notes.Where(note => note.Pitch.MidiNumber == range.High)),
         ];
 
     /// <param name="degrees">The scale degree of each note of the line, as <see cref="Degree"/> names it.</param>
@@ -204,7 +204,7 @@ internal static partial class MotifAnalyzer
             w.T($"Scale degrees in {keyName}: {string.Join(" ", degrees)}.", $"Ступени в тональности {keyName}: {string.Join(" ", degrees)}."),
             basis)
         {
-            Places = [.. outside.Select(i => FactPlace.Of($"{key.Key.Spell(line.Line[i].Pitch.MidiNumber)}, {w.T("degree", "ступень")} {degrees[i]}", [line.Line[i]]))],
+            Places = [.. outside.Select(i => FactPlace.Of($"{key.Key.Spell(line.Line[i].Pitch.MidiNumber, w)}, {w.T("degree", "ступень")} {degrees[i]}", [line.Line[i]]))],
             Brief = brief,
         };
     }
@@ -246,8 +246,8 @@ internal static partial class MotifAnalyzer
         foreach ((int start, int end) in repeats.Runs)
         {
             string run = w.IsRussian
-                ? $"{key.Spell(line[start].Pitch.MidiNumber)} {w.Times(end - start)} ({Place(meter.ToPosition(line[start].Span.Onset), w)})"
-                : $"{key.Spell(line[start].Pitch.MidiNumber)} {(end - start == 2 ? "twice" : $"{end - start} times")} from {Place(meter.ToPosition(line[start].Span.Onset), w)}";
+                ? $"{key.Spell(line[start].Pitch.MidiNumber, w)} {w.Times(end - start)} ({Place(meter.ToPosition(line[start].Span.Onset), w)})"
+                : $"{key.Spell(line[start].Pitch.MidiNumber, w)} {(end - start == 2 ? "twice" : $"{end - start} times")} from {Place(meter.ToPosition(line[start].Span.Onset), w)}";
             places.Add(FactPlace.Of(run, line[start..end]));
         }
 
@@ -264,9 +264,9 @@ internal static partial class MotifAnalyzer
         if (repeats.MostOften is { } most)
         {
             text += w.IsRussian
-                ? $" Чаще всего звучит {key.Spell(most.Key)}: {most.Count()} {w.OutOf(line.Length, "", "", "ноты", "нот")}."
-                : $" {key.Spell(most.Key)} sounds most often, {most.Count()} of {Words.EnglishCount(line.Length, "note", "notes")}.";
-            places.Add(FactPlace.Of($"{w.T("most often", "чаще всего")}, {key.Spell(most.Key)}", most));
+                ? $" Чаще всего звучит {key.Spell(most.Key, w)}: {most.Count()} {w.OutOf(line.Length, "", "", "ноты", "нот")}."
+                : $" {key.Spell(most.Key, w)} sounds most often, {most.Count()} of {Words.EnglishCount(line.Length, "note", "notes")}.";
+            places.Add(FactPlace.Of($"{w.T("most often", "чаще всего")}, {key.Spell(most.Key, w)}", most));
         }
 
         return new MotifFact("melody.repeated-notes", FactLens.Melody, measure.Certainty, text, LineBasis(measure, w))
@@ -285,7 +285,7 @@ internal static partial class MotifAnalyzer
     {
         // The melody notes the text names, each with the lower notes that share its pitch class.
         FactPlace[] places = [.. measure.Shared.Select(entry => FactPlace.Of(
-            $"{key.Spell(entry.Note.Pitch.MidiNumber)} ({w.T("with", "с")} {string.Join(", ", entry.Doubled.Select(other => key.Spell(other.Pitch.MidiNumber)))})",
+            $"{key.Spell(entry.Note.Pitch.MidiNumber, w)} ({w.T("with", "с")} {string.Join(", ", entry.Doubled.Select(other => key.Spell(other.Pitch.MidiNumber, w)))})",
             [entry.Note, .. entry.Doubled]))];
         int over = measure.Struck + measure.Held;
         string text = w.T(

@@ -28,11 +28,10 @@ extension PolkaRecordingSession {
         settings.work?.saved(as: player.segment, length: player.length)
     }
 
-    /// Why no segment or mark can be saved, named or removed: the piece was opened to read (a later version's file),
-    /// or what it keeps of the recording could not be read. Nil when they can.
+    /// Why no segment or mark can be saved, named or removed: what the piece keeps of the recording could not be read. Nil
+    /// when they can, and on a piece opened only to read, whose screen says why as one is tried (`OpenPiece.triesChange`).
     var keepsNothing: String? {
-        if settings.readOnly { return text["polkaRecording.saved.readOnly"] }
-        return settings.work == nil ? text["polkaRecording.saved.unread"] : nil
+        settings.work == nil ? text["polkaRecording.saved.unread"] : nil
     }
 
     /// Why «Сохранить выделенное как отрезок» cannot act: the sound, the piece, no segment with both ends, or the
@@ -103,7 +102,12 @@ extension PolkaRecordingSession {
     /// «Сохранить выделенное как отрезок»: the name is asked at once, and may be left for later.
     func askToSave() {
         guard cannotSave == nil, let whole = wholeSegment else { return }
-        naming = .saving(whole)
+        ask(.saving(whole))
+    }
+
+    /// The name's dialog opened for what it names.
+    func ask(_ asked: Naming) {
+        if piece.triesChange() { naming = asked }
     }
 
     /// The name's dialog answered: the stretch is saved under the name, or the entry has the name now; an empty name
@@ -172,11 +176,12 @@ extension PolkaRecordingSession {
     /// What the notice shown offers beside its words when it has no way back: a name for the mark it tells of.
     var offer: PolkaAction? {
         guard let offered, offered.by == notice?.id else { return nil }
-        return PolkaAction(title: text["polkaRecording.saved.name.mark"]) { [weak self] in self?.naming = .entry(offered.mark) }
+        return PolkaAction(title: text["polkaRecording.saved.name.mark"]) { [weak self] in self?.ask(.entry(offered.mark)) }
     }
 
-    /// music-core kept nothing of what was asked: said, with what to do.
+    /// music-core kept nothing of what was asked: said, with what to do; on a piece opened only to read its screen says it.
     private func tellNotKept() {
+        guard !settings.readOnly else { return }
         show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"],
                                 detail: keepsNothing ?? text["polkaRecording.saved.told.failed.more"]))
     }

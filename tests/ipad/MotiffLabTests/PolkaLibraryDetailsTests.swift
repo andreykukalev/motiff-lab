@@ -11,6 +11,16 @@ final class PolkaLibraryDetailsTests: XCTestCase {
         XCTAssertFalse(PolkaLibraryDetails.isFiles("Waltz in A", thought: "Waltz", players: nil), "typed before the file was read")
     }
 
+    /// The playlists are the library's: ticking one writes nothing into the piece, so a piece only to be read takes it too.
+    func testPlaylistsAloneChangeNothingInThePiece() {
+        let written = PolkaLibraryDetails.Typed(title: "Waltz", composer: "Chopin", tags: ["slow"], playlists: [])
+        var typed = written
+        typed.playlists = ["Concert"]
+        XCTAssertFalse(typed.changesPiece(from: written))
+        typed.tags = []
+        XCTAssertTrue(typed.changesPiece(from: written))
+    }
+
     func testAnUntouchedTitleOfThePlayersIsKeptWhateverTheFileIsCalled() {
         XCTAssertEqual(PolkaLibraryDetails.kept("My waltz", players: "My waltz", file: "My waltz"), "My waltz")
         XCTAssertNil(PolkaLibraryDetails.kept("scan 12", players: "My waltz", file: "scan 12"), "taken back to the file's")

@@ -22,7 +22,7 @@ final class PolkaOtherNotes: ObservableObject, PolkaOtherNotesOpening {
     private var becoming = false
 
     /// The piece's main notes can be changed: it is not only to be read.
-    var mayBecomeMain: Bool { main?.piece.own?.readOnly != true }
+    var mayBecomeMain: Bool { main?.piece.readOnly != true }
 
     /// The piece's own session, and the way for its materials to open the others. Once, as the screen appears.
     func wire(_ main: PolkaPieceSession, _ materials: PolkaPieceMaterials) {

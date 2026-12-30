@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What a tool put in the notes or does stays while the musician goes to the list of the tools or to another of them (behavior.ru.md,
 /// «‹ Инструменты»: «Переход ничего не отменяет»): the suggested fingers, the sign framed, a take that is recorded or heard. It
-/// ends as the tools are closed or the notes are covered by the piece's PDF or a recording, or read at sight: a take being recorded is kept, nothing of it sounds on.
+/// ends as the tools are closed or the notes are covered by the piece's PDF or a recording, or read at sight: a take being recorded is kept, nothing of it sounds on; the sign chosen is remembered, and framed again as «Знаки» opens; the names of the notes stay.
 /// A tool opened with no place takes the line with the cursor (PolkaToolsLine).
 struct PolkaToolsGoOn: ViewModifier {
     let session: PolkaPieceSession
@@ -26,7 +26,7 @@ struct PolkaToolsGoOn: ViewModifier {
                 guard !on else { return }
                 session.tools.takes.leave()
                 score.fingering.close()
-                score.reading.closeSigns()
+                score.reading.turn(to: nil)
             }
             .onChange(of: kept?.isTool == true, initial: true) { _, tool in session.offers.line.need(tool) }
             .onReceive(score.selectionModel.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()) { _ in

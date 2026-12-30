@@ -54,7 +54,7 @@ final class PolkaNotesOnly: ObservableObject {
     /// What the musician asked a tool to show in the notes.
     private static func marks(_ score: ScoreController, _ tools: PolkaPieceTools) -> [Shows] {
         let reading = score.reading.model
-        return [begins(reading.$anchorsOn), begins(reading.$chosenSign.map { $0 != nil }), begins(tools.chords.$on.removeDuplicates()),
+        return [begins(reading.$namesOn), begins(reading.$chosenSign.map { $0 != nil }), begins(tools.chords.$on.removeDuplicates()),
                 begins(tools.rhythm.$counting), begins(tools.trace.$shown), begins(tools.window.$open.removeDuplicates()),
                 begins(tools.hiding.closed.$shown.map { !$0.isEmpty })]
     }

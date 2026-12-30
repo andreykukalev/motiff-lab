@@ -19,18 +19,19 @@ extension ScoreController {
     }
 
     /// Sends the change, its answer drawn at its last call unless `draws` is false, and answers what was sent: nothing
-    /// without a piece open.
+    /// without a piece open, or where music-core took none of it.
     private func paint(_ change: Recolouring, draws: Bool = true) async -> Recolouring {
         guard let piece, !change.isEmpty else { return Recolouring() }
         let removed = HighlightPaint.ids(of: change.taken, over: marksModel.marks.highlights)
+        var taken = false
         for (index, id) in removed.enumerated() {
-            await changeMarks(piece.id, .highlightRemove, ["id": id], draws: draws && change.laid.isEmpty && index == removed.count - 1)
+            taken = await changeMarks(piece.id, .highlightRemove, ["id": id], draws: draws && change.laid.isEmpty && index == removed.count - 1) || taken
         }
         for (index, laid) in change.laid.enumerated() {
             var request: [String: Any] = ["span": ["onset": Int(laid.onset), "end": Int(laid.end)], "colour": laid.colour]
             if !laid.notes.isEmpty { request["notes"] = laid.notes }
-            await changeMarks(piece.id, .highlightAdd, request, draws: draws && index == change.laid.count - 1)
+            taken = await changeMarks(piece.id, .highlightAdd, request, draws: draws && index == change.laid.count - 1) || taken
         }
-        return change
+        return taken ? change : Recolouring()
     }
 }

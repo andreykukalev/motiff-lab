@@ -22,9 +22,9 @@ extension View {
     /// Where the popovers opened inside this view are drawn: on the screen's root, so one lies over every other view.
     func polkaPopoverHost() -> some View {
         overlayPreferenceValue(PolkaPopoverKey.self) { item in
-            if let item {
+            if let item, let source = item.source {
                 GeometryReader { proxy in
-                    PolkaPopoverLayer(item: item, source: proxy[item.source], room: proxy.size)
+                    PolkaPopoverLayer(item: item, source: proxy[source], room: proxy.size)
                         .polkaAway(item.away)
                 }
             }
@@ -34,7 +34,8 @@ extension View {
 
 /// A popover open: where its control is, the side its tip is on, how it closes and what it holds.
 struct PolkaPopoverItem {
-    let source: Anchor<CGRect>
+    /// Nil where no control of the screen opened it: it has no tip then (PolkaReadOnlyHost).
+    let source: Anchor<CGRect>?
     let edge: Edge
     var modal = true
     /// Its control is put away (kit rules, «Скрыть панели»): it goes and is back with it, as it was.
@@ -146,7 +147,7 @@ struct PolkaPopoverLayer: View {
                 .fill(PolkaColor.paper)
                 .frame(width: tip.width, height: tip.height)
                 .offset(x: source.midX - left - tip.width / 2, y: below ? -tip.height : tip.height)
-                .opacity(below || foot == tipped ? 1 : 0)
+                .opacity(item.source != nil && (below || foot == tipped) ? 1 : 0)
                 .accessibilityHidden(true)
         }
         .accessibilityElement(children: .contain)

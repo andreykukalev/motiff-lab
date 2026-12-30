@@ -578,11 +578,13 @@ public class MusicCoreFacadeTests
         Assert.Equal(11, names.GetProperty("octaves").GetArrayLength());
         Assert.Equal("octave 4", names.GetProperty("octaves")[5].GetString());
 
-        Assert.Equal("до¹", Call(facade, "roll", """{"naming": "syllables"}""").GetProperty("names").GetProperty("rows")[0][60].GetString());
-        Call(facade, "language", """{"language": "ru"}""");
+        Call(facade, "language", """{"language": "en", "naming": "syllables"}""");
+        Assert.Equal("do", Call(facade, "roll").GetProperty("names").GetProperty("shortRows")[0][60].GetString());
+        Call(facade, "language", """{"language": "ru", "naming": "syllables"}""");
         Assert.Equal("до¹", Call(facade, "roll").GetProperty("names").GetProperty("rows")[0][60].GetString());
         Assert.Equal("первая октава", Call(facade, "roll").GetProperty("names").GetProperty("octaves")[5].GetString());
-        Assert.Equal("C4", Call(facade, "roll", """{"naming": "letters"}""").GetProperty("names").GetProperty("rows")[0][60].GetString());
+        Call(facade, "language", """{"language": "ru"}""");
+        Assert.Equal("C4", Call(facade, "roll").GetProperty("names").GetProperty("rows")[0][60].GetString());
     }
 
     [Fact]

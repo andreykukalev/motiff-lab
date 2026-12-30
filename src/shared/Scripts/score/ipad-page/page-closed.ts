@@ -32,9 +32,9 @@ export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>
     const count = closePages();
     closeCard();
     placeRings();
+    putCountAway(closing.now !== null);
     placePhrases();
     placeHeadPick();
-    putCountAway(closing.now !== null);
     return count;
 }
 

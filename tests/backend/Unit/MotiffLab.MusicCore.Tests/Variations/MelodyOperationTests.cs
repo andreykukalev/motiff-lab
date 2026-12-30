@@ -247,7 +247,7 @@ public class MelodyOperationTests
 
         Variation variation = ChangeDirection.Instance.Apply(notes, Context(notes, s_aMinor), new ChangeDirectionParameters());
 
-        Assert.StartsWith("The melody is mirrored around its first note, E5: every interval turns the other way, keeping its size in steps of the key's scale.", variation.Explanation);
+        Assert.StartsWith("The melody is mirrored around its first note, E: every interval turns the other way, keeping its size in steps of the key's scale.", variation.Explanation);
     }
 
     [Fact]

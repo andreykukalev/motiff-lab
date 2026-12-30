@@ -18,8 +18,8 @@ extension PolkaPieceScreen {
         case rhythmFacts
         case takes
         case chords
-        /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
-        /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
+        /// «Помощь в чтении» in its three parts (PolkaHelpSegments): «Названия» (PolkaNamesPanel, IN-28), «Знаки»
+        /// (PolkaSignsPanel, IN-31) and «Пальцы» (PolkaFingeringPanel, B-92, O-01).
         case reading
         case signs
         case fingering
@@ -88,9 +88,8 @@ extension PolkaPieceScreen.Panel {
     /// what opens by itself, the list and the metronome, which has its own button on the shelf.
     var stepBack: Self? {
         switch self {
-        case .rhythm, .takes, .chords, .reading: .tools
+        case .rhythm, .takes, .chords, .reading, .signs, .fingering: .tools
         case .rhythmFacts: .rhythm
-        case .signs, .fingering: .reading
         case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .sample: nil
         }
     }
@@ -105,7 +104,6 @@ extension PolkaPieceScreen.Panel {
     var backTitle: String {
         switch self {
         case .rhythm: "polkaPiece.rhythm"
-        case .reading: "polkaPiece.reading"
         default: "polkaPiece.tools"
         }
     }

@@ -66,7 +66,8 @@
     "closed",
     "count",
     "differs",
-    "anchors",
+    "noteNames",
+    "signs",
     "signFrame",
     "chords",
     "trace"
@@ -106,6 +107,7 @@
     "tabNote",
     "chordName",
     "finger",
+    "sign",
     "markMoved",
     "markAway",
     "ahead"

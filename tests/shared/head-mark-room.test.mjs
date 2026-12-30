@@ -26,35 +26,40 @@ test("the musician's own digits lie at their place: beside, over and under the n
 });
 
 test("a mark with room round it lies at its place, a digit and a name of one note a row apart", () => {
-    assert.deepEqual(lying(settle(mark("suggested", 100, 16), mark("anchor", 100, 30, { row: 1 }))), [[92, 150], [85, 172]]);
-    assert.deepEqual(lying(settle(mark("suggested", 100, 16, { at: "above" }), mark("anchor", 100, 30, { row: 1, at: "above" }))), [[92, 70], [85, 48]]);
+    assert.deepEqual(lying(settle(mark("suggested", 100, 16), mark("name", 100, 30, { row: 1 }))), [[92, 150], [85, 172]]);
+    assert.deepEqual(lying(settle(mark("suggested", 100, 16, { at: "above" }), mark("name", 100, 30, { row: 1, at: "above" }))), [[92, 70], [85, 48]]);
+});
+
+test("a name's sign hangs right of the letter, whose own middle is over the note", () => {
+    const [box] = settleHeadMarks([{ ...mark("name", 100, 18), middle: 5 }], CLEAR);
+    assert.deepEqual([box.left, box.right], [95, 113]);
 });
 
 test("the digits of quick notes stand side by side round them, the first giving way too", () => {
     assert.deepEqual(lying(settle(mark("suggested", 90, 16), mark("suggested", 100, 16), mark("suggested", 110, 16))), [[74, 150], [92, 150], [110, 150]]);
-    const names = settle(mark("anchor", 100, 30), mark("anchor", 110, 30));
+    const names = settle(mark("name", 100, 30), mark("name", 110, 30));
     assert.deepEqual(lying(names), [[74, 150], [106, 150]], "two names, each still over its notehead or edge to edge with it");
 });
 
 test("a mark that would leave its notehead goes to the row beyond instead", () => {
-    const placed = settle(...[96, 100, 104].map((x) => mark("anchor", x, 30, { more: { floor: 300 } })));
+    const placed = settle(...[96, 100, 104].map((x) => mark("name", x, 30, { more: { floor: 300 } })));
     assert.equal(new Set(placed.map((one) => one.top)).size > 1, true);
     for (const [index, one] of placed.entries()) {
-        const { head } = mark("anchor", [96, 100, 104][index], 30);
+        const { head } = mark("name", [96, 100, 104][index], 30);
         assert.ok(one.left <= head.right && one.right >= head.left, "by its note");
     }
 });
 
 test("it moves off a note, another system or a phrase's sign to the nearest clear spot by its note", () => {
-    assert.deepEqual(lying(settle(mark("anchor", 100, 30, { around: [box(110, 200, 145, 180)] }))), [[78, 150]], "aside");
-    assert.deepEqual(lying(settle(mark("anchor", 100, 30, { around: [box(60, 140, 145, 160)] }))), [[85, 162]], "or down, where aside is off its note");
-    assert.deepEqual(lying(settle(mark("anchor", 100, 30, { around: [box(60, 140, 165, 200)] }))), [[85, 142]], "or nearer the staff");
+    assert.deepEqual(lying(settle(mark("name", 100, 30, { around: [box(110, 200, 145, 180)] }))), [[78, 150]], "aside");
+    assert.deepEqual(lying(settle(mark("name", 100, 30, { around: [box(60, 140, 145, 160)] }))), [[85, 162]], "or down, where aside is off its note");
+    assert.deepEqual(lying(settle(mark("name", 100, 30, { around: [box(60, 140, 165, 200)] }))), [[85, 142]], "or nearer the staff");
 });
 
 test("one with no room by its note is left out: never on the notes, nor nearer the next system than its own", () => {
-    assert.deepEqual(settle(mark("anchor", 100, 30, { around: [box(0, 400, 140, 200)] })), [null], "room only by the next system, whose name it would seem");
-    assert.deepEqual(settle(mark("anchor", 100, 30, { around: [box(0, 400, 140, 400)] })), [null]);
-    const digitFirst = settle(mark("anchor", 100, 30, { around: [box(0, 85, 140, 300), box(115, 400, 140, 300), box(0, 400, 171, 300)] }),
+    assert.deepEqual(settle(mark("name", 100, 30, { around: [box(0, 400, 140, 200)] })), [null], "room only by the next system, whose name it would seem");
+    assert.deepEqual(settle(mark("name", 100, 30, { around: [box(0, 400, 140, 400)] })), [null]);
+    const digitFirst = settle(mark("name", 100, 30, { around: [box(0, 85, 140, 300), box(115, 400, 140, 300), box(0, 400, 171, 300)] }),
         mark("suggested", 100, 16, { around: [box(0, 85, 140, 300), box(115, 400, 140, 300), box(0, 400, 171, 300)] }));
     assert.deepEqual(lying(digitFirst), [null, [92, 150]], "the digit asked for has the room before the name");
 });
@@ -66,6 +71,6 @@ test("a chord's digits keep the order of its notes where they move", () => {
 });
 
 test("it stays on its page", () => {
-    const edge = settle(mark("anchor", 390, 30, { around: [box(300, 388, 140, 300)] }));
+    const edge = settle(mark("name", 390, 30, { around: [box(300, 388, 140, 300)] }));
     assert.deepEqual(edge, [null], "right of what is printed there it would leave the page");
 });

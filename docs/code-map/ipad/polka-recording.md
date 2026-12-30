@@ -135,7 +135,7 @@ facade; the pencil and «Распознать» of a recording are later parts.
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
   `ml-sound-read-only`, `ml-sound-as-recorded`, `ml-recording-segments`, `ml-recording-mark`, `ml-segments-save`,
-  `ml-segments-row`, `ml-segments-empty`, `ml-segments-read-only`, `ml-recording-flag`; the probe line names the screen `recording` with
+  `ml-segments-row`, `ml-segments-empty`, `ml-segments-unread`, `ml-recording-flag`; the probe line names the screen `recording` with
   ` at= length= sel= loop= playing= tempo= wave= zoom= pause= pitch= kept=` (`ScreensProbe.recording`, set by the session;
   `zoom` is the milliseconds a row shows, 0 for the whole recording; `kept` the saved segments and the marks, counted).
 - The words: `polkaRecording.*` in `Workspace/Words/Workspace.{en,ru}.json`.

@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 
 /// Who keeps something of an open piece in music-core in its own time (where the musician is, a recording's sound): asked
@@ -58,7 +59,7 @@ final class PieceFileKeeper {
         keepers = keepers.mapValues { $0.filter { $0.work != nil } }.filter { !$0.value.isEmpty }
         if let work { keepers[piece.id, default: []].append(Keeping(work: work)) }
         files[piece.id] = nil
-        guard let file = piece.file?.standardizedFileURL, piece.own?.readOnly != true else { return }
+        guard let file = piece.file?.standardizedFileURL, !piece.readOnly else { return }
         files = files.filter { $0.value != file }
         files[piece.id] = file
     }
@@ -184,6 +185,11 @@ final class PieceEdits: @unchecked Sendable {
         "recording.segment.add", "recording.segment.change", "recording.segment.remove", "recording.sound.set", "recording.sound.reset",
     ]
 
+    /// A change tried on a piece opened only to read (`OpenPiece.readOnly`), by its number, on the main actor: one music-core
+    /// refused, whoever asked it, or one whose first step was not opened (`OpenPiece.triesChange`). The piece's screen says
+    /// why (PolkaReadOnlyHost), so no caller has words of its own for it.
+    let readOnlyTried = PassthroughSubject<Int32, Never>()
+
     private let lock = NSLock()
     /// Guarded by `lock`.
     private var counts: [Int32: Int] = [:]
@@ -209,14 +215,34 @@ final class PieceEdits: @unchecked Sendable {
         answer.hasPrefix(#"{"error""#)
     }
 
-    /// music-core answered `call` on the piece: a change it made is counted and told to the keeper of the files, on the
-    /// main actor. A refusal changed nothing.
+    /// Whether music-core refused a change because a later build saved the piece (its `LaterBuildsPiece`).
+    static func refusedReadOnly(_ answer: String) -> Bool {
+        answer.hasPrefix(#"{"error":"readOnly""#)
+    }
+
+    /// music-core answered `call` on the piece: a change it made is counted and told to the keeper of the files, one it
+    /// refused for the piece is only to be read to the piece's screen, on the main actor. The file's own saving is not the
+    /// musician's change, and any other refusal changed nothing.
     func answered(_ call: String, on piece: Int32, _ answer: String) {
-        guard piece != 0, Self.calls.contains(call), !Self.refused(answer) else { return }
+        guard piece != 0 else { return }
+        if Self.refusedReadOnly(answer), call != PieceCore.Call.projectSave.rawValue {
+            Task { @MainActor in readOnlyTried.send(piece) }
+        }
+        guard Self.calls.contains(call), !Self.refused(answer) else { return }
         lock.lock()
         counts[piece, default: 0] += 1
         if call != PieceCore.Call.resumeSave.rawValue { worked.insert(piece) }
         lock.unlock()
         Task { @MainActor in PieceFileKeeper.shared.edited(piece) }
+    }
+}
+
+extension OpenPiece {
+    /// Whether what a change begins with may open (a name's dialog, the pencil's lens); on a piece opened only to read it may
+    /// not, and the piece's screen says why (`PieceEdits.readOnlyTried`) before anything is typed or written in vain.
+    @MainActor
+    func triesChange() -> Bool {
+        if readOnly { PieceEdits.shared.readOnlyTried.send(id) }
+        return !readOnly
     }
 }

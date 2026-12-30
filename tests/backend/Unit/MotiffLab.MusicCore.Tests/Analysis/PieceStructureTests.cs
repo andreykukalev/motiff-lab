@@ -160,7 +160,7 @@ public class PieceStructureTests
         Assert.Equal(
             "Half Full None Half None Half None None Half Half None Half Half Half Full None Half Half None Half Full",
             string.Join(' ', structure.Closes.Closes.Select(close => close.Kind)));
-        Assert.Equal("Phrase 14 ends on G♯2, outside the scale, over the dominant in the bass: a half close.", structure.Closes.Fact(structure.Phrases[13])!.Text);
+        Assert.Equal("Phrase 14 ends on G♯, outside the scale, over the dominant in the bass: a half close.", structure.Closes.Fact(structure.Phrases[13])!.Text);
         Assert.Null(structure.Closes.Fact(structure.Phrases[2]));
     }
 

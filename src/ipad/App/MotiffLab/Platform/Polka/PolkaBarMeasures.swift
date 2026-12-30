@@ -57,4 +57,6 @@ enum PolkaBarMeasure {
     static let statusTrail: CGFloat = 20
     /// canvas B-23: между знаком, словами и кнопкой 14; поля кнопки 14
     static let statusGap: CGFloat = 14
+    /// canvas NE-34: окно «Пьеса сохранена в новой версии» 416 шириной, с полями по 8
+    static let readOnlyWindow: CGFloat = 400
 }

@@ -226,10 +226,11 @@ public class KeyFacadeTests
             [.. answer.GetProperty("notes").EnumerateArray().Select(note => (note.GetProperty("onset").GetInt64(), note.GetProperty("pitch").GetInt64() - by)).Order()];
 
         Assert.Equal(Heard(Call(facade, "playback"), 0), Heard(Call(facade, "playback", """{"semitones": -5}"""), -5));
-        JsonElement roll = Call(facade, "roll", """{"semitones": 3, "naming": "letters"}""");
+        JsonElement roll = Call(facade, "roll", """{"semitones": 3}""");
         Assert.Equal(Call(facade, "roll").GetProperty("ids").EnumerateArray().Select(id => id.GetString()), roll.GetProperty("ids").EnumerateArray().Select(id => id.GetString()));
         Assert.Equal(["G", "F♯", "G", "F♯", "G"], roll.GetProperty("names").GetProperty("short").EnumerateArray().Take(5).Select(name => name.GetString()));
-        JsonElement sharp = Call(facade, "roll", """{"semitones": 4, "naming": "syllables"}""");
+        Call(facade, "language", """{"language": "ru", "naming": "syllables"}""");
+        JsonElement sharp = Call(facade, "roll", """{"semitones": 4}""");
         Assert.Equal(["соль♯", "фа𝄪"], sharp.GetProperty("names").GetProperty("short").EnumerateArray().Take(2).Select(name => name.GetString()));
     }
 

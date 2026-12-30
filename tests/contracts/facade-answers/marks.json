@@ -660,7 +660,7 @@
        "kind": "Passing",
        "scope": "Melody"
       },
-      "explanation": "Passing notes are added after 5 melody notes (C5 after B4, B4 after C5, D4 after C4, F4 after E4, …), in the second half of each; every main note keeps its pitch and onset. 5 notes are added. The pitch sequence is unchanged. 5 of 27 notes change length. Every note starts where it did. Unchanged: bass pitches."
+      "explanation": "Passing notes are added after 5 melody notes (C after B, B after C, D after C, F after E, …), in the second half of each; every main note keeps its pitch and onset. 5 notes are added. The pitch sequence is unchanged. 5 of 27 notes change length. Every note starts where it did. Unchanged: bass pitches."
      }
     ],
     "pending": null,
@@ -2967,7 +2967,7 @@
       }
      ],
      "flags": [],
-     "explanation": "Passing notes are added after 5 melody notes (C5 after B4, B4 after C5, D4 after C4, F4 after E4, …), in the second half of each; every main note keeps its pitch and onset. 5 notes are added. The pitch sequence is unchanged. 5 of 27 notes change length. Every note starts where it did. Unchanged: bass pitches."
+     "explanation": "Passing notes are added after 5 melody notes (C after B, B after C, D after C, F after E, …), in the second half of each; every main note keeps its pitch and onset. 5 notes are added. The pitch sequence is unchanged. 5 of 27 notes change length. Every note starts where it did. Unchanged: bass pitches."
     },
     "operations": [
      {
@@ -3562,11 +3562,10 @@
       "section": "pianoRoll",
       "kind": "choice",
       "choices": [
-       "auto",
        "letters",
        "syllables"
       ],
-      "default": "auto",
+      "default": "letters",
       "presets": null,
       "scope": "device"
      },

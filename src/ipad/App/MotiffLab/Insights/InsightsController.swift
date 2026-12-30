@@ -142,10 +142,9 @@ final class InsightsController: ObservableObject {
         }
     }
 
-    /// music-core's reading of the selection, its signs those drawn in the key shown (`keyShown`, v1.16), «Сам»'s notes
-    /// named as the roll names them (v1.18).
+    /// music-core's reading of the selection, its signs those drawn in the key shown (`keyShown`, v1.16).
     private func understand(_ piece: Int32) async -> String {
-        let request = facadeRequest(KeyChoice.fields(["naming": DeviceSettings.shared["notes.naming"]], moved: keyShown?() ?? 0))
+        let request = facadeRequest(KeyChoice.fields([:], moved: keyShown?() ?? 0))
         return await MusicCore.run { PieceCore(piece: piece).send(.understand, request) }
     }
 
