@@ -73,6 +73,41 @@ final class PolkaPieceBookmarksTests: XCTestCase {
         }
     }
 
+    /// An older piece may have two over one place: the flag takes both out, and «Вернуть» brings both back as they were (E-bookmark-4).
+    func testTwoBookmarksOverOnePlaceGoAndComeBackTogether() async throws {
+        for title in ["первая", "вторая"] {
+            let request = facadeRequest(["span": ["onset": Int(bars.onset), "end": Int(bars.end)], "title": title, "now": "2026-12-30T10:00:00Z"])
+            _ = MusicCore.call(piece: session.piece.id, "bookmark.add", request)
+        }
+        await bookmarks.kept.reread()
+        let two = bookmarks.kept.shelf
+        XCTAssertEqual(bookmarks.entries.map(\.name), ["первая", "вторая"])
+        await bookmarks.flip(bars)
+        XCTAssertTrue(bookmarks.entries.isEmpty)
+        bookmarks.putBack()
+        await until { self.bookmarks.entries.count == 2 }
+        XCTAssertEqual(bookmarks.kept.shelf, two)
+    }
+
+    /// A phrase's boundary moved and «Отменить» through the app's own steps: the phrase's bookmark goes and comes back with it, one
+    /// that was on the bars the phrase came to lie on stays (music-core's rule: `BookmarksFacadeTests`).
+    func testUndoOfABoundaryMovedPutsTheBookmarksBackWhereTheyStood() async throws {
+        let first = kit.units[0]
+        let half = ScoreSelection(onset: first.onset, end: 1440, firstBar: 1, lastBar: 2)
+        await bookmarks.flip(half)
+        await bookmarks.flip(ScoreSelection(onset: first.selectableOnset, end: first.selectableEnd, firstBar: first.firstBar, lastBar: first.lastBar))
+        let before = Set(spans())
+        XCTAssertEqual(before.count, 2)
+        let moved = await session.score.phraseSigns.editPhrases(facadeRequest(["move": ["from": Int(first.end), "to": 1440]]))
+        XCTAssertTrue(moved)
+        await until { Set(self.spans()).count == 1 }
+        XCTAssertEqual(Set(spans()), [half.onset..<half.end])
+        let undone = await session.score.phraseSigns.stepPhraseEdit(redo: false)
+        XCTAssertTrue(undone)
+        await until { Set(self.spans()) == before }
+        XCTAssertEqual(Set(spans()), before)
+    }
+
     /// A name for a phrase is the phrase's and puts nothing in; its bookmark's row shows it, and taken out it leaves the phrase.
     func testAPhrasesNameIsItsOwn() async throws {
         guard case .name(let own) = bookmarks.asking(phrase) else { return XCTFail("the phrase is asked its name") }

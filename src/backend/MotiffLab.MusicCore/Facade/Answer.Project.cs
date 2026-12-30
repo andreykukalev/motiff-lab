@@ -191,7 +191,7 @@ internal static partial class Answer
         json.WriteEndArray();
     }
 
-    /// <summary>A bookmark's fields; "named" false says that its "title" is only its bars, so an app shows the address alone.</summary>
+    /// <summary>A bookmark's fields; "named" false says that its "title" is only its bars, so an app shows the address alone; "selectable" is what a tap on it selects, its first bars where it is longer than a selection.</summary>
     public static void BookmarkFields(Utf8JsonWriter json, Bookmark bookmark, Project project, ImportedPiece piece, Words words)
     {
         json.WriteString("id", bookmark.Id);
@@ -200,6 +200,7 @@ internal static partial class Answer
         json.WriteString("category", bookmark.CategoryId);
         PlaceAnswer.Bars(json, bookmark.Span, piece.Meter);
         PlaceAnswer.Address(json, bookmark.Span, piece, words);
+        Span(json, "selectable", Analysis.FormAnalyzer.Selectable(bookmark.Span, piece.Meter.BarAt(bookmark.Span.Onset).Number, piece.Meter));
         json.WriteBoolean("fromPhrase", bookmark.FromPhrase);
         json.WriteNumber("ideas", project.Observations.Count(idea => idea.IsAbout(bookmark.Span)));
         json.WriteString("createdAt", bookmark.CreatedAt.ToString("O", CultureInfo.InvariantCulture));

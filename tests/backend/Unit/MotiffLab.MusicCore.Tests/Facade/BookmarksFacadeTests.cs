@@ -36,6 +36,16 @@ public class BookmarksFacadeTests
 
     private void Edit(string request) => Call(_facade, "phrases.edit", request);
 
+    /// <summary>The step <paramref name="edit"/> answered taken back or done again, as the app sends it.</summary>
+    private void Step(JsonElement edit, bool redo)
+    {
+        (string to, string from) = redo ? ("", "previous") : ("previous", "");
+        string Of(string side, string what) => edit.GetProperty((side, what) switch { ("", _) => what, (_, "state") => side, _ => side + "Bookmarks" }).GetRawText();
+        Edit($$"""{"restore": {{Of(to, "state")}}, "expected": {{Of(from, "state")}}, "bookmarks": {{Of(to, "bookmarks")}}, "expectedBookmarks": {{Of(from, "bookmarks")}}}""");
+    }
+
+    private (long Onset, long End)[] Places() => [.. Kept().Select(static bookmark => (bookmark.Onset, bookmark.End))];
+
     [Fact]
     public void A_bookmark_taken_out_and_put_back_is_the_one_it_was_with_its_name_category_and_place_in_the_order()
     {
@@ -92,12 +102,61 @@ public class BookmarksFacadeTests
         Assert.Equal(["Тема", "Свои такты"], Kept().Where(static bookmark => bookmark.Named).Select(static bookmark => bookmark.Title));
         Assert.NotEqual(before[1].Item3, Kept()[1].Title);
 
-        Edit($$"""{"restore": {{moved.GetProperty("previous").GetRawText()}}, "expected": {{moved.GetProperty("state").GetRawText()}}}""");
+        Step(moved, redo: false);
         Assert.Equal(before, Kept());
 
         // A part's boundary the same way.
         Edit("""{"move": {"from": 4320, "to": 3360}}""");
         Assert.Equal([(2880L, 5760L), (2880L, 3360L), (3360L, 5760L)], Kept()[1..4].Select(static bookmark => (bookmark.Onset, bookmark.End)));
+    }
+
+    /// <summary>Undo and Redo take back the step itself: a bookmark it left alone stays, also where a phrase came to lie on its bars.</summary>
+    [Fact]
+    public void Undo_and_Redo_of_a_boundary_moved_leave_a_bookmark_the_step_did_not_move()
+    {
+        Edit("""{"start": 2880}""");
+        Add("""{"onset": 0, "end": 1440}""", ", \"title\": \"Свои такты\"");
+        Add("""{"onset": 0, "end": 2880}""", ", \"title\": \"Тема\"");
+        JsonElement moved = Call(_facade, "phrases.edit", """{"move": {"from": 2880, "to": 1440}}""");
+        Assert.Equal([(0L, 1440L), (0L, 1440L)], Places());
+
+        Step(moved, redo: false);
+        Assert.Equal([(0L, 1440L), (0L, 2880L)], Places());
+
+        // One on the bars the phrase comes to lie on again.
+        Add("""{"onset": 1440, "end": 2880}""");
+        Step(moved, redo: true);
+        Assert.Equal([(0L, 1440L), (0L, 1440L), (1440L, 2880L)], Places());
+
+        // One put on the phrase since the step goes with the phrase, one taken out is not missed.
+        Call(_facade, "bookmark.remove", $$"""{"id": "{{List(Call(_facade, "bookmarks"))[1].GetProperty("id").GetString()}}"}""");
+        Add("""{"onset": 0, "end": 1440}""", ", \"title\": \"Новая\"");
+        Step(moved, redo: false);
+        Assert.Equal([(0L, 1440L), (1440L, 2880L), (0L, 2880L)], Places());
+        Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"restore": {{moved.GetProperty("state").GetRawText()}}, "expected": {{moved.GetProperty("previous").GetRawText()}}, "bookmarks": [{"id": "b_1"}]}"""));
+    }
+
+    /// <summary>A phrase longer than a selection: its bookmark is what a tap on the phrase selects, and so is an older one over the whole of it.</summary>
+    [Fact]
+    public void The_bookmark_of_a_phrase_grown_past_a_selection_is_what_a_tap_on_the_phrase_selects()
+    {
+        Edit("""{"start": 5760}""");
+        Add("""{"onset": 0, "end": 5760}""");
+        JsonElement moved = Call(_facade, "phrases.edit", """{"move": {"from": 5760, "to": 60000}}""");
+        JsonElement selectable = moved.GetProperty("phrases")[0].GetProperty("selectable");
+        Assert.True(selectable.GetProperty("end").GetInt64() < 60000, "the phrase is longer than a selection");
+
+        JsonElement bookmark = Assert.Single(List(Call(_facade, "bookmarks")));
+        Assert.Equal(selectable.GetRawText(), bookmark.GetProperty("span").GetRawText());
+        Assert.Equal(selectable.GetRawText(), bookmark.GetProperty("selectable").GetRawText());
+        Call(_facade, "select", $$"""{"span": {{bookmark.GetProperty("selectable").GetRawText()}}}""");
+        Step(moved, redo: false);
+        Assert.Equal([(0L, 5760L)], Places());
+
+        // The form of an older build keeps a whole section, however long.
+        JsonElement older = Add("""{"onset": 0, "end": 60000}""")[1];
+        Assert.Equal(60000, older.GetProperty("span").GetProperty("end").GetInt64());
+        Assert.Equal(selectable.GetRawText(), older.GetProperty("selectable").GetRawText());
     }
 
     [Fact]

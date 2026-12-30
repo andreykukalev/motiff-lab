@@ -3164,11 +3164,12 @@ Kit behaviour, «Закладки у нот»; canvas NT-02…NT-06, B-25, B-144
 - `E-bookmark-1` · A bookmark with no name of its own · its title in the file stays its bars, which the app knows as no name (`named`): the list shows the
   phrase's name, or the bars alone · issue #1440 · `BookmarksFacadeTests`, `PolkaPieceBookmarksTests`
 - `E-bookmark-2` · A phrase's boundary moved · the bookmarks exactly over the phrases and parts beside it go with it, their names kept; a phrase taken away
-  leaves its bookmark on its bars · «Закладки у нот» · `BookmarksFacadeTests`
+  leaves its bookmark on its bars. «Отменить» puts every bookmark back where the step found it, so one that merely lay on those bars stays; one put on the
+  phrase since goes with it · «Закладки у нот» · `BookmarksFacadeTests`, `PolkaPieceBookmarksTests`
 - `E-bookmark-3` · The flag taken off and pressed again on the same place · the bookmark comes back with its name, as by «Вернуть» · self-decided: a slip of the
   finger loses no name · `PolkaPieceBookmarksTests.testWhatTheFlagTookOutComesBackWithItsName`
 - `E-bookmark-4` · An older piece with two bookmarks over one place · both rows are in the list; the flag takes both out, «Вернуть» brings both back ·
-  self-decided: the flag, the notes, the map and the list say one thing · `BookmarkShelfTests`
+  self-decided: the flag, the notes, the map and the list say one thing · `PolkaPieceBookmarksTests.testTwoBookmarksOverOnePlaceGoAndComeBackTogether`
 - `E-bookmark-5` · Bookmarks with categories, from an older version · the category is not shown, and stays in the file through every change · issue #1440 ·
   `BookmarksFacadeTests`
 - `E-bookmark-6` · «Переименовать» on a phrase's row · with no name of its own the bookmark shows the phrase's, so the phrase is named; a bookmark with its own
@@ -3182,6 +3183,8 @@ Kit behaviour, «Закладки у нот»; canvas NT-02…NT-06, B-25, B-144
   «Оглавление» shows itself in the notes, so the window goes · «список остаётся открытым»; the second half self-decided · none (device check)
 - `E-bookmark-11` · Bookmarks hidden among the marks in an older version (`layers.bookmarks`) · the flags show; the setting stays in the file, not read ·
   issue #1440: the flag, the notes, the map and the list show the same · none (nothing reads it)
+- `E-bookmark-12` · A bookmarked phrase grown past 32 bars, or an older piece's section longer than that · the bookmark takes in work the first 32, as the phrase
+  does (`selectable`); its row still says the whole phrase or section, and the flag is filled over that place · as the phrases · `BookmarksFacadeTests`
 
 ## The map of the piece and «Стр. | Фразы» (build 1.30)
 

@@ -12,6 +12,16 @@ extension EnvironmentValues {
     }
 }
 
+/// The empty place of «Закладки» on a screen that has it not, as wide as the button on the notes, so that the title and the pair stand still
+/// from one to the other (`PolkaBarPlace` is the place of a sign alone).
+struct PolkaBookmarksPlace: View {
+    let text: UIText
+
+    var body: some View {
+        PolkaBookmarksButton(text: text, open: false, press: {}).hidden()
+    }
+}
+
 /// «Закладки» in the notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, NT-05): opens the list of the bookmarks at the right
 /// and closes it, lit in a brass frame while it is open; under 1000 pt its sign alone. A third of the screen has no room for it (PD-10): there
 /// the list is «Оглавление» of «Ещё».

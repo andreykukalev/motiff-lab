@@ -24,14 +24,15 @@ internal sealed partial class OpenPiece
     /// the phrase or part there is the one to go on from) or "restore" (a "state" or "previous" an answer gave, with
     /// "expected", the "state" the step being undone or redone left; refused when the phrases have changed since). The
     /// answer is the phrases with "previous", the state before the edit. A boundary moved takes the bookmarks of the
-    /// phrases beside it along (<see cref="Projects.PhraseBookmarks.WithPhrases"/>).
+    /// phrases beside it along (<see cref="Projects.PhraseBookmarks.WithPhrases"/>): "bookmarks" and "previousBookmarks" answer
+    /// where each stands now and stood before, which "restore" takes back as "expectedBookmarks" and "bookmarks".
     /// </summary>
     private string EditPhrases(Request request)
     {
-        OwnPhrases before = Project.Phrases;
+        Projects.Project before = Project;
         try
         {
-            Project = Projects.PhraseBookmarks.WithPhrases(Project, Edited(before, request), Piece.Meter);
+            Project = Projects.PhraseBookmarks.WithPhrases(before, Edited(before.Phrases, request), Piece.Meter, StepBookmarks(request));
         }
         catch (ArgumentOutOfRangeException exception)
         {
@@ -42,8 +43,28 @@ internal sealed partial class OpenPiece
         return Answer.Write(json =>
         {
             PhrasesAnswer(json);
-            OwnPhrasesAnswer.State(json, "previous", before);
+            OwnPhrasesAnswer.State(json, "previous", before.Phrases);
+            OwnPhrasesAnswer.Bookmarks(json, "bookmarks", Projects.PhraseBookmarks.Places(Project));
+            OwnPhrasesAnswer.Bookmarks(json, "previousBookmarks", Projects.PhraseBookmarks.Places(before));
         });
+    }
+
+    /// <summary>Where "restore" is told the bookmarks go back to and where the step left them; null for any other edit.</summary>
+    private static Projects.PhraseStepBookmarks? StepBookmarks(Request request)
+    {
+        Dictionary<string, TickSpan> Places(string name)
+        {
+            Dictionary<string, TickSpan> places = new(StringComparer.Ordinal);
+            foreach (Request place in request.Elements(name).Where(static place => place.ValueKind == JsonValueKind.Object).Select(Request.Of))
+            {
+                places[place.Text("id") ?? throw FacadeException.BadRequest($"\"{name}\" needs the \"id\" of each bookmark.")] =
+                    place.Span("span") ?? throw FacadeException.BadRequest($"\"{name}\" needs the \"span\" of each bookmark.");
+            }
+
+            return places;
+        }
+
+        return request.Has("restore") ? new(Places("bookmarks"), Places("expectedBookmarks")) : null;
     }
 
     private OwnPhrases Edited(OwnPhrases phrases, Request request)

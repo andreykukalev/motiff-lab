@@ -29,7 +29,8 @@ struct Bookmark: Identifiable, Equatable, Sendable {
     var addressSpoken: String
     var ideas: Int
 
-    var ticks: Range<Double> { onset..<max(end, onset) }
+    /// What a touch of it takes in work: all of it, or its first bars where it is longer than a place may be (an older piece's section).
+    var ticks: Range<Double>
 
     init?(answer: [String: Any]) {
         func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
@@ -42,6 +43,9 @@ struct Bookmark: Identifiable, Equatable, Sendable {
         category = answer["category"] as? String ?? "practise"
         self.onset = onset
         self.end = end
+        let taken = answer["selectable"] as? [String: Any]
+        let start = number(taken?["onset"]) ?? onset
+        ticks = start..<max(number(taken?["end"]) ?? end, start)
         firstBar = Int(number(bars?["first"]) ?? 0)
         lastBar = Int(number(bars?["last"]) ?? 0)
         addressSpoken = answer["addressSpoken"] as? String ?? ""

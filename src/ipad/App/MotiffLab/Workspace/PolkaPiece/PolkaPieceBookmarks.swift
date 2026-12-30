@@ -74,8 +74,10 @@ final class PolkaPieceBookmarks {
     var entries: [PolkaBookmarkEntry] { (kept.shelf?.inScoreOrder ?? []).map(entry) }
 
     private func entry(_ bookmark: Bookmark) -> PolkaBookmarkEntry {
-        PolkaBookmarkEntry(bookmark: bookmark, own: score.selectionModel.phrases?.place(selected: bookmark.ticks),
-                           address: player.barBeats.address(of: bookmark.ticks, bars: bookmark.firstBar...max(bookmark.lastBar, bookmark.firstBar)))
+        let (whole, beats) = (bookmark.onset..<max(bookmark.end, bookmark.onset), player.barBeats)
+        let own = score.selectionModel.phrases.flatMap { $0.place(lying: whole) ?? $0.place(selected: bookmark.ticks) }
+        return PolkaBookmarkEntry(bookmark: bookmark, own: own, address: own?.address(in: beats)
+            ?? beats.address(of: whole, bars: bookmark.firstBar...max(bookmark.lastBar, bookmark.firstBar)))
     }
 
     private func bookmarks(over place: ScoreSelection) -> [Bookmark] {
@@ -115,7 +117,12 @@ final class PolkaPieceBookmarks {
 
     /// «Вернуть»: what was taken out last, with its name.
     func putBack() {
-        Task { await bringBack() }
+        guard !flipping else { return }
+        flipping = true
+        Task {
+            await bringBack()
+            flipping = false
+        }
     }
 
     private func bringBack() async {
