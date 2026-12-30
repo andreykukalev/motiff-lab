@@ -81,7 +81,7 @@ struct PolkaToolsPanel: View {
     private func detail(_ tool: PolkaTool, _ look: PolkaToolLook) -> PolkaToolDetail? {
         guard selection.chosen == nil, look != .acting, look.movable else { return nil }
         switch tool {
-        case .falling: return session.tools.window.repeated == nil ? fromBar : takenLine
+        case .falling: return session.tools.window.place == nil ? fromBar : takenLine
         case .hide, .takes, .chords: return takenLine
         case .rhythm, .reading: return nil
         }
