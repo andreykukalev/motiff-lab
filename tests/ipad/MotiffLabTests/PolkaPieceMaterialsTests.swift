@@ -1,4 +1,5 @@
 import Combine
+import SwiftUI
 import XCTest
 @testable import MotiffLab
 
@@ -295,6 +296,17 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertFalse(Bar.holdsPair(300, in: 590, controls: controls), "large text")
         XCTAssertFalse(Bar.holdsPair(100, in: 375, controls: controls), "a third")
         XCTAssertTrue(Bar.holdsPair(400, in: 744, controls: controls), "a whole iPad mini")
+        XCTAssertTrue(Bar.holdsPair(164, in: 590, controls: controls, plate: 140), "«Ноты спрятаны» under the title")
+        XCTAssertFalse(Bar.holdsPair(164, in: 590, controls: controls + PolkaSize.control, plate: 140), "the plate is not cut for the pair")
+    }
+
+    /// E-toprow-18: a third of an 11″ screen has «Закладки», but not while the pencil's capsule or the state's plate needs the room.
+    func testAThirdOfTheScreenGivesTheRoomOfBookmarksToTheCapsule() {
+        typealias Bar = PolkaPieceTopBar<EmptyView>
+        XCTAssertTrue(Bar.holdsBookmarks(in: 375, beside: false))
+        XCTAssertFalse(Bar.holdsBookmarks(in: 375, beside: true))
+        XCTAssertFalse(Bar.holdsBookmarks(in: 320, beside: false))
+        XCTAssertTrue(Bar.holdsBookmarks(in: 535, beside: true))
     }
 
     /// E-recscreen-24: a recording shown over the notes stops their sound, one sound at a time, and covers their page

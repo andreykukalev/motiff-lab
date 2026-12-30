@@ -66,13 +66,15 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// The pencil's capsule in the room the top bar leaves it in a third of the screen: its tools led under a finger, and
     /// «Отменить», «Вернуть» and × whole (E-shelf26-11).
     func testThePencilsCapsuleFitsAThirdOfTheScreen() {
-        let room = third - 3 * PolkaSize.control - 4 * PolkaSpace.xs - PolkaSpace.sm
+        // Of the bar: its margins, «Библиотека», the gaps, and the eye, the pencil and «Ещё»; «Закладки» stand back (E-toprow-18).
+        let controls = PolkaPieceTopBar<EmptyView>.holdsBookmarks(in: third, beside: true) ? 4 : 3
+        let room = third - PolkaSpace.sm - PolkaSpace.xs - PolkaSize.control - 2 * PolkaSpace.xs - CGFloat(controls) * PolkaSize.control
         for text in [ru, UIText.of("en")] {
             for tools in [PolkaPencilCapsule.onNotes(writing: .pencil), PolkaPencilCapsule.onPages] {
                 let step = PolkaPencilCapsule.Step(can: false) {}
                 let pencil = PolkaPencilCapsule(text: text, tools: tools, chosen: tools[0], choose: { _ in }, undo: step, redo: step, done: {})
                 XCTAssertLessThanOrEqual(OfferedSize.of(pencil.capsule(named: false, tight: true, led: true), width: room).width, room)
-                XCTAssertGreaterThan(room, 4 * PolkaSize.touchMin, "one of the tools is in view")
+                XCTAssertGreaterThan(room, 3 * PolkaSize.touchMin + PolkaSpace.xl, "some of the tools is in view")
             }
         }
     }

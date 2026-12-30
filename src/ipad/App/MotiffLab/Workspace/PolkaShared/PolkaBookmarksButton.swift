@@ -1,5 +1,9 @@
 import SwiftUI
 
+private struct PolkaBarHoldsBookmarksKey: EnvironmentKey {
+    static let defaultValue = true
+}
+
 private struct PolkaTopBarWidthKey: EnvironmentKey {
     static let defaultValue = CGFloat.infinity
 }
@@ -9,6 +13,12 @@ extension EnvironmentValues {
     var polkaTopBarWidth: CGFloat {
         get { self[PolkaTopBarWidthKey.self] }
         set { self[PolkaTopBarWidthKey.self] = newValue }
+    }
+
+    /// Whether the top bar has room for «Закладки» now (PolkaPieceTopBar sets it).
+    var polkaBarHoldsBookmarks: Bool {
+        get { self[PolkaBarHoldsBookmarksKey.self] }
+        set { self[PolkaBarHoldsBookmarksKey.self] = newValue }
     }
 }
 
@@ -34,7 +44,7 @@ struct PolkaBookmarksPlace: View {
 /// «Закладки» in the notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, NT-05): opens the list of the bookmarks at the right
 /// and closes it, lit in a brass frame while it is open; under 1000 pt, beside the pencil's capsule and in the
 /// window «Падающие ноты» (`worded` false) its sign alone. A window narrower than a third of an 11″ screen
-/// has no room for it beside the title (PD-09): there the list is «Оглавление» of «Ещё».
+/// has no room for it beside the title (PD-09), nor a third beside the capsule: there the list is «Оглавление» of «Ещё».
 struct PolkaBookmarksButton: View {
     let text: UIText
     /// The list is open.
@@ -43,9 +53,10 @@ struct PolkaBookmarksButton: View {
     var worded = true
     let press: () -> Void
     @Environment(\.polkaTopBarWidth) private var width
+    @Environment(\.polkaBarHoldsBookmarks) private var held
 
     var body: some View {
-        if width >= PolkaBarMeasure.bookmarksLeast {
+        if held {
             let worded = worded && width >= PolkaBookmarkMeasure.wordLeast
             let title = text["polkaPiece.bookmarks"]
             Button(action: press) {

@@ -3488,6 +3488,9 @@ Canvas NT-01, B-75, PD-09, PD-16, PS-09, SP-06, ZV-05, B-124; brief of 29.12, pa
   with «Остановить», or «Распознать» with the reason under it · SP-06 draws only notes that are there · `PolkaPieceMaterialsTests`
 - `E-toprow-17` · A piece of notes from a file with a recording beside · «Ноты» and the arrow are one button, which opens the list: there is no other
   side to show · B-124 · none (drawing)
+- `E-toprow-18` · The state's plate («Ноты спрятаны») or the pencil's capsule in half the screen and in a third · the plate stands under the
+  title, in the composer's place, and the two grow to the text size xLarge; in half the source goes to «•••» rather than cut the plate; in a third «Закладки» give
+  their room to either · PD-09 draws neither · `PolkaPieceMaterialsTests`, `PolkaNarrowRowsTests.testThePencilsCapsuleFitsAThirdOfTheScreen`
 
 ## The main notes and the others (build 1.31, #1444)
 
