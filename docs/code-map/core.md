@@ -96,7 +96,7 @@ through the facade; the API references it.
   music, «Найти на записи»), `PlaceLength` (a place's base cut again over other bars), `TechniqueCarry` (a приём carried
   into another place as a variant); a place's order is `Draft.WithPlaceAt` (`Draft.Reshaped` drops what a seam lost);
   the tries of a place (1.35): `DraftTries` (the rows; a try changed, copied, taken away) over `TryRecipe` (what is changed, in the
-  variant's provenance), `TryMusic` (its notes, the bass in `TryBass`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
+  variant's provenance), `TryMusic` (its notes, the bass in `TryBass` over `BrokenFigure`), `TryBars` (its bars), `TryLane` (bar under bar and what differs), `TryFit` (whether it can
   stand in the piece, the sizes in words) and `TryLabels`, sent by `Facade/DraftTryRequest`;
   the guitar draft (v1.9 я-2, 0038 section 8): `GuitarDraft` (`Start`, `Of`: its version with the draft's places over
   the engine's, `Moved`: «другая струна», `Joined`: the other copy's in the sync) over `DraftGuitar` (`GuitarPlace`) and

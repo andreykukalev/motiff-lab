@@ -81,7 +81,7 @@ internal sealed class BassPattern : VariationOperation<BassPatternParameters>
             return NotAvailable(w, "found no chords to build a bass on", "не найдено аккордов, на которых можно построить бас");
         }
 
-        (Note[] old, Note[] bass) = Plan(notes, context, parameters, LineOf(MotifTexture.Read(notes)));
+        (Note[] old, Note[] bass) = Plan(notes, context, parameters);
         if (bass.Length == 0)
         {
             return NotAvailable(w, "found no bass note under the chords", "под аккордами нет ни одной ноты баса");
@@ -101,25 +101,17 @@ internal sealed class BassPattern : VariationOperation<BassPatternParameters>
 
     protected override IEnumerable<Note> Transform(IReadOnlyList<Note> notes, VariationContext context, BassPatternParameters parameters)
     {
-        (Note[] old, Note[] bass) = Plan(notes, context, parameters, LineOf(MotifTexture.Read(notes)));
+        (Note[] old, Note[] bass) = Plan(notes, context, parameters);
         var oldIds = old.Select(static note => note.Id).ToHashSet(StringComparer.Ordinal);
         return [.. notes.Where(note => !oldIds.Contains(note.Id)), .. bass];
     }
 
-    /// <summary>The notes of the bass <paramref name="line"/> under a chord and the root of each chord held in their place (<see cref="BassPatternKind.RootsOnly"/>); both empty with no bass under a chord.</summary>
-    internal static (IReadOnlyList<Note> Old, IReadOnlyList<Note> Roots) Roots(IReadOnlyList<Note> notes, VariationContext context, Note[] line) =>
-        Plan(notes, context, new BassPatternParameters(BassPatternKind.RootsOnly), line);
-
-    /// <summary>The bass notes that are not also the melody.</summary>
-    private static Note[] LineOf(MotifTexture texture)
+    /// <summary>The bass notes the pattern replaces and the new ones.</summary>
+    private static (Note[] Old, Note[] New) Plan(IReadOnlyList<Note> notes, VariationContext context, BassPatternParameters parameters)
     {
+        MotifTexture texture = MotifTexture.Read(notes);
         var melody = texture.Melody.Select(static note => note.Id).ToHashSet(StringComparer.Ordinal);
-        return [.. texture.Bass.Where(note => !melody.Contains(note.Id))];
-    }
-
-    /// <summary>The notes of the bass <paramref name="line"/> the pattern replaces and the new ones.</summary>
-    private static (Note[] Old, Note[] New) Plan(IReadOnlyList<Note> notes, VariationContext context, BassPatternParameters parameters, Note[] line)
-    {
+        Note[] line = [.. texture.Bass.Where(note => !melody.Contains(note.Id))];
         IReadOnlyList<ChordSpan> chords = HarmonyAnalyzer.FindChords(notes, context.Beats, context.Span, context.Key);
         if (line.Length == 0 || chords.Count == 0)
         {
