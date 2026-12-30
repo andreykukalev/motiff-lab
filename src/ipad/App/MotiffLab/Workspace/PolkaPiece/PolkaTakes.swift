@@ -10,7 +10,7 @@ import SwiftUI
 /// One sound at a time: a take stops the notes' sound, the notes' Play stops a take. Nothing is rated, counted or
 /// compared by the app, and nothing here writes the piece's file. A take begun while the metronome clicks keeps what
 /// it clicked (`TakeClick`), and with «Слышать щелчок» on, the click sounds again with the take (`TakeClicks`).
-/// Not here: the views (PolkaTakesPanel.swift), the microphone, the files.
+/// Not here: the views (PolkaTakesContents.swift), the microphone, the files.
 @MainActor
 final class PolkaTakes: ObservableObject {
     /// Why a take was not recorded, kept or heard, for the panel to word with the way on.

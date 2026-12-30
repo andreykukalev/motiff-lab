@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// «Аккорды по кругу» on the piece screen (2.0 stage 3, `Workspace/PolkaPiece/PolkaChordRound.swift`,
-/// `PolkaChordsPanel.swift`, `Playback/PlayerSound.swift`; brief 4.4.15; canvas B-49): music-core's bars as the app
+/// `PolkaChordsContents.swift`, `Playback/PlayerSound.swift`; brief 4.4.15; canvas B-49): music-core's bars as the app
 /// reads them, what the player asks to sound, which bar sounds now and next, the chords the page shows over the
 /// bars, and what the panel and VoiceOver say of a bar.
 final class PolkaChordRoundTests: XCTestCase {
@@ -88,9 +88,9 @@ final class PolkaChordRoundTests: XCTestCase {
     /// B-49's «Где сопровождение молчит», with no word «такт» (the owner's rule of 22.12): bars by their numbers.
     func testWhereTheAccompanimentIsSilentIsSaidInWordsAndNotAtAllWhereEveryBarSounds() {
         let bars = [bar(1, .silent), bar(2, .chord, "Am"), bar(5, .silent), bar(8, .unnamed)]
-        XCTAssertEqual(PolkaChordsPanel.silentWords(bars, text), "В 1. и 5. аккорда нет. В 8. у аккорда нет имени, поэтому он не звучит.")
-        XCTAssertEqual(PolkaChordsPanel.silentWords([bar(0, .silent), bar(1, .silent), bar(2, .chord, "Am")], text), "В затакте и 1. аккорда нет.")
-        XCTAssertNil(PolkaChordsPanel.silentWords([bar(2, .chord, "Am"), bar(3, .chord, "E")], text))
-        XCTAssertEqual(PolkaChordsPanel.silentWords([bar(8, .unnamed)], UIText(language: "en")), "In 8. the chord has no name, so it does not sound.")
+        XCTAssertEqual(PolkaChordsContents.silentWords(bars, text), "В 1. и 5. аккорда нет. В 8. у аккорда нет имени, поэтому он не звучит.")
+        XCTAssertEqual(PolkaChordsContents.silentWords([bar(0, .silent), bar(1, .silent), bar(2, .chord, "Am")], text), "В затакте и 1. аккорда нет.")
+        XCTAssertNil(PolkaChordsContents.silentWords([bar(2, .chord, "Am"), bar(3, .chord, "E")], text))
+        XCTAssertEqual(PolkaChordsContents.silentWords([bar(8, .unnamed)], UIText(language: "en")), "In 8. the chord has no name, so it does not sound.")
     }
 }
