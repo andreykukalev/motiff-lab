@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What is drawn of a piece on its map and never moves under the finger (kit rules, «Карта пьесы»; canvas NT-07, NT-08, IN-20, PS-09), of
 /// notes and of a PDF: brackets with a number at the start of each (the musician's own phrases in pencil by hand, or the pages), the thin
-/// divisions of a phrase's parts, the piece's line to its end with the place on it, the bookmarks' flags and what the reading of a PDF left
+/// divisions of a phrase's parts, the piece's line to its end with the place and the frame of the place left on it, the bookmarks' flags and what the reading of a PDF left
 /// in doubt; grown, the phrases' names and the numbers of bars too, where they have room. Equal while all of it is, so it is drawn once.
 struct PolkaMapPicture: View, Equatable {
     struct Section: Equatable {
@@ -25,6 +25,8 @@ struct PolkaMapPicture: View, Equatable {
         /// Between a bracket's end and its section's.
         var inset = PolkaMapMeasure.phraseInset
         var place: Range<Double>?
+        /// The place left, where the shelf's button goes back to.
+        var left: Range<Double>?
         var flags: [Double] = []
         /// The bars numbered under the line, the first to have room first.
         var bars: [Bar] = []
@@ -65,6 +67,7 @@ struct PolkaMapPicture: View, Equatable {
         context.stroke(piece, with: .color(what.pale ? PolkaColor.line : PolkaColor.controlBorder), lineWidth: PolkaMeasure.controlBorderWidth)
         let starts = sections(in: &context)
         flags(beside: starts, in: &context)
+        if let left = what.left { self.left(left, line: line, in: &context) }
         if let place = what.place { self.place(place, line: line, in: &context) }
         if grown { bars(in: &context) }
         PolkaStripDoubts(bars: what.doubts, unread: what.unread)
@@ -143,6 +146,14 @@ struct PolkaMapPicture: View, Equatable {
             if let word = words.first(where: { $0.lowerBound < x + side && x < $0.upperBound }) { x = word.upperBound + PolkaSpace.xxs }
             context.draw(flag, in: CGRect(x: x, y: base - side, width: side, height: side))
         }
+    }
+
+    /// An empty frame round the place left (kit rules, «Кнопка возврата (NE-06)»), no narrower than it is high.
+    private func left(_ place: Range<Double>, line y: CGFloat, in context: inout GraphicsContext) {
+        let from = track.x(place.lowerBound), height = PolkaMapMeasure.leftHeight, line = PolkaMapMeasure.leftLine
+        let frame = CGRect(x: from, y: y - height / 2, width: max(track.x(place.upperBound) - from, height), height: height)
+        context.stroke(Path(roundedRect: frame.insetBy(dx: line / 2, dy: line / 2), cornerRadius: PolkaMapMeasure.leftRadius - line / 2),
+                       with: .color(PolkaColor.edge), lineWidth: line)
     }
 
     private func place(_ place: Range<Double>, line y: CGFloat, in context: inout GraphicsContext) {

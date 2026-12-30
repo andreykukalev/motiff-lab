@@ -3,7 +3,7 @@ import Foundation
 
 /// What the musician may take in work where no place is chosen (kit rules, «Полка „Место в центре“», 23.12; canvas PS-03,
 /// PS-07; brief 4.3.14): the own phrase the cursor stands in, whole, else the line of the notes it is on. The one owner of
-/// it: the shelf's middle, the notice's «Выбрать …» and the panels' «Место не выбрано» read it here.
+/// it: the shelf's middle, what «Повтор» says and the panels' «Место не выбрано» read it here.
 ///
 /// It follows the cursor all the time, also while the piece sounds, and publishes only where what is found changes, at a
 /// phrase's or a line's edge, so nothing is drawn again between two of them. The lines are read from the page once for
@@ -78,7 +78,7 @@ final class PolkaPlaceAtCursor: ObservableObject {
     }
 
     /// The system the `cursor` is on among the `bars` as the page drew them, whole; of a system longer than a place may be
-    /// (`ScoreSelection.mostBars`) as many bars as it may from the cursor's. nil before the page has drawn any.
+    /// (`ScoreSelection.mostBars`) its first ones (kit behaviour, 4.4.3). nil before the page has drawn any.
     nonisolated static func line(at cursor: Double, bars: [PolkaPieceBarFrame], beats: BarBeats) -> Range<Double>? {
         guard let line = (bars.filter { $0.tick <= cursor }.max { $0.tick < $1.tick } ?? bars.first)?.line,
               let end = beats.bars.last?.end else { return nil }
@@ -86,8 +86,8 @@ final class PolkaPlaceAtCursor: ObservableObject {
         guard let start = ticks.min(), let last = ticks.max() else { return nil }
         let next = bars.map(\.tick).filter { $0 > last }.min() ?? end
         guard start < next, let address = beats.address(of: start..<next)?.bars else { return nil }
-        guard address.count > ScoreSelection.mostBars, let bar = beats.at(cursor)?.bar else { return start..<next }
-        return beats.span(bars: bar...min(bar + ScoreSelection.mostBars - 1, address.upperBound))
+        guard address.count > ScoreSelection.mostBars else { return start..<next }
+        return beats.span(bars: address.lowerBound...(address.lowerBound + ScoreSelection.mostBars - 1))
     }
 
     /// The cursor is at `tick`, among these phrases, with a place `chosen` or none. While it is still in the line found

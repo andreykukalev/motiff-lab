@@ -97,9 +97,9 @@ enum PolkaSize {
     static let sliderTickMajor: CGFloat = 10
     static let sliderTickWidth: CGFloat = 1.5
     static let sliderHeight: CGFloat = 60
-    /// build 1.29; the kit of 29.12: 48 and 24; until 1.30/08, the way back (#1418)
-    static let cueHeight: CGFloat = 44
-    static let cueRadius: CGFloat = 22
+    /// Знак «к курсору» у края листа (NT-09): высота 48, скругление 24, фон paper, рамка playhead 2, стрелка и такт 17/700
+    static let cueHeight: CGFloat = 48
+    static let cueRadius: CGFloat = 24
     static let cueBorder: CGFloat = 2
     static let cueMarkWidth: CGFloat = 3
     static let cueMarkHeight: CGFloat = 16

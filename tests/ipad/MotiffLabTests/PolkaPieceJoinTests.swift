@@ -117,7 +117,6 @@ final class PolkaPieceJoinTests: XCTestCase {
         XCTAssertEqual(session.notice?.spoken, session.placeWords.added(6, place: BarSpan(5, 6)).spoken, "VoiceOver's words (BarCaptionsTests)")
         XCTAssertEqual(session.notice?.bringsBack, true)
         XCTAssertEqual(session.notice?.backTitle, session.text.format("polkaPiece.removeBar", "6."), "«Убрать 6.», not «Вернуть прежнее»")
-        XCTAssertNil(session.notice?.cursor, "the cursor stayed where it was: nothing to put back")
     }
 
     func testARefusedBarTellsNothing() {

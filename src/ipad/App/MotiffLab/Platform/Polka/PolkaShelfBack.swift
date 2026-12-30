@@ -1,0 +1,45 @@
+import SwiftUI
+
+/// The shelf's button back to the place left (kit rules, «Кнопка возврата (NE-06)»; canvas NE-05…NE-09, NE-27…NE-29): the undo arrow over the
+/// place's name in the musician's hand or its bars in print, on `paper` in a `control-border` frame. One size whatever it says: a
+/// longer name is drawn smaller, then cut, and VoiceOver has it whole (`title`).
+struct PolkaShelfBackButton: View {
+    let name: String
+    /// The musician's own word for it.
+    let own: Bool
+    let title: String
+    var unavailable: String?
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: PolkaSpace.xs) {
+                PolkaIcon(.undo, size: PolkaMeasure.iconSmall)
+                Text(name)
+                    .polkaText(own ? PolkaType.handMark.sized(PolkaShelfMeasure.backHand) : PolkaType.label.sized(PolkaShelfMeasure.backBars))
+                    .foregroundStyle(own ? PolkaColor.pencil : PolkaColor.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(PolkaBar.leastScale)
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            }
+            .padding(.horizontal, PolkaSpace.xs)
+        }
+        .buttonStyle(PolkaShelfBackStyle())
+        .polkaUnavailable(unavailable)
+        .help(title)
+        .accessibilityLabel(title)
+    }
+}
+
+private struct PolkaShelfBackStyle: PolkaPressable {
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
+        return label
+            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
+            .frame(width: PolkaSize.backButton, height: PolkaSize.reach)
+            .background(state.pressed ? PolkaColor.surface2 : PolkaColor.paper, in: shape)
+            .overlay { shape.strokeBorder(state.enabled ? PolkaColor.controlBorder : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .contentShape(shape)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
+    }
+}

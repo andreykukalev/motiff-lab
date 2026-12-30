@@ -175,8 +175,8 @@
   --polka-size-slider-tick-major: 10px;
   --polka-size-slider-tick-width: 1.5px;
   --polka-size-slider-height: 60px;
-  --polka-size-cue-height: 44px;
-  --polka-size-cue-radius: 22px;
+  --polka-size-cue-height: 48px;
+  --polka-size-cue-radius: 24px;
   --polka-size-cue-border: 2px;
   --polka-size-cue-border-color: var(--polka-color-playhead);
   --polka-size-cue-mark-width: 3px;
@@ -354,6 +354,11 @@
   --polka-measure-shelf-edge-width: 52px;
   --polka-measure-shelf-edge-gap: 2px;
   --polka-measure-shelf-show-notes: 129px;
+  --polka-measure-shelf-back-hand: 19px;
+  --polka-measure-shelf-back-bars: 16px;
+  --polka-measure-shelf-back-corner: 14px;
+  --polka-measure-shelf-back-corner-width: 2.5px;
+  --polka-measure-shelf-offer-pointed: 1200ms;
   --polka-measure-shelf-metronome: 108px;
   --polka-measure-shelf-metronome-narrow: 96px;
   --polka-measure-shelf-speed-number: 23px;
@@ -403,6 +408,9 @@
   --polka-measure-map-frame-line: 2.5px;
   --polka-measure-map-line-y: 62px;
   --polka-measure-map-place: 8px;
+  --polka-measure-map-left-height: 8px;
+  --polka-measure-map-left-radius: 4px;
+  --polka-measure-map-left-line: 2px;
   --polka-measure-map-bracket-y: 25px;
   --polka-measure-map-bracket-depth: 8px;
   --polka-measure-map-bracket-line: 2.4px;

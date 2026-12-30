@@ -4,7 +4,7 @@ import XCTest
 
 /// A piece opened as it was left (PolkaPieceAsLeft; Andrei's assignment of 29.12; canvas NT-01) and «Место не выбрано»
 /// (PolkaNoPlaceOffer; answer 6; canvas PS-07) on the kit's piece with its three phrases: what comes back, in silence;
-/// where to begin, «С начала» and its «Вернуть прежнее»; what the notice offers with no place.
+/// where to begin, «С начала», after which the way back leads to it; what «Повтор» does with no place.
 @MainActor
 final class PolkaPieceAsLeftTests: XCTestCase {
     private var kit: OpenedKitSession?
@@ -96,7 +96,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.stopSound()
     }
 
-    /// Moved after the piece opened, the cursor ends what it opened with, and «Вернуть прежнее» brings back the moved one.
+    /// Moved after the piece opened, the cursor ends what it opened with, and the way back after «С начала» brings the moved one.
     func testACursorMovedSinceEndsAsLeftAndIsTheOneBroughtBack() async throws {
         try await move(from: 1440, to: 480)
     }
@@ -120,9 +120,9 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertNil(asLeft.left, "it no longer stands as it was left")
 
         asLeft.toStart()
-        XCTAssertEqual(asLeft.before?.cursor ?? -1, moved, accuracy: 1)
+        XCTAssertEqual(session.wayBack.leads?.cursor ?? -1, moved, accuracy: 1)
         await until { self.chosen(session) == nil && session.player.selection == nil && session.player.tick < 1 }
-        asLeft.bringBack()
+        session.wayBack.go()
         await until { self.chosen(session) == first.span && abs(session.player.tick - moved) < 1 }
         XCTAssertEqual(session.player.tick, moved, accuracy: 1)
     }
@@ -214,8 +214,8 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         let session = again.session
         session.offers.asLeft.toStart()
         await until { !session.tools.rhythm.open && session.player.selection == nil }
-        XCTAssertEqual(session.offers.asLeft.before?.repeats, false)
-        session.offers.asLeft.bringBack()
+        XCTAssertEqual(session.wayBack.leads?.repeats, false)
+        session.wayBack.go()
         await until { session.player.selection == second.span && !session.player.cycle }
         XCTAssertEqual(session.player.selection, second.span)
         XCTAssertFalse(session.player.cycle)
@@ -290,32 +290,39 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertNotEqual(session.player.state, .playing)
         XCTAssertEqual(session.player.tempo.share, 0.7, "the speed and the hand stay")
         XCTAssertEqual(session.player.sound.hands, .right)
-        XCTAssertNil(session.notice, "the way back stands on the piece's line")
+        XCTAssertNil(session.notice, "the way back is the shelf's")
         XCTAssertNil(asLeft.asking)
-        XCTAssertNotNil(asLeft.before)
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, second.span)
 
-        asLeft.bringBack()
-        await until { self.chosen(session) == second.span && abs(session.player.tick - cursor) < 1 && asLeft.left != nil }
+        session.wayBack.go()
+        await until { self.chosen(session) == second.span && abs(session.player.tick - cursor) < 1 }
         XCTAssertEqual(chosen(session), second.span)
         XCTAssertEqual(session.player.tick, cursor, accuracy: 1)
         XCTAssertTrue(session.player.cycle)
-        XCTAssertNil(asLeft.before)
-        XCTAssertEqual(asLeft.left, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor), "it stands as it was left again")
-        XCTAssertNil(asLeft.asking, "but it is not asked again")
+        XCTAssertNil(session.wayBack.leads, "it left no place, so there is none to go to")
+        XCTAssertNil(asLeft.asking, "it is not asked again")
         XCTAssertNil(session.notice, "no new place to tell")
     }
 
-    func testAPlaceChosenAfterTheStartEndsTheWayBack() async throws {
+    /// Left with the cursor alone, the piece has the way back to that cursor from its start; a place chosen ends it.
+    func testFromTheStartWithNoPlaceTheWayBackLeadsToTheCursor() async throws {
         let kit = try await opened()
-        let session = kit.session
-        await kit.leave(passage: nil, at: kit.units[1].onset)
-        await resume(kit, cursor: kit.units[1].onset)
+        let (session, cursor) = (kit.session, kit.units[1].onset)
+        await kit.leave(passage: nil, at: cursor)
+        await resume(kit, cursor: cursor)
         session.offers.asLeft.toStart()
-        XCTAssertNotNil(session.offers.asLeft.before)
+        await until { session.player.tick < 1 }
+        XCTAssertNil(session.wayBack.leads?.place)
+        session.wayBack.go()
+        await until { abs(session.player.tick - cursor) < 1 }
+        XCTAssertEqual(session.player.tick, cursor, accuracy: 1)
+        XCTAssertNil(session.wayBack.leads)
+
+        session.offers.asLeft.toStart()
         let third = PhrasePlace(unit: kit.units[2])
         session.phrases.choose(third)
-        await until { session.phrases.place == third && session.offers.asLeft.before == nil }
-        XCTAssertNil(session.offers.asLeft.before)
+        await until { session.phrases.place == third && session.wayBack.leads == nil }
+        XCTAssertNil(session.wayBack.leads)
         XCTAssertNil(session.offers.asLeft.left)
     }
 
@@ -331,33 +338,54 @@ final class PolkaPieceAsLeftTests: XCTestCase {
 
     // MARK: - No place
 
-    func testRepeatWithNoPlaceOffersTheOwnPhraseAtTheCursorAndChoosesIt() async throws {
+    /// Behaviour 4.4.3: «Повтор» with no place chooses nothing and tells no notice; the dashed frame stands out for a moment, the
+    /// question where to begin giving way to it, and the frame's touch takes the place.
+    func testRepeatWithNoPlacePointsAtTheFrameWhereATouchTakesThePlace() async throws {
         let kit = try await opened()
-        let session = kit.session
-        let first = PhrasePlace(unit: kit.units[0])
-        session.offers.noPlace.ask()
-        await until { session.notice != nil }
-        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.strip.noPlace"])
-        XCTAssertEqual(session.notice?.offer, .choosePlace(first.span, title: session.text.format("polkaPiece.choosePhrase", "1")))
-        XCTAssertEqual(session.notice?.offerSpoken, session.offers.noPlace.spoken(.phrase(first)))
+        let (session, offer) = (kit.session, kit.session.offers.noPlace)
+        let second = PhrasePlace(unit: kit.units[1])
+        await kit.leave(passage: nil, at: second.span.lowerBound)
+        await resume(kit, cursor: second.span.lowerBound)
+        XCTAssertNotNil(session.offers.asLeft.asking)
 
-        session.offers.noPlace.choose(first.span)
-        await until { self.chosen(session) == first.span && session.player.cycle }
-        XCTAssertEqual(chosen(session), first.span)
+        session.offers.pointAtPlace()
+        XCTAssertNil(session.offers.asLeft.asking)
+        await until { offer.pointed }
+        XCTAssertTrue(offer.pointed)
+        XCTAssertNil(chosen(session), "nothing is chosen by itself")
+        XCTAssertNil(session.notice)
+        await until { !offer.pointed }
+        XCTAssertFalse(offer.pointed, "for a moment")
+
+        session.offers.pointAtPlace()
+        await until { offer.pointed }
+        offer.choose(second.span)
+        await until { self.chosen(session) == second.span && session.player.cycle }
+        XCTAssertEqual(chosen(session), second.span)
         XCTAssertTrue(session.player.cycle, "the repeat on")
         XCTAssertNotEqual(session.player.state, .playing, "no sound")
+        XCTAssertFalse(offer.pointed)
     }
 
-    /// The cursor after the last own phrase and a page that tells no bars, as a PDF with no notes: no button, but how to choose.
-    func testWithNoPhraseAndNoBarsThereIsNothingToChoose() async throws {
+    /// What VoiceOver hears of it: what the frame offers, or how a place is chosen where the page has no bars to offer.
+    func testRepeatWithNoPlaceTellsVoiceOverWhatTheFrameTakes() async throws {
         let kit = try await opened()
-        let session = kit.session
-        let after = try XCTUnwrap(kit.units.last).end + 1920
-        session.player.apply(.place(after))
-        await until { abs(session.player.tick - after) < 1 }
-        session.offers.noPlace.ask()
-        await until { session.notice != nil }
-        XCTAssertNil(session.notice?.offer)
-        XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.strip.noPlace.how"])
+        let (offer, bars) = (kit.session.offers.noPlace, kit.session.player.barBeats.bars)
+        let russian = UIText.of("ru"), none = kit.session.text["polkaPiece.strip.noPlace"] + ". "
+        XCTAssertEqual(offer.said(nil), none + kit.session.text["polkaPiece.strip.noPlace.how"])
+        let line = bars[8].start..<bars[11].end
+        let address = try XCTUnwrap(kit.session.player.barBeats.address(of: line))
+        XCTAssertEqual(offer.said(.line(line)), none + kit.session.text.format("polkaPiece.chooseLine.spoken", address.words(kit.session.text)))
+        XCTAssertEqual(russian.format("polkaPiece.chooseLine.spoken", "такты 9–17"), "Выбрать строку, где курсор: такты 9–17")
+    }
+
+    /// PS-07: the line offered has its edges dashed in the notes only while the shelf offers it.
+    func testALinesEdgesAreDashedWhileTheShelfOffersIt() throws {
+        let line = PolkaPlaceAtCursor.Found.place(.line(0..<1920))
+        XCTAssertEqual(PolkaNoPlaceOffer.dashed(line, chosen: false, away: false, asks: false), 0..<1920)
+        XCTAssertNil(PolkaNoPlaceOffer.dashed(line, chosen: true, away: false, asks: false))
+        XCTAssertNil(PolkaNoPlaceOffer.dashed(line, chosen: false, away: true, asks: false), "no shelf to take it from")
+        XCTAssertNil(PolkaNoPlaceOffer.dashed(line, chosen: false, away: false, asks: true), "the shelf asks where to begin")
+        XCTAssertNil(PolkaNoPlaceOffer.dashed(.reading, chosen: false, away: false, asks: false))
     }
 }

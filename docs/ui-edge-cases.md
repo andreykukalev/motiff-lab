@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-30, the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-30, the way back to the place left E-back-1 to 17, E-ramp-4, E-leadbar-4, E-addbar-3 and 4, E-phrase-open-1, E-label-12 and 13, E-notice-2, E-whole-5 and E-rule19-3 amended; the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -595,10 +595,10 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   passage looped (a motif heard from Insights, «Фокус» stepped to another phrase) · the ramp ends, the pace stays; a loop
   let go for a moment and given back (a lead-in's Play, PLAY-06) does not end it, and «Фокус» opened on the same
   selection keeps it (its passage is the selection, PLAY-03); «+1 перед местом» turned on or off leaves the place as it is, so
-  the ramp goes on over what sounds now, its times round kept; that it ended is said behind the (i) of the notice of the
-  place that ended it, which takes the place of its own notice at once, and to VoiceOver · the ramp belongs to the place it counts · v1.13 tempo-ramp,
-  `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`, `testTheArrowsNoticeSaysTheRampStopped`
-- `E-ramp-5` · A step · on the wrap, so the next time round plays at the new tempo (the engine changes its rate at once,
+  the ramp goes on over what sounds now, its times round kept; that it ended is said in a notice of its own after a new
+  place, behind the (i) of the notice of an edge that moved, and to VoiceOver · the ramp belongs to the place it counts · v1.13 tempo-ramp,
+  `PolkaPieceCursorTests.testTheLeadBarLeavesTheRampGoing`, `testANewPlaceSaysTheRampStopped`
+- `E-ramp-5` · A step · on the wrap, so the next time round plays at the new pace (the engine changes its rate at once,
   the place stays, as any tempo does); VoiceOver says the tempo it came to, and at the target that it is reached; the shelf says the
   tempo over «до 144» until the target, then its share; at the target it holds and the repeat goes on until it is ended; reports missed
   between two reads lose no wrap (a count, not an event) · #1420
@@ -2837,10 +2837,9 @@ Format: id · the case · what the app does · source · tests.
 - `E-leadbar-3` · A place that starts inside its bar, with «Такт до места» on · what sounds starts at the start of the
   whole bar before the bar the place starts in · «такт до места» is a bar, as the strip and the notes draw it ·
   `PolkaPieceJoinTests.testAPlaceStartingInsideItsBarLeadsFromTheWholeBarBefore`
-- `E-leadbar-4` · A new place chosen with «Такт до места» on · the cursor goes to the start of what sounds, the bar
-  before the place, and the notice says so: «Место: 9–10», «Звучит: 8–10. Курсор в начале.» (from the pickup «0.3–2»;
-  the edges of the place inside a bar as everywhere, E-edge-1), not «Курсор в его начале» · kit rules: a new place puts the cursor at the start of what sounds ·
-  `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`
+- `E-leadbar-4` · A new place chosen with «+1 перед местом» on · the cursor goes to the start of what sounds, the bar
+  before the place, and the shelf's «+1 · с 8.» says so; no notice since build 1.30 (E-back-1) · kit rules: a new place puts the cursor at the
+  start of what sounds · `PolkaPieceCursorTests.testTheLeadBarIsWhatThePlayerSounds`
 - `E-leadbar-5` · Low notes, a phrase's number or another sign under the bar before the place · its words «+1 перед местом»
   go to the nearest clear spot under the bar, lower or aside with at least half of them over the bar and all of them on
   its page, else over it, and look for it again as the phrases' and the labels' signs are drawn; where neither side has
@@ -2855,13 +2854,11 @@ Format: id · the case · what the app does · source · tests.
 - `E-addbar-3` · «Добавить такт» pressed again and again, or «Убрать такт N» after it · each press adds one bar and
   tells it with its own «Убрать такт N», which takes back that one bar (the step's Undo); the cursor stays where it is
   inside the place (an edge moved); a press while music-core has not answered the one before does nothing (it would
-  ask for the same bar again, a second step and notice) · as «Вернуть прежнее» (`bringBack`) ·
+  ask for the same bar again, a second step and notice) ·
   `PolkaPieceUITests.addBar`, `PolkaPieceJoinTests.testTheAddedBarIsToldWithTheWayToTakeItBack`
-- `E-addbar-4` · An edge or a handle moved, or another place chosen, while «Убрать такт N» (or a new place's «Вернуть
-  прежнее») is up · the notice goes: its way back is the last step's Undo, which would now take back that other change;
+- `E-addbar-4` · An edge or a handle moved, or another place chosen, while «Убрать такт N» is up · the notice goes: its way back is the last step's Undo, which would now take back that other change;
   an edge moved is told with its own, «Место теперь 1–9 · Вернуть 1–8», with the panels there too (BP-08, 24 December) ·
-  review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`,
-  `PolkaPieceCursorTests.testANewPlacesWayBackGoesOnceAnEdgeMoves`
+  review of #1051 · `PolkaPieceCursorTests.testTheAddedBarsWayBackGoesOnceThePlaceIsAnother`
 - `E-addbar-5` · «+1 после места» on a place that ends inside the piece's last bar, «19.3–23.1» · it goes to the piece's
   end, «Добавлен 23.»; there is no bar after it, and the rest of that bar is not in the place yet · Andrei, 23.12: «+1»
   moves the end to the end of a bar and nothing else (PS-04) ·
@@ -3201,6 +3198,48 @@ PS-09; issues #1414, #1441. Format: id · the case · what the app does · sourc
 - `E-leaf-11` · Pages just laid out anew, their starts not read yet, or a page with no bar · the map without their brackets until they are, a page with no bar without
   one; an answer about the pages of before is left out · nothing false on the map · `PolkaMapTests`
 
+## The way back to the place left (build 1.30)
+
+Kit rules of 26.12, «Уйти и вернуться», «Кнопка возврата (NE-06)»; `design/polka/behavior.ru.md`; canvas NE-05…NE-09; issue #1418.
+Format: id · the case · what the app does · source · tests.
+
+- `E-back-1` · A new place chosen, or the place taken off · no notice tells it: the shelf shows the place, its button the way back; VoiceOver hears
+  «Место: такт 12», «Снято: такты 5–8» · kit: the button does it, so the notice's «Вернуть» goes · `PolkaPieceCursorTests`, `BarCaptionsTests`
+- `E-back-2` · From an own phrase through several places that are none · the button leads to the phrase all along, as it stood when it was left;
+  another own phrase left takes its turn · kit, acceptance test 11 · `PolkaWayBackTests.testThroughAnyPlacesItLeadsToTheOwnPhraseTheyBeganAt`
+- `E-back-3` · A place taken off with its cross, then another chosen · back to the one taken off while there is none; then to the phrase the chain
+  began at · assumption · `PolkaWayBackTests.testAPlaceTakenOffComesBackAndAnotherPlaceLeadsToThePhraseAgain`
+- `E-back-4` · An edge led off a phrase, «+1 после места» · the same place changed, none is left; left later, the way leads to it as it was then,
+  its edges moved · assumption · `PolkaPieceCursorTests.testAnEdgeMovedIsNoNewPlace`
+- `E-back-5` · A ramp ran as the place was left · the speed of that moment comes back, the ramp does not begin anew · assumption · none
+- `E-back-6` · «С начала пьесы» with no place chosen · the button names the cursor's beat, «17.2», and brings the cursor alone; no frame on the
+  line · assumption · `PolkaPieceAsLeftTests.testFromTheStartWithNoPlaceTheWayBackLeadsToTheCursor`
+- `E-back-7` · The place left is no longer in the notes · the place stays as it is · nothing is put in its stead · none (device check)
+- `E-back-8` · The palm's touch chose a place just before the stylus wrote · the way back it left goes with it · E-stylus rules ·
+  `PolkaWayBackTests.testThePalmsPlaceLeavesNoWay`
+- `E-back-9` · The place's notes are hidden · their hints stand in the button's place; the way is kept and comes back with the notes · B-09 ·
+  none (device check)
+- `E-back-10` · The map divided by pages, or grown under the finger · the frame of the place left stands on its line there too, as the place does; of a
+  very short place the frame is as wide as it is high · kit; NE-06 draws it on the resting map; assumption · `PolkaWayBackTests.testTheMapShowsThePlaceLeft`
+- `E-back-11` · The panels are away · the place left has two pencil corners on the paper, at the foot of its start and of its end, where its own
+  brackets would stand; none for the cursor alone; a touch goes back, the panels stay away, and the corners then stand at the place this left ·
+  NE-08 · `PolkaWayBackTests.testACornerTouchedGoesBackWithThePanelsAway`, `page-way-back.test.mjs`
+- `E-back-12` · A corner's 44 by 44 over the notes, the empty paper or the edge of the place beside it · the corner's; the edge is led from its
+  other half. A phrase's number, a label's words and a margin note's sign come before it · kit, zone 44; assumption · `tests/pages/paper.mjs`
+- `E-back-13` · The place left goes over several systems, or a part of it is out of sight · one corner on its first system, one on its last;
+  what is not on the screen is not brought · kit, «если оно на экране» · `page-way-back.test.mjs`
+- `E-back-14` · The stylus on a corner, or the palm beside it · the stylus writes, the palm goes nowhere, and where it went just before the
+  stylus came is put back: the place, all that stood with it and the way; no page turns under the stroke · ST-01, behavior 4.11.9 ·
+  `PolkaWayBackTests.testACornerUnderThePalmLeavesEverythingAsItStood`; the stylus none (device check)
+- `E-back-15` · VoiceOver with the panels away · «Вернуться к прежнему месту» among the sheet's actions, after «Показать панели» · as the other
+  gestures of the sheet · `PolkaPanelsAwayTests.testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway`
+- `E-back-16` · The way back's button is 49 wide, a phrase's name or its bars longer than that · the words are drawn smaller, then end in «…»; VoiceOver
+  hears them whole · Andrei, 29.12 (49×64, not the kit's 70, in half a screen too) · none (layout)
+- `E-back-17` · «Повтор» touched with no place · nothing is chosen and no notice comes: the dashed frame in the shelf's middle stands out for a moment, a
+  question where to begin giving way to it, and VoiceOver hears «Место не выбрано» with what a touch of the frame takes. A line offered has its edges
+  dashed in the notes all the while it is offered, not with the panels away or in sight-reading; one longer than 32 bars offers its first 32 ·
+  behaviour 4.4.3, PS-07 · `PolkaPieceAsLeftTests`, `PolkaPlaceAtCursorTests`
+
 ## The recording's strip and the top bar, of 2.0 «Полка» («Лист на пюпитре», PR 2 of 21 December)
 
 Kit rules (revision 52), «Лист на пюпитре» and «Весь холст в виде «Лист на пюпитре»»; brief 6.8.4 item 13; canvas
@@ -3254,9 +3293,8 @@ Format: id · the case · what the app does · source · tests.
   nor has them engraved again (kit, «Отметки не сдвигают ноты») and the gap has the room · `phrase-signs.test.mjs`,
   `page-labels.test.mjs`
 - `E-phrase-open-1` · «С начала» in the shelf's middle of a piece opened as it was left (NT-01) · no place, the cursor and the notes at
-  the piece's start, no sound, the speed and the hand as they were; the piece's line has «Вернуть прежнее», which brings
-  back the place, the repeat and the cursor with the notes at its line (not the exact scroll), until a place is chosen or
-  Play; no notice tells the place cleared, and the question does not come back · issue #1439 · `PolkaPieceAsLeftTests`
+  the piece's start, no sound, the speed and the hand as they were; the shelf's way back leads to the place, or to
+  the cursor where none was chosen (E-back-6); no notice tells the place cleared, and the question does not come back · issues #1439, #1418 · `PolkaPieceAsLeftTests`
 - `E-phrase-open-3` · The piece opened as it was left, and the cursor moved or the place changed by the musician · the two
   buttons give way to the usual middle, as after the first sound and any tap on the notes, on the cursor's own beat too, and the choice of the very place it was left at (its number, its label's sign); a piece opened from a label is not asked; scrolling, the
   tempo, the hands and the repeat leave them · issue #1439 · `PolkaWhereToBeginTests`
@@ -3398,12 +3436,11 @@ Format: id · the case · what the app does · source · tests.
   files changed since) says so and changes nothing · brief 4.11.10, decision record 0044 · `LabelFilesTests`,
   `PolkaLabelRulesTests.testALabelsEditIsToldWithItsWayBack`
 - `E-label-12` · Walking a label, the musician makes another place · the walk no longer holds: its line
-  goes, and the piece keeps its places as always. Back on the walk's place (the notice's
-  «Вернуть»), the walk's ways on return · kit «Идти по метке» · `PolkaLabelRulesTests.testAWalkHoldsOnlyItsOwnPlace`
+  goes, and the piece keeps its places as always. Back on the walk's place (the shelf's
+  way back), the walk's ways on return · kit «Идти по метке» · `PolkaLabelRulesTests.testAWalkHoldsOnlyItsOwnPlace`
 - `E-label-13` · A piece is opened from a label, or left while on the label's place · the place it was left at
-  before and the phrase to go on from stay as they were; the label's place is a new place with «Вернуть прежнее» to
-  the one before, in the notice and, while the walk holds the place, on the piece's line before «Следующее место с
-  меткой» · brief 4.11.11, kit «Метки приёмов» · `PolkaLabelWalkTests`
+  before and the phrase to go on from stay as they were; the label's place is a new place, and the shelf's way
+  back leads to the one before · brief 4.11.11, kit «Метки приёмов» · `PolkaLabelWalkTests`
 - `E-label-14` · The last place of a label · no «Следующее место с меткой»; «К списку» stays. No «N из M» anywhere ·
   kit «Идти по метке» · `LabelsFacadeTests` (core)
 - `E-label-15` · The next place is in another piece that does not open · the piece on the screen stays and a notice
@@ -3834,13 +3871,11 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
   kit «Недоступное»: an action that gives nothing is not shown; kit rules 108, «Стрелки на полке» ·
   `PolkaMissingUITests` (the same line in «Инструменты»)
 - `E-rule19-3` · «Повтор» touched with no place; an arrow touched with no own phrases in «Крупно» (elsewhere it turns a page, E-leaf-1) · «Повтор» is dimmed, named
-  «Повтор места. Место не выбрано», and its touch tells «Место не выбрано» with one button:
-  «Выбрать фразу N» while the cursor stands in an own phrase (the phrase whole, also where it is divided), else «Выбрать
-  строку N–M», the system with the cursor, its edges dashed in the notes while the notice
-  shows. For «Своих фраз нет» the words alone. No «Поставить границу» on a
+  «Повтор места. Место не выбрано», and its touch points at the dashed frame where a place is taken (E-back-17). «Своих фраз нет» is a notice of
+  the words alone. No «Поставить границу» on a
   notice; in a panel «Своих фраз нет» keeps «Поставить границу» under it (kit, «Чего не хватает») · kit rules 108,
-  Andrei's answers 2 of 22.12 and 6 of 23.12, canvas PS-07, brief 4.3.14 ·
-  `PolkaNoticeTests.testTheNoticesOfWhatIsMissingHaveOneButtonOrNone`, `PolkaPieceAsLeftTests`,
+  Andrei's answer 2 of 22.12, canvas PS-07, behaviour 4.4.3 ·
+  `PolkaNoticeTests.testANoticeHasOneButtonOrNone`, `PolkaPieceAsLeftTests`,
   `PolkaMissingWordsTests.testRepeatWithNoPlaceIsNamedWithWhy`
 - `E-rule19-10` · «Выбрать строку N–M» while the notes' size or the iPad's side changes, or the cursor goes to another
   line · the notice keeps the line it named, for its 4 s; a line longer than a place may be (32 bars) gives as many
@@ -4023,12 +4058,12 @@ Format: id · the case · what the app does · source · tests.
   закладку») · the action's words are never cut: the notice's words wrap, and where they would have less than about one
   long word's width the action goes under them · kit «Многозадачность» (nothing is cut or lost in a narrow window) ·
   `PolkaNarrowRowsTests.testANoticeInItsOwnWidthCutsNothing`, `testANoticeInANarrowWindowGrowsInHeight`
-- `E-notice-2` · What the notes' screen tells: for the kit's 4 s («Место: 5–8 · Вернуть»), or for as long as it lasts (the
-  zoom's «Обычный размер», a label's walk, «С начала» with «Вернуть прежнее», the sound's loading, «След работы») · it stands on the line of the whole piece, close over the
+- `E-notice-2` · What the notes' screen tells: for the kit's 4 s («Место теперь 1–9 · Вернуть 1–8»), or for as long as it lasts (the
+  zoom's «Обычный размер», a label's walk, the sound's loading, «След работы») · it stands on the line of the whole piece, close over the
   shelf, not on the lowest system: with its words on one line it is 48 high on a line of 32 and reaches 16 over the notes'
   foot, which may be the edge of a row the scroll has cut; in a large text or a narrow window (E-notice-1) it grows up over
   them. Its (i) opens the explanation in a popover under it, over the shelf, whole at the usual size of text (in a
-  larger one it scrolls there), and the strip of paper neither grows nor moves; a touch beside the popover closes it. One strip of paper at a time: what is told, then the zoom's, the walk, «С начала», the loading, the
+  larger one it scrolls there), and the strip of paper neither grows nor moves; a touch beside the popover closes it. One strip of paper at a time: what is told, then the zoom's, the walk, the loading, the
   trace, then the app's observation. With the fingers' row on
   the shelf it stands over that row, on the notes' foot, what is told and the zoom's alone. While the panels are away what is
   told stands in the middle of the screen's foot, over a PDF's pages too, its explanation above it, and its «Вернуть» brings
@@ -4346,7 +4381,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   there · as in the notes, E-edge-1 · `PolkaWholePieceTests.testAStretchInsideABarStartsAndEndsAtItsNotes`
 - `E-whole-4` · What the marks mean · only the marks that are in the piece; with none, «Своих фраз нет.» alone · B-07, B-16 ·
   `PolkaWholePieceTests.testTheLegendExplainsOnlyWhatIsThere`
-- `E-whole-5` · A bar touched · it becomes the place, in place of the one there was, with «Вернуть» as for any new place,
+- `E-whole-5` · A bar touched · it becomes the place, in place of the one there was, with the way back on the shelf as for any new place,
   and the notes come back at it; what plays stops, by the × too; a touch up to 8 pt over or under a line's
   noteheads is the bar's · #1127, brief 4.7.13 · `PolkaWholePieceTests.testATouchFindsItsBarAndTheMarginNone`,
   `testTheWayBackStopsTheSound`

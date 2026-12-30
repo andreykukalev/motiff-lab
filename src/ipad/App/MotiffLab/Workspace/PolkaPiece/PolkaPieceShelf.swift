@@ -3,8 +3,9 @@ import SwiftUI
 /// The notes' shelf (kit rules, «Полка „Место в центре“»; canvas NE-06, NE-09, NE-19, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
 /// repeat and the three hands (PolkaPieceHands), then the metronome with «^» to its settings (PolkaShelfMetronome); in the middle the place
-/// between its arrows (PolkaPieceShelfMiddle); after it the hidden notes' hints (PolkaPieceShelfBack) and the tempo (PolkaPieceTempo: its
-/// number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
+/// between its arrows (PolkaPieceShelfMiddle); after it the way back to the place left, or the hidden notes' hints (PolkaPieceShelfBack), and the
+/// tempo (PolkaPieceTempo: its number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить»
+/// (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
 /// place it plays the piece from the cursor. Over the notes' PDF (`pages`; IN-12, IN-14), which is never played, what sounds
 /// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the piece's does.
@@ -93,7 +94,7 @@ struct PolkaPieceShelf: View {
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
-    /// Место не выбрано», and a touch tells what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
+    /// Место не выбрано», and a touch points at the frame where one is taken (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
     /// waits for the sound. In «Крупно» the place always
     /// repeats (brief 4.4.10; canvas B-08b), so there it is lit, and a touch says why it cannot be turned off
     /// (`toggleRepeat`), as its hint does.
@@ -106,16 +107,16 @@ struct PolkaPieceShelf: View {
     }
 
     private func pressRepeat() {
-        if selection.selection == nil { session.offers.noPlace.ask() } else { session.toggleRepeat() }
+        if selection.selection == nil { session.offers.pointAtPlace() } else { session.toggleRepeat() }
     }
 
-    /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place a notice says what
-    /// to choose first, as «Повтор» does.
+    /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place it points at
+    /// where one is taken, as «Повтор» does.
     private func pressFalling() {
         if rhythm.lanesOpen {
             rhythm.leave()
         } else if selection.selection == nil {
-            session.offers.noPlace.ask()
+            session.offers.pointAtPlace()
         } else {
             rhythm.enterLanes(.keyboard)
         }

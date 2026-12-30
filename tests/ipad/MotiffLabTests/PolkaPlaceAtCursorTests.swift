@@ -88,6 +88,18 @@ final class PolkaPlaceAtCursorTests: XCTestCase {
         XCTAssertNotEqual(session.player.state, .playing, "no sound")
     }
 
+    /// Behaviour 4.4.3: of a line longer than the 32 bars a place may hold, its first 32, wherever on it the cursor stands.
+    func testALineLongerThanAPlaceMayBeOffersItsFirstBars() async throws {
+        let kit = try await opened()
+        defer { kit.close() }
+        let beats = kit.session.player.barBeats
+        layOut(kit.session, barsOnALine: 40)
+        let bars = await PolkaPieceBarFrame.all(in: kit.session.score)
+        let offered = beats.bars[0].start..<beats.bars[32].start
+        XCTAssertEqual(PolkaPlaceAtCursor.line(at: beats.bars[2].start, bars: bars, beats: beats), offered)
+        XCTAssertEqual(PolkaPlaceAtCursor.line(at: beats.bars[36].start, bars: bars, beats: beats), offered)
+    }
+
     func testTheArrowsCountFromThePhraseOfferedAndFromThePlace() async throws {
         let kit = try await opened()
         defer { kit.close() }

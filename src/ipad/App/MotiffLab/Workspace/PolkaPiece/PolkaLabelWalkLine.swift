@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// A label's walk on the piece's line (kit rules, «Метки приёмов», «Идти по метке»; canvas T-04), while its place is the
-/// screen's: the label by hand with the place's bars, «К списку», «Вернуть прежнее» while there is a place to bring back, and
+/// screen's: the label by hand with the place's bars, «К списку» and
 /// «Следующее место с меткой» with where it is, another piece's title before its bars; none after the label's last place, and no
 /// «N из M». In a narrow window the ways on stand under the words.
 struct PolkaLabelWalkLine: View {
@@ -47,7 +47,6 @@ struct PolkaLabelWalkLine: View {
 
     @ViewBuilder private var ways: some View {
         way(text["polkaPiece.label.toList"], spoken: text.format("polkaPiece.label.toList.spoken", walk.label)) { links.list(walk.label) }
-        if labels.walkBringsBack { way(text["polkaPiece.label.bringBack"], perform: labels.bringBackFromWalk) }
         if let next = labels.next {
             // Another piece's beats are not read here: its place goes by its bars.
             let address = next.bars.map { next.otherPiece == nil ? session.player.barBeats.address(of: next.place.ticks, bars: $0) : BarSpan(bars: $0) }
