@@ -121,9 +121,12 @@ struct PolkaTempo: View {
     /// (B-147), or it goes under them.
     private func number(caption: String?) -> some View {
         VStack(spacing: look.gap) {
-            Text(marked ?? AttributedString(value)).polkaText(look.number).monospacedDigit()
-                .lineLimit(1)
-                .fixedSize(horizontal: true, vertical: false)
+            // As high as a line of its own face: a note's sign in the music face, whose line is higher, changes nothing.
+            ZStack(alignment: .centerFirstTextBaseline) {
+                Text(verbatim: "0").hidden()
+                Text(marked ?? AttributedString(value)).lineLimit(1).fixedSize().frame(height: 0)
+            }
+            .polkaText(look.number).monospacedDigit()
             if let caption {
                 HStack(spacing: PolkaSpace.xs) {
                     if let captionIcon { PolkaIcon(captionIcon, size: PolkaMeasure.iconSmall) }

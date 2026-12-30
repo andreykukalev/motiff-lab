@@ -119,7 +119,7 @@ final class PolkaHeardAloneTests: XCTestCase {
         let heard = PolkaHeardAlone<String>(player: player)
         heard.wire()
         try await hear("a", bar: 2, heard, player)
-        let closed = PolkaPieceResume(piece: 0, score: ScoreController(), player: player).now()
+        let closed = PolkaPieceResume(piece: 0, project: nil, score: ScoreController(), player: player).now()
         XCTAssertEqual(closed.tick, place.lowerBound, accuracy: 1, "closed meanwhile, the piece opens again at the place")
         try await wait("heard through") { heard.sounding == nil && player.state == .stopped && abs(player.tick - place.lowerBound) < 1 }
         XCTAssertEqual(player.selection, place)

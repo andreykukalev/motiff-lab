@@ -119,7 +119,7 @@ final class PolkaPieceAsLeft: ObservableObject {
             back = .done
             return
         }
-        player.tempo.share = KeptTempo.share(filePercent: place.tempoPercent, piece: player.pieceKey)
+        player.tempo.share = point.share(at: place)
         if player.handsHeld.canSeparate { player.sound.hands = place.hands }
         place.at = Self.inPiece(place.at, beats: player.barBeats)
         guard await score.arrive(at: place) else {

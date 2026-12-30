@@ -44,7 +44,8 @@ final class PolkaStripOffers {
 
     init(piece: OpenPiece, score: ScoreController, player: Player, strip: PolkaStripModel, atCursor: PolkaPlaceAtCursor,
          text: UIText) {
-        asLeft = PolkaPieceAsLeft(point: PolkaPieceResume(piece: piece.id, score: score, player: player), score: score, player: player, text: text)
+        asLeft = PolkaPieceAsLeft(point: PolkaPieceResume(piece: piece.id, project: piece.own?.id, score: score, player: player),
+                                  score: score, player: player, text: text)
         noPlace = PolkaNoPlaceOffer(score: score, player: player, strip: strip, atCursor: atCursor, text: text)
         observation = PolkaPieceObservation(piece: piece, score: score, text: text)
     }
