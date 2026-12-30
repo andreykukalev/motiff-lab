@@ -91,6 +91,24 @@ final class ScoreStylusTests: XCTestCase {
         await comes { score.penModel.penOn }
     }
 
+    /// #1434: «назад» on the margin puts a label led to other bars back, and «вперёд» leads it again.
+    func testALabelLedIsTakenBackAndLedAgain() async throws {
+        let score = try await notes(), model = score.penModel
+        let was = try XCTUnwrap(PlaceLabelEntry(["onset": 240, "end": 1680, "name": "трель", "at": "2026-12-30T09:00:00Z"]))
+        let now = try XCTUnwrap(PlaceLabelEntry(["onset": 3120, "end": 4560, "name": "трель", "at": "2026-12-30T09:00:00Z"]))
+        var exchanged: [LabelStep] = []
+        model.exchangeLabels = { exchanged.append($0) }
+        model.keep(LabelStep(taken: [was], put: [now]))
+        await model.keepLast()
+        XCTAssertTrue(model.canUndo)
+        model.undo()
+        await model.keepLast()
+        XCTAssertEqual(exchanged, [LabelStep(taken: [now], put: [was])])
+        model.redo()
+        await model.keepLast()
+        XCTAssertEqual(exchanged.last, LabelStep(taken: [was], put: [now]))
+    }
+
     func testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays() {
         let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
         defer {

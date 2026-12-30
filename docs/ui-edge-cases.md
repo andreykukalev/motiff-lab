@@ -3620,7 +3620,7 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   `label-carry.test.mjs`, `tests/pages/label-carry.mjs`
 - `E-label-24` · A label is moved to a place that has the same label · it is there once, put when the earlier was; «назад» brings both
   back; after another change of a label it moved, «назад» changes nothing and says why · self-decided: nothing is lost ·
-  `LabelsMoveFacadeTests` (core), `PenModelTests`
+  `LabelsMoveFacadeTests` (core), `ScoreStylusTests`
 - `E-label-25` · A label is moved where the stylus does not write (another key), so no «назад» stands on the margin · «Метка
   перенесена» with «Вернуть» on the piece's line · self-decided: always a way back · read in the code (`PolkaPieceLabelsModel.move`)
 - `E-label-26` · «Перенести» of a sign's menu · the line says «Коснитесь нового места» with a ×; the next tap on a bar, the

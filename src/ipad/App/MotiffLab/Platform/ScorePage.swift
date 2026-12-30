@@ -196,8 +196,8 @@ enum PageEvent {
     }
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
-        selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
-            ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
+        selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? labelEvent(kind, message[kind.rawValue])
+            ?? markEvent(kind, message[kind.rawValue], message) ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
     }
 
     /// The messages that carry nothing but their kind.
@@ -270,22 +270,30 @@ enum PageEvent {
         case .partMark:
             guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let part = number(fields["part"]) else { return nil }
             return .partMark(phrase: Int(phrase), part: Int(part))
+        case .sign:
+            guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
+            return .sign(Int(index), tick: tick)
+        case .phraseBoundary:
+            let fields = value as? [String: Any]
+            if let at = number(fields?["set"]) { return .phraseBoundary(at: at, remove: false) }
+            return number(fields?["remove"]).map { .phraseBoundary(at: $0, remove: true) }
+        default:
+            return nil
+        }
+    }
+
+    /// The signs of the labels of приёмы: one tapped, where they are drawn, and a place led elsewhere.
+    private static func labelEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
+        switch kind {
         case .labelMark:
             guard let fields = value as? [String: Any], let onset = number(fields["onset"]), let end = number(fields["end"]), end > onset,
                   let left = number(fields["left"]), let top = number(fields["top"]), let right = number(fields["right"]),
                   let bottom = number(fields["bottom"]) else { return nil }
             return .labelMark(onset..<end, at: CGRect(x: left, y: top, width: right - left, height: bottom - top))
-        case .sign:
-            guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
-            return .sign(Int(index), tick: tick)
         case .labelSpots:
             return (value as? [[String: Any]]).map { .labelSpots($0.compactMap(labelSpot)) }
         case .labelMoved:
             return LabelMoved(value).map { .labelMoved($0) }
-        case .phraseBoundary:
-            let fields = value as? [String: Any]
-            if let at = number(fields?["set"]) { return .phraseBoundary(at: at, remove: false) }
-            return number(fields?["remove"]).map { .phraseBoundary(at: $0, remove: true) }
         default:
             return nil
         }
