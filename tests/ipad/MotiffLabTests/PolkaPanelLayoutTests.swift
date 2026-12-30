@@ -109,6 +109,20 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(open.behind)
     }
 
+    /// Only its button brings a window back to look for a card that acts; a note touched or «Записи себя» goes where it leads.
+    func testAWindowBroughtBackByItsButtonIsCounted() {
+        var open = PolkaOpenPanel()
+        open.isWindow = true
+        open.press(.tools)
+        XCTAssertEqual(open.reopened, 0, "opened anew")
+        open.leave()
+        open.shown = .tools
+        XCTAssertEqual(open.reopened, 0, "brought back by something else")
+        open.press(.tools)
+        open.press(.tools)
+        XCTAssertEqual(open.reopened, 1)
+    }
+
     /// What only the notes show would take the PDF away: over it «Инструменты» opens their cards.
     func testOverThePdfToolsOpensOnlyWhatStandsThere() {
         var open = PolkaOpenPanel(.rhythmFacts)

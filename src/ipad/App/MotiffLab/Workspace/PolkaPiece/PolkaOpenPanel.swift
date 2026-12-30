@@ -33,6 +33,8 @@ struct PolkaOpenPanel: Equatable {
     /// The panel open, seen or behind the notes.
     private(set) var kept: PolkaPieceScreen.Panel?
     private(set) var behind = false
+    /// Counts the times a button brought a window back from behind the notes.
+    private(set) var reopened = 0
     /// What «Инструменты» opens: the cards, or what was opened from one of them and left last.
     private var tool = PolkaPieceScreen.Panel.tools
     /// A panel stands over the notes as a window, not beside them.
@@ -65,7 +67,9 @@ struct PolkaOpenPanel: Equatable {
     mutating func press(_ button: PolkaPieceScreen.Panel) {
         if !shows(button) {
             let last = tool
-            shown = button == .tools && (!overPdf || tool.standsOverPdf) ? tool : button
+            let next = button == .tools && (!overPdf || tool.standsOverPdf) ? tool : button
+            if behind, kept == next { reopened += 1 }
+            shown = next
             // The list in the place of a tool that cannot stand over the PDF: at the notes it is the tool again.
             if overPdf { tool = last }
         } else if isWindow {

@@ -250,7 +250,7 @@ struct PolkaPieceScreen: View {
         .onChange(of: open.kept) { _, kept in
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
-        .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $open.shown, kept: open.kept, notesSeen: materials.on == .notes && !atSight, away: away))
+        .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $open, notesSeen: materials.on == .notes && !atSight, away: away))
         .modifier(PolkaAssistantMarking(session: session, open: $open))
         // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
