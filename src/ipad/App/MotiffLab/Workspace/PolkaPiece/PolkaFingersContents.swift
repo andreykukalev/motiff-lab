@@ -1,57 +1,52 @@
 import SwiftUI
 
-/// «Пальцы» of «Помощь в чтении» (canvas IN-29, IN-30; brief 4.10.22), opened by the panel's segments for the chosen place:
+/// «Пальцы» of «Помощь в чтении» (canvas IN-29, IN-30; brief 4.10.22), for the chosen place:
 /// «Показывать в нотах» draws music-core's fingering for its notes, printed, only at the points of the way chosen and around the
 /// digits the musician wrote, which it never changes; under it the ways to choose from, one where both draw the same. A touch
 /// of a note in the notes opens the 1–5 row here (PolkaFingerDigits): the digit is the musician's own, in pencil, and the
 /// suggested ones fit it. The digits follow the place and stay in the notes as the panel closes (`ScoreFingering`).
-struct PolkaFingeringPanel: View {
+struct PolkaFingersHelp: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var fingering: FingeringModel
     @ObservedObject var reading: ReadingHelpModel
     /// The musician's own digits, which the marks have.
     @ObservedObject var marks: MarksModel
-    let layout: PolkaPiecePanelLayout
-    let helps: PolkaHelpSegments
-    let close: () -> Void
+    /// Of the panel the card scrolls in: a note touched brings the row of digits into view.
+    let scroll: ScrollViewProxy
+    private static let digits = "the digits"
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, helps: PolkaHelpSegments, close: @escaping () -> Void) {
+    init(session: PolkaPieceSession, scroll: ScrollViewProxy) {
         self.session = session
         selection = session.score.selectionModel
         fingering = session.score.fingering.model
         reading = session.score.reading.model
         marks = session.score.marksModel
-        self.layout = layout
-        self.helps = helps
-        self.close = close
+        self.scroll = scroll
     }
 
     private var text: UIText { session.text }
     private var score: ScoreController { session.score }
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.reading"], icon: .read, row: helps, text: text, close: close) {
+        if selection.selection == nil {
+            PolkaNoPlaceLine(session: session).polkaToolRow()
+        } else {
+            PolkaToggle(title: text["polkaPiece.fingers.show"], detail: text["polkaPiece.fingers.show.detail"],
+                        isOn: Binding(get: { reading.fingersOn }, set: { score.reading.showFingers($0) }))
+                .accessibilityIdentifier("ml-fingers-show")
+                .polkaToolRow()
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                if selection.selection == nil {
-                    PolkaNoPlaceLine(session: session)
-                } else if selection.selection?.noteIds.isEmpty == true {
-                    PolkaMissingLine(words: text["polkaPiece.fingers.noNotes"])
-                } else {
-                    PolkaCard {
-                        PolkaToggle(title: text["polkaPiece.fingers.show"], detail: text["polkaPiece.fingers.show.detail"],
-                                    isOn: Binding(get: { reading.fingersOn }, set: { score.reading.showFingers($0) }))
-                            .accessibilityIdentifier("ml-fingers-show")
-                    }
-                    ways
-                    ownDigit
-                }
+                ways
+                ownDigit
             }
-            .accessibilityIdentifier("ml-fingers-panel")
-        } footer: {
-            EmptyView()
+            .padding(.vertical, PolkaSpace.xs)
+            .polkaToolRow()
+            // Once the row stands.
+            .onChange(of: fingering.picked?.noteId) { _, note in
+                if note != nil, fingering.taking == .panel { Task { scroll.scrollTo(Self.digits) } }
+            }
         }
-        .onAppear { score.reading.turn(to: .fingers) }
     }
 
     /// The ways in one card, one under another, the one chosen on its own ground; one alone is no choice.
@@ -92,7 +87,7 @@ struct PolkaFingeringPanel: View {
             .padding(.horizontal, PolkaSpace.sm)
             .background(alignment: .topLeading) { if why == nil { PolkaFingerNote(score: score, text: text) } }
         if fingering.taking == .panel, fingering.picked != nil {
-            PolkaCard { PolkaFingerDigits(score: score, text: text) }
+            PolkaFingerDigits(score: score, text: text).id(Self.digits)
         }
     }
 

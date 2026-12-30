@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Подсказки» of the hidden place, in «Инструменты» under the tools' card while its notes are hidden (brief 4.9.3; Andrei,
+/// «Подсказки» of the hidden place, in the card of «Спрятать ноты» while its notes are hidden (brief 4.9.3; Andrei,
 /// 30.12: hiding the notes changes nothing on the shelf): which hand is hidden, where the notes hold the hands apart
 /// (brief 4.9.1); «Берите по одной, в любом
 /// порядке» over the rows, first the place's rhythm in sound, which is no hint to take but «Ритм без высоты» on and off

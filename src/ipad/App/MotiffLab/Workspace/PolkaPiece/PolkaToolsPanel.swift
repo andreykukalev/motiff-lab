@@ -1,110 +1,208 @@
 import SwiftUI
 
-/// «Инструменты» (canvas IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: the tools for the chosen
-/// place, one row each, and only those that are built (no row for a later stage's tool). «Спрятать ноты»
-/// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты», and under the tools the
-/// hints with which hand is hidden (PolkaHiddenHints). «Записать себя», «Ритм», «Аккорды по
-/// кругу» and «Помощь в чтении» open their panels in this one's place. The metronome has no row: it and its settings are on the shelf (canvas TL-01).
-/// With no place the row under the header says which line they take, the one with the cursor (PolkaToolsLine), and follows it; a
-/// row is pale only where there are no notes to take, or over notes that are not the main ones, and says so beside its name.
+/// «Инструменты» (canvas TL-01, IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: a card for each tool that is
+/// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window; «Спрятать ноты»
+/// hides the place's notes at once (brief 4.9.1), and its card is then the way back, with the hints. Under the header is
+/// what is chosen; with nothing chosen a card says which bars it takes, the line with the cursor (PolkaToolsLine) or the piece from it on. A
+/// card is pale only where there are no notes to take, or over notes that are not the main ones, and says so. Over
+/// the piece's PDF nothing is unfolded but what acts, and a card touched brings the notes back.
 struct PolkaToolsPanel: View {
-    @ObservedObject var session: PolkaPieceSession
+    let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var hiding: PolkaHiddenNotes
     /// The chords of what sounds: «Аккорды по кругу» is not offered where none could be named (brief 4.4.15).
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var line: PolkaToolsLine
+    @ObservedObject var cards: PolkaToolCards
     let layout: PolkaPiecePanelLayout
-    let close: () -> Void
-    /// Opens another panel in this one's place.
-    let open: (PolkaPieceScreen.Panel) -> Void
+    let leads: PolkaToolsLeads
+    /// The bar with the cursor.
+    @State private var bar: Int?
+    @Environment(\.polkaPanelLeave) private var leave
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void, open: @escaping (PolkaPieceScreen.Panel) -> Void) {
+    init(session: PolkaPieceSession, cards: PolkaToolCards, layout: PolkaPiecePanelLayout, leads: PolkaToolsLeads) {
         self.session = session
         selection = session.score.selectionModel
         hiding = session.tools.hiding
         chords = session.tools.chords
         atCursor = session.phrases.atCursor
         line = session.offers.line
+        self.cards = cards
         self.layout = layout
-        self.close = close
-        self.open = open
+        self.leads = leads
     }
 
     private var text: UIText { session.text }
 
-    /// Why a tool of the place cannot act: none is chosen and there are no notes at the cursor.
-    private var waits: String? {
-        selection.selection == nil && atCursor.found == .nothing ? text["polkaPiece.tools.needNotes"] : nil
-    }
-
-    /// Why one that works in the main notes alone cannot act.
-    private var waitsForMain: String? { session.piece.shownOnly ? text["polkaPiece.tools.mainOnly"] : waits }
-
-    /// The chosen place, or the line the tools take, as the row under the header names it.
-    private var place: PolkaPanelPlace? {
-        if let chosen = selection.selection { return session.toolPlace(chosen, list: true) }
-        guard case .place(let found) = atCursor.found, let address = session.player.barBeats.address(of: found.ticks) else { return nil }
-        let own: PhrasePlace? = if case .phrase(let own) = found { own } else { nil }
-        return PolkaToolsLine.row(own, at: address, list: true, left: false, text)
-    }
-
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools, place: place, text: text, close: close) {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaCard {
-                    VStack(alignment: .leading, spacing: 0) {
-                        hideRow
-                        row(text["polkaPiece.takes"], .mic, waitsForMain, id: "ml-tools-takes") { open(.takes) }
-                        row(text["polkaPiece.rhythm"], .rhythm, waitsForMain, id: "ml-tools-rhythm") { open(.rhythm) }
-                        row(text["polkaPiece.chords"], .loop, waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil), id: "ml-tools-chords") { open(.chords) }
-                        row(text["polkaPiece.reading"], .read, waitsForMain, id: "ml-tools-reading") { open(.reading) }
-                        }
+        ScrollViewReader { scroll in
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools, flush: true,
+                                row: PolkaToolsPlaceRow(place: selection.chosen.map(session.panelPlace), text: text), text: text, close: leads.close) {
+                PolkaToolList(cards: cards, text: text, scroll: scroll) { tool in
+                    let look = look(tool)
+                    return PolkaToolFace(look: look, detail: detail(tool, look)) { press(tool) }
+                } content: { tool in
+                    contents(tool, scroll)
                 }
-                // A container of its own, else the panel's id takes the place of the rows'.
+                .padding(PolkaSpace.md)
+                // A container of its own, else the panel's id takes the place of the cards'.
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("ml-tools-panel")
-                if hiding.hidden {
-                    PolkaPanelHeading(title: text["polkaPiece.hidden.hints"])
-                    PolkaCard {
-                        PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits)
-                    }
-                }
+            } footer: {
+                EmptyView()
+            }
+        }
+        .onReceive(session.player.$tick) { tick in
+            let now = session.player.barNumber(at: tick)
+            if now != bar { bar = now }
+        }
+    }
+
+    // MARK: - How a card stands
+
+    private func look(_ tool: PolkaTool) -> PolkaToolLook {
+        if cards.acting.contains(tool) { return .acting }
+        if let why = PolkaToolWaits.why(tool, at: place, shownOnly: session.piece.shownOnly, noChord: chords.noChord) { return .waits(text[why]) }
+        if tool == .falling { return .leads }
+        if tool == .hide { return .does }
+        return cards.opened.contains(tool) && !leads.overPdf ? .open : .folded
+    }
+
+    private var place: PolkaToolWaits.Place {
+        if let chosen = selection.selection { return chosen.noteIds.isEmpty ? .withoutNotes : .withNotes }
+        return atCursor.found == .nothing ? .nowhere : .withNotes
+    }
+
+    /// The bars a tool takes with no place chosen by the musician (canvas IN-32).
+    private func detail(_ tool: PolkaTool, _ look: PolkaToolLook) -> PolkaToolDetail? {
+        guard selection.chosen == nil, look != .acting, look.movable else { return nil }
+        switch tool {
+        case .falling: return session.tools.window.repeated == nil ? fromBar : takenLine
+        case .hide, .takes, .chords: return takenLine
+        case .rhythm, .reading: return nil
+        }
+    }
+
+    private var fromBar: PolkaToolDetail? {
+        bar.map { bar in
+            guard bar > 0 else { return PolkaToolDetail(shown: text["polkaPiece.toolsLine.fromPickup"], spoken: text["polkaPiece.toolsLine.fromPickup"]) }
+            return PolkaToolDetail(shown: text.format("polkaPiece.toolsLine.from", barsSpan(bar, bar, pickupBeat: nil)),
+                                   spoken: text.format("polkaPiece.toolsLine.from.spoken", String(bar)))
+        }
+    }
+
+    private var takenLine: PolkaToolDetail? {
+        let found: Range<Double>? = if case .place(let found) = atCursor.found { found.ticks } else { nil }
+        guard let ticks = selection.taken ?? found, let address = session.player.barBeats.address(of: ticks) else { return nil }
+        return PolkaToolsLine.detail(selection.phrases?.place(selected: ticks), at: address, left: selection.taken != nil && line.left, text)
+    }
+
+    // MARK: - What a touch does
+
+    private func press(_ tool: PolkaTool) {
+        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
+        switch tool {
+        case .falling:
+            leads.fall(.falling)
+            leave?()
+        case .hide:
+            leads.toNotes()
+            Task { if await line.take() { hide() } }
+        case .takes, .rhythm, .chords, .reading:
+            if leads.overPdf {
+                leads.toNotes()
+                cards.show(tool)
+            } else {
+                cards.press(tool)
             }
         }
     }
 
-    /// A row under its rule; pale with `why` beside its name where it cannot act.
-    @ViewBuilder private func row(_ title: String, _ icon: PolkaIconName, _ why: String?, id: String, action: @escaping () -> Void) -> some View {
-        PolkaRule(colour: PolkaColor.hair)
-        PolkaMoreItem(title: title, sign: .icon(icon), reason: why, close: {}, action: action)
-            .polkaUnavailable(why)
-            .accessibilityIdentifier(id)
-    }
-
-    /// «Спрятать ноты», «Показать ноты» while they are hidden; open after a try, it hides the same place with the same hands.
-    @ViewBuilder private var hideRow: some View {
-        if hiding.hidden {
-            PolkaMoreItem(title: text["polkaPiece.hidden.show"], sign: .icon(.eye), close: {}, action: hiding.show)
-                .accessibilityIdentifier("ml-tools-show")
-        } else if hiding.opened {
-            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hideAgain) }
-                .accessibilityIdentifier("ml-tools-hide-again")
-        } else {
-            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), reason: waitsForMain, close: {}) {
-                Task { if await line.take() { hide(hiding.hide) } }
-            }
-            .polkaUnavailable(waitsForMain)
-            .accessibilityIdentifier("ml-tools-hide")
-        }
-    }
-
-    /// The place's notes hidden: the window «Падающие ноты» goes first, since the lanes hide no notes yet and hidden notes are
-    /// hidden in every view (brief 4.9.1).
-    private func hide(_ hides: () -> Void) {
+    /// The place's notes hidden, after a try with the same hands; the window «Падающие ноты» goes first, since the lanes hide no notes yet
+    /// and hidden notes are hidden in every view (brief 4.9.1).
+    private func hide() {
         session.tools.window.leave()
-        hides()
+        if hiding.opened { hiding.hideAgain() } else { hiding.hide() }
+    }
+
+    @ViewBuilder private func contents(_ tool: PolkaTool, _ scroll: ScrollViewProxy) -> some View {
+        switch tool {
+        case .falling: EmptyView()
+        case .hide: hidden
+        case .takes: PolkaTakesContents(session: session)
+        case .rhythm:
+            PolkaRhythmContents(session: session, soundWaits: session.soundWaits, hands: {
+                leads.fall(.hands)
+                leave?()
+            }, facts: leads.facts)
+        case .chords: PolkaChordsContents(session: session, soundWaits: session.soundWaits)
+        case .reading: PolkaReadingContents(session: session, cards: cards, scroll: scroll)
+        }
+    }
+
+    /// The way back from hidden notes, and the hints under it.
+    @ViewBuilder private var hidden: some View {
+        PolkaRule(colour: PolkaColor.hair)
+        Button(action: hiding.show) {
+            HStack(spacing: PolkaSpace.md) {
+                PolkaIcon(.eye, size: PolkaMeasure.iconLarge)
+                Text(text["polkaPiece.hidden.show"]).polkaText(PolkaType.label).multilineTextAlignment(.leading)
+            }
+            .padding(.horizontal, PolkaToolMeasure.lead)
+            .frame(maxWidth: .infinity, minHeight: PolkaToolMeasure.show, alignment: .leading)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: 0))
+        .accessibilityIdentifier("ml-tools-show")
+        PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits).polkaToolRow()
+    }
+}
+
+/// Where the cards of «Инструменты» lead out of the panel.
+struct PolkaToolsLeads {
+    /// The piece's PDF is over its notes.
+    let overPdf: Bool
+    let toNotes: () -> Void
+    /// Opens the window «Падающие ноты» in one of its views.
+    let fall: (PolkaFallingWindow.View) -> Void
+    /// Opens «Ритм места» in the panel's place.
+    let facts: () -> Void
+    let close: () -> Void
+}
+
+/// Why a tool cannot act here.
+enum PolkaToolWaits {
+    /// The chosen place or the line at the cursor.
+    enum Place { case withNotes, withoutNotes, nowhere }
+
+    /// The words' key of the reason; nil where the tool can act. A recording needs a place and no notes, the falling notes neither.
+    static func why(_ tool: PolkaTool, at place: Place, shownOnly: Bool, noChord: Bool) -> String? {
+        if tool == .falling { return nil }
+        if shownOnly, tool != .chords { return "polkaPiece.tools.mainOnly" }
+        if place == .nowhere || place == .withoutNotes && tool != .takes { return "polkaPiece.tools.needNotes" }
+        return tool == .chords && noChord ? "polkaPiece.chords.none" : nil
+    }
+}
+
+/// The row under the header of «Инструменты»: «Выбрано:» and the musician's place, or that nothing is chosen (canvas TL-01, IN-32): amber with a place, grey without.
+struct PolkaToolsPlaceRow: View {
+    let place: PolkaPanelPlace?
+    let text: UIText
+
+    var body: some View {
+        HStack(spacing: PolkaSpace.sm) {
+            Text(text[place == nil ? "polkaPiece.tools.nothingChosen" : "polkaPiece.tools.chosen"]).polkaText(PolkaType.caption)
+                .foregroundStyle(PolkaColor.textMuted)
+            if let place { PolkaPanelPlaceWords(place: place) }
+        }
+        .padding(.horizontal, PolkaSpace.lg)
+        .frame(maxWidth: .infinity, minHeight: PolkaSize.panelContext, alignment: .leading)
+        .background(place == nil ? PolkaColor.surface2 : PolkaColor.band)
+        .overlay(alignment: .bottom) { PolkaRule(colour: place == nil ? PolkaColor.line : PolkaColor.edge) }
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(place.map { text["polkaPiece.tools.chosen"] + " " + $0.said } ?? text["polkaPiece.tools.nothingChosen"])
+        .accessibilityIdentifier("ml-tools-place")
     }
 }
 
@@ -124,11 +222,10 @@ extension PolkaPieceSession {
         PolkaPanelPlace(phrases.words(of: chosen, titled: false), spokenBars: address(of: chosen).words(text))
     }
 
-    /// The same in a tool's panel, or in the tools' `list`, where the line they took by themselves says so (PolkaToolsLine).
-    func toolPlace(_ chosen: ScoreSelection, list: Bool = false) -> PolkaPanelPlace {
-        let own = score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end)
-        guard score.selectionModel.took(chosen), list || own == nil else { return panelPlace(chosen) }
-        return PolkaToolsLine.row(own, at: address(of: chosen), list: list, left: offers.line.left, text)
+    /// The same in a tool's panel, where a line taken by itself says so (PolkaToolsLine).
+    func toolPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
+        guard score.selectionModel.took(chosen), score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end) == nil else { return panelPlace(chosen) }
+        return PolkaToolsLine.row(at: address(of: chosen), left: offers.line.left, text)
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.

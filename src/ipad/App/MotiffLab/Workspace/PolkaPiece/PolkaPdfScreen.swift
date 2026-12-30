@@ -8,7 +8,7 @@ import SwiftUI
 /// the piece shows over the pages, as over the notes.
 struct PolkaPdfScreen: View {
     /// The panels the screen opens.
-    private enum Panel { case metronome, notes, tools, takes, materials }
+    private enum Panel { case metronome, notes, tools, materials }
 
     @StateObject private var session: PolkaPdfSession
     @StateObject private var materials: PolkaPieceMaterials
@@ -24,6 +24,8 @@ struct PolkaPdfScreen: View {
     let back: () -> Void
     /// The panel open.
     @State private var panel: Panel?
+    /// Which cards of «Инструменты» are open; their panel observes it.
+    @State private var cards = PolkaToolCards()
     @ObservedObject private var pageViews = PageViewModel.shared
 
     init(piece: OpenPiece, notes: PolkaPdfNotes?, details: PolkaPieceDetails? = nil, landing: PolkaPieceLanding? = nil,
@@ -54,9 +56,12 @@ struct PolkaPdfScreen: View {
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.told.show(told) } }
         // One sound at a time, and only of what is on the screen.
         .onChange(of: covered) { _, covered in if covered { Metronome.shared.stop() } }
-        // A take goes on in its panel and in the list of the tools, not in sight-reading, where nothing shows it, as over the notes (PolkaToolsGoOn).
-        .onChange(of: Self.takeGoesOn(listed: panel == .tools || panel == .takes, covered: covered, sightReading: pageViews.concert)) { _, on in if !on { session.takes?.leave() } }
-        .onAppear { if let notes { materials.opensRead = { notes.show(true) } } }
+        // A take goes on while the tools are open, not in sight-reading, where nothing shows it, as over the notes (PolkaToolsGoOn).
+        .onChange(of: Self.takeGoesOn(listed: panel == .tools, covered: covered, sightReading: pageViews.concert)) { _, on in if !on { session.takes?.leave() } }
+        .onAppear {
+            if let notes { materials.opensRead = { notes.show(true) } }
+            if let takes = session.takes { cards.follow(takes) }
+        }
         .task(id: landing) {
             await materials.read()
             guard let landing, !Task.isCancelled else { return }
@@ -76,31 +81,28 @@ struct PolkaPdfScreen: View {
         } panel: { layout in
             panel(layout)
         } shelf: {
-            PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome, toolsOpen: panel == .tools || panel == .takes,
-                          metronome: { toggle(.metronome) }, tools: { toggle(panel == .takes ? .takes : .tools) })
+            PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome, toolsOpen: panel == .tools,
+                          metronome: { toggle(.metronome) }, tools: { toggle(.tools) })
         }
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
     }
 
     @ViewBuilder private func panel(_ layout: PolkaPiecePanelLayout) -> some View {
-        let text = session.text, tools = text["polkaPiece.tools"]
+        let text = session.text
         if panel == .notes, let notes {
             PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.notes)
         } else if panel == .tools, let takes = session.takes {
-            PolkaPdfToolsPanel(reading: notes?.reading, takes: takes, layout: layout, text: text, close: { panel = nil },
-                               recognise: { toggle(.notes) }, record: { toggle(.takes) })
+            PolkaPdfToolsPanel(reading: notes?.reading, takes: takes, cards: cards, layout: layout, text: text, close: { panel = nil },
+                               recognise: { toggle(.notes) })
                 .polkaPanelLeft(Panel.tools)
         } else if panel == .materials {
             PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil }).polkaPanelLeft(Panel.materials)
-        } else if panel == .takes, let takes = session.takes {
-            PolkaPdfTakesPanel(takes: takes, layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.takes)
-                .environment(\.polkaPanelBack, PolkaPanelBack(title: tools, spoken: text.format("polkaPiece.panelBack.spoken", tools)) { panel = .tools })
         } else {
             PolkaPdfMetronomePanel(layout: layout, text: text, close: { panel = nil }).polkaPanelLeft(Panel.metronome)
         }
     }
 
-    /// Whether a take goes on: with its panel or the tools' list open (`listed`), seen or behind the pages, and nothing over the pages.
+    /// Whether a take goes on: with the tools open (`listed`), seen or behind the pages, and nothing over the pages.
     nonisolated static func takeGoesOn(listed: Bool, covered: Bool, sightReading: Bool) -> Bool { listed && !covered && !sightReading }
 
     /// A panel opens in place of the other, or closes.

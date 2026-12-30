@@ -39,6 +39,9 @@ final class ReadingHelpModel: ObservableObject {
     /// Whether the suggested fingers are.
     var fingersShown: Bool { fingersOn && (help ?? (namesOn ? recent : .fingers)) == .fingers }
 
+    /// The names or the fingers, whichever is in the notes now; nil for neither.
+    var inNotes: ReadingHelp? { namesShown ? .names : fingersShown ? .fingers : nil }
+
     /// Another piece: nothing of the last one's.
     func open() {
         help = nil
