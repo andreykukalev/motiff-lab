@@ -59,6 +59,15 @@ final class PolkaWayBackTests: XCTestCase {
         XCTAssertNil(PolkaWayBackCorners.shown(Way(cleared: stood(nil)), from: nil, away: true))
     }
 
+    /// A place a tool took by itself is none of the musician's: the way leads as with no place, but never to that very place.
+    func testWithAToolsPlaceItLeadsAsWithNoneAndNeverToIt() {
+        let off = way(through: [phrase, episodes[0], nil])
+        XCTAssertEqual(off.leads(from: nil, taken: other)?.place?.ticks, episodes[0])
+        XCTAssertEqual(off.leads(from: nil, taken: episodes[0])?.place?.ticks, phrase, "the one taken off stands already")
+        XCTAssertNil(way(through: [phrase, nil]).leads(from: nil, taken: phrase))
+        XCTAssertEqual(PolkaWayBackCorners.shown(off, from: nil, taken: other, away: true), episodes[0], "the corners as the button")
+    }
+
     // MARK: - On the piece
 
     private func opened() async throws -> (kit: OpenedKitSession, session: PolkaPieceSession, phrase: PhrasePlace, cursor: Double) {

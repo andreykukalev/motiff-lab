@@ -44,7 +44,7 @@ struct PolkaFingeringPanel: View {
     var body: some View {
         let place = selection.selection
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.fingers"], icon: .hand,
-                            place: place.map { session.panelPlace($0) }, text: text, close: close) {
+                            place: place.map { session.toolPlace($0) }, text: text, close: close) {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 if place == nil {
                     PolkaNoPlaceLine(session: session)

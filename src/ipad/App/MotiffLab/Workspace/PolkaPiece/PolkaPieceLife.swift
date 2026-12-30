@@ -123,6 +123,8 @@ extension PolkaPieceSession {
     func leavingNow() -> ResumePlace.Now? {
         guard !labels.walking, var now = offers.asLeft.leaving else { return nil }
         now.loop = tools.repeats.ownRepeat ?? now.loop
+        // The line a tool took by itself is no place of theirs, and its repeat came with it (PolkaToolsLine).
+        if let place = score.selectionModel.selection, score.selectionModel.took(place) { (now.passage, now.loop) = (nil, false) }
         return now
     }
 }

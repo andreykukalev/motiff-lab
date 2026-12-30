@@ -74,6 +74,8 @@ struct PolkaOtherNotesScreen: View {
         }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: .constant(false), answer: false, open: [open.shown != nil]))
         .onChange(of: falling) { _, _ in fitPages() }
+        // A tool opened with no place takes the line with the cursor, as in the main notes (PolkaToolsLine).
+        .onChange(of: open.kept?.isTool == true, initial: true) { _, tool in session.offers.line.need(tool) }
     }
 
     private var topBar: some View {
@@ -81,7 +83,7 @@ struct PolkaOtherNotesScreen: View {
         return PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
                                 counting: session.tools.counting, way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaBookmarksButton(text: text, open: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
-            PolkaBarPlace()
+            PolkaEyeButton(text: text, eye: session.sheet.eye)
             PolkaPencilButton(text: text, on: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open, openSettings: settings, close: close)

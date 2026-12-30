@@ -44,11 +44,12 @@ struct PolkaPencilHint: View {
 /// ends it for every piece.
 struct PolkaPencilHintOverNotes: View {
     @ObservedObject var phrases: PolkaPiecePhrases
+    let eye: PolkaNotesOnly
     let text: UIText
 
     var body: some View {
         if phrases.pencilHint {
-            PolkaPencilHint(text: text) { phrases.endPencilHint() }
+            PolkaEyeOpen(eye: eye) { PolkaPencilHint(text: text) { phrases.endPencilHint() } }
         }
     }
 }

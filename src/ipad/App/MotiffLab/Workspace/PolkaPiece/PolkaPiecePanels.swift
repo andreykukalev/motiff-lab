@@ -24,7 +24,7 @@ struct PolkaPiecePanels: View {
     private var text: UIText { session.text }
 
     /// The chosen place as a panel's header names it.
-    private var place: PolkaPanelPlace? { selection.selection.map { session.panelPlace($0) } }
+    private var place: PolkaPanelPlace? { selection.selection.map { session.toolPlace($0) } }
 
     var body: some View {
         shown.polkaPanelLeft(open, at: open.isAboutPlace ? selection.selection.map { $0.onset..<$0.end } : nil)

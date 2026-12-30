@@ -162,7 +162,7 @@ final class PolkaOtherNotesTests: XCTestCase {
 
     /// The piece left while they open: they come on no screen, and nothing is held.
     func testNotesThatOpenForAScreenThatHasGoneAreNotShown() async throws {
-        let (_, materials, others) = try await piece()
+        let (session, materials, others) = try await piece()
         materials.choose(try XCTUnwrap(materials.sources.first { $0.kind == .recording }))
         XCTAssertTrue(materials.onNotes)
         others.screenGone()
@@ -170,6 +170,8 @@ final class PolkaOtherNotesTests: XCTestCase {
         XCTAssertNil(materials.coming)
         XCTAssertNil(others.shown)
         XCTAssertEqual(materials.on, .notes)
+        // Held to the end: the others open only over a session that is there.
+        withExtendedLifetime(session) {}
     }
 
     func testABarIsFoundByItsNumberElseTheNearestBefore() {

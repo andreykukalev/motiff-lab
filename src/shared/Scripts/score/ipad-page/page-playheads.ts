@@ -19,6 +19,7 @@ import { besideView, showPlace } from "./page-turning.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
 import { headRise } from "./page-cursor-head.js";
+import { eyeClosed } from "./page-notes-only.js";
 import { topFor } from "./page-whole-line.js";
 
 /** The pill's room at the bottom of the view: a playhead under it is out of sight. */
@@ -60,7 +61,7 @@ export const grabs = new ScoreGrab({
     geometry: () => state.geometry,
     onsetOf: (id) => state.timeline?.onsetOf(id),
     selection: () => state.heads?.selection ?? null,
-    takes: (pointerType, handle, at) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
+    takes: (pointerType, handle, at) => state.heads !== null && !state.focus && !eyeClosed() && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
         && (handle !== "black" || lineTakesHead(pointerType, state.input?.stylus === true, placesOn()) || heads.onHead(at.y)),
     point: (event) => documentPoint(event),
     moved: () => reportPlace(drawHeads()),

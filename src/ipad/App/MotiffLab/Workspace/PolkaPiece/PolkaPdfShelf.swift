@@ -4,13 +4,16 @@ import SwiftUI
 /// PS-16): the piece screens' one shelf, what needs notes leaving its places empty: the metronome with «^» to its settings, in the middle the
 /// pages in view, «1–2» over «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings, and where
 /// the notes have the speed the metronome's tempo in beats a minute. One row upright too, two in half and in a third of the screen
-/// (PD-09, PD-10; `PolkaShelfLayout.alone`). The middle opens all the pages, the tempo's number the metronome's panel (PD-12), or closes it.
+/// (PD-09, PD-10; `PolkaShelfLayout.alone`). Of the three at the right «Инструменты» alone (IN-46). The middle opens all the pages, the tempo's number the metronome's panel (PD-12), or closes it.
 struct PolkaPdfShelf: View {
     let session: PolkaPdfSession
     let pdf: PdfController
     /// Whether the metronome's panel is open, and what opens or closes it.
     let metronomeOpen: Bool
+    /// The same of «Инструменты».
+    let toolsOpen: Bool
     let metronome: () -> Void
+    let tools: () -> Void
 
     var body: some View {
         PolkaShelfRows(alone: true) {
@@ -22,6 +25,10 @@ struct PolkaPdfShelf: View {
         } speed: {
             PolkaPdfTempo(text: session.text, open: metronome)
         } edge: {
+            // The middle one of the notes' three, in its place; those of «Падающие ноты» and the assistant are empty.
+            PolkaShelfIconButton(icon: .tools, title: session.text["polkaPiece.tools"], selected: toolsOpen,
+                                 size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach), iconSize: PolkaMeasure.iconShelfQuiet, quiet: true, action: tools)
+                .accessibilityIdentifier("ml-tools")
         }
     }
 

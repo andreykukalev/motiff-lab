@@ -20,9 +20,10 @@ final class PolkaMissingUITests: XCTestCase {
         // With no own phrases the arrow is dimmed and its touch says why, the words alone.
         try walk.press(walk.button("Следующая фраза. Своих фраз нет"), "the arrow to the next phrase, with no own phrases")
         try walk.need(walk.element("Своих фраз нет"), "the notice of the arrow")
-        // With no place «Инструменты» says so in its first line; the app offers no bar of its own choosing.
+        // With no place «Инструменты» says which line its tools take, the one with the cursor (#1424); no row waits for a place.
         try walk.press(walk.element(id: "ml-tools"), "«Инструменты» with no place")
-        try walk.need(walk.element(id: "ml-no-place"), "the line of what is missing, «Место не выбрано»")
+        try walk.need(walk.element(beginning: "Возьмут строку"), "the line the tools take")
+        XCTAssertTrue(walk.element(id: "ml-tools-hide").isEnabled, "«Спрятать ноты» can act")
         XCTAssertFalse(walk.button("Выбрать такт, где курсор").exists, "no stretch put in by the app")
         XCTAssertTrue(walk.button("Слушать пьесу").exists, "still no place")
         walk.shot("polka-missing-no-place")

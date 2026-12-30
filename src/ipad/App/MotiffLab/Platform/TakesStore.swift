@@ -41,6 +41,9 @@ struct TakesStore: Sendable {
     /// This environment's own takes: each environment has its own library.
     static var standard: TakesStore { TakesStore(root: OriginalSounds.kept("Takes")) }
 
+    /// The key of the takes made over the PDF of `piece` while it had no notes.
+    static func pdf(_ piece: String) -> String { piece + ".pdf" }
+
     func folder(of piece: String) -> URL {
         root.appendingPathComponent(OriginalSounds.safe(piece), isDirectory: true)
     }
@@ -100,9 +103,9 @@ struct TakesStore: Sendable {
         try? write(takes, of: piece)
     }
 
-    /// Every take of a piece that was deleted goes with it.
+    /// Every take of a piece that was deleted goes with it, those over its PDF too.
     func removeAll(of piece: String) {
-        try? FileManager.default.removeItem(at: folder(of: piece))
+        for kept in [piece, Self.pdf(piece)] { try? FileManager.default.removeItem(at: folder(of: kept)) }
     }
 
     private func index(of piece: String) -> URL {

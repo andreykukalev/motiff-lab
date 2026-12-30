@@ -1,20 +1,20 @@
 import SwiftUI
 
-/// «Инструменты» (canvas B-06; brief 7.1 rule 18), opened by its icon on the shelf's right: the tools for the chosen
-/// place, one row each, and only those that are built (no row for a later stage's tool): «Ритм», which opens its panel in
-/// this one's place (B-41); the metronome's row, which needs no place (brief 4.4.8) and opens its panel likewise. «Спрятать ноты»
+/// «Инструменты» (canvas IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: the tools for the chosen
+/// place, one row each, and only those that are built (no row for a later stage's tool). «Спрятать ноты»
 /// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
-/// «Спрятать снова»); which hand is hidden is with the hints on the shelf (PolkaHiddenHints); «Записать себя» opens
-/// the takes' panel in this one's place (PolkaTakesPanel); «Аккорды по кругу» opens its panel likewise
-/// (PolkaChordsPanel, B-49). Those need a place: with none they cannot act, and the panel's first line says so
-/// with the way to choose one (PolkaNoPlaceLine; brief 7.1 rule 19). «Помощь в чтении» opens its panel in this one's
-/// place (PolkaReadingPanel, B-22), whose rows say what they need. With a place its row under the header names it.
+/// «Спрятать снова»); which hand is hidden is with the hints on the shelf (PolkaHiddenHints). «Записать себя», «Ритм», «Аккорды по
+/// кругу» and «Помощь в чтении» open their panels in this one's place, as the metronome's row does, last, for the shelf has its button.
+/// With no place the row under the header says which line they take, the one with the cursor (PolkaToolsLine), and follows it; a
+/// row is pale only where there are no notes to take, or over notes that are not the main ones, and says so beside its name.
 struct PolkaToolsPanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var hiding: PolkaHiddenNotes
     /// The chords of what sounds: «Аккорды по кругу» is not offered where none could be named (brief 4.4.15).
     @ObservedObject var chords: PolkaChordRound
+    @ObservedObject var atCursor: PolkaPlaceAtCursor
+    @ObservedObject var line: PolkaToolsLine
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     /// Opens another panel in this one's place.
@@ -25,6 +25,8 @@ struct PolkaToolsPanel: View {
         selection = session.score.selectionModel
         hiding = session.tools.hiding
         chords = session.tools.chords
+        atCursor = session.phrases.atCursor
+        line = session.offers.line
         self.layout = layout
         self.close = close
         self.open = open
@@ -32,49 +34,46 @@ struct PolkaToolsPanel: View {
 
     private var text: UIText { session.text }
 
-    /// Why a tool of the place cannot act: there is no place.
-    private var waits: String? { PolkaNoPlaceLine.waits(selection.selection, text) }
+    /// Why a tool of the place cannot act: none is chosen and there are no notes at the cursor.
+    private var waits: String? {
+        selection.selection == nil && atCursor.found == .nothing ? text["polkaPiece.tools.needNotes"] : nil
+    }
+
+    /// Why one that works in the main notes alone cannot act.
+    private var waitsForMain: String? { session.piece.shownOnly ? text["polkaPiece.tools.mainOnly"] : waits }
+
+    /// The chosen place, or the line the tools take, as the row under the header names it.
+    private var place: PolkaPanelPlace? {
+        if let chosen = selection.selection { return session.toolPlace(chosen, list: true) }
+        guard case .place(let found) = atCursor.found, let address = session.player.barBeats.address(of: found.ticks) else { return nil }
+        let own: PhrasePlace? = if case .phrase(let own) = found { own } else { nil }
+        return PolkaToolsLine.row(own, at: address, list: true, left: false, text)
+    }
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools,
-                            place: selection.selection.map { session.panelPlace($0) }, text: text,
-                            close: close) {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                if selection.selection == nil { PolkaNoPlaceLine(session: session) }
-                rows
+        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools, place: place, text: text, close: close) {
+            PolkaCard {
+                VStack(alignment: .leading, spacing: 0) {
+                    hideRow
+                    row(text["polkaPiece.takes"], .mic, waitsForMain, id: "ml-tools-takes") { open(.takes) }
+                    row(text["polkaPiece.rhythm"], .rhythm, waitsForMain, id: "ml-tools-rhythm") { open(.rhythm) }
+                    row(text["polkaPiece.chords"], .loop, waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil), id: "ml-tools-chords") { open(.chords) }
+                    row(text["polkaPiece.reading"], .read, waitsForMain, id: "ml-tools-reading") { open(.reading) }
+                    row(text["polkaPiece.metronome"], .metro, nil, id: "ml-tools-metronome") { open(.metronome) }
+                }
             }
-            // A container of its own, else the panel's id takes the place of the rows' and the line's (`ml-no-place`).
+            // A container of its own, else the panel's id takes the place of the rows'.
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("ml-tools-panel")
         }
     }
 
-    /// Why what works in the main notes alone cannot act over others.
-    private var others: PolkaAction? { session.onlyInMain }
-
-    private var rows: some View {
-        PolkaCard {
-            VStack(alignment: .leading, spacing: 0) {
-                PolkaMoreItem(title: text["polkaPiece.rhythm"], sign: .icon(.rhythm), close: {}) { open(.rhythm) }
-                    .polkaUnavailable(telling: others)
-                PolkaRule(colour: PolkaColor.hair)
-                PolkaMoreItem(title: text["polkaPiece.metronome"], sign: .icon(.metro), close: {}) { open(.metronome) }
-                PolkaRule(colour: PolkaColor.hair)
-                hideRow
-                PolkaRule(colour: PolkaColor.hair)
-                PolkaMoreItem(title: text["polkaPiece.takes"], sign: .icon(.mic), close: {}) { open(.takes) }
-                    .polkaUnavailable(others?.title ?? waits).polkaTells(others)
-                    .accessibilityIdentifier("ml-tools-takes")
-                PolkaRule(colour: PolkaColor.hair)
-                PolkaMoreItem(title: text["polkaPiece.chords"], sign: .icon(.loop), close: {}) { open(.chords) }
-                    .polkaUnavailable(waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil))
-                    .accessibilityIdentifier("ml-tools-chords")
-                PolkaRule(colour: PolkaColor.hair)
-                PolkaMoreItem(title: text["polkaPiece.reading"], sign: .icon(.read), close: {}) { open(.reading) }
-                    .polkaUnavailable(telling: others)
-                    .accessibilityIdentifier("ml-tools-reading")
-            }
-        }
+    /// A row under its rule; pale with `why` beside its name where it cannot act.
+    @ViewBuilder private func row(_ title: String, _ icon: PolkaIconName, _ why: String?, id: String, action: @escaping () -> Void) -> some View {
+        PolkaRule(colour: PolkaColor.hair)
+        PolkaMoreItem(title: title, sign: .icon(icon), reason: why, close: {}, action: action)
+            .polkaUnavailable(why)
+            .accessibilityIdentifier(id)
     }
 
     /// «Спрятать ноты», and while they are hidden or open after a try, the way back in the same row.
@@ -86,9 +85,11 @@ struct PolkaToolsPanel: View {
             PolkaMoreItem(title: text["polkaPiece.hidden.again"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hideAgain) }
                 .accessibilityIdentifier("ml-tools-hide-again")
         } else {
-            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hide) }
-                .polkaUnavailable(others?.title ?? waits).polkaTells(others)
-                .accessibilityIdentifier("ml-tools-hide")
+            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), reason: waitsForMain, close: {}) {
+                Task { if await line.take() { hide(hiding.hide) } }
+            }
+            .polkaUnavailable(waitsForMain)
+            .accessibilityIdentifier("ml-tools-hide")
         }
     }
 
@@ -114,6 +115,13 @@ extension PolkaPieceSession {
     /// hand, «Фраза 2», «Часть 2б», with its bars; any other place by its bars alone, said to VoiceOver in words.
     func panelPlace(_ chosen: ScoreSelection) -> PolkaPanelPlace {
         PolkaPanelPlace(phrases.words(of: chosen, titled: false), spokenBars: address(of: chosen).words(text))
+    }
+
+    /// The same in a tool's panel, or in the tools' `list`, where the line they took by themselves says so (PolkaToolsLine).
+    func toolPlace(_ chosen: ScoreSelection, list: Bool = false) -> PolkaPanelPlace {
+        let own = score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end)
+        guard score.selectionModel.took(chosen), list || own == nil else { return panelPlace(chosen) }
+        return PolkaToolsLine.row(own, at: address(of: chosen), list: list, left: offers.line.left, text)
     }
 
     /// «Фраза 2» or «Часть 2б» for a place that is the musician's own phrase or part; nil for any other.

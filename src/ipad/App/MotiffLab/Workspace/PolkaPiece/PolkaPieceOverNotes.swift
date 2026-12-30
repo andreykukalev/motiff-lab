@@ -188,7 +188,7 @@ struct PolkaPieceOverNotes: View {
 
     var body: some View {
         if let area = score.aheadArea.map { score.inView($0) } { halves(area) }
-        if !away { PolkaCursorSign(session: session) }
+        if !away { PolkaEyeOpen(eye: session.sheet.eye) { PolkaCursorSign(session: session) } }
     }
 
     /// The names of the two halves while half of the next page shows over this one (B-103): at the seam's end, the next

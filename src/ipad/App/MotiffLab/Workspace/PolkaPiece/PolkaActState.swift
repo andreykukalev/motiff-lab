@@ -49,7 +49,7 @@ struct PolkaActState {
         case .hands: .hands(player.sound.hands)
         case .speed: .tempo(player.tempo.share)
         case .repeats: .repeats(score.selectionModel.selection == nil ? nil : player.cycle)
-        case .place: .place(SelectionSpan(score.selectionModel.selection))
+        case .place: .place(SelectionSpan(score.selectionModel.chosen))
         case .cursor: .cursor(player.tick, playing: sounds)
         case .sound: .sound(sounds)
         }
