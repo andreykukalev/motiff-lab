@@ -70,11 +70,15 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   `PolkaLibraryRowFrame`, the row on its sheet with its one button and a side, shared by the starters;
   `PolkaLibraryMaterials` (five places, `LibraryMaterial.signs`), `PolkaLibraryPlace`, `PolkaLibraryColumnHeads`, «⋯»
   (`PolkaLibraryMore.swift`: `PolkaLibraryMoreButton`, `PolkaLibraryMoreItems`), `LibrarySource.cardWords` for VoiceOver.
-- `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, «Открыта» or «Звучит» with its pause, or a take's plaque. The sound or the take that goes
-  on is `PolkaShared/PolkaLibrarySound.swift`: the root owns `PolkaLibrarySound`; a piece's screen hands it its session
-  (`PolkaSoundsUnderLibrary`, `PolkaLibrarySounding`), and `PolkaLibraryRoot.leave` asks it whether the screen stays under
-  the library (`behind`) or goes. What writes that piece's file goes through the open piece or closes it first
-  (`LibraryModel.closeOpen`).
+- `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, «Открыта» or «Звучит» with its pause, or a take's plaque. The screen of the
+  piece left stays under the library (`behind`), whatever it is, and what sounds or is recorded goes on (`isHeard`):
+  `PolkaShared/PolkaLibrarySound.swift`, owned by the root; a piece's screen hands it its session (`PolkaSoundsUnderLibrary`,
+  `PolkaLibrarySounding`). What writes that piece's file while it sounds goes through the open piece or closes it first
+  (`LibraryModel.closeInUse`).
+- `PolkaOpenPieces.swift` (1.35, brief part 11): `PolkaOpenPieces`, the root's, tells the library (`HeldPieces`, [library](library.md)), the
+  stack, the sound and `PiecesAhead` ([workspace-screen](workspace-screen.md)) of one another: `leave` (out to the library), a piece fallen
+  silent there, one closed because its file is another by now or it left the stack 10 s ago, memory given back. `PolkaOpenScreens`: the
+  screens of all the pieces open, each the same view whether shown or aside.
 - `PolkaLibraryEmpty.swift` (nothing found, none yet), `PolkaLibraryStarters.swift` (the pieces the app carries as rows:
   «Классика», the first launch, under a small library; the first launch's ways).
 - «Мои наблюдения» (B-155, brief 4.14.9, assistant step A6; docs/observations-file.md): `PolkaLibraryObservationsModel.swift`,

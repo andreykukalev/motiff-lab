@@ -3,125 +3,124 @@ import SwiftUI
 import XCTest
 @testable import MotiffLab
 
-/// The sound that goes on under the library (kit rules, «Открытая пьеса»: «уход в библиотеку звук не прерывает»;
-/// PolkaLibrarySound): a piece that sounds stays open under the library until it is silent or its screen is asked back; a
-/// silent one is left as before.
+/// The open piece under the library (behavior.md, part 11: «Выход в библиотеку не стирает шаги отмены»; kit rules, «Открытая пьеса»: «уход в
+/// библиотеку звук не прерывает»; PolkaLibrarySound): its screen stays as it is, sounding or not, until it is asked back or another
+/// piece takes its place.
 @MainActor
 final class PolkaLibrarySoundTests: XCTestCase {
     private final class Screen: PolkaLibrarySounding {
         let piece: OpenPiece
         let playing = CurrentValueSubject<Bool, Never>(false)
-        var coveredByLibrary = false
+        private(set) var stood: [PolkaPieceStand] = []
+        private(set) var sleeps = 0
         var soundChanges: AnyPublisher<Bool, Never> { playing.eraseToAnyPublisher() }
 
-        init(_ piece: OpenPiece) { self.piece = piece }
+        init(_ id: Int32) { piece = OpenPiece(id: id, title: "Nocturne", pages: [], timemap: "") }
 
-        func covered(byLibrary: Bool) { coveredByLibrary = byLibrary }
+        func stands(_ now: PolkaPieceStand) {
+            stood.append(now)
+            if now == .aside { playing.send(false) }
+        }
+
+        func sleep() { sleeps += 1 }
         func pause() { playing.send(false) }
     }
 
-    private func screen() async throws -> Screen {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        addTeardownBlock { _ = await MusicCore.run { MusicCore.close(piece: piece.id) } }
-        return Screen(piece)
+    private let sound = PolkaLibrarySound()
+    private let first = Screen(9_300_001), second = Screen(9_300_002)
+    private var ended: [Int32] = []
+
+    override func setUp() async throws {
+        ended = []
+        sound.ended = { [weak self] in self?.ended.append($0) }
     }
 
-    func testASilentPieceIsLeft() async throws {
-        let sound = PolkaLibrarySound()
-        let screen = try await screen()
-        sound.follow(screen)
-        XCTAssertFalse(sound.stays(screen.piece))
-        XCTAssertNil(sound.behind)
-        XCTAssertFalse(screen.coveredByLibrary)
-    }
-
-    func testASoundingPieceStaysUnderTheLibraryUntilItIsPaused() async throws {
-        let sound = PolkaLibrarySound()
-        var ended = 0
-        sound.ended = { _ in ended += 1 }
-        let screen = try await screen()
-        sound.follow(screen)
-        screen.playing.send(true)
-        XCTAssertTrue(sound.stays(screen.piece))
-        XCTAssertEqual(sound.behind, screen.piece.id)
-        XCTAssertTrue(screen.coveredByLibrary)
-        sound.pause()
-        XCTAssertNil(sound.behind)
-        XCTAssertEqual(ended, 1, "then it is left as any other")
-    }
-
-    func testAPieceAskedBackSoundsOnOnItsScreen() async throws {
-        let sound = PolkaLibrarySound()
-        var ended = 0
-        sound.ended = { _ in ended += 1 }
-        let screen = try await screen()
-        sound.follow(screen)
-        screen.playing.send(true)
-        XCTAssertTrue(sound.stays(screen.piece))
+    func testASilentPieceStaysUnderTheLibraryToo() {
+        sound.follow(first)
+        XCTAssertTrue(sound.goesUnder(first.piece))
+        XCTAssertTrue(sound.holds(first.piece))
+        XCTAssertFalse(sound.isHeard, "the strip says «Открыта», not «Звучит»")
         sound.comeBack()
-        XCTAssertNil(sound.behind)
-        XCTAssertFalse(screen.coveredByLibrary)
-        XCTAssertTrue(screen.playing.value)
-        sound.pause()
-        XCTAssertEqual(ended, 0, "paused on its own screen it stays there")
+        XCTAssertFalse(sound.holds(first.piece))
+        XCTAssertEqual(first.stood, [.underLibrary, .shown])
+        XCTAssertFalse(sound.goesUnder(second.piece), "a piece whose screen never came has nothing to keep")
     }
 
-    func testAnotherPieceOpenedTakesItsPlace() async throws {
-        let sound = PolkaLibrarySound()
-        let first = try await screen(), second = try await screen()
+    func testASoundingPieceGoesOnAndPausedInTheStripItStays() {
         sound.follow(first)
         first.playing.send(true)
-        XCTAssertTrue(sound.stays(first.piece))
-        sound.follow(second)
-        XCTAssertNil(sound.behind)
-        XCTAssertFalse(sound.stays(first.piece), "the piece closed no longer counts")
+        XCTAssertTrue(sound.goesUnder(first.piece))
+        XCTAssertTrue(sound.isHeard)
+        XCTAssertEqual(first.playing.value, true)
+        sound.pause()
+        XCTAssertFalse(sound.isHeard)
+        XCTAssertTrue(sound.holds(first.piece), "as it was, in silence")
+        XCTAssertEqual(ended, [first.piece.id])
     }
 
-    /// A piece closed without its sound telling that it stopped, or replaced by one that has none (a PDF), no longer
-    /// sounds under the library, and a late stop of it closes nothing.
-    func testAPieceNoLongerOpenIsLetGo() async throws {
-        for replaced in [false, true] {
-            let sound = PolkaLibrarySound()
-            var ended = 0
-            sound.ended = { _ in ended += 1 }
-            let first = try await screen(), next = try await screen()
+    func testAPieceAskedBackSoundsOnOnItsScreen() {
+        sound.follow(first)
+        first.playing.send(true)
+        XCTAssertTrue(sound.goesUnder(first.piece))
+        sound.comeBack()
+        XCTAssertNil(sound.behind)
+        XCTAssertTrue(first.playing.value)
+        sound.pause()
+        XCTAssertEqual(ended, [], "paused on its own screen")
+    }
+
+    /// Somebody else wrote its file meanwhile: the root opens it anew, and the screen under the library does not show again.
+    func testAPieceThatMayNotComeBackStaysUnder() {
+        sound.follow(first)
+        XCTAssertTrue(sound.goesUnder(first.piece))
+        sound.mayComeBack = { false }
+        sound.comeBack()
+        XCTAssertTrue(sound.holds(first.piece))
+        XCTAssertEqual(first.stood, [.underLibrary])
+    }
+
+    /// To another piece and back: the first's sound stops where it is and does not start by itself, and its screen is followed again.
+    func testFromPieceToPieceAndBack() {
+        sound.follow(first)
+        first.playing.send(true)
+        sound.goesAside()
+        XCTAssertFalse(first.playing.value)
+        sound.follow(second)
+        sound.opened(second.piece)
+        XCTAssertTrue(second.stood.isEmpty, "it has just appeared")
+        sound.goesAside()
+        sound.opened(first.piece)
+        XCTAssertEqual(first.stood, [.aside, .shown])
+        XCTAssertEqual(second.stood, [.aside])
+        XCTAssertFalse(first.playing.value)
+        first.playing.send(true)
+        XCTAssertTrue(sound.goesUnder(first.piece))
+        XCTAssertTrue(sound.isHeard, "followed again")
+    }
+
+    /// A piece closed without its sound telling that it stopped, or replaced by one that has none, no longer sounds under the library, and
+    /// a late stop of it tells nothing.
+    func testAPieceNoLongerOpenIsLetGo() {
+        for next in [nil, second.piece] {
             sound.follow(first)
             first.playing.send(true)
-            XCTAssertTrue(sound.stays(first.piece))
-            XCTAssertTrue(sound.holds(first.piece))
-            XCTAssertFalse(sound.holds(next.piece))
-            sound.opened(replaced ? next.piece : nil)
+            XCTAssertTrue(sound.goesUnder(first.piece))
+            sound.opened(next)
             XCTAssertNil(sound.behind)
+            XCTAssertFalse(sound.isHeard)
             first.playing.send(false)
-            XCTAssertEqual(ended, 0)
+            XCTAssertEqual(ended, [])
         }
     }
 
-    /// The next piece's screen may come before the root hears of the change: its sound stays followed.
-    func testTheNextPiecesSoundIsKeptAsTheOneBeforeIsLetGo() async throws {
-        let sound = PolkaLibrarySound()
-        let first = try await screen(), next = try await screen()
-        sound.follow(first)
-        first.playing.send(true)
-        XCTAssertTrue(sound.stays(first.piece))
-        sound.follow(next)
-        sound.opened(next.piece)
-        next.playing.send(true)
-        XCTAssertTrue(sound.stays(next.piece))
-    }
-
-    /// A pause tells which piece ended, so another one open meanwhile is not closed.
-    func testThePieceThatEndedIsNamed() async throws {
-        let sound = PolkaLibrarySound()
-        var ended: [Int32] = []
-        sound.ended = { ended.append($0) }
-        let screen = try await screen()
-        sound.follow(screen)
-        screen.playing.send(true)
-        XCTAssertTrue(sound.stays(screen.piece))
-        sound.pause()
-        XCTAssertEqual(ended, [screen.piece.id])
+    /// Of the pieces aside the ones left last keep their pages drawn; all give them back when iPadOS wants its memory.
+    func testThePagesOfTheLastLeftStayDrawn() {
+        let screens = [first, second, Screen(9_300_003)]
+        screens.forEach(sound.screens.add)
+        sound.screens.sleep(screens.map(\.piece))
+        XCTAssertEqual(screens.map(\.sleeps), [1, 0, 0])
+        sound.screens.sleep(screens.map(\.piece), awake: 0)
+        XCTAssertEqual(screens.map(\.sleeps), [2, 1, 1])
     }
 
     /// The strip shows while no row of the open piece is in view, and the row that comes counts before the one that goes.
@@ -152,7 +151,7 @@ final class PolkaRecordingUnderLibraryTests: RecordingSessionTestCase {
             let window = UIWindow(windowScene: scene)
             window.rootViewController = UIHostingController(rootView: screen.environment(\.librarySound, sound))
             window.isHidden = false
-            let followed = await settled { sound.follows(opened) }
+            let followed = await settled { sound.screens.screen(of: opened) != nil }
             XCTAssertEqual(followed, !overThePiece)
             window.isHidden = true
             window.rootViewController = nil

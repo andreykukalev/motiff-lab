@@ -107,6 +107,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   root, which has the library's card of it read again (`PolkaLibraryFacts.want`);
   `coverNotes`, as a recording of the piece opens over the notes and as they show again: the notes' sound stops,
   and `ScoreController.cover` is written, there alone; under the piece's PDF their sound goes on.
+- `PolkaPieceUnderLibrary.swift`: `PolkaPieceUnderLibrary`, the notes' screen out of sight (takes, sound, metronome, the pages' memory), and
+  the same of a PDF's session. `PolkaPieceComesBack.swift`: what the screen does as it comes back (whose piece opens again, a place asked for
+  from a label), and `PolkaNotesRoom`, the notes' room told to `FirstSheets`.
 - `PolkaPieceScreen.swift`: the notes' screen on the frame, and over it, as a sibling frame, the recording's screen
   ([polka-recording](polka-recording.md)) of the recording chosen among the materials, or of the one just added
   from outside (`landing`, [polka-intake](polka-intake.md): the materials are read again and it is shown, once): the notes stay alive under it

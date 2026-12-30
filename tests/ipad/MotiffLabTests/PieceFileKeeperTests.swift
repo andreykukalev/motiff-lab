@@ -189,4 +189,27 @@ final class PieceFileKeeperTests: XCTestCase {
         let written = await disk.pieces
         XCTAssertEqual(written, [9_100_007])
     }
+
+    /// Whether the piece out of sight is still what its file has (HeldPieces): so after its own write, not after anybody else's, though the
+    /// file's date was put back (`PieceDetailsFile`), nor once the file is gone.
+    func testAFileWrittenByAnotherIsNoLongerThePieces() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("own-\(UUID().uuidString).motiff.json")
+        defer { try? FileManager.default.removeItem(at: file) }
+        try Data("one".utf8).write(to: file, options: .atomic)
+        let keeper = PieceFileKeeper(edits: edits) { _, url, _ in try Data("two".utf8).write(to: url, options: .atomic) }
+        keeper.keep(OpenPiece(id: 9_100_050, title: "Elise", pages: [], timemap: "", file: file))
+        XCTAssertTrue(keeper.isOwn(9_100_050))
+        try await keeper.save(9_100_050, to: file)
+        XCTAssertTrue(keeper.isOwn(9_100_050), "its own write")
+        let date = try XCTUnwrap(try FileManager.default.attributesOfItem(atPath: file.path)[.modificationDate] as? Date)
+        try Data("two".utf8).write(to: file, options: .atomic)
+        try FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: file.path)
+        XCTAssertFalse(keeper.isOwn(9_100_050))
+        try await keeper.save(9_100_050, to: file)
+        XCTAssertTrue(keeper.isOwn(9_100_050))
+        try FileManager.default.removeItem(at: file)
+        XCTAssertFalse(keeper.isOwn(9_100_050))
+        keeper.closed(9_100_050)
+        XCTAssertTrue(keeper.isOwn(9_100_050), "nothing of it is kept")
+    }
 }

@@ -60,7 +60,11 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   «В плейлист…»), `PlaylistMenu` (a playlist's long press); `PlaylistDialogs.swift`: the name, taken, delete and
   `AddPiecesSheet` dialogs (`playlistDialogs`); their tick box is `Platform/CheckBox`.
 - «Стопка» (1.35, brief 4.1.22), the pieces worked on now, in the musician's order: `PieceStack.swift`, its rules, pure (put,
-  take off, move, a playlist's, joined, a change taken back, `following` the library's files). `LibraryStack.swift`:
+  take off, move, a playlist's, joined, a change taken back, `following` the library's files). `HeldPieces.swift` (1.35): `HeldPieces`, `LibraryModel.held`, the one owner of which pieces are open out of sight (`left`, the stack's; at
+  most 12) and of what becomes of `piece` as another takes the screen (`giveWay`) or the library lies over it: silent, its file is free for
+  the sync and the reading of notes (`frees`, `inUse`), and one whose file somebody else wrote since (`PieceFileKeeper.isOwn`) is closed with
+  nothing written and opens anew. `PieceFileOpening.swift`: a project file read and opened, for `LibraryModel` and `PiecesAhead`.
+  `LibraryStack.swift`:
   `LibraryStack`, the one place it is changed, owned by the library's root and in the environment: `rows`, `keeping`
   (saved as a playlist or not), `offer` (what «Сделать стопкой» would do), each change answering a `StackEdit` whose
   `StackStep` `undo` takes back; it follows `LibraryModel.entries`. `PieceStackFile.swift`: its file, `.Stack.json` beside
@@ -84,7 +88,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 ## PDF | Notes (lifecycle, `../ui-review-2026-11.md`)
 
 - Since #1133 `switchView` and `openFile` are gone with the old interface that used them; `reopen` → `project` → `show` reads
-  only that file's summary, closes the old piece (`ClosedPieces`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
+  only that file's summary, lets the old piece go (`HeldPieces.giveWay`) as its screen gives way, swaps `piece`. The screens' own `handingOver` only keeps their save before
   they ask. The screen's model is set in its `init` (`ScoreController()` in Navigate, the handed `SourcesHandover.layers`),
   never after an await; `sources.reopen` (it holds the screen) is set only while the screen's `.task` is not cancelled,
   and `onDisappear` clears it.
@@ -93,7 +97,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   last) and «live» (the last but the picture's `snap…` and the roll's `roll…`; `Probe.switchTimes`, v1.12), and each
   way's medians on its own (before 1.12 one median of both ways: the quickest switch to the notes).
 - Quick (v1.12 switch-speed, the lead's decision 3): the notes' last picture over the page until it lands
-  (`Workspace/NotesPicture`, asked as the notes go and not waited for), the samples read once (`Instrument.samples`);
+  (`Workspace/SheetPicture`, since 1.35 for the pieces of the stack), the samples read once (`Instrument.samples`);
   the bar shows the view picked from the press (`ScoreWorkspace.viewAsked`, `PdfScreen.viewAsked`). A score page made
   ahead out of sight was tried and dropped (run 47620071158: the notes drew ~5x slower on it).
 - `Baseline/SwitchReleaseTests` switches in one window: through the screens' objects (the workspace, its

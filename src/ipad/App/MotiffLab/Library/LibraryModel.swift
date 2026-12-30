@@ -76,15 +76,11 @@ final class LibraryModel: ObservableObject {
             query.ascending = true
         }
     }
-    /// The piece on screen; nil while the library shows (Back sets it so). The library's recognition is told its file
-    /// here, the one place, so the batch never writes the notes of the piece on screen: the screen saves it as it closes.
-    /// Here too, the one place, `pieceLeft` is called as the piece gives way to the library or to another piece in its
-    /// place (the collage's «Открыть»), never to its other view or itself opened again (`OpenPiece.isSamePiece`); and the
-    /// piece goes first in the pieces opened last (`recent`), in the view it shows.
+    /// The piece on screen, or lying under the library as it was left; nil while none is open. Here, the one place, what else follows it is
+    /// told (`HeldPieces.shows`), and the piece goes first in the pieces opened last (`recent`), in the view it shows.
     @Published var piece: OpenPiece? {
         didSet {
-            opened(piece?.file)
-            if let oldValue, piece.map({ !$0.isSamePiece(as: oldValue) }) ?? true { pieceLeft() }
+            held.shows(piece, after: oldValue)
             if let piece, let file = piece.file { rememberOpened(file, pdf: piece.isDocument) }
         }
     }
@@ -105,10 +101,8 @@ final class LibraryModel: ObservableObject {
     private let defaults: UserDefaults
     /// How a project file is removed from the folder.
     private let remove: (URL) throws -> Void
-    /// The library's recognition is told the file open on screen, so it never writes the notes under it.
-    private let opened: @MainActor (URL?) -> Void
-    /// The piece on screen has left it (`piece`): sight-reading is off for the next (`PageViewModel.pieceClosed`).
-    private let pieceLeft: @MainActor () -> Void
+    /// The pieces open out of sight, and what becomes of `piece` as it gives way.
+    let held: HeldPieces
     /// The summaries with each piece's drafts counted (the line's mark, v1.13), read again only for a file whose bytes changed.
     private let summaryCache = ProjectFileCache<PieceSummary> { await PieceSummary.read($0, drafts: true) }
     private var reloads = 0
@@ -125,8 +119,7 @@ final class LibraryModel: ObservableObject {
         self.folder = folder
         self.defaults = defaults
         self.remove = remove
-        self.opened = opened
-        self.pieceLeft = pieceLeft
+        held = HeldPieces(opened: opened, gone: pieceLeft)
         tab = defaults.string(forKey: Self.tabKey).flatMap(LibraryTab.init(rawValue:)) ?? .all
         let shown = folder()
         recentFolder = shown
@@ -360,7 +353,7 @@ final class LibraryModel: ObservableObject {
                     let language = self.language
                     let name = url.lastPathComponent
                     let original = ProjectFiles.isProject(name) ? data : nil
-                    await show(saveNew: true, original: original) { await OpenPiece.open(fileName: name, data: data, language: language) }
+                    await show(saveNew: true, original: original) { await OpenPiece.open(fileName: name, data: data, language: language).mapError { .problem(.opening($0)) } }
                 } catch {
                     failure = .said(error.localizedDescription)
                 }
@@ -376,7 +369,7 @@ final class LibraryModel: ObservableObject {
         let language = self.language
         await openOnce {
             if let existing = copy(of: starter) { return await project(existing) }
-            await show(saveNew: true) { await OpenPiece.starter(starter, language: language, tag: tag) }
+            await show(saveNew: true) { await OpenPiece.starter(starter, language: language, tag: tag).mapError { .problem(.opening($0)) } }
         }
     }
 
@@ -406,9 +399,9 @@ final class LibraryModel: ObservableObject {
         await openOnce { await project(url) }
     }
 
-    /// A piece that is only a PDF, opened with its PDF found where it lies (`showFound`).
+    /// A piece that is only a PDF, opened with its PDF found where it lies.
     func openFound(_ url: URL, _ found: AwayFound, title: String?) async {
-        await openOnce { await showFound(url, found, title: title) }
+        await openOnce { await show(file: url) { await PieceFileOpening.open(url, found, title: title, language: language) } }
     }
 
     /// The piece on the screen opened again from its file, changed under it (the notes read from its PDF came, `PdfNotesReadings`).
@@ -421,40 +414,37 @@ final class LibraryModel: ObservableObject {
     /// The piece on the screen closed with every change of it in its file, before the library writes that file or removes it.
     func closeOpen() async {
         guard let open = piece else { return }
-        await ClosedPieces.close(open.id)
+        await held.close([open])
         if piece?.id == open.id { piece = nil }
     }
 
-    /// Opens a project in the folder where it was left, titled as the player titled it in the library, if they did. A piece
-    /// that is only a PDF whose PDF is not in its file (version 0.5) opens with the PDF read where this iPad links it, or
-    /// says why it cannot and what can be done. `replacing`: only while that piece is on the screen.
-    private func project(_ url: URL, replacing: Int32? = nil) async {
-        // Open for the batch before its file is read, so notes it writes meanwhile are not lost under the screen.
-        opened(url)
-        // Not opened: the batch is told the piece still on screen (opened, `piece` tells it the new one).
-        defer { opened(piece?.file) }
-        if let summary = summaries[url], AwayPdf.isAway(summary) {
-            switch await AwayPdf.read(url, summary) {
-            case .success(let found): await showFound(url, found, title: summary.playersTitle, replacing: replacing)
-            case .failure(let reason): away = AwayPrompt(url: url, summary: summary, title: entries.first { $0.url == url }?.title ?? ProjectFiles.title(of: url.lastPathComponent), reason: reason)
-            }
-            return
-        }
-        do {
-            let data = try Data(contentsOf: url)
-            let language = self.language
-            let title = summaries[url]?.playersTitle
-            await show(file: url, replacing: replacing) { await OpenPiece.open(fileName: url.lastPathComponent, data: data, language: language, title: title) }
-        } catch {
-            failure = .said(error.localizedDescription)
-        }
+    /// The same only while that file is its own: a piece lying silent under the library is closed by itself once its file is another's.
+    func closeInUse() async {
+        if held.inUse(piece) != nil { await closeOpen() }
     }
 
-    /// A piece that is only a PDF, opened with its PDF found where it lies; saved to its own file, which never takes a
-    /// linked PDF's bytes.
-    private func showFound(_ url: URL, _ found: AwayFound, title: String?, replacing: Int32? = nil) async {
-        let language = self.language
-        await show(file: url, replacing: replacing) { await OpenPiece.open(fileName: url.lastPathComponent, data: Data(found.project.utf8), language: language, title: title, pdf: found.data) }
+    /// Whether the piece of `file` is the one open, as its file has it.
+    func isOpen(_ file: URL) -> Bool {
+        held.piece(of: file, shown: piece).map { $0.id == piece?.id } ?? false
+    }
+
+    /// Opens a project in the folder where it was left; one open out of sight comes back as it stands, one opened ahead is taken so. A piece
+    /// that is only a PDF whose PDF cannot be read says why and what can be done. `replacing`: only while that piece is on the screen.
+    private func project(_ url: URL, replacing: Int32? = nil) async {
+        if replacing == nil, let back = held.piece(of: url, shown: piece) {
+            failure = nil
+            guard back.id != piece?.id else { return held.again() }
+            if let earlier = piece { await held.giveWay(earlier, to: url) }
+            return piece = back
+        }
+        // Open for the batch before its file is read, so notes it writes meanwhile are not lost under the screen.
+        held.reads(url)
+        // Not opened: the batch is told the piece still on screen (opened, `piece` tells it the new one).
+        defer { held.reads(held.inUse(piece)) }
+        let ahead = await replacing == nil ? held.ahead(url) : nil
+        await show(file: url, replacing: replacing) {
+            if let ahead { .success(ahead) } else { await PieceFileOpening.open(url, summaries[url], language: language) }
+        }
     }
 
     /// A project file of an earlier build opened from Files names its playlists (`metadata.playlists`), which the copy saved
@@ -470,7 +460,7 @@ final class LibraryModel: ObservableObject {
     /// title, the one its line shows (the player's, the score's, else the file's name; v1.5 r-2b), not by the file it came from.
     /// The playlists an `original` project file of an earlier build names go into the playlists file (`movePlaylists`).
     private func show(
-        file: URL? = nil, saveNew: Bool = false, original: Data? = nil, replacing: Int32? = nil, _ opener: () async -> Result<OpenPiece, EngraveError>
+        file: URL? = nil, saveNew: Bool = false, original: Data? = nil, replacing: Int32? = nil, _ opener: () async -> Result<OpenPiece, PieceFileOpening.Failure>
     ) async {
         failure = nil
         switch await opener() {
@@ -497,11 +487,14 @@ final class LibraryModel: ObservableObject {
             }
             let gone = { [self] in replacing.map { piece?.id != $0 || PieceFileKeeper.isDiscarded($0) } ?? false }
             // Closed only as its screen gives way: before, it was closed while the files were read and its screen stayed.
-            if !gone(), let earlier = piece { await ClosedPieces.close(earlier.id) }
+            if !gone(), let earlier = piece { await held.giveWay(earlier, to: opened.file) }
             if gone() { return await ClosedPieces.close(opened.id) }
             piece = opened
-        case .failure(let error):
-            failure = .opening(error)
+        case .failure(.problem(let problem)):
+            failure = problem
+        case .failure(.away(let reason)):
+            guard let file, let summary = summaries[file] else { return }
+            away = AwayPrompt(url: file, summary: summary, title: entries.first { $0.url == file }?.title ?? ProjectFiles.title(of: file.lastPathComponent), reason: reason)
         }
     }
 }

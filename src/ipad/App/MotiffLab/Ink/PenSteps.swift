@@ -29,6 +29,9 @@ final class PenSteps {
         changed()
     }
 
+    /// Another piece had the file of the steps meanwhile: this one's go on in it, those of the piece before gone from there.
+    func goOn() { journal?.goOn(with: history) }
+
     /// Keeps a step that changed something.
     func record(_ step: InkStep) {
         guard !step.isEmpty else { return }

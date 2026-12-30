@@ -65,9 +65,7 @@ final class PolkaPdfSession: ObservableObject {
         // Over the notes the way here ends as the pages are at rest (`turned`): their page is known before they are shown.
         if notes == nil { pdf.$page.first { $0 > 0 }.sink { _ in PolkaSpeed.endOpening() }.store(in: &following) }
         pdf.rested = { [weak self] in self?.turned() }
-        #if DEBUG
-        ScreensProbe.pages = { [weak self] in self?.probed ?? "" }
-        #endif
+        probe()
         // A field over the screen let the keyboard go («Сведения о пьесе»): the pages take the keys and the pedals back,
         // as the notes do.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
@@ -185,6 +183,13 @@ final class PolkaPdfSession: ObservableObject {
         if PageViewModel.shared.concert { return endSightReading() }
         if !stylus.hand.rests, stylus.palette.open != nil { return stylus.palette.close() }
         PolkaPencil.paperTouched(panels, by: stylus.hand, with: pencil)
+    }
+
+    /// The UI tests' probe reads these pages from here on. Changes `ScreensProbe`.
+    func probe() {
+        #if DEBUG
+        ScreensProbe.pages = { [weak self] in self?.probed ?? "" }
+        #endif
     }
 
     #if DEBUG

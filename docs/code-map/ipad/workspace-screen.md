@@ -27,8 +27,12 @@ screen of today is [polka-piece](polka-piece.md), the library [polka-library](po
   piece's end, `startPhrase` for «С фразы N», and `ScoreController.select(_:)`, which selects and reveals. The piece
   screen's arrows to the neighbouring own phrases use `select(_:)` (`PolkaPhraseArrows`); `steps` stays as the kept layer
   (SEL-06's baseline test). Tests: `ShelfTests`.
-- `NotesPicture.swift` (v1.12): the notes' last picture, shown by `NotesPictureView` over the page while the live page
-  is drawn under it (`ScoreController.holdPicture`, `keepPicture`); it waits for the PDF's view to return (stage 6).
+- `SheetPicture.swift` (1.35, in place of v1.12's `NotesPicture`): a picture of the score's page, packed, and whether it is still what the
+  page would show (its size, «Вид страницы», the instrument and key, the settings).
+- The pieces of the stack made ready (1.35, brief part 11): `PiecesAhead.swift` (`PiecesAhead`, made by `PolkaOpenPieces`, in the
+  environment; `loading`, the pieces whose PDF is on its way to this iPad, for their rows; at most 8 pieces of 64 MB together opened in
+  music-core 3 s after the last change, `take`n by the library's opening through `HeldPieces.ahead`) and `FirstSheets.swift` (their first
+  sheets drawn one by one on one page under the app's view, in the room the notes had last, `PolkaNotesRoom`).
 - `RecordingWave.swift`: a recording's levels (`RecordingSound.levels(of:every:)`) with their `window` in milliseconds:
   100 by default, `fine` (20) for the recording's screen of 2.0 stage 2. `read(_:every:kept:)` reads them off the main
   thread through `RecordingLevelsCache`; `columns(_:)` draws the whole recording, `columns(_:from:to:)` any stretch of
@@ -55,4 +59,4 @@ The sync's findings (`LibrarySync`), the intro's offers shown (`UserDefaults`), 
 ## Baseline entries that protect it
 
 None in the UX baseline since the cutover. Tests: `ClosedNotesTests`, `ShelfTests`, `PieceIntroTests`,
-`NotesPictureTests`, `RecordingWaveTests`.
+`SheetPictureTests`, `HeldPiecesTests` (`PiecesAhead`), `RecordingWaveTests`.

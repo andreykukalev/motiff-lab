@@ -45,17 +45,20 @@ enum PolkaLibraryWay: String, CaseIterable, Identifiable {
 /// Files picked to add, made into pieces one by one through the kept paths (brief 4.1.9: one way to add, whatever asks):
 /// a file with notes or a PDF as the library opens it (`LibraryModel.open`, saved as a new piece), a recording as a piece
 /// of its own (`RecordingPiece.make`), the pictures picked together as one piece of their pages (`PhotoPiece.make`). One file opens on its screen; several stay in the library, and while
-/// they are added no piece screen shows (`several`). What did not become a piece is told at the end, each file with what
+/// they are added none of them shows its screen (`several`). What did not become a piece is told at the end, each file with what
 /// happened and what to do (brief 6.5; canvas B-139). The root owns it, so the piece screen waits for it.
 @MainActor
 final class PolkaLibraryAdding: ObservableObject {
     @Published private(set) var busy = false
     @Published private(set) var several = false
+    /// The piece open as they were picked: its screen stays until another takes its place.
+    private(set) var before: Int32?
     @Published var notAdded: PolkaNotAdded?
 
     func add(_ urls: [URL], as way: PolkaLibraryWay, to library: LibraryModel) async {
         guard !busy, !urls.isEmpty else { return }
         busy = true
+        before = library.piece?.id
         several = urls.count > 1
         var failed: [PolkaNotAdded.File] = []
         var made: URL?
@@ -73,7 +76,7 @@ final class PolkaLibraryAdding: ObservableObject {
         // One recording opens on its screen as one file with notes does (Andrei's test of 1.20: «ничего не происходит»).
         if !several, way == .recording, let made { await library.openProject(made) }
         // Several stay in the library.
-        if several { library.piece = nil }
+        if several, library.piece?.id != before { library.piece = nil }
         library.showProblem(nil)
         several = false
         busy = false
