@@ -259,6 +259,15 @@ final class PdfNotesReadingTests: XCTestCase {
         for busy in [Quiet(panelsAway: true), Quiet(covered: true), Quiet(metronome: true), Quiet(sightReading: true)] { XCTAssertFalse(busy.holds, "\(busy)") }
     }
 
+    /// Under a recording of the piece a failure waits for the pages (E-toprow-7).
+    func testAFailureIsToldOnceThePagesAreSeen() {
+        XCTAssertTrue(PolkaPdfNotesFollow.tells(.failed, asking: false, panelsAway: false, covered: false))
+        XCTAssertFalse(PolkaPdfNotesFollow.tells(.failed, asking: false, panelsAway: false, covered: true))
+        XCTAssertFalse(PolkaPdfNotesFollow.tells(.failed, asking: true, panelsAway: false, covered: false), "the panel says it")
+        XCTAssertTrue(PolkaPdfNotesFollow.tells(.failed, asking: true, panelsAway: true, covered: false))
+        XCTAssertFalse(PolkaPdfNotesFollow.tells(.reading, asking: false, panelsAway: false, covered: false))
+    }
+
     /// PD-19.
     func testAPdfOfPhotosIsRefusedAsAScan() async throws {
         let (_, _, reading, _) = try await opened(ScanSupport.scannedPdf(pages: 2), "Photos.pdf")

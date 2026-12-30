@@ -106,8 +106,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceMap`, `PolkaPieceShelf`; the page told the view for the shape and concert mode; in sight-reading
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
-- `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, PS-01 and Andrei's answer 7 of
-  21.12: the way back, the title and «Ещё»; the notes are the main source, so no source is named here; the pencil's
+- `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, NT-01: the way back, the pair of the
+  open source, the title with its composer, the eye's place (empty until 1.31; «Скрыть панели» again after an answer) and «Ещё»; the pencil's
   button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
   (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool and the fingers' tool (B-93), Undo and
   «Готово», B-17; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which of the two tools has the notes, one at a
@@ -115,7 +115,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `FingeringModel.taking` through `ScoreFingering.take`); `putAway`, by «Крупно», sight-reading and a cover; `undo` and `canUndo`, the capsule's «Отменить» by tool),
   `PolkaPiecePanels.swift` (the open `Panel` as its view; the screen owns which panel is open and its height),
   `PolkaPieceMore.swift` («Ещё», B-102, in the shared `PolkaMoreGroups`: `PolkaPieceMorePiece`, «Эта
-  пьеса», a PDF's too, with a recording beside the notes «Запись пьесы» and «Материалы», which shows the shared `PolkaMaterialsList` in
+  пьеса», a PDF's too, with several sources «Материалы пьесы», which shows the shared `PolkaSourceList` in
   the groups' place, «Фразы» (`ml-more-phrases`), «Вся пьеса» (`ml-more-whole`), «Записи себя» (the screen's `Panel.takes`) and «Сведения о пьесе»; `reading`, «Как читать»: how the pages go, «Размер» for the screen's shape
   (`PageViewSettings.sizes(landscape:)`, shown while the pages turn and are the A4 ones), «Полстраницы вперёд» (shown
   where a half page comes, `PageViewSettings.Shown.aheadComes`), the
@@ -312,8 +312,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
   `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-hide`, `ml-tools-show`, `ml-tools-hide-again`,
   `ml-tools-takes`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome` with `ml-metronome-settings` («^»), `ml-falling`, `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`, `ml-hidden-show`,
-  `ml-hidden-again`, `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-map` (the map; its value begins with the stretch in view and ends with the pages), `ml-leaf-pages` and `ml-leaf-phrases` («Стр. | Фразы»), `ml-cursor-sign`, `ml-label-walk`, `ml-panel`, `ml-panel-back` («‹» with where it leads), the sources' rows `ml-materials-notes`
-  and `ml-materials-recording` (in «Ещё» here; in the picker `ml-materials` of the recording's top bar).
+  `ml-hidden-again`, `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-map` (the map; its value begins with the stretch in view and ends with the pages), `ml-leaf-pages` and `ml-leaf-phrases` («Стр. | Фразы»), `ml-cursor-sign`, `ml-label-walk`, `ml-panel`, `ml-panel-back` («‹» with where it leads), the sources' rows `ml-source-row-pdf`,
+  `-recording` and `-notes` (in «Ещё» here; in the list `ml-sources` opens from the top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`
   and `score.css` (the stage-1 marks in the kit's look, every value a `--polka-*` token, the other marks hidden).
 
@@ -346,15 +346,15 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `left` tell it whether the piece is on the screen, so the notes go into that piece or into its file), and
   `PdfNotesReadings`, the root's: the readings by the piece's file and project, which go on while it is left and stay until the notes
   that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
-  piece for the one with notes (`PolkaPdfNotesFollow`), «PDF | Ноты: 3 из 5» (`PolkaPdfNotesSwitch`).
-  `PolkaPdfNotesPanel.swift`: «Получить ноты», opened from «Ещё», open while they are read (`PolkaPdfNotesProgress`, shared
-  with the switch; E-pdf-55).
+  piece for the one with notes (`PolkaPdfNotesFollow`).
+  `PolkaPdfNotesPanel.swift`: «Распознать ноты», opened and closed by the pair's «Распознать», open while they are read (`PolkaPdfNotesProgress`, shared
+  with the pair; E-pdf-55). A recording of such a piece is shown over its pages by `PolkaPdfScreen`.
 - Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes
 
-Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourceSwitch`) puts the PDF's pages over the notes' screen, as a recording's
+Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourcePair`) puts the PDF's pages over the notes' screen, as a recording's
 screen, so the notes and their place live on under it, silent (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
 
 - `PolkaPieceLanding.swift`: `PolkaPieceLanding`, what a piece with notes shows first in place of them (a recording just
@@ -393,8 +393,8 @@ screen, so the notes and their place live on under it, silent (`PolkaPieceScreen
 ## The state it owns
 
 The session: the notice, the piece's end, whether the sound plays or failed, «Такт до места»
-(`leadBar`, never kept: Andrei's answer 4 of 17.12), the zoom shown. `PolkaPieceMaterials`: the piece's recordings and which one is
-shown over the notes. The screen: the open panel (`open`, a `PolkaOpenPanel`, kept through a turn; the place's, `Panel.place`, is the shelf's popover, never in the frame; while it is open the place's
+(`leadBar`, never kept: Andrei's answer 4 of 17.12), the zoom shown. `PolkaPieceMaterials`: the piece's sources and which one is
+on the screen. The screen: the open panel (`open`, a `PolkaOpenPanel`, kept through a turn; the place's, `Panel.place`, is the shelf's popover, never in the frame; while it is open the place's
 edges show their handles, `ScoreController.placeHandles`, the page's `input.placeHandles`) and which dialog shows (`Dialog`); the header: whether «Ещё»
 is open. Sight-reading is `PageViewModel`'s concert mode (for the piece open, never kept: brief 4.2.11), the tempo and
 the ramp `TempoSetting`'s. The place, the sound's position and the pages stay their models' (`SelectionModel`,

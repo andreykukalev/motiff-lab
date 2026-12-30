@@ -318,12 +318,12 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// The piece's recording chosen among its sources in «Ещё» until its Play can answer (`view-switch`), then the notes, not
+    /// The piece's recording chosen among its sources until its Play can answer (`view-switch`), then the notes, not
     /// timed here.
     func testNotesToRecording() throws {
         try materials { walk in
-            let menu = walk.button("Ещё: о пьесе, источники нот, настройки")
-            let row = walk.element(id: "ml-materials-recording")
+            let menu = walk.element(id: "ml-sources")
+            let row = walk.element(id: "ml-source-row-recording")
             Speed.signposts([SpeedMark(action: "view-switch.to-recording", signpost: "view-switch", budget: .openPiece)], in: self, timeout: 30, act: {
                 menu.tap()
                 _ = row.waitForExistence(timeout: 5)
@@ -343,8 +343,8 @@ final class SpeedUITests: XCTestCase {
         try materials { walk in
             try walk.chooseRecording()
             Speed.signposts([SpeedMark(action: "view-switch.to-notes", signpost: "view-switch", budget: .openPiece)], in: self, act: {
-                walk.element(id: "ml-materials").tap()
-                let notes = walk.element(id: "ml-materials-notes")
+                walk.element(id: "ml-sources").tap()
+                let notes = walk.element(id: "ml-source-row-notes")
                 _ = notes.waitForExistence(timeout: 5)
                 notes.tap()
             }, until: {
