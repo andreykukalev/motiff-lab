@@ -2,7 +2,7 @@ import SwiftUI
 
 /// «Инструменты» (canvas TL-01, IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: a card for each tool that is
 /// built, in the musician's order (PolkaToolList), whose settings unfold in it. «Падающие ноты» opens its window; «Спрятать ноты»
-/// hides the place's notes at once (brief 4.9.1), and its card is then the way back, with the hints. Under the header is
+/// hides the place's notes at once (brief 4.9.1), and its card is then the way back, with the hand that is hidden. Under the header is
 /// what is chosen; with nothing chosen a card says which bars it takes, the line with the cursor (PolkaToolsLine) or the piece from it on. A
 /// card is pale only where there are no notes to take, or over notes that are not the main ones, and says so. Over
 /// the piece's PDF nothing is unfolded but what acts, and a card touched brings the notes back.
@@ -14,6 +14,8 @@ struct PolkaToolsPanel: View {
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var line: PolkaToolsLine
+    /// Whether the hints have their place on the shelf.
+    @ObservedObject var wayBack: PolkaWayBack
     @ObservedObject var cards: PolkaToolCards
     let layout: PolkaPiecePanelLayout
     let leads: PolkaToolsLeads
@@ -28,6 +30,7 @@ struct PolkaToolsPanel: View {
         chords = session.tools.chords
         atCursor = session.phrases.atCursor
         line = session.offers.line
+        wayBack = session.wayBack
         self.cards = cards
         self.layout = layout
         self.leads = leads
@@ -145,7 +148,7 @@ struct PolkaToolsPanel: View {
         }
     }
 
-    /// The way back from hidden notes, and the hints under it.
+    /// The way back from hidden notes, which hand is hidden, where the notes hold the hands apart, and the hints where they have no place on the shelf.
     @ViewBuilder private var hidden: some View {
         PolkaRule(colour: PolkaColor.hair)
         Button(action: hiding.show) {
@@ -158,7 +161,10 @@ struct PolkaToolsPanel: View {
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .accessibilityIdentifier("ml-tools-show")
-        PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits).polkaToolRow()
+        if hiding.handsOffered { PolkaHiddenHands(hiding: hiding, text: text).polkaToolRow() }
+        if !PolkaPieceShelfBack.offersHints(hidden: hiding.hidden, leadsBack: wayBack.leads != nil) {
+            PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits).polkaToolRow()
+        }
     }
 }
 

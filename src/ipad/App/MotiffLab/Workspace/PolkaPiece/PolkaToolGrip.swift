@@ -17,7 +17,7 @@ struct PolkaToolGrip: View {
 
     var body: some View {
         PolkaSign(.grip, size: CGSize(width: PolkaMeasure.iconLarge, height: PolkaMeasure.iconLarge))
-            .foregroundStyle(onAmber ? PolkaColor.onBrass : PolkaColor.textMuted)
+            .foregroundStyle(onAmber ? PolkaColor.ink : PolkaColor.textMuted)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .focusable()
             .focused($focused)

@@ -130,7 +130,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     var covered = false
     let panelOpen: Bool
     var panelBehind = false
-    /// The panel of the takes is open: it shows the one being recorded itself.
+    /// «Инструменты» is open: the card of the takes shows the one being recorded itself.
     var takesOpen = false
     var openTakes: () -> Void = {}
     /// Back to the pages from the panel's window: it is closed, or kept behind them (`panelBehind`).

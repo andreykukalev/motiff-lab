@@ -12,9 +12,9 @@ import SwiftUI
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
 /// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
 /// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»). While the panels are away
-/// (PolkaPanelsAway) the screen's frame carries it over the edge, all but the count before the music and the dots of the metronome, which stay where they always
-/// stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what closes by a ×
-/// («Два места рядом»), whose title they would hide.
+/// (PolkaPanelsAway) the screen's frame carries it over the edge, all but the count before the music and the dots of the metronome, which
+/// stay where they always stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what
+/// closes by a × («Два места рядом»), whose title they would hide.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
@@ -56,7 +56,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             .polkaAway(away || middle != nil, slides: true)
             ZStack {
                 middle.polkaAway(away, slides: true)
-                if !away, let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
+                if let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
             }
             HStack(spacing: third ? 0 : PolkaSpace.sm) {
                 trailing.environment(\.polkaTopBarWidth, width)

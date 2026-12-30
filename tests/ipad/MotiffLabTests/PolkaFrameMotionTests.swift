@@ -42,9 +42,10 @@ final class PolkaFrameMotionTests: XCTestCase {
         }
     }
 
-    /// Until everything goes to `shape`, its way just begun.
+    /// Until everything goes to `shape` and the beginning of its way is drawn.
     private func onTheWay(to shape: PolkaFrameMotion.Shape) async {
-        for await seen in motion.$seen.values where seen == shape { return }
+        for await seen in motion.$seen.values where seen == shape { break }
+        try? await Task.sleep(for: PolkaFrameMotion.frame * 2)
     }
 
     func testAScreenOpensWithEverythingInItsPlace() {

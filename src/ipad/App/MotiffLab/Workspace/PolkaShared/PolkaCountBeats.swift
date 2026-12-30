@@ -29,7 +29,7 @@ struct PolkaBeatsCover: View {
     }
 }
 
-/// A count's beats show at the top of the screen, for the frame round the notes, which keeps their place free (PolkaPieceFrame).
+/// Beats show at the top of the screen, for the frame round the notes, which keeps their place free (PolkaPieceFrame).
 struct PolkaCountShows: PreferenceKey {
     static let defaultValue = false
 
@@ -63,12 +63,12 @@ struct PolkaTopBeats: View {
         .transaction { $0.animation = nil }
         .allowsHitTesting(false)
         .accessibilityHidden(true)
-        .preference(key: PolkaCountShows.self, value: notes.shown != nil || take.shown != nil)
     }
 
     private struct Plate: ViewModifier {
         func body(content: Content) -> some View {
             content.padding(.horizontal, PolkaSpace.xs).background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                .preference(key: PolkaCountShows.self, value: true)
         }
     }
 }

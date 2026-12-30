@@ -546,5 +546,6 @@
   "tool-chord-cell": { "$type": "dimension", "$value": "56px", "$source": "canvas B-49: клетка аккорда 56" },
   "tool-chord-radius": { "$type": "dimension", "$value": "11px", "$source": "canvas B-49: скругление клетки аккорда 11" },
   "tool-chord-gap": { "$type": "dimension", "$value": "6px", "$source": "canvas B-49: между клетками аккордов 6" },
+  "tool-hints": { "$type": "dimension", "$value": "384px", "$source": "canvas B-09 (30.12): карточка подсказок над полкой 400 с полями по 8" },
   "tool-scroll-speed": { "$type": "dimension", "$value": "360px", "$source": "предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет" }
 }

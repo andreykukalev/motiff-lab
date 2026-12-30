@@ -221,7 +221,6 @@ struct PolkaPieceScreen: View {
         }
         .task {
             session.tools.acts.beside = beside
-            cards.follow(session.tools, reading: session.score.reading.model)
             pdf.wire(session, materials)
             others.wire(session, materials)
             mainNotes?.reopening.notes = session

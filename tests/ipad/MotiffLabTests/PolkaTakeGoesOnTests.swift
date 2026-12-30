@@ -18,13 +18,15 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: Under(session: session, on: on))
         window.isHidden = false
         defer { window.isHidden = true }
-        on.panel.shown = .tools
+        on.open.shown = .tools
         await until { on.drawn == .tools }
         let refused = await session.tools.takes.run.start()
         XCTAssertNil(refused)
-        for panel in [nil, .assistant, .tools, .rhythmFacts, nil] as [PolkaPieceScreen.Panel?] {
-            on.panel.shown = panel
+        for panel in [nil, .assistant, .tools, .metronome, nil] as [PolkaPieceScreen.Panel?] {
+            on.open.shown = panel
             await until { on.drawn == panel }
+            // SwiftUI drops a third change told within one frame, and no one presses so fast.
+            try await Task.sleep(for: .milliseconds(50))
             XCTAssertEqual(on.drawn, panel)
             XCTAssertTrue(session.tools.takes.recording, "\(String(describing: panel))")
         }
@@ -90,7 +92,8 @@ final class PolkaTakeGoesOnTests: XCTestCase {
 
 @MainActor
 private final class OnTheScreen: ObservableObject {
-    @Published var panel = PolkaOpenPanel()
+    @Published var open = PolkaOpenPanel()
+    let cards = PolkaToolCards()
     @Published var notesSeen = true
     /// The panel the screen took notice of last.
     var drawn: PolkaPieceScreen.Panel?
@@ -99,11 +102,11 @@ private final class OnTheScreen: ObservableObject {
 private struct Under: View {
     let session: PolkaPieceSession
     @ObservedObject var on: OnTheScreen
-    @StateObject private var cards = PolkaToolCards()
 
     var body: some View {
-        Color.clear
-            .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $on.panel, notesSeen: on.notesSeen, away: false))
-            .onChange(of: on.panel) { _, now in on.drawn = now.shown }
+        // Drawn anew with every panel, so that each has a frame of its own.
+        Text(verbatim: String(describing: on.open.kept))
+            .modifier(PolkaToolsGoOn(session: session, cards: on.cards, open: $on.open, notesSeen: on.notesSeen, away: false))
+            .onChange(of: on.open.kept, initial: true) { _, now in on.drawn = now }
     }
 }

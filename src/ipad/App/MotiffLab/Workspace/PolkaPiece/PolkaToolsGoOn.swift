@@ -5,7 +5,7 @@ import SwiftUI
 /// ends as the tools are closed or the notes are covered by the piece's PDF or a recording, or read at sight; the sign chosen is remembered, and framed again as «Знаки» opens; the names of the notes and the suggested fingers stay with their switch.
 /// A take being recorded, its count too, is not the panel's: it goes on whatever opens or closes over the notes (instruction of 30 December,
 /// part 10), and is kept as the notes themselves go from view.
-
+/// The part of «Помощь в чтении» its open card shows is the one in the notes, and «Пальцы» also takes a touch of its place's notes for a digit.
 struct PolkaToolsGoOn: ViewModifier {
     let session: PolkaPieceSession
     @ObservedObject var cards: PolkaToolCards
@@ -35,6 +35,7 @@ struct PolkaToolsGoOn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .modifier(PolkaToolsCardsFollow(line: session.offers.line, cards: cards, open: open))
+            .onAppear { cards.follow(session.tools, reading: score.reading.model) }
             .onChange(of: Self.goesOn(with: kept, notesSeen: notesSeen)) { _, on in
                 if !on { session.tools.takes.stopPlaying() }
             }

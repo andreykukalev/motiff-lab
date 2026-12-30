@@ -84,7 +84,7 @@ enum PolkaSize {
     static let stripSlot: CGFloat = 206
     /// «Такт до места», «Добавить такт N»: значок, подпись, вторая строка
     static let shelfItemWide: CGFloat = 110
-    /// Выход из игры с листа сдвигом (D-01…D-03)
+    /// Выход из игры с листа сдвигом (D-01)
     static let exitSlider = CGSize(width: 216, height: 44)
     static let exitSliderHandle: CGFloat = 36
     static let exitSliderTop: CGFloat = 24
@@ -232,6 +232,10 @@ enum PolkaSize {
     static let field: CGFloat = 48
     /// Просвет между красной чертой и клавишами, полосы на клавиши не заходят; на половине экрана 5 (29.12, IN-05, IN-50)
     static let fallKeyGap: CGFloat = 10
+    /// Список под названием пьесы: поиск, стопка, недавние; не ближе 8 к краям окна (30.12, SP-01)
+    static let stackPopover: CGFloat = 560
+    /// Зона знака стопки слева в строке, знак 26 (30.12, SP-03)
+    static let stackSign: CGFloat = 58
     /// Строка списка библиотеки: название и композитор под ним, иконки материалов по 30, «Место» 104 (29.12, L2-01, L2-05)
     static let libraryRow: CGFloat = 52
     /// Полоса открытой пьесы внизу библиотеки, только если пьесы не видно в списке или она звучит (29.12, L2-01, IN-45)

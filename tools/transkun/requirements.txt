@@ -1,0 +1,10 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.11.0+cpu
+torchaudio==2.11.0+cpu
+coremltools==9.0
+moduleconf==0.1.4
+mir_eval==0.8.2
+ncls==0.0.71
+numpy==2.6.0
+pretty_midi==0.2.11.post0
+scipy==1.18.1

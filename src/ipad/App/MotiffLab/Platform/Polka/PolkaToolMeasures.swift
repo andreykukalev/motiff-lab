@@ -33,6 +33,8 @@ enum PolkaToolMeasure {
     static let chordRadius: CGFloat = 11
     /// canvas B-49: между клетками аккордов 6
     static let chordGap: CGFloat = 6
+    /// canvas B-09 (30.12): карточка подсказок над полкой 400 с полями по 8
+    static let hints: CGFloat = 384
     /// предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет
     static let scrollSpeed: CGFloat = 360
 }

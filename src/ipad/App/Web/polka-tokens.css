@@ -257,6 +257,8 @@
   --polka-size-draft-row-head: 40px;
   --polka-size-field: 48px;
   --polka-size-fall-key-gap: 10px;
+  --polka-size-stack-popover: 560px;
+  --polka-size-stack-sign: 58px;
   --polka-size-library-row: 52px;
   --polka-size-library-open-bar: 60px;
   --polka-size-library-word-min: 760px;
@@ -808,6 +810,7 @@
   --polka-measure-tool-chord-cell: 56px;
   --polka-measure-tool-chord-radius: 11px;
   --polka-measure-tool-chord-gap: 6px;
+  --polka-measure-tool-hints: 384px;
   --polka-measure-tool-scroll-speed: 360px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
@@ -854,6 +857,7 @@
   --polka-color-control-border: #7A7365;
   --polka-color-ledge: #0E0D0A;
   --polka-color-on-ledge: #F4EFE4;
+  --polka-color-context-chip: #574318;
   --polka-color-brass: #E3B65B;
   --polka-color-band: rgba(227,182,91,0.20);
   --polka-color-edge: #C99A3C;
