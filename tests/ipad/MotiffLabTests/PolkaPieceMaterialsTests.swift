@@ -70,6 +70,22 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertEqual(PolkaPieceSource.all(layers(both), document: true, notes: true).map(\.id), [OriginalEntry.documentId, "a", "b"], "the PDF first")
     }
 
+    /// Notes read or heard are never named as a file's, nor given to a source they were not made from.
+    func testNotesWhoseSourceIsNotHereAreAloneAndNamedByHowTheyCame() {
+        let materials = materials()
+        let text = materials.text
+        for (operation, name) in [("import", "notes.file"), ("pdfRecognition", "notes.scan"), ("audioRecognition", "notes.recording"), ("other", "notes")] {
+            materials.take(layers([original("a")], from: operation, of: operation == "audioRecognition" ? "gone" : nil))
+            XCTAssertEqual(materials.sources.map(\.kind), [.notes, .recording], operation)
+            XCTAssertEqual(materials.name(of: materials.sources[0]), text["polkaPiece.materials." + name], operation)
+        }
+        for lost in [original("lost", hidden: true), original("lost", state: "removed")] {
+            let sources = PolkaPieceSource.all(layers([pdf, original("a"), lost], from: "audioRecognition", of: "lost"), document: true, notes: true)
+            XCTAssertEqual(sources.map(\.id), [PolkaPieceSource.notesId, OriginalEntry.documentId, "a"])
+            XCTAssertEqual(sources.map(\.main), [true, false, false])
+        }
+    }
+
     /// The pair stands from the first frame, by what the piece's own summary says.
     func testThePairStandsBeforeTheSourcesAreRead() throws {
         let read = materials(own: try summary(originals: [OriginalEntry.documentId: "pdf", "a": "audio"]))

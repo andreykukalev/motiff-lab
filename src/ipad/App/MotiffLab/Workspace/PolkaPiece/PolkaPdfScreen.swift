@@ -47,7 +47,7 @@ struct PolkaPdfScreen: View {
                     .id(recording)
             }
         }
-        .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: panel == .metronome || covered))
+        .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: panel == .metronome, covered: covered))
         .onDisappear { [id = session.piece.id, reading = notes?.reading] in session.disappeared(saved: saved) { reading?.left(id) } }
         // The recording's screen tells it while it is on.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.told.show(told) } }
@@ -112,7 +112,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                             clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, beside in
-                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, beside: beside && !away, sight: sight)
+                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, covered: covered, beside: beside && !away, sight: sight)
                     .accessibilityHidden(covered)
             } panel: { layout in
                 panel(layout)
@@ -195,6 +195,7 @@ private struct PolkaPdfSheet: View {
     @ObservedObject var contents: PolkaPdfContents
     let layout: PolkaPiecePanelLayout
     let away: Bool
+    let covered: Bool
     /// A panel stands beside the pages.
     let beside: Bool
     /// Sight-reading: its cover has every touch and the pages' element for VoiceOver.
@@ -223,7 +224,7 @@ private struct PolkaPdfSheet: View {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside,
-                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away,
+                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away, covered: covered,
                          touched: session.paperTouched)
                     .accessibilityHidden(true)
                     .task(id: layout.landscape ? nil : ObjectIdentifier(document), priority: .utility) {

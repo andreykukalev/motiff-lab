@@ -107,11 +107,11 @@ struct PolkaPieceTopBar<Trailing: View>: View {
 
     /// The title and the source in one button (PD-10).
     private func titled(_ pair: PolkaSourcePair) -> some View {
-        PolkaSourceButton(materials: pair.materials, asking: pair.asking, ask: pair.ask, title: title) { shown in
+        PolkaSourceButton(materials: pair.materials, asking: pair.asking, ask: pair.ask, title: [title, plate].compactMap { $0 }.joined(separator: ". ")) { shown in
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(title).polkaText(PolkaType.cardTitle).lineLimit(1)
                 HStack(spacing: PolkaSpace.xs) {
-                    Text(shown).polkaText(PolkaType.labelSm).lineLimit(1).fixedSize()
+                    Text([plate, shown].compactMap { $0 }.joined(separator: " · ")).polkaText(PolkaType.labelSm).lineLimit(1)
                     PolkaIcon(.down, size: PolkaMeasure.iconSmall)
                 }
             }

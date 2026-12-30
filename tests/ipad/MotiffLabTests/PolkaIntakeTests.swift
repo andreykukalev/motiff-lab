@@ -267,6 +267,25 @@ final class PolkaIntakeTests: XCTestCase {
         XCTAssertFalse(try takes(#""hasNotes":true,"readOnly":true"#))
     }
 
+    /// E-toprow-13: a piece whose PDF is not on this iPad does not open for the recording, and says so.
+    func testAPieceWhosePdfIsElsewhereSaysSoAndLeavesNoScreen() async throws {
+        let made = await LibraryLink.create(fileName: "Ballade.pdf", folder: "Chopin", sha256: "0", bytes: 1, pages: 1)
+        let file = folder.appendingPathComponent("Ballade.motiff.json")
+        try Data(try XCTUnwrap(made).utf8).write(to: file)
+        let library = library()
+        await library.reload()
+        let entry = try XCTUnwrap(library.entries.first)
+        XCTAssertEqual(PolkaIntake.pieces(of: library).map(\.url), [entry.url])
+        let intake = PolkaIntake()
+        let sound = PolkaIntake.Sound(url: try intakeTone(named: "Lesson.wav"), name: "Lesson.wav", milliseconds: 1_000, origin: .files)
+
+        await intake.add(sound, to: .piece(entry.url), in: library)
+        guard case .refused(let refused)? = intake.step else { return XCTFail("told") }
+        XCTAssertEqual(refused.why, .notAdded(.pdfAway))
+        XCTAssertNil(library.away, "no screen of it under the dialog")
+        XCTAssertNil(intake.landing)
+    }
+
     func testThePieceOnTheScreenIsSuggestedForARecording() async throws {
         let library = library()
         let piece = try await withNotes(library)
@@ -284,7 +303,7 @@ final class PolkaIntakeTests: XCTestCase {
         let whys: [PolkaIntake.Why] = [
             .sound(.protected), .sound(.unreadable), .sound(.noSpace), .sound(.noSound),
             .video(.protected), .video(.noSound), .video(.unreadable), .video(.noSpace),
-            .notAdded(.notSaved), .notAdded(.soundUnread(nil)), .notAdded(.protected), .unsaved,
+            .notAdded(.notSaved), .notAdded(.soundUnread(nil)), .notAdded(.protected), .notAdded(.pdfAway), .unsaved,
         ]
         for language in ["ru", "en"] {
             let text = UIText.of(language)

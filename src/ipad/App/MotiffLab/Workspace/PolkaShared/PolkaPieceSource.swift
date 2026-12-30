@@ -22,19 +22,20 @@ struct PolkaPieceSource: Identifiable, Equatable {
     var main = false
     /// It has notes that are not the main ones.
     var others = false
+    /// How the notes alone came, as music-core names it; nil for another source.
+    var from: String?
 
     static let notesId = "notes"
 
     /// The sources of `layers`, the PDF first, but notes alone before everything. `document`: the piece keeps the PDF its screen
     /// shows; `notes`: it has notes. A PDF beside notes from a file is the same piece on paper, so those notes are its own; a
-    /// recording's are those heard in it.
+    /// recording's are those heard in it. Notes heard in a recording that is not shown are alone: no other source is given them.
     static func all(_ layers: SourceLayers, document: Bool, notes: Bool) -> [PolkaPieceSource] {
         let live = layers.originals.filter { !$0.isRemoved }
         let working = layers.notes.first { $0.id == layers.working }
         let recordings = live.filter { $0.isRecording && !$0.hidden }
-        let heard = working.flatMap { working in
-            recordings.first { $0.id == working.original } ?? (working.isHeard ? recordings.first : nil)
-        }
+        let ofRecording = working.map { $0.isHeard || layers.originals.contains { $0.isRecording && $0.id == working?.original } } ?? false
+        let heard = ofRecording ? (working?.original == nil ? recordings.first : recordings.first { $0.id == working?.original }) : nil
         let others = Set(layers.notes.filter { $0.role == "other" }.compactMap(\.original))
         var sources = recordings.map {
             PolkaPieceSource(id: $0.id, kind: .recording, name: $0.shown, durationMs: $0.durationMs, here: $0.isHere,
@@ -43,12 +44,12 @@ struct PolkaPieceSource: Identifiable, Equatable {
         if document {
             let pdf = live.first { $0.id == OriginalEntry.documentId }
             sources.insert(PolkaPieceSource(id: OriginalEntry.documentId, kind: pdf?.kind == "images" ? .photos : .pdf, name: pdf?.shown ?? "",
-                                            pages: pdf?.pages, main: notes && heard == nil,
+                                            pages: pdf?.pages, main: notes && !ofRecording,
                                             others: others.contains(OriginalEntry.documentId)), at: 0)
         }
         if notes, !sources.contains(where: \.main) {
             let file = live.first { $0.id == OriginalEntry.sourceFileId }
-            sources.insert(PolkaPieceSource(id: notesId, kind: .notes, name: file?.shown ?? "", main: true), at: 0)
+            sources.insert(PolkaPieceSource(id: notesId, kind: .notes, name: ofRecording ? "" : file?.shown ?? "", main: true, from: working?.op), at: 0)
         }
         return sources
     }

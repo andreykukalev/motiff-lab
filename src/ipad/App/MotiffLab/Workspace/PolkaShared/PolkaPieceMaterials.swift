@@ -255,9 +255,17 @@ final class PolkaPieceMaterials: ObservableObject {
         on == .notes ? text["polkaPiece.materials.notes"] : open.map(title(of:)) ?? ""
     }
 
-    /// Its name in the list (B-75): the file's or the musician's, else what it is.
+    /// Its name in the list (B-75): the file's or the musician's, else what it is; notes alone by how they came, for
+    /// those read or heard are never shown as a file's.
     func name(of source: PolkaPieceSource) -> String {
-        if source.kind == .notes { return text["polkaPiece.materials.notes.file"] }
+        if source.kind == .notes {
+            switch source.from {
+            case "import": return text["polkaPiece.materials.notes.file"]
+            case "pdfRecognition": return text["polkaPiece.materials.notes.scan"]
+            case "audioRecognition": return text["polkaPiece.materials.notes.recording"]
+            default: return text["polkaPiece.materials.notes"]
+            }
+        }
         return source.name.isEmpty ? title(of: source) : source.name
     }
 

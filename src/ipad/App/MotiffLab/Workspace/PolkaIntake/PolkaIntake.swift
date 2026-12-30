@@ -267,6 +267,11 @@ final class PolkaIntake: ObservableObject {
         if library.piece?.file == file { return nil }
         PolkaSpeed.endOpening()
         defer { library.showProblem(nil) }
+        // Its PDF is not here to open it on: the library keeps no screen of it, which would come up under the dialog (E-toprow-13).
+        if library.away?.url == file {
+            library.away = nil
+            return .pdfAway
+        }
         return library.failure.map { PolkaNotAdded.reason($0, nil) } ?? .notSaved
     }
 

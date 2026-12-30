@@ -20,6 +20,13 @@ struct PolkaPdfNotesFollow: ViewModifier {
     let asking: Bool
     /// Another panel is.
     let panelOpen: Bool
+    /// A recording stands over the pages: what is told waits for them, for nothing of theirs is seen.
+    let covered: Bool
+
+    /// Whether a reading that failed is told now: not under a recording, nor where «Распознать ноты» says it.
+    static func tells(_ step: PdfNotesReading.Step, asking: Bool, panelsAway: Bool, covered: Bool) -> Bool {
+        step == .failed && !covered && (!asking || panelsAway)
+    }
 
     /// What the piece opened again would break, none of it going on.
     struct Quiet {
@@ -35,7 +42,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             if let notes {
-                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, asking: asking, panelOpen: panelOpen)
+                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, asking: asking, panelOpen: panelOpen, covered: covered)
             }
         }
     }
@@ -48,11 +55,12 @@ struct PolkaPdfNotesFollow: ViewModifier {
         @ObservedObject var panels: PolkaPanelsAway
         let asking: Bool
         let panelOpen: Bool
+        let covered: Bool
         @ObservedObject private var metronome = Metronome.shared
         @ObservedObject private var pageViews = PageViewModel.shared
 
         private var quiet: Bool {
-            Quiet(panelsAway: panels.away, covered: panelOpen || notes.covered || contents.open, metronome: metronome.running,
+            Quiet(panelsAway: panels.away, covered: panelOpen || covered || notes.covered || contents.open, metronome: metronome.running,
                   sightReading: pageViews.concert).holds
         }
 
@@ -60,8 +68,8 @@ struct PolkaPdfNotesFollow: ViewModifier {
             Color.clear
                 .onAppear { reading.opened(session.piece.id) }
                 .onChange(of: reading.step == .ready && quiet, initial: true) { _, may in if may { notes.show(false) } }
-                .onChange(of: reading.step, initial: true) { _, step in
-                    guard step == .failed, !asking || panels.away else { return }
+                .onChange(of: PolkaPdfNotesFollow.tells(reading.step, asking: asking, panelsAway: panels.away, covered: covered), initial: true) { _, tells in
+                    guard tells else { return }
                     let text = session.text
                     session.told.show(PolkaSessionNotice(text: text["polkaPdf.notes.failed"], detail: text["polkaPdf.notes.failed.more"]))
                     reading.told()
