@@ -126,7 +126,6 @@ struct PolkaGalleryChoices: View {
     @State private var phrases = false
     @State private var bars = "dense"
     @State private var turning = "pages"
-    @State private var order = "title"
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
@@ -150,13 +149,6 @@ struct PolkaGalleryChoices: View {
                 VStack(spacing: PolkaSpace.sm) {
                     PolkaChoiceRow(title: "Плотные", detail: "по количеству нот", chosen: bars == "dense") { bars = "dense" }
                     PolkaChoiceRow(title: "Ровные", detail: "одинаковой ширины", chosen: bars == "even") { bars = "even" }
-                }
-            }
-            PolkaGallerySample(name: "Выпадающий список: закрыт, выбрано (откройте касанием)") {
-                PolkaFlow {
-                    PolkaDropdown(caption: "порядок", options: [
-                        PolkaOption(value: "title", title: "По названию"), PolkaOption(value: "composer", title: "По композитору"),
-                    ], selection: $order)
                 }
             }
             PolkaGallerySample(name: "Плашки над списком: порядок, обычная, включённый фильтр, кнопка") {

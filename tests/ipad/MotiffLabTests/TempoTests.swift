@@ -286,20 +286,21 @@ final class TempoTests: XCTestCase {
 
     // MARK: - Kept (KeptTempo)
 
-    /// The file keeps a whole percent, the exact share stays on this iPad while the file says the same.
-    func testTheExactShareComesBackWhileThePiecesFileSaysTheSamePercent() throws {
+    /// Builds 1.30 and 1.31 kept the exact share on this iPad beside a file with a whole percent: it comes back while the file
+    /// says that percent, until the piece is saved with the share itself.
+    func testTheExactShareKeptBeforeTheFileHeldItComesBackUntilThePieceIsSaved() throws {
         let name = "TempoTests-\(UUID().uuidString)"
         let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
         defer { defaults.removePersistentDomain(forName: name) }
-        KeptTempo.keep(97.0 / 144, piece: "a", in: defaults)
-        XCTAssertEqual(TempoShare.filePercent(97.0 / 144), 67)
-        XCTAssertEqual(KeptTempo.share(filePercent: 67, piece: "a", in: defaults), 97.0 / 144)
-        XCTAssertEqual(KeptTempo.share(filePercent: 80, piece: "a", in: defaults), 0.8, "changed on another iPad")
-        XCTAssertEqual(KeptTempo.share(filePercent: 67, piece: "b", in: defaults), 0.67)
-        XCTAssertEqual(KeptTempo.share(filePercent: 150, piece: "b", in: defaults), 1.25, "a speed of an older build over the limit")
-        KeptTempo.keep(0.1, piece: "a", in: defaults)
-        XCTAssertEqual(TempoShare.filePercent(0.1), 25, "the least a piece's file takes")
-        XCTAssertEqual(KeptTempo.share(filePercent: 25, piece: "a", in: defaults), 0.1)
+        defaults.set(97.0 / 144, forKey: "motiff.tempo.a")
+        XCTAssertEqual(KeptTempo.share(file: 0.67, piece: "a", in: defaults), 97.0 / 144)
+        XCTAssertEqual(KeptTempo.share(file: 0.8, piece: "a", in: defaults), 0.8, "changed on another iPad")
+        XCTAssertEqual(KeptTempo.share(file: 97.0 / 144, piece: "b", in: defaults), 97.0 / 144, "the file's own")
+        XCTAssertEqual(KeptTempo.share(file: 1.5, piece: "b", in: defaults), 1.25, "a speed of an older build over the limit")
+        KeptTempo.drop(piece: "a", in: defaults)
+        XCTAssertEqual(KeptTempo.share(file: 0.67, piece: "a", in: defaults), 0.67, "the file has the share since")
+        defaults.set(0.1, forKey: "motiff.tempo.a")
+        XCTAssertEqual(KeptTempo.share(file: 0.25, piece: "a", in: defaults), 0.1, "the least the file took then")
     }
 
     // MARK: - The slider and the ladder drawn

@@ -31,7 +31,7 @@ struct SyncConflict: Equatable, Sendable {
     private static let starts: [(kind: Kind, starts: [[String]])] = [
         (.ideas, [["workspace", "observations"]]),
         (.motifs, [["workspace", "motifs"], ["workspace", "variations"]]),
-        (.drafts, [["workspace", "drafts"]]),
+        (.drafts, [["workspace", "drafts"], ["workspace", "tries"]]),
         (.resumePoints, [["workspace", "resumePoints"]]),
         (.bookmarks, [["workspace", "bookmarks"], ["originals", "marks", "bookmarks"]]),
         (.marks, [["workspace", "marks"], ["originals", "marks"], ["notes", "marks"]]),

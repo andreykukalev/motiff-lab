@@ -8,12 +8,6 @@ import XCTest
 /// musician is by then. Over the music-core of the tests and a pretend API (`AssistantStub`), no network.
 @MainActor
 final class AssistantDeskTests: AssistantTestCase {
-    private func status(configured: Bool = true, allowed: Bool = true, pro: Bool = true, left: Int = 5) -> (Int, Data) {
-        (200, Data(#"{"configured": \#(configured), "allowed": \#(allowed), "pro": \#(pro), "left": \#(left)}"#.utf8))
-    }
-
-    private let answer = (200, Data(AssistantStub.answer.utf8))
-
     /// Signing in, then Pro, then the consent; each keeps the question and sends nothing, and none sends it once passed.
     func testTheGatesComeInTheirOrderAndKeepTheQuestion() async throws {
         let fixture = await make(consent: false)
@@ -27,7 +21,7 @@ final class AssistantDeskTests: AssistantTestCase {
         XCTAssertEqual(desk.standing, "mentor.signIn")
 
         AssistantStub.answers = ["status": status(pro: false), "turn": answer]
-        await desk.opened(ask.relay)
+        await desk.accountChanged(ask.relay)
         XCTAssertNil(desk.standing, "signed in: back at the question, Pro is asked for once it is sent")
         await desk.send(about: ask)
         XCTAssertEqual(desk.standing, "mentor.pro", "before the consent")
@@ -37,7 +31,7 @@ final class AssistantDeskTests: AssistantTestCase {
         XCTAssertEqual(desk.standing, "mentor.noConsent")
         await desk.agree()
         XCTAssertNil(desk.standing, "back at the question")
-        XCTAssertEqual(desk.question.text, "Why? ", "kept through all three")
+        XCTAssertEqual(desk.question.text, "Why?", "kept through all three")
         XCTAssertEqual(AssistantStub.asked, ["status"], "nothing went, nor did agreeing send it")
         XCTAssertEqual(fixture.conversations.chats, [], "and no conversation began")
 
@@ -104,7 +98,7 @@ final class AssistantDeskTests: AssistantTestCase {
         await desk.send(about: ask)
         XCTAssertEqual(desk.standing, "mentor.signIn")
         var whileAsked: String? = "not asked"
-        await desk.opened(AssistantRelay(session: .shared, request: { _ in whileAsked = await desk.standing; return nil }))
+        await desk.accountChanged(AssistantRelay(session: .shared, request: { _ in whileAsked = await desk.standing; return nil }))
         XCTAssertNil(whileAsked, "the card is gone before the API has answered")
         XCTAssertEqual(desk.question.text, "Why?")
     }
@@ -153,36 +147,22 @@ final class AssistantDeskTests: AssistantTestCase {
         let fixture = await make()
         let desk = fixture.desk
         AssistantStub.answers = ["status": status(), "turn": answer]
-        let long = ScoreSelection(onset: 0, end: 200_000, firstBar: 1, lastBar: 100)
         var ask = try await aboutThePiece()
-        ask.selection = long
-        ask.wholePiece = false
+        let gone = 9_000_000.0..<9_001_920.0
+        desk.place { $0.add(gone) }
+        ask.places = desk.places.attached
         desk.question.text = "Why?"
         await desk.send(about: ask)
-        XCTAssertEqual(desk.standing, "mentor.tooManyBars")
-        desk.choose(wholePiece: true, selection: long)
-        XCTAssertTrue(desk.scope.isWholePiece(long))
+        XCTAssertEqual(desk.standing, "mentor.placeGone")
+        desk.place { $0.mark(true) }
+        XCTAssertEqual(desk.standing, "mentor.placeGone", "the places are the same")
+        desk.place { $0.whole() }
+        XCTAssertEqual(desk.places.attached, [])
         XCTAssertNil(desk.standing)
         XCTAssertEqual(desk.question.text, "Why?")
     }
 
     // MARK: - An answer on its way
-
-    /// Sends `question` and waits until the model is being asked; the task ends once the answer, let go by
-    /// `letGo`, has been taken.
-    private func held(_ question: String, _ desk: AssistantDesk, _ ask: AssistantAsk) async throws -> Task<Void, Never> {
-        AssistantStub.answers = ["status": status(), "turn": answer]
-        AssistantStub.begun = Data()
-        desk.question.text = question
-        let sending = Task { await desk.send(about: ask) }
-        for _ in 0..<500 where !AssistantStub.asked.contains("turn") { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertTrue(AssistantStub.asked.contains("turn"), "the question is on its way")
-        return sending
-    }
-
-    private func letGo() {
-        AssistantStub.release.signal()
-    }
 
     /// E-assistant-1: another conversation opened meanwhile does not show the question, and its answer joins its own
     /// without pulling the panel back there. What is written meanwhile stays.
@@ -205,20 +185,6 @@ final class AssistantDeskTests: AssistantTestCase {
     }
 
     // MARK: - An answer as it is written
-
-    /// Sends a question whose answer has begun with one part shown; its task ends once `letGo` or a stop has ended it.
-    private func begun(_ desk: AssistantDesk) async throws -> Task<Void, Never> {
-        AssistantStub.answers = ["status": status()]
-        AssistantStub.begun = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 0), AssistantEvents.reply("answering", parts: 1))
-        desk.question.text = "Why?"
-        let ask = try await aboutThePiece()
-        let sending = Task { await desk.send(about: ask) }
-        for _ in 0..<500 where desk.askedHere?.reply?.parts.count != 1 { try await Task.sleep(for: .milliseconds(10)) }
-        XCTAssertEqual(desk.askedHere?.reply?.parts.map(\.heading), ["Part 1"], "read before the rest is written")
-        XCTAssertEqual(desk.phase, .answering)
-        XCTAssertEqual(desk.question.text, "Why?", "until it is whole")
-        return sending
-    }
 
     /// The panel scrolls to the line that says where the question is, so no moment has the question without it.
     func testAQuestionIsNeverOnItsWayWithNoPhase() async throws {

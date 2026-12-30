@@ -3,9 +3,9 @@ import SwiftUI
 /// «Звук из видео» (canvas B-152; brief 4.1.13, 7.21; Andrei's answer 4): the video the musician picked, as its
 /// sound alone. Its name and length, the sound's wave in one row with the stretch tinted between two brass handles
 /// and the sound's line, Play to listen, «Начало здесь» and «Конец здесь» to mark the stretch without dragging,
-/// «Взять всё», and «Куда»: a piece of the library or a new piece. The main button writes only that stretch's
-/// sound on this iPad and adds it as an ordinary recording. The app shows and keeps no video. All its state is its
-/// session's (VideoSoundSession) but the place chosen and the pieces' list open.
+/// «Взять всё», and at the foot, apart from the buttons, «Куда»: a piece of the library or a new piece. The main button
+/// writes only that stretch's sound on this iPad and adds it as an ordinary recording. The app shows and keeps no video.
+/// All its state is its session's (VideoSoundSession) but the place chosen and the pieces' list open.
 struct PolkaVideoSoundDialog: View {
     @ObservedObject var session: VideoSoundSession
     @ObservedObject var intake: PolkaIntake
@@ -26,13 +26,19 @@ struct PolkaVideoSoundDialog: View {
                     picking = false
                 }
             } else {
-                inside(place)
+                inside
             }
         } footer: {
-            PolkaDialogButtons {
-                if picking {
+            if picking {
+                PolkaDialogButtons {
                     Button(text["polkaIntake.piece.back"]) { picking = false }.buttonStyle(.polka(.normal))
-                } else {
+                }
+            } else {
+                PolkaDialogButtons {
+                    PolkaIntakePieceField(title: place.piece?.title ?? text["polkaIntake.newPiece"], detail: place.piece?.composer,
+                                          text: text) { picking = true }
+                        .polkaFieldNamed(text["polkaIntake.where"])
+                } buttons: {
                     PolkaIntakeButtons(target: place.target, busy: intake.busy, stoppable: intake.stoppable, text: text,
                                        action: text[session.isWhole ? "polkaIntake.video.addAll" : "polkaIntake.video.add"],
                                        unavailable: session.state == .ready ? nil : text["polkaIntake.video.reading"],
@@ -52,18 +58,13 @@ struct PolkaVideoSoundDialog: View {
         }
     }
 
-    private func inside(_ place: PolkaIntakeWhere) -> some View {
+    private var inside: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             PolkaIntakeCard(name: name, detail: detail)
             Text(text["polkaIntake.video.how"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
             PolkaVideoSoundWave(session: session, text: text)
             PolkaVideoSoundControls(session: session, text: text)
-            HStack(spacing: PolkaSpace.md) {
-                Text(text["polkaIntake.where"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                PolkaIntakePieceField(title: place.piece?.title ?? text["polkaIntake.newPiece"], detail: place.piece?.composer,
-                                      text: text) { picking = true }
-            }
         }
     }
 

@@ -34,7 +34,7 @@ struct PolkaListButton<Value: Hashable>: View {
                 Text(chosen?.title ?? "").polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
+                PolkaIcon(.down, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
             }
             .padding(.horizontal, PolkaSpace.md)
             .frame(minWidth: PolkaMeasure.listButtonWidth, minHeight: PolkaSize.touchMin)

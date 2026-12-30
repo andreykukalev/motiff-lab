@@ -35,6 +35,12 @@ struct PolkaDictationLine: View {
     let text: UIText
     @Environment(\.openURL) private var openURL
 
+    /// Whether it has something to say.
+    static func speaks(_ flow: DictationFlow) -> Bool {
+        if case .unavailable = flow.state { return flow.told }
+        return flow.listening
+    }
+
     var body: some View {
         if dictation.flow.listening {
             Text(text["polkaPiece.dictation.listening"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
@@ -57,20 +63,5 @@ struct PolkaDictationLine: View {
         case .restricted: "polkaPiece.dictation.restricted"
         case .failed: "polkaPiece.dictation.failed"
         }
-    }
-}
-
-/// What did not work, in `danger` with its sign (canvas AC-08), said aloud as it comes.
-struct PolkaProblemLine: View {
-    let line: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            PolkaIcon(.info, size: PolkaMeasure.iconSmall)
-            Text(line).polkaText(PolkaType.caption).fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(PolkaColor.danger)
-        .accessibilityElement(children: .combine)
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: line) }
     }
 }

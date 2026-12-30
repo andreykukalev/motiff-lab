@@ -15,7 +15,7 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [],
+     "spans": [],
      "cuts": [],
      "names": [],
      "partNames": [],
@@ -59,8 +59,11 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      }
      ],
      "cuts": [],
      "names": [],
@@ -88,7 +91,7 @@
      }
     ],
     "previous": {
-     "ends": [],
+     "spans": [],
      "cuts": [],
      "names": [],
      "partNames": [],
@@ -152,9 +155,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [],
@@ -204,8 +213,11 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      }
      ],
      "cuts": [],
      "names": [],
@@ -302,9 +314,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -356,9 +374,15 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [],
@@ -458,9 +482,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -517,9 +547,15 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -622,9 +658,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -686,9 +728,15 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -795,9 +843,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2520,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -859,9 +913,15 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -975,9 +1035,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2520,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -1039,9 +1105,15 @@
      }
     ],
     "previous": {
-     "ends": [
-      2520,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -1140,9 +1212,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2520,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [
@@ -1197,9 +1275,15 @@
      }
     ],
     "previous": {
-     "ends": [
-      2520,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      }
      ],
      "cuts": [
       4320
@@ -1263,6 +1347,342 @@
      }
     ],
     "same": 3
+   }
+  },
+  {
+   "call": "phrases.edit",
+   "request": {
+    "make": {
+     "onset": 7680,
+     "end": 10560
+    }
+   },
+   "answer": {
+    "phrases": [
+     {
+      "number": 1,
+      "name": null,
+      "onset": 0,
+      "end": 2520,
+      "firstBar": 0,
+      "lastBar": 4,
+      "bar": 0,
+      "beat": 3,
+      "selectable": {
+       "onset": 0,
+       "end": 2520
+      },
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "number": 2,
+      "name": "Ответ",
+      "onset": 2520,
+      "end": 5760,
+      "firstBar": 4,
+      "lastBar": 8,
+      "bar": 4,
+      "beat": 1,
+      "selectable": {
+       "onset": 2520,
+       "end": 5760
+      },
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "number": 3,
+      "name": null,
+      "onset": 7680,
+      "end": 10560,
+      "firstBar": 11,
+      "lastBar": 15,
+      "bar": 11,
+      "beat": 3,
+      "selectable": {
+       "onset": 7680,
+       "end": 10560
+      },
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
+     }
+    ],
+    "remembered": {
+     "onset": 2520,
+     "end": 5760,
+     "phrase": 2,
+     "part": null
+    },
+    "unmarked": {
+     "onset": 10560,
+     "end": 75600,
+     "firstBar": 15,
+     "lastBar": 105
+    },
+    "state": {
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      },
+      {
+       "onset": 7680,
+       "end": 10560
+      }
+     ],
+     "cuts": [],
+     "names": [
+      {
+       "at": 2520,
+       "name": "Ответ"
+      }
+     ],
+     "partNames": [],
+     "remembered": 4320
+    },
+    "sections": [
+     {
+      "id": "section_1",
+      "label": "A",
+      "passage": {
+       "onset": 0,
+       "end": 2520,
+       "firstBar": 0,
+       "lastBar": 4
+      },
+      "selectable": {
+       "onset": 0,
+       "end": 2520
+      },
+      "sharesWith": [
+       "section_2"
+      ],
+      "phrase": 1,
+      "bar": 0,
+      "beat": 3
+     },
+     {
+      "id": "section_2",
+      "label": "A′",
+      "passage": {
+       "onset": 2520,
+       "end": 5760,
+       "firstBar": 4,
+       "lastBar": 8
+      },
+      "selectable": {
+       "onset": 2520,
+       "end": 5760
+      },
+      "sharesWith": [
+       "section_1"
+      ],
+      "phrase": 2,
+      "bar": 4,
+      "beat": 1
+     },
+     {
+      "id": "section_3",
+      "label": "B",
+      "passage": {
+       "onset": 7680,
+       "end": 10560,
+       "firstBar": 11,
+       "lastBar": 15
+      },
+      "selectable": {
+       "onset": 7680,
+       "end": 10560
+      },
+      "sharesWith": [],
+      "phrase": 3,
+      "bar": 11,
+      "beat": 3
+     }
+    ],
+    "previous": {
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      }
+     ],
+     "cuts": [],
+     "names": [
+      {
+       "at": 2520,
+       "name": "Ответ"
+      }
+     ],
+     "partNames": [],
+     "remembered": 4320
+    },
+    "bookmarks": [],
+    "previousBookmarks": []
+   }
+  },
+  {
+   "call": "phrases.edit",
+   "request": {
+    "unmake": 0
+   },
+   "answer": {
+    "phrases": [
+     {
+      "number": 1,
+      "name": "Ответ",
+      "onset": 2520,
+      "end": 5760,
+      "firstBar": 4,
+      "lastBar": 8,
+      "bar": 4,
+      "beat": 1,
+      "selectable": {
+       "onset": 2520,
+       "end": 5760
+      },
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
+     },
+     {
+      "number": 2,
+      "name": null,
+      "onset": 7680,
+      "end": 10560,
+      "firstBar": 11,
+      "lastBar": 15,
+      "bar": 11,
+      "beat": 3,
+      "selectable": {
+       "onset": 7680,
+       "end": 10560
+      },
+      "parts": [],
+      "splitLetters": [
+       "a",
+       "b"
+      ]
+     }
+    ],
+    "remembered": {
+     "onset": 2520,
+     "end": 5760,
+     "phrase": 1,
+     "part": null
+    },
+    "unmarked": {
+     "onset": 10560,
+     "end": 75600,
+     "firstBar": 15,
+     "lastBar": 105
+    },
+    "state": {
+     "spans": [
+      {
+       "onset": 2520,
+       "end": 5760
+      },
+      {
+       "onset": 7680,
+       "end": 10560
+      }
+     ],
+     "cuts": [],
+     "names": [
+      {
+       "at": 2520,
+       "name": "Ответ"
+      }
+     ],
+     "partNames": [],
+     "remembered": 4320
+    },
+    "sections": [
+     {
+      "id": "section_1",
+      "label": "A",
+      "passage": {
+       "onset": 2520,
+       "end": 5760,
+       "firstBar": 4,
+       "lastBar": 8
+      },
+      "selectable": {
+       "onset": 2520,
+       "end": 5760
+      },
+      "sharesWith": [],
+      "phrase": 1,
+      "bar": 4,
+      "beat": 1
+     },
+     {
+      "id": "section_2",
+      "label": "B",
+      "passage": {
+       "onset": 7680,
+       "end": 10560,
+       "firstBar": 11,
+       "lastBar": 15
+      },
+      "selectable": {
+       "onset": 7680,
+       "end": 10560
+      },
+      "sharesWith": [],
+      "phrase": 2,
+      "bar": 11,
+      "beat": 3
+     }
+    ],
+    "previous": {
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2520
+      },
+      {
+       "onset": 2520,
+       "end": 5760
+      },
+      {
+       "onset": 7680,
+       "end": 10560
+      }
+     ],
+     "cuts": [],
+     "names": [
+      {
+       "at": 2520,
+       "name": "Ответ"
+      }
+     ],
+     "partNames": [],
+     "remembered": 4320
+    },
+    "bookmarks": [],
+    "previousBookmarks": []
    }
   }
  ]

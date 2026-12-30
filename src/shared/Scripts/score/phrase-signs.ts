@@ -4,9 +4,10 @@
 // the chosen phrase (the first right after the number). Only pencil signs: no plate, frame or arc. A number never lies on
 // a printed mark: it moves right past it inside its bar; a name never lies on one nor reaches the next sign: it is cut before it.
 // And the rule of the pencil's boundary tool (canvas B-17; brief 4.3.11): a tap sets a boundary at the nearest barline or note of the bar tapped, or takes away the one that stands
-// there; a boundary dragged goes to another one; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
+// there; a boundary dragged goes to another one, for both phrases where two touch there, for its own alone where no phrase holds the music beside it; the piece's last barline is the stop that closes the last phrase. Kept free of the DOM, so Node tests the rules
 // (tests/shared/phrase-signs.test.mjs); the iPad's page draws by them (ipad-page/page-phrases.ts).
 import type { Rect } from "./page-reader.js";
+import type { PagePhraseMark } from "./page-sign-marks.js";
 import { type NumberedBar, stretchSpan } from "./bar-numerals.js";
 import { tickInBar } from "./score-geometry.js";
 
@@ -34,6 +35,8 @@ export interface SignAnchor {
     staffTop: number;
     /** How far right a sign may move here: its bar's right edge. */
     limit: number;
+    /** The highest a label of this bar reaches with its touch target: a sign here ends no lower. None or left out with no label. */
+    foot?: number;
 }
 
 /** A sign's words as drawn: how wide each is, how high its number is, the tallest, and its name, centred beside it. */
@@ -63,56 +66,9 @@ export interface PlacedSign {
 }
 
 /** From where to where across the page's height something reaches. */
-export interface Reach {
+interface Reach {
     top: number;
     bottom: number;
-}
-
-/**
- * What a sign comes down for where the systems stand close (a small iPad, a part of the screen): the notes and staves of
- * the system above it (`above`), and the signs by hand under the kit's row, the commas and the parts' strokes
- * (`written`). `head` and `name` are where the ink of the number and of the name starts and ends in their boxes, from
- * the box's top: between close systems a word's own ink counts, not the blank round it. `clear` is kept between the two.
- */
-export interface CloseSystems {
-    above: readonly Rect[];
-    written: readonly Rect[];
-    head: Reach;
-    name: Reach;
-    clear: number;
-}
-
-/**
- * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it, at the kit's
- * height over the staff (`placeInRow`). Where it would lie there on the system above it, it comes down between the two
- * systems, just clear of what hangs there; it stays at the kit's height when its number has no clear place lower down
- * (E-phrase-name-4).
- */
-export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit, close?: CloseSystems): PlacedSign {
-    const top = anchor.staffTop - sizes.numberAbove;
-    const nameTop = nameTopIn(top, ink);
-    const row = { top, head: { top, bottom: top + ink.height }, name: { top: nameTop, bottom: nameTop + ink.nameHeight } };
-    const { sign } = placeInRow(anchor, ink, row, printed, sizes, end);
-    if (close === undefined) {
-        return sign;
-    }
-    const around = [...printed, ...close.written];
-    let placed = sign;
-    // Each pass clears one more thing that hangs from the system above at least, so the passes are no more than those.
-    for (let pass = 0; pass <= close.above.length; pass++) {
-        const inked = inkRow(placed.top, ink, close);
-        const down = Math.max(downFrom({ left: placed.number, right: placed.number + headWidth(ink, sizes), ...inked.head }, close),
-            placed.name === null ? 0 : downFrom({ left: placed.name, right: placed.right, ...inked.name }, close));
-        if (down === 0) {
-            return placed;
-        }
-        const lower = placeInRow(anchor, ink, inkRow(placed.top + down, ink, close), around, sizes, end);
-        if (!lower.clear) {
-            return sign;
-        }
-        placed = lower.sign;
-    }
-    return placed;
 }
 
 /** A sign's common top, and where its number (with the letter) and its name reach. */
@@ -120,6 +76,39 @@ interface SignRow {
     top: number;
     head: Reach;
     name: Reach;
+}
+
+/**
+ * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it, at the kit's
+ * height over the staff (`placeInRow`). Over a label of its bar it always stands, however high that is, for the label is the nearest
+ * to the notes (canvas F-25; `anchor.foot`), and over one of a later bar where it would lie on it (`labels`: their touch targets); where its bar has no room beside what is printed there, it stands over
+ * that. The systems move apart for it (sign-room.ts), so nothing of the system above holds it back.
+ */
+export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit, labels: readonly Rect[] = []): PlacedSign {
+    let { sign, clear } = placeInRow(anchor, ink, rowAt(Math.min(anchor.staffTop - sizes.numberAbove, (anchor.foot ?? Infinity) - ink.height), ink), printed, sizes, end);
+    // Each pass rises over one more thing at least, so the passes are no more than those.
+    for (let pass = 0; pass < printed.length + labels.length; pass++) {
+        const box = { ...targetOver(sign.number, sign.right - sign.number, 0, sizes.target), top: sign.top, bottom: sign.top + ink.height };
+        const head = { ...box, left: sign.number, right: sign.number + headWidth(ink, sizes) };
+        const under = [...labels.filter((label) => meet(box, label)).map(({ top }) => top), ...(clear ? [] : marksUnder(head, printed).map(({ top }) => top - sizes.gap))];
+        if (under.length === 0) {
+            break;
+        }
+        ({ sign, clear } = placeInRow(anchor, ink, rowAt(Math.min(...under) - ink.height, ink), printed, sizes, end));
+    }
+    return sign;
+}
+
+/** Two boxes that share more than half a pixel: less is the rounding of boxes read back from the page. */
+export function meet(one: Rect, other: Rect): boolean {
+    return Math.min(one.right, other.right) - Math.max(one.left, other.left) > 0.5
+        && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 0.5;
+}
+
+/** The row of a sign at `top`, its name centred beside its number. */
+function rowAt(top: number, ink: SignInk): SignRow {
+    const nameTop = top + (ink.height - ink.nameHeight) / 2;
+    return { top, head: { top, bottom: top + ink.height }, name: { top: nameTop, bottom: nameTop + ink.nameHeight } };
 }
 
 /** How wide a number is with its first part's letter and a bookmark's flag. */
@@ -132,26 +121,10 @@ function flagAt(ink: SignInk, sizes: SignSizes): number {
     return ink.number + (ink.letter > 0 ? sizes.gap + ink.letter : 0) + ((ink.flag ?? 0) > 0 ? sizes.gap : 0);
 }
 
-/** The top of the name's box, centred beside a number whose box starts at `top`. */
-function nameTopIn(top: number, ink: SignInk): number {
-    return top + (ink.height - ink.nameHeight) / 2;
-}
-
-/** The row of a sign at `top` by its words' ink. */
-function inkRow(top: number, ink: SignInk, { head, name }: CloseSystems): SignRow {
-    const nameTop = nameTopIn(top, ink);
-    return { top, head: { top: top + head.top, bottom: top + head.bottom }, name: { top: nameTop + name.top, bottom: nameTop + name.bottom } };
-}
-
-/** How far down `box` must come to be clear of what hangs from the system above; 0 where it is. */
-function downFrom(box: Rect, { above, clear }: CloseSystems): number {
-    return Math.max(0, ...above.filter((mark) => mark.right > box.left && mark.left < box.right && mark.top < box.bottom).map((mark) => mark.bottom + clear - box.top));
-}
-
 /**
  * A sign in its `row`: from the kit's place right of the barline, moved right past whatever is printed where it would
  * lie (`printed`, the boxes on its system), as long as the number, the letter and the flag still end inside their bar; where there
- * is no such room they stay at the kit's place, `clear` or not. The name reaches to `end` at most, where the next sign
+ * is no such room they stay at the kit's place, not `clear`. The name reaches to `end` at most, where the next sign
  * begins or the system ends, and never lies on what is printed: of the number's places the first with room for the whole
  * name is taken, else the one with the most, and the name is cut there; with no room for a letter of it beside any of
  * them it stands past what is printed.
@@ -194,6 +167,11 @@ function placeInRow(anchor: SignAnchor, ink: SignInk, row: SignRow, printed: rea
     return { sign, clear: clearOf({ left, right: left + head, ...row.head }, printed, sizes.gap, Infinity) === left };
 }
 
+/** The marks `box` would lie on. */
+export function marksUnder(box: Rect, printed: readonly Rect[]): Rect[] {
+    return printed.filter((mark) => mark.right > box.left && mark.left < box.right && mark.bottom > box.top && mark.top < box.bottom);
+}
+
 /**
  * The left a box takes when it moves right until nothing printed lies under it, `gap` clear of each thing it passes;
  * null when it would then end past `limit`.
@@ -203,7 +181,7 @@ export function clearOf(box: Rect, printed: readonly Rect[], gap: number, limit:
     let left = box.left;
     // Each pass moves past at least one box, so the passes are no more than the boxes.
     for (let pass = 0; pass <= printed.length; pass++) {
-        const under = printed.filter((mark) => mark.right > left && mark.left < left + width && mark.bottom > box.top && mark.top < box.bottom);
+        const under = marksUnder({ ...box, left, right: left + width }, printed);
         if (under.length === 0) {
             return left + width <= limit ? left : null;
         }
@@ -290,23 +268,63 @@ export function boundaryTap(boundaries: readonly number[], at: number): Boundary
 }
 
 /**
- * Where a boundary dragged from `from` may be let go: strictly between its neighbours among the boundaries of its own
- * kind (`around`, in time order, with the piece's start and end at its ends), as music-core moves it; null at `from`
- * itself and outside them.
+ * Where «Разделить здесь» sets a boundary for the cursor at `tick` (canvas F-11): at the first note to start from the cursor on, in its
+ * bar or a later one, where music-core sets it. `onsets` answers the notes' starts up to a tick, in time order. Null where that would
+ * divide no phrase in two: outside them all, at a phrase's first note, or past its last.
  */
-export function boundaryDrop(around: readonly number[], from: number, to: number | undefined): number | null {
-    const index = around.indexOf(from);
-    if (to === undefined || index <= 0 || index >= around.length - 1 || to === from) {
-        return null;
-    }
-    return to > around[index - 1] && to < around[index + 1] ? to : null;
+export function divideStop(phrases: readonly PagePhraseMark[], onsets: (end: number) => readonly number[], tick: number): number | null {
+    const divided = phrases.find((phrase) => tick > phrase.tick && tick < phrase.end);
+    return divided === undefined ? null : onsets(divided.end).find((onset) => onset >= tick && onset < divided.end) ?? null;
+}
+
+/** A boundary the tool shows: a phrase's start or its end, the two at once where two phrases touch, or a part's start. */
+export interface PhraseBoundary {
+    at: number;
+    /** Where what ends there starts, a phrase or a part; null where no phrase holds the music before it. */
+    before: number | null;
+    /** Where what starts there ends; null where no phrase holds the music after it. */
+    after: number | null;
+    /** The first and the last tick it may be moved to, as music-core moves it. */
+    low: number;
+    high: number;
 }
 
 /**
- * The two phrases a boundary at `to` would make between `before` and `after`, as B-17 writes them: «0.3–4.2 · 4.3–8», each
- * as the screen writes a stretch (`stretchSpan`); "" while the bars are not known.
+ * The boundaries of the musician's phrases (`phrases`, in time order), each once: every phrase's start and end but the
+ * piece's own start, where no boundary stands, and between them every part's. What ends or starts at a boundary keeps some
+ * music as it moves; one with music no phrase holds beside it goes as far as the next phrase that way, which it may
+ * touch, or to the piece's end.
  */
-export function boundaryCaption(bars: readonly NumberedBar[], before: number, to: number, after: number, pieceEnd: number | null): string {
-    const parts = [before < to ? stretchSpan(bars, before, to, pieceEnd) : "", to < after ? stretchSpan(bars, to, after, pieceEnd) : ""];
-    return parts.filter((part) => part !== "").join(" · ");
+export function phraseBoundaries(phrases: readonly PagePhraseMark[], pieceEnd: number | null): PhraseBoundary[] {
+    const edges = [...new Set(phrases.flatMap((phrase) => [phrase.tick, phrase.end]))].filter((at) => at > 0).sort((a, b) => a - b);
+    const ofPhrases = edges.map((at): PhraseBoundary => {
+        const before = phrases.find((phrase) => phrase.end === at)?.tick ?? null;
+        const after = phrases.find((phrase) => phrase.tick === at)?.end ?? null;
+        return {
+            at, before, after,
+            low: before === null ? Math.max(0, ...phrases.map((phrase) => phrase.end).filter((end) => end < at)) : before + 1,
+            high: after === null ? Math.min(pieceEnd ?? Infinity, ...phrases.map((phrase) => phrase.tick).filter((tick) => tick > at)) : after - 1,
+        };
+    });
+    const ofParts = phrases.flatMap((phrase) => {
+        const starts = [...(phrase.parts ?? []).map((part) => part.tick), phrase.end];
+        return starts.slice(1, -1).map((at, index): PhraseBoundary =>
+            ({ at, before: starts[index], after: starts[index + 2], low: starts[index] + 1, high: starts[index + 2] - 1 }));
+    });
+    return [...ofPhrases, ...ofParts];
+}
+
+/** Where a `boundary` dragged to the stop `to` may be let go: null where it stands already and where music-core moves it no more. */
+export function boundaryDrop({ at, low, high }: PhraseBoundary, to: number | undefined): number | null {
+    return to === undefined || to === at || to < low || to > high ? null : to;
+}
+
+/**
+ * What a `boundary` let go at `to` would end and start, as B-17 writes it: «0.3–4.2 · 4.3–8», each as the screen writes a
+ * stretch (`stretchSpan`), and one of the two alone where no phrase holds the music on the other side; "" while the bars
+ * are not known.
+ */
+export function boundaryCaption(bars: readonly NumberedBar[], { before, after }: PhraseBoundary, to: number, pieceEnd: number | null): string {
+    const stretch = (from: number | null, end: number | null): string => from === null || end === null ? "" : stretchSpan(bars, from, end, pieceEnd);
+    return [stretch(before, to), stretch(to, after)].filter((part) => part !== "").join(" · ");
 }

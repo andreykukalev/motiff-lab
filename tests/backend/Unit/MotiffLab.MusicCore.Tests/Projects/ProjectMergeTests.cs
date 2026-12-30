@@ -159,18 +159,18 @@ public class ProjectMergeTests
     }
 
     [Fact]
-    public void Bookmarks_and_the_musicians_phrase_boundaries_merge_by_id_and_by_value()
+    public void Bookmarks_and_the_musicians_phrases_merge_by_id_and_by_where_they_start()
     {
         Project @base = Piece();
-        Project here = WithPhrases(WithBookmark(@base, "b_here", 0), static phrases => phrases.StartAt(new Tick(3840)));
+        Project here = WithPhrases(WithBookmark(@base, "b_here", 0), static phrases => phrases.Made(new TickSpan(new Tick(1920), 1920), null));
         Project online = WithPhrases(WithBookmark(@base, "b_online", 1920), static phrases => phrases.StartAt(new Tick(1920)));
 
         Project merged = Merge(here, online, @base).Project;
         Assert.Equal(["b_here", "b_online"], merged.Bookmarks.Select(static bookmark => bookmark.Id).Order(StringComparer.Ordinal));
         Assert.Equal([1920, 3840], merged.Phrases.Ends.Select(static tick => tick.Value));
 
-        // A boundary set on both stays once; one taken away on one side since the base goes.
-        Project removed = WithPhrases(merged, static phrases => phrases.Remove(new Tick(1920)));
+        // A phrase set on both stays once; one taken away on one side since the base goes.
+        Project removed = WithPhrases(merged, static phrases => phrases.Unmade(Tick.Zero));
         Assert.Equal([3840], Merge(removed, merged, merged).Project.Phrases.Ends.Select(static tick => tick.Value));
     }
 

@@ -21,7 +21,7 @@
       "address": "0.3–4.2",
       "addressSpoken": "с затакта по такт 4, долю 2",
       "start": false,
-      "tempoPercent": 70,
+      "tempoShare": 0.7,
       "loop": true,
       "hands": "both",
       "phrase": {
@@ -52,7 +52,7 @@
       "address": "4.3–6.2",
       "addressSpoken": "с такта 4, доли 3, по такт 6, долю 2",
       "start": false,
-      "tempoPercent": 70,
+      "tempoShare": 0.7,
       "loop": true,
       "hands": "both",
       "phrase": {
@@ -83,7 +83,7 @@
       "address": "1.3–3.2",
       "addressSpoken": "from bar 1, beat 3 to bar 3, beat 2",
       "start": false,
-      "tempoPercent": 70,
+      "tempoShare": 0.7,
       "loop": true,
       "hands": "both",
       "phrase": null

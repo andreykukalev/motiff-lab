@@ -7,6 +7,7 @@ using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Import.Vector;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Tests.PaperLayout;
+using MotiffLab.MusicCore.Tests.Projects;
 
 using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 
@@ -197,7 +198,7 @@ public partial class LinesFacadeTests
     private static byte[] SavedBefore(MusicCoreFacade facade)
     {
         JsonObject file = JsonNode.Parse(SavedFile(facade))!.AsObject();
-        file["version"] = 26;
+        file = GoldenFiles.AsSavedBefore28(file, 26);
         file["workspace"]!["largerNotes"] = 3;
         Assert.True(file["notes"]![0]!.AsObject().Remove("layout"));
         return Encoding.UTF8.GetBytes(file.ToJsonString());

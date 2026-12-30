@@ -59,6 +59,17 @@ struct SourceLayers: Equatable, Sendable {
         var isHeard: Bool { op == "audioRecognition" }
     }
 
+    /// Notes removed while the piece stayed, kept for their return («Вернуть», #1435).
+    struct RemovedNotes: Identifiable, Equatable, Sendable {
+        var id: String
+        var name: String?
+        /// As `Notes.op`.
+        var op: String
+        /// The original they were made from; nil when none.
+        var original: String?
+        var at: Date?
+    }
+
     /// An original with the Notes music-core lists as made from it: the sheet shows them together (Andrei, v0.8 finding
     /// 19: a PDF and the notes read from it were at the two ends of the list).
     struct Group: Identifiable, Equatable, Sendable {
@@ -107,6 +118,8 @@ struct SourceLayers: Equatable, Sendable {
     var hiddenCount = 0
     /// The piece's drafts in the order they were made.
     var drafts: [Draft] = []
+    /// The notes removed, the latest first.
+    var removedNotes: [RemovedNotes] = []
 
     init() {}
 
@@ -131,6 +144,7 @@ struct SourceLayers: Equatable, Sendable {
             ViewEntry(id: $0.id, kind: $0.kind, group: $0.group, working: $0.working, hidden: $0.hidden, op: $0.op, name: $0.kind == "draft" ? names[$0.id] : nil)
         }
         hiddenCount = answer.hidden
+        removedNotes = answer.removedNotes.map { RemovedNotes(id: $0.id, name: $0.name, op: $0.op, original: $0.original, at: VersionEntry.date($0.at)) }
     }
 
     /// The sources in the answer's text of one of the sheet's operations; nil for a refusal or an answer that cannot be

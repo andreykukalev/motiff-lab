@@ -116,7 +116,7 @@ public class MarksAndBookmarksTests
         ImportedPiece piece = Piece();
         Project project = Fresh();
         ResumePoint start = ResumePoint.Start(project.NextResumePointId(IdSource.Numbered), s_now, "  ");
-        Assert.Equal(("r_0001", null, Tick.Zero, 100, false), (start.Id, start.Name, start.At, start.TempoPercent, start.Loop));
+        Assert.Equal(("r_0001", null, Tick.Zero, 1m, false), (start.Id, start.Name, start.At, start.TempoShare, start.Loop));
 
         project = project.AddResumePoint(start);
         project = project.AddResumePoint(ResumePoint.Start(project.NextResumePointId(IdSource.Numbered), s_now.AddHours(1), "Coda"))
@@ -128,11 +128,11 @@ public class MarksAndBookmarksTests
         Assert.Equal(Hand.Right, touched.Passage!.Filter.Hand);
         Assert.Equal("Coda", project.FindResumePoint("r_0002")!.Name);
         Assert.Null(project.ChangeResumePoint("r_0002", point => point.Rename(" ")).FindResumePoint("r_0002")!.Name);
-        Assert.Equal([Overlay.PianoRoll, Overlay.Insights], touched.Touch(touched.At, touched.Passage, false, [Overlay.Insights, Overlay.PianoRoll, Overlay.Insights], 80, null, false, s_now).Overlays);
+        Assert.Equal([Overlay.PianoRoll, Overlay.Insights], touched.Touch(touched.At, touched.Passage, false, [Overlay.Insights, Overlay.PianoRoll, Overlay.Insights], 0.8m, null, false, s_now).Overlays);
         Assert.Single(project.RemoveResumePoint("r_0001").ResumePoints);
         Assert.Throws<KeyNotFoundException>(() => project.RemoveResumePoint("r_0009"));
         Assert.Throws<ArgumentException>(() => project.AddResumePoint(start));
-        Assert.Throws<ArgumentOutOfRangeException>(() => start.Touch(Tick.Zero, null, false, [], 10, null, false, s_now));
+        Assert.Throws<ArgumentOutOfRangeException>(() => start.Touch(Tick.Zero, null, false, [], 10.1m, null, false, s_now));
     }
 
     [Fact]

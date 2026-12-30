@@ -2,11 +2,13 @@ import SwiftUI
 
 /// A card (kit rules, «Компоненты и состояния»): `paper` in a `line` frame, corners `radius.lg`, inside 16, no shadow;
 /// a `row` card holds one row of a panel (B-44, B-48: «Отсчёт»), 8 over and under it.
+/// In a window it is the window's white under a field's shadow, with no frame.
 /// Selected, the kit's selected look on paper (an `ink` frame of 2 on `surface-selected`), read as selected.
 struct PolkaCard<Content: View>: View {
     let selected: Bool
     let row: Bool
     let content: Content
+    @Environment(\.polkaWindowTones) private var window
 
     init(selected: Bool = false, row: Bool = false, @ViewBuilder content: () -> Content) {
         self.selected = selected
@@ -20,9 +22,15 @@ struct PolkaCard<Content: View>: View {
             .padding(.horizontal, PolkaSpace.lg)
             .padding(.vertical, row ? PolkaSpace.sm : PolkaSpace.lg)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(selected ? PolkaColor.surfaceSelected : PolkaColor.paper, in: shape)
+            .background {
+                if window {
+                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field)
+                } else {
+                    shape.fill(selected ? PolkaColor.surfaceSelected : PolkaColor.paper)
+                }
+            }
             .overlay {
-                shape.strokeBorder(selected ? PolkaColor.ink : PolkaColor.line,
+                shape.strokeBorder(selected ? PolkaColor.ink : window ? Color.clear : PolkaColor.line,
                                    lineWidth: selected ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth)
             }
             .polkaSelected(selected)

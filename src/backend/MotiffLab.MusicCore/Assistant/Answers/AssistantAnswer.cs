@@ -150,6 +150,62 @@ public sealed record AnswerTable(IReadOnlyList<string> Columns, IReadOnlyList<IR
     }
 }
 
+/// <summary>A row of a ready answer: bars that can be heard, and what is in them.</summary>
+public sealed record AnswerRow(AnswerPlace Bars, string Text);
+
+/// <summary>Bars with what is in them, a row each; only in a ready answer.</summary>
+/// <param name="Chords">The rows say chords, which are written as chords are, not as words.</param>
+public sealed record AnswerRows(IReadOnlyList<AnswerRow> Rows, bool Chords) : AnswerBlock
+{
+    internal override IEnumerable<AnswerInline> Inlines => [];
+
+    internal override void Write(Utf8JsonWriter json)
+    {
+        json.WriteStartObject();
+        json.WriteString("kind", "rows");
+        json.WriteBoolean("chords", Chords);
+        json.WriteStartArray("rows");
+        foreach (AnswerRow row in Rows)
+        {
+            json.WriteStartObject();
+            row.Bars.Write(json);
+            json.WriteString("text", row.Text);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+        json.WriteEndObject();
+    }
+}
+
+/// <summary>Places to go to in the notes, side by side; only in a ready answer.</summary>
+public sealed record AnswerPlaces(IReadOnlyList<AnswerPlace> Places) : AnswerBlock
+{
+    internal override IEnumerable<AnswerInline> Inlines => [];
+
+    internal override void Write(Utf8JsonWriter json)
+    {
+        json.WriteStartObject();
+        json.WriteString("kind", "places");
+        Write(json, Places);
+        json.WriteEndObject();
+    }
+
+    /// <summary>"places": [{"bars": {"from", "to", "beats"?}}].</summary>
+    internal static void Write(Utf8JsonWriter json, IReadOnlyList<AnswerPlace> places)
+    {
+        json.WriteStartArray("places");
+        foreach (AnswerPlace place in places)
+        {
+            json.WriteStartObject();
+            place.Write(json);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+}
+
 /// <summary>A part of an answer: its heading, what it rests on, its paragraphs and tables, and the actions under it.</summary>
 /// <param name="Heading">The heading with its links, which the app shows as plain text (<see cref="Title"/>).</param>
 public sealed record AnswerPart(IReadOnlyList<AnswerInline> Heading, AnswerSource Source, IReadOnlyList<AnswerBlock> Blocks)
@@ -190,7 +246,7 @@ public sealed record AnswerPart(IReadOnlyList<AnswerInline> Heading, AnswerSourc
 /// <summary>
 /// A checked answer of the assistant (decision record 0045, section 6; docs/assistant-answer.md): the point, then parts,
 /// each with one source, or a short answer with its sources on a line. What the app draws, and never the model's markup.
-/// Written by <see cref="AnswerCheck"/> only.
+/// Written by <see cref="AnswerCheck"/>, and by <see cref="Ready.ReadyAnswers"/> for the questions the app answers itself.
 /// </summary>
 public sealed record AssistantAnswer
 {
@@ -213,6 +269,9 @@ public sealed record AssistantAnswer
     public bool NoComposer { get; init; }
 
     public IReadOnlyList<AnswerPart> Parts { get; init; } = [];
+
+    /// <summary>What a ready answer offers under it; none under a model's, whose parts have their own.</summary>
+    public IReadOnlyList<AnswerAction> Actions { get; init; } = [];
 
     /// <summary>The facts the answer links, as the context or a tool result gave them.</summary>
     public IReadOnlyList<JsonElement> Facts { get; init; } = [];
@@ -249,6 +308,17 @@ public sealed record AssistantAnswer
         }
 
         json.WriteEndArray();
+        if (Actions.Count > 0)
+        {
+            json.WriteStartArray("actions");
+            foreach (AnswerAction action in Actions)
+            {
+                action.Write(json);
+            }
+
+            json.WriteEndArray();
+        }
+
         WriteItems(json, "facts", Facts);
         WriteItems(json, "terms", Terms);
         json.WriteEndObject();

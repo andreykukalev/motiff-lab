@@ -151,7 +151,7 @@ public class PieceStopsTests
     public void A_stop_is_titled_by_the_name_the_musician_gave_its_phrase()
     {
         ImportedPiece piece = Piece("Import/MusicXml/Fixtures/FurElise.musicxml");
-        var own = OwnPhrases.Of([new Tick(2880), new Tick(5760)], [], [new PhraseName(Tick.Zero, "Тема")], [], null);
+        var own = OwnPhrases.Of(OwnPhrases.InRow([new Tick(2880), new Tick(5760)]), [], [new PhraseName(Tick.Zero, "Тема")], [], null);
 
         Assert.Equal(["Тема: half close", "Full close"], Dna(piece, own).Cadences.Take(2).Select(static stop => stop.Title));
     }

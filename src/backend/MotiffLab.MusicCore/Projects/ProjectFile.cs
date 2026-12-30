@@ -40,6 +40,12 @@ public static class ProjectFile
     public const string FormatName = "motiff-lab-project";
 
     /// <summary>
+    /// 28 (version 1.32, decision record 0048) keeps where each of the musician's phrases starts and ends in
+    /// "workspace"."phrases"."spans", in the place of "ends", so a phrase may lie anywhere; a resume point's exact tempo,
+    /// "tempoShare", in the place of "tempoPercent"; and "workspace"."tries", the trials left standing in the piece, which a
+    /// build before 1.35 keeps whole. A file of 27 or earlier is converted on reading (its phrases in a row from the piece's
+    /// start), and the device keeps a copy of the file it was before it is first written so. A build of 1.31 opens a file of
+    /// 28 read-only; an earlier one would read its phrases as damage, so "minReader" is 28 and it refuses the file;
     /// 27 (version 1.28, decision record 0047) keeps the lines and pages the notes stand on in each Notes' "layout": the choice
     /// of lines, the lines and pages written down for each choice by tick, how wide the bars are and the size of the printed
     /// notes; a file of 26 or earlier has none, and a build of 1.25 to 1.27 opens a file of 27 read-only ("minReader" stays
@@ -116,25 +122,28 @@ public static class ProjectFile
     /// change the whole selection, versions 1 and 2 have no corrections, and version 1 holds one
     /// step per variation.
     /// </summary>
-    public const int Version = 27;
+    public const int Version = 28;
 
     /// <summary>
     /// The oldest build version that reads a file this build writes (0026 S6, "minReader"): the first with the tolerant reader
     /// that opens a later version read-only. A later build writes a larger one when its file changes what an older reader
     /// would show or save; a build below a file's "minReader" refuses it. 25 since the musician's own phrases took the place
-    /// of the found ones in "phrases" (decision record 0043); it was 18 from version 18 to 24.
+    /// of the found ones in "phrases" (decision record 0043), 28 since each phrase says where it starts and ends (0048); it was 18 from version 18 to 24.
     /// </summary>
-    public const int MinReader = 25;
+    public const int MinReader = 28;
 
     /// <summary>
-    /// The newest version this build reads, always read-only above <see cref="Version"/> (docs/project-file.md, "Version 28"):
-    /// build 1.31 learns the shape 1.32 begins to write, whose "minReader" is 28 as its phrases say where each starts and
-    /// ends. A later version still is read when its "minReader" is this or lower.
+    /// The newest version whose shape this build reads, always read-only above <see cref="Version"/>: one build learns to
+    /// read a shape before the next begins to write it, as 1.31 did version 28. A later version still is read when its
+    /// "minReader" is this or lower.
     /// </summary>
     public const int Readable = 28;
 
     /// <summary>The first version whose phrases may leave music between them ("spans").</summary>
     internal const int PhrasesWithGaps = 28;
+
+    /// <summary>The first version whose resume points keep their exact tempo ("tempoShare").</summary>
+    internal const int ExactTempo = 28;
 
     /// <summary>The first version whose files carry "minReader" (#315).</summary>
     private const int FirstWithMinReader = 18;
@@ -158,7 +167,7 @@ public static class ProjectFile
     internal const string LargerNotesPath = "workspace/largerNotes";
 
     /// <summary>
-    /// Where the phrases of a file of version 28 stand in <see cref="Project.UnknownFields"/> as the file held them: this
+    /// Where the phrases of a file of a later version stand in <see cref="Project.UnknownFields"/> as the file held them: this
     /// build shows them (<see cref="OwnPhrases.Spans"/>) and writes them back in their place.
     /// </summary>
     internal const string PhrasesPath = "workspace/phrases";

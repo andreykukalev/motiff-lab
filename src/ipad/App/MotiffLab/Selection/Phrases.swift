@@ -13,9 +13,9 @@ struct PiecePhrases: Equatable, Sendable {
     /// Where the bookmarks stand after the edit, and stood before it.
     var bookmarks: [BookmarkPlace]
     var previousBookmarks: [BookmarkPlace]
-    /// The rest of the piece after the last boundary, as music-core answers it (brief 4.3.11, 4.3.18; Andrei's answer
-    /// of 22.12): no phrase, so it has no number and no arrow goes into it; nil once the last phrase is closed at the
-    /// piece's end.
+    /// The rest of the piece after the last phrase, as music-core answers it (brief 4.3.11, 4.3.18; Andrei's answer
+    /// of 22.12): no phrase, as the music between two of them is none, so it has no number and no arrow goes into it; nil
+    /// once the last phrase ends where the piece does.
     var unmarked: Range<Double>?
 
     /// The phrases music-core answers (`PhrasesAnswer`, music-core's `OwnPhrasesAnswer`).
@@ -40,15 +40,34 @@ struct PiecePhrases: Equatable, Sendable {
         self.init(answer)
     }
 
+    /// Where the phrases start that begin where none ends: a start with music no phrase holds before it.
+    static func freeStarts(_ units: [PhraseUnit]) -> [Double] {
+        let ends = Set(units.map(\.end))
+        return units.map(\.onset).filter { $0 > 0 && !ends.contains($0) }
+    }
+
+    /// The phrase whose own the boundary at `tick` is: no other starts or ends there; nil for one two phrases share, or a part's.
+    func alone(at tick: Double) -> PhraseUnit? {
+        let beside = units.filter { $0.onset == tick || $0.end == tick }
+        return beside.count == 1 ? beside.first : nil
+    }
+
     /// The unit with this number, from 1.
     func unit(_ number: Int) -> PhraseUnit? {
         units.first { $0.number == number }
     }
 
+    /// A chosen place as far as the piece goes, as music-core reads it: its last bar chosen whole may end after the last
+    /// note, where the piece and a phrase made of that bar end.
+    func inPiece(_ place: Range<Double>) -> Range<Double> {
+        guard let end = pieceEnd, place.lowerBound < end, place.upperBound > end else { return place }
+        return place.lowerBound..<end
+    }
+
     /// The phrase a selection is exactly, its selectable span (the phrases spec, decision 1); nil for any other passage.
     func unit(selected selection: ScoreSelection?) -> PhraseUnit? {
-        guard let selection else { return nil }
-        return units.first { $0.selectableOnset == selection.onset && $0.selectableEnd == selection.end }
+        guard let place = selection.map({ inPiece($0.onset..<$0.end) }) else { return nil }
+        return units.first { $0.selectableOnset == place.lowerBound && $0.selectableEnd == place.upperBound }
     }
 
     /// The phrase that holds this tick.
@@ -56,10 +75,17 @@ struct PiecePhrases: Equatable, Sendable {
         units.first { $0.onset <= tick && tick < $0.end }
     }
 
+    /// Whether a boundary asked at `tick` makes two phrases of one, as music-core sets it at the first note from there on
+    /// (`onsets`, in any order): inside a phrase, past its first note and not past its last.
+    func divides(at tick: Double, onsets: some Sequence<Double>) -> Bool {
+        guard let phrase = unit(at: tick), phrase.onset < tick else { return false }
+        return onsets.contains { tick <= $0 && $0 < phrase.end }
+    }
+
     /// The phrase a selection lies inside without being it exactly, which «Вся фраза» selects (the phrases spec, decision 5,
     /// from option C); nil for a phrase selected exactly or a passage across a boundary.
     func unit(enclosing selection: ScoreSelection?) -> PhraseUnit? {
-        guard let selection, unit(selected: selection) == nil, let holding = unit(at: selection.onset), selection.end <= holding.end else {
+        guard let selection, unit(selected: selection) == nil, let holding = unit(at: selection.onset), inPiece(selection.onset..<selection.end).upperBound <= holding.end else {
             return nil
         }
         return holding

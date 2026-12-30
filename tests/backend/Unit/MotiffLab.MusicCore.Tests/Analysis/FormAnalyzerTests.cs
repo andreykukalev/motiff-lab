@@ -225,6 +225,6 @@ public class FormAnalyzerTests
                 Attribution = Attribution.Imported,
             })];
         Tick end = new((starts[^1] + ((phrases[^1].Length + 4) / 4 * 4)) * Quarter);
-        return (notes, OwnPhrases.Of([.. starts.Skip(1).Select(start => new Tick(start * Quarter)), end], [], [], [], null), end);
+        return (notes, OwnPhrases.Of(OwnPhrases.InRow([.. starts.Skip(1).Select(start => new Tick(start * Quarter)), end]), [], [], [], null), end);
     }
 }

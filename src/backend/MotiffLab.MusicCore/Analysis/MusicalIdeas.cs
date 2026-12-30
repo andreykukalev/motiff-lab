@@ -249,7 +249,7 @@ internal static partial class MusicalIdeas
 
         Note top = piece.Notes.OrderByDescending(note => note.Pitch.MidiNumber).ThenBy(note => note.Span.Onset).First();
         int above = top.Pitch.MidiNumber - Highest(piece, theme.Span);
-        PhraseSpan? phrase = piece.Phrases.LastOrDefault(candidate => candidate.Span.Onset <= top.Span.Onset);
+        PhraseSpan? phrase = piece.Phrases.FirstOrDefault(candidate => candidate.Span.Contains(top.Span.Onset));
         if (above < RegisterStep || phrase is null)
         {
             return null;

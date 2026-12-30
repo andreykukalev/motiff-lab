@@ -65,13 +65,16 @@ internal static class AnswerMarkupWriter
             : $"## {Line(part.Heading)} {{{Name(part.Source)}}}\n{string.Join("\n\n", blocks)}";
     }
 
-    private static string Block(AnswerBlock block)
+    private static string Block(AnswerBlock block) => block switch
     {
-        if (block is not AnswerTable table)
-        {
-            return Line(((AnswerText)block).Paragraph);
-        }
+        AnswerTable table => Table(table),
+        AnswerRows rows => string.Join('\n', rows.Rows.Select(static row => $"[[bars:{Bars(row.Bars)}]] {row.Text}")),
+        AnswerPlaces places => string.Join(", ", places.Places.Select(static place => $"[[bars:{Bars(place)}]]")),
+        _ => Line(((AnswerText)block).Paragraph),
+    };
 
+    private static string Table(AnswerTable table)
+    {
         var lines = new StringBuilder(Row(table.Columns)).Append('\n').Append(Row(table.Columns.Select(static _ => "---")));
         foreach (IReadOnlyList<IReadOnlyList<AnswerInline>> row in table.Rows)
         {

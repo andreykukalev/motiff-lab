@@ -115,7 +115,7 @@ public class PracticeFacadeTests
     {
         (long first, long second, long beat) = TwoBars();
         string passage = $$$"""{"span": {"onset": {{{first + beat}}}, "end": {{{second}}}}}""";
-        JsonElement saved = Call("resume.save", $$"""{"passage": {{passage}}, "tempoPercent": 70, "hands": "left", "loop": true, "focused": true, "now": "2026-11-12T03:00:00Z"}""").GetProperty("saved");
+        JsonElement saved = Call("resume.save", $$"""{"passage": {{passage}}, "tempoShare": 0.7, "hands": "left", "loop": true, "focused": true, "now": "2026-11-12T03:00:00Z"}""").GetProperty("saved");
         string id = saved.GetProperty("id").GetString()!;
 
         // Saved as the web app saves it, the project file opens with the same point first.
@@ -125,7 +125,7 @@ public class PracticeFacadeTests
         JsonElement latest = Json(again.Call(1, "resume")).GetProperty("resumePoints")[0];
         Assert.Equal(id, latest.GetProperty("id").GetString());
         Assert.Equal(first + beat, latest.GetProperty("passage").GetProperty("span").GetProperty("onset").GetInt64());
-        Assert.Equal((70, "left", true, true), (latest.GetProperty("tempoPercent").GetInt32(), latest.GetProperty("hands").GetString(), latest.GetProperty("loop").GetBoolean(), latest.GetProperty("focused").GetBoolean()));
+        Assert.Equal((0.7m, "left", true, true), (latest.GetProperty("tempoShare").GetDecimal(), latest.GetProperty("hands").GetString(), latest.GetProperty("loop").GetBoolean(), latest.GetProperty("focused").GetBoolean()));
 
         // Hands not sent stay as they were; "passage": null leaves the point at its place with no passage.
         JsonElement cleared = Call("resume.save", $$"""{"id": "{{id}}", "passage": null, "at": {{second}}, "loop": false, "now": "2026-11-12T04:00:00Z"}""").GetProperty("saved");

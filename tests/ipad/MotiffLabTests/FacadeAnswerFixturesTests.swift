@@ -160,6 +160,20 @@ final class FacadeAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(layers.original("src_pdf")?.pageMarks, 1, "its bookmark")
     }
 
+    /// What removing the main notes leaves and takes away, and the piece without them (#1435).
+    func testTheNotesRemovedDecode() throws {
+        let (_, asked) = try XCTUnwrap(Self.answers("sources.layers", call: "sources.notes.removing").first)
+        let removing = try XCTUnwrap(FacadeAnswer.decode(NotesRemovingAnswer.self, asked, of: "sources.notes.removing"), "\(reported)")
+        XCTAssertEqual(removing.stays, NotesRemovingAnswer.Stays(pages: 1, pageMarks: 0, phrases: 0, recordings: 1))
+        XCTAssertEqual(removing.goes.drafts, [])
+        let (_, left) = try XCTUnwrap(Self.answers("sources.layers", call: "sources.notes.remove").first)
+        let layers = try XCTUnwrap(SourceLayers(answer: left), "\(reported)")
+        XCTAssertNil(layers.working)
+        XCTAssertEqual(layers.removedNotes.map(\.id), ["n_1"])
+        XCTAssertNotNil(layers.removedNotes.first?.at)
+        XCTAssertEqual(reported, [])
+    }
+
     /// The приёмы of a variant heard from a recording (c-4b): an inserted bar, with no base to hear and no draft bars yet,
     /// and a simplification, each with the stretch of the recording it was heard from.
     @MainActor

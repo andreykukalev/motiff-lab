@@ -155,6 +155,23 @@ public class MelodyFactTests
         Assert.Equal("1 phrase boundary inside the motif: at bar 2 beat 1. It starts where a phrase starts.", fact.Text);
     }
 
+    /// <summary>Phrases may stand apart (decision record 0048): each one's own start and end are the boundaries, with the unmarked notes between them.</summary>
+    [Fact]
+    public void Phrases_apart_have_their_boundaries_where_each_starts_and_ends()
+    {
+        Note[] notes = [.. Enumerable.Range(0, 16).Select(i => Note($"p{i}", 60 + (i % 8), i * Quarter, Quarter))];
+        var apart = OwnPhrases.Of(
+            [TickSpan.FromBounds(new Tick(0), new Tick(4 * Quarter)), TickSpan.FromBounds(new Tick(8 * Quarter), new Tick(12 * Quarter))], [], [], [], null);
+        IReadOnlyList<PhraseSpan> phrases = PhraseSpan.Of(apart, MeterMap.Default, new Tick(16 * Quarter));
+
+        Assert.Equal(
+            "1 phrase boundary inside the motif: at bar 2 beat 1.",
+            Fact(Analyze(notes, MeterMap.Default, 2 * Quarter, 8 * Quarter, s_cMajor, phrases), "melody.phrases").Text);
+        Assert.Equal(
+            "2 phrase boundaries inside the motif: at bar 2 beat 1; at bar 3 beat 1.",
+            Fact(Analyze(notes, MeterMap.Default, 2 * Quarter, 10 * Quarter, s_cMajor, phrases), "melody.phrases").Text);
+    }
+
     /// <summary>Rule 4 of the brief's 7.1: phrases are only the musician's, so with none there is no phrase fact and nothing is found in their place.</summary>
     [Fact]
     public void Without_phrases_of_the_musicians_there_is_no_phrase_fact()

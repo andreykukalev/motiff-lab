@@ -41,6 +41,7 @@ final class PolkaNoticeTests: XCTestCase {
         let russian = UIText.of("ru")
         XCTAssertEqual(PolkaSessionNotice.Offer.undoPhrases.title(russian), "Отменить")
         XCTAssertEqual(PolkaSessionNotice.Offer.putLabelBack.title(russian), "Вернуть")
+        XCTAssertEqual(PolkaSessionNotice.Offer.putPhraseBack.title(russian), "Вернуть")
         XCTAssertNil(PolkaSessionNotice(text: "Место снято").offer)
     }
 
@@ -67,11 +68,11 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertEqual(lasting(.notes, trace: true), .trace)
         XCTAssertEqual(lasting(.notes, loading: true, trace: true), .soundLoading)
         XCTAssertEqual(lasting(.notes, zoomed: "160 %", loading: true, trace: true), .zoomed("160 %"))
-        XCTAssertEqual(lasting(.fingers, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
-        XCTAssertNil(lasting(.fingers, loading: true, trace: true))
+        XCTAssertEqual(lasting(.row, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
+        XCTAssertNil(lasting(.row, loading: true, trace: true))
         XCTAssertEqual(lasting(.notes, loading: true, trace: true, walk: true), .walk)
-        XCTAssertNil(lasting(.fingers, walk: true))
-        XCTAssertEqual(lasting(.fingers, zoomed: "160 %", walk: true, moving: true), .moving, "the next tap is a label's new place")
+        XCTAssertNil(lasting(.row, walk: true))
+        XCTAssertEqual(lasting(.row, zoomed: "160 %", walk: true, moving: true), .moving, "the next tap is a label's new place")
         XCTAssertNil(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), "the notes', which the PDF covers")
     }
 

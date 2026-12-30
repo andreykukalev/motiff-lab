@@ -12,13 +12,13 @@ final class PhraseAnswerFixturesTests: FacadeFixturesCase {
     /// compared bar by bar.
     func testTheOwnPhrasesDecode() throws {
         let answers = try FacadeAnswerFixturesTests.answers("phrases.marks")
-        XCTAssertEqual(answers.count, 11)
+        XCTAssertEqual(answers.count, 13)
         let read = try answers.filter { $0.request?["cursor"] == nil && $0.request?["first"] == nil }.map { try XCTUnwrap(PiecePhrases(answer: $0.text), "\(reported)") }
         XCTAssertEqual(reported, [])
 
         XCTAssertEqual(read[0].units, [], "nothing finds phrases")
         XCTAssertEqual(read[0].sections, [])
-        XCTAssertEqual(read[0].state, PhraseState(ends: [], cuts: [], names: [], partNames: [], remembered: nil))
+        XCTAssertEqual(read[0].state, PhraseState(spans: [], cuts: [], names: [], partNames: [], remembered: nil))
         XCTAssertNil(read[0].previous, "no edit")
         XCTAssertEqual(read[0].unmarked, 0..<75600, "with no phrases the whole piece is unmarked")
 
@@ -28,7 +28,7 @@ final class PhraseAnswerFixturesTests: FacadeFixturesCase {
         XCTAssertEqual(first.name, "")
         XCTAssertEqual(first.splitLetters, ["a", "b"], "the letters «Разделить здесь» would give its parts")
         XCTAssertEqual(read[1].previous, read[0].state, "the state before the edit: its Undo")
-        XCTAssertEqual(read[1].state.ends, [2880], "the state it left: Undo's expected")
+        XCTAssertEqual(read[1].state.spans, [KeptSpan(onset: 0, end: 2880)], "the state it left: Undo's expected")
 
         XCTAssertEqual(read[2].units.map(\.number), [1, 2])
         XCTAssertEqual(read[2].unmarked, 5760..<75600, "after the last boundary the rest is unmarked, no phrase")
@@ -48,10 +48,20 @@ final class PhraseAnswerFixturesTests: FacadeFixturesCase {
 
         XCTAssertEqual(read[6].units.map(\.end), [2520, 5760], "a boundary moved to the note nearest")
         XCTAssertEqual(read[6].unit(2)?.name, "Ответ", "its name went with it")
-        XCTAssertEqual(read[6].previous?.ends, [2880, 5760])
+        XCTAssertEqual(read[6].previous?.spans.map(\.end), [2880, 5760])
 
         XCTAssertEqual(read[7].state.remembered, 4320, "the place an earlier version kept goes with the state")
         XCTAssertEqual(read[8].unit(2)?.parts, [], "the part's boundary removed")
+
+        XCTAssertEqual(read[9].units.map { [$0.onset, $0.end] }, [[0, 2520], [2520, 5760], [7680, 10560]], "a place made a phrase, apart from the others")
+        XCTAssertEqual(read[9].unmarked, 10560..<75600)
+        XCTAssertEqual(PiecePhrases.freeStarts(read[9].units), [7680], "a boundary of its own, which no phrase before shares")
+        XCTAssertEqual(read[9].alone(at: 7680)?.number, 3)
+        XCTAssertNil(read[9].alone(at: 2520), "two phrases share it")
+        XCTAssertEqual(read[10].units.map { [$0.onset, $0.end] }, [[2520, 5760], [7680, 10560]], "the first taken away, the others where they were")
+        XCTAssertEqual(read[10].units.map(\.number), [1, 2], "each counts one less")
+        XCTAssertEqual(read[10].units.first?.name, "Ответ", "and keeps its name")
+        XCTAssertEqual(read[10].previous, read[9].state, "«Вернуть» brings it back")
 
         let asked = try XCTUnwrap(FacadeAnswerFixturesTests.answers("phrases.marks", call: "phrases.neighbour").first)
         let neighbour = try XCTUnwrap(FacadeAnswer.decode(PhraseNeighbourAnswer.self, asked.text, of: "phrases.neighbour"), "\(reported)")

@@ -35,8 +35,9 @@ final class EarlierCopiesTests: XCTestCase {
         let earlier = try write(file(version: 24), as: "Minuet")
         _ = try write(file(version: 25), as: "Prelude")
         _ = try write(file(version: 26), as: "Waltz")
-        _ = try write(file(version: 27), as: "Today")
-        _ = try write(file(version: 28), as: "Later")
+        _ = try write(file(version: 27), as: "Étude")
+        _ = try write(file(version: 28), as: "Today")
+        _ = try write(file(version: 29), as: "Later")
 
         await EarlierCopies.keepAll(in: folder)
 
@@ -45,8 +46,10 @@ final class EarlierCopiesTests: XCTestCase {
         XCTAssertEqual(try Data(contentsOf: earlier), file(version: 24), "the file itself stays as it was")
         XCTAssertEqual(copy(of: "Prelude", in: EarlierCopies.before128), file(version: 25))
         XCTAssertEqual(copy(of: "Waltz", in: EarlierCopies.before128), file(version: 26))
-        for name in ["Prelude", "Waltz", "Today", "Later"] { XCTAssertNil(copy(of: name), name) }
-        for name in ["Today", "Later"] { XCTAssertNil(copy(of: name, in: EarlierCopies.before128), name) }
+        XCTAssertEqual(copy(of: "Étude", in: EarlierCopies.before132), file(version: 27))
+        for name in ["Prelude", "Waltz", "Étude", "Today", "Later"] { XCTAssertNil(copy(of: name), name) }
+        for name in ["Étude", "Today", "Later"] { XCTAssertNil(copy(of: name, in: EarlierCopies.before128), name) }
+        for name in ["Prelude", "Waltz", "Today", "Later"] { XCTAssertNil(copy(of: name, in: EarlierCopies.before132), name) }
     }
 
     /// The piece from 1.x that 2.0 saved, with its copy from then, is copied again as 1.27 left it: the first copy stays.

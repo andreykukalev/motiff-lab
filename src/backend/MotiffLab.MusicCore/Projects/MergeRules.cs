@@ -20,6 +20,9 @@ internal static class MergeRules
         ["workspace.resumePoints"] = ById,
         ["workspace.bookmarks.items"] = ById,
         ["workspace.bookmarks.categories"] = ById,
+        // Version 28 (0048): a phrase, and a trial, by where it starts.
+        [PhraseSpansPath] = static entry => Key(entry, "onset"),
+        [TriesPath] = static entry => Key(entry, "onset"),
         // Version 25 (0043): a phrase's or a part's name by the tick it starts at.
         ["workspace.phrases.names"] = static entry => Key(entry, "at"),
         ["workspace.phrases.partNames"] = static entry => Key(entry, "at"),
@@ -50,10 +53,10 @@ internal static class MergeRules
         ["originals.segments"] = ById,
     };
 
-    /// <summary>The lists merged value by value: the boundaries of the musician's phrases and of their parts (version 25, 0043), the views hidden, what of the musician's reading waits with other Notes (version 26, 0046).</summary>
+    /// <summary>The lists merged value by value: the boundaries of the parts of the musician's phrases (version 25, 0043), the views hidden, what of the musician's reading waits with other Notes (version 26, 0046).</summary>
     private static readonly HashSet<string> s_sets = new(StringComparer.Ordinal)
     {
-        "workspace.phrases.ends", "workspace.phrases.cuts", "workspace.hiddenViews", OwnWaitingPath,
+        "workspace.phrases.cuts", "workspace.hiddenViews", OwnWaitingPath,
     };
 
     /// <summary>The objects merged field by field; a field of one merges as a whole value unless a rule above names it.</summary>
@@ -73,7 +76,7 @@ internal static class MergeRules
     /// </summary>
     private static readonly HashSet<string> s_onProject = new(StringComparer.Ordinal)
     {
-        DraftsPath, PathPath, LabelsPath, OwnChordsPath, OwnKeysPath, OwnSectionsPath, OwnWaitingPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
+        DraftsPath, PathPath, LabelsPath, PhraseSpansPath, TriesPath, OwnChordsPath, OwnKeysPath, OwnSectionsPath, OwnWaitingPath, "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks",
     };
 
     /// <summary>Lists whose entries are objects whose fields have rules of their own (a Notes: its name, corrections, marks; an original: its page marks, a recording's segments and sound).</summary>
@@ -102,6 +105,15 @@ internal static class MergeRules
     /// winner's spelling and put when the earlier was, never a conflict.
     /// </summary>
     internal const string LabelsPath = "workspace.labels";
+
+    /// <summary>
+    /// Where the musician's phrases lie (version 28, decision record 0048), merged on the project (<see cref="LaidMerge.Merged"/>)
+    /// with whether the last goes on to the piece's end: one of the other copy's laid over one of the winner's is a conflict.
+    /// </summary>
+    internal const string PhraseSpansPath = "workspace.phrases.spans";
+
+    /// <summary>The trials left standing in the piece (version 28), merged as the phrases are.</summary>
+    internal const string TriesPath = "workspace.tries";
 
     /// <summary>
     /// The musician's own reading (version 26, decision record 0046): its chords, keys and sections merged on the project

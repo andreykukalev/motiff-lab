@@ -12,7 +12,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
     /// The resume point this visit keeps (music-core's id), once read or saved.
     private var point: String?
     private let piece: Int32
-    /// The piece's project id, by which this iPad keeps the exact tempo (KeptTempo): known though the sound never loads.
+    /// The piece's project id, by which builds before 1.32 kept the exact tempo here (KeptTempo): known though the sound never loads.
     private let project: String?
     private let score: ScoreController
     private let player: Player
@@ -44,9 +44,9 @@ final class PolkaPieceResume: PieceWorkKeeping {
         return place
     }
 
-    /// The tempo the piece was left at: exact where this iPad keeps it, else the whole percent of `place`.
+    /// The tempo the piece was left at, as `place` says; exact too where a build before 1.32 kept it on this iPad.
     func share(at place: ResumePlace) -> Double {
-        KeptTempo.share(filePercent: place.tempoPercent, piece: project)
+        KeptTempo.share(file: place.tempoShare, piece: project)
     }
 
     /// Where the musician is now, read before the player stops, with the `cursor` (the player's unless given); while bars
@@ -147,7 +147,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {
             point = kept.id
-            KeptTempo.keep(now.share, piece: project)
+            KeptTempo.drop(piece: project)
         }
     }
 }

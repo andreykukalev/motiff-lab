@@ -53,7 +53,7 @@ internal static partial class Answer
         json.WriteBoolean("document", project.Document is not null);
         // Within contract 17 (version 1.9, и-4): the piece has a guitar draft, for the library's guitar badge and «Для гитары»;
         // left out when it has none.
-        if (project.Drafts.Any(static draft => draft.Guitar is not null))
+        if (project.ShownDrafts().Any(static draft => draft.Guitar is not null))
         {
             json.WriteBoolean("guitar", true);
         }
@@ -238,7 +238,7 @@ internal static partial class Answer
 
         json.WriteBoolean("focused", point.Focused);
         JsonWrite.Texts(json, "overlays", point.Overlays.Select(JsonWrite.Name));
-        json.WriteNumber("tempoPercent", point.TempoPercent);
+        json.WriteNumber("tempoShare", point.TempoShare);
         json.WriteString("hands", point.Hands is { } hands ? JsonWrite.Name(hands) : "both");
         json.WriteBoolean("loop", point.Loop);
         json.WriteString("createdAt", point.CreatedAt.ToString("O", CultureInfo.InvariantCulture));

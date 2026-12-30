@@ -7,6 +7,7 @@ using MotiffLab.MusicCore.Facade;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
+using MotiffLab.MusicCore.Tests.Projects;
 using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Tests.Facade;
@@ -87,7 +88,7 @@ public class LongBarsFrameTests
         JsonObject file = JsonNode.Parse(Saved(Notes("4", "4", 4, 6, 4, 4, 4)))!.AsObject();
         JsonObject kept = file["notes"]!.AsArray().Single(static notes => notes!["frameReference"] is not null)!["frameReference"]!.AsObject();
         Assert.Equal([1, 2, 3, 4, 5], kept["numbers"]!.AsArray().Select(static number => number!.GetValue<int>()));
-        file["version"] = 26;
+        file = GoldenFiles.AsSavedBefore28(file, 26);
         kept["numbers"] = new JsonArray(1, 2, 4, new JsonArray(5, 1), 6);
 
         Project opened = ProjectFile.Read(Encoding.UTF8.GetBytes(file.ToJsonString()));

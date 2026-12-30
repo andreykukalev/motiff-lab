@@ -21,7 +21,8 @@ struct PolkaPiecePdfScreen<Panel: View, Shelf: View>: View {
 
     var body: some View {
         PolkaPdfFrame(session: pages, panelOpen: panelOpen, panelBehind: panelBehind, leavePanel: leavePanel) { room in
-            PolkaPdfHeader(session: pages, room: room, details: details, materials: materials, settings: settings, takes: takes, back: back)
+            PolkaPdfHeader(session: pages, room: room, details: details, materials: materials, settings: settings, takes: takes,
+                           leavePanel: leavePanel, back: back)
         } panel: { layout in
             panel(layout)
         } shelf: {

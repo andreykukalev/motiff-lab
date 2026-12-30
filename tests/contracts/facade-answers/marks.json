@@ -440,7 +440,7 @@
      "passage": null,
      "focused": false,
      "overlays": [],
-     "tempoPercent": 100,
+     "tempoShare": 1,
      "hands": "both",
      "loop": false,
      "createdAt": "2026-11-15T09:00:00.0000000+00:00",
@@ -455,7 +455,7 @@
       "passage": null,
       "focused": false,
       "overlays": [],
-      "tempoPercent": 100,
+      "tempoShare": 1,
       "hands": "both",
       "loop": false,
       "createdAt": "2026-11-15T09:00:00.0000000+00:00",
@@ -481,7 +481,7 @@
      "insights",
      "pianoRoll"
     ],
-    "tempoPercent": 70,
+    "tempoShare": 0.7,
     "hands": "left",
     "loop": true,
     "focused": true,
@@ -511,7 +511,7 @@
       "pianoRoll",
       "insights"
      ],
-     "tempoPercent": 70,
+     "tempoShare": 0.7,
      "hands": "left",
      "loop": true,
      "createdAt": "2026-11-15T09:00:00.0000000+00:00",
@@ -541,7 +541,7 @@
        "pianoRoll",
        "insights"
       ],
-      "tempoPercent": 70,
+      "tempoShare": 0.7,
       "hands": "left",
       "loop": true,
       "createdAt": "2026-11-15T09:00:00.0000000+00:00",
@@ -578,7 +578,7 @@
        "pianoRoll",
        "insights"
       ],
-      "tempoPercent": 70,
+      "tempoShare": 0.7,
       "hands": "left",
       "loop": true,
       "createdAt": "2026-11-15T09:00:00.0000000+00:00",

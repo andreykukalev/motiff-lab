@@ -24,8 +24,11 @@ internal static class SpanCodec
     {
         long onset = Long(parent, "onset");
         long duration = Long(parent, "duration");
-        return onset >= 0 && duration > 0 ? new TickSpan(new Tick(onset), duration) : throw Damaged($"{what} range");
+        return InTime(onset, duration) ? new TickSpan(new Tick(onset), duration) : throw Damaged($"{what} range");
     }
+
+    /// <summary>Whether a span lies from the piece's start on and has some length and an end there is a tick for.</summary>
+    private static bool InTime(long onset, long duration) => onset >= 0 && duration > 0 && duration <= long.MaxValue - onset;
 
     internal static void WriteRange(Utf8JsonWriter json, TickSpan span, SelectionFilter filter)
     {
@@ -64,7 +67,7 @@ internal static class SpanCodec
     {
         long onset = Long(parent, "onset");
         long duration = Long(parent, "duration");
-        if (onset < 0 || duration <= 0)
+        if (!InTime(onset, duration))
         {
             throw Damaged($"{what} range");
         }

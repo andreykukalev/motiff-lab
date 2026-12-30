@@ -8,7 +8,7 @@ import XCTest
 enum LaterBuild {
     static func file(_ data: Data) throws -> Data {
         var object = try XCTUnwrap(try JSONSerialization.jsonObject(with: data) as? [String: Any])
-        object["version"] = 28
+        object["version"] = 29
         return try JSONSerialization.data(withJSONObject: object)
     }
 }

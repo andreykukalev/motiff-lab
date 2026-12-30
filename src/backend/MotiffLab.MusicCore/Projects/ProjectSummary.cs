@@ -36,6 +36,22 @@ public sealed record ProjectSummary(string Id, string FileName, int MotifCount, 
     /// the project; <see cref="Project.Summary"/> leaves it out.
     /// </summary>
     public IReadOnlyList<string>? PieceKeys { get; init; }
+
+    /// <summary>The card of <paramref name="project"/>, all of it but <see cref="PieceKeys"/>.</summary>
+    internal static ProjectSummary Of(Project project) =>
+        new(project.Id, project.FileName, project.Motifs.Count, project.Variations.Count, project.LastOpened, project.ResumePoints.Count, project.Observations.Count)
+        {
+            Origin = project.IsOnlyRecording ? PieceOrigin.Audio : !project.HasNotes ? PieceOrigin.Pdf
+                : project.Scan is not null ? PieceOrigin.Scan : project.Transcription is not null ? PieceOrigin.Recording : PieceOrigin.File,
+            CheckBars = project.OpenChecks.Select(static flag => flag.Bar).Distinct().Count(),
+            ReadFrom = project.ReadFrom?.ProjectId,
+            Details = project.Details,
+            Originals = project.OriginalSummaries,
+            Part = project.FindOriginal(project.PartOf?.Original ?? PieceParts.OriginalId) is { } collection ? new PartSummary(collection, project.PartOf) : null,
+            Latest = project.RecentResumePoints.FirstOrDefault() is { } latest
+                ? new ResumeSummary(latest.Id, latest.Name, latest.At.Value, latest.Passage?.Span.Onset.Value, latest.Passage?.Span.End.Value, latest.LastActive)
+                : null,
+        };
 }
 
 /// <summary>

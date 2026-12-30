@@ -85,11 +85,11 @@ public class KeepingTheWork
     [Fact(DisplayName = "r. The player opens a project file a later build wrote that this build may read: it opens read-only, plays, and is never saved")]
     public void A_file_of_a_later_version_this_build_may_read_opens_read_only_and_is_never_saved()
     {
-        // A version 28 file whose "minReader" is 25 (v1.6 c-14a; this build writes 27, v2.0): a later build says it may be read.
-        byte[] readable = Player.Fixture("v28-readable.motiff.json");
+        // A version 29 file whose "minReader" is 28 (v1.6 c-14a; this build writes 28, v2.0): a later build says it may be read.
+        byte[] readable = Player.Fixture("v29-readable.motiff.json");
         byte[] copy = [.. readable];
 
-        (Player player, JsonElement opened) = Player.Opens("v28-readable.motiff.json", readable, """{"language": "en"}""");
+        (Player player, JsonElement opened) = Player.Opens("v29-readable.motiff.json", readable, """{"language": "en"}""");
 
         // FILE-02: it opens, says it is read-only, and its notes play as any piece's.
         Assert.True(opened.GetProperty("project").GetProperty("readOnly").GetBoolean());

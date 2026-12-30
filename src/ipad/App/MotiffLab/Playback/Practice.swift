@@ -57,14 +57,15 @@ struct HandsHeld: Equatable, Sendable {
 /// Where the player stopped in a piece (#327): the latest of the project's resume
 /// points, as music-core's `resume` lists them, most recent first. The web app saves the same points in the same project
 /// file, so a piece left on the web resumes here at its passage too. The point is kept with `resume.save` while the piece
-/// is open (`PolkaPieceResume`); the project file's format does not change.
+/// is open (`PolkaPieceResume`).
 struct ResumePlace: Equatable, Sendable {
     var id: String
     /// Where the cursor stood, in ticks, inside the passage or outside it. A point saved before 1.25 holds the passage's
     /// start, or with none the top of the pages in view.
     var at: Double
     var passage: Range<Double>?
-    var tempoPercent: Int
+    /// The tempo as a share of the piece's own, exact.
+    var tempoShare: Double
     var hands: PlayerHands
     var loop: Bool
 
@@ -86,7 +87,7 @@ struct ResumePlace: Equatable, Sendable {
         } else {
             passage = nil
         }
-        tempoPercent = (point["tempoPercent"] as? NSNumber)?.intValue ?? 100
+        tempoShare = number(point["tempoShare"]) ?? TempoShare.whole
         hands = PlayerHands(rawValue: point["hands"] as? String ?? "both") ?? .both
         loop = point["loop"] as? Bool ?? false
     }
@@ -96,7 +97,7 @@ struct ResumePlace: Equatable, Sendable {
     struct Now: Equatable, Sendable {
         var passage: Range<Double>?
         var tick: Double
-        /// The tempo's exact share; the point takes its nearest percent.
+        /// The tempo's exact share.
         var share: Double
         var hands: PlayerHands?
         var loop: Bool
@@ -106,9 +107,6 @@ struct ResumePlace: Equatable, Sendable {
     static let settled = Duration.milliseconds(500)
     static let whileSounding = Duration.seconds(5)
 
-    /// The tempo a resume point can hold (music-core's `ResumePoint`): 25 to 150 percent.
-    static let tempoRange = 25...150
-
     /// What `resume.save` is sent when the piece closes: the point `id` brought up to date (a new one without it), with the
     /// passage selected or none, the cursor (`at`), the tempo, the loop and, when given, the hands; hands not given stay as
     /// the point has them (#327 item 5).
@@ -117,7 +115,7 @@ struct ResumePlace: Equatable, Sendable {
             "at": Int(max(0, at)),
             // The file has the field from the time a passage could be lifted off the page; nothing reads it now.
             "focused": false,
-            "tempoPercent": TempoShare.filePercent(share),
+            "tempoShare": share,
             "loop": loop && passage != nil,
             "now": ISO8601DateFormatter().string(from: now),
         ]

@@ -32,6 +32,7 @@ final class StylusHand {
 
     /// The stylus came to the sheet or left it. Puts back what the hand did just before it came.
     func stylus(down: Bool) {
+        guard down || self.down else { return }
         self.down = down
         guard down else {
             lifted = now()

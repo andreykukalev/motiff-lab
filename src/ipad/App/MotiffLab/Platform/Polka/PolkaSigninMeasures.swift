@@ -13,8 +13,6 @@ enum PolkaSigninMeasure {
     static let title: CGFloat = 30
     /// canvas AC-06, AC-15: название окна учётной записи и нового пароля 26
     static let stepTitle: CGFloat = 26
-    /// описание size.signin-field, canvas AC-04: рамка поля при ошибке и в фокусе 2
-    static let fieldStrong: CGFloat = 2
     /// canvas AC-05: плитка значка в тёплой половине 34, скругление 10
     static let sideTile: CGFloat = 34
     /// canvas AC-16: над клавиатурой, где окно целиком не помещается, остаются название в одну строку, поля и главная кнопка; целиком окно с полями занимает 520

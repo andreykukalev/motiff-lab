@@ -28,26 +28,57 @@ struct PolkaPieceAssistant {
     private var assistant: AssistantController { session.tools.assistant }
     private var selection: ScoreSelection? { session.score.selectionModel.selection }
 
-    /// The chosen place the next question is about; nil when it is about the whole piece.
-    var place: PolkaPanelPlace? {
-        guard let selection, !assistant.desk.scope.isWholePiece(selection) else { return nil }
-        return session.panelPlace(selection)
+    /// The places the next question is about; none when it is about the whole piece.
+    var places: [PolkaAttachedPlace] { PolkaAskedPlaces(session).places }
+
+    /// What the next question is about, in the words an exchange keeps: «тема, такты 1–8; такты 13–16», «Вся пьеса».
+    var about: String {
+        let places = places
+        return places.isEmpty ? session.text["polkaPiece.assistant.aboutPiece"] : places.map(\.shown.said).joined(separator: Self.between)
     }
 
-    /// What the next question is about, as the panel's row says it.
-    var about: PolkaPanelPlace { place ?? Self.wholePiece(session.text) }
+    private static let between = "; "
 
-    static func wholePiece(_ text: UIText) -> PolkaPanelPlace {
-        PolkaPanelPlace(name: text["polkaPiece.assistant.aboutPiece"], handwritten: false, bars: "", swatch: false)
+    /// What a question kept was about: the places attached to it, and the bars it named in its words.
+    static func about(_ exchange: AssistantExchange, _ text: UIText) -> String {
+        ([exchange.scope] + (exchange.named ?? []).map { BarSpan(bars: $0).words(text) }).filter { !$0.isEmpty }.joined(separator: between)
     }
 
-    /// The field's words while nothing is written in it: the place's own name, or that it is this place, or the piece;
-    /// `more` in a conversation begun.
+    /// The field's words while nothing is written in it: the name the musician gave the one place, or that it is this place, these
+    /// places or the piece; `more` in a conversation begun.
     func prompt(more: Bool) -> String {
-        let form = more ? ".more" : ""
-        guard let place else { return session.text["polkaPiece.assistant.field.piece" + form] }
-        return place.handwritten ? session.text.format("polkaPiece.assistant.field.named" + form, place.name)
-            : session.text["polkaPiece.assistant.field.place" + form]
+        if more { return session.text["polkaPiece.assistant.field.more"] }
+        let places = places
+        guard let first = places.first else { return session.text["polkaPiece.assistant.field.piece"] }
+        if places.count > 1 { return session.text["polkaPiece.assistant.field.places"] }
+        return first.given.map { session.text.format("polkaPiece.assistant.field.named", $0) } ?? session.text["polkaPiece.assistant.field.place"]
+    }
+
+    /// A conversation begun or another opened: its questions are about the place chosen in the notes, or the whole piece.
+    func begin() {
+        let chosen = selection.map { $0.onset..<$0.end }
+        assistant.desk.place { $0 = .beginning(with: chosen) }
+    }
+
+    /// «Отметить в нотах»: the notes are shown, and the next place chosen there is attached to the question (PolkaAssistantMarking).
+    func mark() {
+        assistant.desk.place { $0.mark(true) }
+        uncoverNotes()
+        session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.add.waits"]))
+    }
+
+    /// The ready questions of what the next question is about.
+    func readReady() async {
+        await assistant.ready.read(session.piece.id, about: assistant.desk.places.attached, scope: about)
+    }
+
+    /// The ready question `id` answered in the open conversation, read anew first, for the notes may have changed under the
+    /// panel; the places it lists are ringed in the notes. Its exchange's id; nil where nothing was asked.
+    func answer(ready id: String) async -> String? {
+        await readReady()
+        guard let question = assistant.ready.question(id), let asked = assistant.desk.answer(question, about: assistant.ready.scope) else { return nil }
+        if !question.answer.listed.isEmpty { mark(question.answer.listed) }
+        return asked
     }
 
     /// The piece's conversations read, those kept before 1.28 with their bars as the paper numbers them.
@@ -58,7 +89,7 @@ struct PolkaPieceAssistant {
 
     /// Sends the question in the field, with time asked for its answer should the app leave the screen meanwhile.
     func send(through relay: AssistantRelay) {
-        let ask = AssistantAsk(piece: session.piece.id, selection: selection, wholePiece: place == nil, scope: about.said,
+        let ask = AssistantAsk(piece: session.piece.id, places: assistant.desk.places.attached, scope: about,
                                language: session.text.language, relay: relay, acts: session.tools.acts)
         session.tools.acts.session = session
         let desk = assistant.desk
@@ -69,8 +100,36 @@ struct PolkaPieceAssistant {
     /// place of what stands over the notes (PolkaPlacesBeside, the window «Падающие ноты») the notes with it; the musician's own place
     /// stays. The whole piece's sound stops.
     func show(_ place: BarSpan) {
+        show(place, among: [])
+    }
+
+    /// A place of those an answer lists, brought into view, all of them ringed.
+    func show(_ place: BarSpan, among places: [BarSpan]) {
         session.sheet.eye.open()
-        session.score.ring(place, beats: session.player.barBeats)
+        mark([place] + places.filter { $0 != place }, scroll: true)
+        uncoverNotes()
+    }
+
+    /// A place the question is about, brought into view.
+    func show(_ place: PolkaAttachedPlace) {
+        let score = session.score
+        session.sheet.eye.open()
+        Task { await score.reveal(place.ticks.lowerBound) }
+        uncoverNotes()
+    }
+
+    /// Whether the notes show the rings of just these places.
+    func marks(_ places: [BarSpan], in ringed: [Fact.Place]) -> Bool {
+        let mine = session.score.rings(places, beats: session.player.barBeats)
+        return !mine.isEmpty && Set(mine.map { $0.onset..<$0.end }) == Set(ringed.map { $0.onset..<$0.end })
+    }
+
+    /// With `scroll` the first comes into view. Changes `ScoreController.ringed`.
+    private func mark(_ places: [BarSpan], scroll: Bool = false) {
+        session.score.highlight(session.score.rings(places, beats: session.player.barBeats), scroll: scroll)
+    }
+
+    private func uncoverNotes() {
         // After the place: under the window the page goes to it at once, and keeps it in the room its closing gives (page-top.ts).
         session.tools.window.leave()
         session.tools.acts.beside?.leave(in: session)
@@ -97,6 +156,20 @@ struct PolkaPieceAssistant {
         }
     }
 
+    /// «Послушать все места подряд»: each of `places` once as written, one after another; a place with no notes is passed over. Starts or
+    /// stops the sound.
+    func hear(_ id: String, _ places: [AssistantAnswer.Place]) {
+        let spans = places.compactMap(\.address).compactMap(session.player.barBeats.ticks(of:))
+        let request = PlayerSound(semitones: session.player.sound.semitones).request
+        let core = PieceCore(piece: session.piece.id)
+        session.tools.acts.toNotes()
+        session.tools.answersSound.press(id) {
+            guard let written = await core.playback(request).value else { return [] }
+            let notes = PlaybackScore(written).notes
+            return spans.map { PolkaHeardAlone<String>.Pass($0, of: notes) }.filter { !$0.notes.isEmpty }
+        }
+    }
+
     /// The panel closed, not gone from over the PDF to the notes: nothing it ringed stays in them.
     func clearShown() {
         session.score.highlight([], scroll: false)
@@ -115,7 +188,9 @@ struct PolkaPieceAssistant {
 
     /// «Удалить разговор», told on the piece's line with «Вернуть».
     func delete(_ chat: AssistantChat) {
+        let open = chat.id == assistant.conversations.currentId
         assistant.conversations.delete(chat.id)
+        if open { begin() }
         session.show(PolkaSessionNotice(text: session.text["polkaPiece.assistant.chats.deleted"], offer: .putConversationBack))
     }
 

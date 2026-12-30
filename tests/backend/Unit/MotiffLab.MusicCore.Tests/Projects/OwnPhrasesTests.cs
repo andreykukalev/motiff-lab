@@ -212,19 +212,21 @@ public class OwnPhrasesTests
         OwnPhrases phrases = Marked().Named(Tick.Zero, part: false, "тема").Named(At(4), part: false, "ответ").Remember(At(5));
 
         // A page of four bars put in at bar 4: everything from there moves on, the first phrase takes the page in.
-        OwnPhrases moved = phrases.Placed(tick => tick >= At(4) ? new Tick(tick.Value + (4 * Bar)) : tick);
+        OwnPhrases moved = phrases.Placed(PageAt4, PageAt4);
+        static Tick PageAt4(Tick tick) => tick >= At(4) ? new Tick(tick.Value + (4 * Bar)) : tick;
         Assert.Equal("1:0-8«тема» 2:8-12«ответ»[a8-10][b10-12] 3:12-16", Shape(moved));
         Assert.Equal(Bars(8, 10), moved.RememberedPlace!.Span);
 
         // The music of bars 4–8 is gone: phrase 2 has no place, its boundaries are one.
-        OwnPhrases shorter = phrases.Placed(tick => tick > At(4) && tick <= At(8) ? At(4) : tick);
+        OwnPhrases shorter = phrases.Placed(Without5To8, Without5To8);
+        static Tick Without5To8(Tick tick) => tick > At(4) && tick <= At(8) ? At(4) : tick;
         Assert.Equal("1:0-4«тема» 2:4-12«ответ»", Shape(shorter));
     }
 
     [Fact]
     public void What_a_merge_left_where_no_phrase_holds_it_reads_as_nothing_and_goes_with_the_next_edit()
     {
-        OwnPhrases merged = OwnPhrases.Of([At(4)], [At(2), At(4), At(9)], [new PhraseName(At(7), "нет")], [new PhraseName(At(9), "нет")], At(30));
+        OwnPhrases merged = OwnPhrases.Of(OwnPhrases.InRow([At(4)]), [At(2), At(4), At(9)], [new PhraseName(At(7), "нет")], [new PhraseName(At(9), "нет")], At(30));
 
         Assert.Equal("1:0-4[a0-2][b2-4]", Shape(merged));
         Assert.Equal([At(2), At(4), At(9)], merged.Cuts);
@@ -302,7 +304,7 @@ public class OwnPhrasesTests
         Assert.Equal(At(15), closed.Move(At(16), At(15)).Phrases[^1].Span.End);
         // Every other edit keeps the last phrase closed: a boundary inside it, one before it moved or taken away, a part, a name, the place.
         Assert.All(
-            (OwnPhrases[])[closed.StartAt(At(14)), closed.Move(At(12), At(13)), closed.Remove(At(12)), closed.Split(At(14)), closed.Named(At(12), part: false, "кода"), closed.Remember(At(13)), closed.Placed(static tick => tick)],
+            (OwnPhrases[])[closed.StartAt(At(14)), closed.Move(At(12), At(13)), closed.Remove(At(12)), closed.Split(At(14)), closed.Named(At(12), part: false, "кода"), closed.Remember(At(13)), closed.Placed(static tick => tick, static tick => tick)],
             static edited => Assert.True(edited.ToEnd));
         Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-12 4:12-14 5:14-16", Shape(closed.StartAt(At(14))));
         Assert.Equal("1:0-4 2:4-8[a4-6][b6-8] 3:8-16", Shape(closed.Remove(At(12))));

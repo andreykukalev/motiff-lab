@@ -64,8 +64,8 @@ function lengthOf(points: readonly InkPoint[]): number {
  * farther from the path than the eraser's reach and the stroke's own half-thickness, as a real eraser leaves a line in
  * pieces. Each run keeps the stroke's own points and ends at the eraser's very edge, wherever between two points that is, so
  * its round end touches the ring and the line beside it does not change. A crumb shorter than half the line's thickness goes too.
- * Null when the eraser missed the stroke; an empty list when it took all of it. The iPad's PDF pages cut theirs in short
- * steps (InkSplit in src/ipad/App/MotiffLab/Ink/InkGeometry.swift).
+ * Null when the eraser missed the stroke; an empty list when it took all of it. The iPad's PDF pages cut theirs by
+ * the same rule (InkSplit in src/ipad/App/MotiffLab/Ink/InkGeometry.swift).
  */
 export function eraseAlong(
     points: readonly InkPoint[],

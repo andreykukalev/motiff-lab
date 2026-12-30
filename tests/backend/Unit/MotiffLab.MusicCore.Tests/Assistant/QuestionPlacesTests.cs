@@ -19,7 +19,7 @@ public class QuestionPlacesTests
         TickSpan Bars(int from, int to) => TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, End(to));
         Project project = Project.Create("p_worked", "FurElise.musicxml", FurEliseFile(), DateTimeOffset.UnixEpoch) with
         {
-            Phrases = OwnPhrases.Of([End(4), End(8), End(16)], [End(2)], [new PhraseName(Tick.Zero, "Вопрос")], [new PhraseName(End(2), "ответ")], null),
+            Phrases = OwnPhrases.Of(OwnPhrases.InRow([End(4), End(8), End(16)]), [End(2)], [new PhraseName(Tick.Zero, "Вопрос")], [new PhraseName(End(2), "ответ")], null),
             Bookmarks = [new Bookmark("b_0001", "Трудный ход", BookmarkCategory.PractiseId, Bars(20, 22), FromPhrase: false, DateTimeOffset.UnixEpoch)],
             Labels = [new PlaceLabel(Bars(5, 5), "растяжка", DateTimeOffset.UnixEpoch)],
         };
@@ -27,7 +27,7 @@ public class QuestionPlacesTests
     }
 
     private static string Named(string question, (int, int)? place = null) =>
-        string.Join(' ', QuestionPlaces.Of(question, Worked(), place).Stretches.Select(static run => $"{run.First}-{run.Last}"));
+        string.Join(' ', QuestionPlaces.Of(question, Worked(), place is { } bars ? [bars] : [(105, 105)]).Stretches.Select(static run => $"{run.First}-{run.Last}"));
 
     [Theory]
     [InlineData("Чем это отличается от 17–20?", "17-20")]
@@ -125,8 +125,8 @@ public class QuestionPlacesTests
         Assert.Equal("17-20", Named("Чем 5–8 отличаются от 17–20?", (5, 8)));
         Assert.Equal("9-10", Named("А такты 7–10?", (5, 8)));
 
-        Assert.False(QuestionPlaces.Of("Такты 9–40?", Worked(), (1, 8)).TooLong);
-        Assert.True(QuestionPlaces.Of("Такты 9–41?", Worked(), (1, 8)).TooLong);
-        Assert.False(QuestionPlaces.Of("Такты 1–40?", Worked(), (1, 8)).TooLong);
+        Assert.False(QuestionPlaces.Of("Такты 9–40?", Worked(), [(1, 8)]).TooLong);
+        Assert.True(QuestionPlaces.Of("Такты 9–41?", Worked(), [(1, 8)]).TooLong);
+        Assert.False(QuestionPlaces.Of("Такты 1–40?", Worked(), [(1, 8)]).TooLong);
     }
 }

@@ -70,7 +70,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         again.session.score.rendered = true
         await resume(again, cursor: cursor)
         XCTAssertEqual(chosen(again.session), second.span)
-        XCTAssertEqual(again.session.player.tempo.share, 97.0 / 144, "exactly, though the file keeps a whole percent")
+        XCTAssertEqual(again.session.player.tempo.share, 97.0 / 144, accuracy: 0.000_001, "the file keeps it to a millionth")
         XCTAssertEqual(again.session.player.sound.hands, .left)
         XCTAssertFalse(again.session.player.cycle)
         XCTAssertNotNil(again.session.offers.asLeft.asking)
@@ -140,7 +140,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(left?.passage, second.span)
         XCTAssertEqual(left?.at ?? -1, cursor, accuracy: 1)
         XCTAssertEqual(left?.hands, .right)
-        XCTAssertEqual(left?.tempoPercent, 70)
+        XCTAssertEqual(left?.tempoShare, 0.7)
         XCTAssertEqual(left?.loop, false)
     }
 

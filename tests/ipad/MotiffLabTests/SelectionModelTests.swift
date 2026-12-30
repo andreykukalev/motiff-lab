@@ -91,7 +91,7 @@ final class SelectionModelTests: XCTestCase {
         let phrases = try XCTUnwrap(model.phrases)
         XCTAssertEqual(phrases.units.map(\.number), [1, 2, 3])
         XCTAssertEqual(phrases.units.map { Int($0.end) }, KitPiece.phraseEnds)
-        XCTAssertEqual(phrases.state.ends, KitPiece.phraseEnds, "what the project keeps: the boundaries")
+        XCTAssertEqual(phrases.state.spans.map(\.end), KitPiece.phraseEnds, "what the project keeps: where each starts and ends")
         let first = try XCTUnwrap(phrases.unit(1))
         XCTAssertEqual(first.startBar, first.firstBar)
         XCTAssertEqual(first.name, "", "not named yet")

@@ -273,12 +273,12 @@ public class PieceOriginalTests
     /// opened those (see the README). Run with MOTIFF_UPDATE_SNAPSHOTS=1 to write them again when the format changes on purpose.
     /// </summary>
     [Theory]
-    [InlineData("v27-originals.motiff.json", false)]
-    [InlineData("v27-originals-online.motiff.json", true)]
+    [InlineData("v28-originals.motiff.json", false)]
+    [InlineData("v28-originals-online.motiff.json", true)]
     public void The_files_written_are_the_goldens_and_what_the_files_of_version_0_3_become(string golden, bool online)
     {
         Project project = online ? Recognised().ForOnline()! : Recognised();
-        GoldenFiles.AssertIs(golden, ProjectFile.Write(project), [golden.Replace("v27-", "v15-", StringComparison.Ordinal), golden.Replace("v27-", "v16-", StringComparison.Ordinal), golden.Replace("v27-", "v17-", StringComparison.Ordinal), golden.Replace("v27-", "v18-", StringComparison.Ordinal), golden.Replace("v27-", "v19-", StringComparison.Ordinal), golden.Replace("v27-", "v20-", StringComparison.Ordinal), golden.Replace("v27-", "v21-", StringComparison.Ordinal), golden.Replace("v27-", "v22-", StringComparison.Ordinal), golden.Replace("v27-", "v23-", StringComparison.Ordinal), golden.Replace("v27-", "v24-", StringComparison.Ordinal), golden.Replace("v27-", "v25-", StringComparison.Ordinal), golden.Replace("v27-", "v26-", StringComparison.Ordinal)]);
+        GoldenFiles.AssertIs(golden, ProjectFile.Write(project), [golden.Replace("v28-", "v15-", StringComparison.Ordinal), golden.Replace("v28-", "v16-", StringComparison.Ordinal), golden.Replace("v28-", "v17-", StringComparison.Ordinal), golden.Replace("v28-", "v18-", StringComparison.Ordinal), golden.Replace("v28-", "v19-", StringComparison.Ordinal), golden.Replace("v28-", "v20-", StringComparison.Ordinal), golden.Replace("v28-", "v21-", StringComparison.Ordinal), golden.Replace("v28-", "v22-", StringComparison.Ordinal), golden.Replace("v28-", "v23-", StringComparison.Ordinal), golden.Replace("v28-", "v24-", StringComparison.Ordinal), golden.Replace("v28-", "v25-", StringComparison.Ordinal), golden.Replace("v28-", "v26-", StringComparison.Ordinal), golden.Replace("v28-", "v27-", StringComparison.Ordinal)]);
     }
 
     /// <summary>

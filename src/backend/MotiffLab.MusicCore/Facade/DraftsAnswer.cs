@@ -22,7 +22,7 @@ internal static class DraftsAnswer
     public static void Drafts(Utf8JsonWriter json, Project project, Words words)
     {
         json.WriteStartArray("drafts");
-        foreach (Draft draft in project.Drafts)
+        foreach (Draft draft in project.ShownDrafts())
         {
             json.WriteStartObject();
             json.WriteString("id", draft.Id);

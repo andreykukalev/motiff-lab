@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, nearestStop, placeSign, splitTargets, stopIn, targetOver,
+    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, divideStop, nearestStop, phraseBoundaries, placeSign, splitTargets, stopIn, targetOver,
 } from "../../src/shared/wwwroot/js/score/phrase-signs.js";
 
 const sizes = { numberRight: 12, numberAbove: 50, commaLeft: 19, commaAbove: 27, partLeft: 7, partAbove: 24, gap: 8, target: 44 };
@@ -50,10 +50,32 @@ test("a printed mark above or below the number does not move it", () => {
     assert.equal(placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [high], sizes).number, 112);
 });
 
-test("with no room left in its bar the number stays at the kit's place", () => {
+test("with no room left in its bar the number stands over what is printed there", () => {
     const wide = { left: 105, top: 255, right: 395, bottom: 270 };
     assert.equal(clearOf({ left: 112, top: 250, right: 126, bottom: 278 }, [wide], 8, 400), null);
-    assert.equal(placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [wide], sizes).number, 112);
+    const placed = placeSign(anchor, { number: 14, letter: 0, name: 0, height: 28, nameHeight: 22 }, [wide], sizes);
+    assert.deepEqual([placed.number, placed.top], [112, 255 - 8 - 28]);
+});
+
+test("over one bar a label is the nearest to the notes and the number stands over it, name and all", () => {
+    const ink = { number: 14, letter: 0, name: 60, height: 28, nameHeight: 22 };
+    const label = { left: 112, top: 230, right: 232, bottom: 274 };
+    const placed = placeSign(anchor, ink, [], sizes, 400, [label]);
+    assert.deepEqual([placed.number, placed.name, placed.top], [112, 134, 230 - 28]);
+    const second = { ...label, top: 186, bottom: 230 };
+    assert.equal(placeSign(anchor, ink, [], sizes, 400, [label, second]).top, 186 - 28, "over every label there");
+    const mark = { left: 105, top: 190, right: 130, bottom: 215 };
+    assert.equal(placeSign(anchor, ink, [mark], sizes, 400, [label]).number, 138, "and past what is printed up there");
+    assert.equal(placeSign(anchor, ink, [], sizes, 400, [{ ...label, left: 260, right: 380 }]).top, 250, "a label further on leaves it at the kit's height");
+    assert.equal(placeSign(anchor, { ...ink, name: 160 }, [], sizes, 400, [{ ...label, left: 260, right: 380 }]).top, 202, "unless its name would lie on it");
+});
+
+test("a number stands over the labels of its bar however high they are, where it would lie on none of them too", () => {
+    const ink = { number: 14, letter: 0, name: 0, height: 28, nameHeight: 0 };
+    const raised = { left: 112, top: 200, right: 232, bottom: 244 };
+    assert.equal(placeSign(anchor, ink, [], sizes, 400, [raised]).top, 250, "one of another bar leaves it");
+    assert.equal(placeSign({ ...anchor, foot: 200 }, ink, [], sizes, 400, [raised]).top, 200 - 28);
+    assert.equal(placeSign({ ...anchor, foot: 290 }, ink, [], sizes).top, 250, "never lower than the kit's height");
 });
 
 test("a name longer than the room before the next sign is cut there; one with room for no letter is not drawn", () => {
@@ -70,7 +92,7 @@ test("a name may leave its number's bar as long as the number stays in it", () =
     const tempo = { left: 105, top: 255, right: 150, bottom: 270 };
     assert.deepEqual([placeSign(bar, ink, [tempo], sizes, 600).number, placeSign(bar, ink, [tempo], sizes, 600).nameWidth], [158, 200]);
     const slur = { left: 105, top: 255, right: 190, bottom: 270 };
-    assert.equal(placeSign(bar, ink, [slur], sizes, 600).number, 112, "past the slur it would leave its bar");
+    assert.equal(placeSign(bar, ink, [slur], sizes, 600).number, 112, "past the slur it would leave its bar: it stands over it");
 });
 
 test("a name never lies on a printed mark: it is cut before it, from the number's place with the most room", () => {
@@ -84,40 +106,10 @@ test("a name never lies on a printed mark: it is cut before it, from the number'
     const moved = placeSign(anchor, ink, [near], sizes, 380);
     assert.deepEqual([moved.number, moved.name, moved.right], [178, 200, 380], "past the mark there is more room");
     const over = { left: 105, top: 255, right: 395, bottom: 270 };
-    const past = placeSign(anchor, ink, [over], sizes, 600);
-    assert.deepEqual([past.number, past.name, past.right], [112, 403, 600], "with none beside the number it stands past the mark");
-    assert.equal(placeSign(anchor, ink, [over], sizes, 400).name, null, "no clear room at all");
-});
-
-/** Between close systems: the number's ink 7 to 25 under its box's top, the name's 3 to 20, 2 kept clear. */
-const between = (above, written = []) => ({ above, written, head: { top: 7, bottom: 25 }, name: { top: 3, bottom: 20 }, clear: 2 });
-
-test("where the systems stand close a sign comes down just clear of the notes of the one above", () => {
-    const ink = { number: 14, letter: 0, name: 60, height: 28, nameHeight: 22 };
-    const placed = (above, printed = [], written = []) => placeSign(anchor, ink, printed, sizes, 400, between(above, written));
-    assert.equal(placed([{ left: 0, top: 200, right: 500, bottom: 250 }]).top, 250, "what ends over its ink leaves it at the kit's height");
-    const low = { left: 105, top: 220, right: 125, bottom: 262 };
-    assert.deepEqual([placed([low]).top, placed([low]).number], [257, 112], "its ink starts 2 under the lowest note over it");
-    assert.equal(placed([{ ...low, left: 150, right: 170 }]).top, 258, "the name comes down for a note over it, its number with it");
-    assert.equal(placed([low, { ...low, left: 150, right: 170, bottom: 270 }]).top, 266, "under the lowest of them");
-    assert.equal(placed([{ ...low, left: 300, right: 320 }]).top, 250, "a note over neither moves nothing");
-    assert.equal(placed([{ ...low, top: 330, bottom: 400 }]).top, 250, "a system that stands lower, a page back, is not over it");
-});
-
-test("a sign that came down goes round its own notes and the commas; with no clear place lower it stays at the kit's height", () => {
-    const ink = { number: 14, letter: 0, name: 60, height: 28, nameHeight: 22 };
-    const low = { left: 105, top: 220, right: 130, bottom: 262 };
-    const note = { left: 105, top: 280, right: 130, bottom: 320 };
-    const beside = placeSign(anchor, ink, [note], sizes, 400, between([low]));
-    assert.deepEqual([beside.number, beside.top], [138, 257], "past its own high note");
-    const comma = { left: 180, top: 273, right: 193, bottom: 293 };
-    const short = { ...anchor, limit: 200 };
-    assert.deepEqual([placeSign(short, ink, [], sizes, 400, between([], [comma])).nameWidth, placeSign(short, ink, [], sizes, 400, between([low], [comma])).nameWidth],
-        [60, 38], "the name ends before a comma it came down to");
-    const full = { ...note, right: 395 };
-    assert.deepEqual(placeSign(anchor, ink, [full], sizes, 400, between([low])), placeSign(anchor, ink, [full], sizes, 400));
-    const narrow = placeSign({ ...anchor, limit: 120 }, { ...ink, name: 0 }, [], sizes, 400, between([low]));
-    assert.equal(narrow.top, 257, "a number wider than its bar comes down too");
+    const lifted = placeSign(anchor, ink, [over], sizes, 600);
+    assert.deepEqual([lifted.number, lifted.name, lifted.right, lifted.top], [112, 134, 334, 219], "with none beside the number both stand over the mark");
+    const next = { ...over, left: 130, right: 590 };
+    assert.deepEqual([placeSign({ ...anchor, limit: 130 }, ink, [next], sizes, 700).name, placeSign({ ...anchor, limit: 130 }, ink, [next], sizes, 600).name], [598, null], "past a mark that only the name would lie on, or not at all");
 });
 
 test("a touch target is 44 at least, centred on its word", () => {
@@ -175,31 +167,75 @@ test("no boundary at the piece's start: the first phrase starts there", () => {
     assert.equal(boundaryTap([1920], 0), null);
 });
 
-test("a dragged boundary goes only between its neighbours", () => {
-    const around = [0, 1920, 3840, 7681];
-    assert.equal(boundaryDrop(around, 1920, 2880), 2880);
-    assert.equal(boundaryDrop(around, 1920, 3840), null);
-    assert.equal(boundaryDrop(around, 1920, 0), null);
-    assert.equal(boundaryDrop(around, 1920, 1920), null);
-    assert.equal(boundaryDrop(around, 1920, undefined), null);
-    assert.equal(boundaryDrop(around, 3840, 7680), 7680);
-    assert.equal(boundaryDrop(around, 500, 900), null);
+test("«Разделить здесь» divides at the cursor's note or the next one, and only where two phrases come of one (#1446)", () => {
+    const phrases = [{ number: 1, tick: 0, end: 2880, label: "" }, { number: 2, tick: 3840, end: 5760, label: "" }];
+    const onsets = [0, 480, 1680, 1920, 2400, 2880, 3360, 3840];
+    const at = (tick) => divideStop(phrases, (end) => onsets.filter((onset) => onset < end), tick);
+    assert.equal(at(1920), 1920, "at a note: that note opens the new phrase");
+    assert.equal(at(2000), 2400, "between two: the next one");
+    assert.equal(at(600), 1680, "past a bar's last note: the next bar's first, which a rest or a held note comes before");
+    assert.equal(at(1440), 1680, "at such a bar's start");
+    assert.equal(at(0), null, "at a phrase's first note");
+    assert.equal(at(2500), null, "past a phrase's last note");
+    assert.equal(at(4320), null, "a held bar at a phrase's end");
+    assert.equal(at(3360), null, "in music no phrase holds");
 });
 
-test("a dragged boundary names the two phrases it would make by their bars", () => {
+const phrase = (number, tick, end, parts = []) => ({ number, tick, end, label: "", parts: parts.map((at, index) => ({ index, letter: "", tick: at, label: "" })) });
+/** The boundary at `at` of the phrases, its place in the piece `end` long. */
+const boundaryAt = (phrases, at, end = 15360) => phraseBoundaries(phrases, end).find((boundary) => boundary.at === at);
+
+test("two phrases that touch share one boundary, and a part's stands between its phrase's", () => {
+    const phrases = [phrase(1, 0, 3840, [0, 1920]), phrase(2, 3840, 7680)];
+    assert.deepEqual(phraseBoundaries(phrases, 15360), [
+        { at: 3840, before: 0, after: 7680, low: 1, high: 7679 },
+        { at: 7680, before: 3840, after: null, low: 3841, high: 15360 },
+        { at: 1920, before: 0, after: 3840, low: 1, high: 3839 },
+    ]);
+});
+
+test("with music no phrase holds between them each phrase has its own start and end, which may come to touch the next", () => {
+    const phrases = [phrase(1, 1920, 3840), phrase(2, 7680, 9600)];
+    assert.deepEqual(phraseBoundaries(phrases, 15360), [
+        { at: 1920, before: null, after: 3840, low: 0, high: 3839 },
+        { at: 3840, before: 1920, after: null, low: 1921, high: 7680 },
+        { at: 7680, before: null, after: 9600, low: 3840, high: 9599 },
+        { at: 9600, before: 7680, after: null, low: 7681, high: 15360 },
+    ]);
+    assert.deepEqual(phraseBoundaries([], 15360), []);
+});
+
+test("a dragged boundary goes only where music-core moves it", () => {
+    const touching = boundaryAt([phrase(1, 0, 1920), phrase(2, 1920, 3840)], 1920);
+    assert.equal(boundaryDrop(touching, 2880), 2880);
+    assert.equal(boundaryDrop(touching, 3840), null);
+    assert.equal(boundaryDrop(touching, 0), null);
+    assert.equal(boundaryDrop(touching, 1920), null, "where it stands already");
+    assert.equal(boundaryDrop(touching, undefined), null);
+    const apart = [phrase(1, 0, 1920), phrase(2, 3840, 7680)];
+    assert.equal(boundaryDrop(boundaryAt(apart, 1920), 3840), 3840, "a free end comes to touch the next phrase");
+    assert.equal(boundaryDrop(boundaryAt(apart, 1920), 4320), null, "and never goes over it");
+    assert.equal(boundaryDrop(boundaryAt(apart, 3840), 1920), 1920);
+    assert.equal(boundaryDrop(boundaryAt(apart, 7680, 7680), 9600), null, "nothing goes past the piece's end");
+});
+
+test("a dragged boundary names what it would end and start by their bars", () => {
     const bars = [1, 2, 3, 4, 5, 6, 7, 8].map((bar) => ({ at: (bar - 1) * 1920, bar, beat: 480, lead: 0 }));
-    assert.equal(boundaryCaption(bars, 0, 7680, 15360, 15360), "1–4 · 5–8");
-    assert.equal(boundaryCaption(bars, 0, 1920, 3840, 15360), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
-    // The last phrase's end has nothing marked after it.
-    assert.equal(boundaryCaption(bars, 7680, 11520, 11520, 15360), "5–6");
-    assert.equal(boundaryCaption([], 0, 1920, 3840, 15360), "");
+    const caption = (phrases, at, to) => boundaryCaption(bars, boundaryAt(phrases, at), to, 15360);
+    assert.equal(caption([phrase(1, 0, 5760), phrase(2, 5760, 15360)], 5760, 7680), "1–4 · 5–8");
+    assert.equal(caption([phrase(1, 0, 2880), phrase(2, 2880, 3840)], 2880, 1920), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
+    // No phrase holds the music on the other side: the one phrase alone.
+    assert.equal(caption([phrase(1, 7680, 9600)], 9600, 11520), "5–6");
+    assert.equal(caption([phrase(1, 7680, 11520)], 7680, 5760), "4–6");
+    assert.equal(boundaryCaption([], boundaryAt([phrase(1, 0, 3840)], 3840), 1920, 15360), "");
 });
 
 test("a boundary dragged inside a bar names both phrases by the beat it stands at", () => {
     // «К Элизе»: a pickup of one eighth in 3/8 is bar 0 and starts on beat 3 (Andrei, 23.12: «0.3–4.2 · 4.3–8»).
     const bars = Array.from({ length: 9 }, (_, bar) => ({ at: bar === 0 ? 0 : 240 + (bar - 1) * 720, bar, beat: 240, lead: bar === 0 ? 480 : 0 }));
-    assert.equal(boundaryCaption(bars, 0, 2880, 6000, 6000), "0.3–4.2 · 4.3–8");
-    assert.equal(boundaryCaption(bars, 0, 2760, 6000, 6000), "0.3–4.2½ · 4.2½–8", "a sixteenth inside beat 2");
-    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720, 6000), "0.3–4 · 5.");
-    assert.equal(boundaryCaption(bars, 0, 240, 240 + 720, 6000), "0. · 1.", "the pickup alone is its bar");
+    const caption = (to, end) => boundaryCaption(bars, { before: 0, after: end }, to, 6000);
+    assert.equal(caption(2880, 6000), "0.3–4.2 · 4.3–8");
+    assert.equal(caption(2760, 6000), "0.3–4.2½ · 4.2½–8", "a sixteenth inside beat 2");
+    assert.equal(caption(240 + 4 * 720, 240 + 5 * 720), "0.3–4 · 5.");
+    assert.equal(caption(240, 240 + 720), "0. · 1.", "the pickup alone is its bar");
 });

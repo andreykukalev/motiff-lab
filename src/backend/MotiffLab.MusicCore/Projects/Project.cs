@@ -266,18 +266,7 @@ public sealed partial record Project(
     public string DocumentFileName => Path.ChangeExtension(FileName, PdfDocument.Extension);
 
     /// <summary>The row on the projects screen (N1).</summary>
-    public ProjectSummary Summary => new(Id, FileName, Motifs.Count, Variations.Count, LastOpened, ResumePoints.Count, Observations.Count)
-    {
-        Origin = IsOnlyRecording ? PieceOrigin.Audio : !HasNotes ? PieceOrigin.Pdf : Scan is not null ? PieceOrigin.Scan : Transcription is not null ? PieceOrigin.Recording : PieceOrigin.File,
-        CheckBars = OpenChecks.Select(flag => flag.Bar).Distinct().Count(),
-        ReadFrom = ReadFrom?.ProjectId,
-        Details = Details,
-        Originals = OriginalSummaries,
-        Part = FindOriginal(PartOf?.Original ?? PieceParts.OriginalId) is { } collection ? new PartSummary(collection, PartOf) : null,
-        Latest = RecentResumePoints.FirstOrDefault() is { } latest
-            ? new ResumeSummary(latest.Id, latest.Name, latest.At.Value, latest.Passage?.Span.Onset.Value, latest.Passage?.Span.End.Value, latest.LastActive)
-            : null,
-    };
+    public ProjectSummary Summary => ProjectSummary.Of(this);
 
     /// <summary>The marks the player made on the piece (0018, section 5): ink, margin notes, highlights and fingering.</summary>
     public Marks Marks { get; init; } = Marks.Empty;

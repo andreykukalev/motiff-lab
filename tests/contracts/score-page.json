@@ -24,6 +24,7 @@
     "excerptPicture",
     "wholePicture",
     "strokeShown",
+    "pagesInk",
     "showPage",
     "showTick",
     "firstTickOn",
@@ -38,7 +39,6 @@
     "checks",
     "performance",
     "phraseMarks",
-    "phraseSplit",
     "placeOffer",
     "wayBack",
     "wholeLine",
@@ -70,7 +70,8 @@
     "signs",
     "signFrame",
     "chords",
-    "trace"
+    "trace",
+    "asked"
   ],
   "events": [
     "pages",
@@ -92,6 +93,7 @@
     "performanceBar",
     "phraseMark",
     "partMark",
+    "placeMark",
     "labelMark",
     "labelSpots",
     "labelMoved",

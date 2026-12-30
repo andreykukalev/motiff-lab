@@ -48,6 +48,8 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     /// What reads now; another, or nil, ends the reading before.
     private var reader: PdfReader?
     private var notes: [String: Any]?
+    /// What became of the work done in the notes the musician removed before these, in words; nil where there was nothing to tell.
+    private(set) var followed: String?
 
     init(file: URL, project: String?, checks: PdfChecks, queue: PdfNotesQueue, finished: @escaping () async -> Void) {
         (self.file, self.project, self.checks, self.queue, self.finished) = (file, project, checks, queue, finished)
@@ -194,6 +196,7 @@ final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     /// The notes put into the open `piece` and its file written; notes it has already are these.
     private func give(_ notes: [String: Any], to piece: Int32) async -> Bool {
         let answer = facadeObject(await DocumentRead.call(piece: piece, notes))
+        if let answer, let told = PolkaNotesFollowed.words(answer, .current) { followed = told }
         guard answer?["project"] != nil || answer?["error"] as? String == "unavailable", FileManager.default.fileExists(atPath: file.path) else { return false }
         return (try? await ProjectFiles.save(piece: piece, to: file)) != nil
     }

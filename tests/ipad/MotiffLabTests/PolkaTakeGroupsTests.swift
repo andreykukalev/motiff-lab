@@ -20,7 +20,7 @@ final class PolkaTakeGroupsTests: XCTestCase {
         }
         let parts = #"{"index": 0, "letter": "а", "name": null, \#(span(first, cut))}, {"index": 1, "letter": "б", "name": null, \#(span(cut + 1, last))}"#
         let phrase = #"{"number": 2, "name": null, \#(span(first, last)), "firstBar": \#(first), "lastBar": \#(last), "bar": \#(first), "beat": 1, "parts": [\#(parts)], "splitLetters": ["а", "б", "в"]}"#
-        let state = #"{"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}"#
+        let state = #"{"spans": [], "cuts": [], "names": [], "partNames": [], "remembered": null}"#
         return try XCTUnwrap(PiecePhrases(answer: #"{"phrases": [\#(phrase)], "remembered": null, "state": \#(state), "sections": []}"#))
     }
 

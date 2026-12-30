@@ -54,7 +54,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `opened`; 2.0 PR 7 its `labels`, `[PlaceLabelEntry]`). `PieceFileKeeper.swift` (2.0, build 1.25): `PieceFileKeeper`, the one writer of the open pieces' files: `keep`
   (the screens' sessions: from here on every change of the piece goes to its file), `edited`, `save` (one write of a file
   at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
-  `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`),
+  `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`), `rest` and `goOn` (the same for the piece to open again from its file: its
+  screens end what the hand is at and take no more work, #1496),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
   as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps; `isWorked`, whether
   any but where the musician is was among them),
@@ -67,7 +68,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `labels.edit` and the app's save), and `undo(_:open:language:write:)` with the `Step` it returned (its `restoring`
   is the redo). No screen calls it yet (PR 8). `EarlierCopies.swift` (Andrei's answers of 22.12 and 25.12): each project file an earlier build wrote
   (by the version in the file's head) copied once, before this build can save it, to the projects folder's "Before 2.0"
-  (version 24 or earlier) or "Before 1.28" (25 or 26), a `Step` for each (`keepAll(in:)`, called by
+  (version 24 or earlier), "Before 1.28" (25 or 26) or "Before 1.32" (27), a `Step` for each (`keepAll(in:)`, called by
   `LibraryModel.reload` and `CloudSync.run`; `keep`, `step(of:)`); a copy there is never written again. `SoundStamp.swift`: a sound's
   file by its size and date and the name of what is kept of it in Caches (`RecordingLevelsCache`, `RecordingNotesStore`). `OriginalSounds.swift`: a recording's
   sound kept beside the project file, a recording picked read once (`Picked.addition`, its fields of

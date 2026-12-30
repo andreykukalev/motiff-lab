@@ -45,7 +45,7 @@ public class ProjectV12Tests
             .RenameCategory(BookmarkCategory.TeacherId, "Lena")
             .AddBookmark(new Bookmark("b_0001", "Opening", BookmarkCategory.PractiseId, opening, FromPhrase: true, s_now))
             .AddBookmark(new Bookmark("b_0002", "Breathe", "c_0001", bar3, FromPhrase: false, s_now.AddMinutes(1)))
-            .AddResumePoint(ResumePoint.Start("r_0001", s_now, "Left hand").Touch(bar3.Onset, new SavedPassage(bar3, SelectionFilter.ForHand(Hand.Left)), true, [Overlay.Insights, Overlay.PianoRoll], 60, Hand.Left, true, s_now.AddMinutes(5)))
+            .AddResumePoint(ResumePoint.Start("r_0001", s_now, "Left hand").Touch(bar3.Onset, new SavedPassage(bar3, SelectionFilter.ForHand(Hand.Left)), true, [Overlay.Insights, Overlay.PianoRoll], 0.6m, Hand.Left, true, s_now.AddMinutes(5)))
             .OverrideSetting("layers.analysis", "off")
             .OverrideSetting("layers.bookmarks", "off");
         return project with { Check = [new CheckFlag(2, CheckSource.Transcription, CheckReason.TempoUncertain, false), new CheckFlag(4, CheckSource.Transcription, CheckReason.HandsGuessed, true)] };
@@ -162,7 +162,7 @@ public class ProjectV12Tests
         Assert.Equal(new TickSpan(Tick.Zero, 1920), first.Passage!.Span);
         Assert.Equal(new DateTimeOffset(2026, 10, 27, 19, 0, 0, TimeSpan.FromHours(1)), first.CreatedAt);
         Assert.Equal(new DateTimeOffset(2026, 10, 27, 19, 3, 0, TimeSpan.FromHours(1)), first.LastActive);
-        Assert.Equal(100, first.TempoPercent);
+        Assert.Equal(1, first.TempoShare);
         Assert.Null(project.ResumePoints[1].Name);
         Assert.Null(project.ResumePoints[1].Passage);
         Assert.Equal("r_0003", project.NextResumePointId(IdSource.Numbered));
@@ -212,7 +212,7 @@ public class ProjectV12Tests
     [InlineData("\"finger\": 3", "\"finger\": 6", "fingering")]
     [InlineData("\"colour\": \"amber\"", "\"colour\": \"pink ink\"", "colour")]
     [InlineData("\"category\": \"c_0001\"", "\"category\": \"c_0009\"", "bookmarks")]
-    [InlineData("\"tempoPercent\": 60", "\"tempoPercent\": 10", "resume point")]
+    [InlineData("\"tempoShare\": 0.6", "\"tempoShare\": 0", "resume point")]
     [InlineData("\"reason\": \"TempoUncertain\"", "\"reason\": \"a hunch\"", "reason")]
     [InlineData("\"layers.analysis\": \"off\"", "\"layers.analysis\": 3", "settings")]
     [InlineData("\"layers.bookmarks\": \"off\"", "\"guidance.hints\": \"off\"", "settings")]

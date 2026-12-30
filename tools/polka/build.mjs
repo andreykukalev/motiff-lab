@@ -15,7 +15,7 @@
 //   …/PolkaTempoMeasures.swift                                the tempo's window (`tempo-…`)
 //   …/PolkaMessageMeasures.swift                              a message (`message-…`)
 //   …/PolkaShelfMeasures.swift                                the piece screens' shelf (`shelf-…`)
-//   …/PolkaHelpMeasures.swift                                 and the reading help (`help-…`)
+//   …/PolkaHelpMeasures.swift, …/PolkaFormMeasures.swift      and the reading help (`help-…`) and the windows' forms (`form-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -73,6 +73,8 @@ export const SWIFT_BOOKMARK_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/Po
 export const SWIFT_SHELF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaShelfMeasures.swift";
 /** and those of the reading help, `help-`. */
 export const SWIFT_HELP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaHelpMeasures.swift";
+/** the windows' forms, `form-`, */
+export const SWIFT_FORM_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaFormMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -250,8 +252,10 @@ function dimensions(group) {
             // A count the kit's rules state (the characters past which an own name takes two lines), or a share of a size.
             lines = [`    static let ${id}: ${Number.isInteger(value) ? "Int" : "CGFloat"} = ${value}`];
         } else if (token.$type === "color") {
-            // A colour the kit's rules or the canvas give and the tokens lack (the left hand's lanes), the same in both themes.
-            lines = [`    static let ${id} = Color(polka: ${swiftColour(value)})`];
+            // A colour the kit's rules or the canvas give and the tokens lack (the left hand's lanes): the same in both themes,
+            // or with the dark one the app takes beside it (`$dark`) until a kit has a token.
+            const dark = token.$dark;
+            lines = [`    static let ${id} = Color(polka: ${dark === undefined ? swiftColour(value) : pair(value, dark)})`];
         } else if (token.$type === "strokeStyle") {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];
@@ -419,11 +423,11 @@ function swiftMeasureFile(name, about, measures) {
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
  * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`),
- * the shelf's (`shelf-…`), a message's (`message-…`) and the reading help's (`help-…`), named without it, and the rest; a led label's (`carry-…`) are the page's alone. */
+ * the shelf's (`shelf-…`), a message's (`message-…`), the reading help's (`help-…`) and the windows' forms' (`form-…`), named without it, and the rest; a led label's (`carry-…`) and «Разделить здесь»'s (`divide-…`) are the page's alone. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message|help|carry)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message|help|form|carry|divide)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -440,6 +444,7 @@ export function swiftMeasures(measures) {
         [SWIFT_BOOKMARK_MEASURES]: swiftMeasureFile("PolkaBookmarkMeasure", "for the bookmarks' button and list", those("bookmark-")),
         [SWIFT_SHELF_MEASURES]: swiftMeasureFile("PolkaShelfMeasure", "for the piece screens' shelf", those("shelf-")),
         [SWIFT_HELP_MEASURES]: swiftMeasureFile("PolkaHelpMeasure", "for «Помощь в чтении»", those("help-")),
+        [SWIFT_FORM_MEASURES]: swiftMeasureFile("PolkaFormMeasure", "for the windows' forms", those("form-")),
     };
 }
 
@@ -547,8 +552,8 @@ function cssAliasDark(tokens) {
 /** The kit's icons the notes page draws itself (a label's sign over the notes): each a mask image by name, `--polka-icon-mtag`. */
 export const PAGE_ICONS = ["mtag", "hand"];
 
-/** The canvas's signs that page draws too, as its icons: a bookmark's flag, `--polka-icon-bookmark-on`. */
-const PAGE_SIGNS = ["bookmark-on"];
+/** The canvas's signs that page draws too, as its icons: a bookmark's flag, `--polka-icon-bookmark-on`, and the sign of «Разделить здесь». */
+const PAGE_SIGNS = ["bookmark-on", "split"];
 
 /** An icon as the page's mask image: the catalogue's own file of it (`standalone`, given `form`), as a data URL. */
 function cssIcon(name, drawing, ...form) {

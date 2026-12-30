@@ -56,16 +56,16 @@ public class ProjectCardFacadeTests
     [Fact]
     public void Where_the_musician_stopped_is_the_address_of_the_latest_resume_point_its_passage_or_its_bar()
     {
-        JsonElement passage = Card(new { file = Saved("""{"at": 360, "passage": {"span": {"onset": 360, "end": 5400}}, "tempoPercent": 70, "now": "2026-12-15T10:00:00Z"}""") });
-        JsonElement bar = Card(new { file = Saved("""{"at": 7000, "passage": null, "tempoPercent": 100, "now": "2026-12-15T10:00:00Z"}""") });
-        JsonElement start = Card(new { file = Saved("""{"at": 0, "passage": null, "tempoPercent": 100, "now": "2026-12-15T10:00:00Z"}""") });
+        JsonElement passage = Card(new { file = Saved("""{"at": 360, "passage": {"span": {"onset": 360, "end": 5400}}, "tempoShare": 0.7, "now": "2026-12-15T10:00:00Z"}""") });
+        JsonElement bar = Card(new { file = Saved("""{"at": 7000, "passage": null, "tempoShare": 1, "now": "2026-12-15T10:00:00Z"}""") });
+        JsonElement start = Card(new { file = Saved("""{"at": 0, "passage": null, "tempoShare": 1, "now": "2026-12-15T10:00:00Z"}""") });
 
         Assert.Equal(("1.1½–8.1½", "from bar 1, beat 1 and a half to bar 8, beat 1 and a half", false), Stopped(passage));
-        Assert.Equal(70, passage.GetProperty("stopped").GetProperty("tempoPercent").GetInt32());
+        Assert.Equal(0.7m, passage.GetProperty("stopped").GetProperty("tempoShare").GetDecimal());
         Assert.Equal("both", passage.GetProperty("stopped").GetProperty("hands").GetString());
         Assert.Equal(("10.", "bar 10", false), Stopped(bar));
         Assert.True(start.GetProperty("stopped").GetProperty("start").GetBoolean());
-        Assert.Equal(JsonValueKind.Null, start.GetProperty("stopped").GetProperty("tempoPercent").ValueKind);
+        Assert.Equal(JsonValueKind.Null, start.GetProperty("stopped").GetProperty("tempoShare").ValueKind);
     }
 
     /// <summary>Andrei, 23.12, item 4: phrase 1 of «К Элизе» is «0.3–4.2» and the next one starts «4.3», in the library as in the piece; whole bars as before.</summary>
@@ -78,7 +78,7 @@ public class ProjectCardFacadeTests
     {
         JsonElement card = Card(new
         {
-            file = Saved($$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoPercent": 100, "now": "2026-12-23T10:00:00Z"}"""),
+            file = Saved($$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoShare": 1, "now": "2026-12-23T10:00:00Z"}"""),
             language = "ru",
         });
 
@@ -92,7 +92,7 @@ public class ProjectCardFacadeTests
         string[] phrases = ["""{"start": 2880}""", """{"start": 5760}""", """{"split": 4320}""", """{"name": {"at": 0, "name": "тема"}}"""];
         JsonElement Stopped(int onset, int end, string language = "ru") => Card(new
         {
-            file = Saved($$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoPercent": 100, "now": "2026-12-22T10:00:00Z"}""", phrases),
+            file = Saved($$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoShare": 1, "now": "2026-12-22T10:00:00Z"}""", phrases),
             language,
         }).GetProperty("stopped");
 
@@ -112,7 +112,7 @@ public class ProjectCardFacadeTests
         // Inside a phrase, across two, and with no passage: the bars alone.
         Assert.Equal(JsonValueKind.Null, Stopped(0, 1440).GetProperty("phrase").ValueKind);
         Assert.Equal(JsonValueKind.Null, Stopped(0, 5760).GetProperty("phrase").ValueKind);
-        JsonElement bar = Card(new { file = Saved("""{"at": 0, "passage": null, "tempoPercent": 100, "now": "2026-12-22T10:00:00Z"}""", phrases) });
+        JsonElement bar = Card(new { file = Saved("""{"at": 0, "passage": null, "tempoShare": 1, "now": "2026-12-22T10:00:00Z"}""", phrases) });
         Assert.Equal(JsonValueKind.Null, bar.GetProperty("stopped").GetProperty("phrase").ValueKind);
     }
 

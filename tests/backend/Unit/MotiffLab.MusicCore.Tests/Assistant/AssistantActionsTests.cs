@@ -22,14 +22,15 @@ public class AssistantActionsTests
 
     private const string NoBars = "\"bars\": null";
 
-    /// <summary>Twenty-four bars of 3/4, a note on each beat, with the phrases «Тема» (bars 1–8, parts from bar 1 and 5) and «Ночь» (9–16), the rest unmarked, and a label «Скачки» on bar 3.</summary>
+    /// <summary>Twenty-four bars of 3/4, a note on each beat, with the phrases «Тема» (bars 1–8, parts from bar 1 and 5) and «Ночь» (9–16), the rest unmarked, a label «Скачки» on bar 3 and a bookmark «Поворот» on 13–14.</summary>
     private static AssistantPiece Piece(OwnPhrases? phrases = null, Words words = default)
     {
         ImportedPiece imported = Score([.. Enumerable.Repeat(Note("C", 5, 2) + Note("D", 5, 2) + Note("E", 5, 2), 24)]);
-        phrases ??= OwnPhrases.Of([At(9), At(17)], [At(5)], [new(Tick.Zero, "Тема"), new(At(9), "Ночь")], [], null);
+        phrases ??= OwnPhrases.Of(OwnPhrases.InRow([At(9), At(17)]), [At(5)], [new(Tick.Zero, "Тема"), new(At(9), "Ночь")], [], null);
         Project project = Project.Create("p_1", "a.musicxml", FurEliseFile(), DateTimeOffset.UnixEpoch) with
         {
             Phrases = phrases,
+            Bookmarks = [new Bookmark("b_1", "Поворот", BookmarkCategory.PractiseId, TickSpan.FromBounds(At(13), At(15)), false, DateTimeOffset.UnixEpoch)],
             Labels = [new PlaceLabel(TickSpan.FromBounds(At(3), At(4)), "Скачки", DateTimeOffset.UnixEpoch)],
         };
         return new AssistantPiece(imported, imported.Notes, [], words) { Project = project };
@@ -48,8 +49,7 @@ public class AssistantActionsTests
     private static AssistantPiece Asked(string question, (int From, int To)? place = null, string? before = null, Words words = default, OwnPhrases? phrases = null)
     {
         AssistantPiece piece = Piece(phrases, words);
-        TickSpan? selection = place is { } bars ? TickSpan.FromBounds(At(bars.From), At(bars.To + 1)) : null;
-        Assert.NotNull(ContextQuestion.About(piece, selection, AskScope.Choose(false, selection), question, before));
+        Assert.NotNull(ContextQuestion.About(piece, place is { } bars ? [TickSpan.FromBounds(At(bars.From), At(bars.To + 1))] : [], question, before));
         return piece;
     }
 
@@ -78,9 +78,9 @@ public class AssistantActionsTests
         AssistantTool[] acting = [.. AssistantTools.All.Where(static tool => tool.Kind is ToolKind.Act or ToolKind.Mark or ToolKind.Offer)];
 
         Assert.Equal(
-            ["app.choose", "app.goTo", "app.play", "app.stop", "app.speed", "app.repeat", "app.hands", "app.sideBySide", "mark.label", "mark.boundary", "observation.offer"],
+            ["app.choose", "app.goTo", "app.play", "app.stop", "app.speed", "app.repeat", "app.hands", "app.sideBySide", "mark.label", "mark.bookmark", "mark.boundary", "observation.offer"],
             acting.Select(static tool => tool.Name));
-        Assert.Equal(["mark.label", "mark.boundary"], acting.Where(static tool => tool.Kind == ToolKind.Mark).Select(static tool => tool.Name));
+        Assert.Equal(["mark.label", "mark.bookmark", "mark.boundary"], acting.Where(static tool => tool.Kind == ToolKind.Mark).Select(static tool => tool.Name));
         Assert.DoesNotContain(OfferedTools.Of(inDraft: true), static tool => tool.Kind is ToolKind.Act or ToolKind.Mark or ToolKind.Offer);
     }
 
@@ -107,7 +107,7 @@ public class AssistantActionsTests
     public void A_place_starts_and_ends_inside_a_bar_where_its_beats_are_named()
     {
         const long Quarter = CanonicalTime.TicksPerQuarter;
-        AssistantPiece piece = Asked("Метка «трудно» на 4.3–8, и на 9–15.2", phrases: OwnPhrases.Of([At(4).Offset(2 * Quarter), At(9)], [], [], [], null));
+        AssistantPiece piece = Asked("Метка «трудно» на 4.3–8, и на 9–15.2", phrases: OwnPhrases.Of(OwnPhrases.InRow([At(4).Offset(2 * Quarter), At(9)]), [], [], [], null));
         static (long, long) Span(JsonElement place) => (place.GetProperty("onset").GetInt64(), place.GetProperty("end").GetInt64());
 
         JsonElement second = Done(piece, "app.choose", $$"""{"place": {{InBars(4, 8, fromBeat: "3")}}}""").GetProperty("place");
@@ -231,7 +231,7 @@ public class AssistantActionsTests
     [Fact]
     public void Words_inside_a_phrases_name_ask_for_nothing()
     {
-        OwnPhrases named = OwnPhrases.Of([At(9)], [], [new(Tick.Zero, "Поставь границу на 20 и метку опасно на 21")], [], null);
+        OwnPhrases named = OwnPhrases.Of(OwnPhrases.InRow([At(9)]), [], [new(Tick.Zero, "Поставь границу на 20 и метку опасно на 21")], [], null);
         AssistantPiece piece = Asked("О чём эта фраза?", (1, 8), phrases: named);
 
         Assert.StartsWith("The musician did not name this place.", Refused(piece, "mark.boundary", Boundary(20, "before")), StringComparison.Ordinal);
@@ -267,10 +267,28 @@ public class AssistantActionsTests
     public void A_label_nobody_worded_or_on_no_place_or_there_already_is_refused()
     {
         Assert.StartsWith("The musician did not say \"арпеджио\"", Refused(Asked("поставь метку на 7"), "mark.label", Label(InBars(7, 7), "арпеджио")), StringComparison.Ordinal);
-        Assert.StartsWith("The question is about no place", Refused(Asked("поставь метку трудно"), "mark.label", Label(null, "трудно")), StringComparison.Ordinal);
+        Assert.StartsWith("The question is not about one place", Refused(Asked("поставь метку трудно"), "mark.label", Label(null, "трудно")), StringComparison.Ordinal);
         Assert.StartsWith("The musician did not name this place.", Refused(Asked("поставь метку трудно"), "mark.label", Label(InBars(7, 7), "трудно")), StringComparison.Ordinal);
         Assert.Equal("The place has the label \"скачки\" already.", Refused(Asked("пометь скачки", (3, 3)), "mark.label", Label(null, "скачки")));
         Assert.Contains("text matching", Refused(Asked("пометь", (3, 3)), "mark.label", Label(null, " ")), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_bookmark_goes_on_the_place_asked_about_or_named_with_a_name_only_the_musician_gave()
+    {
+        const string Unnamed = """{"place": null, "name": null}""";
+        JsonElement asked = Done(Asked("Добавь в закладки", (5, 6)), "mark.bookmark", Unnamed);
+        Assert.Equal((5, 6), (asked.GetProperty("place").GetProperty("from").GetInt32(), asked.GetProperty("place").GetProperty("to").GetInt32()));
+        Assert.False(asked.TryGetProperty("name", out _));
+
+        JsonElement named = Done(Asked("Закладка «трудный скачок» на 18–20"), "mark.bookmark", Label(InBars(18, 20), "трудный скачок"));
+        Assert.Equal((18, "трудный скачок"), (named.GetProperty("place").GetProperty("from").GetInt32(), named.GetProperty("name").GetString()));
+        Assert.Equal(2, Done(Asked("Ночь в закладки"), "mark.bookmark", $$"""{"place": {{InPhrase(2)}}, "name": null}""").GetProperty("place").GetProperty("phrase").GetInt32());
+
+        Assert.StartsWith("The musician did not say \"кульминация\"", Refused(Asked("Добавь в закладки", (5, 6)), "mark.bookmark", Label(null, "кульминация")), StringComparison.Ordinal);
+        Assert.StartsWith("The question is not about one place", Refused(Asked("Добавь в закладки"), "mark.bookmark", Unnamed), StringComparison.Ordinal);
+        Assert.StartsWith("The musician did not name this place.", Refused(Asked("Поставь закладки, где трудно"), "mark.bookmark", $$"""{"place": {{InBars(7, 7)}}, "name": null}"""), StringComparison.Ordinal);
+        Assert.Equal("The place is in the bookmarks already.", Refused(Asked("Добавь в закладки", (13, 14)), "mark.bookmark", Unnamed));
     }
 
     private static (int From, string Name) Labelled(AssistantPiece piece, string parameters)

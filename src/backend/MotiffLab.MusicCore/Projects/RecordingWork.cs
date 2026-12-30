@@ -33,10 +33,10 @@ public sealed record RecordingSegment(string Id, string? Name, long StartMs, lon
 /// </summary>
 public sealed record RecordingSound(int SpeedPercent, int PauseMs, int Semitones, int Cents)
 {
-    /// <summary>The speed limits, the notes' own (<see cref="ResumePoint.TempoPercent"/>, brief 4.4.5).</summary>
-    public const int MinSpeedPercent = ResumePoint.MinTempoPercent;
+    /// <summary>The speed limits, in percent (brief 4.4.5).</summary>
+    public const int MinSpeedPercent = 25;
 
-    public const int MaxSpeedPercent = ResumePoint.MaxTempoPercent;
+    public const int MaxSpeedPercent = 150;
 
     /// <summary>The recording's own speed.</summary>
     public const int RecordedSpeedPercent = 100;

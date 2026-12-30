@@ -12,7 +12,7 @@ struct PolkaAssistantDone: View {
     let text: UIText
 
     var body: some View {
-        PolkaCard {
+        PolkaAssistantCard {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 PolkaAssistantLine(words: done.shown).accessibilityLabel(done.spoken)
                 switch acts.backs[question] {

@@ -7,24 +7,24 @@ import XCTest
 extension CloudSyncTests {
     private var waiting: WaitingCopies { WaitingCopies(records: records) }
 
-    /// The kit's piece with the musician's phrases ending at the ticks given.
-    private func marked(_ id: String, _ ends: [Int]) throws -> String {
+    /// The kit's piece with the musician's phrases between the ticks given.
+    private func marked(_ id: String, _ phrases: [Range<Int>]) throws -> String {
         try edited(try projectFile(id: id)) { object in
             var workspace = object["workspace"] as? [String: Any] ?? [:]
-            workspace["phrases"] = ["ends": ends, "cuts": [], "names": [], "partNames": []] as [String: [Int]]
+            workspace["phrases"] = ["spans": phrases.map { ["onset": $0.lowerBound, "duration": $0.count] }, "cuts": [], "names": [], "partNames": []] as [String: Any]
             object["workspace"] = workspace
         }
     }
 
     private func ends(_ file: Data) throws -> [Int]? {
         let object = try JSONSerialization.jsonObject(with: file) as? [String: Any]
-        return ((object?["workspace"] as? [String: Any])?["phrases"] as? [String: Any])?["ends"] as? [Int]
+        return (((object?["workspace"] as? [String: Any])?["phrases"] as? [String: Any])?["spans"] as? [[String: Int]])?.map { ($0["onset"] ?? 0) + ($0["duration"] ?? 0) }
     }
 
-    /// This iPad marked a phrase to 1920 since both last agreed, the later build one to 3840; one pass has met both.
+    /// This iPad marked the phrase up to 1920 since both last agreed, the later build the one after it, to 3840; one pass has met both.
     private func metALaterBuild(_ id: String) async throws -> URL {
         let here = folder.appendingPathComponent("Elise.motiff.json")
-        try Data(try marked(id, [1920]).utf8).write(to: here)
+        try Data(try marked(id, [0..<1920]).utf8).write(to: here)
         known(id, base: try projectFile(id: id))
         try answersWithALaterBuild(id)
 
@@ -37,7 +37,7 @@ extension CloudSyncTests {
 
     private func answersWithALaterBuild(_ id: String) throws {
         StubAPI.reset(try listing(id, savedAt: "2020-01-02T09:00:00+00:00").merging([
-            try url("projects/" + id): .init(status: 200, body: Data(try laterBuild(try marked(id, [3840])).utf8), headers: ["ETag": "\"e2\""]),
+            try url("projects/" + id): .init(status: 200, body: Data(try laterBuild(try marked(id, [1920..<3840])).utf8), headers: ["ETag": "\"e2\""]),
             try "PUT " + url("projects/" + id): .init(status: 204, body: Data(), headers: ["ETag": "\"e3\""]),
         ]) { first, _ in first })
     }
@@ -45,7 +45,7 @@ extension CloudSyncTests {
     /// The update, as far as the sync sees it: the file here is one this build saves.
     private func update(_ file: URL) throws {
         let updated = try edited(try String(contentsOf: file, encoding: .utf8)) { object in
-            object["version"] = 27
+            object["version"] = 28
             object["future"] = nil
         }
         try Data(updated.utf8).write(to: file)
@@ -112,7 +112,7 @@ extension CloudSyncTests {
         let here = try await metALaterBuild(id)
         try update(here)
         StubAPI.reset()
-        let edit = try marked(id, [3840, 5760])
+        let edit = try marked(id, [1920..<3840, 3840..<5760])
         var editing = sync()
         // Asked once the merge is worked out: the musician opened the piece, marked one more phrase and left.
         editing.inUse = {
@@ -139,7 +139,7 @@ extension CloudSyncTests {
         let here = try await metALaterBuild(id)
         known(id, base: try projectFile(id: id))
         StubAPI.reset(try listing(id, savedAt: "2020-01-03T09:00:00+00:00").merging([
-            try url("projects/" + id): .init(status: 200, body: Data(try laterBuild(try marked(id, [3840, 5760])).utf8), headers: ["ETag": "\"e3\""]),
+            try url("projects/" + id): .init(status: 200, body: Data(try laterBuild(try marked(id, [1920..<3840, 3840..<5760])).utf8), headers: ["ETag": "\"e3\""]),
         ]) { first, _ in first })
 
         _ = await sync().run()
@@ -165,7 +165,7 @@ extension CloudSyncTests {
     func testACopyThatCannotWaitLeavesThePieceAsItIs() async throws {
         let id = "p_" + String(repeating: "n", count: 32)
         let here = folder.appendingPathComponent("Elise.motiff.json")
-        let mine = try marked(id, [1920])
+        let mine = try marked(id, [0..<1920])
         try Data(mine.utf8).write(to: here)
         known(id, base: try projectFile(id: id))
         XCTAssertTrue(FileManager.default.createFile(atPath: WaitingCopies.folder(for: records).path, contents: Data()))

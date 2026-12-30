@@ -206,7 +206,7 @@ final class PenModelTests: XCTestCase {
     func testAStepIsShownFirstAndTheMarginToldOfEach() async {
         let (model, score) = made()
         var told = 0
-        model.stepped = { _, _ in told += 1 }
+        model.steps.stepped = { _, _ in told += 1 }
         score.page.anchored = ["id": "s1", "bar": 1920]
         model.keep(points, in: 7) { _ in }
         model.undo()
@@ -219,8 +219,8 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(told, 3)
     }
 
-    /// #1300: the steps go on after the app was closed with the piece open, and go when the musician leaves it.
-    func testTheStepsGoOnFromTheDiskAndGoWithThePiece() async {
+    /// #1300: the steps go on after the app was closed with the piece open, or the piece opened again in its place (#1496).
+    func testTheStepsGoOnFromTheDisk() async {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
         let (model, score) = made()
         model.open(InkJournal(piece: "p", file: file))
@@ -231,37 +231,11 @@ final class PenModelTests: XCTestCase {
 
         let (again, later) = made()
         later.ink = ["s1"]
-        let journal = InkJournal(piece: "p", file: file)
-        again.open(journal)
+        again.open(InkJournal(piece: "p", file: file))
         again.undo()
         await changes(later, 1)
         XCTAssertEqual(later.changes.map(\.request), [facadeRequest(["ids": ["s1"]])])
         XCTAssertTrue(again.canRedo)
-        let left = expectation(description: "left")
-        again.close()
-        again.keep(points, in: 7, unless: { true }, then: { _ in left.fulfill() })
-        await fulfillment(of: [left], timeout: 5)
-        XCTAssertFalse(again.canUndo || again.canRedo)
-        await journal.settled()
-        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
-    }
-
-    func testTheStepsGoThoughThePiecesScreenGoesFirst() async {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString)/steps.jsonl")
-        let journal = InkJournal(piece: "p", file: file)
-        let score = FakeScore()
-        var model: PenModel? = PenModel()
-        model?.score = score
-        model?.pen.choose(.pencil)
-        model?.open(journal)
-        model?.keep(points, in: 7) { _ in }
-        await changes(score, 1)
-        await journal.settled()
-        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
-        model?.close()
-        model = nil
-        await until(5) { !FileManager.default.fileExists(atPath: file.path) }
-        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
     }
 
     func testAStrokeWrittenWithTheEraserIsNotKept() async {
@@ -335,7 +309,7 @@ final class PenModelTests: XCTestCase {
     func testTheMarginAndVoiceOverHearWhatEachStepWas() async {
         let (model, score) = made()
         var heard: [String] = []
-        model.stepped = { heard.append("\($0.rawValue) \($1.rawValue)") }
+        model.steps.stepped = { heard.append("\($0.rawValue) \($1.rawValue)") }
         model.keep(points, in: 7) { _ in }
         model.pen.fill(.lay(.blue))
         model.fill(0, 1920)

@@ -25,10 +25,10 @@ public class PageInsertTests
     private static string Bar(string step, int octave, int quarters = 4) =>
         string.Concat(Enumerable.Repeat(Note(step, octave, 2, 1), quarters)) + Backup(2 * quarters) + Note("C", 3, 2 * quarters, 2);
 
-    private static string Page(string step, string beats = "4") => Encoding.UTF8.GetString(Score(2, beats, Bar(step, 5, int.Parse(beats, System.Globalization.CultureInfo.InvariantCulture)), Bar(step, 4, int.Parse(beats, System.Globalization.CultureInfo.InvariantCulture))));
+    internal static string Page(string step, string beats = "4") => Encoding.UTF8.GetString(Score(2, beats, Bar(step, 5, int.Parse(beats, System.Globalization.CultureInfo.InvariantCulture)), Bar(step, 4, int.Parse(beats, System.Globalization.CultureInfo.InvariantCulture))));
 
     /// <summary>The project file of a PDF piece of <paramref name="pdfPages"/> pages whose notes were read from <paramref name="pages"/>.</summary>
-    private static string Read(int pdfPages, params string[] pages) => Read(pdfPages, null, pages);
+    internal static string Read(int pdfPages, params string[] pages) => Read(pdfPages, null, pages);
 
     /// <summary>As <see cref="Read(int, string[])"/>, with each page's report kept by the scan when <paramref name="reports"/> are given.</summary>
     private static string Read(int pdfPages, object[]? reports, params string[] pages)
@@ -297,7 +297,7 @@ public class PageInsertTests
     {
         // The lead, 2026-11-27 (v1.5 r-2b): they move with an inserted page like bookmarks and resume points, by one rule.
         string file = Worked(Read(3, Page("C"), Page("E")));
-        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(file)) with { Phrases = OwnPhrases.Of([new Tick(1920), new Tick(5760)], [], [], [], null) };
+        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(file)) with { Phrases = OwnPhrases.Of(OwnPhrases.InRow([new Tick(1920), new Tick(5760)]), [], [], [], null) };
         Assert.True(worked.CanInsertPage);
         Assert.Single(worked.Motifs);
         Assert.NotEmpty(worked.Variations);

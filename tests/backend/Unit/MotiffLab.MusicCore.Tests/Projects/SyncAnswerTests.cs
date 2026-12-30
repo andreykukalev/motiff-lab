@@ -58,7 +58,7 @@ public class SyncAnswerTests
     /// <summary>A copy a later build saved online (the v20 golden) and this build's copy of it with an idea added here.</summary>
     internal static (string Online, Project Here) LaterBuildOnline()
     {
-        string future = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", "v28-future.motiff.json"));
+        string future = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", "v29-future.motiff.json"));
         JsonObject today = JsonNode.Parse(future)!.AsObject();
         today["version"] = ProjectFile.Version;
         today.Remove("future");
@@ -124,8 +124,8 @@ public class SyncAnswerTests
     [Fact]
     public void A_copy_here_with_nothing_of_its_own_does_not_wait_for_the_update()
     {
-        Project here = ProjectFile.Read(GoldenFiles.Kept("v27-drafts.motiff.json"));
-        string online = Encoding.UTF8.GetString(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden));
+        Project here = ProjectFile.Read(GoldenFiles.Kept("v28-drafts.motiff.json"));
+        string online = Encoding.UTF8.GetString(GoldenFiles.OfTheNextVersion());
 
         JsonElement resolved = Resolved(here, "2026-12-30T11:00:00Z", online, @base: null, sendsFile: true);
 
@@ -138,10 +138,10 @@ public class SyncAnswerTests
     [Fact]
     public void A_copy_here_that_only_removed_something_waits_for_the_update()
     {
-        Project @base = ProjectFile.Read(GoldenFiles.Kept("v27-drafts.motiff.json"));
+        Project @base = ProjectFile.Read(GoldenFiles.Kept("v28-drafts.motiff.json"));
         Project here = @base with { Drafts = [@base.Drafts[0]] };
         Assert.Equal(2, @base.Drafts.Count);
-        string online = Encoding.UTF8.GetString(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden));
+        string online = Encoding.UTF8.GetString(GoldenFiles.OfTheNextVersion());
 
         Assert.True(Resolved(here, "2026-12-30T11:00:00Z", online, @base, sendsFile: true).GetProperty("waits").GetBoolean());
         Assert.False(Resolved(@base, "2026-12-30T11:00:00Z", online, @base, sendsFile: true).GetProperty("waits").GetBoolean());
@@ -176,14 +176,14 @@ public class SyncAnswerTests
     [Fact]
     public void A_copy_here_that_differs_only_where_the_later_file_has_another_shape_waits_too()
     {
-        Project later = ProjectFile.Read(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden));
+        Project later = ProjectFile.Read(GoldenFiles.Kept(PhrasesApartFormatTests.Golden)) with { Newer = new NewerFile(29, 29) };
         Project same = later with { Newer = null, UnknownFields = new Dictionary<string, IReadOnlyList<UnknownField>>() };
         Assert.True(SamePiece.AddsNothingTo(same, later, joining: false));
 
-        // The boundaries alone are the same; the second phrase here starts where the first ends.
-        Assert.False(SamePiece.AddsNothingTo(same with { Phrases = OwnPhrases.Of(later.Phrases.Ends, later.Phrases.Cuts, later.Phrases.Names, later.Phrases.PartNames, later.Phrases.Remembered, later.Phrases.ToEnd) }, later, joining: false));
-        Project faster = ProjectFile.Read(Encoding.UTF8.GetBytes(Text(same).Replace("\"tempoPercent\": 63", "\"tempoPercent\": 80", StringComparison.Ordinal)));
-        Assert.Equal(80, Assert.Single(faster.ResumePoints).TempoPercent);
+        // The ends alone are the same; the second phrase here starts where the first ends.
+        Assert.False(SamePiece.AddsNothingTo(same with { Phrases = OwnPhrases.Of(OwnPhrases.InRow(later.Phrases.Spans.Select(static span => span.End)), later.Phrases.Cuts, later.Phrases.Names, later.Phrases.PartNames, later.Phrases.Remembered, later.Phrases.ToEnd) }, later, joining: false));
+        Project faster = ProjectFile.Read(Encoding.UTF8.GetBytes(Text(same).Replace("\"tempoShare\": 0.625", "\"tempoShare\": 0.8", StringComparison.Ordinal)));
+        Assert.Equal(0.8m, Assert.Single(faster.ResumePoints).TempoShare);
         Assert.False(SamePiece.AddsNothingTo(same with { ResumePoints = faster.ResumePoints }, later, joining: false));
     }
 
@@ -195,9 +195,9 @@ public class SyncAnswerTests
     [Fact]
     public void Two_phrases_set_in_two_versions_are_both_in_the_one_piece_after_the_update()
     {
-        Project @base = ProjectFile.Read(GoldenFiles.Kept("v27-drafts.motiff.json"));
+        Project @base = ProjectFile.Read(GoldenFiles.Kept("v28-drafts.motiff.json"));
         Project here = @base with { Phrases = @base.Phrases.StartAt(new Tick(1920)) };
-        string online = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Golden", LaterPhrasesFormatTests.Golden));
+        string online = Encoding.UTF8.GetString(GoldenFiles.OfTheNextVersion());
 
         JsonElement before = Resolved(here, "2026-12-30T11:00:00Z", online, @base, sendsFile: true);
 
@@ -205,13 +205,13 @@ public class SyncAnswerTests
         Assert.Equal(JsonValueKind.Null, before.GetProperty("copy").ValueKind);
         Assert.True(JsonNode.DeepEquals(JsonNode.Parse(online), JsonNode.Parse(before.GetProperty("file").GetString()!)), before.GetProperty("file").GetString());
 
-        Project updated = @base with { Phrases = @base.Phrases.StartAt(new Tick(5760)) };
+        Project updated = @base with { Phrases = @base.Phrases.Made(new TickSpan(new Tick(3840), 1920), "Ответ") };
         JsonElement after = Resolved(here, "2026-12-30T11:00:00Z", Text(updated), @base, sendsFile: true);
 
         Assert.False(after.GetProperty("waits").GetBoolean());
         Assert.True(after.GetProperty("upload").GetBoolean());
         Assert.Equal(JsonValueKind.Null, after.GetProperty("copy").ValueKind);
-        Assert.Equal([1920L, 5760], Read(after, "file").Phrases.Ends.Select(static end => end.Value));
+        Assert.Equal([(1, 0L, 1920L, null), (2, 3840, 5760, "Ответ")], Read(after, "file").Phrases.Phrases.Select(static phrase => (phrase.Number, phrase.Span.Onset.Value, phrase.Span.End.Value, phrase.Name)));
     }
 
     [Fact]

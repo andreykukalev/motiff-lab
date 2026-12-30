@@ -4,7 +4,7 @@ using MotiffLab.MusicCore.Projects;
 
 namespace MotiffLab.MusicCore.Facade;
 
-/// <summary>The strokes on a PDF's pages as the app sends them, for document.ink.add (<see cref="OpenDocument"/>).</summary>
+/// <summary>The strokes on a PDF's pages as the app sends them, for document.ink.add (<see cref="PageMarksRequest"/>).</summary>
 internal static class PageStrokes
 {
     /// <summary>The strokes' ids.</summary>

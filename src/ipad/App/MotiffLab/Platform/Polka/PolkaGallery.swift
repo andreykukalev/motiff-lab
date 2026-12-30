@@ -16,13 +16,14 @@ enum PolkaGallery {
 }
 
 enum PolkaGallerySection: String, CaseIterable {
-    case buttons, shelf, choices, cards, panel, floating, type
+    case buttons, shelf, choices, windows, cards, panel, floating, type
 
     var title: String {
         switch self {
         case .buttons: "Кнопки"
         case .shelf: "Полка"
         case .choices: "Выбор"
+        case .windows: "Формы"
         case .cards: "Карточки"
         case .panel: "Панель"
         case .floating: "Окна"
@@ -58,6 +59,7 @@ struct PolkaGalleryScreen: View {
         case .shelf: PolkaGalleryShelf()
         case .choices: PolkaGalleryChoices()
         case .cards: PolkaGalleryCards()
+        case .windows: PolkaGalleryWindows()
         case .panel: PolkaGalleryPanels()
         case .floating: PolkaGalleryFloating()
         case .type: PolkaGalleryType()

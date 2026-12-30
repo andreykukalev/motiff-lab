@@ -36,7 +36,7 @@ public sealed class AssistantDraftTests(AssistantApiTests.WithModel api) : IClas
         AssistantSession.Start().Ask(question).Request("en", context);
 
     private static TurnRequest WithHistory(JsonElement context, string history) =>
-        TurnRequest.Read(JsonDocument.Parse($$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "en", "context": {{context.GetRawText()}}, "history": [{{history}}]}""").RootElement, out _)!;
+        TurnRequest.Read(JsonDocument.Parse($$"""{"version": 2, "consent": {"version": "2.1", "provider": null}, "language": "en", "context": {{context.GetRawText()}}, "history": [{{history}}]}""").RootElement, out _)!;
 
     private HttpClient Client(string player)
     {

@@ -38,8 +38,11 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      }
      ],
      "cuts": [],
      "names": [],
@@ -67,7 +70,7 @@
      }
     ],
     "previous": {
-     "ends": [],
+     "spans": [],
      "cuts": [],
      "names": [],
      "partNames": [],
@@ -132,9 +135,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [],
@@ -184,8 +193,11 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      }
      ],
      "cuts": [],
      "names": [],
@@ -249,9 +261,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [],
@@ -3789,8 +3807,11 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      }
      ],
      "cuts": [],
      "names": [],
@@ -3818,7 +3839,7 @@
      }
     ],
     "previous": {
-     "ends": [],
+     "spans": [],
      "cuts": [],
      "names": [],
      "partNames": [],
@@ -3883,9 +3904,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [],
@@ -3935,8 +3962,11 @@
      }
     ],
     "previous": {
-     "ends": [
-      2880
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      }
      ],
      "cuts": [],
      "names": [],
@@ -4000,9 +4030,15 @@
      "lastBar": 105
     },
     "state": {
-     "ends": [
-      2880,
-      5760
+     "spans": [
+      {
+       "onset": 0,
+       "end": 2880
+      },
+      {
+       "onset": 2880,
+       "end": 5760
+      }
      ],
      "cuts": [],
      "names": [],

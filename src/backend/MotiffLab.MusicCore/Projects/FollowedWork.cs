@@ -178,7 +178,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         || !project.OwnReading.IsEmpty;
 
     /// <summary>The working notes of <paramref name="project"/> as the player sees them; null when they do not open.</summary>
-    private static ImportedPiece? Seen(Project project)
+    internal static ImportedPiece? Seen(Project project)
     {
         Project bare = project with { Motifs = [], Variations = [], Observations = [] };
         try
@@ -258,14 +258,17 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
 
         /// <summary>
         /// The musician's phrases with every boundary, name and the phrase remembered placed (<see cref="OwnPhrases.Placed"/>);
-        /// only the phrases' boundaries are told. A boundary is placed as the start of the phrase after it, and the last one,
-        /// which no phrase starts at, as the end of its phrase.
+        /// only the phrases' boundaries are told, each once. A boundary a phrase starts at is placed as that start, also for a
+        /// phrase that ends there, so two that touch still do; any other as the end of its phrase. A phrase from the piece's
+        /// start is on its music when a page is put in before it; in other Notes, the same piece read again with a bar more
+        /// or less at the start, it is still from the piece's start.
         /// </summary>
         public OwnPhrases Phrases(OwnPhrases phrases)
         {
-            Tick last = phrases.Ends.Count > 0 ? phrases.Ends.Max() : Tick.Zero;
-            Dictionary<Tick, Tick> ends = phrases.Ends.ToDictionary(static end => end, end => At(end, Told.Phrase, end: end == last));
-            return phrases.Placed(tick => ends.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None));
+            Dictionary<Tick, Tick> starts = phrases.Spans.Select(static span => span.Onset).ToDictionary(static onset => onset, onset => ids is null && onset == Tick.Zero ? onset : At(onset, Told.Phrase));
+            return phrases.Placed(
+                tick => starts.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None),
+                end => starts.TryGetValue(end, out Tick placed) ? placed : At(end, Told.Phrase, end: true));
         }
 
         /// <summary>The musician's own reading at its places, those that begin or end in a bar with no match told as near and those not found as waiting.</summary>

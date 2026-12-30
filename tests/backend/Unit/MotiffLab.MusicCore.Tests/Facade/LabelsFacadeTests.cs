@@ -157,7 +157,7 @@ public class LabelsFacadeTests
     {
         Call(_facade, "phrases.edit", """{"start": 2880}""");
         Call(_facade, "phrases.edit", """{"remember": 0}""");
-        Call(_facade, "resume.save", """{"at": 1440, "tempoPercent": 70, "now": "2026-12-14T08:00:00Z"}""");
+        Call(_facade, "resume.save", """{"at": 1440, "tempoShare": 0.7, "now": "2026-12-14T08:00:00Z"}""");
         string phrases = Call(_facade, "phrases").GetProperty("state").GetRawText();
         string resume = Call(_facade, "resume").GetRawText();
 

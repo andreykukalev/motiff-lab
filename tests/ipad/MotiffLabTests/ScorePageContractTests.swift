@@ -123,6 +123,9 @@ final class ScorePageContractTests: XCTestCase {
         guard case let .partMark(phrase, part)? = PageEvent.events(in: ["partMark": ["phrase": 3, "part": 1]]).first else { return XCTFail("a part's letter") }
         XCTAssertEqual([phrase, part], [3, 1])
         XCTAssertTrue(PageEvent.events(in: ["partMark": ["phrase": 3]]).isEmpty, "a part needs its place")
+        guard case .placeMark(let place)? = PageEvent.events(in: ["placeMark": ["onset": 6720, "end": 8640]]).first else { return XCTFail("a place's name") }
+        XCTAssertEqual(place, 6720..<8640)
+        XCTAssertTrue(PageEvent.events(in: ["placeMark": ["onset": 6720]]).isEmpty, "a place has an end")
     }
 
     /// The sign of a place's labels tapped (kit «Полка», «Метки приёмов») names its place and where the sign is.

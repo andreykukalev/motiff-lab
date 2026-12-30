@@ -83,7 +83,19 @@ struct PolkaGalleryPanels: View {
                 }
                 .frame(width: PolkaSize.screenLandscape.width / 2, height: height / 2)
             }
+            PolkaGallerySample(name: "Шапка карточки, то же с названием в полтора раза длиннее") {
+                VStack(spacing: PolkaSpace.md) {
+                    cardHeader("Ассистент")
+                    cardHeader("Ассистент по музыке")
+                }
+                .frame(width: PolkaSize.panelWidth)
+            }
         }
+    }
+
+    private func cardHeader(_ title: String) -> some View {
+        let more = PolkaPanelCard.More(title: "Все разговоры", icon: .list, id: "gallery-more") {}
+        return PolkaPanelHeader(title: title, icon: .ask, card: PolkaPanelCard(more: more), close: polkaGalleryAction("Закрыть панель"))
     }
 }
 

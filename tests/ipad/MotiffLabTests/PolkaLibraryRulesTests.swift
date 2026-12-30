@@ -55,7 +55,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
 
     private let answer = """
     {"card": {"key": {"name": "ля минор", "inferred": true}, "meter": "3/8", "tempo": 72, "tempoInferred": false,
-    "stopped": {"address": "4.3–8", "addressSpoken": "с такта 4, доли 3, по такт 8", "start": false, "tempoPercent": 70, "loop": true, "hands": "left"}}}
+    "stopped": {"address": "4.3–8", "addressSpoken": "с такта 4, доли 3, по такт 8", "start": false, "tempoShare": 0.7, "loop": true, "hands": "left"}}}
     """
 
     private let place = SaidWords(shown: "4.3–8", spoken: "с такта 4, доли 3, по такт 8")

@@ -53,8 +53,8 @@ struct PhrasesAnswer: Decodable, Sendable {
     }
 
     let phrases: [Phrase]
-    /// The rest of the piece after the last boundary, which is no phrase (the whole piece with no phrases); null once
-    /// a boundary at the piece's end closes the last phrase.
+    /// The rest of the piece after the last phrase, which is no phrase (the whole piece with no phrases); null once a
+    /// phrase ends where the piece does. The music between two phrases is not told: it is what no phrase holds.
     let unmarked: Passage?
     /// What the project keeps of the phrases now, and (from `phrases.edit`) before the edit: one step of Undo.
     let state: PhraseState
@@ -65,8 +65,8 @@ struct PhrasesAnswer: Decodable, Sendable {
     let sections: [Section]
 }
 
-/// What the project keeps of the musician's phrases, as music-core answers it ("state", "previous"): the ticks the phrases
-/// end at, the ticks their parts are divided at, the names by the tick each phrase or part starts at, and the tick of the
+/// What the project keeps of the musician's phrases, as music-core answers it ("state", "previous"): where each phrase
+/// starts and ends, in time order and none over another, the ticks their parts are divided at, the names by the tick each phrase or part starts at, and the tick of the
 /// place an earlier version kept to go on from, which nothing shows now. Sent back as it is to undo or redo a step
 /// (`PhraseStand.request`).
 struct PhraseState: Codable, Equatable, Sendable {
@@ -75,22 +75,23 @@ struct PhraseState: Codable, Equatable, Sendable {
         var name: String
     }
 
-    var ends: [Int]
+    var spans: [KeptSpan]
     var cuts: [Int]
     var names: [Name]
     var partNames: [Name]
     var remembered: Int?
 }
 
+/// Where a phrase or a bookmark lies, in ticks, as `phrases.edit` answers it and takes it back.
+struct KeptSpan: Codable, Equatable, Sendable {
+    var onset: Int
+    var end: Int
+}
+
 /// Where a bookmark stands, as `phrases.edit` answers it and takes it back.
 struct BookmarkPlace: Codable, Equatable, Sendable {
-    struct Span: Codable, Equatable, Sendable {
-        var onset: Int
-        var end: Int
-    }
-
     var id: String
-    var span: Span
+    var span: KeptSpan
 }
 
 /// One side of a step of the phrases' Undo: the phrases, and where the bookmarks stood with them, as a boundary moved takes

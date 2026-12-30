@@ -51,7 +51,7 @@ struct PolkaLibraryOrder: View {
     }
 }
 
-/// A tick box with its words (canvas B-61's playlists): a `control-border` square, `ink` with
+/// A tick box with its words, a row of a white sheet (canvas B-61's playlists): a `control-border` square, `ink` with
 /// a tick when on, read as selected. The kit names no tick box among its components (a question for Andrei, track note
 /// claude-v20-s1-library); it is drawn of the choice row's values.
 struct PolkaLibraryCheckbox: View {
@@ -66,11 +66,14 @@ struct PolkaLibraryCheckbox: View {
                 PolkaLibraryTick(on: isOn)
                 Text(title).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                     .multilineTextAlignment(.leading)
+                Spacer(minLength: 0)
             }
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.touchMin)
+            .padding(.horizontal, PolkaSpace.md)
+            .padding(.vertical, PolkaSpace.xs)
+            .frame(minHeight: PolkaSize.control)
+            .contentShape(Rectangle())
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: 0))
         .polkaSelected(isOn)
     }
 }

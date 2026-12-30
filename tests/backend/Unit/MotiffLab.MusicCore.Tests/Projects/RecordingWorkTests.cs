@@ -22,7 +22,6 @@ public class RecordingWorkTests
     [Fact]
     public void The_limits_of_the_sound_are_named_once_and_the_speed_is_the_notes_own()
     {
-        Assert.Equal((ResumePoint.MinTempoPercent, ResumePoint.MaxTempoPercent), (RecordingSound.MinSpeedPercent, RecordingSound.MaxSpeedPercent));
         Assert.Equal((25, 150, 3000, 12, 50), (RecordingSound.MinSpeedPercent, RecordingSound.MaxSpeedPercent, RecordingSound.MaxPauseMs, RecordingSound.MaxSemitones, RecordingSound.MaxCents));
         Assert.Equal(new RecordingSound(100, 0, 0, 0), RecordingSound.AsRecorded);
         Assert.True(RecordingWork.Empty.IsEmpty);

@@ -53,10 +53,11 @@ struct PolkaPieceMap: View {
         }
     }
 
-    /// The bars numbered on the grown map: where each phrase starts but the first, then every tenth past the phrases.
+    /// The bars numbered on the grown map: where each phrase starts but the piece itself, then every tenth past the phrases.
     nonisolated static func bars(_ bars: [BarBeats.Bar], phrases: [PhraseUnit]) -> [PolkaMapPicture.Bar] {
         let marked = phrases.map(\.end).max() ?? -.infinity
-        return phrases.dropFirst().map { .init(number: $0.startBar, at: $0.onset) }
+        let opens = bars.first?.start ?? 0
+        return phrases.filter { $0.onset > opens }.map { .init(number: $0.startBar, at: $0.onset) }
             + bars.filter { $0.start > marked && $0.number > 0 && $0.number % PolkaMapMeasure.barEvery == 0 }.map { .init(number: $0.number, at: $0.start) }
     }
 }

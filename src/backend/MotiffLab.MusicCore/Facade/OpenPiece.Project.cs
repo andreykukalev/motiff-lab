@@ -104,7 +104,8 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// Saves where the player is: a new resume point, or the one "id" names brought up to date. Fields not sent
-    /// keep the point's values; a new point starts at the selection, as written, with both hands. "passage": null
+    /// keep the point's values, and "tempoShare", the tempo as a share of the piece's own, is kept to a millionth, past what
+    /// any metronome tells apart; a new point starts at the selection, as written, with both hands. "passage": null
     /// (#327, within contract 12) says the player left no passage selected: the point keeps only its place. Open in phrase
     /// focus on a phrase, the point is attached to its anchor (#318), so a boundary the player moves carries it.
     /// </summary>
@@ -142,7 +143,7 @@ internal sealed partial class OpenPiece
                 passage,
                 request.Bool("focused") ?? point.Focused,
                 request.Has("overlays") ? request.Enums<Overlay>("overlays") : point.Overlays,
-                request.Int("tempoPercent") ?? point.TempoPercent,
+                request.Decimal("tempoShare") is { } share ? decimal.Round(share, 6) : point.TempoShare,
                 hands,
                 request.Bool("loop") ?? point.Loop,
                 now);
