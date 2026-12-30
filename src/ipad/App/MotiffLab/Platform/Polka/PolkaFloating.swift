@@ -183,105 +183,88 @@ struct PolkaPopoverTip: Shape {
     }
 }
 
-/// A notice (kit rules, «Весь холст в виде «Лист на пюпитре»», 21.12): a light strip of paper in a hairline frame,
-/// above the shelf, two to four words and its action («Вернуть», «Отменить») as a button with an outline; no dark plate
-/// over the notes. What explains the words (`detail`) is folded into an (i): a touch shows it in a popover under the strip, over
-/// the shelf, so the strip neither grows nor moves (Andrei, 25.12; E-notice-2), the pointer's hover names it and VoiceOver reads
-/// it with the words (PolkaInfoButton). The screen shows the notice for the kit's 4 s, or until it is
-/// closed while VoiceOver or Switch Control runs (`shownFor`), and announces it; `detailToggled` tells it that the (i)
-/// was opened or closed, for a screen that keeps the notice while its explanation is read. `spoken` and `actionSpoken`
-/// are VoiceOver's words where the notice or its action writes bars in numerals (kit, «Такты числами»). The action's words
-/// are never cut (E-notice-1): where one line is too narrow the notice's words wrap, and where they would have less than
-/// `wordsLeast` the action goes under them. With `dismiss` it is the app's own remark, which stays until its × (canvas
-/// B-01): the frame is the app's dashed line, as round all that the app guesses.
+/// A message (kit rules, «Сообщение»; canvas NE-20, NE-21; Andrei, 29.12): one line of words and its action («Вернуть»,
+/// «Убрать 9.») underlined, with no frame, no shadow and no (i): what matters is in the words, what only explains them is in
+/// `spoken`, VoiceOver's words, which also say bars that the line writes in numerals (kit, «Такты числами»), as `actionSpoken`
+/// does. It is as high as the piece's line and has paper only under itself; where it stands is the screen's: on that line
+/// (PolkaOnLine), on the clean paper's foot (PolkaAwayFoot), on a band at the library's (`polkaMessageBand`). The screen shows it
+/// for the kit's 4 s (`shownFor`), or as long as what it tells of lasts. The action's words are never cut (E-notice-1): where one
+/// line is too narrow the words wrap, and where they would have less than `wordsLeast` the action goes under them. With
+/// `dismiss` it is the app's own remark, which stays until its × (canvas B-01).
 struct PolkaNotice: View {
     let text: String
-    var detail: String?
     var spoken: String?
     var action: PolkaAction?
     var actionSpoken: String?
     var dismiss: PolkaAction?
-    var detailToggled: (Bool) -> Void = { _ in }
-    @State private var detailShown = false
     /// The least width the words wrap to beside the action, grown with the text size: about one long word.
     @ScaledMetric(relativeTo: .body) private var wordsLeast = 2 * PolkaSize.control
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        Group {
             if let action {
                 ViewThatFits(in: .horizontal) {
-                    HStack(spacing: PolkaSpace.sm) {
+                    HStack(spacing: PolkaMessageMeasure.gap) {
                         words
-                        info
                         button(action).fixedSize()
                     }
-                    HStack(spacing: PolkaSpace.sm) {
+                    HStack(spacing: PolkaMessageMeasure.gap) {
                         words.frame(minWidth: wordsLeast, idealWidth: wordsLeast, alignment: .leading)
-                        info
                         button(action).fixedSize()
                     }
-                    VStack(alignment: .leading, spacing: 0) {
-                        HStack(spacing: PolkaSpace.sm) {
-                            words
-                            info
-                        }
+                    VStack(spacing: 0) {
+                        words
                         button(action).fixedSize(horizontal: false, vertical: true)
                     }
-                    .padding([.trailing, .bottom], PolkaSpace.sm)
                 }
             } else {
-                HStack(spacing: PolkaSpace.sm) {
-                    words
-                    info
-                }
+                words
             }
         }
-        .padding(.leading, PolkaSpace.md)
-        .padding(.trailing, PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.control)
-        .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-        .overlay { edge }
-        .polkaCatches()
+        .modifier(PolkaMessagePaper())
         .accessibilityElement(children: .contain)
-        .polkaPopover(isPresented: $detailShown) {
-            if let detail { PolkaNoticeDetail(detail: detail) }
-        }
-        .onChange(of: detailShown) { _, shown in detailToggled(shown) }
     }
 
     private var words: some View {
-        Text(text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+        Text(text).polkaText(PolkaType.tempoShare.sized(PolkaMessageMeasure.text)).foregroundStyle(PolkaColor.textMuted)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.vertical, PolkaSpace.sm)
-            .accessibilityLabel(spoken ?? [text, detail].compactMap { $0 }.joined(separator: ". "))
-    }
-
-    @ViewBuilder private var info: some View {
-        if let detail { PolkaInfoButton(detail: detail, shown: $detailShown) }
-    }
-
-    @ViewBuilder private var edge: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        if dismiss == nil {
-            shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth)
-        } else {
-            shape.strokeBorder(PolkaColor.app, style: StrokeStyle(lineWidth: PolkaMeasure.controlBorderWidth, lineCap: PolkaSize.guessDashCap,
-                                                                  dash: PolkaSize.guessDash))
-        }
+            .padding(.vertical, PolkaSpace.xs)
+            .accessibilityLabel(spoken ?? text)
     }
 
     private func button(_ action: PolkaAction) -> some View {
         HStack(spacing: 0) {
             Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
                 .accessibilityLabel(actionSpoken ?? action.title)
-            if let dismiss { PolkaSmallClose(title: dismiss.title, close: dismiss.perform) }
+            // Its target is higher than the line, which it does not make higher.
+            if let dismiss { PolkaSmallClose(title: dismiss.title, close: dismiss.perform).frame(height: PolkaSize.stripRest) }
         }
     }
 
-    /// How long a notice stays: the kit's 4 s, or nil (until it is closed) while VoiceOver or Switch Control runs (kit
+    /// How long a message stays: the kit's 4 s, or nil (until another comes) while VoiceOver or Switch Control runs (kit
     /// rules, «Имена и объявления»).
     static var shownFor: TimeInterval? {
-        UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning ? nil : PolkaMotion.toast
+        UIAccessibility.isVoiceOverRunning || UIAccessibility.isSwitchControlRunning ? nil : PolkaBehavior.messageDuration
+    }
+}
+
+/// The paper under a message's words, and no more: as high as the piece's line at least, whose upper rule stays seen.
+struct PolkaMessagePaper: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.stripRest)
+            .background { PolkaColor.paper.padding(.top, PolkaSize.lineWidth) }
+            .polkaCatches()
+    }
+}
+
+extension View {
+    /// A message at the foot of a screen that has no line of a piece (the library): a band of paper from side to side.
+    func polkaMessageBand() -> some View {
+        padding(.horizontal, PolkaSpace.sm)
+            .frame(maxWidth: .infinity, minHeight: PolkaSize.messageLine)
+            .background { PolkaColor.paper.ignoresSafeArea(edges: .bottom) }
     }
 }
 
@@ -301,23 +284,18 @@ struct PolkaSmallClose: View {
     }
 }
 
-/// The notice's action: `ink` words in a `control-border` outline on the paper strip, 44 high, or higher where a large
-/// text takes more lines than one.
+/// A message's action: `ink` words underlined, as high as the piece's line, or higher where a large text takes more lines than
+/// one; a finger's touch reaches past it (PolkaPress).
 struct PolkaNoticeActionStyle: PolkaPressable {
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        Self.look(state: state) { label }
-    }
-
-    static func look<Label: View>(state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
-        return label()
-            .polkaText(PolkaType.label)
+        label
+            .polkaText(PolkaType.label.bolder.sized(PolkaMessageMeasure.text))
+            .underline()
             .foregroundStyle(PolkaColor.ink)
-            .padding(.horizontal, PolkaSpace.md)
+            .padding(.horizontal, PolkaMessageMeasure.actionInset)
             .padding(.vertical, PolkaSpace.xs)
-            .frame(minHeight: PolkaSize.touchMin)
-            .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .frame(minHeight: PolkaSize.stripRest)
+            .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

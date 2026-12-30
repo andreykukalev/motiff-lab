@@ -187,7 +187,7 @@ final class BarCaptionsTests: XCTestCase {
         let added = words.added(15, place: BarSpan(10, 15))
         XCTAssertEqual(added.text, "Добавлен 15.", "C-05")
         XCTAssertEqual(added.backTitle, "Убрать 15.")
-        XCTAssertEqual(added.detail, "Место: 10–15")
+        XCTAssertNil(added.detail, "the place is VoiceOver's: the shelf shows it")
         XCTAssertEqual(added.spoken, "Добавлен такт 15. Место: такты 10–15")
         XCTAssertEqual(added.backSpoken, "Убрать такт 15")
         let inEnglish = PolkaPlaceWords(text: english).added(15, place: BarSpan(10, 15))

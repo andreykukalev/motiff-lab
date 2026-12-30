@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// A label's walk on the piece's line (kit rules, «Метки приёмов», «Идти по метке»; canvas T-04), while its place is the
+/// A label's walk on the piece's line, as a message there that lasts (PolkaNotice; kit rules, «Метки приёмов», «Идти по метке»; canvas T-04), while its place is the
 /// screen's: the label by hand with the place's bars, «К списку» and
 /// «Следующее место с меткой» with where it is, another piece's title before its bars; none after the label's last place, and no
 /// «N из M». In a narrow window the ways on stand under the words.
@@ -12,21 +12,16 @@ struct PolkaLabelWalkLine: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.sm) {
+            HStack(spacing: PolkaMessageMeasure.gap) {
                 words
                 ways
             }
-            VStack(alignment: .leading, spacing: 0) {
+            VStack(spacing: 0) {
                 words
-                HStack(spacing: PolkaSpace.sm) { ways }.padding(.bottom, PolkaSpace.sm)
+                HStack(spacing: PolkaMessageMeasure.gap) { ways }
             }
         }
-        .padding(.leading, PolkaSpace.md)
-        .padding(.trailing, PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.control)
-        .background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
-        .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.hair, lineWidth: PolkaSize.lineWidth) }
-        .polkaCatches()
+        .modifier(PolkaMessagePaper())
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-label-walk")
     }
@@ -40,7 +35,6 @@ struct PolkaLabelWalkLine: View {
             if let place { Text(place.text).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).monospacedDigit() }
         }
         .lineLimit(1)
-        .padding(.vertical, PolkaSpace.sm)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel([walk.label, place?.words(text)].compactMap { $0 }.joined(separator: ", "))
     }

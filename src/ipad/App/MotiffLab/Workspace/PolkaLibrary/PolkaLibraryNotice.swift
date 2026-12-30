@@ -1,7 +1,6 @@
 import Foundation
 
-/// A notice of the library, each its own (kit, «Весь холст в виде «Лист на пюпитре»»: two to four words, what explains
-/// them folded into the notice's (i)): what it says, by what happened. The words alone; the screen shows and times it.
+/// A message of the library, each its own (kit, «Сообщение»): what happened and what to do, in one line. The words alone; the screen shows and times it.
 struct PolkaLibraryNotice: Equatable {
     /// What the library tells.
     enum What: Equatable {
@@ -25,12 +24,15 @@ struct PolkaLibraryNotice: Equatable {
     var undo: LabelFiles.Step?
     let id = UUID()
 
+    /// The line as every screen shows it.
+    var told: PolkaSessionNotice { PolkaSessionNotice(text: text, detail: detail) }
+
     @MainActor
     init(_ what: What, _ text: UIText) {
         switch what {
         case .tags:
             self.text = text["polkaLibrary.told.tags"]
-            detail = text["polkaLibrary.told.tags.more"]
+            detail = text["polkaLibrary.told.again"]
         case .playlists:
             self.text = text["polkaLibrary.told.playlists"]
             detail = text["polkaLibrary.told.again"]
@@ -38,8 +40,7 @@ struct PolkaLibraryNotice: Equatable {
             self.text = text["polkaLibrary.told.notDeleted"]
             detail = text.format("polkaLibrary.delete.failed", title)
         case .noNotes(let title):
-            self.text = text["polkaLibrary.told.noNotes"]
-            detail = text.format("polkaLibrary.noNotes", title)
+            self.text = text.format("polkaLibrary.noNotes", title)
         case .pdfUnread(let title):
             self.text = text["polkaLibrary.told.notOpened"]
             detail = text.format("polkaLibrary.pdfUnread", title)

@@ -274,8 +274,7 @@ struct PolkaLibraryRoot: View {
 
     private func tellNotDeleted(_ title: String) {
         library.showProblem(nil)
-        let told = PolkaLibraryNotice(.notDeleted(title), UIText.of(library.language))
-        pieceTold = PolkaSessionNotice(text: told.text, detail: told.detail)
+        pieceTold = PolkaLibraryNotice(.notDeleted(title), UIText.of(library.language)).told
     }
 
     // MARK: - The piece whose PDF is not on this iPad
@@ -331,8 +330,7 @@ struct PolkaLibraryRoot: View {
             library.away = nil
             guard library.piece?.file != file, let problem = library.failure else { return }
             library.showProblem(nil)
-            let told = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language))
-            pieceTold = PolkaSessionNotice(text: told.text, detail: told.detail)
+            pieceTold = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language)).told
         }
     }
 

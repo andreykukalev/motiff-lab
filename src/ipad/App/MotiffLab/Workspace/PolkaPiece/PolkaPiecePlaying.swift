@@ -142,7 +142,8 @@ extension PolkaPieceSession {
             UIAccessibility.post(notification: .announcement, argument: text.format("polkaPiece.rampStep", tempoWords.spokenNumber(step.pace)))
             return
         }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", tempoWords.beats(step.pace)), detail: text["polkaPiece.rampReached.more"], waits: true))
+        let words = text.format("polkaPiece.rampReached", tempoWords.beats(step.pace))
+        show(PolkaSessionNotice(text: words, spoken: PolkaSessionNotice.sentences(words, text["polkaPiece.rampReached.more"]), waits: true))
     }
 
     /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so.

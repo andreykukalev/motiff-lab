@@ -122,7 +122,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
                     if let notes = session.notes {
                         PolkaPieceLine(session: notes, under: .pdf, openNotes: session.openNotes)
                     } else if !away {
-                        PolkaOnLine { PolkaPdfTells(session: session) }
+                        PolkaOnLine(clears: PolkaNotice.shownFor != nil) { PolkaPdfTells(session: session) }
                     }
                 }
             } shelf: {
@@ -273,7 +273,7 @@ private struct PolkaPdfTells: View {
 
     var body: some View {
         if let notice = told.notice {
-            PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, read: { told.setRead($0, of: $1) })
+            PolkaPieceTold(notice: notice, text: session.text, bringBack: {})
         }
     }
 }

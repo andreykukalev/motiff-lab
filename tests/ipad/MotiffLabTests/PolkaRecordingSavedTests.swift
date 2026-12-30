@@ -254,7 +254,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         session.addMark()
         await session.mark(at: 300)
         XCTAssertEqual(session.notice?.text, text["polkaRecording.saved.told.failed"], "said, not dropped in silence")
-        XCTAssertEqual(session.notice?.detail, text["polkaRecording.saved.readOnly"], "why, behind the notice's (i)")
+        XCTAssertEqual(session.notice?.detail, text["polkaRecording.saved.readOnly"], "why, after the notice's words")
         await session.drop(theme)
         await session.keep(.entry(theme), as: "Other")
         XCTAssertEqual(session.entries, [theme])

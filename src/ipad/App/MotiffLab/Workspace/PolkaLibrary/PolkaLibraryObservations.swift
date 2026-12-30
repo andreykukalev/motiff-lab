@@ -205,8 +205,7 @@ private struct PolkaLibraryObservationsNotice: View {
         if let notice = told.notice {
             PolkaNotice(text: notice.text, action: model.bringsBack(notice.id)
                 ? PolkaAction(title: text["polkaPiece.bringBack"]) { Task { await model.bringBack() } } : nil)
-                .padding(PolkaSpace.lg)
-                .frame(maxWidth: PolkaMeasure.dialogWidth)
+                .polkaMessageBand()
                 .id(notice.id)
         }
     }

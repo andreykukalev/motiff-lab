@@ -33,10 +33,8 @@ screen that had it first; a part every app could use and that knows nothing of a
   the iPad is held, or a window over the content, the same view in both; the content keeps `strip-rest` of room for the strip, which is laid over its foot
   above the shelf, so the strip opening moves nothing), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
   screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). `covered`, it builds the
-  content alone, where it stands. Beside it, the one place
-  of a screen's notice: `PolkaPieceOverFoot` (what stands at the foot of the content, above the shelf, from its lower left
-  corner, `lift` higher while the strip is open) and `PolkaPieceTold` (a session's notice with its (i) and its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
-  (`PolkaPieceLine`) and the recording's over its wave. While the panels are `away` every slot but the content stays
+  content alone, where it stands. Beside it `PolkaPieceTold` (a session's notice with its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
+  (`PolkaPieceLine`) and the recording's on its own (`PolkaRecordingTells`). While the panels are `away` every slot but the content stays
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
   `PolkaAwayFoot`), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
   room (BP-02); a content
@@ -50,12 +48,14 @@ screen that had it first; a part every app could use and that knows nothing of a
   screen named in `onTop`, closes before any panel goes, BP-01); `PolkaPanelsReader`, which draws a screen by it without telling its session;
   `PolkaCleanPaper`, the paper where a panel was (a `SheetTouch` hears it, so the stylus does not touch it); `polkaAway` (in a list not touched either, `polkaPutAway`) and the environment's `polkaPanelsAway`, by which the top bar
   leaves only the count. Test: `PolkaPanelsAwayTests`.
-- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`,
-  `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
+- `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`),
+  the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice (kit, «Сообщение»): its line (`words`: `text`, then `detail`, what to do), VoiceOver's words with what only explains it (`spoken`),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
   place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back; the screen's `PolkaPieceTells` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
-  (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
+  (`PolkaNotice.shownFor`; `PolkaNoticeTests`).
+- `PolkaOnLine.swift`: where a message stands on the line over the shelf: the middle, or right of what stands at its `start` («Стр. | Фразы»), before the place's
+  popover while it is open (`popover`), the line's picture cleared beside it (`clears`).
 - `PolkaMap.swift`: `PolkaMap`, the map of the piece over the shelf (kit «Карта пьесы», NT-07, NT-08), which knows nothing of notes: `length`, what is `shown`, the
   screen's `picture` and `cursor`, `lead` as the frame is led; 32 high at rest, 96 under the finger, up over the content; the plate over the finger; one adjustable element.
   `PolkaMapTrack.swift`: `PolkaMapTrack` (where a place lies on it) and `PolkaGrip`, the pure rule of a window taken by a finger.
@@ -161,7 +161,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaNotAddedDialog` («Добавлены не все файлы», B-139; `words`: what happened and what to do, which the intake's
   refusal says too).
 - `PolkaSoundRefusal.swift`: what a sound's file not taken is told (protected, no space, not read): the intake's
-  refusal (`PolkaIntakeWords.refusal`) and the recording's notice for a sound restored alike (`notice`: two to four words, the intake's words in its (i)).
+  refusal (`PolkaIntakeWords.refusal`) and the recording's notice for a sound restored alike (`notice`: what happened and what will do, one line).
 
 ## The contract others may rely on
 
