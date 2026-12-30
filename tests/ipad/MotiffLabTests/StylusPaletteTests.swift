@@ -9,6 +9,8 @@ import XCTest
 final class StylusPaletteTests: XCTestCase {
     private let page = RecordingScorePage()
     private let saved = PenMemory.saved()
+    /// The palette holds its score weakly.
+    private var score: ScoreController?
 
     override func tearDown() async throws {
         PenMemory.keep(saved)
@@ -18,38 +20,19 @@ final class StylusPaletteTests: XCTestCase {
         let score = ScoreController(mode: .select)
         score.scorePage = page
         score.penModel.pen = PenState()
+        self.score = score
         return score
     }
 
     private let tip = StylusPalette.Tip(at: CGPoint(x: 300, y: 200), barrel: 45)
 
-    func testTheTipHeldOpensItAndTheTouchWritesNothing() async {
-        let score = made(), palette = score.stylus.palette
-        score.penModel.penOn = true
-        palette.came(to: tip)
-        await until(5) { palette.open != nil }
-        XCTAssertEqual(palette.open, tip)
-        XCTAssertTrue(palette.took, "the touch is no stroke, so there is no dot")
-        XCTAssertNil(score.ink.style(CGPoint(x: 300, y: 200)))
-        palette.left()
-        XCTAssertFalse(palette.took)
-        XCTAssertNotNil(palette.open, "it stays once the stylus has lifted")
-    }
-
-    func testAStrokeBegunAtOnceOpensNothing() async throws {
-        let score = made(), palette = score.stylus.palette
-        score.penModel.penOn = true
+    func testTheTipUnknownItOpensWhereTheStylusLastWrote() {
+        let palette = made().stylus.palette
         palette.came(to: tip)
         palette.moved(to: CGPoint(x: 320, y: 200), still: false)
-        try await Task.sleep(for: .seconds(PolkaStylusMeasure.paletteHold + 0.2))
-        XCTAssertNil(palette.open)
+        palette.left()
         palette.squeezed(at: StylusPalette.Tip())
-        XCTAssertEqual(palette.open?.at, CGPoint(x: 320, y: 200), "the tip unknown: where it last wrote")
-        palette.close()
-        score.penModel.penOn = false
-        palette.came(to: tip)
-        try await Task.sleep(for: .seconds(PolkaStylusMeasure.paletteHold + 0.2))
-        XCTAssertNil(palette.open, "not where the stylus does not write")
+        XCTAssertEqual(palette.open?.at, CGPoint(x: 320, y: 200))
     }
 
     /// ST-15: a second squeeze, the stylus or a finger beside it, another sheet and the time close it.

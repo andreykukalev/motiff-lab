@@ -206,7 +206,7 @@ final class PenModelTests: XCTestCase {
     func testAStepIsShownFirstAndTheMarginToldOfEach() async {
         let (model, score) = made()
         var told = 0
-        model.stepped = { told += 1 }
+        model.stepped = { _, _ in told += 1 }
         score.page.anchored = ["id": "s1", "bar": 1920]
         model.keep(points, in: 7) { _ in }
         model.undo()
@@ -315,7 +315,6 @@ final class PenModelTests: XCTestCase {
         XCTAssertFalse(model.canUndo)
     }
 
-    /// #1303: the fill is for one movement, then the stylus writes again.
     func testTheFillLaysItsColourForOneMovementAlone() async {
         let (model, score) = made()
         model.fill(0, 1920)
@@ -334,7 +333,7 @@ final class PenModelTests: XCTestCase {
     }
 
     func testTheMarginAndVoiceOverHearWhatEachStepWas() async {
-        let (model, _) = made()
+        let (model, score) = made()
         var heard: [String] = []
         model.stepped = { heard.append("\($0.rawValue) \($1.rawValue)") }
         model.keep(points, in: 7) { _ in }
@@ -345,6 +344,7 @@ final class PenModelTests: XCTestCase {
         model.redo()
         await model.keepLast()
         XCTAssertEqual(heard, ["stroke made", "fill made", "fill back", "stroke back", "stroke again"])
+        XCTAssertEqual(score.coloured.count, 1)
     }
 
     /// Answer 4 (a) of the plan of 1.4: the Pen's Undo and Redo take back and do again what the fill laid, in

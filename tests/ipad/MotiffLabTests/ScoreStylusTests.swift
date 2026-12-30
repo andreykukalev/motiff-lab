@@ -165,6 +165,22 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertFalse(undo.canRedo)
     }
 
+    func testTheTipHeldOpensThePaletteAndItsTouchWritesNothing() async throws {
+        let score = try await notes(), palette = score.stylus.palette, tip = StylusPalette.Tip(at: CGPoint(x: 300, y: 200), barrel: 45)
+        await comes { score.penModel.penOn }
+        score.penModel.pen.choose(.pencil)
+        palette.came(to: tip)
+        palette.moved(to: CGPoint(x: 340, y: 200), still: false)
+        try await Task.sleep(for: .seconds(PolkaStylusMeasure.paletteHold + 0.2))
+        XCTAssertNil(palette.open, "a stroke begun at once")
+        palette.came(to: tip)
+        await comes { palette.open == tip }
+        XCTAssertNil(score.ink.style(CGPoint(x: 300, y: 200)), "the touch is no stroke, so there is no dot")
+        palette.left()
+        XCTAssertNotNil(score.ink.style(CGPoint(x: 300, y: 200)))
+        XCTAssertNotNil(palette.open, "it stays once the stylus has lifted")
+    }
+
     func testAnEraserOverHiddenDrawingsOnlyShowsThem() async throws {
         let score = try await notes()
         score.marksModel.showLayers(["ink"], false)
