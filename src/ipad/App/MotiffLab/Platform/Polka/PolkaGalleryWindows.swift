@@ -15,11 +15,11 @@ struct PolkaGalleryWindows: View {
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xl) {
             PolkaGallerySample(name: "Окно: переключатель, поля, подложка") {
-                window(track: ["По нотам пьесы", "По записи"], names: ["Размер", "Темп"], sources: ["из нот пьесы", "30–300 уд/мин"], unknown: "Не знаю")
+                window(track: ["По нотам пьесы", "По записи"], names: ["Размер", "Темп"], sources: ["из нот пьесы", Self.bounds + " уд/мин"], unknown: "Не знаю")
             }
             PolkaGallerySample(name: "То же с подписями в полтора раза длиннее") {
                 window(track: ["По нотам пьесы целиком", "По самой записи"], names: ["Размер такта", "Темп пьесы"],
-                       sources: ["из основных нот пьесы", "от 30 до 300 ударов в минуту"], unknown: "Пока не знаю")
+                       sources: ["из основных нот пьесы", Self.bounds + " ударов в минуту"], unknown: "Пока не знаю")
             }
             PolkaGallerySample(name: "Поле: с действием, пустое для письма, с ошибкой") {
                 VStack(alignment: .leading, spacing: PolkaSpace.lg) {
@@ -29,8 +29,8 @@ struct PolkaGalleryWindows: View {
                         TextField("", text: $title)
                     }
                     PolkaLabelledField(label: "Почта", focused: false, opensEmpty: true) { TextField("", text: $mail) }
-                    PolkaNumberField(label: "Темп", source: "30–300 уд/мин", typed: $refused, range: Self.tempos, unknown: "Не знаю",
-                                     outside: "Темп от 30 до 300")
+                    PolkaNumberField(label: "Темп", source: Self.bounds + " уд/мин", typed: $refused, range: Self.tempos, unknown: "Не знаю",
+                                     outside: "Темп " + Self.bounds)
                 }
                 .padding(PolkaSpace.xl)
                 .polkaWindowTones()
@@ -39,7 +39,9 @@ struct PolkaGalleryWindows: View {
         }
     }
 
+    /// Any range will do here, so it is of the kit's numbers, and the samples' words are said by it.
     private static let tempos = Int(PolkaSpace.xxxl)...Int(PolkaSize.speedPopover)
+    private static let bounds = "\(tempos.lowerBound)–\(tempos.upperBound)"
 
     private func window(track: [String], names: [String], sources: [String], unknown: String) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.lg) {

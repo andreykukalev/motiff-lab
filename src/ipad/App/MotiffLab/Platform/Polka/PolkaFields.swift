@@ -30,38 +30,48 @@ enum PolkaFieldEdge: Equatable {
     }
 }
 
-/// A field's white, its shadow and its line, drawn inside its size, which no state changes.
+/// A field in its size, which no state changes: in a window its white, its shadow and its line (`PolkaFieldEdge`); beside the notes,
+/// whose fields the instruction of 29 December left as they were, `paper` in a `control-border` frame.
 private struct PolkaFieldLook: ViewModifier {
     let focused: Bool
     let refused: Bool
     let opensEmpty: Bool
+    let height: CGFloat?
     let radius: CGFloat
     @Environment(\.colorSchemeContrast) private var contrast
+    @Environment(\.polkaWindowTones) private var window
 
     func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: radius)
-        let edge = PolkaFieldEdge(focused: focused, refused: refused, opensEmpty: opensEmpty, contrast: contrast)
+        let edge = PolkaFieldEdge(focused: focused, refused: refused, opensEmpty: opensEmpty || !window, contrast: contrast)
         content
-            .background { shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field) }
-            .overlay { shape.strokeBorder(edge.colour, lineWidth: edge.width).allowsHitTesting(false) }
+            .frame(minHeight: height ?? (window ? PolkaSize.field : PolkaSize.touchMin))
+            .background {
+                if window {
+                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field)
+                } else {
+                    shape.fill(PolkaColor.paper)
+                }
+            }
+            .overlay {
+                shape.strokeBorder(edge.colour, lineWidth: window ? edge.width : PolkaMeasure.controlBorderWidth).allowsHitTesting(false)
+            }
             .contentShape(shape)
     }
 }
 
 extension View {
-    /// A field to write in, at least `size.field` high or the `height` its board gives. `opensEmpty`: it is empty when its
-    /// window opens; its line stays as it was while it is written in.
-    func polkaField(focused: Bool, refused: Bool = false, opensEmpty: Bool = false, height: CGFloat = PolkaSize.field,
+    /// A field to write in, at least `size.field` high (`size.touch-min` beside the notes) or the `height` its board gives.
+    /// `opensEmpty`: it is empty when its window opens; its line stays as it was while it is written in.
+    func polkaField(focused: Bool, refused: Bool = false, opensEmpty: Bool = false, height: CGFloat? = nil,
                     radius: CGFloat = PolkaRadius.md) -> some View {
-        frame(minHeight: height)
-            .modifier(PolkaFieldLook(focused: focused, refused: refused, opensEmpty: opensEmpty, radius: radius))
+        modifier(PolkaFieldLook(focused: focused, refused: refused, opensEmpty: opensEmpty, height: height, radius: radius))
             .polkaListTouch(nil)
     }
 
     /// A button that looks as a field with a value to choose; its touch stays the button's.
     func polkaFieldFace() -> some View {
-        frame(minHeight: PolkaSize.field)
-            .modifier(PolkaFieldLook(focused: false, refused: false, opensEmpty: false, radius: PolkaRadius.md))
+        modifier(PolkaFieldLook(focused: false, refused: false, opensEmpty: false, height: nil, radius: PolkaRadius.md))
     }
 }
 
@@ -95,7 +105,7 @@ struct PolkaLabelledField<Beside: View, Field: View>: View {
             }
             .padding(.horizontal, PolkaSpace.xxs)
             field
-                .polkaText(PolkaType.body)
+                .polkaText(polkaFieldValue)
                 .foregroundStyle(PolkaColor.ink)
                 .padding(.leading, lead)
                 .polkaField(focused: focused, refused: refused, opensEmpty: opensEmpty, height: height)
@@ -128,7 +138,7 @@ func polkaFieldSpoken(_ value: String, source: String?) -> String {
     [value, source ?? ""].filter { !$0.isEmpty }.joined(separator: ", ")
 }
 
-/// The value in a field that is chosen or counted, never cut: a long one takes a second line. «Не знаю» looks like any other.
+/// The one value in a field, written, chosen or counted; «Не знаю» looks like any other.
 private var polkaFieldValue: PolkaTextStyle { PolkaType.label.sized(PolkaFormMeasure.value) }
 
 /// A field whose value is chosen from a list: one arrow down, and the system's menu with the chosen one ticked.
@@ -147,7 +157,7 @@ struct PolkaListField<Value: Hashable>: View {
                 }
             } label: {
                 HStack(spacing: PolkaSpace.sm) {
-                    Text(value).polkaText(polkaFieldValue).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+                    Text(value).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                     PolkaIcon(.down, size: PolkaMeasure.iconSmall)
                 }
@@ -201,7 +211,6 @@ struct PolkaNumberField: View {
             PolkaLabelledField(label: label, source: source, focused: focused, refused: refused) {
                 HStack(spacing: PolkaSpace.sm) {
                     TextField(label, text: $typed, prompt: Text(unknown).foregroundStyle(PolkaColor.ink))
-                        .polkaText(polkaFieldValue)
                         .keyboardType(.numberPad)
                         .focused($focused)
                         .submitLabel(.done)

@@ -8,7 +8,7 @@ struct PolkaSearchField: View {
     let text: UIText
     /// The words of the empty field.
     var prompt = "polkaLibrary.search"
-    var height = PolkaSize.field
+    var height: CGFloat?
     @FocusState private var focused: Bool
 
     var body: some View {

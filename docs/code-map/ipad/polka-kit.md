@@ -92,7 +92,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - `PolkaWindowTones.swift`: the three tones of a window (`window`, `track` or `side` lying in it, `raised` what is touched). `polkaWindowTones()` says
   that a control stands in one: the segments, the cards and the choice rows draw a window's look, and a press fills with `track`
   (`PolkaControlState.window`, `pressFill`); beside the notes they stay outlined on paper. `polkaPlate` (what is read, on `track`), `polkaRaised`.
-- `PolkaFields.swift`: the one field. `View.polkaField` and its line, `PolkaFieldEdge` (a value, empty to be written in, focused, refused; no
+- `PolkaFields.swift`: the one field. `View.polkaField` (beside the notes still `paper` in a `control-border` frame, 44 high) and in a window its line, `PolkaFieldEdge` (a value, empty to be written in, focused, refused; no
   state changes its size); `polkaFieldFace`, a button that looks as a field; `PolkaLabelledField`, its name over it and where its value comes
   from; `PolkaListField` (a list, one arrow down), `PolkaNumberField` (whole numbers, «Не знаю» while empty, read by `PolkaTypedNumber`),
   `PolkaFieldColumns` (two in a row where their words fit), `PolkaProblemLine`. `PolkaFieldsTests.swift`.

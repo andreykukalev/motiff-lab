@@ -133,7 +133,7 @@ struct PolkaIntakeRefusedDialog: View {
                 PolkaIcon(refused.why.icon, size: PolkaMeasure.iconLarge)
                     .foregroundStyle(PolkaColor.ink)
                     .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                    .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                    .background(PolkaColor.track, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: PolkaSpace.md) {
                     Text(words.what).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
