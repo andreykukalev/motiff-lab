@@ -102,7 +102,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   «Библиотека» at the left on the notes, a PDF and a recording, the word from 760 wide; or the × at the right of what stands in the notes' place), the `pair` right after it
   (`PolkaSourcePair`; one button under 700, one with the title under 500), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
   middle of the whole bar or, under 1000, right after the pair (`PolkaTopBarRow`; E-pdf-21, E-toprow-3), with
-  `plate`, the screen's state on a light plate («Фраза 3 спрятана»); `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 500 (PD-10), and `PolkaBookmarksPlace`, its empty place on a PDF and a recording; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  `plate`, the screen's state on a light plate («Ноты показаны»); `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 500 (PD-10), and `PolkaBookmarksPlace`, its empty place on a PDF and a recording; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   PDF and the recording in their screens. `PolkaReadOnly.swift` (NE-34): `PolkaReadOnlySign`, «Только чтение» before «Закладки» of a piece a
   later build saved; `PolkaReadOnlyHost`, on every piece's screen from the library's root, its one window (`PolkaReadOnlyWindow`), opened by
   the sign and by any change tried (`PieceEdits.readOnlyTried`; E-later-2 to 5). While a count goes (`counting`) its beats lie over the title's room:

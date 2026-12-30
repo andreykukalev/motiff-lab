@@ -25,6 +25,8 @@ enum PolkaToolMeasure {
     static let show: CGFloat = 56
     /// canvas TL-01: действующая карточка видна, если видны её первые 120
     static let seen: CGFloat = 120
+    /// canvas B-49: клетки аккордов по четыре в ряд
+    static let chordColumns: Int = 4
     /// canvas B-49: клетка аккорда 56
     static let chordCell: CGFloat = 56
     /// canvas B-49: скругление клетки аккорда 11

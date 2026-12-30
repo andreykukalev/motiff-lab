@@ -782,6 +782,7 @@
   --polka-measure-tool-row: 60px;
   --polka-measure-tool-show: 56px;
   --polka-measure-tool-seen: 120px;
+  --polka-measure-tool-chord-columns: 4;
   --polka-measure-tool-chord-cell: 56px;
   --polka-measure-tool-chord-radius: 11px;
   --polka-measure-tool-chord-gap: 6px;

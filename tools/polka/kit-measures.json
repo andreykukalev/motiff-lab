@@ -520,6 +520,7 @@
   "tool-row": { "$type": "dimension", "$value": "60px", "$source": "canvas B-41, B-49: строка внутри карточки не ниже 60" },
   "tool-show": { "$type": "dimension", "$value": "56px", "$source": "canvas B-09: строка «Показать ноты» 56" },
   "tool-seen": { "$type": "dimension", "$value": "120px", "$source": "canvas TL-01: действующая карточка видна, если видны её первые 120" },
+  "tool-chord-columns": { "$type": "number", "$value": 4, "$source": "canvas B-49: клетки аккордов по четыре в ряд" },
   "tool-chord-cell": { "$type": "dimension", "$value": "56px", "$source": "canvas B-49: клетка аккорда 56" },
   "tool-chord-radius": { "$type": "dimension", "$value": "11px", "$source": "canvas B-49: скругление клетки аккорда 11" },
   "tool-chord-gap": { "$type": "dimension", "$value": "6px", "$source": "canvas B-49: между клетками аккордов 6" },

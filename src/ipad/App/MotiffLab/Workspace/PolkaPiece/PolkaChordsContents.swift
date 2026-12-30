@@ -52,7 +52,7 @@ struct PolkaChordsContents: View {
 
     /// Four in a row, two where a large text needs the room.
     private var grid: some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: PolkaToolMeasure.chordGap), count: size.isAccessibilitySize ? 2 : 4)
+        let columns = Array(repeating: GridItem(.flexible(), spacing: PolkaToolMeasure.chordGap), count: size.isAccessibilitySize ? 2 : PolkaToolMeasure.chordColumns)
         return LazyVGrid(columns: columns, spacing: PolkaToolMeasure.chordGap) {
             ForEach(Array(chords.bars.enumerated()), id: \.element.id) { index, bar in
                 PolkaChordCell(bar: bar, now: chords.on && index == chords.now, text: text)
