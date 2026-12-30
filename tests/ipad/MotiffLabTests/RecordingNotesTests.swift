@@ -161,6 +161,19 @@ final class RecordingNotesTests: XCTestCase {
         XCTAssertEqual(failed.state, .heard, "a new visit does")
     }
 
+    /// The dots ask all the while the screen is there: «Клавиши» off and on still tries again (#1453).
+    func testAFailureIsTriedAgainWhileAnotherStillAsks() async {
+        let notes = notes(Engine(failures: 2))
+        notes.look(at: 0..<1, for: .sounds)
+        notes.look(at: 0..<1, for: .keys)
+        await until { notes.state == .failed }
+        notes.rest(.keys)
+        XCTAssertEqual(notes.state, .resting)
+        notes.look(at: 0..<1, for: .keys)
+        await until { notes.state == .heard }
+        XCTAssertEqual(notes.state, .heard)
+    }
+
     /// The iPad is judged by its fastest window, the kept ones too, and gives up after two.
     func testAnIPadTooSlowHearsNoFurther() async {
         let slow = RecordingNotes.patience + 1

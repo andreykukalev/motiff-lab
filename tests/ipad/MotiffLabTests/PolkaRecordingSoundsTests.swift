@@ -119,6 +119,22 @@ final class PolkaRecordingSoundsTests: RecordingSessionTestCase {
         XCTAssertFalse(session.sounds.open)
     }
 
+    /// The drag closes the plate, and the wave stays under the finger until it lifts.
+    func testTheWaveDoesNotMoveUnderTheFingerThatClosesThePlate() async throws {
+        let session = try await heard(three)
+        defer { session.disappeared() }
+        session.sounds.show()
+        XCTAssertTrue(session.plateHolds)
+        let open = RecordingWaveLayout(length: session.player.length, across: 1_194, height: 600, closer: 1, foot: 92)
+        session.sheet.laid(open, cursor: session.player.heard)
+        session.beginDraw(at: 1_000)
+        session.draw(to: 2_000, moved: 100)
+        XCTAssertFalse(session.sounds.open)
+        XCTAssertTrue(session.plateHolds)
+        session.endDraw()
+        XCTAssertFalse(session.plateHolds)
+    }
+
     func testCycleShowsOffMeanwhileAndAPressTurnsItOn() async throws {
         let session = try await heard(three)
         defer { session.disappeared() }

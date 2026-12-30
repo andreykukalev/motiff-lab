@@ -809,6 +809,7 @@
   --polka-measure-record-bubble-radius: 11px;
   --polka-measure-record-bubble-gap: 31px;
   --polka-measure-record-signs: 52px;
+  --polka-measure-record-signs-width: 196px;
   --polka-measure-record-signs-zone: 64px;
   --polka-measure-record-signs-rise: 90px;
   --polka-measure-record-signs-tail: 8px;
@@ -899,7 +900,6 @@
   --polka-measure-record-sound-plate-height: 80px;
   --polka-measure-record-sound-plate-radius: 22px;
   --polka-measure-record-sound-plate-gap: 10px;
-  --polka-measure-record-sound-button: 68px;
   --polka-measure-record-sound-button-height: 60px;
   --polka-measure-record-sound-again-width: 36px;
   --polka-measure-record-sound-cross: 56px;

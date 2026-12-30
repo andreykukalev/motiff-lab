@@ -72,7 +72,7 @@ private struct PolkaRecordingRows: View {
     var body: some View {
         GeometryReader { proxy in
             let layout = RecordingWaveLayout(length: session.player.length, across: proxy.size.width, height: proxy.size.height, closer: sheet.closer,
-                                             foot: session.sounds.open ? PolkaRecordingSoundPlate.room : 0)
+                                             foot: session.plateHolds ? PolkaRecordingSoundPlate.room : 0)
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(0..<layout.rows.count, id: \.self) { row in

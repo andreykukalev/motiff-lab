@@ -128,6 +128,10 @@ extension PolkaRecordingSession {
         if drawn.resumes, drawn.taken != .cursor { press() }
     }
 
+    /// The wave leaves the room of the plate «Один звук» at its foot: while it is open, and as a finger's drag closed it until the finger
+    /// lifts, so that the wave does not move under the finger.
+    var plateHolds: Bool { sounds.open || (drawing?.drew == true && sheet.layout.foot > 0) }
+
     /// What stands beside the finger (canvas ZV-06, ZV-07): how long the segment being drawn is, or where the edge being led stands.
     var fingerWords: String? {
         guard let drawn = drawing, drawn.drew, let whole = wholeSegment else { return nil }

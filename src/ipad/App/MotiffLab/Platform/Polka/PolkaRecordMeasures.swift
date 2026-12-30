@@ -79,6 +79,8 @@ enum PolkaRecordMeasure {
     static let bubbleGap: CGFloat = 31
     /// kit rules, «Значки над участком»: плашка высотой 52
     static let signs: CGFloat = 52
+    /// kit rules, «Значки над участком»: плашка 196×52
+    static let signsWidth: CGFloat = 196
     /// kit rules, «Значки над участком»: зона значка 64
     static let signsZone: CGFloat = 64
     /// canvas ZV-29: верх значков в 90 над столбиками строки
@@ -223,8 +225,6 @@ enum PolkaRecordMeasure {
     static let soundPlateRadius: CGFloat = 22
     /// canvas ZV-13: плашка одного звука, между кнопками 10
     static let soundPlateGap: CGFloat = 10
-    /// kit rules, «Плашка одного звука»: кнопки 68×60
-    static let soundButton: CGFloat = 68
     /// kit rules, «Плашка одного звука»: кнопки 68×60
     static let soundButtonHeight: CGFloat = 60
     /// canvas ZV-13: знак повтора одного звука шириной 36, в клетке значка

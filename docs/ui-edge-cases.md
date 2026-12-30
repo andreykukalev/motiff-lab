@@ -2745,7 +2745,8 @@ Kit rules, «Плашка одного звука»; instruction of 29 December,
   is heard from the next round on; back, it is itself again · `PolkaRecordingSoundsTests.testFartherAWeakSoundIsTheHumpItWentInto`
 - `E-onesound-4` · The cursor before the first sound as the plate opens · the next sound is chosen, after the last heard the last one
 - `E-onesound-5` · A touch before the first sound, or where nothing was heard yet · the plate closes and the cursor goes there, silent
-- `E-onesound-6` · Another segment, an edge or the cursor led, a bookmark with another segment · the plate closes, as with its cross. A finger that
+- `E-onesound-6` · Another segment, an edge or the cursor led, a bookmark with another segment · the plate closes, as with its cross, and the wave
+  stays under the finger until it lifts. A finger that
   slipped within the segment still touches the sound · `PolkaRecordingSoundsTests.testAnotherPlaceClosesThePlate`
 - `E-onesound-7` · «Цикл» pressed with the plate open, where it shows off · the plate closes and «Цикл» is on ·
   `PolkaRecordingSoundsTests.testCycleShowsOffMeanwhileAndAPressTurnsItOn`

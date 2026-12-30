@@ -15,7 +15,7 @@ struct PolkaRecordingSigns: View {
 
     var body: some View {
         if shows, let whole = session.wholeSegment {
-            let width = PolkaRecordMeasure.signsZone * (1 + 2)
+            let width = PolkaRecordMeasure.signsWidth
             let at = layout.stands(over: whole, width: width, height: PolkaRecordMeasure.signsRise)
             plate(tail: at.middle - at.x, sounds: session.sounds.start(in: whole))
                 .frame(width: width, height: PolkaRecordMeasure.signs)
@@ -37,7 +37,7 @@ struct PolkaRecordingSigns: View {
                     .polkaUnavailable(session.soundWaits)
                     .accessibilityIdentifier("ml-signs-sound")
             } else {
-                Color.clear.accessibilityHidden(true)
+                Color.clear.frame(width: PolkaRecordMeasure.signsZone).accessibilityHidden(true)
             }
             rule
             sign(text["polkaRecording.segment.clear"], .x, session.clearSegment)
@@ -54,7 +54,7 @@ struct PolkaRecordingSigns: View {
 
     private func sign(_ title: String, _ icon: PolkaIconName, _ action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            PolkaIcon(icon, size: PolkaRecordMeasure.iconStep).frame(maxWidth: .infinity, maxHeight: .infinity)
+            PolkaIcon(icon, size: PolkaRecordMeasure.iconStep).frame(width: PolkaRecordMeasure.signsZone).frame(maxHeight: .infinity)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRecordMeasure.buttonRadius))
         .accessibilityLabel(title)

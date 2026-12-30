@@ -98,9 +98,14 @@ final class RecordingNotes: ObservableObject {
         }
     }
 
-    /// Lets go: with nobody else asking, hearing stops after the window it is in, and the next `look` goes on from there, also after a failure.
+    /// Lets go: with nobody else asking, hearing stops after the window it is in, and the next `look` goes on from there, also after a failure:
+    /// one who lets go and asks again has it tried again while others still ask.
     func rest(_ asker: Asker = .keys) {
-        guard inView.removeValue(forKey: asker) != nil, inView.isEmpty else { return }
+        guard inView.removeValue(forKey: asker) != nil else { return }
+        guard inView.isEmpty else {
+            if state == .failed || state == .tooSlow { state = .resting }
+            return
+        }
         hearing?.cancel()
         if state != .off, state != .heard { state = .resting }
     }

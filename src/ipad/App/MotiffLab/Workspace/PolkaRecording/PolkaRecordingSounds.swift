@@ -29,7 +29,7 @@ final class PolkaRecordingSounds: ObservableObject {
     private let sheet: PolkaRecordingSheet
     private let text: UIText
 
-    /// How often the wave moved is told to the hearing, in milliseconds: it goes on by windows of seconds.
+    /// How often the hearing is told, at most, where the wave was moved to.
     private static let looks = DispatchQueue.SchedulerTimeType.Stride.seconds(RecordingWaveRows.followEvery)
 
     init(player: RecordingPlayer, sheet: PolkaRecordingSheet, text: UIText) {

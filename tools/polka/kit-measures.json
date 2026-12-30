@@ -545,6 +545,7 @@
   "record-bubble-radius": { "$type": "dimension", "$value": "11px", "$source": "canvas ZV-06, ZV-07: скругление плашки у пальца 11" },
   "record-bubble-gap": { "$type": "dimension", "$value": "31px", "$source": "canvas ZV-06: от пальца до плашки 31" },
   "record-signs": { "$type": "dimension", "$value": "52px", "$source": "kit rules, «Значки над участком»: плашка высотой 52" },
+  "record-signs-width": { "$type": "dimension", "$value": "196px", "$source": "kit rules, «Значки над участком»: плашка 196×52" },
   "record-signs-zone": { "$type": "dimension", "$value": "64px", "$source": "kit rules, «Значки над участком»: зона значка 64" },
   "record-signs-rise": { "$type": "dimension", "$value": "90px", "$source": "canvas ZV-29: верх значков в 90 над столбиками строки" },
   "record-signs-tail": { "$type": "dimension", "$value": "8px", "$source": "canvas ZV-29: хвостик плашки значков 8 вниз" },
@@ -635,7 +636,6 @@
   "record-sound-plate-height": { "$type": "dimension", "$value": "80px", "$source": "canvas ZV-13: плашка одного звука высотой 80" },
   "record-sound-plate-radius": { "$type": "dimension", "$value": "22px", "$source": "canvas ZV-13: плашка одного звука, скругление 22" },
   "record-sound-plate-gap": { "$type": "dimension", "$value": "10px", "$source": "canvas ZV-13: плашка одного звука, между кнопками 10" },
-  "record-sound-button": { "$type": "dimension", "$value": "68px", "$source": "kit rules, «Плашка одного звука»: кнопки 68×60" },
   "record-sound-button-height": { "$type": "dimension", "$value": "60px", "$source": "kit rules, «Плашка одного звука»: кнопки 68×60" },
   "record-sound-again-width": { "$type": "dimension", "$value": "36px", "$source": "canvas ZV-13: знак повтора одного звука шириной 36, в клетке значка" },
   "record-sound-cross": { "$type": "dimension", "$value": "56px", "$source": "canvas ZV-13: крестик плашки одного звука 56×60" }

@@ -90,7 +90,7 @@ struct PolkaRecordingSoundPlate: View {
             let shape = RoundedRectangle(cornerRadius: PolkaRecordMeasure.soundPlateRadius)
             HStack(spacing: PolkaRecordMeasure.soundPlateGap) {
                 arrow(later: false)
-                PolkaRecordingButton(title: text["polkaRecording.sound.again"], width: PolkaRecordMeasure.soundButton, least: PolkaSize.touchMin,
+                PolkaRecordingButton(title: text["polkaRecording.sound.again"], width: PolkaSize.soundPlateButton, least: PolkaSize.touchMin,
                                      height: PolkaRecordMeasure.soundButtonHeight, lit: sounds.again, action: sounds.toggleAgain) {
                     PolkaIcon(.soundloop, size: PolkaRecordMeasure.soundAgainWidth)
                 }
@@ -124,7 +124,7 @@ struct PolkaRecordingSoundPlate: View {
     private func arrow(later: Bool) -> some View {
         let waits = sounds.neighbour(later: later) == nil ? session.text[later ? "polkaRecording.sound.last" : "polkaRecording.sound.first"] : nil
         return PolkaRecordingButton(title: session.text[later ? "polkaRecording.sound.next" : "polkaRecording.sound.previous"],
-                                    width: PolkaRecordMeasure.soundButton, least: PolkaSize.touchMin, height: PolkaRecordMeasure.soundButtonHeight,
+                                    width: PolkaSize.soundPlateButton, least: PolkaSize.touchMin, height: PolkaRecordMeasure.soundButtonHeight,
                                     unavailable: waits, action: { sounds.step(later: later) }) {
             PolkaIcon(later ? .skipnext : .skipprev, size: PolkaRecordMeasure.iconStep)
         }
