@@ -122,7 +122,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
 }
 
 /// The place of a control that this screen has not, or not now: kept empty, so the ones beside it stand in one place on the notes, a
-/// PDF and a recording. The eye's is empty until it comes (1.31).
+/// PDF and a recording, which have not the eye.
 struct PolkaBarPlace: View {
     var body: some View {
         Color.clear.frame(width: PolkaSize.control, height: PolkaSize.control).accessibilityHidden(true)

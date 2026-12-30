@@ -12,6 +12,15 @@ extension EnvironmentValues {
     }
 }
 
+extension View {
+    /// How a button of the top bar looks while what it turns on is on (canvas NT-05, NT-11): `band` in a frame of `edge`.
+    func polkaBarLit(_ on: Bool) -> some View {
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        return background(on ? PolkaColor.band : Color.clear, in: shape)
+            .overlay { if on { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+    }
+}
+
 /// The empty place of «Закладки» on a screen that has it not, as wide as the button on the notes, so that the title and the pair stand still
 /// from one to the other (`PolkaBarPlace` is the place of a sign alone).
 struct PolkaBookmarksPlace: View {
@@ -36,7 +45,6 @@ struct PolkaBookmarksButton: View {
         if width >= PolkaBarMeasure.composerLeast {
             let worded = width >= PolkaBookmarkMeasure.wordLeast
             let title = text["polkaPiece.bookmarks"]
-            let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
             Button(action: press) {
                 HStack(spacing: PolkaSpace.sm) {
                     if open {
@@ -49,8 +57,7 @@ struct PolkaBookmarksButton: View {
                 .padding(.leading, worded ? PolkaSpace.md : 0)
                 .padding(.trailing, worded ? PolkaSpace.lg : 0)
                 .frame(minWidth: PolkaSize.control, minHeight: PolkaSize.control)
-                .background(open ? PolkaColor.band : Color.clear, in: shape)
-                .overlay { if open { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) } }
+                .polkaBarLit(open)
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
             // As the bar's other words (E-pupitr-top-4).

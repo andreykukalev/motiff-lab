@@ -57,6 +57,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   «Оглавление» (`Panel.contents`). Tests: `PolkaPieceBookmarksTests`.
 - `PolkaPieceSheet.swift`: `PolkaPieceSheet` (the session's `sheet`), the notes led by the map (`lead(to:)`, the page's `showStretch`, asked once at a time) and by the
   strip at their right edge (`scrolling`). What of the piece shows is `ScoreController.drawnPlaces.sheet` (`Platform/SheetInView.swift`), told by the page.
+- `PolkaNotesOnly.swift` (NT-10…NT-12, #1445): `PolkaNotesOnly` (`sheet.eye`), the one owner of whether the eye is closed: `press`, `open` (a
+  place chosen, a boundary, the trace, an answer's places: E-eye-1), the page's `notesOnly` sent again to a new page; `PolkaEyeButton`, and
+  `PolkaEyeOpen`, what stands over the notes only with the eye open. Tests: `PolkaNotesOnlyTests`.
 - `PolkaPieceOffers.swift`: `PolkaPieceOffers`, which the session holds as `offers`: the three owners below, made and wired in one place.
 - `PolkaPieceObservation.swift`: `PolkaPieceObservation` (`offers.observation`, #1131, B-01, B-02), the one observation at a
   piece's first opening, music-core's `beginning`: `offer` (once for a piece, `ViewStates.observationKey`; where it shows the
@@ -79,6 +82,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
 - `PolkaNoPlaceOffer.swift`: `PolkaNoPlaceOffer` (`offers.noPlace`), what is done of the place the shelf's dashed frame offers (PS-07,
   behaviour 4.4.3): `dashed`, the pure rule of a line's edges on the page (`placeOffer`); `ask` (the shelf's «Повтор» with no place, by
   `PolkaPieceOffers.pointAtPlace`), after which the frame stands out for a moment, `pointed`; `choose`, the frame's touch.
+- `PolkaToolsLine.swift` (IN-32, #1424): `PolkaToolsLine` (`offers.line`), the line or own phrase at the cursor that a tool takes where no place is chosen:
+  `need` (a tool opened, told by `PolkaToolsGoOn`), `take` («Спрятать ноты»), following the cursor unless `holds`; `row`, its words under a
+  panel's header, by the session's `toolPlace` (`PolkaPanelPlace.offered`, dashed). Tests: `PolkaNotesOnlyTests`.
 - `PolkaPiecePlaying.swift`: the shelf's playing: «Повтор» (`PlaybackModel` Цикл; with no place dimmed, its touch `PolkaPieceOffers.pointAtPlace`), «Такт до места» (what sounds,
   `whatSounds`/`sounding`, the place with the bar before it, handed to the model as its selection; the place unchanged),
   «Добавить такт N» (`growth`, `addBar`, a press at a time, `addingBar`; `tellAdded`: one bar at the place's end, refused
@@ -112,7 +118,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   only the notes (`bare`). Its dialogs («Что делает касание», «Свой темп»: `Dialog`) are the frame's `over`, so a
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, NT-01: the way back, the pair of the
-  open source, the title with its composer, «Закладки» (`PolkaBookmarksButton`, [polka-shared](polka-shared.md)), the eye's place (empty until 1.31; «Скрыть панели» again after an answer) and «Ещё»; the pencil's
+  open source, the title with its composer, «Закладки» (`PolkaBookmarksButton`, [polka-shared](polka-shared.md)), the eye (`PolkaEyeButton`, `ml-eye`; «Спрятать снова», `PolkaHideAgainButton`, before «Закладки» after an answer) and «Ещё»; the pencil's
   button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
   (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool and the fingers' tool (B-93), Undo and
   «Готово», B-17; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which of the two tools has the notes, one at a
@@ -214,15 +220,15 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfTools`, the shelf's side: the quiet icons «Падающие ноты», «Инструменты» and
   «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
   signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`),
-  `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано», with «Выбрать фразу N» only while the cursor stands in an own phrase, `PolkaPlaceAtCursor`, kit rules 108, the first
-  line of every panel whose rows are the place's, tools, rhythm, reading, signs, chords, takes, fingers; `waits`, the
+  `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано», with «Выбрать фразу N» or «Выбрать строку 6–12» by `PolkaPlaceAtCursor`, kit rules 108, the first
+  line of every panel whose rows are the place's, rhythm, reading, signs, chords, takes, fingers; `waits`, the
   one reason a row of the place gives while there is none, the shelf's and the place's panel's too),
   `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
   digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
   свои», told by the session's notice), `PolkaFingersRow.swift` (B-93: the pencil's tool
   «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), 1–5 and «Убрать цифру», in the row
   and under «Закрепить свой палец»; the models: [workspace-fingering](workspace-fingering.md)),
-  `PolkaToolsPanel.swift` (B-06: the rows built so far, «Ритм», the metronome's, «Спрятать ноты», «Записать себя», «Аккорды по кругу» and «Помощь в чтении»; `open` opens another panel in its place; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
+  `PolkaToolsPanel.swift` (B-06, IN-32: «Спрятать ноты», «Записать себя», «Ритм», «Аккорды по кругу», «Помощь в чтении», the metronome's, pale only where there is no line to take; `open` opens another panel in its place; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
   phrase, «10–13» for any other), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `window`, `repeats`, `rhythm`,
   `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
   hidden notes end as the lanes come, the chords leave the notes while they are hidden) and ends the hiding, a take
@@ -231,7 +237,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   record button over `TakeRun` ([playback](playback.md); «Отсчёт», then the microphone), kept by `TakesStore` on this iPad only, heard with a `RecordingPlayer` a take,
   a take begun while the metronome clicks keeps its `TakeClick` and, with `hearClick` on, sounds it again (`TakeClicks`),
   `play`, `playNewAndPrevious`, `compare` (the take, then the place's notes), `remove`, `leave`; `when`, a row's
-  «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` (its panel: under «Новая запись» the record
+  «Сегодня, 00:41»; one sound at a time with the notes' player) and `PolkaTakesPanel.swift` with `PolkaTakeRecording.swift`, the cards a PDF's takes share (its panel: under «Новая запись» the record
   card, «Записать фразу 2» or with the metronome on «Сыграйте место под метроном» and its tempo, «Отсчёт», the rows with their waves, «Ещё о записи», the lock that shows where the takes are kept; while the panels are away `PolkaTakeSign.swift` shows the time, `PolkaTakeTime`, and stops the take; `newAndPrevious(of:at:)`
   pairs only takes of the place's own start and end, E-rule19-1),
   `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
@@ -340,7 +346,8 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
 - `PolkaPdfMore.swift` (PD-06): «Ещё»; its choices are `PdfViewModel`'s ([`pdf.md`](pdf.md)); «Эта пьеса» is the notes'
   own group, `PolkaPieceMorePiece` (`PolkaPieceMore.swift`).
 - `PolkaPdfShelf.swift`: the shelf (`PolkaShelfRows`, `alone`: the places of the notes, what a PDF has not empty), `PolkaPdfTempo`, the metronome's
-  tempo in beats a minute. `PolkaPdfMap.swift` (`ml-pages-line`): the pages on the shared `PolkaMap` (E-pdf-13);
+  tempo in beats a minute, «Инструменты». `PolkaPdfTools.swift` (IN-46): `PolkaPdfToolsPanel` (E-pdf-56) and `PolkaPdfTakesPanel`, over the session's own
+  `takes` (`PolkaTakes.wire(pdf:)`, kept by `TakesStore.pdf`; E-pdf-57, 58). `PolkaPdfMap.swift` (`ml-pages-line`): the pages on the shared `PolkaMap` (E-pdf-13);
   `PolkaPdfSheetLead.swift` (the session's `sheet`): what of the pages shows, in pages (`inView`), and the pages led by the map and by the strip at
   their right edge (E-pdf-22), by the rule of `sheet-stretch.ts`.
 - `PolkaPdfAllPages.swift` (PD-04, PD-05; E-pdf-24): `PolkaPdfContents`, whether the list of all the pages is open and

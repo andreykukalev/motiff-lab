@@ -1,0 +1,117 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The eye of the top bar (PolkaNotesOnly; canvas NT-10…NT-12; #1445) and what the tools take with no place (PolkaToolsLine; canvas IN-32;
+/// #1424) on the kit's piece with its three phrases.
+@MainActor
+final class PolkaNotesOnlyTests: XCTestCase {
+    private var kit: OpenedKitSession?
+
+    override func tearDown() async throws {
+        kit?.close()
+        kit = nil
+        try await super.tearDown()
+    }
+
+    private func opened() async throws -> (session: PolkaPieceSession, phrases: [PhrasePlace]) {
+        let kit = try await OpenedKitSession.open()
+        self.kit = kit
+        kit.session.score.rendered = true
+        return (kit.session, kit.units.map { PhrasePlace(unit: $0) })
+    }
+
+    private func chosen(_ session: PolkaPieceSession) -> Range<Double>? {
+        session.score.selectionModel.selection.map { $0.onset..<$0.end }
+    }
+
+    // MARK: - The eye
+
+    func testTheEyeTakesNothingOffAndOpensAsAPlaceIsChosen() async throws {
+        let (session, phrases) = try await opened()
+        let eye = session.sheet.eye
+        session.phrases.choose(phrases[0])
+        await until { self.chosen(session) == phrases[0].span }
+        eye.press()
+        XCTAssertTrue(eye.on)
+        XCTAssertEqual(chosen(session), phrases[0].span, "the place stays")
+        session.tools.panels.hide()
+        session.tools.panels.bringBack()
+        XCTAssertTrue(eye.on, "the panels are apart from it")
+        session.player.apply(.place(phrases[0].span.lowerBound + 480))
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertTrue(eye.on, "so is the cursor")
+        session.phrases.choose(phrases[1])
+        await until { !eye.on }
+        XCTAssertFalse(eye.on, "a place chosen is to be seen")
+    }
+
+    func testTheEyeOpensForWhatTheMusicianAsksToSee() async throws {
+        let (session, _) = try await opened()
+        let eye = session.sheet.eye
+        let shows: [(String, () -> Void)] = [
+            ("the boundary tool", { session.score.phraseSigns.tool = true }),
+            ("the trace of the work", { session.tools.trace.show(true) }),
+            ("a gesture in the notes", { session.score.paperTapped?(.eyeOpened) }),
+        ]
+        for (what, show) in shows {
+            if !eye.on { eye.press() }
+            show()
+            await until { !eye.on }
+            XCTAssertFalse(eye.on, what)
+        }
+    }
+
+    // MARK: - The tools' line
+
+    func testAToolWithNoPlaceTakesWhatTheCursorIsInAndFollowsIt() async throws {
+        let (session, phrases) = try await opened()
+        let line = session.offers.line
+        await until { session.player.state == .stopped && session.phrases.atCursor.found == .place(.phrase(phrases[0])) }
+        let steps = session.score.selectionModel.steps
+        line.need(true)
+        await until { self.chosen(session) == phrases[0].span && line.taken == phrases[0].span }
+        XCTAssertEqual(chosen(session), phrases[0].span)
+        XCTAssertEqual(session.score.selectionModel.steps.done.count, steps.done.count, "no step of the musician's")
+        XCTAssertEqual(session.player.tick, 0, accuracy: 1, "the cursor stays")
+        session.player.apply(.place(phrases[1].span.lowerBound + 480))
+        await until { self.chosen(session) == phrases[1].span }
+        XCTAssertEqual(chosen(session), phrases[1].span, "with the tool open it goes to the cursor's")
+        line.need(false)
+        session.player.apply(.place(phrases[2].span.lowerBound + 480))
+        await until { self.chosen(session) == nil }
+        XCTAssertNil(chosen(session), "with none open there is no place again")
+        XCTAssertNil(line.taken)
+    }
+
+    func testHiddenNotesKeepTheLineAndAChosenPlaceIsTheMusicians() async throws {
+        let (session, phrases) = try await opened()
+        let line = session.offers.line
+        let there = await line.take()
+        XCTAssertTrue(there)
+        session.tools.hiding.hide()
+        XCTAssertTrue(session.tools.workInPlace)
+        session.player.apply(.place(phrases[1].span.lowerBound + 480))
+        await until { line.left }
+        XCTAssertEqual(chosen(session), phrases[0].span, "hidden, the notes stay where they are")
+        XCTAssertTrue(session.tools.hiding.hidden)
+        session.phrases.choose(phrases[2])
+        await until { self.chosen(session) == phrases[2].span }
+        XCTAssertNil(line.taken)
+        line.need(true)
+        session.player.apply(.place(0))
+        await until { session.player.tick < 1 }
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(chosen(session), phrases[2].span, "the cursor takes no place the musician chose")
+    }
+
+    func testTheRowSaysWhichLineAndWhere() throws {
+        let text = UIText.of("ru")
+        let row = PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: false, text)
+        XCTAssertEqual([row.name, row.bars], ["Возьмут строку 6–12", "где курсор"])
+        XCTAssertTrue(row.offered)
+        XCTAssertEqual(row.said, "Возьмут строку: такты 6–12, где курсор")
+        XCTAssertEqual(PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: false, left: true, text).name, "Строка 6–12")
+        XCTAssertEqual(PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: true, text).bars, "", "the cursor is elsewhere")
+    }
+}

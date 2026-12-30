@@ -1,0 +1,112 @@
+import Combine
+import Foundation
+
+/// What the tools take with no place chosen (kit behaviour, «Инструменты без выбора места»; canvas IN-32): the line of the notes with the
+/// cursor, or the own phrase it stands in (PolkaPlaceAtCursor). A tool that opens, and «Спрятать ноты», take it for their
+/// place (`take`), with no step of the musician's: the cursor stays, nothing sounds. It is the tools' only while the cursor is in it: put
+/// elsewhere, it brings the open tool the line it is on now, and with no tool open there is no place again. What works in the
+/// place holds it (`holds`); a place the musician chooses is theirs.
+@MainActor
+final class PolkaToolsLine: ObservableObject {
+    /// The place chosen for the tools; nil for none, and for one the musician chose.
+    @Published private(set) var taken: Range<Double>?
+    /// The cursor was put out of it while it is held.
+    @Published private(set) var left = false
+    /// Whether something works in the place: its notes are hidden, a take is recorded, its chords sound, the lanes show it.
+    var holds: () -> Bool = { false }
+    /// A tool is open.
+    private var needed = false
+    /// It opened while the notes sounded, and takes its line as they stop: what sounds never changes by itself.
+    private var waits = false
+    private let score: ScoreController
+    private let player: Player
+    private let atCursor: PolkaPlaceAtCursor
+    private var following: Set<AnyCancellable> = []
+
+    init(score: ScoreController, player: Player, atCursor: PolkaPlaceAtCursor) {
+        self.score = score
+        self.player = player
+        self.atCursor = atCursor
+    }
+
+    private var chosen: Range<Double>? { score.selectionModel.selection.map { $0.onset..<$0.end } }
+
+    /// Follows the cursor and the place. Once, from the session's `wire`.
+    func wire() {
+        score.selectionModel.chose.sink { [weak self] in self?.forget() }.store(in: &following)
+        // On the next turn, once what changed is set; while the notes sound nothing is asked.
+        player.$tick.removeDuplicates().map { _ in () }.merge(with: player.$state.removeDuplicates().map { _ in () })
+            .filter { [weak self] in self.map { $0.taken != nil || $0.waits } ?? false }
+            .sink { [weak self] in Task { await self?.follow() } }.store(in: &following)
+    }
+
+    /// A tool opened (`true`), or none is open. Chooses the line for it where no place is chosen.
+    func need(_ tool: Bool) {
+        needed = tool
+        waits = tool && chosen == nil
+        if waits { Task { await follow() } }
+    }
+
+    /// The line with the cursor chosen where no place is. Whether there is a place now.
+    func take() async -> Bool {
+        waits = false
+        guard chosen == nil else { return true }
+        guard let place = await atCursor.place(), chosen == nil else { return chosen != nil }
+        await choose(place.ticks)
+        return chosen != nil
+    }
+
+    /// Whether `place` is the tools' line.
+    func took(_ place: ScoreSelection) -> Bool { taken == place.onset..<place.end }
+
+    private func choose(_ ticks: Range<Double>) async {
+        taken = ticks
+        left = false
+        await score.select(ticks.lowerBound, ticks.upperBound, step: false)
+        // As music-core answered it.
+        if taken == ticks, taken != chosen { taken = chosen }
+    }
+
+    private func follow() async {
+        guard player.state == .stopped, player.drag == nil else { return }
+        if waits {
+            _ = await take()
+            return
+        }
+        guard let taken else { return }
+        guard taken == chosen else { return forget() }
+        let out = !taken.contains(player.tick)
+        guard out, !holds() else {
+            if left != out { left = out }
+            return
+        }
+        let next = needed ? await atCursor.place() : nil
+        guard self.taken == taken, taken == chosen else { return }
+        if let next {
+            if next.ticks != taken { await choose(next.ticks) }
+        } else {
+            forget()
+            score.clearSelection(step: false)
+        }
+    }
+
+    private func forget() {
+        if taken != nil { taken = nil }
+        if left { left = false }
+    }
+}
+
+extension PolkaToolsLine {
+    /// The line as a panel's row under its header writes it: with the tools' `list`, «Возьмут строку 6–12», of an own phrase «Возьмут
+    /// фразу 3»; in a tool, «Строка 6–12»; «где курсор» beside it while the cursor is there.
+    nonisolated static func row(_ own: PhrasePlace?, at address: BarSpan, list: Bool, left: Bool, _ text: UIText) -> PolkaPanelPlace {
+        let cursor = left ? "" : text["polkaPiece.toolsLine.cursor"]
+        if let own {
+            return PolkaPanelPlace(name: text.format(own.part == nil ? "polkaPiece.toolsLine.phrase" : "polkaPiece.toolsLine.part", own.number),
+                                   handwritten: false, bars: cursor, offered: true)
+        }
+        let key = list ? "polkaPiece.toolsLine.line" : "polkaPiece.toolsLine.taken"
+        return PolkaPanelPlace(name: text.format(key, address.text), handwritten: false, bars: cursor,
+                               spoken: text.format(key + ".spoken", address.words(text)), offered: true)
+    }
+}
