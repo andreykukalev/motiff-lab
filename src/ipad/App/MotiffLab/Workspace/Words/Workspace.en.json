@@ -1336,8 +1336,6 @@
   "closed.differs.off": "Bar {0}: mark “played differently”",
   "polkaPiece.hidden.hide": "Hide the notes",
   "polkaPiece.hidden.show": "Show the notes",
-  "polkaPiece.hidden.show.phrase": "Show the notes of phrase {0}",
-  "polkaPiece.hidden.again": "Hide again",
   "polkaPiece.hidden.again.hint": "The same place, the same hands",
   "polkaPiece.hidden.hands": "Which hand is hidden",
   "polkaPiece.hidden.plate": "Notes hidden",
