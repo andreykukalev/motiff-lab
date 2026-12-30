@@ -18,7 +18,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `fall-zoom.ts`: `FallZoom`, the one owner of how much is in view: the number of bars, the range of keys, the
   steps of the buttons (`ZoomStep`), whether «Авто» fits the place by itself, and what Swift is told (`ZoomReport`).
   `autoBars` is the whole rule of how many bars «Авто» shows, by the tempo and the height.
-- `fall-scene.ts`: `fallScene`, pure: the lanes and the bar lines of a moment, the next laps of the place over it; of a piece
+- `fall-scene.ts`: `fallScene`, pure (with `laneNear`, the lane a touch is on): the lanes and the bar lines of a moment, the next laps of the place over it; of a piece
   that falls `once`, with no place chosen, none. `placeNames`: where each note's name stands, inside its lane or on its right.
 - `fall-painter.ts`: `FallPainter`: three canvases, the keyboard with the key columns (drawn when the view's shape
   changes), the lanes (each frame), the marked keys with the line of the sound (when they change).

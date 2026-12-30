@@ -120,12 +120,12 @@ final class PolkaLanesModel {
     }
 
     /// The stretch that sounds comes down: the place with the bar before it where that sounds too («+1 перед местом»), else
-    /// the piece, once.
+    /// the piece, once. The place begins where it was chosen: a note of the bar before it is not in it.
     private func fall(_ sounding: Range<Double>?) {
         guard let stretch else { return }
         tellTempo()
         let span = sounding ?? stretch
-        roll.bind(span, once: once && sounding == nil)
+        roll.bind(span, once: once && sounding == nil, from: once ? nil : stretch.lowerBound)
     }
 
     /// The tempo the stretch starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).

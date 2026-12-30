@@ -14,7 +14,7 @@
     },
     "theme": true,
     "position": { "tick": 960, "playing": true, "at": 125000 },
-    "passage": { "start": 720, "end": 2160, "once": false },
+    "passage": { "start": 720, "end": 2160, "once": false, "from": 1440 },
     "names": true,
     "tempo": 404,
     "zoom": "timeOut",

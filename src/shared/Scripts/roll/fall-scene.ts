@@ -214,3 +214,12 @@ export function placeNames(lanes: readonly Lane[], room: NameRoom): PlacedName[]
     }
     return placed;
 }
+
+/** The lane at a point, or the nearest no further than `reach` from it; of two that overlap, a semitone apart, the one whose middle is nearer. */
+export function laneNear(lanes: readonly Lane[], x: number, y: number, reach: number): Lane | undefined {
+    const away = (lane: Lane): number =>
+        Math.hypot(Math.max(lane.left - x, 0, x - lane.left - lane.width), Math.max(lane.top - y, 0, y - lane.bottom));
+    const aside = (lane: Lane): number => Math.abs(lane.left + lane.width / 2 - x);
+    const near = lanes.map((lane) => ({ lane, away: away(lane) })).filter((each) => each.away <= reach);
+    return near.sort((a, b) => a.away - b.away || aside(a.lane) - aside(b.lane))[0]?.lane;
+}

@@ -11,7 +11,7 @@ import { type Heard, SoundClock } from "./fall-clock.js";
 import { FallInput, type LaneTarget } from "./fall-input.js";
 import { KeyLayout, type KeyRange } from "./fall-keys.js";
 import { type FallLayout, FallPainter, keysAt } from "./fall-painter.js";
-import { type FallScene, fallScene, type Lane } from "./fall-scene.js";
+import { type FallScene, fallScene, laneNear } from "./fall-scene.js";
 import { FallZoom, type Place, type ZoomReport, type ZoomStep } from "./fall-zoom.js";
 import { RollModel, type RollPayload } from "./roll-model.js";
 import { measures, readPalette } from "./roll-palette.js";
@@ -46,6 +46,8 @@ export class FallingNotes implements LaneTarget {
     private span: Span | null = null;
     /** The stretch falls once: no place is chosen, and the piece goes on to its end. */
     private once = false;
+    /** Where the place chosen begins: the bar that sounds before it is no part of it («+1 перед местом»). */
+    private from = 0;
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken. */
     private takenAt = 0;
@@ -82,14 +84,16 @@ export class FallingNotes implements LaneTarget {
     }
 
     /**
-     * The stretch that falls, round and round, or `once` where no place is chosen: from the cursor to the piece's end. None
-     * hides the view's notes and lets go of what is held.
+     * The stretch that falls, round and round, or `once` where no place is chosen: from the cursor to the piece's end; `from`, the
+     * place's own start, later than the stretch's where the bar before it sounds too. None hides the view's notes and lets go of what
+     * is held.
      */
-    setPassage(span: Span | null, once = false): void {
+    setPassage(span: Span | null, once = false, from = span?.start ?? 0): void {
         this.input.cancel();
         this.glide = null;
         this.span = span;
         this.once = once;
+        this.from = from;
         this.clock.repeat(span === null || once ? { start: 0, end: 0 } : span);
         this.zoom.show(this.placeOf(span));
         this.arrange();
@@ -182,17 +186,20 @@ export class FallingNotes implements LaneTarget {
         this.wake();
     }
 
-    /** A tap on a lane brings its note's start to the line, without a sound; a finger's short one beside them all is the empty paper's (canvas BP-06). */
+    /** A tap on a lane brings its note's start to the line, without a sound; a finger's short one beside them all is the empty paper's (canvas BP-06), and one on a note before the place does nothing (behavior.md, part 9). */
     tap(x: number, y: number): void {
         const { layout, span } = this;
         if (layout === null || span === null || this.scale <= 0) {
             return;
         }
-        const lane = this.laneAt(layout, x, y);
+        const lane = laneNear(this.scene(layout).lanes, x, y, measures.laneReach);
         if (lane === undefined) {
             if (this.press.wasTap()) {
                 this.host.paper();
             }
+            return;
+        }
+        if (lane.note.onset < this.from) {
             return;
         }
         const from = this.tickNow();
@@ -303,15 +310,6 @@ export class FallingNotes implements LaneTarget {
         return this.span === null
             ? { lanes: [], bars: [], beats: [] }
             : fallScene(this.model, { span: this.span, once: this.once, tick: this.tickNow(), scale: this.scale, line, keys, lane });
-    }
-
-    /** The lane at a point, or the nearest to it within the slack round one; of two that overlap, a semitone apart, the one whose middle is nearer. */
-    private laneAt(layout: FallLayout, x: number, y: number): Lane | undefined {
-        const away = (lane: Lane): number =>
-            Math.hypot(Math.max(lane.left - x, 0, x - lane.left - lane.width), Math.max(lane.top - y, 0, y - lane.bottom));
-        const near = this.scene(layout).lanes.map((lane) => ({ lane, away: away(lane) })).filter((each) => each.away <= measures.laneReach);
-        const aside = (lane: Lane): number => Math.abs(lane.left + lane.width / 2 - x);
-        return near.sort((a, b) => a.away - b.away || aside(a.lane) - aside(b.lane))[0]?.lane;
     }
 
     private draw(): void {

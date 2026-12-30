@@ -98,13 +98,15 @@ final class RollController: NSObject, ObservableObject {
         Task { await page.position(place) }
     }
 
-    /// The stretch that sounds, round and round or `once`, which falls onto the keys; nil for none.
-    func bind(_ span: Range<Double>?, once: Bool = false) {
-        guard span != shown.passage || once != shown.once else { return }
+    /// The stretch that sounds, round and round or `once`, which falls onto the keys, and where the place in it begins
+    /// (`from`; nil: at its start); nil for none.
+    func bind(_ span: Range<Double>?, once: Bool = false, from: Double? = nil) {
+        guard span != shown.passage || once != shown.once || from != shown.from else { return }
         shown.passage = span
         shown.once = once
+        shown.from = from
         guard loaded else { return }
-        Task { await page.passage(span, once: once) }
+        Task { await page.passage(span, once: once, from: from) }
     }
 
     /// Whether the notes' names are written on the lanes.
@@ -180,7 +182,7 @@ final class RollController: NSObject, ObservableObject {
     private func tellAgain() async {
         await page.names(shown: shown.named)
         if let tempo = shown.tempo { await page.tempo(tempo) }
-        await page.passage(shown.passage, once: shown.once)
+        await page.passage(shown.passage, once: shown.once, from: shown.from)
         if let position = shown.position { await page.position(position) }
     }
 }
@@ -196,6 +198,7 @@ private struct RollShown {
     var named = true
     var tempo: Double?
     var once = false
+    var from: Double?
     var position: RollPosition?
 }
 

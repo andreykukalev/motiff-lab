@@ -114,6 +114,21 @@ test("a short tap beside the lanes is the empty paper's, and moves no sound; the
     assert.deepEqual(tap(fall.over(72), y, 50, "pen"), [], "the stylus");
 });
 
+test("a lane of the bar that sounds before the place does nothing: its note is not in the place", () => {
+    const fall = opened();
+    fall.view.setPassage({ start: 0, end: 3840 }, false, 1920);
+    const tap = (pitch, tick) => {
+        fall.told.length = 0;
+        fall.down(1, fall.over(pitch), LINE - tick * fall.view.scale);
+        fall.up(1, fall.over(pitch), LINE - tick * fall.view.scale);
+        page.frame(2000);
+        return [...fall.told];
+    };
+    assert.deepEqual(tap(60, 240), []);
+    assert.equal(fall.view.tickNow(), 0, "the lanes stand");
+    assert.deepEqual(tap(72, 2160), [["seek", 1920]], "the place's own first note");
+});
+
 test("a touch between two lanes is the nearer one's", () => {
     const fall = opened();
     fall.view.load(packed([{ onset: 0, length: 960, pitch: 60 }, { onset: 240, length: 960, pitch: 62 }]));

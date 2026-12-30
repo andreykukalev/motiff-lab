@@ -58,7 +58,7 @@ final class RollPageContractTests: XCTestCase {
         try await page.load(Self.roll, dark: false)
         await page.theme(dark: true)
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
-        await page.passage(720..<2160, once: false)
+        await page.passage(720..<2160, once: false, from: 1440)
         await page.names(shown: true)
         await page.tempo(404)
         await page.zoom(.timeOut)

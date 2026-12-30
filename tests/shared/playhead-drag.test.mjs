@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { DRAG_GRID, PlayheadDrag, barOf, lineTakesHead, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
+import { DRAG_GRID, PlayheadDrag, lineTakesHead, snapTick } from "../../src/shared/wwwroot/js/playback/playhead-drag.js";
 import { placeInBar, tickInBar } from "../../src/shared/wwwroot/js/score/score-geometry.js";
 import { ScoreGrab, scoreDragTick } from "../../src/shared/wwwroot/js/score/playhead-grab.js";
 
@@ -43,15 +43,6 @@ test("held to the selection, the blue playhead stays from its start to its last 
     assert.equal(snapTick(2890, span, selection), 2880);
     assert.equal(snapTick(2950, span, { start: 2400, end: 2950 }), 2880, "an end off the grid");
     assert.equal(snapTick(1000, span, { start: 2410, end: 2420 }), 2410, "a selection shorter than a sixteenth: its start");
-});
-
-test("the bar of a tick, the last one past the end", () => {
-    const bars = [{ start: 0, end: 1920 }, { start: 1920, end: 3840 }];
-    assert.equal(barOf(bars, 2000), bars[1]);
-    assert.equal(barOf(bars, 1920), bars[1]);
-    assert.equal(barOf(bars, 9000), bars[1]);
-    assert.equal(barOf(bars, -5), bars[0]);
-    assert.equal(barOf([], 10), undefined);
 });
 
 /** A score with two bars on a line, as the drag reads it. */

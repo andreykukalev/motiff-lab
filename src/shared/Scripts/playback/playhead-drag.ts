@@ -3,7 +3,7 @@
 // the sixteenth grid counted from its bar's start (the note editor's grid) and stays inside the bar, and inside the
 // selection for the blue playhead (snapTick). The view shows the place at once and tells its host the newest one once a
 // frame (PlayheadDrag); the host's player runs the playback model's T14–T16 (playback-model.ts). Shared by the score and
-// the falling notes (roll/falling-notes.ts). Nothing here touches the DOM, so Node tests it.
+// the falling notes (roll/falling-notes.ts), which take PlayheadDrag alone: they are let go on no grid. Nothing here touches the DOM, so Node tests it.
 
 import type { Handle, Span } from "./playback-model.js";
 
@@ -64,11 +64,6 @@ function gridTick(tick: number, bar: Span, limits: Span | null): number {
     }
     const snapped = bar.start + Math.min(Math.max(steps, 0), lastStep) * DRAG_GRID;
     return Math.round(high < low ? low : Math.min(Math.max(snapped, low), high));
-}
-
-/** The bar that holds a tick among bars in time order, each [start, end); the last one for a tick at or past the end. */
-export function barOf(bars: readonly Span[], tick: number): Span | undefined {
-    return bars.find((bar) => tick >= bar.start && tick < bar.end) ?? (tick < (bars[0]?.start ?? 0) ? bars[0] : bars.at(-1));
 }
 
 /**

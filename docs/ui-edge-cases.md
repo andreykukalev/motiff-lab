@@ -4039,8 +4039,8 @@ Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: нот�
   Play from there strikes the notes held at the line · behavior.md, part 9 («полосы остаются там, где он поднялся») ·
   `falling-notes.test.mjs`, `roll-playhead-drag-playing.json`
 - `E-fall-15` · A touch in the slack of two lanes · the nearer one's note · self-decided · `falling-notes.test.mjs`
-- `E-fall-16` · A lane of the bar that sounds before the place («+1 перед местом») touched · its start comes to the line, as it sounds with
-  the place; no other note outside the place is on the lanes · self-decided · none (device check)
+- `E-fall-16` · A lane of the bar that sounds before the place («+1 перед местом») touched · nothing happens: its note is
+  not in the place · behavior.md, part 9 («Место выбрано, а нота вне его: касание не действует») · `falling-notes.test.mjs`
 - `E-fall-17` · A note's lane sinks behind the line while it sounds · its name stays in the middle of what is seen, then stands on its right ·
   IN-11 · `fall-scene.test.mjs`
 - `E-fall-18` · «Как называть ноты» as it was, following the language · the lanes and VoiceOver on them say letters, «до ре ми» only where it was chosen;

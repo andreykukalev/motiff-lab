@@ -53,7 +53,7 @@ export interface RollMeasures {
     aheadMax: number;
     /** From how far a finger leads the lanes; nearer, it is a tap (`behavior.fall-drag`). */
     drag: number;
-    /** How far round a lane a tap is still its own (`size.hit-notehead`, as round a notehead). */
+    /** How far round a lane a tap is still its own (`behavior.touch-catch`, as round a button). */
     laneReach: number;
     /** The keyboard from the line of the sound down, the gap to its keys (`size.fall-key-gap`, half of it in half the screen) and their corners. */
     keyboard: number;
@@ -91,7 +91,7 @@ export const measures: RollMeasures = {
 const MEASURE_TOKENS: Record<keyof RollMeasures, string> = {
     touch: "size-touch-min", fitMargin: "space-lg",
     laneGap: "measure-lane-gap", laneRadius: "measure-lane-radius", laneNameGap: "measure-lane-name-gap",
-    laneNumber: "measure-lane-number", laneHalfUnder: "measure-lane-half-under", drag: "behavior-fall-drag", laneReach: "size-hit-notehead",
+    laneNumber: "measure-lane-number", laneHalfUnder: "measure-lane-half-under", drag: "behavior-fall-drag", laneReach: "behavior-touch-catch",
     sixteenth: "size-fall-bar-min", aheadMin: "behavior-fall-ahead-min", aheadMax: "behavior-fall-ahead-max",
     keyboard: "measure-keyboard-height", keyGap: "size-fall-key-gap", keyRadius: "radius-xs",
     soundLine: "measure-lane-sound-line", soundLineHeld: "measure-playhead-line-dragged",

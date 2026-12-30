@@ -69,9 +69,13 @@ final class RollPage {
         await send(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
     }
 
-    /// The stretch that falls, round and round or `once`; or none (nil).
-    func passage(_ span: Range<Double>?, once: Bool) async {
-        await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound, "once": once] as [String: Any] as Any } ?? NSNull())
+    /// The stretch that falls, round and round or `once`, and where the place in it begins (`from`), later than the stretch
+    /// where the bar before it sounds too; or none (nil).
+    func passage(_ span: Range<Double>?, once: Bool, from: Double? = nil) async {
+        let argument = span.map { span -> Any in
+            ["start": span.lowerBound, "end": span.upperBound, "once": once, "from": from ?? span.lowerBound] as [String: Any]
+        }
+        await send(.passage, argument ?? NSNull())
     }
 
     /// Whether the notes' names are written on the lanes.

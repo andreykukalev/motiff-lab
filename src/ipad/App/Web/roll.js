@@ -56,9 +56,9 @@ function position({ tick, playing, at }) {
     rhythmView.position(tick);
 }
 
-/** The stretch that sounds, { start, end } in ticks, round and round or `once`; null for none. */
+/** The stretch that sounds, { start, end } in ticks, round and round or `once`, and where the place in it begins (`from`); null for none. */
 function passage(span) {
-    view.setPassage(span ? { start: span.start, end: span.end } : null, span?.once);
+    view.setPassage(span ? { start: span.start, end: span.end } : null, span?.once, span?.from);
     rhythmView.setOnce(span?.once ?? false);
 }
 
