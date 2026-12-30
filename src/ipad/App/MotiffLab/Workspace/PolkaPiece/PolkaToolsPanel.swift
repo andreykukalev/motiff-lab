@@ -78,7 +78,7 @@ struct PolkaToolsPanel: View {
     /// A row under its rule; pale with `why` beside its name where it cannot act.
     @ViewBuilder private func row(_ title: String, _ icon: PolkaIconName, _ why: String?, id: String, action: @escaping () -> Void) -> some View {
         PolkaRule(colour: PolkaColor.hair)
-        PolkaMoreItem(title: title, sign: .icon(icon), reason: why, close: {}, action: action)
+        PolkaMoreItem(title: title, sign: .icon(icon), ending: why, close: {}, action: action)
             .polkaUnavailable(why)
             .accessibilityIdentifier(id)
     }
@@ -92,7 +92,7 @@ struct PolkaToolsPanel: View {
             PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hideAgain) }
                 .accessibilityIdentifier("ml-tools-hide-again")
         } else {
-            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), reason: waitsForMain, close: {}) {
+            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), ending: waitsForMain, close: {}) {
                 Task { if await line.take() { hide(hiding.hide) } }
             }
             .polkaUnavailable(waitsForMain)

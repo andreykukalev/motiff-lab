@@ -28,7 +28,7 @@ struct PolkaPdfToolsPanel: View {
                             .accessibilityIdentifier("ml-tools-takes")
                         ForEach(Self.waiting, id: \.title) { tool in
                             PolkaRule(colour: PolkaColor.hair)
-                            PolkaMoreItem(title: text[tool.title], sign: .icon(tool.icon), reason: text["polkaPiece.tools.needNotes"], close: {}, action: {})
+                            PolkaMoreItem(title: text[tool.title], sign: .icon(tool.icon), ending: text["polkaPiece.tools.needNotes"], close: {}, action: {})
                                 .polkaUnavailable(text["polkaPiece.tools.needNotes"])
                         }
                     }

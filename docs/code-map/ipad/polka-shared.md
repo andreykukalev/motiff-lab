@@ -100,9 +100,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (NT-01, B-75): the way out (`PolkaTopBarWay`, IN-03: the books and
   «Библиотека» at the left on the notes, a PDF and a recording, the word from 760 wide; or the × at the right of what stands in the notes' place), the `pair` right after it
-  (`PolkaSourcePair`; one button under 700, one with the title under 500), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
+  (`PolkaSourcePair`; where `holdsPair` says there is no room, in a third of the screen always, it is in «Ещё»: `EnvironmentValues.polkaSourceInMore`), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
   middle of the whole bar or, under 1000, right after the pair (`PolkaTopBarRow`; E-pdf-21, E-toprow-3), with
-  `plate`, the screen's state on a light plate («Фраза 3 спрятана»); `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 500 (PD-10), and `PolkaBookmarksPlace`, its empty place on a PDF and a recording; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  `plate`, the screen's state on a light plate («Фраза 3 спрятана»); `PolkaBarPlace`, the empty place of a control a screen has not; `PolkaBookmarksButton.swift`: «Закладки», its word from 1000 wide, none under 375 (PD-09), and `PolkaBookmarksPlace`, its empty place on a PDF and a recording; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
   PDF and the recording in their screens. `PolkaReadOnly.swift` (NE-34): `PolkaReadOnlySign`, «Только чтение» before «Закладки» of a piece a
   later build saved; `PolkaReadOnlyHost`, on every piece's screen from the library's root, its one window (`PolkaReadOnlyWindow`), opened by
   the sign and by any change tried (`PieceEdits.readOnlyTried`; E-later-2 to 5). While a count goes (`counting`) its beats lie over the title's room:
@@ -141,8 +141,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s, `otherNotes` (`PolkaOtherNotesOpening`) is `PolkaOtherNotes`, `opensRead` and the reading, `PolkaNotesReading`, a PDF-only piece's); `notes(of:)`, the state of a source's notes, `why`, why they
   cannot be had, `pages`, the bars its PDF's pages start with; the words of the pair and the list.
 - `PolkaSourceSwitch.swift`: `PolkaSourcePair`, «PDF | Ноты» of the open source in every piece's top bar (`ml-source-pdf`, `ml-source-recording`, `ml-source-notes`; the arrow
-  `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourceButton`, the one button of a narrow window, `PolkaSourcePlate`.
-  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow and, with the two sides over it, from the one button.
+  between them, a button of its own, `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourcePlate`.
+  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow. `PolkaSourceNow.swift`:
+  «Сейчас открыто», the pair's and the list's rows at the top of «Ещё» in a third of the screen (SP-06; `nowRows`), put there by `PolkaMoreButton`.
   `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring.
 - «Материалы пьесы» (B-76, B-124; #1435): `PolkaMaterialsPanel.swift`, `PolkaMaterialsPanel` over `PolkaPieceMaterials`, with a menu on each row; `PolkaMaterialCard.swift`,
   the cards of `SourceLayers` and the words of their rows (`line(of:)`, `name(of:)`, `mayRemove`); `PolkaRemovedNotes.swift`, the notes deleted, each with «Вернуть»;

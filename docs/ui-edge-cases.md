@@ -362,8 +362,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   unread pages are named and more are counted; the notice goes after the kit's 4 s, and «Ноты» of the switch stays;
   either way the notes come at the page in view, though none was turned (at the document's beginning, E-pdf-54) · PD-17 ·
   `PdfNotesReadingTests`, `PolkaPdfBesideTests`
-- `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the ring alone, its words for VoiceOver and in what a
-  touch opens · PD-16, PD-10
+- `E-pdf-40` · A window with no room for «Ноты: 3 из 5» beside «PDF» · the source goes to «•••», with how
+  far the reading is (E-toprow-15, 16) · PD-16, PD-09
 - `E-pdf-41` · A PDF's page with no notes of its own (a title page, one left unread) · the PDF and the notes meet at the next page
   that has them · `PdfNotesTests.testAPageWithoutNotesLeadsToTheNextThatHasThem`
 - `E-pdf-42` · A bar in doubt or a page not read, touched in the notes · the PDF opens with that page in view, whatever page the two
@@ -3311,7 +3311,7 @@ Kit behaviour, «Закладки у нот»; canvas NT-02…NT-06, B-25, B-144
   go with all signs · self-decided · `tests/pages/place-names.mjs`
 - `E-placename-5` · A name while the pencil's boundary tool is on · it is seen but takes no touch, as the numbers · as «Знак своей фразы» · none
 - `E-placename-6` · A place starts at the paper's very edge · its name stands a little before it, whole on the paper · self-decided · `tests/pages/place-names.mjs`
-- `E-bookmark-9` · A window under 500 wide · no «Закладки» in the top bar: the list is «Оглавление» in «•••» · PD-10 · none (drawing)
+- `E-bookmark-9` · A window under 375 wide · no «Закладки» in the top bar: the list is «Оглавление» in «•••», and the room is the title's; a third of an 11″ screen (375) has the sign · PD-09 · none (drawing)
 - `E-bookmark-10` · A row touched while the list is a window over the notes · the place is taken in work and the list stays; a page or a margin note of
   «Оглавление» shows itself in the notes, so the window goes · «список остаётся открытым»; the second half self-decided · none (device check)
 - `E-bookmark-11` · Bookmarks hidden among the marks in an older version (`layers.bookmarks`) · the flags show; the setting stays in the file, not read ·
@@ -3437,7 +3437,7 @@ Format: id · the case · what the app does · source · tests.
 
 ## The top row and the list of sources (build 1.30, #1438)
 
-Canvas NT-01, B-75, PD-09, PD-10, PD-16, PS-09, B-124; brief of 29.12, part 9.
+Canvas NT-01, B-75, PD-09, PD-16, PS-09, SP-06, ZV-05, B-124; brief of 29.12, part 9, and of 30.12, part 11.
 
 - `E-toprow-1` · Which source is open while the notes are on the screen · the one the main notes are made from: a recording's when they were
   heard in it, else the PDF, notes from a file beside a PDF too (the same piece on paper); of a file alone they are «Ноты» with no pair, and with
@@ -3446,7 +3446,7 @@ Canvas NT-01, B-75, PD-09, PD-10, PD-16, PS-09, B-124; brief of 29.12, part 9.
 - `E-toprow-2` · The sources before music-core has listed them · the piece's own summary gives them, so the pair stands from the first
   frame and does not jump in · `PolkaPieceMaterialsTests`
 - `E-toprow-3` · Widths the kit gives no number for · under 1000 pt (an upright iPad) the title stands right after the pair; under 700 (half the
-  screen) the pair is one button; under 500 (a third) the title and the source are one · PD-09, PD-10 · none (layout)
+  screen) the controls stand close together; under 500 (a third) the source is the first of «•••» · PD-09, SP-06 · none (layout)
 - `E-toprow-4` · The pencil's lens on in a bar under 1000 pt · its capsule takes the pair's room as well as the title's; «Готово» brings
   both back · none (layout)
 - `E-toprow-5` · A source with notes that are not the main ones · «Ноты» opens them over the main ones (E-mainnotes-1); chosen in the list from
@@ -3467,6 +3467,13 @@ Canvas NT-01, B-75, PD-09, PD-10, PD-16, PS-09, B-124; brief of 29.12, part 9.
   where to see it; no screen of that piece comes up · `PolkaIntakeTests.testAPieceWhosePdfIsElsewhereSaysSoAndLeavesNoScreen`
 - `E-toprow-14` · A piece whose PDF is not on this iPad and that has a recording · its screen shows the PDF alone, no arrow, until the
   PDF is found · PD-03 · none
+- `E-toprow-15` · Half the screen with a large text, or with words too long («Запись», the arrow, «Распознать» in half of the smallest iPad) · the
+  title keeps at least 72 pt: the source goes to «•••», as in a third, and is back when it fits · PD-09 says nothing of it ·
+  `PolkaPieceMaterialsTests.testTheTopBarHoldsThePairWhileTheTitleHasRoom`
+- `E-toprow-16` · «•••» in a third of the screen while the notes are read, or cannot be had · in the row of the notes stands how far the reading is,
+  with «Остановить», or «Распознать» with the reason under it · SP-06 draws only notes that are there · `PolkaPieceMaterialsTests`
+- `E-toprow-17` · A piece of notes from a file with a recording beside · «Ноты» and the arrow are one button, which opens the list: there is no other
+  side to show · B-124 · none (drawing)
 
 ## The main notes and the others (build 1.31, #1444)
 

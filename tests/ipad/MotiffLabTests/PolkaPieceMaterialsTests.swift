@@ -265,6 +265,38 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertEqual(notes.state(of: notes.sources[1]), notes.text["polkaPiece.source.state.none"])
     }
 
+    /// SP-06: in a third of the screen «Ещё» begins with the open source and its notes, then the others; what is on the screen is by
+    /// the notes' own origin, never the source they stand beside.
+    func testTheFirstRowsOfMoreAreTheOpenSourceItsNotesAndTheOthers() throws {
+        typealias Row = PolkaSourceNow.Row
+        let file = materials(), words = file.text
+        file.take(layers([original("a")]))
+        XCTAssertEqual(file.nowRows, [Row.notes(file.sources[0]), .original(file.sources[1])], "notes alone have no other side")
+        file.choose(file.sources[1])
+        XCTAssertEqual(file.nowRows, [Row.original(file.sources[1]), .notes(file.sources[1]), .notes(file.sources[0])])
+        XCTAssertEqual(file.nowName(ofNotesOf: file.sources[1]), words["polkaPiece.source.recognise"])
+        XCTAssertEqual(file.nowName(ofNotesOf: file.sources[0]), words["polkaPiece.materials.notes.file"])
+
+        let paper = materials(own: try summary(originals: [OriginalEntry.documentId: "pdf"]))
+        paper.take(layers([pdf]))
+        XCTAssertEqual(paper.nowRows, [Row.original(paper.sources[0]), .notes(paper.sources[0])])
+        XCTAssertEqual(paper.nowName(ofNotesOf: paper.sources[0]), words["polkaPiece.materials.notes.file"], "a file's notes beside a PDF")
+        paper.take(layers([pdf], from: "pdfRecognition", of: OriginalEntry.documentId))
+        XCTAssertEqual(paper.nowName(ofNotesOf: paper.sources[0]), words["polkaPiece.materials.notes.scan"])
+    }
+
+    /// PD-09, E-toprow-15: half the screen holds the pair while the title keeps room beside it, a third never does.
+    func testTheTopBarHoldsThePairWhileTheTitleHasRoom() {
+        typealias Bar = PolkaPieceTopBar<EmptyView>
+        let controls = 4 * PolkaSize.control
+        XCTAssertTrue(Bar.holdsPair(164, in: 590, controls: controls), "«PDF», the arrow, «Ноты» in half an 11″ screen")
+        XCTAssertTrue(Bar.holdsPair(237, in: 590, controls: controls), "«Запись», the arrow, «Распознать»")
+        XCTAssertTrue(Bar.holdsPair(164, in: 535, controls: controls), "half of the smallest iPad")
+        XCTAssertFalse(Bar.holdsPair(300, in: 590, controls: controls), "large text")
+        XCTAssertFalse(Bar.holdsPair(100, in: 375, controls: controls), "a third")
+        XCTAssertTrue(Bar.holdsPair(400, in: 744, controls: controls), "a whole iPad mini")
+    }
+
     /// E-recscreen-24: a recording shown over the notes stops their sound, one sound at a time, and covers their page
     /// (`ScoreController.covered`); the notes shown again are uncovered, and nothing sounds by itself.
     func testARecordingOverTheNotesStopsTheirSoundAndCoversTheirPage() async throws {

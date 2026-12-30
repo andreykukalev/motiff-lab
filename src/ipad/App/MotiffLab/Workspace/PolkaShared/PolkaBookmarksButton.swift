@@ -33,8 +33,8 @@ struct PolkaBookmarksPlace: View {
 
 /// «Закладки» in the notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, NT-05): opens the list of the bookmarks at the right
 /// and closes it, lit in a brass frame while it is open; under 1000 pt, beside the pencil's capsule and in the
-/// window «Падающие ноты» (`worded` false) its sign alone. A third of the screen has no room for it (PD-10): there
-/// the list is «Оглавление» of «Ещё».
+/// window «Падающие ноты» (`worded` false) its sign alone. A window narrower than a third of an 11″ screen
+/// has no room for it beside the title (PD-09): there the list is «Оглавление» of «Ещё».
 struct PolkaBookmarksButton: View {
     let text: UIText
     /// The list is open.
@@ -45,7 +45,7 @@ struct PolkaBookmarksButton: View {
     @Environment(\.polkaTopBarWidth) private var width
 
     var body: some View {
-        if width >= PolkaBarMeasure.composerLeast {
+        if width >= PolkaBarMeasure.bookmarksLeast {
             let worded = worded && width >= PolkaBookmarkMeasure.wordLeast
             let title = text["polkaPiece.bookmarks"]
             Button(action: press) {
