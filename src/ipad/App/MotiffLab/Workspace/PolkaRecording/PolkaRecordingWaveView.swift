@@ -232,13 +232,15 @@ struct PolkaRecordingWaveView: View {
 
 /// What shows where the sound is (the wave's line and its time, the bars heard, the place block's «с 0:42»): drawn anew
 /// with each frame while the sound plays, and while it stands once for each change the session counts (`moves`). The
-/// player publishes no position, so nothing else on the screen is drawn again as the sound moves.
+/// player publishes no position, so nothing else on the screen is drawn again as the sound moves. Under the library the screen
+/// is disabled (PolkaLibraryRoot) and no frame is drawn, though the sound goes on.
 struct PolkaRecordingFollowing<Content: View>: View {
     @ObservedObject var session: PolkaRecordingSession
+    @Environment(\.isEnabled) private var enabled
     @ViewBuilder let content: (_ heard: Int) -> Content
 
     var body: some View {
-        TimelineView(.animation(paused: session.player.state != .playing)) { frame in
+        TimelineView(.animation(paused: session.player.state != .playing || !enabled)) { frame in
             content(session.heard(at: frame.date))
         }
     }
