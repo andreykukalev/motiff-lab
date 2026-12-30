@@ -107,6 +107,8 @@ final class ScoreStylusTests: XCTestCase {
         model.redo()
         await model.keepLast()
         XCTAssertEqual(exchanged.last, LabelStep(taken: [was], put: [now]))
+        // Read of the score itself: the pen holds it weakly, so it has to live until here.
+        XCTAssertTrue(score.penModel.canUndo)
     }
 
     func testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays() {
