@@ -33,7 +33,7 @@ final class TempoRampBaselineTests: XCTestCase {
     }
 
     /// PLAY-09: on over bars 9–12, Цикл on and the pace at 0.7×, 0.05× more every second time round, held at 1.0×; a pause keeps it; the hand on the pace, Цикл off and another selection
-    /// end it, and the pace stays where it came to. Цикл's words while it runs.
+    /// end it, and the pace stays where it came to.
     func testPLAY09TheLoopSpeedsUpEveryNTimesRoundUntilTheHandOrAnotherLoopEndsIt() {
         let player = Player()
         let tempo = player.tempo

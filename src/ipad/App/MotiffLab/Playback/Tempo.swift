@@ -42,11 +42,12 @@ final class TempoSetting: ObservableObject {
     @Published private(set) var ramp: TempoRamp.Run?
 
     /// The ramp's numbers as the player chose them last, kept on this iPad, never in the project; a change while the ramp
-    /// runs applies at once to the times round already counted (E-ramp-6).
+    /// runs applies at once to the times round already counted, but for those that held the target (E-ramp-6).
     @Published var rampNumbers: TempoRamp {
         didSet {
             rampNumbers.keep(in: defaults)
             guard var run = ramp, run.ramp != rampNumbers else { return }
+            run.laps = run.ramp.climbed(run.laps)
             run.ramp = rampNumbers
             ramp = run
             stepPace(to: run.pace)
@@ -149,8 +150,8 @@ struct TempoReading: Equatable, Sendable {
     var perMinute: Double
     /// "notated", "inferred", "player", "default" (nothing states one: 80, version 0.5.5) or "assumed" (a recording's clock).
     var source: String
-    /// The piece's own tempo at the start, before the player's, in quarter notes rounded, and where it comes from.
-    var piecePerMinute: Int
+    /// The piece's own tempo at the start, before the player's, in quarter notes, exact, and where it comes from.
+    var piecePerMinute: Double
     var pieceSource: String
     /// Whether the piece's notes were read from a PDF, so a tempo of theirs was printed there.
     var isFromPdf = false
@@ -163,19 +164,22 @@ struct TempoReading: Equatable, Sendable {
     /// piece's.
     static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?) -> TempoReading? {
         guard let tempo, let source = tempo.source, let piece = tempo.piece, let pieceSource = piece.source,
-              let piecePerMinute = piece.perMinute else { return nil }
-        let exact = first?.perMinute
-        guard let perMinute = exact ?? tempo.perMinute else { return nil }
-        return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource, isFromPdf: piece.from == "pdf",
+              let piecePerMinute = piece.exact, let perMinute = first?.perMinute ?? tempo.perMinute else { return nil }
+        return TempoReading(perMinute: perMinute, source: source, piecePerMinute: toHundredths(piecePerMinute), pieceSource: pieceSource, isFromPdf: piece.from == "pdf",
                             player: tempo.player, counted: tempo.countTicks.flatMap(CountedNote.init(rawValue:)) ?? .quarter)
     }
 
-    /// The piece's tempo in whole quarters a minute: the player's, else its own.
-    var quarters: Int { player ?? piecePerMinute }
+    /// The piece's tempo in quarters a minute: the player's, a whole number, else its own.
+    var quarters: Double { player.map(Double.init) ?? piecePerMinute }
 
-    /// Beats a minute at the start as played, in the note the meter counts. The tempo is kept in whole microseconds a
-    /// quarter, so it is taken to its hundredths first: 81 quarters are 40.5 halves, not a hair less.
-    var beatsPerMinute: Double { counted.perMinute(quarters: (perMinute * Self.hundredths).rounded() / Self.hundredths) }
+    /// Beats a minute at the start as played, in the note the meter counts.
+    var beatsPerMinute: Double { exactBeats(quarters: perMinute) }
+
+    private func exactBeats(quarters: Double) -> Double { counted.perMinute(quarters: Self.toHundredths(quarters)) }
+
+    /// The tempo is kept in whole microseconds a quarter, so it is taken to its hundredths: 81 quarters are 40.5 halves, not a hair
+    /// less.
+    private static func toHundredths(_ quarters: Double) -> Double { (quarters * hundredths).rounded() / hundredths }
 
     private static let hundredths = 100.0
 
@@ -220,15 +224,18 @@ struct TempoReading: Equatable, Sendable {
     /// The quarters a minute music-core takes as a piece's tempo, whole ones only.
     static let setQuarters = 20...300
 
-    /// The quarters a minute that move the piece's own number of beats a step up or down from `quarters`: a beat, or in a
-    /// meter that counts less than a quarter (3/8) the two eighths a whole quarter is. nil past what music-core takes.
-    func pieceStep(from quarters: Int, up: Bool) -> Int? {
-        let step = up ? 1 : -1
-        var next = quarters
-        repeat { next += step } while Self.setQuarters.contains(next) && beats(quarters: next) == beats(quarters: quarters)
-        return Self.setQuarters.contains(next) ? next : nil
+    /// The whole quarters a minute that move the piece's own number of beats a step up or down from `quarters`: a beat, or in a
+    /// meter that counts less than a quarter (3/8) the two eighths a whole quarter is, from ♪ = 145 the one to the next. nil past
+    /// what music-core takes.
+    func pieceStep(from quarters: Double, up: Bool) -> Int? {
+        let whole = Self.setQuarters
+        let ahead = up ? Array(whole) : whole.reversed()
+        return ahead.first { next in
+            let next = Double(next)
+            return (up ? next > quarters : next < quarters) && beats(quarters: next) != beats(quarters: quarters)
+        }
     }
 
-    /// Beats a minute of the counted note for whole `quarters` a minute.
-    func beats(quarters: Int) -> Int { Int(counted.perMinute(quarters: Double(quarters)).rounded()) }
+    /// Beats a minute of the counted note for `quarters` a minute, as `heard` says them.
+    func beats(quarters: Double) -> Int { Int(exactBeats(quarters: quarters).rounded()) }
 }

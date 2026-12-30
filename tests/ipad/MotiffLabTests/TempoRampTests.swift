@@ -152,6 +152,32 @@ final class TempoRampTests: XCTestCase {
         XCTAssertNil(TempoSetting(defaults: defaults).ramp, "off by default: the ramp itself is never kept")
     }
 
+    func testTheTargetPulledOnAfterItWasHeldIsClimbedToAndNotJumpedTo() {
+        let tempo = TempoSetting(defaults: suite())
+        tempo.startRamp(over: passage)
+        tempo.stepRamp(wraps: 0, looping: passage)
+        tempo.stepRamp(wraps: 40, looping: passage)
+        XCTAssertEqual(tempo.share, 1)
+        tempo.rampNumbers = tempo.rampNumbers.ending(at: 1.25)
+        XCTAssertEqual(tempo.share, 1, "E-ramp-6: the times round that held it make no step")
+        tempo.stepRamp(wraps: 42, looping: passage)
+        XCTAssertEqual(tempo.share, 1.05)
+    }
+
+    func testNoStepIsToldBeforeTheFirstThoughTheStartIsNoRoundShare() {
+        let tempo = TempoSetting(defaults: suite())
+        var told: [TempoRamp.Step] = []
+        tempo.stepped = { told.append($0) }
+        tempo.rampNumbers = tempo.rampNumbers.starting(at: 97.0 / 144)
+        tempo.startRamp(over: passage)
+        tempo.stepRamp(wraps: 0, looping: passage)
+        tempo.stepRamp(wraps: 1, looping: passage)
+        XCTAssertEqual(tempo.share, 97.0 / 144)
+        XCTAssertEqual(told, [], "E-ramp-5")
+        tempo.stepRamp(wraps: 2, looping: passage)
+        XCTAssertEqual(told.count, 1)
+    }
+
     func testThePlayerStartsTheRampWithCycleOnAndEndsItWithCycleOffOrAnotherSelection() {
         let player = Player()
         player.startRamp()

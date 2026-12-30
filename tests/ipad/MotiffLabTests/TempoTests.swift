@@ -40,11 +40,12 @@ final class TempoTests: XCTestCase {
     }
 
     /// A playback answer whose tempo is `perMinute` quarters, counted in beats of `countTicks`.
-    private func tempo(_ source: String = "notated", perMinute: Int = 72, countTicks: Int = 480, player: String = "null", from: String = "null") throws -> TempoReading {
+    private func tempo(_ source: String = "notated", perMinute: Double = 72, countTicks: Int = 480, player: String = "null", from: String = "null") throws -> TempoReading {
         try XCTUnwrap(reading("""
-            {"tempos": [{"at": 0, "microsecondsPerQuarter": \(60_000_000 / perMinute), "source": "\(source)"}],
-             "tempo": {"perMinute": \(perMinute), "source": "\(source)", "countTicks": \(countTicks),
-                       "piece": {"perMinute": \(perMinute), "source": "\(source)", "from": \(from)}, "player": \(player)}}
+            {"tempos": [{"at": 0, "microsecondsPerQuarter": \(Int((60_000_000 / perMinute).rounded())), "source": "\(source)"}],
+             "tempo": {"perMinute": \(perMinute.rounded()), "source": "\(source)", "countTicks": \(countTicks),
+                       "piece": {"perMinute": \(Int(perMinute.rounded())), "microsecondsPerQuarter": \(Int((60_000_000 / perMinute).rounded())),
+                                 "source": "\(source)", "from": \(from)}, "player": \(player)}}
             """))
     }
 
@@ -188,7 +189,7 @@ final class TempoTests: XCTestCase {
     // MARK: - The piece's own tempo (IN-22)
 
     func testThePiecesTempoSaysWhereItComesFrom() throws {
-        func from(_ reading: TempoReading, edited: Int? = nil) -> String {
+        func from(_ reading: TempoReading, edited: Double? = nil) -> String {
             String(PolkaPieceOwnTempo.sourceKey(reading, edited: edited).split(separator: ".").last ?? "")
         }
         XCTAssertEqual(from(try tempo()), "fromNotes")
@@ -214,10 +215,28 @@ final class TempoTests: XCTestCase {
         XCTAssertEqual(eighths.beats(quarters: 71), 142)
         XCTAssertEqual(try tempo().pieceStep(from: 72, up: true), 73)
         let halves = try tempo(countTicks: 960)
-        XCTAssertEqual(halves.pieceStep(from: 72, up: true).map(halves.beats), 37)
-        XCTAssertEqual(halves.pieceStep(from: 72, up: false).map(halves.beats), 35)
+        XCTAssertEqual(halves.pieceStep(from: 72, up: true), 73)
+        XCTAssertEqual(halves.pieceStep(from: 72, up: false), 70)
         XCTAssertNil(try tempo().pieceStep(from: 20, up: false))
         XCTAssertNil(try tempo().pieceStep(from: 300, up: true))
+    }
+
+    /// ♪ = 145 is 72.5 quarters: the piece's own number is the one its shares are of, and a step goes to the quarter beside it.
+    func testAnOddNumberOfEighthsIsSaidAsItIsAndPutBackAsItWas() async throws {
+        let odd = try tempo(perMinute: 72.5, countTicks: 240)
+        XCTAssertEqual(odd.heard(), 145)
+        XCTAssertEqual(odd.beats(quarters: odd.quarters), 145)
+        XCTAssertEqual(odd.pieceStep(from: odd.quarters, up: true), 73)
+        XCTAssertEqual(odd.pieceStep(from: odd.quarters, up: false), 72)
+        var told: [Int?] = []
+        let edit = PolkaPieceTempoEdit { told.append($0); return true }
+        edit.step(odd, up: true)
+        edit.flush()
+        edit.putBack(odd)
+        XCTAssertEqual(edit.asked.map(odd.beats), 145)
+        await until { told.count == 2 }
+        XCTAssertEqual(told, [73, nil])
+        XCTAssertEqual(try tempo(perMinute: 72).piecePerMinute, 72, "whole, though its microseconds are not")
     }
 
     /// Corrected, the share stays and the tempo heard follows: 0.7 of ♪ = 120 is 84.

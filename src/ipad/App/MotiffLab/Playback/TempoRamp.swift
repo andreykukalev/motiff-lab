@@ -29,10 +29,15 @@ struct TempoRamp: Equatable, Codable, Sendable {
     /// How many steps `laps` times round have made, no more than there are.
     func stepped(after laps: Int) -> Int { min(steps, max(0, laps) / max(1, every)) }
 
-    /// The pace once `count` steps are made; the target itself at the last.
+    /// The pace once `count` steps are made; the start itself before the first and the target itself at the last.
     func pace(at count: Int) -> Double {
-        count >= steps ? target : TempoShare.clamped(((from + Double(max(0, count)) * step) * Self.precision).rounded() / Self.precision)
+        if count >= steps { return target }
+        if count <= 0 { return from }
+        return TempoShare.clamped(((from + Double(count) * step) * Self.precision).rounded() / Self.precision)
     }
+
+    /// `laps` without those that only held the target, which make no step when it is pulled on (E-ramp-6).
+    func climbed(_ laps: Int) -> Int { min(laps, steps * max(1, every)) }
 
     /// The pace after `laps` times round: `step` more every `every` times, from `from`, held at `to` once reached.
     func pace(after laps: Int) -> Double { pace(at: stepped(after: laps)) }

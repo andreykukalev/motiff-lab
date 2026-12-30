@@ -600,7 +600,7 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   tempo over «до 144» until the target, then its share; at the target it holds and the repeat goes on until it is ended; reports missed
   between two reads lose no wrap (a count, not an event) · #1420
 - `E-ramp-6` · The numbers changed while it runs · apply at once to the times round counted (no restart, no new start
-  tempo); kept on this iPad for every piece (`motiff.tempoRamp.shares`, in shares of the piece's tempo; the percents kept before 1.30
+  tempo), but for those that only held the target: pulled on, it is climbed to, never jumped to; kept on this iPad for every piece (`motiff.tempoRamp.shares`, in shares of the piece's tempo; the percents kept before 1.30
   are not read), never in a project; the ramp itself is never kept, so a piece opens with it off; the tempo heard is what the
   resume point keeps, as any tempo before · #1420
 - `E-ramp-7` · An end of the ladder pulled past the other · it stops at it; with both ends at one tempo there is no step and the ramp

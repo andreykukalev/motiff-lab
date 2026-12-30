@@ -149,8 +149,11 @@ private struct PolkaRampHandle: View {
     }
 
     private func pull(_ touch: DragGesture.Value) {
-        // Another touch than the one kept, though that one's end was never told.
-        if held?.start != touch.startLocation { held = (touch.startLocation, value) }
+        // Another touch than the one kept, though that one's end was never told; one that goes along the rail, not the list's scroll.
+        if held?.start != touch.startLocation {
+            held = nil
+            if abs(touch.translation.width) > abs(touch.translation.height) { held = (touch.startLocation, value) }
+        }
         guard let held else { return }
         let range = TempoShare.range
         pulled(held.share + Double(touch.translation.width / width) * (range.upperBound - range.lowerBound))

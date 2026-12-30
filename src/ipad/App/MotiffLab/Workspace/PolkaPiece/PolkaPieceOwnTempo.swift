@@ -67,7 +67,7 @@ struct PolkaPieceOwnTempo: View {
     }
 
     /// Where the tempo comes from, in words.
-    static func sourceKey(_ reading: TempoReading, edited: Int? = nil) -> String {
+    static func sourceKey(_ reading: TempoReading, edited: Double? = nil) -> String {
         if let edited, edited != reading.piecePerMinute { return "polkaPiece.pieceTempo.fromPlayer" }
         switch edited == nil ? reading.source : reading.pieceSource {
         case "player": return "polkaPiece.pieceTempo.fromPlayer"
@@ -82,18 +82,18 @@ struct PolkaPieceOwnTempo: View {
 /// again with it, is told once the finger rests, one request after another. Starts tasks.
 @MainActor
 final class PolkaPieceTempoEdit: ObservableObject {
-    /// Tells the score the quarters a minute, nil for the piece's own; false where they were refused.
+    /// Tells the score the whole quarters a minute, nil for the piece's own; false where they were refused.
     typealias Setting = @MainActor (Int?) async -> Bool
 
     /// The quarters a minute asked, until the piece is read with them.
-    @Published private(set) var asked: Int?
+    @Published private(set) var asked: Double?
     private let set: Setting
     private var waiting: Task<Void, Never>?
     private var setting: Task<Void, Never>?
     /// The value `waiting` is to send.
-    private var unsent: Int?
+    private var unsent: Double?
     /// The tempo the piece's notes have, sent as none of the musician's.
-    private var own: Int?
+    private var own: Double?
 
     init(set: @escaping Setting) {
         self.set = set
@@ -102,7 +102,7 @@ final class PolkaPieceTempoEdit: ObservableObject {
     /// A beat more or less than the number shown.
     func step(_ reading: TempoReading, up: Bool) {
         guard let next = reading.pieceStep(from: asked ?? reading.quarters, up: up) else { return }
-        ask(next, of: reading)
+        ask(Double(next), of: reading)
     }
 
     func putBack(_ reading: TempoReading) {
@@ -110,7 +110,7 @@ final class PolkaPieceTempoEdit: ObservableObject {
         flush()
     }
 
-    private func ask(_ quarters: Int, of reading: TempoReading) {
+    private func ask(_ quarters: Double, of reading: TempoReading) {
         asked = quarters
         unsent = quarters
         own = reading.piecePerMinute
@@ -126,7 +126,7 @@ final class PolkaPieceTempoEdit: ObservableObject {
         waiting?.cancel()
         guard let quarters = unsent else { return }
         unsent = nil
-        let sent = quarters == own ? nil : quarters
+        let sent = quarters == own ? nil : Int(quarters)
         let before = setting
         setting = Task { [set] in
             await before?.value
