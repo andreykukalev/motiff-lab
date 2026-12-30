@@ -27,7 +27,7 @@ struct PolkaLibraryOpenBar: View {
                 }
                 .accessibilityElement(children: .combine)
                 Spacer(minLength: 0)
-                Button(text[entry.sources.contains(.recording) && !entry.sources.contains(.notes) ? "polkaRecording.toRecording" : "polkaPiece.materials.toNotes"],
+                Button(text[entry.sources.contains(.recording) && !entry.sources.contains(.notes) ? "polkaLibrary.toRecording" : "polkaLibrary.toNotes"],
                        action: show)
                     .buttonStyle(.polka(.main, place: .panel))
                     .fixedSize()
