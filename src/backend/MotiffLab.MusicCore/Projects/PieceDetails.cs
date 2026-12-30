@@ -30,8 +30,8 @@ public sealed record PieceDetails(Attributed<string> Title, Attributed<string>? 
         return new(title, composer, metadata.Tags, metadata.Playlists);
     }
 
-    /// <summary>The score that says the piece's title: its notes, unless a scan or a recording gave them, else the ones removed last; null for none.</summary>
+    /// <summary>The score that says the piece's title: its notes, unless a scan or a recording gave them, else the removed ones its work waits for, else those removed last; null for none.</summary>
     private static byte[]? Score(Project project) =>
         project.HasNotes && project.Scan is null && project.Transcription is null ? project.Source
-            : project.Sources.RemovedNotes.Where(static removed => removed.Notes is { Scan: null, Transcription: null }).MaxBy(static removed => removed.At)?.Notes.Music;
+            : project.Sources.RemovedNotes.Where(static removed => removed.Notes is { Scan: null, Transcription: null }).MaxBy(static removed => (removed.HoldsWork, removed.At))?.Notes.Music;
 }

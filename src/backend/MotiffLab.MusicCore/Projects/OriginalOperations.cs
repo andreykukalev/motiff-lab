@@ -161,14 +161,14 @@ internal static class OriginalOperations
     /// </summary>
     /// <exception cref="KeyNotFoundException">No original has the id.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The original is the only PDF or recording a piece with no notes has (remove the piece instead), or it is to go with
-    /// its notes and the working notes were made from it.
+    /// The original is the PDF or the only recording a piece with no working notes is (remove the piece instead), or it is to
+    /// go with its notes and the working notes were made from it.
     /// </exception>
     public static Project RemoveOriginal(this Project project, string id, DateTimeOffset at, bool withNotes = false)
     {
         ArgumentNullException.ThrowIfNull(project);
         PieceOriginal original = project.FindOriginal(id) ?? throw new KeyNotFoundException($"There is no original {id}.");
-        if (!project.HasNotes && project.Sources.Notes.Count == 0 && id == PieceOriginal.DocumentId)
+        if (!project.HasNotes && id == PieceOriginal.DocumentId)
         {
             throw new InvalidOperationException("A piece that is only its PDF is removed as a piece.");
         }

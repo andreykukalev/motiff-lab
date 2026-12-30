@@ -1,3 +1,5 @@
+using System.Text;
+
 using MotiffLab.MusicCore.Analysis;
 using MotiffLab.MusicCore.Import;
 using MotiffLab.MusicCore.Pieces;
@@ -130,6 +132,19 @@ public class RemovedNotesTests
         Assert.Equal(project.Metadata, removed.Metadata);
         Assert.Equal(details.Title, removed.ReadAgain(Read(removed, Scanned())).Project.Details.Title);
         Assert.Equal(ProjectFile.Write(RoundTrip(project)), ProjectFile.Write(removed.WithNotesBack(project.NotesId)));
+
+        // Other notes removed later say their own title, not the piece's.
+        byte[] another = Encoding.UTF8.GetBytes(Encoding.UTF8.GetString(Original()).Replace(details.Title.Value, "Another", StringComparison.Ordinal));
+        Project both = removed.AddNotes(new OtherNotes("n_2", "another.musicxml", another, new NotesProvenance(NotesProvenance.Import))).RemoveNotes("n_2", s_removed.AddHours(1));
+        Assert.Equal(details.Title, both.Details.Title);
+    }
+
+    [Fact]
+    public void The_pdf_of_a_piece_without_its_notes_stays_even_beside_other_notes()
+    {
+        Project removed = Worked().AddNotes(new OtherNotes("n_2", "minuet.musicxml", Original(), new NotesProvenance(NotesProvenance.Import))).RemoveNotes("n_1", s_removed);
+
+        Assert.Throws<InvalidOperationException>(() => removed.RemoveOriginal(PieceOriginal.DocumentId, s_removed));
     }
 
     [Fact]

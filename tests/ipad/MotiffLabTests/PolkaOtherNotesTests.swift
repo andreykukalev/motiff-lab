@@ -238,7 +238,7 @@ final class PolkaOtherNotesTests: OwnLibraryTestCase {
         XCTAssertEqual(Set(kept), ["Theme", "Since"])
     }
 
-    /// So do a material's new name and its place in the list of sources, given in «Материалы пьесы».
+    /// So does a material's new name, given in «Материалы пьесы».
     func testTheWayBackKeepsWhatWasChangedInTheMaterialsSince() async throws {
         let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, materials) = try await made(by: mainNotes)
