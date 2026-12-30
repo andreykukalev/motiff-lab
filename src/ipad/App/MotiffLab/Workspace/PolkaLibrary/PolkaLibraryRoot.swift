@@ -49,13 +49,7 @@ struct PolkaLibraryRoot: View {
     @State private var pieceTold: PolkaSessionNotice?
     /// The piece being opened from a label and how (at a place walked along, or two places side by side), handed to
     /// its screen as it is made; nil once the piece is left, and for a piece opened any other way.
-    @State private var arriving: LabelArriving?
-
-    /// A piece opened from a label: its file and how it is opened.
-    private struct LabelArriving: Equatable {
-        let file: URL
-        let arrival: PolkaLabelArrival
-    }
+    @State private var arriving: PolkaLabelArriving?
 
     #if DEBUG
     /// The walk's fresh library forgets, before the library reads them, what an earlier walk left on the iPad: the
@@ -171,6 +165,7 @@ struct PolkaLibraryRoot: View {
             .modifier(PolkaRemembersPanels()).id(piece.id)
             pieceDialogs(of: entry(of: piece), open: piece.id) { deleteOpen(piece, $0) }.environmentObject(facts)
         }
+        .modifier(PolkaReadOnlyHost(piece: piece, behind: behind))
         .opacity(behind ? 0 : 1)
         .disabled(behind) // Its buttons' keys too: ⌘↩ sends the assistant's question.
         .allowsHitTesting(!behind)
@@ -189,7 +184,7 @@ struct PolkaLibraryRoot: View {
     private var libraryScreen: some View {
         PolkaLibraryScreen(library: library, adding: adding, browser: browser, sound: sound, labels: labels,
                            arrive: { arrival in
-                               arriving = labels.file(of: arrival.walk.place.project).map { LabelArriving(file: $0, arrival: arrival) }
+                               arriving = labels.file(of: arrival.walk.place.project).map { PolkaLabelArriving(file: $0, arrival: arrival) }
                            },
                            signedIn: account.player != nil,
                            online: sync.online.count, getOnline: getOnline, delete: delete)
@@ -376,7 +371,7 @@ struct PolkaLibraryRoot: View {
     /// the screen, which says so.
     private func openPlace(_ arrival: PolkaLabelArrival) {
         guard let file = labels.file(of: arrival.walk.place.project) else { return }
-        arriving = LabelArriving(file: file, arrival: arrival)
+        arriving = PolkaLabelArriving(file: file, arrival: arrival)
         PolkaSpeed.beginOpening()
         Task {
             library.showProblem(nil)

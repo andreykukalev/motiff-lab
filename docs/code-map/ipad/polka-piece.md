@@ -119,7 +119,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   dialog with a field moves into the room the keyboard leaves and the notes keep their shape.
 - `PolkaPieceHeader.swift` (`PolkaPieceHeader`, the shared top bar as the notes fill it, NT-01: the way back, the pair of the
   open source, the title with its composer, «Закладки» (`PolkaBookmarksButton`, [polka-shared](polka-shared.md)), the eye (`PolkaEyeButton`, `ml-eye`; «Спрятать снова», `PolkaHideAgainButton`, before «Закладки» after an answer) and «Ещё»; the pencil's
-  button, always there, which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
+  button, there but on a piece opened only to read (`PolkaReadOnlySign`), which turns the lens on: `PolkaPencilCapsule.swift`, the capsule «Карандаш» in the title's room
   (the top bar's `middle`; the word gives way first in a narrow window) with the phrase-boundary tool and the fingers' tool (B-93), Undo and
   «Готово», B-17; `PolkaPencil.swift`: `PolkaPencilTool` and `PolkaPencil`, which of the two tools has the notes, one at a
   time (`take`, `tool(boundary:taking:)`; no state of its own: `PhraseSignsModel.tool` through `PolkaPiecePhrases.setPencil`,
@@ -218,8 +218,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   place while hidden: `PolkaHiddenHintsButton`, «Подсказки», with its popover `PolkaHiddenHints`, the hidden hand and the rhythm in sound over the
   hints; after a try «Спрятать снова» is in the top bar; `PolkaBrassButtonStyle` of «Показать ноты»; what VoiceOver says of the hiding on a bar, «Ноты спрятаны» and «сыграл иначе», `PolkaHidingBar`),
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfTools`, the shelf's side: the quiet icons «Падающие ноты», «Инструменты» and
-  «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` (B-22 «Помощь в чтении»: «Подписи опорных нот», the rows to its
-  signs and fingers, «Как отличить»; `PolkaSignsPanel`, B-107; `PolkaReadingRow`, `PolkaAppMark`),
+  «Спросить», or «Показать ноты» while hidden), `PolkaReadingPanel.swift` («Помощь в чтении», IN-28 to IN-31: `PolkaHelpSegments`
+  «Названия | Пальцы | Знаки» on top of each part, `PolkaNamesPanel`, `PolkaSignsPanel` with `PolkaSignRow`), `PolkaPieceNames.swift`
+  (`PolkaPieceNames`: «Как называть ноты» changed with the piece open, music-core told and what shows names read again),
   `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано», with «Выбрать фразу N» or «Выбрать строку 6–12» by `PolkaPlaceAtCursor`, kit rules 108, the first
   line of every panel whose rows are the place's, rhythm, reading, signs, chords, takes, fingers; `waits`, the
   one reason a row of the place gives while there is none, the shelf's and the place's panel's too),

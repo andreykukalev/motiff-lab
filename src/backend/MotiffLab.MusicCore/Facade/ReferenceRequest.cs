@@ -34,8 +34,8 @@ internal static partial class ReferenceRequest
     /// </summary>
     public static string Key(Request fields, DnaKey? pieceKey = null)
     {
-        Words words = Words.For(fields.Text("language"));
-        NoteNaming naming = NoteNames.For(fields.Text("naming"), words);
+        Words words = Words.For(fields.Text("language"), fields.Text("naming"));
+        NoteNaming naming = words.Notes;
         KeyCard? card = fields.Int("fifths") is { } fifths ? KeyReference.For(KeyOf(fifths, fields), naming, words) : null;
         return Answer.Write(json =>
         {

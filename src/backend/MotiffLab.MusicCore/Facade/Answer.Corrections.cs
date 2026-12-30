@@ -31,7 +31,7 @@ internal static partial class Answer
             json.WriteStartObject();
             json.WriteString("id", note.Id);
             json.WriteNumber("pitch", note.Pitch.MidiNumber);
-            json.WriteString("name", note.Pitch.ToString());
+            json.WriteString("name", words.Name(note.Pitch));
             CorrectionPlace(json, note.Span.Onset, meter, words);
             json.WriteString("length", VariationFacts.Length(note.Span.Duration, words));
             json.WriteNumber("velocity", note.Velocity);
@@ -48,7 +48,7 @@ internal static partial class Answer
         {
             json.WriteStartObject();
             json.WriteString("id", note.Id);
-            json.WriteString("name", note.Pitch.ToString());
+            json.WriteString("name", words.Name(note.Pitch));
             CorrectionPlace(json, note.Span.Onset, meter, words);
             json.WriteEndObject();
         }

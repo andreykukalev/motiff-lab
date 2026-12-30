@@ -5,7 +5,7 @@ import Foundation
 /// keeps them in the piece, with the limits it answers (`RecordingWorkAnswer`). The one reader and writer of that
 /// answer: every call goes after those made before it, and what music-core answers is what the piece's file gets.
 /// The player (`RecordingPlayer`) is the owner of what is heard now: a change of the sound goes to it at once and to
-/// music-core after it. A piece opened read-only keeps no new segment or mark, and its file is never written.
+/// music-core after it. For a piece opened read-only music-core takes no new segment or mark, and its file is never written.
 @MainActor
 final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
     /// The recording's segments, marks, sound and limits as music-core keeps them; nil until read, and when the piece
@@ -50,7 +50,7 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
     /// A piece a later version of the app saved: the settings change what is heard and are not saved, and no segment
     /// or mark is made, named or removed (0026).
     var readOnly: Bool {
-        piece.own?.readOnly == true
+        piece.readOnly
     }
 
     /// The recording's sound read as the piece keeps it: the player sounds so from its first note.
@@ -88,8 +88,8 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
     }
 
     /// A segment from `start` to `end` saved, or with no end a mark at `start`, named or not, as music-core holds one
-    /// to the length it knows (`RecordingWorkAnswer.held`). Answers the entry made, nil when none was: the piece is
-    /// opened read-only, what it keeps was not read, or music-core refused it. The entry made is the one the list had
+    /// to the length it knows (`RecordingWorkAnswer.held`). Answers the entry made, nil when none was: what
+    /// the piece keeps was not read, or music-core refused it, as it does on a piece opened read-only. The entry made is the one the list had
     /// not when this call's turn came, after every call made before it, so calls that overlap (a mark put while a
     /// segment is being saved) each answer their own.
     func add(start: Int, end: Int?, name: String?) async -> RecordingWorkAnswer.Segment? {
@@ -112,10 +112,10 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
         await change(.remove(id: entry.id))?.work
     }
 
-    /// A change of the segments and marks asked of music-core, and its answer; none for a piece opened read-only.
+    /// A change of the segments and marks asked of music-core, and its answer; nil where it refused.
     /// Ends once it is in the piece's file.
     private func change(_ ask: Ask) async -> Answered? {
-        guard !readOnly, let answered = await self.ask(ask)?.value else { return nil }
+        guard let answered = await self.ask(ask)?.value else { return nil }
         await save()
         return answered
     }

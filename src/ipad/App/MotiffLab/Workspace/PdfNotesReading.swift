@@ -196,7 +196,7 @@ final class PdfNotesReadings: ObservableObject {
     /// The reading of the PDF of `piece`, the same while the app runs; nil where the notes could not be kept. That of a piece
     /// deleted, whose file's name this one has now, is over.
     func reading(of piece: OpenPiece) -> PdfNotesReading? {
-        guard let file = piece.file, piece.own?.readOnly != true else { return nil }
+        guard let file = piece.file, !piece.readOnly else { return nil }
         if let reading = kept(for: piece) { return reading }
         let key = file.standardizedFileURL
         readings[key]?.stop()

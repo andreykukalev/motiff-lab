@@ -91,6 +91,7 @@ struct PolkaSettings: View {
         } content: {
             switch section {
             case .account: PolkaAccountPage(library: library, text: text) { asking = $0 }
+            case .notes: PolkaNoteNamesPage(text: text)
             case .ai: PolkaAssistantPage(text: text)
             case .about: PolkaAboutPage(text: text)
             }

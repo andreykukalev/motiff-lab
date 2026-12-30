@@ -74,7 +74,7 @@ public sealed partial class MusicCoreFacade
         try
         {
             using Request fields = Request.Parse(request);
-            Words words = Words.For(fields.Text("language"));
+            Words words = Words.For(fields.Text("language"), fields.Text("naming"));
             DateTimeOffset now = fields.Now();
             byte[] bytes = data.ToArray();
             if (fields.Has("onlineIds") && IsProjectFile(fileName, bytes))

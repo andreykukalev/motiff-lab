@@ -195,7 +195,7 @@ struct NoteCorrections: Equatable, Sendable {
     struct Entry: Identifiable, Equatable, Sendable {
         var id: String
         var pitch: Int
-        /// "E5".
+        /// "E".
         var name: String
         var place: Place
         /// "an eighth", in the piece's language.

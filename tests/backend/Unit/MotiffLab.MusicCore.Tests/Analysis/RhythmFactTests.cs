@@ -173,8 +173,8 @@ public class RhythmFactTests
         Assert.DoesNotContain(midi.Facts, fact => fact.Id == "rhythm.accents");
         Assert.Equal("No accents are marked on the motif's notes.", Fact(none, "rhythm.accents").Text);
         MotifFact accents = Fact(marked, "rhythm.accents");
-        Assert.Equal("Accents marked on 2 of 12 notes: E5 at bar 0 beat 3 (strong accent); B4 at bar 1 after beat 2.", accents.Text);
-        Assert.Equal(["E5 at bar 0 beat 3 (strong accent): n1", "B4 at bar 1 after beat 2: n6"], Places(accents));
+        Assert.Equal("Accents marked on 2 of 12 notes: E at bar 0 beat 3 (strong accent); B at bar 1 after beat 2.", accents.Text);
+        Assert.Equal(["E at bar 0 beat 3 (strong accent): n1", "B at bar 1 after beat 2: n6"], Places(accents));
         Assert.Equal(FactCertainty.Detected, accents.Certainty);
     }
 

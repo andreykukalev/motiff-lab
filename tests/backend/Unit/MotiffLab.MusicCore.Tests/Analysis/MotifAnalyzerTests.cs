@@ -54,12 +54,12 @@ public class MotifAnalyzerTests
         Assert.False(analysis.LineIsTopNotes);
         Assert.Equal([-1, 1, -1, 1, -5, 3, -2, -3], analysis.Intervals);
         Assert.Equal(ContourStep.Down, analysis.Contour[0]);
-        Assert.Equal("9 notes in the melody: E5 D♯5 E5 D♯5 E5 B4 D5 C5 A4.", Fact(analysis, "melody.line").Text);
+        Assert.Equal("9 notes in the melody: E D♯ E D♯ E B D C A.", Fact(analysis, "melody.line").Text);
         Assert.Equal(
             "Intervals in semitones: −1 +1 −1 +1 −5 +3 −2 −3. 5 steps, 3 leaps; the largest leap is a perfect 4th down.",
             Fact(analysis, "melody.intervals").Text);
         Assert.Equal("Zigzags, turning 6 times; ends a perfect 5th lower than it starts.", Fact(analysis, "melody.contour").Text);
-        Assert.Equal("The motif spans a perfect 5th (7 semitones), from A4 to E5.", Fact(analysis, "melody.range").Text);
+        Assert.Equal("The motif spans a perfect 5th (7 semitones), from A to E.", Fact(analysis, "melody.range").Text);
         Assert.All(analysis.Facts.Where(fact => fact.Lens == FactLens.Melody), fact => Assert.Equal(FactCertainty.Detected, fact.Certainty));
     }
 
@@ -109,7 +109,7 @@ public class MotifAnalyzerTests
         Assert.Equal(FactCertainty.Inferred, analysis.Key.Certainty);
         Assert.Equal("Key: G major.", Fact(analysis, "key").Text);
         Assert.StartsWith("The file has no key signature; the notes fit G major best", Fact(analysis, "key").Basis);
-        Assert.Contains("F♯5", Fact(analysis, "melody.line").Text);
+        Assert.Contains("F♯", Fact(analysis, "melody.line").Text);
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public class MotifAnalyzerTests
         Assert.Equal(FactCertainty.Inferred, line.Certainty);
         Assert.StartsWith("3 notes in the top line", line.Text);
         Assert.Equal(FactCertainty.Inferred, Fact(analysis, "melody.contour").Certainty);
-        Assert.Equal("The motif spans 2 octaves and a perfect 5th (31 semitones), from C3 to G5.", Fact(analysis, "melody.range").Text);
+        Assert.Equal("The motif spans 2 octaves and a perfect 5th (31 semitones), from C to G.", Fact(analysis, "melody.range").Text);
         Assert.Equal(FactCertainty.Detected, Fact(analysis, "melody.range").Certainty);
     }
 
@@ -210,7 +210,7 @@ public class MotifAnalyzerTests
         Assert.True(selection.HandInferred);
         Assert.DoesNotContain(analysis.Facts, fact => fact.Certainty == FactCertainty.Detected);
         Assert.StartsWith("The hand is inferred", Fact(analysis, "melody.intervals").Basis);
-        Assert.Equal(["lowest, C5", "highest, D5"], Fact(analysis, "melody.range").Places.Select(place => place.Label));
+        Assert.Equal(["lowest, C", "highest, D"], Fact(analysis, "melody.range").Places.Select(place => place.Label));
     }
 
     [Fact]
@@ -224,7 +224,7 @@ public class MotifAnalyzerTests
         Assert.Empty(empty.Facts);
         Assert.Null(empty.Key);
         Assert.DoesNotContain(single.Facts, fact => fact.Id is "melody.intervals" or "melody.contour");
-        Assert.Equal("The motif stays on one pitch, C4.", Fact(single, "melody.range").Text);
+        Assert.Equal("The motif stays on one pitch, C.", Fact(single, "melody.range").Text);
     }
 
     [Fact]

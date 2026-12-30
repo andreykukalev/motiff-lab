@@ -43,20 +43,20 @@ public sealed partial record PieceDna
         })];
 
     /// <summary>
-    /// "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on." Only what the stop
+    /// "Bar 4 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on." Only what the stop
     /// and the lane state: the note is the melody's, the chord the lane's, and no name where the lane is unsure of it.
     /// </summary>
     private static string Explain(PieceStop stop, int bar, IReadOnlyList<DnaChord> harmony, Words w)
     {
         string chord = harmony.FirstOrDefault(chord => chord.Bar == bar) is { Clear: true } named ? $" · {named.Symbol}" : "";
-        string top = stop.Key.Spell(stop.Arrival.Pitch.MidiNumber);
+        string top = stop.Key.Spell(stop.Arrival.Pitch.MidiNumber, w);
         string what = stop.Kind == CloseKind.Full
             ? w.T(
                 $"A full close: the melody comes to the tonic ({top}), and the music comes to rest.",
                 $"Полный каданс: мелодия приходит к тонике ({top}), музыка приходит к устою.")
             : w.T(
-                $"A half close: the melody stops on {top}, not on the tonic, and the music waits to go on.",
-                $"Половинный каданс: мелодия останавливается на {top}, не на тонике, музыка ждёт продолжения.");
+                $"A half close: the melody stops on the note {top}, not on the tonic, and the music waits to go on.",
+                $"Половинный каданс: мелодия останавливается на ноте {top}, не на тонике, музыка ждёт продолжения.");
         return w.T($"Bar {bar}", $"Такт {bar}") + $"{chord}. {what}";
     }
 }

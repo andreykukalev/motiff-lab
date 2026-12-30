@@ -32,6 +32,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   (`PageCommand`, `PageEvent`, `pageScript`), `DrawnPlaces.swift` (`HeadGrip`, `LabelSpot`, `DrawnPlaces` (what the page last reported of where it drew: the playheads' handles, `grips`, followed by VoiceOver's cursor, and how many times it laid the bars out, `layouts`, followed by VoiceOver's bars)) and `RollPage.swift` (`RollCommand`, `RollPage`, `RollPosition`, `RollZoomStep`) with `RollEvent.swift` (`RollEvent` with the roll's
   values; a message the page never sends goes to `RollEvent.broken`, a hook apart from
   `FacadeAnswer.broken`): the one port to each page (0031 steps 2, 12).
+- `NoteNaming.swift`: `NoteNaming` («Как называть ноты»: letters or syllables, over `DeviceSettings`; `kept` before the settings
+  are read, `changes`).
 - Typed answers, naming no feature type: `RecordingFrameAnswer.swift` (`RecordingFrameAnswer`: `frame` with its "offered" and "signatures"; `RecordingFrameWritten`: `sources.notes.frame`; v1.8 з-6), `PieceAnswers.swift` (`SelectionAnswer`,
   `PlaybackAnswer`,
   `RhythmCountAnswer`, `RhythmHandsAnswer` and `RhythmPlaceAnswer` (`RhythmAnswers.swift`, 2.0 stage 3: `rhythm.count`, `rhythm.hands`, `rhythm.place`), `RollAnswer`, `SourceLayersAnswer`, `CorrectionsAnswer`, `EditsLayerAnswer`, `PerformanceAnswer`, `PerformancesAnswer`,
@@ -54,7 +56,9 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
   `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
-  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps).
+  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps),
+  and tells of a change refused or not begun because the piece is a later build's (`readOnlyTried`, `OpenPiece.triesChange`), for its window
+  (`PolkaReadOnlyHost`, [polka-shared](polka-shared.md)).
   `LabelFiles.swift` (2.0 PR 7, decision record 0044):
   `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written

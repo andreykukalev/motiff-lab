@@ -59,7 +59,7 @@ public class CheckRepairsTests
         RepairCandidate first = options.Candidates[0];
         Assert.Null(options.NoneReason);
         Assert.Equal("barTooLong.doubled.2.R.3", first.Id);
-        Assert.Equal("Remove the repeated D5 (2.R.3)", first.Title);
+        Assert.Equal("Remove the repeated D (2.R.3)", first.Title);
         IReadOnlyList<Note> fixedNotes = Accepted(piece.Notes, first.Draft);
         Bar bar = piece.Meter.GetBar(2);
         Assert.Equal(1680, bar.Span.Duration);
@@ -94,7 +94,7 @@ public class CheckRepairsTests
 
         RepairCandidate candidate = Assert.Single(options.Candidates);
         Assert.Equal("barTooLong.before.25.R.2", candidate.Id);
-        Assert.Equal("Укоротить F5 (25.R.2) на 1/32 и сдвинуть следующие ноты раньше", candidate.Title);
+        Assert.Equal("Укоротить F (25.R.2) на 1/32 и сдвинуть следующие ноты раньше", candidate.Title);
         Bar bar = piece.Meter.GetBar(25);
         Assert.All(Accepted(notes, candidate.Draft).Where(note => note.Hand?.Value == Hand.Right && bar.Span.Contains(note.Span.Onset)), note => Assert.True(note.Span.End <= bar.Span.Onset.Offset(bar.Signature.BarTicks)));
         Assert.Equal(options.Candidates.Select(c => c.Draft.Edits), CheckRepairs.For(open, options.Flag).Candidates.Select(c => c.Draft.Edits));
@@ -191,7 +191,7 @@ public class CheckRepairsTests
         JsonElement none = Answer(open, "repair.candidates", """{"bar": 2, "reason": "graceNotes"}""");
         JsonElement missing = Answer(open, "repair.candidates", """{"bar": 1, "reason": "barTooLong"}""");
 
-        Assert.Equal("Remove the repeated D5 (2.R.3)", drafted.GetProperty("drafts")[0].GetProperty("title").GetString());
+        Assert.Equal("Remove the repeated D (2.R.3)", drafted.GetProperty("drafts")[0].GetProperty("title").GetString());
         Assert.Equal(0, none.GetProperty("drafts").GetArrayLength());
         Assert.StartsWith("Grace notes are kept", none.GetProperty("noDraft").GetString(), StringComparison.Ordinal);
         Assert.False(missing.GetProperty("ok").GetBoolean());

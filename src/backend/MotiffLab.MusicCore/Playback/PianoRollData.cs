@@ -64,14 +64,14 @@ internal static class PianoRollData
     /// are upper and lower are named so (<see cref="VoiceNames"/>, #330).
     /// </remarks>
     /// <param name="spelling">For notes moved to another key (version 1.10): each note's name as the score writes it; the rows stay the keys'.</param>
-    public static RollNames Names(IReadOnlyList<Note> notes, IReadOnlyList<KeyChange> keys, NoteNaming naming, Words words, TransposedSpelling? spelling = null)
+    public static RollNames Names(IReadOnlyList<Note> notes, IReadOnlyList<KeyChange> keys, Words words, TransposedSpelling? spelling = null)
     {
         KeyChange[] ordered = [.. keys.OrderBy(key => key.At)];
         Func<Note, SpelledPitch> spelled = Spelled(keys, spelling);
-        string[] Spell(bool octave) => [.. notes.Select(note => NoteNames.Name(spelled(note), naming, octave))];
+        string[] Spell(bool octave) => [.. notes.Select(note => NoteNames.Name(spelled(note), words.Notes, octave))];
         KeyChange[] rows = ordered.Length == 0 ? [new KeyChange(Tick.Zero, 0)] : ordered;
         string[][] Rows(bool octave) =>
-            [.. rows.Select(key => Enumerable.Range(0, Pitch.MaxMidiNumber + 1).Select(pitch => NoteNames.Name(pitch, key.Fifths, naming, octave)).ToArray())];
+            [.. rows.Select(key => Enumerable.Range(0, Pitch.MaxMidiNumber + 1).Select(pitch => NoteNames.Name(pitch, key.Fifths, words.Notes, octave)).ToArray())];
         return new RollNames(
             Spell(octave: true),
             [.. rows.Select(key => key.At.Value)],

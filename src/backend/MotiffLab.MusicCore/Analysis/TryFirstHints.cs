@@ -27,8 +27,7 @@ internal static class TryFirstHints
     /// <param name="chosen">The selection's notes in the key shown, in time order (<see cref="MotifAnalyzer.Chosen"/>).</param>
     /// <param name="map">The piece's key and harmony lanes in the key shown (<see cref="PieceDna.HarmonyOf"/>), with their doubt.</param>
     /// <param name="doubt">The piece's recognised notes still to check.</param>
-    /// <param name="naming">How notes are named: syllables or letters, as the roll names them.</param>
-    public static IReadOnlyList<MotifFact> Of(IReadOnlyList<Note> chosen, MotifSelection selection, MeterMap meter, PieceDna map, NoteDoubt doubt, NoteNaming naming, Words w)
+    public static IReadOnlyList<MotifFact> Of(IReadOnlyList<Note> chosen, MotifSelection selection, MeterMap meter, PieceDna map, NoteDoubt doubt, Words w)
     {
         ArgumentNullException.ThrowIfNull(chosen);
         ArgumentNullException.ThrowIfNull(selection);
@@ -41,12 +40,12 @@ internal static class TryFirstHints
 
         DnaKey? place = KeyAt(map, selection.Span);
         int fifths = place?.Key.Fifths ?? 0;
-        string Name(Note note) => NoteNames.Name(note.Pitch.MidiNumber, fifths, naming);
+        string Name(Note note) => NoteNames.Name(note.Pitch.MidiNumber, fifths, w.Notes, octave: false);
         MotifFact?[] hints =
         [
             LineContour.Fact(chosen, meter, Name, w),
             FirstNotes(chosen, Name, w),
-            place is null ? null : Key(place, chosen, naming, w),
+            place is null ? null : Key(place, chosen, w),
             Chords(map, chosen, selection, w),
         ];
         return [.. hints.OfType<MotifFact>().Select(hint => doubt.OnScreen(hint, Doubtful(hint), meter))];
@@ -64,7 +63,7 @@ internal static class TryFirstHints
         map.Keys.LastOrDefault(key => key.Span.Onset <= span.Onset) ?? map.Keys.FirstOrDefault(key => key.Span.Onset < span.End);
 
     /// <summary>
-    /// «Правая — с ми², левая — с ля.»: the first note of each hand as playback plays the hands (<see cref="SelectionFilter.ForHand"/>),
+    /// «Правая — с E, левая — с A.»: the first note of each hand as playback plays the hands (<see cref="SelectionFilter.ForHand"/>),
     /// the right's highest and the left's lowest where several start together; one first note where the notes carry no hand.
     /// Each a place, which the iPad puts back on the closed notes; inferred where a hand is the app's guess.
     /// </summary>
@@ -108,14 +107,14 @@ internal static class TryFirstHints
     }
 
     /// <summary>
-    /// «Ля минор. Дом — ля; отрывок заканчивается дома.»: the key of the place as the map's key lane reads it, its tonic, and
+    /// «Ля минор. Дом — A; отрывок заканчивается дома.»: the key of the place as the map's key lane reads it, its tonic, and
     /// whether the selection's last bass note is the tonic. Inferred where the mode was chosen from the notes; uncertain,
     /// said «похоже», where the file gives no key at all.
     /// </summary>
-    private static MotifFact Key(DnaKey place, IReadOnlyList<Note> chosen, NoteNaming naming, Words w)
+    private static MotifFact Key(DnaKey place, IReadOnlyList<Note> chosen, Words w)
     {
         MusicalKey key = place.Key;
-        string tonic = NoteNames.Name(60 + key.TonicPitchClass, key.Fifths, naming, octave: false);
+        string tonic = NoteNames.Name(60 + key.TonicPitchClass, key.Fifths, w.Notes, octave: false);
         Tick last = chosen.Max(static note => note.Span.Onset);
         bool home = chosen.Where(note => note.Span.Onset == last).MinBy(static note => note.Pitch.MidiNumber)!.Pitch.PitchClass == key.TonicPitchClass;
         string name = Words.Capitalize(key.NameIn(w));

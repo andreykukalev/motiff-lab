@@ -16,20 +16,32 @@ public enum TextLanguage
 /// <remarks>
 /// The default is English, so a caller that names no language gets the text the tests and the AI
 /// digest read. Russian terms follow decision record 0013 (§7): такт, доля, мотив, фраза; the claim
-/// kinds are обнаружено, предположено. Note names stay letters with the octave ("E5"), as the score
-/// view and the roll write them; key names use the Russian syllables ("ля минор").
+/// kinds are обнаружено, предположено. Notes are named as the musician chose, letters by default and
+/// never with an octave ("E", «ми»); key names are words in either case ("ля минор").
 /// </remarks>
-public readonly partial record struct Words(TextLanguage Language)
+/// <param name="Notes">How the sentences name notes (<see cref="NotesSetting"/>).</param>
+public readonly partial record struct Words(TextLanguage Language, NoteNaming Notes = NoteNaming.Letters)
 {
+    /// <summary>The setting that chooses the naming (SettingsCatalogue), everywhere at once: "letters", the default, or "syllables".</summary>
+    internal const string NotesSetting = "notes.naming";
+
     public static Words English { get; } = new(TextLanguage.English);
 
     public static Words Russian { get; } = new(TextLanguage.Russian);
 
     public bool IsRussian => Language == TextLanguage.Russian;
 
-    /// <summary>The words for a language tag such as "ru" or "en-GB"; any tag but Russian gives English.</summary>
-    public static Words For(string? languageTag) =>
-        languageTag is not null && languageTag.StartsWith("ru", StringComparison.OrdinalIgnoreCase) ? Russian : English;
+    /// <summary>The words for a language tag such as "ru" or "en-GB"; any tag but Russian gives English. Notes are named as <paramref name="naming"/>, a value of <see cref="NotesSetting"/>, asks.</summary>
+    public static Words For(string? languageTag, string? naming = null)
+    {
+        TextLanguage language = languageTag is not null && languageTag.StartsWith("ru", StringComparison.OrdinalIgnoreCase) ? TextLanguage.Russian : TextLanguage.English;
+        return new Words(language, NamingOf(naming, language));
+    }
+
+    /// <summary>The naming a value of <see cref="NotesSetting"/> stands for: "syllables", written as the language writes them, else letters.</summary>
+    internal static NoteNaming NamingOf(string? value, TextLanguage language) => value != "syllables"
+        ? NoteNaming.Letters
+        : language == TextLanguage.Russian ? NoteNaming.Syllables : NoteNaming.LatinSyllables;
 
     /// <summary>The English or the Russian text.</summary>
     public string T(string english, string russian) => IsRussian ? russian : english;

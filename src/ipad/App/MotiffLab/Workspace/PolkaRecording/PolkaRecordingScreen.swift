@@ -105,10 +105,11 @@ struct PolkaRecordingHeader: View {
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaReadOnlySign(piece: session.piece, text: text)
             // The places of «Закладки», the eye and the pencil on the notes.
             PolkaBookmarksPlace(text: text)
             PolkaBarPlace()
-            PolkaBarPlace()
+            PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             if let open = details?.open {
                 PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                     PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)

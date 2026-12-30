@@ -40,7 +40,7 @@ function underAhead({ pages, timemap }) {
     motiff.pageView({ turning: "pages", size: "width", ahead: true });
     motiff.turn({ by: 1 }); // to the page's last screen
     motiff.turn({ by: 1 }); // the half
-    motiff.anchors({ names: [...document.querySelectorAll("#pages g.note:not([id^=next-])")].map(({ id }) => ({ id, text: "соль¹" })) });
+    motiff.noteNames({ names: [...document.querySelectorAll("#pages g.note:not([id^=next-])")].map(({ id }) => ({ id, text: "соль♯" })) });
     const half = document.getElementById("ahead");
     if (half === null) {
         return ["the next page's top half does not show"];
@@ -77,7 +77,7 @@ async function looked({ pages, timemap, phrases, size }) {
     const digits = ids.map((id, index) => ({ id, text: String(index % 5 + 1) }));
     const none = { notes: false, own: [], suggested: [], differ: [] };
 
-    motiff.anchors({ names: ids.filter((_, index) => index % 7 === 0).map((id) => ({ id, text: "соль¹" })) });
+    motiff.noteNames({ names: ids.filter((_, index) => index % 7 === 0).map((id) => ({ id, text: "соль♯" })) });
     motiff.fingering({ ...none, suggested: digits });
     await settled();
     const marks = boxes("body > .head-mark");
@@ -86,7 +86,7 @@ async function looked({ pages, timemap, phrases, size }) {
         faults.push(`${marks.length} of the app's marks drawn at ${ids.length} notes`);
     }
 
-    motiff.anchors({ names: [] });
+    motiff.noteNames({ names: [] });
     // At a third of the upper staff's notes: with one at every note of a short bar a number finds no clear place in it, and
     // where the system above hangs down to it is another rule's (E-phrase-name-4).
     const upper = (id) => document.getElementById(id).closest("g.measure").querySelector("g.staff") === document.getElementById(id).closest("g.staff");

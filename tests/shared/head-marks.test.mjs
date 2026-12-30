@@ -19,7 +19,7 @@ const bars = [{ staves: [{ n: 1, top: 100, bottom: 140, space: 10 }, { n: 2, top
 const onsets = { a: 0, b: 0, c: 480, d: 0, e: 0 };
 const onsetOf = (id) => onsets[id];
 /** The kit's measures for the musician's own digit (`hand-digit-beside`, `-room`, `-clear`). */
-const rule = { beside: 14, room: 24, clear: 6 };
+const rule = { beside: 14, room: 24, clear: 6, name: 3 };
 const place = (marks, heads, staves = bars) => placeHeadMarks(marks, heads, staves, onsetOf, rule);
 const own = (id, text) => ({ id, text, kind: "own" });
 
@@ -72,25 +72,31 @@ test("what the app writes stands over the upper staff and under the lower, a sta
         { id: "a", text: "1", kind: "suggested", x: 56, y: 60, at: "above", row: 0 },
         { id: "d", text: "5", kind: "suggested", x: 56, y: 280, at: "below", row: 0 },
     ], "the bar's highest note is above the staff, its lowest below: the marks clear them");
-    const inStaff = place([{ id: "a", text: "C5", kind: "anchor" }], [head("a", 50, 120)]);
-    assert.equal(inStaff[0].y, 90, "notes within the staff: a space above its top line");
+    const inStaff = place([{ id: "a", text: "C5", kind: "name" }], [head("a", 50, 120)]);
+    assert.equal(inStaff[0].y, 97, "a name stands nearer: 3 above the staff's top line");
     const one = [{ staves: [{ n: 1, top: 100, bottom: 140, space: 10 }] }];
     assert.equal(place([{ id: "a", text: "2", kind: "suggested" }], [head("a", 50, 120)], one)[0].at, "above", "one staff alone has its marks over it");
 });
 
 test("the app's marks of the notes struck together stack outward in the order of the notes, a name beyond the digits and beyond an own digit there", () => {
     const heads = [head("a", 50, 130), head("b", 50, 110), head("c", 90, 110)];
-    const marks = [{ id: "b", text: "C5", kind: "anchor" }, { id: "b", text: "5", kind: "suggested" }, { id: "a", text: "1", kind: "suggested" }, { id: "c", text: "3", kind: "suggested" }];
+    const marks = [{ id: "b", text: "C5", kind: "name" }, { id: "b", text: "5", kind: "suggested" }, { id: "a", text: "1", kind: "suggested" }, { id: "c", text: "3", kind: "suggested" }];
     const rows = place(marks, heads).map((mark) => [mark.text, mark.row, mark.x]);
     assert.deepEqual(rows, [["1", 0, 56], ["5", 1, 56], ["C5", 2, 56], ["3", 0, 96]], "over the staff the bottom note's digit is nearest, the top note's above it");
     const under = [head("d", 50, 210, 2), head("e", 50, 230, 2)];
     const below = place([{ id: "e", text: "5", kind: "suggested" }, { id: "d", text: "1", kind: "suggested" }], under);
     assert.deepEqual(below.map((mark) => [mark.text, mark.row]), [["1", 0], ["5", 1]], "under the staff the top note's digit is nearest");
     const high = [head("a", 50, 60, 1, 0, { room: 0 })];
-    const both = place([own("a", "2"), { id: "a", text: "C6", kind: "anchor" }], high);
-    assert.deepEqual(both.map((mark) => [mark.text, mark.at, mark.y, mark.row]), [["2", "above", 54, 0], ["C6", "above", 50, 1]], "the name from the line a space clear of the note, a row beyond the digit so it never lies on it");
-    const stemmed = place([own("a", "2"), { id: "a", text: "C5", kind: "anchor" }], [head("a", 50, 100, 1, 0, { room: 0, stemEnd: 60 })]);
+    const both = place([own("a", "2"), { id: "a", text: "C6", kind: "name" }], high);
+    assert.deepEqual(both.map((mark) => [mark.text, mark.at, mark.y, mark.row]), [["2", "above", 54, 0], ["C6", "above", 54, 1]], "the name a row beyond the digit, so it never lies on it");
+    const stemmed = place([own("a", "2"), { id: "a", text: "C5", kind: "name" }], [head("a", 50, 100, 1, 0, { room: 0, stemEnd: 60 })]);
     assert.deepEqual(stemmed.map((mark) => [mark.text, mark.y, mark.row]), [["2", 54, 0], ["C5", 54, 1]], "the own digit over the stem's end is nearer: the name a row beyond it");
+});
+
+test("the names of a bar's staff are one line, 3 clear of its notes, stems and beams, over the upper staff and under the lower", () => {
+    const heads = [head("a", 50, 120, 1, 0, { stemEnd: 85 }), head("c", 90, 110), head("d", 50, 210, 2, 0, { stemEnd: 262 }), head("e", 90, 230, 2)];
+    const names = place(heads.map(({ id }) => ({ id, text: "C", kind: "name" })), heads);
+    assert.deepEqual(names.map((name) => [name.id, name.at, name.y]), [["a", "above", 82], ["c", "above", 82], ["d", "below", 265], ["e", "below", 265]]);
 });
 
 test("a mark whose note is not engraved now is left out, and no marks read no notes", () => {

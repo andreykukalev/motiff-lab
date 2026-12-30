@@ -127,6 +127,11 @@ final class ScoreFingering {
         Task { await score.reveal(note.onset) }
     }
 
+    /// «Как называть ноты» changed: the notes VoiceOver steps along are named so.
+    func renamed() {
+        if model.taking != nil { Task { await readNotes() } }
+    }
+
     private func readNotes() async {
         guard let piece = score?.piece else { return }
         let read = await PieceCore(piece: piece.id).roll(nil).value.map(FingerNotes.init(roll:)) ?? FingerNotes()
@@ -153,7 +158,7 @@ final class ScoreFingering {
 
     /// The page told after each render and as the fingers, the suggestion or the tool change: the musician's own digits
     /// and the suggested ones to draw over the notes, where the ways differ, whether a notehead takes a tap for the 1–5
-    /// row, and the note picked. A suggestion for other semitones goes first.
+    /// row, and the note picked; no suggested ones while another help is in the notes (`ReadingHelpModel`). A suggestion for other semitones goes first.
     func sendNow() async {
         guard let score else { return }
         if let passage = model.passage, passage.semitones != score.semitonesShown { return close() }
@@ -162,7 +167,7 @@ final class ScoreFingering {
         await score.scorePage.send(.fingering, [
             "notes": model.taking != nil,
             "own": texts(own.sorted { $0.key < $1.key }.map { FingerPick(noteId: $0.key, finger: $0.value) }),
-            "suggested": texts(model.shown(own: own)),
+            "suggested": texts(score.reading.model.fingersShown ? model.shown(own: own) : []),
             "differ": model.differ(own: own),
             "picked": model.picked?.noteId as Any? ?? NSNull(),
         ] as [String: Any])

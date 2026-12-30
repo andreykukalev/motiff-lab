@@ -51,7 +51,7 @@ test("a gesture that chooses a place opens the eye, and says so once", async () 
 test("the handwriting, the musician's digits and hidden notes stay as they are", () => {
     const css = readFileSync(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
     const hidden = css.match(/body:is\(\[data-concert\], \[data-notes-only\]\) :is\(([^)]*)\) \{ display: none; \}/)[1].split(", ");
-    for (const mark of [".sel-band", ".ph-black", ".phrase-sign", "button.phrase-boundary", ".label-sign", ".head-mark.suggested", ".head-mark.anchor", ".work-trace", ".ring"]) {
+    for (const mark of [".sel-band", ".ph-black", ".phrase-sign", "button.phrase-boundary", ".label-sign", ".head-mark.suggested", ".head-mark.name", ".work-trace", ".ring"]) {
         assert.ok(hidden.includes(mark), mark);
     }
     for (const own of [".ink", ".head-mark", ".head-mark.own"]) {

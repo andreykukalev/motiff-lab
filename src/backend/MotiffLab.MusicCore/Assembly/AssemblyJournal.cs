@@ -20,7 +20,7 @@ internal sealed record JournalLine(SheetMark Mark, string Label, string Text);
 internal static class AssemblyJournal
 {
     /// <summary>The journal's rows, in order.</summary>
-    public static IReadOnlyList<JournalRow> Rows(AssemblyWork work, Words words, NoteNaming naming)
+    public static IReadOnlyList<JournalRow> Rows(AssemblyWork work, Words words)
     {
         ArgumentNullException.ThrowIfNull(work);
         AssemblyNames names = work.NamesIn(words);
@@ -54,7 +54,7 @@ internal static class AssemblyJournal
                         step.Number,
                         null,
                         $"{number} · {words.T("Note change", "Правка ноты")}",
-                        applied ? NoteChange(work, note, words, naming) : Lost(words),
+                        applied ? NoteChange(work, note, words) : Lost(words),
                         applied,
                         span));
                     break;
@@ -242,7 +242,7 @@ internal static class AssemblyJournal
         return words.Joined(parts);
     }
 
-    private static string NoteChange(AssemblyWork work, NoteStep note, Words words, NoteNaming naming)
+    private static string NoteChange(AssemblyWork work, NoteStep note, Words words)
     {
         if (NoteBefore(work, note.NoteId) is not { } before)
         {
@@ -251,7 +251,7 @@ internal static class AssemblyJournal
 
         SourceMusic music = work.Result.Music;
         int fifths = music.Keys.LastOrDefault(key => key.At <= before.Span.Onset)?.Fifths ?? 0;
-        string name = NoteNames.Name(before.Pitch.MidiNumber, Math.Clamp(fifths, -7, 7), naming);
+        string name = NoteNames.Name(before.Pitch.MidiNumber, Math.Clamp(fifths, -7, 7), words.Notes, octave: false);
         Note? now = music.Notes.FirstOrDefault(kept => kept.Id == note.NoteId);
         string bar = now is null ? "" : ", " + CarrySheet.BarsText(music, now.Span.Onset, now.Span.End, words);
         return note.Removes

@@ -11,6 +11,8 @@ final class FingerChangesTests: XCTestCase {
     private final class Marks: FingerScore {
         var ownFingers: [String: Int]
         private(set) var made: [FingerChange] = []
+        /// Whether music-core takes a change; not on a piece opened only to read.
+        var takes = true
 
         init(_ fingers: [String: Int] = [:]) {
             ownFingers = fingers
@@ -18,6 +20,7 @@ final class FingerChangesTests: XCTestCase {
 
         func changeFingers(_ change: FingerChange) async {
             made.append(change)
+            guard takes else { return }
             for note in change.notes { ownFingers[note] = change.after[note] }
         }
     }
@@ -52,6 +55,15 @@ final class FingerChangesTests: XCTestCase {
         let second = await set(["n_1": 4], on: marks)
         XCTAssertEqual(second?.before, ["n_1": 3])
         XCTAssertEqual(marks.ownFingers, ["n_1": 4])
+    }
+
+    /// «Оставлено» is not said of digits music-core did not take (E-later-3).
+    func testAChangeNotTakenIsToldAsNone() async {
+        let marks = Marks(["n_1": 2])
+        marks.takes = false
+        let refused = await set(["n_1": 3], on: marks)
+        XCTAssertNil(refused)
+        XCTAssertEqual(marks.made.count, 1, "asked")
     }
 
     func testAChangeIsTakenBackOnlyWhileItsNotesHaveIt() async {

@@ -14,7 +14,8 @@
 //   …/PolkaMapMeasures.swift                                   the map of the piece (`map-…`)
 //   …/PolkaTempoMeasures.swift                                the tempo's window (`tempo-…`)
 //   …/PolkaMessageMeasures.swift                              a message (`message-…`)
-//   …/PolkaShelfMeasures.swift                                 and the piece screens' shelf (`shelf-…`)
+//   …/PolkaShelfMeasures.swift                                the piece screens' shelf (`shelf-…`)
+//   …/PolkaHelpMeasures.swift                                 and the reading help (`help-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
 //   src/ipad/App/Web/polka-tokens.css                          the same values as CSS custom properties for the notes page
@@ -70,6 +71,8 @@ export const SWIFT_BAR_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBa
 export const SWIFT_BOOKMARK_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBookmarkMeasures.swift";
 /** and those of the shelf, `shelf-`. */
 export const SWIFT_SHELF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaShelfMeasures.swift";
+/** and those of the reading help, `help-`. */
+export const SWIFT_HELP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaHelpMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
 export const CATALOGUE = "src/ipad/App/MotiffLab/PolkaIcons.xcassets";
 export const CSS = "src/ipad/App/Web/polka-tokens.css";
@@ -416,11 +419,11 @@ function swiftMeasureFile(name, about, measures) {
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
  * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`),
- * the shelf's (`shelf-…`) and a message's (`message-…`), named without it, and the rest. */
+ * the shelf's (`shelf-…`), a message's (`message-…`) and the reading help's (`help-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message|help)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -436,6 +439,7 @@ export function swiftMeasures(measures) {
         [SWIFT_MESSAGE_MEASURES]: swiftMeasureFile("PolkaMessageMeasure", "for a message after an action", those("message-")),
         [SWIFT_BOOKMARK_MEASURES]: swiftMeasureFile("PolkaBookmarkMeasure", "for the bookmarks' button and list", those("bookmark-")),
         [SWIFT_SHELF_MEASURES]: swiftMeasureFile("PolkaShelfMeasure", "for the piece screens' shelf", those("shelf-")),
+        [SWIFT_HELP_MEASURES]: swiftMeasureFile("PolkaHelpMeasure", "for «Помощь в чтении»", those("help-")),
     };
 }
 

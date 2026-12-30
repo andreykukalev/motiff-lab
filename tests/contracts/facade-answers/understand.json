@@ -1501,91 +1501,91 @@
        "at": 2760,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 4 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 8,
        "at": 5280,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 8. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 8. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 15,
        "at": 10080,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 15. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 15. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 19,
        "at": 13320,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 19 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 19 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 43,
        "at": 30600,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 43 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 43 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 53,
        "at": 37440,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 53. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 53. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 57,
        "at": 40680,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 57 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 57 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 61,
        "at": 43200,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 61. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 61. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 69,
        "at": 48960,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 69. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 69. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 87,
        "at": 62280,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 87 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 87 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 97,
        "at": 69120,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 97. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 97. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 101,
        "at": 72360,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 101 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 101 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 105,
        "at": 74880,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 105. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 105. A full close: the melody comes to the tonic (A), and the music comes to rest."
       }
      ]
     },
@@ -4755,7 +4755,7 @@
        "id": "melody.line",
        "lens": "melody",
        "certainty": "inferred",
-       "text": "18 notes in the top line: E5 D♯5 E5 B4 D5 C5 A4 C4 E4 A4 B4 E4 G♯4 B4 C5 E4 E5 D♯5.",
+       "text": "18 notes in the top line: E D♯ E B D C A C E A B E G♯ B C E E D♯.",
        "brief": "18 notes in the top line.",
        "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held. Spelled for A minor.",
        "places": [
@@ -4807,7 +4807,7 @@
        "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held. Intervals are named by their size in semitones.",
        "places": [
         {
-         "label": "largest leap, E4 to E5",
+         "label": "largest leap, E to E",
          "onset": 2760,
          "end": 3000,
          "noteIds": [
@@ -4837,7 +4837,7 @@
        "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held.",
        "places": [
         {
-         "label": "start, E5",
+         "label": "start, E",
          "onset": 240,
          "end": 360,
          "noteIds": [
@@ -4845,7 +4845,7 @@
          ]
         },
         {
-         "label": "low point, D♯5",
+         "label": "low point, D♯",
          "onset": 360,
          "end": 480,
          "noteIds": [
@@ -4853,7 +4853,7 @@
          ]
         },
         {
-         "label": "peak, E5",
+         "label": "peak, E",
          "onset": 480,
          "end": 600,
          "noteIds": [
@@ -4861,7 +4861,7 @@
          ]
         },
         {
-         "label": "low point, B4",
+         "label": "low point, B",
          "onset": 600,
          "end": 720,
          "noteIds": [
@@ -4869,7 +4869,7 @@
          ]
         },
         {
-         "label": "peak, D5",
+         "label": "peak, D",
          "onset": 720,
          "end": 840,
          "noteIds": [
@@ -4877,7 +4877,7 @@
          ]
         },
         {
-         "label": "low point, C4",
+         "label": "low point, C",
          "onset": 1320,
          "end": 1440,
          "noteIds": [
@@ -4885,7 +4885,7 @@
          ]
         },
         {
-         "label": "peak, B4",
+         "label": "peak, B",
          "onset": 1680,
          "end": 1920,
          "noteIds": [
@@ -4893,7 +4893,7 @@
          ]
         },
         {
-         "label": "low point, E4",
+         "label": "low point, E",
          "onset": 2040,
          "end": 2160,
          "noteIds": [
@@ -4901,7 +4901,7 @@
          ]
         },
         {
-         "label": "peak, C5",
+         "label": "peak, C",
          "onset": 2400,
          "end": 2640,
          "noteIds": [
@@ -4909,7 +4909,7 @@
          ]
         },
         {
-         "label": "low point, E4",
+         "label": "low point, E",
          "onset": 2760,
          "end": 2880,
          "noteIds": [
@@ -4917,7 +4917,7 @@
          ]
         },
         {
-         "label": "peak, E5",
+         "label": "peak, E",
          "onset": 2880,
          "end": 3000,
          "noteIds": [
@@ -4925,7 +4925,7 @@
          ]
         },
         {
-         "label": "end, D♯5",
+         "label": "end, D♯",
          "onset": 3000,
          "end": 3120,
          "noteIds": [
@@ -4950,11 +4950,11 @@
        "id": "melody.range",
        "lens": "melody",
        "certainty": "detected",
-       "text": "The motif spans 3 octaves (36 semitones), from E2 to E5.",
+       "text": "The motif spans 3 octaves (36 semitones), from E to E.",
        "basis": "Measured over every note of the motif.",
        "places": [
         {
-         "label": "lowest, E2",
+         "label": "lowest, E",
          "onset": 1680,
          "end": 1800,
          "noteIds": [
@@ -4962,7 +4962,7 @@
          ]
         },
         {
-         "label": "highest, E5",
+         "label": "highest, E",
          "onset": 240,
          "end": 3000,
          "noteIds": [
@@ -4993,7 +4993,7 @@
        "basis": "Counted from the tonic of A minor; ♯ and ♭ mark notes outside its natural minor scale. The key is stated by the file.",
        "places": [
         {
-         "label": "D♯5, degree ♯4",
+         "label": "D♯, degree ♯4",
          "onset": 360,
          "end": 480,
          "noteIds": [
@@ -5001,7 +5001,7 @@
          ]
         },
         {
-         "label": "G♯4, degree ♯7",
+         "label": "G♯, degree ♯7",
          "onset": 2160,
          "end": 2280,
          "noteIds": [
@@ -5009,7 +5009,7 @@
          ]
         },
         {
-         "label": "D♯5, degree ♯4",
+         "label": "D♯, degree ♯4",
          "onset": 3000,
          "end": 3120,
          "noteIds": [
@@ -5068,12 +5068,12 @@
        "id": "melody.over-chords",
        "lens": "melody",
        "certainty": "inferred",
-       "text": "3 of 18 melody notes sound over lower notes: 3 struck together with them. 1 shares its pitch class with a lower note, so it is also part of the chord below: A4 (with A2).",
+       "text": "3 of 18 melody notes sound over lower notes: 3 struck together with them. 1 shares its pitch class with a lower note, so it is also part of the chord below: A (with A).",
        "brief": "3 of 18 melody notes sound over lower notes.",
        "basis": "The melody is the inferred top line. A lower note sounds with a melody note when it starts with it or is still held when it starts. A shared pitch class means the melody note is also a note of the chord under it.",
        "places": [
         {
-         "label": "A4 (with A2)",
+         "label": "A (with A)",
          "onset": 960,
          "end": 1200,
          "noteIds": [
@@ -6591,12 +6591,12 @@
       "id": "character.register",
       "lens": "character",
       "certainty": "detected",
-      "text": "Register: E2 to E5, a range of 36 semitones; 18 of 27 notes are at or above middle C, and the middle pitch is G♯4.",
-      "brief": "The notes lie between E2 and E5; 18 of 27 notes are at or above middle C.",
-      "basis": "Measured over every note of the motif; middle C is C4. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for A minor.",
+      "text": "Register: E to E, a range of 36 semitones; 18 of 27 notes are at or above middle C, and the middle pitch is G♯.",
+      "brief": "The notes lie between E and E; 18 of 27 notes are at or above middle C.",
+      "basis": "Measured over every note of the motif. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for A minor.",
       "places": [
        {
-        "label": "lowest, E2",
+        "label": "lowest, E",
         "onset": 1680,
         "end": 1800,
         "noteIds": [
@@ -6604,7 +6604,7 @@
         ]
        },
        {
-        "label": "highest, E5",
+        "label": "highest, E",
         "onset": 240,
         "end": 3000,
         "noteIds": [
@@ -6614,7 +6614,7 @@
         ]
        },
        {
-        "label": "middle pitch, G♯4",
+        "label": "middle pitch, G♯",
         "onset": 2160,
         "end": 2280,
         "noteIds": [
@@ -6998,7 +6998,7 @@
        "id": "harmony.bass",
        "lens": "harmony",
        "certainty": "inferred",
-       "text": "The bass plays 9 notes: A2 E3 A3 E2 E3 G♯3 A2 E3 A3. Its 8 moves are 8 leaps.",
+       "text": "The bass plays 9 notes: A E A E E G♯ A E A. Its 8 moves are 8 leaps.",
        "brief": "The bass plays 9 notes, 8 leaps.",
        "basis": "Inferred: the bass is the lowest note at each onset, among left-hand notes when there are any, leaving out notes over a bass note still held.",
        "places": [
@@ -7265,38 +7265,44 @@
     "signs": [
      {
       "kind": "timeSignature",
-      "text": "Time signature 3/8: 3 eighths a bar, count to 3",
+      "name": "Time signature 3/8",
+      "detail": "3 eighths a bar, count to 3",
       "where": "bar 1",
       "bar": 1,
       "tick": 240
      },
      {
       "kind": "treble",
-      "text": "Treble clef: the note on the second line from the bottom is the G above middle C",
+      "name": "Treble clef",
+      "detail": "The note on the second line from the bottom is the G above middle C",
       "where": "at the start of each line"
      },
      {
       "kind": "bass",
-      "text": "Bass clef: the note on the fourth line from the bottom is the F below middle C",
+      "name": "Bass clef",
+      "detail": "The note on the fourth line from the bottom is the F below middle C",
       "where": "at the start of each line"
      },
      {
       "kind": "sharp",
-      "text": "♯ sharp: the note a semitone higher, to the end of the bar",
+      "name": "♯ sharp",
+      "detail": "The note a semitone higher, to the end of the bar",
       "where": "bar 1",
       "bar": 1,
       "tick": 240
      },
      {
       "kind": "natural",
-      "text": "♮ natural: cancels a sharp or flat, to the end of the bar",
+      "name": "♮ natural",
+      "detail": "Cancels a sharp or flat, to the end of the bar",
       "where": "bar 1",
       "bar": 1,
       "tick": 240
      },
      {
       "kind": "rest",
-      "text": "Rest: silence for as long as that note would last",
+      "name": "Rest",
+      "detail": "Silence for as long as that note would last",
       "where": "bar 1",
       "bar": 1,
       "tick": 240
@@ -7591,7 +7597,7 @@
       "id": "tryFirst.contour",
       "lens": "melody",
       "certainty": "inferred",
-      "text": "First down by steps and leaps, in waves, then up mostly by leaps, in waves. It starts on its peak, E5.",
+      "text": "First down by steps and leaps, in waves, then up mostly by leaps, in waves. It starts on its peak, E.",
       "basis": "Notes sound together, so the melody is taken as the top line: the highest note at each onset, among right-hand notes when there are any, leaving out notes under a melody note still held.",
       "places": []
      },
@@ -7599,11 +7605,11 @@
       "id": "tryFirst.firstNotes",
       "lens": "melody",
       "certainty": "detected",
-      "text": "Right hand: E5; left hand: A2.",
+      "text": "Right hand: E; left hand: A.",
       "basis": "The first note each hand plays in the selection: the right hand's highest and the left hand's lowest where several start together.",
       "places": [
        {
-        "label": "right hand: E5",
+        "label": "right hand: E",
         "onset": 240,
         "end": 360,
         "noteIds": [
@@ -7611,7 +7617,7 @@
         ]
        },
        {
-        "label": "left hand: A2",
+        "label": "left hand: A",
         "onset": 960,
         "end": 1080,
         "noteIds": [
@@ -9446,91 +9452,91 @@
        "at": 2760,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 4 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 4 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 8,
        "at": 5280,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 8. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 8. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 15,
        "at": 10080,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 15. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 15. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 19,
        "at": 13320,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 19 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 19 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 43,
        "at": 30600,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 43 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 43 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 53,
        "at": 37440,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 53. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 53. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 57,
        "at": 40680,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 57 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 57 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 61,
        "at": 43200,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 61. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 61. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 69,
        "at": 48960,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 69. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 69. A full close: the melody comes to the tonic (A), and the music comes to rest."
       },
       {
        "bar": 87,
        "at": 62280,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 87 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 87 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 97,
        "at": 69120,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 97. A half close: the melody stops on E5, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 97. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 101,
        "at": 72360,
        "kind": "half",
        "title": "Half close",
-       "explanation": "Bar 101 · Am. A half close: the melody stops on E4, not on the tonic, and the music waits to go on."
+       "explanation": "Bar 101 · Am. A half close: the melody stops on the note E, not on the tonic, and the music waits to go on."
       },
       {
        "bar": 105,
        "at": 74880,
        "kind": "full",
        "title": "Full close",
-       "explanation": "Bar 105. A full close: the melody comes to the tonic (A4), and the music comes to rest."
+       "explanation": "Bar 105. A full close: the melody comes to the tonic (A), and the music comes to rest."
       }
      ]
     },

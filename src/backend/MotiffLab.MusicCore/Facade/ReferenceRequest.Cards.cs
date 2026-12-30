@@ -17,8 +17,8 @@ internal static partial class ReferenceRequest
     /// </summary>
     public static string Chord(Request fields)
     {
-        Words words = Words.For(fields.Text("language"));
-        NoteNaming naming = NoteNames.For(fields.Text("naming"), words);
+        Words words = Words.For(fields.Text("language"), fields.Text("naming"));
+        NoteNaming naming = words.Notes;
         ChordCard? card = fields.Has("type") ? ChordReference.For(RootOf(fields), TypeOf(fields), naming, words) : null;
         return Answer.Write(json =>
         {
@@ -47,8 +47,8 @@ internal static partial class ReferenceRequest
     /// </summary>
     public static string Scale(Request fields)
     {
-        Words words = Words.For(fields.Text("language"));
-        NoteNaming naming = NoteNames.For(fields.Text("naming"), words);
+        Words words = Words.For(fields.Text("language"), fields.Text("naming"));
+        NoteNaming naming = words.Notes;
         ScaleCard? card = fields.Has("form") ? ScaleReference.For(RootOf(fields), FormOf(fields), naming, words) : null;
         return Answer.Write(json =>
         {

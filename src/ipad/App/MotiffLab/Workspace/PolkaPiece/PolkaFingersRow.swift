@@ -143,7 +143,7 @@ struct PolkaFingerDigits: View {
 enum PolkaFingerNoteWords {
     static func value(_ note: FingerNotes.Note?, finger: Int?, beats: BarBeats, text: UIText) -> String {
         guard let note else { return text["polkaPiece.fingers.note.none"] }
-        let parts = [note.name, beats.at(note.onset)?.words(text), finger.map { text.format("polkaPiece.fingers.row.digit", String($0)) }]
+        let parts = [NoteNaming.said(note.name, text), beats.at(note.onset)?.words(text), finger.map { text.format("polkaPiece.fingers.row.digit", String($0)) }]
         return parts.compactMap { $0 }.joined(separator: ", ")
     }
 }

@@ -4,8 +4,8 @@ import SwiftUI
 /// recording's shelf: the saved segments and the marks in one list, in the order of the recording. A touch of a
 /// segment makes it the loop and plays it; of a mark, puts the sound at its point. Each row has a button that opens
 /// «Переименовать» and «Удалить», which VoiceOver has as the row's actions too. Nothing kept yet is the grey line
-/// «Сохранённых отрезков нет» (PolkaMissingLine; brief 7.1 rule 19), a piece opened to read and a list that could
-/// not be read each say so; what a touch of a row does is the footnote of the panel's row
+/// «Сохранённых отрезков нет» (PolkaMissingLine; brief 7.1 rule 19), a list that could
+/// not be read says so; what a touch of a row does is the footnote of the panel's row
 /// of what is kept (`PolkaRecordingSegmentsPanelHost`). The list and its order are music-core's (`RecordingWorkKeeper`).
 struct PolkaRecordingSegmentsPanel: View {
     @ObservedObject var session: PolkaRecordingSession
@@ -15,7 +15,7 @@ struct PolkaRecordingSegmentsPanel: View {
     var body: some View {
         let entries = session.entries
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            if let nothing = session.keepsNothing { note(nothing).accessibilityIdentifier("ml-segments-read-only") }
+            if let nothing = session.keepsNothing { note(nothing).accessibilityIdentifier("ml-segments-unread") }
             if entries.isEmpty {
                 if session.settings.work != nil {
                     PolkaMissingLine(words: text["polkaRecording.segment.none"]).accessibilityIdentifier("ml-segments-empty")
@@ -117,7 +117,7 @@ struct PolkaRecordingEntryRow: View {
     }
 
     private func rename() {
-        session.naming = .entry(entry)
+        session.ask(.entry(entry))
     }
 
     private func remove() {

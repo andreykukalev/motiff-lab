@@ -25,8 +25,8 @@ internal static partial class ReferenceRequest
     /// </summary>
     public static string Sounding(Request fields)
     {
-        Words words = Words.For(fields.Text("language"));
-        NoteNaming naming = NoteNames.For(fields.Text("naming"), words);
+        Words words = Words.For(fields.Text("language"), fields.Text("naming"));
+        NoteNaming naming = words.Notes;
         if (fields.Has("form"))
         {
             int octaves = fields.Int("octaves") ?? 1;
@@ -80,8 +80,8 @@ internal static partial class ReferenceRequest
     /// </summary>
     public static string Explorer(Request fields)
     {
-        Words words = Words.For(fields.Text("language"));
-        NoteNaming naming = NoteNames.For(fields.Text("naming"), words);
+        Words words = Words.For(fields.Text("language"), fields.Text("naming"));
+        NoteNaming naming = words.Notes;
         MusicalKey key = KeyOf(fields.Int("fifths") ?? 0, fields);
         IReadOnlyList<ExplorerStep> steps = fields.Has("steps") ? StepsOf(fields) : HarmonyExplorer.Start(key);
         ExplorerTexture texture = fields.Enum<ExplorerTexture>("texture") ?? ExplorerTexture.Alberti;

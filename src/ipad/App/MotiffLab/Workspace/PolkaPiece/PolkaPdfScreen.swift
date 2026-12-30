@@ -199,10 +199,11 @@ struct PolkaPdfHeader: View {
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials, asking: asking, ask: ask) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaReadOnlySign(piece: session.piece, text: text)
             // The places of «Закладки», the eye and the pencil on the notes.
             PolkaBookmarksPlace(text: text)
             PolkaBarPlace()
-            PolkaBarPlace()
+            PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPdfMore(session: session, room: room, materials: materials, details: details?.open, settings: settings, takes: takes, close: close)
             }

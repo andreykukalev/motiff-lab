@@ -70,7 +70,7 @@ internal static partial class CheckRepairs
                 Note[] later = [.. line.Where(other => other.Span.Onset > note.Span.Onset)];
                 fixes.Add(new LineFix(
                     $"doubled.{context.Address(note)}",
-                    w.T($"Remove the repeated {note.Pitch} ({context.Address(note)})", $"Убрать повторную {note.Pitch} ({context.Address(note)})"),
+                    w.T($"Remove the repeated {w.Name(note.Pitch)} ({context.Address(note)})", $"Убрать повторную {w.Name(note.Pitch)} ({context.Address(note)})"),
                     notes =>
                     {
                         notes.Remove(note.Id);
@@ -160,7 +160,7 @@ internal static partial class CheckRepairs
         string by = NoteAddressBook.Fraction(excess);
         return new LineFix(
             $"before.{context.Address(note)}",
-            w.T($"Shorten {note.Pitch} ({context.Address(note)}) by {by} and move what follows earlier", $"Укоротить {note.Pitch} ({context.Address(note)}) на {by} и сдвинуть следующие ноты раньше"),
+            w.T($"Shorten {w.Name(note.Pitch)} ({context.Address(note)}) by {by} and move what follows earlier", $"Укоротить {w.Name(note.Pitch)} ({context.Address(note)}) на {by} и сдвинуть следующие ноты раньше"),
             notes =>
             {
                 notes[note.Id] = Lasting(note, note.Span.Duration - excess);
