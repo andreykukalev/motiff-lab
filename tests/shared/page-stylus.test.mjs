@@ -56,6 +56,20 @@ test("elsewhere, in a finger's larger target too, nothing is pressed and the dot
     assert.deepEqual(press(2, 2), [false], "a sign hidden with its layer has no place");
 });
 
+test("while «Пальцы» asks for notes the stylus lifted on one, within 24 by 24, picks it as a finger does; elsewhere it writes", async () => {
+    const { fingering } = await module("page-fingering");
+    const { geometry } = state;
+    const head = { id: "n_1", bar: 0, staff: 1, left: 600, top: 300, right: 612, bottom: 310, cx: 606, cy: 305 };
+    state.geometry = { notes: [head], bars: [], note: () => head };
+    fingering({ notes: ["n_1"] });
+    const [pressed, message] = press(606, 316);
+    assert.deepEqual([pressed, message?.finger], [true, "n_1"]);
+    assert.deepEqual(press(606, 320), [false], "15 from its middle: a dot");
+    fingering({ notes: [] });
+    assert.deepEqual(press(606, 305), [false], "nothing asks for a note");
+    state.geometry = geometry;
+});
+
 test("the page stands while the stylus is on the screen and two seconds after, then goes to the cursor though the same note sounds", (context) => {
     let now = 10_000;
     context.mock.method(performance, "now", () => now);

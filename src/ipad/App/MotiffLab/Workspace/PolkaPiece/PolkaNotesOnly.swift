@@ -44,17 +44,17 @@ final class PolkaNotesOnly: ObservableObject {
                 selection.$phraseSteps.map(\.done.count).removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher()]
     }
 
-    /// The pencil's tools that work by the app's marks, and the fingers suggested.
+    /// The pencil's tools that work by the app's marks, and a note picked for a finger's digit.
     private static func pencil(_ score: ScoreController) -> [Shows] {
         let fingers = score.fingering.model
-        return [begins(score.phraseSigns.$tool.removeDuplicates()), begins(fingers.$taking.map { $0 != nil }.removeDuplicates()),
-                begins(fingers.$suggestion.map { $0 != nil })]
+        return [begins(score.phraseSigns.$tool.removeDuplicates()), begins(fingers.$taking.map { $0 == .tool }.removeDuplicates()),
+                begins(fingers.$picked.map { $0 != nil })]
     }
 
     /// What the musician asked a tool to show in the notes.
     private static func marks(_ score: ScoreController, _ tools: PolkaPieceTools) -> [Shows] {
         let reading = score.reading.model
-        return [begins(reading.$namesOn), begins(reading.$chosenSign.map { $0 != nil }), begins(tools.chords.$on.removeDuplicates()),
+        return [begins(reading.$namesOn), begins(reading.$fingersOn), begins(reading.$chosenSign.map { $0 != nil }), begins(tools.chords.$on.removeDuplicates()),
                 begins(tools.rhythm.$counting), begins(tools.trace.$shown), begins(tools.window.$open.removeDuplicates()),
                 begins(tools.hiding.closed.$shown.map { !$0.isEmpty })]
     }

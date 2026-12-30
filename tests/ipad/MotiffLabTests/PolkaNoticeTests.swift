@@ -41,7 +41,6 @@ final class PolkaNoticeTests: XCTestCase {
         let russian = UIText.of("ru")
         XCTAssertEqual(PolkaSessionNotice.Offer.undoPhrases.title(russian), "Отменить")
         XCTAssertEqual(PolkaSessionNotice.Offer.putLabelBack.title(russian), "Вернуть")
-        XCTAssertEqual(PolkaSessionNotice.Offer.undoKeptFingers.title(russian), "Вернуть")
         XCTAssertNil(PolkaSessionNotice(text: "Место снято").offer)
     }
 

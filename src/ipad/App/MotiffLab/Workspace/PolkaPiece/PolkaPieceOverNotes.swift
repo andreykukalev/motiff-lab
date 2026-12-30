@@ -152,7 +152,6 @@ struct PolkaPieceTells: View {
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
-        case .undoKeptFingers: return PolkaAction(title: title, perform: session.score.fingering.undoKept)
         case .openNotes:
             return PolkaAction(title: title) {
                 told.close()

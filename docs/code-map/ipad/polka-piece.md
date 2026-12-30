@@ -224,11 +224,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaNoPlaceLine.swift` (rule 19: «Место не выбрано», with «Выбрать фразу N» or «Выбрать строку 6–12» by `PolkaPlaceAtCursor`, kit rules 108, the first
   line of every panel whose rows are the place's, rhythm, reading, signs, chords, takes, fingers; `waits`, the
   one reason a row of the place gives while there is none, the shelf's and the place's panel's too),
-  `PolkaFingeringPanel.swift` (B-92, O-01 «Подсказка пальцев»: the musician's
-  digits untouched, the ways, what the way costs, «Закрепить свой палец», «Как подобрано», «Убрать» and «Оставить как
-  свои», told by the session's notice), `PolkaFingersRow.swift` (B-93: the pencil's tool
-  «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerDigits`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), 1–5 and «Убрать цифру», in the row
-  and under «Закрепить свой палец»; the models: [workspace-fingering](workspace-fingering.md)),
+  `PolkaFingeringPanel.swift` («Пальцы», IN-29, IN-30: «Показывать в нотах», the ways, the 1–5 row once a note is touched), `PolkaFingersRow.swift` (B-93: the pencil's tool
+  «пальцы» as the row in the strip's place, `PolkaPieceFoot`; `PolkaFingerNote`, VoiceOver's «Нота» (`PolkaFingerNoteWords`), and `PolkaFingerDigits`, 1–5 and «Убрать цифру», in the row
+  and in «Пальцы»; the models: [workspace-fingering](workspace-fingering.md)),
   `PolkaToolsPanel.swift` (B-06, IN-32: «Спрятать ноты», «Записать себя», «Ритм», «Аккорды по кругу», «Помощь в чтении», the metronome's, pale only where there is no line to take; `open` opens another panel in its place; the session's `placeWords`, `panelPlace` and `placeName`, how the shelf and a panel name the place, «Фраза 2» for an own
   phrase, «10–13» for any other), `PolkaPieceTools.swift` (stage 3's tools of the open piece, the session's `tools`: it makes `window`, `repeats`, `rhythm`,
   `findings`, `hiding`, `takes`, `chords`, `trace`, `assistant` and `answersSound`, wires them to the piece, the player and each other (`wire`: a take stops as the notes play,
