@@ -37,6 +37,9 @@ final class PolkaPdfLineTests: XCTestCase {
         XCTAssertEqual(first(0.4..<1.4, .page), 1)
         XCTAssertEqual(first(0.6..<1.6, .page), 2)
         XCTAssertEqual(first(47..<48, .page), 48)
+        XCTAssertEqual(first(0.4..<2.4, .two), 1)
+        XCTAssertEqual(first(0.6..<2.6, .two), 2)
+        XCTAssertEqual(first(46..<48, .two), 47)
     }
 
     /// Up to a couple of dozen pages each has its number; of many the first, the last and the round ones, never one on another (E-pdf-13).

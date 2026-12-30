@@ -3149,7 +3149,7 @@ PS-09; issues #1414, #1441. Format: id · the case · what the app does · sourc
 - `E-piecemap-2` · The frame taken at its edge, or narrower than a finger (a long piece) · it stays under the finger where it was taken; it is
   taken as if it were 48 wide · kit · `PolkaMapTests`
 - `E-piecemap-3` · The sheet led by the map, by the strip at its edge or by an arrow while the notes play · the sound goes on and the sheet stays until the
-  next Play or the way back to the cursor; it is no turn to follow the music from · kit · `tests/pages/by-hand.mjs`
+  next Play or the way back to the cursor; it is no turn to follow the music from. A finger that slips and scrolls nothing does not stop the following · kit · `tests/pages/by-hand.mjs`
 - `E-piecemap-4` · The cursor out of sight · its sign at the edge it lies past, with its bar; one touch and the sheet is back and follows again. None with the
   panels away, nor over a PDF, which has no cursor · NT-09 · `tests/pages/by-hand.mjs`, `PolkaMapTests`
 - `E-piecemap-5` · «По страницам», the frame between two pages · the page with the frame's middle, and the frame stands over it once lifted; two pages side by
@@ -3160,7 +3160,7 @@ PS-09; issues #1414, #1441. Format: id · the case · what the app does · sourc
 - `E-piecemap-8` · The pencil on the sheet while a palm lies on the map · the sheet does not move under the stroke · as a turn (E-stylus-6) · none (device check)
 - `E-piecemap-9` · The touch taken away by the system (a call, Notification Centre) · the map is thin again, the sheet stays where it was led · none (device check)
 - `E-piecemap-10` · The strip at the sheet's right edge held still under the finger · it stays until the finger goes, then for a second; at rest it is not there
-  and takes no touch · kit, «Прокрутка» · `PolkaMapTests`
+  and takes no touch; beside its thumb a touch is the sheet's, so a second flick at the edge scrolls on · kit, «Прокрутка» · `PolkaMapTests`
 - `E-piecemap-11` · The sheet whole on the screen (a piece of one page) · the frame is over all of the map and has nowhere to go; no strip at the edge · none (layout)
 - `E-piecemap-12` · Reduce Motion · the map grows at once · CLAUDE.md, the kit's «Движение» · none (device check)
 - `E-piecemap-13` · A bookmark where a phrase's number stands · its flag stands after the number · PS-09 · none (drawing)

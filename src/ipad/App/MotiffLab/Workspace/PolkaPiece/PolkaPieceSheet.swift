@@ -1,4 +1,4 @@
-import CoreGraphics
+import UIKit
 
 /// The notes' sheet led from outside it: by the frame of the piece's map (`lead`) and by the strip at its right edge (`scrolling`). Both
 /// are the musician's hand, so while the piece plays the sheet no longer follows the cursor until the next Play or the way back. The

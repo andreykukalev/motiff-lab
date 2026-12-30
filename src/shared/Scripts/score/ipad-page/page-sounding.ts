@@ -46,22 +46,26 @@ export function followAgain(): void {
 }
 
 /**
- * Listens for the player's own scroll, up or down: a page that moved with a finger or the wheel, or ran on after them, is
- * theirs (page-following.ts), until something else has it follow; across, the row says so as it comes to rest on another
+ * Listens for the player's own scroll, up or down: a page that moved under a finger or by the wheel is
+ * theirs (page-following.ts), not one the app scrolls after a touch that moved nothing, until something else has it follow; across, the row says so as it comes to rest on another
  * view (page-turning.ts).
  */
 export function listenHandScroll(): void {
     let from = 0, until = -Infinity;
+    /** The browser took the touch to scroll with it, or the wheel turned: a scroll now is theirs with no touch told. */
+    let scrolls = false;
     const top = (): number => window.visualViewport?.pageTop ?? window.scrollY;
     const moved = (): void => {
         until = performance.now() + FOLLOW_PAUSE_MS;
         sounding.still = until;
     };
-    window.addEventListener("touchstart", () => { from = top(); }, { passive: true });
+    window.addEventListener("touchstart", () => { from = top(); scrolls = false; }, { passive: true });
+    window.addEventListener("touchend", () => { scrolls = false; }, { passive: true });
+    window.addEventListener("touchcancel", () => { scrolls = true; }, { passive: true });
     window.addEventListener("touchmove", moved, { passive: true });
-    window.addEventListener("wheel", moved, { passive: true });
+    window.addEventListener("wheel", () => { scrolls = true; moved(); }, { passive: true });
     window.addEventListener("scroll", () => {
-        if (performance.now() < Math.min(until, sounding.still) && Math.abs(top() - from) > SCROLLED_PX) {
+        if ((state.touching || scrolls) && performance.now() < Math.min(until, sounding.still) && Math.abs(top() - from) > SCROLLED_PX) {
             turnedByHand();
         }
     }, { passive: true });

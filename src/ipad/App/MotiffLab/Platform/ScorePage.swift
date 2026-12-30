@@ -230,7 +230,7 @@ enum PageEvent {
             ?? guitarEvent(kind, message[kind.rawValue], message)
     }
 
-    /// The selection and its menu, and the half page ahead, where no stroke begins either.
+    /// The selection and its menu, the half page ahead, where no stroke begins either, and what of the piece shows.
     private static func selectionEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         let fields = value as? [String: Any]
         switch kind {
@@ -250,6 +250,9 @@ enum PageEvent {
             return (value as? [[String: Any]]).map { .handles(points($0)) }
         case .ahead:
             return .ahead(rect(fields))
+        case .sheet:
+            guard let stretch = ticks(fields?["start"], fields?["end"]), let lines = ticks(fields?["from"], fields?["to"]) else { return nil }
+            return .sheet(SheetInView.Shown(stretch: stretch, lines: lines))
         default:
             return nil
         }
@@ -327,9 +330,6 @@ enum PageEvent {
             return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"])) }
         case .laid:
             return .laid
-        case .sheet:
-            guard let stretch = ticks(fields?["start"], fields?["end"]), let lines = ticks(fields?["from"], fields?["to"]) else { return nil }
-            return .sheet(SheetInView.Shown(stretch: stretch, lines: lines))
         case .performanceBar:
             return markerTap(value, message)
         case .phraseMoved:

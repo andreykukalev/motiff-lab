@@ -13,7 +13,7 @@ final class PolkaScrollWatch: ObservableObject {
 
     /// Nil at rest, and for a sheet with nowhere to go.
     @Published private(set) var place: Place?
-    /// The strip moved the sheet: as by a finger on the sheet itself.
+    /// The strip was taken: the sheet is led as by a finger on the sheet itself.
     var byHand: () -> Void = {}
     private weak var scroll: UIScrollView?
     private var following: AnyCancellable?
@@ -31,13 +31,13 @@ final class PolkaScrollWatch: ObservableObject {
     /// The finger took the strip (`held`) or let it go: it stays under the finger however long that rests. Changes when `place` goes.
     func hold(_ held: Bool) {
         self.held = held
+        if held { byHand() }
         linger()
     }
 
     /// The sheet with its view's top at `top`. Scrolls it.
     func go(to top: Double) {
         guard let scroll else { return }
-        byHand()
         scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: CGFloat(top) - scroll.adjustedContentInset.top), animated: false)
     }
 

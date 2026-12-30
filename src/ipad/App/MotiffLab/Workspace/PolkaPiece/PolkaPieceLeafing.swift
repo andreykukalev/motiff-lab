@@ -74,10 +74,9 @@ final class PolkaPieceLeafing: ObservableObject {
         // The first page starts with the piece.
         var read: [Double] = [0]
         for page in 1..<pages.count {
-            guard let start = await score.firstTick(onPage: page + 1) else { return }
+            guard let start = await score.firstTick(onPage: page + 1), score.pages.count == pages.count, score.pages.layout == pages.layout else { return }
             read.append(start)
         }
-        guard score.pages.count == pages.count, score.pages.layout == pages.layout else { return }
         starts = read
     }
 }

@@ -41,6 +41,8 @@ final class PolkaPdfSheetLead {
     /// has asked for meanwhile made.
     func rested() {
         turning = false
+        // What was read in the middle of a turn may be of pages not yet laid out.
+        measured = nil
         if let scroll = pdf.view?.scroll, scroll !== followed {
             followed = scroll
             scrolling.watch(scroll)

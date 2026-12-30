@@ -21,6 +21,10 @@ async function ledFaults(page, turning) {
         await settled();
         const first = sheet();
         if (first === undefined || first.start !== 0) return [`at the start the screen shows ${JSON.stringify(first)}`];
+        const beside = motiff.inView();
+        if (turning === "pages" && beside.last > beside.first && first.end !== motiff.firstTickOn({ page: beside.last + 1 })) {
+            faults.push(`pages ${beside.first}–${beside.last} show, told as ${first.start}…${first.end}`);
+        }
         const end = Math.max(...motiff.frames().map((bar) => bar.tick)), wide = first.end - first.start;
         let before = -1;
         for (let share = 0; share <= 1; share += 0.125) {
@@ -97,6 +101,33 @@ async function fingerFaults(page) {
     return faults;
 }
 
+/** A finger that slips and scrolls nothing leaves what the app scrolls next to the app: the notes go on after the music. */
+async function slippedFaults(page) {
+    await page.evaluate(() => {
+        const { motiff } = window;
+        motiff.playheads({ loop: false, selection: null });
+        motiff.playing({ tick: motiff.frames()[1].tick, playing: true, follow: true });
+        const notes = document.querySelector("#pages");
+        const touch = new Touch({ identifier: 1, target: notes, clientX: 400, clientY: 500 });
+        const send = (type, touches) => notes.dispatchEvent(new TouchEvent(type, { bubbles: true, touches, changedTouches: [touch] }));
+        send("touchstart", [touch]);
+        send("touchmove", [touch]);
+        send("touchend", []);
+        motiff.reveal({ start: motiff.firstTickOn({ page: 3 }) });
+    });
+    // Longer than the pause after a touch.
+    await page.waitForTimeout(4600);
+    const far = await page.evaluate(() => {
+        const { motiff } = window;
+        const last = motiff.frames().at(-1).tick;
+        const was = window.scrollY;
+        motiff.playing({ tick: last, playing: true, follow: false });
+        return was;
+    });
+    await page.waitForTimeout(800);
+    return await page.evaluate((was) => window.scrollY > was + 1, far) ? [] : ["a finger that slipped stopped the sheet from following the music"];
+}
+
 /** What went wrong with the sheet moved by hand; `open` opens the score's page in a page of the browser's. */
 export async function byHandFaults(browser, open) {
     const shown = await laid(1050);
@@ -115,5 +146,5 @@ export async function byHandFaults(browser, open) {
     };
     const looks = VIEWS.flatMap((view) => [run(view, (page) => ledFaults(page, view.turning)), run(view, (page) => heldFaults(page, "page")),
         run(view, (page) => heldFaults(page, "stretch"))]);
-    return (await Promise.all([...looks, run(VIEWS[0], fingerFaults)])).flat();
+    return (await Promise.all([...looks, run(VIEWS[0], fingerFaults), run(VIEWS[0], slippedFaults)])).flat();
 }

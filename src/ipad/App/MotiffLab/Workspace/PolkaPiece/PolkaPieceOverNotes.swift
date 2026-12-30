@@ -194,9 +194,12 @@ struct PolkaPieceTells: View {
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var score: ScoreController
+    /// The panels are away: the sheet is for reading alone, with no sign on it.
+    let away: Bool
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, away: Bool) {
         self.session = session
+        self.away = away
         score = session.score
     }
 
@@ -204,7 +207,7 @@ struct PolkaPieceOverNotes: View {
 
     var body: some View {
         if let area = score.aheadArea.map { score.inView($0) } { halves(area) }
-        PolkaCursorSign(session: session)
+        if !away { PolkaCursorSign(session: session) }
     }
 
     /// The names of the two halves while half of the next page shows over this one (B-103): at the seam's end, the next

@@ -10,8 +10,9 @@ import { turnedByHand } from "./page-following.js";
 
 /** Pages side by side: a view of the row while the pages turn, a row of the document in «Лентой». */
 interface Row {
-    /** Its first page, from 1, and its left edge and middle in the document's pixels. */
+    /** Its first page, from 1, whether another stands beside it, and its left edge and middle in the document's pixels. */
     page: number;
+    wide: boolean;
     left: number;
     middle: number;
     lines: SheetLine[];
@@ -36,25 +37,32 @@ function rows(): Row[] {
 
 function measure(geometry: ScoreGeometry): Row[] {
     const pages = [...document.querySelectorAll<HTMLElement>("#pages > .page")].map((page) => page.getBoundingClientRect());
-    const beside = (index: number): boolean => turningPages()
-        ? (pagesOfView(index + 1)?.first ?? index + 1) <= index
-        : Math.abs(pages[index].top - pages[index - 1].top) < 2;
-    const groups: number[][] = [];
-    for (const index of pages.keys()) {
-        if (index > 0 && beside(index)) {
-            groups[groups.length - 1].push(index);
-        } else {
-            groups.push([index]);
-        }
-    }
     const end = pieceEnd();
-    return groups.map((group) => {
-        const [first, last] = [pages[group[0]], pages[group[group.length - 1]]];
+    return groups(pages).map(({ first, last }) => {
+        const [one, other] = [pages[first - 1], pages[last - 1]];
         return {
-            page: group[0] + 1, left: first.left + window.scrollX, middle: (first.left + last.right) / 2 + window.scrollX,
-            lines: linesOf(geometry, group.map((index) => index + 1), first.top + window.scrollY, end),
+            page: first, wide: last > first, left: one.left + window.scrollX, middle: (one.left + other.right) / 2 + window.scrollX,
+            lines: linesOf(geometry, first, last, one.top + window.scrollY, end),
         };
     }).filter((row) => row.lines.length > 0);
+}
+
+/** The pages of each row, from 1: while the pages turn of each view there is, and two views of a pair each share a page. */
+function groups(pages: readonly DOMRect[]): { first: number; last: number }[] {
+    const all: { first: number; last: number }[] = [];
+    for (const index of pages.keys()) {
+        const page = index + 1, view = pagesOfView(page);
+        if (view !== undefined) {
+            if (view.first === page) {
+                all.push(view);
+            }
+        } else if (index > 0 && Math.abs(pages[index].top - pages[index - 1].top) < 2) {
+            all[all.length - 1].last = page;
+        } else {
+            all.push({ first: page, last: page });
+        }
+    }
+    return all;
 }
 
 /** Where the last note or rest ends: the last bar's own end is not known (score-geometry.ts). */
@@ -63,9 +71,9 @@ function pieceEnd(): number {
     return [...(timeline?.spans ?? []), ...(timeline?.rests ?? [])].reduce((end, span) => Math.max(end, span.end), 0);
 }
 
-/** The lines of a row's `pages`, the first from the page's own `top`; of two pages side by side one, as high as both. */
-function linesOf(geometry: ScoreGeometry, pages: readonly number[], top: number, pieceEnd: number): SheetLine[] {
-    const lines = geometry.systems.filter((system) => pages.includes(system.page) && system.bars.length > 0).map((system) => {
+/** The lines of a row's pages `one` to `other`, the first from the page's own `top`; of two pages side by side one, as high as both. */
+function linesOf(geometry: ScoreGeometry, one: number, other: number, top: number, pieceEnd: number): SheetLine[] {
+    const lines = geometry.systems.filter((system) => system.page >= one && system.page <= other && system.bars.length > 0).map((system) => {
         const bars = system.bars.map((index) => geometry.bars[index]);
         const start = Math.min(...bars.map((bar) => bar.tick));
         const end = Math.max(...bars.map((bar) => (Number.isFinite(bar.end) ? bar.end : Math.max(pieceEnd, bar.tick + 1))));
@@ -74,7 +82,7 @@ function linesOf(geometry: ScoreGeometry, pages: readonly number[], top: number,
     if (lines.length === 0) {
         return [];
     }
-    if (pages.length > 1) {
+    if (other > one) {
         const [tops, bottoms] = [lines.map((line) => line.top), lines.map((line) => line.bottom)];
         return [{ start: lines[0].start, end: lines[lines.length - 1].end, top: Math.min(...tops), bottom: Math.max(...bottoms), from: top }];
     }
@@ -134,14 +142,17 @@ export function listenSheetView(): void {
     }
 }
 
-/** The sheet at the stretch the map's frame is led to: «По страницам» the view that holds its middle. */
+/** The sheet at the stretch the map's frame is led to: «По страницам» the view that holds its middle, of pairs the one nearest its start. */
 export function showStretch({ start, end }: Parameters<PageCommands["showStretch"]>[0]): ReturnType<PageCommands["showStretch"]> {
     const middle = (start + end) / 2;
     const all = rows();
-    const row = [...all].reverse().find((each) => each.lines[0].start <= middle) ?? all[0];
-    if (row === undefined) {
+    if (all.length === 0) {
         return false;
     }
+    const away = (each: Row): number => Math.abs(each.lines[0].start - start);
+    const row = turningPages() && all[0].wide
+        ? all.reduce((near, each) => (away(each) < away(near) ? each : near))
+        : [...all].reverse().find((each) => each.lines[0].start <= middle) ?? all[0];
     turnedByHand();
     const lines = turningPages() ? row.lines : all.flatMap((each) => each.lines);
     const top = topOf(lines, start) ?? 0;
