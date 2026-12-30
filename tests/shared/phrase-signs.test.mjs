@@ -70,6 +70,14 @@ test("over one bar a label is the nearest to the notes and the number stands ove
     assert.equal(placeSign(anchor, { ...ink, name: 160 }, [], sizes, 400, [{ ...label, left: 260, right: 380 }]).top, 202, "unless its name would lie on it");
 });
 
+test("a number stands over the labels of its bar however high they are, where it would lie on none of them too", () => {
+    const ink = { number: 14, letter: 0, name: 0, height: 28, nameHeight: 0 };
+    const raised = { left: 112, top: 200, right: 232, bottom: 244 };
+    assert.equal(placeSign(anchor, ink, [], sizes, 400, [raised]).top, 250, "one of another bar leaves it");
+    assert.equal(placeSign({ ...anchor, foot: 200 }, ink, [], sizes, 400, [raised]).top, 200 - 28);
+    assert.equal(placeSign({ ...anchor, foot: 290 }, ink, [], sizes).top, 250, "never lower than the kit's height");
+});
+
 test("a name longer than the room before the next sign is cut there; one with room for no letter is not drawn", () => {
     const ink = { number: 14, letter: 0, name: 200, height: 28, nameHeight: 22 };
     const cut = placeSign(anchor, ink, [], sizes, 260);

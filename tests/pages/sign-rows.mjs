@@ -53,6 +53,32 @@ export async function signRowFaults(browser, open) {
             if (closed !== stood || lines() !== stood) {
                 wrong.push("the eye moves the systems");
             }
+            // A named phrase divided and marked, under the title and before a label: its first letter pushes the name, which moves no system either.
+            const [first, second] = [{ tick: 960, end: 4560 }, { tick: 16_560, end: 20_160 }].map((place, index) => ({ ...place, number: index + 1, name: "тема", label: "1",
+                parts: [{ index: 0, letter: "а", tick: place.tick, label: "а" }, { index: 1, letter: "б", tick: place.tick + 1440, label: "б" }] }));
+            window.motiff.phraseMarks({ phrases: [first, second], end: 76_000 });
+            window.motiff.labelMarks({ labels: [{ ...labels[0], onset: 18_720, end: 19_440 }] });
+            window.motiff.bookmarks({ ticks: [first.tick, 18_000] });
+            const unchosen = lines();
+            for (const { number, tick, end } of [first, second]) {
+                window.motiff.select({ start: tick, end, phrase: number });
+                if (lines() !== unchosen) {
+                    wrong.push(`choosing the named divided phrase ${number} moves the systems`);
+                }
+            }
+            window.motiff.bookmarks({ ticks: [] });
+            // The musician's digits at every note lift the labels; the numbers stand over them all the same.
+            window.motiff.fingering({ notes: [], own: [...document.querySelectorAll("#pages g.note")].map(({ id }, index) => ({ id, text: String(index % 5 + 1) })), suggested: [] });
+            const bars = [...new Set(window.motiff.frames().map(({ tick }) => tick))].sort((one, other) => one - other);
+            for (const [index, tick] of bars.slice(0, -1).entries()) {
+                window.motiff.phraseMarks({ phrases: [{ number: 1, tick, end: bars[index + 1], name: "", label: "1" }], end: 76_000 });
+                window.motiff.labelMarks({ labels: [{ ...labels[0], onset: tick, end: bars[index + 1] }] });
+                if (boxes("body > .phrase-sign.number")[0].box.bottom > boxes("body > .label-sign")[0].box.top) {
+                    wrong.push(`with digits at the notes the number at ${tick} is not over its bar's label`);
+                }
+            }
+            window.motiff.fingering({ notes: [], own: [], suggested: [] });
+            window.motiff.phraseMarks({ phrases, end: 76_000 });
             // A label the musician led to where a phrase's number would stand (#1434): it stays there, and the number stands over it.
             window.motiff.labelMarks({ labels: [{ ...labels[2], sign: { tick: labels[2].onset, above: 500 } }] });
             const [led] = boxes("body > .label-sign");

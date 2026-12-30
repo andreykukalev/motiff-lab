@@ -3441,14 +3441,15 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   number itself never leaves its bar to clear a printed mark · kit «Знак своей фразы» · `phrase-signs.test.mjs`
 - `E-phrase-name-3` · The notes are laid out again while the signs are hidden (the layer «фразы» off, sight-reading) ·
   the signs are placed again as they come back, so a name does not lie on its number · `page-concert.test.mjs`
-- `E-sign-rows-1` · A phrase's number, its name or a bookmark's flag would lie on a label, over the same bar or because the name reaches a
-  later one · the whole sign stands over the label, at its own start, the name uncut · canvas F-25 (the label nearest to the notes, the number on
-  top). A label the musician led (E-label-23) stays where it was led, and the number stands over it too · `phrase-signs.test.mjs`, `page-labels.test.mjs`, `tests/pages/sign-rows.mjs`
+- `E-sign-rows-1` · A phrase's number, a part's letter or a bookmark's flag has a label over the same bar, or its name would lie on a later
+  bar's · the whole sign stands over the label, at its own start, the name uncut; over the same bar also where a printed mark or a finger's digit
+  has lifted the label or moved it right · canvas F-25 (the label nearest to the notes, the number on
+  top). A label the musician led (E-label-23) stays where it was led, and the number of that bar stands over it too · `phrase-signs.test.mjs`, `page-labels.test.mjs`, `tests/pages/sign-rows.mjs`
 - `E-sign-rows-2` · The room over a system is less than its signs need (a mini, a third of the screen, the largest text, a label under a
   number) · the system goes down, whole and on its own lines, by just what lacks; the first one from the title and the page's edge; the page
   grows only once its foot is used up, and a whole page then scrolls to its own foot. With the signs gone all stand as engraved, and the system
   in view keeps its place on the screen · kit «Знак своей фразы» («где места нет, система раздвигается»), F-25 · `sign-room.test.mjs`, `tests/pages/sign-rows.mjs`
-- `E-sign-rows-3` · A divided phrase is chosen, and its parts' letters show · no system moves: the letters' room is kept before · a choice never
+- `E-sign-rows-3` · A divided phrase is chosen, and its parts' letters show · no system moves: a divided phrase has the room of its signs chosen and not chosen, the greater, before · a choice never
   moves the notes · `page-labels.test.mjs`, `tests/pages/sign-rows.mjs`
 - `E-sign-rows-4` · The signs are hidden: the eye closed, sight-reading, the layer «фразы» off · no system closes up while they are, so the
   notes stay under the eyes · NT-10…NT-12 · `tests/pages/sign-rows.mjs`
