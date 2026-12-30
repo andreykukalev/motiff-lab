@@ -67,7 +67,7 @@ final class PolkaLibraryUITests: XCTestCase {
         try walk.need(walk.element("1 из 3."), "what is found")
         XCTAssertFalse(walk.button(beginning: "Менуэт").exists, "the filter narrows the list")
         walk.shot("library-filter")
-        try walk.press(walk.button("Сбросить всё"), "«Сбросить всё»")
+        try walk.press(walk.button("Сбросить"), "«Сбросить»")
         try walk.need(walk.button(beginning: "Менуэт"), "all the pieces again")
 
         let search = walk.app.textFields["Название, композитор, тег"]
@@ -77,15 +77,15 @@ final class PolkaLibraryUITests: XCTestCase {
         XCTAssertFalse(walk.button(beginning: "Менуэт").exists, "the search narrows the list")
         if !wide { try walk.need(walk.button("Разделы"), "the portrait library keeps its shape while the search is typed") }
         walk.shot("library-search")
-        try walk.press(walk.button("Сохранить подборку"), "«Сохранить подборку»")
-        let name = walk.app.textFields["Название подборки"]
+        try walk.press(walk.button("Сохранить отбор"), "«Сохранить отбор»")
+        let name = walk.app.textFields["Название отбора"]
         try walk.need(name, "the selection's name")
         name.typeText("Бетховен")
         walk.shot("library-selection-name")
         // The dialog's button says what it saves, as the one over the list that opened it: the dialog's is the lower one
         // (their order in the tree differs between landscape and portrait, run 51363182264).
-        let save = walk.app.buttons.matching(NSPredicate(format: "label == %@", "Сохранить подборку")).allElementsBoundByIndex
-        try walk.press(save.max { $0.frame.midY < $1.frame.midY } ?? walk.button("Сохранить подборку"), "«Сохранить подборку» of the dialog")
+        let save = walk.app.buttons.matching(NSPredicate(format: "label == %@", "Сохранить отбор")).allElementsBoundByIndex
+        try walk.press(save.max { $0.frame.midY < $1.frame.midY } ?? walk.button("Сохранить отбор"), "«Сохранить отбор» of the dialog")
         let named = walk.app.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", "Бетховен")).firstMatch
         try walk.need(named, "the selection named over the list")
         walk.shot("library-selection")

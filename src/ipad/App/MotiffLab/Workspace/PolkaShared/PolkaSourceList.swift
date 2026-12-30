@@ -56,8 +56,8 @@ struct PolkaSourceList: View {
         }
         // The notes chosen here: they are on the screen, and the list has nothing over them.
         .onChange(of: materials.on) { _, _ in close() }
-        if case .reading(let page, let count) = materials.notes(of: source) {
-            PolkaPdfNotesProgress(page: page, count: count, text: materials.text, stop: materials.stopReading)
+        if let progress = PolkaPdfNotesProgress(materials, source) {
+            progress
                 .foregroundStyle(PolkaColor.ink)
                 .padding(PolkaSpace.sm)
         } else if let why = materials.why(source) {
@@ -136,7 +136,7 @@ private struct PolkaSourceRow: View {
 
     private var stateInk: Color {
         switch materials.notes(of: source) {
-        case .reading: PolkaColor.app
+        case .queued, .reading: PolkaColor.app
         case .main where materials.doubtful() > 0: PolkaColor.brassText
         default: PolkaColor.textMuted
         }

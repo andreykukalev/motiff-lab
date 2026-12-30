@@ -35,13 +35,19 @@ enum EarlierReading {
     }
 
     /// The project file of a piece without phrases as 1.27 saved it (version 26): none of the notes' lines, the size of the
-    /// notes in the workspace, and the phrases by where each ends.
+    /// notes in the workspace, the phrases by where each ends, and the tempo left in whole percents.
     static func saved(_ file: inout [String: Any], largerNotes: Int) throws {
         file["version"] = 26
         file["minReader"] = 25
         var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
         if largerNotes > 0 { workspace["largerNotes"] = largerNotes }
         workspace["phrases"] = ["ends": [Int](), "cuts": [Int](), "names": [Any](), "partNames": [Any]()] as [String: Any]
+        var points = try XCTUnwrap(workspace["resumePoints"] as? [[String: Any]])
+        for at in points.indices {
+            let share = try XCTUnwrap(points[at].removeValue(forKey: "tempoShare") as? Double)
+            points[at]["tempoPercent"] = Int((share * 100).rounded())
+        }
+        workspace["resumePoints"] = points
         file["workspace"] = workspace
         var entries = try XCTUnwrap(file["notes"] as? [[String: Any]])
         entries[0]["layout"] = nil

@@ -180,7 +180,7 @@ struct PolkaLibraryScreen: View {
 
     private func pieces(_ list: PolkaLibraryList, edge: CGFloat) -> some View {
         PolkaLibraryPieces(list: list, compact: compact, edge: edge, text: text, open: openEntry?.url, openRow: openRow,
-                           act: { browser.chosen == nil ? open($0) : browser.tick($0) }, more: more, chosen: browser.chosen) {
+                           act: { browser.chosen == nil ? open($0) : browser.tick($0) }, more: more, chosen: browser.chosen, reads: browser.offersReading) {
             let others = StarterPieces.all.filter { library.copy(of: $0) == nil }
             if !browser.recentShown && library.entries.count < StarterPieces.all.count && !library.query.narrows && !others.isEmpty {
                 starters(others, .more)

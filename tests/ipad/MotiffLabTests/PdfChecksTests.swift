@@ -113,7 +113,7 @@ final class PdfChecksTests: XCTestCase {
         XCTAssertFalse(list(.readable, search: "грёзы").empty)
         XCTAssertTrue(list(.readable, search: "вальс").empty, "checked, and the iPad does not read it")
         XCTAssertTrue(list(.readable, search: "думка").empty, "photos of pages are no PDF and wait for no check")
-        XCTAssertEqual(list(.onlyPdf, search: "ари").line, "1 из 4, проверены все. Найдено по названию, только PDF без нот.")
+        XCTAssertEqual(list(.onlyPdf, search: "ари").line, "1 из 4, проверены все. Найдено по названию, материалы: только PDF.")
         marks.kept["new"] = kept(.part)
         XCTAssertEqual(list(.readable).titles, ["Ария", "Грёзы"])
         XCTAssertEqual(list(.readable).line, "2 из 4, проверены все")
