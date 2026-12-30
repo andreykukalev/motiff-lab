@@ -32,6 +32,8 @@ export class SoundClock {
     /** How far the place shown was from the player's as the last word came. */
     private drift = 0;
     private span: Span = { start: 0, end: 0 };
+    /** The sound has just come into the stretch, and the place shown is still on its way there. */
+    private entering = false;
 
     get playing(): boolean {
         return this.last.playing;
@@ -48,6 +50,7 @@ export class SoundClock {
         const shown = this.at(now);
         const on = word.playing && this.last.playing;
         const apart = this.holds(shown) && this.holds(word.tick) ? this.apart(shown, word.tick) : shown - word.tick;
+        this.entering = !this.holds(shown);
         const near = on && Math.abs(apart) < JUMP_TICKS;
         this.drift = near ? apart : 0;
         this.measure(word, on, near);
@@ -87,7 +90,7 @@ export class SoundClock {
     /** A tick past the stretch's end in its next lap; where the sound is outside the stretch, as it is. */
     private wrap(tick: number): number {
         const length = this.span.end - this.span.start;
-        if (length <= 0 || !this.holds(this.last.tick)) {
+        if (length <= 0 || !this.holds(this.last.tick) || (this.entering && tick < this.span.start)) {
             return tick;
         }
         return this.span.start + (((tick - this.span.start) % length) + length) % length;

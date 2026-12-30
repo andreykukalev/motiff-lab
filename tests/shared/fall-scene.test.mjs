@@ -58,6 +58,9 @@ test("the sound on its way to a place has the piece's notes fall before it, then
     const falls = (tick) => fallScene(roll, view({ ...courseOf(place, tick, piece), tick })).lanes.map((each) => [each.note.id, each.start]);
     assert.deepEqual(falls(1440), [["way", 1440], ["in", 1920], ["in", 2400], ["in", 2880], ["in", 3360]]);
     assert.deepEqual(falls(1920)[0], ["in", 1920]);
+    const far = { start: 9600, end: 11520 };
+    const before = fallScene(roll, view({ ...courseOf(far, 1440, { start: 0, end: 11520 }), tick: 1440 })).lanes.map((each) => each.note.id);
+    assert.deepEqual(before, ["way", "in", "after"], "a place farther than the view reaches");
     assert.deepEqual(falls(2400), [["after", 2400]], "past the place the piece goes on, and the repeat waits");
 });
 

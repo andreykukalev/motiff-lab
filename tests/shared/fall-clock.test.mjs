@@ -97,3 +97,11 @@ test("a player gone silent does not let the notes run on", () => {
     clock.hear({ tick: 33, playing: true, at: 33 }, 33);
     assert.ok(clock.at(5000) <= 33 + 250);
 });
+
+test("the lanes a little behind as the sound comes into the place come to its start, not to its end", () => {
+    const clock = new SoundClock();
+    clock.repeat({ start: 1920, end: 3840 });
+    [1860, 1875, 1890].forEach((tick, word) => clock.hear({ tick, playing: true, at: word * 33 }, word * 33));
+    clock.hear({ tick: 1924, playing: true, at: 99 }, 80);
+    assert.ok(clock.at(80) < 1930, String(clock.at(80)));
+});

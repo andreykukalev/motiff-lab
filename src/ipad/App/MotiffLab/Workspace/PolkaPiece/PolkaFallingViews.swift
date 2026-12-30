@@ -14,22 +14,20 @@ struct PolkaFallingReader<Content: View>: View {
 }
 
 /// The top bar's place: the usual bar, or the open window's: its two views, the place, «Закладки» by its sign and the ×.
-struct PolkaFallingBar<Usual: View>: View {
+struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
     let session: PolkaPieceSession
     @ObservedObject var window: PolkaFallingWindow
-    /// The bookmarks' list open, and what «Закладки» does with it.
-    let bookmarksOpen: Bool
-    let bookmarks: () -> Void
     let usual: Usual
+    /// «Закладки» as the notes shown have it.
+    let bookmarks: Bookmarks
     @State private var width = CGFloat.infinity
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, bookmarksOpen: Bool, bookmarks: @escaping () -> Void, @ViewBuilder usual: () -> Usual) {
+    init(session: PolkaPieceSession, @ViewBuilder usual: () -> Usual, @ViewBuilder bookmarks: () -> Bookmarks) {
         self.session = session
-        self.bookmarksOpen = bookmarksOpen
-        self.bookmarks = bookmarks
         window = session.tools.window
         self.usual = usual()
+        self.bookmarks = bookmarks()
     }
 
     private var text: UIText { session.text }
@@ -47,7 +45,7 @@ struct PolkaFallingBar<Usual: View>: View {
                     .frame(maxWidth: .infinity)
                     // The beats of the count stand over the place while it goes.
                     .overlay { count }
-                    PolkaBookmarksButton(text: text, open: bookmarksOpen, worded: false, press: bookmarks).environment(\.polkaTopBarWidth, width)
+                    bookmarks.environment(\.polkaTopBarWidth, width)
                     // The pencil's place beside the ×, empty until notes are edited here (canvas IN-05).
                     Color.clear.frame(width: PolkaSize.control, height: PolkaSize.touchMin).accessibilityHidden(true)
                 }

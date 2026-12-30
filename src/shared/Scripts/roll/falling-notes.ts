@@ -48,7 +48,7 @@ export class FallingNotes implements LaneTarget {
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken, and what fell then. */
     private taken: { at: number; course: Course } | null = null;
-    private glide: { from: number; to: number; since: number } | null = null;
+    private glide: { from: number; to: number; since: number; course: Course | null } | null = null;
     /** The scale on its way from the one shown before. */
     private rescale: { from: number; since: number } | null = null;
     /** The tick at the line as another tempo came and the furthest since, until the view is fitted to it at the next bar line. */
@@ -165,7 +165,7 @@ export class FallingNotes implements LaneTarget {
 
     grab(pointer: number): void {
         const at = this.tickNow();
-        const course = this.stretch.course(at);
+        const course = this.courseAt(at);
         this.taken = course && { at, course };
         this.glide = null;
         this.drag.grab("black", pointer, this.clock.playing);
@@ -299,8 +299,13 @@ export class FallingNotes implements LaneTarget {
     private scene({ line, keys }: FallLayout): FallScene {
         const lane = { gap: measures.laneGap, width: LANE_WIDTH };
         const tick = this.tickNow();
-        const course = this.stretch.course(tick);
+        const course = this.courseAt(tick);
         return course === null ? { lanes: [], bars: [], beats: [] } : fallScene(this.model, { ...course, tick, scale: this.scale, line, keys, lane });
+    }
+
+    /** What falls with `tick` at the line: on the way to a place tapped what fell as it began, whose next laps are past the place's end (E-fall-2). */
+    private courseAt(tick: number): Course | null {
+        return this.glide?.course ?? this.stretch.course(tick);
     }
 
     private draw(): void {
@@ -351,7 +356,7 @@ export class FallingNotes implements LaneTarget {
     }
 
     private glideTo(from: number, to: number): void {
-        this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now() };
+        this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now(), course: this.courseAt(from) };
         this.wake();
     }
 

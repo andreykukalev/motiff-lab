@@ -86,7 +86,7 @@ export function fallScene(model: RollModel, view: FallView): FallScene {
     }
     const last = tick + line / scale;
     // Each lap that reaches into the view, the one that sounds first.
-    for (let lap = 0; span.start + lap < last; lap += view.once ? Infinity : length) {
+    for (let lap = 0; (lap === 0 ? view.from : span.start + lap) < last; lap += view.once ? Infinity : length) {
         const falls = lap === 0 ? { ...view, span: { start: view.from, end: span.end } } : view;
         const from = Math.max(falls.span.start, tick - lap);
         const to = Math.min(span.end, last - lap);

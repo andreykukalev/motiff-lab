@@ -175,7 +175,9 @@ struct PolkaPieceScreen: View {
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
                                leave: leavePanel, hasStrip: falling == nil, away: away, bringBack: session.tools.panels.bringBack,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
-            PolkaFallingBar(session: session, bookmarksOpen: open.shows(.bookmarks), bookmarks: pressBookmarks) { topBar(wide: wide) }
+            PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
+                PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
+            }
         } content: { layout, panelBeside in
             PolkaFallingContent(shown: falling, session: session, told: !covered && !away, labelling: labelling) {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,

@@ -95,6 +95,20 @@ test("a tap on a lane brings its note's start to the line, of the next lap too; 
     assert.deepEqual(fall.told, []);
 });
 
+test("on the way to a note of the next lap the place's own notes go on falling, not the piece's after it", () => {
+    const fall = opened();
+    fall.view.setPassage({ start: 0, end: 1920 });
+    fall.view.position({ tick: 1680, playing: false, at: 0 });
+    page.frame(200);
+    const y = LINE - (240 + 490) * fall.view.scale;
+    fall.down(1, fall.over(64), y);
+    fall.up(1, fall.over(64), y);
+    page.frame(100);
+    assert.ok(fall.view.tickNow() > 1920, "past the place's end");
+    const falls = fall.view.scene(fall.view.layout).lanes.map(({ note, start }) => [note.pitch, start]);
+    assert.deepEqual(falls.slice(0, 3), [[60, 1920], [64, 2400], [67, 2880]]);
+});
+
 test("a short tap beside the lanes is the empty paper's, and moves no sound; the lanes keep a finger's slack round them", () => {
     const fall = opened({ tick: 0 });
     const tap = (x, y, held = 50, pointer = "touch") => {
