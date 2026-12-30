@@ -262,12 +262,14 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `sources.documentNotes` | piece |  |
 | `sources.held` | piece |  |
 | `sources.layers` | piece, pdf, recording |  |
-| `sources.makeWorking` | piece |  |
+| `sources.makeWorking` | piece, pdf, recording |  |
 | `sources.notes.frame` | piece |  |
 | `sources.notes.hear` | piece, pdf, recording |  |
 | `sources.notes.open` | piece |  |
 | `sources.notes.recognise` | piece |  |
 | `sources.notes.remove` | piece, pdf, recording |  |
+| `sources.notes.removing` | piece, pdf, recording |  |
+| `sources.notes.restore` | piece, pdf, recording |  |
 | `sources.original.add` | piece, pdf, recording |  |
 | `sources.original.remove` | piece, pdf, recording |  |
 | `sources.original.restore` | piece, pdf, recording |  |

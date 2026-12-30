@@ -17,6 +17,19 @@ public sealed partial record Project
     /// <summary>The piece's drafts in the order they were made; a draft kept unknown (S6) is in <see cref="Unknown"/>.</summary>
     public IReadOnlyList<Draft> Drafts { get; init; } = [];
 
+    /// <summary>
+    /// The drafts the piece shows: all but those made wholly of its own notes since removed (<see cref="SourcesLayer.RemovedNotes"/>), which
+    /// wait in the file for them (#1435).
+    /// </summary>
+    public IEnumerable<Draft> ShownDrafts
+    {
+        get
+        {
+            HashSet<string> removed = [.. Sources.RemovedNotes.Select(static each => each.Notes.Id)];
+            return Drafts.Where(draft => !draft.Variants.Any() || !draft.Variants.All(variant => variant.From.Project is null && removed.Contains(variant.From.Notes)));
+        }
+    }
+
     public Draft? FindDraft(string id) => Drafts.FirstOrDefault(draft => draft.Id == id);
 
     /// <summary>The ids of the drafts, those kept unknown with them, so a new draft never takes one.</summary>

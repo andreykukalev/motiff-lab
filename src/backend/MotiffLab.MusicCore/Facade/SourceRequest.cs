@@ -20,7 +20,7 @@ internal static class SourceRequest
     /// <summary>
     /// The sources' calls that need no notes open, on a piece with notes and on one without (<see cref="CallRegistry"/>), each
     /// on the project the <see cref="SourceOwner"/> holds: the sources answer, «Распознать» on a recording, the layers, hiding a
-    /// view, removing Notes, removing, bringing back, renaming and adding an original.
+    /// view, removing Notes and bringing them back, removing, bringing back, renaming and adding an original.
     /// </summary>
     public static readonly FacadeCall<SourceOwner>[] Calls =
     [
@@ -28,7 +28,9 @@ internal static class SourceRequest
         new("sources.notes.hear", static (on, request) => Hear(request, on)),
         new("sources.layers", static (on, request) => Layers(request, on.Get(), on.Words)),
         new("sources.view.hide", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.ViewHidden(request.Required("id"), request.Bool("hidden") ?? throw FacadeException.BadRequest("Send \"hidden\", true or false.")))),
-        new("sources.notes.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.DeleteNotes(request.Required("id")))),
+        new("sources.notes.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.RemoveNotes(request.Required("id"), request.Now()))),
+        new("sources.notes.removing", static (on, request) => RemovedNotesRequest.Removing(request, on.Get())),
+        new("sources.notes.restore", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.WithNotesBack(request.Required("id")))),
         new("sources.original.remove", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.RemoveOriginal(request.Required("id"), request.Now(), request.Bool("withNotes") ?? false))),
         new("sources.original.restore", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.WithRemovedBack(request.Required("id"), request.Now()))),
         new("sources.rename", static (on, request) => Changed(request, on.Get, on.Set, on.Words, project => project.Renamed(request.Required("id"), request.Text("name")))),
@@ -80,7 +82,8 @@ internal static class SourceRequest
     /// ("sentFromMs" to "sentFromMs" + "milliseconds"); on a piece with no notes (version 1.1, a PDF or a recording,
     /// finding 29), the working notes, so the app opens the piece again as notes from the file it saves. Since v1.8 (0037)
     /// "reference" names the piece's Notes to take the bars from and "entered" what the player entered. Answers the sources
-    /// with their "id" and "frame" (<see cref="FrameRequest.Write(Utf8JsonWriter, Project, string, Words, FrameFound?)"/>).
+    /// with their "id", "frame" (<see cref="FrameRequest.Write(Utf8JsonWriter, Project, string, Words, FrameFound?)"/>) and, where
+    /// notes were removed before, what followed into these (<see cref="RemovedNotesRequest.Followed(Utf8JsonWriter, NotesReadAgain, Words)"/>).
     /// </summary>
     private static string Hear(Request request, SourceOwner on)
     {
@@ -89,6 +92,7 @@ internal static class SourceRequest
         long from = request.Long("sentFromMs") ?? 0;
         (long, long) stretch = (from, from + request.Long("milliseconds")!.Value);
         string id = string.Empty;
+        NotesReadAgain? heard = null;
         return Changed(
             request,
             on.Get,
@@ -96,13 +100,14 @@ internal static class SourceRequest
             on.Words,
             piece =>
             {
-                Project heard = piece.HeardFrom(request.Required("original"), midi, origin, check, request.Now(), on.Ids, stretch);
-                id = piece.HasNotes ? heard.Sources.Notes[^1].Id : heard.NotesId;
-                return heard;
+                heard = piece.HeardFrom(request.Required("original"), midi, origin, check, request.Now(), on.Ids, stretch);
+                id = piece.HasNotes ? heard.Project.Sources.Notes[^1].Id : heard.Project.NotesId;
+                return heard.Project;
             },
             json =>
             {
                 json.WriteString("id", id);
+                RemovedNotesRequest.Followed(json, heard!, on.Words);
                 FrameRequest.Write(json, on.Get(), id, on.Words, found);
             });
     }
@@ -132,10 +137,17 @@ internal static class SourceRequest
     /// <summary>The piece changed by one of the sheet's operations, answered as the sources; what the operation refuses is a bad request.</summary>
     public static string Changed(Request request, Func<Project> get, Action<Project> set, Words words, Func<Project, Project> change, Action<Utf8JsonWriter>? more = null)
     {
-        Project changed;
+        Project changed = Done(get(), change);
+        set(changed);
+        return Layers(request, changed, words, more);
+    }
+
+    /// <summary>What <paramref name="change"/> makes of the piece; what the operation refuses is a bad request, or unavailable.</summary>
+    public static Project Done(Project project, Func<Project, Project> change)
+    {
         try
         {
-            changed = change(get());
+            return change(project);
         }
         catch (Exception exception) when (exception is KeyNotFoundException or ArgumentException)
         {
@@ -145,9 +157,6 @@ internal static class SourceRequest
         {
             throw FacadeException.Unavailable(exception.Message);
         }
-
-        set(changed);
-        return Layers(request, changed, words, more);
     }
 
     /// <summary>

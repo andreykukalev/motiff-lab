@@ -100,7 +100,7 @@ internal sealed record PieceViews(IReadOnlyList<SourceOriginal> Originals, IRead
             .. project.Sources.Removed.Select(removed => new SourceOriginal(removed.Original, SourceState.Removed, removed.At, Hidden: false, MadeFrom(notes, removed.Original.Id), removed.Marks.Ink.Count + removed.Marks.Bookmarks.Count)),
         ];
         List<SourceView> views = ViewsOf(notes, originals);
-        views.AddRange(project.Drafts.Select(draft => new SourceView(draft.Id, ViewKind.Draft, null, Working: false, project.IsHidden(draft.Id), "draft")));
+        views.AddRange(project.ShownDrafts.Select(draft => new SourceView(draft.Id, ViewKind.Draft, null, Working: false, project.IsHidden(draft.Id), "draft")));
         return new PieceViews(originals, notes, views);
     }
 

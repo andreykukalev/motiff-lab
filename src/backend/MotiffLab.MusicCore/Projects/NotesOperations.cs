@@ -101,7 +101,7 @@ internal static class NotesOperations
     /// </summary>
     /// <exception cref="KeyNotFoundException">No original has the id.</exception>
     /// <exception cref="ArgumentException">The original is not a recording, or no notes were heard.</exception>
-    public static Project HeardFrom(this Project project, string original, byte[] midi, TranscriptionOrigin origin, IReadOnlyList<CheckFlag> check, DateTimeOffset at, IdSource ids, (long From, long To)? stretch = null)
+    internal static NotesReadAgain HeardFrom(this Project project, string original, byte[] midi, TranscriptionOrigin origin, IReadOnlyList<CheckFlag> check, DateTimeOffset at, IdSource ids, (long From, long To)? stretch = null)
     {
         ArgumentNullException.ThrowIfNull(project);
         ArgumentNullException.ThrowIfNull(midi);
@@ -122,11 +122,11 @@ internal static class NotesOperations
         string fileName = Path.ChangeExtension(project.FileName, ".mid");
         if (!project.HasNotes && project.WaitedFor() is null)
         {
-            return project with { FileName = fileName, Source = midi, Transcription = from, Check = [.. check], KeptProvenance = provenance, DocumentPages = null };
+            return new NotesReadAgain(project with { FileName = fileName, Source = midi, Transcription = from, Check = [.. check], KeptProvenance = provenance, DocumentPages = null }, null, null);
         }
 
         var notes = new OtherNotes(project.NextNotesId(ids), fileName, midi, provenance) { Transcription = from, Check = [.. check] };
-        return project.HasNotes ? project.AddNotes(notes) : project.ReadAgain(notes).Project;
+        return project.HasNotes ? new NotesReadAgain(project.AddNotes(notes), null, null) : project.ReadAgain(notes);
     }
 
     /// <summary>The piece with other Notes added at the end of its Notes.</summary>
