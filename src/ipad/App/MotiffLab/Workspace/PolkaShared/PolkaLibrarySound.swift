@@ -28,7 +28,7 @@ final class PolkaLibrarySound: ObservableObject {
     /// The piece whose screen is under the library; nil while none is.
     @Published private(set) var behind: Int32?
     /// The piece the musician sees, neither under the library nor aside; nil until its screen has appeared.
-    @Published private(set) var seen: Int32?
+    private(set) var seen: Int32?
     /// The piece under the library sounds, or a take of it is recorded.
     @Published private(set) var isHeard = false
     /// Of a take of that piece being recorded; nil while none is, and with the piece's own screen in view, which shows it itself.
