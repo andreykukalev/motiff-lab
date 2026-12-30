@@ -310,7 +310,7 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibraryNotice(.noNotes("Вальс"), russian).told.words, "У пьесы «Вальс» нет ни нот, ни PDF, ни записи.")
         XCTAssertEqual(PolkaLibraryNotice(.noNotes("Waltz"), UIText.of("en")).told.words, "“Waltz” has no notes, no PDF and no recording.")
         XCTAssertEqual(PolkaLibraryNotice(.notDeleted("Вальс"), russian).told.words,
-                       "Пьеса не удалилась. Пьеса «Вальс» осталась в библиотеке. Попробуйте ещё раз.")
+                       "Пьеса не удалилась. Попробуйте ещё раз.")
         XCTAssertEqual(PolkaLibraryNotice(.notOpened(.locked), russian).detail,
                        "Защищён паролем. Откройте его в приложении, где покупали, и сохраните копию без пароля.")
     }

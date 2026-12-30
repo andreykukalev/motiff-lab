@@ -198,7 +198,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         session.play()
     }
 
-    /// Kit rules, «Уведомление»: a removal asks nothing and is told with «Вернуть прежнее», which puts the entry
+    /// Kit rules, «Сообщение»: a removal asks nothing and is told with «Вернуть прежнее», which puts the entry
     /// back as it was, under its id.
     func testARemovedEntryComesBackFromItsNoticeAsItWas() async throws {
         let (session, theme) = try await withTheme()

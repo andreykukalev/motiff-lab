@@ -84,7 +84,7 @@ struct PolkaPieceLine: View {
         if !away {
             if let notice = told.notice {
                 if !(labelling && notice.ofLabels) {
-                    PolkaOnLine(start: start, popover: besidePopover ? PolkaPlacePanel.popoverReach : nil, clears: PolkaNotice.shownFor != nil) {
+                    PolkaOnLine(start: start, popover: besidePopover ? PolkaPlacePanel.popoverReach : nil, clears: under != .fingers && PolkaNotice.shownFor != nil) {
                         PolkaPieceTells(session: session, openNotes: openNotes)
                     }
                 }

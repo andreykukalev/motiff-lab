@@ -17,7 +17,7 @@ enum PolkaSoundRefusal {
     /// The refusal as a message (kit rules, «Сообщение»): what happened and what will do instead, in one line.
     static func notice(_ refusal: RecordingIntake.Refusal, _ text: UIText) -> PolkaSessionNotice {
         let (short, todo) = switch refusal {
-        case .protected: ("polkaIntake.protected.notice", "polkaIntake.protected.todo")
+        case .protected: ("polkaIntake.protected.notice", "polkaIntake.protected.instead")
         case .noSpace: ("polkaIntake.noSpace.notice", "polkaIntake.noSpace.todo")
         case .noSound, .unreadable: ("polkaIntake.unreadable.notice", "polkaIntake.unreadable.todo")
         }

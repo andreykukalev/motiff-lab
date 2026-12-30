@@ -36,9 +36,9 @@ struct PolkaLibraryNotice: Equatable {
         case .playlists:
             self.text = text["polkaLibrary.told.playlists"]
             detail = text["polkaLibrary.told.again"]
-        case .notDeleted(let title):
+        case .notDeleted:
             self.text = text["polkaLibrary.told.notDeleted"]
-            detail = text.format("polkaLibrary.delete.failed", title)
+            detail = text["polkaLibrary.told.again"]
         case .noNotes(let title):
             self.text = text.format("polkaLibrary.noNotes", title)
         case .pdfUnread(let title):

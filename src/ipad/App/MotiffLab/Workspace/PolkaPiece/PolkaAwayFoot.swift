@@ -15,8 +15,9 @@ struct PolkaAwayFoot<Told: View>: View {
     var body: some View {
         VStack(spacing: PolkaSpace.sm) {
             Spacer(minLength: 0)
+            // Over the message, whose place it leaves alone while it shows nothing.
+            PolkaPaperHint(text: text)
             told().frame(minHeight: PolkaSize.messageLine)
-            PolkaPaperHint(text: text).frame(minHeight: PolkaSize.messageLine)
             if let takes { PolkaTakeSign(takes: takes, text: text).padding(.bottom, PolkaSpace.xl - Self.foot) }
         }
         .frame(maxWidth: .infinity)

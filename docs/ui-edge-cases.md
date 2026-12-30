@@ -2338,7 +2338,7 @@ stage.
   `PolkaRecordingSessionTests`)
 - `E-recscreen-6` · A whole segment taken off: by «Снять выделение», or by «Отсюда», which starts the next one · a
   notice says which segment went, with «Вернуть прежний» (so since Andrei's 18.12; «Вернуть прежнее» before), which
-  makes it the segment again; a start alone goes with no words · a place of the notes replaced or cleared (kit rules, «Уведомление») · 2.0 stage 2 lane screen
+  makes it the segment again; a start alone goes with no words · a place of the notes replaced or cleared (kit rules, «Сообщение») · 2.0 stage 2 lane screen
   (`PolkaRecordingSessionTests.testAWholeSegmentTakenOffComesBackFromItsNotice`)
 - `E-recscreen-7` · (replaced by E-recscreen-12 in part 2) The playing sound enters a row that is out of view, or the
   sound is moved to one (VoiceOver's step, a lap back to the segment's start) · the row is scrolled into view by as little as shows it, also when the
@@ -2507,7 +2507,7 @@ The words written for these cases are in the lane's report for the stage.
   never a block · the same test
 - `E-recsaved-6` · A saved segment or mark removed · nothing is asked; the notice says which went, with «Вернуть
   прежнее», which puts it back under its id with its name and time; a removed segment that is in the loop stays the
-  loop and can be saved again · kit rules, «Уведомление»; E-recscreen-6
+  loop and can be saved again · kit rules, «Сообщение»; E-recscreen-6
   (`PolkaRecordingSavedTests.testARemovedEntryComesBackFromItsNoticeAsItWas`)
 - `E-recsaved-7` · A finger draws a segment while the sound plays · no hold is needed since Andrei's 18.12; a touch
   alone changes nothing; once the drawing starts (E-reccursor-1) the sound waits, and when the finger lifts it goes round the new segment from its start; a sound that
@@ -2603,7 +2603,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-reccursor-11` · «Отсюда» with a whole segment · a new segment starts at the cursor with its end open; the old
   one goes with «Вернуть прежний» (E-recscreen-6) · R-02 · (`PolkaRecordingSessionTests`)
 - `E-reccursor-12` · A drawing that replaces a whole segment · the old one shows dashed while the finger draws; the
-  notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Уведомление» · (`PolkaRecordingSessionTests`)
+  notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Сообщение» · (`PolkaRecordingSessionTests`)
 - `E-reccursor-13` · Two fingers on the wave · they zoom only: the wave's one-finger gesture takes one finger, and a
   pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» · (`PolkaRecordingTouchTests`)
 - `E-reccursor-14` · A segment drawn by a finger while the sound stands · at the lift the cursor goes to the new
@@ -2989,7 +2989,7 @@ Format: id · the case · what the app does · source · tests.
 
 - `E-pupitr-rest-1` · A new notice of the notes' or the recording's screen while one shows · it takes its place and its wait at
   once; the time is one for all, the kit's 4 s, and what to do stands in the line itself · kit, «Сообщение»; Andrei, 29.12 ·
-  `PolkaNoticeTests`
+  read in the code (`PolkaNoticeWait`)
 - `E-pupitr-rest-2` · A footnote folded into an (i) in a panel (the row of what «Отрезки записи» keeps, the headings
   of «Звук записи», a row of the place's panel) under VoiceOver, a pointer or a second touch · the (i) is no element
   of VoiceOver's: the footnote is read with what it explains (the row's name, the heading's hint); a pointer's hover
@@ -3023,7 +3023,7 @@ Format: id · the case · what the app does · source · tests.
 ## The library and adding a piece in «Лист на пюпитре», of 2.0 «Полка» (PR 3a of 21 December)
 
 - `E-pupitr-lib-1` · A second notice of the library while one shows · it takes its place at once and has the kit's 4 s of its own;
-  the notice is one line on a band of paper at the screen's foot, under the list's last rows, which scroll clear of it · kit,
+  the notice is one line on a band of paper at the list's foot, beside the column of sections, and the last rows scroll clear of it · kit,
   «Сообщение»; the library has no line of a piece: self-decided
 - `E-pupitr-lib-2` · A piece that did not open: the reason is long · «Пьеса не открылась», what happened and what to do stand in the
   line, which wraps where it must · kit, «Сообщение»; brief 6.5 · `PolkaLibraryRulesTests.testALibraryNoticeSaysWhatHappenedThenWhatToDo`
@@ -3591,7 +3591,7 @@ are pending; each is listed in the pull request.
   `FingeringTests`
 - `E-fingers-7` · «Оставить как свои» · the digits shown become the musician's in one step; a notice over the notes
   says «Цифры теперь ваши» with «Вернуть» for the notice's time, which is the Pen's Undo of that step while it is the
-  last; the panel stays, and the suggestion is asked again round them, as after «Вернуть» (E-polka-panel-23) · kit «Уведомление» ·
+  last; the panel stays, and the suggestion is asked again round them, as after «Вернуть» (E-polka-panel-23) · kit «Сообщение» ·
   `PenModelTests`, `FingeringTests`
 - `E-fingers-8` · A tap beside a notehead while the tool or pinning is on · the notehead within half a touch target
   (the nearest of several) is picked and ringed; farther, the tap is the music's (the cursor); a closed note and a
@@ -4090,13 +4090,13 @@ Format: id · the case · what the app does · source · tests.
   zoom's «Обычный размер», a label's walk, the sound's loading, «След работы») · one line of words with the action underlined, in the
   height of the line of the whole piece (32) and on it, so no note is under it; in the middle, or right of «Стр. | Фразы» where it
   would lie on that; no frame, no shadow, no (i): what only explains the words is VoiceOver's. What is told clears the map beside it for
-  its 4 s; what lasts leaves the map seen, but a label's walk, which fills the line. In a large text or a narrow window (E-notice-1)
+  its 4 s, in the line's height alone, and over the fingers' row nothing; what lasts leaves the map seen, but a label's walk, which fills the line. In a large text or a narrow window (E-notice-1)
   it grows up over the notes' foot. One at a time: what is told, then the zoom's, the walk, the loading, the trace, then the app's
   observation. With the fingers' row on the shelf it stands over that row, what is told and the zoom's alone. While the panels are away
   what is told stands in the middle of the screen's foot, 50 from its edge, over a PDF's pages too, and its «Вернуть» brings no panel
   back (BP-08); what lasts is not seen then · kit, «Сообщение» (NE-20, NE-21); Andrei, 25.12 and 29.12, issues #1260 and #1333; the height
   32 in place of the kit's 44 on the line, so that no note is covered, and which one of several shows: self-decided ·
-  `PolkaNoticeTests.testAMessageIsAsHighAsThePiecesLine`, `testOneOfWhatLastsStandsOnTheLine`, `PolkaPieceUITests` (`PieceControls.bringPlaceBack`)
+  `PolkaNoticeTests.testAMessageIsAsHighAsThePiecesLine`, `testOneOfWhatLastsStandsOnTheLine`
 - `E-notice-3` · A touch near a message's action, which is as high as the line · the action's up to 14 points beside it, over the notes'
   foot and the shelf's edge too, so its target is over 44 high · kit `behavior.touch-catch`; E-near-1 · `PolkaPressTests`
 - `E-notice-4` · A message while VoiceOver or Switch Control runs, where it stays until the next · the map beside it is not cleared,

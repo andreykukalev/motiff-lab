@@ -422,7 +422,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// A whole segment was taken off, by «Снять выделение», by «Отсюда» for the next one or by a new one drawn: a notice
-    /// with the way back, «Вернуть» (kit rules, «Уведомление»; «Запись: отрезок, курсор, скорость»). A start
+    /// with the way back, «Вернуть» (kit rules, «Сообщение»; «Запись: отрезок, курсор, скорость»). A start
     /// alone goes with no words, and so does a saved segment, which «Отрезки» still has.
     func tellTaken(_ segment: RecordingSegment?) {
         guard let segment, let end = segment.end, player.segment != segment,

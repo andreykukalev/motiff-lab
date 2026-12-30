@@ -60,7 +60,6 @@ struct PolkaLibraryScreen: View {
                 main(wide: wide)
             }
             .overlay(alignment: .leading) { if !wide && sectionsOpen { portraitSections } }
-            .overlay(alignment: .bottom) { noticeView }
             .overlay { dialogs }
         }
         .background {
@@ -104,6 +103,12 @@ struct PolkaLibraryScreen: View {
         .padding(.horizontal, wide ? PolkaSpace.xxl : PolkaSpace.lg)
         .padding(.top, wide ? PolkaSpace.lg : 0)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            VStack(spacing: 0) {
+                noticeView
+                PolkaLibraryObservationsTold(text: text)
+            }
+        }
     }
 
     @ViewBuilder private var content: some View {

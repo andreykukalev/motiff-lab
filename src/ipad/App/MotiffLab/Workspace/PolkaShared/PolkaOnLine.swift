@@ -6,7 +6,7 @@ import SwiftUI
 struct PolkaOnLine<Content: View>: View {
     var start = PolkaSpace.md
     var popover: CGFloat?
-    /// Nothing of the line's own picture shows beside the message, as on NE-20; a finger still finds it there.
+    /// Nothing of the line's own picture shows beside the message, as on NE-20, and nothing over the line but the message's own paper where it wraps; a finger still finds it there.
     var clears = false
     @ViewBuilder let content: () -> Content
 
@@ -32,9 +32,9 @@ struct PolkaOnLine<Content: View>: View {
             .padding(.leading, leading)
             .padding(.trailing, trailing)
             .frame(maxWidth: .infinity)
-            .background {
+            .background(alignment: .bottom) {
                 if clears {
-                    PolkaColor.paper.padding(.top, PolkaSize.lineWidth).padding(.leading, leading).allowsHitTesting(false)
+                    PolkaColor.paper.frame(height: PolkaSize.stripRest - PolkaSize.lineWidth).padding(.leading, leading).allowsHitTesting(false)
                 }
             }
     }
