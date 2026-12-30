@@ -37,6 +37,7 @@ import { releaseFoot } from "./page-foot.js";
 import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
 import { drawWayBack } from "./page-way-back.js";
+import { forgetGoneTo } from "./page-gone-to.js";
 import { coverCut } from "./page-cut-line.js";
 
 /** What each engraved page holds, read when it is shown. */
@@ -93,6 +94,7 @@ export function standingPages(): readonly PageGeometry[] {
  * so (`laid`), whether or not other pages are in view.
  */
 export function layout(): LaidOut {
+    forgetGoneTo();
     stand();
     // The signs by hand need other room between the systems than they had (another width, other pages): once more, with it.
     if (signsNeedRoom()) {

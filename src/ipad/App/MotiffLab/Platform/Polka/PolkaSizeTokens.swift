@@ -263,6 +263,7 @@ enum PolkaMotion {
     static let panel: TimeInterval = 0.36
     /// `panel` along the kit's curve.
     static let panelMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.36)
+    static let panelCurve = (CGPoint(x: 0.4, y: 0), CGPoint(x: 0.1, y: 1))
     static let popover: TimeInterval = 0.16
     /// Сколько держится уведомление с «Вернуть»
     static let toast: TimeInterval = 4
@@ -274,6 +275,7 @@ enum PolkaMotion {
     static let reflow: TimeInterval = 0.5
     /// `reflow` along the kit's curve.
     static let reflowMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.5)
+    static let reflowCurve = (CGPoint(x: 0.4, y: 0), CGPoint(x: 0.1, y: 1))
     /// Соседние карточки инструментов расступаются при перетаскивании, ease-out (30.12)
     static let reorder: TimeInterval = 0.15
 }

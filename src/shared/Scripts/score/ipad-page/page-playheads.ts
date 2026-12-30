@@ -21,6 +21,7 @@ import { cursorRests } from "./page-phrase-divide.js";
 import { headRise } from "./page-cursor-head.js";
 import { eyeClosed } from "./page-notes-only.js";
 import { topFor } from "./page-whole-line.js";
+import { goTo } from "./page-top.js";
 
 /** The pill's room at the bottom of the view: a playhead under it is out of sight. */
 const PILL_ROOM_PX = 84;
@@ -256,7 +257,7 @@ export function returnToPlayhead(): boolean {
     }
     followAgain();
     if (!showPlace(playhead.page, playhead.top, playhead.bottom)) {
-        window.scrollTo({ top: topFor(playhead, window.innerHeight, playhead.page), behavior: "smooth" });
+        goTo(topFor(playhead, window.innerHeight, playhead.page));
     }
     return true;
 }

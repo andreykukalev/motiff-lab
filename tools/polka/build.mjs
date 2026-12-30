@@ -370,12 +370,19 @@ function curve(easing) {
     return numbers;
 }
 
-/** Durations, and beside one the motion it is, where the kit gives its curve (`easing`): the same time along that curve. */
+/** The two control points of a curve, as Swift writes them. */
+function curvePoints(easing) {
+    const [x1, y1, x2, y2] = curve(easing);
+    return `CGPoint(x: ${x1}, y: ${y1}), CGPoint(x: ${x2}, y: ${y2})`;
+}
+
+/** Durations, and beside one the motion it is, where the kit gives its curve (`easing`): the same time along that curve, for SwiftUI and as the curve's points for UIKit. */
 function durations(group) {
     return entries(group).flatMap(([name, token]) => [
         ...doc(token.$description), `    static let ${swiftName(name)}: TimeInterval = ${seconds(token.$value)}`,
         ...(token.easing ? [`    /// \`${swiftName(name)}\` along the kit's curve.`,
-            `    static let ${swiftName(name)}Move = Animation.timingCurve(${curve(token.easing).join(", ")}, duration: ${seconds(token.$value)})`] : []),
+            `    static let ${swiftName(name)}Move = Animation.timingCurve(${curve(token.easing).join(", ")}, duration: ${seconds(token.$value)})`,
+            `    static let ${swiftName(name)}Curve = (${curvePoints(token.easing)})`] : []),
     ]);
 }
 
