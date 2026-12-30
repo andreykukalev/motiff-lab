@@ -53,6 +53,12 @@ struct PieceCore: Sendable {
         await MusicCore.run { FacadeAnswer.decode(ClickBarAnswer.self, MusicCore.call(piece: 0, "metronome.clicks", request), of: "metronome.clicks") }
     }
 
+    /// `recording.hints`, on piece 0: the hints to a stretch of a recording from the notes the request holds; nil for a refusal or an answer
+    /// that cannot be read.
+    static func recordingHints(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> RecordingHintsAnswer? {
+        await MusicCore.run { FacadeAnswer.decode(RecordingHintsAnswer.self, MusicCore.call(piece: 0, "recording.hints", request), of: "recording.hints") }
+    }
+
     /// `guitar.view`: the piece's guitar version (ADR 0038, v1.9 и-1) for the request's level, capo, strategy, display and
     /// title, worked out from its notes and never saved.
     func guitarView(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<GuitarViewAnswer> {

@@ -55,6 +55,14 @@ public partial class FacadeAnswersContractTests
             ("project.card", """{"file":"<stoppedAtPart>","language":"ru"}"""),
             ("project.card", """{"file":"<stoppedAtBars>","language":"en"}"""),
         ],
+        // The hints to a stretch of a recording (brief 4.13.11): A minor with a bass that moves and an E named by the
+        // musician; a stretch between two homes; one with no notes.
+        ["recording.hints"] =
+        [
+            ("recording.hints", """{"startMs":0,"endMs":3000,"notes":[45,0,400,80,57,100,500,80,60,200,600,80,64,300,700,80,40,1000,1400,80,56,1100,1500,80,59,1200,1600,80,64,1300,1700,80,45,2000,2400,80,57,2100,2500,80,60,2200,2600,80,88,2300,2400,20],"names":[{"startMs":1000,"endMs":2000,"name":"E"}],"language":"ru"}"""),
+            ("recording.hints", """{"startMs":0,"endMs":4000,"notes":[67,0,400,80,69,500,900,80,71,1000,1400,80,72,1500,1900,80],"home":0,"language":"en"}"""),
+            ("recording.hints", """{"startMs":0,"endMs":1000,"notes":[]}"""),
+        ],
     };
 
     /// <summary>

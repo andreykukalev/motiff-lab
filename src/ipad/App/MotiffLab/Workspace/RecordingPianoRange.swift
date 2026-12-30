@@ -18,7 +18,9 @@ struct RecordingPianoRange: Equatable, Sendable {
     let highest: Int
 
     static func isBlack(_ key: Int) -> Bool { blacks.contains(key % 12) }
-    static func isC(_ key: Int) -> Bool { key % 12 == 0 }
+    static func isC(_ key: Int) -> Bool { pitchClass(of: key) == 0 }
+    /// 0 for a C to 11 for a B.
+    static func pitchClass(of key: Int) -> Int { key % 12 }
 
     /// The range with `keys` in it: down to a C, or the piano's lowest A, and up to a white key; a key no piano has changes nothing.
     func holding(_ keys: [Int]) -> RecordingPianoRange {

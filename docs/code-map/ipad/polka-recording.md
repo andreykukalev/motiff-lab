@@ -40,10 +40,10 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   screen, the shared `PolkaNameDialog`).
 - `PolkaRecordingFlags.swift`: the entries' names over a row, on one line (`places(_:width:)`, E-recsaved-13), each a button that opens its
   entry, and `PolkaRecordingFlagLines` down the bars.
-- `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (header, wave, map, bar and one `Panel`), `PolkaRecordingTells` on the map's line,
+- `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (header, wave, map, bar and one `Panel` of three), `PolkaRecordingTells` on the map's line,
   `PolkaRecordingHeader` («2:54 · Бетховен» under the title, `line(length:composer:)`; «Закладки» opens the segments).
-- `PolkaRecordingMore.swift`: «•••» (ZV-31): «Закладки» where the bar has no room, «Звук записи», «Материалы пьесы» with several sources (the list in
-  place of the rows), details; lit while the pitch or the bass is not the recording's own.
+- `PolkaRecordingMore.swift`: «•••» (ZV-31): «Закладки» where the bar has no room, «Звук записи», «Подсказки», «Материалы пьесы» with several sources (the list in
+  place of the rows), details; lit while the pitch or the bass is not the recording's own or a hint is open.
 - `PolkaRecordingMap.swift`: the whole recording on the shared `PolkaMap`, in ms: its wave and segment (`PolkaRecordingMapPicture`), the saved segments
   as `PolkaMapPicture` sections (`over`), led to `sheet.lead(to:)`.
 - `PolkaRecordingWaveView.swift`: the rows in one scroll with the strip at the right, the pinch, the line under them;
@@ -65,6 +65,9 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
 - `PolkaRecordingBalance.swift`: «EQ» in the bar (`PolkaRecordingEqualiser`) and its popover's slider from «Бас» to «Высокие» (ZV-16).
 - `PolkaRecordingViews.swift`: «Клавиши» and «Волна» at the bar's end. `PolkaRecordingKeyboard.swift`: the keyboard under the wave (ZV-30):
   `PolkaRecordingKeyboard` with the line that says why no key is lit, `PolkaKeyNames`, `PolkaPiano` (the drawn keys, equal while the same are lit).
+- `PolkaRecordingHintsPanel.swift`: «Подсказки» (ZV-18 to ZV-24, brief 4.13.11): the rows, the segment under the title, the footnote that a hint may be
+  wrong, `PolkaRecordingHintsFollowing` (tells the model the segment, the pitch and the named places as they change). `PolkaRecordingHintMarks.swift`: what
+  the open hint marks: `PolkaPianoSigns` over the keys, `PolkaRecordingOverRow` over a row of the wave (the flags, or the basses' tags, `PolkaRecordingBassTags`).
 - `PolkaRecordingShelf.swift`: the bar: Play, «Цикл», the arrows, `PolkaRecordingRegion` (the segment with its flag and cross) in the middle of the screen,
   the speed, «EQ», the views; one row from `PolkaRecordMeasure.wide`, else two. `PolkaRecordingButton.swift`: its button (`lit`, `unavailable`).
 - `PolkaSpeedControl.swift`: the bar's speed, «0.7×», and its popover (R-05; ±5 % a step, presets, slider); the speed is the caller's binding, and so is
@@ -76,7 +79,7 @@ a piece with notes ([polka-piece](polka-piece.md), `PolkaPieceMaterials`). On th
   signed number of the pitch), `Workspace/RecordingWorkKeeper.swift` (`RecordingWorkKeeper`: the recording's segments, marks
   and sound as music-core keeps them, the one reader and writer of its answer `work`: `recordingWork` read, `setRecordingSound`, and `add`, `rename`, `remove`, `restore` of a segment or mark (answered once in the piece's file, refused for a piece opened to read), asked one after
   another, each change given to the player at once and the answer's values after the last call only; the piece's file is written after each change by
-  `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingSoundingKeys.swift` (which keys sound at a moment, over
+  `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingHints.swift` (`RecordingHints`, the one owner of the hints: `look(_:)`, `show`, `toggle`, `choose(home:)`, its answer from `PieceCore.recordingHints`, `marks`), `Workspace/RecordingKeyMarks.swift` (which keys a hint or the sound lights), `Workspace/RecordingSoundingKeys.swift` (which keys sound at a moment, over
   `RecordingNotes`, [import](import.md): `follow`, `sounding(at:)`, `range`, `wait`, `show`, `rest`, `wake`), `Workspace/RecordingPianoRange.swift` (where a key lies
   on a keyboard of any width), `Workspace/RecordingKeptBalance.swift` («EQ» and the bass kept on this iPad, `ViewStates.recordingBalance`), `Workspace/RecordingWaveTouch.swift` (what a finger on the wave takes: a handle, the
   cursor, a new segment past a slip; handles spread on a short segment; the row of a place),

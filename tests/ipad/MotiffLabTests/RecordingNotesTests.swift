@@ -122,6 +122,25 @@ final class RecordingNotesTests: XCTestCase {
         XCTAssertEqual(prepared, 2, "the engine was let go in between")
     }
 
+    /// The hints' segment is heard before what the keyboard asks for, and one letting go does not stop the other.
+    func testTwoAskEachForItself() async {
+        let engine = Engine(seconds: 0.05)
+        let notes = notes(engine)
+        notes.look(at: 30_000..<31_000)
+        notes.look(at: 10_000..<11_000, for: .hints)
+        await until { !notes.windows.isEmpty }
+        notes.rest()
+        XCTAssertEqual(notes.state, .hearing)
+        notes.look(at: 30_000..<31_000)
+        await until { notes.windows.count > 2 }
+        notes.rest(.hints)
+        XCTAssertEqual(notes.state, .hearing)
+        notes.rest()
+        XCTAssertNotEqual(notes.state, .hearing)
+        let heard = await engine.heard
+        XCTAssertEqual(Array(heard.prefix(2)), [0, 2])
+    }
+
     func testAWindowIsTriedTwice() async {
         let engine = Engine(failures: 1)
         let notes = notes(engine)

@@ -2630,6 +2630,28 @@ Kit rules, «Запись: подбор на слух»; canvas ZV-16, ZV-17, ZV
 - `E-reckeys-7` · A panel at the side with «Клавиши» on · the keyboard ends at the panel
 - `E-reckeys-8` · The bar in a narrow window · the arrows are left out first, «EQ» loses its word, then all but the speed narrow to 44, so a window of 320 holds them; none is hidden
 
+### The hints to a segment
+
+Brief 4.13.11, canvas ZV-18 to ZV-24. All self-decided where the design is silent.
+
+- `E-rechints-1` · «Подсказки» with no whole segment · the panel says there is none and how to draw one; no row shows · the iPad's check
+- `E-rechints-2` · The segment is not heard yet, the iPad hears too slowly or cannot hear, or no piano note is in it · a line says which, in place of the rows ·
+  `RecordingHintsTests`
+- `E-rechints-3` · A hint with nothing to say (two notes have no home, a high segment no bass) · its row is not there · `RecordingHintsTests` (core)
+- `E-rechints-4` · One hint open and another touched · it takes its place: the keyboard shows one at a time · `RecordingHintsTests`
+- `E-rechints-5` · The panel closed with a hint open · the hint stays on the keys and the wave and «•••» is lit, until it is hidden or the segment changes ·
+  `RecordingHintsTests`
+- `E-rechints-6` · A hint opened with «Волна» · «Клавиши» comes on; «Волна» then only hides the keyboard, and the hint is still open
+- `E-rechints-7` · A finger draws the segment or moves its edge · the hint stays till the finger lifts, then closes with the segment it spoke of
+- `E-rechints-8` · The pitch moved or a place named with a hint open · the hint is worked out anew and stays open · `RecordingHintsTests`
+- `E-rechints-9` · «Дом A» chosen · remembered for that segment while the recording is open; a bookmark over the segment named «Am» or «ля» keeps it for good ·
+  `RecordingHintsTests` (both)
+- `E-rechints-10` · Basses nearer than a finger's touch · the later one keeps its line without a tag; the wave made closer gives it one · `RecordingHintsTests`
+- `E-rechints-11` · A place in the segment the musician named · the app puts no bass there, for the name is theirs · `RecordingHintsTests` (core)
+- `E-rechints-12` · A lone short soft note an octave or more past the rest · left out of the hints and told of under «Где играют» as perhaps an echo ·
+  `RecordingHintsTests` (core)
+- `E-rechints-13` · The keyboard and the hints both ask the iPad to listen · the segment first; one letting go does not stop the other · `RecordingNotesTests`
+
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 
 Brief 4.1.13, 4.13.2, 6.5, 7.20–7.22; canvas B-149, B-150, B-151, B-152; Andrei's answers 3 and 4 of 16 December.

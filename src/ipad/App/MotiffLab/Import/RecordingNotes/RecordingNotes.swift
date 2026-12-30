@@ -4,9 +4,18 @@ import Foundation
 /// The notes of one recording, heard on this iPad in the background and kept (1.34, #1453): the one thing screens ask for
 /// them. What they get is approximate, a machine's hearing and never the truth, and is shown as such. The recording is
 /// heard window by window, what the musician looks at first; a screen says where that is (`look`) and lets go when it
-/// leaves (`rest`), or the hearing goes on without it.
+/// leaves (`rest`), or the hearing goes on without it. Two may ask at once, each for itself (`Asker`): it is heard until
+/// both have let go.
 @MainActor
 final class RecordingNotes: ObservableObject {
+    /// Who asks, the one heard for first before the others.
+    enum Asker: CaseIterable, Sendable {
+        /// The hints to the segment, which wait for all of it.
+        case hints
+        /// The keyboard, round the place heard.
+        case keys
+    }
+
     enum State: Equatable, Sendable {
         /// Nothing is being heard: not asked for yet, or let go.
         case resting
@@ -45,7 +54,7 @@ final class RecordingNotes: ObservableObject {
     private let source: (any RecordingNotesSource)?
     private let store: RecordingNotesStore
     private let patience: Double
-    private var inView = 0..<0
+    private var inView: [Asker: Range<Int>] = [:]
     private var hearing: Task<Void, Never>?
 
     /// The recording at `sound`, `milliseconds` long.
@@ -74,8 +83,8 @@ final class RecordingNotes: ObservableObject {
     }
 
     /// The musician looks at the stretch: hearing begins, if it has not, and goes to it next.
-    func look(at stretch: Range<Int>) {
-        inView = stretch
+    func look(at stretch: Range<Int>, for asker: Asker = .keys) {
+        inView[asker] = stretch
         guard state == .resting, let source else { return }
         state = .hearing
         hearing = Task(priority: .utility) { [hearing] in
@@ -87,8 +96,9 @@ final class RecordingNotes: ObservableObject {
         }
     }
 
-    /// Lets go: hearing stops after the window it is in, and the next `look` goes on from there, also after a failure.
-    func rest() {
+    /// Lets go: with nobody else asking, hearing stops after the window it is in, and the next `look` goes on from there, also after a failure.
+    func rest(_ asker: Asker = .keys) {
+        guard inView.removeValue(forKey: asker) != nil, inView.isEmpty else { return }
         hearing?.cancel()
         if state != .off, state != .heard { state = .resting }
     }
@@ -99,10 +109,10 @@ final class RecordingNotes: ObservableObject {
             windows = await Task.detached(priority: .utility) { [store] in store.windows() }.value
             pace.fastest = windows.values.map(\.seconds).min()
         }
-        guard plan.next(after: Set(windows.keys), lookingAt: inView) != nil else { return .heard }
+        guard next != nil else { return .heard }
         guard let ready = await twice({ try await ContinuousClock().measure { try await source.prepare() } }) else { return .failed }
         pace.ready = ready / .seconds(1)
-        while let next = plan.next(after: Set(windows.keys), lookingAt: inView) {
+        while let next {
             await coolDown()
             guard let window = await twice({ try await hear(next, with: source) }) else { return .failed }
             windows[next] = window
@@ -111,6 +121,14 @@ final class RecordingNotes: ObservableObject {
             if windows.count >= Self.trial, let fastest = pace.fastest, fastest > patience { return .tooSlow }
         }
         return .heard
+    }
+
+    /// The window to hear next: of the first asker whose stretch was not all heard, else on from the last one's.
+    private var next: Int? {
+        let heard = Set(windows.keys)
+        let asked = Asker.allCases.compactMap { inView[$0] }
+        let waits = asked.first { !plan.windows(under: $0).allSatisfy(heard.contains) }
+        return plan.next(after: heard, lookingAt: waits ?? asked.last ?? 0..<0)
     }
 
     /// One window heard and kept.

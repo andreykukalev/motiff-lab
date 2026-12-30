@@ -103,4 +103,56 @@ enum PolkaRecordMeasure {
     static let keysRadius: CGFloat = 4
     /// canvas ZV-30: имя на клавише 14
     static let keysName: CGFloat = 14
+    /// canvas ZV-19: строка подсказки не ниже 62
+    static let hintRow: CGFloat = 62
+    /// canvas ZV-19: плитка значка подсказки 36
+    static let hintTile: CGFloat = 36
+    /// canvas ZV-19: плитка значка подсказки, скругление 10
+    static let hintTileRadius: CGFloat = 10
+    /// canvas ZV-19: значок в плитке подсказки 22
+    static let hintIcon: CGFloat = 22
+    /// canvas ZV-19: от края карточки до плитки 14
+    static let hintInset: CGFloat = 14
+    /// canvas ZV-19: название подсказки 16/600
+    static let hintTitle: CGFloat = 16
+    /// canvas ZV-19: что говорит подсказка, 17/500
+    static let hintResult: CGFloat = 17
+    /// canvas ZV-19: пунктирная полоса открытой подсказки шириной 5
+    static let hintBar: CGFloat = 5
+    /// canvas ZV-19: полоса открытой подсказки, штрих 8
+    static let hintBarDash: CGFloat = 8
+    /// canvas ZV-19: полоса открытой подсказки, просвет 5
+    static let hintBarGap: CGFloat = 5
+    /// canvas ZV-23: кнопки «Дом A», «Дом E» высотой 48
+    static let hintHome: CGFloat = 48
+    /// canvas ZV-19: скоба над клавишами «Где играют» толщиной 3
+    static let markLine: CGFloat = 3
+    /// canvas ZV-19: скоба над клавишами высотой 10
+    static let markRise: CGFloat = 10
+    /// canvas ZV-19: от скобы до клавиш 6
+    static let markGap: CGFloat = 6
+    /// canvas ZV-20: круг с цифрой 1 над первым звуком 18
+    static let markDisc: CGFloat = 18
+    /// canvas ZV-20: цифра в круге 13/700
+    static let markNumber: CGFloat = 13
+    /// canvas ZV-20: середина круга в 13 над клавишами
+    static let markMiddle: CGFloat = 13
+    /// canvas ZV-21: домик над тоникой шириной 18
+    static let markHouse: CGFloat = 18
+    /// canvas ZV-21: домик над тоникой высотой 19
+    static let markHouseHeight: CGFloat = 19
+    /// canvas ZV-21: крыша домика 9
+    static let markHouseRoof: CGFloat = 9
+    /// canvas ZV-21: домик в 3 над клавишами
+    static let markHouseFoot: CGFloat = 3
+    /// canvas ZV-22: метка баса над волной 32
+    static let bassHeight: CGFloat = 32
+    /// canvas ZV-22: метка баса, скругление 9
+    static let bassRadius: CGFloat = 9
+    /// canvas ZV-22: метка баса, поля 11
+    static let bassInset: CGFloat = 11
+    /// canvas ZV-22: метка баса в 14 над столбиками
+    static let bassFoot: CGFloat = 14
+    /// canvas ZV-22: имя на метке баса 16/700
+    static let bassName: CGFloat = 16
 }
