@@ -150,7 +150,7 @@ body.hide-ink :is(#ink, .ink), body[data-ink-hidden] :is(#ink, .ink) { display: 
 
 /* The bar before the place while «Такт до места» sounds it (17.12, C-04, page-lead-bar.ts): hatched brass, a dashed `edge`
    border open toward the place, no handles; its words under it, on no note (lead-label.ts). Its stripes take the brass the place is
-   filled with where it is drawn: `band` over the notes here, `brass` on the strip (PolkaPieceStrip), as C-04 draws them. */
+   filled with where it is drawn: `band` over the notes here, `brass` on the map (PolkaMapPicture), as C-04 draws them. */
 .lead-bar {
   position: absolute;
   box-sizing: border-box;
@@ -279,7 +279,7 @@ button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; bord
    phrases it would make by hand on a strip of paper, «1–4 · 5–8», with no × (canvas B-17; kit rules of 22.12). */
 /* «Место не выбрано» (canvas PS-07; page-place-offer.ts): the edges of the system offered, pencil brackets, dashed. */
 .place-offer { position: absolute; z-index: 1; overflow: visible; fill: none; stroke: var(--polka-color-pencil); stroke-width: var(--polka-measure-place-offer-line); stroke-dasharray: var(--polka-measure-place-offer-dash) var(--polka-measure-place-offer-dash-gap); pointer-events: none; }
-/* The room under the notes while the open strip stands over their foot (page-foot.ts): the document reaches to it. */
+/* The room held under the notes for a view that keeps its first system (page-foot.ts): the document reaches to it. */
 .foot-room { position: absolute; left: 0; width: var(--polka-size-line-width); height: var(--polka-size-line-width); visibility: hidden; pointer-events: none; }
 /* As large as the room the pages have, for a new one to be seen before the frame it shows in (page-layout.ts `listenResize`). */
 .room { position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; visibility: hidden; pointer-events: none; }

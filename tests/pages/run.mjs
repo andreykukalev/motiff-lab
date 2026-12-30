@@ -197,7 +197,7 @@ try {
         { says: "a finger that slipped or was held touches the notes and the paper all the same (E-touch-1) · slipped-touch.mjs", faults: slippedTouchFaults },
         { says: "the line worked on keeps its height, or the first system stays the first, as a panel beside the notes comes and goes (#1351, E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "the bar the view began at stays at its top on other lines (E-lines-15) · new-lines.mjs", faults: newLineFaults },
-        { says: "the sheet led by the map, an arrow or a finger stays until the next Play or the way back to the cursor (E-map-3, E-map-4) · by-hand.mjs", faults: byHandFaults },
+        { says: "the sheet led by the map, an arrow or a finger stays until the next Play or the way back to the cursor (E-piecemap-3, E-piecemap-4) · by-hand.mjs", faults: byHandFaults },
         { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },
         { says: "the standing cursor's head lies on no tempo (E-pagecursor-10) · cursor-head.mjs", faults: cursorHeadFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
