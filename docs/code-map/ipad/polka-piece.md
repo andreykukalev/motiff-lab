@@ -372,7 +372,7 @@ Canvas PS-12 (#1134): «PDF | Ноты» (`PolkaSourcePair`) puts the PDF's page
 screen, so the notes and their place live on under it, silent (`PolkaPieceScreen.cover`, `coverNotes(.pdf)`).
 
 - `PolkaPieceLanding.swift`: `PolkaPieceLanding`, what a piece with notes shows first in place of them (a recording just
-  added, or the PDF its notes were just read from), and `PolkaPieceLands`, which reads the piece's materials, shows it and
+  added, the PDF its notes were just read from, or notes just made the main ones, `madeMain`), and `PolkaPieceLands`, which reads the piece's materials, shows it and
   tells «Ноты готовы» (`ready`).
 - `PolkaPdfBeside.swift`: `PolkaPdfBeside`, the screen's: makes the pages' session (`PolkaPdfSession(over:)`, with the
   notes' `told` and `panels`) and keeps it read; opens each view at the line in view of the other (`opens`, `leaves`; E-pdf-51), else by
@@ -387,6 +387,23 @@ screen, so the notes and their place live on under it, silent (`PolkaPieceScreen
 - `PolkaPiecePdfScreen.swift`: the PDF's frame and top bar with the notes' own panel and shelf, which over the pages leaves the places of
   what sounds empty (`PolkaPieceShelf.pages`, `PolkaPdfShelfMiddle`, `PolkaPdfTempo`): a PDF is never played (E-pdf-19). «Метроном» there is a PDF's
   (`PolkaPdfMetronomePanel`). The dialogs are the screen's, over either (`PolkaPieceDialogView`). Tests: `PolkaPdfBesideTests`, `PolkaPdfUITests`.
+
+## The main notes and the others
+
+Canvas B-23; brief 4.2.1, 4.13.4, 4.13.5 (#1444). A piece's phrases, bookmarks, fingers and pencil are in its main notes only
+(music-core's `working`); the notes of another source open over them, looked at and listened to.
+
+- `PolkaOtherNotes.swift`: `PolkaOtherNotes`, the screen's: opens them (`sources.notes.open`, `OpenPiece.shownOnly`) in a
+  `PolkaPieceSession` of their own (`appearedShown`: nothing resumed, nothing kept) and closes their number (`forget`; `screenGone`, for those still on their way too); the same bar both ways,
+  by its number (`seen`, `start(of:in:)`); `becomeMain`. `PolkaPieceMaterials.on` says what is on the screen.
+- `PolkaOtherNotesScreen.swift`: their screen, a cover (`ScoreController.Cover.others`) with the notes' own frame, map, panels and shelf; what is
+  kept with the main notes cannot be pressed and says why («Закладки», the pencil, the place's panel, `PolkaActReason.othersOpen`);
+  `PolkaOtherNotesLine`, the line under the top bar (`ml-others-line`, `ml-others-make`).
+- `PolkaMainNotes.swift`: `PolkaMainNotes`, the library root's, for the piece's screen goes meanwhile: `make` (writes the whole piece first, for it opens again from its file, `sources.makeWorking`
+  through `SourcesController`, the piece opened again at the bar, `PolkaPieceLanding.madeMain`) and `bringBack`, the notice's «Вернуть»: the file as
+  it was, or, with work done since (`PieceEdits.isWorked`), the notes changed places once more.
+  `PolkaPieceSession.onlyInMain`: what a control of the main notes alone tells at a touch. What follows the music is music-core's (VIEW-11).
+- Tests: `PolkaOtherNotesTests`, `PolkaPieceMaterialsTests`.
 
 ## The contract others may rely on
 

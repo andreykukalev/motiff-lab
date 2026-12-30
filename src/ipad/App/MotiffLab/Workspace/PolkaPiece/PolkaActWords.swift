@@ -34,6 +34,8 @@ enum PolkaDeed: Equatable {
 enum PolkaActTrouble: Equatable {
     case unknown
     case recordingOpen
+    /// Notes that are not the main ones are on the screen.
+    case othersOpen
     case sightReading
     /// The window «Падающие ноты» stands over the notes.
     case windowOpen
@@ -72,6 +74,7 @@ enum PolkaActTrouble: Equatable {
     private var plain: String {
         switch self {
         case .recordingOpen: "polkaPiece.assistant.couldNot.recording"
+        case .othersOpen: "polkaPiece.assistant.couldNot.others"
         case .sightReading: "polkaPiece.assistant.couldNot.sight"
         case .windowOpen: "polkaPiece.assistant.couldNot.window"
         case .noPlaceToRepeat: "polkaPiece.assistant.couldNot.repeat"
