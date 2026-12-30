@@ -1,8 +1,8 @@
 import XCTest
 @testable import MotiffLab
 
-/// The window «Падающие ноты» (PolkaFallingWindow, PolkaHandsRhythm, PolkaPlaceRepeat): what it shows with a place and
-/// with none, where its closing leads, the place's repeat in it and the page keys.
+/// The window «Падающие ноты» (PolkaFallingWindow, PolkaHandsRhythm): what it shows with a place and
+/// with none, where its closing leads, «Повтор» in it and the page keys.
 @MainActor
 final class PolkaFallingWindowTests: XCTestCase {
     private func opened() async throws -> (kit: OpenedKitSession, window: PolkaFallingWindow) {
@@ -24,12 +24,12 @@ final class PolkaFallingWindowTests: XCTestCase {
         window.present()
         XCTAssertEqual(window.shown, .falling, "the notes falling, the first time")
         XCTAssertNil(window.place)
-        XCTAssertFalse(window.repeats)
+        XCTAssertNil(window.repeated)
         XCTAssertEqual(player.barBeats.whole?.upperBound, player.barBeats.bars.last?.end)
         kit.session.phrases.choose(second)
         await until { window.place == second.span && player.cycle }
         XCTAssertEqual(window.place, second.span)
-        XCTAssertTrue(window.repeats)
+        XCTAssertEqual(window.repeated, second.span)
         XCTAssertTrue(player.cycle, "its place repeats")
     }
 
@@ -117,23 +117,28 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertNil(PolkaHandsRhythm.stretch(from: 0, beats: BarBeats()), "before the beats are read")
     }
 
-    /// In the window the place always repeats (brief 4.4.10): with «Повтор» off it goes on as the window opens, goes on
-    /// again when it is turned off there, and is off again as the window closes; a repeat that was on is left alone.
-    func testThePlaceOfTheWindowRepeatsWhateverRepeatWas() {
-        var off = PolkaHeldRepeat()
-        XCTAssertFalse(off.toggles(holds: false, cycle: false), "outside the window «Повтор» is the musician's")
-        XCTAssertTrue(off.toggles(holds: true, cycle: false), "«Повтор» off: on as the window opens")
-        XCTAssertEqual(off.before, false)
-        XCTAssertFalse(off.toggles(holds: true, cycle: true), "on now: nothing more")
-        XCTAssertTrue(off.toggles(holds: true, cycle: false), "turned off there: on again")
-        XCTAssertEqual(off.before, false, "what it was before the window is kept")
-        XCTAssertTrue(off.toggles(holds: false, cycle: true), "the window closed: off again, as the musician had it")
-        XCTAssertNil(off.before)
-        XCTAssertFalse(off.toggles(holds: false, cycle: false))
-
-        var on = PolkaHeldRepeat()
-        XCTAssertFalse(on.toggles(holds: true, cycle: true))
-        XCTAssertFalse(on.toggles(holds: false, cycle: true), "it was on: it stays on")
+    /// «Повтор» is the musician's in the window too (Andrei, 2026-12-30): off as the window opens it stays off, and turned off or on
+    /// there it changes what the lanes keep to; the place stays chosen, and a step on the lanes then goes past it (E-large-9).
+    func testRepeatIsTheMusiciansInTheWindow() async throws {
+        let (kit, window) = try await opened()
+        defer { kit.close() }
+        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
+        session.phrases.choose(second)
+        await until { window.place == second.span && session.player.cycle }
+        session.toggleRepeat()
+        window.present()
+        XCTAssertFalse(session.player.cycle, "the window turns nothing on")
+        XCTAssertNil(window.repeated)
+        session.toggleRepeat()
+        XCTAssertEqual(window.repeated, second.span)
+        session.toggleRepeat()
+        XCTAssertFalse(session.player.cycle)
+        XCTAssertNil(window.repeated)
+        XCTAssertEqual(window.place, second.span, "still chosen")
+        await until { abs(session.player.tick - second.span.lowerBound) < 1 }
+        session.moveSoundInWindow(by: -1)
+        await until { session.player.tick < second.span.lowerBound - 1 }
+        XCTAssertLessThan(session.player.tick, second.span.lowerBound, "as on the notes")
     }
 
     /// The page keys and pedals (behavior.md, 4.2.3): in the window they go from place to place however the pages turn;

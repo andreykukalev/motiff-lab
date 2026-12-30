@@ -57,7 +57,7 @@ export async function slippedTouchFaults(browser, open) {
         window.motiff.beats({ lines });
         window.motiff.input({ touch: kit, pen: kit, places: true });
         window.motiff.mode({ name: "select" });
-        window.motiff.pageView({ turning: "scroll", size: "width" });
+        window.motiff.pageView({ turning: "scroll", size: "page" });
         window.motiff.playheads({ selection: null, loop: false });
         window.scrollTo(0, 300);
     }, { svg: fixture.pages[0], timemap: fixture.timemap, lines: fixture.beats });

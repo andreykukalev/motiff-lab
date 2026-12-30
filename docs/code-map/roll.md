@@ -13,13 +13,15 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
   and what the fingers ask (`LaneTarget`); it tells its host `drag`, `seek`, `paper`, `key`, `zoom`. Draws a frame only while
   something moves.
 - `fall-clock.ts`: `SoundClock`, the one owner of the sound's place between the player's words (about 30 a second):
-  `hear`, `at`, `repeat` (the place goes over its end into its start and never back).
+  `hear`, `at`, `repeat` (the place goes over its end into its start and never back; outside the place, straight on).
 - `fall-keys.ts`: `KeyLayout`, where each key stands across the view, and the range of white keys (`KeyRange`), whole octaves of them round the place's notes (`octavesFor`, `rangeFor`).
 - `fall-zoom.ts`: `FallZoom`, the one owner of how much is in view: the number of bars, the range of keys, the
   steps of the buttons (`ZoomStep`), whether «Авто» fits the place by itself, and what Swift is told (`ZoomReport`).
   `autoBars` is the whole rule of how many bars «Авто» shows, by the tempo and the height.
 - `fall-scene.ts`: `fallScene`, pure (with `laneNear`, the lane a touch is on): the lanes and the bar lines of a moment, the next laps of the place over it; of a piece
-  that falls `once`, with no place chosen, none. `placeNames`: where each note's name stands, inside its lane or on its right.
+  that falls `once`, where no place repeats, none. `courseOf`: what falls with the sound before, in or past a place that repeats. `placeNames`: where each note's name stands, inside its lane or on its right.
+- `fall-stretch.ts`: `FallStretch`, the one owner of the stretch that falls: `course` with the sound at a tick, `place` for the zoom, `widens`, the whole
+  piece's keys while the sound is outside the place.
 - `fall-painter.ts`: `FallPainter`: three canvases, the keyboard with the key columns (drawn when the view's shape
   changes), the lanes (each frame), the marked keys with the line of the sound (when they change).
 - `fall-input.ts`: `FallInput`: one finger leads the lanes or presses a key, two change the scale by the direction they

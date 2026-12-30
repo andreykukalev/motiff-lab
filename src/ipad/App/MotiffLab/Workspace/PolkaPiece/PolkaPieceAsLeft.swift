@@ -11,16 +11,6 @@ protocol PolkaAsLeftHost: AnyObject {
     func leavesForStart(cursor: Double)
 }
 
-/// «Повтор» as the musician has it (PolkaPlaceRepeat is it): the player's, but in the window «Падающие ноты», where the
-/// place always repeats.
-@MainActor
-protocol PolkaOwnRepeat: AnyObject {
-    /// The musician's while the window holds the repeat on; nil outside it, where the player's is theirs.
-    var ownRepeat: Bool? { get }
-    /// «Повтор» as it was comes back: the player's, or in the window what it is again as that closes. Moves no cursor there.
-    func takeRepeat(_ on: Bool)
-}
-
 /// A piece already played, opened as the musician left it (Andrei's assignment of 29.12; canvas NT-01): the place, the
 /// repeat, the speed, the hand and the cursor back with no sound, and the shelf's middle asks where to begin (`asking`;
 /// PolkaWhereToBegin): to go on, or from the piece's start, which clears the place and puts the cursor there; the shelf's way
@@ -57,7 +47,6 @@ final class PolkaPieceAsLeft: ObservableObject {
     /// «С начала» is clearing the place: the way back has it already (`leavesForStart`).
     private(set) var clearing = false
     weak var host: PolkaAsLeftHost?
-    weak var repeats: PolkaOwnRepeat?
     /// The engine has told the cursor where the piece was left: from then another cursor is the musician's.
     private var arrived = false
     private var back = Return.coming
@@ -117,7 +106,7 @@ final class PolkaPieceAsLeft: ObservableObject {
             return
         }
         // The place arrived has turned the repeat on (the model's T9); a place left playing once gets it off again.
-        if player.selection != nil { repeats?.takeRepeat(place.loop) }
+        if player.selection != nil, player.cycle != place.loop { player.apply(.cycle) }
         player.apply(.place(place.at))
         let chosen = score.selectionModel.selection.map { $0.onset..<$0.end }
         if place.passage != nil, chosen == nil { host?.show(PolkaSessionNotice(text: text["polkaPiece.asLeft.placeGone"])) }

@@ -64,20 +64,6 @@ final class PlaybackPositionTests: XCTestCase {
         XCTAssertNil(PlaybackModel.engineLoop(.init(selection: nil, loop: true, tick: 0, transport: .playing)))
     }
 
-    /// The window «Падающие ноты» turns Цикл on and off by itself: the position stays, outside the selection as a lead-in.
-    func testCycleHeldOnMovesNoPosition() {
-        let selection = 960.0..<1920.0
-        let inside = PlaybackModel.State(selection: selection, loop: false, tick: 1200, transport: .playing)
-        let held = PlaybackModel.next(inside, .hold(true))
-        XCTAssertEqual(held.steps, [.loop(selection)])
-        XCTAssertEqual(held.state, .init(selection: selection, loop: true, tick: 1200, transport: .playing))
-        XCTAssertEqual(PlaybackModel.next(held.state, .hold(true)).steps, [], "on already")
-        XCTAssertEqual(PlaybackModel.next(held.state, .hold(false)).steps, [.loopOff])
-        let before = PlaybackModel.State(selection: selection, loop: false, tick: 0, transport: .stopped)
-        XCTAssertTrue(PlaybackModel.next(before, .hold(true)).state.leadIn)
-        XCTAssertEqual(PlaybackModel.next(.init(selection: nil, loop: false, tick: 0, transport: .stopped), .hold(true)).steps, [])
-    }
-
     // MARK: - Reading the case file
 
     private static func cases() throws -> [[String: Any]] {
