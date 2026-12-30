@@ -117,7 +117,7 @@ extension PolkaPieceSession {
     /// The same in a tool's panel, or in the tools' `list`, where the line they took by themselves says so (PolkaToolsLine).
     func toolPlace(_ chosen: ScoreSelection, list: Bool = false) -> PolkaPanelPlace {
         let own = score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end)
-        guard offers.line.took(chosen), list || own == nil else { return panelPlace(chosen) }
+        guard score.selectionModel.took(chosen), list || own == nil else { return panelPlace(chosen) }
         return PolkaToolsLine.row(own, at: address(of: chosen), list: list, left: offers.line.left, text)
     }
 

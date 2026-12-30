@@ -385,8 +385,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   in its place · IN-46, #1424 · `PolkaPdfUITests`
 - `E-pdf-57` · A take of such a piece · it belongs to the whole PDF, with no count-in and nothing to compare with; notes read later do not get it,
   as their takes belong to bars (joining them: #1423) · self-decided · `TakesStoreTests.testADeletedPiecesTakesAllGoAndOtherPiecesStay`
-- `E-pdf-58` · Its take still recording as the panel closes, the app goes away or the notes come · it stops and is kept; behind the list
-  of the tools or with the panels away it goes on, with its time and «Стоп» · as E-takes-3 and 12 · none (device check)
+- `E-pdf-58` · Its take still recording as the panel closes, «Игра с листа» begins, the app goes away or the notes come · it stops and is kept; behind the list
+  of the tools or with the panels away it goes on, with its time and «Стоп» · as E-takes-3 and 12 · `PolkaNotesOnlyTests.testATakeOverAPdfEndsWhereNothingShowsIt`
 - `E-pdf-15` · «Спрятать панели» while a PDF's pages are still read or cannot be · not offered: no page is there whose
   touch would bring them back · kit rules, «Скрыть панели» (the next touch returns everything) ·
   `PolkaPdfTests.testThePanelsStayWhileThereAreNoPagesToTouch`
@@ -3816,7 +3816,7 @@ Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, 
 - `E-eye-6` · The pencil on, or its hint over the notes, as the eye is closed · handwriting stays and the pencil writes; the
   app's hint goes · self-decided · none (device check)
 - `E-toolsline-1` · A tool opened, or «Спрятать ноты», with no place · it takes the line with the cursor, of an own phrase the phrase, as no
-  step of the musician's: «назад» does not know it; the cursor stays · IN-32 · `PolkaNotesOnlyTests`
+  step of the musician's: «назад», the way back and the place the piece is left at do not know it, and the eye stays closed; the cursor stays · IN-32 · `PolkaNotesOnlyTests`
 - `E-toolsline-2` · The same while the notes sound · nothing is taken until they stop, so what sounds never changes by itself; till then the
   panel says «Место не выбрано» and offers «Выбрать строку 6–12» · self-decided · device check
 - `E-toolsline-3` · The cursor put on another line · the open tool goes there; with no tool open the place is no longer chosen · IN-32 ·

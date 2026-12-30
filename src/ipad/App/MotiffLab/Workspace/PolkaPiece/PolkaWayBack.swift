@@ -74,7 +74,7 @@ final class PolkaWayBack: ObservableObject {
     /// Where the button leads now.
     var leads: Stood? { way.leads(from: chosen?.ticks) }
 
-    private var chosen: SelectionSpan? { SelectionSpan(score.selectionModel.selection) }
+    private var chosen: SelectionSpan? { SelectionSpan(score.selectionModel.chosen) }
 
     // MARK: - Leaving
 

@@ -120,6 +120,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         phrases.wire(told: told)
         labels.wire()
         offers.wire(host: self, tools: tools)
+        offers.line.sounding = { [weak self] in self?.sounding($0) ?? $0 }
         wayBack.repeats = tools.repeats
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         wayBack.corners.follow(wayBack, panels: tools.panels)

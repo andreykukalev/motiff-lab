@@ -36,9 +36,10 @@ final class PolkaNotesOnly: ObservableObject {
 
     private typealias Shows = AnyPublisher<Void, Never>
 
-    /// A place chosen, the one that was chosen already too, or changed; a boundary set, moved or taken back.
+    /// A place chosen, the one that was chosen already too, or changed, none that a tool took by itself (PolkaToolsLine); a boundary set, moved or taken back.
     private static func chosen(_ selection: SelectionModel) -> [Shows] {
-        let place = selection.$selection.map { $0.map { $0.onset..<$0.end } }.removeDuplicates().dropFirst()
+        let place = selection.$selection.map { [weak selection] now -> Range<Double>? in now.flatMap { selection?.took($0) == true ? nil : $0.onset..<$0.end } }
+            .removeDuplicates().dropFirst()
         return [selection.chose.eraseToAnyPublisher(), begins(place.map { $0 != nil }),
                 selection.$phraseSteps.map(\.done.count).removeDuplicates().dropFirst().map { _ in () }.eraseToAnyPublisher()]
     }

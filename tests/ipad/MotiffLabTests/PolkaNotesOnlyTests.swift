@@ -105,6 +105,61 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertEqual(chosen(session), phrases[2].span, "the cursor takes no place the musician chose")
     }
 
+    /// The review of #1471: the line is selected as a place is, and is none of the musician's.
+    func testTheToolsLineIsNoPlaceTheMusicianLeft() async throws {
+        let (session, phrases) = try await opened()
+        session.phrases.choose(phrases[2])
+        await until { self.chosen(session) == phrases[2].span }
+        session.score.clearSelection()
+        session.player.apply(.place(0))
+        let there = await session.offers.line.take()
+        XCTAssertTrue(there)
+        XCTAssertEqual(chosen(session), phrases[0].span)
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[2].span, "the way leads to what they took off")
+        let left = try XCTUnwrap(session.leavingNow())
+        XCTAssertNil(left.passage, "the piece is not left at the line")
+        XCTAssertFalse(left.loop)
+        session.phrases.choose(phrases[1])
+        await until { self.chosen(session) == phrases[1].span }
+        XCTAssertNil(session.score.selectionModel.steps.done.last?.before, "Undo goes back to no place")
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[2].span)
+        XCTAssertEqual(session.leavingNow()?.passage, phrases[1].span)
+    }
+
+    func testTheEyeStaysClosedAsTheToolsLineFollowsTheCursor() async throws {
+        let (session, phrases) = try await opened()
+        let there = await session.offers.line.take()
+        XCTAssertTrue(there)
+        session.offers.line.need(true)
+        session.sheet.eye.press()
+        session.player.apply(.place(phrases[1].span.lowerBound + 480))
+        await until { self.chosen(session) == phrases[1].span }
+        XCTAssertEqual(chosen(session), phrases[1].span)
+        XCTAssertTrue(session.sheet.eye.on, "only the cursor was put")
+    }
+
+    func testTheLineIsLetGoAsWhatHeldItEnds() async throws {
+        let (session, phrases) = try await opened()
+        let there = await session.offers.line.take()
+        XCTAssertTrue(there)
+        session.tools.hiding.hide()
+        session.player.apply(.place(phrases[1].span.lowerBound + 480))
+        await until { session.offers.line.left }
+        session.tools.hiding.show()
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(chosen(session), phrases[0].span, "«Спрятать снова» still has its place")
+        session.player.apply(.place(phrases[2].span.lowerBound + 480))
+        await until { self.chosen(session) == nil }
+        XCTAssertNil(chosen(session), "no tool is open, and the cursor is elsewhere")
+    }
+
+    func testATakeOverAPdfEndsWhereNothingShowsIt() {
+        XCTAssertTrue(PolkaPdfScreen.takeGoesOn(listed: true, covered: false, sightReading: false))
+        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: true, covered: false, sightReading: true))
+        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: true, covered: true, sightReading: false))
+        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: false, covered: false, sightReading: false))
+    }
+
     func testTheRowSaysWhichLineAndWhere() throws {
         let text = UIText.of("ru")
         let row = PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: false, text)

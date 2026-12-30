@@ -30,6 +30,10 @@ final class PolkaPieceTools {
     var counting: PolkaCounting { PolkaCounting(notes: player.counting, take: takes.run.beats) }
     /// Whether a tool works in the chosen place: its notes are hidden, a take of it is made, its chords sound or the lanes show it.
     var workInPlace: Bool { hiding.hidden || takes.run.stage != .none || chords.on || window.open }
+    /// One of these came to its end or began; notes opened after a try keep their place until the cursor moves, for «Спрятать снова».
+    var workChanged: AnyPublisher<Void, Never> {
+        hiding.closed.$span.map { _ in () }.merge(with: takes.run.$stage.map { _ in () }, chords.$on.map { _ in () }, window.$open.map { _ in () }).eraseToAnyPublisher()
+    }
     private var following: Set<AnyCancellable> = []
 
     init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText, consent: AssistantConsent) {

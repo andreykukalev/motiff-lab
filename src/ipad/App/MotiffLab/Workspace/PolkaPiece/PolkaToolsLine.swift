@@ -8,12 +8,12 @@ import Foundation
 /// place holds it (`holds`); a place the musician chooses is theirs.
 @MainActor
 final class PolkaToolsLine: ObservableObject {
-    /// The place chosen for the tools; nil for none, and for one the musician chose.
-    @Published private(set) var taken: Range<Double>?
     /// The cursor was put out of it while it is held.
     @Published private(set) var left = false
     /// Whether something works in the place: its notes are hidden, a take is recorded, its chords sound, the lanes show it.
     var holds: () -> Bool = { false }
+    /// What sounds with a place, the bar before it too («+1 перед местом»): a pause there does not leave the line.
+    var sounding: (Range<Double>) -> Range<Double> = { $0 }
     /// A tool is open.
     private var needed = false
     /// It opened while the notes sounded, and takes its line as they stop: what sounds never changes by itself.
@@ -29,13 +29,19 @@ final class PolkaToolsLine: ObservableObject {
         self.atCursor = atCursor
     }
 
+    /// The place chosen for the tools (`SelectionModel.taken`); nil for none, and for one the musician chose.
+    private(set) var taken: Range<Double>? {
+        get { score.selectionModel.taken }
+        set { if newValue != taken { score.selectionModel.taken = newValue } }
+    }
+
     private var chosen: Range<Double>? { score.selectionModel.selection.map { $0.onset..<$0.end } }
 
-    /// Follows the cursor and the place. Once, from the session's `wire`.
-    func wire() {
+    /// Follows the cursor, the place and, by `released`, the end of what held it. Once, from the session's `wire`.
+    func wire(released: AnyPublisher<Void, Never>) {
         score.selectionModel.chose.sink { [weak self] in self?.forget() }.store(in: &following)
         // On the next turn, once what changed is set; while the notes sound nothing is asked.
-        player.$tick.removeDuplicates().map { _ in () }.merge(with: player.$state.removeDuplicates().map { _ in () })
+        player.$tick.removeDuplicates().map { _ in () }.merge(with: player.$state.removeDuplicates().map { _ in () }).merge(with: released)
             .filter { [weak self] in self.map { $0.taken != nil || $0.waits } ?? false }
             .sink { [weak self] in Task { await self?.follow() } }.store(in: &following)
     }
@@ -56,15 +62,12 @@ final class PolkaToolsLine: ObservableObject {
         return chosen != nil
     }
 
-    /// Whether `place` is the tools' line.
-    func took(_ place: ScoreSelection) -> Bool { taken == place.onset..<place.end }
-
     private func choose(_ ticks: Range<Double>) async {
         taken = ticks
         left = false
         await score.select(ticks.lowerBound, ticks.upperBound, step: false)
         // As music-core answered it.
-        if taken == ticks, taken != chosen { taken = chosen }
+        if taken == ticks { taken = chosen }
     }
 
     private func follow() async {
@@ -75,7 +78,7 @@ final class PolkaToolsLine: ObservableObject {
         }
         guard let taken else { return }
         guard taken == chosen else { return forget() }
-        let out = !taken.contains(player.tick)
+        let out = !sounding(taken).contains(player.tick)
         guard out, !holds() else {
             if left != out { left = out }
             return
@@ -91,7 +94,7 @@ final class PolkaToolsLine: ObservableObject {
     }
 
     private func forget() {
-        if taken != nil { taken = nil }
+        taken = nil
         if left { left = false }
     }
 }

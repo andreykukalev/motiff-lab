@@ -25,7 +25,7 @@ final class PolkaPieceOffers {
         asLeft.wire()
         noPlace.wire(panels: tools.panels, asLeft: asLeft)
         line.holds = { [weak tools] in tools?.workInPlace ?? false }
-        line.wire()
+        line.wire(released: tools.workChanged)
     }
 
     /// «Повтор» touched with no place: where one is taken stands out, in the usual middle of the shelf, which the question where to
