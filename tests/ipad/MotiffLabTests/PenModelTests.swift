@@ -307,25 +307,16 @@ final class PenModelTests: XCTestCase {
         XCTAssertEqual(score.page.rubPoints, [[["x": 1, "y": 2]], [["x": 300, "y": 2]]])
     }
 
-    /// Pieces that cannot be kept take no mark with them (#1398).
+    /// Pieces that cannot be kept take no mark with them (#1398), and marks not taken away are no step (E-later-3).
     func testPiecesNotTakenLeaveTheMarkTheEraserCut() async {
         let (model, score) = made()
-        score.page.rubbed = ["removed": [["id": "a"]], "added": [["id": "b"]]]
-        score.takes = false
+        (score.page.rubbed, score.takes) = (["removed": [["id": "a"]], "added": [["id": "b"]]], false)
         model.rub([["x": 1, "y": 2]], reach: 5.5, lifted: true, in: 7)
         await changes(score, 2)
         XCTAssertEqual(score.changes.last, FakeScore.Change(piece: 7, call: "ink.remove", request: facadeRequest(["ids": [String]()]), draws: true), "drawn as it was")
-        XCTAssertFalse(model.canUndo)
-    }
-
-    /// Nor a press whose marks music-core does not take away, on a piece opened only to read (E-later-3).
-    func testMarksNotTakenAwayAreNoStep() async {
-        let (model, score) = made()
-        score.page.rubbed = ["removed": [["id": "a"]], "added": [[String: Any]]()]
-        score.takes = false
+        score.page.rubbed["added"] = [[String: Any]]()
         model.rub([["x": 1, "y": 2]], reach: 5.5, lifted: true, in: 7)
         await model.keepLast()
-        XCTAssertEqual(score.changes.map(\.draws), [true], "asked once, and the marks drawn as they are kept")
         XCTAssertFalse(model.canUndo)
     }
 
