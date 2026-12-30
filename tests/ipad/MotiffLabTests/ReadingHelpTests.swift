@@ -36,6 +36,17 @@ final class ReadingHelpTests: XCTestCase {
         XCTAssertFalse(model.turn(to: nil), "nothing changed, nothing sent")
     }
 
+    func testTheNamesStandInThePlaceChosenOrInThePieceUntilAnotherOneIsOpened() {
+        let model = ReadingHelpModel()
+        XCTAssertEqual(model.namesAt.stretch(hasPlace: false), .piece)
+        XCTAssertEqual(model.namesAt.stretch(hasPlace: true), .chosen)
+        model.showNames(at: .piece)
+        model.placeChosen()
+        XCTAssertEqual(model.namesAt.stretch(hasPlace: true), .piece)
+        model.open()
+        XCTAssertEqual(model.namesAt.stretch(hasPlace: true), .chosen)
+    }
+
     func testTheSignChosenIsKeptAsThePanelCloses() {
         let model = ReadingHelpModel()
         _ = model.turn(to: .signs)

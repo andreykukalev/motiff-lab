@@ -44,6 +44,12 @@ final class SelectionModel: ObservableObject {
     /// The place the musician chose, or none.
     var chosen: ScoreSelection? { selection.flatMap { took($0) ? nil : $0 } }
 
+    /// `chosen`'s stretch, from now and each time it changes; told before the model holds it, as `$selection` is.
+    var chosenPlaces: AnyPublisher<Range<Double>?, Never> {
+        $selection.combineLatest($taken).map { place, taken in place.flatMap { taken == $0.onset..<$0.end ? nil : $0.onset..<$0.end } }
+            .removeDuplicates().eraseToAnyPublisher()
+    }
+
     /// Whether `place` is the one a tool took.
     func took(_ place: ScoreSelection) -> Bool { taken == place.onset..<place.end }
 

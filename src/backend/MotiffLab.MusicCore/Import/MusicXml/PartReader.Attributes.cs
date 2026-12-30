@@ -81,6 +81,7 @@ internal sealed partial class PartReader
         if (time.Element("senza-misura") is not null)
         {
             issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaUnsupported, index);
+            Times.Free.Add((_measureIndex, _cursor));
             return;
         }
 
@@ -128,7 +129,7 @@ internal sealed partial class PartReader
             return;
         }
 
-        Times.Add(new Timed<TimeSignature>(index, _order++, _measureIndex, _cursor, new TimeSignature((int)numerator, den)));
+        Times.Written.Add(new Timed<TimeSignature>(index, _order++, _measureIndex, _cursor, new TimeSignature((int)numerator, den)));
     }
 
     private void ReadDirection(XElement direction)

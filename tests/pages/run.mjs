@@ -6,7 +6,7 @@
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
 // words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs), a label under its bar's number and the systems moved apart for both (sign-rows.mjs), the names of places among them and «Разделить здесь» at the cursor (place-names.mjs), leads a label's word and an edge of the place (label-carry.mjs), and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
-// round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
+// round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), counts the lines it is asked for (count-where.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
 // are to be seen (shown-places.mjs), that the sheet over the falling notes is across the room (window-sheet.mjs), that the musician's strokes are (ink.mjs), that the stylus shades whole bars (bar-fill.mjs) and that the picture of the whole piece has the pages' lines
 // in its columns and hides what the pages hide (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { chromium } from "playwright-core";
 import { besideFaults } from "./panel-beside.mjs";
+import { countWhereFaults } from "./count-where.mjs";
 import { cursorHeadFaults } from "./cursor-head.mjs";
 import { fillFaults } from "./bar-fill.mjs";
 import { inkFaults } from "./ink.mjs";
@@ -214,6 +215,7 @@ try {
         { says: "a label's word held is led to other bars, or within its own, and an edge of the place by its ring (#1434, #1302) · label-carry.mjs", faults: carryFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
         { says: "a name stands at every note and on none, and each sign listed has its picture and its tap (IN-28, IN-31) · reading-help.mjs", faults: readingHelpFaults },
+        { says: "«Начало страницы» counts the first line of each page or the strip's top one, and from a change to its line's end (TL-03) · count-where.mjs", faults: countWhereFaults },
         { says: "the round's chords lie on no number, sign or note (E-chords-14) · round-chords.mjs", faults: roundChordFaults },
         { says: "the places the app shows are framed on the notes and the first is on the screen (E-beginning-5, E-links-3) · shown-places.mjs", faults: shownPlaceFaults },
         { says: "the musician's strokes are to be seen on the notes in the kit's colours, and not where they are hidden (E-stylus-24) · ink.mjs", faults: inkFaults },

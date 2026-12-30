@@ -541,6 +541,8 @@ Also within 13 (version 1.1, the iPad's step 7, the draft's map): drafts.open gi
 
 Also within 13 (version 1.2, the phrases spec, «Engine»): the phrases answer is the one answer of the score's marks: a phrase's start tells "bar", "beat", "found" (what a moved one replaced), "close" and "why" («Почему здесь»), a phrase its "motifs", the answer "own" and "sections" (dna's form, each with its "phrase", bar and beat); phrases.edit takes "move", "start", "remove", "putBack", "resetAll" (the phrases only, "replaced") and "restore" with "expected" (Undo, refused when stale), answering "previous" and "changed"; fields added. A piece opens in phrases, no edit moves a bookmark. 
 
+Also within 18 (version 2.0, build 1.34, where the count stands; canvas TL-03; `Analysis/BeatCount`, `ImportedPiece.FreeTime`), nothing saved in the project file. rhythm.count counts each bar by its own meter and its own notes: the finest even division is the bar's, no longer the selection's. It takes "whole": true for the whole piece, whatever is selected and with nothing selected. Its answer gains "changes", the starts of the bars where the count is no longer that of the bar before (another meter, another division of the beat, the first bar after a stretch with no count; a bar of beats alone is no change of division), never the first bar asked for, and "noMeter": nothing is counted, as the meter there is not known. Nothing is counted where the meter is not known: from a MusicXML "senza-misura" to the next signature written, and from the start to the first signature where the file writes none there; the bars worked out from a recording are counted.
+
 ### Earlier
 
 Contracts 1 to 12: ADR 0020 ([0020](architecture/adr/0020-music-core-facade.md)), point 2.

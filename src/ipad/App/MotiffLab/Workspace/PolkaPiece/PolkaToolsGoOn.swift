@@ -56,9 +56,9 @@ struct PolkaToolsCardsFollow: ViewModifier {
     @ObservedObject var cards: PolkaToolCards
     let open: PolkaOpenPanel
 
-    /// The tools that need a place: those of the open cards, and the rhythm behind «Ритм места» and while it sounds or is counted, which has nothing without one.
+    /// The tools that need a place: those of the open cards, and the rhythm behind «Ритм места» and while it sounds alone, which has nothing without one.
     private var needing: Set<PolkaTool> {
-        (open.kept == .tools ? cards.aboutPlace : open.kept == .rhythmFacts ? [.rhythm] : []).union(cards.acting.intersection([.rhythm]))
+        (open.kept == .tools ? cards.aboutPlace : open.kept == .rhythmFacts ? [.rhythm] : []).union(cards.rhythmSounds ? [.rhythm] : [])
     }
 
     func body(content: Content) -> some View {

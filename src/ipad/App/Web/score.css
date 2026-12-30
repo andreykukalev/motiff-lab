@@ -422,6 +422,8 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
   pointer-events: none;
 }
 .count-mark:not([data-kind="beat"]) { font-weight: 400; }
+/* «Начало страницы» in «Лентой»: its room is kept, and it shows once its system is the top one on the screen (page-count.ts). */
+.count-mark[data-waiting] { visibility: hidden; }
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. The same with the eye closed (NT-10, page-notes-only.ts), touches taken. */
