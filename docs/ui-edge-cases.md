@@ -3154,7 +3154,9 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   sound waits · kit, «Недоступное» ·
   `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
 - `E-shelf136-4` · The place's notes are hidden · the shelf stays as it was: the way back, «Падающие ноты», «Инструменты» and
-  «Спросить» in their places; «Показать ноты» is the first row of «Инструменты», «Подсказки» stand under the tools there ·
+  «Спросить» in their places; «Показать ноты» is an icon in the top bar, before «Закладки», one action
+  (brief 4.9.4), and the first row of «Инструменты», where «Подсказки» stand under the tools; where the tools are a window over the
+  notes, what a hint draws is seen once it is pulled down ·
   Andrei, 2026-12-30, over B-09 and O-04 · `PolkaToolsUITests` («hidden»)
 - `E-shelf136-5` · The notes are open after a try · «Спрятать ноты» is an icon in the top bar, before «Закладки» (E-eye-4), one
   action (brief 4.9.4), and a row of «Инструменты»; the shelf is as always, so a place just tried can be
@@ -3163,7 +3165,7 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   hidden · «Метка приёма» opens over the place in the shelf's middle, so it needs no sign on the shelf; opened from the
   sign it goes with it as the notes are hidden, and never opens later by itself · every gesture answers at once · none
   (device check)
-- `E-shelf136-6` · What was in «Инструменты» for hidden notes, now out of reach while they are hidden · which hand is
+- `E-shelf136-6` · The hand and the rhythm for hidden notes · which hand is
   hidden and «Ритм места, звуком» stand in «Подсказки», over the hints and first among them; the sound's row is on and
   off, not a hint «взята» · brief 4.9.1, 4.4.12; B-09 · none (layout)
 - `E-shelf136-7` · «+1 после места» at the piece's end, at 32 bars, or while the sound loads · no button; the row's second
@@ -3938,7 +3940,7 @@ Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, 
 - `E-eye-2` · Another view over the notes while the eye is closed (the PDF, «Вся пьеса», the window) · it stays closed for the notes and
   hides nothing elsewhere; opening the piece again opens it · self-decided: it lasts while the piece is open · none (device check)
 - `E-eye-3` · A PDF and a recording · the eye's place stays empty, as there is nothing of the app's on them to hide · E-toprow-12 · none (layout)
-- `E-eye-4` · «Спрятать ноты» after a try, now that the eye has its place · it stands before «Закладки»; in a third of the screen, where the bar has no
+- `E-eye-4` · «Показать ноты» and, after a try, «Спрятать ноты», now that the eye has its place · it stands before «Закладки»; in a third of the screen, where the bar has no
   room for it, only in «Инструменты» · self-decided · none (layout)
 - `E-eye-5` · «Видно в нотах» while the eye is closed · its choices are kept and seen again as it opens · self-decided · none (device check)
 - `E-eye-6` · The pencil on, or its hint over the notes, as the eye is closed · handwriting stays and the pencil writes; the

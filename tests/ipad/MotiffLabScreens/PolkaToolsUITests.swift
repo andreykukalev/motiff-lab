@@ -146,10 +146,9 @@ final class PolkaToolsUITests: XCTestCase {
             walk.shot("hidden-2-hints")
             try piece.closePanel()
             walk.shot("hidden-3-first-notes")
-            try piece.tool("Показать ноты")
-            try walk.need(piece.inPanel("Спрятать ноты"), "the way back after a try")
+            try walk.press(walk.element(id: "ml-hidden-show"), "«Показать ноты» in the top bar")
+            try walk.need(walk.element(id: "ml-hidden-again"), "the way back after a try")
             walk.shot("hidden-4-check")
-            try piece.closePanel()
             try walk.press(walk.element(id: "ml-hidden-again"), "«Спрятать ноты» in the top bar")
             try walk.need(walk.said("Фраза 2 спрятана"), "the notes hidden again")
         }
