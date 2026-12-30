@@ -4384,7 +4384,8 @@ Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: нот�
 - `E-fall-18` · «Как называть ноты» as it was, following the language · the lanes and VoiceOver on them say letters, «до ре ми» only where it was chosen;
   the other places follow in 1.31 · assignment of 29 December, part 8 · none (device check)
 - `E-fall-19` · The sound outside the place, among notes an octave or more away from its own · the keys are as many as the whole piece needs, and
-  the place's again as the sound comes into it; the musician's own scale only grows · what sounds is seen · `falling-notes.test.mjs`
+  the place's again as the sound comes into it; the musician's own scale grows only
+  for that time, and is back however late the position is told; octaves set or keys moved by hand meanwhile stay · what sounds is seen; 30.12, in place of «only grows» · `falling-notes.test.mjs`
 
 ## «Мои наблюдения», of 2.0 «Полка» (assistant step A6)
 

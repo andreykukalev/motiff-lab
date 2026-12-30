@@ -302,6 +302,23 @@ test("the keys are the whole piece's while the sound is outside the place, and t
     assert.equal(fall.view.range.low, low);
 });
 
+test("the musician's own octaves are back as the sound comes into the place, however late its position is told (E-fall-19)", () => {
+    const fall = opened({ tick: 0 });
+    fall.view.load(packed([{ id: "low", name: "C", onset: 0, length: 480, pitch: 24 }, ...NOTES]));
+    fall.view.setPassage({ start: 1920, end: 3840 });
+    fall.view.position({ tick: 1920, playing: false, at: 0 });
+    fall.view.step("keysOut");
+    const own = { ...fall.view.range };
+    fall.view.setPassage({ start: 1920, end: 3360 });
+    fall.view.position({ tick: 0, playing: false, at: 0 });
+    page.frame(300);
+    fall.view.position({ tick: 0, playing: false, at: 0 });
+    assert.ok(fall.view.range.low <= 24, "outside the place the piece's");
+    fall.view.position({ tick: 1920, playing: false, at: 0 });
+    assert.deepEqual({ ...fall.view.range }, own);
+    assert.equal(zoomed(fall).auto, false);
+});
+
 test("with no place chosen the notes fall from the cursor to the end, and never come round", () => {
     const fall = opened({ tick: 1920 });
     fall.view.setPassage({ start: 0, end: 3840 }, true);
