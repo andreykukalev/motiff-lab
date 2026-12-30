@@ -76,13 +76,14 @@ public class LaterBuildsPieceFacadeTests
     public void A_change_of_its_drafts_is_refused_and_the_drafts_stay(string call, string request)
     {
         MusicCoreFacade facade = Opened();
-        string drafts = facade.Call(1, "drafts");
+        string drafts = facade.Call(1, "sources.layers");
+        Assert.Contains("d_1", drafts, StringComparison.Ordinal);
         JsonElement draft = Json(facade.Call(1, "drafts.open", """{"draft": "d_1"}"""));
         Assert.False(draft.TryGetProperty("error", out JsonElement error), error.ToString());
 
         Assert.Equal("readOnly", Json(facade.Call(1, call, request)).GetProperty("error").GetString());
         Assert.Equal("readOnly", Json(facade.Call(draft.GetProperty("piece").GetInt32(), call, request)).GetProperty("error").GetString());
-        Assert.Equal(drafts, facade.Call(1, "drafts"));
+        Assert.Equal(drafts, facade.Call(1, "sources.layers"));
     }
 
     /// <summary>The same call on a piece this build saved is not refused so: only a later build's is held.</summary>
