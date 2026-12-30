@@ -13,9 +13,9 @@ struct PolkaMoreButton<Content: View>: View {
             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
             open = true
         } label: {
-            PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
         }
-        .buttonStyle(PolkaPressStyle())
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(name)
         .help(name)
         .polkaPopover(isPresented: $open) {

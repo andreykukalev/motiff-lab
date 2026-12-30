@@ -8,7 +8,7 @@ final class PdfNotesReading: ObservableObject {
     enum Step: Equatable {
         /// Nothing is asked: not yet, or it was stopped.
         case none
-        /// «Получить ноты» is open: the first pages are read, to one whose notes can be.
+        /// «Распознать ноты» is open: the first pages are read, to one whose notes can be.
         case looking
         case offered
         /// Of no page can they be: all are pictures (`scan`), or drawn in a way the reader does not know.
@@ -44,7 +44,7 @@ final class PdfNotesReading: ObservableObject {
         (self.file, self.project, self.finished) = (file, project, finished)
     }
 
-    /// Whether «Получить ноты» has something to offer.
+    /// Whether «Распознать ноты» has something to offer.
     var mayAsk: Bool { ![.reading, .placing, .ready].contains(step) }
 
     // MARK: - The piece's screen
@@ -66,7 +66,7 @@ final class PdfNotesReading: ObservableObject {
 
     // MARK: - The steps
 
-    /// «Получить ноты» opened: whether the notes can be read is found by reading, from the first page to one that is read.
+    /// «Распознать ноты» opened: whether the notes can be read is found by reading, from the first page to one that is read.
     func look() {
         guard step == .none || step == .failed, let screen else { return }
         let reader = begin(.looking)
@@ -170,6 +170,18 @@ final class PdfNotesReading: ObservableObject {
     }
 }
 
+extension PdfNotesReading: PolkaNotesReading {
+    var stage: PolkaNotesStage {
+        switch step {
+        case .none, .looking, .offered, .failed: .none
+        case .refused: .refused
+        case .reading: .reading(page: page, count: count, stoppable: true)
+        case .placing: .reading(page: page, count: count, stoppable: false)
+        case .ready: .ready
+        }
+    }
+}
+
 /// The PDFs whose notes are being read, by their files, kept by the library while their pieces are left, and until the
 /// notes that came are shown: such a piece opens on its PDF, which tells that they are ready (canvas PD-17).
 @MainActor
@@ -206,9 +218,10 @@ final class PdfNotesReadings: ObservableObject {
         Task { await library.reopen(piece) }
     }
 
-    /// The notes of `piece` are on its screen, or told of: it opens as any other from here on.
+    /// The notes of `piece` are on its screen, or told of: it opens as any other from here on. A piece that is still only a PDF
+    /// landed on something else.
     func landed(_ piece: OpenPiece) {
-        guard kept(for: piece) != nil, let file = piece.file else { return }
+        guard !piece.isDocument, kept(for: piece) != nil, let file = piece.file else { return }
         readings[file.standardizedFileURL] = nil
     }
 

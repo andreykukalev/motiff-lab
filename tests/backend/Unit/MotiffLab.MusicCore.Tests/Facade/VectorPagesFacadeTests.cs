@@ -45,9 +45,10 @@ public class VectorPagesFacadeTests
     }
 
     /// <summary>The piece with the notes of two drawn pages, the second's second bar in doubt, read from a PDF whose page 1 is a title and page 3 was not read.</summary>
-    private JsonNode Read()
+    private JsonNode Read() => Read(Open("promenade.pdf", s_pdf));
+
+    private JsonNode Read(int pdf)
     {
-        int pdf = Open("promenade.pdf", s_pdf);
         return Call(pdf, "document.read", new JsonObject
         {
             ["musicXml"] = Convert.ToBase64String(ScanJoin.Join([FourBars(doubtful: false), FourBars(doubtful: true)])),
@@ -166,6 +167,21 @@ public class VectorPagesFacadeTests
         Project project = ProjectFile.Read(Encoding.UTF8.GetBytes((string)Read()["file"]!));
 
         Assert.Contains("have nothing of the pages 3–3", Assert.Throws<ArgumentException>(() => PieceParts.Split(project, [new("Part", PartUnit.Pages, 3, 3)], PiecePartsTests.Options())).Message, StringComparison.Ordinal);
+    }
+
+    /// <summary>#1438: a recording added to a piece that is only a PDF stays its source once the notes are read from the PDF, which they belong to.</summary>
+    [Fact]
+    public void The_notes_read_from_a_pdf_leave_the_recording_added_before_them()
+    {
+        int pdf = Open("promenade.pdf", s_pdf);
+        Call(pdf, "sources.original.add", new JsonObject { ["kind"] = "audio", ["fileName"] = "Lesson.m4a", ["kept"] = "device", ["durationMs"] = 9000, ["now"] = "2026-12-30T09:00:00Z" });
+
+        int notes = Open("promenade.motiff.json", Encoding.UTF8.GetBytes((string)Read(pdf)["file"]!));
+
+        JsonNode layers = Call(notes, "sources.layers", new JsonObject { ["device"] = "ipad", ["here"] = new JsonArray("src_rec") });
+        Assert.Equal(["src_pdf", "src_rec"], layers["originals"]!.AsArray().Select(static original => (string)original!["id"]!).Order(StringComparer.Ordinal));
+        JsonNode working = Assert.Single(layers["notes"]!.AsArray())!;
+        Assert.Equal(("working", "src_pdf"), ((string)working["role"]!, (string)working["original"]!));
     }
 
     [Fact]

@@ -96,10 +96,12 @@ screen that had it first; a part every app could use and that knows nothing of a
   popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; typed in its
   field, what music-core's search finds, then «Создать «…»»; Return puts or creates).
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
-- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way out (`PolkaTopBarWay`, IN-03: the books and
-  «Библиотека» at the left on the notes, a PDF and a recording, the word from 760 wide; or the × at the right of what stands in the notes' place), the title, which alone is cut when long (whole for VoiceOver and a pointer), in the middle of the whole bar (`PolkaTopBarRow`; E-pdf-21), with
-  `plate`, the screen's state on a light plate («Крупно», «Запись», «Фраза 3 спрятана»); the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
-  recording in its screen. While a count goes (`counting`) its beats lie over the title's room:
+- `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (NT-01, B-75): the way out (`PolkaTopBarWay`, IN-03: the books and
+  «Библиотека» at the left on the notes, a PDF and a recording, the word from 760 wide; or the × at the right of what stands in the notes' place), the `pair` right after it
+  (`PolkaSourcePair`; one button under 700, one with the title under 500), the title with its `composer`, which alone is cut when long (whole for VoiceOver and a pointer), in the
+  middle of the whole bar or, under 1000, right after the pair (`PolkaTopBarRow`; E-pdf-21, E-toprow-3), with
+  `plate`, the screen's state on a light plate («Крупно», «Фраза 3 спрятана»); `PolkaBarPlace`, the empty place of a control a screen has not; the notes fill it in `PolkaPieceHeader` ([polka-piece](polka-piece.md)), the
+  PDF and the recording in their screens. While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (PS-06; brief 4.4.16): `PolkaCountCover` over the title, `PolkaCountBeats` the beats bar by bar, the
   sounding one on brass, where they do not fit the bar counted or that beat alone; hidden from VoiceOver, no animation. It observes `CountInBeats` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
@@ -124,14 +126,16 @@ screen that had it first; a part every app could use and that knows nothing of a
   over its screen by the library's root (`PolkaRemembersPanels`), so the notes, the PDF and the recordings share it; `PolkaPanelLeft`, one panel's: its
   scroll, what is opened out in it, what it showed last. A screen gives a panel its own by `polkaPanelLeft(_:at:)`, with the place if it is about one (one seen stands as the place changes); `@PolkaLeftOpen("name")`
   is a panel's flag kept there, in place of a `@State`; `PolkaPanelScroll`, under the content in `PolkaPiecePanelHost`, keeps the scroll and brings it back.
-- `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
-  recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
-  hidden), the bars its PDF's pages start with (`pages`, nil with no PDF) and which of all these is on the screen
-  (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
-  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s; `init(piece:on:)` opens on the PDF a piece whose notes were just read from it); the names the menu says. `PolkaSourceSwitch.swift`: «PDF | Ноты» of
-  a piece with both, in the notes' top bar and the PDF's (PS-12; `ml-source-pdf`, `ml-source-notes`), of `PolkaSourcePlate` and `PolkaSourceTab`, which `PolkaPdfNotesSwitch` uses too. `PolkaMaterialsList`, the notes and the recordings as rows (`ml-materials-notes`, `ml-materials-recording`), in the
-  notes' «Ещё» and in `PolkaMaterialsButton`, the top bar's picker, which stands only while a source that is not the
-  main one is open (Andrei's answer 7 of 21.12: on the recording of a piece with notes). The rest of B-75 (a scan, the versions of the notes) is later.
+- `PolkaPieceSource.swift` (B-75; #1438): `PolkaPieceSource`, one of the piece's sources (PDF, photos, recording, notes alone) and the pure rule
+  `all(_:document:notes:)` that works them out from music-core's `SourceLayers`; `SourceLayers(expected:)`, the same from the piece's summary for the first frame.
+- `PolkaPieceMaterials.swift`: `PolkaPieceMaterials`, the piece's sources (`sources`, read from `sources.layers` once the screen has landed) and which of them
+  is on the screen, itself or its notes (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `choose`, `showOriginal`, `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
+  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s, `opensRead` and the reading, `PolkaNotesReading`, a PDF-only piece's); `notes(of:)`, the state of a source's notes, `why`, why they
+  cannot be had, `pages`, the bars its PDF's pages start with; the words of the pair and the list.
+- `PolkaSourceSwitch.swift`: `PolkaSourcePair`, «PDF | Ноты» of the open source in every piece's top bar (`ml-source-pdf`, `ml-source-recording`, `ml-source-notes`; the arrow
+  `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourceButton`, the one button of a narrow window, `PolkaSourcePlate`.
+  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow, from «Материалы пьесы» in «Ещё» and, with the two sides over it, from the one button.
+  `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring.
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what

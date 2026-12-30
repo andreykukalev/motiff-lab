@@ -27,6 +27,23 @@ final class PdfPaperTests: XCTestCase {
         }
     }
 
+    /// E-recscreen-24: under a recording the pages take no keys and no pedals, whoever asks for the keyboard, and have them back after it.
+    func testCoveredPagesTakeNoKeysUntilTheyShowAgain() throws {
+        let view = try pages(2, .page, landscape: false)
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 834, height: 1_194))
+        defer { window.isHidden = true }
+        window.makeKeyAndVisible()
+        window.addSubview(view)
+        view.focusPages()
+        XCTAssertTrue(view.isFirstResponder)
+        view.covered = true
+        XCTAssertFalse(view.isFirstResponder)
+        view.focusPages()
+        XCTAssertFalse(view.isFirstResponder, "a field over the recording let the keyboard go")
+        view.covered = false
+        XCTAssertTrue(view.isFirstResponder)
+    }
+
     /// Two pages whole side by side with a hair line between them, in the room between the panels and on the whole screen
     /// as the panels go; one page has none.
     func testTwoPagesStandSideBySideWithALineBetweenThemAtEverySize() async throws {
