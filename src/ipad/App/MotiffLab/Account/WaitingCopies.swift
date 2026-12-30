@@ -14,22 +14,6 @@ struct WaitingCopies {
         let id: String
         let url: URL
         let title: String
-        /// The piece's file here, which came as the later build's.
-        let piece: String
-        fileprivate let pieceSaved: String
-        fileprivate let waiting: String
-        fileprivate let waitingSaved: String
-        fileprivate let base: String?
-
-        /// `project.resolve`'s request, as if the piece's file had just been fetched.
-        func request(copyTitle: String) -> [String: Any] {
-            var fields: [String: Any] = [
-                "here": waiting, "savedHere": waitingSaved, "online": piece, "savedOnline": pieceSaved,
-                "copyTitle": copyTitle, "sendsFile": true,
-            ]
-            if let base { fields["base"] = base }
-            return fields
-        }
     }
 
     static func folder(for records: URL) -> URL {
@@ -65,22 +49,33 @@ struct WaitingCopies {
     /// The copies whose piece in `folder` this build now saves; the folder is read only while a copy waits.
     func due(in folder: URL) async -> [Due] {
         guard let kept = try? FileManager.default.contentsOfDirectory(atPath: Self.folder(for: records).path), !kept.isEmpty else { return [] }
-        let known = SyncRecords.load(from: records)
         var due: [Due] = []
         for entry in ProjectFiles.list(in: folder) {
-            guard let data = try? Data(contentsOf: entry.url), let summary = await PieceSummary.read(data), let id = summary.id, !summary.readOnly,
-                  !due.contains(where: { $0.id == id }), let waiting = try? String(contentsOf: url(id), encoding: .utf8),
-                  let saved = (try? FileManager.default.attributesOfItem(atPath: url(id).path))?[.modificationDate] as? Date
+            guard let summary = await PieceSummary.read(entry.url), let id = summary.id, !summary.readOnly, has(id), !due.contains(where: { $0.id == id })
             else { continue }
-            // Unchanged here since it came, the piece was saved when its online copy was, not when the pass wrote it.
-            let came = known[id].flatMap { $0.hash == CloudSync.hash(data) ? $0.savedAt : nil }
-            due.append(Due(
-                id: id, url: entry.url, title: summary.title ?? id, piece: String(decoding: data, as: UTF8.self),
-                pieceSaved: came ?? CloudSync.iso(entry.modified), waiting: waiting, waitingSaved: CloudSync.iso(saved),
-                base: try? String(contentsOf: url(id, part: ".base"), encoding: .utf8)
-            ))
+            due.append(Due(id: id, url: entry.url, title: summary.title ?? id))
         }
         return due
+    }
+
+    /// `project.resolve`'s request, as if the piece's file had just been fetched, and that file as it was read for it: only
+    /// one still the same may be written over with the answer.
+    func request(for copy: Due, copyTitle: String) -> (fields: [String: Any], piece: String)? {
+        let files = FileManager.default
+        guard let data = try? Data(contentsOf: copy.url), let piece = String(data: data, encoding: .utf8),
+              let written = (try? files.attributesOfItem(atPath: copy.url.path))?[.modificationDate] as? Date,
+              let waiting = try? String(contentsOf: url(copy.id), encoding: .utf8),
+              let saved = (try? files.attributesOfItem(atPath: url(copy.id).path))?[.modificationDate] as? Date
+        else { return nil }
+        // Unchanged here since it came, the piece was saved when its online copy was, not when the pass wrote it.
+        let record = SyncRecords.load(from: records)[copy.id]
+        let came = record?.hash == CloudSync.hash(data) ? record?.savedAt : nil
+        var fields: [String: Any] = [
+            "here": waiting, "savedHere": CloudSync.iso(saved), "online": piece, "savedOnline": came ?? CloudSync.iso(written),
+            "copyTitle": copyTitle, "sendsFile": true,
+        ]
+        if let base = try? String(contentsOf: url(copy.id, part: ".base"), encoding: .utf8) { fields["base"] = base }
+        return (fields, piece)
     }
 
     private func url(_ id: String, part: String = "") -> URL {

@@ -536,9 +536,8 @@ test("every change of the musician's work the app makes is refused on a piece a 
     const refused = new Set([.../FrozenSet\.Create\(([^)]*)\)/.exec(core)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]));
     const keeper = readFileSync(join(swiftRoot, "Platform", "PieceFileKeeper.swift"), "utf8");
     const written = [.../static let calls: Set<String> = \[([^\]]*)\]/.exec(keeper)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    // The drafts' calls answer the piece's file, which music-core refuses for such a piece.
     const steps = sent.filter((s) => s.piece !== "piece0").map((s) => s.name)
-        .filter((name) => !name.startsWith("drafts.") && !notWritten.reads.includes(name) && notWritten.steps.some((start) => name.startsWith(start)));
+        .filter((name) => !notWritten.reads.includes(name) && notWritten.steps.some((start) => name.startsWith(start)));
     const unsaid = [...new Set([...written, ...steps])].filter((name) => refused.has(name) === heldWithTheOpening.includes(name));
     assert.deepEqual(unsaid, [], "name it in LaterBuildsPiece.cs, or in heldWithTheOpening above");
     const answered = new Set(contract.calls.map((call) => call.name));

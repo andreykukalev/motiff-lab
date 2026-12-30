@@ -14,8 +14,8 @@ internal static class LaterBuildsPiece
     /// <summary>
     /// The calls refused. Not here: how the piece is shown and heard while it is open (the resume point, the tempo, the
     /// lines, the settings, the corrections laid over or not, a recording's sound, a place's doors, a view hidden), which
-    /// goes with it; and the drafts' calls, which answer the file and are refused with it.
-    /// tests/shared/facade-calls-contract.test.mjs has every change the app writes in one of the two.
+    /// goes with it. A drafts call is refused by the piece whose drafts they are (<see cref="DraftCall"/>).
+    /// tests/shared/facade-calls-contract.test.mjs has every change the app makes in one of the two.
     /// </summary>
     private static readonly FrozenSet<string> s_changes = FrozenSet.Create(
         StringComparer.Ordinal,
@@ -30,6 +30,11 @@ internal static class LaterBuildsPiece
         "recording.segment.add", "recording.segment.change", "recording.segment.remove",
         "sources.document", "sources.documentNotes", "sources.relink", "sources.makeWorking", "sources.notes.frame", "sources.notes.hear",
         "sources.notes.recognise", "sources.notes.remove", "sources.original.add", "sources.original.remove",
+        "resume.rename", "resume.remove",
+        "drafts.accept", "drafts.add", "drafts.addFromRecording", "drafts.anchor", "drafts.base", "drafts.bridge", "drafts.carry",
+        "drafts.guitarString", "drafts.leave", "drafts.leaveBridge", "drafts.leaveSeam", "drafts.movePlace", "drafts.newGuitar",
+        "drafts.newInKey", "drafts.place", "drafts.remove", "drafts.rename", "drafts.resize", "drafts.take", "drafts.takeFrom",
+        "drafts.takeSure", "drafts.tempo", "drafts.transpose", "drafts.unanchor", "drafts.undo",
         "document.ink.add", "document.ink.remove", "document.ink.clear", "document.bookmark.add", "document.bookmark.rename",
         "document.bookmark.remove", "document.replace", "document.read", "document.vector");
 

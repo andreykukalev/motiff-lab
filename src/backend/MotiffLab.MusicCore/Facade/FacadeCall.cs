@@ -37,4 +37,13 @@ internal enum CallFlags
 internal readonly record struct PieceCall(MusicCoreFacade Facade, int Number, OpenPiece Piece);
 
 /// <summary>A drafts call: the facade, the piece it was sent to, and the piece whose drafts it works on with its number.</summary>
-internal readonly record struct DraftCall(MusicCoreFacade Facade, OpenPiece Open, int OwnerNumber, OpenPiece Owner);
+internal readonly record struct DraftCall(MusicCoreFacade Facade, OpenPiece Open, int OwnerNumber, OpenPiece Owner)
+{
+    /// <summary>Runs <paramref name="call"/> on this, unless it would change the drafts of a piece a later build saved.</summary>
+    public string Run(FacadeCall<DraftCall> call, Request fields)
+    {
+        OpenPiece owner = Owner;
+        LaterBuildsPiece.Refuse(call.Name, owner.Project, () => owner.Words);
+        return call.Run(this, fields);
+    }
+}

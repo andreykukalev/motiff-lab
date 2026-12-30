@@ -86,9 +86,10 @@ public class LaterPhrasesFormatTests
     [Theory]
     [InlineData("""[{"onset":0,"duration":3840},{"onset":1920,"duration":3840}]""")]
     [InlineData("""[{"onset":0}]""")]
+    [InlineData("""[{"onset":0,"duration":0}]""")]
     [InlineData("""{"onset":0,"duration":3840}""")]
     [InlineData("null")]
-    public void Phrases_over_each_other_or_without_both_ends_are_damage(string spans) =>
+    public void Phrases_over_each_other_or_without_both_ends_or_a_length_are_damage(string spans) =>
         Assert.StartsWith("This project file is damaged", Assert.Throws<ProjectFileException>(() => Read(With(static work => work["phrases"]!, "spans", spans))).Message, StringComparison.Ordinal);
 
     [Theory]

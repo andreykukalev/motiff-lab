@@ -134,6 +134,44 @@ public class SyncAnswerTests
         Assert.Equal(JsonValueKind.Null, resolved.GetProperty("copy").ValueKind);
     }
 
+    /// <summary>What was only taken away here since both agreed is a change too: written over at once, it would come back.</summary>
+    [Fact]
+    public void A_copy_here_that_only_removed_something_waits_for_the_update()
+    {
+        Project @base = ProjectFile.Read(GoldenFiles.Kept("v27-drafts.motiff.json"));
+        Project here = @base with { Drafts = [@base.Drafts[0]] };
+        Assert.Equal(2, @base.Drafts.Count);
+        string online = Encoding.UTF8.GetString(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden));
+
+        Assert.True(Resolved(here, "2026-12-30T11:00:00Z", online, @base, sendsFile: true).GetProperty("waits").GetBoolean());
+        Assert.False(Resolved(@base, "2026-12-30T11:00:00Z", online, @base, sendsFile: true).GetProperty("waits").GetBoolean());
+        // After the update the two merge: the draft stays removed, and the other's phrase is there.
+        Project updated = @base with { Phrases = @base.Phrases.StartAt(new Tick(5760)) };
+        Project merged = Read(Resolved(here, "2026-12-30T11:00:00Z", Text(updated), @base, sendsFile: true), "file");
+        Assert.Equal([@base.Drafts[0].Id], merged.Drafts.Select(static draft => draft.Id));
+        Assert.Equal([5760L], merged.Phrases.Ends.Select(static end => end.Value));
+    }
+
+    /// <summary>
+    /// A later build's copy on both sides is one piece: the online one is kept, with none beside. The one here is as it came
+    /// when it is what both last agreed on; else (put in the folder by hand) it waits, so nothing of it is lost.
+    /// </summary>
+    [Fact]
+    public void Two_copies_of_a_later_build_never_make_a_second_piece()
+    {
+        Project here = Later(WithIdeas(Piece(), Idea("o_here", "Here.")));
+        Project online = Later(WithIdeas(Piece(), Idea("o_online", "Online.")));
+
+        foreach ((Project? @base, bool waits) in new[] { (here, false), (Piece(), true), ((Project?)null, true) })
+        {
+            JsonElement resolved = Resolved(here, "2026-11-27T11:00:00Z", Text(online), @base, sendsFile: true);
+
+            Assert.Equal(["o_online:Online."], Ideas(Read(resolved, "file")));
+            Assert.Equal(JsonValueKind.Null, resolved.GetProperty("copy").ValueKind);
+            Assert.Equal(waits, resolved.GetProperty("waits").GetBoolean());
+        }
+    }
+
     /// <summary>What this iPad's copy says of the same phrases or the same place is seen though the later file says it in another shape.</summary>
     [Fact]
     public void A_copy_here_that_differs_only_where_the_later_file_has_another_shape_waits_too()

@@ -63,8 +63,7 @@ internal sealed record SyncResolution(Project Kept, bool Upload, Project? Previo
     public bool Merged { get; init; } = true;
 
     /// <summary>
-    /// A later build's copy is <paramref name="Kept"/> and this device's own, which it lacks something of, cannot go into it
-    /// yet: the app keeps that one, with the copy both last agreed on, until a build that reads the later file resolves the
+    /// A later build's copy is <paramref name="Kept"/> and what this device's own changed since cannot go into it yet: the app keeps that one, with the copy both last agreed on, until a build that reads the later file resolves the
     /// two (docs/project-file.md, "Sync"). No piece is made of it.
     /// </summary>
     public bool Waits { get; init; }
@@ -316,7 +315,7 @@ internal static class ProjectSync
         ArgumentException.ThrowIfNullOrWhiteSpace(newId);
         // The online copy as a pull keeps it, with its own page marks, so the merge sees another iPad's.
         Project fetched = Pulled(online, here, device);
-        if (Apart(here, online, fetched, copyTitle, newId) is { } apart)
+        if (Apart(here, online, fetched, copyTitle, newId, () => HasOwn(here, fetched, @base, device)) is { } apart)
         {
             return apart;
         }
@@ -350,11 +349,11 @@ internal static class ProjectSync
     /// Two copies that are not merged, or null: of different pieces (see <see cref="Resolve"/>); the same, this device's kept;
     /// or one a later build's (<see cref="Project.IsReadOnly"/>), which this build neither merges nor sends, as a merged file it
     /// could not send would be written over by the next pull. Then the online copy is kept here as a pull keeps it, read-only
-    /// when it is a later build's (the 1.6 plan's decisions 14 and 27). This device's own waits for the update when it adds
-    /// something, so the piece is once in the library and the two merge then (Andrei's test 34 of 2026-12-29); a later
-    /// build's here goes beside as a piece of its own, as what that build added is not compared.
+    /// when it is a later build's (the 1.6 plan's decisions 14 and 27). Then this device's waits for the update when
+    /// <paramref name="hasOwn"/> says it has something of its own, so the piece is once in the library and the two merge
+    /// then (Andrei's test 34 of 2026-12-29); a later build's here that meets an earlier one's online goes beside.
     /// </summary>
-    private static SyncResolution? Apart(Project here, Project online, Project fetched, string copyTitle, string newId)
+    private static SyncResolution? Apart(Project here, Project online, Project fetched, string copyTitle, string newId, Func<bool> hasOwn)
     {
         bool later = online.IsReadOnly || here.IsReadOnly;
         if (!SameProject(here, online))
@@ -374,10 +373,19 @@ internal static class ProjectSync
             return null;
         }
 
-        return here.IsReadOnly
-            ? new SyncResolution(fetched, Upload: false, PreviousCopy(here, copyTitle, newId)) { Merged = false }
-            : new SyncResolution(fetched, Upload: false, PreviousCopy: null) { Merged = false, Waits = !SamePiece.AddsNothingTo(here, fetched, joining: false) };
+        return online.IsReadOnly
+            ? new SyncResolution(fetched, Upload: false, PreviousCopy: null) { Merged = false, Waits = hasOwn() }
+            : new SyncResolution(fetched, Upload: false, PreviousCopy(here, copyTitle, newId)) { Merged = false };
     }
+
+    /// <summary>
+    /// Whether the copy here would lose something to a later build's <paramref name="fetched"/> written over it: it holds
+    /// what that one lacks, or no longer holds what <paramref name="base"/> did. A later build's own copy here is not read
+    /// that far: it is as it came, which <paramref name="base"/> shows, or it is taken to have something.
+    /// </summary>
+    private static bool HasOwn(Project here, Project fetched, Project? @base, HoldingDevice? device) => here.IsReadOnly
+        ? @base is null || !ProjectFile.Write(Pulled(@base, here, device)).AsSpan().SequenceEqual(ProjectFile.Write(here))
+        : !SamePiece.AddsNothingTo(here, fetched, joining: false) || (@base is not null && !SamePiece.AddsNothingTo(@base, here, joining: false));
 
     /// <summary>
     /// Whether the two copies are of one project: the same id, or one re-keyed from the other's (<see cref="Project.FormerIds"/>,

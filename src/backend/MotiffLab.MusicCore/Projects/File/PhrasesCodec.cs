@@ -26,7 +26,7 @@ internal static class PhrasesCodec
 
     internal static void WritePhrases(Utf8JsonWriter json, Project project)
     {
-        if (project.UnknownFieldsAt(ProjectFile.PhrasesPath) is { Count: > 0 } kept)
+        if (project.IsReadOnly && project.UnknownFieldsAt(ProjectFile.PhrasesPath) is { Count: > 0 } kept)
         {
             WriteUnknownFields(json, kept);
             return;

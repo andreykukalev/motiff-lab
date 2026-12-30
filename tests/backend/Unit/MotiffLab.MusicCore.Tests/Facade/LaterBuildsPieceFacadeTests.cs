@@ -68,6 +68,23 @@ public class LaterBuildsPieceFacadeTests
         Assert.StartsWith("This project was saved by a newer version", Json(Opened().Call(1, call, request)).GetProperty("message").GetString(), StringComparison.Ordinal);
     }
 
+    /// <summary>The drafts go with their piece: they are listed, and nothing in them is changed, from a draft on the screen either.</summary>
+    [Theory]
+    [InlineData("drafts.remove", """{"draft": "d_1"}""")]
+    [InlineData("drafts.rename", """{"draft": "d_1", "name": "Mine"}""")]
+    [InlineData("drafts.accept", """{"draft": "d_1"}""")]
+    public void A_change_of_its_drafts_is_refused_and_the_drafts_stay(string call, string request)
+    {
+        MusicCoreFacade facade = Opened();
+        string drafts = facade.Call(1, "drafts");
+        JsonElement draft = Json(facade.Call(1, "drafts.open", """{"draft": "d_1"}"""));
+        Assert.False(draft.TryGetProperty("error", out JsonElement error), error.ToString());
+
+        Assert.Equal("readOnly", Json(facade.Call(1, call, request)).GetProperty("error").GetString());
+        Assert.Equal("readOnly", Json(facade.Call(draft.GetProperty("piece").GetInt32(), call, request)).GetProperty("error").GetString());
+        Assert.Equal(drafts, facade.Call(1, "drafts"));
+    }
+
     /// <summary>The same call on a piece this build saved is not refused so: only a later build's is held.</summary>
     [Fact]
     public void A_piece_of_this_version_is_changed_as_before()

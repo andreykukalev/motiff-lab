@@ -106,6 +106,50 @@ extension CloudSyncTests {
         XCTAssertEqual(try ends(try Data(contentsOf: here)), [1920, 3840])
     }
 
+    /// A piece opened and changed while the two merge is not written over: the copy waits for the next pass.
+    func testAnEditMadeWhileTheCopyJoinsIsKept() async throws {
+        let id = "p_" + String(repeating: "e", count: 32)
+        let here = try await metALaterBuild(id)
+        try update(here)
+        StubAPI.reset()
+        let edit = try marked(id, [3840, 5760])
+        var editing = sync()
+        // Asked once the merge is worked out: the musician opened the piece, marked one more phrase and left.
+        editing.inUse = {
+            try? Data(edit.utf8).write(to: here)
+            return []
+        }
+
+        let left = await editing.run()
+
+        XCTAssertFalse(left.changed)
+        XCTAssertTrue(waiting.has(id))
+        XCTAssertEqual(try ends(try Data(contentsOf: here)), [3840, 5760])
+
+        _ = await sync().run()
+
+        XCTAssertFalse(waiting.has(id))
+        XCTAssertEqual(try ends(try Data(contentsOf: here)), [1920, 3840, 5760])
+    }
+
+    /// The app ended between writing the later build's copy here and its record, and that build saved again: the piece
+    /// follows it, and this iPad's copy waits as it was.
+    func testALaterBuildsCopyHereNeverHoldsUpItsPieceNorTheCopyThatWaits() async throws {
+        let id = "p_" + String(repeating: "k", count: 32)
+        let here = try await metALaterBuild(id)
+        known(id, base: try projectFile(id: id))
+        StubAPI.reset(try listing(id, savedAt: "2020-01-03T09:00:00+00:00").merging([
+            try url("projects/" + id): .init(status: 200, body: Data(try laterBuild(try marked(id, [3840, 5760])).utf8), headers: ["ETag": "\"e3\""]),
+        ]) { first, _ in first })
+
+        _ = await sync().run()
+
+        XCTAssertEqual(ProjectFiles.list(in: folder).count, 1)
+        XCTAssertEqual(try ends(try Data(contentsOf: here)), [3840, 5760])
+        let kept = WaitingCopies.folder(for: records).appendingPathComponent(ProjectFiles.safe(id) + ".json")
+        XCTAssertEqual(try ends(try Data(contentsOf: kept)), [1920])
+    }
+
     func testDeletingThePieceDropsItsWaitingCopy() async throws {
         let id = "p_" + String(repeating: "d", count: 32)
         let here = try await metALaterBuild(id)

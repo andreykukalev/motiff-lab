@@ -1179,8 +1179,9 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-sync-5` · A later build's copy on this iPad (written by a resolve, or put in the folder) · kept here read-only and
   never sent: the pass does not ask music-core to send it again every time (`project.online` refuses it) and says
   nothing. One online that meets this iPad's changed copy stays the piece, read-only, and this iPad's waits for the update
-  (E-sync-9; until build 1.31 it went beside as a second piece); one here goes beside and the online copy takes the piece
-  (decision 36) · robustness rule: no repeated error for what the player cannot change · v1.6 c-17b, amended in 1.31
+  (E-sync-9; until build 1.31 it went beside as a second piece); one here that meets an earlier build's online goes
+  beside and the online copy takes the piece (decision 36); one here that meets a later build's online gives way to it,
+  with no second piece · robustness rule: no repeated error for what the player cannot change · v1.6 c-17b, amended in 1.31
 - `E-sync-6` · A merged file whose upload fails (no connection, the server asleep) · it stays here changed, and the next
   pass sends it over the copy it fetched (`If-Match` that copy's ETag); saved elsewhere meanwhile (412), the next pass
   merges again · robustness rule: nothing is lost, nothing is written over without its ETag · v1.6 c-17b
@@ -1195,7 +1196,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-sync-9` · A piece changed on this iPad meets a copy a later build saved online (the other iPad was updated first) ·
   that copy takes the piece, read-only; what was changed here is kept apart with the copy both last agreed on
   (`WaitingCopies`), no second piece in the library, and joins the piece on the first pass after this iPad is updated,
-  offline too; a true conflict then keeps the previous copy beside as always. A piece on the screen joins once it is left.
+  offline too; a true conflict then keeps the previous copy beside as always. A piece on the screen, or changed
+  while the two merge, joins with a later pass; a piece whose copy waits is never joined into another.
   When the copy cannot be kept (the disk full) both stay as they were until the next pass; a copy that waits is never
   written over. Deleting the piece deletes it; signed out or with saving online off it waits on · test 34 of 2026-12-29:
   «правки с обоих на месте» · `CloudSyncWaitingTests`

@@ -275,7 +275,8 @@ struct CloudSync {
         if records[id] != nil, let base = SyncBases.load(id, records: recordsURL) { fields["base"] = base }
         guard let answer = await PieceCore.answer(.projectResolve, fields), let kept = answer["file"] as? String else { return false }
         // Kept before the later build's copy is written over it: when either cannot be, both copies stay as they are.
-        let waits = answer["waits"] as? Bool == true
+        // A later build's copy here is not this iPad's work: it never holds up the one online when a copy waits already.
+        let waits = answer["waits"] as? Bool == true && !(local.readOnly && waiting.has(id))
         if waits, !waiting.keep(here, saved: local.modified, base: fields["base"] as? String, for: id) { return false }
         guard let changed = await keep(answer, kept, over: here, at: local.url, title: row.title, &conflicts) else {
             if waits { waiting.drop(id) }
@@ -298,12 +299,14 @@ struct CloudSync {
     private var waiting: WaitingCopies { WaitingCopies(records: recordsURL) }
 
     /// The copies of this iPad that waited while a later build's copy was the piece (`resolve`), once this build reads that
-    /// one as its own: the two merge as any two copies do, and the piece goes online with the pass as one changed here.
+    /// one as its own: the two merge as any two copies do, and the piece goes online with the pass as one changed here. A
+    /// piece opened or changed while they merge is left to the next pass.
     private func settle(_ outcome: inout Outcome) async {
         for copy in await waiting.due(in: folder) {
-            if await inUse().contains(copy.url.lastPathComponent) { continue }
-            guard let answer = await PieceCore.answer(.projectResolve, copy.request(copyTitle: copyTitle(Date()))), let kept = answer["file"] as? String,
-                  let changed = await keep(answer, kept, over: copy.piece, at: copy.url, title: copy.title, &outcome.conflicts)
+            guard let request = waiting.request(for: copy, copyTitle: copyTitle(Date())),
+                  let answer = await PieceCore.answer(.projectResolve, request.fields), let kept = answer["file"] as? String,
+                  await !inUse().contains(copy.url.lastPathComponent), (try? String(contentsOf: copy.url, encoding: .utf8)) == request.piece,
+                  let changed = await keep(answer, kept, over: request.piece, at: copy.url, title: copy.title, &outcome.conflicts)
             else { continue }
             waiting.drop(copy.id)
             if changed { outcome.changed = true }
@@ -339,8 +342,8 @@ struct CloudSync {
     /// so the pass deletes it online as one the player deleted (`deleteOnline`: with its ETag, again with the next pass after
     /// a failure) and no device fetches it again; until then what this iPad knows of that online copy stays, so this iPad
     /// does not fetch it again either. A copy whose bytes are kept beside
-    /// its file on this iPad (a linked PDF, a copy for playing offline, a recording's sound) stays, though another may join
-    /// it. Answers the ids of the projects that went.
+    /// its file on this iPad (a linked PDF, a copy for playing offline, a recording's sound), or with a copy that waits for
+    /// the update (`WaitingCopies`), stays, though another may join it. Answers the ids of the projects that went.
     private func join(_ records: inout [String: SyncRecord]) async -> [String] {
         var pieces: [(url: URL, id: String, keys: [String])] = []
         // The most recently changed file first, as the pass reads them.
@@ -357,7 +360,7 @@ struct CloudSync {
             guard !members.contains(where: { busy.contains($0.url.lastPathComponent) }) else { continue }
             let files = members.compactMap { try? String(contentsOf: $0.url, encoding: .utf8) }
             guard members.count > 1, files.count == members.count else { continue }
-            let stay = members.indices.filter { Self.keptBeside(members[$0].id) }
+            let stay = members.indices.filter { Self.keptBeside(members[$0].id) || waiting.has(members[$0].id) }
             guard let joined = await PieceCore.answer(.projectJoin, ["files": files, "stay": stay])?["joined"] as? [[String: Any]] else { continue }
             for piece in joined {
                 guard let keeper = (piece["keeper"] as? NSNumber)?.intValue, members.indices.contains(keeper),
