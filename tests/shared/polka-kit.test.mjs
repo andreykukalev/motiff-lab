@@ -29,9 +29,9 @@ test("the generated files are what tools/polka/build.mjs makes of design/polka (
     assert.deepEqual(catalogue, Object.keys(files).filter((path) => path.startsWith(`${CATALOGUE}/`)).sort(), "a file in the catalogue the kit has not got");
 });
 
-test("every one of the kit's 122 icons is a vector image set under its namespace, without the drawing's metadata", () => {
+test("every one of the kit's 126 icons is a vector image set under its namespace, without the drawing's metadata", () => {
     const icons = readIcons();
-    assert.equal(Object.keys(icons).length, 122);
+    assert.equal(Object.keys(icons).length, 126);
     const namespace = JSON.parse(read(`${CATALOGUE}/${NAMESPACE}/Contents.json`));
     assert.equal(namespace.properties["provides-namespace"], true);
     for (const name of Object.keys(icons)) {
@@ -230,7 +230,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaMapMeasures.swift", "PolkaTempoMeasures.swift", "PolkaMessageMeasures.swift", "PolkaBarMeasures.swift", "PolkaBookmarkMeasures.swift", "PolkaShelfMeasures.swift", "PolkaHelpMeasures.swift", "PolkaFormMeasures.swift", "PolkaToolMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaMapMeasures.swift", "PolkaTempoMeasures.swift", "PolkaCountMeasures.swift", "PolkaMessageMeasures.swift", "PolkaBarMeasures.swift", "PolkaBookmarkMeasures.swift", "PolkaShelfMeasures.swift", "PolkaHelpMeasures.swift", "PolkaFormMeasures.swift", "PolkaToolMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -306,7 +306,14 @@ test("the tokens of 23 December, revision 143, are the kit's tokens: the place i
     const sizes = { play: 64, shelfPlace: 244, shelfStep: 70, shelfHand: 46, shelfTempoStep: 48, shelfTempo: 108,
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
-    assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);
+    assert.match(swift, /static let panels: TimeInterval = 0\.36\n/);
     assert.match(swift, /static let touchSlop: CGFloat = 24\n/);
     assert.match(css, /--polka-size-hit-place-edge: 48px;/);
+});
+
+test("the amber plate of 30 December is dark in the dark theme, so nothing on it is written in the brass's own dark ink", () => {
+    assert.match(SWIFT_TOKEN_FILES.map(read).join(""), /static let contextChip = PolkaColorPair\(light: PolkaRGBA\(0xF4D696\), dark: PolkaRGBA\(0x574318\)\)/);
+    const filled = filesUnder("src/ipad/App/MotiffLab").filter((path) => path.endsWith(".swift") && read(path).includes("PolkaColor.contextChip"));
+    assert.ok(filled.length > 0);
+    for (const path of filled) assert.doesNotMatch(read(path), /PolkaColor\.onBrass/, path);
 });

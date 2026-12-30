@@ -38,6 +38,13 @@ export interface LaidOut {
     space: number;
 }
 
+/** How a page came from one room to another: what of it was at (x, y) of the view is at (x * scale + move.x, y * scale + move.y) now. */
+export interface PageMove {
+    scale: number;
+    x: number;
+    y: number;
+}
+
 /** The pages under the reading line, from 1, and how many there are; 0 for none. */
 export interface PagesInView {
     first: number;
@@ -226,6 +233,10 @@ export interface PageCommands {
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */
     pageView(chosen: { turning?: string; size?: string; ahead?: boolean }): void;
+    /** The app gives the notes another room next and moves them there itself: where the page stands is noted (page-motion.ts). */
+    leave(): void;
+    /** Once the notes stand in the room given since `leave`: how their page came there; null where no page was in view. `more`: the way goes on with another call. */
+    arrive(asked: { more: boolean }): Promise<PageMove | null>;
     /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
     turn(turned: { by: number }): boolean;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */

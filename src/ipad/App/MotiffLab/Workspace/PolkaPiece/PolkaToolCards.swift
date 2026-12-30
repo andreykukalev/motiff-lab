@@ -43,7 +43,7 @@ final class PolkaToolCards: ObservableObject {
         follow(.takes, takes.run.$stage.map { $0 != .none }.eraseToAnyPublisher())
     }
 
-    /// Follows the tools of an open piece. Once, from its screen.
+    /// Follows the tools of an open piece. Once, from PolkaToolsGoOn.
     func follow(_ tools: PolkaPieceTools, reading: ReadingHelpModel) {
         guard following.isEmpty else { return }
         follow(tools.takes)

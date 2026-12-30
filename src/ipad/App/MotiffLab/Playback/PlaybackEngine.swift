@@ -157,7 +157,7 @@ final class PlaybackEngine {
 
     /// Reports since the last call: positions about 30 times a second, state changes, the end.
     func takeReports() -> [EngineReport] {
-        let taken = reports
+        let taken = reports + clicks.takeBeats()
         reports.removeAll(keepingCapacity: true)
         return taken
     }
@@ -297,6 +297,7 @@ final class PlaybackEngine {
             next.tempoUspq = [500_000]
         }
         timeline = next
+        clicks.set(bars: next.bars, end: next.end)
         position = min(position, next.end)
         recount()
         if hasLoop { setLoop(loopStart, loopEnd) }
@@ -345,15 +346,19 @@ final class PlaybackEngine {
         relocate(chase: false)
         clicks.restartBars()
         transportState = .playing
-        if counted { countIn = CountIn(to: position, bars: timeline.bars).map(CountInRun.init) }
+        if counted { countIn = count() }
         if notesSound { chaseActive() }
         requestReport()
     }
 
     /// A count under way starts again, for where the music will start now.
     private func recount() {
-        guard countIn != nil, let timeline else { return }
-        countIn = CountIn(to: position, bars: timeline.bars).map(CountInRun.init)
+        if countIn != nil { countIn = count() }
+    }
+
+    /// The count to the position at the tempo played there.
+    private func count() -> CountInRun? {
+        CountIn(to: position, bars: timeline?.bars ?? [], ticksPerSecond: ticksPerFrame(tempoIndex(position)) * sampleRate).map(CountInRun.init)
     }
 
     private func pause() {
@@ -470,6 +475,7 @@ final class PlaybackEngine {
         countIn = step.over ? nil : run
         if step.over {
             chaseActive(at: offset + step.frames)
+            clicks.fade(over: run.count.barTicks)
             position += max(0, -run.left)
             blockOffset = offset + step.frames
             requestReport()
@@ -493,7 +499,7 @@ final class PlaybackEngine {
         let limit = min(until, boundary)
 
         scheduleNotes(offset, perFrame, limit)
-        clicks.schedule(to: limit) { offset + framesUntil($0, perFrame) }
+        clicks.schedule(from: position, to: limit, block: blockFrame ?? 0) { offset + framesUntil($0, perFrame) }
         scheduleReleases(offset, perFrame, until)
 
         if frames < toBoundary {

@@ -47,7 +47,7 @@ enum PolkaPalette {
     static let brass = PolkaColorPair(light: PolkaRGBA(0xE3B65B), dark: PolkaRGBA(0xE3B65B))
     /// Текст на латуни. 9,7:1
     static let onBrass = PolkaColorPair(light: PolkaRGBA(0x16140F))
-    /// Латунный текст на светлом (метка Pro)
+    /// Латунный текст на светлом: метка Pro, «действует» у инструмента, 5,1:1 на context-chip
     static let brassText = PolkaColorPair(light: PolkaRGBA(0x74500F), dark: PolkaRGBA(0xE3B65A))
     /// Края и ручки выбранного места, пунктир тональности пьесы
     static let edge = PolkaColorPair(light: PolkaRGBA(0xA87820), dark: PolkaRGBA(0xC99A3C))
@@ -82,7 +82,7 @@ enum PolkaPalette {
     /// Вопрос музыканта в разговоре: светлая плашка, текст ink (было ink с белым текстом; правило 18, 22.12)
     static let questionBubble = PolkaColorPair(light: PolkaRGBA(0xE7E2D6), dark: PolkaRGBA(0x403A30))
     /// О чём вопрос к ассистенту: место или «Вся пьеса». Текст ink 13,1:1
-    static let contextChip = PolkaColorPair(light: PolkaRGBA(0xF4D696))
+    static let contextChip = PolkaColorPair(light: PolkaRGBA(0xF4D696), dark: PolkaRGBA(0x574318))
     /// Кнопки входа через Apple, Google, Microsoft: заливка в обеих темах (AC-04, AC-21)
     static let providerFill = PolkaColorPair(light: PolkaRGBA(0xFFFFFF))
     /// Рамка 1 тех же кнопок в светлой теме; в тёмной рамки нет. 4,5:1

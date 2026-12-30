@@ -1,7 +1,8 @@
 import Foundation
+import QuartzCore
 
-/// «Отсчёт» (brief 4.4.16; canvas PS-04, B-44, B-48): whether a bar is counted before the notes sound and before a take.
-/// One switch for every piece, off until the musician turns it on, then on until they turn it off; kept on this iPad.
+/// «Отсчёт перед записью» (kit rules, «Отсчёт»; canvas B-48, PD-12): whether a take is counted first. Before the notes it is the
+/// metronome that counts (`Metronome.counts`). One switch for every piece, off until the musician turns it on, then on until they turn it off; kept on this iPad.
 @MainActor
 final class CountInSwitch: ObservableObject {
     static let shared = CountInSwitch()
@@ -30,10 +31,18 @@ final class CountInBeats: ObservableObject {
 
     /// Nil while nothing is counted.
     @Published private(set) var shown: Shown?
+    /// The count told last and when it is over to the ear.
+    private var last: (report: CountInReport, over: CFTimeInterval)?
 
-    /// The count `report` told, as it is heard `seconds` after it; nil once there is none.
-    func show(_ report: CountInReport?, after seconds: Double = 0) {
-        let now = report.map { Shown(count: $0.count, sounding: $0.heard(after: seconds)) }
-        if now != shown { shown = now }
+    /// The count `report` told, as it is heard `seconds` after it. Once there is none it goes at once, or with `music`, which
+    /// came in after it, as the music is heard: the sound may still be on its way to the headphones.
+    func show(_ report: CountInReport?, after seconds: Double = 0, music: Bool = false, now: CFTimeInterval = CACurrentMediaTime()) {
+        if let report {
+            last = (report, now + report.seconds - seconds)
+        } else if !music || last.map({ $0.over <= now }) == true {
+            last = nil
+        }
+        let next = last.map { Shown(count: $0.report.count, sounding: $0.report.heard(after: $0.report.seconds - ($0.over - now))) }
+        if next != shown { shown = next }
     }
 }

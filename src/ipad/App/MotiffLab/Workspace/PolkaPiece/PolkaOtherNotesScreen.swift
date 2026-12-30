@@ -39,6 +39,7 @@ struct PolkaOtherNotesScreen: View {
 
     private func screen(away: Bool, falling: PolkaFallingWindow.View?) -> some View {
         PolkaPieceFrame(panelOpen: open.kept != nil, panelBehind: open.behind, leave: { open.leave() }, hasStrip: falling == nil, away: away,
+                        notes: falling == nil ? PolkaCarriedScore(score: session.score) : nil,
                         bringBack: session.tools.panels.bringBack,
                         behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) },
                         turned: { now in

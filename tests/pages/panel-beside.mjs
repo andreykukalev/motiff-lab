@@ -176,7 +176,7 @@ async function keptFaults(page, { open, gone }, by, told = null) {
 }
 
 /**
- * The notes grow with the panel by a copy over them, from the size they had, that is gone in the panel's time or as a finger
+ * In a room the app does not move them to itself the notes grow by a copy over them, from the size they had, that is gone in the panel's time or as a finger
  * comes; the pages stand where they will meanwhile. None with «Уменьшение движения».
  */
 async function motionFaults(page, { open, gone }) {
@@ -211,6 +211,49 @@ async function motionFaults(page, { open, gone }) {
         ...(pressed.shown ? ["a finger on the notes finds their copy"] : []),
         ...(still.shown ? ["the notes grow with «Уменьшение движения»"] : []),
     ];
+}
+
+/**
+ * Where the app moves the notes itself with the panel (Swift's PolkaFrameMotion), the page tells how the page of the line worked on came
+ * from where it stood, once it stands laid out in its new room, and shows no copy of its own; also where the view is told in that
+ * room, two pages side by side made one.
+ */
+async function carriedFaults(page, { open, gone }) {
+    const faults = [];
+    const box = (number) => page.evaluate((number) => {
+        const { left, top, height } = document.querySelector(`#pages > .page[data-page="${number}"]`).getBoundingClientRect();
+        return { left, top, height };
+    }, number);
+    const goes = async (room, view) => {
+        const [number, before] = await page.evaluate(() => { window.motiff.leave(); return window.motiff.inView().first; }).then(async (first) => [first, await box(first)]);
+        const answer = page.evaluate((more) => window.motiff.arrive({ more }), view !== undefined);
+        await page.setViewportSize(room);
+        let move = await answer;
+        if (view !== undefined) {
+            await page.evaluate((size) => window.motiff.pageView({ turning: "pages", size }), view);
+            move = await page.evaluate(() => window.motiff.arrive({ more: false }));
+        }
+        const copy = await page.evaluate(() => document.getElementById("moving") !== null);
+        const after = await box(number);
+        const says = `carried to ${room.width}${view === undefined ? "" : `, then "${view}"`}`;
+        if (copy) faults.push(`${says}: a copy of the page's own is over the notes`);
+        const told = move && { left: before.left * move.scale + move.x, top: before.top * move.scale + move.y, height: before.height * move.scale };
+        if (told === null || ["left", "top", "height"].some((side) => Math.abs(told[side] - after[side]) > 1)) {
+            faults.push(`${says}: page ${number} is told at ${JSON.stringify(told)} and stands at ${JSON.stringify(after)}`);
+        }
+        return move;
+    };
+    await resized(page, gone);
+    await page.evaluate(() => { window.motiff.select(null); window.motiff.pageView({ turning: "pages", size: "width" }); window.motiff.showPage({ page: 2, instant: true }); });
+    const [smaller, larger] = [await goes(open), await goes(gone)];
+    if (!(smaller?.scale < 1 && larger?.scale > 1)) faults.push(`the page went by ${smaller?.scale} beside the panel and by ${larger?.scale} back`);
+    const stayed = await goes(gone);
+    if (stayed === null || Math.abs(stayed.scale - 1) > 0.001) faults.push(`in the same room the page went by ${stayed?.scale}`);
+    await page.evaluate(() => { window.motiff.pageView({ turning: "pages", size: "two" }); window.motiff.showPage({ page: 1, instant: true }); });
+    await goes(open, "page");
+    await goes(gone, "two");
+    if ((await page.evaluate(() => window.motiff.arrive({ more: false }))) !== null) faults.push("a page that did not leave tells a way");
+    return faults;
 }
 
 /**
@@ -355,6 +398,7 @@ export async function besideFaults(browser, open) {
             if (side === "landscape" && view.turning === "pages") {
                 faults.push(...(await paperFaults(page, rooms)).map((fault) => `${side}: ${fault}`));
                 faults.push(...(await pairFaults(page, rooms)).map((fault) => `${side}: ${fault}`));
+                faults.push(...(await carriedFaults(page, rooms)).map((fault) => `${side}: ${fault}`));
             }
             if (side === "under" && view.turning === "pages") {
                 faults.push(...(await heldFaults(page, rooms)).map((fault) => `${side}, ${view.turning}: ${fault}`));

@@ -30,7 +30,7 @@ extension PlaybackEngineTests {
     func testEveryRoundStrikesTheNotesHeldOverThePlacesStart() {
         for (counted, speed) in [(false, 1), (true, 1), (false, 0.5)] {
             let beat = Int(Double(quarter) / speed)
-            let count = counted ? beat * 2 : 0
+            let count = counted ? beat * 4 : 0
             let e = engine(bars: CountInTests.bars(2, of: 480, count: 480))
             source(e, "a", [(480, 720), (1_440, 240)])
             e.handle(.activeSources(["a"]))

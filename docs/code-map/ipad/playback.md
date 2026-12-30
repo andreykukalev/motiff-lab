@@ -8,21 +8,27 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomeChoices`, `MetronomeDots`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`,
 `PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
 `TempoRamp`, `TempoShare`, `TempoTaps` (`.swift`).
 
-- «Отсчёт» (brief 4.4.16; PS-06): one bar counted before the notes or a take. `CountIn.swift`: which beats, how long
-  before the start and at what level, pure, from music-core's bars (`origin`, `countTicks`): a full bar of the meter
-  that will sound, then on to the start's beat («1 2 3 | 1 2»); `CountInReport`, what of it is left and how fast it
-  goes, `heard(after:)` the beat at the speaker. `CountInSwitch.swift`: the one switch for every piece (`motiff.countIn`, off at
-  first) and `CountInBeats`, the count as the top bar shows it, published only as the beat changes (`Player.counting`
+- The count-in (NT-41, IN-27): the bars counted before the notes or a take. `CountIn.swift`: which beats, how long before the
+  start and at what level, pure, from music-core's bars (`origin`, `countTicks`): two bars of a meter of two or three beats, one
+  of a longer one (`bars(of:)`), and from inside a bar the same length, the music on its own beat of the last; `clicks` adds a quiet one halfway where a
+  beat lasts over a second; `CountInReport`, what of it is left and how fast it goes, `heard(after:)` the beat at the speaker. The notes' count belongs to the
+  metronome (`Metronome.counts`: it is on and `ClickWhen` has the count); a take's to `CountInSwitch` (`motiff.countIn`, off at
+  first), always aloud. `CountInBeats`: the count as the top shows it, published only as the beat changes, until the music is heard (`Player.counting`
   for the notes, `TakeRun.beats` for a take). The notes' count is the engine's (`EngineMessage.start(counted:)`,
   `EngineClicks`), exact to the frame; only `Player.apply(.press)` from a stop asks for it (`counted` says otherwise),
   never the repeat, a drag or an arrow while it plays. A new place, speed or tempo during it begins it again, a pause
   lets it go. Tests: `CountInTests` (each meter, upbeat, inside a bar; the engine at 25, 70 and 150 %),
   `CountInClockTests`, `PlayerInterruptionTests`.
+- `MetronomeChoices.swift`: `ClickWhen` (the count and the music, the count alone, which fades over the music's first bar, `ClickTrack.fades`, or the music
+  alone) and `ClickSense` (heard and seen, either alone; `ClickTrack.heard`), one choice for every piece, kept on the iPad.
+  `MetronomeDots.swift`: the beat the listener hears now, for the dots at the top: the engine stamps every beat with its frame
+  (`EngineReport.beat`), the metronome's own clock is asked (`ClickClock.beat(at:)`), and both are shown late by the output's delay, so a
+  dot lights with its click. Tests: `MetronomeDotsTests`.
 - `TakeRun.swift`: one take from the tap to its end (`none`, `preparing`, `counting`, `recording`): the count by the
   metronome's own `ClickClock` while it runs, else by one of the take's; the microphone begins `early` (half a second)
   before the first note, at a moment set ahead on the audio clock; a sound the
@@ -66,7 +72,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 - `Metronome.swift`, `ClickClock.swift` (its own clock on the audio thread, a count before its bars too), `ClickPattern.swift`
   (brief 4.4.8, B-44; 2.0 stage 3): the one metronome (`Metronome.shared`), its
   tempo (the meter's beats at the speed the notes sound at, ♩ = 72 in 3/8 at 0.7× is «♪ = 101», until the musician gives it
-  one of its own, a step of 1, or taps it, `TempoTaps`; the notes' again while they play, `locked`; `note`, a `CountedNote`, says which note a beat is), beats and click pattern (`ClickPattern`: what of the
+  one of its own, a step of 1, or taps it, `TempoTaps`, also while the notes play, `followed` being theirs; `note`, a `CountedNote`, says which note a beat is), beats and click pattern (`ClickPattern`: what of the
   bar clicks, bars of clicks and of silence) kept per piece on the device (`MetronomeTempo.kept`, `keptText`; a value
   kept before the pattern reads as every beat). Where a pattern clicks is music-core's one rule
   (`Playback/ClickPattern.cs`), never worked out here: a bar of it for the metronome's own clock (`metronome.clicks`,

@@ -255,6 +255,7 @@ final class PolkaPdfBesideTests: XCTestCase {
             ZStack {}
             Text(String(repeating: "Очень длинное название записи ", count: 6)).lineLimit(1)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { seen.controls = $0 }
+            ZStack {}
         }
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 600, height: 200))
         window.rootViewController = UIHostingController(rootView: bar.frame(width: 600, height: 52))

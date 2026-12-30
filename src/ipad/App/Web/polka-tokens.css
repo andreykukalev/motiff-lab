@@ -257,6 +257,8 @@
   --polka-size-draft-row-head: 40px;
   --polka-size-field: 48px;
   --polka-size-fall-key-gap: 10px;
+  --polka-size-stack-popover: 560px;
+  --polka-size-stack-sign: 58px;
   --polka-size-library-row: 52px;
   --polka-size-library-open-bar: 60px;
   --polka-size-library-word-min: 760px;
@@ -549,6 +551,16 @@
   --polka-measure-count-beat: 28px;
   --polka-measure-count-beat-sounding: 42px;
   --polka-measure-count-bar-line-width: 2px;
+  --polka-measure-count-half: 6px;
+  --polka-measure-count-rim: 2.5px;
+  --polka-measure-count-ring: 2px;
+  --polka-measure-count-picture-dot: 9px;
+  --polka-measure-count-picture-gap: 6px;
+  --polka-measure-count-picture-line: 2.5px;
+  --polka-measure-count-picture-line-height: 16px;
+  --polka-measure-count-fade-first: 0.6;
+  --polka-measure-count-fade-second: 0.35;
+  --polka-measure-count-fade-third: 0.15;
   --polka-measure-take-record-button: 60px;
   --polka-measure-take-record-ring: 3px;
   --polka-measure-take-record-dot: 26px;
@@ -786,6 +798,7 @@
   --polka-measure-tool-chord-cell: 56px;
   --polka-measure-tool-chord-radius: 11px;
   --polka-measure-tool-chord-gap: 6px;
+  --polka-measure-tool-hints: 384px;
   --polka-measure-tool-where-segment: 50px;
   --polka-measure-tool-where-told: 2.6s;
   --polka-measure-tool-scroll-speed: 360px;
@@ -794,12 +807,14 @@
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);
   --polka-shadow-field: 0px 1px 2px 0px rgba(30,24,10,0.10);
   --polka-shadow-pill: 0px 1px 3px 0px rgba(30,24,10,0.22);
-  --polka-motion-panel: 220ms;
+  --polka-motion-panel: 360ms;
+  --polka-motion-panel-easing: cubic-bezier(0.4, 0, 0.1, 1);
   --polka-motion-popover: 160ms;
   --polka-motion-toast: 4000ms;
-  --polka-motion-panels: 160ms;
+  --polka-motion-panels: 360ms;
   --polka-motion-map: 200ms;
   --polka-motion-reflow: 500ms;
+  --polka-motion-reflow-easing: cubic-bezier(0.4, 0, 0.1, 1);
   --polka-motion-reorder: 150ms;
   --polka-behavior-label-hold: 400ms;
   --polka-behavior-touch-slop: 24px;
@@ -832,6 +847,7 @@
   --polka-color-control-border: #7A7365;
   --polka-color-ledge: #0E0D0A;
   --polka-color-on-ledge: #F4EFE4;
+  --polka-color-context-chip: #574318;
   --polka-color-brass: #E3B65B;
   --polka-color-band: rgba(227,182,91,0.20);
   --polka-color-edge: #C99A3C;

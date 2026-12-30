@@ -98,7 +98,7 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
             Spacer(minLength: 0)
             sign
         }
-        .foregroundStyle(acting ? PolkaColor.onBrass : why == nil ? PolkaColor.ink : PolkaColor.nodata)
+        .foregroundStyle(why == nil ? PolkaColor.ink : PolkaColor.nodata)
         .padding(.leading, PolkaToolMeasure.lead)
         .padding(.trailing, look.movable ? 0 : PolkaToolMeasure.lead)
         .padding(.vertical, PolkaSpace.sm)
@@ -114,7 +114,9 @@ struct PolkaToolCard<Grip: View, Content: View>: View {
         case .open: PolkaIcon(.up, size: PolkaMeasure.iconSmall)
         case .does: EmptyView()
         case .leads: PolkaIcon(.right, size: PolkaMeasure.iconSmall)
-        case .acting: Text(text["polkaPiece.tools.acts"]).polkaText(PolkaType.labelSm)
+        case .acting:
+            Text(text["polkaPiece.tools.acts"]).polkaText(PolkaType.labelSm)
+                .foregroundStyle(PolkaColor.brassText)
         case .waits(let why): Text(why).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
         }
     }

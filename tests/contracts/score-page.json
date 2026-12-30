@@ -57,6 +57,8 @@
     "freeSpot",
     "markForgotten",
     "pageView",
+    "leave",
+    "arrive",
     "turn",
     "concert",
     "notesOnly",
