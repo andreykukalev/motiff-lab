@@ -9,7 +9,7 @@ struct PolkaPieceSource: Identifiable, Equatable {
         case notes
     }
 
-    /// The original's id; `notesId` for the notes alone.
+    /// The original's id; for the notes alone `notesId`, or their own id where they are not the main ones.
     let id: String
     let kind: Kind
     /// The musician's name for it, else its file's; empty where there is none.
@@ -20,8 +20,8 @@ struct PolkaPieceSource: Identifiable, Equatable {
     var here = true
     /// The piece's main notes are made from it.
     var main = false
-    /// It has notes that are not the main ones.
-    var others = false
+    /// The notes it opens where it has no main ones: the last made from it; nil for none.
+    var others: SourceLayers.Notes?
     /// How the notes alone came, as music-core names it; nil for another source.
     var from: String?
 
@@ -30,28 +30,34 @@ struct PolkaPieceSource: Identifiable, Equatable {
     /// The sources of `layers`, the PDF first, but notes alone before everything. `document`: the piece keeps the PDF its screen
     /// shows; `notes`: it has notes. A PDF beside notes from a file is the same piece on paper, so those notes are its own; a
     /// recording's are those heard in it. Notes heard in a recording that is not shown are alone: no other source is given them.
+    /// Notes that are not the main ones go by the same rules; those no source opens stand alone at the end, so all can be opened.
     static func all(_ layers: SourceLayers, document: Bool, notes: Bool) -> [PolkaPieceSource] {
         let live = layers.originals.filter { !$0.isRemoved }
         let working = layers.notes.first { $0.id == layers.working }
         let recordings = live.filter { $0.isRecording && !$0.hidden }
         let ofRecording = working.map { $0.isHeard || layers.originals.contains { $0.isRecording && $0.id == working?.original } } ?? false
         let heard = ofRecording ? (working?.original == nil ? recordings.first : recordings.first { $0.id == working?.original }) : nil
-        let others = Set(layers.notes.filter { $0.role == "other" }.compactMap(\.original))
+        let others = layers.notes.filter(\.canMakeWorking)
+        func others(of id: String) -> SourceLayers.Notes? { others.last { $0.original == id } }
         var sources = recordings.map {
             PolkaPieceSource(id: $0.id, kind: .recording, name: $0.shown, durationMs: $0.durationMs, here: $0.isHere,
-                             main: notes && $0.id == heard?.id, others: others.contains($0.id))
+                             main: notes && $0.id == heard?.id, others: others(of: $0.id))
         }
+        let onPaper = document && ofRecording ? others.last { $0.op == "import" } : nil
         if document {
             let pdf = live.first { $0.id == OriginalEntry.documentId }
             sources.insert(PolkaPieceSource(id: OriginalEntry.documentId, kind: pdf?.kind == "images" ? .photos : .pdf, name: pdf?.shown ?? "",
                                             pages: pdf?.pages, main: notes && !ofRecording,
-                                            others: others.contains(OriginalEntry.documentId)), at: 0)
+                                            others: others(of: OriginalEntry.documentId) ?? onPaper), at: 0)
         }
         if notes, !sources.contains(where: \.main) {
             let file = live.first { $0.id == OriginalEntry.sourceFileId }
             sources.insert(PolkaPieceSource(id: notesId, kind: .notes, name: ofRecording ? "" : file?.shown ?? "", main: true, from: working?.op), at: 0)
         }
-        return sources
+        for index in sources.indices where sources[index].main { sources[index].others = nil }
+        return sources + others.filter { other in !sources.contains { $0.others?.id == other.id } }.map {
+            PolkaPieceSource(id: $0.id, kind: .notes, name: $0.name ?? "", others: $0, from: $0.op)
+        }
     }
 }
 

@@ -25,15 +25,15 @@ struct PolkaPieceMore: View {
     let details: (() -> Void)?
     /// Opens «Настройки» over the piece; nil where they cannot be shown.
     let openSettings: (() -> Void)?
-    /// Opens «Оглавление».
-    let contents: () -> Void
+    /// Opens «Оглавление»; it and the four after it are of the main notes, nil over others.
+    let contents: (() -> Void)?
     /// Opens «Фразы» and «Вся пьеса».
-    let phrases: () -> Void
-    let whole: () -> Void
+    let phrases: (() -> Void)?
+    let whole: (() -> Void)?
     /// Opens «Записи себя», the takes' panel.
-    let takes: () -> Void
+    let takes: (() -> Void)?
     /// Opens «Что делает касание».
-    let touches: () -> Void
+    let touches: (() -> Void)?
     let close: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
     @ObservedObject private var observations = PolkaObservationSwitch.shared
@@ -42,7 +42,8 @@ struct PolkaPieceMore: View {
     @State private var sources = false
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
-         openSettings: (() -> Void)?, contents: @escaping () -> Void, phrases: @escaping () -> Void, whole: @escaping () -> Void, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
+         openSettings: (() -> Void)?, contents: (() -> Void)? = nil, phrases: (() -> Void)? = nil, whole: (() -> Void)? = nil,
+         takes: (() -> Void)? = nil, touches: (() -> Void)? = nil, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.materials = materials
@@ -101,8 +102,13 @@ struct PolkaPieceMore: View {
                     .padding(.horizontal, PolkaSpace.sm)
             }
         }
-        PolkaLinesChoice(session: session, lines: session.score.lines)
+        if !session.piece.shownOnly { PolkaLinesChoice(session: session, lines: session.score.lines) }
         item(text["polkaPiece.panels.hide"], sign: .canvas(.hidePanels)) { session.tools.panels.hide() }
+        if !session.piece.shownOnly { ofMainNotes }
+    }
+
+    /// What of «Как читать» is of the piece's main notes and of the work in them.
+    @ViewBuilder private var ofMainNotes: some View {
         item(text["polkaPiece.sightReading"], sign: .canvas(.sightReading)) {
             session.startSightReading()
         }
@@ -111,7 +117,7 @@ struct PolkaPieceMore: View {
         }
         PolkaRule()
         PolkaToggle(title: text["polkaPiece.more.observation"], isOn: $observations.on).padding(.horizontal, PolkaSpace.sm)
-        item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches)
+        if let touches { item(text["polkaPiece.more.touches"], sign: .icon(.finger), action: touches) }
     }
 
     /// Whether the size chosen changes what shows: only while the pages turn (the scroll lays every page at one size,

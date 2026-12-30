@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The piece's sources (canvas B-75): each with its size and what notes it has, the one with the main notes marked, the open one
-/// ticked. Another one chosen opens on the side open now, at the same bar, and itself where it has no main notes
+/// ticked. Another one chosen opens on the side open now, at the same bar, and itself where it has no notes
 /// (`PolkaPieceMaterials.choose`). In a narrow window both sides of the open source stand over them (`sides`; PD-09, PD-10).
 struct PolkaSourceList: View {
     /// The open source's two sides, with its «Распознать».
@@ -46,8 +46,8 @@ struct PolkaSourceList: View {
                     .padding(.horizontal, PolkaRadius.lg)
                     .frame(minHeight: PolkaSize.control)
             }
-            .buttonStyle(PolkaPlateStyle(chosen: materials.on != .notes, cornerRadius: PolkaRadius.lg))
-            .polkaSelected(materials.on != .notes)
+            .buttonStyle(PolkaPlateStyle(chosen: !materials.onNotes, cornerRadius: PolkaRadius.lg))
+            .polkaSelected(!materials.onNotes)
             .accessibilityIdentifier(source.sideIdentifier)
             PolkaSourceNotesTab(materials: materials, source: source, asking: sides.asking, ask: {
                 close()

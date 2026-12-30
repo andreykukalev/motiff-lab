@@ -7,14 +7,15 @@ import SwiftUI
 /// written to its file as it is made (PieceFileKeeper). Music-core runs off the main thread (`MusicCore.run`).
 extension PolkaPieceSession {
     /// The callbacks, the sound and the model, then back where the musician stopped, then, for a piece opened from a
-    /// label, the label's place (`walk`), as a new place over the one it was left at. The screen's `.task`; once, though
-    /// SwiftUI runs it again when the screen comes back into view.
+    /// label, the label's place (`walk`), as a new place over the one it was left at; one that opens at a bar of its own has the
+    /// cursor there. The screen's `.task`; once, though SwiftUI runs it again when the screen comes back into view.
     func appeared(at walk: PolkaLabelWalk? = nil) async {
         guard !wired else { return }
         wire()
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
         await offers.asLeft.resume(landed: piece.landing != nil, asks: walk == nil)
+        if let tick = piece.landing?.tick { player.apply(.place(tick)) }
         offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
         tools.window.falling.prepare()
         // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.
@@ -27,13 +28,23 @@ extension PolkaPieceSession {
         await PolkaPieceAssistant(self).loadConversations()
     }
 
+    /// The same for notes only shown over the piece's own (PolkaOtherNotes): the sound and the cursor, and nothing the piece keeps.
+    func appearedShown() async {
+        guard !wired else { return }
+        wire()
+        await player.load(piece: piece.id)
+        applyModel()
+        if let tick = piece.landing?.tick { player.apply(.place(tick)) }
+        tools.window.falling.prepare()
+    }
+
     /// The screen goes: the sound stops, the last stroke, the resume point and the project file are written (no file for a piece
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
     func disappeared(saved: @escaping @MainActor (URL) -> Void) {
         let point = offers.asLeft.point
-        point.leave(leavingNow())
+        if !piece.shownOnly { point.leave(leavingNow()) }
         Metronome.shared.stop()
         tools.takes.leave()
         tools.assistant.desk.leave()
@@ -70,6 +81,15 @@ extension PolkaPieceSession {
             tools.endForCover()
         }
         score.cover = cover
+    }
+
+    /// «Вид страницы» for the screen's shape and the room a panel leaves; sight-reading turns the pages one at a time, whatever was chosen, as its cover
+    /// turns them by a tap or a swipe; over the falling notes they are one sheet across the width.
+    func showPageView(landscape: Bool, beside: Bool, atSight: Bool = false) {
+        var shown = PageViewModel.shared.settings.shown(landscape: landscape, beside: beside)
+        if tools.window.open { (shown.turning, shown.size) = (.scroll, .width) }
+        if atSight { shown.turning = .pages }
+        score.showPageView(shown)
     }
 
     /// The notes' sound stops where it is; the place, the tempo and the repeat stay.

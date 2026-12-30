@@ -11,6 +11,8 @@ struct PolkaPieceShelfTools: View {
     @Binding var panel: PolkaOpenPanel
     /// Whether the falling notes are open, and what a press of their button does with them.
     let fallingOpen: Bool
+    /// Why «Спросить» cannot be pressed; nil where it can.
+    var asksNothing: String?
     let falling: () -> Void
 
     var body: some View {
@@ -20,7 +22,7 @@ struct PolkaPieceShelfTools: View {
         } else {
             quietButton(.fall, text["polkaPiece.falling"], selected: fallingOpen, press: falling).accessibilityIdentifier("ml-falling")
             quietButton(.tools, text["polkaPiece.tools"], opens: .tools).accessibilityIdentifier("ml-tools")
-            quietButton(.ask, text["polkaPiece.ask"], opens: .assistant).accessibilityIdentifier("ml-ask")
+            quietButton(.ask, text["polkaPiece.ask"], opens: .assistant, unavailable: asksNothing).accessibilityIdentifier("ml-ask")
         }
     }
 
@@ -35,13 +37,13 @@ struct PolkaPieceShelfTools: View {
     }
 
     /// «Инструменты», «Спросить»: pressed again, the panel closes, and once more it is back (`PolkaOpenPanel.press`).
-    private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel) -> some View {
-        quietButton(icon, title, selected: panel.shows(wanted)) { panel.press(wanted) }
+    private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel, unavailable: String? = nil) -> some View {
+        quietButton(icon, title, selected: panel.shows(wanted), unavailable: unavailable) { panel.press(wanted) }
     }
 
     /// One of the three: quiet (`text-muted`, the kit's 24) until what it opens is open, then selected as any shelf icon.
-    private func quietButton(_ icon: PolkaIconName, _ title: String, selected open: Bool, press: @escaping () -> Void) -> some View {
-        PolkaShelfIconButton(icon: icon, title: title, selected: open,
+    private func quietButton(_ icon: PolkaIconName, _ title: String, selected open: Bool, unavailable: String? = nil, press: @escaping () -> Void) -> some View {
+        PolkaShelfIconButton(icon: icon, title: title, selected: open, unavailable: unavailable,
                                     size: CGSize(width: PolkaShelfMeasure.edgeWidth, height: PolkaSize.reach),
                                     iconSize: PolkaMeasure.iconShelfQuiet, quiet: true) {
             if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }

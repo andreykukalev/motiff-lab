@@ -19,12 +19,14 @@ struct PolkaSessionNotice: Equatable {
         case undoKeptFingers
         /// «Повтор» with no place over the piece's PDF: «Открыть ноты», where one is chosen (canvas PD-20).
         case openNotes
+        /// Other notes were made the main ones: «Вернуть», which makes those before them the main ones again (`PolkaMainNotes`).
+        case bringMainBack
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putLabelBack, .putBookmarkBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
+            case .putLabelBack, .putBookmarkBack, .putConversationBack, .undoKeptFingers, .bringMainBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

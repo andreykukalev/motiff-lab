@@ -1,0 +1,233 @@
+import XCTest
+
+@testable import MotiffLab
+
+/// The main notes of a piece and the others (#1444; brief 4.13.4, 4.13.5; canvas B-23): a recording's notes opened over them at the same
+/// bar and back, with none of the musician's marks, made the main ones with the work kept, and the way back. Over the real music-core and a
+/// library of its own: Für Elise with a performance of it heard on its bars, as the scan server answers. The page is the walk's.
+@MainActor
+final class PolkaOtherNotesTests: XCTestCase {
+    private var folder: URL!
+    private var defaults: UserDefaults!
+    private var library: LibraryModel!
+    private var opened: Set<Int32> = []
+
+    override func setUp() async throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("others-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaOtherNotesTests"))
+        defaults.removePersistentDomain(forName: "PolkaOtherNotesTests")
+        let folder = folder!
+        library = LibraryModel(language: "en", folder: { folder }, defaults: defaults)
+    }
+
+    override func tearDown() async throws {
+        for id in opened { _ = await MusicCore.run { MusicCore.close(piece: id) } }
+        opened = []
+        library = nil
+        try? FileManager.default.removeItem(at: folder)
+        defaults.removePersistentDomain(forName: "PolkaOtherNotesTests")
+    }
+
+    // MARK: - The piece
+
+    /// Für Elise in the library with the notes of a recording of it, in phrases and with a bookmark, on its screen.
+    private func piece() async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, others: PolkaOtherNotes) {
+        let example = try XCTUnwrap(OpenPiece.example)
+        let picked = folder.appendingPathComponent("picked-" + example.fileName)
+        try example.data.write(to: picked)
+        await library.open(.success(picked))
+        let piece = try XCTUnwrap(library.piece)
+        try await hear(piece)
+        KitPiece.markPhrases(of: piece.id)
+        let kept = MusicCore.call(piece: piece.id, "bookmark.add", #"{"span": {"onset": 2880, "end": 5760}, "title": "Theme", "now": "2026-12-30T10:00:00Z"}"#)
+        XCTAssertNil(facadeObject(kept)?["error"], kept)
+        await PieceFileKeeper.shared.settled(piece.id)
+        return try await screen(piece)
+    }
+
+    private func hear(_ piece: OpenPiece) async throws {
+        let sources = SourcesController()
+        await sources.load(piece: piece.id, file: piece.file)
+        let project = try XCTUnwrap(sources.projectId)
+        addTeardownBlock { try? FileManager.default.removeItem(at: OriginalSounds.folder(project: project)) }
+        let take = folder.appendingPathComponent("take.wav")
+        try Data([0, 1, 2, 3, 4, 5, 6, 7]).write(to: take)
+        await sources.addRecording(take)
+        let recording = try XCTUnwrap(sources.layers.originals.first(where: \.isRecording))
+        let midi = try Data(contentsOf: XCTUnwrap(Bundle(for: Self.self).url(forResource: "transkun-fur-elise-played", withExtension: "mid")))
+        let heard = HeardRecording(engine: "transkun", milliseconds: 200_000, parts: [(index: 0, midi: midi)])
+        let fields = SourcesController.hearFields(heard, original: recording.id, hint: nil, now: "2026-12-30T10:00:00Z",
+                                                  frame: FrameChoice(reference: try XCTUnwrap(sources.layers.working)))
+        let refused = await sources.keepRecognised(.sourcesNotesHear, SourcesController.Recognised(fields: fields, dropped: nil, toast: ""))
+        XCTAssertNil(refused)
+    }
+
+    private func screen(_ piece: OpenPiece) async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, others: PolkaOtherNotes) {
+        opened.insert(piece.id)
+        let session = PolkaPieceSession(piece: piece), materials = PolkaPieceMaterials(piece: piece), others = PolkaOtherNotes()
+        session.score.scorePage = RecordingScorePage()
+        await session.player.load(piece: piece.id)
+        await materials.read()
+        others.wire(session, materials)
+        return (session, materials, others)
+    }
+
+    /// The recording chosen in the pair, and its notes over the main ones.
+    private func open(_ materials: PolkaPieceMaterials, _ others: PolkaOtherNotes) async throws -> PolkaOtherNotes.Shown {
+        let recording = try XCTUnwrap(materials.sources.first { $0.kind == .recording })
+        XCTAssertEqual(materials.notes(of: recording), .others)
+        materials.choose(recording)
+        await until(20) { materials.on == .others(recording.id) }
+        XCTAssertEqual(materials.on, .others(recording.id))
+        let shown = try XCTUnwrap(others.shown)
+        opened.insert(shown.session.piece.id)
+        await shown.session.appearedShown()
+        return shown
+    }
+
+    private func call(_ piece: Int32, _ call: String) async -> String {
+        await MusicCore.run { MusicCore.call(piece: piece, call, "{}") }
+    }
+
+    private func phrases(_ piece: Int32) async -> Int {
+        PiecePhrases(answer: await call(piece, "phrases"))?.units.count ?? 0
+    }
+
+    private func bookmarks(_ piece: Int32) async -> [String] {
+        BookmarkShelf(answer: await call(piece, "bookmarks"))?.bookmarks.map(\.title) ?? []
+    }
+
+    private func working(_ piece: Int32) async -> String? {
+        SourceLayers(answer: await call(piece, "sources.layers"))?.working
+    }
+
+    /// The phrases the page of these notes shows once it is drawn.
+    private func drawn(_ session: PolkaPieceSession) async -> Int? {
+        session.score.scorePage = RecordingScorePage()
+        session.score.show(session.piece)
+        await session.score.render()
+        return session.score.selectionModel.phrases?.units.count
+    }
+
+    // MARK: - Looking at them
+
+    func testTheOthersOpenAtTheSameBarWithoutThePhrasesAndTheMainOnesComeBackAtTheirs() async throws {
+        let (session, materials, others) = try await piece()
+        let marked = await drawn(session)
+        XCTAssertEqual(marked, 3)
+        let bar14 = try XCTUnwrap(PolkaOtherNotes.start(of: 14, in: session.player.barNumbers))
+        session.player.apply(.place(bar14))
+
+        let shown = try await open(materials, others)
+        XCTAssertTrue(shown.session.piece.shownOnly)
+        XCTAssertEqual(shown.session.player.barNumber(at: shown.session.player.tick), 14)
+        let there = await drawn(shown.session)
+        XCTAssertNil(there, "the musician's phrases are in the main notes")
+
+        let bar20 = try XCTUnwrap(PolkaOtherNotes.start(of: 20, in: shown.session.player.barNumbers))
+        shown.session.player.apply(.place(bar20))
+        materials.showNotes()
+        await until { materials.on == .notes }
+        XCTAssertEqual(session.player.barNumber(at: session.player.tick), 20)
+        XCTAssertNil(others.shown)
+        let after = await phrases(session.piece.id)
+        XCTAssertEqual(after, 3)
+    }
+
+    func testABarIsFoundByItsNumberElseTheNearestBefore() {
+        let bars: [(start: Double, number: Int)] = [(0, 0), (480, 1), (1920, 2), (3360, 5), (4800, 2)]
+        XCTAssertEqual(PolkaOtherNotes.start(of: 2, in: bars), 1920, "the first of a number printed twice")
+        XCTAssertEqual(PolkaOtherNotes.start(of: 9, in: bars), 4800)
+        XCTAssertEqual(PolkaOtherNotes.start(of: -1, in: bars), 0)
+        XCTAssertNil(PolkaOtherNotes.start(of: nil, in: bars))
+        XCTAssertNil(PolkaOtherNotes.start(of: 1, in: []))
+    }
+
+    /// What the line under the top bar says, by how the notes came.
+    func testTheLineSaysWhatNotesTheseAreAndWhereMarksGo() {
+        let text = UIText(language: "en")
+        for (op, count, start) in [("audioRecognition", 0, "You are looking at the notes from the recording: they are approximate."),
+                                   ("audioRecognition", 6, "You are looking at the notes from the recording: they are approximate, 6 places wait to be checked."),
+                                   ("pdfRecognition", 1, "You are looking at the notes read from the PDF: 1 place waits to be checked."),
+                                   ("import", 3, "You are looking at the notes from the file."), ("version", 0, "You are looking at other notes of this piece.")] {
+            XCTAssertEqual(PolkaOtherNotesLine.words(op, doubtful: count, text), start + " " + text["polkaPiece.others.can"])
+        }
+    }
+
+    // MARK: - Made the main ones
+
+    /// The recording's notes made the main ones at bar 14: the piece's number and main notes before, and its screen opened again.
+    private func made(by mainNotes: PolkaMainNotes) async throws -> (before: Int32, was: String?, session: PolkaPieceSession, materials: PolkaPieceMaterials) {
+        let (session, materials, others) = try await piece()
+        let was = await working(session.piece.id)
+        let shown = try await open(materials, others)
+        let tick = try XCTUnwrap(PolkaOtherNotes.start(of: 14, in: shown.session.player.barNumbers))
+        shown.session.player.apply(.place(tick))
+        await others.becomeMain(by: mainNotes)
+        let again = try XCTUnwrap(library.piece)
+        XCTAssertNotEqual(again.id, session.piece.id, "the piece opened again")
+        let landing = try XCTUnwrap(mainNotes.landing(of: again))
+        guard case .madeMain(let at, let told) = landing else { throw CancellationError() }
+        XCTAssertEqual(at, tick)
+        XCTAssertEqual(landing.landing(again).landing?.tick, tick)
+        XCTAssertEqual(told.offer, .bringMainBack)
+        XCTAssertTrue(told.detail?.contains("1 bookmark") == true, told.detail ?? "nothing told of the work")
+        mainNotes.landed(again)
+        XCTAssertNil(mainNotes.landing(of: again), "once")
+        let now = try await screen(again)
+        return (session.piece.id, was, now.session, now.materials)
+    }
+
+    func testTheOthersMadeMainTakeTheWorkAndTheNotesBeforeAreStillThere() async throws {
+        let mainNotes = PolkaMainNotes(library: library)
+        let (_, was, session, materials) = try await made(by: mainNotes)
+        let id = session.piece.id
+        let (now, count, kept) = (await working(id), await phrases(id), await bookmarks(id))
+        XCTAssertNotEqual(now, was)
+        XCTAssertEqual(count, 3)
+        XCTAssertEqual(kept, ["Theme"])
+        XCTAssertFalse(mainNotes.making)
+        XCTAssertEqual(materials.sources.first { $0.kind == .recording }?.main, true)
+        XCTAssertEqual(materials.sources.last?.others?.id, was, "the notes before can be opened")
+    }
+
+    /// The way back with nothing done since: the piece is as it was, to the tick.
+    func testTheWayBackBringsThePieceBackAsItWas() async throws {
+        let mainNotes = PolkaMainNotes(library: library)
+        let (_, was, session, _) = try await made(by: mainNotes)
+        mainNotes.bringBack(from: session)
+        await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
+        let back = try XCTUnwrap(library.piece)
+        opened.insert(back.id)
+        let (now, ends) = (await working(back.id), PiecePhrases(answer: await call(back.id, "phrases"))?.units.map(\.end))
+        XCTAssertEqual(now, was)
+        XCTAssertEqual(ends, KitPiece.phraseEnds.map(Double.init))
+        XCTAssertNil(mainNotes.landing(of: back))
+    }
+
+    /// Work done in the piece since stays: the notes change places once more, and it follows them.
+    func testTheWayBackKeepsTheWorkDoneSince() async throws {
+        let mainNotes = PolkaMainNotes(library: library)
+        let (_, was, session, _) = try await made(by: mainNotes)
+        let added = await MusicCore.run {
+            MusicCore.call(piece: session.piece.id, "bookmark.add", #"{"span": {"onset": 10560, "end": 12000}, "title": "Since", "now": "2026-12-30T11:00:00Z"}"#)
+        }
+        XCTAssertNil(facadeObject(added)?["error"], added)
+        XCTAssertTrue(PieceEdits.shared.isWorked(session.piece.id))
+        mainNotes.bringBack(from: session)
+        await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
+        let back = try XCTUnwrap(library.piece)
+        opened.insert(back.id)
+        let (now, kept) = (await working(back.id), await bookmarks(back.id))
+        XCTAssertEqual(now, was)
+        XCTAssertEqual(Set(kept), ["Theme", "Since"])
+    }
+
+    func testWhatFollowedTheMusicIsToldOnALineOfItsOwn() {
+        let told = PolkaMainNotes.told("These are the main notes now: take.wav · moved with their bars: 1 bookmark · kept: 1")
+        XCTAssertEqual(told.text, "These are the main notes now: take.wav")
+        XCTAssertEqual(told.detail, "Moved with their bars: 1 bookmark · kept: 1")
+        XCTAssertNil(PolkaMainNotes.told("These are the main notes now: take.wav").detail)
+    }
+}

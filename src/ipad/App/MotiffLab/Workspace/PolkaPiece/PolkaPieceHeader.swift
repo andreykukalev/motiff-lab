@@ -88,18 +88,30 @@ struct PolkaPieceHeader: View {
             } else {
                 PolkaBarPlace()
             }
-            Button { pencil(lens ? nil : .boundary) } label: {
-                PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .accessibilityLabel(text["polkaPiece.pencil.open"])
-            .accessibilityIdentifier("ml-pencil")
-            .help(text["polkaPiece.pencil.open"])
-            .polkaSelected(lens)
+            PolkaPencilButton(text: text, on: lens) { pencil(lens ? nil : .boundary) }
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
                                openSettings: settings, contents: contents, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
             }
         }
+    }
+}
+
+/// The pencil of the top bar.
+struct PolkaPencilButton: View {
+    let text: UIText
+    /// Its lens is on the notes.
+    let on: Bool
+    let press: () -> Void
+
+    var body: some View {
+        Button(action: press) {
+            PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+        }
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .accessibilityLabel(text["polkaPiece.pencil.open"])
+        .accessibilityIdentifier("ml-pencil")
+        .help(text["polkaPiece.pencil.open"])
+        .polkaSelected(on)
     }
 }

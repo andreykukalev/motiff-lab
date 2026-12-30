@@ -54,7 +54,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
   `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
-  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps).
+  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps; `isWorked`, whether
+  any but where the musician is was among them).
   `LabelFiles.swift` (2.0 PR 7, decision record 0044):
   `PlaceLabelEntry`, a label as music-core answers it; `LabelFiles.apply(_:to:open:language:write:)`, a label renamed or
   deleted in every piece file as one step (music-core's `library.labels.edit` changes them all, the files are written

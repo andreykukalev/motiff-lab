@@ -187,12 +187,21 @@ final class PieceEdits: @unchecked Sendable {
     private let lock = NSLock()
     /// Guarded by `lock`.
     private var counts: [Int32: Int] = [:]
+    /// The pieces changed by more than where the musician is in them (`resume.save`). Guarded by `lock`.
+    private var worked: Set<Int32> = []
 
     /// How many changes were made to the piece since it opened.
     func count(of piece: Int32) -> Int {
         lock.lock()
         defer { lock.unlock() }
         return counts[piece] ?? 0
+    }
+
+    /// Whether the musician's work in the piece changed since it opened; where they are in it is not work.
+    func isWorked(_ piece: Int32) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return worked.contains(piece)
     }
 
     /// Whether music-core's answer is a refusal: told by its beginning, so a project file of several MB is not parsed for it.
@@ -206,6 +215,7 @@ final class PieceEdits: @unchecked Sendable {
         guard piece != 0, Self.calls.contains(call), !Self.refused(answer) else { return }
         lock.lock()
         counts[piece, default: 0] += 1
+        if call != PieceCore.Call.resumeSave.rawValue { worked.insert(piece) }
         lock.unlock()
         Task { @MainActor in PieceFileKeeper.shared.edited(piece) }
     }

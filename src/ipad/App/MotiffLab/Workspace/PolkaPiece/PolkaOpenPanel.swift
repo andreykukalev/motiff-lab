@@ -1,5 +1,37 @@
 import SwiftUI
 
+extension PolkaPieceScreen {
+    /// The panel open: the place's (PolkaPlacePanel, a popover over the shelf's middle), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
+    /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
+    /// (PolkaTakesPanel, O-03), «Аккорды по кругу» (PolkaChordsPanel, B-49), or a Debug build's sample panel by its
+    /// title (the tempo's is the shelf's window, PolkaPieceTempo).
+    enum Panel: Hashable {
+        case place
+        /// «Закладки» of the top bar and «Оглавление» of «Ещё», the same list (PolkaContentsPanel).
+        case bookmarks
+        case contents
+        /// «Фразы», from «Ещё» (PolkaPhrasesPanel).
+        case phrases
+        case tools
+        case metronome
+        case rhythm
+        case rhythmFacts
+        case takes
+        case chords
+        /// «Помощь в чтении» (PolkaReadingPanel, B-22) and what it opens: «Знаки в тактах» (PolkaSignsPanel, B-107)
+        /// and «Подсказка пальцев» (PolkaFingeringPanel, B-92, O-01).
+        case reading
+        case signs
+        case fingering
+        /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
+        case assistant
+        case sample(String)
+
+        /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show or sound.
+        var standsOverPdf: Bool { [.tools, .metronome, .assistant].contains(self) }
+    }
+}
+
 /// The notes' screen's open panel, one at a time. Its × or pull, or the shelf's button that shows it, closes it, and the same
 /// button opens it again (IN-02): «Инструменты» the tool that was open, their list from the tool itself. A window (IN-47) is kept
 /// behind the notes, unseen, since what it shows is in the notes it covered: a suggested finger, a sign, an answer's bars. How
@@ -84,5 +116,15 @@ extension PolkaPieceScreen.Panel {
         case .place, .rhythmFacts, .takes, .chords, .signs, .fingering: true
         case .bookmarks, .contents, .phrases, .tools, .metronome, .rhythm, .reading, .assistant, .sample: false
         }
+    }
+}
+
+extension View {
+    /// The way back from `panel` to the one it was opened from (`stepBack`), in its header.
+    func polkaStepsBack(from panel: PolkaPieceScreen.Panel?, _ text: UIText, to open: @escaping (PolkaPieceScreen.Panel) -> Void) -> some View {
+        environment(\.polkaPanelBack, panel?.stepBack.map { step in
+            let name = text[step.backTitle]
+            return PolkaPanelBack(title: name, spoken: text.format("polkaPiece.panelBack.spoken", name)) { open(step) }
+        })
     }
 }
