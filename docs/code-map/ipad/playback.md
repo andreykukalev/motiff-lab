@@ -152,7 +152,7 @@ with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`Guita
 `PlayerSound.rhythm` (2.0 stage 3, «Ритм без высоты»): the hands chosen sound as their rhythm alone (`playback` with
 "of": "rhythm", each hand on one pitch, music-core's `RhythmSound`); the request adds it to the hands' and the key's
 fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`.
-`FocusModel.words` is settable: the interface that opens the card gives its words (`PolkaLargeWords`).
+`FocusModel.words` is settable: none opens it since the window «Падающие ноты» of 1.30, and it goes with the card in the next change.
 
 `PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
 with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.

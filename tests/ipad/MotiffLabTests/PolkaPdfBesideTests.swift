@@ -88,6 +88,25 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertNotNil(beside.session, "the pages stay read")
     }
 
+    /// The window «Падающие ноты» is not over the PDF: its button there brings the notes with the lanes back, in the view they
+    /// were left in, and closed they lead to the PDF again.
+    func testTheFallingNotesComeBackFromOverThePdf() async throws {
+        let (session, materials, beside) = try await opened()
+        let window = session.tools.window
+        session.pressFalling()
+        window.show(.hands)
+        materials.showPdf()
+        try await until("the PDF") { materials.on == .pdf }
+        session.coverNotes(.pdf)
+        XCTAssertFalse(window.open, "not lit over the pages")
+        beside.session?.openFalling()
+        try await until("the notes") { materials.on == .notes }
+        XCTAssertEqual(window.shown, .hands)
+        session.pressFalling()
+        XCTAssertFalse(window.open)
+        try await until("the PDF again") { materials.on == .pdf }
+    }
+
     /// PD-18: a bar in doubt touched in the notes opens the PDF at its page, wherever the notes stand; the switch after it opens
     /// by its own rule again.
     func testABarInDoubtOpensThePdfAtItsPage() async throws {

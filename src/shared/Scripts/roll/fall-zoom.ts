@@ -7,12 +7,16 @@
 import type { Span } from "../playback/playback-model.js";
 import { type KeyRange, MOST_OCTAVES, OCTAVE, octaveAside, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "./fall-keys.js";
 
-/** The place the view shows: its stretch of time, a bar's length in it and the ends of its notes' pitches. */
+/**
+ * The place the view shows: its stretch of time, a bar's length in it and the ends of its notes' pitches; `once` where no
+ * place is chosen and the piece goes on from the cursor (canvas IN-08), which has nothing to show whole.
+ */
 export interface Place {
     span: Span;
     barTicks: number;
     lowest: number;
     highest: number;
+    once: boolean;
 }
 
 /** What is in view, for the controls Swift draws: how many bars and octaves, whether «Авто» is on, and which steps are left. */
@@ -40,7 +44,7 @@ export interface AutoLimits {
     aheadMax: number;
 }
 
-/** The most bars the steps go to, or the whole of a longer place. */
+/** The most bars the steps go to, or the whole of a longer place that is chosen. */
 const MOST_BARS = 16;
 const TICKS_PER_SIXTEENTH = 120;
 /** The app's tempo for a piece that states none, ♩ = 80, until Swift has told the place's own, in ticks a second. */
@@ -209,6 +213,6 @@ export class FallZoom {
     }
 
     private mostBars(place: Place): number {
-        return Math.max(MOST_BARS, Math.ceil((place.span.end - place.span.start) / place.barTicks));
+        return Math.max(MOST_BARS, place.once ? 0 : Math.ceil((place.span.end - place.span.start) / place.barTicks));
     }
 }

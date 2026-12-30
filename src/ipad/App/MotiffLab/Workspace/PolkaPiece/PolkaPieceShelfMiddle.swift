@@ -88,9 +88,9 @@ struct PolkaPieceShelfMiddle: View {
         if labelling { labelling = false } else { placePanel = false }
     }
 
-    /// An arrow to the next page or phrase that way; while «Крупно» hides the pages, to the phrase alone.
+    /// An arrow to the next page or phrase that way.
     @ViewBuilder private func arrow(_ way: PolkaShelfArrow.Way) -> some View {
-        if leafing.by == .pages, !rhythm.open {
+        if leafing.by == .pages {
             toPage(way, way == .back ? leafing.next.back : leafing.next.forward)
         } else if way == .back {
             toPhrase(way, text["polkaPiece.previous"], arrows.before)
