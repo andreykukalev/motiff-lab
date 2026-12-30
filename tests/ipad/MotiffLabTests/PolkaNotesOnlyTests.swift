@@ -126,6 +126,22 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertEqual(session.leavingNow()?.passage, phrases[1].span)
     }
 
+    /// The phrase taken off, with the cursor in it still, is what the tool takes: no way leads to it, and Undo makes it theirs again.
+    func testAPhraseTakenOffAndTakenByAToolIsNoWayBack() async throws {
+        let (session, phrases) = try await opened()
+        session.phrases.choose(phrases[0])
+        await until { self.chosen(session) == phrases[0].span }
+        session.score.clearSelection()
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, phrases[0].span)
+        let there = await session.offers.line.take()
+        XCTAssertTrue(there)
+        XCTAssertEqual(chosen(session), phrases[0].span)
+        XCTAssertNil(session.wayBack.leads)
+        session.score.undoSelection()
+        await until { session.score.selectionModel.taken == nil }
+        XCTAssertEqual(session.score.selectionModel.chosen.map { $0.onset..<$0.end }, phrases[0].span)
+    }
+
     func testTheEyeStaysClosedAsTheToolsLineFollowsTheCursor() async throws {
         let (session, phrases) = try await opened()
         let there = await session.offers.line.take()

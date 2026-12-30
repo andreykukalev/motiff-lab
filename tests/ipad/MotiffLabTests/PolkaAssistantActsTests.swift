@@ -101,6 +101,20 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span)
     }
 
+    /// A line a tool took by itself is no place to come back to.
+    func testAPlaceChosenOverAToolsLineGoesBackToNone() async throws {
+        let (session, units) = try await open()
+        let there = await session.offers.line.take()
+        XCTAssertTrue(there)
+        XCTAssertNotNil(chosen(session))
+        try await ask(session, "app.choose", #"{"place": \#(phrase(2))}"#)
+        XCTAssertEqual(chosen(session), PhrasePlace(unit: units[1]).span)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(session.tools.acts.backs["q1"], .done)
+        XCTAssertNil(chosen(session))
+    }
+
     /// The way back leads where it led before the request's places, not to nowhere (E-back-18).
     func testTheWayBackLeadsWhereItLedBefore() async throws {
         let (session, units) = try await open()
