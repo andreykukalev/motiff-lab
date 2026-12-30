@@ -147,4 +147,11 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, notesSeen: false), "the PDF covers the notes, or they are read at sight")
         XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, notesSeen: true), "the tools closed")
     }
+
+    /// E-fingers-8: a touch of a note asks for its digit only where the row to choose it in can show.
+    func testNotesAreTheFingersOnlyWithTheirPanel() {
+        XCTAssertTrue(PolkaToolsGoOn.takesNotes(with: .fingering, notesSeen: true, away: false))
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .fingering, notesSeen: true, away: true), "the panels put away: a touch moves the cursor")
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .reading, notesSeen: true, away: false))
+    }
 }

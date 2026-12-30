@@ -12,11 +12,16 @@ struct PolkaToolsGoOn: ViewModifier {
     let kept: PolkaPieceScreen.Panel?
     /// The notes are in their place with the panels round them.
     let notesSeen: Bool
+    /// The panels are put away: the notes alone are on the screen.
+    let away: Bool
 
     private var score: ScoreController { session.score }
 
     /// Whether what a tool does goes on with `panel` open.
     nonisolated static func goesOn(with panel: PolkaPieceScreen.Panel?, notesSeen: Bool) -> Bool { panel?.isAmongTools == true && notesSeen }
+
+    /// Whether a touch of a note asks for its digit: with «Пальцы» open, but not with the panels put away, where there is no row to choose it in.
+    nonisolated static func takesNotes(with panel: PolkaPieceScreen.Panel?, notesSeen: Bool, away: Bool) -> Bool { panel == .fingering && notesSeen && !away }
 
     func body(content: Content) -> some View {
         content
@@ -26,7 +31,7 @@ struct PolkaToolsGoOn: ViewModifier {
                 score.reading.turn(to: nil)
             }
             .onChange(of: kept?.isTool == true, initial: true) { _, tool in session.offers.line.need(tool) }
-            .onChange(of: kept == .fingering && notesSeen, initial: true) { _, open in score.fingering.show(panel: open) }
+            .onChange(of: Self.takesNotes(with: kept, notesSeen: notesSeen, away: away), initial: true) { _, open in score.fingering.show(panel: open) }
             // A note touched with «Пальцы» behind the notes brings it back: its digits are there (E-polka-panel-8).
             .onReceive(score.fingering.model.$picked.map { $0?.noteId }.removeDuplicates().dropFirst()) { note in
                 if note != nil, score.fingering.model.taking == .panel { open = .fingering }

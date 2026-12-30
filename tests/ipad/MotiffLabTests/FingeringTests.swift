@@ -188,35 +188,85 @@ final class FingeringTests: XCTestCase {
         XCTAssertNil(model.picked, "the panel closed")
     }
 
-    /// Test 19 on the piece: the switch draws the digits, which follow the place with the panel open and closed; a digit set stays as the
-    /// musician's own with the switch off, and the rest is worked out again around it.
-    func testTheDigitsFollowThePlaceAndTheMusiciansOwnStay() async throws {
+    /// The kit's piece with «Пальцы» open and its digits in the notes, at its phrase `phrase`.
+    private func fingersOpen(at phrase: Int) async throws -> OpenedKitSession {
         let kit = try await OpenedKitSession.open(sound: false)
+        kit.session.score.reading.turn(to: .fingers)
+        kit.session.score.fingering.show(panel: true)
+        kit.session.score.reading.showFingers(true)
+        await choose(phrase, in: kit)
+        return kit
+    }
+
+    /// Another phrase chosen, and its suggestion there.
+    private func choose(_ phrase: Int, in kit: OpenedKitSession, line: UInt = #line) async {
+        let span = PhrasePlace(unit: kit.units[phrase]).span, model = kit.session.score.fingering.model
+        await kit.session.score.select(span.lowerBound, span.upperBound)
+        await until { model.passage?.onset == span.lowerBound && model.suggestion != nil }
+        XCTAssertEqual(model.passage?.onset, span.lowerBound, line: line)
+        XCTAssertNotNil(model.suggestion, line: line)
+    }
+
+    /// The digits follow the place with the panel open, never an empty panel, and closed; other notes or another key are asked for anew.
+    func testTheDigitsFollowThePlace() async throws {
+        let kit = try await fingersOpen(at: 1)
+        defer { kit.close() }
+        let score = kit.session.score, model = score.fingering.model
+        await choose(2, in: kit)
+        score.fingering.show(panel: false)
+        score.reading.turn(to: nil)
+        XCTAssertNotNil(model.passage, "«Показывать в нотах» stays after the panel")
+        await choose(0, in: kit)
+
+        model.close()
+        await score.fingering.rendered()
+        await until { model.suggestion != nil }
+        XCTAssertNotNil(model.suggestion, "the notes changed and engraved again")
+        score.reading.showFingers(false)
+        XCTAssertNil(model.passage)
+    }
+
+    /// Test 19 on the piece: the rest is worked out again around a digit set, and again once the tool's «Отменить» took one back; the
+    /// musician's own stay with the switch off.
+    func testTheRestIsWorkedOutAgainAroundTheMusiciansOwn() async throws {
+        let kit = try await fingersOpen(at: 1)
         defer { kit.close() }
         let score = kit.session.score, fingering = score.fingering, model = fingering.model
-        let first = PhrasePlace(unit: kit.units[1]).span, second = PhrasePlace(unit: kit.units[2]).span
-        await score.select(first.lowerBound, first.upperBound)
-        score.reading.turn(to: .fingers)
-        fingering.show(panel: true)
-        await until { model.suggestion != nil }
-        XCTAssertFalse(score.reading.model.fingersShown, "off until turned on")
-        score.reading.showFingers(true)
-
-        await score.select(second.lowerBound, second.upperBound)
-        await until { model.passage?.onset == second.lowerBound && model.suggestion != nil }
-        XCTAssertNotNil(model.suggestion, "another place with the panel open: its own ways, not an empty panel")
-
+        func answered(_ id: String) -> Int? { model.way(own: [:])?.fingers.first { $0.noteId == id }?.finger }
         let digit = try XCTUnwrap(model.shown(own: [:]).first), finger = digit.finger == 3 ? 4 : 3
         fingering.pick(note: digit.noteId)
         fingering.choose(finger: finger)
-        await until { score.ownFingers == [digit.noteId: finger] }
-        XCTAssertFalse(model.shown(own: fingering.ownShown).contains { $0.noteId == digit.noteId })
-        fingering.show(panel: false)
-        score.reading.turn(to: nil)
-        XCTAssertNotNil(model.passage, "«Показывать в нотах» stays after the panel")
-        score.reading.showFingers(false)
-        XCTAssertNil(model.passage)
+        await until { answered(digit.noteId) == finger }
+        XCTAssertEqual(answered(digit.noteId), finger)
         XCTAssertEqual(score.ownFingers, [digit.noteId: finger])
+
+        fingering.take(tool: true)
+        fingering.pick(note: digit.noteId)
+        fingering.choose(finger: digit.finger)
+        await until { answered(digit.noteId) == digit.finger }
+        XCTAssertEqual(answered(digit.noteId), digit.finger)
+        fingering.undoDigit()
+        await until { answered(digit.noteId) == finger }
+        XCTAssertEqual(answered(digit.noteId), finger, "asked again after «Отменить»")
+
+        score.reading.turn(to: nil)
+        score.reading.showFingers(false)
+        XCTAssertEqual(score.ownFingers, [digit.noteId: finger])
+    }
+
+    /// E-fingers-18: VoiceOver's «Нота» goes from the start of the place chosen now, an earlier one too.
+    func testTheNoteElementStartsAtTheNewPlace() async throws {
+        let kit = try await fingersOpen(at: 2)
+        defer { kit.close() }
+        let fingering = kit.session.score.fingering, model = fingering.model
+        await until { !fingering.notes.notes.isEmpty }
+        fingering.stepNote(forward: true)
+        XCTAssertNotNil(model.picked)
+        fingering.choose(finger: 3)
+        await choose(0, in: kit)
+        fingering.stepNote(forward: true)
+        let passage = try XCTUnwrap(model.passage)
+        XCTAssertEqual(model.picked?.noteId, fingering.notes.notes.first { passage.notes.contains($0.id) }?.id)
     }
 
     /// The pencil's tool «пальцы»: any note tapped waits for its digit where the musician's fingers can be set, their

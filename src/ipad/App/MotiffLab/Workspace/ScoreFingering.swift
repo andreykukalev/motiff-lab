@@ -50,12 +50,15 @@ final class ScoreFingering {
     /// The page told after each render; notes that changed, or another key, have their fingers asked anew.
     func rendered() async {
         askIfNew()
+        if model.taking != nil { Task { await readNotes() } }
         await sendNow()
     }
 
     private func askIfNew() {
         let wanted = self.wanted
         guard wanted != model.passage else { return }
+        // «Нота» steps from the start of the new place.
+        if model.taking == .panel { stepped = nil }
         if let wanted { ask(wanted) } else { model.close() }
     }
 

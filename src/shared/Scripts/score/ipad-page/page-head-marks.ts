@@ -61,7 +61,7 @@ export function placeMarks(): void {
         return;
     }
     const roomOf = roomsOf(geometry);
-    const boxes = settleHeadMarks(drawn.map((one) => ({ ...one, room: roomOf(one.head) })), measure("space-2xs"));
+    const boxes = settleHeadMarks(drawn.map((one) => ({ ...one, room: roomOf(one.head) })), measure("measure-help-clear"));
     drawn.forEach(({ element }, index) => {
         const box = boxes[index];
         if (box === null) {
