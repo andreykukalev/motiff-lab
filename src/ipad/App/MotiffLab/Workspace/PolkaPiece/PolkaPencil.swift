@@ -11,10 +11,12 @@ enum PolkaPencilTool: Equatable {
 /// `PhraseSignsModel.tool` (turned by PolkaPiecePhrases) and the fingers' tool `FingeringModel.taking`.
 @MainActor
 struct PolkaPencil {
+    private let piece: OpenPiece
     private let phrases: PolkaPiecePhrases
     private let score: ScoreController
 
     init(_ session: PolkaPieceSession) {
+        piece = session.piece
         phrases = session.phrases
         score = session.score
     }
@@ -51,8 +53,9 @@ struct PolkaPencil {
 
     /// The pencil taken with `tool`, or put away (nil). Changes `PhraseSignsModel.tool`, what takes a notehead's tap
     /// (`ScoreFingering.take`) and the pencil's first-open line; a finger being pinned in a suggestion is not the
-    /// pencil's and stays.
+    /// pencil's and stays. On a piece opened only to read it is not taken, and the screen says why.
     func take(_ tool: PolkaPencilTool?) {
+        guard tool == nil || piece.takesChange() else { return }
         phrases.setPencil(tool == .boundary)
         if tool == .fingers {
             phrases.closePencilHint()

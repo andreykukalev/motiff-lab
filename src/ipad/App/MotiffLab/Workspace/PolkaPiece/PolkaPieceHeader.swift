@@ -3,7 +3,7 @@ import SwiftUI
 /// The notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, B-75, P-01): the way back to the library, the source the main notes
 /// are made from with those notes open (PolkaSourcePair), the piece's title and composer, «Закладки» (PolkaBookmarksButton), the pencil and «Ещё» (B-102). The title is
 /// the one of the piece's line in the library (`details`), so what «Сведения о пьесе» writes while the piece is open shows at once.
-/// The pencil is always there; a touch
+/// The pencil is always there, but on a piece opened only to read («Только чтение», PolkaReadOnlySign, NE-34); a touch
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
 /// (PolkaPencilCapsule) with the phrases' boundary tool, the fingers' tool (B-93), «Отменить» and «Готово»; nothing
 /// lies over the notes. Which tool is on is read from the two models (`PolkaPencil.tool`). While the
@@ -73,6 +73,7 @@ struct PolkaPieceHeader: View {
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, counting: session.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaReadOnlySign(piece: session.piece, text: text)
             PolkaBookmarksButton(text: text, open: bookmarksOpen, press: bookmarks)
             // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken; not
             // while the pencil's lens is on.
@@ -88,14 +89,18 @@ struct PolkaPieceHeader: View {
             } else {
                 PolkaBarPlace()
             }
-            Button { pencil(lens ? nil : .boundary) } label: {
-                PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+            if session.piece.readOnly {
+                PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
+            } else {
+                Button { pencil(lens ? nil : .boundary) } label: {
+                    PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+                }
+                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+                .accessibilityLabel(text["polkaPiece.pencil.open"])
+                .accessibilityIdentifier("ml-pencil")
+                .help(text["polkaPiece.pencil.open"])
+                .polkaSelected(lens)
             }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .accessibilityLabel(text["polkaPiece.pencil.open"])
-            .accessibilityIdentifier("ml-pencil")
-            .help(text["polkaPiece.pencil.open"])
-            .polkaSelected(lens)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
                                openSettings: settings, contents: contents, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)

@@ -16,14 +16,15 @@ final class FingerChanges {
     private let queue = InkQueue()
 
     /// Changes the fingers of `score` as `wanted` asks; `made` gets the change once it is set, or nil when it would change
-    /// nothing then.
+    /// nothing then or music-core did not take it.
     func set(_ wanted: FingerChange, on score: FingerScore?, then made: @escaping @MainActor (FingerChange?) -> Void) {
         queue.then { [weak score] in
             guard let score else { return }
-            let change = FingerChange(setting: wanted.setting, from: score.ownFingers)
+            let before = score.ownFingers
+            let change = FingerChange(setting: wanted.setting, from: before)
             guard !change.isEmpty else { return made(nil) }
             await score.changeFingers(change)
-            made(change)
+            made(score.ownFingers == before ? nil : change)
         }
     }
 

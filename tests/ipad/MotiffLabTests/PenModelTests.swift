@@ -318,6 +318,17 @@ final class PenModelTests: XCTestCase {
         XCTAssertFalse(model.canUndo)
     }
 
+    /// Nor a press whose marks music-core does not take away, on a piece opened only to read (E-later-3).
+    func testMarksNotTakenAwayAreNoStep() async {
+        let (model, score) = made()
+        score.page.rubbed = ["removed": [["id": "a"]], "added": [[String: Any]]()]
+        score.takes = false
+        model.rub([["x": 1, "y": 2]], reach: 5.5, lifted: true, in: 7)
+        await model.keepLast()
+        XCTAssertEqual(score.changes.map(\.draws), [true], "asked once, and the marks drawn as they are kept")
+        XCTAssertFalse(model.canUndo)
+    }
+
     func testTheColourBarsColourInTheirColourAndOnlyWhileTheyAreTheTool() async {
         let (model, score) = made()
         model.colour(0, 1920)

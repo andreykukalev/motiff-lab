@@ -225,8 +225,9 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.entries, [theme])
     }
 
-    /// A piece a later version saved is opened to read (0026): its segments and marks are there to listen to, nothing
-    /// new is kept and that is said, and its file is not written.
+    /// A piece a later version saved is opened to read (0026): its segments and marks are there to listen to; one tried is
+    /// refused by music-core and told to the piece's screen, whose window says why, with no notice beside it and no name asked
+    /// in vain (NE-34), and its file is not written.
     func testAPieceOpenedReadOnlyShowsItsEntriesAndKeepsNothingNew() async throws {
         let opened = try await piece()
         let (first, theme) = try await withTheme(opened)
@@ -234,29 +235,31 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         first.player.shutdown()
         await first.settings.leave()
         let file = try XCTUnwrap(opened.file)
+        try LaterBuild.file(Data(contentsOf: file)).write(to: file)
         var again = try await reopened(file)
         again.file = file
-        again.own?.readOnly = true
+        XCTAssertTrue(again.readOnly)
         let before = try Data(contentsOf: file)
         let session = try await ready(again)
         defer { session.disappeared() }
-        let text = session.text
+        let tries = ReadOnlyTries(of: again.id)
         XCTAssertEqual(session.entries, [theme])
-        XCTAssertEqual(session.keepsNothing, text["polkaRecording.saved.readOnly"])
         session.open(theme)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 3_000), "it loops as in any piece")
         session.play()
+        XCTAssertEqual(tries.count, 0, "listened to")
 
         session.player.hold(segment: RecordingSegment(start: 100, end: 600))
-        XCTAssertEqual(session.cannotSave, text["polkaRecording.saved.readOnly"])
+        XCTAssertNil(session.cannotSave, "it can be pressed, and says why")
         session.askToSave()
+        session.ask(.entry(theme))
         XCTAssertNil(session.naming)
-        session.addMark()
+        XCTAssertEqual(tries.count, 2)
         await session.mark(at: 300)
-        XCTAssertEqual(session.notice?.text, text["polkaRecording.saved.told.failed"], "said, not dropped in silence")
-        XCTAssertEqual(session.notice?.detail, text["polkaRecording.saved.readOnly"], "why, after the notice's words")
         await session.drop(theme)
         await session.keep(.entry(theme), as: "Other")
+        await tries.reach(5)
+        XCTAssertNil(session.notice, "the window alone")
         XCTAssertEqual(session.entries, [theme])
         await session.settings.save()
         XCTAssertEqual(try Data(contentsOf: file), before)

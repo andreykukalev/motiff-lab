@@ -225,7 +225,7 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
             await score.changeMarks(piece, .inkRemove, ["ids": [String]()], draws: true)
             return InkStep()
         }
-        await score.changeMarks(piece, .inkRemove, ["ids": removed.compactMap { $0["id"] as? String }], draws: true)
+        guard await score.changeMarks(piece, .inkRemove, ["ids": removed.compactMap { $0["id"] as? String }], draws: true) else { return InkStep() }
         return InkStep(added: pieces.compactMap { $0["id"] as? String }, removed: removed, strokes: pieces)
     }
 

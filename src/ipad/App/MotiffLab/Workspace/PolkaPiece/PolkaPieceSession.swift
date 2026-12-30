@@ -113,7 +113,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
             self.map { $0.show(PolkaSessionNotice(text: $0.text["polkaPiece.fingers.kept"], offer: .undoKeptFingers)) }
         }
         score.stylus.lost = { [weak self] in
-            self.map { $0.show(PolkaSessionNotice(text: $0.text["polkaRecording.saved.told.failed"], detail: $0.text["polkaRecording.saved.told.failed.more"])) }
+            guard let self, piece.takesChange() else { return }
+            show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"]))
         }
         wirePlaying()
         wireReading()

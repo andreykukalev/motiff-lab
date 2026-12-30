@@ -170,7 +170,7 @@ struct PolkaLibraryRoot: View {
             .modifier(PolkaRemembersPanels()).id(piece.id)
             pieceDialogs(of: entry(of: piece), open: piece.id) { deleteOpen(piece, $0) }.environmentObject(facts)
         }
-        .opacity(behind ? 0 : 1)
+        .modifier(PolkaReadOnlyHost(piece: piece)).opacity(behind ? 0 : 1)
         .disabled(behind) // Its buttons' keys too: ⌘↩ sends the assistant's question.
         .allowsHitTesting(!behind)
         .accessibilityHidden(behind)
