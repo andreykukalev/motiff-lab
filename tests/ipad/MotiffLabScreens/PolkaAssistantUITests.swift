@@ -93,7 +93,7 @@ final class PolkaAssistantUITests: XCTestCase {
             // No turn is left: the next question finds no network and stays in the field.
             try ask("А в левой руке?", piece)
             try send(piece)
-            try walk.need(walk.button("Проверить ещё раз"), "the way to look for the network again", timeout: 15)
+            try walk.need(walk.element(id: "ml-assistant-line"), "the way to look for the network again", timeout: 15)
             walk.shot("assistant-9-offline")
         }
     }

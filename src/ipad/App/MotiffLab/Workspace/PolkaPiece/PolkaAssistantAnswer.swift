@@ -11,8 +11,12 @@ struct PolkaAssistantAnswer: View {
     let answer: AssistantAnswer
     /// Nothing of it is still to come or missing: only then is an answer with no parts one short paragraph, not a point.
     let isWhole: Bool
+    /// Where it is, while more of it is being written; nil once nothing is.
+    let writing: String?
     /// «Указать композитора»; nil where the screen has no way to it.
     let details: (() -> Void)?
+    /// Asks another of the app's own questions («Где ещё в пьесе»); nil where it would be about something else now.
+    let ask: ((String) -> Void)?
     /// From a window back to the notes, where what was touched shows.
     @Environment(\.polkaPanelLeave) private var leave
 
@@ -20,8 +24,8 @@ struct PolkaAssistantAnswer: View {
     private var words: PolkaAnswerWords { PolkaAnswerWords(answer: answer, text: text) }
 
     var body: some View {
-        PolkaCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+        PolkaAssistantCard {
+            VStack(alignment: .leading, spacing: PolkaAssistantMeasure.gap) {
                 if answer.said == .offSubject {
                     Text(text["polkaPiece.assistant.offSubject"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -35,7 +39,10 @@ struct PolkaAssistantAnswer: View {
                     }
                     if !answer.sources.isEmpty { sources }
                     ForEach(Array(answer.parts.enumerated()), id: \.offset) { index, part in self.part(part, index) }
+                    if let actions = answer.actions { actionRows(actions, under: "") }
+                    if !answer.listed.isEmpty { PolkaAnswerUnmark(session: session, places: answer.listed) }
                 }
+                if let writing { PolkaAssistantWaiting(words: writing) }
             }
         }
     }
@@ -63,12 +70,17 @@ struct PolkaAssistantAnswer: View {
             }
             if part.undetermined != nil { undetermined }
             blocks(part.blocks)
-            ForEach(Array(part.actions.enumerated()), id: \.offset) { place, action in
-                PolkaAnswerActionRow(session: session, sound: session.tools.answersSound, id: "\(exchange.id).\(index).\(place)", action: action,
-                                     compared: exchange.compared ?? [])
-            }
+            actionRows(part.actions, under: "\(index).")
         }
         .padding(.top, PolkaSpace.xs)
+    }
+
+    /// `place`: where in the answer they stand, which with the exchange names what sounds.
+    private func actionRows(_ actions: [AssistantAnswer.Action], under place: String) -> some View {
+        ForEach(Array(actions.enumerated()), id: \.offset) { index, action in
+            PolkaAnswerActionRow(session: session, sound: session.tools.answersSound, id: "\(exchange.id).\(place)\(index)", action: action,
+                                 compared: exchange.compared ?? [], ask: ask)
+        }
     }
 
     /// Empty for words that go on after a tool with no heading of their own.
@@ -87,10 +99,13 @@ struct PolkaAssistantAnswer: View {
     }
 
     private func blocks(_ blocks: [AssistantAnswer.Block]) -> some View {
-        ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
+        ForEach(Array(blocks.enumerated()), id: \.offset) { index, block in
             switch block {
             case .text(let inlines): PolkaAnswerText(words: words, inlines: inlines, show: show)
             case .table(let table): PolkaAnswerTable(table: table, words: words, show: show)
+            case let .rows(rows, chords):
+                PolkaAnswerRows(session: session, sound: session.tools.answersSound, id: "\(exchange.id).rows\(index)", rows: rows, chords: chords)
+            case .places(let places): PolkaAnswerPlaces(session: session, places: places.compactMap(\.address))
             }
         }
     }
@@ -110,32 +125,43 @@ private struct PolkaAnswerActionRow: View {
     let id: String
     let action: AssistantAnswer.Action
     let compared: [AssistantComparedDraft]
+    let ask: ((String) -> Void)?
 
     var body: some View {
         switch action {
         case let .play(label, bars):
-            row(label, bars, against: nil)
+            row(label, spoken: session.text.format("polkaPiece.assistant.play.spoken", bars.address?.words(session.text) ?? "")) { hear(bars, against: nil) }
         case let .compare(label, bars, draft):
-            if let kept = compared.first(where: { $0.draft == draft }) { row(label, bars, against: kept) }
+            if let kept = compared.first(where: { $0.draft == draft }) { row(label, spoken: label) { hear(bars, against: kept) } }
+        case let .playAll(label, places):
+            row(label, spoken: label) { PolkaPieceAssistant(session).hear(id, places) }
+        case let .ask(label, question):
+            if let ask {
+                VStack(spacing: 0) {
+                    PolkaRule()
+                    PolkaAssistantActionButton(title: label, icon: .search, chevron: true) { ask(question) }
+                }
+            }
         }
     }
 
-    private func row(_ label: String, _ bars: AssistantAnswer.Place, against draft: AssistantComparedDraft?) -> some View {
-        let text = session.text
+    private func hear(_ bars: AssistantAnswer.Place, against draft: AssistantComparedDraft?) {
+        PolkaPieceAssistant(session).hear(id, bars, against: draft)
+    }
+
+    private func row(_ label: String, spoken: String, hear: @escaping () -> Void) -> some View {
         let sounding = sound.sounding == id
         return VStack(spacing: 0) {
             PolkaRule()
-            PolkaAssistantActionButton(title: label, icon: sounding ? .pause : .play, dark: true) {
-                PolkaPieceAssistant(session).hear(id, bars, against: draft)
-            }
-            .polkaUnavailable(session.soundWaits)
-            .accessibilityLabel(draft == nil ? text.format("polkaPiece.assistant.play.spoken", bars.address?.words(text) ?? "") : label)
-            .accessibilityValue(sounding ? text["polkaPiece.assistant.sounds"] : "")
+            PolkaAssistantActionButton(title: label, icon: sounding ? .pause : .play, dark: true, action: hear)
+                .polkaUnavailable(session.soundWaits)
+                .accessibilityLabel(spoken)
+                .accessibilityValue(sounding ? session.text["polkaPiece.assistant.sounds"] : "")
         }
     }
 }
 
-/// A row of a card that does something (canvas B-24, B-04): at least 46 high, its icon in a circle of 28, black for one
+/// A row of a card that does something (canvas B-24, B-04): at least 48 high, its icon in a circle of 28, black for one
 /// that sounds, `chevron` for one that opens another screen.
 struct PolkaAssistantActionButton: View {
     let title: String

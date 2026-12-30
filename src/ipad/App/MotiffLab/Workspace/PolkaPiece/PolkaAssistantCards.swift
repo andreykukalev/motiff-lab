@@ -1,19 +1,39 @@
 import SwiftUI
 
-/// The musician's question in the conversation (canvas B-24): on `question-bubble`, its last corner sharp.
+/// The musician's question in the conversation (canvas B-24, NT-13): amber, at the right, the corner next to its answer sharp.
 struct PolkaAssistantQuestion: View {
     let question: String
 
     var body: some View {
-        Text(question).polkaText(PolkaType.body.strong).foregroundStyle(PolkaColor.ink)
+        let corner = PolkaAssistantMeasure.corner
+        let shape = UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: corner,
+                                           bottomTrailingRadius: PolkaMeasure.questionBubbleTail, topTrailingRadius: corner)
+        Text(question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, PolkaSpace.lg)
+            .padding(.horizontal, PolkaAssistantMeasure.inset)
             .padding(.vertical, PolkaSpace.md)
-            .background(PolkaColor.questionBubble,
-                        in: UnevenRoundedRectangle(topLeadingRadius: PolkaRadius.lg, bottomLeadingRadius: PolkaRadius.lg,
-                                                   bottomTrailingRadius: PolkaMeasure.questionBubbleTail, topTrailingRadius: PolkaRadius.lg))
+            .background(PolkaAssistantMeasure.question, in: shape)
+            .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
+            .padding(.leading, PolkaAssistantMeasure.questionLeft)
+            .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// What the assistant or the app says (behavior.md, part 9: «белая карточка: ответ»): white on the sand, the corner next to the
+/// question sharp. Every answer, a line of what was done and what stands in the way are drawn on it, with no other sign.
+struct PolkaAssistantCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        let corner = PolkaAssistantMeasure.corner
+        let shape = UnevenRoundedRectangle(topLeadingRadius: PolkaMeasure.questionBubbleTail, bottomLeadingRadius: corner,
+                                           bottomTrailingRadius: corner, topTrailingRadius: corner)
+        content
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(PolkaAssistantMeasure.inset)
+            .background(PolkaColor.paper, in: shape)
+            .overlay { shape.strokeBorder(PolkaAssistantMeasure.line, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
     }
 }
 
@@ -29,48 +49,28 @@ struct PolkaAssistantLine: View {
     }
 }
 
-/// Where a question on its way is («Ассистент отвечает…»), in its answer's place.
+/// An answer on its way (canvas B-24l): where the question is, in words, and the three dots of what is being written.
 struct PolkaAssistantWaiting: View {
     let words: String
 
     var body: some View {
-        PolkaCard { PolkaAssistantLine(words: words, colour: PolkaColor.textMuted) }
-            .accessibilityAddTraits(.updatesFrequently)
-    }
-}
-
-/// A conversation with nothing asked yet (canvas B-04): what may be asked; without Pro, that the talk is part of it and
-/// what else is. The ready questions of the board come with the answers the app gives without the model (stage 4).
-struct PolkaAssistantEmpty: View {
-    /// The account has Pro.
-    let pro: Bool
-    let text: UIText
-    let whatPro: () -> Void
-
-    var body: some View {
-        PolkaCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                HStack(spacing: PolkaSpace.sm) {
-                    Text(text["polkaPiece.assistant.empty"]).polkaText(PolkaType.cardTitle).foregroundStyle(PolkaColor.ink)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .accessibilityAddTraits(.isHeader)
-                    if !pro { PolkaProMark() }
-                }
-                PolkaAssistantLine(words: text[pro ? "polkaPiece.assistant.empty.line" : "polkaPiece.assistant.empty.pro"])
-                if !pro {
-                    VStack(spacing: 0) {
-                        PolkaRule(colour: PolkaColor.hair)
-                        PolkaAssistantActionButton(title: text["polkaPiece.assistant.whatPro"], icon: .info, chevron: true, action: whatPro)
-                    }
-                }
+        HStack(spacing: PolkaSpace.sm) {
+            ForEach(Self.dots, id: \.self) { shade in
+                Circle().fill(PolkaColor.edge.opacity(shade)).frame(width: PolkaAssistantMeasure.dot, height: PolkaAssistantMeasure.dot)
             }
+            PolkaAssistantLine(words: words, style: PolkaType.caption, colour: PolkaColor.textMuted)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.updatesFrequently)
     }
+
+    /// How dark each of them is, the first the darkest.
+    private static let dots = [1, PolkaAssistantMeasure.dotSecond, PolkaAssistantMeasure.dotThird]
 }
 
-/// What stands between the question and its answer (brief 4.14.6; canvas B-24k, B-24d, B-15): why, that the question
-/// waits here, and what can be done. Where the field gives way (signing in, the consent), the question shows here.
-/// Nothing here sends it but «Отправить ещё раз», which is the musician's own.
+/// What stands between the question and its answer (brief 4.14.6; canvas B-24k, B-24d): why, that the question waits in the
+/// field, and what can be done; that there is no network is the line over the field
+/// (PolkaAssistantFootLine). Nothing here sends it but «Отправить ещё раз», which is the musician's own.
 struct PolkaAssistantObstacle: View {
     let note: String
     @ObservedObject var desk: AssistantDesk
@@ -83,34 +83,23 @@ struct PolkaAssistantObstacle: View {
 
     var body: some View {
         let recovery = AssistantRecovery.of(note)
-        VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            if [.signIn, .consent].contains(recovery), !question.words.isEmpty { PolkaAssistantQuestion(question: question.words) }
-            if recovery == .consent, let list = consent.list {
-                AssistantConsentCard(list: list, text: text)
-            } else {
-                PolkaCard {
-                    VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                        why
-                        way(recovery)
-                    }
+        if recovery == .consent, let list = consent.list {
+            AssistantConsentCard(list: list, text: text)
+        } else {
+            PolkaAssistantCard {
+                VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                    why
+                    way(recovery)
                 }
             }
         }
     }
 
     private var why: some View {
-        HStack(alignment: .top, spacing: PolkaSpace.md) {
-            if note == RelayProblem.offline.note {
-                PolkaIcon(.wifioff, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink)
-                    .frame(width: PolkaSize.panelIconTile, height: PolkaSize.panelIconTile)
-                    .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.sm))
-                    .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaAssistantLine(words: text[note], style: PolkaType.answerLead)
-                if let line = AssistantStanding.line(note, question: !question.words.isEmpty) {
-                    PolkaAssistantLine(words: text[line], style: PolkaType.caption, colour: PolkaColor.textMuted)
-                }
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            PolkaAssistantLine(words: text[note], style: PolkaType.answerLead)
+            if let line = AssistantStanding.line(note, question: !question.words.isEmpty) {
+                PolkaAssistantLine(words: text[line], style: PolkaType.caption, colour: PolkaColor.textMuted)
             }
         }
     }

@@ -63,7 +63,8 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     /// The title for VoiceOver where it writes bars in numerals («Знаки в 1–8»); nil: the title.
     var titleSpoken: String?
     let icon: PolkaIconName?
-    var brassIcon = false
+    /// The panel stands as a card of its own beside the notes (the assistant's); nil for one along the whole edge.
+    var card: PolkaPanelCard?
     var place: PolkaPanelPlace?
     /// Its content goes from side to side.
     var flush = false
@@ -79,18 +80,20 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     @Environment(\.polkaPanelLeft) private var stood
 
     var body: some View {
-        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil, flush: flush) {
+        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth || card != nil, edged: layout.side != nil && card == nil,
+                   flush: flush) {
             let away = PolkaAction(title: text["polkaPiece.closePanel"], perform: goAway)
             if leave == nil {
-                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, close: away)
+                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, card: card, close: away)
             } else {
-                PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, close: away)
+                PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, icon: icon, card: card, close: away)
             }
         } content: {
             content.background { if let stood { PolkaPanelScroll(left: stood) } }
         } footer: {
             footer
         }
+        .modifier(PolkaPanelCardEdge(stands: card != nil && layout.side != nil))
         .accessibilityIdentifier("ml-panel")
         .accessibilityAction(.escape, goAway)
     }
@@ -112,6 +115,24 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
         guard let leave else { return close() }
         left()
         leave()
+    }
+}
+
+/// A card beside the notes (canvas B-24): `size.assistant-card` wide in the panel's place, its corners round, its edge all the
+/// way round.
+private struct PolkaPanelCardEdge: ViewModifier {
+    let stands: Bool
+
+    func body(content: Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: stands ? PolkaRadius.xxl : 0)
+        content
+            .clipShape(shape)
+            .overlay {
+                if stands { shape.strokeBorder(PolkaAssistantMeasure.line, lineWidth: PolkaMeasure.controlBorderWidth).allowsHitTesting(false) }
+            }
+            .padding(.vertical, stands ? PolkaSpace.sm : 0)
+            .padding(.leading, stands ? PolkaSpace.xs : 0)
+            .padding(.trailing, stands ? PolkaSpace.sm : 0)
     }
 }
 

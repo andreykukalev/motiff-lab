@@ -80,7 +80,7 @@ internal static partial class StructureAnalyzer
         Note[] scope = [.. all.Where(selection.Filter.Matches)];
         Note[] scopeLine = Line(scope);
         Note[] motifLine = Line(motif);
-        IReadOnlyList<Recurrence> recurrences = motifLine.Length < MinNotesForRecurrence ? [] : WithChanged(FindRecurrences(scopeLine, motifLine, meter), scopeLine, motifLine, meter);
+        IReadOnlyList<Recurrence> recurrences = Returns(scopeLine, motifLine, meter);
         IReadOnlyList<int> newBars = NewMaterial(scopeLine, meter);
         var measures = new Measures(
             recurrences,
@@ -112,6 +112,10 @@ internal static partial class StructureAnalyzer
             .GroupBy(note => note.Span.Onset)
             .OrderBy(group => group.Key)
             .Select(group => group.OrderByDescending(note => note.Pitch.MidiNumber).ThenBy(note => note.Id, StringComparer.Ordinal).First())];
+
+    /// <summary>Every other place of <paramref name="line"/> where <paramref name="motif"/> is heard, as it is or changed in some notes, in time order; none for one too short to look for.</summary>
+    internal static IReadOnlyList<Recurrence> Returns(Note[] line, Note[] motif, MeterMap meter) =>
+        motif.Length < MinNotesForRecurrence ? [] : WithChanged(FindRecurrences(line, motif, meter), line, motif, meter);
 
     /// <summary>The places the motif's line is heard as it is, at its pitch or another, in time order.</summary>
     internal static List<Recurrence> FindRecurrences(Note[] line, Note[] motif, MeterMap meter)

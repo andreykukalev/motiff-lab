@@ -58,7 +58,7 @@ struct AssistantConsentNote: View {
 }
 
 /// The card the first question shows, and a question after the list changed (canvas B-24d; brief 4.14.6): in the panel's
-/// scrolling content, with `AssistantConsentButtons` as the panel's footer, which stays in sight.
+/// scrolling content, with `AssistantConsentButtons` over the field at the panel's foot, which stays in sight.
 struct AssistantConsentCard: View {
     let list: AssistantConsentList
     let text: UIText
@@ -83,26 +83,23 @@ struct AssistantConsentCard: View {
     }
 }
 
-/// «Согласиться» and «Не сейчас», one size, and that the question waits (canvas B-24d); one under the other where large
-/// text leaves no room for both.
+/// «Не сейчас» and «Согласиться», one size, over the field where the question waits (canvas B-24d: what is done stands at the
+/// right); one under the other where large text leaves no room for both.
 struct AssistantConsentButtons: View {
     let text: UIText
     let agree: () -> Void
     let notNow: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: PolkaSpace.sm) { buttons }
-                VStack(spacing: PolkaSpace.sm) { buttons }
-            }
-            AssistantConsentNote(words: text["padAssistant.consent.waits"])
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.sm) { buttons }
+            VStack(spacing: PolkaSpace.sm) { buttons }
         }
     }
 
     @ViewBuilder private var buttons: some View {
-        button("padAssistant.consent.agree", .check, action: agree).buttonStyle(.polka(.main))
         button("padAssistant.consent.notNow", .x, action: notNow).buttonStyle(.polka(.normal))
+        button("padAssistant.consent.agree", .check, action: agree).buttonStyle(.polka(.main))
     }
 
     private func button(_ title: String, _ icon: PolkaIconName, action: @escaping () -> Void) -> some View {

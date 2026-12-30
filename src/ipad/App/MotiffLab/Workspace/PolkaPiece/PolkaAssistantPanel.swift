@@ -1,10 +1,11 @@
 import SwiftUI
 
-/// «Ассистент», opened by «Спросить» on the notes' shelf (brief 4.14; kit rules, «Ассистент в полную силу»; canvas B-24,
-/// B-04, B-132, P-03): the piece's conversation with the question's field at its foot, or the list of the piece's
-/// conversations, which has none. Signing in, Pro and the consent stand before an answer in this order, and only once a
-/// question is sent (E-assistant-12): in each the question waits, and only the musician sends it. The account's changes
-/// are looked at here (signed in, Pro bought) and send nothing.
+/// «Ассистент», opened from the notes' shelf (brief 4.14; instruction of 29 December, part 5, «Ассистент: один каркас»; canvas
+/// B-04, B-24…B-24l, B-132, NE-24): one frame in every state. On white at the top its name, the conversations and what the
+/// question is about; on sand in the middle, which alone scrolls, the ready questions, the conversation or their list; on white
+/// at the foot the question's field, always in the same place. Signing in, Pro and the consent stand before an answer in this
+/// order, and only once a question is sent (E-assistant-12): in each the question waits, and only the musician sends it. The
+/// account's changes are looked at here (signed in, Pro bought) and send nothing.
 struct PolkaAssistantPanel: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -20,6 +21,9 @@ struct PolkaAssistantPanel: View {
     let close: () -> Void
     /// The list of conversations is shown in the conversation's place.
     @PolkaLeftOpen("chats") private var listing
+    /// The ready questions are shown in the conversation's place («Готовые вопросы» over the field).
+    @PolkaLeftOpen("ready") private var choosing
+    @ObservedObject var conversations: AssistantConversations
     @EnvironmentObject private var player: Account
     @EnvironmentObject private var windows: PolkaAccountWindows
     @Environment(\.polkaPanelLeft) private var left
@@ -33,6 +37,7 @@ struct PolkaAssistantPanel: View {
         selection = session.score.selectionModel
         desk = session.tools.assistant.desk
         model = session.tools.assistant.consent.model
+        conversations = session.tools.assistant.conversations
         self.layout = layout
         self.open = open
         self.details = details
@@ -50,14 +55,17 @@ struct PolkaAssistantPanel: View {
     private var parts: AssistantController { session.tools.assistant }
     private var relay: AssistantRelay { player.assistant.answered(by: model.route) }
 
-    /// What stands between the question and its answer now; nil while the list is shown.
-    private var gate: AssistantRecovery? {
-        listing ? nil : desk.standing.map(AssistantRecovery.of)
+    /// What stands under the panel's title: «Все разговоры», once there is one, but over their list.
+    private var card: PolkaPanelCard {
+        guard !listing, !conversations.chats.isEmpty else { return PolkaPanelCard() }
+        let title = text.format("polkaPiece.assistant.chats.spoken", String(conversations.chats.count))
+        return PolkaPanelCard(more: PolkaPanelCard.More(title: title, icon: .list, id: "ml-assistant-chats") { listing = true })
     }
 
     var body: some View {
         ScrollViewReader { scroll in
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: .ask, brassIcon: true, row: row, text: text,
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: .ask, card: card,
+                                row: PolkaAssistantAbout(session: session, selection: selection, desk: desk, listing: $listing), text: text,
                                 close: close, left: assistant.clearShown) {
                 content(scroll).id(Self.top)
                     .onChange(of: listing) { _, now in
@@ -66,6 +74,7 @@ struct PolkaAssistantPanel: View {
                         left?.last = nil
                         scroll.scrollTo(Self.top, anchor: .top)
                     }
+                    .onChange(of: choosing) { _, now in if now { scroll.scrollTo(Self.top, anchor: .top) } }
             } footer: {
                 foot
             }
@@ -73,6 +82,7 @@ struct PolkaAssistantPanel: View {
         .task { await desk.opened(relay) }
         .task(id: model.source) { await parts.consent.refresh() }
         .task { await assistant.loadConversations() }
+        .task(id: assistant.place) { await assistant.readReady() }
         .onChange(of: Self.signedIn(player.player, expired: player.signInExpired)) { _, now in
             if now == nil { check() } else { Task { await desk.opened(relay) } }
         }
@@ -85,32 +95,23 @@ struct PolkaAssistantPanel: View {
         .accessibilityIdentifier("ml-assistant")
     }
 
-    private var row: some View {
-        PolkaAssistantRow(session: session, selection: selection, desk: desk, conversations: parts.conversations, listing: $listing)
-    }
-
     @ViewBuilder private func content(_ scroll: ScrollViewProxy) -> some View {
         if listing {
-            PolkaAssistantChats(conversations: parts.conversations, waiting: desk.asked?.chat.id, text: text, rename: rename,
+            PolkaAssistantChats(conversations: conversations, waiting: desk.asked?.chat.id, text: text, rename: rename,
                                 delete: assistant.delete) {
+                choosing = false
                 listing = false
             }
         } else {
-            PolkaAssistantConversation(session: session, desk: desk, conversations: parts.conversations, consent: parts.consent,
-                                       observationCards: parts.observationCards, open: open, details: details, check: check, send: send, scroll: scroll)
+            PolkaAssistantConversation(session: session, desk: desk, conversations: conversations, ready: parts.ready, consent: parts.consent,
+                                       observationCards: parts.observationCards, choosing: $choosing, open: open, details: details,
+                                       check: check, send: send, scroll: scroll)
         }
     }
 
-    /// The field; the consent's two buttons in its place, and nothing where the musician must sign in first (B-24k,
-    /// B-24d): the question then shows above.
-    @ViewBuilder private var foot: some View {
-        if gate == .consent {
-            PolkaAssistantFootGround {
-                AssistantConsentButtons(text: text, agree: { Task { await desk.agree() } }, notNow: desk.notNow)
-            }
-        } else if !listing, gate != .signIn {
-            PolkaAssistantFoot(session: session, selection: selection, desk: desk, conversations: parts.conversations, send: send)
-        }
+    private var foot: some View {
+        PolkaAssistantFoot(session: session, selection: selection, desk: desk, conversations: conversations, ready: parts.ready,
+                           listing: listing, choosing: $choosing, check: check, whatPro: { open(.settings(.account)) }, send: send)
     }
 
     private func check() {
@@ -118,107 +119,8 @@ struct PolkaAssistantPanel: View {
     }
 
     private func send() {
-        assistant.send(through: relay)
-    }
-}
-
-/// What a panel's foot stands on: `paper` under a `line` rule, over the keyboard when it is up.
-struct PolkaAssistantFootGround<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .padding(.horizontal, PolkaSpace.lg)
-            .padding(.vertical, PolkaSpace.md)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(PolkaColor.paper)
-            .overlay(alignment: .top) { PolkaRule() }
-            .polkaAboveKeyboard()
-    }
-}
-
-/// The panel's row: what the next question is about, a touch of which chooses between the place and the whole piece, and
-/// «Разговоры: 2», which opens their list. Over the list, whose piece it is (B-132).
-struct PolkaAssistantRow: View {
-    let session: PolkaPieceSession
-    @ObservedObject var selection: SelectionModel
-    @ObservedObject var desk: AssistantDesk
-    @ObservedObject var conversations: AssistantConversations
-    @Binding var listing: Bool
-    @State private var choosing = false
-
-    private var text: UIText { session.text }
-
-    var body: some View {
-        HStack(spacing: PolkaSpace.sm) {
-            if listing {
-                PolkaPanelPlaceWords(place: PolkaPanelPlace(name: text.format("polkaPiece.assistant.piece", session.score.piece?.title ?? session.piece.title),
-                                                            handwritten: false, bars: "", swatch: false))
-                    .accessibilityElement(children: .combine)
-                Spacer(minLength: 0)
-            } else {
-                about
-                Spacer(minLength: 0)
-                if !conversations.chats.isEmpty { chats }
-            }
-        }
-        .padding(.leading, PolkaSpace.lg)
-        .padding(.trailing, PolkaSpace.sm)
-        .frame(minHeight: PolkaSize.panelContext)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule() }
-    }
-
-    private var about: some View {
-        let shown = PolkaPieceAssistant(session).about
-        return Button { choosing.toggle() } label: {
-            HStack(spacing: PolkaSpace.sm) {
-                PolkaPanelPlaceWords(place: shown)
-                if selection.selection != nil { PolkaIcon(.down, size: PolkaMeasure.iconSmall) }
-            }
-            .frame(minHeight: PolkaSize.panelContext)
-        }
-        .buttonStyle(PolkaPressStyle())
-        // With no place chosen there is nothing to choose between.
-        .allowsHitTesting(selection.selection != nil)
-        .accessibilityLabel(shown.said)
-        .accessibilityHint(selection.selection == nil ? "" : text["polkaPiece.assistant.about.choose"])
-        .accessibilityRemoveTraits(selection.selection == nil ? .isButton : [])
-        .accessibilityIdentifier("ml-assistant-about")
-        .polkaPopover(isPresented: $choosing) { choice }
-    }
-
-    @ViewBuilder private var choice: some View {
-        if let chosen = selection.selection {
-            let place = session.panelPlace(chosen)
-            let whole = desk.scope.isWholePiece(chosen)
-            VStack(spacing: PolkaSpace.xs) {
-                PolkaChoiceRow(title: place.name, detail: place.bars.isEmpty ? nil : place.bars, chosen: !whole) { choose(wholePiece: false) }
-                    .accessibilityLabel(place.said)
-                PolkaChoiceRow(title: text["polkaPiece.assistant.aboutPiece"], detail: nil, chosen: whole) { choose(wholePiece: true) }
-            }
-            .frame(width: PolkaMeasure.conversationMenu)
-        }
-    }
-
-    private func choose(wholePiece: Bool) {
         choosing = false
-        desk.choose(wholePiece: wholePiece, selection: selection.selection)
-    }
-
-    private var chats: some View {
-        let count = String(conversations.chats.count)
-        return Button { listing = true } label: {
-            HStack(spacing: PolkaSpace.sm) {
-                PolkaIcon(.list, size: PolkaMeasure.iconSmall)
-                Text(text.format("polkaPiece.assistant.chats", count)).polkaText(PolkaType.labelSm).lineLimit(1)
-            }
-            .padding(.horizontal, PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle())
-        .fixedSize()
-        .accessibilityLabel(text.format("polkaPiece.assistant.chats.spoken", count))
-        .accessibilityIdentifier("ml-assistant-chats")
+        listing = false
+        assistant.send(through: relay)
     }
 }

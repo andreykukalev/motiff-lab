@@ -37,6 +37,25 @@ final class AssistantAnswerTests: XCTestCase {
         }
     }
 
+    /// The app's own answers (`assistant.ready`): a harmony's moves by rows, places to go to, and actions with no part over them.
+    func testAReadyAnswerIsReadAndKeptAsItCame() throws {
+        let json = #"""
+            {"lead": [{"text": "Am"}], "more": [
+              {"kind": "rows", "chords": true, "rows": [{"bars": {"from": 2, "to": 4}, "text": "Am → E → Am"}]},
+              {"kind": "places", "places": [{"bars": {"from": 9, "to": 11}}, {"bars": {"from": 16, "to": 18}}]}],
+             "sources": ["notes"], "missing": [], "parts": [], "facts": [], "terms": [], "actions": [
+              {"kind": "playAll", "label": "All", "places": [{"bars": {"from": 9, "to": 11}}]},
+              {"kind": "ask", "label": "Where else", "question": "place.sameHarmony"}]}
+            """#
+        let answer = try JSONDecoder().decode(AssistantAnswer.self, from: Data(json.utf8))
+        XCTAssertEqual(answer.listed, [BarSpan(9, 11), BarSpan(16, 18)])
+        XCTAssertEqual(answer.actions?.count, 2)
+        guard case let .rows(rows, chords)? = answer.more.first else { return XCTFail("no rows") }
+        XCTAssertTrue(chords)
+        XCTAssertEqual(rows.map(\.bars.address), [BarSpan(2, 4)])
+        XCTAssertEqual(try JSONDecoder().decode(AssistantAnswer.self, from: JSONEncoder().encode(answer)), answer)
+    }
+
     func testAnAnswerHasItsPartsSourcesTableAndActions() throws {
         let compared = try answer("compared")
         XCTAssertEqual(compared.parts.map(\.source), [.reading, .knowledge])

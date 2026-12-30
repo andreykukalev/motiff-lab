@@ -3,6 +3,7 @@ using System.Text.Json;
 using MotiffLab.MusicCore.Assistant;
 using MotiffLab.MusicCore.Assistant.Context;
 using MotiffLab.MusicCore.Assistant.Conversation;
+using MotiffLab.MusicCore.Assistant.Ready;
 using MotiffLab.MusicCore.Events;
 using MotiffLab.MusicCore.Time;
 
@@ -43,6 +44,7 @@ internal static class AssistantRequest
         new("assistant.digest", static (piece, request) => Digest(request, piece)),
         new("assistant.address", static (piece, request) => Address(request, piece)),
         new("assistant.context", static (piece, request) => Context(request, piece)),
+        new("assistant.ready", static (piece, request) => Ready(request, piece)),
     ];
 
     /// <summary>
@@ -138,22 +140,43 @@ internal static class AssistantRequest
             throw FacadeException.BadRequest(piece.Words.T("The assistant is asked only about a piece with notes.", "Ассистента спрашивают только о пьесе с нотами."));
         }
 
-        TickSpan? selection = null;
-        if (request.Has("selection"))
-        {
-            Request span = request.Object("selection");
-            long onset = span.Long("onset") ?? throw FacadeException.BadRequest("\"selection\" needs \"onset\".");
-            long end = span.Long("end") ?? throw FacadeException.BadRequest("\"selection\" needs \"end\".");
-            if (onset < 0 || end <= onset)
-            {
-                throw FacadeException.BadRequest("A selection ends after it starts.");
-            }
-
-            selection = TickSpan.FromBounds(new Tick(onset), new Tick(end));
-        }
-
+        TickSpan? selection = Selection(request);
         return ContextQuestion.About(piece, selection, AskScope.Choose(request.Bool("wholePiece") ?? false, selection), request.Text("question"), request.Text("before"))
             ?? throw FacadeException.BadRequest(piece.Words.T("Select fewer bars: a question takes at most 32.", "Выделите меньше тактов: вопрос берёт не больше 32."));
+    }
+
+    /// <summary>"selection": {"onset", "end"} in ticks; null for nothing selected.</summary>
+    private static TickSpan? Selection(Request request)
+    {
+        if (!request.Has("selection"))
+        {
+            return null;
+        }
+
+        Request span = request.Object("selection");
+        long onset = span.Long("onset") ?? throw FacadeException.BadRequest("\"selection\" needs \"onset\".");
+        long end = span.Long("end") ?? throw FacadeException.BadRequest("\"selection\" needs \"end\".");
+        return onset >= 0 && end > onset ? TickSpan.FromBounds(new Tick(onset), new Tick(end)) : throw FacadeException.BadRequest("A selection ends after it starts.");
+    }
+
+    /// <summary>
+    /// assistant.ready {"selection"?} (the whole piece without it): {"questions": [{"id", "question", "listed", "text", "answer"}]}, the
+    /// questions the app answers itself about that place, each with its answer in the shape of a model's (docs/assistant-answer.md)
+    /// and as the markup a conversation keeps (<see cref="ReadyAnswers"/>). None for a piece without notes.
+    /// </summary>
+    private static string Ready(Request request, AssistantPiece piece)
+    {
+        TickSpan? selection = Selection(request);
+        return Answer.Write(json =>
+        {
+            json.WriteStartArray("questions");
+            foreach (ReadyAnswer ready in ReadyAnswers.Of(piece, selection))
+            {
+                ready.Write(json);
+            }
+
+            json.WriteEndArray();
+        });
     }
 
     /// <summary>assistant.address {"address": "6.L.1"} or {"noteId"}: {"address", "noteId"}, so the app highlights the note an answer names.</summary>

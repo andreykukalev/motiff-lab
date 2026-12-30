@@ -69,6 +69,12 @@ enum AssistantRecovery: Equatable, Sendable {
         note.map { [.signIn, .pro, .consent].contains(of($0)) } ?? false
     }
 
+    /// Whether the note is of a question sent, which the API's status knows nothing of: a server's error, the model's reason, the
+    /// place or the words refused.
+    static func isOfQuestion(_ note: String) -> Bool {
+        of(note) == .retry || isAboutPlace(note) || ["mentor.reason.declined", RelayProblem.refused.note].contains(note)
+    }
+
     /// Whether the note is about the place asked about, so another place may be asked about.
     static func isAboutPlace(_ note: String?) -> Bool {
         note.map { ["mentor.tooManyBars", "mentor.tooLarge", "mentor.noNotes"].contains($0) } ?? false
@@ -84,11 +90,10 @@ enum AssistantStanding {
     }
 
     /// What stands under the words of `note`, as a UI text key: that the question waits here, not sent or sent for
-    /// nothing; nil where the words of the note say it themselves (the model's reasons) and where none is written
-    /// (`question` false), but with no network what will be possible once it is back (canvas B-15).
+    /// nothing; nil where the words of the note say it themselves (the model's reasons, signing in) and where none is written
+    /// (`question` false).
     static func line(_ note: String, question: Bool) -> String? {
-        guard question else { return note == RelayProblem.offline.note ? "padAssistant.offline.line" : nil }
-        if note.hasPrefix("mentor.reason.") { return nil }
+        guard question, note != RelayProblem.notSignedIn.note, !note.hasPrefix("mentor.reason.") else { return nil }
         return [RelayProblem.unreachable, .server, .refused].map(\.note).contains(note) ? "padAssistant.kept" : "padAssistant.consent.waits"
     }
 }
@@ -96,6 +101,9 @@ enum AssistantStanding {
 /// Why an answer broke off, said in one line under the parts that stand (E-assistant-9), as a UI text key by its `note`:
 /// the words of the note itself are for a question with no answer at all.
 enum AssistantBrokenOff {
+    /// The note of an answer the musician stopped.
+    static let stopped = "padAssistant.brokenOff.stopped"
+
     static func line(_ note: String) -> String {
         switch note {
         case "mentor.reason.cutOff": "padAssistant.brokenOff.long"
@@ -104,6 +112,7 @@ enum AssistantBrokenOff {
         case "mentor.reason.modelError": "padAssistant.brokenOff.model"
         case RelayProblem.offline.note, RelayProblem.unreachable.note, RelayProblem.server.note: "padAssistant.brokenOff.connection"
         case RelayProblem.closed.note: "padAssistant.brokenOff.closed"
+        case stopped: stopped
         default: "padAssistant.brokenOff.other"
         }
     }

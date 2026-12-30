@@ -52,6 +52,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `assistant.consent` | piece0 |  |
 | `assistant.context` | piece |  |
 | `assistant.digest` | piece |  |
+| `assistant.ready` | piece |  |
 | `assistant.tools` | piece0 |  |
 | `bars.earlier` | piece | Showing, OpenFirst |
 | `beginning` | piece | Showing |
@@ -394,6 +395,8 @@ Also within 18 (version 2.0, build 1.30, the tempo as a number; #1420), one fiel
 Also within 18 (version 2.0, build 1.30, bookmarks at any place; #1440), the project file unchanged. Every bookmark answers "named": whether its "title" is the musician's own, not the bars music-core writes where none is given. bookmark.remove answers beside the bookmarks "removed", the one it took out whole with its "index" among them; bookmark.add takes it as "restore" and puts it back as it was, its name, category and place in the order with it. An empty "title" of bookmark.change takes the name away: the title is the bars again. A phrases.edit that moves a boundary moves the bookmarks exactly over the phrases and parts beside it with it; one that takes a phrase away leaves them on their bars. It answers "bookmarks" and "previousBookmarks", where every bookmark stands after the edit and stood before it, each {"id", "span"}; "restore" takes them back as "bookmarks" (where each goes back to) and "expectedBookmarks" (where the step left it), so Undo and Redo move exactly those the step moved; a bookmark put in since goes with its phrase. Every bookmark answers "selectable", as a phrase does: what a tap on it selects.
 
 Also within 18 (build 1.31, decision record [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), #1427): a file of project file version 28 opens read-only, with phrases that may have music between them (phrases answers each with its own "onset" and "end" as before; "unmarked" is still only the rest after the last). A call that changes the musician's work in a piece a later build saved answers `readOnly` in the piece's language and changes nothing. project.resolve answers "waits": true when "file" is a later build's copy and "here" has changes it lacks (something added, or taken away since "base"); "copy" is then null (it was "here" as a piece of its own), and the app keeps "here" and "base" to resolve them with the file here once it is updated. Nothing saved is new; the project file stays version 27.
+
+Also within 18 (version 2.0, build 1.33, the assistant's ready questions; canvas B-04, NT-13, NT-16; #1181; `Assistant/Ready`), one call added, nothing saved. assistant.ready takes "selection"? {"onset", "end"} (without it the whole piece) and answers {"questions": [{"id", "question", "listed" (false for one offered only under another's answer), "text" (the answer as the conversation's history keeps it), "answer" ([assistant-answer.md](assistant-answer.md), «A ready answer»)}]}, in the order they are offered: only those music-core can answer there, none for a piece without notes. Worked out from the notes on the device; nothing is sent.
 
 ### 17
 

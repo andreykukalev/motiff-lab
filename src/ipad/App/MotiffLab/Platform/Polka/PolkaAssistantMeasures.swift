@@ -5,18 +5,48 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for the assistant in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaAssistantMeasure {
-    /// canvas B-24, B-04: поле вопроса внизу панели, не ниже 52
-    static let field: CGFloat = 52
-    /// canvas B-24, B-04: круглая кнопка отправки 40, касание 44
-    static let send: CGFloat = 40
-    /// canvas B-24, B-04: строка действия под частью ответа и «Что входит в Pro», не ниже 46
-    static let row: CGFloat = 46
+    /// canvas B-04, B-24 (29.12): поле вопроса внизу панели, не ниже 54
+    static let field: CGFloat = 54
+    /// canvas B-04, B-24 (29.12): рамка поля вопроса 2 control-border
+    static let fieldLine: CGFloat = 2
+    /// behavior.md, часть 9, «Ассистент» (29.12): длинный вопрос растит поле вверх до пяти строк, дальше прокрутка внутри
+    static let fieldLines: Int = 5
+    /// canvas B-04, B-24 (29.12): слова в поле вопроса 17
+    static let fieldText: CGFloat = 17
+    /// canvas B-04, B-24l (29.12): круглая кнопка отправки и «Остановить» 44
+    static let send: CGFloat = 44
+    /// canvas B-24, NT-13 (29.12): строка действия под ответом, не ниже 48
+    static let row: CGFloat = 48
+    /// canvas B-04, B-24, NT-13 (29.12): скругление вопроса, ответа и поля 16, угол у говорящего 4 (question-bubble-tail)
+    static let corner: CGFloat = 16
+    /// canvas B-24, NT-13 (29.12): вопрос справа, не шире 88 % середины: слева не меньше 40
+    static let questionLeft: CGFloat = 40
+    /// canvas B-04, NT-16 (29.12): готовый вопрос, не ниже 60
+    static let ready: CGFloat = 60
+    /// canvas B-04, B-24 (29.12): между вопросами и ответами 10
+    static let gap: CGFloat = 10
+    /// canvas B-04, B-24, NT-13 (29.12): поля середины и карточки ответа 14
+    static let inset: CGFloat = 14
+    /// canvas NT-13 (29.12): строка хода гармонии 50
+    static let move: CGFloat = 50
+    /// canvas NT-13 (29.12): такты в начале строки хода 44 шириной
+    static let moveBars: CGFloat = 44
+    /// canvas NT-13 (29.12): аккорды хода 18
+    static let moveText: CGFloat = 18
+    /// canvas B-05 (29.12): места в ответе по три в ряд
+    static let placeColumns: Int = 3
+    /// canvas B-24l (29.12): три точки, пока ответ пишется, 9
+    static let dot: CGFloat = 9
+    /// canvas B-24l (29.12): вторая точка бледнее
+    static let dotSecond: CGFloat = 0.55
+    /// canvas B-24l (29.12): третья точка ещё бледнее
+    static let dotThird: CGFloat = 0.25
     /// canvas B-24, B-04: круг значка 28 в начале строки действия
     static let disc: CGFloat = 28
     /// canvas B-04, B-24: рамка карточки ассистента и его ответа, линия над полем вопроса; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let line = Color(polka: PolkaRGBA(0xCFC6B4))
+    static let line = Color(polka: PolkaColorPair(light: PolkaRGBA(0xCFC6B4), dark: PolkaRGBA(0x4A4338)))
     /// canvas B-04, B-24: «Отправить», пока вопроса нет, значок text-muted; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let sendOff = Color(polka: PolkaRGBA(0xD9D3C6))
+    static let sendOff = Color(polka: PolkaColorPair(light: PolkaRGBA(0xD9D3C6), dark: PolkaRGBA(0x3A352C)))
     /// canvas B-04, B-24: вопрос музыканта и плашка места, рамка edge; цвета нет в tokens.json (instruction 29.12, part 7)
-    static let question = Color(polka: PolkaRGBA(0xF3EADA))
+    static let question = Color(polka: PolkaColorPair(light: PolkaRGBA(0xF3EADA), dark: PolkaRGBA(0x3A3226)))
 }

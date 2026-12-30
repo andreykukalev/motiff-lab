@@ -8,7 +8,7 @@ struct PolkaAssistantObservationCard: View {
     let text: UIText
 
     var body: some View {
-        PolkaCard {
+        PolkaAssistantCard {
             if offer.state == .offered {
                 PolkaAssistantObservationForm(offer: offer, cards: cards, text: text)
             } else {
@@ -95,14 +95,14 @@ private struct PolkaAssistantObservationForm: View {
     }
 
     @ViewBuilder private var buttons: some View {
+        button("polkaPiece.assistant.remember.no", .x) { cards.decline(words, on: offer.id) }
+            .buttonStyle(.polka(.normal))
+            .accessibilityIdentifier("ml-assistant-remember-no")
         button("polkaLibrary.observations.write", .check) { Task { await cards.write(words, on: offer.id) } }
             .buttonStyle(.polka(.main))
             .disabled(!OwnObservation.writes(words))
             .accessibilityLabel(text["polkaLibrary.observations.write.spoken"])
             .accessibilityIdentifier("ml-assistant-remember-write")
-        button("polkaPiece.assistant.remember.no", .x) { cards.decline(words, on: offer.id) }
-            .buttonStyle(.polka(.normal))
-            .accessibilityIdentifier("ml-assistant-remember-no")
     }
 
     private func button(_ title: String, _ icon: PolkaIconName, action: @escaping () -> Void) -> some View {

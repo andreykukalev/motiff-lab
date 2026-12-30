@@ -264,14 +264,16 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `Player.hearAlone`: which one sounds, its passes one after another, the place's loop and the cursor put back; the rhythm's findings and
   the assistant's answers each have one),
   `PolkaPieceAssistant.swift` (brief 4.14: the assistant with the piece's own words and notes, no state: `about`, `send`,
-  `show` rings an answer's bars, `hear` sounds them or both variants of a comparison, `delete` with «Вернуть»; the models
+  `show` rings an answer's bars, `showPlace` goes to the chosen place, `answer(ready:)` answers a ready question and rings its places, `hear` sounds bars, both variants of a comparison or places one after another, `delete` with «Вернуть»; the models
   are `Assistant/`, [assistant](assistant.md); `PolkaAssistantLinks`, the consent and the ways to the sign-in and the settings' parts from the root),
-  `PolkaAssistantPanel.swift` (canvas B-24: the panel, one of its four contents: the conversation, their list, a gate, the
-  consent), `PolkaAssistantFoot.swift` (the field with dictation and «Отправить»), `PolkaAssistantChats.swift` (B-132: the
+  `PolkaAssistantPanel.swift` (canvas B-24, NE-24: one frame in every state: the header, what the question is about, the middle that alone
+  scrolls, the foot), `PolkaAssistantAbout.swift` (the place's chip or «Вся пьеса», «‹ К разговору» over the list),
+  `PolkaAssistantFoot.swift` (the field, always in the same place, with dictation, «Отправить» or «Остановить»), `PolkaAssistantFootLine.swift` (the one
+  line over it, pure `of`: no network, Pro, the ready questions or back to the conversation), `PolkaAssistantReady.swift` (the ready questions), `PolkaAssistantChats.swift` (B-132: the
   list), `PolkaAssistantConversation.swift` (the questions and answers, the one on its way growing in its place, shown
   from its start), `PolkaAssistantCards.swift` (the question, the waiting, a state with what to do), `PolkaAssistantObservationCard.swift`
   (B-24h, «Записать в мои наблюдения?» under an answer, over `AssistantObservationCards`), `PolkaAssistantAnswer.swift` (the
-  answer's parts, their sources and actions), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
+  answer's parts, their sources and actions), `PolkaAnswerPlaces.swift` (a ready answer's rows and places, «Убрать ответ из нот»), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
   mark), `PolkaAnswerWords.swift` (pure: what a touch of a link does, how VoiceOver hears a paragraph),
   `PolkaAssistantActs.swift` (0045 section 5, B-24e: the one owner of what a question's words had the app do and whether it
   can go back, `PolkaPieceTools.acts`: `all`, each action of music-core's catalogue by its tool's name; `act`, `told`,

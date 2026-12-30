@@ -68,9 +68,18 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
         var rows: [[[Inline]]]
     }
 
+    /// A line of a list in the app's own answer: where, and what is there («2–4», «Am → E → Am»).
+    struct Row: Codable, Equatable, Sendable {
+        var bars: Place
+        var text: String
+    }
+
     enum Block: Codable, Equatable, Sendable {
         case text([Inline])
         case table(Table)
+        /// `chords`: the texts are chords in a row.
+        case rows([Row], chords: Bool)
+        case places([Place])
     }
 
     enum Action: Codable, Equatable, Sendable {
@@ -78,6 +87,10 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
         case play(label: String, bars: Place)
         /// Plays the bars as written, then as the draft has them; that draft is not offered for acceptance.
         case compare(label: String, bars: Place, draft: Draft)
+        /// Plays the places one after another.
+        case playAll(label: String, places: [Place])
+        /// Asks another of the app's own questions, by its id (`AssistantReadyQuestion`).
+        case ask(label: String, question: String)
     }
 
     /// The entry `index` of "drafts" in the result of the tool call `call`, among the calls of the question.
@@ -101,6 +114,8 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
     var sources: [Source]
     var missing: [Missing]
     var parts: [Part]
+    /// What the whole answer offers under it; nil for an answer of the model, whose actions are its parts'.
+    var actions: [Action]?
     /// The context's facts the answer links, as music-core wrote them.
     var facts: [JSONValue]
     /// The glossary terms it links.
@@ -126,6 +141,11 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
     var compared: [Draft] {
         parts.flatMap(\.actions).compactMap { if case let .compare(_, _, draft) = $0 { draft } else { nil } }
     }
+
+    /// The places it lists, which are ringed in the notes together.
+    var listed: [BarSpan] {
+        (more + parts.flatMap(\.blocks)).flatMap { if case let .places(places) = $0 { places.compactMap(\.address) } else { [] } }
+    }
 }
 
 // Reading: a list's element of a kind this iPad does not know is left out, so a later music-core may add one.
@@ -138,6 +158,7 @@ extension AssistantAnswer {
         sources = try fields.decode(KnownOnly<Source>.self, forKey: .sources).elements
         missing = try fields.decode(KnownOnly<Missing>.self, forKey: .missing).elements
         parts = try fields.decode([Part].self, forKey: .parts)
+        actions = try fields.decodeIfPresent(KnownOnly<Action>.self, forKey: .actions)?.elements
         facts = try fields.decode([JSONValue].self, forKey: .facts)
         terms = try fields.decode([JSONValue].self, forKey: .terms)
     }
@@ -156,14 +177,20 @@ extension AssistantAnswer.Part {
 }
 
 extension AssistantAnswer.Block {
-    private enum CodingKeys: String, CodingKey { case kind, inlines }
-    private enum Kind: String, Codable { case text, table }
+    private enum CodingKeys: String, CodingKey { case kind, inlines, rows, chords, places }
+    private enum Kind: String, Codable { case text, table, rows, places }
+    /// A place of a list, in an object of its own.
+    private struct Listed: Codable {
+        var bars: AssistantAnswer.Place
+    }
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         switch try fields.decode(Kind.self, forKey: .kind) {
         case .text: self = .text(try fields.decode([AssistantAnswer.Inline].self, forKey: .inlines))
         case .table: self = .table(try AssistantAnswer.Table(from: decoder))
+        case .rows: self = .rows(try fields.decode([AssistantAnswer.Row].self, forKey: .rows), chords: try fields.decode(Bool.self, forKey: .chords))
+        case .places: self = .places(try fields.decode([Listed].self, forKey: .places).map(\.bars))
         }
     }
 
@@ -176,21 +203,34 @@ extension AssistantAnswer.Block {
         case let .table(table):
             try fields.encode(Kind.table, forKey: .kind)
             try table.encode(to: encoder)
+        case let .rows(rows, chords):
+            try fields.encode(Kind.rows, forKey: .kind)
+            try fields.encode(chords, forKey: .chords)
+            try fields.encode(rows, forKey: .rows)
+        case let .places(places):
+            try fields.encode(Kind.places, forKey: .kind)
+            try fields.encode(places.map(Listed.init), forKey: .places)
         }
     }
 }
 
 extension AssistantAnswer.Action {
-    private enum CodingKeys: String, CodingKey { case kind, label, bars, draft }
-    private enum Kind: String, Codable { case play, compare }
+    private enum CodingKeys: String, CodingKey { case kind, label, bars, draft, places, question }
+    private enum Kind: String, Codable { case play, compare, playAll, ask }
+    /// A place of `playAll`, in an object of its own.
+    private struct Listed: Codable {
+        var bars: AssistantAnswer.Place
+    }
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         let label = try fields.decode(String.self, forKey: .label)
-        let bars = try fields.decode(AssistantAnswer.Place.self, forKey: .bars)
+        func bars() throws -> AssistantAnswer.Place { try fields.decode(AssistantAnswer.Place.self, forKey: .bars) }
         switch try fields.decode(Kind.self, forKey: .kind) {
-        case .play: self = .play(label: label, bars: bars)
-        case .compare: self = .compare(label: label, bars: bars, draft: try fields.decode(AssistantAnswer.Draft.self, forKey: .draft))
+        case .play: self = .play(label: label, bars: try bars())
+        case .compare: self = .compare(label: label, bars: try bars(), draft: try fields.decode(AssistantAnswer.Draft.self, forKey: .draft))
+        case .playAll: self = .playAll(label: label, places: try fields.decode([Listed].self, forKey: .places).map(\.bars))
+        case .ask: self = .ask(label: label, question: try fields.decode(String.self, forKey: .question))
         }
     }
 
@@ -206,6 +246,14 @@ extension AssistantAnswer.Action {
             try fields.encode(label, forKey: .label)
             try fields.encode(bars, forKey: .bars)
             try fields.encode(draft, forKey: .draft)
+        case let .playAll(label, places):
+            try fields.encode(Kind.playAll, forKey: .kind)
+            try fields.encode(label, forKey: .label)
+            try fields.encode(places.map(Listed.init), forKey: .places)
+        case let .ask(label, question):
+            try fields.encode(Kind.ask, forKey: .kind)
+            try fields.encode(label, forKey: .label)
+            try fields.encode(question, forKey: .question)
         }
     }
 }

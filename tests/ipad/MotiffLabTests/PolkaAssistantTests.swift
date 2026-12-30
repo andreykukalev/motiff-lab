@@ -25,6 +25,7 @@ final class PolkaAssistantTests: XCTestCase {
             switch block {
             case let .text(inlines): [inlines]
             case let .table(table): table.rows.flatMap { $0 }
+            case .rows, .places: []
             }
         }
     }
@@ -89,6 +90,28 @@ final class PolkaAssistantTests: XCTestCase {
         )
         let offSubject = PolkaAnswerWords(answer: try XCTUnwrap(answers["offSubject"]), text: russian)
         XCTAssertEqual(offSubject.announced(note: nil), "Я здесь только для музыки и этой пьесы.")
+    }
+
+    // MARK: - The line over the field
+
+    /// One line at most, and which; the word about Pro in no other place (#1181).
+    func testOneLineStandsOverTheField() {
+        func line(_ standing: String? = nil, pro: Bool? = true, listing: Bool = false, begun: Bool = false, choosing: Bool = false,
+                  offers: Bool = true) -> PolkaAssistantFootLine? {
+            .of(standing: standing, hasPro: pro, listing: listing, begun: begun, choosing: choosing, offers: offers)
+        }
+        XCTAssertNil(line(), "the ready questions are in the middle")
+        XCTAssertEqual(line(pro: false), .pro)
+        XCTAssertNil(line(pro: nil), "not known yet")
+        XCTAssertEqual(line("mentor.offline", pro: false), .offline)
+        XCTAssertEqual(line(pro: false, begun: true), .ready)
+        XCTAssertEqual(line(pro: false, begun: true, offers: false), .pro)
+        XCTAssertEqual(line(begun: true, choosing: true), .conversation)
+        XCTAssertEqual(line("mentor.offline", begun: true), .offline)
+        XCTAssertEqual(line("mentor.offline", begun: true, choosing: true), .conversation, "the way back is always there")
+        XCTAssertNil(line("mentor.offline", listing: true, begun: true))
+        XCTAssertNil(line("mentor.pro", pro: false), "the card says it")
+        XCTAssertNil(line("mentor.signIn", pro: false, begun: true))
     }
 
     // MARK: - The keyboard
