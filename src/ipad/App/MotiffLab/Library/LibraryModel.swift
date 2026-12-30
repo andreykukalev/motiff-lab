@@ -6,12 +6,6 @@ enum PlaylistsFileState: Equatable, Sendable {
     case readable, laterBuild, damaged
 }
 
-/// The one quiet line about the playlists (E-playlists-6): the file here cannot be read, is a later build's, or the copy
-/// online is a later build's.
-enum PlaylistsNotice: Equatable, Sendable {
-    case damaged, laterBuild, newerOnline
-}
-
 /// Why a step of the library did not work, for the line under its header.
 enum LibraryProblem: Equatable, Sendable {
     /// A file that would not go (E-library-5): its piece's title.
@@ -62,8 +56,6 @@ final class LibraryModel: ObservableObject {
     @Published private(set) var shelfPlaylists: [ShelfPlaylist] = []
     /// The playlists file as it was read last (E-playlists-6): only a readable one offers to change it.
     @Published private(set) var playlistsFile = PlaylistsFileState.readable
-    /// The playlists online were saved by a later build (the sync's `playlistsNewerOnline`): one quiet line says so.
-    @Published var playlistsNewerOnline = false
     @Published var query = LibraryQuery()
     /// The tab shown last, kept on the device; each starts from A.
     @Published var tab: LibraryTab {
@@ -97,7 +89,7 @@ final class LibraryModel: ObservableObject {
         }
     }
     /// The pieces opened last on this iPad in the environment's folder, the last first (`RecentPieces`): the piece the app
-    /// opens on and «Продолжить».
+    /// opens on, and «Недавние».
     @Published private(set) var recent: [RecentPiece] = []
     /// The folder `recent` was read for: another environment's folder reads its own.
     private var recentFolder: URL?
@@ -201,16 +193,6 @@ final class LibraryModel: ObservableObject {
         shelve()
     }
 
-    /// The one quiet line about the playlists (E-playlists-6), or nil: the file here cannot be read, is a later build's, or
-    /// the copy online is a later build's.
-    var playlistsNotice: PlaylistsNotice? {
-        switch playlistsFile {
-        case .damaged: .damaged
-        case .laterBuild: .laterBuild
-        case .readable: playlistsNewerOnline ? .newerOnline : nil
-        }
-    }
-
     /// The playlists after an edit: kept and shown when it was done.
     func edited(_ edit: PlaylistsEdit) -> PlaylistsEdit {
         if case .done(let playlists, _) = edit {
@@ -296,10 +278,8 @@ final class LibraryModel: ObservableObject {
 
     // MARK: - The pieces opened last
 
-    /// «Продолжить» (spec library-on-call §3): the pieces opened last that are on the shelf, without the one on screen.
-    var continuing: [ContinueItem] {
-        RecentPieces.continuing(recent, entries: entries, open: piece?.file)
-    }
+    /// «Недавние» (canvas IN-42): the pieces opened last that are on the shelf.
+    var recentItems: [RecentItem] { RecentPieces.shelved(recent, entries: entries) }
 
     /// The piece the app opens on (spec library-on-call §1): the one opened last on this iPad whose file is still in the
     /// folder; nil when there is none, and the library shows.
@@ -338,15 +318,12 @@ final class LibraryModel: ObservableObject {
         RecentPieces.save(recent, folder(), to: defaults)
     }
 
-    /// Pieces deleted or gone leave the pieces opened last, and their pictures and memo lines go (the lead's decision 3).
+    /// Pieces deleted or gone leave the pieces opened last.
     private func forgetRecent(_ files: [String]) {
         let gone = Set(files)
-        PieceMemoLines.forget(gone, folder: folder(), in: defaults)
         guard recent.contains(where: { gone.contains($0.file) }) else { return }
-        let folder = folder()
         recent.removeAll { gone.contains($0.file) }
-        RecentPieces.save(recent, folder, to: defaults)
-        for file in gone { PiecePictures.remove(file, folder: folder) }
+        RecentPieces.save(recent, folder(), to: defaults)
     }
 
     // MARK: - Opening a piece
@@ -436,6 +413,13 @@ final class LibraryModel: ObservableObject {
     func reopen(_ current: OpenPiece) async {
         guard let file = current.file, piece?.id == current.id else { return }
         await openOnce { await project(file, replacing: current.id) }
+    }
+
+    /// The piece on the screen closed with every change of it in its file, before the library writes that file or removes it.
+    func closeOpen() async {
+        guard let open = piece else { return }
+        await ClosedPieces.close(open.id)
+        if piece?.id == open.id { piece = nil }
     }
 
     /// Opens a project in the folder where it was left, titled as the player titled it in the library, if they did. A piece

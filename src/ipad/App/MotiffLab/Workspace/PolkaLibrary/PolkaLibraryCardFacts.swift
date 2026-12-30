@@ -1,12 +1,10 @@
 import SwiftUI
 
-/// What a card says of a piece's music, in words (kit rules, «Библиотека: карточка пьесы»; canvas L2-01…L2-06, B-12):
-/// «ля минор · 3/4», a key the app read from the notes as «≈ ля минор» (VoiceOver: «предположительно ля минор»), with
-/// «♩ = 72» for a recent piece; «нот пока нет» for a piece without notes (brief 4.1.2: the summary is only a piece with
-/// notes'); «Ваше место», where the piece opens: a place that is exactly one of the musician's own phrases or parts by
-/// their name of it, in their hand, or «Фраза 3», «Часть 2а» without one (kit rules 108, «Справа»; Andrei's answer 3 of
-/// 22.12; canvas L2-01, B-12), any other place «1–16», «33.», «4.3–8» (kit, «Такты числами»; for VoiceOver «такты
-/// 1–16», «такт 33»), «начало», a PDF's «страница 3», a recording's «3:12 записи», or that it was never opened. Only
+/// What the library says of a piece's music, in words: «≈ ля минор · 3/8 · ♩ = 72» in «Сведения о пьесе», a key the app
+/// read from the notes marked «≈» (VoiceOver: «предположительно»); and where the piece was left (kit rules, «Библиотека:
+/// плотный список», «Место»; canvas L2-01): a place that is exactly one of the musician's own phrases or parts by their
+/// name of it, in their hand, or «Фраза 3», «Часть 2а» without one, any other place «т. 1–16», «т. 33» (for VoiceOver
+/// «такты 1–16», «такт 33»), «Начало», a PDF's «стр. 3», a recording's «0:42», and nothing for a piece never opened. Only
 /// what music-core worked out (`PolkaPieceCard`) or the device keeps (the PDF's page, the place in a recording) is
 /// said; nothing is guessed.
 enum PolkaLibraryFactsWords {
@@ -21,20 +19,12 @@ enum PolkaLibraryFactsWords {
         /// The musician's own phrase or part its resume point is exactly: «Фраза 3» or «Часть 2а» (`kind`), their
         /// name of it (nil for none) and its address, which VoiceOver says after it.
         case own(kind: String, name: String?, address: SaidWords)
-        /// Another place in words: the piece's start, a PDF's page, a recording's time.
-        case at(String)
-        /// Never worked from: «ещё не открывали».
-        case notOpened
-        /// Its card not read yet: «—», no value made up.
-        case unknown // E-polka-library-1
-    }
-
-    /// «ля минор · 3/4», «≈ ля минор · 3/4» for a key the app assumed; nil before the card is read, or when it names neither.
-    static func line(_ card: PolkaPieceCard?) -> String? {
-        guard let card else { return nil }
-        let key = card.key.map { card.keyInferred ? approx + $0 : $0 }
-        let parts = [key, card.meter].compactMap { $0 }
-        return parts.isEmpty ? nil : parts.joined(separator: separator)
+        /// Another place in words: the piece's start, a PDF's page.
+        case at(SaidWords)
+        /// A recording's time.
+        case recording(String)
+        /// Never worked from, or its card not read yet: nothing is shown, no value made up.
+        case nowhere // E-polka-library-1
     }
 
     /// What «Сведения о пьесе» says of the music (Andrei's answer 7 of 21.12: the key, metre and «♩ = 72» of the piece
@@ -49,78 +39,65 @@ enum PolkaLibraryFactsWords {
         return parts.isEmpty ? nil : parts.joined(separator: separator)
     }
 
-    /// «Ваше место» (kit rules, «Справа»).
+    /// Where the piece was left.
     static func place(_ card: PolkaPieceCard?, entry: LibraryEntry, text: UIText, defaults: UserDefaults = .standard) -> Place {
+        let start = Place.at(SaidWords(shown: text["polkaLibrary.stopped.start"], spoken: text["polkaLibrary.stopped.start"]))
         if entry.withoutNotes {
             let page = entry.project.map { defaults.integer(forKey: ViewStates.pdfPageKey($0)) } ?? 0
-            return page > 0 ? .at(text.format("polkaLibrary.stopped.page", String(page))) : .notOpened
+            guard page > 0 else { return .nowhere }
+            return .at(SaidWords(shown: text.format("polkaLibrary.stopped.page", String(page)),
+                                 spoken: text.format("polkaLibrary.stopped.page.spoken", String(page))))
         }
         if let recording = entry.recording {
             // Where the recording opens, as this iPad keeps it (E-polka-library-1; Andrei's answer 4 of 18.12).
             let kept = entry.project.flatMap { ViewStates.recordingPlace($0, recording, in: defaults) }
-            // At its start it says «начало», as the notes' card does.
-            return kept.map { .at($0 == 0 ? text["polkaLibrary.stopped.start"]
-                : text.format("polkaLibrary.stopped.recording", SourceLayers.duration($0))) } ?? .notOpened
+            return kept.map { .recording(SourceLayers.duration($0)) } ?? .nowhere
         }
-        guard entry.sources.contains(.notes), let card else { return .unknown }
-        guard let stopped = card.stopped else { return .notOpened }
-        if stopped.start { return .at(text["polkaLibrary.stopped.start"]) }
+        guard let stopped = card?.stopped else { return .nowhere }
+        if stopped.start { return start }
         guard let phrase = stopped.phrase else { return .bars(stopped.address) }
         return .own(kind: PhrasePlace.kind(number: phrase.number, part: phrase.part, text), name: phrase.name,
                     address: stopped.address)
     }
 
-    /// «Ваше место» as the card shows its value: the place, «—» or «ещё не открывали»; `spoken`, as VoiceOver says
-    /// it («Фраза 1, тема, такты 1–4», as the sheet's number is said).
-    static func placeWords(_ place: Place, spoken: Bool = false, text: UIText) -> String {
+    /// The place as a row shows it; a musician's own name with a capital, as every place in the column begins.
+    static func placeWords(_ place: Place, text: UIText) -> String {
         switch place {
-        case let .bars(address): spoken ? address.spoken : address.shown
-        case let .own(kind, name, address):
-            spoken ? [kind, name, address.spoken].compactMap { $0 }.joined(separator: ", ") : name ?? kind
-        case .at(let words): words
-        case .notOpened: text["polkaLibrary.place.notOpened"]
-        case .unknown: text["polkaLibrary.stopped.none"]
+        case .bars(let address): bars(address, text: text)
+        case let .own(kind, name, _): name.map { $0.prefix(1).uppercased() + $0.dropFirst() } ?? kind
+        case .at(let words): words.shown
+        case .recording(let time): time
+        case .nowhere: ""
         }
     }
 
-    /// «Ваше место» as a card draws its value: the musician's name of their phrase or part in their hand, the pencil's
-    /// colour and the size a phrase's name has in the notes (kit rules 108, «Справа»: «рукописным шрифтом цветом
-    /// карандаша»); anything else in `plain` and `colour`.
-    static func placeText(_ place: Place, plain: PolkaTextStyle, colour: Color, text: UIText) -> Text {
+    /// «т. 1–16», «т. 33» (the address of one bar alone, «33.», without its point).
+    static func bars(_ address: SaidWords, text: UIText) -> String {
+        let shown = address.shown.hasSuffix(".") ? String(address.shown.dropLast()) : address.shown
+        return text.format("polkaLibrary.place.bars", shown)
+    }
+
+    /// The place for VoiceOver: «место: Фраза 1, тема, такты 1–4»; empty where there is none.
+    static func spoken(_ place: Place, text: UIText) -> String {
+        let words: String
+        switch place {
+        case .bars(let address): words = address.spoken
+        case let .own(kind, name, address): words = [kind, name, address.spoken].compactMap { $0 }.joined(separator: ", ")
+        case .at(let said): words = said.spoken
+        case .recording(let time): words = text.format("polkaLibrary.stopped.recording", time)
+        case .nowhere: return ""
+        }
+        return text.format("polkaLibrary.place.line", words)
+    }
+
+    /// The place as a row draws it: the musician's name of their phrase or part in their hand and the pencil's colour,
+    /// anything else in the row's own.
+    static func placeText(_ place: Place, text: UIText) -> Text {
         let words = Text(placeWords(place, text: text))
         if case .own(_, _?, _) = place {
-            return words.font(PolkaType.handMark.sized(PolkaMeasure.phraseName).font).foregroundStyle(PolkaColor.pencil)
+            return words.font(PolkaType.handMark.sized(PolkaLibraryMeasure.placeNameSize).font).foregroundStyle(PolkaColor.pencil)
         }
-        return words.font(plain.font).foregroundStyle(colour)
-    }
-
-    /// How «Продолжить» shares out `place` (canvas B-12): an own phrase or part stands beside the title by its name, as
-    /// on every card, with its bars at the end; any other place stands at the end alone.
-    static func continuing(_ place: Place) -> (beside: Place?, end: Place) {
-        guard case let .own(_, _, address) = place else { return (nil, place) }
-        return (place, .bars(address))
-    }
-
-    /// How it was played when the musician stopped («70 % · повтор», «левая рука»; canvas B-12's «Продолжить», and a
-    /// recent card's second line): only what differs from the piece as it is.
-    static func played(_ stopped: PolkaPieceCard.Stopped?, text: UIText) -> [String] {
-        guard let stopped else { return [] }
-        var said: [String] = []
-        if let percent = stopped.tempoPercent {
-            said.append(text.format("polkaLibrary.stopped.percent", String(percent)))
-        }
-        if stopped.loop { said.append(text["polkaLibrary.stopped.loop"]) }
-        if stopped.hands == "left" || stopped.hands == "right" { said.append(text["polkaLibrary.hands." + stopped.hands]) }
-        return said
-    }
-
-    /// The key and meter for VoiceOver: «предположительно ля минор · 3/8» where the app assumed the key.
-    static func spokenKey(entry: LibraryEntry, card: PolkaPieceCard?, text: UIText) -> String {
-        guard entry.sources.contains(.notes) else { return text["polkaLibrary.noNotesYet"] }
-        guard let card, let line = Self.line(card) else { return "" }
-        guard card.keyInferred, let key = card.key else { return line }
-        let plain = [key, card.meter].compactMap { $0 }.joined(separator: separator)
-        return text.format("polkaLibrary.key.inferred.spoken", plain)
+        return words.font(PolkaType.tempoShare.font)
     }
 }
 

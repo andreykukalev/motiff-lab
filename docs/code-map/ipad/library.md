@@ -20,8 +20,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   forgets the playlist picked and starts from A), the piece on screen (`piece`, which calls `pieceLeft` as it gives way
   to the library or another piece, where sight-reading ends, E-concert-8, and puts it first in `recent`), the pieces opened last (`recent`,
   `delete` (the one way a piece is deleted: its file, its line, its place on the playlists, its takes and its conversations with the assistant on this iPad, `TakesStore` and `ConversationFiles`, `removeAll`),
-  `continuing` for «Продолжить», `lastPiece` and `reopenLast` for the launch; a deleted piece or a file gone leaves them
-  with its picture), a PDF not
+  `recentItems` for «Недавние», `closeOpen` for the piece that sounds under the library, `lastPiece` and `reopenLast` for the launch; a deleted piece or a file gone leaves them), a PDF not
   found where it lies (`away`), the line under the header (`failure`, a `LibraryProblem`, and `showProblem`) and
   `opening`; no words (v2.0 stage 0): it is made with the interface's `language`, and `LibraryWords.swift`, the old
   interface's, gives `problem`, `playlistsNote`, `text`, `init(text:)` and `openStarter(_:)` (the tag's word). Made with the folder,
@@ -39,18 +38,11 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the later of the file's
   `lastOpened` and this iPad's `RecentPieces.opened`, E-library-7; `recording`, the original of a piece that is only its recording, for «Ваше место»), `LibraryPage`, search, filters, order, the tags by use (`tagsByUse`, and `columnTags`: the column's `columnTagCount`
   most used with the one chosen), `byComposer` (`LibrarySection`, the panel's «По
-  композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexAlphabets`, and `indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
+  композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
   drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
-- `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
+- `RecentPieces.swift`: `RecentPiece` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
-- `PieceMemoLines.swift` (v1.15): the piece's memo in one line for its card, by file in the device's settings
-  (`motiff.pieceMemos.<folder>`), written by `Workspace/ScoreWorkspace.mapRead` whenever the map is read, forgotten with
-  the piece (`LibraryModel.forgetRecent`); beside it (`Kind.path`, v1.16) the path's line, «Середина раздела A: как
-  сыграть. Дальше — понять», written by `ScoreWorkspace.keepPathLine` as the piece closes (`DoorPath.cardLine`). Tests:
-  `PieceMemoLinesTests`, `DoorPathTests`.
-- `PiecePictures.swift`: the pictures of «Продолжить», JPEGs in Caches/Continue/<folder>, taken from
-  `Platform/PieceRoom` by the screen as the panel opens or the app goes to the background.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there; what the library
   asks, `AwayPieceSheet.swift`.
 - Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the
