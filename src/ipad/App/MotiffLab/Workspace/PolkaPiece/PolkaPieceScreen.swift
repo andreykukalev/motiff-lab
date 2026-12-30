@@ -197,7 +197,7 @@ struct PolkaPieceScreen: View {
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
             PolkaFallingBar(session: session) { topBar(wide: wide) }
         } content: { layout, panelBeside in
-            PolkaFallingContent(shown: falling, session: session) {
+            PolkaFallingContent(shown: falling, session: session, told: !covered && !away, labelling: labelling) {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
@@ -210,10 +210,6 @@ struct PolkaPieceScreen: View {
                         if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
                     }
             }
-                // The window has no map, on whose line the notices stand: there they stand at its foot, over the keys.
-                .overlay(alignment: .bottom) {
-                    if falling != nil, !covered, !away { PolkaPieceLine(session: session, under: .window, labelling: labelling).padding(.bottom, PolkaSpace.sm).polkaCatches() }
-                }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {

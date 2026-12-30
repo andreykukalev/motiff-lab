@@ -9,7 +9,8 @@ import test from "node:test";
 import { fakePage } from "./roll-fake-dom.mjs";
 
 const page = fakePage({ width: 800 });
-const { RollRhythm, beatsOf, lackingMeter, rhythmRows, rowOfTick, scrollToRow, tickAt, xOfTick } = await import("../../src/shared/wwwroot/js/roll/roll-rhythm.js");
+const { RollRhythm } = await import("../../src/shared/wwwroot/js/roll/roll-rhythm.js");
+const { beatsOf, lackingMeter, rhythmRows, rowOfTick, scrollToRow, tickAt, xOfTick } = await import("../../src/shared/wwwroot/js/roll/rhythm-layout.js");
 
 const SIZES = { row: 52, between: 34, over: 43, gutter: 62 };
 const bars = [1, 2, 3, 4, 5].map((number) => ({ number, onset: (number - 1) * 1920, end: number * 1920 }));

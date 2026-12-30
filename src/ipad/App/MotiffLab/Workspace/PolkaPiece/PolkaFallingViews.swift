@@ -127,6 +127,9 @@ private struct PolkaFallingPlace: View {
 struct PolkaFallingContent<Notes: View>: View {
     let shown: PolkaFallingWindow.View?
     let session: PolkaPieceSession
+    /// Whether the notices are seen: the window has no map, on whose line they stand, so in it they stand at the foot, over the keys.
+    let told: Bool
+    let labelling: Bool
     @ViewBuilder let notes: Notes
 
     var body: some View {
@@ -140,6 +143,11 @@ struct PolkaFallingContent<Notes: View>: View {
                     PolkaLanes(shown: shown, window: window, roll: window.falling.roll, panels: session.tools.panels, player: session.player,
                                half: room.size.width < PolkaLaneMeasure.halfUnder, text: session.text, moveSound: session.moveSoundInWindow)
                 }
+            }
+        }
+        .overlay(alignment: .bottom) {
+            if shown != nil, told {
+                PolkaPieceLine(session: session, under: .window, labelling: labelling).padding(.bottom, PolkaSpace.sm).polkaCatches()
             }
         }
     }

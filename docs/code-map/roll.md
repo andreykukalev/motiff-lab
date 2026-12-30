@@ -28,7 +28,7 @@ Tests: `tests/shared/fall-*.test.mjs`, `falling-notes.test.mjs` (the whole view 
 - `roll-model.ts`: `RollModel`, the notes and bars of music-core's packed payload (`PianoRollData.cs`): `inRange`.
 - `roll-palette.ts`: the kit's tokens read once per theme: `palette`, `measures`, written only by `readPalette`.
 - `roll-rhythm.ts` (B-42): `RollRhythm`, the two hands' rhythm as one strip in the lanes' place: music-core's
-  `rhythm.hands` laid out in rows of bars (`rhythmRows`, `xOfTick`, `tickAt`, pure) on one canvas, as many
+  `rhythm.hands` laid out in rows of bars (`rhythm-layout.ts`: `rhythmRows`, `xOfTick`, `tickAt`, pure) on one canvas, as many
   bars in a row as `rhythm-zoom.ts` says (`RhythmZoom`: a bar more or fewer by the buttons, or «Авто»); a tap on them posts `seek`, beside them `blank`.
 
 The musician leading the lanes is the playhead dragged (`playback/playhead-drag.ts`: the grid, the place kept until the
