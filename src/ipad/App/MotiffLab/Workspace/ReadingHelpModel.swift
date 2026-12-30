@@ -25,6 +25,8 @@ final class ReadingHelpModel: ObservableObject {
     @Published private(set) var chosenSign: Int?
     /// The bar the chosen sign was touched in, where it was the notes that were touched.
     private(set) var touchedAt: Double?
+    /// Counts the signs touched in the notes: each brings its row into view, the one chosen already too.
+    @Published private(set) var touches = 0
     private var asked = 0
 
     /// Whether the names are in the notes now: not while another help is.
@@ -60,10 +62,12 @@ final class ReadingHelpModel: ObservableObject {
     /// Whether no later call was made than the call `number`.
     func isLast(_ number: Int) -> Bool { number == asked }
 
-    /// The signs read for the place; the same ones, as the panel is opened again on them, keep the one chosen.
+    /// The signs read for the place; the same ones, as the panel is opened again on them or notes are named another way,
+    /// keep the one chosen.
     func show(signs: [Understanding.Sign]) {
         guard signs != self.signs else { return }
-        forgetSigns()
+        let same = self.signs?.elementsEqual(signs) { $0.kind == $1.kind && $0.tick == $1.tick } == true
+        if !same { forgetSigns() }
         self.signs = signs
     }
 
@@ -83,6 +87,7 @@ final class ReadingHelpModel: ObservableObject {
         guard signs?.indices.contains(index) == true else { return }
         chosenSign = index
         touchedAt = tick
+        touches += 1
     }
 
     /// The sign to frame in the notes, and the tick of its bar where it has one; nil for none.

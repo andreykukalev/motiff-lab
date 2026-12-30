@@ -109,9 +109,7 @@ struct PolkaSignsPanel: View {
             } footer: {
                 EmptyView()
             }
-            .onChange(of: reading.chosenSign) { _, chosen in
-                if let chosen, reading.touchedAt != nil { scroll.scrollTo(chosen, anchor: .center) }
-            }
+            .onChange(of: reading.touches) { if let touched = reading.chosenSign { scroll.scrollTo(touched, anchor: .center) } }
         }
         .onAppear { session.score.reading.turn(to: .signs) }
         .task(id: place.map { [$0.onset, $0.end] }) { await session.score.reading.readSigns() }

@@ -159,7 +159,7 @@ test("the place's rows and notices say «+1» and numerals, never «такт д�
  * the same in words beside it for VoiceOver (its `BarText`): `fingering.suggest` "summarySpoken" and facts[].spoken,
  * `rhythm.place` syncopations[].spoken. A field the iPad writes in numerals itself and gives VoiceOver alone is not
  * here: `rhythm.place` patterns[].label (PolkaRhythmFacts writes `barsList` of its bars) and `understand`
- * signs[].where (PolkaSignWords.place writes the bar of its tick). The example has no syncopation and no recognised note
+ * signs[].where (VoiceOver alone reads it, PolkaSignRow.said). The example has no syncopation and no recognised note
  * to check: a syncopation's label is held by music-core's PlaceRhythmTests, a hint's doubt (B-09) by NoteDoubtTests and
  * NoteDoubtFacadeTests.
  */

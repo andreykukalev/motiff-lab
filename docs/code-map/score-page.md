@@ -172,15 +172,14 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   notehead's tap names its note, the note `picked`); `fingerNoteAt` (the notehead within half a touch target), which
   `page-taps.ts` posts as `finger`, followed. A guitar version's fingers are still Verovio's (`g.fing`). Test:
   `page-fingering`.
-- `page-reading.ts` (2.0 stage 3, B-22, B-107): `noteNames` (the notes' names, a layer of the head marks) and
-  `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
+- `page-reading.ts` (2.0 stage 3, B-22, B-107): `noteNames` (the notes' names, a layer of the head marks).
+- `page-signs.ts` (IN-31, B-107): `signFrame` (a frame round the sign of a kind in a bar, found by `../sign-frames.ts`: the kind's Verovio class and
   SMuFL glyph, a `dir`'s words, the way a hairpin opens, which bar line a repeat is, `showsSign`; a bracket over the bar,
-  `isOver`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
-- `page-signs.ts` (IN-31): `signs` (the signs of «Знаки»: a picture of each cut out of the engraved notes, PNG, and
+  `isOver`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). `signs` (the signs of «Знаки»: a picture of each cut out of the engraved notes, PNG, and
   which a touch may mean from then on) and `tapOnSign` (posts `sign`, from `page-taps.ts`); the geometry in
   `../sign-places.ts` (`cutRound`, `signUnder`). `page-help-type.ts`: the size of what the app writes over the notes by
-  the staff's height, never below the kit's smallest (`helpSize`, `betweenSize`; the names, the fingers and the count).
-  Tests: `sign-places`, `tests/pages/reading-help.mjs`.
+  the staff's height, never below the kit's smallest (`helpSize`, `betweenSize`; the names and the count).
+  Tests: `sign-frames`, `sign-places`, `tests/pages/reading-help.mjs`.
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
   drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
   (`engravedPages`, `card.pages`), again by `show` and `showCard`;

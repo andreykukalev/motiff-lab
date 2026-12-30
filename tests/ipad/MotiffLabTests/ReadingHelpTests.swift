@@ -45,6 +45,9 @@ final class ReadingHelpTests: XCTestCase {
         XCTAssertEqual(model.chosenSign, 1)
         XCTAssertEqual(model.framed?.sign.kind, "repeat")
 
+        model.show(signs: signs.map { Understanding.Sign(kind: $0.kind, name: $0.name, detail: "по-другому", place: $0.place, tick: $0.tick) })
+        XCTAssertEqual(model.chosenSign, 1, "the same signs with notes named another way")
+
         model.choose(sign: 1)
         XCTAssertNil(model.framed, "its row again lets it go")
         model.choose(sign: 0)
@@ -61,6 +64,8 @@ final class ReadingHelpTests: XCTestCase {
         model.touched(sign: 0, at: 720)
         XCTAssertEqual(model.chosenSign, 0)
         XCTAssertEqual(model.framed?.tick, 720, "framed where it was touched")
+        model.touched(sign: 0, at: 720)
+        XCTAssertEqual(model.touches, 2, "touched again, its row is brought into view again")
         model.touched(sign: 7, at: 0)
         XCTAssertEqual(model.chosenSign, 0)
     }

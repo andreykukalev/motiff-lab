@@ -3621,7 +3621,7 @@ are pending; each is listed in the pull request.
 - `E-reading-1` · «Помощь в чтении» with no place chosen · «Названия» names the whole piece's notes; «Знаки» and «Пальцы»
   say what to do («Место не выбрано») · rule 19's missing context · `ReadingFacadeTests`
 - `E-reading-2` · The place changes while «Названия» show · the names are read for the new place (an answer for the old
-  one is left) and drawn there; the place cleared, the whole piece's are · IN-28 · none (`ReadingHelpModel.isLast`, by review)
+  one is left) and drawn there; the place cleared, the whole piece's are (music-core keeps the last selection, so it is not asked) · IN-28 · none (`ReadingHelpModel.isLast`, by review)
 - `E-reading-3` · A note is closed («Спрятать ноты») or on a page not engraved now · no name is drawn for it: a name would
   tell the note; it comes back when the note shows · brief 4.9.1 · none (`page-head-marks.ts`, by review)
 - `E-reading-4` · A sign whose explanation is chosen has no element of its own on the page (a grace note, a tablature)

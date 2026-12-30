@@ -53,8 +53,8 @@ their view went with the guitar's interface (ADR 0041 decision 5).
 `nearestHead`, the notehead a touch means), `ipad-page/page-head-marks.ts` (`showHeadMarks` by layer, `showHeadPick`,
 `placeOwnDigits` and `placeMarks` with the phrases' signs, from `layout` and as notes close), `head-mark-room.ts` (pure:
 the app's marks clear of each other and of what is round them), `ipad-page/page-fingering.ts` (`fingering`; `fingerNoteAt`, half a
-touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/page-reading.ts` (`noteNames`,
-`signFrame`), `page-taps.ts` (`finger` posted, followed), `page-marks.ts` (layer `fingering`), `Web/score.css`
+touch target round a notehead), `Scripts/score/sign-frames.ts` and `ipad-page/page-signs.ts` (`signs`,
+`signFrame`), `ipad-page/page-reading.ts` (`noteNames`), `page-taps.ts` (`finger` posted, followed), `page-marks.ts` (layer `fingering`), `Web/score.css`
 (`.head-mark.own`, `.suggested`, `.name`, `[data-differ]`, `.head-pick`, `.sign-frame`).
 
 ## Rules not to break

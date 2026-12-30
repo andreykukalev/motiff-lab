@@ -260,7 +260,7 @@ export interface PageCommands {
     signs(shown: { signs?: ListedSign[]; start?: number; end?: number; width?: number; height?: number; scale?: number }): Promise<(string | null)[]>;
     /** The sign of `kind` (music-core's, `understand`) in the bar at `tick`
      * framed and brought into view; no kind for none. Answers whether it was found on the pages. */
-    signFrame(sign: { kind?: string | null; tick?: number | null }): boolean;
+    signFrame(sign: { kind?: string | null; tick?: number | null; reveal?: boolean }): boolean;
     /** «Аккорды по кругу» (brief 4.4.15, page-chords.ts): the round's marks over their bars while it sounds; none takes them
      * away. Answers how many marks it placed. */
     chords(shown: { marks?: PageRoundChord[] }): number;

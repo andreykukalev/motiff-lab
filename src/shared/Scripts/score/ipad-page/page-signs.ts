@@ -40,14 +40,14 @@ export function signs({ signs: rows, start, end, width, height, scale }: Paramet
 }
 
 /**
- * The sign of `kind` first drawn in the bar at `tick`, or the one tapped there, framed and brought into view, the one
- * framed before no longer; no kind frames none. Returns whether the sign was found on the pages: a kind with no element of
+ * The sign of `kind` first drawn in the bar at `tick`, or the one tapped there, framed, the one framed before
+ * no longer, and with `reveal` brought into view; no kind frames none. Returns whether the sign was found on the pages: a kind with no element of
  * its own, or one Verovio drew elsewhere, frames nothing, and its explanation still says where it stands.
  */
-export function signFrame({ kind, tick }: Parameters<PageCommands["signFrame"]>[0]): boolean {
+export function signFrame({ kind, tick, reveal }: Parameters<PageCommands["signFrame"]>[0]): boolean {
     framed = kind === undefined || kind === null ? null : { kind, tick: tick ?? 0 };
     const frame = placeSignFrame();
-    if (frame !== null) {
+    if (frame !== null && reveal === true) {
         bringIntoView(frame);
     }
     return frame !== null;

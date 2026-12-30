@@ -191,17 +191,18 @@ internal static partial class MotifAnalyzer
         int above = measure.Above;
         int count = measure.Count;
 
+        string middle = NoteNames.Name(60, 0, w.Notes, octave: false);
         string where = w.IsRussian
             ? above == count
-                ? "все ноты на до первой октавы или выше"
+                ? $"все ноты на {middle} первой октавы или выше"
                 : above == 0
-                    ? "все ноты ниже до первой октавы"
-                    : $"{above} {w.OutOf(count, "", "", "ноты", "нот")} на до первой октавы или выше"
+                    ? $"все ноты ниже {middle} первой октавы"
+                    : $"{above} {w.OutOf(count, "", "", "ноты", "нот")} на {middle} первой октавы или выше"
             : above == count
-                ? "every note is at or above middle C"
+                ? $"every note is at or above middle {middle}"
                 : above == 0
-                    ? "every note is below middle C"
-                    : $"{above} of {Words.EnglishCount(count, "note", "notes")} are at or above middle C";
+                    ? $"every note is below middle {middle}"
+                    : $"{above} of {Words.EnglishCount(count, "note", "notes")} are at or above middle {middle}";
         string text = w.IsRussian
             ? low == high
                 ? $"Регистр: одна высота, {key.Spell(low, w)}; {where}."
@@ -215,8 +216,8 @@ internal static partial class MotifAnalyzer
             FactCertainty.Detected,
             text,
             w.T(
-                $"Measured over every note of the motif; middle C is C4. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for {key.Name}.",
-                $"Измерено по всем нотам мотива; до первой октавы — это C4. Средняя высота — медиана, при чётном числе нот нижняя из двух средних. Ноты названы для тональности {key.NameIn(w)}."))
+                $"Measured over every note of the motif. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for {key.Name}.",
+                $"Измерено по всем нотам мотива. Средняя высота — медиана, при чётном числе нот нижняя из двух средних. Ноты названы для тональности {key.NameIn(w)}."))
         {
             Brief = low == high
                 ? null

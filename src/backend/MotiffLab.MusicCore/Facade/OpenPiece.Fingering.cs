@@ -59,15 +59,17 @@ internal sealed partial class OpenPiece
 
     /// <summary>
     /// <c>reading.anchors</c> (brief 4.5.9; canvas IN-28): the notes of the passage as <c>fingering.suggest</c> takes one
-    /// ("span", "bars" or "phrase"; else the selection's; with nothing selected, the piece's), named in the key
-    /// "semitones" shows, the reference notes told.
+    /// ("span", "bars" or "phrase"), but with none the whole piece's whatever is selected, named in the key "semitones"
+    /// shows, the reference notes told.
     /// </summary>
     private string ReadingAnchors(Request request) =>
-        ReadingRequest.Anchors(InKey(request), Passage(request, Selection.Current?.Span ?? TickSpan.FromBounds(Tick.Zero, Piece.End)), Piece.Meter, Words.Notes);
+        ReadingRequest.Anchors(InKey(request), NamedPassage(request) ?? TickSpan.FromBounds(Tick.Zero, Piece.End), Piece.Meter, Words.Notes);
 
     /// <summary>The passage a request names ("span", "bars" or "phrase"), else the selection's.</summary>
-    private TickSpan Passage(Request request, TickSpan? otherwise = null) =>
-        request.Has("span") || request.Has("bars") || request.Has("phrase") ? Span(request) : otherwise ?? Selection.Required().Span;
+    private TickSpan Passage(Request request) => NamedPassage(request) ?? Selection.Required().Span;
+
+    private TickSpan? NamedPassage(Request request) =>
+        request.Has("span") || request.Has("bars") || request.Has("phrase") ? Span(request) : null;
 
     /// <summary>
     /// The player's own fingers on the passage's <paramref name="notes"/> where they are for the key shown

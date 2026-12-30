@@ -175,7 +175,7 @@ public class CharacterFactTests
     /// <summary>v1.12 plan item 8: the stream's lines of register, loudness and articulation are plain sentences.</summary>
     [Theory]
     [InlineData("character.register", "en", "The notes lie between C and G; every note is at or above middle C.")]
-    [InlineData("character.register", "ru", "Ноты лежат от C до G; все ноты на до первой октавы или выше.")]
+    [InlineData("character.register", "ru", "Ноты лежат от C до G; все ноты на C первой октавы или выше.")]
     [InlineData("character.velocity", "en", "The notes range in loudness from 64 to 96.")]
     [InlineData("character.velocity", "ru", "Громкость нот — от 64 до 96.")]
     [InlineData("character.articulation", "en", "On average, a note sounds for 100% of the time until the next onset.")]
@@ -253,6 +253,7 @@ public class CharacterFactTests
 
         Assert.Equal("Register: G to E, a range of 21 semitones; 2 of 4 notes are at or above middle C, and the middle pitch is B.", register.Text);
         Assert.Equal("Register: C to G, a range of 7 semitones; every note is at or above middle C, and the middle pitch is E.", high.Text);
+        Assert.DoesNotContain("C4", register.Basis, StringComparison.Ordinal);
         Assert.Equal(["lowest, C: n1", "highest, G: n5", "middle pitch, E: n3"], Places(high));
     }
 

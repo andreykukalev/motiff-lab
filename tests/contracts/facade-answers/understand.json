@@ -6593,7 +6593,7 @@
       "certainty": "detected",
       "text": "Register: E to E, a range of 36 semitones; 18 of 27 notes are at or above middle C, and the middle pitch is G♯.",
       "brief": "The notes lie between E and E; 18 of 27 notes are at or above middle C.",
-      "basis": "Measured over every note of the motif; middle C is C4. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for A minor.",
+      "basis": "Measured over every note of the motif. The middle pitch is the median, the lower of the two middle ones for an even count. Spelled for A minor.",
       "places": [
        {
         "label": "lowest, E",

@@ -32,10 +32,6 @@ public class ReadingFacadeTests
         // Für Elise opens on the right hand's E and the left comes in on A; then only the notes off the staves, the
         // right hand's middle C and the left's low E, in bars 3 and 7.
         Assert.Equal(["E", "A", "C", "E", "C", "E"], names.Where(static note => note.Anchor).Select(static note => note.Name));
-        Call(facade, "select", """{"bars": {"first": 1, "last": 8}}""");
-
-        // With a selection and no passage named, the selection's.
-        Assert.Equal(answer.GetRawText(), Call(facade, "reading.anchors", "{}").GetRawText());
     }
 
     [Fact]
@@ -55,6 +51,7 @@ public class ReadingFacadeTests
     public void Without_a_place_the_whole_piece_is_named()
     {
         MusicCoreFacade facade = Elise();
+        Call(facade, "select", """{"bars": {"first": 1, "last": 2}}""");
         int whole = Call(facade, "reading.anchors", "{}").GetProperty("notes").GetArrayLength();
         int first = Call(facade, "reading.anchors", """{"bars": {"first": 1, "last": 2}}""").GetProperty("notes").GetArrayLength();
         Assert.True(whole > first && first > 0);

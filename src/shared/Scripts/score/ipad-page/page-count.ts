@@ -8,7 +8,6 @@ import { overlayMark } from "../playheads.js";
 import type { PageCommands } from "../page-contract.js";
 import type { PageCountMark } from "../page-tool-marks.js";
 import { betweenSize, helpSize } from "./page-help-type.js";
-import { placeMarks } from "./page-head-marks.js";
 import { state } from "./page-state.js";
 
 const COUNT_CLASS = "count-mark";
@@ -19,13 +18,8 @@ let away = false;
 
 /** The count to show: each mark { at, text, kind } in the piece's ticks; none takes it away. Answers how many it placed. */
 export function count({ marks }: Parameters<PageCommands["count"]>[0]): number {
-    const had = shown;
     shown = marks ?? [];
-    const placed = placeCount();
-    if (had.length + shown.length > 0) {
-        placeMarks(); // the names at the notes keep clear of the count
-    }
-    return placed;
+    return placeCount();
 }
 
 /** Notes were hidden (`on`) or all show again: the count goes with them and comes back. Places or removes the marks. */

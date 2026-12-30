@@ -81,9 +81,10 @@ internal static partial class OperationTemplates
         int turned = intervals.Count(static interval => interval.From != 0 && interval.To == -interval.From);
         if (turned == moving && before.Melody[0].Pitch == after.Melody[0].Pitch)
         {
+            string first = (key ?? MusicalKey.CMajor).Spell(before.Melody[0].Pitch.MidiNumber, w);
             return w.T(
-                $"The melody is mirrored around its first note, {(key ?? MusicalKey.CMajor).Spell(before.Melody[0].Pitch.MidiNumber, w)}: every interval turns the other way, keeping its size in {size}.",
-                $"Мелодия отражена относительно первой ноты, {(key ?? MusicalKey.CMajor).Spell(before.Melody[0].Pitch.MidiNumber, w)}: каждый интервал меняет направление, сохраняя размер в {size}.");
+                $"The melody is mirrored around its first note, {first}: every interval turns the other way, keeping its size in {size}.",
+                $"Мелодия отражена относительно первой ноты, {first}: каждый интервал меняет направление, сохраняя размер в {size}.");
         }
 
         if (w.IsRussian)

@@ -102,7 +102,7 @@ final class ScoreReading {
     /// A sign's row chosen (or let go): the page frames the sign in the notes and brings it into view.
     func chooseSign(_ index: Int) {
         model.choose(sign: index)
-        Task { await frame() }
+        Task { await frame(reveal: true) }
     }
 
     /// A sign touched in the notes: its row is chosen, and the frame goes round it. False for any other touch.
@@ -131,11 +131,11 @@ final class ScoreReading {
         await frame()
     }
 
-    /// The frame round the sign chosen, or none. A sign every line starts with is looked for on the line of the place's start.
-    private func frame() async {
+    /// The frame round the sign chosen, or none; `reveal` turns the notes to it. A sign every line starts with is looked for on the line of the place's start.
+    private func frame(reveal: Bool = false) async {
         guard let score else { return }
         guard let framed = model.framed else { return await score.scorePage.send(.signFrame, [String: Any]()) }
         let tick = framed.tick ?? score.selectionModel.selection?.onset
-        await score.scorePage.send(.signFrame, ["kind": framed.sign.kind, "tick": tick as Any? ?? NSNull()])
+        await score.scorePage.send(.signFrame, ["kind": framed.sign.kind, "tick": tick as Any? ?? NSNull(), "reveal": reveal])
     }
 }
