@@ -1,32 +1,8 @@
 import SwiftUI
 
-/// «Подсказки» on the shelf while the place's notes are hidden (brief 4.9.3; canvas B-09), after the last arrow
-/// (PolkaPieceShelfBack): the hints in a popover over it, taken one at a time, with which hand is hidden. The way out
-/// of the hiding, «Показать ноты», is at the shelf's side (PolkaPieceShelfTools), and the way back after a try, «Спрятать
-/// снова», in the top bar (PolkaPieceHeader). It goes as the notes show, and its popover with it.
-struct PolkaHiddenHintsButton: View {
-    let hiding: PolkaHiddenNotes
-    let rhythm: PolkaRhythmModel
-    let text: UIText
-    /// Why the sound cannot answer yet, for the rhythm in sound.
-    let soundWaits: String?
-    @State private var hintsOpen = false
-
-    var body: some View {
-        PolkaShelfIconButton(icon: .info, title: text["polkaPiece.hidden.hints"], selected: hintsOpen,
-                             size: CGSize(width: PolkaSize.backButton, height: PolkaSize.reach)) {
-            if !hintsOpen { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
-            hintsOpen.toggle()
-        }
-        .accessibilityIdentifier("ml-hidden-hints")
-        .polkaPopover(isPresented: $hintsOpen, arrowEdge: .bottom) {
-            PolkaHiddenHints(hiding: hiding, rhythm: rhythm, text: text, soundWaits: soundWaits)
-        }
-    }
-}
-
-/// The hints of the hidden place (brief 4.9.3; canvas B-09): which hand is hidden, where the notes hold the hands apart
-/// (brief 4.9.1; here, since the shelf has no «Инструменты» while the notes are hidden); «Берите по одной, в любом
+/// «Подсказки» of the hidden place, in «Инструменты» under the tools' card while its notes are hidden (brief 4.9.3; Andrei,
+/// 30.12: hiding the notes changes nothing on the shelf): which hand is hidden, where the notes hold the hands apart
+/// (brief 4.9.1); «Берите по одной, в любом
 /// порядке» over the rows, first the place's rhythm in sound, which is no hint to take but «Ритм без высоты» on and off
 /// (brief 4.4.12), then music-core's hints from the lightest; a row taken has the tick and «взята», and under it what
 /// the hint says in words (the key, the chords, the first notes' names, with the app's doubt). One taken on a visit
@@ -36,8 +12,8 @@ struct PolkaHiddenHints: View {
     @ObservedObject var hiding: PolkaHiddenNotes
     @ObservedObject var rhythm: PolkaRhythmModel
     let text: UIText
+    /// Why the sound cannot answer yet, for the rhythm in sound.
     let soundWaits: String?
-    @Environment(\.polkaPopoverWidth) private var room
 
     var body: some View {
         let hints = hiding.hints
@@ -48,7 +24,7 @@ struct PolkaHiddenHints: View {
             ForEach(hints, id: \.self) { hint in row(hint) }
             if hints.isEmpty { line(hiding.understanding == nil ? "polkaPiece.hidden.hints.reading" : "polkaPiece.hidden.hints.none") }
         }
-        .frame(width: min(PolkaSize.panelWidth, room ?? .infinity), alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .leading)
         // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-hidden-hints-list")
@@ -121,31 +97,6 @@ struct PolkaHiddenHints: View {
         .accessibilityLabel(name)
         .accessibilityValue([taken ? text["polkaPiece.hidden.hint.taken"] : "", words?.spoken ?? ""].filter { !$0.isEmpty }.joined(separator: ". "))
         .accessibilityIdentifier("ml-hidden-hint-\(hint.rawValue)")
-    }
-}
-
-/// A brass button with words on the shelf (canvas B-09, O-04: «Показать ноты»): `brass` under `on-brass` words in the
-/// `label` style in an `edge` frame, `control` high, corners `radius.md`; pressed, the playing Play's pressed brass. One
-/// `width` whatever its words, which go on two lines in a large text and grow no further than the button holds: the
-/// shelf's set never moves.
-struct PolkaBrassButtonStyle: PolkaPressable {
-    let width: CGFloat
-
-    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return label
-            .polkaText(PolkaType.label)
-            .multilineTextAlignment(.center)
-            .lineLimit(2)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .foregroundStyle(PolkaColor.onBrass)
-            .padding(.horizontal, PolkaSpace.xs)
-            .frame(width: width)
-            .frame(minHeight: PolkaSize.control, maxHeight: PolkaSize.reach)
-            .fixedSize(horizontal: false, vertical: true)
-            .background(state.pressed ? PolkaColor.statePlayPressed : PolkaColor.brass, in: shape)
-            .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
-            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
 

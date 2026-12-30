@@ -135,23 +135,23 @@ final class PolkaToolsUITests: XCTestCase {
             try piece.next(WorkedPiece.second)
             try piece.tool("Спрятать ноты")
             try walk.need(piece.inPanel("Показать ноты"), "the panel still open, its row the way back")
-            try piece.closePanel()
+            for button in ["ml-falling", "ml-tools", "ml-ask"] {
+                try walk.need(walk.element(id: button), "the shelf as it was")
+            }
             try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
             // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
             try walk.see("bar 6 says its notes are hidden") { walk.element("такт 6").value as? String == "Ноты спрятаны" }
             walk.shot("hidden-1")
-            try walk.press(walk.button("Подсказки"), "«Подсказки»")
-            try walk.press(walk.button("Первая нота каждой руки"), "the lightest hint", timeout: 10)
+            try piece.pressInPanel("Первая нота каждой руки")
             walk.shot("hidden-2-hints")
-            // The hints stand over the left of the page, down to the shelf.
-            walk.outside(at: CGVector(dx: 0.8, dy: 0.3))
-            try walk.see("the hints closed") { !walk.button("Первая нота каждой руки").exists }
+            try piece.closePanel()
             walk.shot("hidden-3-first-notes")
-            try walk.press(walk.button("Показать ноты фразы 2"), "«Показать ноты»")
-            try walk.need(walk.button("Спрятать снова"), "the way back after a try")
+            try piece.tool("Показать ноты")
+            try walk.need(piece.inPanel("Спрятать ноты"), "the way back after a try")
             walk.shot("hidden-4-check")
-            try walk.press(walk.button("Спрятать снова"), "«Спрятать снова»")
-            try walk.need(walk.button("Показать ноты фразы 2"), "the notes hidden again")
+            try piece.closePanel()
+            try walk.press(walk.element(id: "ml-hidden-again"), "«Спрятать ноты» in the top bar")
+            try walk.need(walk.said("Фраза 2 спрятана"), "the notes hidden again")
         }
     }
 }

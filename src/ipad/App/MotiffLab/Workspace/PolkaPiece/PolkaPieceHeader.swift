@@ -7,7 +7,7 @@ import SwiftUI
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
 /// (PolkaPencilCapsule) with the phrases' boundary tool, the fingers' tool (B-93), «Отменить» and «Готово»; nothing
 /// lies over the notes. Which tool is on is read from the two models (`PolkaPencil.tool`). While the
-/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate); while they are open after a try «Спрятать снова»
+/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate); while they are open after a try «Спрятать ноты»
 /// stands before «Закладки» (PolkaHideAgainButton). Between «Закладки» and the pencil is the eye (PolkaEyeButton).
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
@@ -123,10 +123,10 @@ private struct PolkaHideAgainButton: View {
                 PolkaIcon(.eyeoff, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .accessibilityLabel(text["polkaPiece.hidden.again"])
+            .accessibilityLabel(text["polkaPiece.hidden.hide"])
             .accessibilityHint(text["polkaPiece.hidden.again.hint"])
             .accessibilityIdentifier("ml-hidden-again")
-            .help(text["polkaPiece.hidden.again"])
+            .help(text["polkaPiece.hidden.hide"])
         }
     }
 }

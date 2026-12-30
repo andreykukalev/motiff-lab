@@ -163,7 +163,7 @@ final class ClosedNotesTests: XCTestCase {
         notes.open()
         notes.toggleDiffers(2, in: 2...3)
         notes.close(selection, hands: .both)
-        XCTAssertEqual(notes.differs, [], "«Спрятать снова» (brief 6.8.8)")
+        XCTAssertEqual(notes.differs, [], "hidden again (brief 6.8.8)")
         notes.open()
         notes.toggleDiffers(3, in: 2...3)
         notes.end()

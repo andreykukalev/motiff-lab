@@ -3,7 +3,7 @@ import SwiftUI
 /// The notes' shelf (kit rules, «Полка „Место в центре“»; canvas NE-06, NE-09, NE-19, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
 /// repeat and the three hands (PolkaPieceHands), then the metronome with «^» to its settings (PolkaShelfMetronome); in the middle the place
-/// between its arrows (PolkaPieceShelfMiddle); after it the way back to the place left, or the hidden notes' hints (PolkaPieceShelfBack), and the
+/// between its arrows (PolkaPieceShelfMiddle); after it the way back to the place left (PolkaPieceShelfBack), and the
 /// tempo (PolkaPieceTempo: its number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить»
 /// (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
@@ -70,7 +70,7 @@ struct PolkaPieceShelf: View {
                 PolkaPdfTempo(text: text, open: pressMetronome)
             }
         } edge: {
-            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: window.open,
+            PolkaPieceShelfTools(text: text, panel: $panel, fallingOpen: window.open,
                                  asksNothing: session.onlyInMain) {
                 // Over the PDF the notes come back for them, and the PDF as they close.
                 if let pages { pages.openFalling() } else { session.pressFalling() }
