@@ -13,7 +13,8 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     /// A mark kept at a moment.
     @discardableResult
     private func put(_ session: PolkaRecordingSession, _ moment: Int) async throws -> Entry {
-        try XCTUnwrap(await session.settings.add(start: moment, end: nil, name: nil))
+        let made = await session.settings.add(start: moment, end: nil, name: nil)
+        return try XCTUnwrap(made)
     }
 
     /// A session with the segment 0:01–0:03 saved as «Theme».
@@ -251,7 +252,8 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         session.ask(.entry(theme))
         XCTAssertNil(session.naming)
         XCTAssertEqual(tries.count, 2)
-        try await put(session, 300)
+        let refused = await session.settings.add(start: 300, end: nil, name: nil)
+        XCTAssertNil(refused)
         await session.drop(theme)
         await session.keep(.entry(theme), as: "Other")
         await tries.reach(5)

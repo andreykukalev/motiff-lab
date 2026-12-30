@@ -172,7 +172,7 @@ final class PolkaRecordingSession: ObservableObject {
     func place(at moment: Int) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         player.apply(.place(Double(moment)))
-        sheet.follow(player.heard)
+        sheet.show(player.heard)
         moves += 1
     }
 

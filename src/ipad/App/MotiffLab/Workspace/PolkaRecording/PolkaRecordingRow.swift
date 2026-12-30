@@ -38,10 +38,11 @@ struct PolkaRecordingRow: View {
     }
 
     @ObservedObject var session: PolkaRecordingSession
-    let rows: RecordingWaveRows
+    let layout: RecordingWaveLayout
     let row: Int
     let look: Look
 
+    private var rows: RecordingWaveRows { layout.rows }
     private var player: RecordingPlayer { session.player }
     private var text: UIText { session.text }
 
@@ -93,8 +94,8 @@ struct PolkaRecordingRow: View {
     @ViewBuilder private var actions: some View {
         Button(text["polkaRecording.edge.startHere"]) { session.markEdge(.start) }
         Button(text["polkaRecording.edge.endHere"]) { session.markEdge(.end) }
-        if session.sheet.layout.canCloser { Button(text["polkaRecording.zoom.closer"]) { session.scale(closer: true) } }
-        if session.sheet.layout.canFarther { Button(text["polkaRecording.zoom.farther"]) { session.scale(closer: false) } }
+        if layout.canCloser { Button(text["polkaRecording.zoom.closer"]) { session.scale(closer: true) } }
+        if layout.canFarther { Button(text["polkaRecording.zoom.farther"]) { session.scale(closer: false) } }
     }
 
     /// The row's bars, those of the segment in `ink`.
