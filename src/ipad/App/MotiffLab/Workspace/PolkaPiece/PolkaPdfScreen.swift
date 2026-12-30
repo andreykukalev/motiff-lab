@@ -158,10 +158,6 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } shelf: {
                 shelf()
             } over: {
-                // The pages lie over the top bar then, so the metronome's dots stand here.
-                if away, !sight {
-                    PolkaTopBeats(session.notes?.tools.counting).frame(height: PolkaSize.topbar).frame(maxHeight: .infinity, alignment: .top).polkaOnPage()
-                }
                 if sight {
                     PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                 } else if away {
@@ -241,7 +237,7 @@ struct PolkaPdfHeader: View {
         let text = session.text, tool = session.pencil
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials, asking: asking, ask: ask) : nil,
-                         middle: tool.map { AnyView(PolkaPdfCapsule(session: session, pen: pen, tool: $0)) },
+                         middle: tool.map { AnyView(PolkaPdfCapsule(session: session, pen: pen, tool: $0)) }, counting: session.notes?.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
             // The places of «Закладки» and the eye on the notes.

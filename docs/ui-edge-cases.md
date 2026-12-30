@@ -4418,8 +4418,9 @@ Format: id · the case · what the app does · source · tests.
   music is heard, not when it is sent · issue #1422 · `MetronomeDotsTests` (the delay itself: device check)
 - `E-dots-1` · More dots than the room (12/8 as twelve, half the screen, the pencil's capsule beside) · closer to each other, then the beat heard alone; under the
   capsule none; they lie over the title and let a touch through · self-decided · `PolkaNarrowRowsTests.testTheDotsGiveWayToTheRoom`
-- `E-dots-2` · The panels hidden by a touch, a PDF's pages, the falling notes · the dots and the count stay at the top of what is seen; not
-  while playing at sight and not over «Два места рядом» · NT-41, the last two self-decided · none (device check)
+- `E-dots-2` · The panels hidden by a touch, a PDF's pages, the falling notes · the dots and the count stay at the top of what is seen, the same ones,
+  still where they stood in the bar (among its controls in a window) as it goes and comes; not while playing at sight and not over «Два места рядом» · NT-41, the last two
+  self-decided · `PolkaFrameMotionTests.testTheDotsAndTheNotesStayAsTheBarGoesFromUnderThem`, device check over a PDF and the falling notes
 - `E-metro-10` · The speed changed while the metronome follows it · its number follows at once, 72 quarters in 3/8 at
   70 % «♪ = 101»; one given a tempo of its own keeps it · brief 4.4.8 ·
   `MetronomeTests.testTheMetronomeCountsTheMetersBeatAtTheSpeedHeardUntilThePlayerGivesItATempo`

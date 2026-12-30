@@ -114,7 +114,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   later build saved; `PolkaReadOnlyHost`, on every piece's screen from the library's root, its one window (`PolkaReadOnlyWindow`), opened by
   the sign and by any change tried (`PieceEdits.readOnlyTried`; E-later-2 to 5). While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (NT-41, IN-27): what lies at the top in the metronome's time. `PolkaCounting`, whose count it is
-  (the notes' player's, a take's, none); `PolkaBeatsCover` over the title in the bar's middle, `PolkaTopBeats` the same over notes whose panels are away;
+  (the notes' player's, a take's, none); `PolkaBeatsCover` over the title in the bar's middle, `PolkaTopBeats` the beats, the same ones as the bar goes from under them (`polkaStaysAsTheBarGoes`);
   `PolkaCountBeats` the count bar by bar, the sounding beat on brass, a sign where the music comes in, where they do not fit the bar counted
   or that beat alone; `PolkaBeatDots` one dot a beat (`MetronomeDots`), closer, then the beat heard alone where there is less room. Hidden from
   VoiceOver, no animation. They observe `CountInBeats` and `MetronomeDots` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.

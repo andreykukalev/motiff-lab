@@ -6,7 +6,7 @@ struct PolkaCounting {
     let notes: CountInBeats
     let take: CountInBeats
 
-    /// Where nothing is counted, a PDF's screen: the metronome's dots alone.
+    /// Where nothing is counted, a PDF with no notes: the metronome's dots alone.
     static let nothing = PolkaCounting(notes: CountInBeats(), take: CountInBeats())
 }
 
