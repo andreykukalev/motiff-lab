@@ -51,8 +51,6 @@ enum PolkaMapMeasure {
     static let lineY: CGFloat = 62
     /// canvas NT-08: место на выросшей карте, 8 толщиной
     static let place: CGFloat = 8
-    /// kit rules, «Кнопка возврата (NE-06)»: прежнее место на линии пьесы, пустая рамка, высота 8
-    static let leftHeight: CGFloat = 8
     /// kit rules, «Кнопка возврата (NE-06)»: прежнее место на линии пьесы, пустая рамка, скругление 4
     static let leftRadius: CGFloat = 4
     /// kit rules, «Кнопка возврата (NE-06)»: прежнее место на линии пьесы, пустая рамка, линия edge 2

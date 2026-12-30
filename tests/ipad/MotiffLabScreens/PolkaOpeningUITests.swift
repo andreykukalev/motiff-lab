@@ -78,15 +78,12 @@ final class PolkaOpeningUITests: XCTestCase {
         }
     }
 
-    /// The cursor stands in «тема» with no place chosen: «Повтор» offers that phrase, and its touch makes it the place,
+    /// The cursor stands in «тема» with no place chosen: «Повтор» points at that phrase, and the frame's touch makes it the place,
     /// the repeat lit and nothing sounding. With the cursor led past the last phrase it offers the line instead (#1173).
     private func phrase(_ look: ScreensLook) throws {
         try WorkedPiece.journey("no-place", look, of: self) { piece in
             let walk = piece.walk
-            try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place", timeout: 30)
-            let choose = try walk.need(walk.button(beginning: "Выбрать фразу 1"), "«Выбрать фразу 1» in the strip")
-            walk.shot("no-place-1-phrase")
-            try walk.press(choose, "«Выбрать фразу 1»")
+            try PieceControls(walk: walk).takePlaceOffered("Фраза 1", picture: "no-place-1-phrase")
             try chosenSilently("the phrase", walk) { $0 == WorkedPiece.theme }
 
             // Bar 26 is on the first pages in landscape alone.
@@ -96,8 +93,7 @@ final class PolkaOpeningUITests: XCTestCase {
             let touched = try walk.until("the red line past the phrases, no place") {
                 $0.span("sel") == nil && ($0.int("tick") ?? 0) > WorkedPiece.themeAgain.upperBound
             }.int("tick") ?? 0
-            try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» past the phrases")
-            try walk.press(walk.button(beginning: "Выбрать строку"), "«Выбрать строку N–M»")
+            try PieceControls(walk: walk).takePlaceOffered("Строка, где курсор")
             try chosenSilently("the line with the red line's note", walk) { $0.contains(touched) }
         }
     }
@@ -113,9 +109,7 @@ final class PolkaOpeningUITests: XCTestCase {
         try WorkedPiece.launched("no-place-line", look, of: self) { walk in
             try walk.openFurElise()
             try WorkedPiece.soundReady(walk)
-            try walk.press(walk.button("Повтор места. Место не выбрано"), "«Повтор» with no place", timeout: 30)
-            try walk.need(walk.button(beginning: "Выбрать строку"), "«Выбрать строку N–M» in the strip")
-            walk.shot("no-place-2-line")
+            try PieceControls(walk: walk).takePlaceOffered("Строка, где курсор", picture: "no-place-2-line")
         }
     }
 }

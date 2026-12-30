@@ -100,7 +100,7 @@ final class PolkaWayBack: ObservableObject {
         leave(stood(at: nil, cursor: player.tick), for: place, from: way)
     }
 
-    /// The places left as they were before the palm's touch (PolkaPalm). Changes `way`.
+    /// The places left as they were before the palm's touch (PolkaPalm), or before the assistant's place (PolkaAssistantActs). Changes `way`.
     func takeBack(to before: Way) {
         if way != before { way = before }
     }

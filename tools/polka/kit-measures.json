@@ -148,7 +148,6 @@
   "map-frame-line": { "$type": "dimension", "$value": "2.5px", "$source": "canvas NT-08: рамка видимого на выросшей карте, линия 2.5" },
   "map-line-y": { "$type": "dimension", "$value": "62px", "$source": "canvas NT-08: линия пьесы на выросшей карте, 62 от верха" },
   "map-place": { "$type": "dimension", "$value": "8px", "$source": "canvas NT-08: место на выросшей карте, 8 толщиной" },
-  "map-left-height": { "$type": "dimension", "$value": "8px", "$source": "kit rules, «Кнопка возврата (NE-06)»: прежнее место на линии пьесы, пустая рамка, высота 8" },
   "map-left-radius": { "$type": "dimension", "$value": "4px", "$source": "kit rules, «Кнопка возврата (NE-06)»: прежнее место на линии пьесы, пустая рамка, скругление 4" },
   "map-left-line": { "$type": "dimension", "$value": "2px", "$source": "kit rules, «Кнопка возврата (NE-06)»: прежнее место на линии пьесы, пустая рамка, линия edge 2" },
   "map-bracket-y": { "$type": "dimension", "$value": "25px", "$source": "canvas NT-08: концы скобки на выросшей карте, 25 от верха" },

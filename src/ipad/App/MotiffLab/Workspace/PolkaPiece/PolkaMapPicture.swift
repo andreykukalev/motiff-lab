@@ -150,7 +150,7 @@ struct PolkaMapPicture: View, Equatable {
 
     /// An empty frame round the place left (kit rules, «Кнопка возврата (NE-06)»), no narrower than it is high.
     private func left(_ place: Range<Double>, line y: CGFloat, in context: inout GraphicsContext) {
-        let from = track.x(place.lowerBound), height = PolkaMapMeasure.leftHeight, line = PolkaMapMeasure.leftLine
+        let from = track.x(place.lowerBound), height = PolkaSize.backFrame, line = PolkaMapMeasure.leftLine
         let frame = CGRect(x: from, y: y - height / 2, width: max(track.x(place.upperBound) - from, height), height: height)
         context.stroke(Path(roundedRect: frame.insetBy(dx: line / 2, dy: line / 2), cornerRadius: PolkaMapMeasure.leftRadius - line / 2),
                        with: .color(PolkaColor.edge), lineWidth: line)

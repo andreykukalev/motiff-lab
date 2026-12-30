@@ -1,4 +1,3 @@
-import Combine
 import CoreGraphics
 import UIKit
 import WebKit
@@ -86,42 +85,6 @@ func pagePicture(_ answer: Any?, scale: CGFloat = 1) -> UIImage? {
         .flatMap { $0.split(separator: ",", maxSplits: 1).last }
         .flatMap { Data(base64Encoded: String($0)) }
         .flatMap { UIImage(data: $0, scale: scale) }
-}
-
-/// A playhead's handle as the page reports it (`heads`, Scripts/score/playheads.ts `Grip`): the black line from its top to
-/// its bottom, itself its handle (v1.11); the cobalt knob a point, its top and its bottom the same.
-struct HeadGrip: Equatable, Sendable {
-    var top: CGPoint
-    var bottom: CGPoint
-}
-
-/// Where the page drew what is followed on it, apart from the controller, so a report draws none of the controller's
-/// views again. Only `took` writes them.
-@MainActor
-final class DrawnPlaces: ObservableObject {
-    /// The playheads' handles, in the document's pixels, as the page last reported them (`heads`): InkInput leaves a
-    /// finger there to the handle, and VoiceOver's «Курсор звука» follows them.
-    @Published private(set) var grips: [HeadGrip] = []
-    /// How many times the page has laid its bars out (`laid`): a place read from its `frames` before is an old one.
-    @Published private(set) var layouts = 0
-    /// What of the piece the page shows (`sheet`), in ticks.
-    let sheet = SheetInView()
-
-    /// Keeps what `event` reports of them. Changes `grips`, `layouts` or `sheet`.
-    func took(_ event: PageEvent) {
-        switch event {
-        case .heads(let spots): grips = spots
-        case .laid: layouts += 1
-        case .sheet(let shown): sheet.shows(shown)
-        default: break
-        }
-    }
-}
-
-/// Where the page drew the sign of a labelled place (ticks): its touch target, in the document's pixels.
-struct LabelSpot: Equatable, Sendable {
-    let place: Range<Double>
-    let target: CGRect
 }
 
 /// What the page posts, each kind decoded in one place. A message carries one kind, a mark whose card opens at it
@@ -229,7 +192,19 @@ enum PageEvent {
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
         selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
-            ?? guitarEvent(kind, message[kind.rawValue], message)
+            ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
+    }
+
+    /// The messages that carry nothing but their kind.
+    private static func plainEvent(_ kind: Kind) -> PageEvent? {
+        switch kind {
+        case .laid: .laid
+        case .blank: .blank
+        case .wayBack: .wayBack
+        case .leave: .leave
+        case .markAway: .markAway
+        default: nil
+        }
     }
 
     /// The selection and its menu, the half page ahead, where no stroke begins either, and what of the piece shows.
@@ -330,8 +305,6 @@ enum PageEvent {
         switch kind {
         case .pages:
             return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"])) }
-        case .laid:
-            return .laid
         case .performanceBar:
             return markerTap(value, message)
         case .phraseMoved:
@@ -344,20 +317,12 @@ enum PageEvent {
             return (value as? [[String: Any]]).map { .heads(grips($0)) }
         case .drag:
             return PlayheadGesture(message: value).map { .drag($0) }
-        case .blank:
-            return .blank
-        case .wayBack:
-            return .wayBack
-        case .leave:
-            return .leave
         case .cardLayout:
             return fields.map { .cardLayout($0) }
         case .coloured:
             return span(fields).map { .coloured(start: $0.start, end: $0.end) }
         case .markMoved:
             return fields.flatMap { place in number(place["left"]).map { PageEvent.markMoved(CGPoint(x: $0, y: number(place["bottom"]) ?? 0), top: number(place["top"])) } }
-        case .markAway:
-            return .markAway
         default:
             return nil
         }

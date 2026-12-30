@@ -17,7 +17,7 @@ struct PolkaShelfBackButton: View {
                 PolkaIcon(.undo, size: PolkaMeasure.iconSmall)
                 Text(name)
                     .polkaText(own ? PolkaType.handMark.sized(PolkaShelfMeasure.backHand) : PolkaType.label.sized(PolkaShelfMeasure.backBars))
-                    .foregroundStyle(own ? PolkaColor.pencil : PolkaColor.ink)
+                    .foregroundStyle(unavailable != nil ? PolkaColor.nodata : own ? PolkaColor.pencil : PolkaColor.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(PolkaBar.leastScale)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
