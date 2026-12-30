@@ -17,6 +17,8 @@ final class PolkaPdfSession: ObservableObject {
     let notes: PolkaPieceSession?
     /// What of the pages shows, for their map, and the pages led by it.
     let sheet: PolkaPdfSheetLead
+    /// The stylus on the pages, and a finger with it through the pencil's capsule.
+    let stylus: PdfStylus
     /// The musician's takes over a piece that is only a PDF; over notes they are the notes' (PolkaPieceTools).
     let takes: PolkaTakes?
     /// All the pages at once, in place of those in view.
@@ -34,7 +36,9 @@ final class PolkaPdfSession: ObservableObject {
         self.piece = piece
         sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, notes, takes) = (PolkaPanelsAway(), PolkaTold(), nil, PolkaTakes())
+        stylus = PdfStylus(pdf, readOnly: piece.readOnly)
         takes?.wire(pdf: piece)
+        wireStylus()
     }
 
     /// The PDF kept in a piece with notes, with the notes' notices and whether the panels are away.
@@ -42,6 +46,8 @@ final class PolkaPdfSession: ObservableObject {
         piece = notes.piece
         sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, self.notes, takes) = (notes.tools.panels, notes.told, notes, nil)
+        stylus = PdfStylus(pdf, readOnly: notes.piece.readOnly)
+        wireStylus()
     }
 
     /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
@@ -69,7 +75,7 @@ final class PolkaPdfSession: ObservableObject {
         if pdf.document == nil { PolkaSpeed.endOpening() }
     }
 
-    /// The screen goes: the page is kept on this iPad, the metronome stops, and the project file is written, which says when
+    /// The screen goes: the page is kept on this iPad, the last stroke is kept, the metronome stops, and the project file is written, which says when
     /// the piece was opened last («По дате открытия»), a take being recorded is kept; then `saved` is told the file, as after the notes' screen. `ended`:
     /// the screen writes the file no more.
     func disappeared(saved: @escaping @MainActor (URL) -> Void, ended: @escaping @MainActor () -> Void) {
@@ -77,8 +83,12 @@ final class PolkaPdfSession: ObservableObject {
         takes?.leave()
         Metronome.shared.stop()
         let id = piece.id
-        guard let file = piece.file else { return }
+        let file = piece.file
+        // Held until the last stroke is kept.
+        let stylus = stylus
         Task {
+            await stylus.leave()
+            guard let file else { return }
             let written = (try? await ProjectFiles.save(piece: id, to: file)) != nil
             ended()
             if written { saved(file) }
@@ -166,11 +176,13 @@ final class PolkaPdfSession: ObservableObject {
     /// Whether the panels may go, sight-reading too: only with pages on the screen, whose touch brings them back.
     var mayHidePanels: Bool { pdf.document != nil && !contents.open }
 
-    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the panels go or are back. In sight-reading
-    /// its cover has every touch, so this is Escape, which leaves it.
+    /// A touch of a page, which is paper everywhere (canvas PS-14), or Escape: the stylus's open palette closes, else the panels go or
+    /// are back, but not by the palm beside the stylus nor while a finger writes. In sight-reading its cover has every touch, so this is
+    /// Escape, which leaves it.
     func paperTouched() {
         if PageViewModel.shared.concert { return endSightReading() }
-        panels.paperTouched()
+        if !stylus.hand.rests, stylus.palette.open != nil { return stylus.palette.close() }
+        PolkaPencil.paperTouched(panels, by: stylus.hand, with: pencil)
     }
 
     #if DEBUG

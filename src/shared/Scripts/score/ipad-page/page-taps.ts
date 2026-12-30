@@ -12,7 +12,6 @@ import type { PageCommands, PagePoint } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
 import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, reportHandles, selection } from "./page-selection.js";
-import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { carrySwallowsClick, labelTap } from "./page-label-carry.js";
@@ -151,7 +150,7 @@ function tapOnChordName(target: Element | null): boolean {
 
 /**
  * A tap on a mark over the bars names it to Swift: a version's label, a margin note, a phrase's
- * number or a part's letter, which Swift selects, the sign of a place's labels, whose menu Swift opens, or a corner of the
+ * number, a part's letter or the name of a place, which Swift selects, the sign of a place's labels, whose menu Swift opens, or a corner of the
  * place left, which Swift goes back to.
  */
 export function tapOnMark(target: Element | null): boolean {
@@ -159,6 +158,11 @@ export function tapOnMark(target: Element | null): boolean {
     if (phrase) {
         const number = Number(phrase.dataset.phrase);
         post(phrase.dataset.part === undefined ? { phraseMark: number } : { partMark: { phrase: number, part: Number(phrase.dataset.part) } });
+        return true;
+    }
+    const place = target?.closest<HTMLElement>(".place-mark");
+    if (place) {
+        post({ placeMark: { onset: Number(place.dataset.onset), end: Number(place.dataset.end) } });
         return true;
     }
     const label = target?.closest<HTMLElement>(".label-mark");
@@ -267,8 +271,7 @@ export function listenTaps(): void {
         // The release of a long press that put the playhead is no tap on a beat (#543 3.1).
         const pressed = press.swallowsClick();
         const placed = places.swallowsClick();
-        const painted = colouring.swallowsClick();
-        if (pressed || placed || painted || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
+        if (pressed || placed || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
             return;
         }
         // A guitar version's tablature note names the note, its card opening at it (v1.9 и-3, E-guitar-20); in Select a

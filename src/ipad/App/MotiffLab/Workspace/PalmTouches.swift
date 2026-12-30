@@ -59,7 +59,7 @@ final class PalmTouches: NSObject {
             return chooses(nil, gesture: gesture)
         case .picked(_, let picked):
             return chooses(nil, gesture: picked["gesture"] as? String)
-        case .phraseMark, .partMark, .labelMark:
+        case .phraseMark, .partMark, .placeMark, .labelMark:
             if !hand.rests { _ = chooses(nil, gesture: nil) }
             return false
         default:

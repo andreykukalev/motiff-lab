@@ -8,6 +8,8 @@ struct PolkaSessionNotice: Equatable {
     enum Offer: Equatable {
         /// An edit of the musician's phrases was told: «Отменить», the phrases' own Undo.
         case undoPhrases
+        /// A phrase taken away («Фраза 2 убрана»): «Вернуть», the same Undo.
+        case putPhraseBack
         /// A label taken off a place («Метка снята»): «Вернуть», which puts the label back.
         case putLabelBack
         /// A place taken out of the bookmarks: «Вернуть», which puts it back with its name.
@@ -18,12 +20,16 @@ struct PolkaSessionNotice: Equatable {
         case openNotes
         /// Other notes were made the main ones: «Вернуть», which makes those before them the main ones again (`PolkaMainNotes`).
         case bringMainBack
+        /// A material of the piece removed: «Вернуть» (`PolkaMaterialsKeeping`), on whichever screen of the piece it is told.
+        case bringMaterialBack
+        /// The drawings of a page rubbed out at once: «Вернуть» (behavior.md, 4.11.9).
+        case putDrawingsBack
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack: text["polkaPiece.bringBack"]
+            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

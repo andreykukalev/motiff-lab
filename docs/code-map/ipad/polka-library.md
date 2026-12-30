@@ -17,6 +17,9 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
+- `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
+  back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
+  (`PolkaPieceReopening`). `PolkaMaterialsHost`: its dialogs over whichever screen is on. `PolkaRemoveNotesDialog.swift`: «Удалить ноты и оставить PDF?» (IN-17), what stays and what goes.
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
   by title in one sheet (`.all`), by composer in groups from `LibraryShelf.groupsFrom` (20) pieces found, by date opened at any count, and the pieces
   opened last (`recent`); the index's letters (`index`, composers' initials when sorted by composer; the other alphabet one line, `LibraryShelf.indexLine`) and
@@ -106,7 +109,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `roomed`, the field with the room kept for its line; `PolkaSignInActions`). Tests:
   `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, the walk `PolkaAccountUITests.swift`.
   `PolkaSettings.swift`: over `PolkaShared/PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
-  its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы».
+  its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы». `PolkaWritingHandPage.swift`: «Рука» over `Platform/WritingHand`.
   `PolkaSettingsPage`: a page's header and its scrolling content.
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
   `PolkaSettingsRow`, and `polkaSettingsCell`, the room round a row on a white sheet of rows. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes

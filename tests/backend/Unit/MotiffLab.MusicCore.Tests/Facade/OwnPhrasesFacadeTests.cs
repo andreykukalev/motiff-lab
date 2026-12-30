@@ -28,7 +28,11 @@ public class OwnPhrasesFacadeTests
 
     private JsonElement Edit(string request) => Call(_facade, "phrases.edit", request);
 
-    private static long[] Ticks(JsonElement answer, string list = "ends", string state = "state") =>
+    /// <summary>Where the phrases of a state end.</summary>
+    private static long[] Ends(JsonElement answer, string state = "state") =>
+        [.. answer.GetProperty(state).GetProperty("spans").EnumerateArray().Select(static span => span.GetProperty("end").GetInt64())];
+
+    private static long[] Ticks(JsonElement answer, string list, string state = "state") =>
         [.. answer.GetProperty(state).GetProperty(list).EnumerateArray().Select(static tick => tick.GetInt64())];
 
     private static (int Number, long Onset, long End)[] Phrases(JsonElement answer) =>
@@ -43,12 +47,12 @@ public class OwnPhrasesFacadeTests
 
         JsonElement first = Edit("""{"start": 2880}""");
         Assert.Equal([(1, 0L, 2880L)], Phrases(first));
-        Assert.Empty(Ticks(first, state: "previous"));
+        Assert.Empty(Ends(first, state: "previous"));
 
         // A second boundary ends the next phrase, which starts where the first ended; one inside a phrase divides it in two.
         JsonElement second = Edit("""{"start": 5760}""");
         Assert.Equal([(1, 0L, 2880L), (2, 2880L, 5760L)], Phrases(second));
-        Assert.Equal([2880L], Ticks(second, state: "previous"));
+        Assert.Equal([2880L], Ends(second, state: "previous"));
         Assert.Equal([(1, 0L, 1440L), (2, 1440L, 2880L), (3, 2880L, 5760L)], Phrases(Edit("""{"start": 1440}""")));
 
         // The last phrase may end with the piece; nothing is marked past it, at its start or before it.
@@ -65,12 +69,12 @@ public class OwnPhrasesFacadeTests
         long[] onsets = [.. PieceImporter.Import("FurElise.musicxml", s_file).Piece!.Notes.Select(static note => note.Span.Onset.Value).Distinct().Order()];
         long between = onsets.First(onset => onset > 2880) - 1;
 
-        long set = Assert.Single(Ticks(Edit($$"""{"start": {{between}}}""")));
+        long set = Assert.Single(Ends(Edit($$"""{"start": {{between}}}""")));
         Assert.Equal(onsets.First(onset => onset >= between), set);
 
         JsonElement moved = Edit($$$"""{"move": {"from": {{{set}}}, "to": {{{onsets.First(onset => onset > set) + 1}}}}}""");
-        Assert.Equal([onsets.First(onset => onset > set)], Ticks(moved));
-        Assert.Equal([set], Ticks(moved, state: "previous"));
+        Assert.Equal([onsets.First(onset => onset > set)], Ends(moved));
+        Assert.Equal([set], Ends(moved, state: "previous"));
         Assert.Equal("badRequest", Error(_facade, "phrases.edit", """{"move": {"from": 11, "to": 480}}"""));
     }
 
@@ -119,11 +123,11 @@ public class OwnPhrasesFacadeTests
 
         JsonElement undone = Edit(undo);
 
-        Assert.Equal([2880L, 5760L], Ticks(undone));
+        Assert.Equal([2880L, 5760L], Ends(undone));
         Assert.Equal(step.GetProperty("state").GetRawText(), undone.GetProperty("previous").GetRawText());
         // The same Undo again: the phrases are no longer the ones the step left.
         Assert.Equal("unavailable", Error(_facade, "phrases.edit", undo));
-        Assert.Equal([2880L, 5760L], Ticks(Call(_facade, "phrases")));
+        Assert.Equal([2880L, 5760L], Ends(Call(_facade, "phrases")));
         Assert.Equal("badRequest", Error(_facade, "phrases.edit", $$"""{"restore": {{step.GetProperty("previous").GetRawText()}}}"""));
     }
 

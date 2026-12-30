@@ -11,7 +11,7 @@ using static MotiffLab.MusicCore.Tests.Facade.FacadeCalls;
 namespace MotiffLab.MusicCore.Tests.Facade;
 
 /// <summary>
-/// A piece build 1.32 saved, open in this build (test 34 of the assignment of 2026-12-29, without a screen): it is read,
+/// A piece the build after this one saved, open in this build (test 34 of the assignment of 2026-12-29, without a screen): it is read,
 /// shown and played, nothing in it can be changed, and the refusal says why and what to do.
 /// </summary>
 public class LaterBuildsPieceFacadeTests
@@ -19,7 +19,7 @@ public class LaterBuildsPieceFacadeTests
     private static MusicCoreFacade Opened(string language = "en")
     {
         var facade = new MusicCoreFacade();
-        JsonElement opened = Json(facade.Open("piece" + ProjectFile.Extension, GoldenFiles.Kept(LaterPhrasesFormatTests.Golden), $$"""{"language": "{{language}}"}"""));
+        JsonElement opened = Json(facade.Open("piece" + ProjectFile.Extension, GoldenFiles.OfTheNextVersion(), $$"""{"language": "{{language}}"}"""));
         Assert.False(opened.TryGetProperty("error", out JsonElement error), error.ToString());
         Assert.True(opened.GetProperty("project").GetProperty("readOnly").GetBoolean());
         return facade;
@@ -42,7 +42,7 @@ public class LaterBuildsPieceFacadeTests
     [InlineData("ownReading", "{}")]
     public void What_is_read_over_the_phrases_answers_as_for_any_piece(string call, string? request)
     {
-        request ??= JsonSerializer.Serialize(new { file = Encoding.UTF8.GetString(GoldenFiles.Kept(LaterPhrasesFormatTests.Golden)) });
+        request ??= JsonSerializer.Serialize(new { file = Encoding.UTF8.GetString(GoldenFiles.OfTheNextVersion()) });
         JsonElement answer = Json(Opened().Call(request == "{}" ? 1 : 0, call, request));
 
         Assert.False(answer.TryGetProperty("error", out _), answer.ToString());
@@ -91,7 +91,7 @@ public class LaterBuildsPieceFacadeTests
     public void A_piece_of_this_version_is_changed_as_before()
     {
         var facade = new MusicCoreFacade();
-        facade.Open("piece" + ProjectFile.Extension, GoldenFiles.Kept("v27-drafts.motiff.json"));
+        facade.Open("piece" + ProjectFile.Extension, GoldenFiles.Kept("v28-drafts.motiff.json"));
 
         Assert.False(Json(facade.Call(1, "phrases.edit", """{"start": 3840}""")).TryGetProperty("error", out _));
     }
@@ -103,7 +103,7 @@ public class LaterBuildsPieceFacadeTests
         var facade = new MusicCoreFacade();
         Json(facade.Open("Nocturne.pdf", Encoding.ASCII.GetBytes("%PDF-1.4\n1 0 obj << /Type /Catalog >> endobj\n%%EOF\n")));
         JsonObject file = JsonNode.Parse(facade.Call(1, "project.save"))!.AsObject();
-        file["version"] = ProjectFile.Readable;
+        file["version"] = ProjectFile.Version + 1;
         facade = new MusicCoreFacade();
         Json(facade.Open("piece" + ProjectFile.Extension, Encoding.UTF8.GetBytes(file.ToJsonString())));
 

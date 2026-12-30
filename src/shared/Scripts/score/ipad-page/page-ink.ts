@@ -35,7 +35,7 @@ export function anchor({ points, tool, colour, width = DEFAULT_WIDTH }: Paramete
     const id = madeMarkId();
     // The thickness chosen in the palette, thin to thick, as the web app's pencil layer sizes its marks.
     const size = (tool === "highlighter" ? HIGHLIGHTER_SIZES : PEN_SIZES)[width] ?? (tool === "highlighter" ? HIGHLIGHTER_SIZES : PEN_SIZES)[DEFAULT_WIDTH];
-    return anchorMark(framesAt(points[0]), points, { id, tool, colour: tool === "highlighter" ? "amber" : colour, size }) ?? {};
+    return anchorMark(framesAt(points[0]), points, { id, tool, colour, size }) ?? {};
 }
 
 /** An id for a mark made now, which `placed` leaves where it was made until the pages are laid out again. */
@@ -118,6 +118,12 @@ export async function strokeShown({ id }: Parameters<PageCommands["strokeShown"]
     return width > 0 && height > 0 && getComputedStyle(path).visibility === "visible";
 }
 
+/** The marks kept at the bars of these pages, from 1, for «Стереть все рисунки на странице…» (#1135): each mark is its bar's, wherever it reaches. */
+export function pagesInk({ first, last }: Parameters<PageCommands["pagesInk"]>[0]): ReturnType<PageCommands["pagesInk"]> {
+    const here = new Set((state.geometry?.bars ?? []).filter(({ page }) => page >= first && page <= last).map((bar) => bar.tick));
+    return { marks: marks.filter((mark) => here.has(mark.bar)) };
+}
+
 function roomsIn(frames: readonly BarFrame[], pages: Rect[]) {
     return { frames, pages, places: new WeakMap<PencilMark, ReturnType<typeof placeMark>>(), made: new Set<string>() };
 }
@@ -192,7 +198,7 @@ export function redraw(): void {
     ink.setAttribute("height", String(ownReach()));
     const paths = [...pathsOf(rubbedMarks(rubbing, marks))];
     // The highlighter's strokes are one layer under the pencil's, opaque inside it and translucent as a whole, so where
-    // strokes overlap the amber is as light as anywhere else (#479 item 9).
+    // strokes overlap the colour is as light as anywhere else (#479 item 9).
     const highlights = document.createElementNS(SVG, "g");
     highlights.setAttribute("class", "highlights");
     highlights.append(...paths.filter(([, mark]) => mark.tool === "highlighter").map(([path]) => path));

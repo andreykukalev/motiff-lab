@@ -19,7 +19,7 @@ public class QuestionPlacesTests
         TickSpan Bars(int from, int to) => TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, End(to));
         Project project = Project.Create("p_worked", "FurElise.musicxml", FurEliseFile(), DateTimeOffset.UnixEpoch) with
         {
-            Phrases = OwnPhrases.Of([End(4), End(8), End(16)], [End(2)], [new PhraseName(Tick.Zero, "Вопрос")], [new PhraseName(End(2), "ответ")], null),
+            Phrases = OwnPhrases.Of(OwnPhrases.InRow([End(4), End(8), End(16)]), [End(2)], [new PhraseName(Tick.Zero, "Вопрос")], [new PhraseName(End(2), "ответ")], null),
             Bookmarks = [new Bookmark("b_0001", "Трудный ход", BookmarkCategory.PractiseId, Bars(20, 22), FromPhrase: false, DateTimeOffset.UnixEpoch)],
             Labels = [new PlaceLabel(Bars(5, 5), "растяжка", DateTimeOffset.UnixEpoch)],
         };

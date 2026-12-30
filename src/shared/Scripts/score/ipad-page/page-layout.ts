@@ -22,7 +22,8 @@ import { forgetSounding } from "./page-sounding.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
 import { drawDiffers } from "./page-differs.js";
-import { openRooms } from "./page-unread.js";
+import { openRooms } from "./page-rooms.js";
+import { forgetSignRooms, signsNeedRoom } from "./page-sign-room.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
@@ -46,6 +47,7 @@ export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): L
     reported = "";
     forgetSheet();
     forgetRings();
+    forgetSignRooms();
     forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
     // layout on other lines, the notes corrected; E-score-23), not even for the frame before the view is told again.
@@ -82,6 +84,48 @@ export function standingPages(): readonly PageGeometry[] {
  * so (`laid`), whether or not other pages are in view.
  */
 export function layout(): LaidOut {
+    stand();
+    // The signs by hand need other room between the systems than they had (another width, other pages): once more, with it.
+    if (signsNeedRoom()) {
+        stand();
+    }
+    drawPlaceOffer();
+    drawWayBack();
+    placeNotes();
+    drawDiffers();
+    placeTrace();
+    placeRings();
+    placeHeadPick();
+    placeSignFrame();
+    markPicked();
+    selection.place();
+    // The playheads go where their places are on the pages now, as the band does (v0.6.3, #608 item 3).
+    if (state.heads !== null) {
+        reportPlace(drawHeads());
+    }
+    coverCut();
+    reportPages();
+    reportSheet();
+    post({ laid: true });
+    return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
+}
+
+/** Signs by hand were drawn, changed or shown again by a command: where they need other room between the systems, the pages are laid out with it and the notes in view kept where they are. */
+export function roomForSigns(): void {
+    if (signsNeedRoom()) {
+        layoutInView();
+    }
+}
+
+/** The pages laid out with other room between their systems, the notes in view kept where they are. */
+export function layoutInView(): void {
+    const bringBack = keepTop(true);
+    layout();
+    bringBack();
+}
+
+/** The systems with their rooms, where every bar then sits, and the signs over them. */
+function stand(): void {
     standing = openRooms(engraved);
     const placements: { left: number; top: number; scale: number }[] = [];
     document.querySelectorAll("#pages > .page > svg").forEach((svg, index) => {
@@ -108,25 +152,6 @@ export function layout(): LaidOut {
     placeCount();
     // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them and the count.
     placePhrases();
-    drawPlaceOffer();
-    drawWayBack();
-    placeNotes();
-    drawDiffers();
-    placeTrace();
-    placeRings();
-    placeHeadPick();
-    placeSignFrame();
-    markPicked();
-    selection.place();
-    // The playheads go where their places are on the pages now, as the band does (v0.6.3, #608 item 3).
-    if (state.heads !== null) {
-        reportPlace(drawHeads());
-    }
-    coverCut();
-    reportPages();
-    reportSheet();
-    post({ laid: true });
-    return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
 }
 
 /**

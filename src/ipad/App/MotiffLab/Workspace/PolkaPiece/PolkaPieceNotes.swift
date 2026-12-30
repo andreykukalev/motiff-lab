@@ -7,7 +7,7 @@ import WebKit
 /// ручки и такты отдельные элементы») the notes are one element, «Ноты» (`PolkaSheetElement`), whose actions do what the
 /// gestures do; the bars in view are elements of their own over their bars, each chosen or made the sound's start by its actions; the musician's
 /// phrases are buttons over the bar each starts in («Фраза 2, такты 5–8»), the chosen phrase's parts beside its own, which
-/// choose them as a tap on a number or a letter does; the labelled places are buttons beside them, with their menu's
+/// choose them as a tap on a number or a letter does, and the named places beside them (PolkaPlaceNameElements); the labelled places are buttons beside them, with their menu's
 /// actions (PolkaPieceLabelElements); while the pencil's boundary tool is on, the boundaries stand in
 /// their place, each taken away by its action or moved a bar at a time, a bar's action sets one before it, and at the
 /// piece's last barline a button sets the one that closes the last phrase while the piece is unmarked there; the place's two
@@ -86,7 +86,8 @@ struct PolkaPieceNotes: View {
             .background(PolkaColor.page)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .overlay { if spoken { PolkaStylusMargin(session: session) } }
+            .overlay { if spoken { PolkaStylusOver(text: text, stylus: score.stylus, pen: score.penModel) } }
+            .onReceive(session.$playing.dropFirst()) { if $0 { score.stylus.soundStarts() } }
             .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 spokenBars.follow(Self.speaks)
@@ -106,6 +107,7 @@ struct PolkaPieceNotes: View {
                 if let rest = selection.phrases?.unmarked, let last = bar(holding: rest.upperBound - 1) { closing(at: rest.upperBound, of: last) }
             } else {
                 ForEach(spokenPhrases) { phrase in spoken(phrase) }
+                PolkaPlaceNameElements(bookmarks: session.phrases.bookmarks, kept: session.phrases.bookmarks.kept, bar: bar(holding:))
                 PolkaPieceLabelElements(session: session, labels: session.labels, signs: score.labelSigns, all: allLabelPlaces)
             }
             if let place = selection.selection {
@@ -113,7 +115,7 @@ struct PolkaPieceNotes: View {
                 edge(text["polkaPiece.start"], at: address.firstWords(text), start: true, over: handles.first)
                 edge(text["polkaPiece.end"], at: address.lastWords(text), start: false, over: handles.count > 1 ? handles.last : nil)
             }
-            PolkaSoundCursorElement(session: session, player: session.player, score: score)
+            PolkaSoundCursorElement(session: session, player: session.player, signs: signs, score: score)
         }
         .accessibilityElement(children: .contain)
     }
@@ -175,11 +177,11 @@ struct PolkaPieceNotes: View {
             .accessibilityAction { session.phrases.choose(phrase.place) }
     }
 
-    /// The boundaries in view while the pencil's tool is on: each phrase's end and each part's, at the right of the
+    /// The boundaries in view while the pencil's tool is on: each phrase's end, its start where none ends there, and each part's, at the right of the
     /// bar it closes.
     private var spokenBoundaries: [SpokenBoundary] {
         let units = selection.phrases?.units ?? []
-        let ends = units.map { (at: $0.end, part: false) }
+        let ends = units.map { (at: $0.end, part: false) } + PiecePhrases.freeStarts(units).map { (at: $0, part: false) }
         let cuts = units.flatMap { unit in unit.parts.dropFirst().map { (at: $0.onset, part: true) } }
         let side = PolkaSize.touchMin
         return (ends + cuts).compactMap { boundary in
@@ -255,6 +257,8 @@ struct PolkaPieceNotes: View {
 struct PolkaSoundCursorElement: View {
     let session: PolkaPieceSession
     @ObservedObject var player: Player
+    /// Observed for the pencil's boundary tool: with it on, «Разделить здесь» is an action of the cursor inside a phrase (#1446).
+    @ObservedObject var signs: PhraseSignsModel
     let score: ScoreController
     /// The line on the screen, in the notes' view.
     @State private var line: HeadGrip?
@@ -273,6 +277,11 @@ struct PolkaSoundCursorElement: View {
             .accessibilityHint(text["polkaPiece.sound.hint"])
             .accessibilityAdjustableAction { direction in
                 session.moveSound(by: direction == .increment ? 1 : -1)
+            }
+            .accessibilityActions {
+                if signs.tool, player.state == .stopped, score.selectionModel.phrases?.divides(at: player.tick, onsets: player.noteStarts) == true {
+                    Button(text["polkaPiece.pencil.divide"]) { session.phrases.editBoundary(.set(player.tick)) }
+                }
             }
             // `$grips` tells a new report before it is kept: placed from what it tells.
             .onReceive(score.drawnPlaces.$grips) { grips in place(score.inView(grips).first) }

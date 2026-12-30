@@ -37,4 +37,88 @@ enum PolkaStylusMeasure {
     static let edge: CGFloat = 32
     /// behavior.md, 4.11.9: кружки у краёв уходят через 10 с
     static let edgeStays: TimeInterval = 10
+    /// behavior.md, 4.11.9: кончик задержан на 0,5 с открывает палитру
+    static let paletteHold: TimeInterval = 0.5
+    /// behavior.md, 4.11.9: удержание кончика со сдвигом до 6
+    static let paletteSlip: CGFloat = 6
+    /// behavior.md, 4.11.9; canvas ST-15: палитра уходит через 6 с без касаний
+    static let paletteStays: TimeInterval = 6
+    /// behavior.md, 4.11.9; canvas ST-14: не помещается, поворачивается до 60°
+    static let paletteTurn: Int = 60
+    /// kit rules, «Стилус без панелей»: внешняя дуга, радиус 144
+    static let paletteOuter: CGFloat = 144
+    /// kit rules, «Стилус без панелей»: внешняя дуга, полоса 60
+    static let paletteOuterBand: CGFloat = 60
+    /// kit rules, «Стилус без панелей»: внешняя дуга, кнопки 48
+    static let paletteOuterButton: CGFloat = 48
+    /// kit rules, «Стилус без панелей»: внешняя дуга, кнопки через 21,6°
+    static let paletteOuterStep: CGFloat = 21.6
+    /// canvas ST-05: значки внешней дуги 23
+    static let paletteIcon: CGFloat = 23
+    /// kit rules, «Стилус без панелей»: внутренняя дуга, радиус 86
+    static let paletteInner: CGFloat = 86
+    /// kit rules, «Стилус без панелей»: внутренняя дуга, полоса 48
+    static let paletteInnerBand: CGFloat = 48
+    /// kit rules, «Стилус без панелей»: внутренняя дуга, кнопки через 29,8°
+    static let paletteInnerStep: CGFloat = 29.8
+    /// kit rules, «Стилус без панелей»: кружок цвета 26
+    static let paletteDot: CGFloat = 26
+    /// kit rules, «Стилус без панелей»: выбранное кольцом 2 edge
+    static let paletteRing: CGFloat = 2
+    /// kit rules, «Стилус без панелей»: в тёмной теме у цветов светлый ободок 1,5; canvas ST-06, ST-07: образцы маркера и закраски в рамке 1,5 control-border
+    static let paletteRim: CGFloat = 1.5
+    /// canvas ST-05: толщина тонко, точка 4
+    static let paletteThin: CGFloat = 4
+    /// canvas ST-05: толщина средне, точка 8
+    static let paletteMiddle: CGFloat = 8
+    /// canvas ST-05: толщина толсто, точка 13
+    static let paletteThick: CGFloat = 13
+    /// kit rules, «Стилус без панелей»: тень палитры 0 8 18
+    static let paletteShadowDrop: CGFloat = 8
+    /// kit rules, «Стилус без панелей»: тень палитры 0 8 18
+    static let paletteShadowBlur: CGFloat = 18
+    /// canvas ST-05: тень палитры, чёрная 20 %; такой тени нет в tokens.json
+    static let paletteShadow = Color(polka: PolkaRGBA(0x1E180A, alpha: 0.2))
+    /// canvas ST-10: «Проведите по нотам» 330 шириной
+    static let pillWidth: CGFloat = 330
+    /// canvas ST-10: «Проведите по нотам» 56 высотой
+    static let pillHeight: CGFloat = 56
+    /// canvas ST-10: «Проведите по нотам» в 20 от низа нот
+    static let pillBottom: CGFloat = 20
+    /// canvas ST-10: поле слева от слов 18
+    static let pillLeading: CGFloat = 18
+    /// canvas ST-10: поле справа от × 6
+    static let pillTrailing: CGFloat = 6
+    /// canvas ST-10: тень 0 8 24
+    static let pillShadowDrop: CGFloat = 8
+    /// canvas ST-10: тень 0 8 24
+    static let pillShadowBlur: CGFloat = 24
+    /// canvas ST-10, ST-17: тень плашки, 10 %; такой тени нет в tokens.json
+    static let pillShadow = Color(polka: PolkaRGBA(0x141008, alpha: 0.1))
+    /// canvas ST-17: подсказка в 46 от края листа, рядом с «назад»
+    static let hintEdge: CGFloat = 46
+    /// canvas ST-17: поля подсказки 9 и 13
+    static let hintSide: CGFloat = 13
+    /// canvas ST-17: поля подсказки 9 и 13
+    static let hintRise: CGFloat = 9
+    /// canvas ST-17: тень 0 6 18
+    static let hintShadowDrop: CGFloat = 6
+    /// canvas B-71…B-74: ряд цветов карандаша на месте карты, 64 высотой
+    static let rowHeight: CGFloat = 64
+    /// canvas B-71…B-74: между группами ряда 18
+    static let rowGap: CGFloat = 18
+    /// canvas B-71, B-72: «Карандаш» и «Маркер» в ряду 132×48
+    static let rowToolWidth: CGFloat = 132
+    /// canvas B-71: от значка до слова 9
+    static let rowToolGap: CGFloat = 9
+    /// canvas B-71: выбранное в ряду рамкой 2 ink
+    static let rowToolBorder: CGFloat = 2
+    /// canvas B-71: черта между группами 1×36
+    static let rowDivider: CGFloat = 36
+    /// canvas B-71…B-74: кружок цвета в ряду 30
+    static let rowDot: CGFloat = 30
+    /// canvas B-71: выбранный цвет кольцом 2,5 ink
+    static let rowRing: CGFloat = 2.5
+    /// canvas B-74: слова о закраске не шире 330
+    static let rowWords: CGFloat = 330
 }

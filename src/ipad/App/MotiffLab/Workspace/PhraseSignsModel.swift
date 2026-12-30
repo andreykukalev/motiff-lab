@@ -27,8 +27,8 @@ protocol PhraseSignsScore: AnyObject {
 /// they are edited: none on a draft's view or other Notes shown over the piece (`OpenPiece.shownOnly`). While the
 /// pencil's boundary tool is on (`tool`) the page shows the boundaries instead: a tap sets a boundary or takes away the
 /// one there and a boundary dragged moves (music-core snaps it); the piece's end, which the page is told with the
-/// signs, is its last stop: a boundary there closes the last phrase. «Разделить здесь» divides a phrase into parts;
-/// «Назвать» names a phrase or a part. Each edit is one step of the phrases' own Undo and Redo (SelectionModel's),
+/// signs, is its last stop: a boundary there closes the last phrase. «Разделить здесь» at the cursor sets one there too, so the phrase
+/// becomes two (#1446); «Назвать» names a phrase or a part. Each edit is one step of the phrases' own Undo and Redo (SelectionModel's),
 /// never ⌘Z's (Andrei, 2026-11-20). The phrases themselves are SelectionModel's; this owns the tool and the bars'
 /// names the signs are told with, draws and asks. Not here: what the piece screen says of an edit (PolkaPiecePhrases).
 @MainActor
@@ -53,7 +53,7 @@ final class PhraseSignsModel: ObservableObject {
 
     /// The signs for the page: each phrase's number, start, end and name with its label («Фраза 2, такты 5–8»), its
     /// parts with their letters and labels; `end`, where the piece ends (`PiecePhrases.pieceEnd`); the bars as an address needs
-    /// them (a dragged boundary's words, a led label's); with the boundary tool on, `tool` and a boundary's label; none on a view only shown.
+    /// them (a dragged boundary's words, a led label's); with the boundary tool on, `tool`, a boundary's label and «Разделить здесь»; none on a view only shown.
     var marks: [String: Any] {
         guard let score else { return ["phrases": [[String: Any]]()] }
         let text = score.text
@@ -74,7 +74,7 @@ final class PhraseSignsModel: ObservableObject {
         if let end = phrases?.pieceEnd { drawn["end"] = end }
         drawn["bars"] = Self.numberedBars(barBeats)
         guard tool else { return drawn }
-        drawn.merge(["tool": true, "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
+        drawn.merge(["tool": true, "boundary": text["polkaPiece.pencil.boundary"], "divide": text["polkaPiece.pencil.divide"]]) { $1 }
         return drawn
     }
 
@@ -100,15 +100,9 @@ final class PhraseSignsModel: ObservableObject {
         await score.showSelection()
     }
 
-    /// Where «Разделить здесь» would set a part's boundary, shown dashed on the sheet; nil takes the line away.
-    func showSplit(at tick: Double?) {
-        guard let score else { return }
-        Task { await score.scorePage.send(.phraseSplit, ["tick": tick.map { $0 as Any } ?? NSNull()]) }
-    }
-
     // MARK: - What the page reports
 
-    /// A sign touched on the page: a phrase's number or a part's letter selects it, a tap or a drag of the pencil's
+    /// A sign touched on the page: a phrase's number, a part's letter or the name of another place selects it, a tap or a drag of the pencil's
     /// boundary tool edits a boundary. True for an event of the signs, false for any other.
     func tapped(_ event: PageEvent) -> Bool {
         switch event {
@@ -116,6 +110,8 @@ final class PhraseSignsModel: ObservableObject {
             pickPhrase(number)
         case let .partMark(phrase, part):
             pickPart(part, of: phrase)
+        case .placeMark(let place):
+            pick(place)
         case let .phraseBoundary(at, remove):
             editBoundary(remove ? .remove(at) : .set(at))
         case let .phraseMoved(from, to):
@@ -138,8 +134,12 @@ final class PhraseSignsModel: ObservableObject {
 
     /// An own phrase or part chosen as the place, a new place in place of the one there was.
     func pick(_ place: PhrasePlace?) {
-        guard let score, let span = place?.span else { return }
-        Task { await score.select(span.lowerBound, span.upperBound, gesture: nil, step: true, replaces: true) }
+        if let span = place?.span { pick(span) }
+    }
+
+    private func pick(_ place: Range<Double>) {
+        guard let score else { return }
+        Task { await score.select(place.lowerBound, place.upperBound, gesture: nil, step: true, replaces: true) }
     }
 
     /// «Вся фраза» in the selection menu: a selection inside a phrase taken out to the whole phrase, one step of its history.
@@ -151,11 +151,11 @@ final class PhraseSignsModel: ObservableObject {
     // MARK: - Edits
 
     /// A tap or a drag of the pencil's boundary tool on the page: the boundary set, taken away or moved through
-    /// music-core, then told (`boundaryEdited`) unless it was refused. Changes the phrases and their Undo.
+    /// music-core, then told (`boundaryEdited`) unless it was refused or left the phrases as they were. Changes the phrases and their Undo.
     func editBoundary(_ edit: PhraseBoundaryEdit) {
         Task {
             let before = score?.selectionModel.phrases
-            guard await editPhrases(edit.request) else { return }
+            guard await editPhrases(edit.request), score?.selectionModel.phrases?.state != before?.state else { return }
             boundaryEdited?(edit, before)
         }
     }

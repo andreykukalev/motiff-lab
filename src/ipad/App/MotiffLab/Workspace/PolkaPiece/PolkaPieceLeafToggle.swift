@@ -20,7 +20,7 @@ struct PolkaPieceLeafToggle: View {
             }
             .padding(.leading, PolkaSize.lineToggleLeft)
             .padding(.bottom, (PolkaSize.stripRest - PolkaSize.lineToggleHeight) / 2)
-            .polkaCatches()
+            .polkaCatches(overNotes: true)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(text["polkaPiece.leaf"])
         }

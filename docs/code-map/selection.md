@@ -7,7 +7,7 @@ folder. The score's layers that use them: [`score.md`](score.md).
 ## Who imports it
 
 The score (`score/selection-layer.ts`, `selection-*-layer.ts`, `selection-boxes.ts`, `selection-handles.ts`,
-`selection-place-draw.ts`, `colour-bars.ts`, `menu-drag.ts`, `phrase-signs.ts`, `page-contract.ts`,
+`selection-place-draw.ts`, `menu-drag.ts`, `phrase-signs.ts`, `page-contract.ts`,
 `ipad-page/page-selection.ts`) and the playheads (`playback/playhead-press.ts`: the hold timing). The page replayer
 reads `HOLD_MS` and `HOLD_SLOP` from the bundled module (`tests/pages/replay.js`).
 The iPad bundles the folder as `selection/` (`src/ipad/App/project.yml`). Which folder may import which:

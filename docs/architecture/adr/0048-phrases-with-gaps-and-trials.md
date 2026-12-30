@@ -1,7 +1,7 @@
 # 0048 · Phrases with gaps, a trial in its place and the exact tempo (project file version 28)
 
 Status: accepted, 2026-12-30: the plan of builds 1.30 to 1.36 agreed by Andrei on 2026-12-29 (build 1.31, #1427; build
-1.32, #1430 to #1432). Build 1.31 reads the file and never writes it; build 1.32 begins to write it.
+1.32, #1430 to #1432). Build 1.31 reads the file and never writes it; build 1.32 writes it.
 
 ## Context
 
@@ -44,10 +44,23 @@ never together again. It now **waits** (`project.resolve` "waits"; the iPad's `W
 last agreed on stay on this iPad, outside the library, and are merged with the piece on the first pass after the update,
 as any two copies are.
 
+### 5. The edits of phrases that lie apart (build 1.32)
+
+A boundary two phrases share is one: moved or taken away, it is so for both. One with music no phrase holds beside it is its
+phrase's own: it moves for that phrase alone, up to the next phrase, and taken away the phrase goes with it (`OwnPhrases.Edits`).
+A place is made a phrase as it lies, and refused over another phrase; a phrase taken away leaves those beside it as they
+are. Two copies' phrases merge by the tick each starts at (`LaidMerge`); one that would lie over another is a conflict, so
+the previous copy is kept beside, and nothing is cut to fit. A phrase is kept with its name and parts, whichever copy it is
+from. A page put in before the piece's first bar moves the phrase there as it moves a bookmark, where a phrase of version 25
+began with the piece; other Notes with a bar more at the start leave it at the piece's start, as before (the acceptance
+scenario n of `ReadingAgain`).
+
 ## Consequences
 
-- Build 1.32 changes the reader's gate, not the shape: `Version` 28, `MinReader` 28, the conversion from 27, the merge of
-  `spans`, and the edits of phrases that lie apart (`OwnPhrases` refuses to move a boundary among them today).
+- Build 1.32 changed the reader's gate, not the shape: `Version` 28, `MinReader` 28, the conversion from 27, the merge of
+  `spans` and `tries`, and the edits of phrases that lie apart. The trials themselves come in 1.35.
+- Notes deleted from a piece that keeps its PDF stay in the file for their return (#1435; docs/project-file.md, "Removed
+  notes"): two fields on an entry of `notes`, which build 1.31 keeps and shows as other notes.
 - The merge of a waiting copy first runs in build 1.32, but it is written and tested here, by the build that keeps such
   copies.
 - A waiting copy is on one iPad only. Deleting the piece there deletes it; removing the app loses it, as it does any

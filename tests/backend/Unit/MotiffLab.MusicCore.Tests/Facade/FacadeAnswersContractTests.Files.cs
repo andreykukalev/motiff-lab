@@ -36,7 +36,7 @@ public partial class FacadeAnswersContractTests
         // The sources by the layers of 0030, built as SourceLayersFacadeTests builds them: the example's own file, a PDF
         // added and read again into other Notes (a group, an engine, a time), a recording kept on the iPad (a performance
         // view with its sound here, "nowhere" without it), the read Notes hidden from the switch, a second PDF removed (a
-        // tombstone with its time), and a version (Notes of no original, no group). Each of the sheet's operations
+        // tombstone with its time), a version (Notes of no original, no group), and the working notes removed, what goes asked first. Each of the sheet's operations
         // answers the layers too.
         ["sources.layers"] =
         [
@@ -50,6 +50,8 @@ public partial class FacadeAnswersContractTests
             ("performance.add", """{"name":"Official","file":"<scan>","fileName":"Official.musicxml","now":"2026-11-15T13:00:00Z"}"""),
             ("sources.layers", """{"device":"ipad","here":["src_rec"]}"""),
             ("sources.layers", """{"device":"ipad","here":[]}"""),
+            ("sources.notes.removing", """{"id":"n_1","now":"2026-12-30T12:00:00Z"}"""),
+            ("sources.notes.remove", """{"device":"ipad","here":[],"id":"n_1","now":"2026-12-30T12:00:00Z"}"""),
         ],
         // A recording's saved segments, marks and sound (project file version 24, decision record 0042), as
         // RecordingFacadeTests makes them, on the example with a recording added: nothing yet, a segment and a mark, the
@@ -136,6 +138,8 @@ public partial class FacadeAnswersContractTests
             ("phrases.neighbour", """{"place":{"onset":4320,"end":5760},"cursor":0,"after":false}"""),
             ("phrases.edit", """{"remove":4320}"""),
             ("places.compare", """{"first":{"onset":0,"end":2880},"second":{"onset":2880,"end":5760}}"""),
+            ("phrases.edit", """{"make":{"onset":7680,"end":10560}}"""),
+            ("phrases.edit", """{"unmake":0}"""),
         ],
         // The sources of a piece that is only its PDF, with a bookmark on its pages: no working notes, and page marks.
         ["sources.layers.pdf"] = [("sources.layers", """{"device":"ipad","here":[]}""")],
@@ -226,7 +230,7 @@ public partial class FacadeAnswersContractTests
             ("bookmark.add", """{"bars":{"first":1,"last":2},"title":"A","now":"2026-11-15T10:00:00Z"}"""),
             ("bookmarks", null),
             ("resume.save", """{"name":"Coda","now":"2026-11-15T09:00:00Z"}"""),
-            ("resume.save", """{"id":"r_0001","passage":{"span":{"onset":1920,"end":3840},"filter":{"hand":"left"}},"overlays":["insights","pianoRoll"],"tempoPercent":70,"hands":"left","loop":true,"focused":true,"now":"2026-11-15T11:00:00Z"}"""),
+            ("resume.save", """{"id":"r_0001","passage":{"span":{"onset":1920,"end":3840},"filter":{"hand":"left"}},"overlays":["insights","pianoRoll"],"tempoShare":0.7,"hands":"left","loop":true,"focused":true,"now":"2026-11-15T11:00:00Z"}"""),
             ("resume", null),
             ("select", """{"bars":{"first":1,"last":4}}"""),
             ("try", """{"chip":"v11.passing"}"""),

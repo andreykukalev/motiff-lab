@@ -6,18 +6,18 @@ import { test } from "node:test";
 
 import { pointerRules, state } from "../../src/shared/wwwroot/js/score/ipad-page/page-state.js";
 
-const touch = { select: "longPress", tap: true, handles: true, hold: false, colour: false };
-const pen = { select: "now", tap: false, handles: false, hold: true, colour: true };
+const touch = { select: "longPress", tap: true, handles: true, hold: false };
+const pen = { select: "now", tap: false, handles: false, hold: true };
 
 test("a finger and the Pencil read the rules Swift gave each of them", () => {
-    state.input = { touch, pen, colour: "amber", places: true };
+    state.input = { touch, pen, places: true };
     assert.equal(pointerRules("touch"), touch);
     assert.equal(pointerRules("pen"), pen);
 });
 
 test("a mouse, or a name of the rules that is no pointer, has no rules of its own", () => {
-    state.input = { touch, pen, colour: "amber", places: true };
-    for (const pointer of ["mouse", "", "colour", "places"]) {
+    state.input = { touch, pen, places: true };
+    for (const pointer of ["mouse", "", "places"]) {
         assert.equal(pointerRules(pointer), undefined, pointer);
     }
 });

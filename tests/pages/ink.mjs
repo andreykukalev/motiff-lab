@@ -1,13 +1,16 @@
 // The musician's strokes, kept and drawn by the iPad's score page (page-ink.ts), are to be seen on the notes, in the
-// kit's pens and yellow marker, where they were written, in both themes, and nowhere where they are hidden (#1381:
+// kit's pens and markers, where they were written, in both themes, and nowhere where they are hidden (#1381:
 // a rule of the page's look hid every stroke as the stylus lifted, E-stylus-24). What stands in the document says nothing of
 // it: the page's own picture does. Run by run.mjs.
 import { readFileSync } from "node:fs";
 
 const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8"));
 
-/** Each pen by its name in the project file, and the marker, with the kit's colour. */
-const PENS = [["graphite", "pen-graphite"], ["carmine", "pen-red"], ["forest", "pen-green"], ["ochre", "pen-orange"], ["amber", "marker-yellow"]];
+/** Each pen and each marker by its name in the project file, with the kit's colour. */
+const PENS = [
+    ["graphite", "pen-graphite"], ["carmine", "pen-red"], ["blue", "pen-blue"], ["forest", "pen-green"], ["ochre", "pen-orange"], ["violet", "pen-violet"],
+    ["amber", "marker-yellow"], ["blue", "marker-blue"], ["pink", "marker-pink"], ["forest", "marker-green"],
+];
 const [FROM, TO] = [120, 320];
 
 /** What is wrong with the strokes; `open` opens the score's page in a page of the browser's. */
@@ -24,7 +27,7 @@ export async function inkFaults(browser, open) {
         }, { svg: fixture.pages[0], timemap: fixture.timemap });
         for (const [colour, token] of PENS) {
             const seen = async (y = top) => within(page, y, token);
-            const says = await page.evaluate(written, { colour, y: top, from: FROM, to: TO });
+            const says = await page.evaluate(written, { colour, tool: token.startsWith("marker") ? "highlighter" : "pen", y: top, from: FROM, to: TO });
             const lit = await seen();
             faults.push(...(says && lit > 0.8 ? [] : [`${colorScheme}: a ${colour} line kept shows ${Math.round(lit * 100)} % of itself, the page says ${says}`]));
             for (const [how, off, on] of [["layers", { hidden: ["ink"] }, { hidden: [] }], ["inkHidden", { on: true }, { on: false }]]) {
@@ -41,10 +44,10 @@ export async function inkFaults(browser, open) {
 }
 
 /** In the page: a line from `from` to `to` at the height `y`, kept as Swift keeps it. Whether the page says it is to be seen. */
-function written({ colour, y, from, to }) {
+function written({ colour, tool, y, from, to }) {
     const { motiff } = window;
     const points = Array.from({ length: 21 }, (_, step) => ({ x: from + (to - from) * step / 20, y, pressure: 0.5 }));
-    const mark = motiff.anchor({ points, tool: colour === "amber" ? "highlighter" : "pen", colour, width: 2 });
+    const mark = motiff.anchor({ points, tool, colour, width: 2 });
     motiff.draw({ marks: [mark] });
     return motiff.strokeShown({ id: mark.id });
 }

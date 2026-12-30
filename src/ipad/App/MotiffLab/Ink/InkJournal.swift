@@ -6,14 +6,22 @@ import Foundation
 /// middle of loses that one alone. Never in the piece's file, and gone with the piece's screen (`remove`). The disk's work runs
 /// off the main thread, in order; a step that cannot be written is still there while the app runs.
 final class InkJournal: @unchecked Sendable {
-    /// The colours' steps are not kept: nothing in 2.0 colours bars yet (#1303 adds them).
     enum Line {
         case step(InkStep), back, again
+
+        var move: InkHistory.Move {
+            switch self {
+            case .step: .made
+            case .back: .back
+            case .again: .again
+            }
+        }
 
         var fields: [String: Any] {
             switch self {
             case .step(let step):
-                ["added": step.added, "removed": step.removed, "strokes": step.strokes, "labels": step.labels?.fields ?? [:]]
+                ["added": step.added, "removed": step.removed, "strokes": step.strokes, "labels": step.labels?.fields ?? [:],
+                 "colouring": step.colouring.fields]
             case .back: ["back": true]
             case .again: ["again": true]
             }
@@ -22,7 +30,7 @@ final class InkJournal: @unchecked Sendable {
         init?(_ fields: [String: Any]) {
             if let added = fields["added"] as? [String] {
                 self = .step(InkStep(added: added, removed: fields["removed"] as? [[String: Any]] ?? [], strokes: fields["strokes"] as? [[String: Any]] ?? [],
-                                     labels: LabelStep(fields["labels"])))
+                                     colouring: Recolouring(fields["colouring"]), labels: LabelStep(fields["labels"])))
             } else if fields["back"] != nil {
                 self = .back
             } else if fields["again"] != nil {
@@ -41,7 +49,14 @@ final class InkJournal: @unchecked Sendable {
     }
 
     /// The file of the notes' steps.
-    static let notes = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InkSteps/notes.jsonl")
+    static let notes = steps("notes")
+    /// The file of the steps on a PDF's pages, never one with the notes' (behavior.md, 4.11.9).
+    static let pages = steps("pages")
+
+    private static func steps(_ name: String) -> URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InkSteps/\(name).jsonl")
+    }
+
     private static let desk = Desk()
     private let id = UUID()
     private let piece: String

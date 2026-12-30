@@ -16,12 +16,9 @@ protocol PenScore: AnyObject {
     func changeMarks(_ piece: Int32, _ call: PieceCore.Call, _ request: [String: Any], draws: Bool) async -> Bool
     /// The stylus writes now, or no longer (`PenModel.penOn`).
     func penTurned(_ on: Bool)
-    /// The pen's tool became or stopped being the colour bars, or their colour changed (`PenState.colouring`): who
-    /// writes and who colours through the page follow.
-    func colouringChanged()
-    /// Colours a passage in a colour of the bars (finding 31): the highlights there become that colour, or, where it was
-    /// all that colour already, the colour goes. Answers the change made, for the Pen's history (v1.4 i-5).
-    func colourBars(_ span: Range<Double>, in colour: String) async -> Recolouring
+    /// Lays a colour on a passage of bars or takes the colour off it (finding 31, #1303). Answers the change made, for the Pen's
+    /// history (v1.4 i-5): none where it was so already.
+    func fillBars(_ span: Range<Double>, _ fill: BarFill) async -> Recolouring
     /// Makes a change of the highlights: a step's, reversed for the Pen's Undo and as it was for its Redo (v1.4 i-5). The
     /// answer is drawn unless `draws` is false, when the step's ink calls come after it and the last of them draws.
     func recolour(_ change: Recolouring, draws: Bool) async
@@ -33,11 +30,11 @@ protocol PenScore: AnyObject {
 }
 
 /// The score's pen (ADR 0031 section 3, S6): the pen's state as last chosen on this device, whether the
-/// stylus writes, the Pen's own history for Undo and Redo (BUG-05, #521 9; its colours too since v1.4 i-5), the eraser's
+/// stylus writes, a finger with it, the Pen's own steps for Undo and Redo (PenSteps; BUG-05, #521 9; its colours too since v1.4 i-5), the eraser's
 /// points on their way to the page, the ink queue and how the stroke being written looks. It keeps a stroke the pen finished, rubs out as the eraser moves and
-/// saves a press of it as one step, through the score it is given (`PenScore`), and keeps the steps on the iPad while the piece is open (InkJournal). Who writes, selects and scrolls
+/// saves a press of it as one step, through the score it is given (`PenScore`). Who writes, selects and scrolls
 /// (InkInput, InputRules) and where a point lies on the page stay ScoreController's, which hands the points in in the
-/// page's pixels. The views that show the pen observe this model; a PDF's pages have their own (PdfController).
+/// page's pixels. The views that show the pen observe this model; a PDF's pages have their own (PdfPen).
 @MainActor
 final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     /// The pen's one tool and each tool's settings (PenState, #495 UX-06), as last chosen on this device (PenMemory): the
@@ -46,12 +43,15 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         didSet {
             guard pen != oldValue else { return }
             PenMemory.keep(pen)
-            if pen.colouring != oldValue.colouring { score?.colouringChanged() }
         }
     }
     /// Whether the stylus writes on the notes now (InputRules); turned on and off by ScoreStylus alone, which decides it.
     @Published var penOn = false {
         didSet { score?.penTurned(penOn) }
+    }
+    /// Whether a finger writes too, through the pencil's capsule (PolkaPencil).
+    @Published var fingerOn = false {
+        didSet { if fingerOn != oldValue { score?.penTurned(penOn) } }
     }
     /// Whether the Pen's Undo has a step.
     @Published private(set) var canUndo = false
@@ -60,13 +60,8 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
 
     /// The score the pen writes on, set by the root once it is made.
     weak var score: PenScore?
-    /// What the pen and the eraser did here, newest last, for Undo and Redo: a stroke kept, a passage the colour bars
-    /// coloured, or a press of the eraser (BUG-05, v1.4 i-5).
-    private var steps = InkHistory()
-    /// The steps on the disk; nil before the notes open for writing.
-    private var journal: InkJournal?
-    /// A step was made, or one was taken back or done again: the page's margin shows «назад» (StylusMargin).
-    var stepped: () -> Void = {}
+    /// What the pen and the eraser did here, for Undo and Redo: a stroke kept, bars filled, or a press of the eraser (BUG-05, v1.4 i-5).
+    let steps = PenSteps()
     /// Changes the piece's labels as a step of them has it, or its reverse (PolkaPieceLabelsModel).
     var exchangeLabels: (LabelStep) async -> Void = { _ in }
     /// The page's ink changes, one after another: strokes kept, the eraser's moves and saves, Undo.
@@ -77,24 +72,24 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     }
     private var rubSend: RubSend?
 
-    /// Goes on with the steps `journal` kept of the piece, those the piece still shows, and keeps them there from now on.
+    init() {
+        steps.changed = { [weak self] in
+            guard let self else { return }
+            (canUndo, canRedo) = (steps.canUndo, steps.canRedo)
+        }
+    }
+
+    /// Goes on with the steps `journal` kept of the piece, and keeps them there from now on (`PenSteps.open`), once for the piece.
     func open(_ journal: InkJournal) {
         inkQueue.then { [weak self] in
-            guard let self, let score = self.score else { return }
-            self.steps = await journal.open(with: await score.inkIds())
-            self.journal = journal
-            self.inkStepsChanged()
+            guard let self, !self.steps.isOpen, let score = self.score else { return }
+            await self.steps.open(journal, with: await score.inkIds())
         }
     }
 
     /// The piece is left: its steps go, and what was written stays. The pen is held until they have gone, as its screen may go first.
     func close() {
-        inkQueue.then { [self] in
-            self.journal?.remove()
-            self.journal = nil
-            self.steps = InkHistory()
-            self.inkStepsChanged()
-        }
+        inkQueue.then { [self] in self.steps.close() }
     }
 
     /// Takes back the last step, after any change still being saved: a stroke goes, a press of the eraser is put back
@@ -102,9 +97,9 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     /// as they were before it, a colour it pushed out or joined included (v1.4 i-5).
     func undo() {
         inkQueue.then { [weak self] in
-            guard let self, let score = self.score, let piece = score.pieceId, let last = self.steps.done.last else { return }
+            guard let self, let score = self.score, let piece = score.pieceId, let last = self.steps.last else { return }
             if let tick = last.tick { await score.showStep(at: tick) }
-            self.moved(self.steps.undo(), .back)
+            self.steps.takeBack()
             // The colours first, then the ink, whose last call draws both: the step is drawn once.
             if let labels = last.labels { await self.exchangeLabels(labels.reversed) }
             await score.recolour(last.colouring.reversed, draws: !last.changesInk)
@@ -118,9 +113,9 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     /// the colours change again as the step changed them (v1.4 i-5).
     func redo() {
         inkQueue.then { [weak self] in
-            guard let self, let score = self.score, let piece = score.pieceId, let step = self.steps.undone.last else { return }
+            guard let self, let score = self.score, let piece = score.pieceId, let step = self.steps.next else { return }
             if let tick = step.tick { await score.showStep(at: tick) }
-            self.moved(self.steps.redo(), .again)
+            self.steps.doAgain()
             if let labels = step.labels { await self.exchangeLabels(labels) }
             await score.recolour(step.colouring, draws: !step.changesInk)
             await step.redo(remove: PieceCore.Call.inkRemove, add: .inkAdd) { call, request, draws in
@@ -131,31 +126,12 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
 
     /// A labelled place was led to another place, or its sign within its own: a step as a stroke is, after those still being saved.
     func keep(_ labels: LabelStep) {
-        inkQueue.then { [weak self] in self?.record(InkStep(labels: labels)) }
-    }
-
-    /// Keeps a step that changed something in the Pen's history, and Undo and Redo follow.
-    private func record(_ step: InkStep) {
-        guard !step.isEmpty else { return }
-        steps.record(step)
-        moved(step, .step(step))
-    }
-
-    /// The history moved by `step`: the journal has the line of it, and the buttons follow.
-    private func moved(_ step: InkStep?, _ line: InkJournal.Line) {
-        journal?.add(line)
-        inkStepsChanged()
-        stepped()
+        inkQueue.then { [weak self] in self?.steps.record(InkStep(labels: labels)) }
     }
 
     /// Every stroke written and every change asked for so far is in music-core, before the piece's file is settled.
     func keepLast() async {
         await inkQueue.settled()
-    }
-
-    private func inkStepsChanged() {
-        canUndo = steps.canUndo
-        canRedo = steps.canRedo
     }
 
     // MARK: - Strokes
@@ -172,25 +148,25 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
             switch pen.stroke {
             case .pen(let colour):
                 kept(await self.add(piece, points, tool: "pen", colour: colour.rawValue, width: pen.pencil.width))
-            case .highlighter:
-                kept(await self.add(piece, points, tool: "highlighter", colour: "amber", width: pen.marker.width))
-            case .colour, .eraser:
-                // The eraser rubs out as it moves (`rub`) and the colour bars colour through the page (`colour`); a stroke
-                // written before either was chosen is not kept.
+            case .highlighter(let colour):
+                kept(await self.add(piece, points, tool: "highlighter", colour: colour.rawValue, width: pen.marker.width))
+            case .eraser:
+                // The eraser rubs out as it moves (`rub`); a stroke written before it was chosen is not kept.
                 kept(.noTool)
             }
         }
     }
 
-    /// A passage the colour bars coloured on the page (finding 31), in ticks, in the colour chosen, in the queue's turn so
-    /// it meets the marks as the change before left them, kept as one step of the Pen's history (v1.4 i-5); nothing while
-    /// the colour bars are not the tool.
-    func colour(_ start: Double, _ end: Double) {
-        guard let colour = pen.colouring, end > start else { return }
+    /// The bars the stylus went over with the fill in hand (page-colouring.ts), in ticks: filled in the queue's turn, so they meet
+    /// the marks as the change before left them, and kept as one step of the Pen's history (v1.4 i-5). The fill was for that
+    /// movement alone, but in the capsule, where it is on until another tool.
+    func fill(_ start: Double, _ end: Double) {
+        guard let fill = pen.filling, end > start else { return }
+        if !fingerOn { pen.endFill() }
         inkQueue.then { [weak self] in
             guard let self, let score = self.score else { return }
-            let change = await score.colourBars(start..<end, in: colour.rawValue)
-            self.record(InkStep(colouring: change))
+            let change = await score.fillBars(start..<end, fill)
+            self.steps.record(InkStep(colouring: change))
         }
     }
 
@@ -213,6 +189,36 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         }
     }
 
+    /// The press of the eraser so far is none: the page has again what it took, and there is no step.
+    func leaveRub(in piece: Int32?) {
+        rubSend = nil
+        inkQueue.then { [weak self] in
+            guard let score = self?.score, (try? await score.scorePage.call(.rubEnd)) != nil, let piece else { return }
+            await score.changeMarks(piece, .inkRemove, ["ids": [String]()], draws: true)
+        }
+    }
+
+    /// The strokes of the pencil and the marker on the `pages`, those still being kept too (`motiff.pagesInk`).
+    func strokes(on pages: ClosedRange<Int>) async -> [[String: Any]] {
+        await inkQueue.settled()
+        return await found(on: pages)
+    }
+
+    private func found(on pages: ClosedRange<Int>) async -> [[String: Any]] {
+        let found = try? await score?.scorePage.call(.pagesInk, ["first": pages.lowerBound, "last": pages.upperBound]) as? [String: Any]
+        return found?["marks"] as? [[String: Any]] ?? []
+    }
+
+    /// Every stroke of the pencil and the marker on the `pages` goes from `piece`, as one step after those asked for so far; whether any did.
+    func erase(_ pages: ClosedRange<Int>, in piece: Int32) async -> Bool {
+        await inkQueue.answer { [weak self] in
+            guard let self else { return false }
+            let step = await self.saveRub(await self.found(on: pages), [], in: piece)
+            self.steps.record(step)
+            return !step.isEmpty
+        }
+    }
+
     private func rub(_ send: RubSend, reach: Double) async {
         if rubSend === send { rubSend = nil }
         await score?.scorePage.send(.rub, ["points": send.points, "reach": reach])
@@ -223,7 +229,7 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     private func endRub(_ piece: Int32?) async {
         // The page's press ends even with no piece to save it in.
         guard let score, let cut = try? await score.scorePage.call(.rubEnd) as? [String: Any], let piece else { return }
-        record(await saveRub(cut["removed"] as? [[String: Any]] ?? [], cut["added"] as? [[String: Any]] ?? [], in: piece))
+        steps.record(await saveRub(cut["removed"] as? [[String: Any]] ?? [], cut["added"] as? [[String: Any]] ?? [], in: piece))
     }
 
     /// The marks a press of the eraser took and the pieces it left, saved and drawn once both are done; answers them as the
@@ -245,7 +251,7 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         guard let score, let mark = try? await score.scorePage.call(.anchor, request) as? [String: Any], let id = mark["id"] as? String
         else { return .noBar }
         guard await score.changeMarks(piece, .inkAdd, ["strokes": [mark]], draws: true) else { return .refused }
-        record(InkStep(added: [id], strokes: [mark]))
+        steps.record(InkStep(added: [id], strokes: [mark]))
         return (try? await score.scorePage.call(.strokeShown, ["id": id])) as? Bool == true ? .shown : .hidden
     }
 
@@ -262,12 +268,12 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
                 radius: PenSizes.pen[pen.pencil.width] * space / 2, followsPressure: true,
                 grain: (origin: origin, tile: InkPaint.tile * zoom)
             )
-        case .highlighter:
+        case .highlighter(let colour):
             return LiveInkView.Style(
-                colour: InkPaint.marker.uiColor,
+                colour: InkPaint.marker(colour.rawValue).uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * space / 2, followsPressure: false, alpha: PenSizes.highlighterAlpha
             )
-        case .colour, .eraser:
+        case .eraser:
             return nil
         }
     }

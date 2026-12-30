@@ -201,7 +201,8 @@ internal static partial class MotifAnalyzer
     {
         Tick first = notes[0].Span.Onset;
         Tick last = notes.Max(note => note.Span.Onset);
-        Tick[] boundaries = [.. phrases.Select(phrase => phrase.Span.Onset), phrases[^1].Span.End];
+        // Two phrases that touch share a boundary; one with music no phrase holds beside it has its own.
+        Tick[] boundaries = [.. phrases.SelectMany(static phrase => new[] { phrase.Span.Onset, phrase.Span.End }).Distinct().Order()];
         return new PhraseMeasure([.. boundaries.Where(at => at > first && at <= last)], phrases.Any(phrase => phrase.Span.Onset == first));
     }
 }

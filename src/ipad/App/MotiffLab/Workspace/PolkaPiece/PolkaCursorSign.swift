@@ -49,7 +49,7 @@ private struct PolkaCursorSignSide: View {
         .background { Capsule().fill(PolkaColor.paper).polkaShadow(PolkaShadow.cue) }
         .overlay { Capsule().strokeBorder(PolkaColor.playhead, lineWidth: PolkaSize.cueBorder).allowsHitTesting(false) }
         .fixedSize()
-        .polkaCatches()
+        .polkaCatches(overNotes: true)
         .accessibilityLabel(spoken)
         .accessibilityHint(why)
         .accessibilityIdentifier("ml-cursor-sign")

@@ -279,6 +279,26 @@ internal static class PieceOriginals
     }
 
     /// <summary>
+    /// The originals of <paramref name="merged"/> called as the musician called them last: by the name given on the side that changed it since
+    /// <paramref name="base"/>, and where both did, by the one of the copy saved last (<paramref name="winner"/>). Without a base as they are.
+    /// </summary>
+    public static Project Named(Project merged, Project winner, Project loser, Project? @base)
+    {
+        ArgumentNullException.ThrowIfNull(merged);
+        if (@base is null)
+        {
+            return merged;
+        }
+
+        List<PieceOriginal> originals = [.. merged.Originals.Select(original =>
+        {
+            Project? named = new[] { winner, loser }.FirstOrDefault(side => side.FindOriginal(original.Id) is { } its && @base.FindOriginal(original.Id) is { } before && its.Name != before.Name);
+            return named is null ? original : original with { Name = named.FindOriginal(original.Id)!.Name };
+        })];
+        return originals.SequenceEqual(merged.Originals) ? merged : merged with { KeptOriginals = originals };
+    }
+
+    /// <summary>
     /// One original from both copies: the online description, or this device's when only it has the fingerprint (the
     /// online copy was written again by a build that drops the descriptions, version 0.2, and shows only what its data
     /// does), filled in from the other; the marks as <see cref="Merge"/> says.

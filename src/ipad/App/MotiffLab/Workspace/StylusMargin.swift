@@ -9,8 +9,6 @@ import UIKit
 @MainActor
 final class StylusMargin: ObservableObject {
     static let leftHandKey = "motiff.stylus.leftHand"
-    /// How far a stylus must lean to a side to tell the hand, of `InkGesture.lean`'s 1: held nearly upright it tells nothing.
-    static let leansFrom = 0.1
 
     /// The view of the notes: its size, and how far down in it «назад» has its place.
     struct Sheet: Equatable {
@@ -28,9 +26,12 @@ final class StylusMargin: ObservableObject {
     /// The first of the boxes, in the notes' view, that is clear of the page's signs.
     var clear: ([CGRect]) async -> Int = { _ in 0 }
     /// The hand of the last stroke that told one, kept on this iPad.
-    private var leftHand: Bool
+    private var leans: Bool
+    /// The hand the musician writes with: what they said in «Настройки», else what the stylus told.
+    var leftHand: Bool { WritingHand.chosen(in: defaults).isLeft ?? leans }
+    private var choosing: AnyCancellable?
     /// The sheet went to a step taken back or done again since the stylus last wrote: another page is not the musician's turn.
-    private var went = false
+    private(set) var went = false
     private var going: Task<Void, Never>?
     private let defaults: UserDefaults
     private let stays: TimeInterval
@@ -38,16 +39,17 @@ final class StylusMargin: ObservableObject {
     init(defaults: UserDefaults = .standard, stays: TimeInterval = PolkaStylusMeasure.backStays) {
         self.defaults = defaults
         self.stays = stays
-        leftHand = defaults.bool(forKey: Self.leftHandKey)
-        onRight = leftHand
+        leans = defaults.bool(forKey: Self.leftHandKey)
+        onRight = WritingHand.chosen(in: defaults).isLeft ?? leans
+        choosing = NotificationCenter.default.publisher(for: WritingHand.changed).sink { [weak self] _ in Task { await self?.place() } }
     }
 
     /// The stylus writes, leaning so (`InkGesture.lean`): a right hand holds its barrel to the right of its tip.
     func writes(leaning lean: Double) {
         went = false
-        guard abs(lean) >= Self.leansFrom, leftHand != (lean < 0) else { return }
-        leftHand = lean < 0
-        defaults.set(leftHand, forKey: Self.leftHandKey)
+        guard abs(lean) >= InkGesture.leansFrom, leans != (lean < 0) else { return }
+        leans = lean < 0
+        defaults.set(leans, forKey: Self.leftHandKey)
     }
 
     /// A step was made, taken back or done again: they show, for the kit's time from now.
@@ -92,6 +94,9 @@ final class StylusMargin: ObservableObject {
         CGPoint(x: onRight ? sheet.size.width - PolkaStylusMeasure.backEdge : PolkaStylusMeasure.backEdge,
                 y: Self.height(shift, on: sheet) + below * PolkaStylusMeasure.backStep)
     }
+
+    /// How far down the notes «назад» stands, for the hint beside it; nil before they are laid out.
+    var beside: CGFloat? { sheet.map { Self.height(shift, on: $0) } }
 
     /// How far from «назад» the outer edges of the two beside it are.
     private static let reach = PolkaStylusMeasure.backStep + PolkaSize.touchMin / 2

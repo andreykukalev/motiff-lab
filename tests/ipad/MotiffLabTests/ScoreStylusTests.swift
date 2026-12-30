@@ -16,6 +16,8 @@ final class ScoreStylusTests: XCTestCase {
         private(set) var commands: [PageCommand] = []
         /// How far round the eraser's points its press reaches, in the page's pixels.
         private(set) var reach: Double?
+        /// The stroke kept last.
+        private var anchored: [String: Any]?
 
         func run(_ command: PageCommand, _ argument: Any?) async throws -> Any? {
             commands.append(command)
@@ -25,8 +27,11 @@ final class ScoreStylusTests: XCTestCase {
                 reach = (argument as? [String: Any])?["reach"] as? Double
                 return nil
             case .anchor where noBars: return [String: Any]()
-            case .anchor: return ["id": "s\(commands.count)", "tool": "pen", "colour": "graphite", "size": 0.16, "bar": 0, "u": 0.1, "v": 1.0,
-                                  "points": [2.0, 0.0, 0.5], "pressure": 0.5]
+            case .anchor:
+                anchored = ["id": "s\(commands.count)", "tool": "pen", "colour": "graphite", "size": 0.16, "bar": 0, "u": 0.1, "v": 1.0,
+                            "points": [2.0, 0.0, 0.5], "pressure": 0.5]
+                return anchored
+            case .pagesInk: return ["marks": anchored.map { [$0] } ?? []]
             default: return nil
             }
         }
@@ -119,7 +124,7 @@ final class ScoreStylusTests: XCTestCase {
             PenMemory.keep(saved)
             UserDefaults.standard.set(used, forKey: ScoreStylus.usedKey)
         }
-        for (left, since, now) in [(ActiveTool.eraser, false, ActiveTool.marker), (.eraser, true, .eraser), (.colour, true, .marker)] {
+        for (left, since, now) in [(ActiveTool.eraser, false, ActiveTool.marker), (.eraser, true, .eraser)] {
             UserDefaults.standard.set(since, forKey: ScoreStylus.usedKey)
             PenMemory.keep(PenState(active: left, previous: .marker))
             let score = ScoreController(mode: .select)
@@ -145,12 +150,13 @@ final class ScoreStylusTests: XCTestCase {
         await comes({ score.stylus.margin.shows }, "«назад» has come")
         undo.undo()
         await comes { undo.canRedo }
-        score.ink.pencil.perform(.eraser)
+        score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser)
-        score.ink.pencil.perform(.palette)
-        XCTAssertEqual(score.penModel.tool, .eraser, "no palette yet")
+        score.ink.pencil.perform(.palette, PencilPose(tip: CGPoint(x: 90, y: 80), barrel: 45))
+        XCTAssertEqual(score.stylus.palette.open, StylusPalette.Tip(at: CGPoint(x: 90, y: 80), barrel: 45))
+        XCTAssertEqual(score.penModel.tool, .eraser)
         score.ink.hold(true, pencil: true)
-        score.ink.pencil.perform(.eraser)
+        score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser, "a stroke being written keeps its tool")
         score.ink.hold(false, pencil: true)
         score.stylus.notesAway = true
@@ -159,21 +165,61 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertTrue(undo.canRedo)
         score.cover = .pdf
         await comes { !score.penModel.penOn }
-        score.ink.pencil.perform(.eraser)
+        score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser, "not where nothing is drawn")
         XCTAssertFalse(undo.canRedo)
+    }
+
+    /// #1135: a drawing tool of the capsule gives the pen to one finger too, and × takes it back.
+    func testAFingerWritesWhileTheCapsulesToolIsOn() async throws {
+        let saved = PenMemory.saved()
+        defer { PenMemory.keep(saved) }
+        let score = try await notes(), pen = score.penModel, pan = score.webView.scrollView.panGestureRecognizer
+        await comes { pen.penOn }
+        let finger = NSNumber(value: UITouch.TouchType.direct.rawValue)
+        pen.draw(with: .fill)
+        XCTAssertEqual(pen.drawing, .fill)
+        XCTAssertEqual(score.ink.gesture.allowedTouchTypes.contains(finger), !InkInput.stylusPreferred)
+        XCTAssertEqual(pan.minimumNumberOfTouches, InkInput.stylusPreferred ? 1 : 2)
+        pen.fill(0, 1_920)
+        XCTAssertNotNil(pen.pen.filling, "on until another tool")
+        pen.stopDrawing()
+        XCTAssertNil(pen.drawing)
+        XCTAssertNil(pen.pen.filling)
+        XCTAssertFalse(score.ink.gesture.allowedTouchTypes.contains(finger))
+        XCTAssertEqual(pan.minimumNumberOfTouches, 1)
+        pen.draw(with: .eraser)
+        score.cover = .pdf
+        await comes({ pen.drawing == nil }, "the notes covered: the capsule's tool waits for nothing")
+    }
+
+    /// B-73: every drawing of the pages goes as one step, which «назад» puts back; pages with none make no step.
+    func testAllTheDrawingsOfAPageGoAsOneStep() async throws {
+        let score = try await notes(), pen = score.penModel
+        await comes { pen.penOn }
+        var erased = await pen.erase(1...1, in: score.piece?.id ?? 0)
+        XCTAssertFalse(erased || pen.canUndo)
+        score.stylus.wrote([InkSample(CGPoint(x: 10, y: 10)), InkSample(CGPoint(x: 60, y: 10))])
+        erased = await pen.erase(1...1, in: score.piece?.id ?? 0)
+        XCTAssertTrue(erased)
+        var left = await score.inkIds()
+        XCTAssertEqual(left, [])
+        score.stylus.back()
+        await pen.keepLast()
+        left = await score.inkIds()
+        XCTAssertEqual(left.count, 1)
     }
 
     func testAnEraserOverHiddenDrawingsOnlyShowsThem() async throws {
         let score = try await notes()
         score.marksModel.showLayers(["ink"], false)
-        score.stylus.rubbed([CGPoint(x: 10, y: 10)], lifted: false)
+        score.stylus.rubbed([CGPoint(x: 10, y: 10)], reach: 6, lifted: false)
         XCTAssertFalse(score.marksModel.hiddenLayers.contains("ink"))
-        score.stylus.rubbed([CGPoint(x: 60, y: 10)], lifted: true)
-        score.stylus.rubbed([CGPoint(x: 60, y: 10)], lifted: true)
+        score.stylus.rubbed([CGPoint(x: 60, y: 10)], reach: 6, lifted: true)
+        score.stylus.rubbed([CGPoint(x: 60, y: 10)], reach: 6, lifted: true)
         await comes { self.page.commands.contains(.rubEnd) }
         XCTAssertEqual(page.commands.filter { $0 == .rubEnd }.count, 1, "the press after it rubs")
-        XCTAssertEqual(try XCTUnwrap(page.reach), Double(PolkaBehavior.eraserSize / 2), accuracy: 0.01, "as much as its ring shows (ST-16)")
+        XCTAssertEqual(try XCTUnwrap(page.reach), 6, accuracy: 0.01, "as much as its ring shows (ST-16)")
     }
 
     func testAPressOfASignLeavesNothingAndADotOnPaperOrALineOverASignStays() async throws {
@@ -314,9 +360,11 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertTrue(session.tools.panels.away)
         ink.hold(true, pencil: true)
         XCTAssertFalse(session.tools.panels.away, "the palm hid them, and the stylus came")
+        session.score.stylus.palette.squeezed(at: StylusPalette.Tip())
         session.score.handle(.blank)
         session.score.handle(.place(start: 960, end: 1440))
         session.score.handle(.drag(.grab(.black)))
+        XCTAssertNotNil(session.score.stylus.palette.open, "nor closes it the palette (E-stylus-33)")
         XCTAssertNil(session.player.drag, "nor takes it the cursor")
         XCTAssertFalse(session.tools.panels.away)
         XCTAssertEqual(session.player.tick, 0)
