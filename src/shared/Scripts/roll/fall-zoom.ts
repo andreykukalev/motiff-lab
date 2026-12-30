@@ -2,7 +2,7 @@
 // height and whole octaves across it, which the row over the lanes says in words. While «Авто» is on, the best view is
 // chosen by itself: every octave the place's notes need, and as many bars as show a few seconds ahead at the present tempo.
 // The musician's own − or + or pinch switches it off, and from then on nothing but the next one changes the bars; the
-// octaves grow only where another place's notes need more. FallZoom is the one owner of it all. Pure, so Node tests it.
+// octaves grow only where another place's notes need more, and are back after it. FallZoom is the one owner of it all. Pure, so Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 import { type KeyRange, MOST_OCTAVES, OCTAVE, octaveAside, octaveRange, octavesFor, rangeFor, shifted, whitesOf } from "./fall-keys.js";
@@ -16,6 +16,9 @@ export interface Place {
     barTicks: number;
     lowest: number;
     highest: number;
+    /** The ends of the place's own notes, where those in view reach farther: the sound is outside it. */
+    ownLowest: number;
+    ownHighest: number;
     whole: boolean;
 }
 
@@ -211,7 +214,8 @@ export class FallZoom {
         const within = Math.min(this.mostBars(this.place!), Math.max(1, bars));
         if (Math.abs(within - this.bars) > ROUNDING) {
             if (this.auto) {
-                this.own = this.shownRange;
+                const { ownLowest, ownHighest } = this.place!;
+                this.own = octaveRange(octavesFor(ownLowest, ownHighest), ownLowest, ownHighest);
             }
             this.auto = false;
             this.bars = within;
