@@ -158,7 +158,7 @@ struct PolkaLibraryRoot: View {
         }
         .modifier(PolkaReadOnlyHost(piece: piece, behind: behind))
         .opacity(behind ? 0 : 1)
-        .disabled(behind) // Its buttons' keys too: ⌘↩ sends the assistant's question.
+        .disabled(behind) // Its buttons' keys too (⌘↩ sends the assistant's question), and a recording's wave draws no frames.
         .allowsHitTesting(!behind)
         .accessibilityHidden(behind)
     }
