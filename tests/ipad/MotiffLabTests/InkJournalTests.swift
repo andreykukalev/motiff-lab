@@ -57,6 +57,15 @@ final class InkJournalTests: XCTestCase {
         XCTAssertNil(history.done.first?.labels)
     }
 
+    func testAFillIsAStepThatComesBackToo() async {
+        let laid = Recolouring(taken: [Recolouring.Highlight(onset: 0, end: 960, colour: "blue", notes: ["n1"])],
+                               laid: [Recolouring.Highlight(onset: 0, end: 1920, colour: "pink")])
+        await write([.step(InkStep(colouring: laid)), .step(stroke("a")), .back, .back])
+        let history = await InkJournal(piece: "p", file: file).open(with: [])
+        XCTAssertEqual(history.undone.map(\.colouring), [Recolouring(), laid])
+        XCTAssertEqual(history.undone.last?.kind, .fill)
+    }
+
     func testAnotherPiecesStepsAreNotItsOwn() async {
         await write([.step(stroke("a"))])
         let other = await InkJournal(piece: "q", file: file).open(with: ["a"])

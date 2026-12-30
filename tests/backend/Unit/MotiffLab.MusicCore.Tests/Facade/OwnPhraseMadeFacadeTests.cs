@@ -45,4 +45,44 @@ public class OwnPhraseMadeFacadeTests
         JsonElement back = Edit($$"""{"restore": {{gone.GetProperty("previous").GetRawText()}}, "expected": {{gone.GetProperty("state").GetRawText()}}}""");
         Assert.Equal(made.GetProperty("phrases").GetRawText(), back.GetProperty("phrases").GetRawText());
     }
+
+    /// <summary>
+    /// The last bar chosen whole reaches past the last note, where the piece ends: the phrase made of it ends with the
+    /// piece, is told as it is kept, and the same place chosen again is that phrase.
+    /// </summary>
+    [Theory]
+    [InlineData("Import/Transcription/Fixtures/amazing-grace.musicxml")]
+    [InlineData("Import/Midi/Fixtures/scale-type0.mid")]
+    public void The_last_bar_made_a_phrase_ends_with_the_piece(string file)
+    {
+        var facade = new MusicCoreFacade();
+        Assert.Equal(1, Json(facade.Open(Path.GetFileName(file), File.ReadAllBytes(Path.Combine(AppContext.BaseDirectory, file)), """{"id": "p_last"}""")).GetProperty("piece").GetInt32());
+        JsonElement unmarked = Call(facade, "phrases").GetProperty("unmarked");
+        long pieceEnd = unmarked.GetProperty("end").GetInt64();
+        int last = unmarked.GetProperty("lastBar").GetInt32();
+        JsonElement chosen = Call(facade, "select", $$"""{"bars": {"first": {{last}}, "last": {{last}} } }""").GetProperty("selection");
+        (long onset, long end) = (chosen.GetProperty("onset").GetInt64(), chosen.GetProperty("end").GetInt64());
+        Assert.True(end > pieceEnd, "the bar goes on after the piece");
+        string make = $$"""{"make": {"onset": {{onset}}, "end": {{end}} } }""";
+
+        JsonElement made = Call(facade, "phrases.edit", make);
+
+        Assert.Equal([(1, onset, pieceEnd)], Phrases(made));
+        JsonElement kept = Assert.Single(made.GetProperty("state").GetProperty("spans").EnumerateArray());
+        Assert.Equal((onset, pieceEnd), (kept.GetProperty("onset").GetInt64(), kept.GetProperty("end").GetInt64()));
+        Assert.Equal("badRequest", Error(facade, "phrases.edit", make));
+        Assert.Equal("badRequest", Error(facade, "phrases.edit", $$"""{"make": {"onset": {{end}}, "end": {{end + 480}} } }"""));
+    }
+
+    /// <summary>The ideas of a piece with one phrase away from its highest note: they come, without a card of the highest note.</summary>
+    [Fact]
+    public void The_ideas_come_with_one_phrase_anywhere()
+    {
+        JsonElement chosen = Call(_facade, "select", """{"bars": {"first": 9, "last": 16}}""").GetProperty("selection");
+        Edit($$"""{"make": {"onset": {{chosen.GetProperty("onset")}}, "end": {{chosen.GetProperty("end")}} } }""");
+
+        JsonElement ideas = Call(_facade, "dna", """{"ideas": "musical"}""").GetProperty("ideas").GetProperty("items");
+
+        Assert.DoesNotContain(ideas.EnumerateArray(), static idea => idea.GetProperty("name").GetString() == "Вершина");
+    }
 }

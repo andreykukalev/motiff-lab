@@ -205,30 +205,34 @@ public sealed partial record OwnPhrases
         PlaceAt(at) is { } place && place.Span.Onset != Remembered ? new OwnPhrases(Spans, Cuts, Names, PartNames, place.Span.Onset, ToEnd) : this;
 
     /// <summary>
-    /// The phrases with every place after the piece's start put where <paramref name="starts"/> says of a tick something
-    /// starts at and <paramref name="ends"/> of one a phrase ends at (the notes read again, a page put in): a phrase with
-    /// nothing left goes, one put over the phrase before it starts where that one ends, and a part's boundary that leaves
-    /// its phrase goes. A last phrase closed at the piece's end stays closed: <see cref="In"/> puts its end at the piece's
-    /// end as it is now.
+    /// The phrases with every place put where <paramref name="starts"/> says of a tick something starts at and
+    /// <paramref name="ends"/> of one a phrase ends at (the notes read again, a page put in): a phrase with nothing left
+    /// goes, its name to one that starts there with none; one put over the phrase before it starts where that one ends,
+    /// under its own name; a part's boundary that leaves its phrase goes. A last phrase closed at the piece's end stays
+    /// closed: <see cref="In"/> puts its end at the piece's end as it is now.
     /// </summary>
     public OwnPhrases Placed(Func<Tick, Tick> starts, Func<Tick, Tick> ends)
     {
         ArgumentNullException.ThrowIfNull(starts);
         ArgumentNullException.ThrowIfNull(ends);
-        Tick At(Tick tick) => tick == Tick.Zero ? tick : starts(tick);
-        PhraseName[] Moved(IReadOnlyList<PhraseName> names) => Cleaned(names.Select(name => name with { At = At(name.At) }));
         List<TickSpan> spans = [];
+        // Where each phrase left starts now, by where it did: what is kept by its start goes there with it.
+        Dictionary<Tick, Tick> now = [];
         Tick reached = Tick.Zero;
         foreach (TickSpan span in Spans)
         {
-            (Tick onset, Tick end) = (Max(At(span.Onset), reached), ends(span.End));
+            (Tick onset, Tick end) = (Max(starts(span.Onset), reached), ends(span.End));
             if (onset < end)
             {
                 spans.Add(TickSpan.FromBounds(onset, end));
+                now[span.Onset] = onset;
                 reached = end;
             }
         }
 
+        Tick At(Tick tick) => now.TryGetValue(tick, out Tick placed) ? placed : starts(tick);
+        // The last of two names at one tick holds: a phrase's own, before that of one with nothing left there.
+        PhraseName[] Moved(IReadOnlyList<PhraseName> names) => Cleaned(names.OrderBy(name => now.ContainsKey(name.At)).Select(name => name with { At = At(name.At) }));
         return With(spans, Cuts.Select(At), Moved(Names), Moved(PartNames), Remembered is { } at ? At(at) : null, ToEnd);
     }
 

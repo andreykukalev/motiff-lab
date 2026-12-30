@@ -1,5 +1,11 @@
+using System.Text;
+
+using MotiffLab.MusicCore.Import.Scan;
 using MotiffLab.MusicCore.Pieces;
+using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
+
+using static MotiffLab.MusicCore.Tests.Projects.PageInsertTests;
 
 namespace MotiffLab.MusicCore.Tests.Projects;
 
@@ -153,5 +159,49 @@ public class OwnPhrasesApartTests
         // The music of bars 6 to 8 is gone: the phrase there goes, those beside it stay apart.
         static Tick Gone(Tick tick) => tick > At(6) && tick <= At(8) ? At(6) : tick;
         Assert.Equal("1:0-4 2:12-16", Shape(own.Placed(Gone, Gone)));
+    }
+
+    /// <summary>The notes read again put a phrase's start into the one before it: it starts where that one ends, and stays the musician's with its name, part's name and the place left off.</summary>
+    [Fact]
+    public void A_phrase_put_over_the_one_before_it_keeps_its_name_where_it_starts_now()
+    {
+        OwnPhrases phrases = Of((0, 4), (6, 9)).Named(At(6), part: false, "Ответ").Split(At(7)).Named(At(6), part: true, "вопрос").Remember(At(6));
+
+        OwnPhrases placed = phrases.Placed(static tick => tick == At(6) ? At(3) : tick, static tick => tick);
+
+        Assert.Equal("1:0-4 2:4-9«Ответ»[4-7][7-9]", Shape(placed));
+        Assert.Equal("вопрос", placed.Phrases[1].Parts[0].Name);
+        Assert.Equal(At(4), placed.Remembered);
+    }
+
+    [Fact]
+    public void The_last_bar_chosen_past_the_pieces_end_is_the_phrase_that_ends_with_the_piece()
+    {
+        var pieceEnd = new Tick((8 * Bar) - 480);
+        OwnPhrases closed = OwnPhrases.Of([Bars(0, 4), TickSpan.FromBounds(At(7), pieceEnd)], [], [new PhraseName(At(7), "Кода")], [], null, toEnd: true);
+
+        Assert.Equal(2, closed.Matching(Bars(7, 8))?.Phrase.Number);
+        Assert.Equal("Кода", closed.NameOf(Bars(7, 8)));
+        Assert.Null(Of((0, 4), (6, 7)).Matching(Bars(6, 8)));
+    }
+
+    /// <summary>A phrase that starts the piece is on its music like any other mark: a page put in before it moves it, and does not make it longer (decision record 0048).</summary>
+    [Fact]
+    public void A_page_put_in_before_the_first_moves_the_first_phrase_with_its_name_as_it_moves_a_bookmark()
+    {
+        var opening = TickSpan.FromBounds(Tick.Zero, new Tick(3840));
+        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(Read(3, Page("C"), Page("E")))) with
+        {
+            Phrases = OwnPhrases.Of([opening, TickSpan.FromBounds(new Tick(5760), new Tick(7680))], [new Tick(1920)], [new PhraseName(Tick.Zero, "Тема")], [], null),
+        };
+        worked = worked.AddBookmark(new Bookmark("b_0001", "Mine", BookmarkCategory.PractiseId, opening, FromPhrase: false, new DateTimeOffset(2026, 12, 30, 9, 0, 0, TimeSpan.Zero)));
+
+        Project inserted = ScanPageInsert.Into(worked, 1, Encoding.UTF8.GetBytes(Page("G")), null, 3).Project!;
+
+        OwnPhrase first = inserted.Phrases.Phrases[0];
+        Assert.Equal(TickSpan.FromBounds(new Tick(3840), new Tick(7680)), first.Span);
+        Assert.Equal(("Тема", 2), (first.Name, first.Parts.Count));
+        Assert.Equal(first.Span, Assert.Single(inserted.Bookmarks).Span);
+        Assert.Equal(2, inserted.Phrases.Phrases.Count);
     }
 }

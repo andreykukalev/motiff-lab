@@ -16,15 +16,13 @@ import WebKit
 final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, CheckScore, SourcesScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
-        case highlighter
-        /// The colour bars (finding 31): they colour through the page as Select selects, so nothing is written.
-        case colour
+        case highlighter(MarkerInk)
         case eraser
     }
 
-    /// The four inks of the pencil; the names are the project file's. Their words and colours are the interface's.
+    /// The inks of the pencil in the palette's order (canvas ST-05); the names are the project file's, their hues InkPaint's.
     enum Ink: String, CaseIterable {
-        case graphite, carmine, forest, ochre
+        case graphite, carmine, blue, forest, ochre, violet
     }
 
     /// How the page answers a tap (`InteractionMode`): `.select` on 2.0's piece screen.
@@ -367,7 +365,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case .blank, .wayBack, .eyeOpened:
             paperTapped?(event)
         case let .coloured(start, end):
-            penModel.colour(start, end)
+            penModel.fill(start, end)
         case .markMoved, .markAway:
             markChanged(event)
         default:

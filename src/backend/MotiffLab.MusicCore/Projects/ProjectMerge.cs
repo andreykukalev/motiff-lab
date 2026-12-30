@@ -10,19 +10,6 @@ using MotiffLab.MusicCore.Projects.File;
 namespace MotiffLab.MusicCore.Projects;
 
 /// <summary>
-/// What of the copy that lost a merge the merged project does not hold (0026 C2): an entity or field both copies changed
-/// since the base (or that differs, with no base), where the copy that won keeps its own.
-/// </summary>
-/// <param name="In">Where in the project file, as <see cref="ProjectSync.Fields"/> names it: "workspace.observations",
-/// "notes.edits", "notes.scan.marks", "workspace.metadata", …</param>
-/// <param name="Id">The entity there: its id, the note a correction is of, a mark's kind, bar and staff ("meter|3|"); null
-/// for a whole field, and for every correction of the other copy when the two copies' notes differ (S9's source guard).</param>
-internal sealed record MergeConflict(string In, string? Id);
-
-/// <summary>Two copies of one project merged: the project and what of the copy that lost it does not hold.</summary>
-internal sealed record MergedProject(Project Project, IReadOnlyList<MergeConflict> Conflicts);
-
-/// <summary>
 /// The three-way merge of two copies of one project against the copy both last agreed on (0026 S5, S8, S9, #322), per
 /// entity rather than per file, by <see cref="MergeRules"/>: ideas, bookmarks and their categories, resume points, motifs
 /// and variations, the marks on the score and on a PDF's pages, the musician's phrases and their parts, settings, the scan's marks
@@ -64,7 +51,8 @@ internal static class ProjectMerge
         withMarks = withMarks with { Labels = PlaceLabels.Merged(withMarks.Labels, loser.Labels, @base?.Labels) };
         // Version 26 (0046): the musician's own chords, keys and sections, place by place.
         withMarks = withMarks with { OwnReading = OwnReadingMerge.Merged(withMarks.OwnReading, loser.OwnReading, @base?.OwnReading, conflicts) };
-        withMarks = LaidMerge.Merged(withMarks, loser, @base, conflicts);
+        // Version 28 (0048): where the phrases and the trials lie; the phrases' names and parts merge below, from the copies as they go with their phrases.
+        (withMarks, mine, loser) = LaidMerge.Merged(withMarks, mine, loser, @base, conflicts);
 
         JsonObject merged = Json(withMarks);
         JsonObject won = Json(mine);

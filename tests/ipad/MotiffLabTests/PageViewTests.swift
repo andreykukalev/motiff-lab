@@ -45,6 +45,9 @@ final class PageViewTests: XCTestCase {
         XCTAssertEqual(two.shown(landscape: true), Shown(turning: .pages, size: .two, ahead: true))
         XCTAssertEqual(two.shown(landscape: true, beside: true), Shown(turning: .pages, size: .page, ahead: true), "a panel leaves one page")
         XCTAssertEqual(PageViewSettings().shown(landscape: true, beside: true).size, .width, "across the width beside a panel too")
+        XCTAssertEqual(PageViewSettings(turning: .scroll).shown(landscape: true).size, .page, "«Лентой» has no size of its own to choose")
+        XCTAssertEqual(PageViewSettings(turning: .scroll).shown(landscape: true, atSight: true), Shown(turning: .pages, size: .width, ahead: false),
+                       "sight-reading turns the pages at the size kept for them")
     }
 
     func testEachChoiceIsKeptOnTheDeviceForEveryPieceAndEachShapeKeepsItsSize() {

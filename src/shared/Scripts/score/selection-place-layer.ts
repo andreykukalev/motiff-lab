@@ -72,7 +72,7 @@ export interface PlaceHost extends PressHost {
      * without it, or while it gives none, the beats and the barlines while selecting by beats, else the barlines.
      */
     grid?(geometry: ScoreGeometry): readonly number[] | null;
-    /** Whether the layer draws the selection's edges; false for the pen's colour bars (colour-bars.ts), which has no selection. */
+    /** Whether the layer draws the selection's edges; false for the stylus' filled bars (page-colouring.ts), which has no selection. */
     readonly edges?: boolean;
 }
 
@@ -172,13 +172,13 @@ export class PlaceLayer {
 
     /**
      * A step of the app's own pointer, the stylus on an edge's ring where it writes, whose touches the page never hears
-     * (ipad-page/page-lead.ts): the edge moves as by a finger. Whether it has an edge.
+     * (ipad-page/page-lead.ts): the edge moves as by a finger; a layer without edges is led from anywhere. Whether it has something.
      */
     lead(step: "down" | "move" | "up" | "cancel", at: Pick<PointerEvent, "clientX" | "clientY">): boolean {
         const event = { pointerId: LED_POINTER, pointerType: "touch", isPrimary: true, button: 0, timeStamp: performance.now(), target: this.root, ...at };
         if (step === "down") {
             this.end();
-            if (ringAt(this.root, this.host, this.point(at.clientX, at.clientY)) === undefined) {
+            if (this.host.edges !== false && ringAt(this.root, this.host, this.point(at.clientX, at.clientY)) === undefined) {
                 return false;
             }
             this.onDown(event);
@@ -209,7 +209,7 @@ export class PlaceLayer {
      * Draws the selection's edges over the band the selection layer drew: the band's height at its start and its end
      * (where a press takes the edge), each with the kit's bracket and, while the host shows the handles, its ring at
      * its foot (`edgeHandles`, score.css `.sel-edge`); none
-     * while the rule is off, or while a new passage is drawn, and never for a host without edges (the pen's colour bars).
+     * while the rule is off, or while a new passage is drawn, and never for a host without edges (the stylus' filled bars).
      */
     decorate(): void {
         if (this.host.edges === false) {
