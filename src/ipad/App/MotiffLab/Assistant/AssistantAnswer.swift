@@ -144,7 +144,10 @@ struct AssistantAnswer: Codable, Equatable, Sendable {
 
     /// The places it lists, which are ringed in the notes together.
     var listed: [BarSpan] {
-        (more + parts.flatMap(\.blocks)).flatMap { if case let .places(places) = $0 { places.compactMap(\.address) } else { [] } }
+        (more + parts.flatMap(\.blocks)).flatMap { block -> [BarSpan] in
+            guard case let .places(places) = block else { return [] }
+            return places.compactMap(\.address)
+        }
     }
 }
 
