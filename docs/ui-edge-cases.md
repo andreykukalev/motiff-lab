@@ -2356,7 +2356,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-lines-27` · The app does not say within two seconds that the new pages have their marks · the notes are seen as they are, and once it says so
   the line worked on comes to its height without a motion · #1500 · `tests/pages/lines-motion.mjs`
 - `E-lines-28` · A page turned, a scroll or a place gone to before the new pages have their marks · seen at once, and the notes stay where the
-  musician brought them · the musician's own move wins, as with E-lines-23 · #1500 · `tests/pages/lines-motion.mjs`
+  musician brought them; another room meanwhile (a panel, a turn of the iPad) is no such move, and the line worked on is kept · the musician's own move wins, as with E-lines-23 · #1500 · `tests/pages/lines-motion.mjs`
 - `E-lines-29` · The line worked on began over the view's top, and other lines come · it stands whole under the top: a smaller line would be out of
   sight at the old height · «Опора видна в каждом кадре» (behavior.md, part 10) · #1500 · `tests/pages/lines-motion.mjs`
 - `E-lines-30` · The pen writes as the notes change · at once, with no picture over them, so its stroke is seen as it lifts · as E-stylus-24 · #1500

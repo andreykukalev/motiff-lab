@@ -190,6 +190,27 @@ async function waitFaults(page, usual, few) {
         if (covered) faults.push(`a ${does} meanwhile is not seen`);
         if (!arrived || at.x !== brought.x || at.y !== brought.y) faults.push(`a ${does} meanwhile is undone: ${JSON.stringify(brought)} became ${JSON.stringify(at)}`);
     }
+    for (const [says, shown, other, line, scrolls] of [["another room", usual, few, 4, false], ["another room", few, usual, 4, false], ["a scroll before another room", usual, usual, 2, true]]) {
+        const room = page.viewportSize();
+        await stands(page, shown, { turning: "pages", size: "width" }, line);
+        const brought = await page.evaluate(async ({ other, scrolls }) => {
+            window.motiff.show({ ...other, moves: true });
+            if (scrolls) window.scrollBy({ top: window.scrollY > 60 ? -60 : 60, behavior: "instant" });
+            await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+            return window.motiff.inView().first;
+        }, { other, scrolls });
+        await page.setViewportSize({ ...room, height: room.height + 70 });
+        await page.evaluate(() => new Promise((done) => setTimeout(done, 100)));
+        const { page: at, seen, moves } = await page.evaluate(() => {
+            window.motiff.arriveLines({});
+            const bar = window.motiff.frames().find((each) => each.tick === window.looked.tick);
+            const box = document.querySelector("body > .ph-black").getBoundingClientRect();
+            return { page: window.motiff.inView().first, seen: bar !== undefined && box.right > 0 && box.left < window.innerWidth && box.bottom > 0 && box.top < window.innerHeight, moves: document.getElementById("moving") !== null };
+        });
+        if (scrolls ? at !== brought || moves : !seen) faults.push(`${says} meanwhile: page ${at}, the line worked on ${seen ? "is" : "is not"} in view`);
+        await page.setViewportSize(room);
+        await ends(page);
+    }
     await stands(page, usual, { turning: "scroll", size: "page" }, 4);
     const late = await waits(few, "nothing", 2200);
     if (!late.arrived || late.covered || late.lasts > 0 || Math.abs(late.by) > 1) faults.push(`told late the line worked on is ${late.by} px off, ${JSON.stringify(late)}`);
