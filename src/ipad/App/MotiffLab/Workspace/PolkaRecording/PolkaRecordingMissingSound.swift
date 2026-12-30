@@ -12,7 +12,7 @@ struct PolkaRecordingMissingSound: View {
         Button(session.text["polkaRecording.missing.add"]) { picking = true }
             .buttonStyle(.polka(.main))
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, PolkaRecordingWave.margin)
+            .padding(.horizontal, PolkaRecordMeasure.margin)
             .padding(.bottom, PolkaSpace.md)
             .polkaCatches()
             .accessibilityIdentifier("ml-recording-add-sound")

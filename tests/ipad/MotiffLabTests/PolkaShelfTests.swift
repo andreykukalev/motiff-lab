@@ -81,8 +81,8 @@ final class PolkaShelfTests: XCTestCase {
         let english = UIText(language: "en")
         XCTAssertEqual(russian["polkaRecording.mark"], "Закладка")
         XCTAssertEqual(english["polkaRecording.mark"], "Bookmark")
-        for key in ["polkaRecording.mark.spoken", "polkaRecording.saved.name.mark", "polkaRecording.saved.rename.mark",
-                    "polkaRecording.saved.told.marked", "polkaRecording.saved.told.removed.mark", "polkaRecording.saved.goto"] {
+        for key in ["polkaRecording.saved.name.mark", "polkaRecording.saved.rename.mark",
+                    "polkaRecording.saved.told.removed.mark", "polkaRecording.saved.goto"] {
             XCTAssertTrue(russian[key].lowercased().contains("закладк"), key)
             XCTAssertFalse(russian[key].lowercased().contains("метк"), key)
             XCTAssertTrue(english[key].lowercased().contains("bookmark"), key)
@@ -91,7 +91,6 @@ final class PolkaShelfTests: XCTestCase {
         XCTAssertEqual(russian["polkaRecording.segment.next"], "Следующий отрезок")
         XCTAssertEqual(russian["polkaPiece.noOwnPhrases"], "Своих фраз нет")
         XCTAssertEqual(russian["polkaPiece.clear"], "Снять место")
-        XCTAssertEqual(russian["polkaRecording.mark.spoken"], "Закладка: поставить в точке курсора", "R-01…R-07")
     }
 
     /// Kit rules of 22.12; canvas PS-02…PS-04: VoiceOver's one rule for a place from the pickup, in the block, the

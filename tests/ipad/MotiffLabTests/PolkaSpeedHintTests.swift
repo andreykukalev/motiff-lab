@@ -9,7 +9,7 @@ final class PolkaSpeedHintTests: XCTestCase {
         let text = UIText.of("ru")
         let step = text.percent(PolkaTempoMeasure.recordingStep)
         XCTAssertEqual(text.speedHint(adding: text["polkaRecording.speed.keepsPitch"]),
-                       "Ползунок идёт шагами по \(step). Кнопки − и + на полке тоже меняют на \(step); если держать, шагают быстрее. "
+                       "Ползунок идёт шагами по \(step). Кнопки − и + тоже меняют на \(step); если держать, шагают быстрее. "
                            + "Высота звука не меняется.")
     }
 }

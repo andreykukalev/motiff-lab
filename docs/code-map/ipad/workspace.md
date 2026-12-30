@@ -18,7 +18,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   a file shared or opened with the app, a video's sound, a protected file refused, the sound brought back.
 - Kept models the old screen owned ([screen](workspace-screen.md)): `LibrarySync`, `PieceIntro`, `ClosedNotes`,
   `SelectionNext`, `NotesPicture`, `RecordingWave`, `RecordingLevelsCache`, and beside them the recording screen's rules
-  `RecordingWaveRows`, `RecordingWaveZoom`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`, `RecordingMarkPresses`
+  `RecordingWaveRows`, `RecordingWaveLayout`, `RecordingSoundChoices`, `RecordingWorkKeeper`, `RecordingEntries`
   and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at, and its takes `WorkedTakesSeed`, and `WalkMicrophone`, a microphone that
   hears a tone for the walk (`-ml-screens-microphone`).
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreDoubts`, `ScoreInput`,

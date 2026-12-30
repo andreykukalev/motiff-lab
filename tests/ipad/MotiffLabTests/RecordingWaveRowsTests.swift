@@ -3,7 +3,7 @@ import XCTest
 
 /// The rules of the recording's screen that hold no sound (2.0 stage 2; canvas B-145): the wave laid out in rows of
 /// whole seconds, a second as wide in each, with the moments, the touches and the time written under them
-/// (`RecordingWaveRows`); and the presses of «Отсюда» and «Досюда» that count (`RecordingMarkPresses`).
+/// (`RecordingWaveRows`).
 final class RecordingWaveRowsTests: XCTestCase {
     /// B-145: a row of 1130 points holds 40 seconds; B-147: one of 754 points holds 26.
     private func rows(_ length: Int, width: Double = 1130) -> RecordingWaveRows {
@@ -61,16 +61,18 @@ final class RecordingWaveRowsTests: XCTestCase {
         XCTAssertEqual(rows(0).bars(in: 0, of: 282), 0)
     }
 
-    func testTheTimeIsWrittenAtEveryRoundTenSecondsOfARowAndAtItsEnd() {
-        let landscape = rows(198_000)
-        XCTAssertEqual(landscape.labelEvery, 10_000)
-        XCTAssertEqual(landscape.labels(of: 0), [0, 10_000, 20_000, 30_000, 40_000])
-        XCTAssertEqual(landscape.labels(of: 4), [160_000, 170_000, 180_000, 190_000, 198_000])
-        XCTAssertEqual(rows(198_000, width: 754).labels(of: 0), [0, 10_000, 20_000, 26_000])
-        XCTAssertEqual(rows(198_000, width: 754).labels(of: 1), [30_000, 40_000, 50_000], "B-147: a row from 0:26 has the round tens")
-        XCTAssertEqual(rows(198_000, width: 754).labels(of: 2), [60_000, 70_000, 78_000])
-        XCTAssertEqual(rows(43_000).labels(of: 1), [40_000], "an end too near the label before it is not written")
-        XCTAssertEqual(rows(0).labels(of: 0), [0])
+    /// ZV-01, ZV-04: every two seconds in a row of ten, every second in one of seven; a row's end is the next one's start.
+    func testTheTimeIsWrittenSevenTimesARowAtMost() {
+        func rows(_ seconds: Int, _ length: Int = 174_000) -> RecordingWaveRows {
+            RecordingWaveRows(length: length, width: 1_000, secondWidth: 1_000 / Double(seconds))
+        }
+        XCTAssertEqual(rows(10).labels(of: 0), [0, 2_000, 4_000, 6_000, 8_000])
+        XCTAssertEqual(rows(7).labels(of: 1), Array(stride(from: 7_000, to: 14_000, by: 1_000)))
+        XCTAssertEqual(rows(10).labels(of: 17), [170_000, 172_000, 174_000], "the recording's end within a row")
+        XCTAssertEqual(rows(1).labels(of: 0), [0, 500])
+        XCTAssertEqual(rows(26).labelEvery, 5_000)
+        XCTAssertEqual(rows(26).labels(of: 1), [30_000, 35_000, 40_000, 45_000, 50_000], "only round times")
+        XCTAssertEqual(rows(10, 0).labels(of: 0), [0])
     }
 
     /// B-146: the wave drawn close is one row that shows a stretch of the recording.
@@ -128,32 +130,10 @@ final class RecordingWaveRowsTests: XCTestCase {
     /// is not written; one clear of them is.
     func testATimeUnderARingOrABracketGivesWay() {
         let ring = [270.0...300.0]
-        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 282, width: 30, trailing: false), "«0:10» under the ring")
-        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 260, width: 30, trailing: false), "the ring over its end")
-        XCTAssertTrue(RecordingWaveRows.clear(of: ring, from: 300, width: 30, trailing: false), "just past it")
-        XCTAssertTrue(RecordingWaveRows.clear(of: ring, from: 270, width: 30, trailing: true), "written to its left, up to it")
-        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 310, width: 30, trailing: true), "the row's end under it")
-        XCTAssertTrue(RecordingWaveRows.clear(of: [], from: 282, width: 30, trailing: false), "with no segment every time")
-        XCTAssertFalse(RecordingWaveRows.clear(of: [0.0...10.0, 270.0...300.0], from: 282, width: 30, trailing: false), "any of them")
-    }
-
-    func testTheRowsFollowThePlayingSoundUntilTheMusicianScrollsItsRowAway() {
-        XCTAssertTrue(RecordingWaveRows.follows(true, row: 1, entered: false, seen: [0, 1, 2]))
-        XCTAssertTrue(RecordingWaveRows.follows(true, row: 3, entered: true, seen: [0, 1, 2]), "the sound enters a row out of view: the rows go with it")
-        XCTAssertFalse(RecordingWaveRows.follows(true, row: 1, entered: false, seen: [3, 4]), "the musician scrolled the sound's row away")
-        XCTAssertFalse(RecordingWaveRows.follows(false, row: 2, entered: true, seen: [3, 4]), "and the rows stay as the sound goes on")
-        XCTAssertTrue(RecordingWaveRows.follows(false, row: 3, entered: true, seen: [3, 4]), "until its row is in view again")
-        XCTAssertTrue(RecordingWaveRows.follows(true, row: 1, entered: false, seen: []), "which rows are in view is not known yet")
-        XCTAssertFalse(RecordingWaveRows.follows(false, row: 1, entered: false, seen: []))
-    }
-
-    func testAPressThatFollowsAnotherAtOnceDoesNotCount() {
-        var presses = RecordingMarkPresses()
-        XCTAssertTrue(presses.counts(at: 100))
-        XCTAssertFalse(presses.counts(at: 100.05), "a finger that bounced")
-        XCTAssertFalse(presses.counts(at: 100.29), "still within the gap of the press that counted")
-        XCTAssertTrue(presses.counts(at: 100.3))
-        XCTAssertFalse(presses.counts(at: 100.5))
-        XCTAssertTrue(presses.counts(at: 100.6), "the gap is from the last press that counted, not the last press")
+        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 282, width: 30), "«0:10» under the ring")
+        XCTAssertFalse(RecordingWaveRows.clear(of: ring, from: 260, width: 30), "the ring over its end")
+        XCTAssertTrue(RecordingWaveRows.clear(of: ring, from: 300, width: 30), "just past it")
+        XCTAssertTrue(RecordingWaveRows.clear(of: [], from: 282, width: 30), "with no segment every time")
+        XCTAssertFalse(RecordingWaveRows.clear(of: [0.0...10.0, 270.0...300.0], from: 282, width: 30), "any of them")
     }
 }

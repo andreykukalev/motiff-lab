@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// The recording wave's one gesture (kit rules, «Запись: отрезок, курсор, скорость», 18.12; canvas R-02 to R-04): a
-/// finger or the Pencil moved along the rows, or along the row drawn close, takes what `RecordingWaveTouch` says where
+/// finger or the Pencil moved along the rows takes what `RecordingWaveTouch` says where
 /// it went down and hands it to the session (PolkaRecordingTouch.swift) as it moves, from row to row; a first movement
-/// up or down scrolls (`DragAlong`). While an edge is dragged the loupe stands over the finger (R-03). The rows tell
+/// up or down scrolls (`DragAlong`), but from an edge's ring or the cursor's knob. While an edge is dragged the loupe stands over the finger (R-03). The rows tell
 /// where their bars are laid out (`PolkaRecordingBarsKey`), in this view's space. Only the gesture's glue and the
 /// loupe's place: what a touch does is the session's.
 struct PolkaRecordingTouches: ViewModifier {
@@ -28,11 +28,22 @@ struct PolkaRecordingTouches: ViewModifier {
         content
             .coordinateSpace(.named(Self.space))
             .onPreferenceChange(PolkaRecordingBarsKey.self) { bars = $0 }
-            .onDragAlong(touch)
+            .onDragAlong(takes: takes, touch)
             .background(TouchesBegan { [hand] _, type in hand.finger = type == .direct }.accessibilityHidden(true))
             .overlay(alignment: .topLeading) {
                 GeometryReader { proxy in loupe(in: proxy.size) }.allowsHitTesting(false)
             }
+    }
+
+    /// A finger that came down on an edge's ring or the cursor's knob drags it whichever way it first moves.
+    private func takes(_ point: CGPoint) -> Bool {
+        guard session.sound == .ready, let at = place(point), let bars = bars[at.row] else { return false }
+        let ring = bars.maxY...(bars.maxY + PolkaSpace.md + PolkaSize.touchMin / 2)
+        switch session.taken(at: at.x, over: at.over, in: at.row, of: rows) {
+        case .cursor: return at.over && point.y >= bars.minY - PolkaRecordingRowReach.knob
+        case .edge: return ring.contains(point.y)
+        case .draw: return false
+        }
     }
 
     private func touch(_ phase: DragAlong.Phase, _ point: CGPoint) {
@@ -86,8 +97,11 @@ struct PolkaRecordingBarsKey: PreferenceKey {
 }
 
 /// What the wave's one gesture finds of a row: where its bars are laid out, and the knob on the cursor's top, taken as the
-/// line is (#1388): a touch target wide, over the bars up to the lowest flag's name.
+/// line is (#1388): a touch target wide, over the bars as high as it stands.
 struct PolkaRecordingRowReach: ViewModifier {
+    /// How high the knob is taken over the bars.
+    static let knob = PolkaSpace.lg + PolkaMeasure.playheadKnob / 2 + PolkaSpace.xs
+
     let session: PolkaRecordingSession
     let rows: RecordingWaveRows
     let row: Int
@@ -108,8 +122,8 @@ struct PolkaRecordingRowReach: ViewModifier {
 
     private func knob(at x: Double) -> some View {
         Color.clear.contentShape(Rectangle())
-            .frame(width: PolkaSize.touchMin, height: PolkaRecordingFlags.clearance)
-            .offset(x: x - PolkaSize.touchMin / 2, y: -PolkaRecordingFlags.clearance)
+            .frame(width: PolkaSize.touchMin, height: Self.knob)
+            .offset(x: x - PolkaSize.touchMin / 2, y: -Self.knob)
     }
 }
 
@@ -125,14 +139,14 @@ struct PolkaRecordingLoupe: View {
         if let whole = session.wholeSegment, let moment = session.moment(of: edge) {
             let width = PolkaMeasure.waveLoupeWidth
             let height = PolkaMeasure.waveLoupeHeight - PolkaSize.touchMin
-            let rows = RecordingWaveZoom(secondWidth: PolkaMeasure.waveLoupeSecond, centre: moment).rows(width: width, length: session.player.length)
+            let rows = RecordingWaveRows(length: session.player.length, width: width, secondWidth: PolkaMeasure.waveLoupeSecond, about: moment)
             let look = PolkaRecordingRow.Look(height: height - PolkaSpace.md * 2, barStep: PolkaMeasure.waveBarStep, barWidth: PolkaMeasure.waveBarWidth)
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
             VStack(spacing: 0) {
                 ZStack(alignment: .leading) {
                     if let span = rows.span(of: whole, in: 0) { PolkaWavePlace(span: span, height: look.tintHeight, opens: false, closes: false) }
                     Rectangle().fill(PolkaColor.controlBorder).frame(width: width, height: PolkaSize.lineWidth)
-                    if let wave = session.wave { PolkaRecordingBars(wave: wave, rows: rows, row: 0, heard: true, look: look).equatable() }
+                    if let wave = session.wave { PolkaRecordingBars(wave: wave, rows: rows, row: 0, lit: true, look: look).equatable() }
                     if let second = rows.span(of: RecordingScrub.edgeSecond(at: edge, of: whole), in: 0) {
                         Capsule().fill(PolkaColor.playhead)
                             .frame(width: second.upperBound - second.lowerBound, height: PolkaMeasure.placeBracketWidth)

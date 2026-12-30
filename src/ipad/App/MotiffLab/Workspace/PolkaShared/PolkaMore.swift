@@ -5,6 +5,8 @@ import SwiftUI
 struct PolkaMoreButton<Content: View>: View {
     /// What VoiceOver calls the button.
     let name: String
+    /// Something in it is on that the screen says nowhere else.
+    var lit = false
     @ViewBuilder let content: (_ close: @escaping () -> Void) -> Content
     @State private var open = false
 
@@ -14,8 +16,9 @@ struct PolkaMoreButton<Content: View>: View {
             open = true
         } label: {
             PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
+                .polkaBarLit(lit)
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
         .accessibilityLabel(name)
         .help(name)
         .polkaPopover(isPresented: $open) {

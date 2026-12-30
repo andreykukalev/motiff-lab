@@ -61,9 +61,10 @@ screen that had it first; a part every app could use and that knows nothing of a
   popover while it is open (`popover`), the line's picture cleared beside it (`clears`).
 - `PolkaMap.swift`: `PolkaMap`, the map of the piece over the shelf (kit «Карта пьесы», NT-07, NT-08), which knows nothing of notes: `length`, what is `shown`, the
   screen's `picture` and `cursor`, `lead` as the frame is led; 32 high at rest, 96 under the finger, up over the content; the plate over the finger; one adjustable element.
+  `PolkaMapPicture.swift`: what is drawn on it once: brackets with numbers, parts, the place, bookmarks' flags, bars' numbers.
   `PolkaMapTrack.swift`: `PolkaMapTrack` (where a place lies on it) and `PolkaGrip`, the pure rule of a window taken by a finger.
-- `PolkaScrollStrip.swift`, `PolkaScrollWatch.swift`: the strip at a sheet's right edge (kit «Прокрутка»), there while the sheet moves and a second after, and the
-  one owner of where the scroll view stands. Tests: `PolkaMapTests`.
+- `PolkaScrollStrip.swift`, `PolkaScrollWatch.swift`: the strip at a sheet's right edge (kit «Прокрутка»), there while the sheet moves and a second after,
+  or always (`stays`, a recording's), and the one owner of where the scroll view stands; `PolkaScrollThumb`, its arithmetic. Tests: `PolkaMapTests`.
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
   in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js` and
@@ -145,11 +146,6 @@ screen that had it first; a part every app could use and that knows nothing of a
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
   the library tells over the shelf (a piece that would not be deleted).
-- `PolkaSpeedControl.swift`: the speed on the recording's shelf, R-05, in percent until 1.34 (the notes' tempo is `PolkaPieceTempo`,
-  [polka-piece](polka-piece.md)): `PolkaTempo` as «− 70 % +», or its number alone where the shelf gives it no more room (`ViewThatFits`, a third of the
-  screen; − and + are in the popover then, `stepsInside`), with − and + by `PolkaTempoMeasure.recordingStep`, held faster, and the number's
-  popover, `size.speed-popover` wide: a title, the value (`typography.speed-value`), presets, slider with its ticks and a hint; the speed is the
-  caller's binding, and whether the popover is open too (`isOpen`: a shelf whose speed changes rows as the iPad turns, E-speed-4).
 - `PolkaMadeAhead.swift`: views that are slow the first time in a run, made once behind the screen's paper before a touch
   asks for them (`PolkaOnceARun`: which); the notes' tempo window is (`PolkaPieceTempoAhead`). Tests: `PolkaMadeAheadTests.swift`.
 - `PolkaTempoMark.swift`: the metronome mark among words, «♩ = 72», its note in the music face at the words' size: the

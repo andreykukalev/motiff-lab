@@ -94,4 +94,25 @@ final class PolkaMapTests: XCTestCase {
         XCTAssertEqual(scroll.contentOffset.y, 200)
         XCTAssertNotNil(watch.place)
     }
+
+    /// A recording's strip is there at rest too, its thumb never too short to take, and goes from end to end with the sheet (ZV-01).
+    func testTheStripThatStaysHasAThumbToTake() {
+        let scroll = UIScrollView(frame: CGRect(x: 0, y: 0, width: 100, height: 100))
+        let watch = PolkaScrollWatch(stays: true)
+        watch.watch(scroll)
+        scroll.contentSize = CGSize(width: 100, height: 1_000)
+        XCTAssertEqual(watch.place, .init(view: 0..<100, length: 1_000), "from when it is laid out")
+
+        let least = PolkaRecordMeasure.scrollThumb
+        let end = PolkaScrollThumb(.init(view: 9_300..<10_000, length: 10_000), down: 700, least: least)
+        XCTAssertEqual(end.height, least)
+        XCTAssertEqual(end.top + end.height, 700, accuracy: 0.001)
+        let start = PolkaScrollThumb(.init(view: 0..<700, length: 10_000), down: 700, least: least)
+        XCTAssertEqual(start.top, 0)
+        let beside = start.taken(at: 350)
+        XCTAssertFalse(beside.inside)
+        XCTAssertEqual(start.sheet(at: 350, beside), 4_650, accuracy: 0.001, "its middle comes to the finger")
+        XCTAssertEqual(start.sheet(at: 9_000, beside), 9_300, accuracy: 0.001, "no further than the end")
+        XCTAssertEqual(start.sheet(at: 20, start.taken(at: 20)), 0, accuracy: 0.001, "taken where it is, it does not jump")
+    }
 }

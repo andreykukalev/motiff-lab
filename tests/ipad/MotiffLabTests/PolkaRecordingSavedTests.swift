@@ -3,13 +3,18 @@ import XCTest
 
 /// The saved segments and marks of a recording (2.0 stage 2; brief 4.13.10; canvas B-148; Andrei's answer 1 of 16
 /// December; decision record 0042) as the recording's session keeps them through music-core: a segment saved with a
-/// name given at once or later and there on the next opening; a mark put where the sound is without stopping it, its
-/// name offered; a touch of a segment that loops and plays it and of a mark that moves the sound; a removal with its
+/// name given at once or later and there on the next opening; a mark named; a touch of a segment that loops and plays it and of a mark that moves the sound; a removal with its
 /// way back; a piece opened read-only that keeps nothing new; and a recording whose sound is not on this iPad, which
 /// still lists what the piece keeps.
 @MainActor
 final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     private typealias Entry = RecordingWorkAnswer.Segment
+
+    /// A mark kept at a moment.
+    @discardableResult
+    private func put(_ session: PolkaRecordingSession, _ moment: Int) async throws -> Entry {
+        try XCTUnwrap(await session.settings.add(start: moment, end: nil, name: nil))
+    }
 
     /// A session with the segment 0:01–0:03 saved as «Theme».
     private func withTheme(_ piece: OpenPiece? = nil) async throws -> (session: PolkaRecordingSession, theme: Entry) {
@@ -79,47 +84,38 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         let (session, theme) = try await withTheme()
         defer { session.disappeared() }
         await session.keep(.saving(0..<900), as: "Upbeat")
-        await session.mark(at: 1_500)
+        try await put(session, 1_500)
         await session.keep(.saving(2_000..<3_500), as: "Answer")
         XCTAssertEqual(session.entries.map(\.name), ["Upbeat", "Theme", nil, "Answer"])
         XCTAssertEqual(session.entries[1].id, theme.id)
     }
 
-    /// Andrei's answer 1: «Метка» puts a mark where the sound is now, at once and without stopping the sound; the
-    /// notice offers its name, which is never asked first; a press that follows at once is dropped.
-    func testAMarkIsPutWhereTheSoundIsWithoutStoppingItAndItsNameIsOffered() async throws {
+    /// A mark kept in the piece is written to the tenth of a second, «0:01,2», and takes a name without moving.
+    func testAMarkSaysWhereItStandsAndTakesAName() async throws {
         let session = try await ready()
         defer { session.disappeared() }
         let text = session.text
-        session.place(at: 500)
-        session.play()
-        XCTAssertEqual(session.player.state, .playing)
-        session.addMark()
-        session.addMark()
-        await until { session.entries.count == 1 && session.notice != nil }
-        XCTAssertEqual(session.player.state, .playing, "the sound goes on")
-        session.play()
-        await session.settings.kept()
-        let mark = try XCTUnwrap(session.entries.first)
-        XCTAssertEqual(session.entries.count, 1, "the second press followed at once")
+        let mark = try await put(session, 1_234)
         XCTAssertTrue(mark.isMark)
         XCTAssertNil(mark.name)
-        XCTAssertTrue((500...2_000).contains(mark.startMs), "\(mark.startMs)")
-        let at = text.format("polkaRecording.exact", SourceLayers.duration(mark.startMs), String(mark.startMs % 1_000 / 100))
-        XCTAssertEqual(session.notice?.text, text.format("polkaRecording.saved.told.marked", at), "to the tenth, «0:01,2»")
         XCTAssertEqual(session.title(of: mark), text["polkaRecording.mark"])
-        XCTAssertEqual(session.touchWords(of: mark), text.format("polkaRecording.saved.goto", at))
-
-        let offer = try XCTUnwrap(session.offer)
-        XCTAssertEqual(offer.title, text["polkaRecording.saved.name.mark"])
-        XCTAssertNil(session.naming, "the name is offered, not asked")
-        offer.perform()
-        XCTAssertEqual(session.naming, .entry(mark))
+        XCTAssertEqual(session.touchWords(of: mark), text.format("polkaRecording.saved.goto", text.format("polkaRecording.exact", "0:01", "2")))
         await session.keep(.entry(mark), as: "Here")
         XCTAssertEqual(session.entries.first?.name, "Here")
         XCTAssertEqual(session.entries.first?.startMs, mark.startMs, "a name moves nothing")
+    }
 
-        XCTAssertNil(session.offer, "a mark with a name is offered none")
+    /// The flag of the segment in the bar (ZV-29): saves it, its name asked, and takes the saved one out with the way back.
+    func testTheFlagOfTheSegmentSavesItAndTakesItOut() async throws {
+        let (session, theme) = try await withTheme()
+        defer { session.disappeared() }
+        XCTAssertEqual(session.current?.id, theme.id)
+        session.toggleSaved()
+        await until { session.entries.isEmpty && session.notice?.bringsBack == true }
+        XCTAssertNil(session.current)
+        XCTAssertNotNil(session.wholeSegment, "the segment stays")
+        session.toggleSaved()
+        XCTAssertEqual(session.naming, .saving(1_000..<3_000))
     }
 
     /// B-148: a touch of a saved segment makes it the loop and plays it from its start; a touch of a mark puts the
@@ -128,7 +124,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
     func testATouchOfASavedSegmentLoopsAndPlaysItAndOfAMarkMovesTheSound() async throws {
         let (session, theme) = try await withTheme()
         defer { session.disappeared() }
-        await session.mark(at: 3_500)
+        try await put(session, 3_500)
         let mark = try XCTUnwrap(session.entries.last)
         XCTAssertEqual(session.entries.map(\.id), [theme.id, mark.id], "in the order of the recording")
         // «Повтор» turns off only while a segment stands; taken off, the segment leaves it off.
@@ -174,7 +170,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
 
         session.player.hold(segment: RecordingSegment(start: 1_000, end: 3_000))
         await session.keep(.saving(1_000..<3_000), as: "Theme")
-        await session.mark(at: 3_500)
+        try await put(session, 3_500)
         XCTAssertEqual(session.savedSegments.map(\.name), ["Theme"], "the bookmark is not one of them")
         session.clearSegment()
         session.place(at: 0)
@@ -217,7 +213,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertEqual(session.entries, [theme])
         XCTAssertNil(session.notice)
 
-        await session.mark(at: 2_000)
+        try await put(session, 2_000)
         let mark = try XCTUnwrap(session.entries.first { $0.isMark })
         await session.drop(mark)
         XCTAssertEqual(session.notice?.text, text["polkaRecording.saved.told.removed.mark"])
@@ -255,7 +251,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         session.ask(.entry(theme))
         XCTAssertNil(session.naming)
         XCTAssertEqual(tries.count, 2)
-        await session.mark(at: 300)
+        try await put(session, 300)
         await session.drop(theme)
         await session.keep(.entry(theme), as: "Other")
         await tries.reach(5)
@@ -365,18 +361,12 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         XCTAssertGreaterThan(opened, longAgo)
     }
 
-    /// E-recsaved-13 (the stage 2 screens check, B1): names that would meet stand in lanes, a later one a lane higher,
-    /// and the lowest lane stands over the cursor's knob; a lane is a touch zone tall.
-    func testFlagsThatWouldMeetStandInLanesOverTheCursorsKnob() {
-        let gap = Double(PolkaSpace.xs)
-        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120], gap: gap), [0, 1], "«тема первая» and «вход» apart")
-        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 102...150], gap: gap), [0, 1], "nearer than the gap")
-        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 104...150, 60...90], gap: gap), [0, 0, 1])
-        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120, 90...200], gap: gap), [0, 1, 2])
-        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [0...100, 50...120, 200...300, 210...260], gap: gap), [0, 1, 0, 1],
-                       "a name clear of those before goes back to the lowest lane")
-        XCTAssertEqual(PolkaRecordingFlagLanes.lanes(of: [300...400, 100...200], gap: gap), [0, 0], "a name to the left of its line")
-        XCTAssertGreaterThan(PolkaRecordingFlags.clearance, PolkaSpace.lg + PolkaMeasure.playheadKnob / 2, "clear of the knob's top")
-        XCTAssertGreaterThanOrEqual(PolkaRecordingFlags.rise, PolkaSize.touchMin, "a lane is no less than a touch zone")
+    /// E-recsaved-13: the names over a row stand on one line, each at its start and no longer than up to the next, a touch target wide at
+    /// least, and whole in the row at its end.
+    func testTheNamesOverARowKeepOffEachOther() {
+        XCTAssertEqual(PolkaRecordingFlags.places([100, 300], width: 1_000), [100..<300, 300..<1_000])
+        XCTAssertEqual(PolkaRecordingFlags.places([100, 110, 120], width: 1_000), [100..<144, 144..<188, 188..<1_000], "each a touch target past the one before")
+        XCTAssertEqual(PolkaRecordingFlags.places([990], width: 1_000), [956..<1_000])
+        XCTAssertEqual(PolkaRecordingFlags.places([], width: 1_000), [])
     }
 }

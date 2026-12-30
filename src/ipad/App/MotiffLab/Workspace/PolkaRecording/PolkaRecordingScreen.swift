@@ -1,15 +1,13 @@
 import SwiftUI
 
-/// The piece screen of the kit «Полка» for a recording (version 2.0, stage 2; brief 4.13.10; canvas B-145 to B-147,
-/// B-118, B-10): a piece that is only its recording, or one recording of a piece with notes, shown over the notes'
-/// screen (PolkaPieceScreen, `materials`). Laid out by the piece screen's one frame (PolkaPieceFrame), which the notes'
-/// screen shares: the top bar, the recording's wave (PolkaRecordingWaveView), the shelf to listen, slow down and loop a
-/// segment (PolkaRecordingShelf), and one panel at a time, «Отрезки записи» from the shelf's «Отрезки» (B-148) or
-/// «Звук записи» from its «Звук» (B-147), and over the shelf the recording's whole strip (PolkaRecordingStrip, R-01). A message on that strip says what the library tells
-/// of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the
-/// way back, and a mark put, with the offer of a name; the name's dialog stands over the whole screen. All its state
-/// is its session's (PolkaRecordingSession) and the player's, but the open panel, which is the
-/// screen's.
+/// The piece screen of the kit «Полка» for a recording (kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV-05): a piece that is
+/// only its recording, or one recording of a piece with notes, shown over the notes' screen (PolkaPieceScreen, `materials`). Laid out by the
+/// piece screen's one frame (PolkaPieceFrame), which the notes' screen shares: the top bar, the recording's wave (PolkaRecordingWaveView),
+/// the whole recording's map (PolkaRecordingMap) and the bar to listen, slow down and loop a segment (PolkaRecordingShelf); one panel at a
+/// time, the saved segments from «Закладки» (B-148) or «Звук записи» from «•••» (B-147). A message on the map's line says what the
+/// library tells of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the way
+/// back; the name's dialog stands over the whole screen. All its state is its session's (PolkaRecordingSession) and the player's, but the
+/// open panel, which is the screen's.
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
@@ -38,7 +36,7 @@ struct PolkaRecordingScreen: View {
 
     var body: some View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
-            PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
+            PolkaRecordingHeader(session: session, details: details, materials: materials, panel: panel, toggle: toggle, back: back)
         } content: { _, _ in
             PolkaRecordingWaveView(session: session)
         } panel: { layout in
@@ -51,9 +49,9 @@ struct PolkaRecordingScreen: View {
                 EmptyView()
             }
         } strip: {
-            PolkaRecordingStrip(session: session).overlay(alignment: .bottom) { PolkaRecordingTells(session: session, strip: session.strip) }
+            PolkaRecordingMap(session: session).overlay(alignment: .bottom) { PolkaRecordingTells(session: session) }
         } shelf: {
-            PolkaRecordingShelf(session: session, panel: panel, toggle: toggle)
+            PolkaRecordingShelf(session: session)
         } over: {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }
@@ -62,11 +60,9 @@ struct PolkaRecordingScreen: View {
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
-        // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»).
-        .onChange(of: panel != nil, initial: true) { _, open in session.strip.panel(open: open) }
     }
 
-    /// «Отрезки» or «Звук» on the shelf: its panel opens (its first frame is marked for the speed tests) in place of
+    /// «Закладки» in the top bar or «Звук записи» in «•••»: its panel opens (its first frame is marked for the speed tests) in place of
     /// the other, or closes.
     private func toggle(_ pressed: Panel) {
         if panel != pressed { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
@@ -74,48 +70,69 @@ struct PolkaRecordingScreen: View {
     }
 }
 
-/// What the session tells, on the recording's strip as on the piece's line, or over the open one, with what it offers (the way back of a
-/// segment taken off or an entry removed, a name for a mark just put).
+/// What the session tells, on the map's line as on the notes', with the way back of a segment taken off or an entry removed.
 private struct PolkaRecordingTells: View {
     @ObservedObject var session: PolkaRecordingSession
-    @ObservedObject var strip: PolkaStripModel
 
     var body: some View {
         if let shown = session.notice {
-            PolkaOnLine(clears: !strip.isOpen && PolkaNotice.shownFor != nil) {
-                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer)
+            PolkaOnLine(clears: PolkaNotice.shownFor != nil) {
+                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack)
             }
-            .padding(.bottom, strip.isOpen ? PolkaSize.strip : 0)
         }
     }
 }
 
-/// The top bar of a recording's screen (canvas ZV-01, B-75; B-118 for a piece that is only its recording): «Библиотека»,
-/// «Запись | Ноты» or «Запись | Распознать» with the way to the piece's other sources (PolkaSourcePair), and «Ещё» at the end
-/// with «Сведения о пьесе», the one thing of «Ещё» that is a recording's too. The title is the one of the piece's line in the
-/// library (`details`), so what the details write shows at once.
+/// The top bar of a recording's screen (canvas ZV-01, B-75): «Библиотека», «Запись | Ноты» or «Запись | Распознать» with the way to the
+/// piece's other sources (PolkaSourcePair), the title over the recording's length and the composer, «Закладки» with the saved segments,
+/// and «•••». The title is the one of the piece's line in the library (`details`), so what the details write shows at once.
 struct PolkaRecordingHeader: View {
     @ObservedObject var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
     @ObservedObject var materials: PolkaPieceMaterials
+    let panel: PolkaRecordingScreen.Panel?
+    let toggle: (PolkaRecordingScreen.Panel) -> Void
     let back: () -> Void
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
+        PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: Self.line(length: session.player.length, composer: details?.composer),
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
-            // The places of «Закладки», the eye and the pencil on the notes.
-            PolkaBookmarksPlace(text: text)
-            PolkaBarPlace()
+            PolkaBookmarksButton(text: text, open: panel == .segments) { toggle(.segments) }
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
-            if let open = details?.open {
-                PolkaMoreButton(name: text["polkaPiece.more"]) { close in
-                    PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)
-                        .frame(width: PolkaSize.panelWidth)
+            PolkaRecordingMore(session: session, details: details?.open, toggle: toggle)
+        }
+    }
+
+    /// «2:54 · Бетховен»; what is not known is left out.
+    static func line(length: Int, composer: String?) -> String {
+        [length > 0 ? SourceLayers.duration(length) : nil, composer].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
+    }
+}
+
+/// «•••» of a recording: «Звук записи», the piece's details and, where the bar has no room for «Закладки», its list. Lit while the pitch or
+/// the pause between laps is not the recording's own, which the screen says nowhere else.
+private struct PolkaRecordingMore: View {
+    @ObservedObject var session: PolkaRecordingSession
+    let details: (() -> Void)?
+    let toggle: (PolkaRecordingScreen.Panel) -> Void
+    @Environment(\.polkaTopBarWidth) private var width
+
+    var body: some View {
+        let text = session.text, player = session.player
+        PolkaMoreButton(name: text["polkaPiece.more"], lit: player.semitones != 0 || player.cents != 0 || player.lapPause != 0) { close in
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                if width < PolkaBarMeasure.composerLeast {
+                    PolkaMoreItem(title: text["polkaPiece.bookmarks"], sign: .icon(.bookmark), close: close) { toggle(.segments) }
                 }
+                PolkaMoreItem(title: text["polkaRecording.sound"], spoken: text["polkaRecording.sound.spoken"], sign: .icon(.wave), close: close) { toggle(.sound) }
+                    .polkaUnavailable(session.soundWaits)
+                    .accessibilityIdentifier("ml-recording-sound")
+                if let details { PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }
             }
+            .frame(width: PolkaSize.panelWidth)
         }
     }
 }
