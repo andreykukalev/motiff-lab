@@ -2237,8 +2237,28 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `testAnotherRoomHalfWayGetsAPictureOfTheWay`, `testAnotherRoomUnderThePictureKeepsIt`
 - `E-polka-panel-27` · The page of the notes does not answer within 150 ms how it came to its new room · nothing waits for it longer: the panel and the bars
   go, the notes fade into their new size · self-decided; #1500 · `testAPageThatDoesNotAnswerIsNotWaitedForLong`
-- `E-polka-panel-28` · «Уменьшение движения», a turn of the iPad, another width of the app's window, a screen that covers the notes meanwhile · everything is in its
-  place at once · part 10 for the first; the rest until the turn has its own motion (#1500) · `testWithReduceMotionItIsThereAtOnce`
+- `E-polka-panel-28` · «Уменьшение движения», a turn of the iPad, another width of the app's window, a screen that covers the notes meanwhile · the panels are in their
+  place at once; with the turn the notes go to their new size by themselves, the line worked on the same share of the screen down, whole over its foot (`page-top.ts`
+  `turnedAt`) · part 10; #1500 · `testWithReduceMotionItIsThereAtOnce`, page look `travel`
+- `E-motion-1` · Another page or place asked for while the sheet is on its way · it goes on from where it is, back to the picture it left; the
+  notes themselves are there at once · part 10, «поворот обратно с текущего места» · page look `travel`, `sheet-travel`
+- `E-motion-2` · A finger on the notes while they are on their way, another room, the pen writing, a page zoomed in · the notes are seen where they stand, at once ·
+  part 10, «Движение не задерживает»; #1500 · page look `lines-motion`
+- `E-motion-3` · A place gone to that is in view already, or that is the chosen place · nothing travels; the chosen place has its own fill, so no mark
+  is laid on it · self-decided; #1500 · page look `travel`
+- `E-motion-4` · «Место на миг отмечено» with no look given · the bar gone to in the fill of a chosen place, which fades in `motion.reflow` once the sheet
+  stands · self-decided; #1500 · page look `travel`
+- `E-motion-5` · Another size in «По страницам» · the page goes to it whole, as beside a panel; only pages and «Лентой» show one through the other ·
+  self-decided; #1500 · page look `travel`
+- `E-motion-6` · Another view of the piece asked for while one gives way to another (the PDF, the whole piece, the falling notes) · what is seen at that
+  moment gives way to the view asked for: nothing jumps, nothing is waited for; a new view not laid out in 360 ms (a PDF: 500 ms) is
+  seen coming · part 10, «Нажали на полпути»; #1500 · device check
+- `E-motion-7` · A PDF's page turned again while the sheet is on its way · it goes on from where it is, back to the page it left; with a half standing,
+  what is seen goes as a whole; before the last sheet was half seen (a key held down), and led by a finger on the map, the pages show at once ·
+  part 10; #1500 · `PdfPassingTests`
+- `E-motion-8` · The chosen place is on several lines, out of view in one of the two views, or there is none · its first line in view goes to its place;
+  where one of the views does not show it whole, all fades in place · self-decided; #1500 · `PolkaPlaceSeenTests`
+- `E-motion-9` · A recording comes over the notes or goes · at once: it is no view of the notes · self-decided; #1500 · device check
 - `E-polka-panel-29` · What stands beside a panel is no page of notes (the falling notes, two places side by side, the whole piece, a recording) · it is at its new
   width under a picture of it that fades as the panel comes; its lines are not followed · self-decided; #1500 · device check
 - `E-polka-panel-30` · A panel closed is still seen on its way out · it takes no touch and VoiceOver does not read it; it does not come back with the panels ·

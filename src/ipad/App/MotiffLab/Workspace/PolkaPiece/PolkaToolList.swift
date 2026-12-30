@@ -31,6 +31,8 @@ struct PolkaToolList<Content: View>: View {
         VStack(spacing: 0) {
             ForEach(order.tools) { tool in row(tool, face(tool)) }
         }
+        // A card unfolds and folds with the cards under it (behavior.md, part 10, «Движение»).
+        .animation(still ? nil : PolkaMotion.panelMove, value: cards.expanded)
         // The first card's gap, which each has over it.
         .padding(.top, -PolkaToolMeasure.gap)
         .onGeometryChange(for: CGFloat.self) { $0.bounds(of: .scrollView)?.height ?? 0 } action: { room = $0 }

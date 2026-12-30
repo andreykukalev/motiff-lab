@@ -20,7 +20,7 @@ const rest = (page) => page.evaluate(() => {
  */
 const seen = (page) => page.evaluate(() => {
     const slack = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--polka-space-sm"));
-    const papers = [...document.querySelectorAll(".cut-line:not([hidden])")].map((paper) => paper.getBoundingClientRect());
+    const papers = [...document.querySelectorAll("body > .cut-line:not([hidden])")].map((paper) => paper.getBoundingClientRect());
     return [...document.querySelectorAll("#pages g.system")].flatMap((system, line) => {
         const box = system.getBoundingClientRect();
         const { top, bottom } = window.motiff.wholeLine({ line });
@@ -48,7 +48,7 @@ async function faultsAt(page, scroll) {
 
 /** With the panels there nothing is covered; the paper goes as the notes scroll and as the panels come back. */
 async function papers(page) {
-    return page.evaluate(() => document.querySelectorAll(".cut-line:not([hidden])").length);
+    return page.evaluate(() => document.querySelectorAll("body > .cut-line:not([hidden])").length);
 }
 
 /** A finger drawn from the foot of the notes, where the paper lies, by `by`, and lifted; the notes at rest after it. */

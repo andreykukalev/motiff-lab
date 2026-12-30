@@ -28,11 +28,9 @@ const stands = (page, shown, view, line, { place = false, away = false } = {}) =
     motiff.playing({ tick: bar.tick + 120, playing: false });
     motiff.returnToPlayhead();
     if (away) motiff.playing({ tick: motiff.frames().at(-1).tick, playing: false });
-    // The page's own smooth scroll to the cursor over.
-    for (let still = 0, at = -1; still < 10; still = window.scrollY === at ? still + 1 : 0) {
-        at = window.scrollY;
-        await new Promise((done) => requestAnimationFrame(done));
-    }
+    // The page's own way to the cursor over.
+    document.getAnimations().forEach((motion) => motion.finish());
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     window.looked = { tick: bar.tick };
 }, { shown, view, line, place, away });
 
@@ -48,8 +46,8 @@ const leaves = (page, other) => page.evaluate((other) => {
     return { arrived, by: top() - from, lasts: motions[0]?.effect.getTiming().duration ?? null };
 }, other);
 
-const goesTo = (page, share) => page.evaluate((share) => document.getAnimations().forEach((motion) => { motion.currentTime = motion.effect.getTiming().duration * share; }), share);
-const ends = (page) => page.evaluate(() => { document.getAnimations().forEach((motion) => motion.finish()); return new Promise((done) => setTimeout(done, 60)); });
+export const goesTo = (page, share) => page.evaluate((share) => document.getAnimations().forEach((motion) => { motion.currentTime = motion.effect.getTiming().duration * share; }), share);
+export const ends = (page) => page.evaluate(() => { document.getAnimations().forEach((motion) => motion.finish()); return new Promise((done) => setTimeout(done, 60)); });
 
 /** What of the way is wrong at one moment: `way` is how far it is, the pieces are the pictures of the bars both layouts have. */
 const seenAt = (page) => page.evaluate(() => {
@@ -70,7 +68,7 @@ const seenAt = (page) => page.evaluate(() => {
 });
 
 /** How many pixels two pictures of the screen differ in; read by `paper`, a page of its own. */
-const differ = (paper, one, other) => paper.evaluate(async (shots) => {
+export const differ = (paper, one, other) => paper.evaluate(async (shots) => {
     const read = async (shot) => {
         const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${shot}`)).blob());
         const canvas = new OffscreenCanvas(picture.width, picture.height).getContext("2d");
@@ -179,6 +177,9 @@ async function waitFaults(page, usual, few) {
         if (does === "place") motiff.reveal({ start: motiff.frames().at(-3).tick });
         await frames();
         await new Promise((done) => setTimeout(done, ms));
+        // Over the notes is only the way there (page-travel.ts), and nothing once it is over.
+        document.getAnimations().forEach((motion) => motion.finish());
+        await frames();
         const brought = at(), covered = document.getElementById("moving") !== null;
         const arrived = motiff.arriveLines(place), stands = at(), lasts = document.getAnimations().length;
         return { came, brought, covered, arrived, stands, lasts, by: cursor() - height };
