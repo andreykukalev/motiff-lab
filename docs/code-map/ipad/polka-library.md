@@ -30,6 +30,12 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   filters.
 - `PolkaLibrarySelections.swift`: `PolkaLibrarySelection` (a search and filters by name) and `PolkaLibrarySelections`
   (kept in `UserDefaults` on the iPad; `saving`: one of the same name takes the new ones).
+- `Workspace/PdfChecks.swift` (#1428): `PdfChecks`, the PDFs without notes checked one at a time in the background for what
+  the iPad would read of them (`PdfReader` without music, page by page; the pieces just added, the rows in view, the
+  rest), the one writer of its `marks` (`PdfMarks`); `PdfCheckFile`, where the checks are kept by the PDF's content
+  (Application Support, `PdfChecks.json`). Made by the browser (`checks`), which lists again as a check comes; set at
+  rest by the root (`PolkaPdfChecksHost`) while a piece is on the screen or being opened. `PolkaLibraryMaterial.swift`: the plate
+  «Материалы», the words beside the composer (`PolkaLibraryPdfWords`) and that host.
 - `PolkaLibraryFacts.swift`: `PolkaPieceCard` (key, whether inferred, meter, tempo, where the musician stopped and the own phrase or part that
   place is exactly, `Phrase`, as `project.card` answers) and `PolkaLibraryFacts`, the cards read as lines come into view, off the main thread, kept
   while the file's date and size are the same, read again for the piece left once its screen has written its file (a
@@ -41,16 +47,16 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
   starter opens); whether the rows are compact (the list under `PolkaLibraryMeasure.narrow`, `narrowList`, and at the accessibility sizes), the strip at the foot, and the actions of a row's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
   `PolkaLibraryTop.swift`: title, count, search and «+ Добавить»; where the column has no room «Разделы» and the tabs (`PolkaLibraryTabs`); the row of plates (`PolkaOvalMenu`, `PolkaOvalStyle`; order, filters, «Выбрать»;
-  in a narrow window the filters behind «Отбор», `PolkaLibraryFiltersPopover`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …»
+  in a narrow window the filters behind «Отбор», `PolkaLibraryFiltersPopover`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …», «N из M, проверено K»
   (`PolkaLibraryFoundWords`) with «Сохранить подборку» and «Сбросить всё». `PolkaLibrarySections.swift`:
-  the column («Недавние», «Все пьесы», «Классика»; the playlists; «Теги и отборы» with «Метки приёмов» the last; «Мои наблюдения»; `PolkaLibraryFoot`, the account's button and «Настройки», AC-03). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`; `tagValue`, what the tag's plate says), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
+  the column («Недавние», «Все пьесы», «Классика»; the playlists; «Теги и отборы» with «Метки приёмов» the last; «Мои наблюдения»; `PolkaLibraryFoot`, the account's button and «Настройки», AC-03). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift`: the lazy list, a sheet a group; `PolkaLibraryListTop`, the piece at the top, which only the
   index observes; `PolkaLibraryOpenRow` and `PolkaLibraryRowInView`, whether the row of the piece opened last is in view.
   `PolkaLibraryIndex.swift`: the letters there are, thinned with dots to the lines its room holds
   (`LibraryShelf.indexMarks`), adjustable for VoiceOver. `PolkaLibraryRow.swift`: a piece's row (columns, or compact);
   `PolkaLibraryRowFrame`, the row on its sheet with its one button and a side, shared by the starters;
   `PolkaLibraryMaterials` (five places, `Material.isIn`), `PolkaLibraryPlace`, `PolkaLibraryColumnHeads`, «⋯»
-  (`PolkaLibraryMoreButton`), `LibrarySource.cardWords` for VoiceOver.
+  (`PolkaLibraryMore.swift`: `PolkaLibraryMoreButton`, `PolkaLibraryMoreItems`), `LibrarySource.cardWords` for VoiceOver.
 - `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, «Открыта» or «Звучит» with its pause. The sound that goes
   on is `PolkaShared/PolkaLibrarySound.swift`: the root owns `PolkaLibrarySound`; a piece's screen hands it its session
   (`PolkaSoundsUnderLibrary`, `PolkaLibrarySounding`), and `PolkaLibraryRoot.leave` asks it whether the screen stays under
@@ -130,7 +136,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
 
 The root: the library's model, the account's windows (`PolkaAccountWindows`), the assistant's consent, the sync, the adding, the browser, the facts (kept while a piece is open). The browser:
 the section, the list, the piece opened last, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
-and the pieces ticked (the key removed by the walk's reset, once a launch, with
+and the pieces ticked. `PdfChecks`: the checks and their file (the selections' key removed by the walk's reset, once a launch, with
 the assistant's model, its consents and the key, «Отсчёт» and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).
 The pieces' list: the piece at its top (`PolkaLibraryListTop`). The root's `PolkaLibrarySound`: the piece that sounds under the library. The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
 notice. The query stays
@@ -143,7 +149,7 @@ None in `docs/ux-baseline.md` yet; the stage-1 draft's journey `library-sections
 201 pieces. Tests: `tests/ipad/MotiffLabTests/PolkaLibraryListTests.swift` (the search's rules, the groups, 201 pieces
 within a key, groups from 20 pieces, the index and its current letter), `PolkaLibraryRulesTests.swift` (marks,
 «Найдено по …», the card and its words, «Место», the materials' places, «Классика» by composer, selections, tag edits, the notices' words),
-`PolkaLibraryTopTests.swift` (the row of plates: one line on every board, never past its room; a row's height), `PolkaLibrarySoundTests.swift` (the sound that goes on),
+`PolkaLibraryTopTests.swift` (the row of plates: one line on every board, never past its room; a row's height), `PolkaLibrarySoundTests.swift` (the sound that goes on), `PdfChecksTests.swift` (the checks of the PDFs, their words, «Материалы»),
 `PolkaLibraryPlaceTests.swift` («Место» at an own phrase or part, from `tests/contracts/facade-answers/project.card.json`),
 `tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/ProjectCardFacadeTests.cs` (`project.card`),
 `tests/ipad/MotiffLabScreens/PolkaLibraryUITests.swift` (the pictures, details through «⋯»), `PolkaPieceUITests.swift`

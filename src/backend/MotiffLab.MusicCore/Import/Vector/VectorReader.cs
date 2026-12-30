@@ -75,7 +75,7 @@ internal static class VectorReader
     public const string Engine = "vector";
 
     /// <summary>The reader's version: raised when it reads the same page differently.</summary>
-    public const string Version = "5";
+    public const string Version = "6";
 
     /// <summary>The engine and version, as a scan's provenance names them ("homr 0.7.1").</summary>
     public const string EngineAndVersion = Engine + " " + Version;
@@ -85,6 +85,15 @@ internal static class VectorReader
 
     /// <summary>A page with more bars that do not add up than this share goes to the scan server.</summary>
     private const double MostBarsWrong = 0.1;
+
+    /// <summary>A page with more of its bars in doubt than this share goes to the scan server: notes to check bar by bar are no notes read.</summary>
+    private const double MostBarsDoubtful = 0.5;
+
+    /// <summary>So many doubtful bars at least: a last page of a line or less with one or two of them is read, and they are looked at.</summary>
+    private const int FewestDoubtful = 4;
+
+    /// <summary>A page with no staves is an image when pictures cover at least this share of it; a logo or a figure among words is less.</summary>
+    private const double LeastPictured = 0.5;
 
     private const double MillimetresInPoint = 25.4 / 72;
 
@@ -124,9 +133,7 @@ internal static class VectorReader
         List<VectorSystem> systems = Staves.Find(page);
         if (systems.Count == 0)
         {
-            return page.Images > 0 ? Left(page, VectorPageReason.Image, "the page is an image")
-                : page.MusicGlyphs + page.UnknownMusicGlyphs > 0 ? Left(page, VectorPageReason.Layout, "no staves were found")
-                : new(page.Number, VectorPageKind.Blank, null, 0, 0, ["no staves were found"]);
+            return WithoutStaves(page);
         }
 
         DrawnMetronomeNotes.MoveToText(page, [.. systems.SelectMany(static system => system.Staves)]);
@@ -149,19 +156,27 @@ internal static class VectorReader
         int notes = bars.Sum(bar => bar.Staves.Sum(events => events.Sum(item => item.Pitches.Count)));
         // A head two voices share is a note of each, and one head.
         int left = heads - bars.SelectMany(bar => bar.Staves.SelectMany(events => events.SelectMany(item => item.Heads))).Distinct(ReferenceEqualityComparer.Instance).Count();
-        bool failed = left > MostHeadsLeftOut * heads || wrong > MostBarsWrong * bars.Count || bars.Count == 0;
+        int[] doubtful = [.. Enumerable.Range(1, bars.Count).Where(bar => bars[bar - 1].Doubtful)];
+        bool failed = left > MostHeadsLeftOut * heads || wrong > MostBarsWrong * bars.Count || bars.Count == 0
+            || (doubtful.Length >= FewestDoubtful && doubtful.Length > MostBarsDoubtful * bars.Count);
         if (failed)
         {
-            issues.Insert(0, $"{left} of {heads} noteheads were left out and {wrong} of {bars.Count} bars do not add up");
+            issues.Insert(0, $"{left} of {heads} noteheads were left out, {wrong} of {bars.Count} bars do not add up and {doubtful.Length} are in doubt");
         }
 
         return new(page.Number, failed ? VectorPageKind.Scan : VectorPageKind.Read, failed ? null : VectorMusicXml.Write(bars, staves, opening, PaperOf(page, systems)), notes, bars.Count, issues)
         {
             Staves = staves,
             Reason = failed ? VectorPageReason.Unsure : null,
-            Doubtful = failed ? [] : [.. Enumerable.Range(1, bars.Count).Where(bar => bars[bar - 1].Doubtful)],
+            Doubtful = failed ? [] : doubtful,
         };
     }
+
+    /// <summary>A page with no staves: a picture of one, music not told apart, or no music.</summary>
+    private static VectorPageReading WithoutStaves(VectorPage page) =>
+        page.Pictured >= LeastPictured ? Left(page, VectorPageReason.Image, "the page is an image")
+        : page.UnknownMusicGlyphs > 0 || page.Glyphs.Any(glyph => glyph.Glyph.IsNotehead()) ? Left(page, VectorPageReason.Layout, "no staves were found")
+        : new(page.Number, VectorPageKind.Blank, null, 0, 0, ["no staves were found"]);
 
     /// <summary>The page's paper, its notes reaching as far as the longest of its lines does.</summary>
     private static PrintedPaper PaperOf(VectorPage page, List<VectorSystem> systems)

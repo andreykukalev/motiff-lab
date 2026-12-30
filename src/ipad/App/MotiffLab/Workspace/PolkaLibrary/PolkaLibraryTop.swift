@@ -122,7 +122,7 @@ struct PolkaLibraryTop: View {
     private var order: some View { PolkaLibraryOrder(sort: $library.query.sort, text: text) }
 
     @ViewBuilder private var filters: some View {
-        if narrow { filtersButton } else { PolkaLibraryFilters(library: library, text: text) }
+        if narrow { filtersButton } else { PolkaLibraryFilters(library: library, checks: browser.checks, text: text) }
     }
 
     /// «Отбор» (L2-04): the filters in a popover, the button in the app's colours while a filter narrows the
@@ -134,7 +134,7 @@ struct PolkaLibraryTop: View {
         .buttonStyle(PolkaOvalStyle(on: browser.filtered))
         .polkaSelected(browser.filtered)
         .accessibilityValue(browser.filtered ? text["polkaLibrary.filters.on"] : "")
-        .polkaPopover(isPresented: $filtersOpen) { PolkaLibraryFiltersPopover(library: library, text: text) }
+        .polkaPopover(isPresented: $filtersOpen) { PolkaLibraryFiltersPopover(library: library, checks: browser.checks, text: text) }
     }
 
     /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once.
@@ -224,13 +224,14 @@ private struct PolkaLibraryTabs: View {
 /// What «Отбор» opens: the filters one under the other, no wider than the window.
 struct PolkaLibraryFiltersPopover: View {
     let library: LibraryModel
+    let checks: PdfChecks
     let text: UIText
     @Environment(\.polkaPopoverWidth) private var room
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaLibraryFilters(library: library, text: text, listed: true)
+            PolkaLibraryFilters(library: library, checks: checks, text: text, listed: true)
         }
         .frame(width: room.map { typeSize.isAccessibilitySize ? $0 : min($0, PolkaSize.librarySidebar) }, alignment: .leading)
     }
@@ -284,18 +285,26 @@ struct PolkaLibraryFoundLine: View {
 }
 
 /// «5 из 214. Найдено по названию, композитор Фредерик Шопен.» (canvas B-59): how many of all, then, for a search, where
-/// its words were found and the filters that narrow it.
+/// its words were found and the filters that narrow it. Narrowed to PDFs without notes, how many of them are checked:
+/// «61 из 214, проверено 58», «34 из 214, проверены все» (canvas L2-07, L2-08).
 enum PolkaLibraryFoundWords {
     static func line(_ list: PolkaLibraryList, _ query: LibraryQuery, _ text: UIText) -> String {
-        let head = text.format("polkaLibrary.found", String(list.found), String(list.total))
+        let head = found(list, text)
         guard !list.matchedBy.isEmpty else { return head }
         let fields = list.matchedBy.map { text["polkaLibrary.foundBy." + $0.rawValue] }.joined(separator: ", ")
         var parts = [text.format("polkaLibrary.foundBy", fields)]
         if let composer = query.composer { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.composer"], composer)) }
         if let tag = query.tag { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.tag"], tag)) }
         if let playlist = query.playlist { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.playlist"], playlist)) }
-        if query.withoutNotes { parts.append(text["polkaLibrary.foundWith.withoutNotes"]) }
-        return head + " " + parts.joined(separator: ", ") + "."
+        if let material = query.material { parts.append(text["polkaLibrary.foundWith." + material.rawValue]) }
+        return head + (list.checked == nil ? " " : ". ") + parts.joined(separator: ", ") + "."
+    }
+
+    private static func found(_ list: PolkaLibraryList, _ text: UIText) -> String {
+        let (found, total) = (String(list.found), String(list.total))
+        guard let checked = list.checked else { return text.format("polkaLibrary.found", found, total) }
+        if checked.isAll { return text.format("polkaLibrary.found.checkedAll", found, total) }
+        return text.format("polkaLibrary.found.checked", found, total, String(checked.done))
     }
 }
 

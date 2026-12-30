@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
@@ -52,11 +51,6 @@ public sealed partial class MusicCoreFacade
 
     /// <summary>How many pieces are open, PDF pieces with them.</summary>
     public int Count => _pieces.Count + _documents.Count;
-
-    /// <summary>The runtime the facade runs on, for the version call and for logs.</summary>
-    public static string Runtime =>
-        $"{RuntimeInformation.FrameworkDescription}; {RuntimeInformation.RuntimeIdentifier}; " +
-        (OperatingSystem.IsBrowser() ? "WebAssembly" : System.Runtime.CompilerServices.RuntimeFeature.IsDynamicCodeSupported ? "JIT" : "NativeAOT");
 
     /// <summary>
     /// Opens a MIDI or MusicXML file as a new project, or a project file (.motiff.json), and answers
@@ -488,12 +482,7 @@ public sealed partial class MusicCoreFacade
     /// <summary>Forgets an open piece; false when it was not open.</summary>
     public bool Close(int piece) => _pieces.Remove(piece) || _documents.Remove(piece);
 
-    public static string Version() => Answer.Write(json =>
-    {
-        json.WriteNumber("contract", Contract);
-        json.WriteNumber("projectFile", ProjectFile.Version);
-        json.WriteString("runtime", Runtime);
-    });
+    public static string Version() => VersionAnswer.Write();
 
     /// <summary>A PDF the player added to read as it is (0023): by its first bytes, or by its name with bytes that are not a project file.</summary>
     private static bool IsPdf(string fileName, byte[] data) =>

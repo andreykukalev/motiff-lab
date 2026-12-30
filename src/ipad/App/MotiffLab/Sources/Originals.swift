@@ -96,42 +96,6 @@ enum OriginalBadge: Equatable, Sendable {
     }
 }
 
-/// The library's line about a piece whose PDF, photos or recording is not on this iPad («PDF: только в браузере на
-/// компьютере»), so a line never looks whole when its original is elsewhere (Andrei, 2026-11-11 21:16 UTC).
-struct OriginalAway: Equatable, Sendable {
-    var kind: String
-    var badge: OriginalBadge
-
-    /// The first shown original whose bytes cannot be opened here; nil when every one can, or the file keeps none.
-    static func of(_ originals: [OriginalEntry], link: (OriginalEntry) -> OriginalLink?) -> OriginalAway? {
-        for original in originals where original.isShown {
-            let badge = OriginalBadge.of(original, link: link(original))
-            if !badge.isHere { return OriginalAway(kind: original.kind, badge: badge) }
-        }
-        return nil
-    }
-
-    /// The piece's line in the library: its links are read from this iPad's store.
-    static func of(_ summary: PieceSummary?, folder: URL = OriginalLinks.folder) -> OriginalAway? {
-        guard let summary, let project = summary.id else { return nil }
-        return of(summary.originals) { OriginalLinks.load(project: project, original: $0.id, in: folder) }
-    }
-
-    func text(_ text: UIText) -> String {
-        let place = badge.text(text)
-        return Self.kindText(kind, text) + ": " + String(place.prefix(1)).lowercased() + String(place.dropFirst())
-    }
-
-    /// «PDF», «Фото», «Запись», as the web names them.
-    static func kindText(_ kind: String, _ text: UIText) -> String {
-        switch kind {
-        case "pdf": text["originals.kindPdf"]
-        case "images": text["originals.kindImages"]
-        default: text["originals.kindAudio"]
-        }
-    }
-}
-
 /// This iPad's link to an original where it lies in Files (Andrei, 2026-11-12: his scores stay in his Google Drive
 /// folder): a security-scoped bookmark of the file the player picked, kept in Application Support by project and
 /// original, never in the project file, which gets only the iPad's mark that it holds the original. The file is taken
@@ -299,6 +263,33 @@ enum LinkedFile {
                 continuation.resume(returning: readNow(url))
             }
         }
+    }
+
+    /// The file's bytes when they are on the iPad already, else `.offline`: nothing is downloaded, so it is no coordinated
+    /// read, for which iOS would first bring the file.
+    static func readHere(_ url: URL) async -> Result<Data, LinkProblem> {
+        await Task.detached(priority: .utility) {
+            let lent = url.startAccessingSecurityScopedResource()
+            defer { if lent { url.stopAccessingSecurityScopedResource() } }
+            guard FileManager.default.fileExists(atPath: url.path) else {
+                return .failure((try? url.checkPromisedItemIsReachable()) == true ? .offline : .missing)
+            }
+            guard isHere(url) else { return .failure(.offline) }
+            do {
+                return .success(try Data(contentsOf: url))
+            } catch {
+                return .failure(LinkProblem.of(error))
+            }
+        }.value
+    }
+
+    /// Whether the bytes of a file that is there are on the iPad: not of one iCloud keeps, nor of one whose provider keeps
+    /// its bytes elsewhere (`SF_DATALESS`), which reading would download.
+    private static func isHere(_ url: URL) -> Bool {
+        if let cloud = try? url.resourceValues(forKeys: [.ubiquitousItemDownloadingStatusKey]).ubiquitousItemDownloadingStatus, cloud != .current { return false }
+        let dataless: UInt32 = 0x4000_0000
+        var file = stat()
+        return stat(url.path, &file) != 0 || file.st_flags & dataless == 0
     }
 
     private static func readNow(_ url: URL) -> Result<Data, LinkProblem> {

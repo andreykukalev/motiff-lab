@@ -56,11 +56,15 @@ enum AwayPdf {
     }
 
     /// The piece's PDF read through this iPad's link to it, checked by fingerprint, with the project file to open it by.
-    static func read(_ url: URL, _ summary: PieceSummary, links: URL = OriginalLinks.folder, folders: URL = ImportFolders.root) async -> Result<AwayFound, AwayReason> {
+    /// `reading` reads the file; the check of PDFs gives one that downloads nothing (`LinkedFile.readHere`).
+    static func read(
+        _ url: URL, _ summary: PieceSummary, links: URL = OriginalLinks.folder, folders: URL = ImportFolders.root,
+        reading: (URL) async -> Result<Data, LinkProblem> = { await LinkedFile.read($0) }
+    ) async -> Result<AwayFound, AwayReason> {
         guard let project = summary.id, let original = summary.originals.first(where: \.isDocument),
               let link = OriginalLinks.load(project: project, original: original.id, in: links) else { return .failure(.elsewhere) }
         guard let file = try? String(contentsOf: url, encoding: .utf8) else { return .failure(.unreadable) }
-        let read = await bytes(link, folders: folders)
+        let read = await bytes(link, folders: folders, reading: reading)
         switch read {
         case .failure(let reason):
             if reason == .offline, let kept = KeptCopies.data(project: project, sha256: link.sha256) {
@@ -75,11 +79,14 @@ enum AwayPdf {
 
     /// The linked file's bytes: in its folder by its path there first, then by the file's own bookmark, which follows a
     /// file moved inside its provider.
-    static func bytes(_ link: OriginalLink, folders: URL = ImportFolders.root) async -> Result<Data, AwayReason> {
+    static func bytes(
+        _ link: OriginalLink, folders: URL = ImportFolders.root,
+        reading: (URL) async -> Result<Data, LinkProblem> = { await LinkedFile.read($0) }
+    ) async -> Result<Data, AwayReason> {
         var reason = AwayReason.missing
         if let folder = ImportFolders.folder(link.folderId, in: folders), let path = link.path {
             let found = await FolderAccess.within(folder, root: folders) { root in
-                await LinkedFile.read(FolderAccess.file(path, in: root))
+                await reading(FolderAccess.file(path, in: root))
             }
             switch found {
             case .success(.success(let data)): return .success(data)
@@ -90,7 +97,7 @@ enum AwayPdf {
             if reason == .offline { return .failure(reason) }
         }
         guard !link.bookmark.isEmpty, let target = LinkedFile.resolve(link.bookmark) else { return .failure(reason) }
-        switch await LinkedFile.read(target.url) {
+        switch await reading(target.url) {
         case .success(let data): return .success(data)
         case .failure(let problem): return .failure(reason == .missing ? Self.reason(problem) : reason)
         }
@@ -130,6 +137,16 @@ enum AwayPdf {
             OriginalLinks.save(link, project: project, original: original.id, in: links)
         }
         return .success(AwayFound(data: data, project: file, fileName: original.fileName))
+    }
+}
+
+extension LibraryPdf {
+    /// The PDF of a piece that is only a PDF; nil when its file describes none.
+    static func of(_ summary: PieceSummary, links: URL = OriginalLinks.folder) -> LibraryPdf? {
+        guard let original = summary.originals.first(where: \.isDocument) else { return nil }
+        let isAway = AwayPdf.isAway(summary)
+        let link = isAway ? summary.id.flatMap { OriginalLinks.load(project: $0, original: original.id, in: links) } : nil
+        return LibraryPdf(content: original.sha256 ?? link?.sha256 ?? summary.id.map { "piece:" + $0 }, isAway: isAway && link?.changed != false)
     }
 }
 

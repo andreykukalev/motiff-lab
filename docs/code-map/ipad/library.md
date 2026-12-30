@@ -43,8 +43,14 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
 - `RecentPieces.swift`: `RecentPiece` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
-- `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there; what the library
+- `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there (`reading`: with
+  `LinkedFile.readHere` nothing is downloaded); `LibraryPdf.of`, whether its link leads to it; what the library
   asks, `AwayPieceSheet.swift`.
+- `LibraryQuery.swift`: `LibraryQuery`, what the library is narrowed to and its order, and `LibraryMaterial`, what the
+  pieces hold («Материалы»: only a PDF, a PDF the iPad reads). `PdfMarks.swift` (#1428): `PdfMarks`, the checks of the
+  PDFs by content (`KeptPdfCheck`) and the PDFs found not to be here, which `LibraryShelf.apply` and the rows ask (`of`,
+  `holds`, `isChecked`); `LibraryEntry.pdf` (`LibraryPdf`) is a piece's key to them. Written by `Workspace/PdfChecks` alone
+  ([polka-library](polka-library.md)).
 - Playlists (v1.7 p-4, the score-reading spec 6; the file is `Platform/PlaylistsRecord`): `LibraryPlaylists.swift`, the
   model's edits (`createPlaylist`, `renamePlaylist`, `deletePlaylist`, `addToPlaylist`, `removeFromPlaylist`,
   `movePieces`, `keepPlaylists` for the properties' checkmarks, `openPlaylist`), each through music-core;
