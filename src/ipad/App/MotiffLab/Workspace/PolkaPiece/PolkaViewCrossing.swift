@@ -8,12 +8,12 @@ import UIKit
 @MainActor
 final class PolkaViewCrossing {
     static let shared = PolkaViewCrossing()
-    /// The notes are laid out in this time, else they are seen coming.
-    static let notesPatience: Duration = .milliseconds(300)
-    /// The pages of a PDF are read and placed in this time, else they are seen coming: no longer than a switch of views may take.
-    static let pagesPatience: Duration = .milliseconds(500)
+    /// The notes are waited for as long as the motion itself takes, then they are seen coming.
+    static let notesPatience: Duration = .seconds(PolkaMotion.panel)
+    /// The pages of a PDF, which are read and drawn anew, as long as the longest motion of the notes.
+    static let pagesPatience: Duration = .seconds(PolkaMotion.reflow)
     /// The place gone to its new view gives way to the live one from here on.
-    private static let settles: CGFloat = 0.65
+    private static let settles: CGFloat = 1 / 2
 
     /// The former view, over the new one until that stands; nil while nothing waits.
     private var waiting: UIView?
