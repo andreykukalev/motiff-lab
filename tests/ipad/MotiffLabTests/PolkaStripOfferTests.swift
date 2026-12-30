@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The one action of the open strip (PolkaStripOffer; Andrei's answers 5 and 6 of 23.12; canvas F-08, F-13, PS-07) and the
+/// The one action of the open strip (PolkaStripOffer; Andrei's answer 6 of 23.12; canvas PS-07) and the
 /// line «Место не выбрано» offers to choose (`PolkaPlaceAtCursor.line`), with their words.
 final class PolkaStripOfferTests: XCTestCase {
     private let russian = UIText.of("ru")
@@ -14,19 +14,12 @@ final class PolkaStripOfferTests: XCTestCase {
     }
 
     private func offer(_ strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found? = nil, bringsBack: Bool = false,
-                       awayFromStart: Bool = true, jumped: Bool = false, cue: PolkaPhraseCue? = nil) -> PolkaStripOffer? {
-        PolkaStripOffer.of(strip: strip, noPlace: noPlace, bringsBack: bringsBack, awayFromStart: awayFromStart, jumped: jumped, cue: cue)
+                       cue: PolkaPhraseCue? = nil) -> PolkaStripOffer? {
+        PolkaStripOffer.of(strip: strip, noPlace: noPlace, bringsBack: bringsBack, cue: cue)
     }
 
-    func testThePieceOpenedOffersItsStartAndThenTheWayBack() throws {
-        let cue = try cue()
-        XCTAssertEqual(offer(.held(.opening)), .fromStart)
-        XCTAssertEqual(offer(.held(.opening), cue: cue), .fromStart, "never «Продолжить с фразы N», nor the phrase at the cursor")
-        XCTAssertEqual(offer(.held(.opening), bringsBack: true, awayFromStart: false, cue: cue), .bringBack)
-        XCTAssertEqual(offer(.touched, bringsBack: true, cue: cue), .bringBack, "also once the strip was closed and opened again")
-        XCTAssertNil(offer(.held(.opening), awayFromStart: false), "at the start with no place there is nothing to do")
-        XCTAssertEqual(offer(.held(.opening), jumped: true, cue: cue), .phrase(cue), "the notes went to a phrase by the strip")
-        XCTAssertEqual(offer(.held(.opening), jumped: true), .fromStart)
+    func testAfterTheStartItOffersTheWayBack() throws {
+        XCTAssertEqual(offer(.touched, bringsBack: true, cue: try cue()), .bringBack)
     }
 
     func testAtAnyOtherTimeThePhrasesOffer() throws {
@@ -45,22 +38,19 @@ final class PolkaStripOfferTests: XCTestCase {
 
     /// E-phrase-open-7: told as the app opens the strip, never for one the musician opened.
     func testVoiceOverIsToldWhatTheAppOpenedTheStripFor() {
-        func told(_ strip: PolkaStripOpening?, asLeft: Bool = false, noPlace: PolkaPlaceAtCursor.Found? = nil, action: String? = "Кнопка") -> String? {
-            PolkaStripOffer.told(strip: strip, standsAsLeft: asLeft, noPlace: noPlace, line: "Строка", action: action)
+        func told(_ strip: PolkaStripOpening?, noPlace: PolkaPlaceAtCursor.Found? = nil, action: String? = "Кнопка") -> String? {
+            PolkaStripOffer.told(strip: strip, noPlace: noPlace, line: "Строка", action: action)
         }
-        XCTAssertEqual(told(.held(.opening), asLeft: true), "Строка. Кнопка")
-        XCTAssertNil(told(.held(.opening)), "the cursor moved since")
         XCTAssertNil(told(.held(.noPlace), noPlace: .reading), "not before the button is known")
         XCTAssertEqual(told(.held(.noPlace), noPlace: .place(.line(0..<1920))), "Строка. Кнопка")
         XCTAssertEqual(told(.held(.noPlace), noPlace: .nothing, action: nil), "Строка", "how to choose, in the line")
-        XCTAssertNil(told(.touched, asLeft: true))
-        XCTAssertNil(told(nil, asLeft: true))
+        XCTAssertNil(told(.touched, noPlace: .nothing))
+        XCTAssertNil(told(nil, noPlace: .nothing))
     }
 
     func testTheWordsAreTheCanvassInBothLanguages() {
-        XCTAssertEqual(russian["polkaPiece.asLeft"], "Как вы оставили")
-        XCTAssertEqual(english["polkaPiece.asLeft"], "As you left it")
-        XCTAssertEqual(russian.format("polkaPiece.asLeft.cursor", "17.2"), "курсор 17.2")
+        XCTAssertEqual(russian["polkaPiece.begin.goOn"], "продолжить")
+        XCTAssertEqual(russian["polkaPiece.begin.start"], "С начала")
         XCTAssertEqual(russian["polkaPiece.fromStart"], "С начала пьесы")
         XCTAssertEqual(english["polkaPiece.fromStart"], "From the start of the piece")
         XCTAssertEqual(russian.format("polkaPiece.chooseLine", "9–17"), "Выбрать строку 9–17")

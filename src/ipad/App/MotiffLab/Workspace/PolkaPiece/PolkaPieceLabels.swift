@@ -188,7 +188,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
         guard menu?.place != place else { return closeMenu() }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         menu = Menu(place: place, sign: sign)
-        if placeTicks != place { Task { await score.select(place.lowerBound, place.upperBound, replaces: true) } }
+        Task { await score.select(place.lowerBound, place.upperBound, replaces: true) }
     }
 
     /// The sign's menu closed.

@@ -2,10 +2,9 @@ import SwiftUI
 import UIKit
 
 /// Why the whole-piece strip is open (kit rules, «Лист на пюпитре»; brief 6.8.4 item 13; Andrei's answers 6 of 21.12 and
-/// 5 and 6 of 23.12): at rest it is thin; a touch opens it, and it closes by a touch beside it or the kit's time without
+/// 6 of 23.12): at rest it is thin; a touch opens it, and it closes by a touch beside it or the kit's time without
 /// a touch; opened by the app (a jump from the strip that left the cursor out of sight, a label's walk, «Повтор» with no
-/// place) it stays until a choice, Play or a touch beside it, never by time; as the piece opened, until a choice or Play
-/// alone, whatever is scrolled or touched meanwhile. VoiceOver's close ends any of them. It never opens by itself because
+/// place) it stays until a choice, Play or a touch beside it, never by time. VoiceOver's close ends any of them. It never opens by itself because
 /// the cursor left the screen (scrolling keeps it thin), and never while a panel of the screen is open. The rule alone,
 /// pure (PolkaStripOpeningTests); the time is PolkaStripModel's.
 enum PolkaStripOpening: Equatable, Sendable {
@@ -15,8 +14,6 @@ enum PolkaStripOpening: Equatable, Sendable {
     case held(Hold)
 
     enum Hold: Equatable, Sendable {
-        /// The piece opened as the musician left it, with «С начала пьесы».
-        case opening
         /// The screen came to a place of a label's walk, with the walk's ways on.
         case walk
         /// «Повтор» touched with no place: «Место не выбрано», with what the strip offers to choose.
@@ -28,8 +25,6 @@ enum PolkaStripOpening: Equatable, Sendable {
     enum Event: Equatable, Sendable {
         /// A touch of the strip itself.
         case touch
-        /// The piece opened as the musician left it.
-        case pieceOpened
         /// The screen came to a place of a label's walk.
         case walked
         /// «Повтор» was touched with no place chosen.
@@ -47,16 +42,12 @@ enum PolkaStripOpening: Equatable, Sendable {
     /// The strip after `event`: nil is thin.
     static func after(_ event: Event, from state: PolkaStripOpening?, panelOpen: Bool) -> PolkaStripOpening? {
         switch event {
-        case .outside:
-            return state == .held(.opening) ? state : nil
-        case .dismissed, .play, .chose, .panel:
+        case .outside, .dismissed, .play, .chose, .panel:
             return nil
         case .idle:
             return state == .touched ? nil : state
         case .touch:
             return panelOpen ? nil : state ?? .touched
-        case .pieceOpened:
-            return panelOpen ? nil : .held(.opening)
         case .walked:
             return panelOpen ? nil : .held(.walk)
         case .noPlace:
@@ -78,9 +69,6 @@ final class PolkaStripModel: ObservableObject {
     @Published private(set) var opening: PolkaStripOpening?
     /// A panel of the screen is open: the strip stays thin (kit rules, «Весь холст в виде «Лист на пюпитре»»).
     private var panelOpen = false
-    /// The piece opened as it was left and nothing was chosen or played since, but a panel has the strip thin: it opens
-    /// again as the panel closes.
-    private var opensAgain = false
     private var closes: Task<Void, Never>?
     /// Whether the last touch, beside the strip, closed it.
     private var closedByTouch = false
@@ -90,12 +78,6 @@ final class PolkaStripModel: ObservableObject {
     /// What happened to the strip or beside it: it opens, stays or closes by the rule, and the time to close it by
     /// itself starts anew. Changes `opening`.
     func take(_ event: PolkaStripOpening.Event) {
-        switch event {
-        case .panel: opensAgain = opensAgain || opening == .held(.opening)
-        case .pieceOpened: opensAgain = panelOpen
-        case .play, .chose, .dismissed: opensAgain = false
-        default: break
-        }
         let next = PolkaStripOpening.after(event, from: opening, panelOpen: panelOpen)
         if next != nil, opening == nil { PolkaSpeed.untilDrawn(PolkaSpeed.tap) }
         if next != opening { opening = next }
@@ -130,10 +112,9 @@ final class PolkaStripModel: ObservableObject {
         closedByTouch = false
     }
 
-    /// A panel of the screen opened or closed: open, the strip is thin and stays so; closed, the strip the piece opened
-    /// with is open again (`opensAgain`). Changes `opening`.
+    /// A panel of the screen opened or closed: open, the strip is thin and stays so. Changes `opening`.
     func panel(open: Bool) {
         panelOpen = open
-        if open { take(.panel) } else if opensAgain { take(.pieceOpened) }
+        if open { take(.panel) }
     }
 }

@@ -56,7 +56,7 @@ final class PolkaOpeningUITests: XCTestCase {
 
             try walk.press(walk.button("Библиотека"), "«Библиотека»")
             try walk.press(walk.button("Продолжить: К Элизе"), "«Продолжить» on «Недавние»", timeout: 10)
-            try walk.need(walk.said("Как вы оставили"), "the strip of the piece as it was left", timeout: 20)
+            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 20)
             try walk.until("the place back, silent", timeout: 20) {
                 $0.ready && $0.span("sel") == WorkedPiece.second && !$0.on("playing")
             }
@@ -66,15 +66,10 @@ final class PolkaOpeningUITests: XCTestCase {
             walk.shot("opening-1-as-left")
 
             try walk.press(walk.button("С начала пьесы"), "«С начала пьесы»")
-            try walk.need(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
             try walk.until("no place, the red line at the piece's start, still silent") {
                 $0.span("sel") == nil && $0.int("tick") == 0 && !$0.on("playing")
             }
             walk.shot("opening-2-from-start")
-            try walk.press(walk.button("Вернуть прежнее"), "«Вернуть прежнее»")
-            try walk.until("the place and the red line back") {
-                $0.span("sel") == WorkedPiece.second && $0.int("tick") == WorkedPiece.second.lowerBound && !$0.on("playing")
-            }
         }
     }
 

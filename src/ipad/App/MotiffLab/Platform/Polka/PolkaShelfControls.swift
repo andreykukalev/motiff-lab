@@ -48,20 +48,23 @@ struct PolkaShelfIconStyle: PolkaPressable {
     /// The colour of one with nothing to do now; nil for one that has.
     var dimmed: Color?
     var size = CGSize(width: PolkaSize.reach, height: PolkaSize.reach)
+    /// How narrow it goes where its row has not the room (an arrow beside the place); nil: always `size`.
+    var least: CGFloat?
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        Self.look(selected: selected, dimmed: dimmed, state: state, size: size) { label }
+        Self.look(selected: selected, dimmed: dimmed, state: state, size: size, least: least) { label }
     }
 
     static func look<Label: View>(selected: Bool, dimmed: Color? = nil, state: PolkaControlState,
-                                  size: CGSize = CGSize(width: PolkaSize.reach, height: PolkaSize.reach),
+                                  size: CGSize = CGSize(width: PolkaSize.reach, height: PolkaSize.reach), least: CGFloat? = nil,
                                   @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         let quiet = state.enabled ? dimmed : PolkaColor.nodata
         let lit = selected && quiet == nil
         return label()
             .foregroundStyle(quiet ?? PolkaColor.ink)
-            .frame(width: size.width, height: size.height)
+            .frame(minWidth: least ?? size.width, idealWidth: size.width, maxWidth: size.width)
+            .frame(height: size.height)
             .background(lit ? PolkaColor.band : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(lit ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
@@ -111,8 +114,8 @@ struct PolkaPlayStyle: PolkaPressable {
     }
 }
 
-/// An arrow beside the place in the shelf's middle (kit rules, «Полка „Место в центре“»; canvas PS-01…PS-08, R-01):
-/// `size.shelf-step` wide, a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
+/// An arrow beside the place in the shelf's middle (kit rules, «Полка „Место в центре“»; canvas NT-02, R-01):
+/// 66 wide, on a PDF `size.shelf-step`, and down to 50 where the shelf's middle has less room (NE-27); a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
 /// recording; on a PDF the number of the page, `printed` (canvas PS-09). An arrow is always there: with nothing to go to it is dimmed, with no number, and its name and its press
 /// say `why`.
 struct PolkaShelfArrow: View {
@@ -137,17 +140,19 @@ struct PolkaShelfArrow: View {
             HStack(spacing: PolkaSpace.xs) {
                 if way == .back { PolkaIcon(.left, size: PolkaMeasure.iconShelf) }
                 Text(why == nil && unavailable == nil ? leads?.number ?? "" : "")
-                    .polkaText(printed ? PolkaType.label.sized(PolkaMeasure.shelfPageNumber) : PolkaType.handMark)
+                    .polkaText(printed ? PolkaType.label.sized(PolkaShelfMeasure.pageNumber) : PolkaType.handMark)
                     .foregroundStyle(printed ? PolkaColor.textMuted : PolkaColor.pencil)
                     .lineLimit(1)
                     .fixedSize()
                     // The number's room stays without one and the target keeps its width, so nothing moves.
-                    .frame(minWidth: PolkaMeasure.shelfStepNumber)
+                    .frame(minWidth: PolkaShelfMeasure.stepNumber)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelf) }
             }
         }
-        .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil, size: CGSize(width: PolkaSize.shelfStep, height: PolkaSize.reach)))
+        .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil,
+                                         size: CGSize(width: printed ? PolkaSize.shelfStep : PolkaShelfMeasure.arrow, height: PolkaSize.reach),
+                                         least: PolkaShelfMeasure.arrowLeast))
         .polkaUnavailable(unavailable)
         .help(name)
         .accessibilityLabel(name)

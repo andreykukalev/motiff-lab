@@ -27,6 +27,8 @@ final class PolkaPiecePhrases: ObservableObject {
     /// The own phrase or the line at the cursor, to take where no place is chosen; and the shelf's arrows.
     let atCursor: PolkaPlaceAtCursor
     let arrows: PolkaPhraseArrows
+    /// The piece's bookmarks, for the flag of the shelf's place.
+    let bookmarks = ContentsController()
     /// Where the notes last went by a touch of the open strip (`jumped`), for the phrase it offers to choose there
     /// (PolkaPhraseCue); nil before any.
     @Published private(set) var jumpedTo: Double?
@@ -80,7 +82,6 @@ final class PolkaPiecePhrases: ObservableObject {
     var jumpedAway: Double? {
         switch strip.opening {
         case .held(.away)?: jumpedTo
-        case .held(.opening)?: score.playheadAway == nil ? nil : jumpedTo
         default: nil
         }
     }

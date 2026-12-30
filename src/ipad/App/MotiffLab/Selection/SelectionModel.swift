@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 /// The selection on the score and what goes with it (ADR 0031 section 3, S1): the passage selected, its Undo and Redo
@@ -32,6 +33,8 @@ final class SelectionModel: ObservableObject {
     /// gesture made, which the sound's one cursor follows; nil for a change that is no step of theirs (the resume point,
     /// Undo, Redo). Set before the selection itself, so whoever reads the new selection reads this with it.
     private(set) var changed: SelectionHistory<SelectionSpan>.Step.Kind?
+    /// The player chose a place now, the one that was chosen already too, which changes nothing else here.
+    let chose = PassthroughSubject<Void, Never>()
     /// The piece as its selection's history knows it (SelectionHistories.key).
     private var historyKey: String?
 
@@ -54,6 +57,7 @@ final class SelectionModel: ObservableObject {
             changed = nil
         }
         answered(chosen)
+        if step { chose.send() }
         return true
     }
 

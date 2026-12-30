@@ -15,17 +15,25 @@ final class ContentsController: ObservableObject {
     var mapRead: (@MainActor (DnaMap) -> Void)?
 
     private var piece: Int32?
+    private var flipping = false
 
     func load(piece: Int32) async {
         self.piece = piece
         await call(.bookmarks, [:])
     }
 
-    /// A new bookmark over `selection`, titled and filed in `category`; true when music-core kept it.
-    @discardableResult
-    func add(over selection: ScoreSelection, title: String, category: String) async -> Bool {
-        let span: [String: Any] = ["onset": Int(selection.onset), "end": Int(selection.end)]
-        return await call(.bookmarkAdd, ["span": span, "title": title, "category": category, "now": Self.now()])
+    /// The flag of the shelf's place: a bookmark exactly over `place` where there is none, titled by its bars by music-core, else
+    /// the one there is taken out. A press while the one before is not answered yet does nothing.
+    func flip(_ place: ScoreSelection) async {
+        guard !flipping else { return }
+        flipping = true
+        defer { flipping = false }
+        if let kept = shelf?.bookmark(over: place) {
+            await delete(kept.id)
+        } else {
+            let span: [String: Any] = ["onset": Int(place.onset), "end": Int(place.end)]
+            await call(.bookmarkAdd, ["span": span, "now": Self.now()])
+        }
     }
 
     /// A bookmark renamed (a blank title keeps the one it has) or moved to another category; true when music-core kept it.
