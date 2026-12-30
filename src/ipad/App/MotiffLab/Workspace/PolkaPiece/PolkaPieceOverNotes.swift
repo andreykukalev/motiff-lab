@@ -16,8 +16,6 @@ struct PolkaPieceLine: View {
         case soundLoading
         /// The trace of the work shows (brief 7.34): what it is and how it goes.
         case trace
-        /// «С начала» in the shelf's middle put the place away: «Вернуть прежнее», until a place is chosen or the piece plays.
-        case fromStart
         /// A label's walk holds the place: its ways on (PolkaLabelWalkLine).
         case walk
     }
@@ -27,7 +25,6 @@ struct PolkaPieceLine: View {
         var zoomed: String?
         var loading = false
         var trace = false
-        var fromStart = false
         var walk = false
     }
 
@@ -43,14 +40,12 @@ struct PolkaPieceLine: View {
         if let zoomed = states.zoomed { return .zoomed(zoomed) }
         if under == .fingers { return nil }
         if states.walk { return .walk }
-        if states.fromStart { return .fromStart }
         return states.loading ? .soundLoading : states.trace ? .trace : nil
     }
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var told: PolkaTold
     @ObservedObject var trace: PolkaWorkTrace
-    @ObservedObject var asLeft: PolkaPieceAsLeft
     @ObservedObject var labels: PolkaPieceLabelsModel
     /// Observed for whether a label's walk still holds the place.
     @ObservedObject var selection: SelectionModel
@@ -70,7 +65,6 @@ struct PolkaPieceLine: View {
         self.session = session
         told = session.told
         trace = session.tools.trace
-        asLeft = session.offers.asLeft
         labels = session.labels
         selection = session.score.selectionModel
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
@@ -86,8 +80,7 @@ struct PolkaPieceLine: View {
     var body: some View {
         let lasting = Self.lasting(under, states)
         if !away {
-            // The walk's line has the new place's way back itself.
-            if let notice = told.notice, !(lasting == .walk && notice.bringsBack) {
+            if let notice = told.notice {
                 if !(labelling && notice.ofLabels) {
                     PolkaOnLine(besidePopover: besidePopover) { PolkaPieceTells(session: session, openNotes: openNotes) }
                 }
@@ -100,7 +93,7 @@ struct PolkaPieceLine: View {
     }
 
     private var states: States {
-        States(zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown, fromStart: asLeft.before != nil,
+        States(zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown,
                walk: links != nil && labels.heldWalk != nil)
     }
 
@@ -115,8 +108,6 @@ struct PolkaPieceLine: View {
             PolkaNotice(text: text["polkaPiece.trace"], detail: text["polkaPiece.trace.more"],
                         action: PolkaAction(title: text["polkaPiece.trace.hide"]) { trace.show(false) })
                 .accessibilityIdentifier("ml-trace-notice")
-        case .fromStart:
-            PolkaNotice(text: text["polkaPiece.fromStart"], action: PolkaAction(title: text["polkaPiece.label.bringBack"], perform: asLeft.bringBack))
         case .walk:
             if let links, let walk = labels.heldWalk { PolkaLabelWalkLine(session: session, labels: labels, walk: walk, links: links) }
         }
@@ -141,8 +132,7 @@ struct PolkaOnLine<Content: View>: View {
     }
 }
 
-/// The notice of the notes' session with its button. The digits just kept as the musician's are told so, and «Место не
-/// выбрано».
+/// The notice of the notes' session with its button.
 struct PolkaPieceTells: View {
     let session: PolkaPieceSession
     @ObservedObject private var told: PolkaTold
@@ -159,13 +149,12 @@ struct PolkaPieceTells: View {
 
     var body: some View {
         if let shown = told.notice {
-            PolkaPieceTold(notice: shown, text: text, bringBack: session.bringBack, offer: shown.offer.map(action),
+            PolkaPieceTold(notice: shown, text: text, bringBack: { session.bringPlaceBack() }, offer: shown.offer.map(action),
                            read: told.setRead)
         }
     }
 
-    /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it. The
-    /// place chosen, its notice goes: the notice of the new place stands in its place (E-rule19-3).
+    /// What a notice's own button does (`PolkaSessionNotice.Offer`): each the step of the part that owns it.
     private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction {
         let title = offer.title(text)
         switch offer {
@@ -178,11 +167,6 @@ struct PolkaPieceTells: View {
             return PolkaAction(title: title) {
                 told.close()
                 openNotes()
-            }
-        case .choosePlace(let ticks, _):
-            return PolkaAction(title: title) {
-                told.close()
-                session.offers.noPlace.choose(ticks)
             }
         }
     }

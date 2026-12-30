@@ -24,7 +24,7 @@ final class RollController: NSObject, ObservableObject {
     /// What the musician does on the page.
     var playheadMoved: (@MainActor (_ tick: Double) -> Void)?
     var playheadGestured: (@MainActor (PlayheadGesture) -> Void)?
-    /// The empty paper round the lanes touched, as the notes' (`ScoreController.blankTapped`).
+    /// The empty paper round the lanes touched, as the notes' (`ScoreController.paperTapped`).
     var blankTapped: (@MainActor () -> Void)?
     var keyPressed: (@MainActor (_ pitch: Int, _ down: Bool) -> Void)?
     var spacePressed: (@MainActor () -> Void)?

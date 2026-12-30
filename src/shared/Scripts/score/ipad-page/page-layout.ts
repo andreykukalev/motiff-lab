@@ -31,6 +31,7 @@ import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
+import { drawWayBack } from "./page-way-back.js";
 import { coverCut } from "./page-cut-line.js";
 
 /** What each engraved page holds, read when it is shown. */
@@ -108,6 +109,7 @@ export function layout(): LaidOut {
     // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them.
     placePhrases();
     drawPlaceOffer();
+    drawWayBack();
     placeNotes();
     drawDiffers();
     placeTrace();

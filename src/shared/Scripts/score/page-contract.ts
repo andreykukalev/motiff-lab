@@ -10,6 +10,7 @@ import type { CardOssia } from "./phrase-card.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
+import type { PageLabelMark, PagePhraseMark } from "./page-sign-marks.js";
 import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
@@ -126,38 +127,6 @@ export interface PageMarker {
     state?: string;
 }
 
-/**
- * One of the musician's own phrases on the sheet (kit «Полка», «Знак своей фразы»): its number, where it starts and
- * ends (ticks), its name, what a screen reader says of its number, and its parts when it is divided.
- */
-export interface PagePhraseMark {
-    number: number;
-    tick: number;
-    end: number;
-    name?: string;
-    label: string;
-    parts?: PagePhrasePart[];
-}
-
-/**
- * A place that carries labels of приёмы (kit «Полка», «Метки приёмов»): where it starts and ends (ticks), the words its
- * sign shows («перелёт левой · сексты +1») and what a screen reader says of it.
- */
-export interface PageLabelMark {
-    onset: number;
-    end: number;
-    text: string;
-    label: string;
-}
-
-/** A part of a phrase: its place in the phrase (from 0), its letter, where it starts and what a screen reader says. */
-export interface PagePhrasePart {
-    index: number;
-    letter: string;
-    tick: number;
-    label: string;
-}
-
 /** An ossia on the card in focus, with the ids of the notes it adds. */
 export interface PageOssia extends Pick<CardOssia, "staves" | "label"> {
     added?: string[];
@@ -236,6 +205,8 @@ export interface PageCommands {
     phraseSplit(given: { tick?: number | null }): boolean;
     /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
     placeOffer(given: { start: number; end: number } | null | undefined): boolean;
+    /** The place left, its two corners on the paper while the panels are away (page-way-back.ts), a touch of one posting `wayBack`; null takes them away. */
+    wayBack(given: { start: number; end: number } | null | undefined): boolean;
     /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
     wholeLine(of: { line: number }): FootLine | null;
     /** Whether the panels are away, so that no system is cut at the view's foot: clean paper lies over one that is (page-cut-line.ts). */
@@ -345,6 +316,7 @@ export interface PageEvents {
     heads: Grip[];
     drag: DragMessage;
     blank: true;
+    wayBack: true;
     leave: true;
     cardLayout: Record<string, unknown>;
     coloured: TickRange;

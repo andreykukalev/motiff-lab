@@ -266,7 +266,7 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(measures, /static let stripPlaceLine: CGFloat = 6\n/);
     assert.match(measures, /static let stripCell: CGFloat = 40\n/);
     assert.match(measures, /static let stripCloses: TimeInterval = 3\n/);
-    assert.match(swift, /static let cueHeight: CGFloat = 44\n {4}static let cueRadius: CGFloat = 22\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);
+    assert.match(swift, /static let cueHeight: CGFloat = 48\n {4}static let cueRadius: CGFloat = 24\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);
     assert.doesNotMatch(swift, /cueBorderColor|cueMarkColor/, "the cue's colour is color.playhead, read by its own name");
     assert.match(light, /--polka-color-shelf: #FFFFFF;/);
     assert.match(dark, /--polka-color-shelf: #1B1916;/);

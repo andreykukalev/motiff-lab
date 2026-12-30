@@ -238,7 +238,7 @@ struct PolkaPieceTold: View {
     var body: some View {
         PolkaNotice(text: notice.text, detail: notice.detail, spoken: notice.spoken,
                     action: notice.bringsBack ? PolkaAction(title: notice.backTitle ?? text["polkaPiece.bringBack"], perform: bringBack) : offer,
-                    actionSpoken: notice.bringsBack ? notice.backSpoken : notice.offerSpoken, detailToggled: { read($0, notice.id) })
+                    actionSpoken: notice.bringsBack ? notice.backSpoken : nil, detailToggled: { read($0, notice.id) })
             .id(notice.id)
     }
 }

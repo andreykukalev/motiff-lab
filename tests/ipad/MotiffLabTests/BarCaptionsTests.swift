@@ -173,27 +173,17 @@ final class BarCaptionsTests: XCTestCase {
         XCTAssertEqual(barsText(9, 9, english), "bar 9")
     }
 
-    func testANewPlaceIsToldInNumeralsAndSaidInWords() {
+    func testANewPlaceAndOneClearedAreSaidInWords() {
         let words = PolkaPlaceWords(text: russian)
-        let plain = words.newPlace(BarSpan(12, 12), sounds: nil, playing: false)
-        XCTAssertEqual(plain.text, "Место: 12.", "C-03")
-        XCTAssertEqual(plain.detail, "Курсор в его начале.")
-        XCTAssertEqual(plain.spoken, "Место: такт 12. Курсор в его начале.")
-        XCTAssertTrue(plain.bringsBack)
-        let led = words.newPlace(BarSpan(5, 8), sounds: BarSpan(4, 8), playing: true)
-        XCTAssertEqual(led.text, "Место: 5–8")
-        XCTAssertEqual(led.detail, "Звучит: 4–8. Курсор в начале, игра продолжается отсюда.", "behaviour 4.4.3: «Место: 5–8», «Звучит: 4–8»")
-        XCTAssertEqual(led.spoken, "Место: такты 5–8. Звучит: такты 4–8. Курсор в начале, игра продолжается отсюда.")
+        XCTAssertEqual(words.chosen(BarSpan(12, 12)), "Место: такт 12")
         let phrase = BarSpan(bars: 0...4, to: BarBeat(bar: 4, beat: 2), pickup: elisePickup)
-        XCTAssertEqual(words.newPlace(phrase, sounds: nil, playing: false).text, "Место: 0.3–4.2", "F-01")
-        XCTAssertEqual(words.newPlace(phrase, sounds: nil, playing: false).spoken, "Место: с затакта по такт 4, долю 2. Курсор в его начале.")
-        XCTAssertEqual(PolkaPlaceWords(text: english).newPlace(BarSpan(5, 8), sounds: nil, playing: false).text, "Place: 5–8")
+        XCTAssertEqual(words.chosen(phrase), "Место: с затакта по такт 4, долю 2")
+        XCTAssertEqual(PolkaPlaceWords(text: english).chosen(BarSpan(5, 8)), "Place: bars 5–8")
+        XCTAssertEqual(words.cleared(BarSpan(10, 13)), "Снято: такты 10–13")
     }
 
-    func testAPlaceClearedAndABarAddedAreToldInNumerals() {
+    func testABarAddedIsToldInNumerals() {
         let words = PolkaPlaceWords(text: russian)
-        XCTAssertEqual(words.cleared(BarSpan(10, 13)).text, "Снято: 10–13")
-        XCTAssertEqual(words.cleared(BarSpan(10, 13)).spoken, "Снято: такты 10–13")
         let added = words.added(15, place: BarSpan(10, 15))
         XCTAssertEqual(added.text, "Добавлен 15.", "C-05")
         XCTAssertEqual(added.backTitle, "Убрать 15.")

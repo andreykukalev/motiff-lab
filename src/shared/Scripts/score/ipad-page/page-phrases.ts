@@ -12,7 +12,8 @@
 // stand is page-phrase-places.ts. Nothing here changes the selection or the phrases.
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
-import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
+import type { PageCommands } from "../page-contract.js";
+import type { PagePhraseMark, PagePhrasePart } from "../page-sign-marks.js";
 import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
 import { placeLabels } from "./page-labels.js";
 import { placeMarks, placeOwnDigits } from "./page-head-marks.js";

@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A notice above the shelf (kit, «Уведомление»; «Весь холст в виде «Лист на пюпитре»»: two to four words): what
-/// changed, and what explains it folded into the notice's (i) (`detail`); a new place, the place cleared or a bar added
-/// has the way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
+/// changed, and what explains it folded into the notice's (i) (`detail`); an edge moved or a bar
+/// added has the way back (a new place and one cleared have the shelf's, and no notice).
 /// A notice of something else may offer one action of its own (`offer`).
 struct PolkaSessionNotice: Equatable {
     /// What a notice's button does where it is not a place's way back: the screen that shows the notice does it.
@@ -18,10 +18,6 @@ struct PolkaSessionNotice: Equatable {
         /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
         /// back (`ScoreFingering.undoKept`).
         case undoKeptFingers
-        /// «Место не выбрано» with what the cursor stands in, in the words the screen gives (`title`): «Выбрать фразу N»
-        /// or «Выбрать строку N–M», which makes these ticks the place. The one button that notice has (Andrei's answer 6
-        /// of 23.12).
-        case choosePlace(Range<Double>, title: String)
         /// «Повтор» with no place over the piece's PDF: «Открыть ноты», where one is chosen (canvas PD-20).
         case openNotes
 
@@ -30,7 +26,6 @@ struct PolkaSessionNotice: Equatable {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
             case .putLabelBack, .putBookmarkBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
-            case .choosePlace(_, let title): title
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }
@@ -42,14 +37,11 @@ struct PolkaSessionNotice: Equatable {
     /// 15.» is said «Добавлен такт 15»; kit, «Такты числами»); nil: the words as shown.
     var spoken: String?
     var bringsBack = false
-    var cursor: Double?
     /// The way back's words where they are not «Вернуть»: what it takes back («Убрать 9.», for VoiceOver `backSpoken`,
     /// «Убрать такт 9»), a recording's segment's own key for the same word (kit rules, «Запись: отрезок, курсор,
     /// скорость»; «Вернуть» since 21.12).
     var backTitle: String?
     var backSpoken: String?
-    /// VoiceOver's words for the button of its own (`offer`) where those on it are numerals («Выбрать строку, где курсор: такты 9–17»).
-    var offerSpoken: String?
     /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
@@ -74,19 +66,6 @@ struct PolkaSessionNotice: Equatable {
         both.detail = detail.map(after) ?? other
         both.spoken = spoken.map(after)
         return both
-    }
-
-    /// What «Место не выбрано» offers to choose: the ticks it makes the place, and the words of its button.
-    struct Choice {
-        let ticks: Range<Double>
-        let title: String
-        let spoken: String
-    }
-
-    /// «Место не выбрано», told by the shelf's «Повтор»; with nothing to `choose`, how a place is chosen.
-    static func noPlace(_ text: UIText, choose: Choice?) -> PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"], detail: choose == nil ? text["polkaPiece.strip.noPlace.how"] : nil,
-                           offerSpoken: choose?.spoken, offer: choose.map { .choosePlace($0.ticks, title: $0.title) })
     }
 }
 
