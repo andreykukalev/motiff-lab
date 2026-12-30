@@ -19,6 +19,8 @@ const TOKENS = {
     "polka-font-ui": "sans-serif",
     "polka-type-tempo-share": "500 15px/1 sans-serif",
     "polka-size-touch-min": "44px",
+    "polka-size-hit-notehead": "22px",
+    "polka-behavior-touch-catch": "14px",
     "polka-radius-xs": "4px",
     "polka-space-lg": "16px",
     "polka-type-label-sm": "600 14px/1 sans-serif",

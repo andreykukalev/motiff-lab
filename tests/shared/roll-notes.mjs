@@ -10,6 +10,7 @@ export function packed(notes, bars = BARS) {
     return {
         ids: notes.map((note, index) => note.id ?? `n${index}`),
         notes: notes.flatMap((note) => [note.onset, note.length, note.pitch, 0, 1, note.hand ?? 2, 0]),
+        names: notes.map((note) => note.name ?? ""),
         bars: bars.flatMap(([onset, length, number]) => [onset, length, 480, number]),
     };
 }

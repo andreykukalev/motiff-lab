@@ -167,35 +167,52 @@ private struct PolkaHandsTogether: View {
     }
 }
 
-/// The lanes' scale: «Авто», which shows the place whole, the time and the keys' width (canvas IN-05 to IN-07); of the two
+/// The notes' names on the lanes, and the lanes' scale: «Авто», which shows the place whole, the time and the keys' width (canvas IN-05 to IN-07); of the two
 /// hands' rhythm «Авто» and the bars in a row (IN-10).
 struct PolkaLanesZoom: View {
     let shown: PolkaFallingWindow.View
     @ObservedObject var roll: RollController
     let half: Bool
     let text: UIText
+    @ObservedObject var settings = DeviceSettings.shared
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: PolkaSpace.sm) {
+                names
                 auto
                 bars
                 octaves
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 HStack(spacing: PolkaSpace.sm) {
+                    names
                     auto
                     bars
                 }
                 octaves
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                auto
+                HStack(spacing: PolkaSpace.sm) {
+                    names
+                    auto
+                }
                 bars
                 octaves
             }
         }
         .disabled(roll.zoom == nil)
+    }
+
+    /// The rhythm has no names.
+    @ViewBuilder private var names: some View {
+        if shown == .falling {
+            let isOn = settings[PolkaLanesModel.namesSetting] != "off"
+            PolkaNamesButton(title: text["polkaPiece.lanes.names"], isOn: isOn, half: half) {
+                settings.set(PolkaLanesModel.namesSetting, isOn ? "off" : "on")
+            }
+            .accessibilityIdentifier("ml-lanes-names")
+        }
     }
 
     private var auto: some View {

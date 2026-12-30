@@ -32,6 +32,8 @@ export interface FallView {
 
 export interface Lane {
     note: RollNote;
+    /** Where its note starts, counted on from the lap that sounds: past the stretch's end in the next one. */
+    start: number;
     left: number;
     width: number;
     top: number;
@@ -88,7 +90,7 @@ function addLanes(lanes: Lane[], model: RollModel, view: FallView, lap: number, 
         const bottom = line - (note.onset + lap - tick) * scale;
         const top = Math.min(line - (Math.min(note.end, span.end) + lap - tick) * scale + lane.gap, bottom - LOWEST_LANE);
         if (top < line) {
-            lanes.push({ note, left: keys.centre(note.pitch) - width / 2, width, top, bottom, touches: bottom >= line });
+            lanes.push({ note, start: note.onset + lap, left: keys.centre(note.pitch) - width / 2, width, top, bottom, touches: bottom >= line });
         }
     }
 }
@@ -153,32 +155,71 @@ export function placeNumbers(bars: readonly FallBar[], room: { lift: number; top
     return placed;
 }
 
-/** A name beside its lane: its left edge and the baseline's y. */
+/** A lane's name: its left edge and the baseline's y; `inside` the lane, or beside it. */
 export interface PlacedName {
     text: string;
     x: number;
     y: number;
+    inside: boolean;
+    hand: number;
 }
 
+/** What the names stand by: the view's right edge, the line of the sound, and the measures of a name. */
+export interface NameRoom {
+    right: number;
+    line: number;
+    /** From a lane to the name beside it. */
+    gap: number;
+    /** The height of a name. */
+    height: number;
+    /** A name's width inside its lane and beside it. */
+    inside(text: string): number;
+    beside(text: string): number;
+}
+
+/** From a name inside a lane to the lane's sides, at least. */
+const NAME_INSET = 2;
+/** From the middle of a name's letters down to their baseline, and from a lane's foot up to that of the name beside it (canvas IN-11). */
+const NAME_HALF = 5.5;
+const NAME_FOOT = 4.5;
+
 /**
- * The reference notes' names (brief 4.4.9, 4.5.9: only theirs) beside their lanes' lower ends: on the right, or on the left
- * where another lane or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
+ * The notes' names (canvas IN-07, IN-11): in the middle of what is seen of the lane over the line, or, where the lane is too
+ * narrow or too low for it, at the lane's foot on its right. One that would lie there on another lane or another name, or
+ * past the view's edge, is left out (E-fall-4).
  */
-export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, string>, room: { left: number; right: number; line: number; gap: number; height: number; width: (text: string) => number }): PlacedName[] {
+export function placeNames(lanes: readonly Lane[], room: NameRoom): PlacedName[] {
     const placed: PlacedName[] = [];
+    const beside: { left: number; right: number; y: number }[] = [];
     for (const lane of lanes) {
-        const text = names.get(lane.note.id);
-        const y = Math.min(lane.bottom, room.line);
-        if (text === undefined || y - room.height < 0) {
+        const { name: text, hand } = lane.note;
+        const foot = Math.min(lane.bottom, room.line);
+        if (text === "" || foot <= 0) {
             continue;
         }
-        const width = room.width(text);
-        const free = (x: number): boolean => x >= room.left && x + width <= room.right
-            && !lanes.some((other) => other !== lane && other.left < x + width && other.left + other.width > x && other.top < y && other.bottom > y - room.height);
-        const x = [lane.left + lane.width + room.gap, lane.left - room.gap - width].find(free);
-        if (x !== undefined) {
-            placed.push({ text, x, y });
+        const width = room.inside(text);
+        if (foot - lane.top >= room.height && width + NAME_INSET * 2 <= lane.width) {
+            placed.push({ text, x: lane.left + (lane.width - width) / 2, y: (lane.top + foot) / 2 + NAME_HALF, inside: true, hand });
+            continue;
+        }
+        const left = lane.left + lane.width + room.gap;
+        const right = left + room.beside(text);
+        const free = right <= room.right
+            && !lanes.some((other) => other !== lane && other.left < right && other.left + other.width > left && other.top < foot && other.bottom > foot - room.height)
+            && !beside.some((other) => other.left < right && other.right > left && Math.abs(other.y - foot) < room.height);
+        if (free) {
+            beside.push({ left, right, y: foot });
+            placed.push({ text, x: left, y: foot - NAME_FOOT, inside: false, hand });
         }
     }
     return placed;
+}
+
+/** The lane at a point, or the nearest no further than `reach` from it; of two that overlap, a semitone apart, the one whose middle is nearer. */
+export function laneNear(lanes: readonly Lane[], x: number, y: number, reach: number): Lane | undefined {
+    const away = (lane: Lane): number =>
+        Math.hypot(Math.max(lane.left - x, 0, x - lane.left - lane.width), Math.max(lane.top - y, 0, y - lane.bottom));
+    const aside = (lane: Lane): number => Math.abs(lane.left + lane.width / 2 - x);
+    const near = lanes.map((lane) => ({ lane, away: away(lane) })).filter((each) => each.away <= reach);
+    return near.sort((a, b) => a.away - b.away || aside(a.lane) - aside(b.lane))[0]?.lane;
 }
