@@ -35,6 +35,12 @@ struct PolkaDictationLine: View {
     let text: UIText
     @Environment(\.openURL) private var openURL
 
+    /// Whether it has something to say.
+    static func speaks(_ flow: DictationFlow) -> Bool {
+        if case .unavailable = flow.state { return flow.told }
+        return flow.listening
+    }
+
     var body: some View {
         if dictation.flow.listening {
             Text(text["polkaPiece.dictation.listening"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)

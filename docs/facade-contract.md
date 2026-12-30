@@ -52,6 +52,7 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `assistant.consent` | piece0 |  |
 | `assistant.context` | piece |  |
 | `assistant.digest` | piece |  |
+| `assistant.ready` | piece |  |
 | `assistant.tools` | piece0 |  |
 | `bars.earlier` | piece | Showing, OpenFirst |
 | `beginning` | piece | Showing |
@@ -408,6 +409,8 @@ Also within 18 (build 1.32, «Материалы пьесы» and the notes dele
 - sources.notes.removing {"id"} changes nothing and tells what the removal would do: {"stays": {"pages" (the PDF's; null when not known), "pageMarks", "phrases", "recordings"}, "goes": {"fingers", "marginNotes", "drawn", "corrections", "drafts": [names]}}. sources.notes.remove {"id", "now"} removes the notes, the working ones too where the piece has a PDF, and sources.notes.restore {"id", "now"} brings them back; both answer the sources. Refused `unavailable`: the working notes of a piece with no PDF, notes with bars taken from versions or an assembly; `badRequest`: an id of no such notes.
 - The sources' answer has "removedNotes" [{"id", "name", "op", "engine", "original", "at"}], the latest first. "drafts" leaves out those made only of removed notes.
 - document.read and sources.notes.hear on a piece whose notes were removed, and sources.makeWorking there, put the work that waited into the new notes by its bars and answer "followed" as sources.makeWorking does; the first two also "otherBars" {"before", "now"} where the notes now have another number of bars.
+
+Also within 18 (version 2.0, build 1.33, the assistant's ready questions; canvas B-04, NT-13, NT-16; #1181; `Assistant/Ready`), one call added, nothing saved. assistant.ready takes "selection"? {"onset", "end"} (without it the whole piece) and answers {"questions": [{"id", "question", "listed" (false for one offered only under another's answer), "text" (the answer as the conversation's history keeps it), "answer" ([assistant-answer.md](assistant-answer.md), «A ready answer»)}]}, in the order they are offered: only those music-core can answer there, none for a piece without notes. Worked out from the notes on the device; nothing is sent.
 
 ### 17
 
