@@ -61,7 +61,7 @@ final class ScoreStylus: StepsKeeper {
         ink.style = { [weak self] point in self.flatMap { $0.taken(point) ? nil : $0.liveStyle } }
         ink.ended = { [weak self] samples in self?.wrote(samples) }
         ink.rubs = { [weak self] in self?.rubs ?? false }
-        ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
+        ink.rubbed = { [weak self] in self?.rubbed($0, lifted: $1, press: $2) }
         ink.unrubbed = { [weak self, weak score] in
             self?.onlyShows = false
             score?.penModel.leaveRub(in: score?.piece?.id)
@@ -298,11 +298,11 @@ final class ScoreStylus: StepsKeeper {
 
     /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels, with how far round them its ring
     /// reaches there, which is what it takes, zoomed in or not (PenModel.rub). A dot that closed the palette took nothing.
-    func rubbed(_ points: [CGPoint], lifted: Bool) {
+    func rubbed(_ points: [CGPoint], lifted: Bool, press: [InkSample] = []) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows, let score else { return }
-        if lifted, palette.onlyClosed(score.ink.stroke.samples) { return score.ink.unrubbed() }
+        if lifted, palette.onlyClosed(press) { return score.ink.unrubbed() }
         let web = score.webView
         score.penModel.rub(points.map(web.pagePoint), reach: PolkaBehavior.eraserSize / 2 / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }

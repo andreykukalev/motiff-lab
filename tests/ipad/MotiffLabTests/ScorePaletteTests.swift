@@ -85,10 +85,17 @@ final class ScorePaletteTests: XCTestCase {
         await score.penModel.keepLast()
         let there = await score.inkIds()
         XCTAssertEqual(there, written)
-        stylus.rubbed([dot.point], lifted: true)
+        stylus.palette.squeezed(at: tip)
+        stylus.palette.came(to: tip)
+        stylus.rubbed([dot.point], lifted: false, press: [dot])
+        stylus.rubbed([], lifted: true, press: [dot])
+        await score.penModel.keepLast()
+        let kept = await score.inkIds()
+        XCTAssertEqual(kept, written, "the eraser's dot only closes the palette too")
+        stylus.rubbed([dot.point], lifted: true, press: [dot, InkSample(CGPoint(x: 140, y: 90))])
         await score.penModel.keepLast()
         let left = await score.inkIds()
-        XCTAssertEqual(left, [], "a press that is one")
+        XCTAssertEqual(left, [], "a line of it rubs out")
     }
 
     /// E-stylus-37: the sheet that goes to a step for «назад» leaves the palette open, the musician's own turn closes it.

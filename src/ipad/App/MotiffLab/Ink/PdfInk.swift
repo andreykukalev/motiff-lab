@@ -223,7 +223,7 @@ extension PdfController {
         ink.style = { [weak self] point in self?.liveStyle(at: point) }
         ink.ended = { [weak self] samples in self?.strokeEnded(samples) }
         ink.rubs = { [weak self] in self?.tool == .eraser }
-        ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
+        ink.rubbed = { [weak self] points, lifted, _ in self?.rubbed(points, lifted: lifted) }
         applyInput()
     }
 

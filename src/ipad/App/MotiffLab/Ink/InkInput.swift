@@ -27,8 +27,9 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// the page; its points go to `rubbed` as they come.
     var rubs: () -> Bool = { false }
     /// The eraser's newest points in the host's coordinates, as they come, the reported ones only (never the predicted:
-    /// the eraser takes only where it has been); `lifted` is true once, last, when it lifts or the touch is let go.
-    var rubbed: (_ points: [CGPoint], _ lifted: Bool) -> Void = { _, _ in }
+    /// the eraser takes only where it has been); `lifted` is true once, last, when it lifts or the touch is let go;
+    /// `press` is all of the press so far.
+    var rubbed: (_ points: [CGPoint], _ lifted: Bool, _ press: [InkSample]) -> Void = { _, _, _ in }
     /// The eraser's press was none (`letGo`): what it took comes back.
     var unrubbed: () -> Void = {}
     /// The place's handles' centres in the host's coordinates, while they show: a finger there moves the handle and never writes;
@@ -201,7 +202,7 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
             rubbedCount = 0
         }
         live.erases(at: lifted ? nil : recognizer.samples.last?.point)
-        if !points.isEmpty || lifted { rubbed(points, lifted) }
+        if !points.isEmpty || lifted { rubbed(points, lifted, recognizer.samples) }
     }
 
     // MARK: - UIGestureRecognizerDelegate
