@@ -173,6 +173,7 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
             XCTAssertEqual(OfferedSize.of(row(sign: true), width: 700, at: size).height, OfferedSize.of(row(sign: false), width: 700, at: size).height, accuracy: 1)
         }
         XCTAssertTrue(PolkaLibraryTop.standsUnder(narrow: true, stacked: true, .large), "a third of the screen: the title has its line")
+        XCTAssertTrue(PolkaLibraryTop.standsUnder(narrow: false, stacked: true, .large), "a low window 700 wide with the column")
         XCTAssertFalse(PolkaLibraryTop.standsUnder(narrow: true, stacked: false, .large))
         XCTAssertFalse(PolkaLibraryTop.standsUnder(narrow: false, stacked: false, .xxxLarge))
         XCTAssertTrue(PolkaLibraryTop.standsUnder(narrow: true, stacked: false, .xxLarge))

@@ -107,7 +107,7 @@ struct PolkaLibraryTop: View {
 
     /// Whether «Сделать стопкой» stands under the title, which has no room beside it: in a third of the screen, or in large words.
     static func standsUnder(narrow: Bool, stacked: Bool, _ size: DynamicTypeSize) -> Bool {
-        size.isAccessibilitySize || (narrow && (stacked || size > .xLarge))
+        size.isAccessibilitySize || stacked || (narrow && size > .xLarge)
     }
 
     private var search: some View {
