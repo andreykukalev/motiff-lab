@@ -17,6 +17,12 @@ final class PolkaHiddenNotesTests: XCTestCase {
         XCTAssertEqual(PolkaPieceShelfMiddle.state(chords: true, rhythm: true, hidden: true), "polkaPiece.chords.chip")
     }
 
+    func testTheHintsHaveTheirButtonOnTheShelfOnlyWhileTheNotesAreHiddenAndTheWayBackKeepsItsPlace() {
+        XCTAssertTrue(PolkaPieceShelfBack.offersHints(hidden: true, leadsBack: false), "B-09")
+        XCTAssertFalse(PolkaPieceShelfBack.offersHints(hidden: true, leadsBack: true), "nothing leaves the shelf as the notes hide")
+        XCTAssertFalse(PolkaPieceShelfBack.offersHints(hidden: false, leadsBack: false))
+    }
+
     func testAPlaceIsAnOwnPhraseOnlyWhenItIsOneExactly() throws {
         let phrases = try XCTUnwrap(PiecePhrases(answer: KitPiece.phrasesAnswer(ends: [1920, 3840])))
         let second = ScoreSelection(onset: 1920, end: 3840, firstBar: 2, lastBar: 2)

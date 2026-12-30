@@ -163,7 +163,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaPiecePhrases.words(of:titled:)`), or by the name its bookmark has, with the flag of its bookmark (`PolkaPieceBookmarks.flip`), «^» to the place's panel, a popover over it in landscape, not modal; with no
   place what `PolkaPlaceAtCursor` found, dashed; the arrows by `PolkaPhraseArrows`; as the piece opens
   as it was left, `PolkaWhereToBegin.swift` in the whole middle, «Фраза 2, продолжить» and «С начала, такт 1»; «+1 · с 21.» in place of the bars while «+1 перед местом» sounds a bar; `PolkaPieceLabelPicker` over
-  the place; `PolkaPieceShelfBack`, what stands right of the second arrow: the way back), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
+  the place; `PolkaPieceShelfBack`, what stands right of the second arrow: the way back, else «Подсказка» while the notes are hidden, `offersHints`), `PolkaPieceHands.swift` (issue #1200: left, both, right in one plate, one
   touch each, `sounding`: both where the notes do not tell the hands apart),
   `PolkaPlacePanel.swift` (PS-04: the place's panel, rows of 64: «+1 перед местом» as a switch with its footnote in an (i)
   or why it cannot act in its second line, «+1 после места» with what the place becomes and the button «До 5.»;
@@ -217,8 +217,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `tryFirst`), `hideAgain`, `toggleDiffers`; it ends with any other change of the place, sight-reading and a covered
   screen, `end`, said by the top bar's `plate` for the kit's notice time and to VoiceOver; only the shelf's arrow
   takes it along, `carries`, set by `PolkaPhraseArrows.choosing`), `PolkaHiddenHints.swift` (`PolkaHiddenHints`,
-  «Подсказки» in the card of «Спрятать ноты» while hidden, the hidden hand and the rhythm in sound over the
-  hints; what VoiceOver says of the hiding on a bar, «Ноты спрятаны» and «сыграл иначе», `PolkaHidingBar`),
+  opened by «Подсказка» of `PolkaPieceShelfBack` in `PolkaHintsCard`, else in the card of «Спрятать ноты», the rhythm in sound over the
+  hints; `PolkaHiddenHands`, which hand is hidden, in that card; what VoiceOver says of the hiding on a bar, «Ноты спрятаны» and «сыграл иначе», `PolkaHidingBar`),
   `PolkaPieceShelfTools.swift` (`PolkaPieceShelfTools`, the shelf's side: the quiet icons «Падающие ноты», «Инструменты» and
   «Спросить», there while the notes are hidden too), `PolkaReadingContents.swift` («Помощь в чтении», IN-28 to IN-31: «Названия | Пальцы | Знаки», the part being
   `PolkaToolCards.help`; `PolkaNamesHelp`, `PolkaSignsHelp` with `PolkaSignRow`), `PolkaPieceNames.swift`
@@ -335,7 +335,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   where its «‹» leads, and `isAboutPlace`, whether a panel is of the place), `PolkaToolsGoOn.swift` (what a tool does goes on at the
   cards and what they open and ends as they are closed, E-polka-panel-24; `PolkaToolsCardsFollow`, over the main notes and the others alike: the line for the open cards, and a window brought back).
 - The accessibility ids the walk and the speed tests find: `ml-notes` (the notes), `ml-shelf`, `ml-place` (the place chosen) or `ml-place-offer` (the phrase or line at the cursor),
-  `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-place`, a card's header `ml-tools-<tool>` (`falling`, `hide`, `takes`, `rhythm`, `chords`, `reading`), its grip `ml-tools-grip-<tool>`, and `ml-tools-show`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome` with `ml-metronome-settings` («^»), `ml-falling`, `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`,
+  `ml-place-panel`, `ml-tools` (the shelf's «Инструменты»), `ml-tools-panel` with `ml-tools-place`, a card's header `ml-tools-<tool>` (`falling`, `hide`, `takes`, `rhythm`, `chords`, `reading`), its grip `ml-tools-grip-<tool>`, and `ml-tools-show`, `ml-hand-left`, `ml-hand-both`, `ml-hand-right` (the shelf's hands), `ml-metronome` with `ml-metronome-settings` («^»), `ml-falling`, `ml-more-materials`, `ml-more-settings`, `ml-hidden-hands`, `ml-hints`, `ml-hidden-hints-list`, `ml-hidden-hint-<hint>`,
   `ml-notes-plate`, `ml-metronome-panel`, `ml-takes-panel`, `ml-takes-record`, `ml-takes-both`, `ml-take`, `ml-takes-problem`, `ml-map` (the map; its value begins with the stretch in view and ends with the pages), `ml-leaf-pages` and `ml-leaf-phrases` («Стр. | Фразы»), `ml-cursor-sign`, `ml-label-walk`, `ml-panel`, `ml-panel-back` («‹» with where it leads), the sources' rows `ml-source-row-pdf`,
   `-recording` and `-notes` (in «Ещё» here; in the list `ml-sources` opens from the top bar).
 - The words: `polkaPiece.*` in `Workspace/Words/Workspace.{en,ru}.json`. The page: `src/ipad/App/Web/score.html`

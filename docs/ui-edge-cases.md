@@ -3203,9 +3203,10 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   sound waits · kit, «Недоступное» ·
   `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
 - `E-shelf136-4` · The place's notes are hidden · the shelf stays as it was, with «ноты спрятаны» under the place's name; its three buttons
-  keep their places. The notes come back in «Инструменты»: the card of «Спрятать ноты» acts and holds «Показать ноты» and «Подсказки» (brief
-  4.9.4); where the tools are a window over the notes, what a hint draws is seen once it is pulled down. With the chords or the rhythm alone sounding the
-  shelf says that instead: what sounds is not seen · canvas B-09, IN-46, the instruction of 30.12, part 10 (#1490) · `PolkaHiddenNotesTests`
+  keep their places. «Подсказка», the kit's «i», 49 wide, stands before the tempo and opens the hints over the shelf (brief 4.9.3); the place's arrows give it their
+  room as they do for the way back. While the way back stands there it stays, and the hints are in the card of «Спрятать ноты», on every width. The notes come back in
+  «Инструменты»: that card acts and holds «Показать ноты» (brief 4.9.4) and which hand is hidden. With the chords or the rhythm alone sounding the
+  shelf says that instead: what sounds is not seen · canvas B-09, IN-46, the instruction of 30.12, part 10 (#1490); the way back first: self-decided · `PolkaHiddenNotesTests`
 - `E-shelf136-5` · The notes are open after a try · the card of «Спрятать ноты» folds, and a touch hides them again with the same hands; the shelf
   is as always, so a place just tried can be labelled from its panel · no board draws this state · none (device check)
 - `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign, or «Метка приёма» in the place's panel, while the notes are

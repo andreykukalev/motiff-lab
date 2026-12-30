@@ -1475,6 +1475,7 @@
   "polkaPiece.hidden.hands": "Какая рука спрятана",
   "polkaPiece.hidden.chip": "ноты спрятаны",
   "polkaPiece.hidden.ended": "Ноты показаны",
+  "polkaPiece.hidden.hint": "Подсказка",
   "polkaPiece.hidden.hints.lead": "Берите по одной, в любом порядке",
   "polkaPiece.hidden.hints.reading": "Подсказки готовятся…",
   "polkaPiece.hidden.hints.none": "Для этого места подсказок нет",

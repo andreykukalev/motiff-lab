@@ -1437,6 +1437,7 @@
   "polkaPiece.hidden.hands": "Which hand is hidden",
   "polkaPiece.hidden.chip": "notes hidden",
   "polkaPiece.hidden.ended": "Notes shown",
+  "polkaPiece.hidden.hint": "Hint",
   "polkaPiece.hidden.hints.lead": "Take one at a time, in any order",
   "polkaPiece.hidden.hints.reading": "Getting the hints ready…",
   "polkaPiece.hidden.hints.none": "No hints for this place",
