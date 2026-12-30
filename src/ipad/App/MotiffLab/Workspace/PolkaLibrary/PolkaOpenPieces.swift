@@ -8,6 +8,8 @@ import SwiftUI
 @MainActor
 final class PolkaOpenPieces: ObservableObject {
     let ahead: PiecesAhead
+    /// Sight-reading from one piece of the stack to the next.
+    let sight: PolkaSightInTurn
     /// A piece's file was written as the piece was left, and the library is to be read and synced again: the root's.
     var saved: (URL) -> Void = { _ in }
     var left: () async -> Void = {}
@@ -18,14 +20,20 @@ final class PolkaOpenPieces: ObservableObject {
 
     init(library: LibraryModel, stack: LibraryStack, sound: PolkaLibrarySound) {
         (self.library, self.sound) = (library, sound)
-        ahead = PiecesAhead(library: library, stack: { stack.files }, mayWork: { !library.opening && !sound.sounds })
+        let ahead = PiecesAhead(library: library, stack: { stack.files }, mayWork: { !library.opening && !sound.sounds })
+        self.ahead = ahead
+        // Not a recording alone, nor a PDF still on its way here.
+        sight = PolkaSightInTurn(library: library, rows: { stack.rows }) { file in
+            let summary = library.summaries[file]
+            return PolkaLibraryScreen.mayOpen(summary) && summary?.isRecordingOnly != true && !ahead.loading.contains(file)
+        }
         library.held.stays = { stack.holds($0) }
         library.held.quiets = { [weak self] in await self?.quiet() }
         library.held.again = { sound.comeBack() }
-        library.held.ahead = { [ahead] in await ahead.take($0) }
+        library.held.ahead = { await ahead.take($0) }
         sound.ended = { [weak self] _ in self?.lies() }
         sound.mayComeBack = { [weak self] in self?.comesBack() ?? true }
-        FirstSheets.shared.moved = { [ahead] in ahead.changed() }
+        FirstSheets.shared.moved = { ahead.changed() }
         follow(stack)
     }
 

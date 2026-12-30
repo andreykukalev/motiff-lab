@@ -101,6 +101,7 @@ struct PolkaLibraryRoot: View {
         .environment(\.librarySound, sound)
         .environment(\.polkaMainNotes, mainNotes)
         .environment(\.polkaPieceList, pieceList)
+        .environment(\.polkaSightInTurn, open.sight)
         .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
         // Another piece asked for, its PDF away: what sounds or is recorded under the library stops, as before any other piece (E-takes-19).
         .onChange(of: awayShown?.id) { _, away in if away != nil { open.givesWay() } }
@@ -219,9 +220,7 @@ struct PolkaLibraryRoot: View {
         }
     }
 
-    /// The launch: the library read (after the walk's `-ml-screens-reset` has cleared it and `-ml-screens-copies` filled
-    /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it, `-ml-screens-pdf-notes` a piece with
-    /// a PDF, `-ml-screens-pdf-away` one whose PDF is not here and `-ml-screens-worked` a piece worked at), then the piece opened last.
+    /// The launch: the library read, with what the walk puts in it (`PolkaWalkForgets.seed`), then the piece opened last.
     private func launch() async {
         open.saved = saved
         open.left = {
@@ -229,13 +228,7 @@ struct PolkaLibraryRoot: View {
             await refreshOnline()
         }
         #if DEBUG
-        if ScreensHook.active {
-            await ScreensHook.start()
-            await RecordingSeed.make(language: UIText.current.language)
-            await PdfSeed.makeWithNotes(language: UIText.current.language)
-            await PdfSeed.makeAway()
-            await WorkedPieceSeed.make(language: UIText.current.language)
-        }
+        await PolkaWalkForgets.seed()
         #endif
         await library.reload()
         // One that does not open leaves the library, which tells of a piece as it is touched, not at the launch.

@@ -191,16 +191,17 @@ extension BarPdfView {
     /// Turns `by` views forward (1) or back (-1) at the chosen size; a view taller than the room scrolls within itself
     /// first (`PdfTurn.within`), but not where the turn names its page (`whole`: an arrow with a number, a swipe). Zoomed in,
     /// the turn brings the chosen size back with the next view (E-score-12). Nothing while the pages scroll, nor past the
-    /// first or the last view.
-    func turn(_ by: Int, whole: Bool = false) {
-        guard let paging, let document, let scroll, let start = document.page(at: first - 1), by != 0 else { return }
+    /// first or the last view: false then.
+    @discardableResult
+    func turn(_ by: Int, whole: Bool = false) -> Bool {
+        guard let paging, let document, let scroll, let start = document.page(at: first - 1), by != 0 else { return true }
         // One page whole: forward first shows the next one's top half over it, back from that shows the page whole again.
         let part = aheadPart()
         let half = PdfAhead.aheadStep(half: ahead != nil, by: by, ahead: part != nil)
         if half.turn == 0 {
             if half.half, let part { showAhead(part) } else { hideAhead() }
             rested()
-            return
+            return true
         }
         // Measured from where the view rests (`place`), a gap below the top strip, not from the scroll view's top: else
         // the first «back» at the top of a page taller than the room only moved it by the gap.
@@ -211,12 +212,21 @@ extension BarPdfView {
             ? (turn: by.signum(), top: CGFloat(0)) : PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: end, by: by)
         guard step.turn != 0 else {
             scroll.setContentOffset(CGPoint(x: scroll.contentOffset.x, y: rest + step.top), animated: false)
-            return
+            return true
         }
         let next = PdfTurn.turnedTo(first, by: step.turn, count: document.pageCount, size: paging)
-        guard next != first || zoomedIn else { return }
+        guard next != first || zoomedIn else { return false }
         if next != first { pair.turnedByHand() }
         showView(next, fraction: step.turn < 0 && next != first && !whole ? 1 : 0)
+        return true
+    }
+
+    /// Whether a turn forward has nowhere to go: the last view, at its end where it is taller than the room.
+    var atEnd: Bool {
+        guard let paging, let document, let scroll, ahead == nil, !zoomed, let page = document.page(at: first - 1) else { return false }
+        guard PdfTurn.viewPages(first, count: document.pageCount, size: paging).last == document.pageCount else { return false }
+        let rest = restOffset(page, at: 0, in: scroll)
+        return PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: restOffset(page, at: 1, in: scroll) - rest, by: 1).turn != 0
     }
 
     /// Back to the chosen size after a pinch (two fingers tapped twice, «Вернуть размер»), at the same place on the page.
@@ -257,9 +267,27 @@ extension PdfController {
 
     /// Turns the pages `by` views (the arrows, the keys, the pedals, the swipes, VoiceOver; `whole`, BarPdfView.turn), never
     /// while a stroke is being written, so the stroke stays on the page it was begun on (#521 10, as the notes' swipes; E-pdf-6).
+    /// Past the first or the last view the gestures' `past` is told.
     func turn(_ by: Int, whole: Bool = false) {
-        guard !ink.down else { return }
-        pages?.turn(by, whole: whole)
+        guard !ink.down, let pages else { return }
+        if pages.turn(by, whole: whole) {
+            // Within a tall page no number changes, but whether it is its end does.
+            objectWillChange.send()
+        } else {
+            pageTurns.past(by)
+        }
+    }
+
+    /// Whether the pages are on the screen and turn one view at a time.
+    var turnsPages: Bool { pages.map { $0.paging != nil && $0.window != nil } ?? false }
+
+    /// Whether a turn forward has nowhere to go.
+    var atEnd: Bool { pages?.atEnd ?? false }
+
+    /// The first page's top, or the last page's end, at the chosen size; nothing until the pages turn one view at a time.
+    func showEnd(last: Bool) {
+        pages?.pair.turnedByHand()
+        pages?.showView(last ? pageCount : 1, fraction: last ? 1 : 0)
     }
 
     /// Opens the view that begins with `page`, chosen by the musician; never while a stroke is being written, as a turn.

@@ -185,6 +185,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-rings.ts`: `highlight` (the places the app shows, a dashed frame on each system; it answers how many are to be seen; `placeRings` from `layout` and `closed`; tests: `tests/pages/shown-places.mjs`, `page-closed`). `page-navigation.ts`: `outline`, `showPage`, `showTick`,
   `firstTickOn`, `reveal`, `showStep` (a step of the stylus's taken back out of view), `placeAt`, `lineAt`, `standAt` (the bar the view
   began at back at its top once the notes stand on other lines; with `y`, a line at the height the PDF had it, #1352; `tests/pages/new-lines.mjs`).
+- `page-ends.ts` (1.35, part 11): `showEnd`, the first screen of the piece or the last, for the stack read at sight in a row, and `atEnd`, told with `pages` as `end`. Test: `tests/pages/ends.mjs`.
 - `page-concert.ts`: `concert` (concert mode, v1.7 e-7: `data-concert`, `Web/score.css` shows only the pages and marks).
 - `page-notes-only.ts` (#1445): `notesOnly`, the eye closed: `data-notes-only`, by which `Web/score.css` hides all the app draws, handwriting, own digits and
   the hidden notes' covers aside; `openEyeForGesture`, a gesture that chooses opens it and tells the app `eyeOpened`. Tests: `page-notes-only.test.mjs`.

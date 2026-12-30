@@ -122,6 +122,8 @@ final class PageTurnGestures: NSObject, UIGestureRecognizerDelegate {
     /// playhead's handle on the notes (PLAY-02, SEL-04), whose drag is never a turn.
     var refuses: (CGPoint) -> Bool = { _ in false }
     var turned: (Int) -> Void = { _ in }
+    /// A turn past the last view (1) or the first (-1): the piece read at sight gives way to its neighbour (PolkaSightInTurn).
+    var past: (_ by: Int) -> Void = { _ in }
     var restored: () -> Void = {}
     /// The finger, a wheel or a trackpad begins to scroll the pages.
     var scrolled: () -> Void = {}

@@ -15,6 +15,8 @@ enum PolkaStackMeasure {
     static let title: CGFloat = 20
     /// canvas SP-02, «Сохранили плейлистом»: поле имени от 300
     static let name: CGFloat = 300
+    /// canvas SP-05: имя следующей пьесы внизу 19/700
+    static let next: CGFloat = 19
     /// instruction 30.12, часть 11: «Недавние», до четырёх
     static let recent: Int = 4
 }

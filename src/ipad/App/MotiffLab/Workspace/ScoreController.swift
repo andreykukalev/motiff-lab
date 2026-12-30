@@ -107,6 +107,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         var count = 0
         /// Of which render (`RenderQueue.drawn`): the lines may stand elsewhere on as many pages.
         var layout = 0
+        /// The last screen of the last page: a turn forward has nowhere to go.
+        var atEnd = false
     }
 
     let webView: WKWebView
@@ -360,8 +362,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// handles are is kept for the pen (#495 UX-08).
     private func handleMarks(_ event: PageEvent) {
         switch event {
-        case let .pages(first, last, count):
-            pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
+        case let .pages(first, last, count, end):
+            pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn, atEnd: end)
             ProbeCounts.shared.mark("p\(first)-\(last)")
         case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .placeMark, .labelMark, .labelSpots, .labelMoved, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)

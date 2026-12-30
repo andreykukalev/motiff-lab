@@ -64,11 +64,25 @@ extension ScoreController {
     var turnsNow: Bool { turnsPages && !covered && !ink.down }
 
     /// Turns `by` views forward (1) or back (-1) in «По страницам», at the chosen size: zoomed in, the size comes back
-    /// first. Nothing unless it `turnsNow`.
+    /// first. Nothing unless it `turnsNow`; past the first or the last view the web view's `past` is told.
     func turn(_ by: Int) {
         guard shown, turnsNow else { return }
         if zoomed { restoreZoom() }
-        Task { await scorePage.send(.turn, ["by": by]) }
+        Task {
+            let turned = try? await scorePage.call(.turn, ["by": by]) as? Bool
+            if turned == false { (webView as? TurningWebView)?.past(by) }
+        }
+    }
+
+    /// `past` is told of every turn beyond the piece's ends from here on.
+    func tellsPast(_ past: @escaping (_ by: Int) -> Void) { (webView as? TurningWebView)?.past = past }
+
+    /// The piece's first screen, or its last, at the chosen size.
+    func showEnd(last: Bool) async {
+        restoreZoom()
+        await sendPageViewNow()
+        await sendConcertNow()
+        await scorePage.send(.showEnd, ["last": last])
     }
 
     /// Back to the chosen size after a pinch (the two fingers' double tap, «Вернуть размер»), on the view nearest.
@@ -110,6 +124,8 @@ final class TurningWebView: WKWebView {
     var left: () -> Void = {}
     var plays: () -> Bool = { false }
     var played: () -> Void = {}
+    /// A turn past the last view (1) or the first (-1): the piece read at sight gives way to its neighbour (PolkaSightInTurn).
+    var past: (_ by: Int) -> Void = { _ in }
     override var undoManager: UndoManager? { pageKeys.steps }
 
     override var keyCommands: [UIKeyCommand]? {

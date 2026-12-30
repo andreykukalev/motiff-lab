@@ -20,6 +20,7 @@ struct PolkaStackList: View {
     @State private var problem: String?
     @State private var headHeight: CGFloat = 0
     @State private var rowsHeight: CGFloat = 0
+    @Environment(\.polkaSightInTurn) private var sight
     @Environment(\.polkaPopoverWidth) private var width
     @Environment(\.polkaPopoverHeight) private var height
 
@@ -77,7 +78,10 @@ struct PolkaStackList: View {
                 if shown.rows.isEmpty {
                     told(text["polkaStack.empty"])
                 } else {
-                    heading("polkaStack.title", count: stack.rows.count)
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: PolkaSpace.sm) { heading("polkaStack.title", count: stack.rows.count); Spacer(minLength: 0); atSight }
+                        VStack(alignment: .leading, spacing: PolkaSpace.xs) { heading("polkaStack.title", count: stack.rows.count); atSight }
+                    }
                     PolkaStackRows(stack: stack, shown: $shown, text: text, done: ended) { entry, grip in row(entry, grip) }
                     PolkaStackFoot(stack: stack, another: another, kept: $kept) { problem = $0 }
                 }
@@ -109,6 +113,24 @@ struct PolkaStackList: View {
         .padding(.horizontal, PolkaSpace.xs)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(.isHeader)
+    }
+
+    /// «Играть с листа»: the stack read at sight in a row, from the open piece or the first; none with nothing on it to read.
+    @ViewBuilder private var atSight: some View {
+        if let sight, sight.start != nil {
+            Button {
+                close()
+                // Said why, as by a touch of its row.
+                sight.begin { [another] in another.open($0) }
+            } label: {
+                HStack(spacing: PolkaSpace.sm) {
+                    PolkaMoreItem.Sign.canvas(.sightReading).drawn(PolkaMeasure.iconMedium)
+                    Text(text["polkaStack.sightReading"])
+                }
+            }
+            .buttonStyle(.polka(.main, place: .panel))
+            .accessibilityIdentifier("ml-stack-sight")
+        }
     }
 
     private func told(_ words: String) -> some View {

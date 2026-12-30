@@ -109,6 +109,8 @@ final class PageViewModel: ObservableObject {
     /// now. Never kept on the device (brief 4.2.11, the owner's answer 3 of 7.22): a piece opened from the library, and
     /// the app opened again, start in the normal view.
     @Published private(set) var concert = false
+    /// The piece being opened is read at sight as it comes: the next of the stack (PolkaSightInTurn, which sets it).
+    var nextAtSight = false
     private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -140,15 +142,15 @@ final class PageViewModel: ObservableObject {
 
     /// «Игра с листа» on (the piece screen's «Ещё») or off (its exit slider, VoiceOver's action, Esc or Cmd+.).
     func choose(concert on: Bool) {
+        if !on { nextAtSight = false }
         guard on != concert else { return }
         concert = on
     }
 
     /// The piece on the screen gave way to the library or to another piece (`LibraryModel.piece`): sight-reading is off
-    /// for the next one. The playlists' stage keeps it on for the next piece of a playlist (brief 4.2.11); there are no
-    /// playlists to play through yet.
+    /// for the next one, but goes on through the stack (instruction of 30 December, part 11; `nextAtSight`).
     func pieceClosed() {
-        choose(concert: false)
+        choose(concert: nextAtSight)
     }
 
     private func keep(_ next: PageViewSettings) {

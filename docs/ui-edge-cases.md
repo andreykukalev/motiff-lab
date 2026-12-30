@@ -679,7 +679,8 @@ on this iPad). The rule is `TempoSetting`'s (`Playback/Tempo.swift`, `TempoRamp.
   while it shows), the left half only turns back · HIG: accessibility custom actions · v1.7 e-7
 - `E-concert-8` · Sight-reading on a piece, and another piece opened in its place without the library (the collage
   toast's «Открыть») · the other piece opens in the normal view, as from the library: the mode is not remembered (brief
-  4.2.11, the owner's answer 3 of 7.22, which replaced the version plan's decisions 5, 36 and 37 and E-concert-7); the
+  4.2.11, the owner's answer 3 of 7.22, which replaced the version plan's decisions 5, 36 and 37 and E-concert-7); only from one piece
+  of the stack to its neighbour does it go on (E-inturn-1); the
   same piece's other view (PDF | Notes) or the piece opened again (Undo, its first notes, a new interface language) stays
   in it; one place tells it, the piece on screen (`LibraryModel.piece`, `OpenPiece.isSamePiece`: by the project file; a
   piece without a file, a save that failed, is another) · brief 4.2.11 · 2.0 stage 1 answers; `LibraryModelTests`,
@@ -5129,6 +5130,26 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-title-8` · A change of the stack that could not be written · the rows go back, and a line under the search says so; so it does of a playlist · self-decided · none (layout)
 - `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes; a name another playlist
   has is not taken, the old one is back and a line says so, on the piece's screen when the list has closed · none (layout)
+
+## The stack read at sight in a row (build 1.35, instruction of 30 December, part 11; canvas SP-05)
+
+- `E-inturn-1` · A turn past the end of a piece of the stack, by a tap, a swipe, a key, a pedal or VoiceOver · the next piece of the stack at its first
+  page, back past the beginning the one before at the end of its last, the mode going on; past the stack's ends, and for a piece not on it, nothing
+  happens · part 11 · `PolkaSightInTurnTests`, `ConcertModeTests`, `PdfPastEndsTests`, `tests/pages/ends.mjs`
+- `E-inturn-2` · «дальше» and the name while a page across the width still goes on below · they come with the last screen of the last page: the next
+  touch opens the next piece only from there. Their line has its height on every page, so the last is not laid out again; a long name is cut · the
+  screen self-decided · `tests/pages/ends.mjs`
+- `E-inturn-3` · A piece that comes was left at another place, zoomed, with notes hidden, a place chosen, a recording, other notes or two places over its pages
+  · clean paper until its pages stand at their beginning, or their end on the way back; the chosen size, the hidden notes shown, the place kept and not
+  seen, the notes in place of what lay over them, but the PDF stays where it was open. Nothing is asked · brief 4.2.11; the paper self-decided · `PolkaSightInTurnTests`
+- `E-inturn-4` · A piece that is only a recording, one whose PDF is on its way here, one that does not open · passed over, and named by no «дальше»; one that
+  did not open is tried again the next time sight-reading begins. None opens: the piece on the screen stays, and only «Играть с листа» at the stack
+  says why · self-decided · `PolkaSightInTurnTests.testAPieceThatDoesNotOpenIsPassedOverUntilSightReadingEnds`
+- `E-inturn-5` · «Играть с листа» at the stack with the open piece in its middle · from the first page of that piece, not where it stood; the button is not there
+  while nothing on the stack has pages to read · as the canvas' live view · `PolkaSightInTurnTests.testItBeginsWithTheOpenPieceAsItStandsOrWithTheFirst`
+- `E-inturn-6` · Turned again, or the mode left, while the next piece opens · the second turn does nothing; left, the piece comes in the usual view, as it was
+  left · self-decided · `PolkaSightInTurnTests`
+- `E-inturn-7` · Sight-reading left on the third piece of the row · its page stays; the pieces read before stand at the pages they were turned to · self-decided
 
 ## Pieces come back as they were left (build 1.35, instruction of 30 December, part 11)
 
