@@ -3153,7 +3153,7 @@ PS-09; issues #1414, #1441. Format: id · the case · what the app does · sourc
 - `E-piecemap-4` · The cursor out of sight · its sign at the edge it lies past, with its bar; one touch and the sheet is back and follows again. None with the
   panels away, nor over a PDF, which has no cursor · NT-09 · `tests/pages/by-hand.mjs`, `PolkaMapTests`
 - `E-piecemap-5` · «По страницам», the frame between two pages · the page with the frame's middle, and the frame stands over it once lifted; two pages side by
-  side, the pair nearest · assumption · `sheet-stretch.test.mjs`, `PolkaPdfLineTests.testTheFrameTurnsThePages`
+  side, the pair nearest; at the ends of the map the first and the last page, however short · assumption · `sheet-stretch.test.mjs`, `PolkaPdfLineTests.testTheFrameTurnsThePages`
 - `E-piecemap-6` · The frame where the sheet shows parts of two lines, or two pages side by side · the frame moves evenly with the sheet, the gaps between the lines
   included; the plate over the finger and VoiceOver name the bars of the lines at least half in view · assumption · `sheet-stretch.test.mjs`
 - `E-piecemap-7` · The notes zoomed in by a pinch · the sheet goes on at the size it has, up and down and across the page · assumption · none (device check)

@@ -19,6 +19,8 @@ import { lineAround, topFor } from "./page-whole-line.js";
 const FOLLOW_PAUSE_MS = 4000;
 /** A page moved less than this by a touch is no scroll, in pixels. */
 const SCROLLED_PX = 4;
+/** A finger that travelled this far flicked the sheet, though it was gone before the scroll was told; iPadOS scrolls from about here. */
+const FLICKED_PX = 10;
 
 /**
  * The notes sounding now, marked on the page or on the card; until when the page stays where the hand or the stylus left it
@@ -51,16 +53,16 @@ export function followAgain(): void {
  * view (page-turning.ts).
  */
 export function listenHandScroll(): void {
-    let from = 0, until = -Infinity;
-    /** The browser took the touch to scroll with it, or the wheel turned: a scroll now is theirs with no touch told. */
+    let from = 0, finger = 0, until = -Infinity;
+    /** The browser took the touch to scroll with it, a flick was over before its scroll was told, or the wheel turned: a scroll now is theirs with no finger there. */
     let scrolls = false;
     const top = (): number => window.visualViewport?.pageTop ?? window.scrollY;
     const moved = (): void => {
         until = performance.now() + FOLLOW_PAUSE_MS;
         sounding.still = until;
     };
-    window.addEventListener("touchstart", () => { from = top(); scrolls = false; }, { passive: true });
-    window.addEventListener("touchend", () => { scrolls = false; }, { passive: true });
+    window.addEventListener("touchstart", (event) => { from = top(); finger = event.touches[0]?.clientY ?? 0; scrolls = false; }, { passive: true });
+    window.addEventListener("touchend", (event) => { scrolls = Math.abs((event.changedTouches[0]?.clientY ?? finger) - finger) > FLICKED_PX; }, { passive: true });
     window.addEventListener("touchcancel", () => { scrolls = true; }, { passive: true });
     window.addEventListener("touchmove", moved, { passive: true });
     window.addEventListener("wheel", () => { scrolls = true; moved(); }, { passive: true });

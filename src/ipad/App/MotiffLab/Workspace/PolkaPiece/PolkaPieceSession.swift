@@ -183,7 +183,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.setBeatLines(player.beatLines)
         score.phraseSigns.setBarBeats(player.barBeats)
         tools.rhythm.nameBars(by: player.barBeats)
-        pieceEnd = player.barBeats.marks.last?.at ?? 0
+        pieceEnd = player.barBeats.bars.last?.end ?? 0
         if score.holdsSelection { player.hold(selection: whatSounds) }
         syncPlayheads()
     }

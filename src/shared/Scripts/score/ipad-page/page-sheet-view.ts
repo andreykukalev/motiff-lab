@@ -142,17 +142,28 @@ export function listenSheetView(): void {
     }
 }
 
-/** The sheet at the stretch the map's frame is led to: «По страницам» the view that holds its middle, of pairs the one nearest its start. */
-export function showStretch({ start, end }: Parameters<PageCommands["showStretch"]>[0]): ReturnType<PageCommands["showStretch"]> {
-    const middle = (start + end) / 2;
-    const all = rows();
-    if (all.length === 0) {
-        return false;
+/** The row a stretch brings: the one with its middle, of pairs the nearest its start; at an end of the piece the row there, however short. */
+function rowFor(all: readonly Row[], start: number, end: number): Row | undefined {
+    const last = all[all.length - 1];
+    if (all.length === 0 || start <= all[0].lines[0].start) {
+        return all[0];
+    }
+    if (end >= last.lines[last.lines.length - 1].end - 1) {
+        return last;
     }
     const away = (each: Row): number => Math.abs(each.lines[0].start - start);
-    const row = turningPages() && all[0].wide
+    return all[0].wide && turningPages()
         ? all.reduce((near, each) => (away(each) < away(near) ? each : near))
-        : [...all].reverse().find((each) => each.lines[0].start <= middle) ?? all[0];
+        : [...all].reverse().find((each) => each.lines[0].start <= (start + end) / 2) ?? all[0];
+}
+
+/** The sheet at the stretch the map's frame is led to: «По страницам» the view for it (`rowFor`). */
+export function showStretch({ start, end }: Parameters<PageCommands["showStretch"]>[0]): ReturnType<PageCommands["showStretch"]> {
+    const all = rows();
+    const row = rowFor(all, start, end);
+    if (row === undefined) {
+        return false;
+    }
     turnedByHand();
     const lines = turningPages() ? row.lines : all.flatMap((each) => each.lines);
     const top = topOf(lines, start) ?? 0;

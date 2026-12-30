@@ -38,6 +38,16 @@ async function ledFaults(page, turning) {
             if (!near) faults.push(`led to ${start}…${start + wide}, the screen shows ${now.start}…${now.end}`);
             if (now.from > now.to || now.to < now.start || now.from > now.end) faults.push(`the lines read, ${now.from}…${now.to}, are not on the screen`);
         }
+        // The frame led to the piece's end, as wide as the view it came from, brings the last page, however short.
+        const { count } = motiff.inView();
+        motiff.showPage({ page: count });
+        await settled();
+        const over = sheet().end;
+        motiff.showStretch({ start: 0, end: wide });
+        await settled();
+        motiff.showStretch({ start: over - wide, end: over });
+        await settled();
+        if (turning === "pages" && motiff.inView().last !== count) faults.push(`led to the end, page ${motiff.inView().last} of ${count} shows`);
         return faults;
     }, turning);
 }
