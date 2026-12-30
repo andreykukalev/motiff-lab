@@ -129,7 +129,7 @@ struct PolkaLibraryList: Equatable, Sendable {
         var list = PolkaLibraryList(groups: groups, found: found.count, total: entries.count, withoutFilters: searchAlone)
         list.searched = Self.words(asked.search)
         list.matchedBy = Self.matchedBy(found, list.searched)
-        if asked.material != nil {
+        if asked.material?.isOfPdfsAlone == true {
             asked.material = .onlyPdf
             let alone = LibraryShelf.apply(entries, asked, locale: locale)
             list.checked = Checked(done: alone.filter(pdfs.isChecked).count, all: alone.count)
