@@ -3646,6 +3646,20 @@ Canvas B-23; brief of 29.12, parts 1 and 9.
   file that cannot be read stops no label, and no edit but that of a label with no place («Метки не изменились») · brief
   4.11.10, decision record 0044, issue #1331 · `LabelWordsTests` (core and iPad), `LabelCatalogueTests`,
   `LabelsFacadeTests` (core), `PolkaLabelsUITests`
+- `E-label-23` · A label's word led over the notes · held 0.4 s it rises; over other bars their corners and address show, let go the
+  place is as long there, in whole bars where it was in whole bars, and stops at the piece's end; over its own bars only the word
+  moves and stays where it was let go, at the same note after a zoom or a turn; let go where it was taken, it opens the menu. A
+  second finger before it was led makes it a pinch · issue #1434, canvas NE-16, `behavior.label-hold` ·
+  `label-carry.test.mjs`, `tests/pages/label-carry.mjs`
+- `E-label-24` · A label is moved to a place that has the same label · it is there once, put when the earlier was; «назад» brings both
+  back; after another change of a label it moved, «назад» changes nothing and says why · self-decided: nothing is lost ·
+  `LabelsMoveFacadeTests` (core), `ScoreStylusTests`
+- `E-label-25` · A label is moved where the stylus does not write (another key), so no «назад» stands on the margin · «Метка
+  перенесена» with «Вернуть» on the piece's line · self-decided: always a way back · read in the code (`PolkaPieceLabelsModel.move`)
+- `E-label-26` · «Перенести» of a sign's menu · the line says «Коснитесь нового места» with a ×; the next tap on a bar, the
+  stylus' too, or a bar's action by VoiceOver is the new start; the panels that were away come back with the line; it asks no
+  longer once the place has no label · canvas NE-17, every gesture has a button · `tests/pages/label-carry.mjs`,
+  `PolkaLabelRulesTests`, `ScoreStylusTests`
 
 ## «Падающие ноты» and the rhythm, of 2.0 «Полка» (stage 3, PR 2 of 22 December; the window of build 1.30, #1415)
 
@@ -4754,3 +4768,9 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-29` · The stylus lifts in the page's busy moment, or the app goes away just then · the live line stays until the page's
   picture has the kept one, a tenth of a second at the most, so there is neither a gap nor a dark moment of both; the kept line
   lies within half a pixel of the written one · Andrei, 2026-12-26 («плавненько») · `page-ink.test.mjs`, `InkThinningTests.cs`
+- `E-stylus-30` · The stylus at an edge of the place · while the rings show it leads the edge by one, 32 by 32 round it, the eraser in
+  hand too; with none it writes over the edge. They show for 10 s after the place was chosen, its edge moved or touched with a
+  finger, and as long as its panel is open; the first stroke aside and the sound send them away. A tap on a ring does nothing ·
+  issue #1302, canvas ST-08 · `StylusLeadTests`, `selection-place-layer.test.mjs`, `tests/pages/label-carry.mjs`
+- `E-stylus-31` · The stylus on a label's word · held still 0.4 s it leads the word; moved sooner it writes through it; the eraser
+  rubs out there and leads no word; held beside the word, within its larger touch target, it writes · issue #1434; the eraser self-decided · `StylusLeadTests`

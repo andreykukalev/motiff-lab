@@ -30,7 +30,7 @@ public class LabelsFacadeTests
     private JsonElement Add(long onset, long end, string name, int day = 14) =>
         Edit($$"""{"add": {"place": {"onset": {{onset}}, "end": {{end}}}, "name": {{JsonSerializer.Serialize(name)}}}, "now": "2026-12-{{day}}T09:00:00Z"}""");
 
-    private static (long Onset, long End, string[] Labels)[] Places(JsonElement answer) =>
+    internal static (long Onset, long End, string[] Labels)[] Places(JsonElement answer) =>
         [.. answer.GetProperty("places").EnumerateArray().Select(static place => (
             place.GetProperty("onset").GetInt64(), place.GetProperty("end").GetInt64(),
             place.GetProperty("labels").EnumerateArray().Select(static label => label.GetProperty("name").GetString()!).ToArray()))];

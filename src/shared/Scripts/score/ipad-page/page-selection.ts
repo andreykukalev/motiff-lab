@@ -14,7 +14,7 @@ import { phraseToolOn } from "./page-phrase-state.js";
 import { showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
 import { besideView } from "./page-turning.js";
-import { sheetOwner } from "./page-sheet.js";
+import { scoreView, sheetOwner } from "./page-sheet.js";
 import { onAheadChanged } from "./page-ahead.js";
 import { pieceNoteId } from "./page-guitar.js";
 import { openEyeForGesture } from "./page-notes-only.js";
@@ -88,8 +88,8 @@ export function installSelection(): void {
     places = new PlaceLayer(document.body, {
         geometry: () => state.geometry,
         beats: selection.beats,
-        // The pencil's boundary tool takes the presses on the notes while it is on (page-phrase-tool.ts).
-        on: () => placesOn() && !phraseToolOn(),
+        // The pencil's boundary tool (page-phrase-tool.ts) and «Перенести» (page-label-carry.ts) take the presses on the notes while they ask.
+        on: () => placesOn() && !phraseToolOn() && state.movingLabel === null,
         rule: (pointerType) => {
             // A mouse or a trackpad, which Swift names no rule for, selects at once, as the stylus did by the modes of before.
             const rule = pointerRules(pointerType)?.select ?? (pointerType === "mouse" ? "now" : undefined);
@@ -102,7 +102,8 @@ export function installSelection(): void {
             }
             selection.showPlaced(range);
         },
-        chosen: (range, how, gesture) => post({ chosen: { start: range.start, end: range.end, beats: true, places: true, how, gesture } }),
+        chosen: (range, how, gesture, led) => post({ chosen: { start: range.start, end: range.end, beats: true, places: true, how, gesture, ...(led ? { led } : {}) } }),
+        edge: () => post({ edgeTouched: true }),
         picked: (id, how, gesture) => {
             const note = noteIdOf(id);
             if (note !== null) {
@@ -165,15 +166,6 @@ export function selectionGrid(geometry: ScoreGeometry): number[] {
 }
 
 /**
- * The part of the window the score shows, in window pixels: below the floating bar and above the pill (the body's padding,
- * score.css --pad-top and --pad-bottom, the bottom grown by a drawer's inset), where the place layer's autoscroll starts.
- */
-export function scoreView(): { top: number; bottom: number } {
-    const style = getComputedStyle(document.body);
-    return { top: parseFloat(style.paddingTop) || 0, bottom: window.innerHeight - (parseFloat(style.paddingBottom) || 0) };
-}
-
-/**
  * The piece's note an engraved note head belongs to: a later piece of a tied note ("…-2") is the note's, a guitar
  * version's tablature note the piece's note it stands for (`pieceNoteId`); a group of the tablature none (null).
  */
@@ -212,11 +204,12 @@ export function beats({ lines }: Parameters<PageCommands["beats"]>[0]): void {
 let handlesReported = "";
 
 /**
- * Where the selection's handles are, in the document's pixels, whenever they move: a touch on one moves it, and the
- * Pencil does not write there (#479 item 18).
+ * Where the selection's handles are, the rings of the place's edges with them, in the document's pixels, whenever they
+ * move: a touch on one moves it, and the Pencil does not write there (#479 item 18; behavior.md, 4.11.9).
  */
-function reportHandles(): void {
+export function reportHandles(): void {
     const handles = [...document.querySelectorAll<HTMLElement>("body > .sel-handle")].map((handle) => ({ x: parseFloat(handle.style.left) || 0, y: parseFloat(handle.style.top) || 0 }));
+    handles.push(...places.rings());
     const key = JSON.stringify(handles);
     if (key !== handlesReported) {
         handlesReported = key;

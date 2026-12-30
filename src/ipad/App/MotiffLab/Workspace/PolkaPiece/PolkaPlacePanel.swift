@@ -12,7 +12,7 @@ import SwiftUI
 /// «Назвать», «Изменить имя» where it has one (`name`), which asks the place's name in the kit's dialog, a phrase's or a
 /// part's own, any other place's with its bookmark (#1440), the panel's main button where no phrase can be made; and «Снять место». The hand that sounds and the metronome are on the shelf, not
 /// here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
-/// is open the place's edges in the notes show their handles (`ScoreController.placeHandles`).
+/// is open the place's edges in the notes show their handles (PlaceRings).
 struct PolkaPlacePanel: View {
     /// How far from the middle of the screen its popover, over the middle of the shelf, reaches to either side
     /// (PolkaPopoverLayer: the kit's `sm` round its content), for what must stand beside it: the notices.

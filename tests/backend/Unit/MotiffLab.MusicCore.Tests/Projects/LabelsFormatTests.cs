@@ -93,4 +93,25 @@ public class LabelsFormatTests
 
         Assert.Equal(s_labels, ProjectFile.Read(ProjectFile.Write(online)).Labels);
     }
+
+    [Fact]
+    public void A_sign_the_musician_led_is_kept_and_one_that_is_no_place_is_damage()
+    {
+        PlaceLabel led = s_labels[0] with { Sign = new LabelSign(new Tick(3360), -250) };
+        byte[] written = ProjectFile.Write(Worked() with { Labels = [led] });
+
+        Assert.Equal("""{"tick":3360,"above":-250}""", Node(written)["workspace"]!["labels"]![0]!["sign"]!.ToJsonString());
+        Assert.Equal([led], ProjectFile.Read(written).Labels);
+        Assert.Throws<ProjectFileException>(() => ProjectFile.Read(With(
+            """[{"onset":0,"duration":960,"name":"трель","at":"2026-12-15T09:00:00.0000000+00:00","sign":{"tick":-1,"above":0}}]""")));
+    }
+
+    [Fact]
+    public void A_sign_goes_with_its_place_into_other_notes_and_back_to_the_pages_where_the_place_no_longer_holds_it()
+    {
+        PlaceLabel led = s_labels[0] with { Sign = new LabelSign(new Tick(5000), 300) };
+
+        Assert.Equal(new LabelSign(new Tick(6920), 300), led.Following(new TickSpan(new Tick(4800), 2880)).Sign);
+        Assert.Null(led.Following(new TickSpan(new Tick(4800), 960)).Sign);
+    }
 }

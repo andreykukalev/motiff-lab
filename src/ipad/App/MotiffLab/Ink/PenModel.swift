@@ -67,6 +67,8 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     private var journal: InkJournal?
     /// A step was made, or one was taken back or done again: the page's margin shows «назад» (StylusMargin).
     var stepped: () -> Void = {}
+    /// Changes the piece's labels as a step of them has it, or its reverse (PolkaPieceLabelsModel).
+    var exchangeLabels: (LabelStep) async -> Void = { _ in }
     /// The page's ink changes, one after another: strokes kept, the eraser's moves and saves, Undo.
     private let inkQueue = InkQueue()
     /// The eraser's points not yet sent to the page, in the page's pixels: their send waits in the queue.
@@ -104,6 +106,7 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
             if let tick = last.tick { await score.showStep(at: tick) }
             self.moved(self.steps.undo(), .back)
             // The colours first, then the ink, whose last call draws both: the step is drawn once.
+            if let labels = last.labels { await self.exchangeLabels(labels.reversed) }
             await score.recolour(last.colouring.reversed, draws: !last.changesInk)
             await last.undo(remove: PieceCore.Call.inkRemove, add: .inkAdd) { call, request, draws in
                 await score.changeMarks(piece, call, request, draws: draws)
@@ -118,11 +121,17 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
             guard let self, let score = self.score, let piece = score.pieceId, let step = self.steps.undone.last else { return }
             if let tick = step.tick { await score.showStep(at: tick) }
             self.moved(self.steps.redo(), .again)
+            if let labels = step.labels { await self.exchangeLabels(labels) }
             await score.recolour(step.colouring, draws: !step.changesInk)
             await step.redo(remove: PieceCore.Call.inkRemove, add: .inkAdd) { call, request, draws in
                 await score.changeMarks(piece, call, request, draws: draws)
             }
         }
+    }
+
+    /// A labelled place was led to another place, or its sign within its own: a step as a stroke is, after those still being saved.
+    func keep(_ labels: LabelStep) {
+        inkQueue.then { [weak self] in self?.record(InkStep(labels: labels)) }
     }
 
     /// Keeps a step that changed something in the Pen's history, and Undo and Redo follow.

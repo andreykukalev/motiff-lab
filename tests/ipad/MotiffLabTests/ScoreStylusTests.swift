@@ -82,6 +82,37 @@ final class ScoreStylusTests: XCTestCase {
     }
 
     /// 1.x left its eraser or its colour in hand with nothing on the screen to say so; an eraser taken since has its sign.
+    func testTheStylusTapsLikeAFingerWhileALabelsNewPlaceIsAsked() async throws {
+        let score = try await notes()
+        await comes { score.penModel.penOn }
+        score.labelSigns.ask(0..<1_920)
+        await comes({ !score.penModel.penOn }, "its tap is the new place")
+        score.labelSigns.ask(nil)
+        await comes { score.penModel.penOn }
+    }
+
+    /// #1434: «назад» on the margin puts a label led to other bars back, and «вперёд» leads it again.
+    func testALabelLedIsTakenBackAndLedAgain() async throws {
+        let score = try await notes(), model = score.penModel
+        // The steps begin once the notes open for writing; one kept before that goes with the journal's opening.
+        await comes { score.penModel.penOn }
+        let was = try XCTUnwrap(PlaceLabelEntry(["onset": 240, "end": 1680, "name": "трель", "at": "2026-12-30T09:00:00Z"]))
+        let now = try XCTUnwrap(PlaceLabelEntry(["onset": 3120, "end": 4560, "name": "трель", "at": "2026-12-30T09:00:00Z"]))
+        var exchanged: [LabelStep] = []
+        model.exchangeLabels = { exchanged.append($0) }
+        model.keep(LabelStep(taken: [was], put: [now]))
+        await model.keepLast()
+        XCTAssertTrue(model.canUndo)
+        model.undo()
+        await model.keepLast()
+        XCTAssertEqual(exchanged, [LabelStep(taken: [now], put: [was])])
+        model.redo()
+        await model.keepLast()
+        XCTAssertEqual(exchanged.last, LabelStep(taken: [was], put: [now]))
+        // Read of the score itself: the pen holds it weakly, so it has to live until here.
+        XCTAssertTrue(score.penModel.canUndo)
+    }
+
     func testAnEraserLeftFromAnOlderVersionDoesNotComeInHandAndOneTakenSinceStays() {
         let saved = PenMemory.saved(), used = UserDefaults.standard.bool(forKey: ScoreStylus.usedKey)
         defer {

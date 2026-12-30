@@ -134,6 +134,7 @@ struct PolkaPieceNotes: View {
                                     text: text))
             .modifier(PolkaHidingBar(hiding: session.tools.hiding, bar: bar.number, ticks: session.player.barBeats.span(bars: bar.number...bar.number),
                                      text: text))
+            .modifier(PolkaLabelMoveBar(signs: score.labelSigns, bar: bar.id, text: text))
         if signs.tool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
         } else if let page = doubts.page(ofBar: bar.number) {

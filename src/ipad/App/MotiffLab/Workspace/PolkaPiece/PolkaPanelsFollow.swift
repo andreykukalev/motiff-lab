@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// What the notes' screen does as its panels go and come (PolkaPanelsAway): the place's edges show their handles only
-/// while its panel is open and seen (kit «Лист на пюпитре»), the bars an answer or the observation ringed go and
+/// What the notes' screen does as its panels go and come (PolkaPanelsAway): the place's edges keep their rings
+/// while its panel is open and seen (PlaceRings), the bars an answer or the observation ringed go and
 /// come with it (BP-02), and what opens from the notes while the panels are away, a sign's «Ещё метка этому месту» or an answer's
 /// action, comes with them, so it is never open unseen. What a touch of the paper closes before the panels is named here
 /// too (BP-01): the card of the work's trace and the place's panel. VoiceOver is told that they went or are back, whatever put them
@@ -51,7 +51,7 @@ struct PolkaPanelsFollow: ViewModifier {
             .onAppear {
                 session.tools.panels.onTop = [Self.closing(session.tools.trace), Self.closing(place)]
             }
-            .onChange(of: place.wrappedValue && !away, initial: true) { _, shown in session.score.placeHandles = shown }
+            .onChange(of: place.wrappedValue && !away, initial: true) { _, shown in session.score.stylus.rings.panelOpen = shown }
             .onChange(of: away) { _, away in
                 UIAccessibility.post(notification: .announcement, argument: session.text[Self.said(away: away)])
                 let observation = session.offers.observation

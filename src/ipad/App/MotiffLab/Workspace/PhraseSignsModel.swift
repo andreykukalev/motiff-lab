@@ -52,9 +52,8 @@ final class PhraseSignsModel: ObservableObject {
     // MARK: - The signs
 
     /// The signs for the page: each phrase's number, start, end and name with its label («Фраза 2, такты 5–8»), its
-    /// parts with their letters and labels; `end`, where the piece ends (`PiecePhrases.pieceEnd`); with the boundary
-    /// tool on, `tool`, the bars as an address needs them (a dragged boundary's words) and a boundary's
-    /// label; none on a view only shown.
+    /// parts with their letters and labels; `end`, where the piece ends (`PiecePhrases.pieceEnd`); the bars as an address needs
+    /// them (a dragged boundary's words, a led label's); with the boundary tool on, `tool` and a boundary's label; none on a view only shown.
     var marks: [String: Any] {
         guard let score else { return ["phrases": [[String: Any]]()] }
         let text = score.text
@@ -73,8 +72,9 @@ final class PhraseSignsModel: ObservableObject {
         }
         var drawn: [String: Any] = ["phrases": numbers]
         if let end = phrases?.pieceEnd { drawn["end"] = end }
+        drawn["bars"] = Self.numberedBars(barBeats)
         guard tool else { return drawn }
-        drawn.merge(["tool": true, "bars": Self.numberedBars(barBeats), "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
+        drawn.merge(["tool": true, "boundary": text["polkaPiece.pencil.boundary"]]) { $1 }
         return drawn
     }
 
