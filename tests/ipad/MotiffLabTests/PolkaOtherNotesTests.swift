@@ -238,13 +238,15 @@ final class PolkaOtherNotesTests: OwnLibraryTestCase {
         XCTAssertEqual(Set(kept), ["Theme", "Since"])
     }
 
-    /// So does a material's new name, given in «Материалы пьесы».
+    /// So does a material's new name, given in «Материалы пьесы»: the piece then has other materials than right after the change, so its
+    /// file does not come back over the name.
     func testTheWayBackKeepsWhatWasChangedInTheMaterialsSince() async throws {
         let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, materials) = try await made(by: mainNotes)
         let recording = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording))
+        let made = PolkaMainNotes.materials(materials.layers)
         await PolkaMaterialsKeeper(library: library, mainNotes: mainNotes).rename(recording.id, "Slow one", in: materials)
-        XCTAssertFalse(PieceEdits.shared.isWorked(session.piece.id))
+        XCTAssertNotEqual(PolkaMainNotes.materials(materials.layers), made)
         mainNotes.bringBack(from: session)
         await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
         let back = try XCTUnwrap(library.piece)
