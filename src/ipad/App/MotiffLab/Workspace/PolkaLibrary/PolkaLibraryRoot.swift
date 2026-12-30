@@ -40,6 +40,8 @@ struct PolkaLibraryRoot: View {
     @StateObject private var sound = PolkaLibrarySound()
     /// The labels of приёмы across the library, for the library's «Метки приёмов» and every piece's screen.
     @StateObject private var labels: LabelCatalogue
+    /// The pieces worked on now, for the library and every piece's screen.
+    @StateObject private var stack: LibraryStack
     /// What comes from outside (a recording's file shared or opened with the app, a video's sound): its dialogs
     /// stand over whichever screen is on, and the piece it was added to opens on the recording.
     @ObservedObject private var intake = PolkaIntake.shared
@@ -68,6 +70,7 @@ struct PolkaLibraryRoot: View {
         _mainNotes = StateObject(wrappedValue: mainNotes)
         _materials = StateObject(wrappedValue: PolkaMaterialsKeeper(library: library, mainNotes: mainNotes))
         _labels = StateObject(wrappedValue: LabelCatalogue(library: library))
+        _stack = StateObject(wrappedValue: LibraryStack(library: library))
     }
 
     var body: some View {
@@ -92,6 +95,7 @@ struct PolkaLibraryRoot: View {
         // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
         .environmentObject(sync)
         .environmentObject(consent)
+        .environmentObject(stack)
         .modifier(PolkaMaterialsHost(keeper: materials, library: library))
         .modifier(PolkaIntakeHost(intake: intake, library: library))
         .modifier(PolkaPdfChecksHost(checks: browser.checks, readings: browser.readings, away: library.away, isResting: !launched || library.opening || (shownPiece != nil && !sound.holds(shownPiece))))

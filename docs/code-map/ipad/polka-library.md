@@ -8,7 +8,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
 
 ## Files
 
-- `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
+- `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibraryStack` ([library](library.md)), `LibrarySync`, `PolkaLibraryAdding`,
   `PolkaLibraryBrowser`, `PolkaLibraryFacts`), which also hosts the dialogs of a recording that comes from outside over
   whichever screen is on and hands the piece screen the recording to open on ([polka-intake](polka-intake.md)), and the readings of PDFs' notes (the browser's `readings`, [polka-piece](polka-piece.md)), and what makes other notes the piece's main ones (`PolkaMainNotes`, there too): the launch (the piece opened last; `PolkaLibraryScreen.mayOpen` says of a line whether it is worth opening), the piece screen
   while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md), for one that is only a PDF `PolkaPdfScreen`), the sync passes, «Загрузить сохранённые онлайн», the deleting

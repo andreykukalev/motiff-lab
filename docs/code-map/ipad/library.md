@@ -58,6 +58,12 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   Edit), `PlaylistOrderList` (the drag handles, VoiceOver's Move up / Move down), `PlaylistPickingBar` («Выбрать» →
   «В плейлист…»), `PlaylistMenu` (a playlist's long press); `PlaylistDialogs.swift`: the name, taken, delete and
   `AddPiecesSheet` dialogs (`playlistDialogs`); their tick box is `Platform/CheckBox`.
+- «Стопка» (1.35, brief 4.1.22), the pieces worked on now, in the musician's order: `PieceStack.swift`, its rules, pure (put,
+  take off, move, a playlist's, joined, a change taken back, `following` the library's files). `LibraryStack.swift`:
+  `LibraryStack`, the one place it is changed, owned by the library's root and in the environment: `rows`, `keeping`
+  (saved as a playlist or not), `offer` (what «Сделать стопкой» would do), each change answering a `StackEdit` whose
+  `StackStep` `undo` takes back; it follows `LibraryModel.entries`. `PieceStackFile.swift`: its file, `.Stack.json` beside
+  the project files of the environment, on this iPad only; no sync reads it.
 
 ## The contract others may rely on
 
@@ -106,6 +112,8 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   forgets the piece on every playlist (`playlists.forget`).
 - What a piece is on is `playlistNames` (by project id), never `PieceSummary.playlists` (only the move reads that);
   `LibraryEntry.playlists`, the filter, the column, `PieceFamily` and «Держать на этом iPad» read it.
+- The stack changes only through `LibraryStack`, and a change is shown once it is written. One saved nowhere becomes a
+  playlist before another takes its place (E-stack-1), so whatever replaces it goes through `replace`.
 - A playlist picked opens in its own order (`LibrarySort.own`, `LibraryGroup.order`); an empty one stays.
 
 ## The state it owns
@@ -113,9 +121,10 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
 `LibraryModel` alone writes the files' list, the summaries, the shelf, the playlists shown, the piece on screen, the pieces opened last and `opening`; the views get
 bindings to `tab`, `query`, `picked`, `piece` (Back) and `away`. The screen keeps only what it presents (sheets, the
 search's focus, picking to recognise) and the copies online.
+ `LibraryStack` alone writes the stack and its file.
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes), `ADD-01` (reads `AddPieceWay.openable`), `ADD-03`, `LIB-01`, `LIB-02` (the first-launch page; «Начать с классики» since v1.17); `PieceCard.kind` is read by `Baseline/AddPieceBaselineTests`. Tests: `LibraryModelTests` (with the starter pieces added once, v1.17), `StarterPiecesTests`, `LibraryShelfTests`, `LibraryPlaylistsTests`, `PieceStackTests`, `LibraryStackTests`, `Baseline/PlaylistsBaselineTests`. Quality ratchet:
 the folder edges of the views to Account, Import and Sources, and `LibraryModel`'s two to `Pdf` (`OtherView`,
 `PieceFamily`, moved from the screen).

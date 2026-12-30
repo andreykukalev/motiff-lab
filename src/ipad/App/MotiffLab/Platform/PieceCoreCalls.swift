@@ -159,6 +159,7 @@ extension PieceCore {
         case playlistsAdd = "playlists.add"
         case playlistsRemove = "playlists.remove"
         case playlistsMove = "playlists.move"
+        case playlistsSet = "playlists.set"
         case playlistsForget = "playlists.forget"
         case playlistsRekey = "playlists.rekey"
         case playlistsMigrate = "playlists.migrate"

@@ -5,6 +5,9 @@ import Foundation
 /// change was made from. A file that cannot be read as text is damaged: it is never edited nor written over.
 @MainActor
 struct LibraryFile {
+    /// The stack's file (`Library/PieceStackFile`), named here for the clearing of Test's library (`TestLibrary`).
+    nonisolated static let stackName = ".Stack.json"
+
     let url: URL
 
     /// What is here: no file, the file as text and when it was saved, or a file that cannot be read as text (damaged).
