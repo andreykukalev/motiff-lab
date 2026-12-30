@@ -19,6 +19,10 @@ final class ScoreStylus: StepsKeeper {
     static let usedKey = "motiff.stylus.used"
     /// What the hand's touches chose on the notes, asked of every event of the page first.
     private(set) lazy var palm = PalmTouches(hand: hand)
+    /// An edge of the place or a label's word led by it.
+    let lead = StylusLead()
+    /// The rings at the place's edges, which it moves them by.
+    let rings = PlaceRings()
     /// Something of the piece's stands over the notes in their place (PolkaPlacesBeside); told by the piece's screen.
     var notesAway = false {
         didSet { look() }
@@ -40,6 +44,8 @@ final class ScoreStylus: StepsKeeper {
         self.score = score
         palm.score = score
         palm.follow(score.webView.scrollView)
+        lead.follow(score)
+        rings.follow(score)
         // The colour of the bars has no sign on the screen yet that it is in hand; the eraser has, and stays in it (ST-20).
         score.penModel.pen.leaveColourBars()
         if !UserDefaults.standard.bool(forKey: Self.usedKey) { score.penModel.pen.writeOnChoosing() }
@@ -48,27 +54,41 @@ final class ScoreStylus: StepsKeeper {
         score.ink.pencil.perform = { [weak self] in self?.gestured($0) }
         score.$pages.removeDuplicates().dropFirst().sink { [margin] _ in Task { await margin.pageTurned() } }.store(in: &following)
         let ink = score.ink
-        ink.style = { [weak self] _ in self?.liveStyle }
+        ink.style = { [weak self] point in self.flatMap { $0.lead.takes(point) ? nil : $0.liveStyle } }
         ink.ended = { [weak self] samples in self?.wrote(samples) }
-        ink.rubs = { [weak score] in score?.penModel.tool == .eraser }
+        ink.rubs = { [weak self] in self?.rubs ?? false }
         ink.rubbed = { [weak self] points, lifted in self?.rubbed(points, lifted: lifted) }
         ink.penDown = { [weak self] down in self?.pressed(down) }
         // Read on the next turn of the main queue, once the change each tells of is made.
         Publishers.MergeMany(
             score.$shown.map { _ in }.eraseToAnyPublisher(), score.keyModel.objectWillChange.map { _ in }.eraseToAnyPublisher(),
             score.phraseSigns.$tool.map { _ in }.eraseToAnyPublisher(),
-            score.fingering.model.$taking.map { _ in }.eraseToAnyPublisher()
+            score.fingering.model.$taking.map { _ in }.eraseToAnyPublisher(), score.labelSigns.$moving.map { _ in }.eraseToAnyPublisher()
         )
         .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.look() }.store(in: &following)
     }
 
     /// Whether the notes are open for writing. Not while they are covered, or something stands in their place, or
     /// read at sight; not on notes that are not the written ones (a draft, another source's, another key); nor while the app waits
-    /// for a place to be shown (a phrase's boundary, a note for a digit of the fingers' tool). There the stylus does what a finger does.
+    /// for a place to be shown (a phrase's boundary, a note for a digit of the fingers' tool, a label's new bar). There the stylus does what a finger does.
     var opens: Bool {
         guard let score, score.shown, let piece = score.piece, !piece.shownOnly, piece.draft == nil else { return false }
         return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.phraseSigns.tool
-            && score.fingering.model.taking != .tool
+            && score.fingering.model.taking != .tool && score.labelSigns.moving == nil
+    }
+
+    /// Whether an event of the page is the stylus' or its hand's, and nothing more is to be done with it: an edge touched, which
+    /// brings the rings, though not under a resting palm; and what the palm did.
+    func takes(_ event: PageEvent) -> Bool {
+        guard case .edgeTouched = event else { return palm.takes(event) }
+        if !hand.rests || lead.what != nil { rings.come() }
+        return true
+    }
+
+    /// The sound starts: what stands on the sheet for the stylus goes.
+    func soundStarts() {
+        margin.hide()
+        rings.go()
     }
 
     /// Looks again whether the stylus writes (`opens`), and turns the pen on or off as it does.
@@ -158,6 +178,7 @@ final class ScoreStylus: StepsKeeper {
     private func pressed(_ down: Bool) {
         hand.stylus(down: down)
         if down, let gesture = score?.ink.gesture, gesture.byPencil {
+            if let point = gesture.samples.first?.point, !lead.takes(point) { rings.go() }
             margin.writes(leaning: gesture.lean)
             UserDefaults.standard.set(true, forKey: Self.usedKey)
             if score?.penModel.tool != .eraser {
@@ -171,6 +192,18 @@ final class ScoreStylus: StepsKeeper {
         }
         guard let score, score.shown else { return }
         Task { await score.scorePage.send(.writing, ["on": down]) }
+    }
+
+    /// Whether the stroke beginning now rubs out: the eraser is in hand and leads no edge.
+    private var rubs: Bool {
+        guard let score, score.penModel.tool == .eraser else { return false }
+        return !(score.ink.gesture.samples.first.map { lead.takes($0.point) } ?? false)
+    }
+
+    /// The stroke leads a sign of the page (StylusLead) and leaves nothing.
+    func leads() {
+        writing?.came(to: .sign)
+        writing = nil
     }
 
     /// A stroke written, its points in the web view's coordinates: in the page's pixels, then kept as a mark, in the margins

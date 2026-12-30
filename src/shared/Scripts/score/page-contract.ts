@@ -205,6 +205,10 @@ export interface PageCommands {
     onlyWholeLines(given: { on: boolean }): void;
     /** The labelled places, each drawn as a sign above its start (page-labels.ts); answers how many take a tap. */
     labelMarks(given: { labels?: PageLabelMark[] }): number;
+    /** «Перенести» asks for a labelled place's new start: the next tap on the notes posts `labelMoved` (page-label-carry.ts), and `to`, the tick of a bar, does at once; null asks no longer. */
+    moveLabel(place: (TickRange & { to?: number }) | null | undefined): void;
+    /** What the stylus leads where it writes, an edge of the place by its ring or a label's word (page-lead.ts); whether it has something. */
+    lead(led: PagePoint & { what: "edge" | "label"; step: "down" | "move" | "up" | "cancel" }): boolean;
     performance(version: { markers?: PageMarker[]; unheard?: string[]; artefacts?: string[]; taken?: number[] }): number;
     layers(given: { hidden?: string[] }): string[];
     playing(position: { tick: number; playing: boolean; follow?: boolean; auto?: boolean }): number | null;
@@ -282,8 +286,8 @@ export interface PageEvents {
     laid: true;
     /** Where Swift's selection menu goes, in window pixels; null for none. */
     menu: { left: number; top: number; below: boolean } | null;
-    /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands. */
-    chosen: TickRange & { how: SelectionChange; gesture: string; beats?: true; places?: true };
+    /** A span chosen: by bars, by beats (`beats`) or by places on the notes (`places`), both hands; `led` by the stylus, which the app hears (`lead`). */
+    chosen: TickRange & { how: SelectionChange; gesture: string; beats?: true; places?: true; led?: true };
     cleared: { gesture: string };
     /** A note head tapped: the piece's note's id, a tied note's later piece and a tablature's note as their note. */
     picked: { id: string; how: SelectionChange; gesture: string };
@@ -291,7 +295,10 @@ export interface PageEvents {
     zoomSelection: Rect | null;
     bar: TickRange;
     noteMarker: string | undefined;
+    /** Where the rings of the place's edges are, in the document's pixels; none while they do not show. */
     handles: PagePoint[];
+    /** A finger or the stylus came on an edge of the place: its rings show. */
+    edgeTouched: true;
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */
     playheadAway: number;
     /** What of the piece the screen shows (page-sheet-view.ts), whenever that changes. */
@@ -311,6 +318,8 @@ export interface PageEvents {
     labelMark: MarkPlace & { onset: number; end: number; right: number };
     /** Where the signs of the labelled places are after each drawing of them, their touch targets in the document's pixels. */
     labelSpots: PageLabelSpot[];
+    /** The labels of a place led `to` another one, or their sign within its own (page-label-carry.ts). */
+    labelMoved: { onset: number; end: number } & ({ to: { onset: number; end: number } } | { sign: { tick: number; above: number } });
     /** A tap of the pencil's boundary tool: a boundary to set at a tick, or the one there to take away. */
     phraseBoundary: BoundaryTap;
     /** A boundary dragged with the pencil's tool and let go: the tick it stood at and the tick it goes to. */

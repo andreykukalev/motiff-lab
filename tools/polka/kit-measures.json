@@ -368,6 +368,8 @@
   "stylus-marker-layer": { "$type": "number", "$value": 0.42, "$source": "tokens.json, color.fill.yellow: маркер на странице прозрачен, как жёлтая закраска, одним слоем (#479, п. 9)" },
   "stylus-eraser-fill": { "$type": "number", "$value": 0.75, "$source": "canvas ST-16, B-73: кружок ластика залит белым на 0,75, рамка 1.5 control-border; размер в tokens.json, behavior.eraser-size" },
   "stylus-back-goes": { "$type": "duration", "$value": "300ms", "$source": "behavior.md, 4.11.9: если отменяемого не видно, лист сначала переходит туда; 0,3 с, чтобы увидеть, что уйдёт (без Андрея, 24.12)" },
+  "stylus-edge": { "$type": "dimension", "$value": "32px", "$source": "behavior.md, 4.11.9; canvas ST-08: стилус берёт кружок края места в 32×32" },
+  "stylus-edge-stays": { "$type": "duration", "$value": "10000ms", "$source": "behavior.md, 4.11.9: кружки у краёв уходят через 10 с" },
   "list-width": { "$type": "dimension", "$value": "318px", "$source": "canvas NE-31: раскрытый список «Тактов в строке» 318 шириной" },
   "list-button-width": { "$type": "dimension", "$value": "210px", "$source": "canvas NE-31: закрытый список «Тактов в строке» 210 шириной, касание 44" },
   "whole-piece-columns": { "$type": "number", "$value": 3, "$source": "kit rules, «Вся пьеса» (25.12, B-07): горизонтально три столбца" },
@@ -411,5 +413,17 @@
   "help-space": { "$type": "dimension", "$value": "8.75px", "$source": "kit rules: межлинейный нот, при котором score-help 15 (≈1.2 межлинейного и не меньше 15/700)" },
   "help-count-between": { "$type": "dimension", "$value": "14px", "$source": "canvas B-43: «и» счёта 14/400" },
   "help-picture-width": { "$type": "dimension", "$value": "92px", "$source": "canvas IN-31: картинка знака не шире 92" },
-  "help-picture-height": { "$type": "dimension", "$value": "72px", "$source": "canvas IN-31: картинка знака не выше 72" }
+  "help-picture-height": { "$type": "dimension", "$value": "72px", "$source": "canvas IN-31: картинка знака не выше 72" },
+  "carry-word": { "$type": "dimension", "$value": "23px", "$source": "canvas NE-16, «Метка: перенести»: поднятое слово рукописным 23" },
+  "carry-padding": { "$type": "dimension", "$value": "10px", "$source": "canvas NE-16, «Метка: перенести»: поля плашки слова и адреса 0 10" },
+  "carry-above": { "$type": "dimension", "$value": "13px", "$source": "canvas NE-16, «Метка: перенести»: плашка слова на 13 выше пальца" },
+  "carry-shadow-drop": { "$type": "dimension", "$value": "10px", "$source": "canvas NE-16, «Метка: перенести»: тень плашки 0 10 26" },
+  "carry-shadow-blur": { "$type": "dimension", "$value": "26px", "$source": "canvas NE-16, «Метка: перенести»: тень плашки 0 10 26" },
+  "carry-shadow": { "$type": "color", "$value": "rgba(20,16,8,0.26)", "$source": "canvas NE-16, «Метка: перенести»: тень плашки; такой тени нет в tokens.json" },
+  "carry-old": { "$type": "number", "$value": 0.35, "$source": "canvas NE-16, «Метка: перенести»: слово на старом месте 0,35" },
+  "carry-room": { "$type": "color", "$value": "rgba(85,90,99,0.07)", "$source": "canvas NE-16, «Метка: перенести»: новые такты, pencil 7 %; цвета нет в tokens.json" },
+  "carry-room-radius": { "$type": "dimension", "$value": "4px", "$source": "canvas NE-16, «Метка: перенести»: новые такты, радиус 4" },
+  "carry-address": { "$type": "dimension", "$value": "28px", "$source": "canvas NE-16, «Метка: перенести»: адрес нового места, плашка pencil высотой 28" },
+  "carry-address-radius": { "$type": "dimension", "$value": "8px", "$source": "canvas NE-16, «Метка: перенести»: адрес нового места, радиус 8" },
+  "carry-address-gap": { "$type": "dimension", "$value": "20px", "$source": "canvas NE-16, «Метка: перенести»: адрес в 20 справа от слова" }
 }

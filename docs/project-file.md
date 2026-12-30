@@ -239,7 +239,7 @@ The working notes and everything the player made on them, in their ticks.
   "settings": { … },
   "hiddenViews": ["src_pdf_2", "perf_1"],  // optional: the views hidden from the switch, only while the player hid one
   "path": [ { "onset": 960, "duration": 3840, "doors": ["listen", "howToPlay"], "last": "howToPlay", "at": "…" } ]   // optional (version 22): the places worked at
-  "labels": [ { "onset": 960, "duration": 3840, "name": "трель", "at": "…" } ],   // optional (version 25): the musician's labels on places
+  "labels": [ { "onset": 960, "duration": 3840, "name": "трель", "at": "…", "sign": { "tick": 1920, "above": 250 } } ],   // optional (version 25; "sign" since build 1.32): the musician's labels on places
   "ownReading": { "chords": [ … ], "keys": [ … ], "sections": [ … ] }   // optional (version 26): the chords, keys and sections the musician set, see below
 }
 ```
@@ -281,6 +281,8 @@ The path memory ([0040](architecture/adr/0040-path-memory.md), the 1.16 plan's i
 ### Labels (`labels`, version 25)
 
 The labels of приёмы ([0044](architecture/adr/0044-place-labels.md)): the musician's own words on places of the piece (`Projects.PlaceLabel`). An entry is a place, `onset` and `duration` in ticks of the working notes, a `name` and `at` (when it was set, the "O" format). A place may have several entries, one for each label; one label is on a place once. Two names are one label when they differ only by case or by ё and е; the name is kept as it was first written, trimmed, with runs of spaces as one. Entries are in time order (onset, then length, then `at`, then the name). Written only while there is one. On reading, two entries of one label on one place are one, the earlier `at` kept; an entry with a blank name, no `at` or a span that is no span is damage. When other Notes become the working ones, or a page is put into the notes, labels move with their bars as bookmarks do (`FollowedWork`). The library's catalogue of labels is not in any file: it is gathered from the pieces' files each time (`Projects.LabelCatalogue`). In the sync labels are the player's data, merged label by label (below).
+
+`sign` (since build 1.32, optional, in place; #1434) is where the musician led the place's sign: over the note at `tick`, inside the place, its top `above` hundredths of a staff space over the top of the line. All entries of one place have the same one. Left out, the page places the sign; a place moved to other bars loses it, and one whose bars moved keeps it at the same note. A build before 1.32 does not know it: it places the sign itself, and drops the field when it saves. A `sign` without both whole numbers is damage.
 
 ### The musician's reading (`ownReading`, version 26)
 

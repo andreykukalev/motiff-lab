@@ -25,8 +25,8 @@ struct InputRules: Equatable, Sendable {
     /// The colour the pen's colour bars lay ("amber", …) while they are its tool (finding 31); nil for any other tool. The
     /// pointers that write then colour through the page, as a place is chosen, instead of writing a stroke.
     var colour: String?
-    /// Whether the place's edges show their handles, the rings a press takes in a touch target of their own (kit rules,
-    /// «Лист на пюпитре»: only while the place's panel is open). Without them an edge is still taken at its line.
+    /// Whether the place's edges show their rings, which a press takes in a touch target of their own (PlaceRings decides). Without
+    /// them an edge is still taken at its line.
     var placeHandles = true
 
     /// Whether the pointer takes the pen's tool.

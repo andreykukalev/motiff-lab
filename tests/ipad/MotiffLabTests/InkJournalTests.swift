@@ -40,6 +40,23 @@ final class InkJournalTests: XCTestCase {
         XCTAssertEqual(third.undone.map(\.added), [["c"]], "opened again from what the opening wrote")
     }
 
+    func testALabelLedIsAStepThatComesBackToo() async throws {
+        func entry(_ onset: Int, sign: [String: Int]? = nil) throws -> PlaceLabelEntry {
+            var fields: [String: Any] = ["onset": onset, "end": onset + 1440, "name": "трель", "at": "2026-12-30T09:00:00Z"]
+            fields["sign"] = sign
+            return try XCTUnwrap(PlaceLabelEntry(fields))
+        }
+        let stays = try entry(9600)
+        let step = LabelStep(from: [try entry(240), stays], to: [stays, try entry(3120, sign: ["tick": 3300, "above": 200])])
+        XCTAssertEqual(step.taken, [try entry(240)])
+        await write([.step(stroke("a")), .step(InkStep(labels: step)), .back])
+        let history = await InkJournal(piece: "p", file: file).open(with: ["a"])
+        XCTAssertEqual(history.done.map(\.added), [["a"]])
+        XCTAssertEqual(history.undone.map(\.labels), [step])
+        XCTAssertEqual(history.undone.first?.tick, 3120)
+        XCTAssertNil(history.done.first?.labels)
+    }
+
     func testAnotherPiecesStepsAreNotItsOwn() async {
         await write([.step(stroke("a"))])
         let other = await InkJournal(piece: "q", file: file).open(with: ["a"])
