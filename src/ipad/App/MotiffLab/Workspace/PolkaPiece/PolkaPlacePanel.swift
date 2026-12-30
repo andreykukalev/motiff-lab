@@ -189,7 +189,7 @@ struct PolkaPlacePanel: View {
     }
 }
 
-/// A row of the place's panel, and of «Ритм» (PolkaRhythmPanel): 64 high, an icon of 22, its name in `label` over a
+/// A row of the place's panel: 64 high, an icon of 22, its name in `label` over a
 /// second line where it has one (`detail`, what it makes or why it cannot act), and its control at its end, or under its
 /// words where an accessibility size of the text leaves them no room beside it (E-row-4). Its footnote
 /// (`note`) is folded into an (i) beside the name: a touch shows it under the row, and VoiceOver has it as the

@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The place's rhythm (2.0 stage 3; PolkaRhythmModel, PolkaRhythmPanel): what the player is
+/// The place's rhythm (2.0 stage 3; PolkaRhythmModel, PolkaRhythmContents): what the player is
 /// asked to sound for «Ритм без высоты», and the count over the place.
 @MainActor
 final class PolkaRhythmTests: XCTestCase {

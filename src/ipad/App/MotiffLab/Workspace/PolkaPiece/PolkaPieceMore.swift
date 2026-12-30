@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Материалы
-/// пьесы» (PolkaMaterialsRow); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Записи себя» (the takes' panel,
+/// пьесы» (PolkaMaterialsRow); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Записи себя» (the card of «Записать себя»,
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
@@ -28,7 +28,7 @@ struct PolkaPieceMore: View {
     /// Opens «Фразы» and «Вся пьеса».
     let phrases: (() -> Void)?
     let whole: (() -> Void)?
-    /// Opens «Записи себя», the takes' panel.
+    /// Opens «Записи себя», the card of «Записать себя».
     let takes: (() -> Void)?
     /// Opens «Что делает касание».
     let touches: (() -> Void)?

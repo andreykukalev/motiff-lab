@@ -6,12 +6,12 @@ import SwiftUI
 /// The pencil is always there, but on a piece opened only to read («Только чтение», PolkaReadOnlySign, NE-34); a touch
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
 /// (PolkaPencilCapsule) with the phrases' boundary tool, the drawing tools, the fingers' tool (B-93), «Отменить», «Вернуть» and ×; nothing
-/// lies over the notes. Which tool is on is read from the three models (`PolkaPencil.tool`). While the
-/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate), and «Показать ноты», after the check «Спрятать ноты»,
-/// stands before «Закладки» (PolkaHidingButton). Between «Закладки» and the pencil is the eye (PolkaEyeButton).
+/// lies over the notes. Which tool is on is read from the three models (`PolkaPencil.tool`). Hidden notes that show again by
+/// themselves are told on a light plate before the title for a moment (PolkaHiddenNotes.endedNow); while they are hidden the shelf says it. Between
+/// «Закладки» and the pencil is the eye (PolkaEyeButton).
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
-    /// Observed for the plate: «Ноты спрятаны», «Фраза 3 спрятана», and for a moment «Ноты показаны».
+    /// Observed for the plate «Ноты показаны».
     @ObservedObject var hiding: PolkaHiddenNotes
     /// Observed for the pencil's lens (`PhraseSignsModel.tool`).
     @ObservedObject var signs: PhraseSignsModel
@@ -32,7 +32,7 @@ struct PolkaPieceHeader: View {
     let bookmarksOpen: Bool
     let bookmarks: () -> Void
     let contents: () -> Void
-    /// Opens «Записи себя», the takes' panel.
+    /// Opens «Записи себя», the card of «Записать себя».
     let takes: () -> Void
     /// Opens «Что делает касание» over the screen.
     let touches: () -> Void
@@ -71,10 +71,9 @@ struct PolkaPieceHeader: View {
         let tool = PolkaPencil.tool(boundary: signs.tool, taking: fingering.taking, drawing: pen.drawing)
         let lens = tool != nil
         PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, composer: details?.composer,
-                         pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.plate,
+                         pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.endedNow ? text["polkaPiece.hidden.ended"] : nil,
                          middle: tool.map { AnyView(capsule($0)) }, counting: session.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            if hiding.hidden || hiding.opened, !lens { PolkaHidingButton(text: text, hiding: hiding) }
             PolkaReadOnlySign(piece: session.piece, text: text)
             PolkaBookmarksButton(text: text, open: bookmarksOpen, worded: !lens, press: bookmarks)
             PolkaEyeButton(text: text, eye: session.sheet.eye)
@@ -118,29 +117,5 @@ struct PolkaPencilButton: View {
         .accessibilityIdentifier("ml-pencil")
         .help(text[name])
         .polkaSelected(on)
-    }
-}
-
-/// «Показать ноты» while the place's notes are hidden and «Спрятать ноты» after the check, by one action each (brief 4.9.4): in the
-/// top bar, for hiding changes nothing on the shelf (E-shelf136-4). A third of the screen has no room for it; there it is the row
-/// of «Инструменты».
-private struct PolkaHidingButton: View {
-    let text: UIText
-    @ObservedObject var hiding: PolkaHiddenNotes
-    @Environment(\.polkaTopBarWidth) private var width
-
-    var body: some View {
-        if width >= PolkaBarMeasure.composerLeast {
-            let hidden = hiding.hidden
-            let name = text[hidden ? "polkaPiece.hidden.show" : "polkaPiece.hidden.hide"]
-            Button(action: hidden ? hiding.show : hiding.hideAgain) {
-                PolkaIcon(hidden ? .eye : .eyeoff, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
-            }
-            .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-            .accessibilityLabel(name)
-            .accessibilityHint(hidden ? "" : text["polkaPiece.hidden.again.hint"])
-            .accessibilityIdentifier(hidden ? "ml-hidden-show" : "ml-hidden-again")
-            .help(name)
-        }
     }
 }

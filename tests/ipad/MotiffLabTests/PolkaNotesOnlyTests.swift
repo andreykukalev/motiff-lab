@@ -189,13 +189,15 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertFalse(PolkaPdfScreen.recordingGoesOn(covered: true, sightReading: false))
     }
 
-    func testTheRowSaysWhichLineAndWhere() throws {
-        let text = UIText.of("ru")
-        let row = PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: false, text)
-        XCTAssertEqual([row.name, row.bars], ["Возьмут строку 6–12", "где курсор"])
+    func testATakenLineSaysItsBarsAndWhere() {
+        let text = UIText.of("ru"), line = BarSpan(bars: 6...12)
+        let row = PolkaToolsLine.row(at: line, left: false, text)
+        XCTAssertEqual([row.name, row.bars], ["Строка 6–12", "где курсор"])
         XCTAssertTrue(row.offered)
-        XCTAssertEqual(row.said, "Возьмут строку: такты 6–12, где курсор")
-        XCTAssertEqual(PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: false, left: true, text).name, "Строка 6–12")
-        XCTAssertEqual(PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: true, text).bars, "", "the cursor is elsewhere")
+        XCTAssertEqual(PolkaToolsLine.row(at: line, left: true, text).bars, "", "the cursor is elsewhere")
+        let card = PolkaToolsLine.detail(nil, at: line, left: false, text)
+        XCTAssertEqual(card.shown, "строку 6–12, где курсор", "under the tool's name, IN-32")
+        XCTAssertEqual(card.spoken, "строку: такты 6–12, где курсор")
+        XCTAssertEqual(PolkaToolsLine.detail(nil, at: line, left: true, text).shown, "строку 6–12")
     }
 }

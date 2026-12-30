@@ -65,27 +65,26 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertEqual(open.shown, .tools, "their list, with no tool opened yet")
     }
 
-    func testToolsOpensTheToolThatWasOpen() {
+    func testToolsOpensWhatWasOpen() {
         var open = PolkaOpenPanel()
         open.press(.tools)
-        open.shown = .reading
-        open.shown = .fingering
-        XCTAssertTrue(open.shows(.tools), "its button is lit by any of the tools")
+        open.shown = .rhythmFacts
+        XCTAssertTrue(open.shows(.tools), "its button is lit by what a card opened")
         open.press(.tools)
         XCTAssertNil(open.shown)
         open.press(.tools)
-        XCTAssertEqual(open.shown, .fingering)
+        XCTAssertEqual(open.shown, .rhythmFacts)
         open.shown = nil
         open.press(.assistant)
         open.press(.tools)
-        XCTAssertEqual(open.shown, .fingering, "by its × or by another panel in its place, all the same")
+        XCTAssertEqual(open.shown, .rhythmFacts, "by its × or by another panel in its place, all the same")
         open.shown = .tools
         open.press(.tools)
         open.press(.tools)
-        XCTAssertEqual(open.shown, .tools, "«‹ Инструменты» leads back to the list, and it is what was open")
+        XCTAssertEqual(open.shown, .tools, "«‹ Инструменты» leads back to the cards, and they are what was open")
         open.shown = .metronome
         open.press(.tools)
-        XCTAssertEqual(open.shown, .tools, "the metronome, with no way back to the list, is not the tool left")
+        XCTAssertEqual(open.shown, .tools, "the metronome, with no way back to the cards, is not what was left")
     }
 
     /// A window goes behind the notes, whose marks are the panel's, and comes back from there.
@@ -94,14 +93,14 @@ final class PolkaPanelLayoutTests: XCTestCase {
         open.leave()
         XCTAssertFalse(open.behind, "nothing is behind the notes with no panel open")
         open.isWindow = true
-        open.shown = .fingering
+        open.shown = .rhythmFacts
         let ways: [(inout PolkaOpenPanel) -> Void] = [{ $0.leave() }, { $0.press(.tools) }]
         for close in ways {
             close(&open)
             XCTAssertNil(open.shown)
-            XCTAssertEqual(open.kept, .fingering)
+            XCTAssertEqual(open.kept, .rhythmFacts)
             open.press(.tools)
-            XCTAssertEqual(open.shown, .fingering)
+            XCTAssertEqual(open.shown, .rhythmFacts)
         }
         open.leave()
         open.press(.assistant)
@@ -110,9 +109,23 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(open.behind)
     }
 
-    /// A tool of what only the notes show would take the PDF away: over it «Инструменты» opens their list.
+    /// Only its button brings a window back to look for a card that acts; a note touched or «Записи себя» goes where it leads.
+    func testAWindowBroughtBackByItsButtonIsCounted() {
+        var open = PolkaOpenPanel()
+        open.isWindow = true
+        open.press(.tools)
+        XCTAssertEqual(open.reopened, 0, "opened anew")
+        open.leave()
+        open.shown = .tools
+        XCTAssertEqual(open.reopened, 0, "brought back by something else")
+        open.press(.tools)
+        open.press(.tools)
+        XCTAssertEqual(open.reopened, 1)
+    }
+
+    /// What only the notes show would take the PDF away: over it «Инструменты» opens their cards.
     func testOverThePdfToolsOpensOnlyWhatStandsThere() {
-        var open = PolkaOpenPanel(.takes)
+        var open = PolkaOpenPanel(.rhythmFacts)
         open.shown = nil
         open.overPdf = true
         open.press(.tools)
@@ -121,21 +134,13 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertNil(open.shown)
         open.overPdf = false
         open.press(.tools)
-        XCTAssertEqual(open.shown, .takes, "at the notes the tool again")
+        XCTAssertEqual(open.shown, .rhythmFacts, "at the notes it again")
     }
 
-    /// «‹ Инструменты» leads from every tool to their list, the three parts of «Помощь в чтении» too, «‹ Ритм» from what that opens; the
-    /// list, the metronome and what is no tool have no such way.
-    func testEveryToolLeadsAStepBack() {
-        let steps: [(PolkaPieceScreen.Panel, PolkaPieceScreen.Panel, String)] = [
-            (.takes, .tools, "Инструменты"), (.rhythm, .tools, "Инструменты"), (.chords, .tools, "Инструменты"), (.reading, .tools, "Инструменты"),
-            (.rhythmFacts, .rhythm, "Ритм"), (.signs, .tools, "Инструменты"), (.fingering, .tools, "Инструменты"),
-        ]
-        for (tool, back, name) in steps {
-            XCTAssertEqual(tool.stepBack, back, "\(tool)")
-            XCTAssertEqual(UIText.of("ru")[back.backTitle], name)
-            XCTAssertTrue(tool.isAmongTools, "\(tool)")
-        }
+    /// «‹ Инструменты» leads to the cards from what one of them opened in their place; nothing else has such a way.
+    func testWhatACardOpenedLeadsBackToTheCards() {
+        XCTAssertEqual(PolkaPieceScreen.Panel.rhythmFacts.stepBack, .tools)
+        XCTAssertTrue(PolkaPieceScreen.Panel.rhythmFacts.isAmongTools)
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
     }
 
@@ -144,14 +149,16 @@ final class PolkaPanelLayoutTests: XCTestCase {
         for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .assistant] { XCTAssertFalse(panel.isAmongTools, "\(panel)") }
         XCTAssertTrue(PolkaToolsGoOn.goesOn(with: .tools, notesSeen: true))
-        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, notesSeen: false), "the PDF covers the notes, or they are read at sight")
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .tools, notesSeen: false), "the PDF covers the notes, or they are read at sight")
         XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, notesSeen: true), "the tools closed")
     }
 
     /// E-fingers-8: a touch of a note asks for its digit only where the row to choose it in can show.
     func testNotesAreTheFingersOnlyWithTheirPanel() {
-        XCTAssertTrue(PolkaToolsGoOn.takesNotes(with: .fingering, notesSeen: true, away: false))
-        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .fingering, notesSeen: true, away: true), "the panels put away: a touch moves the cursor")
-        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .reading, notesSeen: true, away: false))
+        XCTAssertTrue(PolkaToolsGoOn.takesNotes(with: .tools, help: .fingers, notesSeen: true, away: false))
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .tools, help: .fingers, notesSeen: true, away: true), "the panels put away: a touch moves the cursor")
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .tools, help: .names, notesSeen: true, away: false))
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .tools, help: nil, notesSeen: true, away: false), "the card is folded")
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .metronome, help: .fingers, notesSeen: true, away: false), "another panel is in its place")
     }
 }

@@ -14,6 +14,8 @@ struct PolkaOtherNotesScreen: View {
     let back: () -> Void
     @ObservedObject private var pageViews = PageViewModel.shared
     @State private var open = PolkaOpenPanel()
+    /// Which cards of «Инструменты» are open here.
+    @State private var cards = PolkaToolCards()
     @State private var landscape = true
     /// A panel stands beside the notes.
     @State private var beside = false
@@ -25,7 +27,10 @@ struct PolkaOtherNotesScreen: View {
         PolkaPanelsReader(panels: session.tools.panels) { away in
             PolkaFallingReader(window: session.tools.window) { screen(away: away, falling: $0) }
         }
-        .task { await session.appearedShown() }
+        .task {
+            cards.follow(session.tools, reading: session.score.reading.model)
+            await session.appearedShown()
+        }
         .onDisappear { session.disappeared { _ in } }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
         .onChange(of: colorScheme, initial: true) { _, scheme in session.tools.window.falling.dark = scheme == .dark }
@@ -63,7 +68,8 @@ struct PolkaOtherNotesScreen: View {
         } panel: { layout in
             if let panel = open.kept {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: panel, layout: layout, panel: $open.shown,
-                                 marked: .constant(nil), ask: { _ in }, pencil: { _ in }, compare: { _ in }, assistant: nil, materials: materials, details: details)
+                                 marked: .constant(nil), ask: { _ in }, pencil: { _ in }, compare: { _ in }, assistant: nil, materials: materials, details: details,
+                                 cards: cards, overPdf: false, fall: session.openFalling)
                     .polkaStepsBack(from: panel, session.text) { open.shown = $0 }
             }
         } strip: {
@@ -76,8 +82,7 @@ struct PolkaOtherNotesScreen: View {
         .environment(\.polkaOpensMaterials) { open.shown = .materials }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: .constant(false), answer: false, open: [open.shown != nil]))
         .onChange(of: falling) { _, _ in fitPages() }
-        // A tool opened with no place takes the line with the cursor, as in the main notes (PolkaToolsLine).
-        .onChange(of: open.kept?.isTool == true, initial: true) { _, tool in session.offers.line.need(tool) }
+        .modifier(PolkaToolsCardsFollow(line: session.offers.line, cards: cards, open: open))
     }
 
     private var topBar: some View {

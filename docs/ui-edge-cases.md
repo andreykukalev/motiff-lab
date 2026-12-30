@@ -399,9 +399,9 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   the walk of 1.29 (F-4) · `PolkaPdfSameLineTests.testNotesJustReadBeginWhereTheirPdfDoes`
 - `E-pdf-52` · The lines of a page are not to be seen on the paper (a pale scan, fewer staves than lines), or not known (notes read
   before 1.28 until their lines are read) · the switch goes by the page, as before (E-pdf-18) · self-decided · `PdfPrintedLinesTests`
-- `E-pdf-56` · «Инструменты» of a piece that is only a PDF · «Записать себя» works, the rest are pale with «нужны ноты»; no row of «Падающие
-  ноты» or the metronome, which stand on the shelf; «Распознать» at the top, and of a scan or an unknown drawing the reason
-  in its place · IN-46, #1424 · `PolkaPdfUITests`
+- `E-pdf-56` · «Инструменты» of a piece that is only a PDF · the same cards in the musician's order; «Записать себя» works («пока не остановите»
+  under its name), the rest are pale with «нужны ноты» and have no grip; the metronome stands on the shelf; «Распознать» at the top, and of a
+  scan or an unknown drawing the reason in its place · IN-46, #1424, #1501 · `PolkaPdfUITests`
 - `E-pdf-57` · A take of such a piece · it belongs to the whole PDF, with no count-in and nothing to compare with; notes read later do not get it,
   as their takes belong to bars (joining them: #1423) · self-decided · `TakesStoreTests.testADeletedPiecesTakesAllGoAndOtherPiecesStay`
 - `E-pdf-58` · Its take still recording as «Игра с листа» begins, a recording covers the pages, the app goes away or the notes come · it stops and is kept; with its panel closed,
@@ -2258,29 +2258,29 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   button at the right · IN-03 · #1412 · the walk's `PolkaRecordingUITests`
 - `E-polka-panel-19` · The top bar narrower than 760 (a mini upright, half of the screen) · the books without the word, named
   for VoiceOver · kit, «Верхняя строка» · #1412 · the walk's `PolkaPanelWindowUITests`
-- `E-polka-panel-20` · From one tool to another · «‹ Инструменты» in the row of the place under a tool's header and under a window's bar
-  alike, leads to their list, from every part of «Помощь в чтении» too; from «Ритм места» «‹ Ритм», a step back. The
-  list and the metronome have none, so «Инструменты» does not open the metronome as the tool left: it would close the way to the
-  list. In a large text the place stands under the way back · B-03, B-45, IN-29, IN-47 · #1411 · `PolkaPanelLayoutTests`
-  (`testEveryToolLeadsAStepBack`), `PolkaNarrowRowsTests`, the walk's `PolkaPanelWindowUITests`
+- `E-polka-panel-20` · From «Ритм места» · «‹ Инструменты» in the row under its header, and under a window's bar alike, leads back to the
+  cards. The cards hold the tools themselves, so no other panel of the tools has a way back, and the metronome has its own button. In a large text the
+  place stands under the way back · B-45, IN-47, TL-01 · #1411, #1501 · `PolkaPanelLayoutTests`
+  (`testWhatACardOpenedLeadsBackToTheCards`), `PolkaNarrowRowsTests`
 - `E-polka-panel-21` · A panel closed, by whatever, and opened again while the piece is open · as it was left: as far scrolled, with
-  what was opened out in it (the list of the assistant's conversations), the way chosen in
-  «Пальцы», its question half written; what it holds
+  what was opened out in it (the list of the assistant's conversations, the cards of «Инструменты» and the part of «Помощь в
+  чтении»), its question half written; what it holds
   coming later than the panel, it is brought back as that comes, unless the musician scrolls first, and as far as what it holds now
   reaches. A panel about the chosen place begins anew at another place, and at the first one chosen again too; beside an open
   panel another place moves nothing in it. The conversation with an answer newer than it was left with shows that answer from its
   start (E-assistant-14). The piece closed, all is forgotten · IN-02 · #1411 · `PolkaPanelsMemoryTests`, `FingeringTests`, the walk's `PolkaToolsUITests`
-- `E-polka-panel-22` · «Инструменты» with a tool open · it is lit and closes the tool, and pressed again brings the same one; over the
-  piece's PDF, where a tool that only the notes show would take the PDF away, it opens their list, and at the notes the tool again · IN-02, PS-12 · #1411 ·
+- `E-polka-panel-22` · «Инструменты» with «Ритм места» open · it is lit and closes it, and pressed again brings the same; over the
+  piece's PDF, which only the notes' panels would take away, it opens the cards, and at the notes «Ритм места» again · IN-02, PS-12 · #1411 ·
   `PolkaPanelLayoutTests`
 - `E-polka-panel-23` · A button of a panel does what it says (IN-02) · the panel stays and
-  shows what came of it: «Спрятать ноты» becomes «Показать ноты», in a window too, which covers the notes it hid; «Распознать ноты»
+  shows what came of it: the card of «Спрятать ноты» acts and holds «Показать ноты», in a window too, which covers the notes it hid; «Распознать ноты»
   goes on (E-pdf-55); a phrase chosen and a sign framed are lit in their rows, in a window too;
   another way to finger the place draws its digits at once. What leads elsewhere (the lanes, «Показать рядом», the pencil) and a question's answer take it away · IN-02 · #1411 · the walk's `PolkaToolsUITests`, `PolkaPdfUITests`
-- `E-polka-panel-24` · To the list or another tool while a tool does something · it goes on: the sign framed
-  stays in the notes, a take is recorded on with its sign and «Стоп» over the foot of the notes or of the window, and the tool opens again as it was. It ends
-  as the tools are closed, a take being recorded only as (E-takes-3) the PDF or a recording covers the notes or they are read at sight; the names and the suggested fingers stay with their switch (E-fingers-10) · behavior, «‹ Инструменты» («Переход
-  ничего не отменяет») · #1411 · `PolkaPanelLayoutTests.testWhatAToolDoesGoesOnInTheirList`, device check
+- `E-polka-panel-24` · To another panel of the tools or the metronome while a tool does something · it goes on: the sign framed
+  stays in the notes, a take is recorded on with its sign and «Стоп» over the foot of the notes or of the window, and the cards open again as they were. It ends
+  as the tools are closed, a take being recorded only as (E-takes-3) the PDF or a recording covers the notes or they are read at sight; the names and the suggested fingers stay with their switch (E-fingers-10). A card
+  folded, a sign is framed and a touch asks for a digit no more, with nothing taken off what is written · behavior, «‹ Инструменты» («Переход
+  ничего не отменяет») · #1411, #1501 · `PolkaPanelLayoutTests.testWhatAToolDoesGoesOnInTheirList`, device check
 - `E-dialog-1` · «Сохранить» in «Сведения о пьесе» and «Имя и фото» · the dialog stays; «Сохранено» stands in the button's
   place until something is changed, a value typed back to the first one too, and VoiceOver says it. «Сведения» has the × every window has (IN-03),
   since no button closed it otherwise; not saved, the button stays with the reason under the fields · IN-02, IN-03 · #1411 ·
@@ -3225,14 +3225,13 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   three hands stay, «Обе руки» framed, cannot act, and VoiceOver's hint says «В этих нотах руки не разделены» or why the
   sound waits · kit, «Недоступное» ·
   `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
-- `E-shelf136-4` · The place's notes are hidden · the shelf stays as it was: the way back, «Падающие ноты», «Инструменты» and
-  «Спросить» in their places; «Показать ноты» is an icon in the top bar, before «Закладки», one action
-  (brief 4.9.4), and the first row of «Инструменты», where «Подсказки» stand under the tools; where the tools are a window over the
-  notes, what a hint draws is seen once it is pulled down ·
-  Andrei, 2026-12-30, over B-09 and O-04 · `PolkaToolsUITests` («hidden»)
-- `E-shelf136-5` · The notes are open after a try · «Спрятать ноты» is an icon in the top bar, before «Закладки» (E-eye-4), one
-  action (brief 4.9.4), and a row of «Инструменты»; the shelf is as always, so a place just tried can be
-  labelled from its panel · no board draws this state (a question for the owner) · none (device check)
+- `E-shelf136-4` · The place's notes are hidden · the shelf stays as it was, with «ноты спрятаны» under the place's name; its three buttons
+  keep their places. «Подсказка», the kit's «i», 49 wide, stands before the tempo and opens the hints over the shelf (brief 4.9.3); the place's arrows give it their
+  room as they do for the way back. While the way back stands there it stays, and the hints are in the card of «Спрятать ноты», on every width. The notes come back in
+  «Инструменты»: that card acts and holds «Показать ноты» (brief 4.9.4) and which hand is hidden. With the chords or the rhythm alone sounding the
+  shelf says that instead: what sounds is not seen · canvas B-09, IN-46, the instruction of 30.12, part 10 (#1490); the way back first: self-decided · `PolkaHiddenNotesTests`
+- `E-shelf136-5` · The notes are open after a try · the card of «Спрятать ноты» folds, and a touch hides them again with the same hands; the shelf
+  is as always, so a place just tried can be labelled from its panel · no board draws this state · none (device check)
 - `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign, or «Метка приёма» in the place's panel, while the notes are
   hidden · «Метка приёма» opens over the place in the shelf's middle, so it needs no sign on the shelf; opened from the
   sign it goes with it as the notes are hidden, and never opens later by itself · every gesture answers at once · none
@@ -4027,13 +4026,13 @@ Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, 
 - `E-eye-2` · Another view over the notes while the eye is closed (the PDF, «Вся пьеса», the window) · it stays closed for the notes and
   hides nothing elsewhere; opening the piece again opens it · self-decided: it lasts while the piece is open · none (device check)
 - `E-eye-3` · A PDF and a recording · the eye's place stays empty, as there is nothing of the app's on them to hide · E-toprow-12 · none (layout)
-- `E-eye-4` · «Показать ноты» and, after a try, «Спрятать ноты», now that the eye has its place · it stands before «Закладки»; in a third of the screen, where the bar has no
-  room for it, only in «Инструменты» · self-decided · none (layout)
 - `E-eye-5` · «Видно в нотах» while the eye is closed · its choices are kept and seen again as it opens · self-decided · none (device check)
 - `E-eye-6` · The pencil on, or its hint over the notes, as the eye is closed · handwriting stays and the pencil writes; the
   app's hint goes · self-decided · none (device check)
-- `E-toolsline-1` · A tool opened, or «Спрятать ноты», with no place · it takes the line with the cursor, of an own phrase the phrase, as no
-  step of the musician's: «назад», the way back and the place the piece is left at do not know it, and the eye stays closed; the cursor stays · IN-32 · `PolkaNotesOnlyTests`
+- `E-toolsline-1` · A tool's card opened, or «Спрятать ноты», with no place · it takes the line with the cursor, of an own phrase the phrase, as no
+  step of the musician's: «назад», the way back and the place the piece is left at do not know it, and the eye stays closed; the cursor stays. Before the touch the
+  card says so under its name: «строку 6–12, где курсор», «фразу 3, где курсор», of the falling notes «с 6. и до конца»; the row under the header says
+  «Ничего не выбрано». «Названия» of the whole piece take no line · IN-32 · `PolkaNotesOnlyTests`, `PolkaToolCardsTests`
 - `E-toolsline-2` · The same while the notes sound · nothing is taken until they stop, so what sounds never changes by itself; till then the
   panel says «Место не выбрано» and offers «Выбрать строку 6–12» · self-decided · device check
 - `E-toolsline-3` · The cursor put on another line · the open tool goes there; with no tool open the place is no longer chosen · IN-32 ·
@@ -4043,8 +4042,24 @@ Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, 
 - `E-toolsline-5` · The place cleared by the musician with a tool open · nothing is taken in its stead; the panel offers it by a
   button · self-decided: a cleared place is their word · none (device check)
 - `E-toolsline-6` · A place chosen by the musician over it · theirs, and the cursor takes it nowhere · `PolkaNotesOnlyTests`
-- `E-toolsline-7` · No line to take (the bars are not read yet, or the sheet has none) · only then are the rows that need notes pale, with
-  «нужны ноты» beside them · #1424 · none (layout)
+- `E-toolsline-7` · No line to take (the bars are not read yet, or the sheet has none), or a place of rests alone · only then are the cards that need notes pale, with
+  «нужны ноты» beside them, and have no grip; a take of the rests can be recorded · #1424, #1501 · `PolkaToolCardsTests`
+- `E-tool-card-1` · A tool acts (its notes hidden, a take counted or recorded, the rhythm alone or the count, the chords, the names or the suggested fingers) · its
+  card is amber, «действует» and always open; a touch of its header does nothing, and what turns it off is inside. Turned off, wherever that was done, it folds;
+  «Записать себя» stays open with the take just made · TL-01, kit rules 30.12 · `PolkaToolCardsTests`
+- `E-tool-card-2` · The order of the cards · one for every piece and for a PDF, kept on this iPad and not synced; a tool a later version adds stands after the one it
+  follows by default, and one this version does not know is passed over; nothing the app does moves a card · TL-01 · `PolkaToolCardsTests`
+- `E-tool-card-3` · A card dragged by its grip, open or not · it goes with the finger at once, the list does not scroll under it but near its top and foot, where the card is pulled to, and the others
+  make room as its edge passes their middle, with «Уменьшение движения» at once; let go, it stays there; the drag taken away (a call, the panel closed, a card that folds meanwhile) or a grip only touched leaves the order as it was. A second
+  finger on another grip does nothing · self-decided · `PolkaToolCardsTests`, device check
+- `E-tool-card-4` · The order by VoiceOver or a keyboard · the grip has «Переместить выше» and «Переместить ниже», one place at a time, none past the ends, and the arrows; the place it came to
+  is said · TL-01 · `PolkaToolCardsTests` (the step), device check
+- `E-tool-card-5` · The panel opens while a tool acts out of view · the list comes to the first card that acts; with one in view it stays as it was left; a window opened again by its button the same, but not by a touch of the paper or of a note · IN-29 · `PolkaToolCardsTests`
+- `E-tool-card-6` · A card touched over the piece's PDF · the notes come back with the card open and in view; «Падающие ноты» opens its window; nothing but what acts
+  is unfolded over a PDF, since what a tool does is in the notes · self-decided (PS-12 draws the closed cards) · device check
+- `E-tool-card-8` · «Помощь в чтении» closed on another part than the one in the notes (names on, «Знаки» looked at) · opened again it shows the part in the notes, so opening the
+  panel takes nothing off them · one help in the notes at a time · `PolkaToolCardsTests`
+- `E-tool-card-7` · The largest text · a card grows with its words, its grip with it; the chords stand two in a row, and «Распознать» under its words · self-decided · device check
 
 ## Hidden notes and takes of oneself, of 2.0 «Полка» («Лист на пюпитре», stage 3 PR 3 of 22 December)
 
@@ -4052,9 +4067,8 @@ Brief 4.9.1–4.9.6, 6.8.8, 7.1 rules 17–19; kit rules, «Память (O-04)�
 B-20, O-03. Built by the plan's recommendations for questions 2–7 and 12 while Andrei's answers are pending; each is
 listed in the pull request.
 
-- `E-hidden-1` · «Спрятать ноты» with no place chosen · the row of «Инструменты» cannot act and says what to do
-  («Сначала выберите место…»); nothing is hidden for the whole piece · brief 4.9.1 (the chosen place), rule 19's
-  missing context · none (layout)
+- `E-hidden-1` · «Спрятать ноты» with no place chosen · the line with the cursor is hidden (E-toolsline-1), never the whole piece; with no line to take
+  the card is pale (E-toolsline-7) · brief 4.9.1 (the chosen place), IN-32 · `PolkaNotesOnlyTests`
 - `E-hidden-2` · The place changes while its notes are hidden or open after a try (a double tap elsewhere, an edge
   moved, «Добавить такт», «Снять место», «Вернуть») · the hiding ends: every note shows, and the top bar's plate says
   «Ноты показаны» for the kit's notice time, VoiceOver hears it once; the place's own notice stays the one notice ·

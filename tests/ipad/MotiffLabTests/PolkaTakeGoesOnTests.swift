@@ -18,12 +18,12 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         window.rootViewController = UIHostingController(rootView: Under(session: session, on: on))
         window.isHidden = false
         defer { window.isHidden = true }
-        on.panel = .takes
-        await until { on.drawn == .takes }
+        on.open.shown = .tools
+        await until { on.drawn == .tools }
         let refused = await session.tools.takes.run.start()
         XCTAssertNil(refused)
-        for panel in [nil, .assistant, .takes, .tools, nil] as [PolkaPieceScreen.Panel?] {
-            on.panel = panel
+        for panel in [nil, .assistant, .tools, .metronome, nil] as [PolkaPieceScreen.Panel?] {
+            on.open.shown = panel
             await until { on.drawn == panel }
             // SwiftUI drops a third change told within one frame, and no one presses so fast.
             try await Task.sleep(for: .milliseconds(50))
@@ -38,7 +38,8 @@ final class PolkaTakeGoesOnTests: XCTestCase {
 
 @MainActor
 private final class OnTheScreen: ObservableObject {
-    @Published var panel: PolkaPieceScreen.Panel?
+    @Published var open = PolkaOpenPanel()
+    let cards = PolkaToolCards()
     @Published var notesSeen = true
     /// The panel the screen took notice of last.
     var drawn: PolkaPieceScreen.Panel?
@@ -50,8 +51,8 @@ private struct Under: View {
 
     var body: some View {
         // Drawn anew with every panel, so that each has a frame of its own.
-        Text(verbatim: String(describing: on.panel))
-            .modifier(PolkaToolsGoOn(session: session, open: $on.panel, kept: on.panel, notesSeen: on.notesSeen, away: false))
-            .onChange(of: on.panel, initial: true) { _, now in on.drawn = now }
+        Text(verbatim: String(describing: on.open.kept))
+            .modifier(PolkaToolsGoOn(session: session, cards: on.cards, open: $on.open, notesSeen: on.notesSeen, away: false))
+            .onChange(of: on.open.kept, initial: true) { _, now in on.drawn = now }
     }
 }
