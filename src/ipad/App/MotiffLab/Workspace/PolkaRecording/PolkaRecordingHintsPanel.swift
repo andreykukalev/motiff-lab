@@ -252,7 +252,7 @@ struct PolkaRecordingHintsFollowing: ViewModifier {
 
     private var question: RecordingHints.Question? {
         session.wholeSegment.map { stretch in
-            RecordingHints.Question(stretch: stretch, moved: shaping.semitones, names: session.entries.compactMap { entry in
+            RecordingHints.Question(stretch: stretch, moved: shaping.semitones, names: session.bookmarks.entries.compactMap { entry in
                 guard let end = entry.endMs, let name = entry.name else { return nil }
                 return .init(start: entry.startMs, end: end, name: name)
             })
