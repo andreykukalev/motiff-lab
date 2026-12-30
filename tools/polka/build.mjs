@@ -352,8 +352,20 @@ function behaviours(group) {
     return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: ${behaviourType(name, token)}`]);
 }
 
+/** The four numbers of a `cubic-bezier(…)`. */
+function curve(easing) {
+    const numbers = /^cubic-bezier\(([^)]*)\)$/.exec(easing)?.[1].split(",").map(Number) ?? [];
+    if (numbers.length !== 4 || numbers.some(Number.isNaN)) throw new Error(`not a cubic-bezier: ${easing}`);
+    return numbers;
+}
+
+/** Durations, and beside one the motion it is, where the kit gives its curve (`easing`): the same time along that curve. */
 function durations(group) {
-    return entries(group).flatMap(([name, token]) => [...doc(token.$description), `    static let ${swiftName(name)}: TimeInterval = ${seconds(token.$value)}`]);
+    return entries(group).flatMap(([name, token]) => [
+        ...doc(token.$description), `    static let ${swiftName(name)}: TimeInterval = ${seconds(token.$value)}`,
+        ...(token.easing ? [`    /// \`${swiftName(name)}\` along the kit's curve.`,
+            `    static let ${swiftName(name)}Move = Animation.timingCurve(${curve(token.easing).join(", ")}, duration: ${seconds(token.$value)})`] : []),
+    ]);
 }
 
 function swiftEnum(name, summary, lines, kind = "enum") {
@@ -588,7 +600,7 @@ export function css(tokens, measures, faces, icons = {}, signs = {}) {
             const v = t.$value;
             return `  ${cssName("shadow", name)}: ${v.offsetX} ${v.offsetY} ${v.blur} ${v.spread} ${v.color};`;
         }),
-        ...entries(tokens.motion).map(([name, t]) => `  ${cssName("motion", name)}: ${t.$value};`),
+        ...entries(tokens.motion).flatMap(([name, t]) => [`  ${cssName("motion", name)}: ${t.$value};`, ...(t.easing ? [`  ${cssName("motion", name)}-easing: cubic-bezier(${curve(t.easing).join(", ")});`] : [])]),
         // The behaviour a page itself keeps: the distances (`touch-slop`), the hold that takes a label and the seconds «Авто» of the falling notes shows ahead; the other times and the steps are the app's.
         ...entries(tokens.behavior).filter(([name, t]) => t.$type === "dimension" || name === "label-hold" || name.startsWith("fall-")).map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),

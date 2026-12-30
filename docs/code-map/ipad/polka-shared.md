@@ -32,14 +32,21 @@ screen that had it first; a part every app could use and that knows nothing of a
   `shelf`, `over`), one layout for both orientations (top bar, content, strip, shelf; the panel beside the content however
   the iPad is held, or a window over the content, the same view in both; the content keeps `strip-rest` of room for the strip, which is laid over its foot
   above the shelf, so the strip opening moves nothing), so the content's view stays through a turn. It owns the popover host, the room the panel leaves (`PolkaPiecePanelLayout`) and the rule that only the
-  screen under `over` ignores the keyboard; it holds no state (`turned` tells the shape). With `behind` (`PolkaNotesBehind.swift`: the picture of the notes
+  screen under `over` ignores the keyboard; it holds no state of the piece (`turned` tells the shape) and leaves what is on its way to `PolkaFrameMotion`. With `behind` (`PolkaNotesBehind.swift`: the picture of the notes
   as they stood) the top bar and the content are one window over the notes (`PolkaWindowOverNotes`). `covered`, it builds the
   content alone, where it stands. Beside it `PolkaPieceTold` (a session's notice with its way back, by the name it gives, `back`, as «Убрать такт N», else «Вернуть», or with another action the session offers, `offer`), which the notes' screen lays on the strip's line
   (`PolkaPieceLine`) and the recording's on its own (`PolkaRecordingTells`). While the panels are `away` every slot but the content stays
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
-  `PolkaAwayFoot`), clean paper over it, so the notes keep their place; an open panel is kept as it is and the notes have its
+  `PolkaAwayFoot`), clean paper over it; the bars are carried over the screen's edges, a page of notes (`notes`) goes up into the top bar's place at its size, any other content stays; an open panel is kept as it is and the notes have its
   room (BP-02); a content
   that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
+- `PolkaFrameMotion.swift` (behavior.md, part 10; TL-04; #1500): the one motion of the frame's parts, `PolkaMotion.panelMove`. The frame says what is wanted (`go(to:)`, a
+  `Shape`: the content's `Room`, the panel, the bars, the notes `raised` into the top bar's place unless a count's beats took it, `PolkaCountShows`); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
+  tell how it came (`PolkaPageMove`), then moves all by one animation (`seen`, `way`); asked back half-way it goes back and lays out as before only at the end. `still`
+  (reduced motion, another width, covered): at once. `PolkaCarriedContent` draws the picture and the live content on their way (`PolkaOnItsWay`).
+  A new content that is a page gets the motion by a `PolkaCarriedNotes` of its own (`leave`, `arrive`); another change of the same page (the reflow,
+  a turn, another view) goes by the same `leave`/`arrive`. The score's is `PolkaPiece/PolkaCarriedScore.swift` (`motiff.leave`/`arrive`),
+  a PDF's `PolkaCarriedPdf.swift`. Test: `PolkaFrameMotionTests`.
 - `PolkaStatusBar.swift`: `polkaStatusBarOnPage`, the time and the battery dark while the frame's screen is the white page in
   the dark theme (E-page-white-2), by a clear window over the app's that takes no touch (`PolkaStatusBarWindow`), there
   only meanwhile. Test: `PolkaPageTests`.
@@ -49,7 +56,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   whether the panels are away (`hide`, `bringBack`; no mode, never kept), which the notes' tools hold
   (`PolkaPieceTools.panels`), and of what a touch of the paper does (`paperTouched`: the keyboard, then what the notes'
   screen named in `onTop`, closes before any panel goes, BP-01); `PolkaPanelsReader`, which draws a screen by it without telling its session;
-  `PolkaCleanPaper`, the paper where a panel was (a `SheetTouch` hears it, so the stylus does not touch it); `polkaAway` (in a list not touched either, `polkaPutAway`) and the environment's `polkaPanelsAway`, by which the top bar
+  `PolkaCleanPaper`, the paper where a panel was (a `SheetTouch` hears it, so the stylus does not touch it); `polkaAway` (in a list not touched either, `polkaPutAway`; `slides`: the frame carries it out of sight, else it fades in the same time), `polkaBarAway` with `polkaStaysAsTheBarGoes` (the count, which stays as the bar goes) and the environment's `polkaPanelsAway`, by which the top bar
   leaves only the count. Test: `PolkaPanelsAwayTests`.
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`),
   the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice (kit, «Сообщение»): its line (`words`: `text`, then `detail`, what to do), VoiceOver's words with what only explains it (`spoken`),

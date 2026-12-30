@@ -255,17 +255,21 @@ enum PolkaShadow {
 
 /// Durations (`motion`), in seconds.
 enum PolkaMotion {
-    /// build 1.33, a panel and what else moves by this time; until 1.34, the panels move with the notes (#1500)
-    static let panel: TimeInterval = 0.22
+    /// Панель выезжает справа, страница нот в это же время уменьшается; обратно так же. То же при любом изменении вида партитуры (30.12, behavior.md, часть 10); разворот с текущего положения (30.12, TL-04)
+    static let panel: TimeInterval = 0.36
+    /// `panel` along the kit's curve.
+    static let panelMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.36)
     static let popover: TimeInterval = 0.16
     /// Сколько держится уведомление с «Вернуть»
     static let toast: TimeInterval = 4
-    /// build 1.33, the panels hide and come back by themselves, the notes not with them; until 1.34, the panels move with the notes (#1500)
-    static let panels: TimeInterval = 0.16
+    /// Управление прячется и возвращается по касанию бумаги тем же движением, что motion.panel; при «Уменьшении движения» сразу (30.12)
+    static let panels: TimeInterval = 0.36
     /// Карта растёт под пальцем и складывается; при «Уменьшении движения» сразу
     static let map: TimeInterval = 0.2
     /// Такты переходят на другие строки: строка с курсором едет прямо и не гаснет, сменившие строку гаснут до 35 % и проявляются с 60 % (30.12, TL-04)
     static let reflow: TimeInterval = 0.5
+    /// `reflow` along the kit's curve.
+    static let reflowMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.5)
     /// Соседние карточки инструментов расступаются при перетаскивании, ease-out (30.12)
     static let reorder: TimeInterval = 0.15
 }

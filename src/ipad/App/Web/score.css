@@ -10,9 +10,10 @@
   --page-gap: var(--polka-space-lg);
   --pad-top: var(--polka-space-lg);
   --pad-bottom: var(--polka-space-lg);
-  /* The names the score modules read (layout/tokens.ts `token`): a touch target, the turn's settling time. */
+  /* The names the score modules read (layout/tokens.ts `token`): a touch target, and how long the notes stand still before they
+     count as at rest (page-turning.ts, page-cut-line.ts): no motion of the kit's, so not the panel's 360 ms, a wait felt after a swipe. */
   --h-touch: var(--polka-size-touch-min);
-  --t-base: var(--polka-motion-panel);
+  --t-base: var(--polka-motion-map);
 }
 body {
   margin: 0;
@@ -117,7 +118,7 @@ body:is(.hide-ink, [data-ink-hidden]) :is(#ink, .ink, .hl) { display: none; }
 #ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-page); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
 #ahead .ahead-cut { position: relative; overflow: hidden; }
 
-/* The notes on their way to another size beside a panel (page-motion.ts), over all of them. */
+/* The notes on their way to another size (page-motion.ts), over all of them. */
 #moving { position: absolute; z-index: 5; overflow: hidden; background: var(--polka-color-page); pointer-events: none; }
 #moving > div { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
 

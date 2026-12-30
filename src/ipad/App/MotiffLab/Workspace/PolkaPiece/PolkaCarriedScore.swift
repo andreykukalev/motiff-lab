@@ -1,0 +1,34 @@
+import SwiftUI
+
+/// The score's notes as the screen's frame carries them (PolkaFrameMotion): the page itself says how it came to another room
+/// (`motiff.leave` and `arrive`, ipad-page/page-motion.ts).
+struct PolkaCarriedScore: PolkaCarriedNotes {
+    let score: ScoreController
+
+    var view: UIView { score.webView }
+
+    func leave() { score.scorePage.post(.leave, [:] as [String: Any]) }
+
+    func arrive() async -> PolkaPageMove? {
+        let told = score.pageViewWanted
+        let move = await arrived(more: true)
+        // Beside a panel two pages side by side are one, and back: the screen wants that view as the room is another, and it is a layout of its own.
+        guard score.pageViewWanted != told else {
+            score.scorePage.post(.arrive, ["more": false])
+            return move
+        }
+        await score.sendPageViewNow()
+        return await arrived(more: false)
+    }
+
+    private func arrived(more: Bool) async -> PolkaPageMove? {
+        Self.move(try? await score.scorePage.call(.arrive, ["more": more]))
+    }
+
+    /// The page's answer: `scale`, `x` and `y` (page-contract.ts `PageMove`).
+    nonisolated static func move(_ answer: Any?) -> PolkaPageMove? {
+        guard let told = answer as? [String: Any], let scale = (told["scale"] as? NSNumber)?.doubleValue, scale > 0,
+              let x = (told["x"] as? NSNumber)?.doubleValue, let y = (told["y"] as? NSNumber)?.doubleValue else { return nil }
+        return PolkaPageMove(scale: scale, move: CGPoint(x: x, y: y))
+    }
+}

@@ -22,8 +22,16 @@ struct PolkaCountCover: View {
                 .background(PolkaColor.paper)
                 .transaction { $0.animation = nil }
                 .accessibilityHidden(true)
+                .preference(key: PolkaCountShows.self, value: true)
         }
     }
+}
+
+/// A count's beats show at the top of the screen, for the frame round the notes, which keeps their place free (PolkaPieceFrame).
+struct PolkaCountShows: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
 }
 
 /// «1 2 3 | 1 2»: every beat in a cell of its own, so none moves as the count goes; the one sounding large on a brass

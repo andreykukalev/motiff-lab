@@ -777,12 +777,14 @@
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);
   --polka-shadow-field: 0px 1px 2px 0px rgba(30,24,10,0.10);
   --polka-shadow-pill: 0px 1px 3px 0px rgba(30,24,10,0.22);
-  --polka-motion-panel: 220ms;
+  --polka-motion-panel: 360ms;
+  --polka-motion-panel-easing: cubic-bezier(0.4, 0, 0.1, 1);
   --polka-motion-popover: 160ms;
   --polka-motion-toast: 4000ms;
-  --polka-motion-panels: 160ms;
+  --polka-motion-panels: 360ms;
   --polka-motion-map: 200ms;
   --polka-motion-reflow: 500ms;
+  --polka-motion-reflow-easing: cubic-bezier(0.4, 0, 0.1, 1);
   --polka-motion-reorder: 150ms;
   --polka-behavior-label-hold: 400ms;
   --polka-behavior-touch-slop: 24px;

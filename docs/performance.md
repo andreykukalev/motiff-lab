@@ -12,7 +12,7 @@ On the iPad. In the workflow's simulator the same measurements guard against get
 | --- | --- |
 | A visible answer to any tap | within 100 ms |
 | Scrolling the notes, the continuous score, the library; dragging handles, the pencil, a panel | no hitches: hitch time under 5 ms per second of motion (Apple's "good"); 120 frames a second on ProMotion |
-| A panel, sheet or popover | first frame at once, its content within 150 ms; motion by the kit's tokens |
+| A panel, sheet or popover | first frame at once, beside notes as soon as they are laid out for it, its content within 150 ms; motion by the kit's tokens |
 | Turning a page or half a page | within 100 ms |
 | Opening a piece from the library | notes on screen within 1 s |
 | Switching the piece's view (notes, PDF, recording) | shown within 300 ms, answering touches within 1 s (1.19: 0.25 s and 3.8 s in the simulator) |

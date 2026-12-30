@@ -51,9 +51,9 @@ struct PolkaFallingBar<Usual: View, Bookmarks: View>: View {
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .polkaAway(away)
+            .polkaAway(away, slides: true)
             // The count before the music is still seen with the panels away, as in the usual bar.
-            .overlay { if away { count } }
+            .overlay { if away { count.polkaStaysAsTheBarGoes() } }
             // A container of its own, else its id takes the place of its buttons'.
             .accessibilityElement(children: .contain)
             .accessibilityAction(.escape, window.close)

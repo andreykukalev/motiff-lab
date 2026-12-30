@@ -6,7 +6,6 @@ import SwiftUI
 struct PolkaPdfToolsPanel: View {
     /// The reading of its notes; nil where they could not be kept.
     let reading: PdfNotesReading?
-    @ObservedObject var takes: PolkaTakes
     let layout: PolkaPiecePanelLayout
     let text: UIText
     let close: () -> Void
@@ -37,8 +36,6 @@ struct PolkaPdfToolsPanel: View {
             .accessibilityElement(children: .contain)
             .accessibilityIdentifier("ml-tools-panel")
         }
-        // A take goes on while the list is read: it is seen, with its «Стоп».
-        .overlay(alignment: .bottom) { PolkaTakeSign(takes: takes, text: text).padding(PolkaSpace.sm).polkaCatches(overNotes: true) }
     }
 
     /// The tools of the notes, in the order they stand over them.
