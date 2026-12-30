@@ -106,7 +106,7 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaMore.swift`: `PolkaMoreButton` («Ещё» at a top bar's end with its popover; `panel.first-frame` marked),
   `PolkaMoreGroups` (the two groups side by side, one under the other in a narrow window), `PolkaMoreRow` and
   `PolkaMoreChoice` (its rows), `PolkaMoreHeading`, `PolkaMoreItem` (a row that closes it and opens what it names, an arrow at its end; `nodata`
-  while it cannot act). The notes'
+  while it cannot act), `PolkaRowMenu` (the «•••» at the end of a list's row, with what to do with that row). The notes'
   «Ещё» itself is `PolkaPieceMore`, a PDF's `PolkaPdfMore`, the recording's is in its screen.
 - `PolkaMissingLine.swift`: `PolkaMissingLine`, the one look of «what is missing» on every screen (brief 7.1 rule 19;
   kit, «Работа музыканта как опора»; O-08): two to four words in `typography.lacking` after the `nodata` sign and,
@@ -118,7 +118,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   the side; what in a panel shows something in the notes performs it (E-polka-panel-8). `EnvironmentValues.polkaPanelBack`: the way to the panel
   this one was opened from, set by the notes' screen for every tool (`Panel.stepBack`) and drawn in the row under its header or a
   window's bar (E-polka-panel-20). `PolkaPiecePanelHost`: the kit's panel with its
-  header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `row`, the line under the header (the place's by default);
+  header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `flush`, its content goes from side to side; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
 - `PolkaPanelsMemory.swift`: how an open piece's panels were left (IN-02, E-polka-panel-21). `PolkaPanelsMemory`: one for a piece, put

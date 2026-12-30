@@ -167,7 +167,8 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertTrue(materials.paired, "«PDF | Ноты»")
         for size in [DynamicTypeSize.large, .accessibility5] {
             let notes = PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: true, details: nil, materials: materials,
-                                         settings: nil, phrases: {}, whole: {}, takes: {}, touches: {}, pencil: { _ in }, back: {})
+                                         settings: nil, phrases: {}, whole: {}, bookmarksOpen: false, bookmarks: {}, contents: {},
+                                         takes: {}, touches: {}, pencil: { _ in }, back: {})
             let pdf = PolkaPdfHeader(session: pages, room: PolkaPdfRoom(landscape: true, narrow: false), details: nil, materials: materials,
                                      settings: nil, back: {})
             XCTAssertEqual(OfferedSize.of(notes, width: nil, at: size).width, OfferedSize.of(pdf, width: nil, at: size).width, accuracy: 0.5, "\(size)")

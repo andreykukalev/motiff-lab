@@ -361,7 +361,7 @@ final class PencilTests: XCTestCase {
         XCTAssertEqual(left?.intValue, 0)
     }
 
-    func testBookmarksAreBracketsAboveThePhrasesAndThePagesHavePictures() async throws {
+    func testBookmarksAreFlagsInTheNotesAndThePagesHavePictures() async throws {
         let view = try await scorePage()
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
@@ -369,23 +369,14 @@ final class PencilTests: XCTestCase {
         let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
         _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
 
-        // The form of the musician's phrases (decision record 0043), filed as Structure bookmarks: a bracket for each,
-        // titled at its left end.
+        // A flag for each place in the bookmarks, by where it starts (#1440).
         KitPiece.markPhrases(of: piece.id)
         let shelf = try XCTUnwrap(BookmarkShelf(answer: MusicCore.call(piece: piece.id, "bookmark.form")))
         XCTAssertFalse(shelf.bookmarks.isEmpty)
-        let items = shelf.bookmarks.map { bookmark in
-            ["id": bookmark.id, "start": bookmark.onset, "end": bookmark.end, "title": bookmark.title, "ink": shelf.category(of: bookmark)?.ink ?? "graphite", "label": bookmark.title] as [String: Any]
-        }
-        let drawn = try await call(view, "bookmarks", ["items": items]) as? NSNumber
-        XCTAssertGreaterThanOrEqual(drawn?.intValue ?? 0, items.count)
-        // Every run is titled: one across a system break repeats its title after "…" on the next system.
-        let titled = try await view.evaluateJavaScript("document.querySelectorAll('body > .bmb .w').length") as? NSNumber
-        XCTAssertEqual(titled?.intValue, drawn?.intValue)
-        let continued = try await view.evaluateJavaScript("[...document.querySelectorAll('body > .bmb .w')].filter(w => w.textContent.startsWith('…')).length") as? NSNumber
-        XCTAssertEqual(continued?.intValue, (drawn?.intValue ?? 0) - items.count)
-        let lifted = try await view.evaluateJavaScript("getComputedStyle(document.querySelector('body > .bmb')).borderTopStyle") as? String
-        XCTAssertEqual(lifted, "solid")
+        let ticks = Set(shelf.bookmarks.map(\.onset)).sorted()
+        _ = try await call(view, "bookmarks", ["ticks": ticks])
+        let flags = try await view.evaluateJavaScript("document.querySelectorAll('body > .phrase-sign.flag').length") as? NSNumber
+        XCTAssertEqual(flags?.intValue, ticks.count)
 
         // The Pages tab: each page with its stretch of the piece and its picture.
         let pages = try await call(view, "outline", ["width": 280]) as? [[String: Any]]

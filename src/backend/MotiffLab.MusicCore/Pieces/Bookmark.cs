@@ -8,7 +8,7 @@ namespace MotiffLab.MusicCore.Pieces;
 /// </summary>
 /// <remarks>
 /// A bookmark is kept as its span, so it stays put when the layout changes or a phrase goes; only a phrase's boundary the
-/// musician moves takes the bookmarks of the phrases beside it along (<c>Project.WithPhrases</c>, assignment of 29 December
+/// musician moves takes the bookmarks of the phrases beside it along (<c>PhraseBookmarks.WithPhrases</c>, assignment of 29 December
 /// 2026). The order of a project's bookmarks is the player's order; the score order is by span.
 /// </remarks>
 /// <param name="Title">The title, trimmed and never blank: the bar range (<see cref="BarsTitle"/>) for one the musician gave no name (<see cref="IsNamed"/>).</param>

@@ -23,7 +23,7 @@ final class PolkaPanelsMemoryTests: XCTestCase {
 
     func testWhatIsOfThePlaceBeginsAnewWithIt() {
         for panel in [PolkaPieceScreen.Panel.takes, .chords, .signs, .fingering, .rhythmFacts] { XCTAssertTrue(panel.isAboutPlace, "\(panel)") }
-        for panel in [PolkaPieceScreen.Panel.tools, .phrases, .metronome, .rhythm, .reading, .assistant] { XCTAssertFalse(panel.isAboutPlace, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.tools, .phrases, .bookmarks, .contents, .metronome, .rhythm, .reading, .assistant] { XCTAssertFalse(panel.isAboutPlace, "\(panel)") }
     }
 
     func testAPanelComesBackAsFarAsWhatItHoldsReaches() {

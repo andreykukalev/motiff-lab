@@ -3155,7 +3155,33 @@ canvas PS-01…PS-08, P-01, R-01. Format: id · the case · what the app does ·
   check)
 - `E-shelf26-15` · The flag of the place · filled only for a bookmark with exactly the place's edges; before the piece's bookmarks are
   read its room is empty; a second press while the first is not answered does nothing, so no two bookmarks of one place · NT-02,
-  issue #1413 · `BookmarkShelfTests.testThePlacesBookmarkIsTheOneWithItsEdges`
+  issue #1413 · `BookmarkShelfTests.testThePlacesBookmarksAreThoseWithItsEdges`
+
+## Bookmarks at any place (build 1.30)
+
+Kit behaviour, «Закладки у нот»; canvas NT-02…NT-06, B-25, B-144, PD-10; issue #1440. Format: id · the case · what the app does · source · tests.
+
+- `E-bookmark-1` · A bookmark with no name of its own · its title in the file stays its bars, which the app knows as no name (`named`): the list shows the
+  phrase's name, or the bars alone · issue #1440 · `BookmarksFacadeTests`, `PolkaPieceBookmarksTests`
+- `E-bookmark-2` · A phrase's boundary moved · the bookmarks exactly over the phrases and parts beside it go with it, their names kept; a phrase taken away
+  leaves its bookmark on its bars · «Закладки у нот» · `BookmarksFacadeTests`
+- `E-bookmark-3` · The flag taken off and pressed again on the same place · the bookmark comes back with its name, as by «Вернуть» · self-decided: a slip of the
+  finger loses no name · `PolkaPieceBookmarksTests.testWhatTheFlagTookOutComesBackWithItsName`
+- `E-bookmark-4` · An older piece with two bookmarks over one place · both rows are in the list; the flag takes both out, «Вернуть» brings both back ·
+  self-decided: the flag, the notes, the map and the list say one thing · `BookmarkShelfTests`
+- `E-bookmark-5` · Bookmarks with categories, from an older version · the category is not shown, and stays in the file through every change · issue #1440 ·
+  `BookmarksFacadeTests`
+- `E-bookmark-6` · «Переименовать» on a phrase's row · with no name of its own the bookmark shows the phrase's, so the phrase is named; a bookmark with its own
+  name is · self-decided · `PolkaPieceBookmarksTests.testAPhrasesNameIsItsOwn`
+- `E-bookmark-7` · «Назвать» left empty for a place with no bookmark · nothing changes; emptied for a bookmark, its name goes and the bookmark stays · «Имя не
+  обязательно» · `PolkaPieceBookmarksTests.testANameTakenAwayLeavesTheBookmark`
+- `E-bookmark-8` · Several bookmarks that start together · one flag in the notes, beside the phrase's number or the part's letter where there is one · NT-02 ·
+  `tests/pages/flags.mjs`
+- `E-bookmark-9` · A window under 500 wide · no «Закладки» in the top bar: the list is «Оглавление» in «•••» · PD-10 · none (drawing)
+- `E-bookmark-10` · A row touched while the list is a window over the notes · the place is taken in work and the list stays; a page or a margin note of
+  «Оглавление» shows itself in the notes, so the window goes · «список остаётся открытым»; the second half self-decided · none (device check)
+- `E-bookmark-11` · Bookmarks hidden among the marks in an older version (`layers.bookmarks`) · the flags show; the setting stays in the file, not read ·
+  issue #1440: the flag, the notes, the map and the list show the same · none (nothing reads it)
 
 ## The map of the piece and «Стр. | Фразы» (build 1.30)
 
