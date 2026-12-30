@@ -50,7 +50,7 @@ struct PolkaPdfNotesPanel: View {
             ])
             words("polkaPdf.notes.without.file")
         case .reading, .placing:
-            PolkaPdfNotesProgress(page: reading.page, count: reading.count, text: text, stop: reading.step == .reading ? reading.stop : nil)
+            PolkaPdfNotesProgress(page: reading.page, count: reading.count, text: text, stop: stop)
         case .ready:
             heading("polkaPdf.notes.ready")
         case .failed:
@@ -59,6 +59,12 @@ struct PolkaPdfNotesPanel: View {
         case .none, .looking:
             words("polkaPdf.notes.looking")
         }
+    }
+
+    /// «Остановить», until the last page is read.
+    private var stop: (() -> Void)? {
+        guard reading.step == .reading else { return nil }
+        return { reading.stop() }
     }
 
     private func heading(_ key: String) -> some View {
