@@ -30,14 +30,22 @@ enum EarlierReading {
             "musicXml": Data(bare.utf8).base64EncodedString(), "engine": "vector 1", "pages": 3, "now": "2026-12-20T10:00:00Z",
         ]))
         var file = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece.id, "project.save", nil)))
+        try saved(&file, largerNotes: largerNotes)
+        return try JSONSerialization.data(withJSONObject: file)
+    }
+
+    /// The project file of a piece without phrases as 1.27 saved it (version 26): none of the notes' lines, the size of the
+    /// notes in the workspace, and the phrases by where each ends.
+    static func saved(_ file: inout [String: Any], largerNotes: Int) throws {
         file["version"] = 26
+        file["minReader"] = 25
         var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
         if largerNotes > 0 { workspace["largerNotes"] = largerNotes }
+        workspace["phrases"] = ["ends": [Int](), "cuts": [Int](), "names": [Any](), "partNames": [Any]()] as [String: Any]
         file["workspace"] = workspace
         var entries = try XCTUnwrap(file["notes"] as? [[String: Any]])
         entries[0]["layout"] = nil
         file["notes"] = entries
-        return try JSONSerialization.data(withJSONObject: file)
     }
 }
 

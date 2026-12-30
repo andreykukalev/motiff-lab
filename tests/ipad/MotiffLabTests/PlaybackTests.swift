@@ -550,6 +550,6 @@ final class PlaybackScoreAndProjectTests: XCTestCase {
         XCTAssertEqual(again.title, "Für Elise")
         XCTAssertEqual(again.pages.count, first.pages.count)
         let file = try XCTUnwrap(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
-        XCTAssertEqual(file["version"] as? Int, 27)
+        XCTAssertEqual(file["version"] as? Int, 28)
     }
 }

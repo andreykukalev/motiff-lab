@@ -114,13 +114,7 @@ final class BarsInLineTests: FacadeFixturesCase {
         defaults.set(false, forKey: FormerView.wholeKey)
         defer { defaults.set(whole, forKey: FormerView.wholeKey) }
         var file = try saved(piece.id)
-        file["version"] = 26
-        var workspace = try XCTUnwrap(file["workspace"] as? [String: Any])
-        workspace["largerNotes"] = 5
-        file["workspace"] = workspace
-        var notes = try XCTUnwrap(file["notes"] as? [[String: Any]])
-        notes[0]["layout"] = nil
-        file["notes"] = notes
+        try EarlierReading.saved(&file, largerNotes: 5)
         let before = try await opened(file)
         defer { MusicCore.close(piece: before.id) }
         let kept = try XCTUnwrap(PieceCore(piece: before.id).linesHere())

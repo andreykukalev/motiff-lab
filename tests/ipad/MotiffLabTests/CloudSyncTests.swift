@@ -56,11 +56,11 @@ final class CloudSyncTests: XCTestCase {
         return file
     }
 
-    /// The file as a later build writes it (version 28, readable from 25, with a field this build does not know): kept
-    /// here read-only (project file 18; this build writes 27).
+    /// The file as a later build writes it (version 29, readable from 28, with a field this build does not know): kept
+    /// here read-only (project file 18; this build writes 28).
     func laterBuild(_ file: String) throws -> String {
         try edited(file) { object in
-            object["version"] = 28
+            object["version"] = 29
             object["future"] = 1
         }
     }
