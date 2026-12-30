@@ -253,7 +253,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         return ZStack {
             if let plaque {
                 plaque.view.polkaOnPage(!window && !fills)
-                    .transition(still ? .identity : .asymmetric(insertion: .opacity.animation(comes), removal: .opacity.animation(PolkaMotion.panelMove)))
+                    .transition(still ? AnyTransition.identity : .asymmetric(insertion: .opacity.animation(comes), removal: .opacity.animation(PolkaMotion.panelMove)))
             }
         }
         .padding(.leading, PolkaTakeMeasure.plaqueEnd)
