@@ -38,10 +38,10 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `LibraryEntry.of`, a line from a project file and its summary; `modified` is when it was opened, the later of the file's
   `lastOpened` and this iPad's `RecentPieces.opened`, E-library-7; `recording`, the original of a piece that is only its recording, for «Ваше место»), `LibraryPage`, search, filters, order, the tags by use (`tagsByUse`, and `columnTags`: the column's `columnTagCount`
   most used with the one chosen), `byComposer` (`LibrarySection`, the panel's «По
-  композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexAlphabets`, and `indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
+  композитору»; the composers there, in the order by composer and in the filter go by `surname`, the one rule, 1.20), the index's letters (`indexMarks`: thinned to the lines the index has room for), `LibrarySource` (what a piece holds: sources, recognised notes, the player's marks,
   drafts, the guitar last; v1.13). Its words (`when`, the one «вчера» of a line, a panel row and a card;
   `LibrarySource.icon`, `label`) and `AwayReason.text` are in `LibraryWords.swift`.
-- `RecentPieces.swift`: `RecentPiece`, `ContinueItem` and `RecentPieces`, the pieces opened last on this iPad, one list
+- `RecentPieces.swift`: `RecentPiece` and `RecentPieces`, the pieces opened last on this iPad, one list
   per environment's folder in the device's settings (`library.recent.<folder>`), at most nine, the cards at most eight.
 - `AwayPieces.swift`: a piece that is only a PDF whose PDF lies elsewhere: `AwayPdf` reads it there; what the library
   asks, `AwayPieceSheet.swift`.

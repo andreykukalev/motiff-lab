@@ -39,7 +39,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   measured under the keyboard too, so typing the search never changes it), what the list
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
   notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
-  starter opens); whether the rows are compact (under `PolkaLibraryMeasure.narrow`, and at the accessibility sizes), the strip at the foot, and the actions of a row's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
+  starter opens); whether the rows are compact (the list under `PolkaLibraryMeasure.narrow`, `narrowList`, and at the accessibility sizes), the strip at the foot, and the actions of a row's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
   `PolkaLibraryTop.swift`: title, count, search and «+ Добавить»; where the column has no room «Разделы» and the tabs (`PolkaLibraryTabs`); the row of plates (`PolkaOvalMenu`, `PolkaOvalStyle`; order, filters, «Выбрать»;
   in a narrow window the filters behind «Отбор», `PolkaLibraryFiltersPopover`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …»
   (`PolkaLibraryFoundWords`) with «Сохранить подборку» and «Сбросить всё». `PolkaLibrarySections.swift`:

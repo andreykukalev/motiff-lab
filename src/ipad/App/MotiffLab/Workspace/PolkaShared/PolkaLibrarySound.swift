@@ -21,8 +21,8 @@ protocol PolkaLibrarySounding: AnyObject {
 final class PolkaLibrarySound: ObservableObject {
     /// The piece whose screen stays under the library while it sounds; nil while none does.
     @Published private(set) var behind: Int32?
-    /// The piece under the library no longer sounds.
-    var ended: () -> Void = {}
+    /// The piece under the library, by its id, no longer sounds.
+    var ended: (Int32) -> Void = { _ in }
     private weak var source: (any PolkaLibrarySounding)?
     private var sounding = false
     private var following: AnyCancellable?
@@ -43,6 +43,22 @@ final class PolkaLibrarySound: ObservableObject {
         return true
     }
 
+    /// Whether `piece` is the one that sounds under the library.
+    func holds(_ piece: OpenPiece?) -> Bool {
+        behind != nil && behind == piece?.id
+    }
+
+    /// The piece open now, or none: one that was held and is no longer open is let go, as a screen that goes does not
+    /// always tell that its sound stopped, and one that comes may have no sound (a PDF).
+    func opened(_ piece: OpenPiece?) {
+        if source?.piece.id != piece?.id {
+            source = nil
+            following = nil
+            sounding = false
+        }
+        if behind != piece?.id { behind = nil }
+    }
+
     /// The piece's screen shows again.
     func comeBack() {
         guard behind != nil else { return }
@@ -61,9 +77,9 @@ final class PolkaLibrarySound: ObservableObject {
 
     private func changed(_ now: Bool) {
         sounding = now
-        guard !now, behind != nil else { return }
+        guard !now, let piece = behind else { return }
         behind = nil
-        ended()
+        ended(piece)
     }
 }
 

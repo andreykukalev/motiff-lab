@@ -39,7 +39,8 @@ struct PolkaLibraryPieces<Footer: View>: View {
                 .padding(.trailing, list.index.isEmpty ? edge : PolkaSize.touchMin)
                 .padding(.bottom, PolkaSpace.xxl)
             }
-            .scrollPosition(id: Binding(get: { top.piece }, set: { top.piece = $0 }), anchor: .top)
+            // A group's name at the top is no piece: the one before it stays the letter's.
+            .scrollPosition(id: Binding(get: { top.piece }, set: { if let piece = $0 { top.piece = piece } }), anchor: .top)
             .contentMargins(.bottom, open == nil ? 0 : PolkaSize.libraryOpenBar, for: .scrollContent)
             .scrollDismissesKeyboard(.immediately)
             .accessibilityIdentifier("ml-library-list")

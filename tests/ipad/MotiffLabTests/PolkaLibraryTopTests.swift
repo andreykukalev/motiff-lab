@@ -110,4 +110,11 @@ final class PolkaLibraryTopTests: XCTestCase {
             XCTAssertEqual(OfferedSize.of(row("Менуэт", open: open), width: width).height, PolkaSize.libraryRow, accuracy: 1)
         }
     }
+
+    /// The column of sections beside the list is counted: a low window 700 wide has compact rows, the 11″ iPad its columns.
+    func testTheRowsAreCompactWhereTheColumnLeavesThemNoRoom() {
+        for (width, height, compact) in [(1210.0, 834.0, false), (834, 1210, false), (744, 1133, false), (1133, 744, false), (700, 600, true), (900, 700, true), (600, 834, true)] {
+            XCTAssertEqual(PolkaLibraryScreen.narrowList(CGSize(width: width, height: height)), compact, "\(width)×\(height)")
+        }
+    }
 }

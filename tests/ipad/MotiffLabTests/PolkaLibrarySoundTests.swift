@@ -38,7 +38,7 @@ final class PolkaLibrarySoundTests: XCTestCase {
     func testASoundingPieceStaysUnderTheLibraryUntilItIsPaused() async throws {
         let sound = PolkaLibrarySound()
         var ended = 0
-        sound.ended = { ended += 1 }
+        sound.ended = { _ in ended += 1 }
         let screen = try await screen()
         sound.follow(screen)
         screen.playing.send(true)
@@ -53,7 +53,7 @@ final class PolkaLibrarySoundTests: XCTestCase {
     func testAPieceAskedBackSoundsOnOnItsScreen() async throws {
         let sound = PolkaLibrarySound()
         var ended = 0
-        sound.ended = { ended += 1 }
+        sound.ended = { _ in ended += 1 }
         let screen = try await screen()
         sound.follow(screen)
         screen.playing.send(true)
@@ -75,6 +75,52 @@ final class PolkaLibrarySoundTests: XCTestCase {
         sound.follow(second)
         XCTAssertNil(sound.behind)
         XCTAssertFalse(sound.stays(first.piece), "the piece closed no longer counts")
+    }
+
+    /// A piece closed without its sound telling that it stopped, or replaced by one that has none (a PDF), no longer
+    /// sounds under the library, and a late stop of it closes nothing.
+    func testAPieceNoLongerOpenIsLetGo() async throws {
+        for replaced in [false, true] {
+            let sound = PolkaLibrarySound()
+            var ended = 0
+            sound.ended = { _ in ended += 1 }
+            let first = try await screen(), next = try await screen()
+            sound.follow(first)
+            first.playing.send(true)
+            XCTAssertTrue(sound.stays(first.piece))
+            XCTAssertTrue(sound.holds(first.piece))
+            XCTAssertFalse(sound.holds(next.piece))
+            sound.opened(replaced ? next.piece : nil)
+            XCTAssertNil(sound.behind)
+            first.playing.send(false)
+            XCTAssertEqual(ended, 0)
+        }
+    }
+
+    /// The next piece's screen may come before the root hears of the change: its sound stays followed.
+    func testTheNextPiecesSoundIsKeptAsTheOneBeforeIsLetGo() async throws {
+        let sound = PolkaLibrarySound()
+        let first = try await screen(), next = try await screen()
+        sound.follow(first)
+        first.playing.send(true)
+        XCTAssertTrue(sound.stays(first.piece))
+        sound.follow(next)
+        sound.opened(next.piece)
+        next.playing.send(true)
+        XCTAssertTrue(sound.stays(next.piece))
+    }
+
+    /// A pause tells which piece ended, so another one open meanwhile is not closed.
+    func testThePieceThatEndedIsNamed() async throws {
+        let sound = PolkaLibrarySound()
+        var ended: [Int32] = []
+        sound.ended = { ended.append($0) }
+        let screen = try await screen()
+        sound.follow(screen)
+        screen.playing.send(true)
+        XCTAssertTrue(sound.stays(screen.piece))
+        sound.pause()
+        XCTAssertEqual(ended, [screen.piece.id])
     }
 
     /// The strip shows while no row of the open piece is in view, and the row that comes counts before the one that goes.

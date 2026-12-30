@@ -94,12 +94,13 @@ struct PolkaLibraryRoot: View {
                 if let piece = shownPiece { screen(of: piece) }
                 if let away = awayShown {
                     awayScreen(away)
-                } else if shownPiece == nil || sound.behind != nil {
+                } else if shownPiece == nil || sound.holds(shownPiece) {
                     libraryScreen
                 }
             }
         }
         .environment(\.librarySound, sound)
+        .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
         .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
         .environmentObject(windows)
         // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
@@ -141,13 +142,13 @@ struct PolkaLibraryRoot: View {
 
     /// The piece whose PDF is not on this iPad, over the library alone.
     private var awayShown: AwayPrompt? {
-        guard let away = library.away, away.reason.isAway, shownPiece == nil || sound.behind != nil else { return nil }
+        guard let away = library.away, away.reason.isAway, shownPiece == nil || sound.holds(shownPiece) else { return nil }
         return away
     }
 
     /// A piece's screen, by what the piece is; out of sight and of reach while the library stands over it.
     private func screen(of piece: OpenPiece) -> some View {
-        let behind = sound.behind == piece.id
+        let behind = sound.holds(piece)
         // The screen keeps its shape under a dialog's keyboard, the library's here as its own (PolkaPieceFrame).
         return ZStack {
             Group {
@@ -169,6 +170,7 @@ struct PolkaLibraryRoot: View {
             pieceDialogs(of: entry(of: piece), open: piece.id) { deleteOpen(piece, $0) }.environmentObject(facts)
         }
         .opacity(behind ? 0 : 1)
+        .disabled(behind) // Its buttons' keys too: ⌘↩ sends the assistant's question.
         .allowsHitTesting(!behind)
         .accessibilityHidden(behind)
     }
@@ -218,7 +220,7 @@ struct PolkaLibraryRoot: View {
     /// it, `-ml-screens-recording` or `-ml-screens-materials` put a recording in it, `-ml-screens-pdf-notes` a piece with
     /// a PDF, `-ml-screens-pdf-away` one whose PDF is not here and `-ml-screens-worked` a piece worked at), then the piece opened last.
     private func launch() async {
-        sound.ended = { library.piece = nil }
+        sound.ended = { if library.piece?.id == $0 { library.piece = nil } }
         #if DEBUG
         if ScreensHook.active {
             await ScreensHook.start()

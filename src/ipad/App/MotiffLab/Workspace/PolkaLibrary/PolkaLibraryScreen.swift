@@ -54,6 +54,8 @@ struct PolkaLibraryScreen: View {
     @State private var wideScreen: Bool?
     /// The screen narrower than 640 (kit rules, «Ширины»), measured as `wideScreen` is.
     @State private var narrowScreen = false
+    /// The list has less room than the rows' columns need, measured as `wideScreen` is.
+    @State private var narrowList = false
     /// Whether the row of the piece opened last is in view.
     @State private var openRow = PolkaLibraryOpenRow()
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -81,6 +83,7 @@ struct PolkaLibraryScreen: View {
             PolkaColor.ground
                 .onGeometryChange(for: Bool.self) { $0.size.width > $0.size.height } action: { wideScreen = $0 }
                 .onGeometryChange(for: Bool.self) { $0.size.width < PolkaLibraryMeasure.narrow } action: { narrowScreen = $0 }
+                .onGeometryChange(for: Bool.self) { Self.narrowList($0.size) } action: { narrowList = $0 }
                 .ignoresSafeArea()
         }
         .polkaPopoverHost()
@@ -118,7 +121,7 @@ struct PolkaLibraryScreen: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .bottom) {
             if let last = openEntry {
-                PolkaLibraryOpenBar(entry: last, sounding: sound.behind != nil, row: openRow, text: text, pause: sound.pause) { open(last) }
+                PolkaLibraryOpenBar(entry: last, sounding: sound.holds(library.piece), row: openRow, text: text, pause: sound.pause) { open(last) }
             }
         }
     }
@@ -168,8 +171,8 @@ struct PolkaLibraryScreen: View {
             Spacer(minLength: 0)
         } else {
             pieces(browser.list, edge: edge)
-                // Another section or another order begins from its top.
-                .id([title, library.query.sort.rawValue])
+                // Another section, order, search or composer begins from its top.
+                .id([title, library.query.sort.rawValue, library.query.search, library.query.composer ?? ""])
         }
     }
 
@@ -188,8 +191,14 @@ struct PolkaLibraryScreen: View {
                              text: text, act: openStarter)
     }
 
-    /// Whether the rows are compact: narrower than 640 (kit rules, «Ширины»), or words too large for the columns.
-    private var compact: Bool { narrowScreen || typeSize.isAccessibilitySize }
+    /// Whether a screen of `size` leaves the list under 640 (kit rules, «Ширины»), the column of sections beside it counted:
+    /// a window 700 wide and lower than that has no room for a title beside the rows' columns.
+    static func narrowList(_ size: CGSize) -> Bool {
+        size.width - (size.width > size.height ? PolkaSize.librarySidebar : 0) < PolkaLibraryMeasure.narrow
+    }
+
+    /// Whether the rows are compact: a narrow list, or words too large for the columns.
+    private var compact: Bool { narrowList || typeSize.isAccessibilitySize }
 
     /// What a row's «⋯» offers (kit rules, «Справа»): «Сведения о пьесе», «Добавить в плейлист» while the playlists can
     /// change, «Поставить тег», «Удалить пьесу…», each the dialog it opens from elsewhere.
