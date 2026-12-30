@@ -96,7 +96,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     }
 
     func testARowOfThePlacesPanelGrowsWithItsWords() {
-        let row = PolkaPlacePanelRow(sign: .icon(.metro), title: ru["polkaPiece.countIn"], detail: ru["polkaPiece.countIn.detail"]) {
+        let row = PolkaPlacePanelRow(sign: .icon(.metro), title: ru["polkaPiece.metronome.silence"], detail: ru["polkaPiece.metronome.silence.note"]) {
             Color.clear.frame(width: PolkaSize.reach, height: PolkaSpace.xl)
         }
         XCTAssertGreaterThan(OfferedSize.of(row, width: PolkaSize.panelWidth - 2 * PolkaSpace.lg).height, PolkaSize.reach + PolkaSpace.sm)
@@ -231,5 +231,13 @@ final class PolkaNarrowRowsTests: XCTestCase {
         let taken = OfferedSize.of(PolkaSwitch(isOn: .constant(true), name: "", hint: nil).fixedSize(), width: nil)
         XCTAssertEqual(taken.width, drawn.width, accuracy: 0.5)
         XCTAssertEqual(taken.height, drawn.height, accuracy: 0.5)
+    }
+
+    /// A cell of 38 for every beat, closer where there is less room, and the beat heard alone in a very narrow one.
+    func testTheDotsGiveWayToTheRoom() {
+        let dots = PolkaBeatDots(shown: .init(beats: 4, now: 2, silent: false))
+        for (room, width) in [(200, 4 * PolkaSize.beatCell), (120, 4 * PolkaSize.beatNowFirst), (60, PolkaSize.beatCell)] as [(CGFloat, CGFloat)] {
+            XCTAssertEqual(OfferedSize.of(dots, width: room).width, width, accuracy: 0.5, "in \(room)")
+        }
     }
 }

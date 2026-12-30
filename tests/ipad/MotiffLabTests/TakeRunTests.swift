@@ -42,7 +42,7 @@ final class TakeRunTests: XCTestCase {
         Metronome.shared.stop()
     }
 
-    /// 2/4 from its start, at 120 beats a minute or the metronome's: a count of a second.
+    /// 2/4 from its start, at 120 beats a minute or the metronome's: a count of two seconds.
     private func counted() -> TakeRun {
         let timeline = PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 500_000)], beats: [],
                                         bars: [.init(start: 0, beatTicks: 480, beatsPerBar: 2, origin: 0, countTicks: 480)], end: 1920)
@@ -80,7 +80,7 @@ final class TakeRunTests: XCTestCase {
         run.cancel()
         XCTAssertEqual(run.stage, .none)
         XCTAssertFalse(microphone.ready, "the microphone is let go")
-        try? await Task.sleep(for: .milliseconds(1200))
+        try? await Task.sleep(for: .milliseconds(2200))
         XCTAssertEqual(run.stage, .none, "and nothing begins where the count would have ended")
     }
 
@@ -112,9 +112,9 @@ final class TakeRunTests: XCTestCase {
         let timeline = PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 500_000)], beats: [],
                                         bars: [.init(start: 0, beatTicks: 480, beatsPerBar: 2, origin: 0, countTicks: 480)], end: 1920)
         let first = try XCTUnwrap(timeline.count(to: 0, rate: 1, beatsPerMinute: nil))
-        let half = CountInReport(count: first.count, left: first.left / 2, ticksPerSecond: first.ticksPerSecond)
-        XCTAssertFalse(TakeRun.stands(first, at: half, after: 0.6), "a moment behind: its engine began")
-        XCTAssertFalse(TakeRun.stands(first, at: half, after: 1.4), "started again after another output came")
-        XCTAssertTrue(TakeRun.stands(first, at: half, after: 1.6), "its engine did not start again")
+        let later = CountInReport(count: first.count, left: first.left - 480, ticksPerSecond: first.ticksPerSecond)
+        XCTAssertFalse(TakeRun.stands(first, at: later, after: 0.6), "a moment behind: its engine began")
+        XCTAssertFalse(TakeRun.stands(first, at: later, after: 1.4), "started again after another output came")
+        XCTAssertTrue(TakeRun.stands(first, at: later, after: 1.6), "its engine did not start again")
     }
 }

@@ -44,7 +44,7 @@ final class PolkaTempoTests: XCTestCase {
         }
     }
 
-    func testTwoGroupsSideBySideAndTheMetronomesRowFitAPanelAtEveryTextSize() {
+    func testTwoGroupsSideBySideAndTheMetronomesTemposFitAPanelAtEveryTextSize() {
         // Inside a card of a panel, the narrowest a pair stands in («Щелчок с перерывами»).
         let room = PolkaSize.panelWidth - 2 * PolkaSpace.xl - 2 * PolkaSpace.lg
         for size in sizes {
@@ -54,8 +54,8 @@ final class PolkaTempoTests: XCTestCase {
             }
             XCTAssertLessThanOrEqual(width(of: pair, offered: room, at: size), room + 1, "the pair at \(size)")
             for language in ["ru", "en"] {
-                let row = PolkaMetronomeTempoRow(text: UIText.of(language))
-                XCTAssertLessThanOrEqual(width(of: row, offered: PolkaSize.panelWidth, at: size), PolkaSize.panelWidth + 1, "the row at \(size)")
+                let row = PolkaMetronomeTempo(text: UIText.of(language))
+                XCTAssertLessThanOrEqual(width(of: row, offered: PolkaSize.panelWidth, at: size), PolkaSize.panelWidth + 1, "the tempos at \(size)")
             }
         }
     }

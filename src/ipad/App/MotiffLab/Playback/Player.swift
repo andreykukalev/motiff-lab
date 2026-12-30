@@ -227,7 +227,7 @@ final class Player: ObservableObject {
 
     /// One event of the playback model: the engine gets its steps, and the selection and Цикл become what the model says;
     /// the position and the transport come back from the engine. A drag gives the state as it holds it (`from`). Returns the
-    /// state the model expects once the engine has the steps. With «Отсчёт» on, a start by Play counts a bar first, any
+    /// state the model expects once the engine has the steps. With the metronome on, a start by Play is counted first, any
     /// other only when `counted` says so.
     @discardableResult
     func apply(_ event: PlaybackModel.Event, from given: PlaybackModel.State? = nil, counted: Bool? = nil) -> PlaybackModel.State {
@@ -262,13 +262,13 @@ final class Player: ObservableObject {
         }
     }
 
-    /// Whether a start is counted: «Отсчёт» on, in a piece whose bars and tempo are known.
-    private var counts: Bool { CountInSwitch.shared.on && tempo.reading?.known == true }
+    /// Whether a start is counted: the metronome counts, in a piece whose bars and tempo are known.
+    private var counts: Bool { Metronome.shared.counts && tempo.reading?.known == true }
 
-    /// The count a take from `tick` begins with, as the notes would there or at the metronome's `beatsPerMinute`; nil where
-    /// a start is not counted.
+    /// The count to a start at `tick`, as the notes would go there or at the metronome's `beatsPerMinute`; nil in a piece whose
+    /// bars and tempo are not known.
     func count(to tick: Double, beatsPerMinute: Int?) -> CountInReport? {
-        counts ? timeline?.count(to: tick, rate: tempo.share, beatsPerMinute: beatsPerMinute) : nil
+        tempo.reading?.known == true ? timeline?.count(to: tick, rate: tempo.share, beatsPerMinute: beatsPerMinute) : nil
     }
 
     /// How fast the notes at `tick` go by at the tempo played now, in ticks a second; nil before the piece's sound is read.
@@ -277,7 +277,7 @@ final class Player: ObservableObject {
     }
 
     /// The model's steps to the engine; its loop goes through applyLoop, so `loop` says what the engine loops. With
-    /// `counted` a start counts a bar first.
+    /// `counted` a start is counted first.
     func perform(_ steps: [TransportStep], counted: Bool = false) {
         for step in steps {
             switch step {
@@ -477,16 +477,18 @@ final class Player: ObservableObject {
 
     private func poll() {
         guard let renderer else { return }
-        for report in renderer.takeReports() {
-            if case .position = report.report {
-                last = report
-            }
-        }
+        let latency = audio.outputNode.presentationLatency
+        let reports = renderer.takeReports()
+        if let position = reports.last(where: { if case .position = $0.report { true } else { false } }) { last = position }
         guard let last, case .position(let position) = last.report else { return }
         tempo.stepRamp(wraps: position.laps, looping: loop)
         if state != position.state { show(position.state) }
-        let since = CACurrentMediaTime() - last.at - audio.outputNode.presentationLatency
-        counting.show(position.countIn, after: since)
+        // After the state, which has the dots follow the notes: the first beat may come with it.
+        for report in reports {
+            if case .beat(let beat, _) = report.report { Metronome.shared.dots.take(beat, at: report.at + latency) }
+        }
+        let since = CACurrentMediaTime() - last.at - latency
+        counting.show(position.countIn, after: since, music: position.state == .playing)
         let now = Self.heard(position, after: since)
         if abs(now - tick) >= 1 {
             tick = now
