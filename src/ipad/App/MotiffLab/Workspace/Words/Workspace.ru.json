@@ -1178,6 +1178,7 @@
   "polkaStack.cleared": "Все пьесы убраны",
   "polkaStack.saved": "Сохранена",
   "polkaStack.name": "Имя плейлиста",
+  "polkaStack.name.taken": "Плейлист «{0}» уже есть, имя осталось прежним",
   "polkaStack.savedAs": "Сохранена в плейлисте «{0}»",
   "polkaStack.differs": "«{0}» и стопка теперь разные",
   "polkaStack.failed": "Стопка не изменилась: её не удалось записать. Попробуйте ещё раз.",

@@ -5069,6 +5069,8 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-title-5` · A touch of the open piece's own row · the list closes, nothing is opened again · none (a guard in `PolkaAnotherPiece.open`)
 - `E-title-6` · The piece touched does not open · the one on the screen stays and says why; one whose PDF is not on this iPad shows its own screen, and the
   one before is closed with its changes in its file · as from the library, E-label-15 · none (read in the code, `PolkaAnotherPiece`)
+- `E-title-10` · A piece whose PDF is not on this iPad shows its screen while another sounds under the library · the list is about the one on the screen · `PolkaAnotherPieceTests`
 - `E-title-7` · «Отменить» beside «Добавлена в стопку» · the piece leaves the stack and its row goes; «Добавить в стопку» is back in the same place · `PolkaStackListTests.testAnAddedPieceTakenBackLeavesNoRow`
-- `E-title-8` · A change of the stack that could not be written · the rows go back, and a line under the search says so · E-stack-7's rule · none (layout)
-- `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes · none (layout)
+- `E-title-8` · A change of the stack that could not be written · the rows go back, and a line under the search says so; so it does of a playlist · self-decided · none (layout)
+- `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes; a name another playlist
+  has is not taken, the old one is back and a line says so, on the piece's screen when the list has closed · none (layout)

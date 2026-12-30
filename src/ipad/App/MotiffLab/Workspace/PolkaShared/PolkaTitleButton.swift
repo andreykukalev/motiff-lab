@@ -27,13 +27,18 @@ extension EnvironmentValues {
 
 /// The piece's title and composer as a button (kit rules, «Верхняя строка», 30.12; canvas SP-01, SP-06): a small grey arrow at their
 /// right, the same whatever is on the stack; while its list is open it stands on `band` in an `edge` frame, the arrow turned up.
-/// The words stand where they would without the arrow (`centred`: as much room is kept before them); a long title is cut and the arrow is not.
-struct PolkaTitleButton<Words: View>: View {
+/// The title stands where it would without the arrow (`centred`: as much room is kept before it); a long one is cut and the arrow is not.
+/// In a `narrow` bar the arrow is in the title's line alone and keeps no room before it, so what stands under the title has the whole width (E-toprow-18).
+struct PolkaTitleButton<Title: View, Under: View>: View {
     let list: PolkaPieceList
     /// The title, the composer and what stands with them, for VoiceOver.
     let spoken: String
     let centred: Bool
-    @ViewBuilder let words: Words
+    let narrow: Bool
+    /// Between the title and what stands under it.
+    let gap: CGFloat
+    @ViewBuilder let title: Title
+    @ViewBuilder let under: Under
     @State private var open = false
 
     var body: some View {
@@ -41,10 +46,16 @@ struct PolkaTitleButton<Words: View>: View {
             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
             open = true
         } label: {
-            HStack(spacing: PolkaSpace.xs) {
-                if centred { Color.clear.frame(width: PolkaBarMeasure.titleArrow, height: 0) }
-                words
-                PolkaIcon(open ? .up : .down, size: PolkaBarMeasure.titleArrow).foregroundStyle(PolkaColor.textMuted)
+            Group {
+                if narrow {
+                    lines { HStack(spacing: PolkaSpace.xs) { title; arrow } }
+                } else {
+                    HStack(spacing: PolkaSpace.xs) {
+                        if centred { Color.clear.frame(width: PolkaBarMeasure.titleArrow, height: 0) }
+                        lines { title }
+                        arrow
+                    }
+                }
             }
             .padding(.horizontal, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.control)
@@ -61,5 +72,16 @@ struct PolkaTitleButton<Words: View>: View {
         .accessibilityAddTraits(.isHeader)
         .accessibilityIdentifier("ml-piece-title")
         .polkaPopover(isPresented: $open) { list.content { open = false } }
+    }
+
+    private var arrow: some View {
+        PolkaIcon(open ? .up : .down, size: PolkaBarMeasure.titleArrow).foregroundStyle(PolkaColor.textMuted)
+    }
+
+    private func lines<First: View>(@ViewBuilder _ first: () -> First) -> some View {
+        VStack(alignment: centred ? .center : .leading, spacing: gap) {
+            first()
+            under
+        }
     }
 }

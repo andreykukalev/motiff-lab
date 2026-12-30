@@ -17,9 +17,9 @@ final class PolkaAnotherPiece: ObservableObject {
         text = UIText.of(library.language)
     }
 
-    /// The piece on the screen, or the one whose PDF is not here.
+    /// The piece on the screen: the one whose PDF is not here, whose screen may stand over a piece that sounds, or the open one.
     var open: LibraryEntry? {
-        let file = library.piece?.file ?? library.away?.url
+        let file = library.away?.url ?? library.piece?.file
         return library.entries.first { $0.url == file }
     }
 
@@ -48,6 +48,11 @@ final class PolkaAnotherPiece: ObservableObject {
     /// What was told is old: the same told again is news.
     func forget() {
         told = nil
+    }
+
+    /// What the list had to say after it closed.
+    func say(_ words: String) {
+        told = PolkaSessionNotice(text: words)
     }
 
     private func tell(_ what: PolkaLibraryNotice.What) {

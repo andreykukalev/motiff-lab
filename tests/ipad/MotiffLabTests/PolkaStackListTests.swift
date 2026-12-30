@@ -86,13 +86,37 @@ final class PolkaStackListTests: XCTestCase {
     /// The arrow stands after a title in the middle, which stays where it was; a composer or not, the button is a finger high.
     func testTheTitleKeepsItsPlaceBesideTheArrow() {
         let list = PolkaPieceList(text: .of("ru")) { _ in AnyView(EmptyView()) }
-        func size(centred: Bool) -> CGSize {
-            OfferedSize.of(PolkaTitleButton(list: list, spoken: "К Элизе", centred: centred) { Text("К Элизе").polkaText(PolkaType.titlePage) }, width: nil)
+        func size<Under: View>(centred: Bool, narrow: Bool = false, under: Under = EmptyView()) -> CGSize {
+            OfferedSize.of(PolkaTitleButton(list: list, spoken: "К Элизе", centred: centred, narrow: narrow, gap: 0) {
+                Text("К Элизе").polkaText(PolkaType.titlePage)
+            } under: { under }, width: nil)
         }
         let arrow = PolkaBarMeasure.titleArrow + PolkaSpace.xs
         XCTAssertEqual(size(centred: true).width - size(centred: false).width, arrow, accuracy: 1, "as much before it as after it")
         XCTAssertGreaterThanOrEqual(size(centred: true).height, PolkaSize.control)
+        let plate = Color.clear.frame(width: 300, height: 1)
+        XCTAssertEqual(size(centred: true, narrow: true, under: plate).width, 300 + 2 * PolkaSpace.sm, accuracy: 1,
+                       "in a narrow bar the state under the title gives nothing to the arrow")
         let bar = PolkaPieceTopBar(title: "К Элизе", composer: "Людвиг ван Бетховен", way: .library(PolkaAction(title: "") {})) { EmptyView() }
         XCTAssertEqual(OfferedSize.of(bar.environment(\.polkaPieceList, list), width: 1194).height, PolkaSize.topbar, accuracy: 1)
+    }
+}
+
+/// Which piece the list is about, over a real library.
+@MainActor
+final class PolkaAnotherPieceTests: OwnLibraryTestCase {
+    func testAPieceWhosePdfIsAwayIsTheOneOnTheScreenWhileAnotherSounds() async throws {
+        for name in ["A", "B"] { try KitPiece.file(name, id: "p_" + name.lowercased(), in: folder) }
+        await library.reload()
+        let sounding = try XCTUnwrap(library.entries.first { $0.title == "A" }), away = try XCTUnwrap(library.entries.first { $0.title == "B" })
+        let another = PolkaAnotherPiece(library: library)
+        XCTAssertNil(another.open)
+        await another.openFile(sounding.url, sounding.title)
+        XCTAssertEqual(another.open?.url, sounding.url)
+        library.away = AwayPrompt(url: away.url, summary: try XCTUnwrap(library.summaries[away.url]), title: away.title, reason: .elsewhere)
+        XCTAssertEqual(another.open?.url, away.url)
+        await another.openFile(sounding.url, sounding.title)
+        XCTAssertNil(library.away)
+        await library.closeOpen()
     }
 }

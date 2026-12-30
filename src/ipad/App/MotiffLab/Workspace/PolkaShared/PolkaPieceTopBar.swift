@@ -133,9 +133,14 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         HStack(spacing: PolkaSpace.md) {
             if let plate, !half { state(plate).fixedSize() }
             if case .library = way, let pieces {
-                PolkaTitleButton(list: pieces, spoken: headingSpoken, centred: !leading) { words }
+                PolkaTitleButton(list: pieces, spoken: headingSpoken, centred: !leading, narrow: half, gap: headingGap) { name } under: { underName }
             } else {
-                words.padding(.horizontal, PolkaSpace.sm).accessibilityElement(children: .combine)
+                VStack(alignment: leading ? .leading : .center, spacing: headingGap) {
+                    name
+                    underName
+                }
+                .padding(.horizontal, PolkaSpace.sm)
+                .accessibilityElement(children: .combine)
             }
         }
         .accessibilityElement(children: .contain)
@@ -145,16 +150,19 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     /// The title begins at its room's start, right after the pair.
     private var leading: Bool { pair != nil && upright }
 
-    private var words: some View {
-        VStack(alignment: leading ? .leading : .center, spacing: half && plate != nil ? PolkaSpace.xs : PolkaBarMeasure.composerGap) {
-            Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                .accessibilityLabel(titleSpoken ?? title)
-                .accessibilityAddTraits(.isHeader)
-            if let plate, half {
-                state(plate)
-            } else if let composer, !composer.isEmpty, !third {
-                Text(composer).polkaText(PolkaType.caption.sized(PolkaBarMeasure.composer)).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
-            }
+    private var headingGap: CGFloat { half && plate != nil ? PolkaSpace.xs : PolkaBarMeasure.composerGap }
+
+    private var name: some View {
+        Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
+            .accessibilityLabel(titleSpoken ?? title)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    @ViewBuilder private var underName: some View {
+        if let plate, half {
+            state(plate)
+        } else if let composer, !composer.isEmpty, !third {
+            Text(composer).polkaText(PolkaType.caption.sized(PolkaBarMeasure.composer)).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
         }
     }
 

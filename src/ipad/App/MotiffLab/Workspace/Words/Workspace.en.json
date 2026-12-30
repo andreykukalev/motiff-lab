@@ -1147,6 +1147,7 @@
   "polkaStack.cleared": "All the pieces are off the stack",
   "polkaStack.saved": "Saved",
   "polkaStack.name": "Playlist name",
+  "polkaStack.name.taken": "There is a playlist “{0}” already, the name stays as it was",
   "polkaStack.savedAs": "Saved in the playlist “{0}”",
   "polkaStack.differs": "“{0}” and the stack differ now",
   "polkaStack.failed": "The stack has not changed: it could not be saved. Try again.",

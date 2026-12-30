@@ -79,7 +79,7 @@ struct PolkaStackList: View {
                 } else {
                     heading("polkaStack.title", count: stack.rows.count)
                     PolkaStackRows(stack: stack, shown: $shown, text: text, done: ended) { entry, grip in row(entry, grip) }
-                    PolkaStackFoot(stack: stack, library: another.library, kept: $kept, text: text, done: ended, notRenamed: { problem = text["polkaLibrary.told.playlists"] + ". " + text["polkaLibrary.told.again"] })
+                    PolkaStackFoot(stack: stack, another: another, kept: $kept) { problem = $0 }
                 }
                 if !shown.recent.isEmpty {
                     heading("polkaLibrary.recent")
