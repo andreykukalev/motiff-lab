@@ -46,7 +46,7 @@ internal sealed record TryLane(LaneTime Time, IReadOnlyList<LaneBar> Bars, IRead
     {
         LaneTime time = accompaniment ? LaneTime.Bars
             : TryFit.SameBars(written.Music, music) ? LaneTime.Same
-            : remeasured || SameNotes(written.Music, music) ? LaneTime.Beats
+            : remeasured || SameNotes(written.Music.Notes, music.Notes) ? LaneTime.Beats
             : LaneTime.Own;
         return new TryLane(time, Lined(time, written, music), time is LaneTime.Same or LaneTime.Beats ? Differing(written.Music, music) : []);
     }
@@ -63,27 +63,25 @@ internal sealed record TryLane(LaneTime Time, IReadOnlyList<LaneBar> Bars, IRead
         return new LaneBar(number, bar, at, atEnd);
     })];
 
-    /// <summary>The runs of the row's bars where a hand's notes differ in pitch, onset or length, each hand's in order.</summary>
+    /// <summary>The runs of the row's bars where a hand's notes differ in pitch, onset or length, each hand's in order; a note held over a bar line counts in each bar by what sounds of it there.</summary>
     private static LaneDifference[] Differing(SourceMusic written, SourceMusic music)
     {
-        HashSet<(Hand, TickSpan, int)> was = Played(written);
-        HashSet<(Hand, TickSpan, int)> now = Played(music);
-        ILookup<Hand, long> changed = was.Except(now).Concat(now.Except(was)).ToLookup(static note => note.Item1, static note => note.Item2.Onset.Value);
+        HashSet<Part> bars = InBars(written, music, music.Bars);
+        bars.SymmetricExceptWith(InBars(music, written, music.Bars));
+        ILookup<Hand, int> changed = bars.ToLookup(static part => part.Hand, static part => part.Bar);
         List<LaneDifference> runs = [];
         foreach (Hand hand in new[] { Hand.Right, Hand.Left })
         {
-            int first = -1;
-            for (int index = 0; index <= music.Bars.Count; index++)
+            foreach (int bar in changed[hand].Distinct().Order())
             {
-                bool differs = index < music.Bars.Count && changed[hand].Any(onset => music.Bars[index].Span.Contains(new Tick(onset)));
-                if (differs && first < 0)
+                TickSpan span = music.Bars[bar].Span;
+                if (runs is [.., var last] && last.Hand == hand && last.Span.End == span.Onset)
                 {
-                    first = index;
+                    runs[^1] = last with { Span = TickSpan.FromBounds(last.Span.Onset, span.End) };
                 }
-                else if (!differs && first >= 0)
+                else
                 {
-                    runs.Add(new LaneDifference(hand, TickSpan.FromBounds(music.Bars[first].Span.Onset, music.Bars[index - 1].Span.End)));
-                    first = -1;
+                    runs.Add(new LaneDifference(hand, span));
                 }
             }
         }
@@ -91,13 +89,32 @@ internal sealed record TryLane(LaneTime Time, IReadOnlyList<LaneBar> Bars, IRead
         return [.. runs];
     }
 
-    /// <summary>Whether two rows have the same notes at the same time: pitch, onset and length.</summary>
-    private static bool SameNotes(SourceMusic one, SourceMusic other) =>
-        one.Notes.Select(static note => (note.Span, note.Pitch.MidiNumber)).ToHashSet().SetEquals(other.Notes.Select(static note => (note.Span, note.Pitch.MidiNumber)));
+    /// <summary>What sounds of a note in the bar of index <paramref name="Bar"/>, held into it from the bar before or struck there.</summary>
+    private readonly record struct Part(Hand Hand, int Bar, int Pitch, bool Held, Tick From, Tick To);
 
-    private static HashSet<(Hand, TickSpan, int)> Played(SourceMusic music)
+    /// <summary>What sounds in each of <paramref name="bars"/> of the notes of <paramref name="one"/> that <paramref name="other"/> has not.</summary>
+    private static HashSet<Part> InBars(SourceMusic one, SourceMusic other, IReadOnlyList<AssemblyBar> bars)
     {
-        Dictionary<string, Hand> hands = StaffHands.Of(music.Notes);
-        return [.. music.Notes.Select(note => (hands[note.Id], note.Span, note.Pitch.MidiNumber))];
+        Dictionary<string, Hand> hands = StaffHands.Of(one.Notes);
+        HashSet<(TickSpan, int)> same = Played(other.Notes);
+        List<long> onsets = [.. bars.Select(static bar => bar.Span.Onset.Value)];
+        HashSet<Part> parts = [];
+        foreach (Note note in one.Notes.Where(note => !same.Contains((note.Span, note.Pitch.MidiNumber))))
+        {
+            int at = onsets.BinarySearch(note.Span.Onset.Value);
+            for (int bar = Math.Max(0, at < 0 ? ~at - 1 : at); bar < bars.Count && (bars[bar].Span.Onset < note.Span.End || bars[bar].Span.Contains(note.Span.Onset)); bar++)
+            {
+                TickSpan span = bars[bar].Span;
+                bool held = note.Span.Onset < span.Onset;
+                parts.Add(new Part(hands[note.Id], bar, note.Pitch.MidiNumber, held, held ? span.Onset : note.Span.Onset, note.Span.End < span.End ? note.Span.End : span.End));
+            }
+        }
+
+        return parts;
     }
+
+    /// <summary>Whether the same notes are played at the same time: pitch, onset and length.</summary>
+    internal static bool SameNotes(IEnumerable<Note> one, IEnumerable<Note> other) => Played(one).SetEquals(Played(other));
+
+    private static HashSet<(TickSpan, int)> Played(IEnumerable<Note> notes) => [.. notes.Select(static note => (note.Span, note.Pitch.MidiNumber))];
 }

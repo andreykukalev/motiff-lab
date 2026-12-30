@@ -39,7 +39,70 @@ public class DraftTriesTests
 
         Assert.Null(DraftTries.Rows(draft, draft.Places[0]).Single().Recipe);
         Assert.Throws<InvalidOperationException>(() => Tried(draft, "v_2", static recipe => recipe with { Octave = 1 }));
-        Assert.Equal(later, DraftTries.Rebuilt(draft, "pl_1").Places[0].Variants[1]);
+        Assert.Equal(later, DraftTries.Rebuilt(draft, "pl_1", draft).Places[0].Variants[1]);
+    }
+
+    [Fact]
+    public void A_try_whose_older_steps_went_is_named_and_copied_as_it_is_and_refuses_another_change()
+    {
+        Draft tried = Tried(DraftTakes.Take(Drafted(Octaves()), "pl_1", 1, null, At), TryRecipe.Result, static recipe => recipe with { Semitones = 2 });
+        string id = tried.Places[0].Variants[^1].Id;
+        SourceMusic made = tried.Places[0].Variants[^1].Music;
+        Draft without = DraftTries.Without(tried, "pl_1", "v_2", Words.English);
+        Assert.Empty(without.Steps);
+
+        Draft named = Tried(without, id, static recipe => recipe with { Name = "mine" });
+        (Draft copied, string copy) = DraftTries.Copied(named, "pl_1", id, static recipe => recipe, At, Ids, Words.English);
+
+        Assert.Same(made, named.Places[0].Find(id)!.Music);
+        Assert.Same(made, copied.Places[0].Find(copy)!.Music);
+        Assert.Throws<InvalidOperationException>(() => Tried(without, id, static recipe => recipe with { Octave = 1 }));
+        Assert.Same(made, DraftTries.Rebuilt(without, "pl_1", without).Places[0].Find(id)!.Music);
+    }
+
+    [Fact]
+    public void A_name_keeps_the_music_of_a_try_its_notes_could_not_take_again()
+    {
+        SourceMusic high = Score() with { Notes = [Note("n0", 108, 0, Quarter)] };
+        var up = new DraftVariant("v_2", At, new DraftSource("n_1", Bars(1, 4)), (new TryRecipe("v_1") { Octave = 1 }).Provenance(At), Score());
+        Draft draft = Written(high).With(up, DraftDrop.Variant, "pl_1");
+
+        Assert.Same(up.Music, Tried(draft, "v_2", static recipe => recipe with { Name = "mine" }).Places[0].Find("v_2")!.Music);
+        Assert.Throws<InvalidOperationException>(() => Tried(draft, "v_2", static recipe => recipe with { Semitones = 1 }));
+    }
+
+    [Fact]
+    public void Another_tempo_an_older_draft_set_is_a_row_and_what_is_written_and_the_result_stay()
+    {
+        Draft slower = DraftSeams.Tempo(Written(), "pl_1", 60, At);
+
+        Assert.Equal([TryRecipe.Result], DraftTries.Rows(slower, slower.Places[0]).Select(static row => row.Id));
+        Assert.Throws<InvalidOperationException>(() => DraftTries.Without(slower, "pl_1", TryRecipe.Result, Words.English));
+        Assert.Throws<InvalidOperationException>(() => DraftTries.Without(slower, "pl_1", "v_1", Words.English));
+    }
+
+    [Fact]
+    public void The_meter_the_notes_are_in_is_as_written()
+    {
+        Draft draft = Tried(Tried(Written(), "v_1", static recipe => recipe with { Rhythm = TryRhythm.OtherMeter, Meter = new TimeSignature(3, 4) }), "v_0002",
+            static recipe => recipe with { Meter = TimeSignature.CommonTime });
+
+        Assert.Equal(new TryRecipe("v_1"), TryRecipe.Of(draft.Places[0].Find("v_0002")!));
+    }
+
+    [Fact]
+    public void Only_what_changed_is_framed_whatever_hand_the_staves_give_and_a_note_held_on_where_it_changed()
+    {
+        MeterMap two = new([new MeterChange(Tick.Zero, new TimeSignature(2, 4))]);
+        SourceMusic written = SourceMusic.Of([Note("a", 62, 0, 1920, null), Note("b", 57, 0, 1920, null)], two, new Tick(3840), [], []);
+        TryLane Lined(params MusicCore.Events.Note[] notes) => TryLane.Of(DraftFixtures.Variant("v_1", written, 1, 2), written with { Notes = notes }, accompaniment: false, remeasured: false);
+
+        // One staff becomes two with a low note: the notes that stayed are framed in neither hand.
+        LaneDifference low = Assert.Single(Lined([.. written.Notes, Note("c", 45, 0, 960, null)]).Differences);
+        Assert.Equal(("Left", 0L, 960L), (low.Hand.ToString(), low.Span.Onset.Value, low.Span.End.Value));
+
+        LaneDifference cut = Assert.Single(Lined(written.Notes[0], written.Notes[1] with { Span = new TickSpan(Tick.Zero, 960) }).Differences);
+        Assert.Equal((960L, 1920L), (cut.Span.Onset.Value, cut.Span.End.Value));
     }
 
     [Theory]

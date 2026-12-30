@@ -23,16 +23,18 @@ internal static class TryLabels
             changes.Add(Rhythm(recipe.Rhythm, words));
         }
 
-        if (recipe.Octave != 0)
+        // Twelve semitones are an octave, not another key.
+        (int octaves, int semitones) = (recipe.Octave + (recipe.Semitones / 12), recipe.Semitones % 12);
+        if (octaves != 0)
         {
-            int by = Math.Abs(recipe.Octave);
-            changes.Add(by == 1 ? DraftLabels.MovedTo(null, 12 * recipe.Octave, words)
-                : words.T($"{by} octaves {(recipe.Octave > 0 ? "up" : "down")}", $"на {by} октавы {(recipe.Octave > 0 ? "выше" : "ниже")}"));
+            int by = Math.Abs(octaves);
+            changes.Add(by == 1 ? DraftLabels.MovedTo(null, 12 * octaves, words)
+                : words.T($"{by} octaves {(octaves > 0 ? "up" : "down")}", $"на {by} октавы {(octaves > 0 ? "выше" : "ниже")}"));
         }
 
-        if (recipe.Semitones != 0)
+        if (semitones != 0)
         {
-            changes.Add(DraftLabels.MovedTo(music.Keys.Count > 0 ? TryMusic.KeyOf(music) : (MusicalKey?)null, recipe.Semitones, words));
+            changes.Add(DraftLabels.MovedTo(music.Keys.Count > 0 ? TryMusic.KeyOf(music) : (MusicalKey?)null, semitones, words));
         }
 
         return string.Join(", ", changes);

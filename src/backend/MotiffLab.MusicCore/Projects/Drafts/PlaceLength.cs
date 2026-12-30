@@ -64,7 +64,7 @@ internal static class PlaceLength
         string? next = cut.From.Span.End != was.From.Span.End && index + 1 < draft.Places.Count ? draft.Places[index + 1].Id : null;
         DraftVariant[] variants = [.. place.Variants.Select(variant => variant.Id == was.Id ? cut : variant with { Anchors = [.. moved.Anchors(variant.Anchors)] })];
         Draft resized = draft.WithPlace(place.With(variants, was.Id), Steps(draft, placeId, next, moved));
-        return DraftTries.Rebuilt(WithoutBridge(WithoutBridge(resized, next), before), placeId);
+        return DraftTries.Rebuilt(WithoutBridge(WithoutBridge(resized, next), before), placeId, draft);
     }
 
     /// <summary>

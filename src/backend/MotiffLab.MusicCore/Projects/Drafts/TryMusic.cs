@@ -43,6 +43,11 @@ internal static class TryMusic
         }
 
         IReadOnlyList<Note> changed = pattern == TryPattern.LeftChords ? LeftChords(start.Notes, context) : Bass(start.Notes, context, octaves: pattern == TryPattern.BassOctaves);
+        if (TryLane.SameNotes(start.Notes, changed))
+        {
+            throw Refused(TryLabels.Pattern(pattern, words), words.T("it is written so already", "здесь и так так написано"), words);
+        }
+
         return OperationRules.Check(start.Notes, changed, words).Violation is { } violation
             ? throw Refused(TryLabels.Pattern(pattern, words), words.T($"it {violation}", violation), words)
             : changed;
@@ -57,33 +62,55 @@ internal static class TryMusic
         return Simplify.Instance.Apply(notes, context, level).Notes;
     }
 
-    /// <summary>What the left hand plays in each bar struck together as one chord held for the bar (V2's held chord, over the hand and not the accompaniment, which the right hand may share).</summary>
+    /// <summary>What the left hand plays in each bar struck together as one chord held for the bar (V2's held chord, over the hand and not the accompaniment, which the right hand may share), a note tied over the bar line in each bar it sounds in.</summary>
     private static IReadOnlyList<Note> LeftChords(IReadOnlyList<Note> notes, VariationContext context)
     {
         Dictionary<string, Hand> hands = StaffHands.Of(notes);
         Note[] left = [.. notes.Where(note => hands[note.Id] == Hand.Left)];
         return left.Length == 0
-            ? throw Refused(TryLabels.Pattern(TryPattern.LeftChords, context.Words), context.Words.T("the left hand plays nothing here", "левая рука здесь не играет"), context.Words)
-            : [.. notes.Except(left), .. AccompanimentPattern.HeldChords(left, context)];
+            ? throw Refused(TryLabels.Pattern(TryPattern.LeftChords, context.Words), SilentLeft(context.Words), context.Words)
+            : [.. notes.Except(left), .. AccompanimentPattern.HeldChords([.. left.SelectMany(note => InItsBars(note, context.Beats))], context)];
     }
 
-    /// <summary>The bass line as the root of each chord held under it (V12's roots); in octaves, each struck with its octave below, above where the piano ends.</summary>
+    /// <summary>The note, and what of it sounds in each later bar for a beat or more: a release a little past the bar line is no note of the next bar.</summary>
+    private static IEnumerable<Note> InItsBars(Note note, MeterMap meter)
+    {
+        yield return note;
+        for (Bar bar = meter.BarAt(note.Span.Onset); bar.Span.End < note.Span.End;)
+        {
+            bar = meter.BarAt(bar.Span.End);
+            if (note.Span.End.Value - bar.Span.Onset.Value >= Math.Min(meter.SignatureAt(bar.Span.Onset).BeatTicks, bar.Span.Duration))
+            {
+                yield return note with { Id = $"{note.Id}~{bar.Number}", Span = TickSpan.FromBounds(bar.Span.Onset, note.Span.End) };
+            }
+        }
+    }
+
+    /// <summary>
+    /// The left hand's bass as one note at a time, the root of each chord held under it (V12's roots); in octaves, each
+    /// struck with its octave below, or above where the piano ends, unless that note sounds there already.
+    /// </summary>
     private static IReadOnlyList<Note> Bass(IReadOnlyList<Note> notes, VariationContext context, bool octaves)
     {
-        (IReadOnlyList<Note> old, IReadOnlyList<Note> roots) = BassPattern.Roots(notes, context);
-        if (roots.Count == 0)
+        (IReadOnlyList<Note> old, IReadOnlyList<Note> roots, IReadOnlyList<Note> kept) = BassPattern.LeftHandRoots(notes, context);
+        if (roots.Count + kept.Count == 0)
         {
-            throw Refused(
-                TryLabels.Pattern(octaves ? TryPattern.BassOctaves : TryPattern.BassSingle, context.Words),
-                context.Words.T("there is no bass under a chord here", "здесь нет баса под аккордом"),
-                context.Words);
+            throw Refused(TryLabels.Pattern(octaves ? TryPattern.BassOctaves : TryPattern.BassSingle, context.Words), SilentLeft(context.Words), context.Words);
         }
 
-        IEnumerable<Note> doubled = octaves
-            ? roots.Select(static root => root with { Id = $"{root.Id}~o", Pitch = new Pitch(root.Pitch.MidiNumber - 12 >= OperationRules.LowestPitch ? root.Pitch.MidiNumber - 12 : root.Pitch.MidiNumber + 12) })
-            : [];
-        return [.. notes.Except(old), .. roots, .. doubled];
+        Note[] bass = [.. notes.Except(old), .. roots];
+        return !octaves ? bass : [.. bass, .. roots.Concat(kept)
+            .Select(static note => note with
+            {
+                Id = $"{note.Id}~o",
+                Pitch = new Pitch(note.Pitch.MidiNumber - 12 >= OperationRules.LowestPitch ? note.Pitch.MidiNumber - 12 : note.Pitch.MidiNumber + 12),
+                Source = null,
+                Attribution = Attribution.UserEdited,
+            })
+            .Where(low => !bass.Any(note => note.Pitch == low.Pitch && note.Span.Onset < low.Span.End && note.Span.End > low.Span.Onset))];
     }
+
+    private static string SilentLeft(Words words) => words.T("the left hand plays nothing here", "левая рука здесь не играет");
 
     private static SourceMusic InRhythm(SourceMusic music, TryRecipe recipe, Words words) => recipe.Rhythm switch
     {
@@ -126,6 +153,12 @@ internal static class TryMusic
             bool starts = step is Quarter or Quarter / 2 or Quarter / 4 && (((at.Beat - 1L) * meter.SignatureAt(onset).BeatTicks) + at.BeatOffset) % (2 * step) == 0;
             Tick barEnd = meter.BarAt(onset).Span.End;
             int count = starts ? 1 + struck.Skip(from + 1).TakeWhile((notes, index) => notes[0].Span.Onset < barEnd && notes[0].Span.Onset.Value == onset.Value + ((index + 1) * step)).Count() : 0;
+            if (count > 0 && from + count < struck.Length && struck[from + count][0].Span.Onset.Value - struck[from + count - 1][0].Span.Onset.Value < step)
+            {
+                // The hand goes on sooner: the last note has no room to come later.
+                count--;
+            }
+
             count = struck.Skip(from).Take(count).TakeWhile(notes => notes.All(note => note.Span.Duration <= step)).Count() / 2 * 2;
             if (count >= EvenNotes)
             {
@@ -155,7 +188,7 @@ internal static class TryMusic
     private static SourceMusic Moved(SourceMusic music, TryRecipe recipe, Words words)
     {
         int by = (12 * recipe.Octave) + recipe.Semitones;
-        return music.Notes.Any(note => note.Pitch.MidiNumber + by is < OperationRules.LowestPitch or > OperationRules.HighestPitch)
+        return by != 0 && music.Notes.Any(note => note.Pitch.MidiNumber + by is < OperationRules.LowestPitch or > OperationRules.HighestPitch)
             ? throw new InvalidOperationException(words.T("A note would leave the piano's keyboard.", "Нота вышла бы за клавиатуру фортепиано."))
             : music with
             {

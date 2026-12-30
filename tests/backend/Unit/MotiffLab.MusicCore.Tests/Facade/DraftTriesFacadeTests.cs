@@ -179,7 +179,7 @@ public class DraftTriesFacadeTests
         Call(facade, "drafts.undo", """{"draft": "d_0001"}""");
         Call(facade, "drafts.undo", """{"draft": "d_0001"}""");
         Assert.Equal([first, copy], Tries(facade).Select(row => Text(row, "variant")));
-        Assert.Equal("badRequest", Error(facade, "drafts.removeTry", """{"draft": "d_0001", "variant": "v_0001"}"""));
+        Assert.Equal("unavailable", Error(facade, "drafts.removeTry", """{"draft": "d_0001", "variant": "v_0001"}"""));
     }
 
     [Fact]
@@ -216,13 +216,19 @@ public class DraftTriesFacadeTests
         Call(moved, "drafts.transpose", $$"""{"draft": "d_0001", "place": "pl_0001", "semitones": 3, {{Now}}}""");
 
         Assert.Equal(Letters(moved, """{"draft": "d_0001"}"""), Letters(facade, $$"""{"draft": "d_0001", "variant": "{{id}}"}"""));
+    }
 
-        static string[] Letters(MusicCoreFacade facade, string opened)
-        {
-            int shown = Call(facade, "drafts.open", opened).GetProperty("piece").GetInt32();
-            string mei = Text(Json(facade.Call(shown, "notation", "{}")), "mei");
-            return [.. Regex.Matches(mei, """(pname|oct|accid|accid\.ges)="[^"]*""").Select(static match => match.Value)];
-        }
+    [Theory]
+    [InlineData(""" "name": "mine" """, 3)]
+    [InlineData(""" "semitones": 2 """, 5)]
+    public void A_try_from_a_place_moved_before_is_written_as_the_place_moved_at_once(string change, int semitones)
+    {
+        MusicCoreFacade facade = Elise(), moved = Elise();
+        Call(facade, "drafts.transpose", $$"""{"draft": "d_0001", "place": "pl_0001", "semitones": 3, {{Now}}}""");
+        Call(moved, "drafts.transpose", $$"""{"draft": "d_0001", "place": "pl_0001", "semitones": {{semitones}}, {{Now}}}""");
+        string id = Text(Call(facade, "drafts.try", $$"""{"draft": "d_0001", "variant": "result", {{change}}, {{Now}}}"""), "variant");
+
+        Assert.Equal(Letters(moved, """{"draft": "d_0001"}"""), Letters(facade, $$"""{"draft": "d_0001", "variant": "{{id}}"}"""));
     }
 
     [Fact]
@@ -266,5 +272,12 @@ public class DraftTriesFacadeTests
                 }
             }
         }
+    }
+
+    private static string[] Letters(MusicCoreFacade facade, string opened)
+    {
+        int shown = Call(facade, "drafts.open", opened).GetProperty("piece").GetInt32();
+        string mei = Text(Json(facade.Call(shown, "notation", "{}")), "mei");
+        return [.. Regex.Matches(mei, """(pname|oct|accid|accid\.ges)="[^"]*""").Select(static match => match.Value)];
     }
 }

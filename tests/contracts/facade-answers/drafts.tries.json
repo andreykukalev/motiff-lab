@@ -160,6 +160,7 @@
       "changes": "",
       "changeable": true,
       "change": {},
+      "removable": false,
       "size": "4 × 3/8",
       "end": 2880,
       "bars": [
@@ -467,6 +468,7 @@
        "pattern": "bassOctaves",
        "octave": 1
       },
+      "removable": true,
       "size": "4 × 3/8",
       "end": 2880,
       "bars": [
@@ -540,6 +542,7 @@
       "change": {
        "rhythm": "longer"
       },
+      "removable": true,
       "size": "8 × 3/8",
       "end": 5760,
       "bars": [
