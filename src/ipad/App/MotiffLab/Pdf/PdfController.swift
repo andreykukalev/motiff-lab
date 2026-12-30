@@ -10,10 +10,10 @@ struct PageBookmarkEntry: Identifiable, Equatable, Sendable {
 
 /// The PDF piece open on the screen (0023, the web app's PdfReader): the pages as the player added them, read by PDFKit,
 /// the page under the bar, kept on the device to reopen at, and the bookmarked pages, kept with the project through
-/// music-core's `document` calls. Nothing on the pages is music the app knows, so nothing here plays or selects. The pen
-/// writes on the pages as on the score (PdfInk.swift): each stroke kept against its page, in the page's own spaces.
+/// music-core's `document` calls. Nothing on the pages is music the app knows, so nothing here plays or selects. It holds the
+/// strokes on the pages, each kept against its page, in the page's own spaces, and draws them; what writes them is PdfPen's.
 @MainActor
-final class PdfController: NSObject, ObservableObject, PenHolder {
+final class PdfController: NSObject, ObservableObject {
     @Published private(set) var document: PDFDocument?
     /// The page under the bar, from 1, and the last page in view with two to a row.
     @Published private(set) var page = 0
@@ -29,20 +29,10 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     /// screen's own split.
     @Published var family = PieceFamily()
 
-    /// Whether the stylus writes on the pages now (InputRules); not yet on any screen of 2.0 (#1304).
-    @Published var penOn = false { didSet { applyInput() } }
-    /// Whether the pages take ink: not on a PDF linked in Files, whose marks would be kept nowhere (version 0.3).
-    var inkable = true
-    /// The pen's one tool and each tool's settings (PenState, #495 UX-06), as last chosen on this device (PenMemory): the
-    /// same as on the score, after PDF | Notes too.
-    @Published var pen = PenMemory.saved() {
-        didSet { if pen != oldValue { PenMemory.keep(pen) } }
-    }
-    @Published var canUndo = false
-    /// Whether a step Undo took back can be done again (#533 9), as on the score.
-    @Published var canRedo = false
     /// The strokes on the pages, as music-core answered the last call.
     @Published private(set) var strokes: [DocumentStroke] = []
+    /// The strokes as the pages show them, of those kept: with what the eraser did and has not saved yet (PdfPen).
+    var shown: ([DocumentStroke]) -> [DocumentStroke] = { $0 }
 
     /// The page to open at once the pages are laid out, or where on them: the place the player left them at (#511 section
     /// 10), or a line at its height (#1352); 0 while the PDF is not read and no page was asked for (`open(at:)`).
@@ -53,19 +43,13 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     var rested: () -> Void = {}
     /// The pen over the pages, and who writes and who scrolls (#479 items 7 and 18).
     let ink = InkInput()
+    /// The pages' view was made, a new one each time they come on the screen, and the pen is over it.
+    var attached: (BarPdfView) -> Void = { _ in }
     /// The swipes that turn the pages and the two fingers' double tap (PdfPaging.swift).
     let pageTurns = PageTurnGestures()
-    /// What the pen and the eraser did here, for Undo and Redo (#533 9): a stroke kept, or a press of the eraser (BUG-05).
-    var steps = InkHistory()
-    /// The eraser on a page while it is pressed, and the presses lifted and still being saved, shown as they left the
-    /// pages (PdfInk.swift, BUG-05).
-    var rubbing: PageEraser?
-    var closing: [PageEraser] = []
     /// The pages, from 1, that carry a stroke or a bookmark's tab now: only these and those marked anew are drawn again
     /// (`markPages`), so a PDF of a hundred pages is not gone through for one mark.
     private var markedPages: Set<Int> = []
-    /// The ink's changes, one after another: the eraser's saves and Undo.
-    let inkQueue = InkQueue()
     private(set) var piece: Int32 = 0
     private(set) var projectId: String?
 
@@ -196,20 +180,22 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     }
 
     /// A change through music-core; the pages are drawn from its answer unless `draws` is false, for the first of two calls
-    /// that make one change, so they never show it half done.
-    func change(_ call: PieceCore.Call, _ fields: [String: Any], draws: Bool = true) async {
+    /// that make one change, so they never show it half done. Whether music-core took it.
+    @discardableResult
+    func change(_ call: PieceCore.Call, _ fields: [String: Any], draws: Bool = true) async -> Bool {
         let request = facadeRequest(fields)
         let piece = piece
         let answer = await MusicCore.run { PieceCore(piece: piece).send(call, request) }
-        guard let object = facadeObject(answer) else { return }
+        guard let object = facadeObject(answer) else { return false }
         if object["error"] != nil {
             problem = object["message"] as? String
-            return
+            return false
         }
-        guard draws else { return }
+        guard draws else { return true }
         bookmarks = Self.bookmarks(object["marks"])
         strokes = DocumentStroke.list(object["marks"])
         markPages()
+        return true
     }
 
     /// The strokes on each page and the carmine tab on each bookmarked page's right edge, near the top (the web app's
@@ -217,7 +203,7 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
     func markPages() {
         guard let document else { return }
         let marked = Set(bookmarks.map(\.page))
-        let inked = Dictionary(grouping: shownStrokes, by: \.page)
+        let inked = Dictionary(grouping: shown(strokes), by: \.page)
         let now = marked.union(inked.keys)
         defer { markedPages = now }
         for number in markedPages.union(now) where (1...document.pageCount).contains(number) {
@@ -236,6 +222,18 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
         view?.documentView?.setNeedsDisplay()
     }
 
+    /// One page's strokes drawn again, `number` from 1, as the eraser moves over it.
+    func markInk(on number: Int) {
+        guard let page = document?.page(at: number - 1) else { return }
+        for annotation in page.annotations where annotation is InkMark {
+            page.removeAnnotation(annotation)
+        }
+        for mark in InkMark.marks(shown(strokes).filter { $0.page == number }, on: page) {
+            page.addAnnotation(mark)
+        }
+        view?.annotationsChanged(on: page)
+    }
+
     nonisolated static func bookmarks(_ marks: Any?) -> [PageBookmarkEntry] {
         let list = (marks as? [String: Any])?["bookmarks"] as? [[String: Any]] ?? []
         return list.compactMap { entry in
@@ -246,6 +244,12 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
 }
 
 extension PdfController {
+    /// The pen over a view of the pages just made (InkInput).
+    func attach(to view: BarPdfView) {
+        ink.attach(to: view, pan: view.scroll?.panGestureRecognizer)
+        attached(view)
+    }
+
     /// Keeps where the pages are on the device (#511 section 10), with the page under the bar; nothing before they are laid out.
     func keepView() {
         guard let projectId, let pages = view as? BarPdfView, let state = pages.viewState() else { return }

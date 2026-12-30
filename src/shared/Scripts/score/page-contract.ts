@@ -157,6 +157,7 @@ export interface PageCommands {
     input(rules: InputRules | null | undefined): void;
     draw(drawn: { marks?: PencilMark[] }): number;
     strokeShown(mark: { id: string }): Promise<boolean>;
+    pagesInk(pages: { first: number; last: number }): { marks: PencilMark[] };
     frames(): BarFrame[];
     inView(): PagesInView;
     select(chosen: PageSelection | null | undefined): number;

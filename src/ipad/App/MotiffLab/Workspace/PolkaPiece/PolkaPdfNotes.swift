@@ -36,13 +36,16 @@ struct PolkaPdfNotesFollow: ViewModifier {
         var covered = false
         var metronome = false
         var sightReading = false
-        var holds: Bool { !panelsAway && !covered && !metronome && !sightReading }
+        /// The musician writes on the pages, or did just now.
+        var writing = false
+        var holds: Bool { !panelsAway && !covered && !metronome && !sightReading && !writing }
     }
 
     func body(content: Content) -> some View {
         content.background {
             if let notes {
-                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, asking: asking, panelOpen: panelOpen, covered: covered)
+                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels,
+                         pen: session.stylus.writes, margin: session.stylus.margin, asking: asking, panelOpen: panelOpen, covered: covered)
             }
         }
     }
@@ -53,6 +56,8 @@ struct PolkaPdfNotesFollow: ViewModifier {
         @ObservedObject var reading: PdfNotesReading
         @ObservedObject var contents: PolkaPdfContents
         @ObservedObject var panels: PolkaPanelsAway
+        @ObservedObject var pen: PdfPen
+        @ObservedObject var margin: StylusMargin
         let asking: Bool
         let panelOpen: Bool
         let covered: Bool
@@ -61,7 +66,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
 
         private var quiet: Bool {
             Quiet(panelsAway: panels.away, covered: panelOpen || covered || notes.covered || contents.open, metronome: metronome.running,
-                  sightReading: pageViews.concert).holds
+                  sightReading: pageViews.concert, writing: pen.writing || pen.fingerOn || margin.shows).holds
         }
 
         var body: some View {

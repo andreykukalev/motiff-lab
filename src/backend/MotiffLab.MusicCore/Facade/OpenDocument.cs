@@ -132,7 +132,7 @@ internal sealed class OpenDocument
             : throw new FacadeException("noNotes", $"This piece is a PDF with no notes yet, so there is no call \"{name}\" on it. Read the notes from it first.");
     }
 
-    /// <summary>The calls on a piece without notes (<see cref="CallRegistry.OnDocument"/>), the sources' apart (<see cref="SourceRequest.Calls"/>).</summary>
+    /// <summary>The calls on a piece without notes (<see cref="CallRegistry.OnDocument"/>), the sources' and the marks' on its pages apart (<see cref="SourceRequest.Calls"/>, <see cref="PageMarksRequest.Calls"/>).</summary>
     internal static readonly FacadeCall<OpenDocument>[] Calls =
     [
         new("project", static (document, _) => Answer.Write(json => Answer.Project(json, "project", document.Project))),
@@ -146,13 +146,6 @@ internal sealed class OpenDocument
         })),
         new("document", static (document, request) => document.Pages(request), CallFlags.NeedsPdf),
         new("document.replace", static (document, request) => document.Replace(request), CallFlags.NeedsPdf),
-        new("document.marks", static (document, request) => Answer.Write(json => Marks(json, document.Project.PageMarksOf(document.OriginalOf(request)))), CallFlags.NeedsPdf),
-        new("document.ink.add", static (document, request) => document.Change(request, marks => marks.WithInk([.. marks.Ink.Where(stroke => !PageStrokes.Ids(request.Elements("strokes")).Contains(stroke.Id)), .. request.Elements("strokes").Select(PageStrokes.Read)])), CallFlags.NeedsPdf),
-        new("document.ink.remove", static (document, request) => document.Change(request, marks => marks.WithInk([.. marks.Ink.Where(stroke => !request.Texts("ids").Contains(stroke.Id))])), CallFlags.NeedsPdf),
-        new("document.ink.clear", static (document, request) => document.Change(request, marks => marks.WithInk(request.Int("page") is { } page ? [.. marks.Ink.Where(stroke => stroke.Bar.Value != page)] : [])), CallFlags.NeedsPdf),
-        new("document.bookmark.add", static (document, request) => document.Change(request, marks => marks.AddBookmark(request.Int("page") ?? throw FacadeException.BadRequest("Send \"page\", from 1."), request.Text("name"), request.Now(), document.Ids)), CallFlags.NeedsPdf),
-        new("document.bookmark.rename", static (document, request) => document.Change(request, marks => marks.RenameBookmark(request.Required("id"), request.Text("name"))), CallFlags.NeedsPdf),
-        new("document.bookmark.remove", static (document, request) => document.Change(request, marks => marks.RemoveBookmark(request.Required("id"))), CallFlags.NeedsPdf),
         new("document.read", static (document, request) => document.Read(request), CallFlags.NeedsPdf),
         new("sources.makeWorking", static (document, request) => document.MakeWorking(request)),
         new("document.vector", static (document, request) => document.reading.Read(document.Project.Document!, request), CallFlags.NeedsPdf),
@@ -174,7 +167,7 @@ internal sealed class OpenDocument
     /// </summary>
     private string Pages(Request request)
     {
-        string id = OriginalOf(request);
+        string id = PageMarksRequest.OriginalOf(Project, request);
         byte[] pdf = id == PieceOriginal.DocumentId ? Project.Document!
             : Project.Sources.Data.GetValueOrDefault(id) ?? throw FacadeException.Unavailable($"The piece keeps no bytes of {id} in its file.");
         return Answer.Write(json =>
@@ -182,17 +175,8 @@ internal sealed class OpenDocument
             json.WriteString("fileName", id == PieceOriginal.DocumentId ? Project.DocumentFileName : Project.FindOriginal(id)!.FileName);
             json.WriteString("kind", id == PieceOriginal.DocumentId ? Kind : Project.FindOriginal(id)!.Kind.ToString().ToLowerInvariant());
             json.WriteBase64String("pdf", pdf);
-            Marks(json, Project.PageMarksOf(id));
+            PageMarksRequest.Write(json, Project.PageMarksOf(id));
         });
-    }
-
-    /// <summary>The original whose pages a call is about: "original", the piece's first PDF by default; one with pages of a live PDF or photos.</summary>
-    private string OriginalOf(Request request)
-    {
-        string id = request.Text("original") ?? PieceOriginal.DocumentId;
-        return id == PieceOriginal.DocumentId || Project.FindOriginal(id) is { Kind: OriginalKind.Pdf or OriginalKind.Images }
-            ? id
-            : throw FacadeException.BadRequest($"There is no PDF or photos {id} in this piece.");
     }
 
     /// <summary>The PDF or photos <paramref name="id"/> (null: the first PDF) kept in a piece open as its notes, with the marks on its pages.</summary>
@@ -203,55 +187,8 @@ internal sealed class OpenDocument
         {
             json.WriteString("fileName", file.FileName);
             json.WriteBase64String("pdf", file.Bytes);
-            Marks(json, piece.Project.PageMarksOf(id ?? PieceOriginal.DocumentId));
+            PageMarksRequest.Write(json, piece.Project.PageMarksOf(id ?? PieceOriginal.DocumentId));
         });
-    }
-
-    private static void Marks(Utf8JsonWriter json, DocumentMarks marks)
-    {
-        json.WriteStartObject("marks");
-        json.WriteStartArray("ink");
-        foreach (InkStroke stroke in marks.Ink)
-        {
-            ProjectFile.WriteStroke(json, stroke, static (writer, ink) => writer.WriteNumber("page", ink.Bar.Value));
-        }
-
-        json.WriteEndArray();
-        json.WriteStartArray("bookmarks");
-        foreach (PageBookmark bookmark in marks.Bookmarks)
-        {
-            json.WriteStartObject();
-            json.WriteString("id", bookmark.Id);
-            json.WriteNumber("page", bookmark.Page);
-            if (bookmark.Name is { } named)
-            {
-                json.WriteString("name", named);
-            }
-            else
-            {
-                json.WriteNull("name");
-            }
-
-            json.WriteEndObject();
-        }
-
-        json.WriteEndArray();
-        json.WriteEndObject();
-    }
-
-    private string Change(Request request, Func<DocumentMarks, DocumentMarks> change)
-    {
-        string id = OriginalOf(request);
-        try
-        {
-            Project = Project.WithPageMarks(id, change(Project.PageMarksOf(id)));
-        }
-        catch (Exception exception) when (exception is ArgumentException or ProjectFileException)
-        {
-            throw FacadeException.BadRequest(exception.Message);
-        }
-
-        return Answer.Write(json => Marks(json, Project.PageMarksOf(id)));
     }
 
     private string Save(Request request)

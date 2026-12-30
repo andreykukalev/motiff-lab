@@ -30,18 +30,18 @@ struct PolkaPieceLine: View {
         var walk = false
     }
 
-    /// What the line is of: the notes, the fingers' row in its place, the window «Падающие ноты», or the notes' PDF.
+    /// What the line is of: the notes, the pencil's row in its place, the window «Падающие ноты», or the notes' PDF.
     enum Under {
-        case notes, fingers, window, pdf
+        case notes, row, window, pdf
     }
 
-    /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's and a label's move, whose buttons have
+    /// The one that shows of what lasts. Over the pencil's row it would lie on the notes: only the zoom's and a label's move, whose buttons have
     /// no other place; over a PDF and in the window none, all being the notes'.
     nonisolated static func lasting(_ under: Under, _ states: States) -> Lasting? {
         if under == .pdf || under == .window { return nil }
         if states.moving { return .moving }
         if let zoomed = states.zoomed { return .zoomed(zoomed) }
-        if under == .fingers { return nil }
+        if under == .row { return nil }
         if states.walk { return .walk }
         return states.loading ? .soundLoading : states.trace ? .trace : nil
     }
@@ -64,11 +64,13 @@ struct PolkaPieceLine: View {
     let besidePopover: Bool
     /// «Метка приёма» is open: what is told of the labels stands in it (PolkaPieceLabelPicker).
     let labelling: Bool
-    /// What «Открыть ноты» does (PolkaPieceTells).
+    /// What «Открыть ноты» does, and the PDF's stylus over it (PolkaPieceTells).
     let openNotes: () -> Void
+    let pdfSteps: (any StepsKeeper)?
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, under: Under, links: PolkaLabelLinks? = nil, besidePopover: Bool = false, labelling: Bool = false, openNotes: @escaping () -> Void = {}) {
+    init(session: PolkaPieceSession, under: Under, links: PolkaLabelLinks? = nil, besidePopover: Bool = false, labelling: Bool = false, openNotes: @escaping () -> Void = {},
+         pdfSteps: (any StepsKeeper)? = nil) {
         self.session = session
         told = session.told
         trace = session.tools.trace
@@ -82,6 +84,7 @@ struct PolkaPieceLine: View {
         self.besidePopover = besidePopover
         self.labelling = labelling
         self.openNotes = openNotes
+        self.pdfSteps = pdfSteps
     }
 
     private var text: UIText { session.text }
@@ -91,8 +94,8 @@ struct PolkaPieceLine: View {
         if !away {
             if let notice = told.notice {
                 if !(labelling && notice.ofLabels) {
-                    PolkaOnLine(start: start, popover: besidePopover ? PolkaPlacePanel.popoverReach : nil, clears: under != .fingers && PolkaNotice.shownFor != nil) {
-                        PolkaPieceTells(session: session, openNotes: openNotes)
+                    PolkaOnLine(start: start, popover: besidePopover ? PolkaPlacePanel.popoverReach : nil, clears: under != .row && PolkaNotice.shownFor != nil) {
+                        PolkaPieceTells(session: session, openNotes: openNotes, pdfSteps: pdfSteps)
                     }
                 }
             } else if let lasting {
@@ -138,12 +141,15 @@ struct PolkaPieceTells: View {
     @ObservedObject private var told: PolkaTold
     /// Over the piece's PDF, the way to the notes; over them nothing, as they are there (`PolkaPdfBeside`).
     private let openNotes: () -> Void
+    /// The stylus of the PDF the notice is told over; nil over the notes, whose own it then is.
+    private let pdfSteps: (any StepsKeeper)?
     @Environment(\.polkaMainNotes) private var mainNotes
 
-    init(session: PolkaPieceSession, openNotes: @escaping () -> Void) {
+    init(session: PolkaPieceSession, openNotes: @escaping () -> Void, pdfSteps: (any StepsKeeper)? = nil) {
         self.session = session
         told = session.told
         self.openNotes = openNotes
+        self.pdfSteps = pdfSteps
     }
 
     private var text: UIText { session.text }
@@ -164,6 +170,7 @@ struct PolkaPieceTells: View {
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
+        case .putDrawingsBack: return PolkaAction(title: title) { (pdfSteps ?? session.score.stylus).back() }
         case .bringMainBack:
             return PolkaAction(title: title) {
                 told.close()

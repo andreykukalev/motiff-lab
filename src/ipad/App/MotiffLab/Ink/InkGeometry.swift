@@ -118,30 +118,62 @@ enum InkOutline {
 }
 
 /// What is left of a stroke after the eraser passed along a path (#479 item 7): the runs of its centre line farther from
-/// the path than the eraser's reach and the stroke's own half-thickness, as a real eraser leaves a line in pieces. The
-/// line is first walked in short steps, so a cut can fall between two of its points. For a PDF's pages; on the notes the
-/// score page cuts (`eraseAlong`, Scripts/score/eraser.ts), at the ring's very edge.
+/// the path than the eraser's reach and the stroke's own half-thickness, as a real eraser leaves a line in pieces. For
+/// a PDF's pages; on the notes the score page cuts by the same rule (`eraseAlong`, Scripts/score/eraser.ts).
 enum InkSplit {
-    /// The pieces left, each two points or more; nil when the eraser missed the stroke, empty when it took all of it.
+    /// The pieces left, each keeping the stroke's own points and ending at the ring's very edge; nil when the eraser missed the
+    /// stroke, empty when it took all of it. A crumb shorter than half the line's thickness goes too.
     static func pieces(_ samples: [InkSample], radius: Double, path: [CGPoint], reach: Double) -> [[InkSample]]? {
-        guard !samples.isEmpty, !path.isEmpty else { return nil }
+        guard let first = samples.first, !path.isEmpty else { return nil }
         let limit = reach + radius
         guard near(bounds(samples.map(\.point)), bounds(path), within: limit) else { return nil }
-        let walked = densified(samples, step: max(0.5, limit / 2))
-        let gone = walked.map { distance(from: $0.point, to: path) <= limit }
-        guard gone.contains(true) else { return nil }
-        var pieces: [[InkSample]] = []
-        var run: [InkSample] = []
-        for (sample, erased) in zip(walked, gone) {
-            if erased {
-                if run.count > 1 { pieces.append(run) }
-                run = []
-            } else {
-                run.append(sample)
+        let under = { (sample: InkSample) in distance(from: sample.point, to: path) <= limit }
+        var gone = under(first)
+        var met = gone
+        var runs: [[InkSample]] = gone ? [] : [[first]]
+        for (from, to) in zip(samples, samples.dropFirst()) {
+            for edge in edges(from, to, step: max(minStep, limit / 4), under: under) {
+                if gone { runs.append([edge]) } else { runs[runs.count - 1].append(edge) }
+                gone.toggle()
+                met = true
             }
+            if !gone { runs[runs.count - 1].append(to) }
         }
-        if run.count > 1 { pieces.append(run) }
-        return pieces
+        return met ? runs.filter { $0.count > 1 && length($0) > radius } : nil
+    }
+
+    /// The shortest step a line is looked along in, and the halvings that then find the ring's edge.
+    private static let minStep = 0.5
+    private static let halvings = 10
+
+    /// Where the line between two points goes under the eraser and comes out again, in order, each its last place outside. It is
+    /// looked at in steps shorter than the eraser is wide, so none is missed.
+    private static func edges(_ from: InkSample, _ to: InkSample, step: Double, under: (InkSample) -> Bool) -> [InkSample] {
+        let parts = max(1, (length([from, to]) / step).rounded(.up))
+        var found: [InkSample] = []
+        var was = under(from)
+        for part in stride(from: 1, through: parts, by: 1) {
+            let now = under(between(from, to, part / parts))
+            guard now != was else { continue }
+            var (out, inside) = now ? (part - 1, part) : (part, part - 1)
+            for _ in 0..<halvings {
+                let middle = (out + inside) / 2
+                if under(between(from, to, middle / parts)) { inside = middle } else { out = middle }
+            }
+            found.append(between(from, to, out / parts))
+            was = now
+        }
+        return found
+    }
+
+    /// The point `share` of the way between two, its pressure too.
+    private static func between(_ from: InkSample, _ to: InkSample, _ share: Double) -> InkSample {
+        InkSample(CGPoint(x: from.point.x + share * (to.point.x - from.point.x), y: from.point.y + share * (to.point.y - from.point.y)),
+                  pressure: from.pressure + share * (to.pressure - from.pressure))
+    }
+
+    private static func length(_ run: [InkSample]) -> Double {
+        zip(run, run.dropFirst()).reduce(0) { $0 + hypot(Double($1.1.point.x - $1.0.point.x), Double($1.1.point.y - $1.0.point.y)) }
     }
 
     /// The box round the points (a point's box has no size): a quick no before every point is measured.
@@ -158,29 +190,6 @@ enum InkSplit {
     static func near(_ a: CGRect, _ b: CGRect, within gap: Double) -> Bool {
         let reach = CGFloat(gap)
         return a.minX - reach <= b.maxX && b.minX - reach <= a.maxX && a.minY - reach <= b.maxY && b.minY - reach <= a.maxY
-    }
-
-    /// The stroke's points with more between any two further apart than `step`, their pressure taken along the line.
-    static func densified(_ samples: [InkSample], step: Double) -> [InkSample] {
-        guard var previous = samples.first else { return [] }
-        var walked = [previous]
-        for sample in samples.dropFirst() {
-            let length = hypot(Double(sample.point.x - previous.point.x), Double(sample.point.y - previous.point.y))
-            let parts = Int((length / step).rounded(.up))
-            if parts > 1 {
-                for part in 1..<parts {
-                    let t = Double(part) / Double(parts)
-                    let point = CGPoint(
-                        x: Double(previous.point.x) + t * Double(sample.point.x - previous.point.x),
-                        y: Double(previous.point.y) + t * Double(sample.point.y - previous.point.y)
-                    )
-                    walked.append(InkSample(point, pressure: previous.pressure + t * (sample.pressure - previous.pressure)))
-                }
-            }
-            walked.append(sample)
-            previous = sample
-        }
-        return walked
     }
 
     /// How far a point is from a line through the points, or from the one point.

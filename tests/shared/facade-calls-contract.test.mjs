@@ -515,7 +515,7 @@ const notWritten = {
     // The note editor's draft, which `corrections.save` keeps.
     draft: ["corrections.begin", "corrections.set", "corrections.add", "corrections.reset", "corrections.discard"],
     // A step of several calls, whose controller writes the file when it is whole.
-    steps: ["document.", "drafts.", "performance.", "pieces.save", "sources."],
+    steps: ["document.bookmark.", "document.read", "document.replace", "document.vector", "drafts.", "performance.", "pieces.save", "sources."],
 };
 
 test("every call that changes an open piece is written to its file after it, or is known not to be", () => {
