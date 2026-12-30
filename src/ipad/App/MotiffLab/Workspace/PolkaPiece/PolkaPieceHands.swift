@@ -24,8 +24,8 @@ struct PolkaPieceHands: View {
                 ForEach(Self.order, id: \.self) { button($0, waits: waits) }
             }
         }
-        .frame(width: CGFloat(Self.order.count) * PolkaSize.shelfHand, height: PolkaSize.reach)
-        .background(chords.on ? Color.clear : PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaMeasure.shelfHandsRadius))
+        .frame(width: PolkaShelfMeasure.hands, height: PolkaSize.reach)
+        .background(chords.on ? Color.clear : PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaShelfMeasure.handsRadius))
         .accessibilityElement(children: .contain)
     }
 

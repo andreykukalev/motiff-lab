@@ -3,8 +3,6 @@ import SwiftUI
 /// The open strip's one line (kit rules, «Лист на пюпитре»: «одна строка (имя места, такты, такт курсора)»): the
 /// place's name as the musician wrote it, what the place is, and where the cursor stands with the page in view.
 struct PolkaStripLine: Equatable {
-    /// What stands before the place: «Как вы оставили», as the piece opened (canvas F-08).
-    var caption: String?
     /// The place's name by hand; nil for a place without one.
     var name: String?
     /// The place: «1–4», a recording's «0:12–0:25», or «Место не выбрано» where that is asked (canvas PS-07); nil with
@@ -17,16 +15,9 @@ struct PolkaStripLine: Equatable {
     var placeSpoken: String?
     var cursorSpoken: String?
 
-    /// The line without its caption, where the caption has no room.
-    var uncaptioned: PolkaStripLine {
-        var line = self
-        line.caption = nil
-        return line
-    }
-
     /// The line whole, for VoiceOver.
     var spoken: String {
-        [caption, name, placeSpoken ?? place, cursorSpoken ?? cursor].compactMap { $0 }.joined(separator: ", ")
+        [name, placeSpoken ?? place, cursorSpoken ?? cursor].compactMap { $0 }.joined(separator: ", ")
     }
 }
 
@@ -186,7 +177,6 @@ struct PolkaStrip<Track: View>: View {
             } else {
                 ViewThatFits(in: .horizontal) {
                     words(line)
-                    if line.caption != nil { words(line.uncaptioned) }
                     words(PolkaStripLine(cursor: line.cursor ?? line.place))
                 }
                 .accessibilityElement(children: .ignore)
@@ -245,9 +235,6 @@ struct PolkaStrip<Track: View>: View {
 
     private func words(_ line: PolkaStripLine) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            if let caption = line.caption {
-                Text(caption).polkaText(PolkaType.body).foregroundStyle(PolkaColor.textMuted)
-            }
             if let name = line.name {
                 Text(name).polkaText(PolkaType.handMark).foregroundStyle(PolkaColor.pencil)
             }

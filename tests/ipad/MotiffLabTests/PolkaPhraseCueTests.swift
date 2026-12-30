@@ -301,19 +301,6 @@ final class PolkaPhraseCueTests: XCTestCase {
         XCTAssertEqual(PlaceName.of(nil, at: BarSpan(0, 4, pickup: BarBeat(bar: 0, beat: 3)), titled: true, russian).name, "0.3–4", "from a pickup")
     }
 
-    /// Kit rules of 22.12, «Новые токены»: an own name longer than 11 characters goes on two lines in
-    /// `hand-place-long` instead of being cut; a shorter one stays on one line in `hand-place`.
-    func testALongOwnNameTakesTwoLinesInThePlaceBlock() {
-        XCTAssertEqual(PolkaMeasure.placeNameLong, 11)
-        XCTAssertFalse(PolkaPlaceBlock.long("тема снова"), "10 characters")
-        XCTAssertFalse(PolkaPlaceBlock.long("тема снова!"), "11 characters: not longer")
-        XCTAssertTrue(PolkaPlaceBlock.long("светлая середина"))
-        XCTAssertEqual(PolkaType.handPlaceLong.size, 20)
-        XCTAssertEqual(PolkaType.handPlaceLong.lineHeight, 0.85)
-        XCTAssertEqual(PolkaType.pageNumber.size, 14)
-        XCTAssertEqual(PolkaType.pageNumber.weight, 400, "the page number in the open strip")
-    }
-
     // MARK: - What the page draws and asks
 
     /// The pencil's tool asks music-core for what its tap or drag means.

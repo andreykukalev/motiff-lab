@@ -137,7 +137,8 @@ struct PolkaPlacePanel: View {
             .fixedSize()
             .accessibilityLabel(title)
             .accessibilityInputLabels([title, put])
-            .accessibilityHint(names.isEmpty ? detail : names.joined(separator: ", "))
+            .accessibilityValue(names.joined(separator: ", "))
+            .accessibilityHint(names.isEmpty ? detail : "")
             .accessibilityIdentifier("ml-place-label")
         }
     }

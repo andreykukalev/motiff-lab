@@ -9,7 +9,7 @@ import SwiftUI
 /// of 22.12; brief 4.3.18); over them
 /// the place's name and bars and the cursor's bar (or «Вернуться к курсору · такт N» in their place while the cursor
 /// is out of sight), the pages in view with the buttons that turn them, and one action in the right slot
-/// (PolkaStripOffer: «С начала пьесы» and «Вернуть прежнее» as the piece opened, «Выбрать фразу N» or «Выбрать строку
+/// (PolkaStripOffer: «Вернуть прежнее» after «С начала», «Выбрать фразу N» or «Выбрать строку
 /// N–M» for «Место не выбрано», else what the phrases offer: «Выбрать часть 3б», «Разделить здесь»). A touch or
 /// a drag on the open track scrolls the notes there, to a phrase's start inside a phrase, and lights the phrase under the
 /// finger, never the cursor or the place (E-strip-3). The line ends with the pages in view, «Фразы», which opens the
@@ -29,7 +29,7 @@ struct PolkaPieceStrip: View {
     @ObservedObject var labels: PolkaPieceLabelsModel
     /// Observed for what the strip offers of the phrases, which follows where it last jumped (`PolkaPiecePhrases.cue`).
     @ObservedObject var ownPhrases: PolkaPiecePhrases
-    /// The piece as it was left and its way back, and what «Место не выбрано» offers.
+    /// What «С начала» put away, and what «Место не выбрано» offers.
     @ObservedObject var asLeft: PolkaPieceAsLeft
     @ObservedObject var noPlace: PolkaNoPlaceOffer
     /// What of the notes read from a PDF is in doubt.
@@ -92,7 +92,7 @@ struct PolkaPieceStrip: View {
 
     /// What VoiceOver is told as the app opens the strip (`PolkaStripOffer.told`).
     private func told(_ line: PolkaStripLine, _ actions: [PolkaStripAction]) -> String? {
-        PolkaStripOffer.told(strip: opening.opening, standsAsLeft: asLeft.left != nil, noPlace: noPlace.offer, line: line.spoken,
+        PolkaStripOffer.told(strip: opening.opening, noPlace: noPlace.offer, line: line.spoken,
                              action: actions.first.map { $0.spoken ?? $0.title })
     }
 
@@ -103,8 +103,7 @@ struct PolkaPieceStrip: View {
 
     /// What the right slot offers now.
     private var offer: PolkaStripOffer? {
-        PolkaStripOffer.of(strip: opening.opening, noPlace: noPlace.offer, bringsBack: asLeft.before != nil, awayFromStart: asLeft.awayFromStart,
-                           jumped: ownPhrases.jumpedAway != nil, cue: ownPhrases.cue)
+        PolkaStripOffer.of(strip: opening.opening, noPlace: noPlace.offer, bringsBack: asLeft.before != nil, cue: ownPhrases.cue)
     }
 
     private func splitAt(_ offer: PolkaStripOffer?) -> Double? {
@@ -113,27 +112,19 @@ struct PolkaPieceStrip: View {
     }
 
     /// The open strip's line: the place by the own phrase or part it is («фраза 5», or its name), its bars and the
-    /// cursor's; as the piece opened, «Как вы оставили · фраза 4 · 16–19 · курсор 17.2» while it stands so (canvas F-08,
-    /// F-13); for «Место не выбрано» those words, and with nothing to choose how to choose a place (canvas PS-07).
+    /// cursor's; for «Место не выбрано» those words, and with nothing to choose how to choose a place (canvas PS-07).
     private func line(_ line: PolkaStripLine) -> PolkaStripLine {
         if opening.opening == .held(.noPlace) {
             return PolkaStripLine(place: text["polkaPiece.strip.noPlace"], cursor: noPlace.offer == .nothing ? text["polkaPiece.strip.noPlace.how"] : nil)
         }
         var named = line
         named.name = ownPhrases.place?.hand(text)
-        if let left = asLeft.left, let at = player.barBeats.at(left.cursor) {
-            named.caption = text["polkaPiece.asLeft"]
-            named.cursor = text.format("polkaPiece.asLeft.cursor", at.text)
-            named.cursorSpoken = text.format("polkaPiece.asLeft.cursor.spoken", at.words(text))
-        }
         return named
     }
 
     /// The offer as the right slot's button, with what it does.
     private func actions(_ offer: PolkaStripOffer?) -> [PolkaStripAction] {
         switch offer {
-        case .fromStart?:
-            return [PolkaStripAction(title: text["polkaPiece.fromStart"], symbol: .icon(.prev), perform: asLeft.toStart)]
         case .bringBack?:
             return [PolkaStripAction(title: text["polkaPiece.label.bringBack"], symbol: .icon(.undo), perform: asLeft.bringBack)]
         case .place(let place)?:

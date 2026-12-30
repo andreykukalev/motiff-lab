@@ -29,18 +29,16 @@ final class PolkaAcceptanceUITests: XCTestCase {
                 probe.screen == "score" && probe.ready && probe.span("sel") == Self.bars5to8 && probe.on("loop")
                     && !probe.on("playing") && abs((probe.int("tick") ?? 0) - stopped) <= 1
             }
-            try walk.need(walk.said("Как вы оставили"), "the strip of the piece as it was left", timeout: 10)
+            try walk.need(walk.element(id: "ml-begin-go-on"), "the shelf asks where to begin", timeout: 10)
             XCTAssertEqual(walk.tempo().value as? String, "50 %", "the speed it was left at")
-            // The strip a touch opens closes after 3 s; this one stays until a place is chosen or the music starts.
-            walk.pause(5)
-            XCTAssertTrue(walk.button("С начала пьесы").exists, "the strip still says how the piece was left")
+            XCTAssertTrue(walk.button("С начала пьесы").exists, "or to begin from the start")
 
             let play = try walk.need(walk.button("Слушать место"), "Play of the place", timeout: 20)
             try walk.see("the sound ready", timeout: 30) { play.isEnabled }
             try walk.press(play, "Play, the one touch")
             let first = try walk.until("the music again", timeout: 10) { $0.on("playing") }
             XCTAssertGreaterThanOrEqual(first.int("tick") ?? 0, stopped - 1, "from the red line, not from the place's start")
-            try walk.see("the strip gone as the music starts") { !walk.button("С начала пьесы").exists }
+            try walk.see("the question gone as the music starts") { !walk.button("С начала пьесы").exists }
         }
     }
 
