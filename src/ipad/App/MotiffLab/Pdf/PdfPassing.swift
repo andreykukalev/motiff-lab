@@ -65,15 +65,11 @@ struct PdfWay {
     /// The pages stand where they are to be, and nothing of their way is left. Answers how far from there they were seen.
     @discardableResult
     func stop() -> CGFloat {
-        var at: CGFloat = 0
-        if let passing {
-            passing.animator.stopAnimation(true)
-            passing.removeFromSuperview()
-            at = pages.scroll?.transform.tx ?? 0
-            pages.scroll?.transform = .identity
-        }
-        // A page on its way by a part of itself too (`ride`).
-        pages.scroll?.layer.removeAllAnimations()
+        guard let passing else { return 0 }
+        passing.animator.stopAnimation(true)
+        passing.removeFromSuperview()
+        let at = pages.scroll?.transform.tx ?? 0
+        pages.scroll?.transform = .identity
         return at
     }
 
@@ -109,6 +105,8 @@ struct PdfWay {
         }
         let before = passing
         let at = stop()
+        // A page on its way by a part of itself is in the picture (`ride`).
+        scroll.layer.removeAllAnimations()
         let stands = change()
         guard !PdfRow.outruns(step, at: at, width: pages.bounds.width) else { return }
         // Over a half that stands the row is no longer one: what is seen of it goes as a whole.
