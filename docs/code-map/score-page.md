@@ -120,7 +120,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-selection.ts`: the menu's stand-in, `SelectionLayer` and `PlaceLayer` (`selection`, `places`), `select`,
   the menu commands, `beats`, `clearLeft`, the grid and tuplets, the selection `away` while the pages turn
   (`selectionAway` by `besideView`, placed again on `onAheadChanged`, E-score-26); reports `menu`, `handles`.
-- `page-colouring.ts`: the pen's colour bars (`colouring`, a second `PlaceLayer`).
+- `page-colouring.ts`: the stylus' fill of bars (`fillBars`, a second `PlaceLayer`).
 - `page-playheads.ts`: the sound's one cursor (17.12, kit «Курсор звука, место и что звучит»: `playheads`, `heads`,
   `grabs`, `press`; a red line across the staves taken by itself, `playheads.ts` `BLACK_CLASS`, its words while held from
   `PagePlayheads.words`; no second line held to the selection), the line of before the modes, `returnToPlayhead`, `heads`

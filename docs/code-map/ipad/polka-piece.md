@@ -145,6 +145,8 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `frames` once for each `DrawnPlaces.layouts`, moved with the scroll and the zoom without asking it, nothing while
   VoiceOver is off, #1227),
   `PolkaStylusMargin.swift` (over the notes: «назад», «вперёд» and the eraser's sign on the margin; the rules are `Workspace/StylusMargin`),
+  `PolkaStylusPalette.swift` (the palette at the stylus' tip; `Workspace/StylusPalette`, `PaletteArc`), `PolkaStylusWords.swift` («Проведите по
+  нотам» with × while the fill waits, and the first stroke's hint),
   `PolkaPieceOverNotes.swift` (`PolkaPieceLine`, the one message on the
   map's line close over the shelf (E-notice-2), laid by `PolkaPieceFoot` and a PDF's screen: what the session tells
   (`PolkaPieceTells`, the notice itself), else what lasts, `lasting`: the zoom's, a label's walk (`PolkaLabelWalkLine.swift`), «Звук загружается» (B-14), the trace's, else the observation;

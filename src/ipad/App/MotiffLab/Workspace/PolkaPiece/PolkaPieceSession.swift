@@ -116,6 +116,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
             guard let self, piece.triesChange() else { return }
             show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"]))
         }
+        score.stylus.said = { [weak self] kind, move in
+            if let self { say(text["polkaPiece.stylus.told.\(move.rawValue).\(kind.rawValue)"]) }
+        }
         wirePlaying()
         wireReading()
         phrases.wire(told: told)

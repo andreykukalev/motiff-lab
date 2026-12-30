@@ -157,7 +157,7 @@ struct PolkaPieceScreen: View {
 
     /// The take that is recorded, with its «Стоп», while its own panel is not in view.
     private var takeSign: some View {
-        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches()
+        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches(overNotes: true)
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.

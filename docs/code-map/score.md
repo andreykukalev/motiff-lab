@@ -83,9 +83,8 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `selection-boxes.ts` (`bandBoxes`, `setBox`, `ordered`, `onMusic`), `selection-beats.ts`
   (`ScoreBeats`), `selection-menu.ts`, `menu-drag.ts` (the menu keeps below the top the page gives, `--menu-top`: on the
   iPad its strips, v1.7 e-1; else the web's bar, `MENU_TOP`).
-- `colour-bars.ts` (v0.10 d-5): the pen's colour bars. `page-colouring.ts` builds a second `PlaceLayer` for them (no
-  selection, `edges: false`), so they colour exactly as Select selects; it posts `coloured` {start, end} and never
-  changes the selection.
+- `page-colouring.ts` (v0.10 d-5, #1303): the stylus' fill of bars, a second `PlaceLayer` (no selection, `edges: false`, its grid the
+  barlines) that hears only what the app leads (`lead`, `what: "fill"`); it posts `coloured` {start, end} and never changes the selection.
   Highlights draw cut where they start and end inside a bar (`highlightRuns`, `ScoreBeats.cutEdges`).
 
 ## Phrases

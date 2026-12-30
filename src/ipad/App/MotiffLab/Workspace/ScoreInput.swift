@@ -8,7 +8,7 @@ extension ScoreController {
     /// Who writes, chooses and scrolls (InputRules): the pen's gesture and the scroll view take the pointers the rules give
     /// them, and the page is told how a finger and the stylus choose and tap.
     func applyInput() {
-        let rules = InputRules(writers: penModel.penOn ? [.stylus] : [], colour: penModel.pen.colouring?.rawValue, placeHandles: placeHandles)
+        let rules = InputRules(writers: penModel.penOn ? [.stylus] : [], placeHandles: placeHandles)
         ink.apply(rules)
         guard shown else { return }
         Task { await scorePage.send(.input, rules.page) }

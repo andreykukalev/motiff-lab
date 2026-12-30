@@ -10,7 +10,6 @@ import { Element, body, module, page, posted, send } from "./page-stand-in.mjs";
 
 const { state } = await module("page-state");
 const { installSelection, select } = await module("page-selection");
-const { installColouring } = await module("page-colouring");
 const { grabs, installPlayheads } = await module("page-playheads");
 const { input, listenPointerKind, listenTaps, pen } = await module("page-taps");
 const { pageView } = await module("page-turning");
@@ -19,7 +18,6 @@ const { shown } = await module("page-phrase-state");
 
 listenPointerKind();
 installSelection();
-installColouring();
 installPlayheads();
 listenTaps();
 pageView({ turning: "pages", size: "page", ahead: true });

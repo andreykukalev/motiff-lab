@@ -36,6 +36,7 @@ struct PolkaStylusMargin: View {
             .onChange(of: sheet, initial: true) { _, sheet in margin.lies(on: sheet) }
         }
         .onReceive(session.$playing.dropFirst()) { if $0 { stylus.soundStarts() } }
+        .polkaCatches(overNotes: true)
         .polkaOnPage()
     }
 
