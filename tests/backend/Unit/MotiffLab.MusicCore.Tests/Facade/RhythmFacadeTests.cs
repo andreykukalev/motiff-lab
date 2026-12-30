@@ -77,6 +77,20 @@ public class RhythmFacadeTests
         Assert.All(hands.GetProperty("right").EnumerateArray(), static stroke => Assert.True(stroke.GetProperty("end").GetInt64() > stroke.GetProperty("onset").GetInt64()));
     }
 
+    /// <summary>With no place chosen the lanes go from the red line to the piece's end; a place chosen does not narrow what is asked.</summary>
+    [Fact]
+    public void The_two_hands_lanes_are_of_the_span_asked_for_whatever_is_chosen()
+    {
+        const string ThirdBarOn = """{"span": {"onset": 1680, "end": 3120}}""";
+        JsonElement chosen = FacadeCalls.Call(Opened(), "rhythm.hands");
+        JsonElement hands = FacadeCalls.Call(Opened(select: null), "rhythm.hands", ThirdBarOn);
+
+        Assert.Equal([3, 4], hands.GetProperty("bars").EnumerateArray().Select(static bar => bar.GetProperty("number").GetInt32()));
+        Assert.Equal(6, hands.GetProperty("beats").GetArrayLength());
+        Assert.Equal(Numbers(chosen, "together").Where(static tick => tick >= 1680), Numbers(hands, "together"));
+        Assert.Equal(hands.GetRawText(), FacadeCalls.Call(Opened(), "rhythm.hands", ThirdBarOn).GetRawText());
+    }
+
     [Fact]
     public void How_the_rhythm_is_made_names_the_patterns_by_their_bars_and_counts_nothing()
     {

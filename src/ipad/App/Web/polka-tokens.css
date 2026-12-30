@@ -551,20 +551,37 @@
   --polka-measure-signin-field-strong: 2px;
   --polka-measure-signin-side-tile: 34px;
   --polka-measure-signin-room-least: 560px;
-  --polka-measure-lane-left: #B5832A;
-  --polka-measure-lane-left-key: #8A6420;
+  --polka-measure-lane-left: #B27F22;
   --polka-measure-lane-count-width: 108px;
   --polka-measure-lane-count-number: 18px;
-  --polka-measure-lane-gap: 3px;
-  --polka-measure-lane-radius: 4px;
-  --polka-measure-lane-mark: 1.6px;
+  --polka-measure-lane-gap: 4px;
+  --polka-measure-lane-radius: 6px;
   --polka-measure-lane-name-gap: 6px;
-  --polka-measure-lane-margin: 32px;
   --polka-measure-lane-swatch-width: 26px;
   --polka-measure-lane-swatch-height: 16px;
-  --polka-measure-lane-notes-share: 0.34;
-  --polka-measure-keyboard-height: 92px;
-  --polka-measure-key-dash: 6px;
+  --polka-measure-lane-swatch-radius: 5px;
+  --polka-measure-lane-hand-square: 28px;
+  --polka-measure-lane-hand-radius: 7px;
+  --polka-measure-lane-hand-icon: 21px;
+  --polka-measure-lane-hands-gap: 18px;
+  --polka-measure-lane-together-height: 34px;
+  --polka-measure-lane-together-row: 11px;
+  --polka-measure-lane-together-radius: 3.5px;
+  --polka-measure-lane-together-bridge: 6px;
+  --polka-measure-lane-sheet-tall: 0.41;
+  --polka-measure-lane-sheet-wide: 0.32;
+  --polka-measure-lane-half-under: 700px;
+  --polka-measure-lane-number: 16px;
+  --polka-measure-lane-sound-line: 3px;
+  --polka-measure-lane-fade: 26px;
+  --polka-measure-lane-rhythm-row: 52px;
+  --polka-measure-lane-rhythm-between: 34px;
+  --polka-measure-lane-rhythm-over: 43px;
+  --polka-measure-lane-rhythm-gutter: 62px;
+  --polka-measure-lane-rhythm-hand: 30px;
+  --polka-measure-lane-rhythm-stroke: 7px;
+  --polka-measure-lane-rhythm-bridge: 8px;
+  --polka-measure-keyboard-height: 104px;
   --polka-measure-lacking-sign: 16px;
   --polka-measure-lacking-gap: 7px;
   --polka-measure-question-bubble-tail: 4px;
@@ -642,6 +659,7 @@
   --polka-behavior-fall-ahead-max: 6s;
   --polka-opacity-exit-slider-rest: 0.85;
   --polka-icon-mtag: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M4%204h8l8%208-8%208-8-8z%22%3E%3C%2Fpath%3E%3Ccircle%20cx%3D%228.5%22%20cy%3D%228.5%22%20r%3D%221.4%22%20fill%3D%22%23000000%22%3E%3C%2Fcircle%3E%3C%2Fsvg%3E");
+  --polka-icon-hand: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-width%3D%221.75%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpath%20d%3D%22M9%2011V5.5a1.5%201.5%200%200%201%203%200V11%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M12%2010.5V4a1.5%201.5%200%200%201%203%200v7%22%3E%3C%2Fpath%3E%3Cpath%20d%3D%22M15%2010.5V6a1.5%201.5%200%200%201%203%200v7.5c0%204-2.6%207-6.5%207-2.6%200-4-1.2-5.4-3.3L4%2013.2a1.5%201.5%200%200%201%202.4-1.8L9%2014%22%3E%3C%2Fpath%3E%3C%2Fsvg%3E");
 }
 
 :root[data-polka-theme="dark"] {

@@ -29,7 +29,6 @@ struct PolkaGoToAct: PolkaAct {
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard let asked = PolkaAskedPlace(action["place"], in: piece) else { return .couldNot(.unknown) }
-        guard !piece.session.tools.rhythm.open else { return .couldNot(.largeOpen) }
         await piece.leaveBeside()
         let start = asked.ticks.lowerBound
         piece.player.apply(.place(start))
@@ -47,7 +46,7 @@ struct PolkaSideBySideAct: PolkaAct {
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         let places = ["one", "other"].compactMap { PolkaAskedPlace(action[$0], in: piece)?.own }
         guard places.count == 2, piece.beside != nil else { return .couldNot(.unknown) }
-        guard !piece.session.tools.rhythm.open else { return .couldNot(.largeOpen) }
+        guard !piece.session.tools.window.open else { return .couldNot(.windowOpen) }
         let inOrder = places.sorted { $0.ticks.lowerBound < $1.ticks.lowerBound }
         await piece.leaveBeside(for: .phrases(inOrder))
         return .besideEachOther(PolkaPieceCompare.title(inOrder, text: piece.session.text))

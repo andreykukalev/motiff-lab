@@ -12,19 +12,16 @@ const TOKENS = {
     "polka-color-text-muted": "#5a554b",
     "polka-color-line": "#d9d5ca",
     "polka-color-hair": "#e6e2d9",
-    "polka-color-border-soft": "#bdb5a5",
-    "polka-color-brass": "#e3b65b",
-    "polka-color-edge": "#a87820",
-    "polka-color-on-ledge": "#fffdf8",
     "polka-color-playhead": "#d2381c",
     "polka-measure-lane-left": "#b5832a",
-    "polka-measure-lane-left-key": "#8a6420",
+    "polka-color-key-on": "#edc673",
+    "polka-color-control-border": "#8c8576",
+    "polka-font-ui": "sans-serif",
+    "polka-type-tempo-share": "500 15px/1 sans-serif",
     "polka-size-touch-min": "44px",
     "polka-radius-xs": "4px",
     "polka-space-lg": "16px",
-    "polka-type-caption": "400 13.5px/1.4 sans-serif",
     "polka-type-label-sm": "600 14px/1 sans-serif",
-    "polka-type-shelf-label": "600 13px/1 sans-serif",
 };
 
 /** A value as a line shows it: numbers exactly, strings quoted, a pattern or a canvas by its kind. */

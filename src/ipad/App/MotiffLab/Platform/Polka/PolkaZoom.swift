@@ -57,7 +57,6 @@ struct PolkaZoomCount: View {
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm, fill: PolkaColor.line))
         .background { if enabled { PolkaZoomPlate(cornerRadius: PolkaRadius.sm) } }
-        .buttonRepeatBehavior(.enabled)
         .disabled(!enabled)
         .help(action.title)
         .accessibilityLabel(action.title)
@@ -72,6 +71,8 @@ struct PolkaAutoButton: View {
     /// What it does, for VoiceOver («Подобрать лучший вид»).
     let hint: String
     let isOn: Bool
+    /// Its icon alone, in half the screen (canvas IN-51).
+    var iconOnly = false
     let turnOn: () -> Void
 
     var body: some View {
@@ -79,15 +80,16 @@ struct PolkaAutoButton: View {
         Button(action: turnOn) {
             HStack(spacing: PolkaSpace.sm) {
                 PolkaIcon(.fit)
-                Text(title).polkaText(PolkaType.label)
+                if !iconOnly { Text(title).polkaText(PolkaType.label) }
             }
-            .padding(.horizontal, PolkaSpace.md)
-            .frame(minHeight: PolkaSize.touchMin)
+            .padding(.horizontal, iconOnly ? 0 : PolkaSpace.md)
+            .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md, fill: PolkaColor.line))
         .background { if isOn { shape.fill(PolkaColor.band) } else { PolkaZoomPlate(cornerRadius: PolkaRadius.md) } }
         .overlay { if isOn { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.selectedBorder) } }
         .fixedSize()
+        .accessibilityLabel(title)
         .accessibilityHint(hint)
         .polkaSelected(isOn)
     }

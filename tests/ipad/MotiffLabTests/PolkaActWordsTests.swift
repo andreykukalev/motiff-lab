@@ -53,7 +53,7 @@ final class PolkaActWordsTests: XCTestCase {
     /// Every trouble has words in both languages.
     func testEveryTroubleHasItsWords() {
         let troubles: [PolkaActTrouble] = [
-            .unknown, .recordingOpen, .sightReading, .largeOpen, .alwaysRepeats, .noPlaceToRepeat, .soundWaits("…"), .away, .notPlayed, .silent,
+            .unknown, .recordingOpen, .sightReading, .windowOpen, .alwaysRepeats, .noPlaceToRepeat, .soundWaits("…"), .away, .notPlayed, .silent,
             .fastest(tempo(180, "1.25")), .slowest(tempo(14, "0.1")), .handsTogether, .tooLong(bars), .notChosen(bars), .notLabelled("x"), .noBoundary,
         ]
         for language in ["ru", "en"] {

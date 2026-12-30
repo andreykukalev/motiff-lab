@@ -16,7 +16,7 @@ extension PolkaPieceSession {
         applyModel()
         await offers.asLeft.resume(landed: piece.landing != nil, asks: walk == nil)
         offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
-        tools.rhythm.falling.prepare()
+        tools.window.falling.prepare()
         // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.
         var observed = false
         if walk == nil { observed = await offers.observation.offer() }
@@ -98,11 +98,11 @@ extension PolkaPieceSession {
 
     /// Where the musician is now, to keep as the place the piece was left at; nil while the piece still opens
     /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
-    /// was left (kit «Метки приёмов»; brief 4.11.11). «Крупно» open repeats the place whatever the musician's «Повтор» is,
+    /// was left (kit «Метки приёмов»; brief 4.11.11). The window «Падающие ноты» repeats the place whatever the musician's «Повтор» is,
     /// so theirs is kept (E-large-9).
     func leavingNow() -> ResumePlace.Now? {
         guard !labels.walking, var now = offers.asLeft.leaving else { return nil }
-        now.loop = tools.ownRepeat ?? now.loop
+        now.loop = tools.repeats.ownRepeat ?? now.loop
         return now
     }
 }

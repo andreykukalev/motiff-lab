@@ -13,13 +13,13 @@
     },
     "theme": true,
     "position": { "tick": 960, "playing": true, "at": 125000 },
-    "passage": { "start": 720, "end": 2160 },
+    "passage": { "start": 720, "end": 2160, "once": false },
     "names": [{ "id": "n_0001", "name": "E5" }],
     "tempo": 404,
     "zoom": "timeOut",
     "rhythm": {
       "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [0, 240, 480], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },
-      "labels": { "right": "right", "left": "left", "aria": "The rhythm of bar 1 in two lines" }
+      "words": "The rhythm of bar 1 in two lines"
     }
   },
   "zoomSteps": ["timeIn", "timeOut", "keysIn", "keysOut", "lower", "higher", "auto"],

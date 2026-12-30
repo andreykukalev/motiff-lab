@@ -535,7 +535,7 @@ function cssAliasDark(tokens) {
 }
 
 /** The kit's icons the notes page draws itself (a label's sign over the notes): each a mask image by name, `--polka-icon-mtag`. */
-export const PAGE_ICONS = ["mtag"];
+export const PAGE_ICONS = ["mtag", "hand"];
 
 /** An icon as the page's mask image: the catalogue's own file of it (`standalone`), as a data URL. */
 function cssIcon(name, drawing) {
