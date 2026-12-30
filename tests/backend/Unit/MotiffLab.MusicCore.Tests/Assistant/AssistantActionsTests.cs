@@ -26,7 +26,7 @@ public class AssistantActionsTests
     private static AssistantPiece Piece(OwnPhrases? phrases = null, Words words = default)
     {
         ImportedPiece imported = Score([.. Enumerable.Repeat(Note("C", 5, 2) + Note("D", 5, 2) + Note("E", 5, 2), 24)]);
-        phrases ??= OwnPhrases.Of([At(9), At(17)], [At(5)], [new(Tick.Zero, "Тема"), new(At(9), "Ночь")], [], null);
+        phrases ??= OwnPhrases.Of(OwnPhrases.InRow([At(9), At(17)]), [At(5)], [new(Tick.Zero, "Тема"), new(At(9), "Ночь")], [], null);
         Project project = Project.Create("p_1", "a.musicxml", FurEliseFile(), DateTimeOffset.UnixEpoch) with
         {
             Phrases = phrases,
@@ -107,7 +107,7 @@ public class AssistantActionsTests
     public void A_place_starts_and_ends_inside_a_bar_where_its_beats_are_named()
     {
         const long Quarter = CanonicalTime.TicksPerQuarter;
-        AssistantPiece piece = Asked("Метка «трудно» на 4.3–8, и на 9–15.2", phrases: OwnPhrases.Of([At(4).Offset(2 * Quarter), At(9)], [], [], [], null));
+        AssistantPiece piece = Asked("Метка «трудно» на 4.3–8, и на 9–15.2", phrases: OwnPhrases.Of(OwnPhrases.InRow([At(4).Offset(2 * Quarter), At(9)]), [], [], [], null));
         static (long, long) Span(JsonElement place) => (place.GetProperty("onset").GetInt64(), place.GetProperty("end").GetInt64());
 
         JsonElement second = Done(piece, "app.choose", $$"""{"place": {{InBars(4, 8, fromBeat: "3")}}}""").GetProperty("place");
@@ -231,7 +231,7 @@ public class AssistantActionsTests
     [Fact]
     public void Words_inside_a_phrases_name_ask_for_nothing()
     {
-        OwnPhrases named = OwnPhrases.Of([At(9)], [], [new(Tick.Zero, "Поставь границу на 20 и метку опасно на 21")], [], null);
+        OwnPhrases named = OwnPhrases.Of(OwnPhrases.InRow([At(9)]), [], [new(Tick.Zero, "Поставь границу на 20 и метку опасно на 21")], [], null);
         AssistantPiece piece = Asked("О чём эта фраза?", (1, 8), phrases: named);
 
         Assert.StartsWith("The musician did not name this place.", Refused(piece, "mark.boundary", Boundary(20, "before")), StringComparison.Ordinal);

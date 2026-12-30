@@ -45,7 +45,7 @@ internal static class Phrased
         PieceStructure.Of(piece.Notes, piece.Meter, In(piece), piece.End, KeySignature.InForce(piece.Keys, Tick.Zero), words);
 
     /// <summary>Phrases one after another from the piece's start, each ending at the next of <paramref name="ends"/>.</summary>
-    public static OwnPhrases Own(params long[] ends) => OwnPhrases.Of(ends.Select(static end => new Tick(end)), [], [], [], null);
+    public static OwnPhrases Own(params long[] ends) => OwnPhrases.Of(OwnPhrases.InRow(ends.Select(static end => new Tick(end))), [], [], [], null);
 
     /// <summary>Those phrases as the analyses read them.</summary>
     public static IReadOnlyList<PhraseSpan> Spans(MeterMap meter, params long[] ends) => PhraseSpan.Of(Own(ends), meter, new Tick(ends.Max()));

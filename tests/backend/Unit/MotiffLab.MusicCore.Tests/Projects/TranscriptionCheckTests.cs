@@ -144,7 +144,7 @@ public class TranscriptionCheckTests
         Project project = Project.Create("p_heard", "transkun-fur-elise.mid", midi, now) with { Transcription = new TranscriptionOrigin("transkun 2") };
         BarGrid found = project.FindBars()!;
         project = project.ChangeBars(found);
-        project = project.AddResumePoint(ResumePoint.Start(project.NextResumePointId(IdSource.Numbered), now).Touch(new Tick(4_800), null, true, [], 80, null, true, now));
+        project = project.AddResumePoint(ResumePoint.Start(project.NextResumePointId(IdSource.Numbered), now).Touch(new Tick(4_800), null, true, [], 0.8m, null, true, now));
         Assert.True(project.CanChangeBars);
 
         // Twice the tempo: the same notes in note values half as long, the flags worked out for those bars.
@@ -156,7 +156,7 @@ public class TranscriptionCheckTests
         Assert.Equal(CheckFlag.FromTranscription(changed.Transcription, midi, piece), changed.Check);
         Assert.Equal(faster.Signature, piece.Meter.SignatureAt(new Tick(480 * 16)));
         ResumePoint point = Assert.Single(changed.ResumePoints);
-        Assert.Equal((Tick.Zero, false, false, 80), (point.At, point.Focused, point.Loop, point.TempoPercent));
+        Assert.Equal((Tick.Zero, false, false, 0.8m), (point.At, point.Focused, point.Loop, point.TempoShare));
 
         // Lines written down stood in the bars before.
         Assert.Empty((project with { Layout = PieceLayout.Usual.Keeping(new ScoreLines([Tick.Zero], [])) }).ChangeBars(faster).Layout!.Kept);

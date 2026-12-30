@@ -13,7 +13,7 @@ public sealed record OwnPart(int Index, TickSpan Span, string? Name)
         || string.Equals(OwnPhrases.Letter(Index, russian: false), letter, StringComparison.OrdinalIgnoreCase);
 }
 
-/// <summary>One of the musician's phrases: from where it starts to the boundary that ends it.</summary>
+/// <summary>One of the musician's phrases: from where it starts to where it ends.</summary>
 /// <param name="Number">1 for the first phrase of the piece, then in order: never kept, always counted.</param>
 /// <param name="Name">The name the musician gave it, or null.</param>
 /// <param name="Parts">Its parts in order, covering it whole; empty for a phrase not divided, else two or more.</param>
@@ -42,13 +42,13 @@ public sealed record PhraseName(Tick At, string Name);
 /// </summary>
 /// <remarks>
 /// <para>
-/// What is kept is what the musician set: the boundaries (<see cref="Ends"/>), the parts' boundaries inside the phrases
+/// What is kept is what the musician set: where each phrase lies (<see cref="Spans"/>), the parts' boundaries inside the phrases
 /// (<see cref="Cuts"/>), the names by the tick their phrase or part starts at, and the place they stopped at
-/// (<see cref="Remembered"/>). The phrases are read from them (<see cref="Phrases"/>): the first starts with the piece,
-/// pickup and all, each boundary ends one and starts the next, and after the last boundary the piece is unmarked: that
-/// rest is no phrase, has no number and no arrow goes into it (brief 4.3.11, 4.3.18; Andrei's answer 2 of 22.12). The
-/// musician closes the last phrase with a boundary at the piece's end, and <see cref="ToEnd"/> says they did. Numbers
-/// and letters are counted, never kept.
+/// (<see cref="Remembered"/>). The phrases are read from them (<see cref="Phrases"/>): each lies anywhere in the piece,
+/// none over another; two may touch, and then share a boundary. The music between two that do not, before the first and
+/// after the last is no phrase: it has no number and no arrow goes into it (brief 4.3.11, 4.3.18; decision record 0048).
+/// A phrase that ends with the piece goes on to its end wherever that is (<see cref="ToEnd"/>). A phrase's number is its
+/// place from the piece's start, so numbers and letters are counted, never kept.
 /// </para>
 /// <para>
 /// Each list merges value by value between two devices, so a merge can leave a part's boundary or a name where no phrase
@@ -71,25 +71,13 @@ public sealed partial record OwnPhrases
         ToEnd = toEnd && spans.Count > 0;
     }
 
-    /// <summary>Phrases in a row from the piece's start, each ending at one of <paramref name="ends"/>, in time order.</summary>
-    private OwnPhrases(IReadOnlyList<Tick> ends, IReadOnlyList<Tick> cuts, IReadOnlyList<PhraseName> names, IReadOnlyList<PhraseName> partNames, Tick? remembered, bool toEnd)
-        : this([.. ends.Select((end, index) => TickSpan.FromBounds(index == 0 ? Tick.Zero : ends[index - 1], end))], cuts, names, partNames, remembered, toEnd)
-    {
-    }
-
     /// <summary>No phrases: a piece the musician has not marked.</summary>
-    public static OwnPhrases None { get; } = new((IReadOnlyList<TickSpan>)[], [], [], [], null, false);
+    public static OwnPhrases None { get; } = new([], [], [], [], null, false);
 
     /// <summary>Where each phrase lies, in time order, none over another.</summary>
     public IReadOnlyList<TickSpan> Spans { get; }
 
-    /// <summary>
-    /// Whether music no phrase holds lies before a phrase: only in a file of a later version (project file 28), which this
-    /// build shows and never changes. The edits that move boundaries here know phrases in a row alone.
-    /// </summary>
-    public bool HasGaps => Spans.Where((span, index) => span.Onset != (index == 0 ? Tick.Zero : Spans[index - 1].End)).Any();
-
-    /// <summary>Where each phrase ends, in time order; without gaps (<see cref="HasGaps"/>) the next starts there when one follows.</summary>
+    /// <summary>Where each phrase ends, in time order.</summary>
     public IReadOnlyList<Tick> Ends { get; }
 
     /// <summary>The parts' boundaries in time order: each divides the phrase it lies strictly inside.</summary>
@@ -111,29 +99,35 @@ public sealed partial record OwnPhrases
     /// </summary>
     public bool ToEnd { get; }
 
-    public bool IsEmpty => Ends.Count == 0 && Cuts.Count == 0 && Names.Count == 0 && PartNames.Count == 0 && Remembered is null;
+    public bool IsEmpty => Spans.Count == 0 && Cuts.Count == 0 && Names.Count == 0 && PartNames.Count == 0 && Remembered is null;
 
     /// <summary>
-    /// The phrases from what a file or another copy holds: boundaries after the piece's start, each once, in time order; a
-    /// name cleaned (<see cref="PieceMetadata.Clean"/>), the last of two at one tick, none for a blank one.
+    /// The phrases from what a file or another copy holds, in any order: where each lies, the parts' boundaries after the
+    /// piece's start, each once; a name cleaned (<see cref="PieceMetadata.Clean"/>), the last of two at one tick, none for a
+    /// blank one.
     /// </summary>
-    public static OwnPhrases Of(IEnumerable<Tick> ends, IEnumerable<Tick> cuts, IEnumerable<PhraseName> names, IEnumerable<PhraseName> partNames, Tick? remembered, bool toEnd = false)
+    /// <exception cref="ArgumentException">Two phrases lie over each other, or one starts before the piece.</exception>
+    public static OwnPhrases Of(IEnumerable<TickSpan> spans, IEnumerable<Tick> cuts, IEnumerable<PhraseName> names, IEnumerable<PhraseName> partNames, Tick? remembered, bool toEnd = false)
     {
-        ArgumentNullException.ThrowIfNull(ends);
+        ArgumentNullException.ThrowIfNull(spans);
         ArgumentNullException.ThrowIfNull(cuts);
         ArgumentNullException.ThrowIfNull(names);
         ArgumentNullException.ThrowIfNull(partNames);
-        return new OwnPhrases(Ordered(ends), Ordered(cuts), Cleaned(names), Cleaned(partNames), remembered is { } at && at >= Tick.Zero ? at : null, toEnd);
+        TickSpan[] ordered = InOrder(spans);
+        return ordered.Any(static span => span.Onset < Tick.Zero) || ordered.Zip(ordered.Skip(1)).Any(static pair => pair.First.End > pair.Second.Onset)
+            ? throw new ArgumentException("Phrases never lie over each other, nor before the piece.", nameof(spans))
+            : new OwnPhrases(ordered, Ordered(cuts), Cleaned(names), Cleaned(partNames), remembered is { } at && at >= Tick.Zero ? at : null, toEnd);
     }
 
-    /// <summary>These phrases lying at <paramref name="spans"/>, each with a start and an end of its own (project file 28), the last closed at the piece's end with <paramref name="toEnd"/>.</summary>
-    /// <exception cref="ArgumentException">Two of them lie over each other.</exception>
-    internal OwnPhrases LaidAt(IEnumerable<TickSpan> spans, bool toEnd)
+    /// <summary>
+    /// Phrases in a row from the piece's start, each ending at one of <paramref name="ends"/>, in any order: how files before
+    /// version 28 kept them (docs/project-file.md, "From version 27 to 28").
+    /// </summary>
+    public static IReadOnlyList<TickSpan> InRow(IEnumerable<Tick> ends)
     {
-        TickSpan[] ordered = [.. spans.OrderBy(static span => span.Onset)];
-        return ordered.Zip(ordered.Skip(1)).Any(static pair => pair.First.End > pair.Second.Onset)
-            ? throw new ArgumentException("Phrases never lie over each other.", nameof(spans))
-            : new OwnPhrases(ordered, Cuts, Names, PartNames, Remembered, toEnd);
+        ArgumentNullException.ThrowIfNull(ends);
+        Tick[] ordered = Ordered(ends);
+        return [.. ordered.Select((end, index) => TickSpan.FromBounds(index == 0 ? Tick.Zero : ordered[index - 1], end))];
     }
 
     /// <summary>The phrases in time order, numbered from 1, each with its parts.</summary>
@@ -208,8 +202,8 @@ public sealed partial record OwnPhrases
     /// Where a shelf arrow goes (brief 4.3.12; Andrei's answer 2 of 21.12): the neighbouring phrase, counted from the chosen
     /// <paramref name="place"/>'s start or, with none, from the <paramref name="cursor"/>. Only while the place is a part
     /// the arrows go by parts: after a phrase's last part to the next phrase's first, or to that phrase whole when it is
-    /// not divided. Null where there is none on that side, and with no phrases: the unmarked rest of the piece after the
-    /// last boundary is no phrase, so no arrow goes into it.
+    /// not divided. Music no phrase holds is stepped over to the nearest phrase. Null where there is none on that side, and
+    /// with no phrases.
     /// </summary>
     public TickSpan? Neighbour(TickSpan? place, Tick cursor, bool after)
     {
@@ -252,6 +246,8 @@ public sealed partial record OwnPhrases
     }
 
     private static string? NameAt(IReadOnlyList<PhraseName> names, Tick at) => names.FirstOrDefault(name => name.At == at)?.Name;
+
+    private static TickSpan[] InOrder(IEnumerable<TickSpan> spans) => [.. spans.OrderBy(static span => span.Onset).ThenBy(static span => span.End)];
 
     private static Tick[] Ordered(IEnumerable<Tick> ticks) => [.. ticks.Where(static tick => tick > Tick.Zero).Distinct().Order()];
 

@@ -258,14 +258,16 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
 
         /// <summary>
         /// The musician's phrases with every boundary, name and the phrase remembered placed (<see cref="OwnPhrases.Placed"/>);
-        /// only the phrases' boundaries are told. A boundary is placed as the start of the phrase after it, and the last one,
-        /// which no phrase starts at, as the end of its phrase.
+        /// only the phrases' boundaries are told, each once. A boundary a phrase starts at is placed as that start, also for a
+        /// phrase that ends there, so two that touch still do; any other as the end of its phrase.
         /// </summary>
         public OwnPhrases Phrases(OwnPhrases phrases)
         {
-            Tick last = phrases.Ends.Count > 0 ? phrases.Ends.Max() : Tick.Zero;
-            Dictionary<Tick, Tick> ends = phrases.Ends.ToDictionary(static end => end, end => At(end, Told.Phrase, end: end == last));
-            return phrases.Placed(tick => ends.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None));
+            // The piece's start is where it was.
+            Dictionary<Tick, Tick> starts = phrases.Spans.Select(static span => span.Onset).Where(static onset => onset > Tick.Zero).ToDictionary(static onset => onset, onset => At(onset, Told.Phrase));
+            return phrases.Placed(
+                tick => starts.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None),
+                end => starts.TryGetValue(end, out Tick placed) ? placed : At(end, Told.Phrase, end: true));
         }
 
         /// <summary>The musician's own reading at its places, those that begin or end in a bar with no match told as near and those not found as waiting.</summary>

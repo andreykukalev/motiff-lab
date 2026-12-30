@@ -77,7 +77,7 @@ public partial class FacadeAnswersContractTests
             "phrases.edit", """{"start": 5760}""",
             "phrases.edit", """{"split": 4320}""",
             "phrases.edit", """{"name": {"at": 0, "name": "тема"}}""",
-            "resume.save", $$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoPercent": 70, "loop": true, "now": "2026-12-22T09:00:00Z"}""",
+            "resume.save", $$"""{"at": {{onset}}, "passage": {"span": {"onset": {{onset}}, "end": {{end}} } }, "tempoShare": 0.7, "loop": true, "now": "2026-12-22T09:00:00Z"}""",
         ];
         for (int index = 0; index < calls.Length; index += 2)
         {

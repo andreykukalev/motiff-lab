@@ -158,7 +158,7 @@ public partial class ProjectFileGoldenTests
 
     /// <summary>
     /// An earlier file of the layers as this version writes it: its version, "minReader", without the piece's phrase level
-    /// "phrases.granularity" (gone in version 18) and with the phrases of version 25, none where the musician had changed
+    /// "phrases.granularity" (gone in version 18) with exact tempos (version 28) and with the phrases as this version writes them, none where the musician had changed
     /// no boundary (decision record 0043).
     /// </summary>
     private static JsonObject AsThisVersion(JsonObject file)
@@ -166,13 +166,13 @@ public partial class ProjectFileGoldenTests
         bool earlier = file["version"]!.GetValue<int>() < ProjectFile.Version;
         file["version"] = ProjectFile.Version;
         file["minReader"] = ProjectFile.MinReader;
-        return earlier ? WithoutPhrasing(file, "workspace") : file;
+        return earlier ? WithoutPhrasing(Projects.GoldenFiles.WithExactTempos(file), "workspace") : file;
     }
 
     /// <summary>
     /// The file without "phrases.granularity" in the settings at <paramref name="work"/> ("" for a file before version 16,
     /// compared laid out as its version, phrases and all) and, in the layers, with its phrases, where no boundary was
-    /// changed, as version 25 writes them.
+    /// changed, as this version writes them.
     /// </summary>
     private static JsonObject WithoutPhrasing(JsonObject file, string work)
     {
@@ -282,9 +282,9 @@ public partial class ProjectFileGoldenTests
     }
 
     /// <summary>
-    /// Versions 17 to 27 keep the layout of version 16: the version 16 to 26 files read and are written as the version 27
+    /// Versions 17 to 28 keep the layout of version 16: the version 16 to 27 files read and are written as the version 28
     /// file, which is each with the version raised, "minReader", without the piece's phrase level (version 18) and with the
-    /// musician's own phrases in place of the found ones' boundaries (version 25); a file before 19 has no «Ноты крупнее»
+    /// musician's own phrases in place of the found ones' boundaries (version 25), each with its start and end (version 28), and exact tempos; a file before 19 has no «Ноты крупнее»
     /// step, one before 22 no path memory, one before 26 no reading of the musician's own and one before 27 no lines of the
     /// notes, and the file written has none.
     /// </summary>
@@ -300,7 +300,8 @@ public partial class ProjectFileGoldenTests
     [InlineData(Worked24, 24)]
     [InlineData(Worked25, 25)]
     [InlineData(Worked26, 26)]
-    public void The_version_16_to_26_files_read_and_are_written_as_the_version_27_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
+    [InlineData(Worked27, 27)]
+    public void The_version_16_to_27_files_read_and_are_written_as_the_version_28_file_with_only_the_version_and_the_phrasing_changed(string golden, int version)
     {
         byte[] earlier = File(golden);
 
@@ -308,14 +309,14 @@ public partial class ProjectFileGoldenTests
 
         AssertWritten(written, Worked);
         Assert.Equal(version, Node(earlier)["version"]!.GetValue<int>());
-        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 27 file is the earlier file with version 27, minReader, no phrase level and the phrases of version 25");
+        Assert.True(JsonNode.DeepEquals(AsThisVersion(Node(earlier)), Node(written)), "the version 28 file is the earlier file with version 28, minReader, no phrase level, the phrases and the tempos of version 28");
         Assert.Equal(0, ProjectFile.Read(earlier).LargerNotes);
         Assert.Empty(ProjectFile.Read(earlier).PathPlaces);
         Assert.True(ProjectFile.Read(earlier).OwnReading.IsEmpty);
     }
 
     [Fact]
-    public void The_version_27_file_reads_opens_and_is_written_back_unchanged()
+    public void The_version_28_file_reads_opens_and_is_written_back_unchanged()
     {
         byte[] golden = File(Worked);
 

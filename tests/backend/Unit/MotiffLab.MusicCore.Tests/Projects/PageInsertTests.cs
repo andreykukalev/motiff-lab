@@ -297,7 +297,7 @@ public class PageInsertTests
     {
         // The lead, 2026-11-27 (v1.5 r-2b): they move with an inserted page like bookmarks and resume points, by one rule.
         string file = Worked(Read(3, Page("C"), Page("E")));
-        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(file)) with { Phrases = OwnPhrases.Of([new Tick(1920), new Tick(5760)], [], [], [], null) };
+        Project worked = ProjectFile.Read(Encoding.UTF8.GetBytes(file)) with { Phrases = OwnPhrases.Of(OwnPhrases.InRow([new Tick(1920), new Tick(5760)]), [], [], [], null) };
         Assert.True(worked.CanInsertPage);
         Assert.Single(worked.Motifs);
         Assert.NotEmpty(worked.Variations);
