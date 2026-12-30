@@ -42,10 +42,10 @@ internal static class TryMusic
             return Simpler(start.Notes, context);
         }
 
-        IReadOnlyList<Note> changed = pattern == TryPattern.LeftChords ? LeftChords(start.Notes, context) : Bass(start.Notes, context, octaves: pattern == TryPattern.BassOctaves);
+        IReadOnlyList<Note> changed = pattern == TryPattern.LeftChords ? LeftChords(start.Notes, context) : Bass(start.Notes, context, pattern);
         if (TryLane.SameNotes(start.Notes, changed))
         {
-            throw Refused(TryLabels.Pattern(pattern, words), words.T("it is written so already", "здесь и так так написано"), words);
+            throw Refused(TryLabels.Pattern(pattern, words), words.T("it is written so already", "здесь уже так написано"), words);
         }
 
         return OperationRules.Check(start.Notes, changed, words).Violation is { } violation
@@ -69,14 +69,14 @@ internal static class TryMusic
         Note[] left = [.. notes.Where(note => hands[note.Id] == Hand.Left)];
         return left.Length == 0
             ? throw Refused(TryLabels.Pattern(TryPattern.LeftChords, context.Words), SilentLeft(context.Words), context.Words)
-            : [.. notes.Except(left), .. AccompanimentPattern.HeldChords([.. left.SelectMany(note => InItsBars(note, context.Beats))], context)];
+            : [.. notes.Except(left), .. AccompanimentPattern.HeldChords([.. left.SelectMany(note => InItsBars(note, context.Beats, context.Span.End))], context)];
     }
 
-    /// <summary>The note, and what of it sounds in each later bar for a beat or more: a release a little past the bar line is no note of the next bar.</summary>
-    private static IEnumerable<Note> InItsBars(Note note, MeterMap meter)
+    /// <summary>The note, and what of it sounds in each later bar of the place for a beat or more: a release a little past the bar line is no note of the next bar.</summary>
+    private static IEnumerable<Note> InItsBars(Note note, MeterMap meter, Tick end)
     {
         yield return note;
-        for (Bar bar = meter.BarAt(note.Span.Onset); bar.Span.End < note.Span.End;)
+        for (Bar bar = meter.BarAt(note.Span.Onset); bar.Span.End < note.Span.End && bar.Span.End < end;)
         {
             bar = meter.BarAt(bar.Span.End);
             if (note.Span.End.Value - bar.Span.Onset.Value >= Math.Min(meter.SignatureAt(bar.Span.Onset).BeatTicks, bar.Span.Duration))
@@ -86,28 +86,10 @@ internal static class TryMusic
         }
     }
 
-    /// <summary>
-    /// The left hand's bass as one note at a time, the root of each chord held under it (V12's roots); in octaves, each
-    /// struck with its octave below, or above where the piano ends, unless that note sounds there already.
-    /// </summary>
-    private static IReadOnlyList<Note> Bass(IReadOnlyList<Note> notes, VariationContext context, bool octaves)
+    private static IReadOnlyList<Note> Bass(IReadOnlyList<Note> notes, VariationContext context, TryPattern pattern)
     {
-        (IReadOnlyList<Note> old, IReadOnlyList<Note> roots, IReadOnlyList<Note> kept) = BassPattern.LeftHandRoots(notes, context);
-        if (roots.Count + kept.Count == 0)
-        {
-            throw Refused(TryLabels.Pattern(octaves ? TryPattern.BassOctaves : TryPattern.BassSingle, context.Words), SilentLeft(context.Words), context.Words);
-        }
-
-        Note[] bass = [.. notes.Except(old), .. roots];
-        return !octaves ? bass : [.. bass, .. roots.Concat(kept)
-            .Select(static note => note with
-            {
-                Id = $"{note.Id}~o",
-                Pitch = new Pitch(note.Pitch.MidiNumber - 12 >= OperationRules.LowestPitch ? note.Pitch.MidiNumber - 12 : note.Pitch.MidiNumber + 12),
-                Source = null,
-                Attribution = Attribution.UserEdited,
-            })
-            .Where(low => !bass.Any(note => note.Pitch == low.Pitch && note.Span.Onset < low.Span.End && note.Span.End > low.Span.Onset))];
+        (IReadOnlyList<Note> changed, IReadOnlyList<Note> bass) = pattern == TryPattern.BassOctaves ? TryBass.Octaves(notes, context) : TryBass.Single(notes, context);
+        return bass.Count > 0 ? changed : throw Refused(TryLabels.Pattern(pattern, context.Words), SilentLeft(context.Words), context.Words);
     }
 
     private static string SilentLeft(Words words) => words.T("the left hand plays nothing here", "левая рука здесь не играет");

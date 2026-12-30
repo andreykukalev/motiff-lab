@@ -61,6 +61,16 @@ public class DraftTriesTests
     }
 
     [Fact]
+    public void A_try_from_a_place_moved_before_is_spelled_by_its_own_key_once_the_move_is_taken_back()
+    {
+        Draft tried = Tried(DraftSeams.Transpose(Written(), "pl_1", 2, At), TryRecipe.Result, static recipe => recipe with { Octave = 1 });
+        string id = tried.Places[0].Variants[^1].Id;
+
+        Assert.NotNull(DraftTries.SpellingOf(tried, id));
+        Assert.Null(DraftTries.SpellingOf(tried.WithPlace(tried.Places[0], []), id));
+    }
+
+    [Fact]
     public void A_name_keeps_the_music_of_a_try_its_notes_could_not_take_again()
     {
         SourceMusic high = Score() with { Notes = [Note("n0", 108, 0, Quarter)] };

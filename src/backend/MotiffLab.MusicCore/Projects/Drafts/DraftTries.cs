@@ -150,14 +150,15 @@ internal static class DraftTries
 
     /// <summary>
     /// How the notes of a try are written: as those of the row it starts from, moved by the interval's letters
-    /// (<see cref="DraftMusic.Spelling"/>), what an older draft's steps moved before it too; null for any other variant and
-    /// where nothing was moved.
+    /// (<see cref="DraftMusic.Spelling"/>), what an older draft's steps moved before it too; null, its own key
+    /// spelling it, for any other variant, where nothing was moved and where those steps went since (<see cref="Stands"/>).
     /// </summary>
     public static TransposedSpelling? SpellingOf(Draft draft, string variantId)
     {
         ArgumentNullException.ThrowIfNull(draft);
         if (draft.Places.FirstOrDefault(each => each.Find(variantId) is not null) is not { } place || place.Find(variantId) is not { } variant
-            || TryRecipe.Of(variant) is not { } recipe || StartOf(draft, place, recipe.From) is not { } start)
+            || TryRecipe.Of(variant) is not { } recipe || StartOf(draft, place, recipe.From) is not { } start
+            || (recipe.From == TryRecipe.Result && !Stands(draft, place, variant)))
         {
             return null;
         }

@@ -44,6 +44,39 @@ public class TryMusicTests
         Assert.Equal("36@0+480 48@0+480 38@480+480 50@480+480", Made(In(2, 4, 2 * Quarter, [.. line, Note("m", 72, 0, 2 * Quarter)]), new TryRecipe("v_1") { Pattern = TryPattern.BassOctaves }));
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_waltz_bass_in_octaves_is_one_already_and_single_without_the_lower_note(bool melody)
+    {
+        SourceMusic waltz = In(3, 4, 3 * Quarter,
+            [.. melody ? [Note("m", 72, 0, 3 * Quarter)] : Array.Empty<Note>(), Left("o", 36, 0, Quarter), Left("b", 48, 0, Quarter), Left("c", 52, Quarter, Quarter), Left("d", 55, Quarter, Quarter), Left("e", 52, 2 * Quarter, Quarter), Left("f", 55, 2 * Quarter, Quarter)]);
+        SourceMusic single = TryMusic.Of(waltz, new TryRecipe("v_1") { Pattern = TryPattern.BassSingle }, Words.English);
+
+        Assert.Throws<InvalidOperationException>(() => TryMusic.Of(waltz, new TryRecipe("v_1") { Pattern = TryPattern.BassOctaves }, Words.English));
+        Assert.Equal("48@0+480 52@480+480 55@480+480 52@960+480 55@960+480", Made(single, new TryRecipe("v_1")));
+        Assert.Equal("36@0+480 48@0+480 52@480+480 55@480+480 52@960+480 55@960+480", Made(single, new TryRecipe("v_1") { Pattern = TryPattern.BassOctaves }));
+    }
+
+    [Fact]
+    public void A_bass_held_under_the_hands_own_figure_is_the_bass()
+    {
+        SourceMusic held = In(3, 4, 3 * Quarter, Left("b", 48, 0, 3 * Quarter), Left("c", 55, 0, Quarter), Left("d", 52, Quarter, Quarter), Left("e", 55, 2 * Quarter, Quarter));
+
+        Assert.Equal("36@0+1440 48@0+1440 55@0+480 52@480+480 55@960+480", Made(held, new TryRecipe("v_1") { Pattern = TryPattern.BassOctaves }));
+    }
+
+    [Fact]
+    public void A_root_held_under_a_figure_ends_where_a_bar_with_its_own_bass_and_chords_begins()
+    {
+        SourceMusic both = In(4, 4, 8 * Quarter,
+            Note("m", 72, 0, 8 * Quarter),
+            Left("a", 48, 0, Quarter), Left("b", 55, Quarter, Quarter), Left("c", 52, 2 * Quarter, Quarter), Left("d", 55, 3 * Quarter, Quarter),
+            Left("e", 48, 4 * Quarter, Quarter), Left("f", 52, 5 * Quarter, Quarter), Left("g", 55, 5 * Quarter, Quarter), Left("h", 43, 6 * Quarter, Quarter), Left("i", 52, 7 * Quarter, Quarter), Left("j", 55, 7 * Quarter, Quarter));
+
+        Assert.Equal("48@0+1920 48@1920+480 52@2400+480 55@2400+480 43@2880+480 52@3360+480 55@3360+480", Made(both, new TryRecipe("v_1") { Pattern = TryPattern.BassSingle }));
+    }
+
     [Fact]
     public void The_octave_above_the_last_bass_note_is_not_struck_where_it_sounds_already()
     {
@@ -59,6 +92,8 @@ public class TryMusicTests
         SourceMusic tied = In(2, 4, 4 * Quarter, Note("m", 72, 0, 4 * Quarter), Left("a", 48, 0, 4 * Quarter), Left("b", 52, Quarter, 3 * Quarter));
 
         Assert.Equal("48@0+960 52@0+960 48@960+960 52@960+960", Made(tied, new TryRecipe("v_1") { Pattern = TryPattern.LeftChords }));
+        SourceMusic past = tied with { Notes = [.. tied.Notes.Select(static note => note.Id == "a" ? note with { Span = new TickSpan(note.Span.Onset, 9 * Quarter) } : note)] };
+        Assert.Equal("48@0+960 52@0+960 48@960+960 52@960+960", Made(past, new TryRecipe("v_1") { Pattern = TryPattern.LeftChords }));
         Assert.Equal("48@0+960 52@0+960", Made(In(2, 4, 4 * Quarter, Note("m", 72, 0, 4 * Quarter), Left("a", 48, 0, (2 * Quarter) + 20), Left("b", 52, Quarter, Quarter)), new TryRecipe("v_1") { Pattern = TryPattern.LeftChords }));
     }
 

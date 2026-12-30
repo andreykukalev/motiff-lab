@@ -106,26 +106,9 @@ internal sealed class BassPattern : VariationOperation<BassPatternParameters>
         return [.. notes.Where(note => !oldIds.Contains(note.Id)), .. bass];
     }
 
-    /// <summary>
-    /// The left hand's bass line in <paramref name="notes"/>: under each chord the notes a held root replaces
-    /// (<see cref="BassPatternKind.RootsOnly"/>) and those roots, and the notes that stay as they are, with no chord over
-    /// them or under chords the hand strikes over its own bass in the bar (a waltz, a stride), which are not bass. All empty
-    /// where the left hand plays nothing.
-    /// </summary>
-    internal static (IReadOnlyList<Note> Old, IReadOnlyList<Note> Roots, IReadOnlyList<Note> Kept) LeftHandRoots(IReadOnlyList<Note> notes, VariationContext context)
-    {
-        MotifTexture texture = MotifTexture.Read(notes);
-        Dictionary<string, Hand> hands = StaffHands.Of(notes);
-        Note[] line = [.. (texture.IsSingleLine ? texture.Notes : LineOf(texture)).Where(note => hands[note.Id] == Hand.Left)];
-        ILookup<Tick, Note> struck = notes.Where(note => hands[note.Id] == Hand.Left).ToLookup(static note => note.Span.Onset);
-        Tick BarOf(Note note) => context.Beats.BarAt(note.Span.Onset).Span.Onset;
-        Note[] chords = [.. line.Where(note => struck[note.Span.Onset].Count() > 1 && line.Any(low =>
-            low.Span.Onset < note.Span.Onset && BarOf(low) == BarOf(note) && low.Pitch.MidiNumber < note.Pitch.MidiNumber && struck[low.Span.Onset].Count() == 1))];
-        var figured = chords.Select(BarOf).ToHashSet();
-        (Note[] old, Note[] roots) = texture.IsSingleLine ? ([], [])
-            : Plan(notes, context, new BassPatternParameters(BassPatternKind.RootsOnly), [.. line.Where(note => !figured.Contains(BarOf(note)))]);
-        return (old, roots, [.. line.Except(chords).Except(old)]);
-    }
+    /// <summary>The notes of the bass <paramref name="line"/> under a chord and the root of each chord held in their place (<see cref="BassPatternKind.RootsOnly"/>); both empty with no bass under a chord.</summary>
+    internal static (IReadOnlyList<Note> Old, IReadOnlyList<Note> Roots) Roots(IReadOnlyList<Note> notes, VariationContext context, Note[] line) =>
+        Plan(notes, context, new BassPatternParameters(BassPatternKind.RootsOnly), line);
 
     /// <summary>The bass notes that are not also the melody.</summary>
     private static Note[] LineOf(MotifTexture texture)
