@@ -10,7 +10,7 @@ enum PolkaWalkForgets {
         guard ScreensHook.resets else { return }
         RecentPieces.save([], ProjectFiles.folder, to: .standard)
         PolkaLibrarySelections.write([])
-        for key in [AssistantModelChoice.key, CountInSwitch.key] + MetronomeChoices.keys + AssistantConsent.keys + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
+        for key in [AssistantModelChoice.key, TakeSwitch.countIn.key, TakeSwitch.withSound.key] + MetronomeChoices.keys + AssistantConsent.keys + PdfViewSettings.keys { UserDefaults.standard.removeObject(forKey: key) }
         _ = AssistantModelChoice().forgetKey()
         for name in [ObservationsRecord.fileName, LabelWordsRecord.fileName] {
             try? FileManager.default.removeItem(at: ProjectFiles.folder.appendingPathComponent(name))

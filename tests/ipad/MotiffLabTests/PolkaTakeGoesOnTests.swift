@@ -34,6 +34,60 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         await until { !session.tools.takes.recording }
         XCTAssertFalse(session.tools.takes.recording, "the notes covered or read at sight: kept, and the microphone off")
     }
+
+    /// Instruction of 30 December, part 11: the library does not break a take off; its strip has the plaque, and the piece is left once the take ends there.
+    func testTheLibraryLeavesTheRecording() async throws {
+        WalkMicrophone.asked = PretendedMicrophone()
+        defer { WalkMicrophone.asked = nil }
+        let session = PolkaPieceSession(piece: OpenPiece(id: 9_000_793, title: "None", pages: [], timemap: ""))
+        session.score.scorePage = RecordingScorePage()
+        session.wire()
+        let sound = PolkaLibrarySound(), takes = session.tools.takes
+        var ended = 0
+        sound.ended = { _ in ended += 1 }
+        sound.follow(session)
+        XCTAssertFalse(sound.stays(session.piece), "nothing goes on yet")
+        let refused = await takes.run.start()
+        XCTAssertNil(refused)
+        XCTAssertNil(sound.plaque, "the piece's own screen shows it")
+        XCTAssertTrue(sound.stays(session.piece))
+        XCTAssertTrue(takes.recording)
+        XCTAssertNotNil(sound.plaque)
+        takes.togglePause()
+        XCTAssertTrue(sound.holds(session.piece), "a take that stands is still on")
+        sound.comeBack()
+        XCTAssertNil(sound.plaque)
+        XCTAssertTrue(takes.recording)
+        XCTAssertTrue(sound.stays(session.piece))
+        takes.stopOnPlaque()
+        XCTAssertFalse(takes.recording)
+        XCTAssertNil(sound.plaque)
+        XCTAssertEqual(ended, 1, "then it is left as any other")
+    }
+
+    /// The same of a piece that is only a PDF, which has nothing else to go on; and a take that failed is the library's to tell.
+    func testTheLibraryLeavesTheRecordingOverAPdf() async throws {
+        let microphone = PretendedMicrophone()
+        WalkMicrophone.asked = microphone
+        defer { WalkMicrophone.asked = nil }
+        let session = PolkaPdfSession(piece: OpenPiece(id: 9_000_794, title: "None", pages: [], timemap: ""))
+        let sound = PolkaLibrarySound(), takes = try XCTUnwrap(session.takes)
+        var failed: [String] = []
+        let following = sound.takeFailed.sink { failed.append($0) }
+        sound.follow(session)
+        XCTAssertFalse(sound.stays(session.piece))
+        let refused = await takes.run.start()
+        XCTAssertNil(refused)
+        XCTAssertTrue(sound.stays(session.piece))
+        XCTAssertTrue(takes.recording)
+        XCTAssertNotNil(sound.plaque)
+        // Nothing was heard: there is no take.
+        microphone.cancel()
+        takes.stopOnPlaque()
+        XCTAssertFalse(sound.holds(session.piece))
+        XCTAssertEqual(failed, [PolkaTakes.Problem.failed.said(session.text)])
+        following.cancel()
+    }
 }
 
 @MainActor

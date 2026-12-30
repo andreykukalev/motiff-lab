@@ -100,11 +100,20 @@ struct PolkaPdfTells: View {
 
     var body: some View {
         if let notice = told.notice {
-            PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, offer: notice.offer == .putDrawingsBack ? putBack : nil)
+            PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, offer: notice.offer.flatMap(action))
         }
     }
 
-    private var putBack: PolkaAction {
-        PolkaAction(title: PolkaSessionNotice.Offer.putDrawingsBack.title(session.text)) { session.stylus.back() }
+    private func action(_ offer: PolkaSessionNotice.Offer) -> PolkaAction? {
+        let title = offer.title(session.text)
+        switch offer {
+        case .putDrawingsBack: return PolkaAction(title: title) { session.stylus.back() }
+        case .putTakeBack:
+            return PolkaAction(title: title) {
+                told.close()
+                session.takes?.putBack()
+            }
+        default: return nil
+        }
     }
 }

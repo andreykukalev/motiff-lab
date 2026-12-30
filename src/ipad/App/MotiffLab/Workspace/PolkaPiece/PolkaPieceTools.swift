@@ -54,14 +54,14 @@ final class PolkaPieceTools {
     }
 
     /// The tools wired to the `piece` they were made for. Once, from the session's `wire`, which gives what is its own: `cursorMoved` after
-    /// the sound's cursor was dragged on the lanes, `stopNotes` and `playPlace` for a take (the notes' sound stops
+    /// the sound's cursor was dragged on the lanes, `stopNotes` and `playNotes` for a take (the notes' sound stops
     /// while one is recorded or heard; «Сравнить со звуком нот»). The hidden notes follow the place and sight-reading;
     /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
     /// notes while they are hidden; the trace follows the sound. The window is told to the session too (`opened`), and the
     /// page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3). `goBack`: a finger touched a corner of the
     /// place left on the paper, which leaves the panels away; `eyeOpened`: a gesture in the notes opened the eye.
     func wire(to piece: OpenPiece, cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void,
-              playPlace: @escaping () -> Void, opened: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void,
+              playNotes: @escaping (_ tick: Double?) -> Void, opened: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void,
               goBack: @escaping @MainActor () -> Void, eyeOpened: @escaping @MainActor () -> Void) {
         rhythm.wire()
         window.wire(moved: cursorMoved)
@@ -70,9 +70,13 @@ final class PolkaPieceTools {
         hiding.wire(piece: piece)
         takes.wire(piece: piece, score: score)
         takes.stopNotes = stopNotes
-        takes.playPlace = playPlace
+        takes.playNotes = playNotes
+        takes.open = { [player] in
+            let tick = Int(player.tick.rounded())
+            return PolkaTakes.Spot(span: tick..<tick)
+        }
         takes.count = { [player] tick, beatsPerMinute in
-            CountInSwitch.shared.on ? player.count(to: tick, beatsPerMinute: beatsPerMinute) : nil
+            TakeSwitch.countIn.on ? player.count(to: tick, beatsPerMinute: beatsPerMinute) : nil
         }
         player.$state.removeDuplicates().filter { $0 == .playing }
             .sink { [weak self] _ in self?.takes.notesPlay() }.store(in: &following)

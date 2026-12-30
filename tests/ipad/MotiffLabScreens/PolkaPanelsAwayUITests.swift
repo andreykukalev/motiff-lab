@@ -266,8 +266,8 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         }
     }
 
-    /// Test П3 of milestone 01: a take goes on with the panels away, its sign with the time and «Стоп» at the foot of the
-    /// notes; stopped there, the panels stay away and the take is in its panel. The walk's microphone hears a tone: what was
+    /// Test П3 of milestone 01, as part 10 of 30 December has it: a take goes on with the panels away, its plaque with the time, «Пауза» and «Стоп» at the notes'
+    /// top right corner; stopped there, the panels stay away and the take is in its card. The walk's microphone hears a tone: what was
     /// played is heard on the iPad.
     func testATakeIsStoppedWithThePanelsAway() throws {
         try WorkedPiece.journey("away-take", .light, of: self, ["-ml-screens-microphone"]) { piece in
@@ -276,21 +276,24 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try piece.tool("Записать себя")
             try walk.press(walk.element(id: "ml-takes-record"), "the record button")
             try walk.need(piece.inPanel("Остановить запись"), "the take recorded", timeout: 10)
-            let sign = walk.element(id: "ml-takes-sign")
+            let sign = walk.element(id: "ml-takes-plaque"), pause = walk.element(id: "ml-takes-plaque-pause")
             XCTAssertFalse(sign.exists, "with its panel in view the panel says so")
             try paper.hide()
-            let place = try walk.settled(sign, "the sign of the take").frame
+            let place = try walk.settled(sign, "the take's plaque").frame
             let screen = walk.app.windows.firstMatch.frame
-            XCTAssertEqual(place.midX, screen.midX, accuracy: 1)
-            XCTAssertGreaterThanOrEqual(place.height, 56)
-            let first = sign.label
-            try walk.see("the time goes on", timeout: 5) { sign.label != first }
+            XCTAssertEqual(place.maxX, screen.maxX - 14, accuracy: 1)
+            XCTAssertEqual(place.height, 56, accuracy: 1)
             walk.shot("away-take-1-sign", settle: 0)
-            try walk.press(sign, "«Стоп»")
-            try walk.see("the sign gone with the microphone") { !sign.exists }
+            try walk.press(pause, "«Пауза»")
+            try walk.see("it stands") { pause.label == "Продолжить" }
+            try walk.press(pause, "«Продолжить»")
+            try walk.press(walk.element(id: "ml-takes-plaque-stop"), "«Стоп»")
+            try walk.need(walk.element(id: "ml-takes-plaque-again"), "the take made", timeout: 10)
+            try walk.press(walk.element(id: "ml-takes-plaque-close"), "the plaque's ×")
+            try walk.see("the plaque gone") { !sign.exists }
             try paper.stay(away: true, after: "«Стоп»")
             try paper.show()
-            try walk.need(piece.inPanel("Слушать: Сегодня"), "the take kept", timeout: 10)
+            try walk.need(piece.inPanel("Слушать: Дубль 1"), "the take kept", timeout: 10)
             walk.shot("away-take-2-kept")
         }
     }

@@ -122,8 +122,9 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         wayBack.corners.follow(wayBack, panels: tools.panels)
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
+        tools.takes.tell = { [told, text] in told.show(PolkaTakes.removed($0, text)) }
         tools.wire(to: piece, cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
-                   playPlace: { [weak self] in self?.playPlaceFromStart() },
+                   playNotes: { [weak self] in self?.playPlaceFromStart(from: $0) },
                    // The pencil's lens has the notes to itself: it goes as the window opens.
                    opened: { [weak self] in self.map { PolkaPencil($0).putAway() } },
                    stepPlace: { [weak self] by in self?.phrases.arrows.go(after: by > 0) },

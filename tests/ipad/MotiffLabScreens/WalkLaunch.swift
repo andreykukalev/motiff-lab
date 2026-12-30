@@ -8,7 +8,7 @@ enum WalkLaunch {
     static let noObservation = "-motiff.hint.beginning.off"
 
     /// The arguments of a launch in `theme` with a test's own `asked`: «Вид страницы»'s turning, sizes and half page ahead
-    /// (PageViewSettings) and «Отсчёт» (CountInSwitch) at their defaults, the half page unless `asked` says it; the observation
+    /// (PageViewSettings) and «Отсчёт» (TakeSwitch) at their defaults, the half page unless `asked` says it; the observation
     /// at a piece's first opening only where `asked` says so, so every other journey sees the strip's line as it always did.
     static func arguments(theme: String, _ asked: [String]) -> [String] {
         let language = asked.contains("-AppleLanguages") ? [] : ["-AppleLanguages", "(ru)", "-AppleLocale", "ru_RU"]
