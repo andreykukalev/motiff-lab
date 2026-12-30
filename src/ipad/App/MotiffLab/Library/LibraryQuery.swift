@@ -3,10 +3,29 @@ import Foundation
 /// What a piece holds, to narrow the library by (the list «Материалы»; kit rules, «Библиотека: плотный список»; canvas
 /// L2-08): one at a time. Its raw value is kept with a saved selection.
 enum LibraryMaterial: String, CaseIterable, Codable, Sendable {
+    /// The five signs of a row, in their order: notes wherever they came from, photos of pages as the PDF they are read as.
+    case notes, pdf, recording, drafts, marks
     /// «Только PDF без нот».
     case onlyPdf
     /// «iPad прочитает ноты»: a PDF without notes the iPad reads whole or in part, by its check (`PdfMarks`).
     case readable
+
+    static let signs: [LibraryMaterial] = [.notes, .pdf, .recording, .drafts, .marks]
+
+    /// Whether it is of the PDFs without notes, which are checked in the background.
+    var isOfPdfsAlone: Bool { self == .onlyPdf || self == .readable }
+
+    /// Whether a piece that holds `sources` has the sign; no piece has one of the PDFs without notes (`PdfMarks.holds`).
+    func isIn(_ sources: [LibrarySource]) -> Bool {
+        switch self {
+        case .notes: sources.contains(.notes)
+        case .pdf: sources.contains(.pdf) || sources.contains(.photos)
+        case .recording: sources.contains(.recording)
+        case .drafts: sources.contains(.drafts)
+        case .marks: sources.contains(.marks)
+        case .onlyPdf, .readable: false
+        }
+    }
 }
 
 /// What the library is narrowed to: words to find in a title, composer, tag or playlist, and one composer, one tag, one playlist

@@ -47,7 +47,7 @@ is built on the same model and shelf rules, under `-ml-polka` until the cutover.
   `LinkedFile.readHere` nothing is downloaded); `LibraryPdf.of`, whether its link leads to it; what the library
   asks, `AwayPieceSheet.swift`.
 - `LibraryQuery.swift`: `LibraryQuery`, what the library is narrowed to and its order, and `LibraryMaterial`, what the
-  pieces hold («Материалы»: only a PDF, a PDF the iPad reads). `PdfMarks.swift` (#1428): `PdfMarks`, the checks of the
+  pieces hold («Материалы»: a row's five signs, `signs`, only a PDF, a PDF the iPad reads). `PdfMarks.swift` (#1428): `PdfMarks`, the checks of the
   PDFs by content (`KeptPdfCheck`) and the PDFs found not to be here, which `LibraryShelf.apply` and the rows ask (`of`,
   `holds`, `isChecked`); `LibraryEntry.pdf` (`LibraryPdf`) is a piece's key to them. Written by `Workspace/PdfChecks` alone
   ([polka-library](polka-library.md)).

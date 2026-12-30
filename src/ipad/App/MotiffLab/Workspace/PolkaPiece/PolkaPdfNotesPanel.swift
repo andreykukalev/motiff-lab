@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// «Распознать ноты» of a piece that is only a PDF (canvas PD-15, PD-19), opened by «Распознать» in the top bar: whether the iPad can read them,
-/// what comes with them and «Прочитать ноты», after which the panel stays and shows how far the reading is, or that it came
-/// to nothing (E-pdf-55); for a scan, or a PDF drawn in a way the reader does not know, that they
-/// cannot be got and what can be done without them. The canvas's hints of the metre and the key are not here: the reader
+/// «Распознать ноты» of a piece that is only a PDF (canvas PD-15, PD-19, PD-21, PD-22), opened by «Распознать» in the top bar: whether the
+/// iPad can read them, or on which pages (PolkaPdfNotesWords), what comes with them and «Прочитать ноты», after which the panel
+/// stays and shows how far the reading is, or that it came to nothing (E-pdf-55); of a PDF whose notes cannot be got, why and
+/// what can be done without them. The canvas's hints of the metre and the key are not here: the reader
 /// takes both from the page. What can be done without notes grows with the PDF's screen.
 struct PolkaPdfNotesPanel: View {
     @ObservedObject var reading: PdfNotesReading
@@ -20,7 +20,7 @@ struct PolkaPdfNotesPanel: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityIdentifier("ml-notes-panel")
         } footer: {
-            if reading.step == .offered { start }
+            if case .offered(let check) = reading.step { start(check) }
         }
         .onAppear(perform: reading.look)
         // Stopped, or a failure told over the pages with the panel away: offered again, once the panel is seen, or a reading that
@@ -36,21 +36,24 @@ struct PolkaPdfNotesPanel: View {
 
     @ViewBuilder private var content: some View {
         switch reading.step {
-        case .offered:
-            words("polkaPdf.notes.offer")
+        case .offered(let check):
+            said(PolkaPdfNotesWords.offer(check, text))
             facts("polkaPdf.notes.offer.what", [
                 (.icon(.play), "polkaPdf.notes.offer.listen"), (.icon(.loop), "polkaPdf.notes.offer.repeat"),
                 (.icon(.note), "polkaPdf.notes.offer.understand"),
             ])
-            words("polkaPdf.notes.offer.doubt")
-        case .refused(let scan):
-            words(scan ? "polkaPdf.notes.scan" : "polkaPdf.notes.unknown")
+            said(PolkaPdfNotesWords.left(check, text) ?? text["polkaPdf.notes.offer.doubt"])
+        case .refused(let check):
+            said(PolkaPdfNotesWords.refusal(check, text))
             facts("polkaPdf.notes.without.what", [
                 (.icon(.metro), "polkaPdf.notes.without.metronome"), (.canvas(.sightReading), "polkaPdf.notes.without.sight"),
+                (.icon(.mic), "polkaPdf.notes.without.record"),
             ])
             words("polkaPdf.notes.without.file")
+        case .queued:
+            PolkaPdfNotesProgress(at: nil, text: text) { reading.stop() }
         case .reading, .placing:
-            PolkaPdfNotesProgress(page: reading.page, count: reading.count, text: text, stop: stop)
+            PolkaPdfNotesProgress(at: (reading.page, reading.count), text: text, stop: reading.step == .reading ? { reading.stop() } : nil)
         case .ready:
             heading("polkaPdf.notes.ready")
         case .failed:
@@ -61,18 +64,16 @@ struct PolkaPdfNotesPanel: View {
         }
     }
 
-    /// «Остановить», until the last page is read.
-    private var stop: (() -> Void)? {
-        guard reading.step == .reading else { return nil }
-        return { reading.stop() }
-    }
-
     private func heading(_ key: String) -> some View {
         Text(text[key]).polkaText(PolkaType.cardTitle).accessibilityAddTraits(.isHeader)
     }
 
     private func words(_ key: String) -> some View {
-        Text(text[key]).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
+        said(text[key])
+    }
+
+    private func said(_ words: String) -> some View {
+        Text(words).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
     }
 
     /// The heading `key` and its rows, each a sign and the key of its words.
@@ -90,8 +91,9 @@ struct PolkaPdfNotesPanel: View {
         }
     }
 
-    private var start: some View {
-        Button(action: reading.start) { Text(text["polkaPdf.notes.read"]).frame(maxWidth: .infinity) }
+    /// Asked for here, over the piece: it goes before those asked for in the library.
+    private func start(_ check: PdfCheck) -> some View {
+        Button { reading.start(ahead: true) } label: { Text(PolkaPdfNotesWords.button(check, text)).frame(maxWidth: .infinity) }
         .buttonStyle(.polka(.main))
         .accessibilityIdentifier("ml-notes-read")
         .padding(.horizontal, PolkaSpace.lg)
