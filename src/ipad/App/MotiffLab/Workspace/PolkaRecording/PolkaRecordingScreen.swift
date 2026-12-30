@@ -55,7 +55,7 @@ struct PolkaRecordingScreen: View {
         } over: {
             if let naming = session.naming { PolkaRecordingNaming(session: session, naming: naming) }
         }
-        .modifier(PolkaSoundsUnderLibrary(source: materials == nil ? session : nil))
+        .modifier(PolkaSoundsUnderLibrary(source: materials == nil ? PolkaRecordingUnderLibrary(session) : nil))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }

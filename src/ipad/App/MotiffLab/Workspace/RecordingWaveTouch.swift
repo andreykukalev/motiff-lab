@@ -2,7 +2,7 @@ import Foundation
 
 /// What a finger moved along the recording's wave takes (kit rules, «Запись: отрезок, курсор, скорость», 18.12; canvas
 /// R-01 to R-04): an edge's handle, which wins over the cursor; the cursor; inside the segment the cursor too; else it
-/// draws a new segment, once it has moved `PolkaMeasure.waveDrawThreshold` points. Only the rules, in points along a
+/// draws a new segment, once it has moved far enough (`draws`). Only the rules, in points along a
 /// row; the session acts on what is taken (PolkaRecordingTouch.swift) and the wave's views draw it.
 enum RecordingWaveTouch: Equatable, Sendable {
     case edge(RecordingSegment.Edge)
@@ -35,10 +35,10 @@ enum RecordingWaveTouch: Equatable, Sendable {
         return (middle - least / 2, middle + least / 2)
     }
 
-    /// Whether a finger that draws has moved far enough from where it went down for a new segment (kit rules: «Провести
-    /// вне отрезка: новый отрезок, только после 10 pt движения», E-reccursor-1), `moved` points.
-    static func draws(after moved: Double) -> Bool {
-        moved >= Double(PolkaMeasure.waveDrawThreshold)
+    /// Whether what draws has moved far enough from where it went down for a new segment, `moved` points: a finger past a
+    /// touch's slip (`touch-slop`, kit rules, «Зоны касания и жесты»: «запись»), the stylus the 10 it always had (E-reccursor-1).
+    static func draws(after moved: Double, finger: Bool) -> Bool {
+        moved >= Double(finger ? PolkaBehavior.touchSlop : PolkaMeasure.waveDrawThreshold)
     }
 
     /// The row a place `y` points down the rows' space falls in, by the rows' bars as laid out (`bars`, each row's top

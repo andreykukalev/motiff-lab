@@ -315,6 +315,7 @@ struct PolkaRecordingRow: View {
             .frame(height: look.height)
             .contentShape(Rectangle())
             .gesture(SpatialTapGesture().onEnded { touch in session.place(at: rows.moment(at: touch.location.x, in: row)) })
+            .polkaListTouch { place in session.place(at: rows.moment(at: place.x, in: row)) }
             .modifier(PolkaRecordingRowReach(session: session, rows: rows, row: row))
             PolkaWaveLabels(rows: rows, row: row, text: text, covered: covered)
         }

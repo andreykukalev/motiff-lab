@@ -132,29 +132,29 @@ final class PdfViewSettingsTests: XCTestCase {
         view.rest(on: try XCTUnwrap(view.document?.page(at: 1)))
         view.layoutIfNeeded()
         XCTAssertFalse(pdf.turned, "brought there by the app")
-        pdf.pageTurns.panned(Pan(.changed))
+        pdf.pageTurns.panned(ToldPan(.changed))
         XCTAssertFalse(pdf.turned)
-        pdf.pageTurns.panned(Pan(.began))
+        pdf.pageTurns.panned(ToldPan(.began))
         XCTAssertTrue(pdf.turned)
+        view.paper.returned(.zero)
+        XCTAssertFalse(pdf.turned, "a touch that slipped: the pages came back")
         let whole = PdfController()
         let (_, other) = try await laidOut(whole, PdfViewSettings().shown(landscape: false))
         defer { other.isHidden = true }
-        whole.pageTurns.panned(Pan(.began))
+        whole.pageTurns.panned(ToldPan(.began))
         XCTAssertFalse(whole.turned, "a page that turns is only moved in its room")
     }
 
-    /// The scroll view's pan in a state of its own.
-    private final class Pan: UIPanGestureRecognizer {
-        private let told: UIGestureRecognizer.State
-        override var state: UIGestureRecognizer.State {
-            get { told }
-            set {}
-        }
-
-        init(_ state: UIGestureRecognizer.State) {
-            told = state
-            super.init(target: nil, action: nil)
-        }
+    /// What a touch that slipped brings back is as it was before that touch, never before an earlier one (E-pdf-18).
+    func testATouchBringsBackOnlyWhatItsOwnFingerChose() {
+        var pair = PdfPair()
+        pair.turnedByHand()
+        pair.cameBack()
+        XCTAssertFalse(pair.turned)
+        pair.turnedByHand()
+        _ = pair.begins(with: 1, from: .page, to: .two)
+        pair.cameBack()
+        XCTAssertTrue(pair.turned, "laid out since: settled")
     }
 
     /// A page left before its half is ready turns whole; over a page of another shape none is laid.

@@ -84,8 +84,14 @@ private struct PolkaLibrarySoundKey: EnvironmentKey {
 struct PolkaSoundsUnderLibrary: ViewModifier {
     let source: (any PolkaLibrarySounding)?
     @Environment(\.librarySound) private var sound
+    /// The source is the screen's as long as it is there: `PolkaLibrarySound` holds it weakly.
+    @State private var held: (any PolkaLibrarySounding)?
 
     func body(content: Content) -> some View {
-        content.onAppear { if let source { sound?.follow(source) } }
+        content.onAppear {
+            guard let source else { return }
+            held = source
+            sound?.follow(source)
+        }
     }
 }

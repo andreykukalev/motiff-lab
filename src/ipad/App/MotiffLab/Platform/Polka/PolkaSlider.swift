@@ -43,6 +43,7 @@ struct PolkaSlider: View {
             .frame(maxHeight: .infinity, alignment: .top)
             .contentShape(Rectangle())
             .onTapGesture(coordinateSpace: .local) { place in slide(to: place.x, of: run) }
+            .polkaListTouch { place in slide(to: place.x, of: run) }
             .simultaneousGesture(DragGesture().onChanged { touch in
                 if abs(touch.translation.width) > abs(touch.translation.height) { slide(to: touch.location.x, of: run) }
             })

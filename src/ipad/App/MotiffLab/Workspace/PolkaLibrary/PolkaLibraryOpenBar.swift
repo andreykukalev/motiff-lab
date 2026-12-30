@@ -34,6 +34,7 @@ struct PolkaLibraryOpenBar: View {
             }
             .padding(.horizontal, PolkaSpace.lg)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.libraryOpenBar)
+            .polkaCatches()
             .background { PolkaColor.paper.ignoresSafeArea(edges: .bottom) }
             .overlay(alignment: .top) { Rectangle().fill(PolkaColor.controlBorder).frame(height: PolkaMeasure.controlBorderWidth) }
             .accessibilityElement(children: .contain)

@@ -48,6 +48,7 @@ struct PolkaLibraryTop: View {
         .onGeometryChange(for: Bool.self) {
             $0.size.width < PolkaLibraryMeasure.searchWidth + PolkaLibraryMeasure.searchHeight + PolkaLibraryMeasure.addWidth + 2 * PolkaSpace.md
         } action: { stacked = $0 }
+        .polkaCatches()
     }
 
     @ViewBuilder private var heading: some View {
@@ -104,6 +105,7 @@ struct PolkaLibraryTop: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: PolkaSpace.sm) { plates }
             }
+            .polkaScrollsInBar()
             // The plates' shadow is not cut at the row's edge.
             .scrollClipDisabled()
             .mask { Rectangle().padding(.vertical, -PolkaSpace.sm) }
@@ -168,6 +170,7 @@ private struct PolkaLibraryTabs: View {
                         .padding(PolkaLibraryMeasure.tabsInset)
                         .padding(.trailing, PolkaSpace.lg)
                 }
+                .polkaScrollsInBar()
                 .background(PolkaColor.track, in: UnevenRoundedRectangle(topLeadingRadius: PolkaRadius.lg, bottomLeadingRadius: PolkaRadius.lg))
                 .onChange(of: shown, initial: true) { _, shown in if let shown { proxy.scrollTo(shown) } }
             }

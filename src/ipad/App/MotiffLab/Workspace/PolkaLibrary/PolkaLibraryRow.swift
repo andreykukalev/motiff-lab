@@ -153,16 +153,14 @@ struct PolkaLibraryRowFrame<Content: View, Side: View>: View {
 }
 
 /// The row's button: its press drawn by the frame under the whole row (`pressed`), its focus ring.
-struct PolkaLibraryRowPress: ButtonStyle {
+struct PolkaLibraryRowPress: PolkaPressable {
     @Binding var pressed: Bool
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            configuration.label
-                .foregroundStyle(PolkaColor.ink)
-                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xs)
-        }
-        .onChange(of: configuration.isPressed) { _, now in pressed = now }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        label
+            .foregroundStyle(PolkaColor.ink)
+            .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xs)
+            .onChange(of: state.pressed) { _, now in pressed = now }
     }
 }
 

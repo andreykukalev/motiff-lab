@@ -39,6 +39,7 @@ struct PolkaRecordingZoomLine: View {
         }
         .padding(.horizontal, PolkaRecordingWave.margin)
         .padding(.top, PolkaSpace.md)
+        .polkaCatches()
     }
 
     /// A button's press: the wave changes, and VoiceOver hears how much of the recording is on the screen now.
@@ -85,6 +86,7 @@ struct PolkaRecordingEdges: View {
         }
         .padding(.horizontal, PolkaRecordingWave.margin)
         .padding(.vertical, PolkaSpace.md)
+        .polkaCatches()
     }
 
     private var note: some View {

@@ -244,6 +244,7 @@ final class PolkaPdfUITests: XCTestCase {
             walk.app.coordinate(withNormalizedOffset: .zero).withOffset(number).press(forDuration: 2)
             walk.shot("pdf-held-finger")
             XCTAssertEqual(walk.app.menuItems.count, 0, "no menu of the system's")
+            try SheetPaper(walk: walk).stay(away: false, after: "a held finger")
             try pages(walk, "1-2", "a held finger turns nothing")
             for shown in ["2-3", "3-4", "4-5"] {
                 try walk.press(walk.button("Вперёд"), "the arrow forward")

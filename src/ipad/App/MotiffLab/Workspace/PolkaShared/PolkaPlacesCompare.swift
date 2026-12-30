@@ -91,6 +91,8 @@ struct PolkaPlacesCompare: View {
                 .padding(PolkaSpace.xl)
                 .frame(maxWidth: .infinity, minHeight: room.size.height, alignment: .topLeading)
                 .background { PolkaCleanPaper(touched: paper) }
+                // All of it is the paper's or its own: a touch beside a button is the paper's, never both.
+                .polkaListTouch(nil)
             }
             .accessibilityIdentifier("ml-compare")
         }

@@ -44,6 +44,7 @@ struct PolkaLibrarySections: View {
             PolkaLibraryFoot(text: text, chosen: chosen)
                 .padding(.horizontal, PolkaSpace.md)
                 .padding(.vertical, PolkaSpace.sm)
+                .polkaCatches()
                 .background(PolkaColor.surface2)
         }
         .background(PolkaColor.surface2)
@@ -201,16 +202,13 @@ struct PolkaLibraryAddButton: View {
         .help(text["polkaLibrary.add"])
     }
 
-    private struct Look: ButtonStyle {
-        func makeBody(configuration: Configuration) -> some View {
-            PolkaStateReader(pressed: configuration.isPressed) { state in
-                let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-                configuration.label
-                    .foregroundStyle(PolkaColor.paper)
-                    .background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
-                    .contentShape(shape)
-                    .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
-            }
+    private struct Look: PolkaPressable {
+        func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+            let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
+            return label
+                .foregroundStyle(PolkaColor.paper)
+                .background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
+                .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
         }
     }
 }

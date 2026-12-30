@@ -155,3 +155,22 @@ test("only a short tap of one finger is a tap of the paper", () => {
     const writing = { ...pen, pointerId: 4 };
     assert.equal(press(["down", at(200, 0, writing)], ["down", at(5, 10)], ["moved", at(230, 40, writing)], ["lifted", at(5, 90)]), false, "a palm beside the stylus that writes");
 });
+
+test("a click that comes of a finger that slipped or was held is told once, and none of a mouse's or of the next press", () => {
+    const at = (clientX, timeStamp, more = {}) => ({ isPrimary: true, pointerType: "touch", pointerId: 1, clientX, clientY: 50, timeStamp, ...more });
+    const late = (...steps) => {
+        const short = new ShortPress(() => 10);
+        for (const [name, event] of steps) {
+            short[name](event);
+        }
+        return [short.lateClick(), short.lateClick()];
+    };
+    const slipped = [["down", at(5, 0)], ["moved", at(20, 40)], ["lifted", at(20, 90)]];
+    assert.deepEqual(late(...slipped), [true, false]);
+    assert.deepEqual(late(["down", at(5, 0)], ["lifted", at(5, 900)]), [true, false], "held");
+    assert.deepEqual(late(["down", at(5, 0)], ["lifted", at(5, 90)]), [false, false], "a short tap's own");
+    assert.deepEqual(late(...slipped, ["down", at(5, 500)], ["lifted", at(5, 560)]), [false, false], "the next press's own");
+    assert.deepEqual(late(["down", at(5, 0)], ["cancelled", at(20, 90)]), [false, false], "a scroll brings no click: one after it is VoiceOver's");
+    const mouse = { pointerType: "mouse" };
+    assert.deepEqual(late(["down", at(5, 0, mouse)], ["lifted", at(90, 90, mouse)]), [false, false]);
+});

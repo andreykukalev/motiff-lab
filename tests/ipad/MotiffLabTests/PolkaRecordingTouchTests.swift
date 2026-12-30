@@ -4,14 +4,14 @@ import XCTest
 
 /// A finger or the Pencil moved along the recording's wave (kit rules, «Запись: отрезок, курсор, скорость», 18.12; brief
 /// 4.13.10 and 7.26; canvas R-02 to R-04), as the recording's session holds it (PolkaRecordingTouch.swift): a new
-/// segment drawn after 10 pt, in either direction, with the rules of «Отсюда» and «Досюда», the one before dashed and
+/// segment drawn after a touch's slip, in either direction, with the rules of «Отсюда» and «Досюда», the one before dashed and
 /// its way back; the cursor dragged with the sound following it and the playing waiting; an edge dragged with the second
 /// at it going round; a gesture the system took away putting back what it changed. And the rules the wave's gesture
 /// takes them by (`DragAlong`, `RecordingWaveTouch`, `RecordingScrub`, `RecordingWaveRows.edges`).
 @MainActor
 final class PolkaRecordingTouchTests: RecordingSessionTestCase {
     /// Far enough for a new segment.
-    private let far = Double(PolkaMeasure.waveDrawThreshold)
+    private let far = Double(PolkaBehavior.touchSlop)
 
     // MARK: - The rules
 
@@ -50,10 +50,12 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         XCTAssertNil(RecordingWaveTouch.handles(start: 100, end: nil).end, "an edge in another row")
     }
 
-    /// A new segment only after 10 pt; the row a place is in, by the bars laid out; a stretch's edges in a row.
+    /// A new segment only past a finger's slip, by the stylus after 10 pt; the row a place is in, by the bars laid out; a stretch's edges in a row.
     func testTheDrawThresholdTheRowOfAPlaceAndTheEdgesInARow() {
-        XCTAssertFalse(RecordingWaveTouch.draws(after: far - 1))
-        XCTAssertTrue(RecordingWaveTouch.draws(after: far))
+        XCTAssertFalse(RecordingWaveTouch.draws(after: far - 1, finger: true))
+        XCTAssertTrue(RecordingWaveTouch.draws(after: far, finger: true))
+        XCTAssertFalse(RecordingWaveTouch.draws(after: 9, finger: false))
+        XCTAssertTrue(RecordingWaveTouch.draws(after: 10, finger: false))
         let bars: [Int: ClosedRange<Double>] = [0: 0...104, 1: 174...278]
         XCTAssertEqual(RecordingWaveTouch.row(at: 50, bars: bars), 0)
         XCTAssertEqual(RecordingWaveTouch.row(at: 130, bars: bars), 0, "nearer the first row's bars")
@@ -112,7 +114,7 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
     // MARK: - Drawing
 
     /// Brief 4.13.10, R-02: a segment drawn by a finger moved along the wave, in either direction, with the rules of
-    /// the edges set by «Отсюда» and «Досюда»: the least length, the recording's ends. Under 10 pt nothing changes; a
+    /// the edges set by «Отсюда» and «Досюда»: the least length, the recording's ends. Under 24 pt it is a touch, which puts the cursor; a
     /// gesture the system took away leaves the segment as it was; the playing sound waits and then goes round; the one
     /// replaced is shown dashed until the finger lifts, then has its way back.
     func testAPinchTakesBackWhatItsFirstFingerBeganToDraw() async throws {
@@ -127,7 +129,7 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         XCTAssertNil(session.player.segment, "and takes back what it drew")
     }
 
-    func testASegmentIsDrawnAfterTenPointsWithTheRulesOfTheEdges() async throws {
+    func testASegmentIsDrawnPastASlipWithTheRulesOfTheEdges() async throws {
         let session = try await ready()
         defer { session.disappeared() }
         // «Повтор» off: it turns off only while a segment stands, and stays off once the segment is taken off.
@@ -137,9 +139,14 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         XCTAssertFalse(session.player.cycle)
         session.beginDraw(at: 1_000)
         session.draw(to: 1_200, moved: far - 1)
-        XCTAssertNil(session.player.segment, "under 10 pt nothing is drawn")
+        XCTAssertNil(session.player.segment, "under 24 pt nothing is drawn")
         session.endDraw()
         XCTAssertNil(session.drawing)
+        XCTAssertEqual(session.player.heard, 1_000, "the cursor where the finger came down")
+        session.beginDraw(at: 2_000)
+        session.draw(to: 2_900, moved: far - 1)
+        session.endDraw(cancelled: true)
+        XCTAssertEqual(session.player.heard, 1_000, "taken away: nothing")
         XCTAssertFalse(session.player.cycle)
 
         session.beginDraw(at: 1_000)

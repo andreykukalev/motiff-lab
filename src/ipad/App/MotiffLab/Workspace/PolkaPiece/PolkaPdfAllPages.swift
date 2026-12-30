@@ -64,6 +64,7 @@ struct PolkaPdfAllPages: View {
                             .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .top)
                             .contentShape(Rectangle())
                             .onTapGesture(perform: session.contents.close)
+                            .polkaListTouch { _ in session.contents.close() }
                     }
                     .onAppear { reader.scrollTo(pdf.page, anchor: .center) }
                     .onChange(of: pdf.page) { _, page in
@@ -93,6 +94,7 @@ struct PolkaPdfAllPages: View {
         .padding(.leading, PolkaPdfMeasure.pagesHeaderInset)
         .padding(.trailing, PolkaSpace.md)
         .frame(minHeight: PolkaPdfMeasure.pagesHeader)
+        .polkaCatches()
     }
 
     private func pages(_ grid: PolkaPdfGrid) -> some View {
@@ -138,6 +140,7 @@ private struct PolkaPdfPagePicture: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .polkaListTouch { _ in choose() }
         .accessibilityLabel(spoken)
         .accessibilityAddTraits(open ? .isSelected : [])
         .task(id: size) { picture = await pictures?.picture(page, size: size, scale: scale) }
