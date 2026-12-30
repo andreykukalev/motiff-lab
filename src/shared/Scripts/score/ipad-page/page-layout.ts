@@ -113,10 +113,15 @@ export function layout(): LaidOut {
 /** Signs by hand were drawn, changed or shown again by a command: where they need other room between the systems, the pages are laid out with it and the notes in view kept where they are. */
 export function roomForSigns(): void {
     if (signsNeedRoom()) {
-        const bringBack = keepTop(true);
-        layout();
-        bringBack();
+        layoutInView();
     }
+}
+
+/** The pages laid out with other room between their systems, the notes in view kept where they are. */
+export function layoutInView(): void {
+    const bringBack = keepTop(true);
+    layout();
+    bringBack();
 }
 
 /** The systems with their rooms, where every bar then sits, and the signs over them. */

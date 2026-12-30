@@ -76,6 +76,23 @@ async function namesOver({ fixture: { pages, timemap }, phrases, labels, names }
     if (JSON.stringify(touched) !== JSON.stringify(places)) {
         wrong.push(`touches of the names post ${JSON.stringify(touched)}`);
     }
+    // The musician's digits lift the label, and the name and the number stand over it all the same; a divided phrase chosen moves no line and no name.
+    window.motiff.fingering({ notes: [], own: [...document.querySelectorAll("#pages g.note")].map(({ id }, index) => ({ id, text: String(index % 5 + 1) })), suggested: [] });
+    const row = (selector) => boxes(selector).map(({ box }) => box);
+    if (row("body > .phrase-sign.place")[0].bottom > row("body > .label-sign")[0].top || row("body > .phrase-sign.number")[1].bottom > row("body > .phrase-sign.place")[0].top) {
+        wrong.push("with digits at the notes the number, the name and the label do not stand one over the other");
+    }
+    window.motiff.fingering({ notes: [], own: [], suggested: [] });
+    const divided = { ...phrases[2], parts: [{ index: 0, letter: "а", tick: 7680, label: "а" }, { index: 1, letter: "б", tick: 9840, label: "б" }] };
+    window.motiff.phraseMarks({ phrases: phrases.with(2, divided), end: 76_000 });
+    const stood = () => JSON.stringify([...row("#pages g.staff"), ...row("body > .phrase-sign.place")]);
+    const unchosen = stood();
+    window.motiff.select({ start: 7680, end: 16_560, phrase: 3 });
+    if (stood() !== unchosen) {
+        wrong.push("choosing a divided phrase moves the systems or the names");
+    }
+    window.motiff.select(null);
+    window.motiff.phraseMarks({ phrases, end: 76_000 });
     window.motiff.layers({ hidden: ["phrases"] });
     if (getComputedStyle(document.querySelector("body > .phrase-sign.place")).display === "none") {
         wrong.push("the names, which are bookmarks, go with the phrases' layer");

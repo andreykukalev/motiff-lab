@@ -10,7 +10,7 @@ import type { PageCommands, PageLabelSpot } from "../page-contract.js";
 import type { PageLabelMark } from "../page-sign-marks.js";
 import { type LabelSizes, type PlacedLabel, placeLabel } from "../label-signs.js";
 import { targetOver } from "../phrase-signs.js";
-import type { ScoreGeometry } from "../score-geometry.js";
+import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
 import { engravedOn, onsetOf, startAnchor, systemRight } from "./page-phrase-places.js";
 import { button, cutTo, moveTo } from "./page-phrase-elements.js";
@@ -43,7 +43,7 @@ function sizes(): LabelSizes {
 }
 
 /** A sign where the musician led it: its left end over its tick, inside its system, as high over it as it was; null for one the page puts. */
-function ledSign(geometry: ScoreGeometry, { sign }: PageLabelMark, width: number, height: number, target: number): (PlacedLabel & { system: number }) | null {
+function ledSign(geometry: ScoreGeometry, { sign }: PageLabelMark, width: number, height: number, target: number): (PlacedLabel & { bar: ScoreBar }) | null {
     const over = sign === undefined ? undefined : geometry.playhead(sign.tick, onsetOf);
     if (sign === undefined || over === undefined) {
         return null;
@@ -52,7 +52,7 @@ function ledSign(geometry: ScoreGeometry, { sign }: PageLabelMark, width: number
     const system = geometry.systems[bar.system];
     const left = Math.max(system.left, Math.min(over.x, system.right - width));
     const top = Math.max(0, (bar.staves[0]?.top ?? bar.top) - sign.above / 100 * (bar.staves[0]?.space ?? (bar.bottom - bar.top) / 8));
-    return { left, top, width, target: targetOver(left, width, top + height / 2, target), system: bar.system };
+    return { left, top, width, target: targetOver(left, width, top + height / 2, target), bar };
 }
 
 /**
@@ -94,12 +94,12 @@ export function placeLabels(seen: Map<number, Rect[]>): LabelOver[] {
     for (const { label, start, sign, width, height, marks } of measured.sort((one, other) => Number(other.label.sign !== undefined) - Number(one.label.sign !== undefined))) {
         const anchor = { x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system) };
         const before = placedOver.filter((other) => other.system === start.system).map((other) => other.target);
-        const placed = ledSign(geometry, label, width, height, measures.target) ?? { ...placeLabel(anchor, width, height, marks, before, measures), system: start.system };
+        const placed = ledSign(geometry, label, width, height, measures.target) ?? { ...placeLabel(anchor, width, height, marks, before, measures), bar: start.bar };
         moveTo(sign, placed.left, placed.top);
         if (placed.width < width) {
             cutTo(sign, placed.width);
         }
-        placedOver.push({ system: placed.system, target: placed.target, box: { left: placed.left, top: placed.top, right: placed.left + placed.width, bottom: placed.top + height } });
+        placedOver.push({ system: placed.bar.system, bar: placed.bar, target: placed.target, box: { left: placed.left, top: placed.top, right: placed.left + placed.width, bottom: placed.top + height } });
         spots.push({ onset: label.onset, end: label.end, ...placed.target });
         const press = button("label-mark", placed.target, label.label);
         press.dataset.onset = String(label.onset);

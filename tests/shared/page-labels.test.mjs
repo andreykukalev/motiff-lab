@@ -140,6 +140,18 @@ test("over one bar the label is the nearest to the notes and the phrase's number
         assert.deepEqual([box("number"), box("name")], [number, name], "back at the kit's height without it");
     }));
 
+test("the number stands over its bar's label where a printed mark lifts the label alone, and over one led high", () =>
+    onTwoSystems(({ labelMarks, phraseMarks, box }) => {
+        phraseMarks({ end: 5760, phrases: [{ number: 1, tick: 0, end: 5760, label: "1" }] });
+        const label = { onset: 0, end: 1920, text: "арпеджио", label: "Метка" };
+        labelMarks({ labels: [label] });
+        assert.ok(box("label-sign").bottom < 45, "the label stands over the mark");
+        assert.ok(box("number").bottom <= box("label-mark").top);
+        labelMarks({ labels: [{ ...label, onset: 1920, end: 3840 }] });
+        assert.equal(box("number").top, 50, "back at the kit's height with the label over another bar");
+        labelMarks({ labels: [] });
+    }, [{ left: 105, top: 42, right: 495, bottom: 49 }]));
+
 test("the systems move apart by what a sign lacks under a low note, and by none once it is gone", () =>
     onTwoSystems(({ phraseMarks, labelMarks, box, rooms }) => {
         phraseMarks({ end: 5760, phrases: [{ number: 2, tick: 1920, end: 3840, label: "2" }] });

@@ -35,6 +35,8 @@ export interface SignAnchor {
     staffTop: number;
     /** How far right a sign may move here: its bar's right edge. */
     limit: number;
+    /** The highest a label of this bar reaches with its touch target: a sign here ends no lower. None or left out with no label. */
+    foot?: number;
 }
 
 /** A sign's words as drawn: how wide each is, how high its number is, the tallest, and its name, centred beside it. */
@@ -78,12 +80,12 @@ interface SignRow {
 
 /**
  * The number of a phrase that starts at `anchor`, with its first part's letter and its name after it, at the kit's
- * height over the staff (`placeInRow`). Where it would lie there on a label of a place, it stands over the label, which is the
- * nearest to the notes (canvas F-25; `labels`: their touch targets); where its bar has no room beside what is printed there, it stands over
+ * height over the staff (`placeInRow`). Over a label of its bar it always stands, however high that is, for the label is the nearest
+ * to the notes (canvas F-25; `anchor.foot`), and over one of a later bar where it would lie on it (`labels`: their touch targets); where its bar has no room beside what is printed there, it stands over
  * that. The systems move apart for it (sign-room.ts), so nothing of the system above holds it back.
  */
 export function placeSign(anchor: SignAnchor, ink: SignInk, printed: readonly Rect[], sizes: SignSizes, end = anchor.limit, labels: readonly Rect[] = []): PlacedSign {
-    let { sign, clear } = placeInRow(anchor, ink, rowAt(anchor.staffTop - sizes.numberAbove, ink), printed, sizes, end);
+    let { sign, clear } = placeInRow(anchor, ink, rowAt(Math.min(anchor.staffTop - sizes.numberAbove, (anchor.foot ?? Infinity) - ink.height), ink), printed, sizes, end);
     // Each pass rises over one more thing at least, so the passes are no more than those.
     for (let pass = 0; pass < printed.length + labels.length; pass++) {
         const box = { ...targetOver(sign.number, sign.right - sign.number, 0, sizes.target), top: sign.top, bottom: sign.top + ink.height };
