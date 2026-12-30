@@ -23,7 +23,7 @@ internal sealed class AttachedNotesPart() : ContextPart(Id, ContextLayer.Notes, 
         AssistantPiece piece = question.Piece;
         return new([.. piece.Notes
             .Select(note => (Note: note, At: piece.Addresses.AddressOf(note.Id)!.Value))
-            .Where(note => question.Reach.HoldsNotes(note.At.Bar, note.At.Bar))
+            .Where(note => question.Places.Count == 0 || question.Places.Any(place => note.At.Bar >= place.Bars.From && note.At.Bar <= place.Bars.To))
             .GroupBy(static note => note.At.Bar)
             .OrderBy(static bar => bar.Key)
             .Select(bar => (Action<Utf8JsonWriter>)(json => WriteBar(json, piece, bar.Key, [.. bar])))]);

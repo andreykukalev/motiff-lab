@@ -19,7 +19,7 @@ public sealed record TurnRequest(string Language, JsonElement Context, IReadOnly
     /// <summary>The version of this format; another is refused.</summary>
     public const int Version = 2;
 
-    /// <summary>The largest request, in bytes of JSON: 32 bars of the place and 32 of the places named with their notes, and a conversation, fit.</summary>
+    /// <summary>The largest request, in bytes of JSON: the notes of a whole piece, 32 bars of the places named, and a conversation, fit; a longer piece is refused, never cut.</summary>
     public const int MaxBytes = 256 * 1024;
 
     /// <summary>The most entries of a conversation sent at once.</summary>

@@ -100,6 +100,7 @@ public class AskedPlacesTests
         JsonElement context = About(Worked(), "Чем они отличаются от тактов 30–31 и 18?", (5, 8), (17, 20));
 
         Assert.Equal("""{"from":30,"to":31}""", Assert.Single(Part(context, "question.notes")).GetProperty("bars").GetRawText());
+        Assert.Equal([5, 6, 7, 8, 17, 18, 19, 20], AttachedBars(context));
     }
 
     /// <summary>

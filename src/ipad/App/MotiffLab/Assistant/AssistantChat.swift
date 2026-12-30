@@ -122,11 +122,11 @@ struct AssistantEntry: Codable, Equatable, Sendable {
     var calls: [AssistantToolCall]?
     var results: [AssistantToolOutcome]?
 
-    /// The longest `about` a turn takes (music-core's TurnRequest.MaxAbout).
+    /// The longest `about` a turn takes (music-core's TurnRequest.MaxAbout), in UTF-16 units as it counts them.
     static let longestAbout = 200
 
     static func question(_ text: String, about: String? = nil) -> AssistantEntry {
-        AssistantEntry(kind: .question, text: text, about: about.map { String($0.prefix(longestAbout)) })
+        AssistantEntry(kind: .question, text: text, about: about.map { String(decoding: $0.utf16.prefix(longestAbout), as: UTF16.self) })
     }
     /// `written`: what of the answer that turn showed before the model asked for the tools; the answer goes on below it.
     static func called(_ calls: [AssistantToolCall], written: String? = nil) -> AssistantEntry { AssistantEntry(kind: .toolCalls, text: written, calls: calls) }

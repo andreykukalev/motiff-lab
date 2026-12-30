@@ -166,7 +166,7 @@ struct AssistantAsker {
 
     /// What is more than one question takes, said before anything goes: the app never cuts it. In a draft no fewer bars can be
     /// selected.
-    private static func tooLarge(_ ask: AssistantAsk) -> String {
+    static func tooLarge(_ ask: AssistantAsk) -> String {
         if ask.place != nil { return "mentor.placeTooLarge" }
         return ask.places.isEmpty ? "mentor.pieceTooLarge" : ask.places.count > 1 ? "mentor.placesTooLarge" : "mentor.tooLarge"
     }

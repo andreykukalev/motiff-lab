@@ -115,7 +115,7 @@ internal sealed class PlacesAnswers
         string question = _words.T("What does the harmony have in common?", "Что общего в гармонии?");
         if (CommonMove(map) is { } heard)
         {
-            AnswerRow[] rows = [.. heard.Select(links => new AnswerRow(_reading.Bars(links[0].FirstBar, links[^1].LastBar), ChordProgressions.SymbolsOf(links.Select(static link => link.Chord))))];
+            AnswerRow[] rows = [.. heard.Select(links => new AnswerRow(_reading.Bars(links[0].FirstBar, links[^1].LastBar), ChordProgressions.SymbolsOf(links.Select(static link => link.Chord)))).DistinctBy(static row => row.Bars)];
             bool moved = heard.Any(links => links[0].Source.Key != heard[0][0].Source.Key);
             return new ReadyAnswer("places.harmony", question, ReadyReading.Answer(
                 _reading.Likely(moved
@@ -129,7 +129,7 @@ internal sealed class PlacesAnswers
         return new ReadyAnswer("places.harmony", question, ReadyReading.Answer(
             _reading.Likely(shared.Length == 0
                 ? _words.T("these places have no chord in common.", "общих аккордов в этих местах нет.")
-                : _words.T($"the places share the {(shared.Length == 1 ? "chord" : "chords")} {_words.Joined(shared)}, but not the order they follow in.", $"в этих местах {(shared.Length == 1 ? "общий аккорд" : "общие аккорды")} {_words.Joined(shared)}, но идут они в разном порядке.")),
+                : _words.T($"the places share the {(shared.Length == 1 ? "chord" : "chords")} {_words.Joined(shared)}, but no move of the harmony.", $"в этих местах {(shared.Length == 1 ? "общий аккорд" : "общие аккорды")} {_words.Joined(shared)}, а общего хода нет.")),
             [],
             Hear));
     }

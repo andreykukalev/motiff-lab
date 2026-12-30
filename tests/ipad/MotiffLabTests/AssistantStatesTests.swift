@@ -50,6 +50,20 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertNil(AssistantStanding.line("mentor.signIn", question: true), "the question is seen in the field")
     }
 
+    func testAQuestionTooLargeSaysOfWhat() {
+        var ask = AssistantAsk(piece: 0, scope: "", language: "ru", relay: AssistantFixture.signedOut)
+        XCTAssertEqual(AssistantAsker.tooLarge(ask), "mentor.pieceTooLarge")
+        ask.places = [0..<1920]
+        XCTAssertEqual(AssistantAsker.tooLarge(ask), "mentor.tooLarge")
+        ask.places.append(1920..<3840)
+        XCTAssertEqual(AssistantAsker.tooLarge(ask), "mentor.placesTooLarge")
+    }
+
+    /// Music-core refuses more than 200 UTF-16 units, so names with emoji are cut by the same count.
+    func testWhatAQuestionWasAboutIsCutAsMusicCoreCounts() {
+        XCTAssertEqual(AssistantEntry.question("?", about: String(repeating: "🎹", count: 150)).about?.utf16.count, 200)
+    }
+
     func testTheAPIsAnswersBecomeTheStatesThePanelShows() async {
         let relay = AssistantFixture.relay()
         AssistantStub.answers = ["status": (200, Data(#"{"configured": true, "allowed": true, "pro": false, "left": 5}"#.utf8))]

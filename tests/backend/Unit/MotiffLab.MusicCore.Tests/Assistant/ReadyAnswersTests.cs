@@ -155,7 +155,8 @@ public class ReadyAnswersTests
         Assert.Equal([new AnswerRow(new(1, 3), "C → F → G"), new AnswerRow(new(4, 6), "C → F → G")], Assert.IsType<AnswerRows>(Assert.Single(move.Answer.More)).Rows);
 
         Assert.Equal("Похоже, общих аккордов в этих местах нет.", Lead(Of(AskedOf(score, (1, 1), (2, 2)), "places.harmony")));
-        Assert.Equal("Похоже, в этих местах общие аккорды C и G, но идут они в разном порядке.", Lead(Of(AskedOf(Score(Bar("C"), Bar("G"), Bar("F"), Bar("G"), Bar("C")), (1, 2), (4, 5)), "places.harmony")));
+        Assert.Equal("Похоже, в этих местах общие аккорды C и G, а общего хода нет.", Lead(Of(AskedOf(Score(Bar("C"), Bar("G"), Bar("F"), Bar("G"), Bar("C")), (1, 2), (4, 5)), "places.harmony")));
+        Assert.Equal("Похоже, в этих местах общий аккорд C, а общего хода нет.", Lead(Of(AskedOf(Score(Bar("C"), Bar("F"), Bar("C"), Bar("G")), (1, 2), (3, 4)), "places.harmony")));
     }
 
     /// <summary>What differs is laid side by side for two places only; what they share is asked of any number.</summary>
