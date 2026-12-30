@@ -19,13 +19,13 @@ export function trace({ places }: Parameters<PageCommands["trace"]>[0]): number 
     return placeTrace();
 }
 
-/** Draws the lines where their bars are on the pages now, under the staves and the ink of their system; none in focus. */
+/** Draws the lines where their bars are on the pages now, under the staves and the ink of their system. */
 export function placeTrace(): number {
     for (const old of document.querySelectorAll(`body > .${TRACE_CLASS}`)) {
         old.remove();
     }
     const geometry = state.geometry;
-    if (geometry === null || state.focus) {
+    if (geometry === null) {
         return 0;
     }
     const lines = joined(shown.flatMap((place) => geometry.band(place.start, place.end, 0)));

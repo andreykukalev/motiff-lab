@@ -103,7 +103,7 @@ final class FacadeTests: XCTestCase {
         XCTAssertTrue(understanding.facts.contains { !$0.tries.isEmpty }, "some facts offer a way to try")
     }
 
-    func testAWayTriedSoundsInPlaceIsEngravedAsAnOssiaAndKept() throws {
+    func testAWayTriedSoundsInPlaceAndIsKept() throws {
         _ = try call("select", #"{"bars": {"first": 4, "last": 12}}"#)
         let understanding = try XCTUnwrap(Understanding(answer: MusicCore.call(piece: piece, "understand")))
         let fact = try XCTUnwrap(understanding.facts.first { $0.lens == "harmony" && !$0.tries.isEmpty })
@@ -115,11 +115,6 @@ final class FacadeTests: XCTestCase {
         XCTAssertFalse((result["explanation"] as? String ?? "").isEmpty, "music-core says what changed")
         let heard = try XCTUnwrap(PlaybackScore.read(MusicCore.call(piece: piece, "playback", #"{"of": "inPlace"}"#)))
         XCTAssertFalse(heard.notes.isEmpty, "the piece with the variation in place")
-
-        let card = try Engraver.engraveCard(piece: piece, firstBar: 4, lastBar: 12, options: #"{"scale": 42, "pageWidth": 2600, "adjustPageHeight": true, "breaks": "auto"}"#, ossia: true).get()
-        let ossia = try XCTUnwrap(card.ossias.first, "the variation above the original")
-        XCTAssertFalse(ossia.staves.isEmpty)
-        XCTAssertFalse(ossia.prefix.isEmpty)
 
         let kept = try call("idea.keep", "{\"name\": \"\(way.label)\", \"factId\": \"\(fact.id)\", \"now\": \"2026-11-05T06:00:00Z\"}")
         let ideas = try XCTUnwrap(kept["ideas"] as? [[String: Any]])
@@ -292,9 +287,7 @@ final class FacadeTests: XCTestCase {
         shelf.read(list: MusicCore.call(piece: piece, "performances"))
         XCTAssertEqual(shelf.entries.map(\.name), ["Urtext"])
 
-        // The version above the phrase in focus, and the version to hear.
-        let card = try Engraver.engraveCard(piece: piece, firstBar: 4, lastBar: 8, options: #"{"scale": 42, "pageWidth": 2600, "adjustPageHeight": true, "breaks": "auto"}"#, version: id).get()
-        XCTAssertEqual(card.ossias.count, 1)
+        // The version to hear.
         let heard = try XCTUnwrap(PlaybackScore.read(MusicCore.call(piece: piece, "playback", #"{"of": "version", "id": "\#(id)"}"#)))
         XCTAssertFalse(heard.notes.isEmpty)
 

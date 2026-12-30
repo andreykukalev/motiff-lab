@@ -1,7 +1,6 @@
 import Foundation
 
-/// Another version as `performances` lists it. In Platform, as Sources lists it and Expand (Playback) is handed the one
-/// shown on the score (`FocusScore.versionShown`, v1.6 i-10b).
+/// Another version as `performances` lists it.
 struct VersionEntry: Identifiable, Equatable, Sendable {
     var id: String
     var name: String

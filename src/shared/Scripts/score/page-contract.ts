@@ -6,7 +6,6 @@
 import type { DragMessage } from "../playback/playhead-drag.js";
 import type { NumberedBar } from "./bar-numerals.js";
 import type { ChordLegend } from "./chord-legend.js";
-import type { CardOssia } from "./phrase-card.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
@@ -127,11 +126,6 @@ export interface PageMarker {
     state?: string;
 }
 
-/** An ossia on the card in focus, with the ids of the notes it adds. */
-export interface PageOssia extends Pick<CardOssia, "staves" | "label"> {
-    added?: string[];
-}
-
 /** A place the app shows (page-rings.ts): its stretch of time and its notes, none for a phrase or a silence. */
 export interface FactPlace {
     onset: number;
@@ -170,8 +164,6 @@ export interface PageCommands {
     menuClosed(): void;
     pen(on: boolean): void;
     beats(given: { lines?: number[] | null }): void;
-    focus(shown: { open?: boolean; label?: string; back?: string }): { options?: Record<string, unknown> };
-    card(engraved: { pages?: string[]; timemap?: TimemapEntry[]; start: number; ossias?: PageOssia[] }): number;
     inset(room: { bottom: number }): LaidOut;
     highlight(fact: { places?: FactPlace[]; scroll?: boolean }): number;
     /** Where the bookmarks start: a pencil flag stands at each, by the phrases' signs (page-phrases.ts); answers how many are drawn. */
@@ -330,8 +322,6 @@ export interface PageEvents {
     wayBack: true;
     /** A gesture that chooses a place opened the eye (page-notes-only.ts). */
     eyeOpened: true;
-    leave: true;
-    cardLayout: Record<string, unknown>;
     coloured: TickRange;
     /** A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, with where it is (`MarkPlace`). */
     tabNote: string;

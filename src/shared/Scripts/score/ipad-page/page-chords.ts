@@ -3,8 +3,8 @@
 // part of the engraving: marks laid over the pages (Web/score.css `.round-chord`), a guess by their dashed outline, the
 // one sounding now filled, placed again whenever the pages are laid out and engraving nothing. Swift's PolkaChordRound
 // owns what is shown and which chord sounds (music-core names the chords, `playback.chords`); this only puts each over
-// its bar, on nothing printed or written there (../lead-label.ts, E-chords-14). Hidden while sight-reading (score.css)
-// and in focus, as the place's other marks.
+// its bar, on nothing printed or written there (../lead-label.ts, E-chords-14). Hidden while sight-reading (score.css),
+// as the place's other marks.
 import { token } from "../../layout/tokens.js";
 import { spotByBar } from "../lead-label.js";
 import type { Rect } from "../page-reader.js";
@@ -49,13 +49,13 @@ export function placeChordsAmongSigns(): void {
     placeChords();
 }
 
-/** Puts the marks over their bars where those are on the pages now, each on nothing printed or written; none for one with no room, and none in focus. */
+/** Puts the marks over their bars where those are on the pages now, each on nothing printed or written; none for one with no room. */
 function placeChords(): number {
     for (const old of document.querySelectorAll(`body > .${CHORD_CLASS}`)) {
         old.remove();
     }
     const geometry = state.geometry;
-    if (geometry === null || state.focus || shown.length === 0) {
+    if (geometry === null || shown.length === 0) {
         return 0;
     }
     const drawn = shown.flatMap((mark) => {

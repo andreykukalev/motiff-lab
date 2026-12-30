@@ -25,7 +25,7 @@ final class PracticeTests: XCTestCase {
         let passage = try XCTUnwrap(ScoreSelection(answer: MusicCore.call(piece: piece, "select", #"{"bars": {"first": 5, "last": 8}}"#)))
         let range = passage.onset..<passage.end
         let request = ResumePlace.saveRequest(
-            id: nil, passage: range, at: passage.onset + 480, focused: true, share: 0.75, hands: .left, loop: true, now: Date(timeIntervalSince1970: 1_800_000_000)
+            id: nil, passage: range, at: passage.onset + 480, share: 0.75, hands: .left, loop: true, now: Date(timeIntervalSince1970: 1_800_000_000)
         )
         let saved = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece, "resume.save", request))?["saved"] as? [String: Any])
         XCTAssertNotNil(ResumePlace(point: saved))
@@ -36,24 +36,22 @@ final class PracticeTests: XCTestCase {
         let place = try XCTUnwrap(ResumePlace(answer: MusicCore.call(piece: reopened, "resume")))
         XCTAssertEqual(place.passage, range)
         XCTAssertEqual(place.at, passage.onset + 480, "the cursor where it stood inside the place")
-        XCTAssertTrue(place.focused)
         XCTAssertEqual(place.tempoPercent, 75)
         XCTAssertEqual(place.hands, .left)
         XCTAssertTrue(place.loop)
     }
 
     func testAResumePointWithNothingSelectedKeepsThePlaceAndLeavesTheHandsAsTheyWere() throws {
-        let first = ResumePlace.saveRequest(id: nil, passage: 0..<1440, at: 0, focused: false, share: 0.9, hands: .right, loop: true, now: Date())
+        let first = ResumePlace.saveRequest(id: nil, passage: 0..<1440, at: 0, share: 0.9, hands: .right, loop: true, now: Date())
         let saved = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece, "resume.save", first))?["saved"] as? [String: Any])
         let id = try XCTUnwrap(ResumePlace(point: saved)?.id)
 
-        let second = ResumePlace.saveRequest(id: id, passage: nil, at: 2880, focused: true, share: 4.0, hands: nil, loop: true, now: Date())
+        let second = ResumePlace.saveRequest(id: id, passage: nil, at: 2880, share: 4.0, hands: nil, loop: true, now: Date())
         _ = MusicCore.call(piece: piece, "resume.save", second)
         let place = try XCTUnwrap(ResumePlace(answer: MusicCore.call(piece: piece, "resume")))
         XCTAssertEqual(place.id, id)
         XCTAssertNil(place.passage)
         XCTAssertEqual(place.at, 2880)
-        XCTAssertFalse(place.focused, "nothing selected, nothing in focus")
         XCTAssertFalse(place.loop, "nothing selected, nothing loops")
         XCTAssertEqual(place.tempoPercent, ResumePlace.tempoRange.upperBound)
         XCTAssertEqual(place.hands, .right)

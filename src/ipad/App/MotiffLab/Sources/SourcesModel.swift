@@ -17,8 +17,6 @@ protocol SourcesScore: AnyObject {
     func extraShown(_ kind: String) -> Bool
     /// A passage selected, and brought into view.
     func showSpan(_ span: Range<Double>)
-    /// The versions were drawn: the version in focus and the engraving (even bars) follow.
-    func versionsDrawn() async
     /// A version was added to the piece: Check reads its flags again.
     func loadCheck(in piece: Int32) async
     /// A version's notes heard over a span, once (a marker's «Как в версии»).
@@ -222,7 +220,7 @@ final class SourcesModel: ObservableObject {
 
     /// With extra information on, the bars the version has otherwise as plum labels above them and the printed notes it
     /// does not have tinted, and a thin plum line under the bars taken from it; in a draft's view, always, the labels of
-    /// its places and the numbers of their приёмы (`SourcesScore.placeMarkers`). The score follows (`versionsDrawn`).
+    /// its places and the numbers of their приёмы (`SourcesScore.placeMarkers`).
     func drawVersions() async {
         await readSources()
         guard let score, score.shown else { return }
@@ -235,7 +233,6 @@ final class SourcesModel: ObservableObject {
         let taken: [Any] = score.extraShown("taken") ? versions.taken.compactMap { $0.span?.lowerBound } : []
         let data = Self.performanceData(markers: markers, unheard: differing.flatMap(\.notHeard), greyNotes: engraved.greyNotes, taken: taken)
         await score.scorePage.send(.performance, data)
-        await score.versionsDrawn()
     }
 
     /// What the page draws over the notes (`PageCommand.performance`): the markers, the printed notes not heard, the grey

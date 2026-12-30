@@ -1,6 +1,6 @@
 // The bar before the place while «Такт до места» sounds it (kit «Курсор звука, место и что звучит», 17.12, C-04;
 // ipad-page/page-lead-bar.ts): drawn over its bar on each system from what the app's session sends with the playheads,
-// with its words under it, below its lowest notes, taken away with it, and never in focus. Run in Node on the compiled module:
+// with its words under it, below its lowest notes, taken away with it. Run in Node on the compiled module:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -89,11 +89,6 @@ test("the bar before the place is drawn over each system it touches, its words u
 
         drawLeadBar();
         assert.equal(children.length, 2, "drawn again, not twice");
-
-        state.focus = true;
-        drawLeadBar();
-        assert.equal(children.length, 0, "none in focus");
-        state.focus = false;
 
         state.heads = { selection: { start: 1920, end: 3360 }, loop: true, lead: null };
         drawLeadBar();

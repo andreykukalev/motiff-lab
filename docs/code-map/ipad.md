@@ -24,7 +24,7 @@ entries that protect it (the UX baseline, `docs/ux-baseline.md`, by its area ids
 | `Platform/` | [platform](ipad/platform.md) ([the kit «Полка»](ipad/polka-kit.md)) | music-core's port, the score page's port, the kit «Полка»'s tokens and components, words, project files, device settings, the Debug probe |
 | `Workspace/` | [workspace](ipad/workspace.md) ([the piece screen of «Полка»](ipad/polka-piece.md), [the recording's screen](ipad/polka-recording.md), [the library of «Полка»](ipad/polka-library.md), [a file that comes in](ipad/polka-intake.md), [what the screens share](ipad/polka-shared.md), [screen](ipad/workspace-screen.md), [controller](ipad/workspace-controller.md), [drafts](ipad/workspace-drafts.md), [paging](ipad/workspace-paging.md), [half page ahead](ipad/workspace-paging-ahead.md)) | the app, the screens of «Полка», the score's controller and the kept workspace parts |
 | `Selection/` | [selection](ipad/selection.md) | the one selection, its tools and history, phrases |
-| `Playback/` | [playback](ipad/playback.md) | the player, the engine, metronome, tempo and its ramp, places in turn, Expand |
+| `Playback/` | [playback](ipad/playback.md) | the player, the engine, metronome, tempo and its ramp, places in turn |
 | `Roll/` | [roll](ipad/roll.md) | the falling notes' web view and its controller |
 | `Ink/` | [ink](ipad/ink.md) | the stylus, the pen, input rules, the modes |
 | `Marks/` | [marks](ipad/marks.md) | marks, bookmarks, Check, «Мои правки» |

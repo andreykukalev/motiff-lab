@@ -42,7 +42,7 @@ import { type PressHost, pressedPlace, ringAt } from "./selection-place-press.js
 export interface PlaceHost extends PressHost {
     geometry(): ScoreGeometry | null;
     readonly beats: ScoreBeats;
-    /** Whether the rule takes the presses now: the switch on, in Select, not in focus. */
+    /** Whether the rule takes the presses now: the switch on, in Select. */
     on(): boolean;
     /** How a press of this pointer starts a selection: at once, a finger beside the stylus after the hold, or not. */
     rule(pointerType: string): PlaceRule | "none";

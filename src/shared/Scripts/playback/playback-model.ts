@@ -102,7 +102,7 @@ export function playingOf(transport: Transport): boolean {
 }
 
 /** The passage the engine loops for this model: the selection while Цикл is on, else none. Other owners of the engine's loop
- * (hearing in turn, a variation, the circle's scale, focus) put this one back when they end. */
+ * (hearing in turn, a variation, the circle's scale) put this one back when they end. */
 export function engineLoop(state: ModelState): Span | null {
     return state.loop && state.selection !== null ? state.selection : null;
 }

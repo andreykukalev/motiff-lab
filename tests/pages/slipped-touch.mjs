@@ -3,7 +3,6 @@
 // finger's whole way (SheetTouch), says what it was (`touched`, page-touch.ts). The finger is the browser's own input, as
 // only a browser lets the pointer go for a scroll; the app's word is said here in its place. Run by run.mjs.
 import { readFileSync } from "node:fs";
-import { openLarge } from "./paper.mjs";
 
 const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8"));
 
@@ -93,10 +92,6 @@ export async function slippedTouchFaults(browser, open) {
         return { x: x + width / 2, y: y + height * 3 / 4 };
     }, CURSOR);
     await wants("the sound's line held and let go where it was", "nothing", line, { held: 600 });
-    // Not the first note, where the sound's line stands: a slip there leads the line.
-    const large = await openLarge(page, -1);
-    await wants("a note in «Крупно» touched with a slip of 20", "place", large, { by: 20 });
-    await wants("the paper in «Крупно» touched with a slip of 20", "blank", { x: 4, y: large.y }, { by: 20 });
     await page.close();
     return faults;
 }

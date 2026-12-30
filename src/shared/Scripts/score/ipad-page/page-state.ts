@@ -1,6 +1,6 @@
 // The iPad's score page (decision record 0031, step 11; docs/code-map/score-page.md): what more than one of its modules reads,
 // and the one way it speaks to the app. Each field is written by the command that owns it: the pages by `show` and
-// `layout` (page-layout.ts), the pen, the mode and the input rules by page-taps.ts, focus by page-card.ts, the playback
+// `layout` (page-layout.ts), the pen, the mode and the input rules by page-taps.ts, the playback
 // model by page-playheads.ts, the beats by page-selection.ts and the highlights' bands by page-marks.ts;
 // the others read them.
 import type { InteractionMode } from "../score-modes.js";
@@ -22,8 +22,6 @@ export interface PageState {
     byTick: Map<number, BarFrame>;
     /** The bar's Pen on: before Swift's input rules, a finger writes. */
     pen: boolean;
-    /** Phrase focus (Expand): the page under the veil. */
-    focus: boolean;
     /** The piece's beat lines while selecting by beats; null for none. */
     beats: number[] | null;
     mode: InteractionMode | null;
@@ -34,7 +32,7 @@ export interface PageState {
     touching: boolean;
 }
 
-export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), pen: false, focus: false, beats: null, mode: null, heads: null, input: null, touching: false };
+export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), pen: false, beats: null, mode: null, heads: null, input: null, touching: false };
 
 /** Posts a message to the app (`webkit.messageHandlers.score`); nothing outside the app. */
 export function post(message: PageMessage): void {

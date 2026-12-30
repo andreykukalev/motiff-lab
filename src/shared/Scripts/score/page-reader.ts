@@ -307,19 +307,3 @@ export function readPage(svg: string, number: number): PageGeometry {
     }
     return new PageReader(outer, number).page;
 }
-
-/**
- * For each system on a page, the box round the given staves of its bars, such as the ossia's above the original in
- * phrase focus (0018 section 4); a system without them gives none. Staves are numbered as in the document, from 1.
- */
-export function staffFrames(page: PageGeometry, staves: readonly number[]): Rect[] {
-    const wanted = new Set(staves);
-    const frames: Rect[] = [];
-    for (const system of page.systems) {
-        const boxes = system.bars.flatMap((index) => page.bars[index].staves.filter((staff) => wanted.has(staff.n)));
-        if (boxes.length > 0) {
-            frames.push(boxes.reduce<Rect>((frame, staff) => union(frame, staff), EMPTY));
-        }
-    }
-    return frames;
-}
