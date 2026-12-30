@@ -33,7 +33,6 @@
   "sources.sheet.toastNotesGone": "Notes deleted",
   "sources.sheet.toastRead.many": "Notes recognised · {0} pages",
   "sources.sheet.toastRead.one": "Notes recognised · {0} page",
-  "sources.sheet.toastWorking": "These are the main notes now: {0}",
   "drafts.word": "Draft",
   "drafts.toastRemoved": "Draft «{0}» deleted",
   "drafts.elsewhereUnread": "The project file of “{0}” could not be read: the draft is unchanged.",

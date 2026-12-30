@@ -41,6 +41,9 @@ struct InkStep {
         return ((strokes.first ?? removed.first)?["bar"] as? NSNumber)?.doubleValue ?? colouring.reversed.taken.first?.onset ?? colouring.taken.first?.onset
     }
 
+    /// The page of a PDF it is on: its first stroke's; nil on the notes.
+    var page: Int? { ((strokes.first ?? removed.first)?["page"] as? NSNumber)?.intValue }
+
     /// Takes the step back through `change(call, request, draws)`: the strokes it added go, then the strokes it took come
     /// back, the answer drawn only at the last call, so a press of the eraser comes back whole at once.
     @MainActor

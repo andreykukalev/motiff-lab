@@ -11,10 +11,9 @@ extension ScoreController {
         if player.state == .stopped { player.apply(.press) }
     }
 
-    /// A place an answer names, tapped (Andrei's answer 3 to the Assistant links): its bars ringed on the page and brought
-    /// into view, as a fact's place chosen in Insights is (`highlight`), the selection left as it is.
-    func ring(_ place: BarSpan, beats: BarBeats) {
-        guard let span = beats.ticks(of: place) else { return }
-        highlight([Fact.Place(label: "", onset: span.lowerBound, end: span.upperBound, noteIds: [])], scroll: true)
+    /// Places an answer names as they are ringed on the page (`highlight`; Andrei's answer 3 to the Assistant links); one that is
+    /// not in the notes is left out.
+    func rings(_ places: [BarSpan], beats: BarBeats) -> [Fact.Place] {
+        places.compactMap(beats.ticks(of:)).map { Fact.Place(label: "", onset: $0.lowerBound, end: $0.upperBound, noteIds: []) }
     }
 }

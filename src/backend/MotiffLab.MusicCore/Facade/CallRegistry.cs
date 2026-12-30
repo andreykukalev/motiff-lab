@@ -18,7 +18,7 @@ internal static class CallRegistry
     [
         .. MusicCoreFacade.CallsOnPiece,
         .. Lifted([.. OpenPiece.Calls.Piece, .. OpenPiece.Calls.Selection, .. OpenPiece.Calls.Project, .. OpenPiece.Calls.Marks, .. OpenPiece.Calls.Fingering, .. OpenPiece.Calls.Performances, .. OpenPiece.Calls.Sources, .. OpenPiece.Calls.Corrections, .. RhythmRequest.Calls, .. LabelsRequest.OnPiece, .. OwnReadingRequest.Calls], static (PieceCall call, Request _) => call.Piece),
-        .. Lifted([.. SourceRequest.Calls, .. RecordingRequest.Calls], static (PieceCall call, Request _) => call.Piece.HeldSources),
+        .. Lifted([.. SourceRequest.Calls, .. PageMarksRequest.Calls, .. RecordingRequest.Calls], static (PieceCall call, Request _) => call.Piece.HeldSources),
         .. Lifted(AssistantRequest.Calls, static (PieceCall call, Request _) => call.Piece.Assistant),
     ]);
 
@@ -27,7 +27,7 @@ internal static class CallRegistry
 
     /// <summary>The calls on an open piece without notes: a PDF piece, or one that is only its recording.</summary>
     public static readonly FrozenDictionary<string, FacadeCall<OpenDocument>> OnDocument = Index(
-        [.. OpenDocument.Calls, .. Lifted([.. SourceRequest.Calls, .. RecordingRequest.Calls], static (OpenDocument document, Request request) => document.HeldSources(request))]);
+        [.. OpenDocument.Calls, .. Lifted([.. SourceRequest.Calls, .. PageMarksRequest.Calls, .. RecordingRequest.Calls], static (OpenDocument document, Request request) => document.HeldSources(request))]);
 
     /// <summary>
     /// Whether piece 0 answers "noPiece" for <paramref name="name"/> while nothing is open: a name with a dot but settings.*

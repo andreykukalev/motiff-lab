@@ -8,11 +8,10 @@ struct PolkaLibraryEdition: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(text["polkaLibrary.source"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
-                .accessibilityAddTraits(.isHeader)
             Text(text.format("polkaLibrary.source.edition", source.edition, source.basedOn, source.typesetBy))
                 .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
                 .fixedSize(horizontal: false, vertical: true)
+                .polkaPlate()
             HStack(spacing: PolkaSpace.md) {
                 Link(text.format("polkaLibrary.source.licence", source.licence), destination: source.licenceUrl)
                 Link(text["polkaLibrary.source.page"], destination: source.url)
@@ -20,5 +19,6 @@ struct PolkaLibraryEdition: View {
             .buttonStyle(.polka(.text))
             .polkaTextButtonAtColumnStart()
         }
+        .polkaFieldNamed(text["polkaLibrary.source"])
     }
 }

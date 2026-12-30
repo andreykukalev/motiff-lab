@@ -463,6 +463,12 @@ internal sealed partial class OpenPiece
     private string Save(Request request)
     {
         DateTimeOffset? now = request.SentNow();
+        if (!Project.HasNotes)
+        {
+            // The notes open here were just removed from the piece: what is worked on in them is with them.
+            return System.Text.Encoding.UTF8.GetString(ProjectFile.Save(Project));
+        }
+
         (IReadOnlyList<SavedMotif> motifs, IReadOnlyList<SavedVariation> variations) = Selection.Saved(State, layerOff: Corrections.Layer == EditsLayer.Off);
         Project = Project with
         {

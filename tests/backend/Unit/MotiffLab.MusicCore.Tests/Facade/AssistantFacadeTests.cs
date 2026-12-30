@@ -64,6 +64,26 @@ public class AssistantFacadeTests
         Assert.Equal("unknownCall", Error(facade, "assistant.apply"));
     }
 
+    /// <summary>A ready answer has the shape of a model's and is kept as markup; asking changes nothing in the piece.</summary>
+    [Fact]
+    public void The_ready_questions_answer_about_the_selection_or_the_piece()
+    {
+        MusicCoreFacade facade = Opened();
+        string before = facade.Call(1, "piece");
+
+        JsonElement[] place = [.. Call(facade, "assistant.ready", """{"selection": {"onset": 0, "end": 11520}}""").GetProperty("questions").EnumerateArray()];
+        JsonElement[] piece = [.. Call(facade, "assistant.ready").GetProperty("questions").EnumerateArray()];
+
+        Assert.All(place, static ready => Assert.StartsWith("place.", ready.GetProperty("id").GetString(), StringComparison.Ordinal));
+        Assert.All(piece, static ready => Assert.StartsWith("piece.", ready.GetProperty("id").GetString(), StringComparison.Ordinal));
+        JsonElement answer = place[0].GetProperty("answer");
+        Assert.Equal("notes", answer.GetProperty("sources")[0].GetString());
+        Assert.True(answer.GetProperty("actions").GetArrayLength() > 0);
+        Assert.False(string.IsNullOrEmpty(place[0].GetProperty("text").GetString()));
+        Assert.Equal("badRequest", Error(facade, "assistant.ready", """{"selection": {"onset": 9, "end": 9}}"""));
+        Assert.Equal(before, facade.Call(1, "piece"));
+    }
+
     /// <summary>
     /// The musician's phrases go to the assistant as theirs, under the consent that names them (decision record 0045, section
     /// 3); the app's facts are the same with the phrases set as without: no form is read over them (0043, answer 7), and the stops and returns are the notes' own.

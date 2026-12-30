@@ -46,6 +46,35 @@ final class PolkaPlacePhraseTests: XCTestCase {
         XCTAssertEqual(place(0, 12000), .over(1...2), "all of both and more")
     }
 
+    /// «Разделить здесь» at the cursor (#1446): one phrase becomes two and the numbers after it move on, told with «Отменить», which makes
+    /// it one again. Where a phrase ends already nothing changes and nothing is told.
+    func testAPhraseIsDividedAtTheCursorAndPutBack() async throws {
+        let before = units()
+        let phrases = try XCTUnwrap(session.score.selectionModel.phrases)
+        let onsets = [before[1][0], before[1][0] + 1920, before[1][1]]
+        XCTAssertTrue(phrases.divides(at: before[1][0] + 1440, onsets: onsets))
+        XCTAssertFalse(phrases.divides(at: before[1][0], onsets: onsets), "its first note opens it already")
+        XCTAssertFalse(phrases.divides(at: before[1][0] + 1930, onsets: onsets), "past its last note")
+        let at = before[1][0] + 1440
+        XCTAssertTrue(session.score.phraseSigns.tapped(.phraseBoundary(at: at, remove: false)))
+        await until { self.units().count == before.count + 1 }
+        let now = units()
+        guard now.count == before.count + 1 else { return XCTFail("\(now) of \(before)") }
+        XCTAssertGreaterThanOrEqual(now[2][0], at, "the first note from the cursor on opens the new phrase")
+        XCTAssertEqual(now, [before[0], [before[1][0], now[2][0]], [now[2][0], before[1][1]]] + Array(before[2...]))
+        await until { self.session.told.notice != nil }
+        XCTAssertEqual(session.told.notice?.offer, .undoPhrases)
+        session.phrases.undoEdit()
+        await until { self.units() == before }
+        XCTAssertEqual(units(), before)
+
+        await until { self.session.told.notice?.offer != .undoPhrases }
+        session.phrases.editBoundary(.set(before[1][0]))
+        try await Task.sleep(for: .milliseconds(300))
+        XCTAssertEqual(units(), before)
+        XCTAssertNotEqual(session.told.notice?.offer, .undoPhrases, "nothing was set, so nothing is told")
+    }
+
     /// The panel says why no phrase is made, and that a name can be given.
     func testAPlaceThatCannotBeAPhraseSaysWhy() {
         XCTAssertNil(PolkaPlacePhrase.free(number: 1, before: false).refusal(russian))

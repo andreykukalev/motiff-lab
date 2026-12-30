@@ -187,7 +187,7 @@ struct PolkaRecordingNaming: View {
     var body: some View {
         let text = session.text
         let said = words(text)
-        PolkaNameDialog(title: said.title, placeholder: said.field, action: said.action, text: text, line: said.line,
+        PolkaNameDialog(title: said.title, field: said.field, action: said.action, text: text, line: said.line,
                         initial: said.name, mayBeEmpty: true, save: { session.name(naming, $0) }, close: { session.naming = nil })
     }
 

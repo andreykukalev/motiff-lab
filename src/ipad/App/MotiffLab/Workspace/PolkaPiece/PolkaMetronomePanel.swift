@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Метроном» (canvas IN-27, B-44; brief 4.4.8), opened from the metronome's «^» on the shelf and from «Инструменты»: under its
+/// «Метроном» (canvas IN-27, B-44; brief 4.4.8), opened from the metronome's «^» on the shelf: under its
 /// header its switch (PolkaMetronomeWith); «Когда щёлкает», the count, the music or both; «Темп» (PolkaMetronomeTempo);
 /// «Что щёлкает», one of six (every beat, the beat in two, three or four, only the first beat, only between the beats), each
 /// with a picture of its bar; under «Отпустить метроном» «Щелчок с перерывами», bars of clicks followed by bars of silence,

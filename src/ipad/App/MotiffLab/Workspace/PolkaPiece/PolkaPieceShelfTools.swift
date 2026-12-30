@@ -2,10 +2,8 @@ import SwiftUI
 
 /// The side of the notes' shelf (brief 6.8.4 item 13 and 7.1 rule 18; kit rules, «Полка „Место в центре“»; canvas NE-06,
 /// IN-05, B-06, B-24): «Падающие ноты», «Инструменты» and «Спросить», quiet icons selected while what they open is open; this shelf is only of
-/// a piece with notes (B-118). While the place's notes are hidden the one way out, «Показать ноты», stands in their
-/// place (B-09, O-04), so nothing moves.
+/// a piece with notes (B-118). They stay while the place's notes are hidden (Andrei, 30.12, over B-09 and O-04): the way out is in «Инструменты».
 struct PolkaPieceShelfTools: View {
-    @ObservedObject var hiding: PolkaHiddenNotes
     let text: UIText
     /// The screen's open panel.
     @Binding var panel: PolkaOpenPanel
@@ -16,25 +14,10 @@ struct PolkaPieceShelfTools: View {
     let falling: () -> Void
 
     var body: some View {
-        if hiding.hidden {
-            Spacer(minLength: 0)
-            showButton
-        } else {
-            quietButton(.fall, text["polkaPiece.falling"], selected: fallingOpen, press: falling).accessibilityIdentifier("ml-falling")
-            quietButton(.tools, text["polkaPiece.tools"], opens: .tools).accessibilityIdentifier("ml-tools")
-            quietButton(.ask, text["polkaPiece.ask"], opens: .assistant, unavailable: asksNothing?.title).accessibilityIdentifier("ml-ask")
-                .polkaTells(asksNothing)
-        }
-    }
-
-    /// «Показать ноты»; for an own phrase VoiceOver hears whose («Показать ноты фразы 3», O-04).
-    private var showButton: some View {
-        let own = hiding.ownName
-        let spoken = own.map { text.format("polkaPiece.hidden.show.phrase", $0) } ?? text["polkaPiece.hidden.show"]
-        return Button(text["polkaPiece.hidden.show"], action: hiding.show)
-            .buttonStyle(PolkaBrassButtonStyle(width: PolkaShelfMeasure.showNotes))
-            .accessibilityLabel(spoken)
-            .accessibilityIdentifier("ml-hidden-show")
+        quietButton(.fall, text["polkaPiece.falling"], selected: fallingOpen, press: falling).accessibilityIdentifier("ml-falling")
+        quietButton(.tools, text["polkaPiece.tools"], opens: .tools).accessibilityIdentifier("ml-tools")
+        quietButton(.ask, text["polkaPiece.ask"], opens: .assistant, unavailable: asksNothing?.title).accessibilityIdentifier("ml-ask")
+            .polkaTells(asksNothing)
     }
 
     /// «Инструменты», «Спросить»: pressed again, the panel closes, and once more it is back (`PolkaOpenPanel.press`).

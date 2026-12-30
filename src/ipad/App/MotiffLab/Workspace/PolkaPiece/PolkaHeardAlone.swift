@@ -10,12 +10,24 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
     /// What sounds now; nil while nothing does.
     @Published private(set) var sounding: ID?
 
+    /// Bars and the notes heard over them.
+    struct Pass {
+        let bars: Range<Double>
+        let notes: [PlaybackNote]
+
+        /// `notes` of the piece as far as they begin in `bars`.
+        init(_ bars: Range<Double>, of notes: [PlaybackNote]) {
+            self.bars = bars
+            self.notes = notes.filter { bars.contains($0.onset) }
+        }
+    }
+
     private let player: Player
     /// What music-core is being asked the notes of; nil while nothing is.
     private var asking: ID?
+    /// The bars of the pass that sounds, and the passes still to sound after it.
     private var bars: Range<Double> = 0..<0
-    /// The passes still to sound after this one.
-    private var later: [[PlaybackNote]] = []
+    private var later: [Pass] = []
     /// How the piece stood before the first pass; nil once the musician moved the cursor or the place meanwhile.
     private var before: PlaybackModel.State?
     /// The passes started here so far, and whether one is being started now: the player lets go of what sounded before
@@ -50,6 +62,11 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
     /// The Play of `id`: what `passes` answers of the `bars` sounds, each pass once; pressed again while it sounds, it
     /// stops. A second press while the notes are being read starts nothing again. Starts or stops the sound.
     func press(_ id: ID, over bars: Range<Double>, passes: @escaping @MainActor () async -> [[PlaybackNote]]) {
+        press(id) { await passes().map { Pass(bars, of: $0) } }
+    }
+
+    /// The same with bars of its own for each pass («Послушать все места подряд»).
+    func press(_ id: ID, passes: @escaping @MainActor () async -> [Pass]) {
         if sounding == id {
             later = []
             player.stopAlone()
@@ -58,15 +75,14 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
         guard asking != id else { return }
         asking = id
         Task {
-            let read = await passes().map { $0.filter { bars.contains($0.onset) } }
+            let read = await passes()
             // Another was pressed, or what it belongs to went (`forget`), while the notes were read.
             guard asking == id else { return }
             asking = nil
-            guard let first = read.first, !read.contains(where: \.isEmpty) else { return }
+            guard let first = read.first, !read.contains(where: \.notes.isEmpty) else { return }
             sounding = id
             // Another Play's sound takes over where it stands: the piece stood as it did before that one.
             before = player.alone?.before ?? player.model
-            self.bars = bars
             later = Array(read.dropFirst())
             sound(first)
         }
@@ -77,10 +93,11 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
         asking = nil
     }
 
-    private func sound(_ notes: [PlaybackNote]) {
+    private func sound(_ pass: Pass) {
+        bars = pass.bars
         started += 1
         starting = true
-        player.hearAlone(notes, over: bars, before: before)
+        player.hearAlone(pass.notes, over: bars, before: before)
         starting = false
     }
 

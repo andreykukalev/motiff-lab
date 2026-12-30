@@ -121,6 +121,16 @@ final class PolkaAccountWindowsTests: XCTestCase {
         XCTAssertEqual(shape(.signIn, 1194, 790).other, .foot, "AC-04")
     }
 
+    func testARefusalIsSaidUnderAFieldTheFormShows() {
+        typealias Form = PolkaSignInForm
+        XCTAssertEqual(Form.place(of: .wrongPassword, among: [.mail, .password]), .password)
+        XCTAssertEqual(Form.place(of: .mailMissing, among: [.mail, .password]), .mail)
+        XCTAssertEqual(Form.place(of: .wrongCode, among: [.code]), .code)
+        XCTAssertEqual(Form.place(of: .tooManyTries, among: [.code]), .code, "a new code refused: the form has no password")
+        XCTAssertEqual(Form.place(of: .accountExists, among: [.code]), .code)
+        XCTAssertNil(Form.place(of: .offline, among: [.mail, .password]), "a frame over the fields is not a field's")
+    }
+
     func testOverAKeyboardOnlyTheFieldsAndTheMainButtonStay() {
         for form in [SignInController.Form.signIn, .create] {
             let over = shape(form, 1194, 400)

@@ -27,8 +27,8 @@ export interface PressHost {
 /** A point of the content, in its pixels. */
 export interface PressPoint { x: number; y: number }
 
-/** What is pressed for its own sake, never a place of the selection: a phrase's mark, a margin note, a version's label, the number of a bar read with doubts, the button of pages not read, a bar's «сыграл иначе», the next page's half, the paper over a system cut at the foot, a corner of the place left. */
-const OWN_TARGETS = "#ahead, .phrase-mark, .label-mark, .marker, .perf-marker, .check-flag, .unread button, .differ-mark, .cut-line, .way-back";
+/** What is pressed for its own sake, never a place of the selection: a phrase's mark, a place's name, a margin note, a version's label, the number of a bar read with doubts, the button of pages not read, a bar's «сыграл иначе», the next page's half, the paper over a system cut at the foot, a corner of the place left. */
+const OWN_TARGETS = "#ahead, .phrase-mark, .place-mark, .label-mark, .marker, .perf-marker, .check-flag, .unread button, .differ-mark, .cut-line, .way-back";
 
 /** Whether what is pressed is pressed for its own sake (`OWN_TARGETS`). */
 export function ownTarget(target: EventTarget | null): boolean {

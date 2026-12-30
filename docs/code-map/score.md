@@ -93,21 +93,20 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   address of a stretch of time in the `NumberedBar`s the app sends («0.3–4.2», «4.3–8»), the copy of Swift's `BarSpan`
   (`Platform/BarSpan.swift`) and `BarBeats.address(of:)`.
 - `phrase-signs.ts` (2.0, the phrases on the sheet): where a sign by hand stands and what the boundary tool does, with no
-  DOM: `placeSign` and `clearOf` (right of a printed mark, never over it; a name cut before a printed mark and at the sign's end; between
-  `CloseSystems` it comes down from the kit's height until its ink is clear of the system above), `targetOver` and `splitTargets` (the 44 pt
+  DOM: `placeSign` and `clearOf` (right of a printed mark, or over it where its bar has no room, and over the labels it would lie on; a name cut
+  before a printed mark and at the sign's end), `marksUnder`, `meet`, `targetOver` and `splitTargets` (the 44 pt
   targets, two that meet share the gap), `boundaryStops`, `nearestStop`, `stopIn` (the stop nearest an x across a bar; in the piece's last bar past the last
   note, the piece's end, where a boundary closes the last phrase), `boundaryTap` (set, or remove on a boundary),
   `phraseBoundaries` (every start and end of the phrases, one where two touch, and the parts', each with how far it may go),
   `boundaryDrop` (a boundary dragged, kept there), `boundaryCaption` («1–4 · 5–8», one stretch where one phrase alone changes). Drawn by
   `ipad-page/page-phrases.ts` (the signs) and `ipad-page/page-phrase-tool.ts` (the boundaries).
 - `label-signs.ts` (2.0 PR 8, the labels of приёмы on the sheet): `placeLabel`, where a place's sign stands, with no
-  DOM: right of the place's start above the staff, moved right past whatever is printed or written by hand there
-  (`clearOf`) and until its target covers no other target (`targets`: the phrases' numbers and letters, the signs
-  placed before it) while it starts in the place's first bar, else a row or more higher, never into the system above
-  (`LabelAnchor.ceiling`), else its icon alone (`placeIcon`): over the numbers, in their row after the name or at the
-  place's end, or under the number; its target a touch target high (`targetOver`). A name in the icon's way
-  (`movesNames`) is cut before it or moved after it (`nameBeside`, drawn by page-phrases.ts `moveName`).
+  DOM: right of the place's start above the staff, moved right past what is printed there and until its target covers no other
+  label's while it starts in the place's first bar, else over them; its words cut at the system's end, its icon alone where not a word has
+  room; its target a touch target high (`targetOver`).
   Drawn by `ipad-page/page-labels.ts`. Tests: `tests/shared/label-signs.test.mjs`.
+- `sign-room.ts` (#1253): `roomsFor`, how much lower than engraved each system stands so that the signs over it lie on nothing of the system
+  above, and `otherRooms`. Measured by `ipad-page/page-sign-room.ts`, moved by `ipad-page/page-rooms.ts` with `unread-room.ts` `shifts` and `withRooms`.
 
 ## Not reached by the iPad's pages (W0.6, measured 2026-11-16; written down, not cut)
 

@@ -6,7 +6,7 @@ import XCTest
 /// light always; portrait and the dark theme as well when the pictures are asked for (SCREENS_DIR), as the walk does.
 @MainActor
 final class PolkaGalleryUITests: XCTestCase {
-    private static let sections = ["Кнопки", "Полка", "Выбор", "Карточки", "Панель", "Окна", "Текст"]
+    private static let sections = ["Кнопки", "Полка", "Выбор", "Формы", "Карточки", "Панель", "Окна", "Текст"]
 
     func testLandscape() throws { try gallery(.landscapeLeft, dark: false) }
 

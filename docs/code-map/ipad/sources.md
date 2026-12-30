@@ -11,7 +11,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
 ## Model
 
 - `SourceLayers.swift`: the sources by the layers of 0030, built from `SourceLayersAnswer` (`PieceCore.sourceLayers`)
-  or a sheet operation's answer (`init?(answer:)`); `groups` (an original with its Notes, one card) and `looseNotes`.
+  or a sheet operation's answer (`init?(answer:)`); `groups` (an original with its Notes, one card) and `looseNotes`; `removedNotes`, kept for their return (#1435).
 - `SourcesModel.swift` (S4): the score's versions (`versions`, `VersionShelf`), `status`, `markerPick`, `engraved` (even
   bars, the bars the app wrote: `Engraved.note`) and the piece's `info` (`SourcesInfo`). Draws the versions and acts on
   them (show, compare, add, rename, a marker's «Как в версии» and «Источники») through `SourcesScore`, which the score's

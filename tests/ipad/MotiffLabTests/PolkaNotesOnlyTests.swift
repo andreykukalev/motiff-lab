@@ -177,7 +177,7 @@ final class PolkaNotesOnlyTests: XCTestCase {
         await until { session.offers.line.left }
         session.tools.hiding.show()
         try await Task.sleep(for: .milliseconds(100))
-        XCTAssertEqual(chosen(session), phrases[0].span, "«Спрятать снова» still has its place")
+        XCTAssertEqual(chosen(session), phrases[0].span, "to be hidden again, it still has its place")
         session.player.apply(.place(phrases[2].span.lowerBound + 480))
         await until { self.chosen(session) == nil }
         XCTAssertNil(chosen(session), "no tool is open, and the cursor is elsewhere")

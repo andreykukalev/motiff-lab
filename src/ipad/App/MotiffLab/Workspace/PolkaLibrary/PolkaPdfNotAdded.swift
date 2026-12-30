@@ -16,13 +16,11 @@ struct PolkaPdfNotAddedDialog: View {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaCard(row: true) {
-                    HStack(spacing: PolkaSpace.md) {
-                        PolkaIcon(.pdf, size: PolkaMeasure.iconShelf)
-                        PolkaTitleAndDetail(title: file.name, detail: size)
-                    }
-                    .frame(minHeight: PolkaSize.touchMin)
+                HStack(spacing: PolkaSpace.md) {
+                    PolkaIcon(.pdf, size: PolkaMeasure.iconShelf)
+                    PolkaTitleAndDetail(title: file.name, detail: size)
                 }
+                .polkaPlate()
                 .accessibilityElement(children: .combine)
                 Text(text[key + ".line"]).polkaText(PolkaType.body)
                 Text(text[key + ".todo"]).polkaText(PolkaType.body)
@@ -33,7 +31,7 @@ struct PolkaPdfNotAddedDialog: View {
                 Button(text["polkaLibrary.pdfNotAdded.another"], action: another).buttonStyle(.polka(.main))
             }
         }
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: text[key + ".line"]) }
+        .polkaSaysOnOpening(text[key + ".line"])
     }
 
     /// «1,2 МБ».

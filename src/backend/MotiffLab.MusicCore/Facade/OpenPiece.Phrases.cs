@@ -28,6 +28,7 @@ internal sealed partial class OpenPiece
     /// answer is the phrases with "previous", the state before the edit. A boundary moved takes the bookmarks of the
     /// phrases beside it along (<see cref="Projects.PhraseBookmarks.WithPhrases"/>): "bookmarks" and "previousBookmarks" answer
     /// where each stands now and stood before, which "restore" takes back as "expectedBookmarks" and "bookmarks".
+    /// A place with a bookmark's name that a boundary set, moved or taken away makes a phrase gives it that name, as "make" does.
     /// </summary>
     private string EditPhrases(Request request)
     {
@@ -75,7 +76,7 @@ internal sealed partial class OpenPiece
         {
             Request move = request.Object("move");
             Tick from = new(move.Long("from") ?? throw FacadeException.BadRequest("\"move\" needs \"from\", the tick of a boundary."));
-            return phrases.Move(from, NoteNear(Within(move.Long("to") ?? throw FacadeException.BadRequest("\"move\" needs \"to\", a tick."))));
+            return phrases.Move(from, NoteNear(Within(move.Long("to") ?? throw FacadeException.BadRequest("\"move\" needs \"to\", a tick.")))).NamedAsPlaces(phrases, NameOf);
         }
 
         if (request.Has("name"))
@@ -87,17 +88,21 @@ internal sealed partial class OpenPiece
 
         if (request.Span("make") is { } place)
         {
-            return phrases.Made(InPiece(place), Project.Bookmarks.FirstOrDefault(bookmark => bookmark.Span == place && bookmark.IsNamed(Piece.Meter))?.Title);
+            return phrases.Made(InPiece(place), NameOf(place));
         }
 
         return request.Long("unmake") is long unmake ? phrases.Unmade(new Tick(unmake))
-            : request.Long("start") is long start ? phrases.StartAt(NoteFrom(Within(start)))
+            : request.Long("start") is long start ? phrases.StartAt(NoteFrom(Within(start))).NamedAsPlaces(phrases, NameOf)
             : request.Long("split") is long split ? phrases.Split(NoteFrom(Within(split)))
-            : request.Long("remove") is long remove ? phrases.Remove(new Tick(remove))
+            : request.Long("remove") is long remove ? phrases.Remove(new Tick(remove)).NamedAsPlaces(phrases, NameOf)
             : request.Long("remember") is long remember ? phrases.Remember(new Tick(remember))
             : request.Has("restore") ? Restore(phrases, request)
             : throw FacadeException.BadRequest("Send \"make\" {onset, end}, \"unmake\", \"start\", \"split\", \"remove\" or \"remember\" (a tick), \"move\" {from, to}, \"name\" {at, part, name}, or \"restore\" (a state) with \"expected\".");
     }
+
+    /// <summary>The name the musician gave the bookmark on <paramref name="place"/>; null with none.</summary>
+    private string? NameOf(TickSpan place) =>
+        Project.Bookmarks.FirstOrDefault(bookmark => bookmark.Span == place && bookmark.IsNamed(Piece.Meter))?.Title;
 
     /// <summary>A tick a boundary is asked at, within the piece, its end the last a phrase can end at; refused outside it.</summary>
     private Tick Within(long at) =>

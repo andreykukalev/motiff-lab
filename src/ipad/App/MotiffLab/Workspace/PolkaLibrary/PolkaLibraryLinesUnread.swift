@@ -13,10 +13,7 @@ struct PolkaLibraryLinesUnread: View {
                 PolkaTitleAndDetail(title: title, detail: lines.choice == .usual ? text["polkaPiece.linesUnread.usual"] : nil, enabled: true)
                 Spacer(minLength: 0)
             }
-            .padding(.horizontal, PolkaSpace.md)
-            .padding(.vertical, PolkaSpace.sm)
-            .frame(maxWidth: .infinity, minHeight: PolkaSize.touchMin, alignment: .leading)
-            .background(PolkaColor.surface3, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+            .polkaPlate()
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("ml-lines-unread")
         }

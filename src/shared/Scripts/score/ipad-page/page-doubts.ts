@@ -15,7 +15,7 @@ import { post, state } from "./page-state.js";
 const FRAME_CLASS = "check-frame";
 const NUMBER_CLASS = "check-flag";
 /** What the musician has over the bars: a bar's number gives way to it. */
-const SIGNS = "body > .phrase-sign:is(.number, .letter, .name), body > .label-sign, body > .lead-bar-label";
+const SIGNS = "body > .phrase-sign:is(.number, .letter, .name, .place), body > .label-sign, body > .lead-bar-label";
 
 let doubtful: readonly PageDoubt[] = [];
 

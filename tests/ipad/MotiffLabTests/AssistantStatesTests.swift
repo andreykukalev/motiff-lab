@@ -45,7 +45,7 @@ final class AssistantStatesTests: XCTestCase {
         XCTAssertEqual(AssistantStanding.line("padAssistant.serverError", question: true), "padAssistant.kept")
         XCTAssertNil(AssistantStanding.line("mentor.reason.timeout", question: true))
         XCTAssertNil(AssistantStanding.line("mentor.dailyCap", question: false), "no question is written")
-        XCTAssertEqual(AssistantStanding.line("mentor.offline", question: false), "padAssistant.offline.line")
+        XCTAssertNil(AssistantStanding.line("mentor.signIn", question: true), "the question is seen in the field")
     }
 
     /// What a question looks at: the bars just selected, unless the whole piece was chosen while that very place stood.

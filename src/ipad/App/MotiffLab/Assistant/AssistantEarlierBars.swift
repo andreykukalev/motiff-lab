@@ -52,6 +52,9 @@ private extension AssistantAnswer {
                 case let .compare(label, bars, draft):
                     let printed = earlier.printed(bars)
                     return .compare(label: bars.words(label, by: printed), bars: printed, draft: draft)
+                case .playAll, .ask:
+                    // The app's own answers came after 1.28.
+                    return action
                 }
             }
         }
@@ -66,6 +69,8 @@ private extension AssistantAnswer.Block {
         case let .table(table):
             let rows = table.rows.map { row in row.map { cell in cell.map { $0.renumbered(by: earlier) } } }
             return .table(AssistantAnswer.Table(columns: table.columns, rows: rows))
+        case .rows, .places:
+            return self
         }
     }
 }

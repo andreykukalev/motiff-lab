@@ -43,7 +43,7 @@ internal static class OwnReadingMerge
         ArgumentNullException.ThrowIfNull(mine);
         ArgumentNullException.ThrowIfNull(theirs);
         ArgumentNullException.ThrowIfNull(conflicts);
-        HashSet<string> known = [kept.NotesId, .. kept.Sources.Notes.Select(static notes => notes.Id), .. Project.UnknownIds(kept.Unknown, "notes")];
+        HashSet<string> known = [kept.NotesId, .. kept.OtherNotesIds()];
         OwnReading Placed(Project copy) => copy.NotesId == kept.NotesId || copy.OwnReading.IsEmpty ? copy.OwnReading
             : FollowedWork.Of(copy, kept with { OwnReading = copy.OwnReading })?.Project.OwnReading ?? copy.OwnReading;
         bool Gone(string notes) => !known.Contains(notes);

@@ -20,12 +20,16 @@ struct PolkaSessionNotice: Equatable {
         case openNotes
         /// Other notes were made the main ones: «Вернуть», which makes those before them the main ones again (`PolkaMainNotes`).
         case bringMainBack
+        /// A material of the piece removed: «Вернуть» (`PolkaMaterialsKeeping`), on whichever screen of the piece it is told.
+        case bringMaterialBack
+        /// The drawings of a page rubbed out at once: «Вернуть» (behavior.md, 4.11.9).
+        case putDrawingsBack
 
         /// The words on its button.
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack: text["polkaPiece.bringBack"]
+            case .putPhraseBack, .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack, .bringMaterialBack, .putDrawingsBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

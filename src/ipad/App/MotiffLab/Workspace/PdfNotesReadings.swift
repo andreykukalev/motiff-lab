@@ -55,20 +55,21 @@ final class PdfNotesReadings: ObservableObject {
     /// How the piece on the screen came by its notes, for its screen to begin on its PDF; nil for one that did not just now.
     func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
         guard !piece.isDocument, let reading = kept(for: piece), [.placing, .ready].contains(reading.step) else { return nil }
-        return .notesOfPdf(shown: reading.showsNotes)
+        return .notesOfPdf(shown: reading.showsNotes, followed: reading.followed)
     }
 
     /// `piece` opened again in its place, with its notes: on its PDF, or `onNotes`; not once it is left.
-    func show(_ piece: OpenPiece, onNotes: Bool) {
+    func show(_ piece: OpenPiece, onNotes: Bool, by reopening: PolkaPieceReopening) {
         kept(for: piece)?.showsNotes = onNotes
-        let library = library
-        Task { await library.reopen(piece) }
+        reopening.show(piece)
     }
 
     /// The notes of `piece` are on its screen, or told of: it opens as any other from here on. A piece that is still only a PDF
     /// landed on something else.
     func landed(_ piece: OpenPiece) {
-        guard !piece.isDocument, kept(for: piece) != nil, let file = piece.file else { return }
+        guard !piece.isDocument, let reading = kept(for: piece), let file = piece.file else { return }
+        // Notes removed before came back meanwhile: these are wanted no more, and the next PDF does not wait for them.
+        reading.stop()
         readings[file.standardizedFileURL] = nil
     }
 

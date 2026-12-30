@@ -72,6 +72,7 @@ struct PolkaLibraryTop: View {
     private var search: some View {
         PolkaSearchField(search: $library.query.search, text: text, prompt: narrow ? "polkaLibrary.search.narrow" : "polkaLibrary.search",
                          height: PolkaLibraryMeasure.searchHeight)
+            .polkaWindowTones()
     }
 
     /// The row of plates, one line that is scrolled sideways where it has no room for the filters (design/polka/behavior.ru.md,
