@@ -42,12 +42,12 @@ final class TempoSetting: ObservableObject {
     @Published private(set) var ramp: TempoRamp.Run?
 
     /// The ramp's numbers as the player chose them last, kept on this iPad, never in the project; a change while the ramp
-    /// runs applies at once to the times round already counted, but for those that held the target (E-ramp-6).
+    /// runs applies at once to the times round already counted; the target raised, to those that climbed to it alone (E-ramp-6).
     @Published var rampNumbers: TempoRamp {
         didSet {
             rampNumbers.keep(in: defaults)
             guard var run = ramp, run.ramp != rampNumbers else { return }
-            run.laps = run.ramp.climbed(run.laps)
+            if rampNumbers.target > run.ramp.target { run.laps = run.ramp.climbed(run.laps) }
             run.ramp = rampNumbers
             ramp = run
             stepPace(to: run.pace)

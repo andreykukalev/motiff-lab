@@ -116,7 +116,12 @@ final class PolkaToolsUITests: XCTestCase {
             let signs = walk.element(id: "ml-panel").buttons.matching(NSPredicate(format: "label CONTAINS %@", "такт"))
             try walk.need(signs.firstMatch, "the signs of the place", timeout: 10)
             walk.shot("reading-2-signs")
+            // Test 3 of build 1.30: closed, the same button brings the same tool back; pressed once more, it closes it.
             try piece.closePanel()
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try walk.need(signs.firstMatch, "the signs again, not the list of the tools", timeout: 10)
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
+            try walk.see("the panel closed by its button") { !walk.element(id: "ml-panel").exists }
 
             try piece.tool("Помощь в чтении")
             try piece.pressInPanel("Подсказка пальцев")
@@ -125,6 +130,9 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.press(walk.button("Оставить как свои"), "«Оставить как свои»")
             try walk.need(walk.said("Цифры теперь ваши"), "the digits kept as the musician's")
             walk.shot("reading-4-own-digits", settle: 0)
+            try walk.press(walk.button("Убрать"), "«Убрать»")
+            try walk.press(walk.element(id: "ml-fingers-show"), "«Показать в нотах» in its place, the panel open")
+            try walk.need(walk.said("Меньше перемещений"), "the ways again", timeout: 15)
         }
     }
 
@@ -134,8 +142,9 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try piece.tool("Спрятать ноты")
-            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
+            try walk.need(piece.inPanel("Показать ноты"), "the panel still open, its row the way back")
             try piece.closePanel()
+            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
             // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
             try walk.see("bar 6 says its notes are hidden") { walk.element("такт 6").value as? String == "Ноты спрятаны" }
             walk.shot("hidden-1")

@@ -130,6 +130,10 @@ screen that had it first; a part every app could use and that knows nothing of a
   header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
   content, «Звук записи»'s «Вернуть как в записи».
+- `PolkaPanelsMemory.swift`: how an open piece's panels were left (IN-02, E-polka-panel-21). `PolkaPanelsMemory`: one for a piece, put
+  over its screen by the library's root (`PolkaRemembersPanels`), so the notes, the PDF and the recordings share it; `PolkaPanelLeft`, one panel's: its
+  scroll, what is opened out in it, what it showed last. A screen gives a panel its own by `polkaPanelLeft(_:at:)`, with the place if it is about one (one seen stands as the place changes); `@PolkaLeftOpen("name")`
+  is a panel's flag kept there, in place of a `@State`; `PolkaPanelScroll`, under the content in `PolkaPiecePanelHost`, keeps the scroll and brings it back.
 - `PolkaPieceMaterials.swift` (stage 2; canvas B-10, B-75's notes and recordings): `PolkaPieceMaterials`, the piece's
   recordings read from `sources.layers` once the notes have landed (`OriginalSounds.request`; neither removed nor
   hidden), the bars its PDF's pages start with (`pages`, nil with no PDF) and which of all these is on the screen
@@ -153,7 +157,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   top bar, the library's card, the shelf's tempo and its window; the mark's text itself is `TempoReading.mark`.
 - `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
-  `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
+  `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name
   asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces) and `View.polkaField`,
   a field's frame (`paper`, `control-border`, `ink` while typed in, `danger` when refused, at least 44 high).

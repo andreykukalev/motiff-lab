@@ -29,6 +29,10 @@ struct PolkaPiecePanels: View {
     private var place: PolkaPanelPlace? { selection.selection.map { session.panelPlace($0) } }
 
     var body: some View {
+        shown.polkaPanelLeft(open, at: open.isAboutPlace ? selection.selection.map { $0.onset..<$0.end } : nil)
+    }
+
+    @ViewBuilder private var shown: some View {
         switch open {
         case .place:
             // The shelf's popover (PolkaPieceShelfMiddle).

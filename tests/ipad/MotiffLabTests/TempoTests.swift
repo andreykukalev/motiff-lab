@@ -237,6 +237,15 @@ final class TempoTests: XCTestCase {
         await until { told.count == 2 }
         XCTAssertEqual(told, [73, nil])
         XCTAssertEqual(try tempo(perMinute: 72).piecePerMinute, 72, "whole, though its microseconds are not")
+
+        let recorded = try tempo("inferred", perMinute: 72.4)
+        let back = PolkaPieceTempoEdit { told.append($0); return true }
+        back.step(recorded, up: true)
+        back.step(recorded, up: false)
+        XCTAssertEqual(back.asked, recorded.piecePerMinute, "72 again is the recording's 72.4")
+        back.flush()
+        await until { told.count == 3 }
+        XCTAssertEqual(told.last, .some(nil))
     }
 
     /// Corrected, the share stays and the tempo heard follows: 0.7 of ♪ = 120 is 84.

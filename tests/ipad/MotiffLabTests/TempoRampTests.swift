@@ -158,6 +158,9 @@ final class TempoRampTests: XCTestCase {
         tempo.stepRamp(wraps: 0, looping: passage)
         tempo.stepRamp(wraps: 40, looping: passage)
         XCTAssertEqual(tempo.share, 1)
+        tempo.rampNumbers.every = 3
+        XCTAssertEqual(tempo.share, 1, "held, its other numbers change nothing heard")
+        tempo.rampNumbers.every = 2
         tempo.rampNumbers = tempo.rampNumbers.ending(at: 1.25)
         XCTAssertEqual(tempo.share, 1, "E-ramp-6: the times round that held it make no step")
         tempo.stepRamp(wraps: 42, looping: passage)

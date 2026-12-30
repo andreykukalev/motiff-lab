@@ -111,6 +111,8 @@ final class PolkaPieceTempoEdit: ObservableObject {
     }
 
     private func ask(_ quarters: Double, of reading: TempoReading) {
+        // The piece's own number is its own tempo, though a recording's is no whole one (72.4).
+        let quarters = reading.beats(quarters: quarters) == reading.beats(quarters: reading.piecePerMinute) ? reading.piecePerMinute : quarters
         asked = quarters
         unsent = quarters
         own = reading.piecePerMinute

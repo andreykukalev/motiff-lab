@@ -122,7 +122,7 @@ struct PolkaPieceShelf: View {
     }
 
     private func pressMetronome() {
-        if panel.shown != .metronome { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
+        if !panel.shows(.metronome) { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
         panel.press(.metronome)
     }
 

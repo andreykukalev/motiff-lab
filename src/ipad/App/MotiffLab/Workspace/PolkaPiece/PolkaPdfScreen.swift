@@ -35,16 +35,16 @@ struct PolkaPdfScreen: View {
             PolkaPdfHeader(session: session, room: room, details: details, notes: notes, getNotes: { show(.notes) }, settings: settings, back: back)
         } panel: { layout in
             if panel == .notes, let notes {
-                PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: session.text, close: { panel = nil })
+                PolkaPdfNotesPanel(reading: notes.reading, layout: layout, text: session.text, close: { panel = nil }).polkaPanelLeft(Panel.notes)
             } else {
-                PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil })
+                PolkaPdfMetronomePanel(layout: layout, text: session.text, close: { panel = nil }).polkaPanelLeft(Panel.metronome)
             }
         } shelf: {
             PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome) {
                 if panel == .metronome { panel = nil } else { show(.metronome) }
             }
         }
-        .modifier(PolkaPdfNotesFollow(session: session, notes: notes, panelOpen: panel != nil))
+        .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: panel == .metronome))
         .onDisappear { [id = session.piece.id, reading = notes?.reading] in session.disappeared(saved: saved) { reading?.left(id) } }
         .onChange(of: details?.told) { _, told in if let told { session.told.show(told) } }
     }

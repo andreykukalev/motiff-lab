@@ -203,6 +203,49 @@ final class FingeringTests: XCTestCase {
         XCTAssertNil(model.taking, "pinning goes with the suggestion")
     }
 
+    /// The panel closed and opened again (IN-02): the way chosen and the finger pinned are as they were; another passage begins anew,
+    /// and a finger the musician has set there since is no pinned one.
+    func testTheSuggestionComesBackAsItWasLeft() throws {
+        let (model, value) = try shown()
+        let answer = try elise(), note = try XCTUnwrap(value.strategies[0].fingers.first)
+        func pinned(_ ask: FingeringModel.Ask) -> Int? { (facadeObject(ask.request)?["fixed"] as? [Any])?.count }
+        XCTAssertTrue(model.choose("positions"))
+        model.take(.pinning)
+        model.pick(note.noteId, own: [:], ownEditable: true)
+        XCTAssertEqual(model.choose(note.finger == 5 ? 4 : note.finger + 1, own: [:]), .askAgain)
+        XCTAssertTrue(model.close())
+        XCTAssertNil(pinned(model.ask(for: passage(value), own: [note.noteId: 2])), "their own digit there now")
+        XCTAssertFalse(model.close(), "closed before the answer")
+        let again = model.ask(for: passage(value))
+        XCTAssertEqual(pinned(again), 1)
+        XCTAssertTrue(model.answered(answer, to: again))
+        XCTAssertEqual(model.suggestion?.way?.strategy, "positions")
+        XCTAssertTrue(model.close())
+        _ = model.ask(for: passage(value, semitones: 2))
+        _ = model.close()
+        XCTAssertNil(pinned(model.ask(for: passage(value))), "another passage in between: from its start")
+    }
+
+    /// «Оставить как свои» leaves the suggestion open, worked out again round the digits kept (IN-02), and so does «Вернуть».
+    func testTheSuggestionStaysOnceItsDigitsAreKept() async throws {
+        let kit = try await OpenedKitSession.open(sound: false)
+        defer { kit.close() }
+        let score = kit.session.score, model = score.fingering.model, place = PhrasePlace(unit: kit.units[1])
+        await score.select(place.span.lowerBound, place.span.upperBound)
+        score.fingering.suggest()
+        await until { model.suggestion != nil }
+        XCTAssertEqual(model.ownInPassage, [])
+        score.fingering.keep()
+        await until { !model.ownInPassage.isEmpty }
+        XCTAssertFalse(model.ownInPassage.isEmpty)
+        XCTAssertFalse(score.ownFingers.isEmpty)
+        score.fingering.undoKept()
+        await until { model.ownInPassage.isEmpty }
+        XCTAssertNotNil(model.suggestion)
+        XCTAssertEqual(model.ownInPassage, [])
+        XCTAssertTrue(score.ownFingers.isEmpty)
+    }
+
     /// The pencil's tool «пальцы»: any note tapped waits for its digit where the musician's fingers can be set, their
     /// own finger marked; a digit changes their own fingering, the same digit nothing, «Убрать цифру» takes it away.
     /// The tool stays while a suggestion comes and goes.
