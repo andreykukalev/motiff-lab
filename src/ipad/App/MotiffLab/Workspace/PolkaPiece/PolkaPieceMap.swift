@@ -10,6 +10,7 @@ struct PolkaPieceMap: View {
     @ObservedObject var selection: SelectionModel
     @ObservedObject var doubts: ScoreDoubts
     @ObservedObject var bookmarks: ContentsController
+    @ObservedObject var wayBack: PolkaWayBack
 
     init(session: PolkaPieceSession) {
         self.session = session
@@ -17,6 +18,7 @@ struct PolkaPieceMap: View {
         selection = session.score.selectionModel
         doubts = session.score.doubts
         bookmarks = session.phrases.bookmarks
+        wayBack = session.wayBack
     }
 
     var body: some View {
@@ -25,13 +27,14 @@ struct PolkaPieceMap: View {
             .overlay(alignment: .bottomLeading) { PolkaPieceLeafToggle(leafing: leafing, text: session.text) }
     }
 
-    private var what: PolkaMapPicture.What {
+    var what: PolkaMapPicture.What {
         var what = PolkaMapPicture.What()
         let units = selection.phrases?.units ?? []
         what.hand = leafing.by == .phrases
         what.sections = what.hand ? Self.sections(units) : Self.sections(pages: leafing.starts, end: session.pieceEnd)
         what.inset = what.hand ? PolkaMapMeasure.phraseInset : PolkaMapMeasure.pageInset
         what.place = selection.selection.map { $0.onset..<$0.end }
+        what.left = wayBack.leads?.place?.ticks
         what.flags = bookmarks.shelf?.bookmarks.map(\.onset) ?? []
         what.bars = Self.bars(session.player.barBeats.bars, phrases: what.hand ? units : [])
         (what.doubts, what.unread) = (doubts.bars, doubts.unread)

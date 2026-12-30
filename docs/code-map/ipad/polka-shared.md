@@ -54,8 +54,7 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaSessionNotice.swift`: `PolkaTold`, the notice a piece screen shows now with its wait, the one that waits for the panels (`waits`, `panels`) and what the one before it still had to say (`saidOn`; `show`, `close`,
   `setRead`), the one owner of both, which the notes' session holds; `PolkaSessionNotice`, a session's notice above the shelf (kit, «Уведомление»): its two to four words, what explains them (`detail`, the notice's (i)),
   the way back and its name, the cursor and the place it takes back, or `offer`, the one action of a notice that is no
-  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back, `choosePlace`, «Выбрать фразу N» or «Выбрать
-  строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceTells` does it); `PolkaPieceSession` and `PolkaRecordingSession`
+  place's (`Offer`: the phrases' Undo, a label put back, kept digits taken back; the screen's `PolkaPieceTells` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
 - `PolkaMap.swift`: `PolkaMap`, the map of the piece over the shelf (kit «Карта пьесы», NT-07, NT-08), which knows nothing of notes: `length`, what is `shown`, the

@@ -24,7 +24,7 @@ thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies i
 
 `page-contract.ts`: `PageCommands` (the functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
-`MarkerTap`), `PageMessage`, and the `Window` globals. `page-tool-marks.ts`: what the tools of 2.0 stage 3 lay over
+`MarkerTap`), `PageMessage`, and the `Window` globals. `page-sign-marks.ts`: the musician's phrases and labels as they are sent to it. `page-tool-marks.ts`: what the tools of 2.0 stage 3 lay over
 the notes, as the commands take them (`PageCountMark`, `PageDifferBar`, `PageRoundChord`). The names are `tests/contracts/score-page.json`:
 `tests/shared/score-page-contract.test.mjs` checks the interfaces, `page.ts`'s `window.motiff` and every `post(…)` of
 the modules against it, and that `Web/score.js` holds no page code; `ScorePageContractTests` checks Swift.
@@ -76,8 +76,10 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`, `headings`, `boxesOf`, `systemRight`,
   `systemBottom`, `stavesOn`, `pageOf`, `roomRound` the room to the systems over and under; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
-- `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
+- `page-place-offer.ts`: `placeOffer`, the system the shelf offers to take while no place is chosen, between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
+- `page-way-back.ts`: `wayBack`, the two corners of the place left while the panels are away (NE-08), drawn again by `layout` (`drawWayBack`);
+  `tapOnMark` posts `wayBack` for a touch of one.
 - `page-kept-line.ts` (#1351): the line that keeps its height as the notes get another room (`keptLine`: the place's, else the
   cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
   `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.

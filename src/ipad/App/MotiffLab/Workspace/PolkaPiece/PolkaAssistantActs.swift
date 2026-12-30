@@ -20,6 +20,8 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
         var deeds: [PolkaDeed] = []
         var sounding: PolkaActWords.Sounding?
         var changes = PolkaActChanges()
+        /// Where the way back to the place left led before the first of them.
+        let way: PolkaWayBack.Way
     }
 
     /// Only what the musician can do on the screens themselves.
@@ -49,7 +51,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
     func act(_ tool: String, _ action: JSONValue, for question: String) async -> Bool {
         guard let session, let act = Self.all[tool] else { return false }
         let state = PolkaActState(session: session, beside: beside)
-        var asked = self.asked[question] ?? Asked()
+        var asked = self.asked[question] ?? Asked(way: session.wayBack.way)
         let before = state.now(act.changes)
         let deed: PolkaDeed = if let closed = state.closed { .couldNot(closed) } else { await act.perform(action, in: state) }
         let now = state.now(act.changes)
@@ -81,6 +83,7 @@ final class PolkaAssistantActs: ObservableObject, AssistantActing {
             backs[question] = .refused
             return
         }
+        if before[.place] != nil { session.wayBack.takeBack(to: asked.way) }
         backs[question] = .done
     }
 }

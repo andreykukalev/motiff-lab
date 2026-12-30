@@ -50,9 +50,11 @@ final class PolkaPieceTools {
     /// while one is recorded or heard; «Сравнить со звуком нот»). The hidden notes follow the place and sight-reading;
     /// the takes follow the place and stop when the notes play; the chords' round follows what sounds and leaves the
     /// notes while they are hidden; the trace follows the sound. The window is told to the session too (`opened`), and the
-    /// page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3).
+    /// page keys and pedals pressed in it (`stepPlace`, +1 or -1: behavior.md, 4.2.3). `goBack`: a finger touched a corner of the
+    /// place left on the paper, which leaves the panels away.
     func wire(to piece: OpenPiece, cursorMoved: @escaping @MainActor () -> Void, stopNotes: @escaping () -> Void,
-              playPlace: @escaping () -> Void, opened: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void) {
+              playPlace: @escaping () -> Void, opened: @escaping @MainActor () -> Void, stepPlace: @escaping @MainActor (Int) -> Void,
+              goBack: @escaping @MainActor () -> Void) {
         rhythm.wire()
         window.wire(moved: cursorMoved)
         repeats.wire()
@@ -74,7 +76,9 @@ final class PolkaPieceTools {
             }
             .store(in: &following)
         trace.wire()
-        score.blankTapped = { [weak self] in self?.paperTouched() }
+        score.paperTapped = { [weak self] touched in
+            if case .wayBack = touched { goBack() } else { self?.paperTouched() }
+        }
         window.falling.roll.blankTapped = { [weak self] in
             // The touch gave the lanes the keyboard's keys: the notes' page takes them back, for Escape.
             self?.score.focusPage()

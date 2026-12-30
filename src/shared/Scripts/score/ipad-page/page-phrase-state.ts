@@ -2,7 +2,7 @@
 // and `showSelectedPhrase`, which alone write it): the phrases, the pencil's boundary tool and its words, where the
 // piece ends, the phrase chosen and the split offered. The modules that draw the signs and run the tool read it.
 import type { NumberedBar } from "../bar-numerals.js";
-import type { PagePhraseMark } from "../page-contract.js";
+import type { PagePhraseMark } from "../page-sign-marks.js";
 
 export const shown: {
     phrases: PagePhraseMark[];

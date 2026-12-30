@@ -28,29 +28,10 @@ final class PolkaNoticeTests: XCTestCase {
     }
 
     /// Kit rules 108, «Стрелки на полке» (Andrei's answer 2 of 22.12): the shelf's arrows with no own phrases say
-    /// «Своих фраз нет», the words alone; «Повтор» with no place says «Место не
-    /// выбрано» with one button (answer 6 of 23.12), or how a place is chosen where there is nothing to offer.
-    func testTheNoticesOfWhatIsMissingHaveOneButtonOrNone() throws {
-        let answer = #"{"phrases": [{"number": 2, "name": null, "onset": 1920, "end": 3840, "selectable": {"onset": 1920, "end": 3840}, "#
-            + #""firstBar": 2, "lastBar": 2, "bar": 2, "beat": 1, "parts": [], "splitLetters": ["а", "б"]}], "remembered": null, "#
-            + #""state": {"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#
-        let own = PhrasePlace(unit: try XCTUnwrap(PiecePhrases(answer: answer)?.unit(at: 2000)))
-        for (language, phrases, place, button) in [("ru", "Своих фраз нет", "Место не выбрано", "Выбрать фразу 2"),
-                                                   ("en", "No phrases of your own", "No place chosen", "Choose phrase 2")] {
-            let text = UIText.of(language)
-            XCTAssertEqual(text["polkaPiece.noOwnPhrases"], phrases)
-
-            let inPhrase = PolkaSessionNotice.noPlace(text, choose: .init(ticks: own.span, title: own.chooseTitle(text), spoken: "spoken"))
-            XCTAssertEqual(inPhrase.text, place)
-            XCTAssertEqual(inPhrase.offer, .choosePlace(1920..<3840, title: button))
-            XCTAssertEqual(inPhrase.offer?.title(text), button)
-            XCTAssertFalse(inPhrase.bringsBack)
-            XCTAssertNil(inPhrase.detail)
-            let nothing = PolkaSessionNotice.noPlace(text, choose: nil)
-            XCTAssertNil(nothing.offer)
-            XCTAssertEqual(nothing.detail, text["polkaPiece.strip.noPlace.how"])
-        }
-        // One action a notice, each with its own words: the three ways back keep theirs.
+    /// «Своих фраз нет», the words alone. One action a notice, each with its own words: the three ways back keep theirs.
+    func testANoticeHasOneButtonOrNone() {
+        XCTAssertEqual(UIText.of("ru")["polkaPiece.noOwnPhrases"], "Своих фраз нет")
+        XCTAssertEqual(UIText.of("en")["polkaPiece.noOwnPhrases"], "No phrases of your own")
         let russian = UIText.of("ru")
         XCTAssertEqual(PolkaSessionNotice.Offer.undoPhrases.title(russian), "Отменить")
         XCTAssertEqual(PolkaSessionNotice.Offer.putLabelBack.title(russian), "Вернуть")
@@ -76,9 +57,8 @@ final class PolkaNoticeTests: XCTestCase {
     /// E-notice-2 (issue #1333): one strip of paper at a time on the line over the shelf; what would lie on the notes, or is not
     /// the PDF's, does not show.
     func testOneOfWhatLastsStandsOnTheLine() {
-        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false, fromStart: Bool = false,
-                     walk: Bool = false) -> PolkaPieceLine.Lasting? {
-            PolkaPieceLine.lasting(under, .init(zoomed: zoomed, loading: loading, trace: trace, fromStart: fromStart, walk: walk))
+        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false, walk: Bool = false) -> PolkaPieceLine.Lasting? {
+            PolkaPieceLine.lasting(under, .init(zoomed: zoomed, loading: loading, trace: trace, walk: walk))
         }
         XCTAssertNil(lasting(.notes))
         XCTAssertEqual(lasting(.notes, trace: true), .trace)
@@ -86,9 +66,8 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertEqual(lasting(.notes, zoomed: "160 %", loading: true, trace: true), .zoomed("160 %"))
         XCTAssertEqual(lasting(.fingers, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
         XCTAssertNil(lasting(.fingers, loading: true, trace: true))
-        XCTAssertEqual(lasting(.notes, loading: true, trace: true, fromStart: true), .fromStart, "the way back has no other place")
-        XCTAssertEqual(lasting(.notes, trace: true, fromStart: true, walk: true), .walk)
-        XCTAssertNil(lasting(.fingers, fromStart: true, walk: true))
+        XCTAssertEqual(lasting(.notes, loading: true, trace: true, walk: true), .walk)
+        XCTAssertNil(lasting(.fingers, walk: true))
         XCTAssertNil(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), "the notes', which the PDF covers")
     }
 
