@@ -39,8 +39,8 @@ enum PolkaSize {
     static let control: CGFloat = 48
     /// Высота кнопки в панели
     static let controlCompact: CGFloat = 44
-    /// build 1.29; the kit of 29.12: 64; until 1.30/05, the top row (#1438)
-    static let topbar: CGFloat = 52
+    /// Верхняя строка нот и PDF: библиотека, название с композитором, «Закладки», глаз, карандаш, «•••» (28.12, NT-02)
+    static let topbar: CGFloat = 64
     /// Светлая полка внизу, цвета бумаги, с волосяной линией сверху (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
     static let shelf: CGFloat = 88
     /// Карта пьесы, пока на ней палец: растёт вверх поверх нот, поднят палец, снова 32 (28.12, NT-08, ZV-40)

@@ -164,6 +164,7 @@ final class PolkaPdfBesideTests: XCTestCase {
     func testTheTitleAndTheSwitchStandStillInBothViews() async throws {
         let (session, materials, beside) = try await opened()
         let pages = try XCTUnwrap(beside.session)
+        XCTAssertTrue(materials.paired, "«PDF | Ноты»")
         for size in [DynamicTypeSize.large, .accessibility5] {
             let notes = PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: true, details: nil, materials: materials,
                                          settings: nil, takes: {}, touches: {}, pencil: { _ in }, back: {})

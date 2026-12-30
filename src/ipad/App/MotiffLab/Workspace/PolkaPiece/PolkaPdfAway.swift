@@ -12,11 +12,22 @@ struct PolkaPdfAwayScreen: View {
     /// The file picked taken for the piece's PDF, whose screen opens then; or why it is not.
     let find: (URL) async -> AwayReason?
     let back: () -> Void
+    @StateObject private var materials: PolkaPieceMaterials
     @StateObject private var told = PolkaTold()
     @State private var picking = false
     @State private var finding = false
     /// The metronome's panel is open.
     @State private var metronome = false
+
+    init(away: AwayPrompt, details: PolkaPieceDetails?, settings: @escaping () -> Void, find: @escaping (URL) async -> AwayReason?,
+         back: @escaping () -> Void) {
+        _materials = StateObject(wrappedValue: PolkaPieceMaterials(absent: away.summary, title: away.title))
+        self.away = away
+        self.details = details
+        self.settings = settings
+        self.find = find
+        self.back = back
+    }
 
     private var text: UIText { .current }
     private var pages: Int { away.pdf?.pages ?? 0 }
@@ -58,11 +69,15 @@ struct PolkaPdfAwayScreen: View {
     }
 
     private var header: some View {
-        PolkaPieceTopBar(title: details?.title ?? away.title, way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+        PolkaPieceTopBar(title: details?.title ?? away.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
+                         way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            // The eye's place and the pencil's stay empty (canvas PD-03).
+            PolkaBarPlace()
+            PolkaBarPlace()
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 let foot = PolkaMoreFoot(text: text, openSettings: settings, close: close)
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    PolkaPieceMorePiece(text: text, materials: nil, takes: nil, details: details?.open, sources: .constant(false), close: close)
+                    PolkaPieceMorePiece(text: text, materials: materials, takes: nil, details: details?.open, sources: .constant(false), close: close)
                     foot.account
                     foot.settings
                 }

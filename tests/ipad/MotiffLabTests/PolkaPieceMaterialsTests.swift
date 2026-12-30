@@ -1,71 +1,170 @@
+import Combine
 import XCTest
 @testable import MotiffLab
 
-/// What a piece with notes and recordings shows on its screen (2.0 stage 2; canvas B-10, B-75's part for notes and
-/// recordings; `PolkaPieceMaterials`): which of the piece's originals the menu lists, what the notes and a recording
-/// are called, and the notes or one recording on the screen; and what a recording over the notes does to them
-/// (`PolkaPieceSession.coverNotes`).
+/// The reading of a PDF's notes at any stage.
+@MainActor
+private final class StagedReading: PolkaNotesReading {
+    @Published var stage: PolkaNotesStage = .none
+    private(set) var stops = 0
+    func stop() { stops += 1 }
+}
+
+/// A piece's sources and which of them is on its screen (brief of 29.12, part 9; canvas B-75, B-124, B-10; `PolkaPieceSource`,
+/// `PolkaPieceMaterials`): what the list has, what stands in the pair of the top bar, where another source opens, and what a recording
+/// over the notes does to them (`PolkaPieceSession.coverNotes`).
 @MainActor
 final class PolkaPieceMaterialsTests: XCTestCase {
-    private func original(_ id: String, kind: String = "audio", state: String = "here", hidden: Bool = false) -> SourceLayers.Original {
+    private func original(_ id: String, kind: String = "audio", state: String = "here", hidden: Bool = false, pages: Int? = nil) -> SourceLayers.Original {
         SourceLayers.Original(id: id, kind: kind, shown: "Take \(id)", fileName: "\(id).m4a", state: state, removedAt: nil, kept: "device",
-                              pages: nil, durationMs: 161_000, hidden: hidden, notes: [], pageMarks: 0)
+                              pages: pages, durationMs: kind == "audio" ? 161_000 : nil, hidden: hidden, notes: [], pageMarks: 0)
     }
 
-    private func layers(_ originals: [SourceLayers.Original], from operation: String = "import") -> SourceLayers {
+    private var pdf: SourceLayers.Original { original(OriginalEntry.documentId, kind: "pdf", pages: 5) }
+
+    /// The piece's `originals`, with the main notes of `operation` made from the original `of`, and other notes from `others`.
+    private func layers(_ originals: [SourceLayers.Original], from operation: String = "import", of: String? = nil, others: String? = nil) -> SourceLayers {
+        func notes(_ id: String, _ role: String, _ op: String, _ original: String?) -> SourceLayers.Notes {
+            SourceLayers.Notes(id: id, role: role, name: nil, op: op, engine: nil, at: nil, original: original, state: nil, edits: 0, taken: 0, hidden: false)
+        }
         var layers = SourceLayers()
         layers.working = "notes_1"
-        layers.notes = [SourceLayers.Notes(id: "notes_1", role: "working", name: nil, op: operation, engine: nil, at: nil, original: nil,
-                                           state: nil, edits: 0, taken: 0, hidden: false)]
+        layers.notes = [notes("notes_1", "working", operation, of)] + (others.map { [notes("notes_2", "other", "audioRecognition", $0)] } ?? [])
         layers.originals = originals
         return layers
     }
 
-    private func materials() -> PolkaPieceMaterials {
-        PolkaPieceMaterials(piece: OpenPiece(id: 9_000_010, title: "Both", pages: [], timemap: ""))
+    private func summary(hasNotes: Bool = true, originals: [String: String]) throws -> PieceSummary {
+        let listed = originals.sorted { $0.key < $1.key }.map { #"{"id":"\#($0.key)","kind":"\#($0.value)","fileName":"\#($0.key)","shown":"\#($0.key)"}"# }
+        let pdf = originals[OriginalEntry.documentId] != nil
+        return try XCTUnwrap(PieceSummary(answer: #"{"project":{"id":"p","hasNotes":\#(hasNotes),"document":\#(pdf),"documentPages":[0,1920],"originals":[\#(listed.joined(separator: ","))]}}"#))
     }
 
-    func testTheButtonIsOfferedOnlyWhenThePieceHasARecordingToShow() {
-        let materials = materials()
-        XCTAssertFalse(materials.offered, "nothing read yet")
-        materials.take(layers([original("pdf", kind: "pdf"), original("gone", state: "removed"), original("put-away", hidden: true)]))
-        XCTAssertFalse(materials.offered, "a PDF, a removed recording and a hidden one are not shown")
-        materials.take(layers([original("a"), original("pdf", kind: "pdf")]))
-        XCTAssertTrue(materials.offered)
-        XCTAssertEqual(materials.recordings.map(\.id), ["a"])
+    private func materials(document: Bool = false, own: PieceSummary? = nil) -> PolkaPieceMaterials {
+        PolkaPieceMaterials(piece: OpenPiece(id: 9_000_010, title: "Both", pages: [], timemap: "", isDocument: document, own: own))
     }
 
-    func testTheNotesAreNamedByHowTheyCameAndARecordingByItsNameAmongSeveral() {
+    func testNotesFromAFileAloneHaveNoPairAndOneButtonBesideARecording() {
         let materials = materials()
-        let text = materials.text
-        XCTAssertEqual(materials.notesName, text["polkaPiece.materials.notes"], "not read yet")
-        materials.take(layers([original("a")], from: "import"))
-        XCTAssertEqual(materials.notesName, text["polkaPiece.materials.notes.file"])
-        XCTAssertEqual(materials.shownName, materials.notesName, "the notes are on the screen")
-        XCTAssertEqual(materials.name(of: materials.recordings[0]), text["polkaRecording.badge"], "the piece's one recording")
-        materials.take(layers([original("a"), original("b")], from: "pdfRecognition"))
-        XCTAssertEqual(materials.notesName, text["polkaPiece.materials.notes.scan"])
-        XCTAssertEqual(materials.name(of: materials.recordings[1]), text.format("polkaPiece.materials.recording.named", "Take b"))
-        materials.take(layers([original("a")], from: "audioRecognition"))
-        XCTAssertEqual(materials.notesName, text["polkaPiece.materials.notes.recording"])
+        XCTAssertFalse(materials.paired, "nothing read yet")
+        materials.take(layers([original("gone", state: "removed"), original("put-away", hidden: true)]))
+        XCTAssertFalse(materials.paired, "a removed recording and a hidden one are not shown")
+        materials.take(layers([original("a")]))
+        XCTAssertTrue(materials.paired)
+        XCTAssertEqual(materials.sources.map(\.kind), [.notes, .recording])
+        XCTAssertEqual(materials.open?.kind, .notes)
+        XCTAssertEqual(materials.shownTitle, materials.text["polkaPiece.materials.notes"])
+    }
+
+    /// The notes are of the source they were made from; a PDF beside a file's notes is the same piece on paper.
+    func testTheMainNotesBelongToTheirSource() {
+        func mains(_ layers: SourceLayers, document: Bool) -> [String] {
+            PolkaPieceSource.all(layers, document: document, notes: true).filter(\.main).map(\.id)
+        }
+        let both = [pdf, original("a"), original("b")]
+        XCTAssertEqual(mains(layers(both, from: "pdfRecognition", of: OriginalEntry.documentId), document: true), [OriginalEntry.documentId])
+        XCTAssertEqual(mains(layers(both), document: true), [OriginalEntry.documentId])
+        XCTAssertEqual(mains(layers(both, from: "audioRecognition", of: "b"), document: true), ["b"])
+        XCTAssertEqual(mains(layers(both, from: "audioRecognition"), document: true), ["a"], "of a recording not named")
+        XCTAssertEqual(mains(layers([original("a")]), document: false), [PolkaPieceSource.notesId])
+        XCTAssertEqual(PolkaPieceSource.all(layers(both), document: true, notes: true).map(\.id), [OriginalEntry.documentId, "a", "b"], "the PDF first")
+    }
+
+    /// The pair stands from the first frame, by what the piece's own summary says.
+    func testThePairStandsBeforeTheSourcesAreRead() throws {
+        let read = materials(own: try summary(originals: [OriginalEntry.documentId: "pdf", "a": "audio"]))
+        XCTAssertEqual(read.sources.map(\.kind), [.pdf, .recording])
+        XCTAssertEqual(read.sources.map(\.main), [true, false])
+        XCTAssertTrue(read.paired)
+        let scanned = materials(document: true, own: try summary(hasNotes: false, originals: [OriginalEntry.documentId: "images"]))
+        XCTAssertEqual(scanned.on, .pdf)
+        XCTAssertEqual(scanned.shownTitle, scanned.text["polkaPiece.source.photos"])
+        XCTAssertTrue(scanned.paired)
+        XCTAssertEqual(scanned.sources.count, 1, "no arrow")
+    }
+
+    /// #1438, step 4: a recording added to a piece that is only a PDF is its second source, and shows over the pages.
+    func testARecordingAddedToAPdfAloneIsItsSecondSource() throws {
+        let materials = materials(document: true, own: try summary(hasNotes: false, originals: [OriginalEntry.documentId: "pdf"]))
+        var layers = SourceLayers()
+        layers.originals = [pdf, original("a")]
+        materials.take(layers)
+        XCTAssertEqual(materials.sources.map(\.kind), [.pdf, .recording])
+        XCTAssertFalse(materials.sources.contains(where: \.main))
+        materials.show(recording: "a")
+        XCTAssertEqual(materials.open?.id, "a")
+        XCTAssertEqual(materials.notes(of: materials.sources[1]), .away)
+        XCTAssertNotNil(materials.why(materials.sources[1]), "why its notes cannot be read")
+        materials.showNotes()
+        XCTAssertEqual(materials.shown, "a", "there are no notes")
+        materials.choose(materials.sources[0])
+        XCTAssertEqual(materials.on, .pdf)
+    }
+
+    /// #1438: the pair's second button through the reading of a PDF's notes, and the notes that come while the recording is on.
+    func testThePairFollowsTheReadingOfThePdfsNotes() throws {
+        let reading = StagedReading()
+        let piece = OpenPiece(id: 9_000_011, title: "Read", pages: [], timemap: "", isDocument: true,
+                              own: try summary(hasNotes: false, originals: [OriginalEntry.documentId: "pdf", "a": "audio"]))
+        let materials = PolkaPieceMaterials(piece: piece, reading: reading)
+        var (told, opened) = (0, 0)
+        let watching = materials.objectWillChange.sink { told += 1 }
+        defer { watching.cancel() }
+        materials.opensRead = { opened += 1 }
+        let pdf = materials.sources[0]
+        XCTAssertEqual(materials.notes(of: pdf), .none)
+        XCTAssertNil(materials.stopReading)
+
+        reading.stage = .reading(page: 3, count: 5, stoppable: true)
+        XCTAssertEqual(told, 1, "the pair is drawn anew with the reading")
+        XCTAssertEqual(materials.notes(of: pdf), .reading(page: 3, count: 5))
+        materials.stopReading?()
+        XCTAssertEqual(reading.stops, 1)
+        reading.stage = .reading(page: 5, count: 5, stoppable: false)
+        XCTAssertNil(materials.stopReading, "every page is read")
+        reading.stage = .refused
+        XCTAssertEqual(materials.notes(of: pdf), .refused)
+
+        materials.show(recording: "a")
+        reading.stage = .ready
+        XCTAssertEqual(materials.shown, "a", "the recording stays on the screen")
+        materials.choose(pdf)
+        XCTAssertEqual(materials.on, .pdf)
+        XCTAssertEqual(materials.notes(of: pdf), .ready)
+        materials.choose(pdf)
+        XCTAssertEqual([materials.on == .pdf, opened == 0], [true, true], "the open source chosen again changes nothing")
+        materials.showNotes()
+        XCTAssertEqual(opened, 1, "the piece opens again with its notes")
     }
 
     func testARecordingChosenIsShownAndTheNotesComeBack() {
         let materials = materials()
         let away = original("away", state: "onAnotherDevice")
-        materials.take(layers([original("a"), away]))
+        materials.take(layers([original("a"), away], others: "a"))
         XCTAssertNil(materials.shown)
         materials.show(recording: "nobody")
         XCTAssertNil(materials.shown, "only a recording of the piece")
-        materials.show(recording: "a")
-        XCTAssertEqual(materials.shown, "a")
-        XCTAssertEqual(materials.shownName, materials.text.format("polkaPiece.materials.recording.named", "Take a"))
+        materials.choose(materials.sources[1])
+        XCTAssertEqual(materials.shown, "a", "a source without main notes opens itself")
+        XCTAssertEqual(materials.notes(of: materials.sources[1]), .others)
+        XCTAssertEqual(materials.shownTitle, materials.text["polkaRecording.badge"])
         materials.show(recording: "away")
         XCTAssertEqual(materials.shown, "away", "one whose sound is elsewhere opens too: its screen says so")
-        materials.showNotes()
-        XCTAssertNil(materials.shown)
-        XCTAssertEqual(materials.detail(of: materials.recordings[0]), SourceLayers.caption(of: materials.recordings[0], materials.text))
-        XCTAssertTrue(materials.detail(of: away).hasSuffix(materials.text["polkaRecording.missing.short"]))
+        XCTAssertEqual(materials.size(of: materials.sources[1]), "2:41")
+        XCTAssertEqual(materials.size(of: materials.sources[2]), "2:41 · " + materials.text["polkaRecording.missing.short"])
+        materials.choose(materials.sources[0])
+        XCTAssertEqual(materials.on, .notes)
+    }
+
+    func testTheListSaysWhatNotesASourceHas() {
+        let materials = materials(document: true)
+        XCTAssertEqual(materials.notes(of: materials.sources[0]), .away, "nowhere to keep them")
+        let notes = self.materials()
+        notes.take(layers([original("a")]))
+        XCTAssertEqual(notes.state(of: notes.sources[0]), notes.text["polkaPiece.source.state.there"])
+        notes.doubtful = { 6 }
+        XCTAssertEqual(notes.state(of: notes.sources[0]), notes.text.count("polkaPiece.source.state.doubtful", 6))
+        XCTAssertEqual(notes.state(of: notes.sources[1]), notes.text["polkaPiece.source.state.none"])
     }
 
     /// E-recscreen-24: a recording shown over the notes stops their sound, one sound at a time, and covers their page

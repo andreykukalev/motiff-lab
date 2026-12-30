@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Получить ноты» of a piece that is only a PDF (canvas PD-15, PD-19), opened from «Ещё»: whether the iPad can read them,
+/// «Распознать ноты» of a piece that is only a PDF (canvas PD-15, PD-19), opened by «Распознать» in the top bar: whether the iPad can read them,
 /// what comes with them and «Прочитать ноты», after which the panel stays and shows how far the reading is, or that it came
 /// to nothing (E-pdf-55); for a scan, or a PDF drawn in a way the reader does not know, that they
 /// cannot be got and what can be done without them. The canvas's hints of the metre and the key are not here: the reader
@@ -50,7 +50,7 @@ struct PolkaPdfNotesPanel: View {
             ])
             words("polkaPdf.notes.without.file")
         case .reading, .placing:
-            PolkaPdfNotesProgress(reading: reading, text: text)
+            PolkaPdfNotesProgress(page: reading.page, count: reading.count, text: text, stop: reading.step == .reading ? reading.stop : nil)
         case .ready:
             heading("polkaPdf.notes.ready")
         case .failed:

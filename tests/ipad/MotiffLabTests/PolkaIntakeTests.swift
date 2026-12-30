@@ -255,7 +255,19 @@ final class PolkaIntakeTests: XCTestCase {
         XCTAssertTrue(todo.hasPrefix("Подойдёт файл без защиты"))
     }
 
-    func testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording() async throws {
+    /// #1438, step 4: a piece that is only a PDF takes one too; one that is only a recording does not.
+    func testAPieceWithNotesOrAPdfTakesARecording() throws {
+        func takes(_ fields: String) throws -> Bool {
+            PolkaIntake.takesRecording(try XCTUnwrap(PieceSummary(answer: #"{"project":{\#(fields)}}"#)))
+        }
+        XCTAssertTrue(try takes(#""hasNotes":true"#))
+        XCTAssertTrue(try takes(#""hasNotes":false,"document":true"#))
+        XCTAssertTrue(try takes(#""hasNotes":false,"document":false,"originals":[{"id":"src_pdf","kind":"pdf"}]"#), "a PDF read where it lies")
+        XCTAssertFalse(try takes(#""hasNotes":false,"originals":[{"id":"src_rec","kind":"audio"}]"#))
+        XCTAssertFalse(try takes(#""hasNotes":true,"readOnly":true"#))
+    }
+
+    func testThePieceOnTheScreenIsSuggestedForARecording() async throws {
         let library = library()
         let piece = try await withNotes(library)
         let file = try XCTUnwrap(piece.file)

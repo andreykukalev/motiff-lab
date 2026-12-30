@@ -243,16 +243,16 @@ final class PolkaRecordingUITests: XCTestCase {
         do {
             try walk.openNotesWithRecording()
             let notes = try walk.until("the notes' place") { $0.screen == "score" && $0.ready }
-            XCTAssertFalse(walk.element(id: "ml-materials").exists, "no source picker in the top bar while the notes, the main source, are open")
+            XCTAssertTrue(walk.element(id: "ml-sources").exists, "the sources behind «Ноты» in the top bar")
             walk.shot("materials-notes")
 
             try walk.chooseRecording()
             try walk.need(walk.button("Библиотека"), "the way to the library, as on every screen of a piece")
             try walk.need(walk.element(id: "ml-wave"), "the recording's wave")
-            try walk.need(walk.element(id: "ml-materials"), "the materials button on the recording's screen")
+            try walk.need(walk.element(id: "ml-sources"), "the arrow on the recording's screen")
             try walk.until("the wave drawn", timeout: 30) { $0.on("wave") && ($0.int("length") ?? 0) > 0 }
             XCTAssertFalse(walk.button("Следующая страница").exists, "the notes' controls are out of reach under the recording")
-            XCTAssertEqual(walk.app.buttons.matching(identifier: "ml-materials").count, 1, "one materials button: the recording's")
+            XCTAssertEqual(walk.app.buttons.matching(identifier: "ml-sources").count, 1, "one arrow: the recording's")
             try pageKeyUnderRecording(walk)
             try walk.press(walk.button("Слушать запись"), "Play of the recording")
             try walk.until("the recording playing") { $0.on("playing") }
