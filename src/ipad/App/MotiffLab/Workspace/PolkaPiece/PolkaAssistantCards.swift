@@ -3,19 +3,33 @@ import SwiftUI
 /// The musician's question in the conversation (canvas B-24, NT-13): amber, at the right, the corner next to its answer sharp.
 struct PolkaAssistantQuestion: View {
     let question: String
+    /// What it was about: its places or the whole piece.
+    let about: String
+    let text: UIText
 
     var body: some View {
         let corner = PolkaAssistantMeasure.corner
         let shape = UnevenRoundedRectangle(topLeadingRadius: corner, bottomLeadingRadius: corner,
                                            bottomTrailingRadius: PolkaMeasure.questionBubbleTail, topTrailingRadius: corner)
-        Text(question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
-            .fixedSize(horizontal: false, vertical: true)
+        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            if !about.isEmpty {
+                HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.xs) {
+                    PolkaIcon(.note, size: PolkaMeasure.sourceIcon).alignmentGuide(.firstTextBaseline) { $0[.bottom] }
+                    Text(about).polkaText(PolkaType.small).fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(PolkaColor.textMuted)
+            }
+            Text(question).polkaText(PolkaType.body.medium).foregroundStyle(PolkaColor.ink)
+                .fixedSize(horizontal: false, vertical: true)
+        }
             .padding(.horizontal, PolkaAssistantMeasure.inset)
             .padding(.vertical, PolkaSpace.md)
             .background(PolkaAssistantMeasure.question, in: shape)
             .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.controlBorderWidth) }
             .padding(.leading, PolkaAssistantMeasure.questionLeft)
             .frame(maxWidth: .infinity, alignment: .trailing)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(about.isEmpty ? question : text.format("polkaPiece.assistant.question.spoken", question, about))
             .accessibilityAddTraits(.isHeader)
     }
 }

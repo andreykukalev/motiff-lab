@@ -25,7 +25,7 @@ public sealed class AssistantStreamTests(AssistantAnswerTests.WithQuickModel api
         """);
 
     private static StringContent Turn(string question, string more = "") => new(
-        $$"""{"version": 2, "consent": {"version": "2.0", "provider": null}, "language": "ru", "context": {{s_context}}, "history": [{"kind": "question", "text": "{{question}}"}{{more}}]}""",
+        $$"""{"version": 2, "consent": {"version": "2.1", "provider": null}, "language": "ru", "context": {{s_context}}, "history": [{"kind": "question", "text": "{{question}}"}{{more}}]}""",
         Encoding.UTF8,
         "application/json");
 

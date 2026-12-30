@@ -1,9 +1,6 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Assistant.Answers;
-using MotiffLab.MusicCore.Assistant.Conversation;
-using MotiffLab.MusicCore.Assistant.Drafts;
-using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
 
@@ -14,12 +11,15 @@ namespace MotiffLab.MusicCore.Assistant.Context;
 /// says what the question is about and names the piece, three layers of parts that describe themselves
 /// (<see cref="ContextParts"/>), and the app's own list of the music terms an answer may link (<see cref="AnswerTerms"/>,
 /// "terms"), which says nothing of the piece. What is not here is not sent: no file or its name, no sound, no drawing, no
-/// notes beyond the place asked about, the places the question names and a draft's take.
+/// notes beyond the places asked about (all the piece's when that is what the musician attached), the places the question names and a draft's take.
 /// </summary>
 public static class AssistantContext
 {
     /// <summary>The version of the context's shape.</summary>
-    public const int Version = 3;
+    public const int Version = 4;
+
+    /// <summary>Its version under <see cref="AssistantConsent.EarlierVersion"/>, which holds no <see cref="AttachedNotesPart"/> and is otherwise the same.</summary>
+    private const int EarlierVersion = 3;
 
     /// <summary>Its fields, and nothing else: a turn with another is refused.</summary>
     private static readonly string[] s_fields = ["version", "question", "title", "composer", "bars", "layers", "terms"];
@@ -31,28 +31,29 @@ public static class AssistantContext
         ArgumentNullException.ThrowIfNull(piece);
         return piece.RangeRefusal(from, to) is { } refusal
             ? throw new ArgumentException(refusal, nameof(to))
-            : OfQuestion(piece, TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, piece.Meter.GetBar(to).Span.End), AskScope.Selection, question)
+            : OfPlaces(piece, [TickSpan.FromBounds(piece.Meter.GetBar(from).Span.Onset, piece.Meter.GetBar(to).Span.End)], question)
                 ?? throw new ArgumentException("The assistant is asked only about a piece with notes.", nameof(piece));
     }
 
-    /// <summary>The context of a question about the whole piece: its facts, and no notes but those of the places the question names.</summary>
+    /// <summary>The context of a question about the whole piece: its facts and all its notes.</summary>
     /// <exception cref="ArgumentException">The piece has no notes.</exception>
     public static JsonElement OfPiece(AssistantPiece piece, string? question = null) =>
-        OfQuestion(piece, null, AskScope.Selection, question) ?? throw new ArgumentException("The assistant is asked only about a piece with notes.", nameof(piece));
+        OfPlaces(piece, [], question) ?? throw new ArgumentException("The assistant is asked only about a piece with notes.", nameof(piece));
 
     /// <summary>
-    /// The context of a question about <paramref name="selection"/> (null: the whole piece) in <paramref name="scope"/>; null
-    /// where there is none to give (<see cref="ContextQuestion.About"/>). It sets how far the tools read for the question.
+    /// The context of a question about <paramref name="places"/> (none: the whole piece); null where there is none to give
+    /// (<see cref="ContextQuestion.About"/>). It sets how far the tools read for the question.
     /// </summary>
-    public static JsonElement? OfQuestion(AssistantPiece piece, TickSpan? selection, AskScope scope, string? question = null) =>
-        ContextQuestion.About(piece, selection, scope, question) is { } asked ? Of(asked) : null;
+    public static JsonElement? OfPlaces(AssistantPiece piece, IReadOnlyList<TickSpan> places, string? question = null) =>
+        ContextQuestion.About(piece, places, question) is { } asked ? Of(asked) : null;
 
-    /// <summary>Why <paramref name="context"/> may not go to the model, in English, or null: another version, a field or a part the consent does not cover.</summary>
-    internal static string? Refusal(JsonElement context)
+    /// <summary>Why <paramref name="context"/> may not go to the model under the consent to the list <paramref name="consent"/>, in English, or null: another version, a field or a part that list does not cover.</summary>
+    internal static string? Refusal(JsonElement context, string consent)
     {
-        if (context.ValueKind != JsonValueKind.Object || !context.TryGetProperty("version", out JsonElement version) || version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int number) || number != Version)
+        int expected = consent == AssistantConsent.EarlierVersion ? EarlierVersion : Version;
+        if (context.ValueKind != JsonValueKind.Object || !context.TryGetProperty("version", out JsonElement version) || version.ValueKind != JsonValueKind.Number || !version.TryGetInt32(out int number) || number != expected)
         {
-            return $"The context is not version {Version}.";
+            return $"The context is not version {expected}.";
         }
 
         if (context.EnumerateObject().FirstOrDefault(static field => !s_fields.Contains(field.Name, StringComparer.Ordinal)) is { Value.ValueKind: not JsonValueKind.Undefined } other)
@@ -60,7 +61,7 @@ public static class AssistantContext
             return $"The consent does not cover \"{other.Name}\".";
         }
 
-        return context.TryGetProperty("layers", out JsonElement layers) && layers.ValueKind == JsonValueKind.Object ? ContextParts.Refusal(layers) : "The context has no layers.";
+        return context.TryGetProperty("layers", out JsonElement layers) && layers.ValueKind == JsonValueKind.Object ? ContextParts.Refusal(layers, consent) : "The context has no layers.";
     }
 
     /// <summary>The context of <paramref name="question"/>.</summary>
@@ -94,27 +95,29 @@ public static class AssistantContext
     }
 
     /// <summary>
-    /// "question": {"about": "place", "draft" or "piece", "bars"?: the place's, "address"?: its own where it starts or ends inside a bar, "own"?: the musician's phrase or part it is
-    /// exactly, "name"?: the name they gave it}, then "title" as the library shows it and "composer", null where none is given
+    /// "question": {"about": "place", "places", "draft" or "piece"; the place's own fields (<see cref="AskedPlace.Write"/>), or "places": those of
+    /// each of several}, then "title" as the library shows it and "composer", null where none is given
     /// (<see cref="ConsentItem.Title"/>), and "bars" (<see cref="AnswerBars.Write"/>): the piece's, or a draft's base's.
     /// </summary>
     private static void Header(Utf8JsonWriter json, ContextQuestion question)
     {
         json.WriteStartObject("question");
-        json.WriteString("about", question.Draft is not null ? "draft" : question.Place is null ? "piece" : "place");
-        if (question.Place is { } place)
+        json.WriteString("about", question.Draft is not null ? "draft" : question.Places.Count switch { 0 => "piece", 1 => "place", _ => "places" });
+        if (question.Places is [var only])
         {
-            JsonBars.Write(json, place);
-            JsonBars.WriteAddress(json, question.Piece, question.Span!.Value);
+            only.Write(json, question.Piece);
         }
-
-        if (question.Own is { } own)
+        else if (question.Places.Count > 1)
         {
-            json.WriteString("own", Named(own, question.Words));
-            if ((own.Part is { } part ? part.Name : own.Phrase.Name) is { } name)
+            json.WriteStartArray("places");
+            foreach (AskedPlace place in question.Places)
             {
-                json.WriteString("name", name);
+                json.WriteStartObject();
+                place.Write(json, question.Piece);
+                json.WriteEndObject();
             }
+
+            json.WriteEndArray();
         }
 
         json.WriteEndObject();
@@ -122,14 +125,5 @@ public static class AssistantContext
         json.WriteString("title", details?.Title.Value);
         json.WriteString("composer", details?.Composer?.Value);
         AnswerBars.Write(json, question.Draft?.Base ?? question.Piece);
-    }
-
-    /// <summary>«Фраза 2», «Часть 2а».</summary>
-    private static string Named(OwnPlace own, Words words)
-    {
-        int number = own.Phrase.Number;
-        return own.Part is { } part
-            ? words.T($"Part {number}{OwnPhrases.Letter(part.Index, russian: false)}", $"Часть {number}{OwnPhrases.Letter(part.Index, russian: true)}")
-            : words.T($"Phrase {number}", $"Фраза {number}");
     }
 }

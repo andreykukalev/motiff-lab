@@ -48,8 +48,7 @@ public class AssistantActionsTests
     private static AssistantPiece Asked(string question, (int From, int To)? place = null, string? before = null, Words words = default, OwnPhrases? phrases = null)
     {
         AssistantPiece piece = Piece(phrases, words);
-        TickSpan? selection = place is { } bars ? TickSpan.FromBounds(At(bars.From), At(bars.To + 1)) : null;
-        Assert.NotNull(ContextQuestion.About(piece, selection, AskScope.Choose(false, selection), question, before));
+        Assert.NotNull(ContextQuestion.About(piece, place is { } bars ? [TickSpan.FromBounds(At(bars.From), At(bars.To + 1))] : [], question, before));
         return piece;
     }
 
@@ -267,7 +266,7 @@ public class AssistantActionsTests
     public void A_label_nobody_worded_or_on_no_place_or_there_already_is_refused()
     {
         Assert.StartsWith("The musician did not say \"арпеджио\"", Refused(Asked("поставь метку на 7"), "mark.label", Label(InBars(7, 7), "арпеджио")), StringComparison.Ordinal);
-        Assert.StartsWith("The question is about no place", Refused(Asked("поставь метку трудно"), "mark.label", Label(null, "трудно")), StringComparison.Ordinal);
+        Assert.StartsWith("The question is not about one place", Refused(Asked("поставь метку трудно"), "mark.label", Label(null, "трудно")), StringComparison.Ordinal);
         Assert.StartsWith("The musician did not name this place.", Refused(Asked("поставь метку трудно"), "mark.label", Label(InBars(7, 7), "трудно")), StringComparison.Ordinal);
         Assert.Equal("The place has the label \"скачки\" already.", Refused(Asked("пометь скачки", (3, 3)), "mark.label", Label(null, "скачки")));
         Assert.Contains("text matching", Refused(Asked("пометь", (3, 3)), "mark.label", Label(null, " ")), StringComparison.Ordinal);

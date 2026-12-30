@@ -40,9 +40,9 @@ internal static class MarkActions
         JsonElement named = parameters.GetProperty("place");
         (ActionPlace? place, string? refusal) = named.ValueKind != JsonValueKind.Null
             ? ActionPlace.Of(piece, named)
-            : piece.Said.Asked is { } asked
+            : piece.Said.Asked is [var asked]
                 ? (new ActionPlace(asked, piece.OwnPhrases.Matching(asked)), null)
-                : (null, piece.Words.T("The question is about no place: ask the musician which.", "Вопрос задан не о месте: спросите у музыканта, о каком."));
+                : (null, piece.Words.T("The question is not about one place: ask the musician which.", "Вопрос задан не об одном месте: спросите у музыканта, о каком."));
         if (place is null)
         {
             return ToolResult.Refused(refusal!);

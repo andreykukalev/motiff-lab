@@ -112,22 +112,26 @@ After the consent, for a question the musician asks and only then (brief 4.14.6)
 | Goes | Never goes |
 | --- | --- |
 | the piece's title and composer | files: PDF, photos, recordings, project files |
-| the notes of the chosen place, at most 32 bars; for a question in a draft, the notes of that place's base and variant, at most 32 bars each | sound, the musician's takes included |
-| the notes of the places the musician names in the question, together at most 32 bars on top of the chosen place | the notes of the rest of the piece |
-| facts about the place and about the whole piece | drawings by hand: ink and highlighter strokes |
+| the notes of every place attached to the question, of any length; when the whole piece is attached, all its notes; for a question in a draft, the notes of that place's base and variant, at most 32 bars each | sound, the musician's takes included |
+| the notes of the places the musician names in the question, together at most 32 bars on top of those attached | the notes of the rest of the piece, unless the whole piece is attached |
+| facts about the places and about the whole piece | drawings by hand: ink and highlighter strokes |
 | the key, the meter and the tempo the musician named | another piece's title, conversations or material, except a fragment the musician put in this piece's draft |
-| the musician's work on the piece: phrases and their parts with names, sections of the form, notes in words, labels, bookmarks, finger numbers, corrected chords | the account: the relay does not pass it to the model |
+| the musician's work on the piece: phrases and their parts with names, sections of the form, notes in words, labels, bookmarks and the names of places, finger numbers, corrected chords | the account: the relay does not pass it to the model |
 | the musician's own observations | |
 | the question and the conversation | |
 
 - **The title is the one the library shows.** For a piece nobody named, that is its file's name, tidied and without the extension.
   0028 kept the title and the file's name back; the title now goes, the file never.
-- **A question about the whole piece sends facts, not notes,** but for the places it names. The reading tools refuse the
-  notes of bars outside the place and the places named, in music-core (`ToolReach`), and a range's facts there too, as they
-  name single notes, so the limit does not depend on the model's good behaviour.
+- **A question about the whole piece sends all its notes** (since 1.33, consent 2.1; until then only facts), and only
+  the musician attaches the whole piece. For any other question the reading tools refuse the notes of bars outside the
+  places attached and named, in music-core (`ToolReach`), and a range's facts there too, as they name single notes, so the
+  limit does not depend on the model's good behaviour.
+- **Nothing attached is left out or cut.** One place of at most 32 bars goes in full detail; several, a longer one or the
+  whole piece go short, a bar an item (`attached.notes`). Where that is more than a turn takes, nothing goes and the app
+  says so before sending.
 - **The places a question names** (`QuestionPlaces`) are read from its words by a fixed rule: bars by number, the
   musician's phrases and parts by number or name, bookmarks by title. A number that may count something else (beats,
-  fingers, degrees, times) names no place. They are counted apart from the chosen place. More
+  fingers, degrees, times) names no place. They are counted apart from the places attached. More
   than 32 bars together are not cut: none of their notes go, the context says that they are too long, and the assistant
   asks for a shorter place. The assistant itself asks for no other place's notes.
 - **What is not on the list is not sent**, though the piece holds it: the trace of the work, takes, tags, playlists. When
@@ -136,7 +140,7 @@ After the consent, for a question the musician asks and only then (brief 4.14.6)
 - It goes only to the Motiff Lab API, which passes it to the model's provider, stores none of it and logs only counts,
   timing and outcomes (0028, section 4).
 
-**One consent, version 2.0**, replaces both of 1.x. music-core holds its version and the ids of its items; the app holds
+**One consent, version 2.1** (2.0 until build 1.33), replaces both of 1.x. music-core holds its version and the ids of its items; the app holds
 their words in Russian and English. It is asked before the first question, and again whenever the list changes, with
 «новое» at what was added since the version agreed to. Anyone who agreed to a 1.x list is asked again. The question waits
 in the field and nothing of it has gone; «Согласиться» and «Не сейчас» are the same size. The device keeps the version
@@ -157,7 +161,8 @@ other way round.
 
 **New sending and the new consent arrive in one version, never apart.** Each turn carries the version agreed to, and the
 API, reading the same list from music-core, refuses a turn that holds a part this version does not name: a second lock
-behind the app's.
+behind the app's. The API takes the versions of the builds still in use: a turn under 2.0 is answered as before 1.33 and
+may not hold the notes of the attached places.
 
 ### 5. Actions by words
 
@@ -340,6 +345,15 @@ relay sends each part once it is checked and can no longer change ([assistant-an
 written"). An answer that breaks off keeps the parts that were ready and says why it is not whole; of a declined one nothing
 stands, as both providers ask. This replaces the rule that nothing of a cut answer is shown; the 2.0 lead's brief
 asks for one rule for every way of breaking off, and Andrei is asked to confirm it (pull request 1100).
+
+## Note of 30 December 2026: several places, the whole piece, consent 2.1
+
+Build 1.33 (#1450; the brief's 4.14.10 and 4.14.6, the kit's «Список согласия», canvas NT-14 and NT-15). A question is about the
+places the musician attached to it, each as much as the others, or about the whole piece, never both; the app attaches
+and suggests no place. Answer 2 below («never the notes of the whole piece») is replaced by the brief: they go, only
+when the whole piece is what the question is about, and only under the new version of the consent, which everyone who
+agreed to 2.0 is asked for. The question about the whole «Für Elise» (902 notes) is about 37 thousand tokens with the
+instructions and the tools, about as much as a question about its first eight bars, whose notes go in full detail.
 
 ## What this record changes in earlier records
 
