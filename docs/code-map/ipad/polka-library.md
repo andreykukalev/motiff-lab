@@ -70,7 +70,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   `PolkaLibraryRowFrame`, the row on its sheet with its one button and a side, shared by the starters;
   `PolkaLibraryMaterials` (five places, `LibraryMaterial.signs`), `PolkaLibraryPlace`, `PolkaLibraryColumnHeads`, «⋯»
   (`PolkaLibraryMore.swift`: `PolkaLibraryMoreButton`, `PolkaLibraryMoreItems`), `LibrarySource.cardWords` for VoiceOver.
-- `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, «Открыта» or «Звучит» with its pause. The sound that goes
+- `PolkaLibraryOpenBar.swift`: the strip of the piece opened last, «Открыта» or «Звучит» with its pause, or a take's plaque. The sound or the take that goes
   on is `PolkaShared/PolkaLibrarySound.swift`: the root owns `PolkaLibrarySound`; a piece's screen hands it its session
   (`PolkaSoundsUnderLibrary`, `PolkaLibrarySounding`), and `PolkaLibraryRoot.leave` asks it whether the screen stays under
   the library (`behind`) or goes. What writes that piece's file goes through the open piece or closes it first

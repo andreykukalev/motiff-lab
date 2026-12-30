@@ -6,7 +6,7 @@
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
 // words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs), a label under its bar's number and the systems moved apart for both (sign-rows.mjs), the names of places among them and «Разделить здесь» at the cursor (place-names.mjs), leads a label's word and an edge of the place (label-carry.mjs), and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
-// round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
+// round-chords.mjs), that the reading help names every note and finds every sign (reading-help.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), going there smoothly (lines-motion.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
 // are to be seen (shown-places.mjs), that the sheet over the falling notes is across the room (window-sheet.mjs), that the musician's strokes are (ink.mjs), that the stylus shades whole bars (bar-fill.mjs) and that the picture of the whole piece has the pages' lines
 // in its columns and hides what the pages hide (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
@@ -24,6 +24,7 @@ import { cursorHeadFaults } from "./cursor-head.mjs";
 import { fillFaults } from "./bar-fill.mjs";
 import { inkFaults } from "./ink.mjs";
 import { newLineFaults } from "./new-lines.mjs";
+import { lineMotionFaults } from "./lines-motion.mjs";
 import { byHandFaults } from "./by-hand.mjs";
 import { endingFaults } from "./endings.mjs";
 import { flagFaults } from "./flags.mjs";
@@ -204,6 +205,7 @@ try {
         { says: "a finger that slipped or was held touches the notes and the paper all the same (E-touch-1) · slipped-touch.mjs", faults: slippedTouchFaults },
         { says: "the line worked on keeps its height, or the first system stays the first, as a panel beside the notes comes and goes (#1351, E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "the bar the view began at stays at its top on other lines (E-lines-15) · new-lines.mjs", faults: newLineFaults },
+        { says: "on their way to other lines the notes go from what was seen to where they stand, the line with the cursor or the place in every frame (E-lines-19…23) · lines-motion.mjs", faults: lineMotionFaults },
         { says: "the sheet led by the map, an arrow or a finger stays until the next Play or the way back to the cursor (E-piecemap-3, E-piecemap-4) · by-hand.mjs", faults: byHandFaults },
         { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },
         { says: "the standing cursor's head lies on no tempo (E-pagecursor-10) · cursor-head.mjs", faults: cursorHeadFaults },

@@ -59,6 +59,7 @@
     "pageView",
     "leave",
     "arrive",
+    "arriveLines",
     "turn",
     "concert",
     "notesOnly",

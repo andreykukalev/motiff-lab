@@ -51,6 +51,7 @@ struct PolkaPdfScreen: View {
             }
         }
         .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: panel != nil && panel != .notes, covered: covered))
+        .modifier(PolkaSoundsUnderLibrary(source: session))
         .onDisappear { [id = session.piece.id, reading = notes?.reading] in session.disappeared(saved: saved) { reading?.left(id) } }
         // The recording's screen tells it while it is on.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.told.show(told) } }
@@ -77,13 +78,11 @@ struct PolkaPdfScreen: View {
     }
 
     private func pages(covered: Bool) -> some View {
-        PolkaPdfFrame(session: session, covered: covered, panelOpen: panel != nil, takesOpen: panel == .tools, leavePanel: { panel = nil }) { room in
+        PolkaPdfFrame(session: session, covered: covered, panelOpen: panel != nil, takesOpen: panel == .tools, openTakes: openTakes, leavePanel: { panel = nil }) { room in
             PolkaPdfHeader(session: session, room: room, details: details, materials: materials, asking: panel == .notes,
                            ask: { toggle(.notes) }, settings: settings, leavePanel: { panel = nil }, back: back)
         } panel: { layout in
             panel(layout)
-                // Over a window too, which hides the one over the pages.
-                .overlay(alignment: .bottom) { if layout.side == nil, panel != .tools, let takes = session.takes { PolkaTakeSign(takes: takes, text: session.text).overSheet() } }
         } shelf: {
             PolkaPdfShelf(session: session, pdf: session.pdf, metronomeOpen: panel == .metronome, toolsOpen: panel == .tools,
                           metronome: { toggle(.metronome) }, tools: { toggle(.tools) })
@@ -106,7 +105,14 @@ struct PolkaPdfScreen: View {
         }
     }
 
-    /// Whether a take being recorded goes on: nothing is over the pages, and its sign can show.
+    /// The plaque's name: the card of «Записать себя».
+    private func openTakes() {
+        session.panels.bringBack()
+        cards.show(.takes)
+        panel = .tools
+    }
+
+    /// Whether a take being recorded goes on: nothing is over the pages, and its plaque can show.
     nonisolated static func recordingGoesOn(covered: Bool, sightReading: Bool) -> Bool { !covered && !sightReading }
 
     /// A panel opens in place of the other, or closes.
@@ -126,6 +132,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
     var panelBehind = false
     /// «Инструменты» is open: the card of the takes shows the one being recorded itself.
     var takesOpen = false
+    var openTakes: () -> Void = {}
     /// Back to the pages from the panel's window: it is closed, or kept behind them (`panelBehind`).
     let leavePanel: () -> Void
     @ViewBuilder let header: (PolkaPdfRoom) -> Header
@@ -144,33 +151,30 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
             // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(covered: covered, panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away,
-                            notes: session.contents.open ? nil : PolkaCarriedPdf(session.pdf), fills: true,
-                            clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
-                header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
-            } content: { layout, beside in
-                PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, covered: covered, beside: beside, sight: sight,
-                              window: layout.covers(panel: panelOpen && !panelBehind && !away))
-                    .accessibilityHidden(covered)
-                    .overlay(alignment: .bottom) { if !away, !takesOpen, let takes = session.takes { PolkaTakeSign(takes: takes, text: session.text).overSheet() } }
-            } panel: { layout in
-                panel(layout)
-            } strip: {
-                PolkaPdfFoot(session: session, away: away) { erasing = $0 }
-            } shelf: {
-                shelf()
-            } over: {
-                // The pages lie over the top bar then, so the metronome's dots stand here.
-                if away, !sight {
-                    PolkaTopBeats(session.notes?.tools.counting).frame(height: PolkaSize.topbar).frame(maxHeight: .infinity, alignment: .top).polkaOnPage()
-                }
-                if sight {
-                    PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
-                } else if away {
-                    PolkaAwayFoot(text: session.text, takes: session.takes) {
-                        if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes, pdfSteps: session.stylus) } else { PolkaPdfTells(session: session) }
+            PolkaTakePlaqueReader(takes: session.takes, away: away, listed: takesOpen, text: session.text, open: openTakes) { plaque in
+                PolkaPieceFrame(covered: covered, panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away,
+                                notes: session.contents.open ? nil : PolkaCarriedPdf(session.pdf), fills: true,
+                                clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack, plaque: plaque) { landscape in
+                    header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
+                } content: { layout, beside in
+                    PolkaPdfSheet(session: session, pdf: session.pdf, contents: session.contents, layout: layout, away: away, covered: covered, beside: beside, sight: sight,
+                                  window: layout.covers(panel: panelOpen && !panelBehind && !away))
+                        .accessibilityHidden(covered)
+                } panel: { layout in
+                    panel(layout)
+                } strip: {
+                    PolkaPdfFoot(session: session, away: away) { erasing = $0 }
+                } shelf: {
+                    shelf()
+                } over: {
+                    if sight {
+                        PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
+                    } else if away {
+                        PolkaAwayFoot(text: session.text) {
+                            if let notes = session.notes { PolkaPieceTells(session: notes, openNotes: session.openNotes, pdfSteps: session.stylus) } else { PolkaPdfTells(session: session) }
+                        }
+                        .polkaOnPage()
                     }
-                    .polkaOnPage()
                 }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -243,7 +247,7 @@ struct PolkaPdfHeader: View {
         let text = session.text, tool = session.pencil
         PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
                          pair: materials.paired ? PolkaSourcePair(materials: materials, asking: asking, ask: ask) : nil,
-                         middle: tool.map { AnyView(PolkaPdfCapsule(session: session, pen: pen, tool: $0)) },
+                         middle: tool.map { AnyView(PolkaPdfCapsule(session: session, pen: pen, tool: $0)) }, counting: session.notes?.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             PolkaReadOnlySign(piece: session.piece, text: text)
             // The places of «Закладки» and the eye on the notes.
@@ -280,6 +284,8 @@ private struct PolkaPdfSheet: View {
     /// A panel stands over the pages as a window.
     let window: Bool
     @ObservedObject private var view = PdfViewModel.shared
+    /// Off while the library stands over the screen and a take goes on: the keys and the stylus are not the pages' then.
+    @Environment(\.isEnabled) private var enabled
     /// The white at the side of every page of a document (`PdfWhites`), read once its pages stand upright: there a panel leaves
     /// them less than their width.
     @State private var white: (of: ObjectIdentifier, share: CGFloat)?
@@ -303,7 +309,7 @@ private struct PolkaPdfSheet: View {
             PolkaColor.paper
             if let document = pdf.document {
                 PdfPages(document: document, shown: shown, enlarged: sight ? 1 : view.settings.enlarged, beside: beside,
-                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away, covered: covered,
+                         white: spare(of: ObjectIdentifier(document)), controller: pdf, away: away, covered: covered || !enabled,
                          touched: session.paperTouched)
                     .accessibilityHidden(true)
                     .task(id: layout.landscape ? nil : ObjectIdentifier(document), priority: .utility) {
@@ -323,7 +329,7 @@ private struct PolkaPdfSheet: View {
             }
         }
         // Neither the stylus nor its keys and gestures act on pages that are not in view (E-stylus-15), nor while they are read at sight.
-        .onChange(of: covered || sight || window || contents.open, initial: true) { _, away in session.stylus.away = away }
+        .onChange(of: covered || !enabled || sight || window || contents.open, initial: true) { _, away in session.stylus.away = away }
     }
 
     private var spoken: some View {

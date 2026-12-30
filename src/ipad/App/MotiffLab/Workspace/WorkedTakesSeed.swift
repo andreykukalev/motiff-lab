@@ -4,7 +4,7 @@ import AVFoundation
 /// `-ml-screens-takes` (the UI tests' walk, Debug builds only): the recordings of oneself that «К Элизе» of
 /// `WorkedPieceSeed` has, since the simulator has no one to play into its microphone: the second phrase yesterday with
 /// the metronome and today without it, its bars 5–6 alone today, and the first phrase two days ago. Each is a tone in the
-/// recorder's own format, kept as the recorder keeps a take (`TakesStore.add`), so the panel, the waves and the trace of
+/// format a take is kept in (`TakesStore.add`), so the panel, the waves and the trace of
 /// the work read them as any other.
 enum WorkedTakesSeed {
     private struct Played {
@@ -36,15 +36,14 @@ enum WorkedTakesSeed {
         }.value
     }
 
-    /// A tone in a file of its own in the iPad's temporary folder, as TakeRecorder leaves a take; nil when it cannot be
-    /// written. The walk's microphone's too (`WalkMicrophone`).
-    static func tone(seconds: Int, swell: Double) -> URL? {
+    /// A tone in a file of its own in the iPad's temporary folder, as a take is kept; nil when it cannot be written.
+    private static func tone(seconds: Int, swell: Double) -> URL? {
         let file = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).m4a")
         guard (try? write(RecordingSeed.tone(seconds: seconds, swell: swell), to: file)) != nil else { return nil }
         return file
     }
 
-    /// `samples` at `file` in AAC, as TakeRecorder writes a take.
+    /// `samples` at `file` in AAC, as `TakeSound` makes a take's.
     private static func write(_ samples: [Int16], to file: URL) throws {
         let settings: [String: Any] = [
             AVFormatIDKey: Int(kAudioFormatMPEG4AAC), AVSampleRateKey: RecordingSound.sampleRate, AVNumberOfChannelsKey: 1,

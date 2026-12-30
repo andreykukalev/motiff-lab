@@ -199,6 +199,68 @@ final class PolkaFrameMotionTests: XCTestCase {
         XCTAssertEqual(top, high() + PolkaSize.topbar, accuracy: 1, "they do not move as the music starts")
     }
 
+    /// E-dots-2: the metronome on, the panels go and come back; its dots stand still at the top, and the notes stir at no moment.
+    func testTheDotsAndTheNotesStayAsTheBarGoesFromUnderThem() async throws {
+        let window = try XCTUnwrap(window)
+        var tops: [CGFloat] = [], dots: [CGFloat] = [], bar = CGFloat.zero
+        func shown(away: Bool) -> some View {
+            PolkaPieceFrame(away: away, notes: notes) { _ in
+                Color.clear.frame(height: PolkaSize.topbar).onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bar = $0 }
+                    .overlay {
+                        Color.clear.preference(key: PolkaCountShows.self, value: true)
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { dots.append($0) }
+                            .polkaStaysAsTheBarGoes()
+                    }
+            } content: { _, _ in
+                Color.clear.onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { tops.append($0) }
+            } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
+        }
+        let host = UIHostingController(rootView: shown(away: false)), high = { window.safeAreaInsets.top }
+        window.rootViewController = host
+        await until { tops.last == high() + PolkaSize.topbar }
+        let there = bar
+        XCTAssertEqual(dots.last ?? 0, high(), accuracy: 1)
+        (tops, dots) = ([], [])
+        for (away, stands) in [(true, 0), (false, there)] {
+            host.rootView = shown(away: away)
+            await until { abs(bar - stands) <= 1 }
+            XCTAssertEqual(bar, stands, accuracy: 1, "the bar itself goes")
+        }
+        XCTAssertEqual(dots.filter { abs($0 - high()) > 1 }, [], "at no moment of the way")
+        XCTAssertEqual(tops.filter { abs($0 - high() - PolkaSize.topbar) > 1 }, [])
+    }
+
+    /// E-takes-12: with the panels away the take's plaque stands under the beats, and the notes or a PDF's pages under both; it is never in
+    /// their row as the panels come back.
+    func testThePlaqueStandsUnderTheBeats() async throws {
+        let window = try XCTUnwrap(window), high = { window.safeAreaInsets.top }
+        for fills in [false, true] {
+            var top = CGFloat.zero, bar = CGFloat.zero, stood: [CGFloat] = []
+            func shown(away: Bool) -> some View {
+                PolkaPieceFrame(away: away, notes: notes, fills: fills, plaque: PolkaFramePlaque(
+                    Color.clear.frame(width: PolkaSize.topbar, height: PolkaSize.recordPlaque)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { stood.append($0) })) { _ in
+                    Color.clear.frame(height: PolkaSize.topbar).preference(key: PolkaCountShows.self, value: true)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { bar = $0 }
+                } content: { _, _ in
+                    Color.clear.onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { top = $0 }
+                } panel: { _ in EmptyView() } strip: { EmptyView() } shelf: { EmptyView() } over: { EmptyView() }
+            }
+            let host = UIHostingController(rootView: shown(away: true))
+            window.rootViewController = host
+            let stands = { high() + PolkaSize.topbar + PolkaFramePlaque.gap }, under = { high() + PolkaSize.topbar + PolkaFramePlaque.room }
+            await until { abs(top - under()) <= 1 && abs((stood.last ?? 0) - stands()) <= 1 }
+            XCTAssertEqual(stood.last ?? 0, stands(), accuracy: 1)
+            XCTAssertEqual(top, under(), accuracy: 1)
+            stood = []
+            host.rootView = shown(away: false)
+            await until { abs(bar - high() - PolkaSize.topbar) <= 1 }
+            XCTAssertEqual(bar, high() + PolkaSize.topbar, accuracy: 1, "the bar is back")
+            // The status bar, which a PDF hides, may move it a little.
+            XCTAssertEqual(stood.filter { abs($0 - stands()) > PolkaSize.topbar / 2 }, [], "never in the beats' row")
+        }
+    }
+
     // MARK: - The way of a page
 
     func testAPagesWayIsToldByWhereItStoodAndStands() throws {

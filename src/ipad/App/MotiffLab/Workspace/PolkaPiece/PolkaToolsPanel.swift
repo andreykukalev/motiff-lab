@@ -82,7 +82,11 @@ struct PolkaToolsPanel: View {
         guard selection.chosen == nil, look != .acting, look.movable else { return nil }
         switch tool {
         case .falling: return session.tools.window.repeated == nil ? fromBar : takenLine
-        case .hide, .takes, .chords: return takenLine
+        case .takes: return bar.map { bar in
+            let from = PolkaTakes.atCursor(bar: bar, text)
+            return PolkaToolDetail(shown: from.shown, spoken: from.spoken)
+        }
+        case .hide, .chords: return takenLine
         case .rhythm, .reading: return nil
         }
     }
@@ -181,11 +185,11 @@ enum PolkaToolWaits {
     /// The chosen place or the line at the cursor.
     enum Place { case withNotes, withoutNotes, nowhere }
 
-    /// The words' key of the reason; nil where the tool can act. A recording needs a place and no notes, the falling notes neither.
+    /// The words' key of the reason; nil where the tool can act. A recording and the falling notes need neither notes nor a place.
     static func why(_ tool: PolkaTool, at place: Place, shownOnly: Bool, noChord: Bool) -> String? {
         if tool == .falling { return nil }
         if shownOnly, tool != .chords { return "polkaPiece.tools.mainOnly" }
-        if place == .nowhere || place == .withoutNotes && tool != .takes { return "polkaPiece.tools.needNotes" }
+        if place != .withNotes, tool != .takes { return "polkaPiece.tools.needNotes" }
         return tool == .chords && noChord ? "polkaPiece.chords.none" : nil
     }
 }

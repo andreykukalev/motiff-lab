@@ -28,6 +28,9 @@ import { placeAsked } from "./page-asked.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
+import { moveLines, otherPages, pagesCame } from "./page-lines-motion.js";
+import { ownMove } from "./page-lines-wait.js";
+import { stopMoving } from "./page-motion.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
 import { forgetSheet, reportSheet } from "./page-sheet-view.js";
@@ -43,8 +46,10 @@ let standing: PageGeometry[] = [];
 /**
  * Shows the pages and reads where their bars are; `timemap` is Verovio's, with measures and rests. The pages take the shape
  * Verovio gave them (score.css `--page-ratio`: A4's, or that of the sheet the piece's lines need, Platform/PieceSheet.swift).
+ * `moves`: what was seen before stays over them until `arriveLines` (page-lines-motion.ts).
  */
-export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): LaidOut {
+export function show({ pages, timemap, moves = false }: Parameters<PageCommands["show"]>[0]): LaidOut {
+    otherPages(moves);
     reported = "";
     forgetSheet();
     forgetRings();
@@ -67,7 +72,9 @@ export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): L
     tintUnheard();
     // Closed notes stay closed on pages engraved again (a turn of the iPad, «Вид страницы»), with no frame of them shown.
     drawClosed();
-    return layout();
+    const laid = layout();
+    pagesCame();
+    return laid;
 }
 
 /** What each engraved page shown holds (their shape: page-shape.ts). */
@@ -119,11 +126,13 @@ export function roomForSigns(): void {
     }
 }
 
-/** The pages laid out with other room between their systems, the notes in view kept where they are. */
+/** The pages laid out with other room between their systems, the notes in view kept where they are and the rest going to its place. */
 export function layoutInView(): void {
-    const bringBack = keepTop(true);
-    layout();
-    bringBack();
+    moveLines(() => {
+        const bringBack = keepTop(true);
+        layout();
+        bringBack();
+    });
 }
 
 /** The systems with their rooms, where every bar then sits, and the signs over them. */
@@ -251,10 +260,13 @@ export function listenResize(): void {
     let done = false;
     const relay = (): void => {
         cancelAnimationFrame(resizing);
+        stopMoving();
         releaseFoot();
-        const bringBack = keepTop();
-        layout();
-        bringBack();
+        ownMove(() => {
+            const bringBack = keepTop();
+            layout();
+            bringBack();
+        });
         tellMarkMoved(false);
     };
     window.addEventListener("resize", () => {

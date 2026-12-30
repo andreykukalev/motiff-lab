@@ -280,7 +280,7 @@ final class PolkaAssistantActsTests: PolkaActsTestCase {
         XCTAssertNil(refused)
         let played = try await ask(session, "app.play")
         XCTAssertFalse(played)
-        XCTAssertNotNil(session.tools.takes.recordingSince, "the take goes on")
+        XCTAssertTrue(session.tools.takes.recording, "the take goes on")
         XCTAssertNotEqual(session.player.state, .playing)
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Сыграть не получилось.")
         // #1462: the metronome keeps the beat the take is played to.

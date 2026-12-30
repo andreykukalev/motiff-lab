@@ -98,6 +98,8 @@ struct PolkaLibraryRoot: View {
         .environment(\.polkaMainNotes, mainNotes)
         .environment(\.polkaPieceList, pieceList)
         .onChange(of: shownPiece?.id) { _, _ in sound.opened(shownPiece) }
+        // Another piece asked for, its PDF away: its screen shows nothing of a take, which ends as before any other piece (E-takes-19).
+        .onChange(of: awayShown?.id) { _, away in if away != nil, sound.plaque != nil { library.piece = nil } }
         .modifier(PolkaAccountWindowsHost(windows: windows, library: library))
         .environmentObject(windows)
         // The account's window and «Настройки» say what is saved online, and these save it now (PolkaAccountPage).
@@ -277,7 +279,7 @@ struct PolkaLibraryRoot: View {
     /// The reading of the notes of a piece that is only a PDF, for its screen.
     private func notes(of piece: OpenPiece) -> PolkaPdfNotes? {
         readings.reading(of: piece).map { reading in
-            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen) { readings.show(piece, onNotes: $0, by: mainNotes.reopening) }
+            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen || sound.holds(piece)) { readings.show(piece, onNotes: $0, by: mainNotes.reopening) }
         }
     }
 

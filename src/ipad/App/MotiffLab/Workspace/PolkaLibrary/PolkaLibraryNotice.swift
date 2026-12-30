@@ -16,6 +16,8 @@ struct PolkaLibraryNotice: Equatable {
         case labelRenamed(LabelFiles.Step), labelDeleted(LabelFiles.Step), labelsBack, labelsKept(String)
         /// The player has just signed in (AC-07).
         case signedIn(PolkaAccountWindows.Welcome)
+        /// A take of the piece left, or under the library, failed: the words the piece has for it.
+        case take(String)
     }
 
     let text: String
@@ -53,6 +55,8 @@ struct PolkaLibraryNotice: Equatable {
             detail = happened + " " + todo
         case .signedIn(let welcome):
             self.text = welcome.words(text)
+        case .take(let words):
+            self.text = words
         case .labelRenamed(let step):
             self.text = text["polkaLibrary.told.labelRenamed"]
             undo = step

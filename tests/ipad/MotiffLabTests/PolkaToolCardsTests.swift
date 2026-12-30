@@ -67,8 +67,10 @@ final class PolkaToolCardsTests: XCTestCase {
         XCTAssertTrue(cards.aboutPlace.isEmpty, "the names are of the whole piece")
         cards.help = .fingers
         XCTAssertEqual(cards.aboutPlace, [.reading])
+        cards.press(.chords)
+        XCTAssertEqual(cards.aboutPlace, [.reading, .chords])
         cards.press(.takes)
-        XCTAssertEqual(cards.aboutPlace, [.reading, .takes])
+        XCTAssertEqual(cards.aboutPlace, [.reading, .chords], "a take with no place goes from the cursor to «Стоп»")
     }
 
     func testACardAskedForOpensAndIsBroughtIntoViewOnce() {
@@ -160,9 +162,10 @@ final class PolkaToolCardsTests: XCTestCase {
         }
         for tool in PolkaTool.allCases {
             XCTAssertNil(why(tool, .withNotes), "\(tool)")
-            XCTAssertEqual(why(tool, .nowhere), tool == .falling ? nil : "polkaPiece.tools.needNotes", "\(tool)")
+            XCTAssertEqual(why(tool, .nowhere), [.falling, .takes].contains(tool) ? nil : "polkaPiece.tools.needNotes", "\(tool)")
         }
         XCTAssertNil(why(.takes, .withoutNotes), "a rest can be played too")
+        XCTAssertEqual(why(.takes, .nowhere, shownOnly: true), "polkaPiece.tools.mainOnly")
         XCTAssertEqual(why(.hide, .withoutNotes), "polkaPiece.tools.needNotes")
         XCTAssertEqual(why(.chords, .withNotes, noChord: true), "polkaPiece.chords.none")
         XCTAssertEqual(why(.hide, .withNotes, shownOnly: true), "polkaPiece.tools.mainOnly")

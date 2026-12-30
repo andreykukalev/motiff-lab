@@ -39,9 +39,9 @@ screen that had it first; a part every app could use and that knows nothing of a
   laid out, unseen and untouched (`polkaAway`; what is told stands at the clean paper's foot then,
   `PolkaAwayFoot`), clean paper over it; the bars are carried over the screen's edges, a page of notes (`notes`) goes up into the top bar's place at its size, any other content stays; an open panel is kept as it is and the notes have its
   room (BP-02); a content
-  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
+  that is all paper (`fills`, a PDF's) takes the whole screen meanwhile, under the system's bars too (PS-14), but what `clear` leaves free at its ends (sight-reading's slider and numbers). A `plaque` (`PolkaFramePlaque`, its place and room; a take's is `PolkaTakePlaque`, [polka-piece](polka-piece.md)) stands under the top bar beside the panel, and the content's room is lower by its height while it does (`Room.lowered`), in the same motion. The frame measures the shelf's height as the shelf lays itself out (one row, or more where it folds).
 - `PolkaFrameMotion.swift` (behavior.md, part 10; TL-04; #1500): the one motion of the frame's parts, `PolkaMotion.panelMove`. The frame says what is wanted (`go(to:)`, a
-  `Shape`: the content's `Room`, the panel, the bars, the notes `raised` into the top bar's place unless a count's or the metronome's beats took it, `PolkaCountShows`); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
+  `Shape`: the content's `Room`, the panel, the bars, the notes `raised` into the top bar's place unless a count's or the metronome's beats took it, `PolkaCountShows`, then `beats`); the motion lays the content out in the new room at once under a picture of it (`Carried`), waits up to 150 ms for the page to
   tell how it came (`PolkaPageMove`), then moves all by one animation (`seen`, `way`); asked back half-way it goes back and lays out as before only at the end. `still`
   (reduced motion, another width, covered): at once. `PolkaCarriedContent` draws the picture and the live content on their way (`PolkaOnItsWay`).
   A new content that is a page gets the motion by a `PolkaCarriedNotes` of its own (`leave`, `arrive`); another change of the same page (the reflow,
@@ -114,7 +114,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   later build saved; `PolkaReadOnlyHost`, on every piece's screen from the library's root, its one window (`PolkaReadOnlyWindow`), opened by
   the sign and by any change tried (`PieceEdits.readOnlyTried`; E-later-2 to 5). While a count goes (`counting`) its beats lie over the title's room:
 - `PolkaCountBeats.swift` (NT-41, IN-27): what lies at the top in the metronome's time. `PolkaCounting`, whose count it is
-  (the notes' player's, a take's, none); `PolkaBeatsCover` over the title in the bar's middle, `PolkaTopBeats` the same over notes whose panels are away;
+  (the notes' player's, a take's, none); `PolkaBeatsCover` over the title in the bar's middle, `PolkaTopBeats` the beats, the same ones as the bar goes from under them (`polkaStaysAsTheBarGoes`);
   `PolkaCountBeats` the count bar by bar, the sounding beat on brass, a sign where the music comes in, where they do not fit the bar counted
   or that beat alone; `PolkaBeatDots` one dot a beat (`MetronomeDots`), closer, then the beat heard alone where there is less room. Hidden from
   VoiceOver, no animation. They observe `CountInBeats` and `MetronomeDots` ([playback](playback.md)) alone, so the bar is not drawn again with a beat.
