@@ -67,14 +67,19 @@ const EDGE = 1;
 export type Course = Pick<FallView, "span" | "once" | "from">;
 
 /**
- * The course of a stretch that repeats, as the sound takes it in a `piece`: inside it, the stretch round and round; before it, the
- * piece up to it and then that; past it, the piece once to its end, where the repeat waits (E-fall-1).
+ * The course of a stretch, as the sound takes it in a `piece`: inside it, the stretch round and round, or `once` up to and at its
+ * end; before it, the piece up to it and then that; past it, the piece once to its end, where the repeat waits (E-fall-1).
  */
-export function courseOf(span: Span, tick: number, piece: Span): Course {
-    if (tick >= span.end) {
+export function courseOf(span: Span, tick: number, piece: Span, once = false): Course {
+    if (isPast(span, tick, once)) {
         return { span: { start: Math.min(piece.start, span.start), end: Math.max(piece.end, span.end) }, once: true, from: piece.start };
     }
-    return { span, once: false, from: tick < span.start ? Math.min(piece.start, span.start) : span.start };
+    return { span, once, from: tick < span.start ? Math.min(piece.start, span.start) : span.start };
+}
+
+/** Whether the sound at `tick` has left the stretch by its end, where one that falls `once` stands as it is over. */
+export function isPast(span: Span, tick: number, once: boolean): boolean {
+    return once ? tick > span.end : tick >= span.end;
 }
 
 export function fallScene(model: RollModel, view: FallView): FallScene {

@@ -145,7 +145,7 @@ test("two fingers spread the bars freely, and whole ones stay once they are lift
 
 test("with no place chosen «Авто» is the same, and the steps end at sixteen bars however long the rest is", () => {
     const zoom = opened(LANDSCAPE);
-    zoom.show({ ...place, span: { start: 0, end: 72_000 }, once: true });
+    zoom.show({ ...place, span: { start: 0, end: 72_000 }, whole: true });
     assert.deepEqual([zoom.report().bars, zoom.report().auto], [2, true]);
     for (let i = 0; i < 60; i++) {
         zoom.step("timeOut");

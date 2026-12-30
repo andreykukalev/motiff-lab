@@ -596,6 +596,9 @@
   --polka-measure-lane-left: #B27F22;
   --polka-measure-lane-count-width: 108px;
   --polka-measure-lane-count-number: 18px;
+  --polka-measure-lane-count-arrow: 12px;
+  --polka-measure-lane-menu-width: 232px;
+  --polka-measure-lane-menu-row: 52px;
   --polka-measure-lane-gap: 4px;
   --polka-measure-lane-radius: 6px;
   --polka-measure-lane-name-gap: 5px;
@@ -639,6 +642,7 @@
   --polka-measure-assistant-corner: 16px;
   --polka-measure-assistant-question-left: 40px;
   --polka-measure-assistant-ready: 60px;
+  --polka-measure-assistant-questions-icon: 19px;
   --polka-measure-assistant-gap: 10px;
   --polka-measure-assistant-inset: 14px;
   --polka-measure-assistant-move: 50px;

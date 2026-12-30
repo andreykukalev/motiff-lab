@@ -1,9 +1,9 @@
-// The stretch that falls (brief 4.4.9): a place that repeats, or the piece `once` where none does. FallStretch is the one owner
+// The stretch that falls (brief 4.4.9): a place, round and round or `once`, or the piece where none is chosen. FallStretch is the one owner
 // of which it is, of what falls with the sound inside and outside it, and of the notes the keys are to hold. Pure; the times
 // are the caller's.
 
 import type { Span } from "../playback/playback-model.js";
-import { type Course, courseOf } from "./fall-scene.js";
+import { type Course, courseOf, isPast } from "./fall-scene.js";
 import type { Place } from "./fall-zoom.js";
 import type { RollModel } from "./roll-model.js";
 
@@ -40,7 +40,7 @@ export class FallStretch {
     widens(tick: number, now: number): boolean {
         const { span, wide } = this;
         if (span !== null && now - this.came >= TOLD_MS) {
-            this.wide = !this.once && (tick < span.start || tick >= span.end);
+            this.wide = tick < span.start || isPast(span, tick, this.once);
         }
         return this.wide !== wide;
     }
@@ -60,17 +60,25 @@ export class FallStretch {
             barTicks: Math.max(1, ...bars.map((bar) => bar.end - bar.onset)),
             lowest: pitches.length > 0 ? Math.min(...pitches) : 60,
             highest: pitches.length > 0 ? Math.max(...pitches) : 60,
-            once: this.once,
+            whole: this.isPiece(span),
         };
     }
 
     /** What falls with the sound at `tick`; none with no stretch. */
     course(tick: number): Course | null {
         const { span, once } = this;
-        if (span === null || once) {
-            return span && { span, once, from: span.start };
-        }
+        return span && courseOf(span, tick, this.piece() ?? span, once);
+    }
+
+    /** From the piece's first bar to its last one's end; null before its notes have come. */
+    private piece(): Span | null {
         const { bars } = this.model();
-        return courseOf(span, tick, bars.length === 0 ? span : { start: bars[0].onset, end: bars[bars.length - 1].end });
+        return bars.length === 0 ? null : { start: bars[0].onset, end: bars[bars.length - 1].end };
+    }
+
+    /** Whether the stretch is the whole piece, falling once: no place is chosen. */
+    private isPiece(span: Span): boolean {
+        const piece = this.piece();
+        return this.once && (piece === null || (span.start <= piece.start && span.end >= piece.end));
     }
 }

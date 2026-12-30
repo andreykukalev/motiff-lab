@@ -230,15 +230,24 @@ struct PolkaLanesZoom: View {
     /// The rhythm has no keys to show wider.
     @ViewBuilder private var octaves: some View {
         if shown == .falling {
-            count("octaves", name: text["polkaPiece.zoom.octaves"], roll.zoom?.octaves, fewer: .keysIn, more: .keysOut)
+            count("octaves", name: text["polkaPiece.zoom.octaves"], roll.zoom?.octaves, fewer: .keysIn, more: .keysOut, opens: shifts)
         }
     }
 
-    private func count(_ key: String, name: String, _ value: Double?, fewer: RollZoomStep, more: RollZoomStep) -> some View {
+    /// The keys an octave aside, for the finger as two fingers sideways do it (canvas IN-07).
+    private var shifts: PolkaZoomMenu {
+        func row(_ key: String, _ icon: PolkaIconName, _ step: RollZoomStep) -> PolkaZoomMenu.Row {
+            .init(id: "ml-lanes-keys-\(key)", icon: icon, title: text["polkaPiece.lanes.keys.\(key)"], enabled: can(step)) { roll.step(step) }
+        }
+        return PolkaZoomMenu(name: text["polkaPiece.lanes.keys.shift"], rows: [row("lower", .left, .lower), row("higher", .right, .higher)])
+    }
+
+    private func count(_ key: String, name: String, _ value: Double?, fewer: RollZoomStep, more: RollZoomStep,
+                       opens: PolkaZoomMenu? = nil) -> some View {
         PolkaZoomCount(amount: PolkaZoomAmount(value ?? 1, key: "polkaPiece.zoom.\(key)", text), name: name,
                        fewer: PolkaAction(title: text.format("polkaPiece.zoom.fewer", name)) { roll.step(fewer) },
                        more: PolkaAction(title: text.format("polkaPiece.zoom.more", name)) { roll.step(more) },
-                       canLessen: can(fewer), canAdd: can(more))
+                       canLessen: can(fewer), canAdd: can(more), opens: opens)
             .accessibilityIdentifier("ml-zoom-\(key)")
     }
 

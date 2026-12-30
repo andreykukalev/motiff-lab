@@ -23,6 +23,8 @@ enum PolkaAssistantMeasure {
     static let questionLeft: CGFloat = 40
     /// canvas B-04, NT-16 (29.12): готовый вопрос, не ниже 60
     static let ready: CGFloat = 60
+    /// behavior.md, часть 9, «Ассистент» (30.12): «Готовые вопросы» со знаком questions 19
+    static let questionsIcon: CGFloat = 19
     /// canvas B-04, B-24 (29.12): между вопросами и ответами 10
     static let gap: CGFloat = 10
     /// canvas B-04, B-24, NT-13 (29.12): поля середины и карточки ответа 14

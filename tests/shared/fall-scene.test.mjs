@@ -64,6 +64,16 @@ test("the sound on its way to a place has the piece's notes fall before it, then
     assert.deepEqual(falls(2400), [["after", 2400]], "past the place the piece goes on, and the repeat waits");
 });
 
+test("a place that falls once stands at its end with nothing after it, and past it the piece goes on", () => {
+    const roll = rollOf([{ id: "in", onset: 1920, length: 480, pitch: 64 }, { id: "after", onset: 2400, length: 480, pitch: 67 }]);
+    const place = { start: 1920, end: 2400 }, piece = { start: 0, end: 3840 };
+    const falls = (tick) => fallScene(roll, view({ ...courseOf(place, tick, piece, true), tick })).lanes.map((each) => [each.note.id, each.start]);
+    assert.deepEqual(falls(1920), [["in", 1920]], "no second round");
+    assert.equal(courseOf(place, 2400, piece, true).span, place, "at its end it stands on");
+    assert.ok(!falls(2400).some(([id]) => id === "after"));
+    assert.deepEqual(falls(2401), [["after", 2400]]);
+});
+
 test("a short place comes again as often as the height holds", () => {
     const roll = rollOf([{ id: "a", onset: 0, length: 240, pitch: 60 }]);
     const scene = fallScene(roll, view({ span: { start: 0, end: 480 } }));
