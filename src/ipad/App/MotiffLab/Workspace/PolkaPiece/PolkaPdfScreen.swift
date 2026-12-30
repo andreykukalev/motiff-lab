@@ -75,8 +75,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             // Sight-reading takes the whole screen as the pages do without the panels, which are back after it; its slider and
             // numbers lie on no page.
             let sight = pageViews.concert, away = hidden || sight
-            PolkaPieceFrame(panelOpen: panelOpen, panelBehind: panelBehind,
-                            leave: PolkaAction(title: session.text["polkaPdf.toPages"], perform: leavePanel), hasStrip: true, away: away, fills: true,
+            PolkaPieceFrame(panelOpen: panelOpen, panelBehind: panelBehind, leave: leavePanel, hasStrip: true, away: away, fills: true,
                             clear: sight ? PolkaPdfSightReading.clear(number: sightNumber) : EdgeInsets(), bringBack: session.panels.bringBack) { landscape in
                 header(PolkaPdfRoom(landscape: landscape, narrow: PdfViewSettings.narrow(width)))
             } content: { layout, beside in
@@ -143,7 +142,7 @@ struct PolkaPdfHeader: View {
     var body: some View {
         let text = session.text
         PolkaPieceTopBar(title: details?.title ?? session.piece.title,
-                         back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
+                         way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
             if let materials {
                 PolkaSourceSwitch(materials: materials)
                 // The pencil's place on the notes, left empty, so the switch stands still under the finger (Andrei, 26.12, № 26).

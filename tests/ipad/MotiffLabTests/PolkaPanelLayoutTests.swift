@@ -52,7 +52,7 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(layout(1488).covers(panel: false), "behind the notes, or with no panel")
     }
 
-    /// NE-24: «К нотам» and an address leave the conversation behind the notes, and «Спросить» brings it back.
+    /// IN-47: a window's × or pull and an address leave the conversation behind the notes, and «Спросить» brings it back.
     func testAPanelLeftForTheNotesComesBackByWhatOpenedIt() {
         var open = PolkaOpenPanel()
         open.leave()
@@ -82,5 +82,31 @@ final class PolkaPanelLayoutTests: XCTestCase {
         open.shown = nil
         XCTAssertNil(open.kept)
         XCTAssertFalse(open.behind)
+    }
+
+    /// «‹ Инструменты» leads from every tool to their list, «‹ Ритм» and «‹ Помощь в чтении» from what those open a step back; the
+    /// list, the metronome and what is no tool have no such way.
+    func testEveryToolLeadsAStepBack() {
+        let steps: [(PolkaPieceScreen.Panel, PolkaPieceScreen.Panel, String)] = [
+            (.takes, .tools, "Инструменты"), (.rhythm, .tools, "Инструменты"), (.chords, .tools, "Инструменты"), (.reading, .tools, "Инструменты"),
+            (.rhythmFacts, .rhythm, "Ритм"), (.signs, .reading, "Помощь в чтении"), (.fingering, .reading, "Помощь в чтении"),
+        ]
+        for (tool, back, name) in steps {
+            XCTAssertEqual(tool.stepBack, back, "\(tool)")
+            XCTAssertEqual(UIText.of("ru")[back.backTitle], name)
+            XCTAssertTrue(tool.isAmongTools, "\(tool)")
+        }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
+    }
+
+    /// «Переход ничего не отменяет»: the suggested fingers, a sign framed and a take go on in the list and at the metronome.
+    func testWhatAToolDoesGoesOnInTheirList() {
+        for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .assistant] { XCTAssertFalse(panel.isAmongTools, "\(panel)") }
+        XCTAssertTrue(PolkaToolsGoOn.goesOn(with: .tools, overPdf: false))
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, overPdf: true), "the PDF covers the notes")
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, overPdf: false), "the tools closed")
+        XCTAssertFalse(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .fingering), "their panel asks for the next place's")
+        XCTAssertTrue(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .tools))
     }
 }

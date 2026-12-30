@@ -91,7 +91,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.until("the return sounds and is the place", timeout: 10) { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
             try besideAlone(walk)
             try piece.pause()
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try walk.see("the notes again") { !walk.button("Слушать фразу 4").exists }
         }
     }
@@ -138,7 +138,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.see("the notes again") { !whole.exists }
             walk.shot("whole-4-bar")
             try walk.touchInStrip("Вся пьеса")
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try walk.see("the notes once more") { !whole.exists }
         }
     }

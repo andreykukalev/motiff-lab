@@ -28,8 +28,9 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), `PolkaLaneMeasures.swift`:
     `PolkaLaneMeasure`, those of the falling notes (`lane-…`), `PolkaSigninMeasures.swift`:
     `PolkaSigninMeasure`, those of the account's windows (`signin-…`), `PolkaLibraryMeasures.swift`: `PolkaLibraryMeasure`
-    (`library-…`), `PolkaAssistantMeasures.swift`: `PolkaAssistantMeasure` (`assistant-…`), and `PolkaTouchMeasures.swift`:
-    `PolkaTouchMeasure`, those of a touch and of the dialog of what touches do (`touch-…`).
+    (`library-…`), `PolkaAssistantMeasures.swift`: `PolkaAssistantMeasure` (`assistant-…`), `PolkaTouchMeasures.swift`:
+    `PolkaTouchMeasure`, those of a touch and of the dialog of what touches do (`touch-…`), and `PolkaBarMeasures.swift`:
+    `PolkaBarMeasure`, those of the bars over the screens and the windows (`bar-…`).
   - `PolkaIconName.swift`: the 122 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
     template), and `PolkaSignName`, the canvas's signs (namespace `PolkaCanvas`), drawn by `PolkaSign` (`PolkaIcon.swift`)
     at the size its place gives; `src/ipad/App/Web/polka-tokens.css`: the same tokens as `--polka-*` custom properties and `@font-face`
@@ -78,6 +79,11 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
   the kit's on colours, given its binding's value only when that value is new to it, `Coordinator.takes`, so an update of the screen while a touch turns it does not turn it back, and `polkaSwitchFrame`, the `control-border` frame a switch has in a panel's row or card (`PolkaToggle.framed`); choice row, and `polkaChoiceCard` for a row with what it holds besides in one card; dropdown), `PolkaCards.swift` (card, `row` for one that holds a panel's one row, answer card with its ground), `PolkaInfo.swift` (`PolkaInfoButton` and `PolkaInfoText`: a footnote folded into an (i), for a notice, in a popover as `PolkaNoticeDetail`, a panel's row, heading or place row; VoiceOver gets the words from the caller, E-pupitr-rest-2), `PolkaPanel.swift` (its header `PolkaPanelHeader.swift`: the icon an outline, no word cut in a narrow panel, `polkaInTwo`, E-shelf26-11; the place's row with no «о месте» and its footnote `note` in an (i); `PolkaPanelPlaceWords`, the place's words in any panel's row; with `PolkaPlaceSwatch`, the swatch of a place, for the panel's place row and a list of places), `PolkaKeyboardRoom.swift` (`polkaAboveKeyboard`: a panel's foot rises over a docked keyboard, the notes keep their size; `onPolkaKeyboard`, its top edge, which the popover rises over too), `PolkaFloating.swift` (the notice, a light strip of paper as wide as its words with its outlined action and its (i), which opens a popover under it, and the kit's own popover, its shadow its plate's alone: `polkaPopover`
   hands its control's bounds and content up as a preference, `polkaPopoverHost` on a screen's root draws it over
   everything with its tip, closed by a touch outside or VoiceOver's escape).
+- `PolkaWindow.swift`: a window over the notes (IN-05, IN-47). `PolkaWindowBar`: `height` high, the grip, any middle and the ×
+  (`PolkaCloseButton`, in `PolkaPanelHeader.swift` with `PolkaPanelWindowBar`, a panel's title in it, and `PolkaPanelBackButton`, «‹» with the name of the panel it leads to, `PolkaPanelBack`, in a window's bar or the row of the place); a drag anywhere on it
+  moves the window. `polkaWindow(_:seen:top:screen:)` on the whole window owns where it is (`PolkaWindowPull`), draws its corners
+  and shadow. Let go below `window-close` of the screen, it goes
+  down and the bar's `close` is performed, else it comes back. The notes under it are the screen's to keep built. `PolkaWindowTests.swift`.
 - `PolkaFlow.swift`: `PolkaFlow`, a layout that puts its subviews in rows and wraps them (the library card's materials
   and tags, the gallery's rows).
 - Debug only: `PolkaGallery.swift`, `PolkaGalleryControls.swift`, `PolkaGalleryPages.swift`: every component in its
