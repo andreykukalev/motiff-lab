@@ -21,6 +21,13 @@ struct PolkaCarriedScore: PolkaCarriedNotes {
         return await arrived(more: false)
     }
 
+    /// What `change` brings into view is there at once: the notes come with another view of the piece (PolkaViewCrossing), not by themselves.
+    func still(_ change: () async -> Void) async {
+        leave()
+        await change()
+        score.scorePage.post(.arrive, ["more": false])
+    }
+
     private func arrived(more: Bool) async -> PolkaPageMove? {
         Self.move(try? await score.scorePage.call(.arrive, ["more": more]))
     }

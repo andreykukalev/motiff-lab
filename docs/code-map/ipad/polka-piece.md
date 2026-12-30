@@ -257,6 +257,9 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`PlaybackModel.Event.once`, E-large-9), and with no place the whole piece falls once; `playing`, the hands named over the lanes;
   `behind`, the picture of the notes under it. The shelf's button is `PolkaPieceSession.pressFalling`
   (`PolkaPieceShelfTools.swift`). Tests: `PolkaFallingWindowTests`),
+  `PolkaViewCrossing.swift` (behavior.md, part 10; `PolkaViewCrossing.shared`: one view of the piece gives way to another, the PDF, «Вся пьеса», the
+  falling notes: `begin` lays a picture of the window over it, `arrive`, once the new view stands, fades it and takes the chosen place to its new one)
+  with `PolkaPlaceSeen.swift` (the place's line in view, found in the notes, `PolkaNotesStand`, and in the whole piece; test `PolkaPlaceSeenTests`),
   `PolkaHandsRhythm.swift` (which stretch the two hands' rhythm is of, the place or 32 bars from the sound's line, and its reading,
   `rhythm.hands`, for `RollRhythmStrip`),
   `PolkaLanesModel.swift` (brief 4.4.9: the owner of the falling notes' page, `RollController` ([roll](roll.md)), made

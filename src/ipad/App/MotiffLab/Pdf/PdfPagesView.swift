@@ -144,7 +144,10 @@ final class BarPdfView: PDFView {
             rests.waiting = (currentPage, 0)
         }
         // A new size shows the page whole (E-score-23): the next page's top half was laid for the old one.
-        if let placed = rests.placed, placed.size != bounds.size { hideAhead() }
+        if let placed = rests.placed, placed.size != bounds.size {
+            hideAhead()
+            way.stop()
+        }
         guard let next = rests.waiting else { return }
         rests.waiting = nil
         // While the pages turn, the view is fitted here, once it has the room's size (opening, PDF | Notes, a turn of the

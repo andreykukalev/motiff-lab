@@ -1,5 +1,5 @@
 // The row of pages let go by a finger comes to rest on the view it was led to, however late the frames come (Scripts/score/
-// ipad-page/page-turning.ts `settleSoon`, E-score-29). Seen as a chance failure of the page scenario score-page-drag: page 1
+// ipad-page/page-row-rest.ts `settleSoon`, E-score-29). Seen as a chance failure of the page scenario score-page-drag: page 1
 // came whole and went back to page 2. Run in Node on the compiled modules, over a stand-in for the page with two pages in a
 // row, whose timers and frames the test runs itself:   dotnet build src/shared && node --test tests/shared
 import assert from "node:assert/strict";
@@ -44,7 +44,8 @@ const pages = [0, 1].map((index) => Object.assign(new Element(), {
 page.querySelectorAll = (selector) => (selector === "#pages > .page" ? pages : []);
 
 const { installSelection } = await module("page-selection");
-const { listenTurning, pageView, turn, viewAtSize } = await module("page-turning");
+const { listenTurning } = await module("page-row-rest");
+const { pageView, turn, viewAtSize } = await module("page-turning");
 installSelection();
 listenTurning();
 pageView({ turning: "pages", size: "page" });

@@ -21,7 +21,7 @@ struct PolkaInsteadOfNotes: View {
                                        choose: { beside.choose($0, of: pair, links, in: session) }, open: { beside.open($0, of: pair, links, in: session) })
             }
         case .whole:
-            PolkaPanelsReader(panels: session.tools.panels) { PolkaWholePiece(session: session, picture: beside.picture, landscape: landscape, away: $0, toNotes: toNotes) }
+            PolkaPanelsReader(panels: session.tools.panels) { PolkaWholePiece(session: session, picture: beside.picture, landscape: landscape, away: $0) { beside.leave(at: $0, in: session) } }
                 .polkaOnPage()
         }
     }

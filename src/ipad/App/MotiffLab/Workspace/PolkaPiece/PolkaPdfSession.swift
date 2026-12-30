@@ -147,6 +147,7 @@ final class PolkaPdfSession: ObservableObject {
     /// The pages are at rest: a turn under way has its answer, and the way here from the notes.
     private func turned() {
         PolkaSpeed.endOpening()
+        PolkaViewCrossing.shared.arrive()
         sheet.rested()
         guard let turning else { return }
         PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
