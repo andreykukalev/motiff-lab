@@ -11,6 +11,8 @@ final class PdfNotesReadingTests: XCTestCase {
     private var folder: URL!
     private var defaults: UserDefaults!
     private var checks: PdfChecks!
+    /// The queue's owner, as the library is in the app.
+    private var held: PdfNotesReadings!
     private let whole = PdfCheck(kind: .whole, read: [1, 2, 3], unread: [])
 
     override func setUp() async throws {
@@ -77,6 +79,7 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertTrue(piece.isDocument)
         checks = PdfChecks(library: library, file: checksFile)
         let readings = PdfNotesReadings(library: library, checks: checks)
+        held = readings
         let reading = try XCTUnwrap(readings.reading(of: piece))
         XCTAssertTrue(readings.reading(of: piece) === reading, "one for the piece, however often its screen is made")
         reading.opened(piece.id)
