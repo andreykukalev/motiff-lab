@@ -552,9 +552,6 @@
   --polka-measure-take-name-column: 112px;
   --polka-measure-take-wave-width: 104px;
   --polka-measure-take-wave-height: 34px;
-  --polka-measure-hand-digit-beside: 14px;
-  --polka-measure-hand-digit-room: 24px;
-  --polka-measure-hand-digit-clear: 6px;
   --polka-measure-settings-width: 1000px;
   --polka-measure-settings-height: 766px;
   --polka-measure-settings-card-least: 290px;
@@ -664,6 +661,7 @@
   --polka-measure-bookmark-bars-alone: 17px;
   --polka-measure-bookmark-more: 56px;
   --polka-measure-help-least: 13px;
+  --polka-measure-help-own-least: 18px;
   --polka-measure-help-clear: 3px;
   --polka-measure-help-space: 8.75px;
   --polka-measure-help-count-between: 14px;

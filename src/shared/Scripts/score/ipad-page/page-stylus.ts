@@ -4,7 +4,7 @@
 import { token } from "../../layout/tokens.js";
 import type { PageCommands, PagePoint } from "../page-contract.js";
 import { windowShift } from "./page-state.js";
-import { tapOnMark } from "./page-taps.js";
+import { tapOnFinger, tapOnMark } from "./page-taps.js";
 
 /** The signs the stylus presses: a phrase's number, a part's letter, a label's words and a note's sign. */
 const SIGNS = "body > .phrase-sign:is(.number, .letter), body > .label-sign, body > .marker";
@@ -14,7 +14,7 @@ const MARGIN_SIGNS = "body > .marker";
 
 /**
  * The stylus lifted where it came down, in the document's pixels: on a sign, or within the kit's 24 by 24 round it, the sign
- * is pressed as by a finger. Answers whether one was.
+ * is pressed as by a finger, and so is a notehead or its digit while «Пальцы» asks for one (E-fingers-26). Answers whether one was.
  */
 export function pressSign({ x, y }: Parameters<PageCommands["pressSign"]>[0]): boolean {
     const by = windowShift();
@@ -22,7 +22,7 @@ export function pressSign({ x, y }: Parameters<PageCommands["pressSign"]>[0]): b
     // The kit's size is the screen's, whatever the zoom.
     const least = (Number.parseFloat(token("polka-measure-stylus-sign")) || 0) / (window.visualViewport?.scale ?? 1);
     const sign = [...document.querySelectorAll(SIGNS)].find((shown) => isOn(shown.getBoundingClientRect(), at, least));
-    return sign !== undefined && tapOnMark(buttonOf(sign));
+    return sign === undefined ? tapOnFinger({ x, y }, least / 2) : tapOnMark(buttonOf(sign));
 }
 
 /** The first of the boxes that stands over no margin note's sign; the first when each does. */

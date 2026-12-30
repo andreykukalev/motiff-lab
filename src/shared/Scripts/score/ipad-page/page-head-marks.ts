@@ -12,7 +12,7 @@ import type { Rect } from "../page-reader.js";
 import { overlayMark } from "../playheads.js";
 import type { ScoreBar, ScoreGeometry, ScoreNote } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { helpSize } from "./page-help-type.js";
+import { helpSize, ownDigitSize } from "./page-help-type.js";
 import { state } from "./page-state.js";
 import { isClosed } from "./page-closed-state.js";
 import { boxesOf, pageOf, printedOn, roomRound, stavesOn } from "./page-phrase-places.js";
@@ -61,7 +61,7 @@ export function placeMarks(): void {
         return;
     }
     const roomOf = roomsOf(geometry);
-    const boxes = settleHeadMarks(drawn.map((one) => ({ ...one, room: roomOf(one.head) })), measure("space-2xs"));
+    const boxes = settleHeadMarks(drawn.map((one) => ({ ...one, room: roomOf(one.head) })), measure("measure-help-clear"));
     drawn.forEach(({ element }, index) => {
         const box = boxes[index];
         if (box === null) {
@@ -75,6 +75,12 @@ export function placeMarks(): void {
 /** The boxes of the marks drawn at a system's notes now: the system is shown whole with them (page-whole-line.ts). */
 export function headMarkBoxes(system: number): Rect[] {
     return boxesOf(document.querySelectorAll(`body > .${MARK}[data-system="${system}"]`));
+}
+
+/** The digits drawn, each with its note and its box in the document's pixels: a touch of one means its note. */
+export function digitBoxes(): (Rect & { id: string })[] {
+    return [...document.querySelectorAll<HTMLElement>(`body > .${MARK}:is(.own, .suggested)`)]
+        .flatMap((digit) => boxesOf([digit]).map((box) => ({ ...box, id: digit.dataset.note ?? "" })));
 }
 
 function measure(name: string): number {
@@ -98,10 +104,9 @@ function drawAnew(own: boolean): Drawn[] {
         return [];
     }
     const onsets = new Map(state.timeline?.spans.map((span) => [span.id, span.onset]));
-    const rule = { beside: measure("measure-hand-digit-beside"), room: measure("measure-hand-digit-room"), clear: measure("measure-hand-digit-clear"), name: measure("measure-help-clear") };
     const sizeAt = new Map<number, number>();
     // Both are placed together: the app's marks stand beyond the musician's own at the same notes.
-    const made = placeHeadMarks(marks, geometry.notes, geometry.bars, (id) => onsets.get(id), rule).filter((mark) => (mark.kind === "own") === own).flatMap((mark) => {
+    const made = placeHeadMarks(marks, geometry.notes, geometry.bars, (id) => onsets.get(id), measure("measure-help-clear")).filter((mark) => (mark.kind === "own") === own).flatMap((mark) => {
         const head = geometry.note(mark.id);
         return head === undefined ? [] : [{ mark, head, element: elementOf(mark, head, geometry.bars[head.bar], sizeAt) }];
     });
@@ -112,7 +117,7 @@ function drawAnew(own: boolean): Drawn[] {
     });
 }
 
-/** A mark made and on the page, not yet in its place; a name as large as the notes of its bar (`sizeAt`, by staff space, once each). */
+/** A mark made and on the page, not yet in its place, as large as the notes of its bar (`sizeAt`, by staff space, once each in a drawing). */
 function elementOf(mark: PlacedHeadMark, head: ScoreNote, bar: ScoreBar, sizeAt: Map<number, number>): HTMLElement {
     const element = overlayMark(`${MARK} ${mark.kind}`);
     const sign = mark.kind === "name" ? /[♯♭]+$/.exec(mark.text)?.[0] : undefined;
@@ -122,15 +127,12 @@ function elementOf(mark: PlacedHeadMark, head: ScoreNote, bar: ScoreBar, sizeAt:
         hanging.textContent = sign;
         element.append(hanging);
     }
-    if (mark.kind === "name") {
-        const space = bar.staves.find((staff) => staff.n === head.staff)?.space ?? 0;
-        const size = sizeAt.get(space) ?? helpSize(space);
-        sizeAt.set(space, size);
-        element.style.fontSize = `${size}px`;
-    }
+    const space = bar.staves.find((staff) => staff.n === head.staff)?.space ?? 0;
+    const size = sizeAt.get(space) ?? (mark.kind === "own" ? ownDigitSize(space) : helpSize(space));
+    sizeAt.set(space, size);
+    element.style.fontSize = `${size}px`;
     element.dataset.note = mark.id;
     element.dataset.system = String(bar.system);
-    element.toggleAttribute("data-differ", mark.differ === true);
     element.hidden = false;
     document.body.append(element);
     return element;

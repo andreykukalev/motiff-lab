@@ -14,9 +14,6 @@ struct PolkaSessionNotice: Equatable {
         case putBookmarkBack
         /// A conversation with the assistant deleted: «Вернуть» (brief 4.14.5).
         case putConversationBack
-        /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
-        /// back (`ScoreFingering.undoKept`).
-        case undoKeptFingers
         /// «Повтор» with no place over the piece's PDF: «Открыть ноты», where one is chosen (canvas PD-20).
         case openNotes
         /// Other notes were made the main ones: «Вернуть», which makes those before them the main ones again (`PolkaMainNotes`).
@@ -26,7 +23,7 @@ struct PolkaSessionNotice: Equatable {
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putLabelBack, .putBookmarkBack, .putConversationBack, .undoKeptFingers, .bringMainBack: text["polkaPiece.bringBack"]
+            case .putLabelBack, .putBookmarkBack, .putConversationBack, .bringMainBack: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

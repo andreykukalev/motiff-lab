@@ -5,16 +5,18 @@ enum ReadingHelp: CaseIterable {
     case names, fingers, signs
 }
 
-/// «Помощь в чтении»: which help was opened last, whether the notes' names show and by which notes, and the signs of the
+/// «Помощь в чтении»: which help was opened last, whether the notes' names and the suggested fingers show, and by which notes the names, and the signs of the
 /// chosen place with the one whose explanation is chosen. The names and the signs are music-core's (`reading.anchors`,
 /// `understand`); the page draws them (`ScoreReading`). Nothing here is saved: it is as the musician left it until they
 /// leave the piece. Free (on the device).
 @MainActor
 final class ReadingHelpModel: ObservableObject {
-    /// The help opened last, the one in the notes; nil before any was.
+    /// The help opened last, the one in the notes; nil before any was, and once the tools are closed.
     @Published private(set) var help: ReadingHelp?
     /// «Показывать в нотах» of «Названия» is on.
     @Published private(set) var namesOn = false
+    /// «Показывать в нотах» of «Пальцы» is on.
+    @Published private(set) var fingersOn = false
     /// «Опорные»: by the reference notes alone, not by all.
     @Published private(set) var onlyAnchors = false
     /// The signs of the chosen place's bars; nil until read, and after the place changed.
@@ -29,15 +31,19 @@ final class ReadingHelpModel: ObservableObject {
     @Published private(set) var touches = 0
     private var asked = 0
 
+    /// The names or the fingers, whichever was opened last: with the tools closed it is the one in the notes, where both are on.
+    private var recent = ReadingHelp.names
+
     /// Whether the names are in the notes now: not while another help is.
-    var namesShown: Bool { namesOn && (help == nil || help == .names) }
+    var namesShown: Bool { namesOn && (help ?? (fingersOn ? recent : .names)) == .names }
     /// Whether the suggested fingers are.
-    var fingersShown: Bool { help == nil || help == .fingers }
+    var fingersShown: Bool { fingersOn && (help ?? (namesOn ? recent : .fingers)) == .fingers }
 
     /// Another piece: nothing of the last one's.
     func open() {
         help = nil
         namesOn = false
+        fingersOn = false
         onlyAnchors = false
         forgetSigns()
     }
@@ -46,10 +52,13 @@ final class ReadingHelpModel: ObservableObject {
     func turn(to help: ReadingHelp?) -> Bool {
         guard help != self.help else { return false }
         self.help = help
+        if let help, help != .signs { recent = help }
         return true
     }
 
     func turnNames(_ on: Bool) { namesOn = on }
+
+    func turnFingers(_ on: Bool) { fingersOn = on }
 
     func name(onlyAnchors: Bool) { self.onlyAnchors = onlyAnchors }
 

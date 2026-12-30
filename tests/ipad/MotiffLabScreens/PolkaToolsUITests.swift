@@ -122,12 +122,9 @@ final class PolkaToolsUITests: XCTestCase {
             try piece.pressInPanel("Пальцы")
             try walk.need(walk.said("Меньше перемещений"), "the ways to finger the place", timeout: 15)
             walk.shot("reading-3-fingers", settle: 2)
-            try walk.press(walk.button("Оставить как свои"), "«Оставить как свои»")
-            try walk.need(walk.said("Цифры теперь ваши"), "the digits kept as the musician's")
-            walk.shot("reading-4-own-digits", settle: 0)
-            try walk.press(walk.button("Убрать"), "«Убрать»")
-            try walk.press(walk.element(id: "ml-fingers-show"), "«Показать в нотах» in its place, the panel open")
-            try walk.need(walk.said("Меньше перемещений"), "the ways again", timeout: 15)
+            try piece.turn("Показывать в нотах", on: true)
+            walk.shot("reading-4-digits", settle: 1)
+            try walk.press(walk.said("Больше перемещений"), "the other way, the panel open")
         }
     }
 

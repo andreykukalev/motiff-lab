@@ -92,7 +92,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     @Published private(set) var pages = PagesInView()
     /// «Тактов в строке» and «Такты» of the piece.
     let lines = PieceLinesModel()
-    /// Piano fingering on the score: the suggestion, the fingers' tool and the note picked for a digit (ScoreFingering.swift).
+    /// Piano fingering on the score: the suggestion, what takes a notehead's tap and the note picked for a digit (ScoreFingering.swift).
     let fingering = ScoreFingering()
     /// «Помощь в чтении» on the score: the reference notes' names and the signs explained (ScoreReading.swift).
     let reading = ScoreReading()
@@ -445,7 +445,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     func notesDidChange() async {
         focusModel.forgetVersionNotes()
         // A suggestion was for the notes as they were: their ids may have changed (E-fingering-6).
-        _ = fingering.model.close()
+        fingering.model.close()
         notesChanged?()
         await engraveScore()
     }
