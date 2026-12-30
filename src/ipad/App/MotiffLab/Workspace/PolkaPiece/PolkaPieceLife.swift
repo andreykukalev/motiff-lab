@@ -88,9 +88,8 @@ extension PolkaPieceSession {
     /// «Вид страницы» for the screen's shape and the room a panel leaves; sight-reading turns the pages one at a time, whatever was chosen, as its cover
     /// turns them by a tap or a swipe; over the falling notes they are one sheet across the width.
     func showPageView(landscape: Bool, beside: Bool, atSight: Bool = false) {
-        var shown = PageViewModel.shared.settings.shown(landscape: landscape, beside: beside)
-        if tools.window.open { (shown.turning, shown.size) = (.scroll, .width) }
-        if atSight { shown.turning = .pages }
+        var shown = PageViewModel.shared.settings.shown(landscape: landscape, beside: beside, atSight: atSight)
+        if tools.window.open, !atSight { (shown.turning, shown.size) = (.scroll, .width) }
         score.showPageView(shown)
     }
 
@@ -120,11 +119,9 @@ extension PolkaPieceSession {
 
     /// Where the musician is now, to keep as the place the piece was left at; nil while the piece still opens
     /// (`PolkaPieceAsLeft.leaving`) and while the place is one a label's walk came to, which does not change where the piece
-    /// was left (kit «Метки приёмов»; brief 4.11.11). The window «Падающие ноты» repeats the place whatever the musician's «Повтор» is,
-    /// so theirs is kept (E-large-9).
+    /// was left (kit «Метки приёмов»; brief 4.11.11).
     func leavingNow() -> ResumePlace.Now? {
         guard !labels.walking, var now = offers.asLeft.leaving else { return nil }
-        now.loop = tools.repeats.ownRepeat ?? now.loop
         // The line a tool took by itself is no place of theirs, and its repeat came with it (PolkaToolsLine).
         if let place = score.selectionModel.selection, score.selectionModel.took(place) { (now.passage, now.loop) = (nil, false) }
         return now

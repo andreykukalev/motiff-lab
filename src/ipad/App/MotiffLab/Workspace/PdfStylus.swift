@@ -47,7 +47,7 @@ final class PdfStylus: SheetStylus {
         ink.style = { [weak self] point in self.flatMap { $0.palette.took ? nil : $0.writes.liveStyle(at: point) } }
         ink.ended = { [weak self] samples in self?.wrote(samples) }
         ink.rubs = { [weak self] in self.map { $0.writes.tool == .eraser && !$0.palette.took } ?? false }
-        ink.rubbed = { [weak self] points, reach, lifted in self?.writes.rub(points, reach: reach, lifted: lifted) }
+        ink.rubbed = { [weak self] in self?.rubbed($0, reach: $1, lifted: $2, press: $3) }
         ink.unrubbed = { [weak self] in self?.writes.leaveRub() }
         ink.hover.look = { [weak self] in self?.hovers(at: $0) }
         ink.penDown = { [weak self] down in self?.pressed(down) }
@@ -125,7 +125,13 @@ final class PdfStylus: SheetStylus {
     /// A stroke written: kept, and over the page until the page draws it as kept. A dot beside the open palette only closes it.
     private func wrote(_ samples: [InkSample]) {
         let live = pdf.ink.live
-        if palette.closedByStroke, InkSample.isDot(samples, within: PolkaStylusMeasure.stroke) { return live.dropOldest() }
+        if palette.onlyClosed(samples) { return live.dropOldest() }
         writes.keep(samples) { live.dropOldest() }
+    }
+
+    /// The eraser moved. A dot that closed the palette took nothing.
+    private func rubbed(_ points: [CGPoint], reach: CGFloat, lifted: Bool, press: [InkSample]) {
+        if lifted, palette.onlyClosed(press) { return writes.leaveRub() }
+        writes.rub(points, reach: reach, lifted: lifted)
     }
 }

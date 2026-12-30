@@ -91,10 +91,12 @@ extension SheetStylus {
         }
     }
 
-    /// Another page shows.
+    /// Another page shows. The palette stays where the sheet went there for its «назад».
     func pageTurned() {
-        palette.sheetChanged()
-        Task { await margin.pageTurned() }
+        Task {
+            if !margin.went { palette.sheetChanged() }
+            await margin.pageTurned()
+        }
     }
 
     /// A stroke of the stylus began, or a finger's: the hand's last touch goes before the stylus alone, and the margin learns which hand

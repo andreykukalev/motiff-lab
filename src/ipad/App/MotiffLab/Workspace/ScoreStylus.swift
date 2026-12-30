@@ -63,7 +63,7 @@ final class ScoreStylus: SheetStylus {
         ink.style = { [weak self] point in self.flatMap { $0.taken(point) ? nil : $0.liveStyle } }
         ink.ended = { [weak self] samples in self?.wrote(samples) }
         ink.rubs = { [weak self] in self?.rubs ?? false }
-        ink.rubbed = { [weak self] points, reach, lifted in self?.rubbed(points, reach: reach, lifted: lifted) }
+        ink.rubbed = { [weak self] in self?.rubbed($0, reach: $1, lifted: $2, press: $3) }
         ink.unrubbed = { [weak self, weak score] in
             self?.onlyShows = false
             score?.penModel.leaveRub(in: score?.piece?.id)
@@ -215,7 +215,7 @@ final class ScoreStylus: SheetStylus {
             return point
         }
         let dot = InkSample.isDot(samples, within: PolkaStylusMeasure.stroke) ? points.first : nil
-        if dot != nil, palette.closedByStroke { return ended(.sign) }
+        if palette.onlyClosed(samples) { return ended(.sign) }
         score.penModel.keep(points, in: piece.id, unless: { [self, weak score] in
             if let dot, (try? await score?.scorePage.call(.pressSign, dot)) as? Bool == true { return true }
             self.showDrawings()
@@ -232,11 +232,13 @@ final class ScoreStylus: SheetStylus {
     }
 
     /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels, with how far round them its ring
-    /// reaches there (`reach` on the screen), which is what it takes, zoomed in or not (PenModel.rub).
-    func rubbed(_ points: [CGPoint], reach: CGFloat, lifted: Bool) {
+    /// reaches there (`reach` on the screen), which is what it takes, zoomed in or not (PenModel.rub). A dot that closed the palette
+    /// took nothing.
+    func rubbed(_ points: [CGPoint], reach: CGFloat, lifted: Bool, press: [InkSample] = []) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows, let score else { return }
+        if lifted, palette.onlyClosed(press) { return score.ink.unrubbed() }
         let web = score.webView
         score.penModel.rub(points.map(web.pagePoint), reach: reach / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }

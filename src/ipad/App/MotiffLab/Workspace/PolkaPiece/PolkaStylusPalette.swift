@@ -10,6 +10,8 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
     @ObservedObject var pen: Pen
     /// The hand that writes, away from which it stands.
     let margin: StylusMargin
+    /// The hand beside the stylus, whose touch as it rests closes nothing.
+    let hand: StylusHand
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
@@ -19,8 +21,8 @@ struct PolkaStylusPalette<Pen: PenHolder>: View {
                     arcs(PaletteArc(tip: tip.at ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2), barrel: tip.barrel,
                                     leftHand: margin.leftHand, in: proxy.size, most: palette.most))
                     // A touch on the panels closes it and does what it does there; one on the notes is the page's to tell (`takes`).
-                    TouchesBegan { [palette] point, _ in
-                        if !proxy.frame(in: .global).contains(point) { palette.close() }
+                    TouchesBegan { [palette, hand] point, _ in
+                        if !hand.rests, !proxy.frame(in: .global).contains(point) { palette.close() }
                     }
                     .accessibilityHidden(true)
                 }

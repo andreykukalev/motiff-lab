@@ -10,7 +10,7 @@ struct PolkaStylusOver<Pen: PenHolder, Stylus: SheetStylus>: View {
         ZStack {
             PolkaStylusMargin(text: text, stylus: stylus, margin: stylus.margin, pen: pen)
             PolkaStylusWords(text: text, pen: pen, hint: stylus.hint, margin: stylus.margin)
-            PolkaStylusPalette(text: text, palette: stylus.palette, pen: pen, margin: stylus.margin)
+            PolkaStylusPalette(text: text, palette: stylus.palette, pen: pen, margin: stylus.margin, hand: stylus.hand)
         }
     }
 }

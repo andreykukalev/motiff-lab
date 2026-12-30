@@ -52,7 +52,7 @@
   `PlaceRings.swift` (`ScoreStylus.rings`: when the rings show; the one writer of `ScoreController.placeHandles`); tests: `StylusLeadTests`;
   `StylusPalette.swift` (`ScoreStylus.palette`: the palette at the tip, what opens and closes it, what its arcs hold and do to the pen),
   `PaletteArc.swift` (where its arcs stand, pure) and `StylusHint.swift` (`ScoreStylus.hint`: the one hint of it), drawn by
-  `PolkaPiece/PolkaStylusPalette` and `PolkaStylusWords`; the hand chosen in «Настройки» is `Platform/WritingHand`; tests: `StylusPaletteTests`, `PaletteArcTests`;
+  `PolkaPiece/PolkaStylusPalette` and `PolkaStylusWords`; the hand chosen in «Настройки» is `Platform/WritingHand`; tests: `StylusPaletteTests`, `ScorePaletteTests`, `PaletteArcTests`;
   `PalmTouches.swift` (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back
   should it be the palm's);
   `ScoreTouches.swift` (wires the two fingers' double tap and `Platform/SheetTouch`, whose touches the page is told of, `touched`;

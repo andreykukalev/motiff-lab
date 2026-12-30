@@ -29,7 +29,7 @@ struct PolkaStylusMargin<Pen: PenHolder, Stylus: SheetStylus>: View {
             }
             .onChange(of: sheet, initial: true) { _, sheet in margin.lies(on: sheet) }
         }
-        .polkaCatches()
+        .polkaCatches(overNotes: true)
         .polkaOnPage()
     }
 

@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 import XCTest
 
@@ -56,6 +57,24 @@ final class PolkaPressTests: XCTestCase {
         XCTAssertFalse(field.finger)
         field.began(.direct)
         XCTAssertTrue(field.finger)
+    }
+
+    /// E-stylus-39: the stylus beside a button writes only where the button's bar lies over the notes, never beside a window's.
+    func testATouchBesideAButtonIsTheNotesOnlyByABarOverThem() {
+        var told = 0
+        let watch = PolkaCatchField.missed.sink { told += 1 }
+        defer { watch.cancel() }
+        let on = CGPoint(x: button.midX, y: button.midY), beside = CGPoint(x: button.midX, y: button.maxY + 5)
+        let window = PolkaCatchField(), bar = PolkaCatchField(overNotes: true)
+        window.began(.pencil)
+        window.came(down: beside, button)
+        bar.came(down: beside, button)
+        XCTAssertEqual(told, 0, "a window's button, and a finger beside the bar's")
+        bar.began(.pencil)
+        bar.came(down: on, button)
+        XCTAssertEqual(told, 0, "on the button")
+        bar.came(down: beside, button)
+        XCTAssertEqual(told, 1)
     }
 
     private func holds(_ place: CGPoint, from start: CGPoint? = nil, finger: Bool = true) -> Bool {

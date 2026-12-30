@@ -31,7 +31,7 @@ final class StylusMargin: ObservableObject {
     var leftHand: Bool { WritingHand.chosen(in: defaults).isLeft ?? leans }
     private var choosing: AnyCancellable?
     /// The sheet went to a step taken back or done again since the stylus last wrote: another page is not the musician's turn.
-    private var went = false
+    private(set) var went = false
     private var going: Task<Void, Never>?
     private let defaults: UserDefaults
     private let stays: TimeInterval
