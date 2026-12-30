@@ -8,13 +8,20 @@ import SwiftUI
 struct PolkaPanelPlace: Equatable {
     let name: String
     let handwritten: Bool
-    let bars: String
+    var bars: String
     /// What VoiceOver says of the place where its name is numerals alone («такты 10–13» for «10–13»); nil: the name.
     var spoken: String?
     /// What VoiceOver says of `bars`, which are numerals («такты 5–8» for «5–8», «с затакта по такт 39»).
     var barsSpoken: String?
     var note: String?
     var swatch = true
+
+    /// The place by its name alone.
+    var named: PolkaPanelPlace {
+        var named = self
+        named.bars = ""
+        return named
+    }
 
     /// The row as VoiceOver says it: the name, the bars in words and the footnote; never the numerals read as numbers.
     var said: String {
@@ -64,7 +71,8 @@ struct PolkaPanel<Header: View, Row: View, Content: View, Footer: View>: View {
 /// The panel's row of the place: a swatch of the selected place (`band` between `edge` lines), the name, the bars, and
 /// the (i) of its footnote, whose words a touch shows under the row and VoiceOver reads with it. Its words grow as the
 /// header's do, and the row with them (E-shelf26-12). The way `back` begins it and the place is at its end (kit rules,
-/// «‹ Инструменты»), under it in a large text, which leaves no room for both. A tool with no place has the way alone.
+/// «‹ Инструменты»), its name alone where a narrow panel has no room for the bars too, under it in a large text, which leaves no
+/// room for both. A tool with no place has the way alone.
 struct PolkaPanelPlaceRow: View {
     let place: PolkaPanelPlace?
     var back: PolkaPanelBack?
@@ -81,7 +89,7 @@ struct PolkaPanelPlaceRow: View {
             line {
                 if let back { PolkaPanelBackButton(back: back) }
                 if back != nil, !size.isAccessibilitySize { Spacer(minLength: 0) }
-                said
+                said.layoutPriority(1)
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .frame(maxWidth: .infinity, minHeight: PolkaSize.panelContext, alignment: .leading)
@@ -99,7 +107,10 @@ struct PolkaPanelPlaceRow: View {
     @ViewBuilder private var said: some View {
         if let place {
             HStack(spacing: PolkaSpace.sm) {
-                PolkaPanelPlaceWords(place: place)
+                ViewThatFits(in: .horizontal) {
+                    PolkaPanelPlaceWords(place: place)
+                    PolkaPanelPlaceWords(place: place.named)
+                }
                 if back == nil { Spacer(minLength: 0) }
                 if let note = place.note { PolkaInfoButton(detail: note, shown: $noteShown) }
             }

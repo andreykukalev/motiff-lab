@@ -2166,8 +2166,8 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   list. In a large text the place stands under the way back · B-03, B-45, IN-29, IN-47 · #1411 · `PolkaPanelLayoutTests`
   (`testEveryToolLeadsAStepBack`), `PolkaNarrowRowsTests`, the walk's `PolkaPanelWindowUITests`
 - `E-polka-panel-24` · To the list or another tool while a tool does something · it goes on: the suggested fingers and the sign framed
-  stay in the notes, a take is recorded on with its sign and «Стоп» over the notes' foot, and the tool opens again as it was. It ends
-  as the tools are closed or the PDF covers the notes; the fingers go with their place, too · behavior, «‹ Инструменты» («Переход
+  stay in the notes, a take is recorded on with its sign and «Стоп» over the foot of the notes or of the window, and the tool opens again as it was. It ends
+  as the tools are closed, the PDF or a recording covers the notes or they are read at sight; the fingers go with their place, too · behavior, «‹ Инструменты» («Переход
   ничего не отменяет») · #1411 · `PolkaPanelLayoutTests.testWhatAToolDoesGoesOnInTheirList`, device check
 
 ## A piece's own lines, of 2.0 «Полка» (build 1.28)
@@ -3528,7 +3528,7 @@ are pending; each is listed in the pull request.
   tablature's are never picked · kit «Зоны касания» (44 pt) · node `head-marks`, `page-fingering`
 - `E-fingers-9` · A digit before a note is picked · 1–5 and «Убрать цифру» cannot act and say «Сначала коснитесь
   ноты»; «Убрать цифру» on a note without a digit says so · kit «Недоступное» · by review
-- `E-fingers-10` · The panel closes, the place changes, or the notes change with a suggestion shown · the suggested
+- `E-fingers-10` · The tools close (E-polka-panel-24), the place changes, or the notes change with a suggestion shown · the suggested
   digits go (the place changed with the panel open: asked again for the new place); pinning goes with the suggestion,
   the tool stays · `FingeringTests`
 - `E-fingers-11` · A chord of more than five keys in a hand · its notes get no digit, and a grey line says so ·

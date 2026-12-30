@@ -103,9 +103,9 @@ final class PolkaPanelLayoutTests: XCTestCase {
     func testWhatAToolDoesGoesOnInTheirList() {
         for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .assistant] { XCTAssertFalse(panel.isAmongTools, "\(panel)") }
-        XCTAssertTrue(PolkaToolsGoOn.goesOn(with: .tools, overPdf: false))
-        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, overPdf: true), "the PDF covers the notes")
-        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, overPdf: false), "the tools closed")
+        XCTAssertTrue(PolkaToolsGoOn.goesOn(with: .tools, notesSeen: true))
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, notesSeen: false), "the PDF covers the notes, or they are read at sight")
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, notesSeen: true), "the tools closed")
         XCTAssertFalse(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .fingering), "their panel asks for the next place's")
         XCTAssertTrue(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .tools))
     }

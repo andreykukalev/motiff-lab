@@ -118,7 +118,7 @@ private struct PolkaWindowed: ViewModifier {
         content
             .environment(\.polkaWindowPull, on ? pull : nil)
             .clipShape(shape)
-            .background { if on { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover.upward) } }
+            .background { if pull.down > 0 { shape.fill(PolkaColor.paper).polkaShadow(PolkaShadow.popover.upward) } }
             .offset(y: on ? pull.down : 0)
             .onChange(of: [top, screen], initial: true) { pull.stands(at: top, of: screen) }
             .onChange(of: seen, initial: true) { pull.rest() }

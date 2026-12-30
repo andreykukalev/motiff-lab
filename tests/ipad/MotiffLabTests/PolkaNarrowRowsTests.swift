@@ -141,7 +141,8 @@ final class PolkaNarrowRowsTests: XCTestCase {
         let row = PolkaPanelPlaceRow(place: place, back: back), alone = PolkaPanelPlaceRow(place: nil, back: back)
         XCTAssertEqual(OfferedSize.of(row, width: PolkaSize.panelWidthNarrow).height, PolkaSize.toolsBackRow, accuracy: 1)
         XCTAssertEqual(OfferedSize.of(alone, width: PolkaSize.panelWidthNarrow).height, PolkaSize.toolsBackRow, accuracy: 1)
-        XCTAssertLessThanOrEqual(OfferedSize.of(row, width: nil).width, PolkaSize.panelWidthNarrow, "no word of either is cut")
+        XCTAssertLessThanOrEqual(OfferedSize.of(PolkaPanelPlaceRow(place: place.named, back: back), width: nil).width, PolkaSize.panelWidthNarrow,
+                                 "the longest way back and the place's name whole")
         XCTAssertGreaterThan(OfferedSize.of(row, width: PolkaSize.panelWidthNarrow, at: .accessibility5).height,
                              OfferedSize.of(alone, width: PolkaSize.panelWidthNarrow, at: .accessibility5).height + PolkaSpace.sm)
     }

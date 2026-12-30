@@ -163,10 +163,17 @@ struct PolkaPieceScreen: View {
                                  rename: { dialog = .conversation($0) })
             }
         }
+        // Over a window too, which hides the one over the notes.
+        .overlay(alignment: .bottom) { if layout.side == nil, framePanel != .takes { takeSign } }
         .environment(\.polkaPanelBack, framePanel?.stepBack.map { step -> PolkaPanelBack in
             let name = text[step.backTitle]
             return PolkaPanelBack(title: name, spoken: text.format("polkaPiece.panelBack.spoken", name)) { panel = step }
         })
+    }
+
+    /// The take that is recorded, with its «Стоп», while its own panel is not in view.
+    private var takeSign: some View {
+        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches()
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
@@ -214,7 +221,7 @@ struct PolkaPieceScreen: View {
                 // A take goes on with its window left for the notes (E-polka-panel-8) or another tool open: that is seen, as with
                 // the panels away.
                 .overlay(alignment: .bottom) {
-                    if open.shown != .takes, !away { PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm) }
+                    if open.shown != .takes, !away { takeSign }
                 }
                 // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
@@ -256,7 +263,7 @@ struct PolkaPieceScreen: View {
             if kept != .phrases { marked = nil }
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
-        .modifier(PolkaToolsGoOn(session: session, open: $open.shown, kept: open.kept, overPdf: materials.on == .pdf))
+        .modifier(PolkaToolsGoOn(session: session, open: $open.shown, kept: open.kept, notesSeen: materials.on == .notes && !atSight))
         // An answer is written for who reads it: its panel closed, the model stops, and no bars of an answer stay ringed.
         .onChange(of: open.kept == .assistant) { _, open in
             guard !open else { return }
