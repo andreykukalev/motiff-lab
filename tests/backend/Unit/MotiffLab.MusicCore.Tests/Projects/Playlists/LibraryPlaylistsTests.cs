@@ -111,6 +111,16 @@ public class LibraryPlaylistsTests
     }
 
     [Fact]
+    public void A_playlist_set_holds_exactly_the_pieces_given_in_their_order_each_once()
+    {
+        LibraryPlaylists set = Two().Set("list_0001", ["p_d", "p_b", "p_d", ""]);
+
+        Assert.Equal(["p_d", "p_b"], Pieces(set, "Бах"));
+        Assert.Equal(["p_c"], Pieces(set, "Шопен"));
+        Assert.Throws<KeyNotFoundException>(() => set.Set("list_9", ["p_a"]));
+    }
+
+    [Fact]
     public void A_piece_the_library_no_longer_has_goes_from_every_playlist()
     {
         LibraryPlaylists forgotten = Two().Added("list_0002", ["p_a"]).Forgotten(["p_a"]);

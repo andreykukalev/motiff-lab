@@ -40,6 +40,7 @@ The edits are pure (`LibraryPlaylists`), each answering the playlists it makes:
 - **Add pieces:** at the end, in the order given, each once; one already on the playlist stays where it is. A piece may be on several playlists.
 - **Remove pieces** from one playlist; they stay in the library and on the others.
 - **Move pieces** (a drag of one row or several): the pieces named go, in the order given, before the piece named, or to the end; a piece not on the playlist is passed by; moving before a piece that is not on it or is moved itself is refused.
+- **Set the pieces:** the playlist holds exactly the pieces given, in their order, each once (since 1.35 the stack's «Обновить плейлист» and its undo): one edit, so no copy kept or sent between two holds half of it.
 - **Forget pieces:** a piece the library no longer has (deleted here, or on another device) goes from every playlist.
 - **Re-key:** a piece kept under an id it had before (`formerIds`: a numbered id re-keyed, a copy merged under the online id, #317) is put under its id now, once, at its first place, so it stays on its playlists.
 
@@ -90,6 +91,7 @@ On piece 0 (contract 17, calls added; [facade-contract.md](facade-contract.md)).
 | `playlists.delete` | `file`, `id` | |
 | `playlists.add`, `playlists.remove` | `file`, `id`, `pieces` | |
 | `playlists.move` | `file`, `id`, `pieces`, `before`? | |
+| `playlists.set` | `file`, `id`, `pieces` | |
 | `playlists.forget` | `file`, `pieces` | |
 | `playlists.rekey` | `file`, `pieces`: [{`id`, `formerIds`}] | |
 | `playlists.migrate` | `file`?, `pieces`: [{`id`, `playlists`}] in the library's order | |
