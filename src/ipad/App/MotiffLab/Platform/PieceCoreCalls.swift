@@ -63,6 +63,7 @@ extension PieceCore {
         case sourcesNotesHear = "sources.notes.hear"
         case sourcesNotesRecognise = "sources.notes.recognise"
         case sourcesNotesRemove = "sources.notes.remove"
+        case sourcesNotesRestore = "sources.notes.restore"
         case sourcesPdf = "sources.pdf"
         case sourcesViewHide = "sources.view.hide"
         case sourcesOriginalAdd = "sources.original.add"

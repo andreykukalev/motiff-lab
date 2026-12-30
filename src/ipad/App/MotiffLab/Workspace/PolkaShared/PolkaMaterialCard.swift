@@ -41,11 +41,23 @@ extension PolkaPieceMaterials {
     }
 
     /// The musician's name for the notes, else the file's they came in, else how they came.
-    func name(of notes: SourceLayers.Notes) -> String {
-        if let name = notes.name, !name.isEmpty { return name }
-        if notes.op == "import", let file = layers.original(notes.original), !file.isPages { return file.shown }
-        return name(ofNotesFrom: notes.op)
+    func name(of notes: SourceLayers.Notes) -> String { name(notes.name, of: notes.op, from: notes.original) }
+
+    func name(of notes: SourceLayers.RemovedNotes) -> String { name(notes.name, of: notes.op, from: notes.original) }
+
+    private func name(_ given: String?, of op: String, from original: String?) -> String {
+        if let given, !given.isEmpty { return given }
+        if op == "import", let file = layers.original(original), !file.isPages { return file.shown }
+        return name(ofNotesFrom: op)
     }
+
+    /// The main notes go only from a piece whose PDF is here to stay.
+    func mayRemove(_ notes: SourceLayers.Notes) -> Bool {
+        notes.isWorking ? !piece.isDocument && piece.own?.document == true : notes.canMakeWorking
+    }
+
+    /// The piece's pages are photos, not a PDF.
+    var onPhotos: Bool { layers.original(OriginalEntry.documentId)?.kind == "images" }
 
     /// Whether they are on the screen, what of them waits to be checked, and where their original is, if it is not here.
     func line(of notes: SourceLayers.Notes) -> String? {

@@ -178,15 +178,7 @@ internal static class NotesCodec
             else if (entry.TryGetProperty("fileName", out _) && ReadOther(project, entry, unknowns, fields) is { } other)
             {
                 other = other with { Layout = LayoutCodec.ReadLayout(entry, later) };
-                if (entry.TryGetProperty(RemovedAt, out _))
-                {
-                    // The work has one place to wait in, and only while the piece has no notes.
-                    removed.Add(new RemovedNotes(other, JsonRead.Time(entry, RemovedAt)) { HoldsWork = working is null && entry.TryGetProperty(HoldsWork, out _) && Boolean(entry, HoldsWork) && !removed.Any(static each => each.HoldsWork) });
-                }
-                else
-                {
-                    others.Add(other);
-                }
+                PutOther(other, entry, working, others, removed);
             }
             else
             {
@@ -197,6 +189,19 @@ internal static class NotesCodec
         }
 
         return found || working is null ? project with { Performances = performances, Sources = project.Sources with { Notes = others, RemovedNotes = removed } } : throw Damaged("working notes");
+    }
+
+    /// <summary>Puts <paramref name="other"/> into <paramref name="others"/>, or into <paramref name="removed"/> where its <paramref name="entry"/> says so. The work has one place to wait in, and only while the piece has no notes.</summary>
+    private static void PutOther(OtherNotes other, JsonElement entry, string? working, List<OtherNotes> others, List<RemovedNotes> removed)
+    {
+        if (!entry.TryGetProperty(RemovedAt, out _))
+        {
+            others.Add(other);
+            return;
+        }
+
+        bool holds = working is null && entry.TryGetProperty(HoldsWork, out _) && Boolean(entry, HoldsWork) && !removed.Any(static each => each.HoldsWork);
+        removed.Add(new RemovedNotes(other, JsonRead.Time(entry, RemovedAt)) { HoldsWork = holds });
     }
 
     /// <summary>Other Notes, or null when a value in them is one this build does not know and the read keeps such entities whole.</summary>

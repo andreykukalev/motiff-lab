@@ -2,7 +2,7 @@ import SwiftUI
 
 /// «Материалы пьесы» (canvas B-76, B-124; brief 4.13.6 to 4.13.8): every PDF, photos and recording the piece has with the notes made from
 /// it, and notes that stand alone, the main ones marked. A touch of a row opens it on the screen; «•••» renames it, takes it out of the
-/// list of sources, makes notes the main ones or removes it (PolkaMaterialsKeeping), and «Добавить материал» at the foot adds one.
+/// list of sources, makes notes the main ones or removes it (PolkaMaterialsKeeping), notes removed stand under the cards (PolkaRemovedNotes), and «Добавить материал» at the foot adds one.
 /// In a window it leaves for what was opened (`polkaPanelLeave`).
 struct PolkaMaterialsPanel: View {
     @ObservedObject var materials: PolkaPieceMaterials
@@ -15,6 +15,7 @@ struct PolkaMaterialsPanel: View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.more.materials"], icon: .layers, text: text, close: close) {
             VStack(spacing: PolkaSpace.sm) {
                 ForEach(PolkaMaterialCard.all(materials.layers)) { PolkaMaterialCardView(materials: materials, card: $0, keeper: keeper) }
+                if let keeper, !materials.layers.removedNotes.isEmpty { PolkaRemovedNotes(materials: materials, keeper: keeper) }
             }
             .accessibilityIdentifier("ml-materials-panel")
             // Of a piece that is only its recording they are not read before.
@@ -234,18 +235,22 @@ private struct PolkaMaterialNotesRow: View {
         PolkaMaterialRow(title: materials.name(of: notes), line: materials.line(of: notes),
                          lead: alone ? PolkaSpace.md : PolkaBarMeasure.materialNotesLead, least: alone ? PolkaBarMeasure.materialRow : PolkaBarMeasure.materialNotes,
                          open: materials.isOpen(notes), show: source.map { source in { materials.showNotes(of: source) } },
-                         menu: keeper != nil && notes.canMakeWorking ? text["polkaMaterials.notes.more"] : nil) {
+                         menu: keeper != nil && (notes.canMakeWorking || materials.mayRemove(notes)) ? text["polkaMaterials.notes.more"] : nil) {
             if alone { PolkaMaterialTile(sign: .note) }
         } mark: {
             if notes.isWorking { PolkaMainMark(text: text) }
         } items: { close in
             if let keeper, notes.canMakeWorking {
-                if !materials.piece.isDocument {
-                    PolkaMoreItem(title: text["polkaPiece.others.make"], sign: .icon(.check), close: close) { keeper.makeMain(notes, in: materials) }
-                        .accessibilityIdentifier("ml-material-make-main")
-                }
+                PolkaMoreItem(title: text["polkaPiece.others.make"], sign: .icon(.check), close: close) { keeper.makeMain(notes, in: materials) }
+                    .accessibilityIdentifier("ml-material-make-main")
                 if alone { PolkaMaterialListed(id: notes.id, listed: !notes.hidden, materials: materials, keeper: keeper) }
                 PolkaMaterialName(id: notes.id, name: notes.name ?? "", shown: materials.name(of: notes), materials: materials, keeper: keeper, close: close)
+            }
+            if let keeper, materials.mayRemove(notes) {
+                PolkaMoreItem(title: text["polkaMaterials.notes.remove" + (notes.isWorking ? materials.onPhotos ? ".photos" : "" : "These")], sign: .icon(.trash), danger: true, close: close) {
+                    keeper.ask(.removeNotes(notes), of: materials)
+                }
+                .accessibilityIdentifier("ml-material-remove-notes")
             }
         }
         .accessibilityIdentifier("ml-material-" + notes.id)

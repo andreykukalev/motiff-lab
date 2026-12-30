@@ -38,7 +38,7 @@ internal static class RemovedNotesRequest
             json.WriteNumber("marginNotes", marks.Notes.Count);
             json.WriteNumber("drawn", marks.Ink.Count + marks.Highlights.Count);
             json.WriteNumber("corrections", notes?.Edits.Edits.Count ?? 0);
-            JsonWrite.Texts(json, "drafts", project.ShownDrafts.Except(left.ShownDrafts).Select(static draft => draft.Name));
+            JsonWrite.Texts(json, "drafts", project.ShownDrafts().Except(left.ShownDrafts()).Select(static draft => draft.Name));
             json.WriteEndObject();
         });
     }

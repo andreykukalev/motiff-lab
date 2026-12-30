@@ -147,7 +147,7 @@ public class RemovedNotesFacadeTests
 
         JsonElement made = Call(facade, "sources.makeWorking", """{"id": "n_2"}""");
 
-        Assert.True(made.GetProperty("project").GetProperty("hasNotes").GetBoolean());
+        Assert.Equal("n_2", made.GetProperty("working").GetString());
         Project saved = Saved(facade);
         Assert.Equal(("n_2", worked.Phrases), (saved.NotesId, saved.Phrases));
         Assert.Equal("badRequest", Error(facade, "sources.makeWorking", """{"id": "n_9"}"""));

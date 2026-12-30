@@ -159,8 +159,11 @@ final class PdfController: NSObject, ObservableObject, PenHolder {
         guard first > 0, first != page || last != lastPage else { return }
         page = first
         lastPage = max(first, last)
-        if let projectId { UserDefaults.standard.set(first, forKey: Self.pageKey(projectId)) }
+        if let projectId { Self.keep(page: first, of: projectId) }
     }
+
+    /// Keeps on the device the page the PDF of the piece `id` opens at.
+    static func keep(page: Int, of id: String) { UserDefaults.standard.set(page, forKey: pageKey(id)) }
 
     /// Brings a page to the top of the view, just under the bar (#495 UX-12), as the notes bring theirs.
     func go(to page: Int) {

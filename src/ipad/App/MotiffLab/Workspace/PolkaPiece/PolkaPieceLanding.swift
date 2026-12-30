@@ -5,7 +5,8 @@ import SwiftUI
 /// screen of a piece just opened again (PolkaPieceReopening).
 enum PolkaPieceLanding: Equatable {
     case recording(String)
-    case notesOfPdf(shown: Bool)
+    /// `followed`: what became of the work done in the notes that were removed before these.
+    case notesOfPdf(shown: Bool, followed: String? = nil)
     /// The piece just opened again after a change of it, at a tick of its notes (nil: where it was left), and what is told of the change.
     case again(at: Double?, told: PolkaSessionNotice)
 
@@ -45,8 +46,8 @@ struct PolkaPieceLands: ViewModifier {
             switch landing {
             case .recording(let id):
                 materials.show(recording: id)
-            case .notesOfPdf(let shown):
-                session.show(Self.ready(session.score.checkModel.check, offer: !shown, session.text))
+            case .notesOfPdf(let shown, let followed):
+                session.show(Self.ready(session.score.checkModel.check, followed: followed, offer: !shown, session.text))
                 if shown { materials.showNotes() }
             case .again(_, let told):
                 session.show(told)
@@ -56,13 +57,13 @@ struct PolkaPieceLands: ViewModifier {
     }
 
     /// «Ноты готовы. 2 места под вопросом, страница 2 не прочитана.» (canvas PD-17), one or two unread pages named and more
-    /// counted, with the way to the notes where they do not show at once (`offer`).
-    static func ready(_ check: CheckShelf, offer: Bool, _ text: UIText) -> PolkaSessionNotice {
+    /// counted, what `followed` into them, with the way to the notes where they do not show at once (`offer`).
+    static func ready(_ check: CheckShelf, followed: String? = nil, offer: Bool, _ text: UIText) -> PolkaSessionNotice {
         var facts: [String] = []
         if !check.doubtful.isEmpty { facts.append(text.count("polkaPdf.notes.doubtful", check.doubtful.count)) }
         if !check.unreadPages.isEmpty { facts.append(UnreadPage.words(check.unreadPages, text)) }
         let more = facts.joined(separator: ", ")
-        let words = [text["polkaPdf.notes.ready"], more.isEmpty ? nil : more.prefix(1).uppercased() + more.dropFirst()].compactMap { $0 }
+        let words = [text["polkaPdf.notes.ready"], more.isEmpty ? nil : more.prefix(1).uppercased() + more.dropFirst(), followed].compactMap { $0 }
         return PolkaSessionNotice(text: words.map { $0 + "." }.joined(separator: " "), offer: offer ? .openNotes : nil, waits: true)
     }
 }

@@ -5,6 +5,8 @@ enum PolkaMaterialsAsked: Equatable {
     /// Its name; `id` is the original's or the notes', `name` the one it has, empty for none of the musician's.
     case name(id: String, name: String, shown: String)
     case removeRecording(SourceLayers.Original)
+    /// The main notes, the piece's PDF kept (IN-17), or others (B-124).
+    case removeNotes(SourceLayers.Notes)
 }
 
 /// A way to add a material to the open piece.
@@ -33,6 +35,8 @@ protocol PolkaMaterialsKeeping: AnyObject {
     func add(_ way: PolkaMaterialWay, to materials: PolkaPieceMaterials)
     /// «Вернуть» of what was taken away last.
     func bringBack()
+    /// «Вернуть» of notes removed at any time, from the panel.
+    func bringBack(_ notes: SourceLayers.RemovedNotes, in materials: PolkaPieceMaterials)
 }
 
 private struct PolkaMaterialsKeeperKey: EnvironmentKey {

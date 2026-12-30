@@ -69,6 +69,17 @@ internal static class NotesRemoval
             : project with { Sources = left with { Notes = [.. left.Notes, removed.Notes] } };
     }
 
+    /// <summary>
+    /// The drafts the piece shows: all but those made wholly of its own notes since removed (<see cref="SourcesLayer.RemovedNotes"/>), which
+    /// wait in the file for them (#1435).
+    /// </summary>
+    public static IEnumerable<Draft> ShownDrafts(this Project project)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        HashSet<string> removed = [.. project.Sources.RemovedNotes.Select(static each => each.Notes.Id)];
+        return project.Drafts.Where(draft => !draft.Variants.Any() || !draft.Variants.All(variant => variant.From.Project is null && removed.Contains(variant.From.Notes)));
+    }
+
     /// <summary>The Notes the work waits for; null when the piece has notes, or never had.</summary>
     public static RemovedNotes? WaitedFor(this Project project)
     {

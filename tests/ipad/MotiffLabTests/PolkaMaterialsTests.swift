@@ -5,29 +5,7 @@ import XCTest
 /// «Материалы пьесы» (#1435; brief 4.13.6 to 4.13.8; canvas B-76, B-124): what stands on its cards, what a row says and opens, and what
 /// its menus change, over the real music-core and a library of its own.
 @MainActor
-final class PolkaMaterialsTests: XCTestCase {
-    private var folder: URL!
-    private var defaults: UserDefaults!
-    private var library: LibraryModel!
-    private var opened: Set<Int32> = []
-
-    override func setUp() async throws {
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("materials-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaMaterialsTests"))
-        defaults.removePersistentDomain(forName: "PolkaMaterialsTests")
-        let folder = folder!
-        library = LibraryModel(language: "en", folder: { folder }, defaults: defaults)
-    }
-
-    override func tearDown() async throws {
-        for id in opened { _ = await MusicCore.run { MusicCore.close(piece: id) } }
-        opened = []
-        library = nil
-        try? FileManager.default.removeItem(at: folder)
-        defaults.removePersistentDomain(forName: "PolkaMaterialsTests")
-    }
-
+final class PolkaMaterialsTests: OwnLibraryTestCase {
     // MARK: - The cards
 
     private func original(_ id: String, _ kind: String, state: String = "here", hidden: Bool = false, notes: [String] = []) -> SourceLayers.Original {
@@ -94,12 +72,7 @@ final class PolkaMaterialsTests: XCTestCase {
 
     /// Für Elise with a recording beside its notes, in the library, with what keeps its materials.
     private func piece() async throws -> (materials: PolkaPieceMaterials, keeper: PolkaMaterialsKeeper, reopening: PolkaPieceReopening) {
-        let example = try XCTUnwrap(OpenPiece.example)
-        let picked = folder.appendingPathComponent("picked-" + example.fileName)
-        try example.data.write(to: picked)
-        await library.open(.success(picked))
-        let piece = try XCTUnwrap(library.piece)
-        opened.insert(piece.id)
+        let piece = try await example()
         let sources = SourcesController()
         await sources.load(piece: piece.id, file: piece.file)
         let project = try XCTUnwrap(sources.projectId)
@@ -142,6 +115,24 @@ final class PolkaMaterialsTests: XCTestCase {
         XCTAssertNil(keeper.told?.offer, "once")
     }
 
+    /// A PDF of two pages added; the piece as it opened again.
+    private func addEdition(_ keeper: PolkaMaterialsKeeper) async throws -> OpenPiece {
+        let pdf = folder.appendingPathComponent("Edition.pdf")
+        try UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { for _ in 1...2 { $0.beginPage() } }.write(to: pdf)
+        await keeper.picked(pdf, as: .pdf)
+        return try nowOpen()
+    }
+
+    private func nowOpen() throws -> OpenPiece {
+        let piece = try XCTUnwrap(library.piece)
+        opened.insert(piece.id)
+        return piece
+    }
+
+    private func told(_ reopening: PolkaPieceReopening, _ piece: OpenPiece) -> PolkaSessionNotice? {
+        if case .again(_, let told)? = reopening.landing(of: piece) { told } else { nil }
+    }
+
     /// A PDF to a piece of notes alone: the piece opens again with it, and says so.
     func testAPdfAddedOpensThePieceAgainWithIt() async throws {
         let (materials, keeper, reopening) = try await piece()
@@ -151,11 +142,7 @@ final class PolkaMaterialsTests: XCTestCase {
         await keeper.picked(bad, as: .pdf)
         XCTAssertEqual(library.piece?.id, materials.piece.id)
         XCTAssertEqual(keeper.told?.text, UIText.of("en")["polkaLibrary.pdfNotAdded.damaged"])
-        let pdf = folder.appendingPathComponent("Edition.pdf")
-        try UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { for _ in 1...2 { $0.beginPage() } }.write(to: pdf)
-        await keeper.picked(pdf, as: .pdf)
-        let again = try XCTUnwrap(library.piece)
-        opened.insert(again.id)
+        let again = try await addEdition(keeper)
         XCTAssertNotEqual(again.id, materials.piece.id)
         guard case .again(nil, let told)? = reopening.landing(of: again) else { return XCTFail("nothing told") }
         XCTAssertTrue(told.text.contains("Edition.pdf"))
@@ -163,5 +150,67 @@ final class PolkaMaterialsTests: XCTestCase {
         await now.read()
         XCTAssertEqual(now.sources.map(\.kind), [.pdf, .recording])
         XCTAssertEqual(now.waysToAdd, [.recording, .video])
+    }
+
+    // MARK: - The notes removed, their PDF kept (IN-17)
+
+    func testTheMainNotesAreRemovedOnlyBesideAPdfAndComeBack() async throws {
+        let (alone, keeper, reopening) = try await piece()
+        let text = UIText.of("en")
+        let imported = try XCTUnwrap(alone.layers.notes.first(where: \.isWorking))
+        XCTAssertFalse(alone.mayRemove(imported), "nothing would be left of the piece")
+        KitPiece.markPhrases(of: alone.piece.id)
+        let both = PolkaPieceMaterials(piece: try await addEdition(keeper))
+        await both.read()
+        let main = try XCTUnwrap(both.layers.notes.first(where: \.isWorking))
+        XCTAssertTrue(both.mayRemove(main))
+        keeper.ask(.removeNotes(main), of: both)
+        await until(10) { keeper.asking != nil }
+        let removing = try XCTUnwrap(keeper.asking?.removing)
+        XCTAssertEqual(removing.stays.pages, 2)
+        XCTAssertGreaterThan(removing.stays.phrases, 0)
+        XCTAssertEqual(removing.stays.recordings, 1)
+        keeper.close()
+
+        await keeper.remove(main, from: both)
+        let left = try nowOpen()
+        XCTAssertTrue(left.isDocument)
+        XCTAssertEqual(told(reopening, left)?.text, text["polkaMaterials.notes.removed"])
+        XCTAssertEqual(told(reopening, left)?.offer, .bringMaterialBack)
+        let materials = PolkaPieceMaterials(piece: left)
+        await materials.read()
+        XCTAssertEqual(materials.sources.map(\.kind), [.pdf, .recording], "no notes to choose")
+        XCTAssertEqual(materials.layers.removedNotes.map(\.id), [main.id])
+
+        keeper.bringBack()
+        await until(20) { self.library.piece?.isDocument == false }
+        let back = try nowOpen()
+        XCTAssertFalse(back.isDocument)
+        XCTAssertEqual(told(reopening, back)?.text, text["polkaMaterials.notes.back"])
+        let shelf = await MusicCore.run { MusicCore.call(piece: back.id, "phrases", "{}") }
+        XCTAssertEqual(PiecePhrases(answer: shelf)?.units.count, 3, "the phrases waited")
+    }
+
+    /// Only what the piece has is named; with other notes than the main ones, those stay.
+    func testTheQuestionNamesWhatStaysAndWhatGoes() {
+        let text = UIText.of("en")
+        let all = NotesRemovingAnswer(stays: .init(pages: 5, pageMarks: 2, phrases: 4, recordings: 1),
+                                      goes: .init(fingers: 14, marginNotes: 3, drawn: 1, corrections: 2, drafts: ["Ending"]))
+        XCTAssertEqual(PolkaRemoveNotesDialog.stays(all.stays, main: false, photos: false, text),
+                       ["PDF, 5 pages", text["polkaMaterials.notes.stays.drawn"], text["polkaMaterials.notes.stays.phrases"], "1 recording"])
+        XCTAssertEqual(PolkaRemoveNotesDialog.goes(all.goes, text),
+                       [text["polkaMaterials.notes.goes.notes"], "14 finger numbers and 3 remarks in the notes", text["polkaMaterials.notes.goes.drawn"], "2 corrected notes",
+                        "the draft “Ending”"])
+        let bare = NotesRemovingAnswer(stays: .init(pages: nil, pageMarks: 0, phrases: 0, recordings: 0),
+                                       goes: .init(fingers: 1, marginNotes: 0, drawn: 0, corrections: 0, drafts: []))
+        XCTAssertEqual(PolkaRemoveNotesDialog.stays(bare.stays, main: true, photos: false, text), [text["polkaMaterials.notes.stays.main"]])
+        XCTAssertEqual(PolkaRemoveNotesDialog.goes(bare.goes, text), [text["polkaMaterials.notes.goes.notes"], "1 finger number"])
+    }
+
+    func testWhatFollowedIsToldWithTheOtherNumberOfBars() {
+        let text = UIText.of("en")
+        XCTAssertNil(PolkaNotesFollowed.words(["otherBars": NSNull(), "followed": NSNull()], text))
+        XCTAssertEqual(PolkaNotesFollowed.words(["otherBars": ["before": 46, "now": 48], "followed": ["text": "carried over: 2 phrases"]], text),
+                       text.format("polkaPiece.source.otherBars", "48", "46") + ". Carried over: 2 phrases")
     }
 }

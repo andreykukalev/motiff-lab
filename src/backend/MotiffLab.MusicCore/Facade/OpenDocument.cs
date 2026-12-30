@@ -334,17 +334,13 @@ internal sealed class OpenDocument
 
     /// <summary>
     /// «Сделать основными» on a piece whose notes were removed: other Notes, "id", become its working notes. Answers the
-    /// project's summary and what followed, as the call does on a piece with notes; the piece is then opened as notes.
+    /// sources and what followed (<see cref="RemovedNotesRequest.Followed(Utf8JsonWriter, FollowedWork?, Words)"/>); the piece is then opened as notes.
     /// </summary>
     private string MakeWorking(Request request)
     {
         FollowedWork? followed = null;
-        Project = SourceRequest.Done(Project, project => project.MakeWorking(request.Required("id"), out followed));
-        return Answer.Write(json =>
-        {
-            Answer.Project(json, "project", Project);
-            RemovedNotesRequest.Followed(json, followed, Words.For(request.Text("language")));
-        });
+        SourceOwner on = HeldSources(request);
+        return SourceRequest.Changed(request, on.Get, on.Set, on.Words, project => project.MakeWorking(request.Required("id"), out followed), json => RemovedNotesRequest.Followed(json, followed, on.Words));
     }
 
     /// <summary>
