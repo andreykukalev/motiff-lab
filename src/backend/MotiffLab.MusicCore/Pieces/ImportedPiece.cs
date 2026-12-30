@@ -41,6 +41,33 @@ public sealed record ImportedPiece(
     public int? PlayerTempo { get; init; }
 
     /// <summary>
+    /// The stretches whose meter is not known, in time order: the bars there are assumed, not read. None in bars worked out from a
+    /// recording or made by an assembly.
+    /// </summary>
+    public IReadOnlyList<TickSpan> FreeTime
+    {
+        get
+        {
+            if (Bars is not null || AssembledTempos is not null)
+            {
+                return [];
+            }
+
+            if (MusicXml is not null)
+            {
+                return MusicXml.FreeTime;
+            }
+
+            if (Midi is null || !Midi.TimeSignatures[0].IsAssumed || End == Tick.Zero)
+            {
+                return [];
+            }
+
+            return [TickSpan.FromBounds(Tick.Zero, Midi.TimeSignatures.Count > 1 ? Midi.TimeSignatures[1].At : End)];
+        }
+    }
+
+    /// <summary>
     /// What the player can start with (N2 step 4): the whole piece, each hand the notes carry, and
     /// each track when there are several. A hand that is inferred says so.
     /// </summary>

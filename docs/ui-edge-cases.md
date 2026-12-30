@@ -3785,12 +3785,12 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 пюпитре»»; canvas B-41, B-43, B-45, and since 1.30 IN-05 to IN-10, one window of two views opened from the shelf, in place of
 «Крупно» with its lanes (B-08, B-42). Format: id · the case · what the app does · source · tests.
 
-- `E-large-1` · «Ритм без высоты», «Счёт над нотами» with no place chosen ·
+- `E-large-1` · «Ритм без высоты» with no place chosen ·
   the switch is off and says «Сначала выберите место» (VoiceOver's hint too); «Ритм» itself, the
   metronome and the window open without a place (E-large-14) · kit rules, «Недоступное» · none (layout)
 - `E-large-2` · The place taken away («Снять место») while the window is open, the rhythm alone sounds or the count is
-  written · the window stays and shows what it shows with no place (E-large-14); the rhythm alone and the count turn off: they are
-  the place's, and the piece never plays whole as its rhythm unasked · 1.30, in place of brief 4.4.10; brief 4.4.12 («ритм выбранного
+  written · the window stays and shows what it shows with no place (E-large-14); the rhythm alone turns off: it is
+  the place's, and the piece never plays whole as its rhythm unasked; the count since 1.34 stays and goes back to the top of the page (E-where-1) · 1.30, in place of brief 4.4.10; brief 4.4.12 («ритм выбранного
   места») · `PolkaFallingWindowTests.testItOpensWithNoPlaceAndFollowsTheOneChosen`
 - `E-large-3` · Another place chosen (the shelf's phrase arrows) while the window or the count shows · they
   show the new place at once; an answer of music-core that comes for the place before is dropped · brief 4.3.12
@@ -3862,6 +3862,24 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
   instruction of 29.12, «Экран нот», row 4; the window self-decided · none (layout)
 - `E-large-27` · «Лентой» in landscape with an odd number of pages · the last one, with none beside it, in the middle · Andrei's build 1.30 ·
   `window-sheet.mjs`
+
+### Where the count and the names stand (build 1.34, canvas TL-03)
+
+Instruction of 30 December, part 10, «Где показывать счёт и названия нот»; brief 4.4.14. The rule is `PolkaShownWhere`.
+
+- `E-where-1` · The place is cleared · the count goes back to the top of the page, the names to the whole piece; with «Вся пьеса» asked for they stay so · TL-03 · `PolkaShownWhereTests`
+- `E-where-2` · «Начало страницы» touched while a place is chosen · it holds until another place is chosen, which takes the count again · self-decided · `PolkaShownWhereTests`
+- `E-where-3` · A tool took the line with the cursor by itself (E-toolsline-1) · it is no choice of the musician's: «Выбранное» stays pale · TL-03, 1 · `SelectionModelTests`
+- `E-where-4` · In «Лентой» · the top line whose count is wholly on the screen, of each page where two stand side by side, changed as the notes scroll; a line taller than the screen, itself · TL-03 · pages `count-where`
+- `E-where-5` · The meter is not known: a cadenza, notes with no signature written, a signature the app does not read (3/8 + 2/4) · no count there; where nothing at all is counted the card says «Размер здесь не указан, счёта нет». Bars worked out from a recording are counted · instruction, part 10 · `BeatCountTests`, `MusicXmlFreeTimeTests`
+- `E-where-6` · A bar of quarters among bars of eighths · it is counted by its beats alone, and at the top of the page is no change · self-decided · `BeatCountTests`
+- `E-where-7` · A bar with one triplet among eighths · that beat has its two dots, and the bar is a change; so is the next one without · TL-03 · `BeatCountTests`
+- `E-where-8` · Names and the count of the top line in «Лентой» · the names keep clear of the count of every line, seen or not, so they do not move as the notes scroll · self-decided · none (device check)
+- `E-where-9` · The panel closed with the count on and no place · the count stays and takes no line of the notes; only the rhythm that sounds alone does · self-decided · `PolkaToolCardsTests`
+- `E-where-10` · «Опорные» with either stretch · the line under the switch says that the reference notes are named · self-decided · none (layout)
+- `E-where-11` · Notes made by an assembly («Сделать нотами») out of notes with no signature · counted by the bars the assembly made · self-decided · none (`ImportedPiece.FreeTime`)
+- `E-where-12` · A bar cut in two, as round a repeat sign in 3/4 · each part is counted from its own start («1 2», then «1»), as its places are numbered everywhere in the app · as `MeterMap` has it, an open question · none
+- `E-where-13` · The page loses its drawing, or the notes change, with the count on · the count is asked for and drawn again with the notes · self-decided · none (device check)
 
 ## «Помощь в чтении» and the fingers, of 2.0 «Полка» (stage 3 PR 4 of 22 December)
 
@@ -4120,8 +4138,8 @@ listed in the pull request.
   parts' strokes stand above) · `page-differs.test.mjs`, `ClosedNotesTests`
 - `E-hidden-10` · A view shown over the piece (other notes, a draft's view) · the notes can be hidden; «Показать
   ноты» writes no step into the path memory there · as `shownOnly` everywhere · none (device check)
-- `E-hidden-11` · «Счёт над нотами» is on while the place's notes are hidden · the count goes with the notes and is
-  back as they show («Показать ноты», the end); a count turned on meanwhile waits the same way · brief 4.9.1 (with
+- `E-hidden-11` · «Счёт над нотами» is on while the place's notes are hidden · the count over them goes with the notes and is
+  back as they show («Показать ноты», the end); since 1.34 the other bars' count stays; a count turned on meanwhile does the same · brief 4.9.1 (with
   the notes goes all that is tied to them) · `page-count.test.mjs`, `page-closed.test.mjs`
 - `E-hidden-12` · The falling notes while notes are hidden · the roll hides no notes yet, so the lanes and hidden
   notes never show together: the lanes opened end the hiding, said as in E-hidden-2, and «Спрятать ноты» pressed in

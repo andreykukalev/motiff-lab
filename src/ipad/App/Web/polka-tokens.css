@@ -803,6 +803,8 @@
   --polka-measure-tool-chord-radius: 11px;
   --polka-measure-tool-chord-gap: 6px;
   --polka-measure-tool-hints: 384px;
+  --polka-measure-tool-where-segment: 50px;
+  --polka-measure-tool-where-told: 2.6s;
   --polka-measure-tool-scroll-speed: 360px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);

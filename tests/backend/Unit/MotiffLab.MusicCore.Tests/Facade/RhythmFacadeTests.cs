@@ -63,6 +63,35 @@ public class RhythmFacadeTests
     }
 
     [Fact]
+    public void The_whole_piece_is_counted_with_nothing_chosen_and_whatever_is_chosen()
+    {
+        const string Whole = """{"whole": true}""";
+        JsonElement piece = FacadeCalls.Call(Opened(select: null), "rhythm.count", Whole);
+        JsonElement place = FacadeCalls.Call(Opened(), "rhythm.count");
+
+        long[] at = [.. piece.GetProperty("marks").EnumerateArray().Select(static mark => mark.GetProperty("at").GetInt64())];
+        Assert.True(at.Length > place.GetProperty("marks").GetArrayLength());
+        Assert.Equal(at.Order().Distinct(), at);
+        Assert.Equal(piece.GetRawText(), FacadeCalls.Call(Opened(), "rhythm.count", Whole).GetRawText());
+        Assert.All(Numbers(piece, "changes"), change => Assert.Contains(change, at));
+    }
+
+    /// <summary>A MIDI file of one quarter that states no time signature: its 4/4 is assumed, so nothing is counted by it.</summary>
+    [Fact]
+    public void Where_the_file_states_no_meter_nothing_is_counted_and_the_answer_says_why()
+    {
+        byte[] midi = Convert.FromHexString("4D546864" + "00000006" + "0000" + "0001" + "01E0" + "4D54726B" + "0000000D" + "00903C40" + "8360803C00" + "00FF2F00");
+        var facade = new MusicCoreFacade();
+        Assert.Equal(1, FacadeCalls.Json(facade.Open("no-meter.mid", midi, """{"id": "p_no_meter", "language": "en"}""")).GetProperty("piece").GetInt32());
+
+        JsonElement count = FacadeCalls.Call(facade, "rhythm.count", """{"whole": true}""");
+
+        Assert.Equal(0, count.GetProperty("marks").GetArrayLength());
+        Assert.True(count.GetProperty("noMeter").GetBoolean());
+        Assert.False(FacadeCalls.Call(Opened(), "rhythm.count").GetProperty("noMeter").GetBoolean());
+    }
+
+    [Fact]
     public void The_two_hands_lanes_tell_each_hand_s_strokes_the_beats_and_where_the_hands_meet()
     {
         JsonElement hands = FacadeCalls.Call(Opened(), "rhythm.hands");

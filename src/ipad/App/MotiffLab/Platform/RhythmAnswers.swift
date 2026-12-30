@@ -4,8 +4,8 @@ import Foundation
 // its notes, its two hands as lanes, and how it is made. The app computes none of it: it hands the first to the notes'
 // page, the second to the roll's, and writes the third in its panel. Fixture: `tests/contracts/facade-answers/rhythm.json`.
 
-/// `rhythm.count` («Счёт над нотами», brief 4.4.14): a mark at each beat of the place and at each part the place divides
-/// its beats into, with what it says («1», «и», «·») and its kind ("beat", "half" or "part").
+/// `rhythm.count` («Счёт над нотами», brief 4.4.14): a mark at each beat of the place or the piece and at each part its bar divides
+/// it into, with what it says («1», «и», «·») and its kind ("beat", "half" or "part").
 struct RhythmCountAnswer: Decodable, Sendable, Equatable {
     struct Mark: Decodable, Sendable, Equatable {
         let at: Double
@@ -14,10 +14,14 @@ struct RhythmCountAnswer: Decodable, Sendable, Equatable {
     }
 
     let marks: [Mark]
+    /// The starts of the bars where the count is no longer that of the bar before.
+    let changes: [Double]
+    /// Nothing is counted, as the meter there is not known.
+    let noMeter: Bool
 
-    /// The marks as the notes' page takes them (`count`).
-    var argument: [String: Any] {
-        ["marks": marks.map { ["at": $0.at, "text": $0.text, "kind": $0.kind] as [String: Any] }]
+    /// The count as the notes' page takes it (`count`): all the marks, or with `top` those of the page's first line and from each change.
+    func argument(top: Bool) -> [String: Any] {
+        ["marks": marks.map { ["at": $0.at, "text": $0.text, "kind": $0.kind] as [String: Any] }, "changes": changes, "top": top]
     }
 }
 

@@ -18,13 +18,7 @@ internal static class ScoreBuilder
         int measureCount = parts.Max(part => part.Measures.Count);
 
         // Measures align across parts by index; each lasts as long as its longest part.
-        var times = parts
-            .SelectMany(part => part.Times)
-            .OrderBy(time => time.MeasureIndex)
-            .ThenBy(time => time.Offset)
-            .ThenBy(time => time.Track)
-            .ThenBy(time => time.Order)
-            .ToList();
+        List<Timed<TimeSignature>> times = MusicXmlTimeline.WrittenTimes(parts);
         QuarterFraction[] starts = MeasureStarts(parts, times, measureCount);
         QuarterFraction At(int measureIndex, QuarterFraction offset) => starts[measureIndex] + offset;
 
@@ -53,8 +47,8 @@ internal static class ScoreBuilder
     }
 
     /// <summary>
-    /// The import with what the score writes beside its notes: endings, bar lines, texts, how the notes are written and the time
-    /// voices skip, and the measures a scan merge marked.
+    /// The import with what the score writes beside its notes: endings, bar lines, texts, how the notes are written, the time
+    /// voices skip, where no meter is written, and the measures a scan merge marked.
     /// </summary>
     private static MusicXmlImport Beside(MusicXmlImport import, List<PartReader> parts, QuarterFraction[] starts, Func<int, QuarterFraction, QuarterFraction> at, List<MusicXmlWrittenNote> written)
     {
@@ -65,6 +59,7 @@ internal static class ScoreBuilder
             Barlines = ScoreMarks.Barlines(parts, starts),
             Clefs = ScoreMarks.Clefs(parts, at),
             Texts = ScoreMarks.Texts(parts, at),
+            FreeTime = MusicXmlTimeline.FreeTime(parts, at, import.TimeSignatures[0], import.End),
             WrittenNotes = written,
             Spaces = ScoreMarks.Spaces(parts, at),
             EnginesDisagree = Marked(MusicXmlImport.EnginesDisagreeMark),

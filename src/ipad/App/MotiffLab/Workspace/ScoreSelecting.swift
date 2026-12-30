@@ -9,7 +9,12 @@ extension ScoreController {
     /// that gesture's step of the history; `replaces` for a new selection in place of the one there was (a phrase's
     /// number or a section's letter tapped, PhraseSignsModel.swift).
     func select(_ start: Double, _ end: Double, gesture: String? = nil, step: Bool = true, replaces: Bool = false) async {
-        await select(request: "{\"span\": {\"onset\": \(Int(start)), \"end\": \(Int(end))}}", gesture: gesture, step: step, replaces: replaces)
+        await select(request: Self.spanRequest(start, end), gesture: gesture, step: step, replaces: replaces)
+    }
+
+    /// A passage as music-core's `select` takes it, refused where no note is in it.
+    static func spanRequest(_ start: Double, _ end: Double) -> String {
+        "{\"span\": {\"onset\": \(Int(start)), \"end\": \(Int(end))}}"
     }
 
     /// Selects a passage by beats (#349): music-core takes its edges out to the beat lines. A drag on the score or on the
@@ -40,11 +45,11 @@ extension ScoreController {
 
     /// Selects through music-core; `step` false for a selection the player did not make now (the resume point, Undo);
     /// `picked` for notes picked one by one (v0.6.2, PlaceSelection.swift), which the selection then names; `replaces` for
-    /// a new selection in place of the one there was (a replace with «Вернуть»).
-    func select(request: String, gesture: String? = nil, step: Bool = true, picked: Bool = false, replaces: Bool = false) async {
+    /// a new selection in place of the one there was (a replace with «Вернуть»); `byTool` for the place a tool takes by itself.
+    func select(request: String, gesture: String? = nil, step: Bool = true, picked: Bool = false, replaces: Bool = false, byTool: Bool = false) async {
         guard let piece else { return }
         // Refused (#601 H 11): the band the page kept showing goes back to the selection there is, never clipped.
-        guard await selectionModel.select(in: piece.id, request: request, gesture: gesture, step: step, picked: picked, replaces: replaces) else {
+        guard await selectionModel.select(in: piece.id, request: request, gesture: gesture, step: step, picked: picked, replaces: replaces, byTool: byTool) else {
             await showSelection()
             return
         }
@@ -109,10 +114,9 @@ extension ScoreController {
         Task { await restore(step.after) }
     }
 
-    /// The selection as it was, selected again with no step of the history (Undo, Redo; the palm's touch, PalmTouches).
+    /// The selection as it was, selected again with no step of the history (Undo, Redo; the palm's touch, PalmTouches): the
+    /// musician's, the very place a tool had taken too.
     func restore(_ span: SelectionSpan?) async {
-        // What comes back is the musician's, the very place a tool had taken too.
-        selectionModel.taken = nil
         guard let span else {
             clearSelection(step: false)
             return

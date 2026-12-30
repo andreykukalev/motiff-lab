@@ -247,9 +247,10 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   card, «Записать фразу 2» or with the metronome on «Сыграйте место под метроном» and its tempo, «Отсчёт» (`PolkaCountIn.swift`: `PolkaCountInCard`, the take's own switch, how many bars it counts, dimmed with the reason where the piece's bars are not known), the rows with their waves, «Ещё о записи», the lock that shows where the takes are kept; while the panels are away `PolkaTakeSign.swift` shows the time, `PolkaTakeTime`, and stops the take; `newAndPrevious(of:at:)`
   pairs only takes of the place's own start and end, E-rule19-1),
   `PolkaRhythmModel.swift` (stage 3 PR 2; brief 4.4.9 to 4.4.14, 4.6.9: the one owner of what the musician chose of
-  the place's rhythm, `PolkaPieceTools.rhythm`: `alone` reads `PlayerSound.rhythm`, `counting`; `soundAlone`, `count`; a place
-  taken away turns both off; `rhythm.count` is read off the main thread; `PolkaCountAsk`, what a count was asked for, so a late
-  answer is not drawn over another place, E-large-3),
+  the rhythm, `PolkaPieceTools.rhythm`: `alone` reads `PlayerSound.rhythm`, `counting`, `countAt`, `noMeter`; `soundAlone`, `count`; a place
+  taken away turns the rhythm alone off, the count goes back to where it stands with none; `rhythm.count` is read off the main thread; `PolkaCountAsk`, what a count was asked for, so a late
+  answer is not drawn over another place, E-large-3), `PolkaWhereShown.swift` (TL-03, «Где показывать»: `PolkaShownWhere`, the one rule of
+  where a tool's marks stand, top of the page, place or piece, held by the count and by the names; the switch under their toggles),
   `PolkaFallingWindow.swift` (the window «Падающие ноты», IN-05 to IN-10, `PolkaPieceTools.window`: the one owner of whether it is `open`
   and of which `View` it shows, the notes falling or the two hands' rhythm; `present(back:)`, `show`, `close` by the
   musician, back to what it was opened from, `leave` for the notes to show something; while it is open the player plays a place once with «Повтор» off
