@@ -237,6 +237,11 @@ final class Player: ObservableObject {
     /// other only when `counted` says so.
     @discardableResult
     func apply(_ event: PlaybackModel.Event, from given: PlaybackModel.State? = nil, counted: Bool? = nil) -> PlaybackModel.State {
+        if hearingAlone, case .once(let on) = event {
+            // The window alone does not end notes heard alone; their end puts the piece back by this.
+            placeOnce = on
+            return model
+        }
         let decided = PlaybackModel.next(given ?? model, event)
         selection = decided.state.selection
         cycle = decided.state.loop
