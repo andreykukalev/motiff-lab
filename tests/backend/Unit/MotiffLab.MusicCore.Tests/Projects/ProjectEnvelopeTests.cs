@@ -34,11 +34,11 @@ public class ProjectEnvelopeTests
     public void A_later_version_passes_and_a_damaged_envelope_does_not()
     {
         JsonObject file = JsonNode.Parse(ProjectFile.Write(ProjectFileTests.Worked()))!.AsObject();
-        file["version"] = ProjectFile.Version + 1;
-        file["minReader"] = ProjectFile.Version + 1;
+        file["version"] = ProjectFile.Readable + 1;
+        file["minReader"] = ProjectFile.Readable + 1;
         file["workspace"]!["motifs"]![0]!["kind"] = "FutureValue";
 
-        Assert.Equal(ProjectFile.Version + 1, ProjectFile.ReadEnvelope(Encoding.UTF8.GetBytes(file.ToJsonString())).Version);
+        Assert.Equal(ProjectFile.Readable + 1, ProjectFile.ReadEnvelope(Encoding.UTF8.GetBytes(file.ToJsonString())).Version);
         Assert.Throws<ProjectFileException>(() => ProjectFile.Read(Encoding.UTF8.GetBytes(file.ToJsonString())));
 
         file.Remove("id");

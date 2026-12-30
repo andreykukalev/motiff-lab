@@ -86,7 +86,8 @@ internal static class SyncRequest
     /// {"file": what to keep here, "upload": true when "file" ("here" without "sendsFile") goes online, "copy": the previous copy as a piece of its own, or
     /// null, "readOnly": true when "file" holds a later build's copy (kept here, never sent), "merged": false when the copies
     /// were not merged entity by entity (the merge failed its self-check, or one is a later build's: "file" is then the online
-    /// copy and "copy" this device's), "conflicts": [{"in", "id"}] what of the copy that lost "file" does not hold}
+    /// copy), "waits": true when "file" is a later build's and "here" has changes it lacks: the app keeps "here" and "base" and
+    /// resolves them with the file here once it is updated, "conflicts": [{"in", "id"}] what of the copy that lost "file" does not hold}
     /// (<see cref="ProjectSync.Resolve"/>, version 1.6).
     /// </summary>
     public static string Resolve(Request fields)
@@ -111,6 +112,7 @@ internal static class SyncRequest
 
             json.WriteBoolean("readOnly", resolved.Kept.IsReadOnly);
             json.WriteBoolean("merged", resolved.Merged);
+            json.WriteBoolean("waits", resolved.Waits);
             Conflicts(json, resolved.Conflicts);
         });
     }
