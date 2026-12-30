@@ -4740,4 +4740,4 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   finger, and as long as its panel is open; the first stroke aside and the sound send them away. A tap on a ring does nothing ·
   issue #1302, canvas ST-08 · `StylusLeadTests`, `selection-place-layer.test.mjs`, `tests/pages/label-carry.mjs`
 - `E-stylus-31` · The stylus on a label's word · held still 0.4 s it leads the word; moved sooner it writes through it; the eraser
-  rubs out there and leads no word · issue #1434; the eraser self-decided · `StylusLeadTests`
+  rubs out there and leads no word; held beside the word, within its larger touch target, it writes · issue #1434; the eraser self-decided · `StylusLeadTests`

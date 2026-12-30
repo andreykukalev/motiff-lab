@@ -57,12 +57,16 @@ internal static class PlaceLabels
     /// <summary>Whether two names are one label (<see cref="Key"/>).</summary>
     public static bool Same(string one, string other) => string.Equals(Key(one), Key(other), StringComparison.Ordinal);
 
-    /// <summary>The labels one to a place and name, by place (onset, then length), then by when they were put, then by name.</summary>
+    /// <summary>
+    /// The labels one to a place and name, by place (onset, then length), then by when they were put, then by name. All those of a
+    /// place have the one sign, the first that was led, so it stays whichever of them goes.
+    /// </summary>
     public static IReadOnlyList<PlaceLabel> Ordered(IEnumerable<PlaceLabel> labels)
     {
         ArgumentNullException.ThrowIfNull(labels);
         return [.. labels.GroupBy(static label => (label.Span, label.Key)).Select(static same => same.Aggregate(United))
-            .OrderBy(static label => label.Span.Onset).ThenBy(static label => label.Span.Duration).ThenBy(static label => label.At).ThenBy(static label => label.Key, StringComparer.Ordinal)];
+            .OrderBy(static label => label.Span.Onset).ThenBy(static label => label.Span.Duration).ThenBy(static label => label.At).ThenBy(static label => label.Key, StringComparer.Ordinal)
+            .GroupBy(static label => label.Span).SelectMany(static place => Signed(place, place.Select(static label => label.Sign).FirstOrDefault(static sign => sign is not null)))];
     }
 
     /// <summary>The labels of the place <paramref name="span"/>, in the order they were put.</summary>
@@ -129,24 +133,30 @@ internal static class PlaceLabels
     /// <summary>
     /// <paramref name="labels"/> with all those of the place <paramref name="from"/> on <paramref name="to"/>, which carries
     /// each once with its own (brief, «Метка: перенести»), or, where the two are one place, with their sign at
-    /// <paramref name="sign"/>. When each was put stays. The same list when the place carries none.
+    /// <paramref name="sign"/>. When each was put stays. The same list when the place carries none, or stays with no sign told.
     /// </summary>
     public static IReadOnlyList<PlaceLabel> Moved(IReadOnlyList<PlaceLabel> labels, TickSpan from, TickSpan to, LabelSign? sign)
     {
         ArgumentNullException.ThrowIfNull(labels);
-        return labels.Any(label => label.Span == from)
+        return labels.Any(label => label.Span == from) && (from != to || sign is not null)
             ? Ordered(labels.Select(label => label.Span == from ? label with { Span = to, Sign = from == to ? sign : null } : label))
             : labels;
     }
 
     /// <summary>
     /// <paramref name="labels"/> with <paramref name="put"/> in place of <paramref name="taken"/>: a step taken back or done
-    /// again whatever else was put on the piece since. Null when one of <paramref name="taken"/> is no longer as it was.
+    /// again whatever else was put on the piece since; a label put on such a place since has its sign. Null when one of <paramref name="taken"/> is no longer as it was.
     /// </summary>
     public static IReadOnlyList<PlaceLabel>? Exchanged(IReadOnlyList<PlaceLabel> labels, IReadOnlyList<PlaceLabel> taken, IReadOnlyList<PlaceLabel> put)
     {
         ArgumentNullException.ThrowIfNull(labels);
-        return taken.All(labels.Contains) ? Ordered(labels.Except(taken).Concat(put)) : null;
+        if (!taken.All(labels.Contains))
+        {
+            return null;
+        }
+
+        Dictionary<TickSpan, LabelSign?> signs = put.GroupBy(static label => label.Span).ToDictionary(static place => place.Key, static place => place.First().Sign);
+        return Ordered(labels.Except(taken).Select(label => signs.TryGetValue(label.Span, out LabelSign? sign) ? label with { Sign = sign } : label).Concat(put));
     }
 
     /// <summary>
@@ -166,6 +176,8 @@ internal static class PlaceLabels
     /// <summary>Two records of one label on one place as one: <paramref name="one"/>'s spelling and sign, put when the earlier was.</summary>
     private static PlaceLabel United(PlaceLabel one, PlaceLabel other) =>
         one with { At = other.At < one.At ? other.At : one.At, Sign = one.Sign ?? other.Sign };
+
+    private static IEnumerable<PlaceLabel> Signed(IEnumerable<PlaceLabel> labels, LabelSign? sign) => labels.Select(label => label with { Sign = sign });
 
     private static Dictionary<(TickSpan, string), PlaceLabel> Index(IReadOnlyList<PlaceLabel> labels) =>
         Ordered(labels).ToDictionary(static label => (label.Span, label.Key));

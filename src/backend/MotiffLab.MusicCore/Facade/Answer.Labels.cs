@@ -40,7 +40,7 @@ internal static partial class Answer
             }
 
             json.WriteEndArray();
-            LabelsCodec.WriteSign(json, place.Select(static label => label.Sign).FirstOrDefault(static sign => sign is not null));
+            LabelsCodec.WriteSign(json, place.First().Sign);
             json.WriteBoolean("draft", false);
             json.WriteEndObject();
         }

@@ -14,10 +14,11 @@ final class StylusLeadTests: XCTestCase {
         PenMemory.keep(saved)
     }
 
-    /// A score with the end's ring at (300, 200) and a label's word at (100, 100).
+    /// A score with the end's ring at (300, 200) and a label's touch target round (100, 100), where the page finds its word.
     private func made() -> ScoreController {
         let score = ScoreController(mode: .select)
         score.scorePage = page
+        page.answer = true
         page.called = { [weak self] command, argument in
             guard command == .lead, let told = argument as? [String: Any] else { return }
             self?.led.append("\(told["what"] ?? "") \(told["step"] ?? "")")
@@ -60,6 +61,20 @@ final class StylusLeadTests: XCTestCase {
         lead.came(to: word)
         try await Task.sleep(for: .seconds(PolkaBehavior.labelHold + 0.2))
         XCTAssertNil(lead.what, "the eraser rubs out")
+    }
+
+    /// The target is larger than the word: whether the word is there only the page says.
+    func testAStrokeHeldBesideTheWordWrites() async throws {
+        let score = made(), lead = score.stylus.lead
+        page.answer = false
+        lead.came(to: CGPoint(x: 100, y: 84))
+        await until(5) { !self.led.isEmpty }
+        try await Task.sleep(for: .seconds(0.05))
+        lead.moved(to: CGPoint(x: 200, y: 84), still: false)
+        XCTAssertNil(lead.what)
+        XCTAssertFalse(lead.takes(CGPoint(x: 200, y: 84)), "the stroke is kept")
+        lead.left(at: CGPoint(x: 200, y: 84), lifted: true)
+        XCTAssertEqual(led, ["label down"], "asked once, and nothing led")
     }
 
     func testTheRingsShowForAWhileAndWithThePlacesPanel() async throws {
