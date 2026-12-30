@@ -42,7 +42,8 @@ extension PolkaPieceSession {
     /// deleted from its details while on the screen, `PieceFileKeeper.discard`), then `saved` is told the file. The library's
     /// cards are on the screen before the file is written, so it reads the piece's card again then (B1 of the 1.22 check).
     /// A piece another took the screen from is closed already, its file written before that (`ClosedPieces.close`).
-    func disappeared(saved: @escaping @MainActor (URL) -> Void) {
+    /// `keeping`: what else of the piece ends before its file is written (its PDF's stylus).
+    func disappeared(keeping: @escaping @MainActor () async -> Void = {}, saved: @escaping @MainActor (URL) -> Void) {
         let point = offers.asLeft.point
         if !piece.shownOnly { point.leave(leavingNow()) }
         Metronome.shared.stop()
@@ -57,6 +58,7 @@ extension PolkaPieceSession {
         let score = score
         Task {
             await score.penModel.keepLast()
+            await keeping()
             await point.allKept()
             guard let file else { return }
             if ClosedPieces.take(id) {

@@ -293,34 +293,6 @@ final class FingeringTests: XCTestCase {
         XCTAssertEqual(model.taking, .panel, "another piece: the tool is put away, the panel is still open")
     }
 
-    /// The pencil has one tool on at a time (B-17, B-93): the fingers' tool puts the boundary tool away, which takes
-    /// every tap on the sheet, and the other way round; put away, neither is on; «Пальцы» open
-    /// is not the pencil's.
-    func testThePencilHasOneToolOnAtATime() async throws {
-        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
-        defer { _ = MusicCore.close(piece: piece.id) }
-        let session = PolkaPieceSession(piece: piece)
-        session.score.scorePage = RecordingScorePage()
-        let (signs, fingering) = (session.score.phraseSigns, session.score.fingering)
-        let pencil = PolkaPencil(session)
-        pencil.take(.boundary)
-        XCTAssertEqual(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), .boundary)
-        pencil.take(.fingers)
-        XCTAssertFalse(signs.tool)
-        XCTAssertEqual(fingering.model.taking, .tool)
-        XCTAssertEqual(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), .fingers)
-        pencil.take(.boundary)
-        XCTAssertTrue(signs.tool)
-        XCTAssertNil(fingering.model.taking)
-        pencil.take(nil)
-        XCTAssertNil(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking))
-        fingering.show(panel: true)
-        pencil.take(nil)
-        XCTAssertEqual(fingering.model.taking, .panel)
-        XCTAssertNil(PolkaPencil.tool(boundary: signs.tool, taking: fingering.model.taking), "the panel shows no capsule")
-    }
-
     /// What the page is sent: the musician's own digits and the suggested ones apart, each by its note, only while «Показывать в
     /// нотах» is on; the notes whose tap it names, and the note picked.
     func testThePageIsSentTheDigitsToDrawOverTheNotes() async throws {

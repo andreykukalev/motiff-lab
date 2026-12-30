@@ -39,9 +39,6 @@ final class LiveInkView: UIView {
         isUserInteractionEnabled = false
         isOpaque = false
         backgroundColor = .clear
-        // Its outer edge is where the eraser ends.
-        let side = PolkaBehavior.eraserSize - PolkaMeasure.controlBorderWidth
-        ring.path = CGPath(ellipseIn: CGRect(x: -side / 2, y: -side / 2, width: side, height: side), transform: nil)
         ring.fillColor = UIColor(PolkaColor.page).withAlphaComponent(PolkaStylusMeasure.eraserFill).cgColor
         ring.strokeColor = UIColor(PolkaColor.controlBorder).resolvedColor(with: UITraitCollection(userInterfaceStyle: .light)).cgColor
         ring.lineWidth = PolkaMeasure.controlBorderWidth
@@ -99,13 +96,22 @@ final class LiveInkView: UIView {
         tail = .null
     }
 
-    /// The eraser is at `point`; nil: it lifted.
-    func erases(at point: CGPoint?) {
+    /// The eraser, `size` wide, is at `point`; nil: it lifted.
+    func erases(at point: CGPoint?, size: CGFloat = PolkaBehavior.eraserSize) {
         CATransaction.begin()
         CATransaction.setDisableActions(true)
         ring.isHidden = point == nil
-        if let point { ring.position = point }
+        if let point {
+            // Its outer edge is where the eraser ends.
+            let side = size - PolkaMeasure.controlBorderWidth
+            if ring.path?.boundingBox.width != side { ring.path = Self.circle(side) }
+            ring.position = point
+        }
         CATransaction.commit()
+    }
+
+    private static func circle(_ side: CGFloat) -> CGPath {
+        CGPath(ellipseIn: CGRect(x: -side / 2, y: -side / 2, width: side, height: side), transform: nil)
     }
 
     /// The stylus is over `point` of the glass, and a stroke there would look so; nil: it is not, or would write nothing.
@@ -117,7 +123,7 @@ final class LiveInkView: UIView {
         erases(at: nil)
         CATransaction.begin()
         CATransaction.setDisableActions(true)
-        dot.path = CGPath(ellipseIn: CGRect(x: -style.radius, y: -style.radius, width: 2 * style.radius, height: 2 * style.radius), transform: nil)
+        dot.path = Self.circle(2 * style.radius)
         dot.fillColor = style.colour.withAlphaComponent(style.alpha).cgColor
         dot.position = point
         dot.isHidden = false

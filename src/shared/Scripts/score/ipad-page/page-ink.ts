@@ -118,6 +118,12 @@ export async function strokeShown({ id }: Parameters<PageCommands["strokeShown"]
     return width > 0 && height > 0 && getComputedStyle(path).visibility === "visible";
 }
 
+/** The marks kept at the bars of these pages, from 1, for «Стереть все рисунки на странице…» (#1135): each mark is its bar's, wherever it reaches. */
+export function pagesInk({ first, last }: Parameters<PageCommands["pagesInk"]>[0]): ReturnType<PageCommands["pagesInk"]> {
+    const here = new Set((state.geometry?.bars ?? []).filter(({ page }) => page >= first && page <= last).map((bar) => bar.tick));
+    return { marks: marks.filter((mark) => here.has(mark.bar)) };
+}
+
 function roomsIn(frames: readonly BarFrame[], pages: Rect[]) {
     return { frames, pages, places: new WeakMap<PencilMark, ReturnType<typeof placeMark>>(), made: new Set<string>() };
 }

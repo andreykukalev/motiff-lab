@@ -224,7 +224,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }
         turning.played = { [weak self] in self?.playPressed?() }
-        turning.steps.keeper = stylus
+        turning.pageKeys.steps.keeper = stylus
         applyInput()
 
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }

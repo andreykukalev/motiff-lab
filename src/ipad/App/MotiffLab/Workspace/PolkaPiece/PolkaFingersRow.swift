@@ -4,7 +4,7 @@ import SwiftUI
 /// «пальцы» is on, for the musician's own digits: a touch of a note rings it; then 1 to 5 writes its finger and «Убрать
 /// цифру» takes it away (PolkaFingerDigits); and «Показывать свои», the layer of the musician's digits among their
 /// marks. The tool is the pencil's: its capsule in the top bar has «Отменить», which takes the last digit back, and
-/// «Готово», which puts it away (PolkaPencilCapsule), so the row has neither. The digits are a layer
+/// ×, which puts it away (PolkaPencilCapsule), so the row has neither. The digits are a layer
 /// over the notes, drawn in the musician's hand, apart from anything written with the pen, which stays a drawing (the
 /// hint's words, folded into the row's (i)). Each change is one step of the pencil's history. Nothing counts the digits.
 struct PolkaFingersRow: View {
@@ -161,31 +161,41 @@ enum PolkaFingerNoteWords {
 }
 
 /// The screen's foot over the shelf: the piece's map (PolkaPieceMap), or the fingers' row while the pencil's tool «пальцы» is on
-/// (B-93: the row stands where the map does); and what is told on the map's line, or over the
-/// fingers' row (PolkaPieceLine).
+/// (B-93: the row stands where the map does), or the colours' while it draws (PolkaPenRow); and what is told on the map's line, or over
+/// the row (PolkaPieceLine).
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
+    /// Observed for the pencil's drawing tools.
+    @ObservedObject var pen: PenModel
     /// The library's labels, for a label's walk (PolkaPieceLine).
     let links: PolkaLabelLinks?
     /// The place's popover is open over the middle of the shelf.
     let popover: Bool
     /// «Метка приёма» is open (PolkaPieceLine).
     let labelling: Bool
+    /// Opens a dialog over the screen.
+    let ask: (PolkaPieceDialog) -> Void
 
-    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, labelling: Bool) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, labelling: Bool, ask: @escaping (PolkaPieceDialog) -> Void = { _ in }) {
         self.session = session
         fingering = session.score.fingering.model
+        pen = session.score.penModel
         self.links = links
         self.popover = popover
         self.labelling = labelling
+        self.ask = ask
     }
 
     var body: some View {
-        if fingering.taking == .tool {
+        if fingering.taking == .tool || pen.fingerOn {
             VStack(spacing: PolkaSpace.sm) {
-                PolkaPieceLine(session: session, under: .fingers, besidePopover: popover, labelling: labelling)
-                PolkaFingersRow(score: session.score, text: session.text)
+                PolkaPieceLine(session: session, under: .row, besidePopover: popover, labelling: labelling)
+                if fingering.taking == .tool {
+                    PolkaFingersRow(score: session.score, text: session.text)
+                } else {
+                    PolkaPenRow(text: session.text, pen: pen, pair: true) { PolkaPencil(session).askErase(ask) }
+                }
             }
         } else {
             PolkaPieceMap(session: session)

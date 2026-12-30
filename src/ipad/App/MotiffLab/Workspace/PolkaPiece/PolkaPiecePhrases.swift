@@ -122,12 +122,16 @@ final class PolkaPiecePhrases: ObservableObject {
         score.phraseSigns.editBoundary(edit)
     }
 
-    /// «Отменить»: the last edit of the phrases taken back, and said. Changes the phrases and their Undo.
-    func undoEdit() {
+    /// «Отменить»: the last edit of the phrases taken back, and said.
+    func undoEdit() { stepEdit(redo: false) }
+
+    /// The last edit of the phrases taken back, or the one taken back last done again (`redo`), and said. Changes the phrases and
+    /// their steps.
+    func stepEdit(redo: Bool) {
         host?.closeNotice()
         Task {
-            guard await score.phraseSigns.stepPhraseEdit(redo: false) else { return }
-            host?.show(PolkaSessionNotice(text: text["polkaPiece.phrases.undone"]))
+            guard await score.phraseSigns.stepPhraseEdit(redo: redo) else { return }
+            host?.show(PolkaSessionNotice(text: text[redo ? "polkaPiece.phrases.redone" : "polkaPiece.phrases.undone"]))
         }
     }
 

@@ -1,24 +1,17 @@
 import SwiftUI
 
-/// What the stylus is told in words over the notes: «Проведите по нотам» while the fill waits for its movement, with × that calls it
-/// off (canvas ST-10), and the hint of the very first stroke beside the margin's «назад» (ST-17).
-struct PolkaStylusWords: View {
+/// What the stylus is told in words over its sheet: «Проведите по нотам» while the fill waits for its movement, with × that calls it
+/// off (canvas ST-10), but not in the pencil's capsule, whose row has both, and the hint of the very first stroke beside the margin's «назад» (ST-17).
+struct PolkaStylusWords<Pen: PenHolder>: View {
     let text: UIText
-    @ObservedObject var pen: PenModel
+    @ObservedObject var pen: Pen
     @ObservedObject var hint: StylusHint
     @ObservedObject var margin: StylusMargin
-
-    init(session: PolkaPieceSession) {
-        text = session.text
-        pen = session.score.penModel
-        hint = session.score.stylus.hint
-        margin = session.score.stylus.margin
-    }
 
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                if pen.penOn, pen.pen.filling != nil {
+                if pen.penOn, !pen.fingerOn, pen.pen.filling != nil {
                     lead.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
                 if let way = hint.shows, let across = margin.beside {

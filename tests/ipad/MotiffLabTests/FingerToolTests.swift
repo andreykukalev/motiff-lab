@@ -20,12 +20,15 @@ final class FingerToolTests: XCTestCase {
         model.take(tool: true)
         model.noteDigit(change("n1", 2))
         model.noteDigit(change("n2", 3))
-        XCTAssertTrue(PolkaPencil.canUndo(.fingers, digits: model.digits.count, phraseSteps: false))
+        XCTAssertTrue(PolkaPencil.canUndo(.fingers, digits: model.digits.count, phraseSteps: false, strokes: false))
         XCTAssertEqual(model.undoneDigit(), change("n2", 3))
         XCTAssertEqual(model.undoneDigit(), change("n1", 2))
         XCTAssertNil(model.undoneDigit())
-        XCTAssertFalse(PolkaPencil.canUndo(.fingers, digits: model.digits.count, phraseSteps: true), "the phrases' steps are the boundary tool's")
-        XCTAssertTrue(PolkaPencil.canUndo(.boundary, digits: 0, phraseSteps: true))
+        XCTAssertFalse(PolkaPencil.canUndo(.fingers, digits: model.digits.count, phraseSteps: true, strokes: false), "the phrases' steps are the boundary tool's")
+        XCTAssertTrue(PolkaPencil.canUndo(.boundary, digits: 0, phraseSteps: true, strokes: false))
+        XCTAssertTrue(PolkaPencil.canUndo(.draw(.eraser), digits: 0, phraseSteps: false, strokes: true))
+        XCTAssertFalse(PolkaPencil.canUndo(.draw(.pencil), digits: 1, phraseSteps: true, strokes: false), "a drawing tool takes back drawings alone")
+        XCTAssertFalse(PolkaPencil.canRedo(.fingers, phraseSteps: true, strokes: true))
         model.noteDigit(change("n1", 2))
         model.take(tool: false)
         XCTAssertTrue(model.digits.isEmpty, "put away: the capsule's steps go with it")
@@ -76,5 +79,42 @@ final class FingerToolTests: XCTestCase {
         XCTAssertEqual(Set(notes.notes.map(\.id)), Set(roll.ids))
         XCTAssertEqual(notes.notes.map(\.onset), notes.notes.map(\.onset).sorted())
         XCTAssertFalse(try XCTUnwrap(notes.notes.first).name.isEmpty)
+    }
+
+    /// The pencil has one tool on at a time (B-17, B-93): the fingers' tool puts the boundary tool away, which takes
+    /// every tap on the sheet, and the other way round; put away, neither is on; «Пальцы» open
+    /// is not the pencil's.
+    func testThePencilHasOneToolOnAtATime() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let saved = PenMemory.saved()
+        defer { PenMemory.keep(saved) }
+        let session = PolkaPieceSession(piece: piece)
+        session.score.scorePage = RecordingScorePage()
+        let (signs, fingering) = (session.score.phraseSigns, session.score.fingering)
+        let pencil = PolkaPencil(session)
+        pencil.take(.boundary)
+        XCTAssertEqual(pencil.tool, .boundary)
+        pencil.take(.fingers)
+        XCTAssertFalse(signs.tool)
+        XCTAssertEqual(fingering.model.taking, .tool)
+        XCTAssertEqual(pencil.tool, .fingers)
+        pencil.take(.boundary)
+        XCTAssertTrue(signs.tool)
+        XCTAssertNil(fingering.model.taking)
+        pencil.take(.draw(.marker))
+        XCTAssertFalse(signs.tool)
+        XCTAssertEqual(pencil.tool, .draw(.marker), "a finger draws")
+        XCTAssertEqual(pencil.first, .draw(.marker), "the pencil opens with it again")
+        pencil.take(.fingers)
+        XCTAssertEqual(pencil.tool, .fingers)
+        XCTAssertNil(session.score.penModel.drawing)
+        pencil.take(nil)
+        XCTAssertNil(pencil.tool)
+        fingering.show(panel: true)
+        pencil.take(nil)
+        XCTAssertEqual(fingering.model.taking, .panel)
+        XCTAssertNil(pencil.tool, "the panel shows no capsule")
     }
 }
