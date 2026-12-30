@@ -196,8 +196,11 @@ final class RecordingNotesTests: XCTestCase {
         XCTAssertEqual(Set(store("test 2").windows().keys), [4])
         XCTAssertEqual(store().windows(), [:], "and are written over")
 
+        let hearing = store("test 2")
         try Data(repeating: 2, count: 200).write(to: sound)
         XCTAssertEqual(store("test 2").windows(), [:], "another file under the same name")
+        hearing.keep(.init(spans: [], seconds: 1), at: 2)
+        XCTAssertEqual(store("test 2").windows(), [:], "what was heard while the sound was replaced is not the new one's")
         try FileManager.default.removeItem(at: sound)
         XCTAssertEqual(store("test 2").windows(), [:])
         store("test 2").keep(.init(spans: [], seconds: 1), at: 1)

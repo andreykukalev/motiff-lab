@@ -9,10 +9,17 @@ struct RecordingNotesStore: Sendable {
         FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0].appendingPathComponent("RecordingNotes", isDirectory: true)
     }
 
-    let sound: URL
-    /// The engine that hears (`RecordingNotesSource.engine`): what another heard is not used.
-    let engine: String
-    let folder: URL
+    let file: URL
+    /// The file's first line, for the sound as its file was when this was made: notes heard while the sound was replaced are
+    /// never taken for the new one's. nil when the sound's file could not be seen; nothing is kept then.
+    private let head: Head?
+
+    /// `engine`: what hears (`RecordingNotesSource.engine`); what another heard is not used.
+    init(sound: URL, engine: String, folder: URL) {
+        file = folder.appendingPathComponent(SoundStamp.name(of: sound)).appendingPathExtension("notes")
+        let windows = [HearingWindows.length, HearingWindows.step, HearingWindows.lead]
+        head = SoundStamp(of: sound).map { Head(engine: engine, windows: windows, sound: $0) }
+    }
 
     /// A window heard: what was heard and the seconds it took, by which the iPad's pace is known.
     struct Window: Equatable, Sendable {
@@ -20,9 +27,7 @@ struct RecordingNotesStore: Sendable {
         let seconds: Double
     }
 
-    var file: URL { folder.appendingPathComponent(SoundStamp.name(of: sound)).appendingPathExtension("notes") }
-
-    /// The windows kept for the sound as its file is now; none when it is another sound's or another engine's. A line cut
+    /// The windows kept for the sound; none when it is another sound's or another engine's. A line cut
     /// short or damaged is a window not heard.
     func windows() -> [Int: Window] {
         guard let data = try? Data(contentsOf: file) else { return [:] }
@@ -48,14 +53,8 @@ struct RecordingNotesStore: Sendable {
             }
         }
         guard let opening = Self.line(head) else { return }
-        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try? FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
         try? (opening + line).write(to: file, options: .atomic)
-    }
-
-    /// The file's first line; nil when the sound's file cannot be seen.
-    private var head: Head? {
-        let windows = [HearingWindows.length, HearingWindows.step, HearingWindows.lead]
-        return SoundStamp(of: sound).map { Head(engine: engine, windows: windows, sound: $0) }
     }
 
     private struct Head: Codable, Equatable {

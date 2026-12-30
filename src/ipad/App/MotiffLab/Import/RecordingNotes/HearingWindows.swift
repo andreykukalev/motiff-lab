@@ -39,12 +39,13 @@ struct HearingWindows: Equatable, Sendable {
     }
 
     /// The windows' notes as one list in time order, then by key. A note belongs to the window whose step it was struck
-    /// in; one cut by its window's end ends where the next window hears it end.
+    /// in, or to the next one's lead while that window was not heard; one cut by its window's end ends where the next window
+    /// hears it end.
     static func joined(_ heard: [Int: [HeardSpan]]) -> [HeardNote] {
         var keys: [Int: Key] = [:]
         for window in heard.keys.sorted() {
             for (key, spans) in Dictionary(grouping: heard[window] ?? [], by: \.note.key) {
-                keys[key, default: Key()].take(spans, of: window)
+                keys[key, default: Key()].take(spans, of: window, alone: heard[window - 1] == nil)
             }
         }
         return keys.values.flatMap(\.notes).sorted { ($0.start, $0.key) < ($1.start, $1.key) }
@@ -56,10 +57,11 @@ struct HearingWindows: Equatable, Sendable {
         /// The window that cut the last note, which sounds on in the next one.
         private var cut: Int?
 
-        mutating func take(_ spans: [HeardSpan], of window: Int) {
+        /// `alone`: the window before was not heard, so what this one heard before its own step counts too.
+        mutating func take(_ spans: [HeardSpan], of window: Int, alone: Bool) {
             let seam = window * step
             goOn(spans, of: window, seam: seam)
-            for span in spans where span.begins && span.note.start < seam + step + slack && (window == 0 || span.note.start >= seam - slack) {
+            for span in spans where span.begins && span.note.start < seam + step + slack && (alone || span.note.start >= seam - slack) {
                 if let last = notes.last {
                     guard span.note.start > last.start + slack else { continue }
                     end(at: min(last.end, span.note.start))
