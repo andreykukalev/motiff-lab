@@ -20,13 +20,6 @@ struct PolkaLibraryRoot: View {
         #endif
     }
 
-    /// Whether a piece's line is worth opening, by what the library knows of it before it is read: not one known to hold
-    /// neither notes nor a PDF, unless it is its recording alone.
-    static func mayOpen(_ summary: PieceSummary?) -> Bool {
-        guard let summary, !summary.hasNotes else { return true }
-        return summary.isRecordingOnly || summary.document || summary.originals.contains(where: \.isDocument)
-    }
-
     @EnvironmentObject private var account: Account
     @StateObject private var library: LibraryModel
     /// What the library shows (its section, its list, the piece opened last), kept while a piece is open.
@@ -401,24 +394,5 @@ struct PolkaLibraryRoot: View {
     /// is read again.
     private func getOnline() {
         Task { await sync.getAllHere(account, library, syncOn: syncOn) }
-    }
-}
-
-extension LibrarySync {
-    /// A previous copy's title in `text`'s words, «{0} (прежняя копия, 11.11.2026, 20:40)», "{0}" standing for the
-    /// piece's title.
-    static func copyTitle(_ text: UIText) -> @Sendable (Date) -> String {
-        let previous = text.format("sync.previousCopy", "{0}", "%@")
-        let language = text.language
-        return { made in previous.replacingOccurrences(of: "%@", with: when(made, language: language)) }
-    }
-
-    /// "11.11.2026, 20:40" in the interface's language, for a previous copy's title.
-    nonisolated private static func when(_ date: Date, language: String) -> String {
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: language)
-        formatter.dateStyle = .short
-        formatter.timeStyle = .short
-        return formatter.string(from: date)
     }
 }

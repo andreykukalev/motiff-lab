@@ -16,6 +16,13 @@ import SwiftUI
 /// after a label is renamed or deleted; «Мои наблюдения» (B-155) shows the musician's own (PolkaLibraryObservations, with
 /// its host).
 struct PolkaLibraryScreen: View {
+    /// Whether a piece's line is worth opening, by what the library knows of it before it is read: not one known to hold
+    /// neither notes nor a PDF, unless it is its recording alone.
+    static func mayOpen(_ summary: PieceSummary?) -> Bool {
+        guard let summary, !summary.hasNotes else { return true }
+        return summary.isRecordingOnly || summary.document || summary.originals.contains(where: \.isDocument)
+    }
+
     @ObservedObject var library: LibraryModel
     @ObservedObject var adding: PolkaLibraryAdding
     @ObservedObject var browser: PolkaLibraryBrowser
@@ -278,7 +285,7 @@ struct PolkaLibraryScreen: View {
     }
 
     private func openAnew(_ entry: LibraryEntry) {
-        guard PolkaLibraryRoot.mayOpen(library.summaries[entry.url]) else { return tell(.noNotes(entry.title)) }
+        guard Self.mayOpen(library.summaries[entry.url]) else { return tell(.noNotes(entry.title)) }
         PolkaSpeed.beginOpening()
         Task {
             library.showProblem(nil)

@@ -13,7 +13,7 @@ facade; the pencil and «Получить ноты из записи» are later
 ## Files
 
 - The way in: the library opens a piece whose `OpenPiece.recording` is set on this screen
-  ([polka-library](polka-library.md), `PolkaLibraryRoot.opens`, `mayOpen`), and its «Библиотека» comes back.
+  ([polka-library](polka-library.md), `PolkaLibraryScreen.mayOpen`), and its «Библиотека» comes back.
 - `PolkaRecordingSession.swift`: the open recording (`init(piece:original:)`: the piece's own recording, or the one
   of `sources.layers` named). It owns the `RecordingPlayer`, the `RecordingWorkKeeper` (`settings`), how close the
   wave is drawn (`zoom`: nil is the whole recording in rows), the sound's state (`Sound`:

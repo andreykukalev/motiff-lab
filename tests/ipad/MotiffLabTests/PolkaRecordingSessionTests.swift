@@ -444,15 +444,15 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     func testTheLibraryOpensNotesARecordingAndAPdf() throws {
         let sound = OriginalEntry(id: "src_a", kind: "audio", shown: "a.m4a", fileName: "a.m4a", sha256: nil, bytes: nil, pages: nil, kept: "device", inFile: false, held: [])
         var summary = try XCTUnwrap(PieceSummary(answer: #"{"project": {"hasNotes": true}}"#))
-        XCTAssertTrue(PolkaLibraryRoot.mayOpen(nil), "not read yet: opening it tells")
-        XCTAssertTrue(PolkaLibraryRoot.mayOpen(summary))
+        XCTAssertTrue(PolkaLibraryScreen.mayOpen(nil), "not read yet: opening it tells")
+        XCTAssertTrue(PolkaLibraryScreen.mayOpen(summary))
         summary.hasNotes = false
-        XCTAssertFalse(PolkaLibraryRoot.mayOpen(summary), "neither notes nor a PDF nor a recording")
+        XCTAssertFalse(PolkaLibraryScreen.mayOpen(summary), "neither notes nor a PDF nor a recording")
         summary.originals = [sound]
-        XCTAssertTrue(PolkaLibraryRoot.mayOpen(summary), "its recording alone")
+        XCTAssertTrue(PolkaLibraryScreen.mayOpen(summary), "its recording alone")
         summary.document = true
-        XCTAssertTrue(PolkaLibraryRoot.mayOpen(summary), "a PDF with a recording beside it")
+        XCTAssertTrue(PolkaLibraryScreen.mayOpen(summary), "a PDF with a recording beside it")
         summary.originals = []
-        XCTAssertTrue(PolkaLibraryRoot.mayOpen(summary), "a PDF alone")
+        XCTAssertTrue(PolkaLibraryScreen.mayOpen(summary), "a PDF alone")
     }
 }
