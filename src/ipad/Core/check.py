@@ -58,7 +58,7 @@ def main() -> int:
     started = time.perf_counter()
     phrases = call("phrases")
     # The musician's own phrases (contract 18): a piece opens with none, and what the project keeps of them is answered.
-    check("phrases", phrases.get("phrases") == [] and list(phrases.get("state", {})) == ["ends", "cuts", "names", "partNames", "remembered"], phrases, started)
+    check("phrases", phrases.get("phrases") == [] and list(phrases.get("state", {})) == ["spans", "cuts", "names", "partNames", "remembered"], phrases, started)
     started = time.perf_counter()
     place = '"place": {"onset": 0, "end": 1440}, "name": "трель"'
     labelled = call("labels.edit", '{"add": {' + place + '}, "now": "2026-12-22T12:00:00Z"}')

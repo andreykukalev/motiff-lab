@@ -26,7 +26,7 @@ final class PolkaPiecePhrasesTests: XCTestCase {
             #"{"number": \#(number), "name": \#(name), \#(span(first, last)), "firstBar": \#(first), "lastBar": \#(last), "bar": \#(first), "beat": 1, "parts": [\#(parts)], "splitLetters": [\#(letters.prefix(parts.isEmpty ? 2 : 3).map { #""\#($0)""# }.joined(separator: ", "))]}"#
         }
         let parts = #"{"index": 0, "letter": "а", "name": null, \#(span(5, 6))}, {"index": 1, "letter": "б", "name": null, \#(span(7, 8))}"#
-        let state = #"{"ends": [7680, 15360, 19200], "cuts": [11520], "names": [{"at": 0, "name": "тема"}], "partNames": [], "remembered": null}"#
+        let state = #"{"spans": [{"onset": 0, "end": 7680}, {"onset": 7680, "end": 15360}, {"onset": 15360, "end": 19200}], "cuts": [11520], "names": [{"at": 0, "name": "тема"}], "partNames": [], "remembered": null}"#
         let answer = #"{"phrases": [\#(phrase(1, #""тема""#, 1, 4)), \#(phrase(2, "null", 5, 8, parts: parts)), \#(phrase(3, "null", 9, 10))], "#
             + #""remembered": null, "state": \#(state), "sections": []}"#
         return try XCTUnwrap(PiecePhrases(answer: answer))
@@ -148,7 +148,7 @@ final class PolkaPiecePhrasesTests: XCTestCase {
     /// The pencil's first-open line: at most once for a piece with no phrases, never before the phrases are read, and
     /// never in any piece once it is over (kit rules of 22.12, Andrei's answer 7).
     func testThePencilsLineShowsOnceForAPieceWithNoPhrases() throws {
-        let none = try XCTUnwrap(PiecePhrases(answer: #"{"phrases": [], "remembered": null, "state": {"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#))
+        let none = try XCTUnwrap(PiecePhrases(answer: #"{"phrases": [], "remembered": null, "state": {"spans": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#))
         XCTAssertTrue(PolkaPencilHint.shows(phrases: none, seen: false, over: false))
         XCTAssertFalse(PolkaPencilHint.shows(phrases: none, seen: true, over: false))
         XCTAssertFalse(PolkaPencilHint.shows(phrases: none, seen: false, over: true), "over: not in a piece that has not shown it either")
@@ -208,7 +208,7 @@ final class PolkaPiecePhrasesTests: XCTestCase {
     /// Andrei's answer 6 of 22.12: Undo brings a boundary back with the phrases' names, so the state a step keeps and
     /// sends back to music-core (`phrases.edit` "restore") carries the phrases' and the parts' names whole.
     func testAStepOfUndoCarriesThePhrasesAndThePartsNames() throws {
-        let state = PhraseState(ends: [7680, 15360], cuts: [11520], names: [.init(at: 0, name: "тема"), .init(at: 7680, name: "ответ")],
+        let state = PhraseState(spans: [.init(onset: 0, end: 7680), .init(onset: 7680, end: 15360)], cuts: [11520], names: [.init(at: 0, name: "тема"), .init(at: 7680, name: "ответ")],
                                 partNames: [.init(at: 11520, name: "повтор")], remembered: nil)
         let bookmarks = [BookmarkPlace(id: "b1", span: .init(onset: 0, end: 7680))]
         let request = PhraseStand(state: state, bookmarks: bookmarks).request(from: PhraseStand(state: state, bookmarks: []))

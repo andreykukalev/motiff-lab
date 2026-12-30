@@ -39,8 +39,11 @@ public partial class ProjectFileGoldenTests
     /// <summary>What versions 1.25 to 1.27 made of <see cref="Worked15"/>, in version 26: an input since version 27, never rewritten.</summary>
     private const string Worked26 = "v26-worked.motiff.json";
 
-    /// <summary>What today's writer makes of <see cref="Worked15"/> to <see cref="Worked26"/>, in version 27.</summary>
-    private const string Worked = "v27-worked.motiff.json";
+    /// <summary>What versions 1.28 to 1.31 made of <see cref="Worked15"/>, in version 27: an input since version 28, never rewritten.</summary>
+    private const string Worked27 = "v27-worked.motiff.json";
+
+    /// <summary>What today's writer makes of <see cref="Worked15"/> to <see cref="Worked27"/>, in version 28.</summary>
+    private const string Worked = "v28-worked.motiff.json";
 
     /// <summary>The future file made while version 15 was today's: the version 15 file with version 16.</summary>
     private const string Future15 = "v16-future.motiff.json";

@@ -87,8 +87,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   VoiceOver. What a hand may set: `stepped(up:)`, `stepped(from:up:)` a metronome's marks, `moved(up:)` a beat, `rounded(_:)` a whole number of beats
   under a finger. `TempoReading`: the piece's tempo and where it comes from, beats at a share (`heard(at:)`, `heardText(at:)`), the
   share of a number of beats (`share(of:)`), the piece's own number corrected (`pieceStep(from:up:)`, whole quarters).
-  `TempoShare.swift`: the limits of the share, its words («0.72»), the whole percent of the piece's file, and `MetronomeMarks`, the marks.
-  `KeptTempo.swift`: the exact share kept on this iPad beside the file's percent (UserDefaults `motiff.tempo.<piece>`), until the file has it (1.32).
+  `TempoShare.swift`: the limits of the share, its words («0.72»), and `MetronomeMarks`, the marks.
+  `KeptTempo.swift`: the exact share builds 1.30 and 1.31 kept on this iPad beside the file's percent (UserDefaults `motiff.tempo.<piece>`), read until the piece is next saved; the file has it since 1.32.
   `TempoRamp.swift`: the ramp's numbers in shares (UserDefaults `motiff.tempoRamp.shares`), its steps and rounds (`steps`, `laps`), the rule
   `pace(after:)`, `Run.next`, `Player.startRamp`, and `Player.resound`: the same place sounding with the bar before it or without, the ramp going on.
   `CountedNote.swift`: the note a meter counts, from `countTicks`: its sign, its name in the words, its beats of a tempo in
