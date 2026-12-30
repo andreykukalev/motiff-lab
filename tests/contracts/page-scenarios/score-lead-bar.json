@@ -1,9 +1,9 @@
 {
-  "id": "score-lead-bar-focus",
+  "id": "score-lead-bar",
   "protects": [
     "PLAY-10"
   ],
-  "says": "The bar before the place while «Такт до места» sounds it (17.12, C-04) is drawn over its bar, goes when the selection is lifted into focus, and comes back when focus closes.",
+  "says": "The bar before the place while «Такт до места» sounds it (17.12, C-04) is drawn over its bar, and goes when «Такт до места» is off.",
   "page": "score",
   "fixture": "fur-elise-score.json",
   "viewport": {
@@ -62,13 +62,16 @@
       "note": "drawn over bar 2"
     },
     {
-      "call": "focus",
+      "call": "playheads",
       "with": {
-        "open": true,
-        "label": "Фрагмент",
-        "back": "Назад"
+        "selection": {
+          "start": 960,
+          "end": 2400
+        },
+        "loop": true,
+        "lead": null
       },
-      "note": "the place lifted into focus"
+      "note": "«Такт до места» off: the session sends no bar before the place"
     },
     {
       "expect": {
@@ -76,29 +79,7 @@
           "leadBar": []
         }
       },
-      "note": "none in focus"
-    },
-    {
-      "call": "focus",
-      "with": {
-        "open": false
-      },
-      "note": "focus closed"
-    },
-    {
-      "expect": {
-        "marks": {
-          "leadBar": [
-            {
-              "left": 196,
-              "top": 176,
-              "right": 327,
-              "bottom": 313
-            }
-          ]
-        }
-      },
-      "note": "back over bar 2"
+      "note": "gone"
     }
   ]
 }

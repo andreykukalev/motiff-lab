@@ -55,19 +55,19 @@ final class ScoreStylus: StepsKeeper {
         ink.penDown = { [weak self] down in self?.pressed(down) }
         // Read on the next turn of the main queue, once the change each tells of is made.
         Publishers.MergeMany(
-            score.$shown.map { _ in }.eraseToAnyPublisher(), score.focusModel.$focused.map { _ in }.eraseToAnyPublisher(),
-            score.keyModel.objectWillChange.map { _ in }.eraseToAnyPublisher(), score.phraseSigns.$tool.map { _ in }.eraseToAnyPublisher(),
+            score.$shown.map { _ in }.eraseToAnyPublisher(), score.keyModel.objectWillChange.map { _ in }.eraseToAnyPublisher(),
+            score.phraseSigns.$tool.map { _ in }.eraseToAnyPublisher(),
             score.fingering.model.$taking.map { _ in }.eraseToAnyPublisher()
         )
         .receive(on: DispatchQueue.main).sink { [weak self] _ in self?.look() }.store(in: &following)
     }
 
-    /// Whether the notes are open for writing. Not while they are covered, or something stands in their place, or shown large, or
+    /// Whether the notes are open for writing. Not while they are covered, or something stands in their place, or
     /// read at sight; not on notes that are not the written ones (a draft, another source's, another key); nor while the app waits
     /// for a place to be shown (a phrase's boundary, a note for a digit of the fingers' tool). There the stylus does what a finger does.
     var opens: Bool {
         guard let score, score.shown, let piece = score.piece, !piece.shownOnly, piece.draft == nil else { return false }
-        return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.focusModel.focused && !score.phraseSigns.tool
+        return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.phraseSigns.tool
             && score.fingering.model.taking != .tool
     }
 

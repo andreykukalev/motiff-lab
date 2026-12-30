@@ -1,6 +1,6 @@
 // Closed notes on the iPad's score page (v1.18 «Сначала сам», plan items 2 and 4): Swift's ClosedNotes, the one owner of
 // what is closed, sends the engraved notes to hide (`closed`); the page hides them by the rule of ../closed-notes.ts on its
-// pages and on the card in focus, again whenever they are engraved again (a turn of the iPad, «Вид страницы», a new card),
+// pages, again whenever they are engraved again (a turn of the iPad, «Вид страницы»),
 // and its other parts ask it which notes are closed: the notes sounding stay unmarked (page-sounding.ts) and a shown
 // place's frame does not tell their height (page-rings.ts), while the playhead moves on; the whole piece's picture (page-whole-piece.ts) has them
 // hidden too. What is closed, which hand and what a hint puts back are
@@ -8,10 +8,8 @@
 import type { PageCommands } from "../page-contract.js";
 import { CLOSED, closeNotes, type ClosedStretch, type EngravedElement, type EngravedPage } from "../closed-notes.js";
 import type { PageGeometry } from "../page-reader.js";
-import type { ScoreTimeline } from "../score-timeline.js";
 import { state } from "./page-state.js";
 import { closing, isClosed } from "./page-closed-state.js";
-import { card, cardScore } from "./page-card.js";
 import { putCountAway } from "./page-count.js";
 import { placeRings } from "./page-rings.js";
 import { placeHeadPick } from "./page-head-marks.js";
@@ -30,7 +28,6 @@ export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>
     }
     closing.now = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
     const count = closePages();
-    closeCard();
     placeRings();
     putCountAway(closing.now !== null);
     placePhrases();
@@ -45,31 +42,19 @@ export function drawClosed(): void {
     }
 }
 
-/** A new card in focus (page-card.ts `showCard`) closed as the pages are. */
-export function drawCardClosed(): void {
-    if (closing.now !== null) {
-        closeCard();
-    }
-}
-
 /** `copies` of the pages shown (for a picture, which has none of the page's styles) with the notes closed here left out of them; false where none are. */
 export function closeIn(copies: readonly Element[]): boolean {
     if (closing.now === null) {
         return false;
     }
-    closeNotes(engravedPages().map((read, index) => ({ svg: copies[index] as unknown as EngravedElement, read })), stretch(state.timeline, 0));
+    closeNotes(engravedPages().map((read, index) => ({ svg: copies[index] as unknown as EngravedElement, read })), stretch());
     copies.forEach((copy) => copy.querySelectorAll(`.${CLOSED}`).forEach((part) => part.setAttribute("visibility", "hidden")));
     return true;
 }
 
 /** The pages marked as `closing` says; how many engraved notes hide. */
 function closePages(): number {
-    return closeNotes(pagesIn(document, "#pages > .page > svg", standingPages()), stretch(state.timeline, 0));
-}
-
-/** The card's pages marked as `closing` says, its ticks counted from `card.offset` in the piece. */
-function closeCard(): void {
-    closeNotes(pagesIn(cardScore, ":scope > .card-page > svg", card.pages), stretch(card.timeline, card.offset));
+    return closeNotes(pagesIn(document, "#pages > .page > svg", standingPages()), stretch());
 }
 
 /** The engraved pages under `root` with what the page read of each when it showed them (`read`, in the same order). */
@@ -80,13 +65,14 @@ function pagesIn(root: ParentNode, selector: string, read: readonly PageGeometry
     });
 }
 
-/** The stretch closed as the rule reads it, on a timeline whose ticks start `offset` into the piece (the card's). */
-function stretch(timeline: ScoreTimeline | null, offset: number): ClosedStretch | null {
+/** The stretch closed as the rule reads it, on the piece's timeline. */
+function stretch(): ClosedStretch | null {
     if (closing.now === null) {
         return null;
     }
     const { start, end } = closing.now;
-    const onsets = new Map((timeline === null ? [] : [...timeline.spans, ...timeline.rests]).map((span) => [span.id, span.onset + offset]));
+    const { timeline } = state;
+    const onsets = new Map((timeline === null ? [] : [...timeline.spans, ...timeline.rests]).map((span) => [span.id, span.onset]));
     return {
         hides: isClosed,
         within: (id) => {

@@ -34,7 +34,7 @@ final class PlacesInTurnTests: XCTestCase {
         XCTAssertEqual(step(started: true, .stopped, loop: place, tick: 1920), .next)
     }
 
-    /// E-harmony-9: a pause, or another loop (a selection, the map, Expand), is the player's: the run ends.
+    /// E-harmony-9: a pause, or another loop (a selection, the map), is the player's: the run ends.
     func testAPauseOrAnotherLoopEndsTheRun() {
         XCTAssertEqual(step(started: true, .stopped, loop: place, tick: 3000), .end, "paused in the middle")
         XCTAssertEqual(step(started: true, .playing, loop: 0..<960, tick: 100), .end, "another loop")

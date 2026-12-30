@@ -1,7 +1,7 @@
 // Concert mode on the iPad's score page (decision record 0036 section 4, the spec score-reading section 5, v1.7 e-7): only
 // the pages and the player's marks show (Web/score.css, `data-concert`: the pen's strokes, the colouring and the bookmarks
 // stay; the selection, the playheads, the phrase marks, the analysis, Check's flags, the versions' marks, the margin
-// notes' markers and Expand's card go). The touches never reach the page then: Swift's cover takes them (ConcertCover).
+// notes' markers go). The touches never reach the page then: Swift's cover takes them (ConcertCover).
 import type { PageCommands } from "../page-contract.js";
 import { placePhrases } from "./page-phrases.js";
 

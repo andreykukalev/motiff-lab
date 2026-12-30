@@ -132,7 +132,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Insights`.
     `Playback/PlacesInTurn` through `placesInTurn`/`placesInTurnStop`; the place sounding, `inTurn`, ringed by
     `inTurnChanged`); read again in the key shown with the signs (`rereadInKeyShown`).
   - The sheet around it is the screen's: `Workspace/InsightsSheet.swift` (its head, `HearingSwitch`, the assistant's
-    foot), beside `Workspace/HearingSwitch.swift`, which Expand's bar shares. `FlowLayout` is in Platform.
+    foot), beside `Workspace/HearingSwitch.swift`. `FlowLayout` is in Platform.
 
 ## The contract others may rely on
 

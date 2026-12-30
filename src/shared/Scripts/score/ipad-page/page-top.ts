@@ -20,10 +20,8 @@ interface Room {
 let top = 0;
 let left = 0;
 let laid: Room = { width: 0, height: 0 };
-/** The new room of the notes comes with the closing of «Крупно»; one this much later, in ms, is another matter (a panel, a turn). */
-const CLOSING_MS = 1000;
-/** The place gone to under «Крупно» and where that left the view; null once the page was scrolled from there or «Крупно» is long closed. */
-let gone: { show: () => void; x: number; y: number } | null = null;
+/** Another room of the notes that comes this much later than a place was gone to, in ms, is another matter (a panel, a turn). */
+const GOING_MS = 1000;
 /** The place the page goes to smoothly, on its way until `until`: another room meanwhile (the falling notes' window closed for it) stops the scroll. */
 let going: { show: () => void; until: number } | null = null;
 /** Whether the page goes to a place at once now, not smoothly. */
@@ -49,63 +47,38 @@ export function laidOut(): void {
     noteBoxes();
 }
 
-/** The page scrolled: its view's top, and whether it left the place gone to, unless the pages have another room than they were laid out in. */
+/** The page scrolled: its view's top, unless the pages have another room than they were laid out in. */
 export function noteTop(): void {
     if (same(room(), laid)) {
         top = window.scrollY;
         left = window.scrollX;
-        if (gone !== null && Math.hypot(window.scrollX - gone.x, window.scrollY - gone.y) > 1) {
-            gone = null;
-        }
     }
 }
 
-/** The page scrolls to `to`: smoothly, or at once while a place gone to under «Крупно» is shown (`goThere`). */
+/** The page scrolls to `to`: smoothly, or at once while a place gone to is shown again in another room (`goThere`). */
 export function goTo(to: number): void {
     window.scrollTo({ top: to, behavior: atOnce ? "instant" : "smooth" });
 }
 
 /**
- * A place is gone to, `show` bringing it into view. Under «Крупно», which hides the notes, at once, and again in the room
- * that closing it gives them, until the page is scrolled elsewhere; else smoothly,
- * and at once again in another room that comes on its way. `forgetGone` ends both.
+ * A place is gone to, `show` bringing it into view: smoothly, and at once again in another room that comes on its way.
+ * `forgetGone` ends it.
  */
 export function goThere(show: () => void): void {
-    gone = null;
-    going = null;
-    if (state.focus) {
-        showAtOnce(show);
-    } else {
-        going = { show, until: performance.now() + CLOSING_MS };
-        show();
-    }
+    going = { show, until: performance.now() + GOING_MS };
+    show();
 }
 
-/** Other pages are there: the place gone to under «Крупно» is not shown again, and there is no way back to how the former ones stood. */
+/** Other pages are there: the place gone to is not shown again, and there is no way back to how the former ones stood. */
 export function forgetGone(): void {
-    gone = null;
     going = null;
     stood = null;
-}
-
-/** «Крупно» closed: a timer forgets the place gone to under it once the room its closing gives must be there. */
-export function forgetGoneSoon(): void {
-    const closing = gone;
-    if (closing !== null) {
-        setTimeout(() => {
-            // Under «Крупно» opened again meanwhile another place may have been gone to.
-            if (gone?.show === closing.show) {
-                gone = null;
-            }
-        }, CLOSING_MS);
-    }
 }
 
 function showAtOnce(show: () => void): void {
     atOnce = true;
     show();
     atOnce = false;
-    gone = { show, x: window.scrollX, y: window.scrollY };
 }
 
 /** How the notes stood in the room before this one (`was`), and how in this one as they came to it: until they are moved, the way back is known. */
@@ -149,11 +122,8 @@ export function keepTop(within = false): () => void {
         const to = back?.top ?? (over?.whole === true ? 0 : kept);
         holdView(turned ? 0 : to);
         keepView(to);
-        if (gone !== null) {
-            showAtOnce(gone.show);
-        } else if (going !== null && performance.now() < going.until) {
+        if (going !== null && performance.now() < going.until) {
             showAtOnce(going.show);
-            gone = null;
         }
         top = window.scrollY;
         left = window.scrollX;

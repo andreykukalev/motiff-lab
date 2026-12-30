@@ -1,6 +1,6 @@
 // The empty paper of the iPad's score page takes a finger's touch wherever it shows, to the edges of the room (kit rules,
 // «Скрыть панели»; E-paper-14, #1241): over and under a page shorter than the room, on the first page and on a later one of
-// the row; the corners of the place left on it take theirs first (NE-08, #1418); and in «Крупно» the paper round the place engraved large (E-paper-21). What a page's stylesheet leaves outside
+// the row; the corners of the place left on it take theirs first (NE-08, #1418). What a page's stylesheet leaves outside
 // the body hears no touch, which only a browser can show. Run by run.mjs.
 import { readFileSync } from "node:fs";
 
@@ -55,36 +55,6 @@ async function cornerFaults(page) {
     return faults;
 }
 
-/** Opens «Крупно» at the fixture's place; where the note `at` in it is, the first or, as `at` counts, -1 the last. */
-export async function openLarge(page, at = 0) {
-    const { pages, timemap } = fixture.card;
-    await page.evaluate(({ pages, timemap, lines }) => {
-        window.motiff.beats({ lines });
-        window.motiff.focus({ open: true });
-        window.motiff.card({ pages, timemap, start: 0 });
-        window.motiff.playheads({ selection: null, loop: false });
-    }, { pages, timemap, lines: fixture.beats });
-    return page.evaluate((at) => {
-        const { x, y, width, height } = [...document.querySelectorAll("#focus g.note g.notehead")].at(at).getBoundingClientRect();
-        return { x: x + width / 2, y: y + height / 2 };
-    }, at);
-}
-
-/** The touches in «Крупно» that told another thing than they should: the sides and the room under the bars are paper, a note is not. */
-async function largeFaults(page) {
-    const note = await openLarge(page);
-    const { width, height } = page.viewportSize();
-    const wanted = [["the side", { x: 4, y: note.y }, "blank"], ["under the bars", { x: width / 2, y: height - 4 }, "blank"], ["a note", note, "place"]];
-    const faults = [];
-    for (const [name, at, answer] of wanted) {
-        const heard = await told(page, at);
-        if (heard !== answer) {
-            faults.push(`${width} × ${height}, «Крупно», a touch of ${name} told: ${heard}`);
-        }
-    }
-    return faults;
-}
-
 /** The touches that told the app nothing, or something else than `blank`; `open` opens the score's page in a page of the browser's. */
 export async function paperFaults(browser, open) {
     const faults = [];
@@ -110,7 +80,6 @@ export async function paperFaults(browser, open) {
             }
             await page.evaluate(() => window.motiff.turn({ by: 1 }));
         }
-        faults.push(...(await largeFaults(page)));
         await page.close();
     }
     return faults;

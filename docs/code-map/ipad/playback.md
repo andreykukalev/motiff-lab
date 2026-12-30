@@ -8,8 +8,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
-`PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
+`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`,
 `PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
 `TempoRamp`, `TempoShare`, `TempoTaps` (`.swift`).
 
@@ -103,21 +103,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   Tests: `MotiffLabTests/InstrumentTests`.
 - `PlaybackScore.swift`: music-core's playback score (`playback`) as the player and the Reference read it.
 
-- `FocusModel.swift` (S3, ADR 0031 section 3): Expand's state (whether it is open, the way back, the card as a roll,
-  its options and ossia, the version in focus) and the play range, reading `SelectionModel`; the views observe it (S7b,
-  S7c). Since v1.6 i-10b it opens and leaves Expand on the page (`enter`, `expandRoll`, `leave`), steps (`step`), engraves
-  the card (`engraveCard`, `showOssia`) and keeps the version in focus (`updateVersion`) through `FocusScore` (the page,
-  the piece, the Pen on, the version shown as a `VersionEntry`, the page held still, a passage selected and revealed,
-  the problem line); where the card is, `place` (`FocusPlace`), said by the `FocusCardWords` it is made with. Tests:
-  `MotiffLabTests/FocusModelTests` (fake score); the protected baseline drives it as
-  `score.focusModel`.
-- `PositionTransport.swift`: `PlaybackScope` (the pill's one Play is `PositionTransportView.swift`): the one model everywhere (the modes,
-  `ScoreController.mode` never nil since v0.6.5), Expand over its passage (`expandPassage`); the page's selection and
-  Цикл only out of it (`holdsSelection`). The card's black playhead: `ipad-page/page-card.ts` `drawCardHeads`/`cardGrabs` (v0.6.4 spec 8);
-  a tap on the card (`cardTapped`, the page's `beatUnder`) posts `place`, which `ScoreWorkspace.placeTapped` keeps inside
-  the passage in Expand (`Player.move(to:play:within:)`, playing nothing; 0.8 finding 2). The card's bars are read
-  again when its lift ends (`animationend` of `card-lift`, #729): bars read during the lift are scaled. Цикл shows its
-  icon and span alone, its word VoiceOver's (finding 22).
+- `FocusModel.swift` (S3, ADR 0031 section 3): what plays for the selection (`playRange`, `updatePlayRange`), reading
+  `SelectionModel`; a version's notes to hear (`versionNotes(of:in:moved:)`, kept until `forgetVersionNotes`); and who the
+  page-turn keys go to while the falling notes' window is open (`placeKeys`). The place lifted off the page (Expand,
+  «Крупно») and its card are gone since the window (#1415). Tests: `MotiffLabTests/FocusModelTests`.
 - `PlaybackPosition.swift`: `PlaybackModel`, the Swift port of `Scripts/playback/playback-model.ts`; both run
   `tests/ipad/MotiffLabTests/Golden/playback-model.json`.
 - `BarBeats.swift`: the piece's beats with their bar and beat (music-core's playback score; beats by the metre's top
@@ -152,7 +141,6 @@ with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`Guita
 `PlayerSound.rhythm` (2.0 stage 3, «Ритм без высоты»): the hands chosen sound as their rhythm alone (`playback` with
 "of": "rhythm", each hand on one pitch, music-core's `RhythmSound`); the request adds it to the hands' and the key's
 fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`.
-`FocusModel.words` is settable: none opens it since the window «Падающие ноты» of 1.30, and it goes with the card in the next change.
 
 `PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
 with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.
@@ -166,10 +154,7 @@ trace's step «listen» (`PolkaWorkTrace.listens`: only while it plays `whole` a
 back to `.piano` when it leaves; it sounds the piece's notes, a variation, notes heard alone and the scrub alike. The
 engine keeps one set of samples, the last sent (`EngineMessage.samples`).
 
-`FocusModel`: its state changes only through its methods (`enter`, `expandRoll`, `leave`, `showAsRoll`, `showOssia`,
-`engraveCard(options:)`, `updateVersion`, `updatePlayRange`); it opens only on a selection, on pages drawn and with the Pen
-off (`ExpandRules.opens`), and holds the page still until the way back; the play range is the selection's span, nil without one; `unit` is the phrase that is
-selected exactly, or the one that holds the selection's start.
+`FocusModel`: its state changes only through its methods; the play range is the selection's span, nil without one.
 
 `PlaybackModel` follows the shared case file above, but for the iPad's own cases (`Golden/playback-model-ipad.json`): a
 selection changed while Цикл plays, and `place`, the score's tap on a beat and the position put back from the PDF, which
@@ -183,9 +168,8 @@ roll's taps stay `seek` (T12, Цикл off outside the selection). The rest: not
 
 ## The state it owns
 
-`FocusModel`: whether Expand is open (`focused`, since S7c), `entry`, `asRoll`, the card's options and ossia, `version`,
-`playRange` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the notes
-of S3 and S7c).
+`FocusModel`: `playRange`, `placeKeys` and the version's notes to hear ([ADR 0031](../../architecture/adr/0031-ipad-score-modules.md),
+the note of S3).
 
 `TempoSetting`: the pace and the ramp, ended by `Player.apply`/`applyLoop` looping another passage (E-ramp-4). `Player.instrument`, `sounding` (whose samples the engine has); `Instrument` the samples once read, for the app. The selection, Цикл and the lead-in (`Player`, written only from the model's
 decisions, the lead-in also ended in `poll` once the position reaches the selection). `RecordingPlayer`: the

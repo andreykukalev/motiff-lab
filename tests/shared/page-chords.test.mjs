@@ -1,7 +1,7 @@
 // «Аккорды по кругу» and the work trace on the iPad's score page (2.0 stage 3, brief 4.4.15 and 4.3.16;
 // ipad-page/page-chords.ts, page-trace.ts): the round's marks stand over their bars, above the staves and the ink, on no
 // sign written there (E-chords-14); the trace is one dotted line under each system a worked stretch touches. Both are
-// drawn again where the bars are and never in focus. Run in Node on the compiled modules:
+// drawn again where the bars are. Run in Node on the compiled modules:
 //   dotnet build src/shared && node --test tests/shared
 
 import assert from "node:assert/strict";
@@ -66,10 +66,6 @@ test("a chord of the round stands at its bar's left, above the staves and ink th
         placeChordsAmongSigns();
         assert.deepEqual(places(), [["Am", "100px", "6px"], ["без имени", "308px", "26px"]], "past a phrase's number; drawn again, not twice");
 
-        state.focus = true;
-        assert.equal(chords({ marks }), 0, "none in focus");
-        state.focus = false;
-
         signs.push({ getBoundingClientRect: () => ({ left: 0, right: 900, top: 0, bottom: 48, width: 900, height: 48 }) });
         placeChordsAmongSigns();
         assert.equal(children.length, 0, "with no room by its bar it is not over the notes; the panel has it");
@@ -107,10 +103,6 @@ test("the trace is one dotted line under each system: places that meet on a syst
 
         assert.equal(placeTrace(), 3);
         assert.equal(children.length, 3, "laid out again: drawn again, not twice");
-
-        state.focus = true;
-        assert.equal(placeTrace(), 0, "none in focus");
-        state.focus = false;
 
         assert.equal(trace({}), 0, "none sent takes the trace away");
         assert.equal(children.length, 0);

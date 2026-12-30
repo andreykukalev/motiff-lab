@@ -22,8 +22,7 @@ re-homed. What is kept and not yet shown by a 2.0 screen, waiting for its stage:
   the guitar's interface; its sound and music-core's answers stay until a decision on them.
 - `InputRules.Gestures.modes`, the old gesture table, which `StylusTests` and `ScoreController`'s default still use;
   the 2.0 piece screen uses `.kit`.
-- Protocols left with no conformer once their adapters went: `RecognitionWords` (`RecognitionQueue.words` is nil) and
-  `FocusCardWords`.
+- A protocol left with no conformer once its adapter went: `RecognitionWords` (`RecognitionQueue.words` is nil).
 - Gone since (stage 2's close-out, decision 4 of its brief): the old recording player of `Sources/` (AVAudioPlayer,
   the «Исполнение» capsule's sound). A recording is heard by `Playback/RecordingPlayer`; `SourcesController` lost the
   capsule's hand-over (`performance`, `handOver`, `takeHanded`, `leave`, `switchReturned`, `handedAway`, `putAway`)
@@ -54,8 +53,7 @@ interface files: they go at the cutover with `UIText`, and no kept file reads th
 baseline's included) are rewritten with the interface they test.
 
 Where a kept type needs the interface's words or measures to do its work, the interface hands them in, and the old
-interface's adapter keeps the old call: words by a protocol the kept type names (`FocusCardWords`, which `UIText`
-conforms to, and `FocusModel(selection:)`), a value told back by a callback the interface sets (`TempoSetting.stepped`,
+interface's adapter keeps the old call: words by a protocol the kept type names, a value told back by a callback the interface sets (`TempoSetting.stepped`,
 said by the score's workspace), a measure as a parameter or a value set once as the app starts (`ScreenPage.room`,
 `PageTurnKey(typing:)`; the old ones in `PlatformMeasures.swift` and
 `TypingFocus.swift`). The scan batch's stored reasons are worded by `RecognitionWords`, handed in as
@@ -77,7 +75,7 @@ keeps its kept part under its name and moves its views to a new file beside it (
   online, which lived in the library's view (`LibraryOnline`); `Account` (`signInFailure`, `ProfileNotSaved`),
   `SyncConflict.Kind`, `TestLibrary.Refusal`, `OnlineFailure`; `Environments`, `OnlineProjects`, `TestLibrary` without views.
 - Playback: `Player` (`soundFailed`), `TempoSetting` (`stepped`, a `TempoRamp.Step`), `TempoReading`, `TempoRamp`,
-  `Metronome`, `FocusModel` (`place`, `FocusCardWords`), `BarBeats`, `PlaybackScope` without words or views; their words
+  `Metronome`, `FocusModel`, `BarBeats` without words or views; their words
   `PlaybackWords`, their views `MetronomePill`, `TempoControl`, `PositionTransportView`.
 - Platform: `BarBeat` out of `UIText`, `ProbeCounts` (which kept code counts with) out of `ScreensHook`;
   `FacadeAnswer.problem`'s words in `PlatformWords`; `InterfaceLanguage` without its view modifier (`handsOver`, now
@@ -100,8 +98,7 @@ keeps its kept part under its name and moves its views to a new file beside it (
   `BookmarkCategory.color`, `MarksShelf.inkName`, `EditsLayerState.stateLine`, `ReadingMarkChoice.label`,
   `CheckShelf.heading`, `how`, `reasonNames`, `NoteCorrections.Place.text`, `PageSummaryLine.of(_:_:)`),
   `InsightsWords` (`TryFirst.title`), `WorkspaceWords` (`ScoreController.Ink.labelKey` and `color`, `SelectionNext.items`,
-  `Item`) and `RollPickSwitch` (`RollPickShape.label`). `SelectionNext.steps` tells a typed `Move`; `ExpandEntry`'s
-  keys and icon are `PlaybackWords`'; `HighlightInk`'s colours `PlatformMeasures`'; `ScoreLargerNotes` hands an
+  `Item`) and `RollPickSwitch` (`RollPickShape.label`). `SelectionNext.steps` tells a typed `Move`; `HighlightInk`'s colours `PlatformMeasures`'; `ScoreLargerNotes` hands an
   engraving's failure to the root (`ScoreController.notEngraved`); `DraftVisitPieces` takes its `close` from the screen;
   the concert mode's part of the old screen moved to `ScoreWorkspaceReactions`, so `ScoreConcert` is the page's part
   alone. `InkInput` is kept: it draws the stroke in the style the score hands it.
@@ -123,7 +120,7 @@ with the old interface (`Transcriber.Heard`, `PhotoReadings.Page.failed(message:
   `PageEvent`, `PageCommand`), and the root `ScoreController` once split (below).
 - Selection: `SelectionModel` (once split), `SelectionHistory`, `Phrases`, `PlaceSelection` (once split),
   `SelectionNext` («Дальше», «С фразы N»), `StylusRules`.
-- Playback: `Player`, `PlaybackEngine`, `TempoSetting`, `Metronome`, `FocusModel`, `PositionTransport`, `PlayheadDrag`.
+- Playback: `Player`, `PlaybackEngine`, `TempoSetting`, `Metronome`, `FocusModel`, `PlayheadDrag`.
 - Reading: `PageViewSettings`/`PageViewModel`, `ScreenPage`, `PageTurnInput`, `ScorePaging` (once split), `PdfNotes`
   (`Landing`, `OtherView`, `PageMap`).
 
@@ -208,7 +205,7 @@ with the old interface (`Transcriber.Heard`, `PhotoReadings.Page.failed(message:
 Made by a scan (views, words and tokens, presentation state) and read by hand where it was unsure; part 4 read every
 file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that still named the old kit or its keys.
 
-### KEEP (152)
+### KEEP (149)
 
 - `Account/`: About, Account, CloudSync, Environments, OnlineProjects, PlaylistsSync, ProfileController, SyncConflict, TestLibrary
 - `Assistant/`: AnswerLinks, AssistantChat, AssistantDraftPlace, AssistantDrafts, AssistantPractice, AssistantRelay, AssistantStates, AssistantStore, AssistantTurns, Dictation
@@ -219,11 +216,11 @@ file left `MIXED` and gave it a plan (above), and moved four `KEEP` files that s
 - `Marks/`: BookmarkShelf, Check, CheckPageStart, EditsLayer, HighlightPaint, Marks, ReadingMarks
 - `Pdf/`: PdfNotes
 - `Platform/`: AccessToken, AppLanguage, BackgroundTime, BarBeat, BundleSchemeHandler, CheckPageEntry, Connection, DeviceSettings, DraftAnswers, EngineKeeper, Engraver, FingeringAnswer, FormSection, GuitarAnswer, GuitarChoice, HighlightInk, IdeasAnswer, InterfaceLanguage, KeyArc, KeyChoice, MusicCore, OnlineFailure, OpenPiece, OriginalSounds, PageTurnInput, PageViewSettings, PathAnswer, PieceAnswers, PieceChoice, PieceCore, PieceCoreCalls, PlaylistsRecord, ProbeCounts, ProjectFiles, Recolouring, RecordingFrameAnswer, ReferenceStart, RollPage, ScanReview, ScorePage, ScreenPage, StarterPieces, VersionEntry, ViewStates, WebContentWatch
-- `Playback/`: EngineReport, Expand, FocusModel, Instrument, Metronome, PlacesInTurn, PlaybackEngine, PlaybackPosition, PlaybackScore, Player, PlayheadDrag, PositionTransport, Tempo, TempoRamp
+- `Playback/`: EngineReport, FocusModel, Instrument, Metronome, PlacesInTurn, PlaybackEngine, PlaybackPosition, PlaybackScore, Player, PlayheadDrag, Tempo, TempoRamp
 - `Reference/`: Reference, ReferenceExplorer, ReferenceNotation, ReferenceOpening
 - `Selection/`: Phrases, SelectionHistory
 - `Sources/`: KeptCopies, OtherPieceDrafts, RecordingFrameChoice, Versions (and the old recording player, gone in stage 2, above)
-- `Workspace/`: DraftVisitPieces, LibrarySync, NotesPicture, PieceIntro, RecordingWave, ScoreColouring, ScoreConcert, ScoreDraftPlaces, ScoreFocus, ScoreInput, ScoreLargerNotes, ScoreMarks, ScorePlayheads, ScorePractice, ScoreRender, ScoreScreenViews, ScoreVersions, SelectionNext
+- `Workspace/`: DraftVisitPieces, LibrarySync, NotesPicture, PieceIntro, RecordingWave, ScoreColouring, ScoreConcert, ScoreDraftPlaces, ScoreInput, ScoreLargerNotes, ScoreMarks, ScorePlayheads, ScorePractice, ScoreRender, ScoreScreenViews, ScoreVersions, SelectionNext
 
 ### SPLIT AT THE CUTOVER (55)
 

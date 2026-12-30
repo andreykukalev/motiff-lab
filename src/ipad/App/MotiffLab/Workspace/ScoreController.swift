@@ -10,10 +10,10 @@ import WebKit
 /// and the marks are drawn again from what music-core answers, so a mark lives only in the project file. Who takes a touch is
 /// InputRules' (#479 item 18): the stylus writes (ScoreStylus), a finger does the rest. The composition root over the models (ADR
 /// 0031): this file holds its state, the page's events and the render; its parts by concern are extensions beside it
-/// (ScoreSelecting, ScoreMarks, ScoreFocus, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
+/// (ScoreSelecting, ScoreMarks, ScoreInput, ScorePageLayout, ScorePlayheads, ScoreVersions and the others the
 /// code map `workspace-controller.md` lists).
 @MainActor
-final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, CheckScore, SourcesScore, FocusScore, MarksScore, PhraseSignsScore, LabelSignsScore {
+final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, CheckScore, SourcesScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
         case highlighter
@@ -44,8 +44,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     var playheadsShown = ""
     /// The selection, its history, toast and hold hint, the menu's place and the phrases shown (Selection/SelectionModel.swift).
     let selectionModel: SelectionModel
-    /// Expand opened and left, the card engraved with its roll, options and ossia, the version in focus and the play range
-    /// (Playback/FocusModel.swift, through `FocusScore`).
+    /// What plays for the selection, a version's notes to hear, and the page-turn keys' places (Playback/FocusModel.swift).
     let focusModel: FocusModel
     /// The other versions, the version's words, the marker tapped and the score as last engraved (Sources/SourcesModel.swift).
     let sourcesModel: SourcesModel
@@ -202,7 +201,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         penModel.score = self
         checkModel.score = self
         sourcesModel.score = self
-        focusModel.score = self
         marksModel.score = self
         phraseSigns.score = self
         labelSigns.score = self
@@ -348,7 +346,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         }
     }
 
-    /// The pages, the marks, the playheads and Expand's card. Under the modes (version 0.5) a tap places a playhead on its
+    /// The pages, the marks and the playheads. Under the modes (version 0.5) a tap places a playhead on its
     /// beat; notes are edited only in the roll (#479 item 23). A playhead's handle dragged goes to the player, and where the
     /// handles are is kept for the pen (#495 UX-08).
     private func handleMarks(_ event: PageEvent) {
@@ -368,10 +366,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             playheadGestured?(gesture)
         case .blank, .wayBack, .eyeOpened:
             paperTapped?(event)
-        case .leave:
-            focusModel.leave()
-        case .cardLayout(let options):
-            focusModel.engraveCard(options: facadeRequest(options))
         case let .coloured(start, end):
             penModel.colour(start, end)
         case .markMoved, .markAway:
@@ -474,7 +468,6 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
             sourcesModel.keepEngraved(SourcesModel.Engraved(appWrittenBars: engraving.appWrittenBars, greyNotes: engraving.greyNotes))
             keyModel.pages.forget()
             await render()
-            await focusModel.engraveCard()
         case .failure:
             break
         }
