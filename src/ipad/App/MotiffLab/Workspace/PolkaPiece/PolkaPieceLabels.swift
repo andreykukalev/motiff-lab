@@ -3,7 +3,7 @@ import SwiftUI
 /// What the labels ask of the piece screen's session (PolkaPieceSession is it): a notice shown over the notes.
 @MainActor
 protocol PolkaLabelsHost: AnyObject {
-    /// A notice above the shelf, told to VoiceOver.
+    /// A message on the piece's line, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     /// The notice shown: a label's «Вернуть» goes with its step.
     var told: PolkaTold { get }

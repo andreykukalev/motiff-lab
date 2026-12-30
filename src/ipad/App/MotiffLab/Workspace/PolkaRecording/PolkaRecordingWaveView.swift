@@ -8,11 +8,10 @@ import SwiftUI
 /// (`PolkaRecordingSession.hint`). A touch puts the cursor there; a finger along the rows draws a segment or drags the
 /// cursor or an edge (PolkaRecordingTouches); two fingers stretch the wave; a finger beside the row drawn close moves it. The wave follows the playing sound while the sound is in view: once the musician has moved
 /// the wave away from it, the wave stays and «Вернуться к игре» stands over its foot (as the notes', B-66). What the
-/// screen tells (`over`) stands over the wave's foot too, never over the line under it. Until the recording's length
+/// screen tells stands on the strip under it (PolkaRecordingTells). Until the recording's length
 /// is known (its sound still being opened, or not to be had) there is no wave, only the line.
-struct PolkaRecordingWaveView<Over: View>: View {
+struct PolkaRecordingWaveView: View {
     @ObservedObject var session: PolkaRecordingSession
-    @ViewBuilder let over: () -> Over
     /// The wave follows the sound; off once the musician moved the wave away from the playing sound.
     @State private var following = true
     /// The rows of the whole recording in view.
@@ -43,11 +42,10 @@ struct PolkaRecordingWaveView<Over: View>: View {
                     Color.clear
                 }
             }
-            .overlay {
-                PolkaPieceOverFoot(lift: session.strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0) {
-                    // In the middle, as before the notices went to the corner (kit «Лист на пюпитре»).
-                    if player.state == .playing, !following { backToPlay.frame(maxWidth: .infinity) }
-                    over()
+            .overlay(alignment: .bottom) {
+                if player.state == .playing, !following {
+                    // Over the open strip, which lies on the content's foot.
+                    backToPlay.padding(.bottom, PolkaSpace.sm + (session.strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0)).polkaCatches()
                 }
             }
             if session.zoom != nil, session.wholeSegment != nil { PolkaRecordingEdges(session: session) }

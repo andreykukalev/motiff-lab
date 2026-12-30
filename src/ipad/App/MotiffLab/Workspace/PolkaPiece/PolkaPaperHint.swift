@@ -13,7 +13,7 @@ struct PolkaPaperHint: View {
         // The task runs from the first moment, so the notice's place is there before the notice.
         ZStack {
             if shown {
-                PolkaNotice(text: text["polkaPiece.panels.hint"]).accessibilityHidden(true)
+                PolkaNotice(text: text["polkaPiece.panels.hint"]).frame(minHeight: PolkaSize.messageLine).accessibilityHidden(true)
             }
         }
         .allowsHitTesting(false)

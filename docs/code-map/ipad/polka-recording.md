@@ -18,8 +18,8 @@ facade; the pencil and «Распознать» of a recording are later parts.
   of `sources.layers` named). It owns the `RecordingPlayer`, the `RecordingWorkKeeper` (`settings`), how close the
   wave is drawn (`zoom`: nil is the whole recording in rows), the sound's state (`Sound`:
   `loading`, `ready`, `missing` when no copy of the sound is on this iPad, `failed` with the player's reason), the
-  wave (`RecordingWave.read` at `RecordingWave.fine`, side by side with the player's `load`), the notice over the
-  shelf, and `moves`, which counts every change of the player's and every touch, so that what shows the sound's place
+  wave (`RecordingWave.read` at `RecordingWave.fine`, side by side with the player's `load`), the notice on the
+  strip, and `moves`, which counts every change of the player's and every touch, so that what shows the sound's place
   is drawn anew while the sound stands. The musician's actions: `play` (marks `play.sound`; a press the audio cannot
   take is told), `place(at:)` and `step(later:)` (a touch of the wave and VoiceOver's step of a tenth of a second),
   `scrub(to:jump:)` (the cursor dragged, the playback model's drag of the black playhead), `toggleRepeat`,
@@ -68,7 +68,7 @@ facade; the pencil and «Распознать» of a recording are later parts.
   that opens its entry, laid out by `PolkaRecordingFlagLanes` (names that would meet in lanes, the lowest over the
   cursor's knob, `lanes(of:gap:)`), and `PolkaRecordingFlagLines`, their lines down the row's bars.
 - `PolkaRecordingScreen.swift`: `PolkaRecordingScreen` (the frame with the header, the wave, the shelf and one of «Отрезки
-  записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it, the strip; the session's notice over the foot of the wave, not over the line under it) and
+  записи» and «Звук записи» as its panel (`Panel`), the name's dialog over it, the strip; the session's notice on the strip, `PolkaRecordingTells`) and
   `PolkaRecordingHeader` (the top bar: «Библиотека», «Запись», the title, the source picker of a piece with notes, which leads to them, «Ещё» with «Сведения о пьесе»; the recording's length
   is the strip's to say).
 - `PolkaRecordingStrip.swift`: `PolkaRecordingStrip`, the whole recording in `PolkaStrip.swift`, thin or open, by the rule of
@@ -130,7 +130,7 @@ facade; the pencil and «Распознать» of a recording are later parts.
   [polka-intake](polka-intake.md)).
 - A recording whose sound is not on this iPad (`Sound.missing`) offers «Добавить файл записи» under its words
   (`PolkaRecordingMissingSound.swift`, with `PolkaRecordingSession.restoreSound(from:)`): the file becomes this
-  recording's sound (`RecordingIntake.restore`; a file refused is told by `PolkaSoundRefusal.notice`, short with the rest in its (i)) and `open()` runs
+  recording's sound (`RecordingIntake.restore`; a file refused is told by `PolkaSoundRefusal.notice`, in one line) and `open()` runs
   again (the part of `appeared` that opens the sound and reads the wave); no second piece.
 - The accessibility ids the walk finds: `ml-wave`, `ml-recording-hint`, `ml-shelf`, `ml-recording-zoom`,
   `ml-recording-edge-start`, `ml-recording-edge-end`, `ml-recording-back-to-play`, `ml-recording-sound`, `ml-panel`,
