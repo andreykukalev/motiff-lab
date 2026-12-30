@@ -4783,3 +4783,30 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   a finger there presses the button (#1457) · IN-01 · none (device check)
 - `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing on a ring of an edge, under the open palette
   or while a fill waits, and nothing changes by it · 4.11.9; the fill self-decided · none (device check)
+- `E-stylus-41` · A finger writes · only while a drawing tool of the pencil's capsule is on: one finger then writes, rubs out or fills, over the
+  cursor and the place's edges too, and two scroll, pinch and turn; the panels stay. × gives the finger back, and so does all that closes
+  the notes or the pages for writing. With the iPad's «Only draw with Apple Pencil» the finger never writes, and its touch of the paper hides the capsule with the
+  shelf, while the stylus goes on · #1135, 4.11.9 · `StylusTests`, `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`, `PdfStylusTests`
+- `E-stylus-42` · A second finger comes while the first writes · the stroke goes and the two scroll; one that had only rested leaves nothing rubbed out ·
+  self-decided · none (device check)
+- `E-stylus-43` · The stylus comes down while its palm writes as a finger · the palm's stroke goes and the stylus's begins there · self-decided · none (device check)
+- `E-stylus-44` · The capsule's eraser · 24 pt under a finger, 12 under the stylus, at one time too, on the screen; what is left ends at the ring's edge, on a PDF as
+  on the notes · 4.11.9, ST-16 · `StylusTests.testTheStrokeIsCutAtTheEdgeOfTheRing`
+- `E-stylus-45` · The fill in the capsule · on until another tool or ×, a movement after a movement; under the palette it stays for one · B-72, B-74 ·
+  `ScoreStylusTests.testAFingerWritesWhileTheCapsulesToolIsOn`
+- `E-stylus-46` · The pencil opened · with the tool last written with, never the eraser nor the fill; on notes that take no drawings (another key) with the phrases' boundary, and
+  the drawing tools say why they are not there. «Фразы» opens it with the boundary · self-decided · `FingerToolTests.testThePencilHasOneToolOnAtATime`
+- `E-stylus-47` · «Отменить» and «Вернуть» of the capsule · the steps of the tool that is on: the drawings', the phrases' or the last digit; while a finger draws
+  the margin shows no «назад» and «вперёд», which would be the same · 4.11.9; the margin self-decided · `FingerToolTests`
+- `E-stylus-48` · «Стереть все рисунки на странице…» · asked with the pages in view named; a page with none says so and asks nothing. The pencil's and the marker's strokes go as one step,
+  phrases, names, fills and digits stay, and «Вернуть» stands until the next step of the pen. Drawings hidden in the notes show first · B-73; the page with none and
+  the hidden ones self-decided · `ScoreStylusTests.testAllTheDrawingsOfAPageGoAsOneStep`, `PdfStylusTests`
+- `E-stylus-49` · A stroke on a PDF · kept against the page it began on, in the PDF's own marks, never in the notes', on a piece that is only a PDF and on one with both; the palette
+  has no fill. The steps of the two are apart, and each goes on until the piece is left · #1304 · `PdfStylusTests`, `PageReportsAndMarginsFacadeTests`
+- `E-stylus-50` · A step of a PDF on a page out of view · the pages turn there first, and then it goes · as ST-03; self-decided for a PDF ·
+  `PdfStylusTests.testAStepOutOfViewShowsItsPageFirst`
+- `E-stylus-51` · The eraser led on over the next page of a PDF · it takes only from the page it came down on · self-decided · none
+- `E-stylus-52` · The notes read from a PDF are ready while the musician writes on it · they wait until the pencil is put away and the margin's buttons are gone, or for «Ноты» · self-decided ·
+  `PdfNotesReadingTests`
+- `E-stylus-53` · The capsule in a narrow window · the word «Карандаш» goes, then the room between the tools, then the tools move sideways under a finger; «Отменить», «Вернуть» and × are
+  always there · E-shelf26-11; the sideways self-decided · `PolkaNarrowRowsTests.testThePencilsCapsuleFitsAThirdOfTheScreen`

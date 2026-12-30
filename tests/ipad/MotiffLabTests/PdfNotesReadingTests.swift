@@ -265,7 +265,7 @@ final class PdfNotesReadingTests: XCTestCase {
     func testThePieceOpensAgainOnlyWhereItBreaksNothing() {
         typealias Quiet = PolkaPdfNotesFollow.Quiet
         XCTAssertTrue(Quiet().holds)
-        for busy in [Quiet(panelsAway: true), Quiet(covered: true), Quiet(metronome: true), Quiet(sightReading: true)] { XCTAssertFalse(busy.holds, "\(busy)") }
+        for busy in [Quiet(panelsAway: true), Quiet(covered: true), Quiet(metronome: true), Quiet(sightReading: true), Quiet(writing: true)] { XCTAssertFalse(busy.holds, "\(busy)") }
     }
 
     /// Under a recording of the piece a failure waits for the pages (E-toprow-7).
