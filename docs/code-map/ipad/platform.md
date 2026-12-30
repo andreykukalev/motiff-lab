@@ -12,12 +12,12 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
 - `Settled.swift`: `settled`, a wait of a second at most for what another part tells a moment after it was asked.
 - `DragAlong.swift` (v2.0 stage 2, Andrei 18.12; was `HoldThenDrag`): `View.onDragAlong`, one gesture whose first
   movement decides: along the view it acts, across it the scroll view scrolls; reported as `DragAlong.Phase` with its
-  place (`.began` with where the finger went down). A pan recognizer on iPadOS 18 and later, which fails at once
+  place (`.began` with where the finger went down). Where `takes` says so, any first movement acts. A pan recognizer on iPadOS 18 and later, which fails at once
   across and which a scroll view's pan waits for; a SwiftUI drag beside the scroll view's on 17, which tells
   `.cancelled` itself when its `@GestureState` is put back with no end told (SwiftUI calls no `onEnded` then).
 - `TouchesBegan.swift` (v2.0 «Лист на пюпитре»): `TouchesBegan`, every touch that begins in the view's window told with
   its place and type and never taken (a recognizer on the window that fails as the touch begins), for what closes by a touch
-  beside it while that touch still acts: a recording's open strip (`PolkaStrip`, [polka-recording](polka-recording.md)), and for a
+  beside it while that touch still acts, for the wave of a recording ([polka-recording](polka-recording.md)) and for a
   bar's buttons, which ask whether it is a finger's (`PolkaPress`).
 - `Connection.swift` (v1.8 с-1): `Connection.isOffline`, the one rule for «no connection on this iPad» of the sign-in
   (`AccessToken`) and the scan server (`ScanServer`); a file provider's own reachability stays `LinkProblem.isOffline`.

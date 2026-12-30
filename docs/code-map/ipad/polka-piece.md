@@ -49,8 +49,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   (`starts`, asked of the page once for a layout); `PolkaPieceLeafToggle.swift`, the switch on the map.
 - `PolkaPieceMap.swift`: the notes' map (kit «Карта пьесы», NT-07, NT-08) on the shared `PolkaMap` ([polka-shared](polka-shared.md)): `sections`, `bars`;
   each part observes only what it draws, so under the finger only the frame moves (`PolkaPieceMapFrame`; the cursor, `PolkaPieceMapCursor`).
-  `PolkaMapPicture.swift`: what is drawn on it once, of notes and of a PDF: brackets, parts, the place, bookmarks' flags, bars' numbers,
-  `PolkaStripDoubts.swift` (PD-18: rings and dashed marks, from `ScoreDoubts`).
+  Its picture is the shared `PolkaMapPicture` under `PolkaStripDoubts.swift` (PD-18: rings and dashed marks, from `ScoreDoubts`).
 - The bookmarks (NT-02…NT-06, #1440): `PolkaPieceBookmarks.swift`: `PolkaPieceBookmarks` (`session.phrases.bookmarks`): the flag (`flip`), «Удалить»
   and «Вернуть», the names asked and given, a row's place taken in work, and what is told; the bookmarks themselves are `kept`, a `ContentsController`
   ([marks](marks.md)), which the shelf, the map and the list observe. `PolkaBookmarkEntry`, a row as the list, VoiceOver and the notices name it; `PolkaPlaceNaming`, a place that is no phrase, asked a name.

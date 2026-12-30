@@ -1,0 +1,71 @@
+import XCTest
+@testable import MotiffLab
+
+/// The recording's wave as a sheet that scrolls down (canvas ZV-01, ZV-04, ZV-05; `RecordingWaveLayout`): the seconds of a row at each
+/// width and scale, what shows however far it is scrolled, and where it is scrolled for a moment or a pinch.
+final class RecordingWaveLayoutTests: XCTestCase {
+    /// An 11″ iPad's landscape screen, 1106 points of wave; 18 rows of 2:54, two of them whole in the view.
+    private func layout(across: Double = 1_194, height: Double = 600, closer: Double = 1, length: Int = 174_000) -> RecordingWaveLayout {
+        RecordingWaveLayout(length: length, across: across, height: height, closer: closer)
+    }
+
+    func testARowOpensWithTenSecondsAndWithSevenWhereTheScreenIsNarrow() {
+        XCTAssertEqual([layout().seconds, layout().rows.count, layout().whole], [10, 18, 2])
+        XCTAssertEqual(layout().rows.width, 1_106)
+        XCTAssertEqual(layout(across: 834).seconds, 7, "upright")
+        XCTAssertEqual(layout(across: 834).margin, 24)
+        XCTAssertEqual(layout(across: 590).seconds, 7, "half the screen")
+        XCTAssertEqual(layout(across: 590).margin, 18)
+    }
+
+    func testTheScaleGoesByWholeSecondsAsFarAsTheBarsAndTheTimesAllow() {
+        XCTAssertEqual(layout(closer: 2).seconds, 5)
+        XCTAssertEqual(layout(closer: 50).seconds, 4, "a bar for each of the wave's levels")
+        XCTAssertFalse(layout(closer: 50).canCloser)
+        XCTAssertEqual(layout(closer: 0.01).seconds, 39)
+        XCTAssertFalse(layout(closer: 0.01).canFarther)
+        XCTAssertTrue(layout().canCloser && layout().canFarther)
+        XCTAssertEqual(layout().kept(50), 2.5, "a pinch past the end does not have to come all the way back")
+        XCTAssertEqual(layout().seconds(at: 0.5), 20)
+    }
+
+    func testTheMapsFrameHoldsTheRowsThatShowWholeFromEndToEnd() {
+        let sheet = layout()
+        XCTAssertEqual(sheet.shown(at: 0), 0..<20_000)
+        XCTAssertEqual(sheet.shown(at: 188), 10_000..<30_000)
+        XCTAssertEqual(sheet.shown(at: sheet.end), 154_000..<174_000, "ends with the recording")
+        XCTAssertEqual(sheet.offset(from: 10_000), 188)
+        XCTAssertEqual(sheet.offset(from: 500_000), sheet.end)
+        let short = layout(length: 8_000)
+        XCTAssertEqual(short.end, 0)
+        XCTAssertEqual(short.shown(at: 0), 0..<8_000)
+    }
+
+    func testAMomentsRowIsBroughtToTheTopUnlessItShows() {
+        let sheet = layout()
+        XCTAssertTrue(sheet.shows(19_000, at: 0))
+        XCTAssertFalse(sheet.shows(20_000, at: 0))
+        XCTAssertEqual(sheet.offset(showing: 25_000), 376)
+        XCTAssertTrue(sheet.shows(25_000, at: 376))
+        XCTAssertTrue(sheet.shows(174_000, at: sheet.end), "the last row at the sheet's end")
+        XCTAssertFalse(sheet.shows(5_000, at: 188))
+    }
+
+    /// The moment between two spreading fingers stays under them.
+    func testAPinchKeepsTheMomentUnderTheFingers() {
+        let sheet = layout()
+        let middle = sheet.top(of: 3) + 54
+        let moment = sheet.moment(x: sheet.margin + 553, y: middle - 188, at: 188)
+        XCTAssertEqual(moment, 35_000)
+        let closer = layout(closer: 2)
+        let offset = closer.offset(keeping: moment, into: 54, at: middle - 188)
+        XCTAssertEqual(closer.top(of: closer.rows.row(of: moment)) + 54 - offset, middle - 188)
+    }
+
+    func testBeforeItsLengthOrItsRoomIsKnownThereIsOneRow() {
+        let empty = RecordingWaveLayout(length: 0, across: 0, height: 0, closer: 1)
+        XCTAssertEqual([empty.rows.count, empty.whole], [1, 1])
+        XCTAssertEqual(empty.shown(at: 0), 0..<0)
+        XCTAssertEqual(empty.end, 0)
+    }
+}

@@ -1,6 +1,6 @@
 import SwiftUI
 
-// What a row of a sound's wave draws about its bars, in a recording's row (PolkaRecordingRow, canvas B-145, B-146,
+// What a row of a sound's wave draws about its bars, in a recording's row (PolkaRecordingRow, canvas ZV-01,
 // R-01) and in a video's (PolkaVideoSoundWave, B-152), alike (the stage 2 screens check, S1): the segment or the
 // video's stretch as a place in the notes, its handles and the red cursor; an edge's line in the loupe; and the times
 // written under the row. Each stands at its place in points from the row's left, in a ZStack aligned to its leading
@@ -82,6 +82,8 @@ struct PolkaWaveCursor: View {
     let x: Double
     let height: CGFloat
     var told: String?
+    /// How far under the bars the middle of its dot stands (ZV-01); nil for none.
+    var dot: CGFloat?
 
     var body: some View {
         let width = told == nil ? PolkaMeasure.soundLine : PolkaMeasure.playheadLineDragged
@@ -94,6 +96,11 @@ struct PolkaWaveCursor: View {
                 .overlay { Circle().strokeBorder(PolkaColor.paper, lineWidth: PolkaMeasure.playheadKnobBorder) }
                 .frame(width: PolkaMeasure.playheadKnob, height: PolkaMeasure.playheadKnob)
                 .offset(x: x - PolkaMeasure.playheadKnob / 2, y: top)
+            if let dot {
+                Circle().fill(PolkaColor.playhead)
+                    .frame(width: PolkaRecordMeasure.cursorDot, height: PolkaRecordMeasure.cursorDot)
+                    .offset(x: x - PolkaRecordMeasure.cursorDot / 2, y: height / 2 - PolkaSpace.lg + dot)
+            }
             if let told {
                 Text(told)
                     .polkaText(PolkaType.appLabel).monospacedDigit()
@@ -108,9 +115,9 @@ struct PolkaWaveCursor: View {
     }
 }
 
-/// The time under a row, each where its moment stands (`RecordingWaveRows.labels`); the row's end is written up to
-/// it, the rest from theirs. A time that what the segment draws over the times would cover (`covered`: its handles'
-/// rings, its brackets) is not written, so the times never stand under them half hidden (E-recscreen-30).
+/// The time under a row, each in the middle under its moment (`RecordingWaveRows.labels`), at the row's ends from it and up to it. A time
+/// that what the segment draws over the times would cover (`covered`: its handles' rings, its brackets) is not written, so the times never
+/// stand under them half hidden (E-recscreen-30).
 struct PolkaWaveLabels: View {
     let rows: RecordingWaveRows
     let row: Int
@@ -120,19 +127,18 @@ struct PolkaWaveLabels: View {
     @State private var widths: [Int: Double] = [:]
 
     var body: some View {
-        let held = rows.range(of: row)
         ZStack(alignment: .leading) {
             ForEach(rows.labels(of: row), id: \.self) { moment in
-                let trailing = moment > held.lowerBound && moment == held.upperBound
                 let x = rows.x(of: moment, in: row)
+                let width = widths[moment] ?? 0
+                let from = min(max(x - width / 2, 0), max(rows.width - width, 0))
                 Text(Self.time(moment, text))
-                    .polkaText(PolkaType.caption).monospacedDigit()
+                    .polkaText(PolkaType.tempoShare.sized(PolkaRecordMeasure.time)).monospacedDigit()
                     .foregroundStyle(PolkaColor.textMuted)
                     .fixedSize()
                     .onGeometryChange(for: Double.self) { Double($0.size.width) } action: { widths[moment] = $0 }
-                    .opacity(RecordingWaveRows.clear(of: covered, from: x, width: widths[moment] ?? 0, trailing: trailing) ? 1 : 0)
-                    .frame(width: 0, alignment: trailing ? .trailing : .leading)
-                    .offset(x: x)
+                    .opacity(RecordingWaveRows.clear(of: covered, from: from, width: width) ? 1 : 0)
+                    .offset(x: from)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

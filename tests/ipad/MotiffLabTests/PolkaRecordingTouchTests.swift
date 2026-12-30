@@ -105,7 +105,6 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 1_000, end: 2_000), "the end before the start: swapped")
         XCTAssertEqual(session.grown(at: 3_000), 1_000..<2_000, "a whole segment grows no more")
 
-        try await Task.sleep(for: .milliseconds(Int(RecordingMarkPresses.gap * 1000) + 50))
         session.place(at: 500)
         session.markEdge(.end)
         XCTAssertEqual(session.player.segment, RecordingSegment(start: 500, end: 1_000), "«Досюда» at any moment, also before a whole one")
@@ -117,18 +116,6 @@ final class PolkaRecordingTouchTests: RecordingSessionTestCase {
     /// the edges set by «Отсюда» and «Досюда»: the least length, the recording's ends. Under 24 pt it is a touch, which puts the cursor; a
     /// gesture the system took away leaves the segment as it was; the playing sound waits and then goes round; the one
     /// replaced is shown dashed until the finger lifts, then has its way back.
-    func testAPinchTakesBackWhatItsFirstFingerBeganToDraw() async throws {
-        let session = try await ready()
-        defer { session.disappeared() }
-        session.player.hold(segment: nil)
-        session.beginDraw(at: 1_000)
-        session.draw(to: 2_000, moved: far * 2)
-        XCTAssertNotNil(session.player.segment, "the finger drew")
-        session.pinch(from: PolkaRecordingSession.scales.whole, by: 1.5)
-        XCTAssertNil(session.drawing, "the pinch ends the drawing")
-        XCTAssertNil(session.player.segment, "and takes back what it drew")
-    }
-
     func testASegmentIsDrawnPastASlipWithTheRulesOfTheEdges() async throws {
         let session = try await ready()
         defer { session.disappeared() }

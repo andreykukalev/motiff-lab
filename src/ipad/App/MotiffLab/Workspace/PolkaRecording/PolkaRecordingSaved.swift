@@ -4,7 +4,7 @@ import SwiftUI
 /// B-148; Andrei's answer 1 of 16 December; decision record 0042). The list is music-core's, read and written by the
 /// keeper alone (`RecordingWorkKeeper`); the segment in the loop is the player's.
 /// Here only the musician's actions and their words: a touch of an entry, «Сохранить выделенное как отрезок»,
-/// «Метка», a name given and a removal with its way back.
+/// a name given and a removal with its way back.
 extension PolkaRecordingSession {
     typealias Entry = RecordingWorkAnswer.Segment
 
@@ -58,9 +58,9 @@ extension PolkaRecordingSession {
         if player.state == .stopped { play() }
     }
 
-    // MARK: - The shelf's arrows
+    // MARK: - The bar's arrows
 
-    /// The saved segments, without the bookmarks, in the order of the recording: where the shelf's arrows go.
+    /// The saved segments, without the bookmarks, in the order of the recording: where the bar's arrows go.
     var savedSegments: [Entry] {
         entries.filter { !$0.isMark }
     }
@@ -76,14 +76,12 @@ extension PolkaRecordingSession {
         openNeighbour(after: false)
     }
 
-    /// Opens the saved segment after or before the segment in the loop (the cursor, with no segment); with no saved
-    /// segments the notice says «Сохранённых отрезков нет», at the last or the first one that it is so. Changes the
-    /// segment, or shows a notice.
+    /// Opens the saved segment after or before the segment in the loop (the cursor, with no segment); at the last or the first one a
+    /// notice says that it is so. Changes the segment, or shows a notice.
     private func openNeighbour(after: Bool) {
         guard sound == .ready else { return }
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         let starts = savedSegments.map(\.startMs)
-        guard !starts.isEmpty else { return show(PolkaSessionNotice(text: text["polkaRecording.segment.none"])) }
         guard let next = Self.neighbour(of: player.segment?.start, cursor: player.heard, starts: starts, after: after) else {
             return show(PolkaSessionNotice(text: text[after ? "polkaRecording.segment.last" : "polkaRecording.segment.first"]))
         }
@@ -117,6 +115,11 @@ extension PolkaRecordingSession {
         Task { await keep(asked, as: name) }
     }
 
+    /// The flag of the segment in the bar: saves it, its name asked, or takes the saved one out, with the way back.
+    func toggleSaved() {
+        if let current { remove(current) } else { askToSave() }
+    }
+
     /// Keeps what a name was asked for. A stretch saved is the segment in the loop as music-core holds it, so «Отрезки»
     /// shows it as the one open.
     func keep(_ asked: Naming, as name: String?) async {
@@ -127,27 +130,8 @@ extension PolkaRecordingSession {
             show(PolkaSessionNotice(text: text["polkaRecording.saved.told.saved"], detail: described(made)))
         case .entry(let entry):
             guard name != entry.name else { return }
-            if offered?.mark.id == entry.id { offered = nil }
             if await settings.rename(entry, to: name) == nil { tellNotKept() }
         }
-    }
-
-    /// «Метка»: a mark where the sound is at this instant, at once and without stopping the sound; its name is offered
-    /// by the notice and can be given later in «Отрезки» (Andrei's answer 1). A press that follows another at once is
-    /// dropped.
-    func addMark() {
-        guard sound == .ready, keepsNothing == nil, markPresses.counts(at: ProcessInfo.processInfo.systemUptime) else { return }
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        let heard = player.heard
-        Task { await mark(at: heard) }
-    }
-
-    /// Keeps a mark at a moment and tells of it, with the offer of a name.
-    func mark(at moment: Int) async {
-        guard let made = await settings.add(start: moment, end: nil, name: nil) else { return tellNotKept() }
-        let told = PolkaSessionNotice(text: text.format("polkaRecording.saved.told.marked", exact(made.startMs)))
-        offered = (told.id, made)
-        show(told)
     }
 
     // MARK: - Removing, with the way back
@@ -171,12 +155,6 @@ extension PolkaRecordingSession {
         Task { [weak self, settings] in
             if await settings.restore(entry) == nil { self?.tellNotKept() }
         }
-    }
-
-    /// What the notice shown offers beside its words when it has no way back: a name for the mark it tells of.
-    var offer: PolkaAction? {
-        guard let offered, offered.by == notice?.id else { return nil }
-        return PolkaAction(title: text["polkaRecording.saved.name.mark"]) { [weak self] in self?.ask(.entry(offered.mark)) }
     }
 
     /// music-core kept nothing of what was asked: said, with what to do; on a piece opened only to read its screen says it.
