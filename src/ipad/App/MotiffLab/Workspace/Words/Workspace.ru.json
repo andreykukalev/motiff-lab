@@ -1439,8 +1439,6 @@
   "closed.differs.off": "Такт {0}: отметить «сыграл иначе»",
   "polkaPiece.hidden.hide": "Спрятать ноты",
   "polkaPiece.hidden.show": "Показать ноты",
-  "polkaPiece.hidden.show.phrase": "Показать ноты фразы {0}",
-  "polkaPiece.hidden.again": "Спрятать снова",
   "polkaPiece.hidden.again.hint": "То же место, те же руки",
   "polkaPiece.hidden.hands": "Какая рука спрятана",
   "polkaPiece.hidden.plate": "Ноты спрятаны",

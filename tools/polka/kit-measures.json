@@ -132,7 +132,6 @@
   "place-side": { "$type": "dimension", "$value": "54px", "$source": "canvas NT-02, NT-04: в месте слева флажок, справа крестик, по 54" },
   "shelf-edge-width": { "$type": "dimension", "$value": "52px", "$source": "canvas NE-06: справа «Падающие ноты», «Инструменты» и «Спросить» по 52" },
   "shelf-edge-gap": { "$type": "dimension", "$value": "2px", "$source": "canvas NE-06: 2 между тремя кнопками справа" },
-  "shelf-show-notes": { "$type": "dimension", "$value": "129px", "$source": "canvas B-09: «Показать ноты» 129 на месте трёх кнопок справа" },
   "shelf-back-hand": { "$type": "dimension", "$value": "19px", "$source": "canvas NE-06, NE-27 of 29.12: имя рукой 19 в кнопке возврата 49" },
   "shelf-back-bars": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600" },
   "shelf-back-corner": { "$type": "dimension", "$value": "14px", "$source": "kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки, стороны 14" },

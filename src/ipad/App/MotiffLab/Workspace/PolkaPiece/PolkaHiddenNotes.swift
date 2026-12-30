@@ -4,14 +4,14 @@ import SwiftUI
 /// «Спрятать ноты» on the piece screen (2.0 stage 3; brief 4.9.1–4.9.5, 6.8.8; kit rules, «Память (O-04)»; canvas B-09,
 /// O-04): what offers the kept layer's closed notes (`ClosedNotes`, the one owner of what is hidden, which hand, the
 /// hints drawn and the bars marked «сыграл иначе») to the musician and ends it. Hidden for the chosen place from
-/// «Инструменты»; shown for the check by «Показать ноты» and hidden again by «Спрятать снова», each one action; it
+/// «Инструменты»; shown for the check by «Показать ноты» and hidden again by «Спрятать ноты», each one action; it
 /// ends, and says so, with any other change of the place, with sight-reading and when another view covers the notes
 /// (brief 4.9.1); only the shelf's arrow to a neighbouring own phrase takes it along, that phrase's notes hidden at
 /// once with the same hands (brief 4.9.5, rule 19). The hints are the ones music-core answers at the place
 /// (`understand`'s "tryFirst", by the kept rules of `TryFirst`), taken one at a time in any order, and those taken
 /// before stay taken at that place on this iPad (`TryFirstMemory`). Nothing here is counted, judged or kept in the piece
 /// but the path memory's step `tryFirst` as the notes are shown after a try (brief 4.9.4).
-/// Not here: what is drawn (the page, ClosedNotes.swift), the views (PolkaHiddenShelf.swift), the sound.
+/// Not here: what is drawn (the page, ClosedNotes.swift), the views (PolkaHiddenHints.swift), the sound.
 @MainActor
 final class PolkaHiddenNotes: ObservableObject {
     /// The hints of brief 4.9.3 this stage offers, of those the kept ladder knows: the first note of each hand, the
@@ -58,7 +58,7 @@ final class PolkaHiddenNotes: ObservableObject {
 
     /// The notes of the place are hidden now.
     var hidden: Bool { closed.span != nil && !closed.opened }
-    /// The notes are shown for the check after a try: «Спрятать снова» is offered.
+    /// The notes are shown for the check after a try: «Спрятать ноты» hides the same place.
     var opened: Bool { closed.span != nil && closed.opened }
 
     /// The top bar's plate while the notes are hidden: «Фраза 3 спрятана» for an own phrase, «Часть 3б спрятана» for a
@@ -159,7 +159,7 @@ final class PolkaHiddenNotes: ObservableObject {
         }
     }
 
-    /// «Показать ноты» (brief 4.9.4): every note shows for the check, the place kept for «Спрятать снова»; the place
+    /// «Показать ноты» (brief 4.9.4): every note shows for the check, the place kept for hiding it again; the place
     /// counts as tried in the piece's path memory. Changes what the page draws and the piece's path memory.
     func show() {
         guard hidden, let span = closed.span else { return }
@@ -170,7 +170,7 @@ final class PolkaHiddenNotes: ObservableObject {
         Task { _ = await PieceCore(piece: piece.id).keepPathStep(span, door: "tryFirst", now: now, language: language) }
     }
 
-    /// «Спрятать снова»: the same place with the same hands, the bars marked «сыграл иначе» gone (brief 6.8.8).
+    /// «Спрятать ноты» after a try: the same place with the same hands, the bars marked «сыграл иначе» gone (brief 6.8.8).
     func hideAgain() {
         guard opened, let place = score.selectionModel.selection else { return }
         closed.close(place, hands: closed.hands)

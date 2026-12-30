@@ -3154,17 +3154,19 @@ shelf itself is the next section's. Format: id · the case · what the app does 
   three hands stay, «Обе руки» framed, cannot act, and VoiceOver's hint says «В этих нотах руки не разделены» or why the
   sound waits · kit, «Недоступное» ·
   `PolkaShelfTests.testTheThreeHandsStandInTheOrderOfTheKeyboardAndTheOneThatSoundsIsChosen`
-- `E-shelf136-4` · The place's notes are hidden · «Показать ноты» stands in the place of «Инструменты» and «Спросить», as
-  wide as the two in any language and text size (two lines in a large text, which grows no further than the button holds),
-  and «Подсказки» left of the first arrow, alone, also while the place sounds; so nothing moves · B-09, O-04 · none (layout, device check)
-- `E-shelf136-5` · The notes are open after a try · «Спрятать снова» is an icon in the top bar, before «Закладки» (E-eye-4), one
+- `E-shelf136-4` · The place's notes are hidden · the shelf stays as it was: the way back, «Падающие ноты», «Инструменты» and
+  «Спросить» in their places; «Показать ноты» is an icon in the top bar, before «Закладки», one action
+  (brief 4.9.4), and the first row of «Инструменты», where «Подсказки» stand under the tools; where the tools are a window over the
+  notes, what a hint draws is seen once it is pulled down ·
+  Andrei, 2026-12-30, over B-09 and O-04 · `PolkaToolsUITests` («hidden»)
+- `E-shelf136-5` · The notes are open after a try · «Спрятать ноты» is an icon in the top bar, before «Закладки» (E-eye-4), one
   action (brief 4.9.4), and a row of «Инструменты»; the shelf is as always, so a place just tried can be
   labelled from its panel · no board draws this state (a question for the owner) · none (device check)
 - `E-shelf136-10` · «Ещё метка этому месту» in the menu of a sign, or «Метка приёма» in the place's panel, while the notes are
   hidden · «Метка приёма» opens over the place in the shelf's middle, so it needs no sign on the shelf; opened from the
   sign it goes with it as the notes are hidden, and never opens later by itself · every gesture answers at once · none
   (device check)
-- `E-shelf136-6` · What was in «Инструменты» for hidden notes, now out of reach while they are hidden · which hand is
+- `E-shelf136-6` · The hand and the rhythm for hidden notes · which hand is
   hidden and «Ритм места, звуком» stand in «Подсказки», over the hints and first among them; the sound's row is on and
   off, not a hint «взята» · brief 4.9.1, 4.4.12; B-09 · none (layout)
 - `E-shelf136-7` · «+1 после места» at the piece's end, at 32 bars, or while the sound loads · no button; the row's second
@@ -3954,7 +3956,7 @@ Brief of 29.12 and `design/polka/behavior.ru.md`; canvas NT-10 to NT-12, IN-32, 
 - `E-eye-2` · Another view over the notes while the eye is closed (the PDF, «Вся пьеса», the window) · it stays closed for the notes and
   hides nothing elsewhere; opening the piece again opens it · self-decided: it lasts while the piece is open · none (device check)
 - `E-eye-3` · A PDF and a recording · the eye's place stays empty, as there is nothing of the app's on them to hide · E-toprow-12 · none (layout)
-- `E-eye-4` · «Спрятать снова» now that the eye has its place · it stands before «Закладки»; in a third of the screen, where the bar has no
+- `E-eye-4` · «Показать ноты» and, after a try, «Спрятать ноты», now that the eye has its place · it stands before «Закладки»; in a third of the screen, where the bar has no
   room for it, only in «Инструменты» · self-decided · none (layout)
 - `E-eye-5` · «Видно в нотах» while the eye is closed · its choices are kept and seen again as it opens · self-decided · none (device check)
 - `E-eye-6` · The pencil on, or its hint over the notes, as the eye is closed · handwriting stays and the pencil writes; the
@@ -4003,7 +4005,7 @@ listed in the pull request.
   notes again only when touched again (a new try starts clean) · `TryFirstMemory`, v1.18 · `TryFirstTests`
 - `E-hidden-9` · «Сыграл иначе» · a mark under each bar of the place, below its ink, only while the notes are open
   after a try: a touch sets it («иначе» in the musician's hand), a second takes it off; VoiceOver has it as the bar's
-  action and value; the marks go with «Спрятать снова», the arrow and the end, are never kept and never counted ·
+  action and value; the marks go as the notes are hidden again, the arrow and the end, are never kept and never counted ·
   brief 4.9.4, 6.8.8; the plan's question 4 (under the bar, not at its number: the phrase's number, comma and the
   parts' strokes stand above) · `page-differs.test.mjs`, `ClosedNotesTests`
 - `E-hidden-10` · A view shown over the piece (other notes, a draft's view) · the notes can be hidden; «Показать
