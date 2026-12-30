@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// The way back to the cursor at the sheet's edge (kit rules, «Вернуться к курсору»; canvas NT-09): while the cursor is out of sight a
-/// small capsule with an arrow and its bar, at the top for a cursor before what shows, at the foot for one after it. A touch brings the
-/// sheet back, which follows the music again. Gone as the cursor shows. No sign where the panels are away or over a PDF.
+/// small capsule with an arrow and its bar as every address is written, «21.», at the top for a cursor before what shows, at the foot for one after it. A touch brings the
+/// sheet back, which follows the music again. Gone as the cursor shows. No sign where the panels are away, over the falling notes or over a PDF.
 struct PolkaCursorSign: View {
     let session: PolkaPieceSession
     @ObservedObject var score: ScoreController
@@ -39,7 +39,7 @@ private struct PolkaCursorSignSide: View {
         Button(action: session.returnToPlay) {
             HStack(spacing: PolkaSize.cueGap) {
                 PolkaIcon(before ? .up : .down, size: PolkaMapMeasure.signArrow)
-                if let at { Text(String(at.bar)).polkaText(PolkaType.label.sized(PolkaMapMeasure.signText).bolder).monospacedDigit().lineLimit(1) }
+                if let at { Text(BarSpan(at.bar, at.bar).text).polkaText(PolkaType.label.sized(PolkaMapMeasure.signText).bolder).monospacedDigit().lineLimit(1) }
             }
             .foregroundStyle(PolkaColor.playhead)
             .padding(.horizontal, PolkaSize.cuePaddingX)

@@ -12,7 +12,7 @@ import SwiftUI
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    /// The window «Падающие ноты»: open, its place always repeats, so «Повтор» cannot be turned off (`repeatButton`).
+    /// The window «Падающие ноты», whose button is lit while it is open.
     @ObservedObject var window: PolkaFallingWindow
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
     let pages: PolkaPdfSession?
@@ -96,13 +96,10 @@ struct PolkaPieceShelf: View {
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch points at the frame where one is taken (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound. In the window «Падающие ноты» the place always
-    /// repeats (brief 4.4.10; canvas IN-05), so there it is lit, and a touch says why it cannot be turned off
-    /// (`toggleRepeat`), as its hint does.
+    /// waits for the sound.
     private var repeatButton: some View {
         let none = selection.selection == nil
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    hint: window.repeats ? text["polkaPiece.falling.repeats"] : "",
                                     selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
                                     action: pressRepeat)
     }

@@ -16,7 +16,7 @@ const ROOMS = {
     under: { open: { width: 834, height: 430 }, gone: { width: 834, height: 990 } },
 };
 
-const VIEWS = [{ turning: "pages", size: "width" }, { turning: "scroll", size: "width" }];
+const VIEWS = [{ turning: "pages", size: "width" }, { turning: "scroll", size: "page" }];
 /** The systems a view starts from: early on the first page, further down, and near its end. */
 const SYSTEMS = [1, 3, 4];
 const PAGES = 4;

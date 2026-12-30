@@ -39,7 +39,6 @@ enum PolkaActTrouble: Equatable {
     case sightReading
     /// The window «Падающие ноты» stands over the notes.
     case windowOpen
-    case alwaysRepeats
     case noPlaceToRepeat
     /// In the words the shelf says it.
     case soundWaits(String)
@@ -62,7 +61,6 @@ enum PolkaActTrouble: Equatable {
         case .soundWaits(let why): return same(text.format("polkaPiece.assistant.couldNot.play.why", why))
         case .fastest(let tempo): return tempo.map { text.format("polkaPiece.assistant.couldNot.fastest", $0) }
         case .slowest(let tempo): return tempo.map { text.format("polkaPiece.assistant.couldNot.slowest", $0) }
-        case .alwaysRepeats: return same(text["polkaPiece.falling.repeats"])
         case .notLabelled(let name): return same(text.format("polkaPiece.assistant.couldNot.label", name))
         case .tooLong(let place): return place.words.map { text.format("polkaPiece.assistant.couldNot.tooLong", $0, text.count("polkaPiece.barCount", ScoreSelection.mostBars)) }
         case .notChosen(let place): return place.words.map { text.format("polkaPiece.assistant.couldNot.choose", $0) }
