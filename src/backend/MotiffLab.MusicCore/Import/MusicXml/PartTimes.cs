@@ -7,6 +7,6 @@ internal sealed class PartTimes
 {
     public List<Timed<TimeSignature>> Written { get; } = [];
 
-    /// <summary>Where the notes stop having a meter (<c>senza-misura</c>), until the next signature.</summary>
+    /// <summary>Where the notes stop having a meter (<c>senza-misura</c>, or a signature that is not read), until the next signature.</summary>
     public List<(int MeasureIndex, QuarterFraction Offset)> Free { get; } = [];
 }

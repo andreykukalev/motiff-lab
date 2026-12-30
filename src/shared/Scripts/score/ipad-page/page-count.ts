@@ -3,7 +3,7 @@
 // laid over the pages (Web/score.css `.count-mark`), as large as the notes ask for (page-help-type.ts), placed again whenever the pages are laid out and
 // engraving nothing. music-core counts (`rhythm.count`: where each mark stands and what it says, and where the count changes); this
 // only puts each at its tick over the system that holds it, all of them or, for «Начало страницы», those of the page's first
-// system and from each change to the end of its system. In «Лентой» the first system is the top one on the screen, which changes
+// system and from each change to the end of its system. In «Лентой» the first system is the top one on the screen, of each page side by side, which changes
 // as the notes scroll: every mark is laid and those of the other systems wait unseen, so what is written at the notes keeps
 // clear of them all and stays where it is. Hidden while sight-reading (score.css), as the place's other marks,
 // and over the notes hidden (brief 4.9.1: with the notes goes all that is tied to them; page-closed.ts says when).
@@ -23,8 +23,8 @@ const MARK_HEIGHT = 1.5;
 let shown: Parameters<PageCommands["count"]>[0] = {};
 /** In «Лентой» with «Начало страницы»: the marks that show only while their system is the top one, by system. */
 const waiting = new Map<number, HTMLElement[]>();
-/** The system whose waiting marks show; null for none. */
-let topShown: number | null = null;
+/** The systems whose waiting marks show. */
+let topShown: number[] = [];
 
 /** The count to show: its marks { at, text, kind } in the piece's ticks, none to take it away; with `top`, at the top of the page alone and from each of the `changes`. Answers how many it placed. */
 export function count(asked: Parameters<PageCommands["count"]>[0]): number {
@@ -38,7 +38,7 @@ export function placeCount(): number {
         old.remove();
     }
     waiting.clear();
-    topShown = null;
+    topShown = [];
     const geometry = state.geometry;
     const timeline = state.timeline;
     const marks = shown.marks ?? [];
@@ -50,18 +50,22 @@ export function placeCount(): number {
     const sizes = new Map<string, string>();
     let placed = 0;
     for (const mark of marks) {
-        const at = isHidden(mark.at) ? undefined : geometry.playhead(mark.at, (id) => timeline.onsetOf(id));
-        if (at === undefined) {
+        const system = geometry.bars.find((bar) => bar.tick <= mark.at && mark.at < bar.end)?.system;
+        if (system === undefined || isHidden(mark.at)) {
             continue;
         }
-        const system = at.bar.system;
         const always = from === null || mark.at >= (from.get(system) ?? Infinity);
         if (!always && !strip && !startsPage(geometry, system)) {
+            continue;
+        }
+        const at = geometry.playhead(mark.at, (id) => timeline.onsetOf(id));
+        if (at === undefined) {
             continue;
         }
         const element = elementOf(mark, at.bar.staves[0]?.space ?? 0, sizes);
         element.style.left = `${at.x}px`;
         element.style.top = `${at.top}px`;
+        element.dataset.system = String(system);
         if (!always && strip) {
             element.dataset.waiting = "";
             waiting.set(system, [...(waiting.get(system) ?? []), element]);
@@ -78,21 +82,28 @@ export function showTopSystem(): void {
     if (waiting.size === 0) {
         return;
     }
-    const top = topSystem(state.geometry?.systems ?? []);
-    if (top === topShown) {
+    const top = topSystems(state.geometry?.systems ?? []);
+    if (top.join() === topShown.join()) {
         return;
     }
-    waiting.get(topShown ?? -1)?.forEach((element) => { element.dataset.waiting = ""; });
-    waiting.get(top)?.forEach((element) => { delete element.dataset.waiting; });
+    topShown.flatMap((system) => waiting.get(system) ?? []).forEach((element) => { element.dataset.waiting = ""; });
+    top.flatMap((system) => waiting.get(system) ?? []).forEach((element) => { delete element.dataset.waiting; });
     topShown = top;
 }
 
-/** The first system on the screen with its count; the one across the screen's top where none begins on it. */
-function topSystem(systems: ScoreGeometry["systems"]): number {
+/** The first system on the screen with its count, of each of the pages side by side; the one across the screen's top where none begins on it. */
+function topSystems(systems: ScoreGeometry["systems"]): number[] {
     const [first] = waiting.values();
     const over = Number.parseFloat(first?.[0]?.style.fontSize ?? "") * MARK_HEIGHT || 0;
-    const whole = systems.findIndex((system) => system.top - over >= window.scrollY && system.top < window.scrollY + window.innerHeight);
-    return whole >= 0 ? whole : systems.findIndex((system) => system.bottom > window.scrollY);
+    const seen = systems.map((_, index) => index).filter((index) => systems[index].bottom > window.scrollY && systems[index].top < window.scrollY + window.innerHeight);
+    const whole = seen.filter((index) => systems[index].top - over >= window.scrollY);
+    const top: number[] = [];
+    for (const index of [...whole, ...seen].sort((one, other) => Number(!whole.includes(one)) - Number(!whole.includes(other)) || systems[one].top - systems[other].top)) {
+        if (!top.some((other) => systems[other].left < systems[index].right && systems[index].left < systems[other].right)) {
+            top.push(index);
+        }
+    }
+    return top;
 }
 
 /** From which tick each system with a change is counted to its end: its first change. */

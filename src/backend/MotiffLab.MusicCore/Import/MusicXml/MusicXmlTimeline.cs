@@ -78,7 +78,7 @@ internal static class MusicXmlTimeline
 
     /// <summary>
     /// The stretches with no meter written: from the start where the first signature is assumed, and from a <c>senza-misura</c>
-    /// with no signature of another part beside it, each to the next signature written or the piece's end.
+    /// or a signature that is not read, with no signature of another part beside it, each to the next signature written or the piece's end.
     /// </summary>
     public static IReadOnlyList<TickSpan> FreeTime(List<PartReader> parts, Func<int, QuarterFraction, QuarterFraction> at, MusicXmlTimeSignature first, Tick end)
     {

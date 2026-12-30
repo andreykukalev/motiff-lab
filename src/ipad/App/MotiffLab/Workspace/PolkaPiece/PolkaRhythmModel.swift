@@ -35,7 +35,8 @@ final class PolkaRhythmModel: ObservableObject {
     func wire() {
         score.focusModel.$playRange.map { $0 != nil }.removeDuplicates().sink { [weak self] placed in if !placed { self?.soundAlone(false) } }
             .store(in: &following)
-        score.selectionModel.chosenPlaces.sink { [weak self] place in self?.placeChanged(place) }.store(in: &following)
+        score.selectionModel.$chosenPlace.sink { [weak self] place in self?.placeChanged(place) }.store(in: &following)
+        score.renders.tells.sink { [weak self] in self?.countAgain() }.store(in: &following)
         player.$sound.map(\.rhythm).removeDuplicates().assign(to: &$alone)
     }
 
@@ -68,13 +69,21 @@ final class PolkaRhythmModel: ObservableObject {
         askCount(over: place)
     }
 
-    private var chosen: Range<Double>? { score.selectionModel.chosen.map { $0.onset..<$0.end } }
+    /// The notes were drawn anew, other ones too: the page is told of the count again, if there is one.
+    private func countAgain() {
+        guard counting else { return }
+        countAsked = nil
+        askCount(over: chosen)
+    }
+
+    private var chosen: Range<Double>? { score.selectionModel.chosenPlace }
 
     /// The page told of the count over `place`, or of none, unless that is what it was asked for last.
     private func askCount(over place: Range<Double>?) {
         let asked = PolkaCountAsk(on: counting, at: countAt, place: place)
         guard asked != countAsked, asked.on || countAsked != nil else { return }
         countAsked = asked
+        if noMeter { noMeter = false }
         Task { await sendCount(asked) }
     }
 
@@ -83,7 +92,7 @@ final class PolkaRhythmModel: ObservableObject {
         if let stretch = asked.stretch { count = await PieceCore(piece: piece.id).rhythmCount(ofPiece: stretch != .chosen).value }
         // The count turned off or asked for elsewhere while music-core answered: the newer call draws its own.
         guard asked == countAsked else { return }
-        noMeter = count?.noMeter ?? false
+        if let count, count.noMeter { noMeter = true }
         await score.scorePage.send(.count, count?.argument(top: asked.stretch == .pageTop) ?? ["marks": [Any]()])
     }
 }

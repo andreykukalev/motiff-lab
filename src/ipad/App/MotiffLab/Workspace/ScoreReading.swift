@@ -20,7 +20,7 @@ final class ScoreReading {
         // On the next turn, once the place told of is set; its notes may be other ones in the same bars.
         selection.$selection.removeDuplicates().dropFirst().sink { [weak score] _ in Task { score?.fingering.follow() } }.store(in: &following)
         // The names are the musician's own place's: the line a tool took by itself leaves the piece named (PolkaToolsLine).
-        selection.chosenPlaces.dropFirst().sink { [weak self] place in self?.nameAgain(at: place) }.store(in: &following)
+        selection.$chosenPlace.dropFirst().sink { [weak self] place in self?.nameAgain(at: place) }.store(in: &following)
     }
 
     // MARK: - Which help is in the notes

@@ -47,7 +47,7 @@ internal static class ScoreBuilder
     }
 
     /// <summary>
-    /// The import with what the score writes beside its notes: endings, bar lines, texts, how the notes are written the time
+    /// The import with what the score writes beside its notes: endings, bar lines, texts, how the notes are written, the time
     /// voices skip, where no meter is written, and the measures a scan merge marked.
     /// </summary>
     private static MusicXmlImport Beside(MusicXmlImport import, List<PartReader> parts, QuarterFraction[] starts, Func<int, QuarterFraction, QuarterFraction> at, List<MusicXmlWrittenNote> written)

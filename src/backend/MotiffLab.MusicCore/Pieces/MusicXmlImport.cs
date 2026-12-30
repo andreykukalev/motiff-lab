@@ -97,7 +97,7 @@ public sealed record MusicXmlImport(
     /// </summary>
     public IReadOnlyList<MusicXmlWrittenNote> WrittenNotes { get; init; } = [];
 
-    /// <summary>The stretches with no meter written, in time order: free time (<c>senza-misura</c>) and a start with no signature; the bars there are assumed.</summary>
+    /// <summary>The stretches with no meter written, in time order: free time (<c>senza-misura</c>), a signature that is not read, and a start with no signature; the bars there are assumed.</summary>
     public IReadOnlyList<TickSpan> FreeTime { get; init; } = [];
 
     /// <summary>The time voices skip without a sign (a <c>&lt;forward&gt;</c> that names its voice), in time order.</summary>

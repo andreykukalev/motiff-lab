@@ -34,7 +34,7 @@ test("the count's marks stand over the top staff at their ticks, drawn again not
         const { count, placeCount } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-count.js");
         state.timeline = { onsetOf: () => undefined };
         // A tick past the pages has no place: its mark is left out.
-        state.geometry = { playhead: (tick) => (tick < 1920 ? { x: 100 + tick / 10, top: 90, bottom: 210, bar: { staves: [{ space: 8.75 }] } } : undefined) };
+        state.geometry = { bars: [{ tick: 0, end: 9600, system: 0 }], playhead: (tick) => (tick < 1920 ? { x: 100 + tick / 10, top: 90, bottom: 210, bar: { system: 0, staves: [{ space: 8.75 }] } } : undefined) };
         const marks = [{ at: 0, text: "1", kind: "beat" }, { at: 240, text: "и", kind: "half" }, { at: 480, text: "2", kind: "beat" }, { at: 4800, text: "3", kind: "beat" }];
         assert.equal(count({ marks }), 3);
         assert.deepEqual(children.map((mark) => [mark.textContent, mark.dataset.kind, mark.style.left, mark.style.top]),
@@ -63,7 +63,7 @@ test("the count's marks stand over the top staff at their ticks, drawn again not
 
 /** Two pages of two systems, a bar of 480 ticks to a system, 300 px from one to the next. */
 function twoPages() {
-    const systems = [0, 1, 2, 3].map((index) => ({ page: index < 2 ? 1 : 2, bars: [index], top: 100 + index * 300, bottom: 200 + index * 300 }));
+    const systems = [0, 1, 2, 3].map((index) => ({ page: index < 2 ? 1 : 2, bars: [index], left: 0, right: 500, top: 100 + index * 300, bottom: 200 + index * 300 }));
     const bars = systems.map((system, index) => ({ system: index, tick: index * 480, end: (index + 1) * 480, staves: [{ space: 8.75 }] }));
     return { systems, bars, playhead: (tick) => ({ x: tick, top: 0, bar: bars[Math.floor(tick / 480)] }) };
 }
@@ -90,6 +90,15 @@ test("«Начало страницы» counts each page's first system and ever
         showTopSystem();
         assert.deepEqual(seen(), [720, 960, 1200]);
         assert.equal(children.length, 8, "all are laid: what is written at the notes keeps clear of them and stays");
+        // The second page beside the first, its lines higher: each page's own top line.
+        Object.assign(state.geometry.systems[2], { left: 600, right: 1100, top: 40, bottom: 140 });
+        Object.assign(state.geometry.systems[3], { left: 600, right: 1100, top: 340, bottom: 440 });
+        globalThis.window.scrollY = 150;
+        showTopSystem();
+        assert.deepEqual(seen(), [480, 720, 1440, 1680], "two pages side by side");
+        globalThis.window.scrollY = 10;
+        showTopSystem();
+        assert.deepEqual(seen(), [0, 240, 720, 960, 1200]);
         count({ marks, changes: [720] });
         assert.deepEqual(seen(), marks.map((mark) => mark.at), "«Вся пьеса»: every mark");
     } finally {

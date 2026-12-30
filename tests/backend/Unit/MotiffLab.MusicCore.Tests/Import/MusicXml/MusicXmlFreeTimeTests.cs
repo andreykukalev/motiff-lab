@@ -38,6 +38,16 @@ public class MusicXmlFreeTimeTests
         Assert.Equal([TickSpan.FromBounds(Tick.Zero, new Tick(4320))], FreeTime([Free + Note(9), FourFour + Note(4)]));
     }
 
+    /// <summary>3/8 + 2/4 is no signature the app reads: the bars are not counted by the one before.</summary>
+    [Theory]
+    [InlineData("<beats>3</beats><beat-type>8</beat-type><beats>2</beats><beat-type>4</beat-type>")]
+    [InlineData("<beats>3</beats><beat-type>5</beat-type>")]
+    public void From_a_signature_that_is_not_read_the_meter_is_not_known(string time)
+    {
+        string unread = $"<attributes><time>{time}</time></attributes>";
+        Assert.Equal([TickSpan.FromBounds(new Tick(1920), new Tick(3840))], FreeTime([FourFour + Note(4), unread + Note(4), FourFour + Note(4)]));
+    }
+
     [Fact]
     public void A_signature_of_another_part_at_the_same_place_counts_for_both()
     {

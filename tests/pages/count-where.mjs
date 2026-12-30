@@ -42,7 +42,9 @@ async function looked({ pages, timemap }) {
     motiff.count({ marks, changes: [change.tick], top: true });
     is("the pages' first lines and the change", bars.filter((bar) => bar.line === firstLine(pageOf(bar)) || (bar.line === change.line && bar.tick >= change.tick)));
 
-    motiff.pageView({ turning: "scroll", size: "width" });
+    motiff.pageView({ turning: "scroll", size: "page" });
+    // Room to scroll to under the only page.
+    motiff.inset({ bottom: 600 });
     await drawn();
     bars = motiff.frames();
     const from = (line) => bars.filter((bar) => bar.line === line || (bar.line === change.line && bar.tick >= change.tick));

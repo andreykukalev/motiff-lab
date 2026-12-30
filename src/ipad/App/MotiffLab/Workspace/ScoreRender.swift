@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import WebKit
 
@@ -13,6 +14,9 @@ final class RenderQueue {
     private(set) var engravings = 0
     /// How many times pages were drawn: which of them what the page tells is about (`ScoreController.PagesInView`).
     private(set) var drawn = 0
+
+    /// The page is told what stands in the notes it drew: a tool that keeps something there tells it again.
+    let tells = PassthroughSubject<Void, Never>()
 
     /// Whether no render is under way.
     var idle: Bool { rendering == nil }
@@ -92,6 +96,7 @@ extension ScoreController {
             ProbeCounts.shared.mark("concert")
             await fingering.rendered()
             await reading.rendered()
+            renders.tells.send()
             ProbeCounts.shared.mark("fingers")
             await sendInkHiddenNow()
             ProbeCounts.shared.mark("inkhidden")
