@@ -211,12 +211,6 @@ enum PolkaMeasure {
     static let stripCloses: TimeInterval = 3
     /// kit rules, «Скрыть панели»: строка карандашом «Коснитесь пустой бумаги, чтобы вернуть» держится 3 с, один раз
     static let paperHint: TimeInterval = 3
-    /// kit rules, «Семь правок» (23.12), canvas PS-06: доля отсчёта 28 text-muted
-    static let countBeat: CGFloat = 28
-    /// kit rules, «Семь правок» (23.12), canvas PS-06: звучащая доля отсчёта 42 на плашке 48 brass
-    static let countBeatSounding: CGFloat = 42
-    /// canvas PS-06: черта между тактами отсчёта 2×28 control-border
-    static let countBarLineWidth: CGFloat = 2
     /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3
     static let takeRecordButton: CGFloat = 60
     /// canvas O-03, B-20: кнопка «Записать себя» 60, кольцо ink 3

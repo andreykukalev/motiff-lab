@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import QuartzCore
 
 /// What the render thread and the screen share: the tempo, the bar as the click pattern has it, the place sounding now,
 /// and the count that goes before the bars (a take's, brief 4.4.16). The metronome's, and the one a take's click and
@@ -31,6 +32,32 @@ final class ClickClock: @unchecked Sendable {
     private var counted = false
     /// The count's click still sounding, by its level and its age in frames.
     private var ringing: (level: ClickLevel, age: Double)?
+
+    /// Whether the bars are heard, or go in silence for the dots alone («Только видно»). A count always is.
+    private var heard = true
+    /// Where the bars stood as the last block began, and when; nil until they sound.
+    private var begun: (at: CFTimeInterval, place: Double)?
+
+    /// The longest a beat is read on from the last block: an older one means the sound stopped.
+    private static let readsAhead = 0.25
+
+    /// Whether it was given no bar yet.
+    var barless: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return bar.levels.isEmpty
+    }
+
+    /// The beat of the bars that sounds at `time`; nil before their first one and while a count goes.
+    func beat(at time: CFTimeInterval) -> ClickBeat? {
+        lock.lock()
+        defer { lock.unlock() }
+        guard running, before == nil, let begun, !bar.levels.isEmpty else { return nil }
+        let place = begun.place + min(time - begun.at, Self.readsAhead) * rate / framesPerPlace
+        guard place >= 0 else { return nil }
+        let at = Int(place), places = bar.levels.count
+        return ClickBeat(index: at % places / bar.parts, of: places / bar.parts, sounds: ClickCycle.sounds(bar.cycle, bar: at / places))
+    }
 
     var beat: Int {
         lock.lock()
@@ -91,6 +118,12 @@ final class ClickClock: @unchecked Sendable {
         go(to: 0)
     }
 
+    func hear(_ heard: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        self.heard = heard
+    }
+
     /// Another tempo, from the place sounding on.
     func change(bpm: Double) {
         lock.lock()
@@ -122,8 +155,14 @@ final class ClickClock: @unchecked Sendable {
 
     private func go(to seconds: Double) {
         let frames = max(0, seconds) * rate
+        begun = nil
         count = Int(frames / framesPerPlace)
         phase = frames - Double(count) * framesPerPlace
+    }
+
+    /// A block is rendered from here, heard from `time` on. On the audio thread, under the lock.
+    func begin(at time: CFTimeInterval) {
+        begun = running && before == nil ? (time, Double(count) + phase / framesPerPlace) : nil
     }
 
     /// The next frame of the clicks; the clock goes on by it. On the audio thread, under the lock.
@@ -134,7 +173,7 @@ final class ClickClock: @unchecked Sendable {
         } else if running, !bar.levels.isEmpty {
             // The bar's places are music-core's (`ClickBar`): this only sounds each by its level, in the bars that click.
             let places = bar.levels.count
-            if ClickCycle.sounds(bar.cycle, bar: count / places) { sample += click(bar.levels[count % places], age: phase) }
+            if heard, ClickCycle.sounds(bar.cycle, bar: count / places) { sample += click(bar.levels[count % places], age: phase) }
             phase += 1
             if phase >= framesPerPlace {
                 phase -= framesPerPlace
@@ -190,6 +229,7 @@ final class ClickClock: @unchecked Sendable {
             guard let first = buffers.first, let data = first.mData?.assumingMemoryBound(to: Float.self) else { return noErr }
             clock.lock.lock()
             defer { clock.lock.unlock() }
+            clock.begin(at: CACurrentMediaTime())
             for frame in 0..<Int(frameCount) { data[frame] = clock.sample() }
             for other in buffers.dropFirst() {
                 other.mData?.copyMemory(from: data, byteCount: Int(other.mDataByteSize))

@@ -54,6 +54,20 @@ final class CountInClockTests: XCTestCase {
         XCTAssertNil(beats.shown)
     }
 
+    /// Headphones a fifth of a second behind: the music is in, its last beats are still on their way.
+    func testTheCountStandsUntilTheMusicIsHeard() throws {
+        let beats = CountInBeats()
+        let report = try count()
+        beats.show(report, after: report.seconds - 0.25, now: 10)
+        beats.show(nil, music: true, now: 10.2)
+        XCTAssertEqual(beats.shown?.sounding, 4)
+        beats.show(nil, music: true, now: 10.26)
+        XCTAssertNil(beats.shown)
+        beats.show(report, after: report.seconds - 0.25, now: 20)
+        beats.show(nil, now: 20.1)
+        XCTAssertNil(beats.shown, "stopped: gone at once")
+    }
+
     func testTheBeatsStandBarByBar() throws {
         XCTAssertEqual(PolkaCountBeats.bars(of: try count().count), [[0, 1, 2], [3, 4]])
     }
@@ -78,6 +92,25 @@ final class CountInClockTests: XCTestCase {
         XCTAssertEqual(clock.counting, .over)
         XCTAssertEqual(clock.beat, 1, "the third beat, the first, the second")
         XCTAssertEqual(clock.seconds, 2.25, accuracy: 0.001)
+    }
+
+    /// «Только видно»: the bars go in silence and their beats are still told; a count is always heard.
+    func testBarsThatAreOnlySeenAreSilentAndTellTheirBeats() throws {
+        let clock = ClickClock()
+        clock.hear(false)
+        clock.start(ClickBar(ClickBarAnswer(parts: 2, levels: [3, 1, 2, 1], cycle: [true, false])), bpm: 120, at: 0)
+        XCTAssertNil(clock.beat(at: 100), "no block yet")
+        clock.begin(at: 100)
+        XCTAssertNil(clock.beat(at: 99.9), "on its way to the ear")
+        XCTAssertEqual(clock.beat(at: 100.1), ClickBeat(index: 0, of: 2, sounds: true))
+        XCTAssertEqual(onsets(clock, seconds: 0.75), [])
+        clock.begin(at: 100.75)
+        XCTAssertEqual(clock.beat(at: 100.4), ClickBeat(index: 0, of: 2, sounds: true), "headphones a third of a second behind")
+        XCTAssertEqual(clock.beat(at: 100.8), ClickBeat(index: 1, of: 2, sounds: true))
+        XCTAssertEqual(clock.beat(at: 101), ClickBeat(index: 0, of: 2, sounds: false), "a bar of silence")
+        clock.start(try count(rate: 1, beatsPerMinute: 120), then: nil)
+        XCTAssertNil(clock.beat(at: 101))
+        XCTAssertEqual(onsets(clock, seconds: 0.4).count, 1)
     }
 
     func testACountCancelledLeavesNothingBehind() throws {

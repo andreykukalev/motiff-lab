@@ -32,7 +32,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     `PolkaTouchMeasure`, those of a touch and of the dialog of what touches do (`touch-…`), `PolkaBarMeasures.swift`:
     `PolkaBarMeasure`, those of the bars over the screens and the windows (`bar-…`), `PolkaMessageMeasures.swift`: `PolkaMessageMeasure`, those of a message (`message-…`), `PolkaMapMeasures.swift`: `PolkaMapMeasure`, those of the
     map of the piece and what stands with it at the notes' edges (`map-…`), `PolkaTempoMeasures.swift`: `PolkaTempoMeasure`, those of the
-    tempo's window and the recording's step (`tempo-…`), `PolkaToolMeasures.swift`: `PolkaToolMeasure`, those of a tool's card (`tool-…`), `PolkaFormMeasures.swift`: `PolkaFormMeasure`, those of a window's fields, segments and foot (`form-…`), and
+    tempo's window and the recording's step (`tempo-…`), `PolkaCountMeasures.swift`: `PolkaCountMeasure`, those of the count and the beats' dots (`count-…`), `PolkaToolMeasures.swift`: `PolkaToolMeasure`, those of a tool's card (`tool-…`), `PolkaFormMeasures.swift`: `PolkaFormMeasure`, those of a window's fields, segments and foot (`form-…`), and
     `PolkaShelfMeasures.swift`: `PolkaShelfMeasure`, every width on the shelf (`shelf-…`; `PolkaShelfLayout` places its
     groups by them).
   - `PolkaIconName.swift`: the 122 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
