@@ -22,12 +22,17 @@ final class ReadingHelpTests: XCTestCase {
 
         XCTAssertTrue(model.turn(to: .fingers))
         XCTAssertFalse(model.namesShown, "«Пальцы» opened: the names make way")
+        XCTAssertFalse(model.fingersShown, "their own switch is off")
+        model.turnFingers(true)
         XCTAssertTrue(model.fingersShown)
         XCTAssertTrue(model.turn(to: .signs))
         XCTAssertFalse(model.namesShown || model.fingersShown)
 
         XCTAssertTrue(model.turn(to: nil))
-        XCTAssertTrue(model.namesShown, "«Показывать в нотах» stays after the panel")
+        XCTAssertTrue(model.fingersShown, "«Показывать в нотах» stays after the panel, both on: the help opened last")
+        XCTAssertFalse(model.namesShown)
+        model.turnFingers(false)
+        XCTAssertTrue(model.namesShown)
         XCTAssertFalse(model.turn(to: nil), "nothing changed, nothing sent")
     }
 

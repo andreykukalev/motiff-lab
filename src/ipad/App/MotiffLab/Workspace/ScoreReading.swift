@@ -11,12 +11,14 @@ final class ScoreReading {
     private weak var score: ScoreController?
     private var following: Set<AnyCancellable> = []
 
-    /// Holds `score` and from now follows its chosen place (`placeChanged`). Once, by the controller that holds this.
+    /// Holds `score` and from now follows its chosen place (`placeChanged`), the fingers with it, one a tool took too. Once, by the controller that holds this.
     func follow(_ score: ScoreController) {
         self.score = score
         let selection = score.selectionModel
         selection.$selection.map { $0.map { [$0.onset, $0.end] } }.removeDuplicates().dropFirst()
             .sink { [weak self] _ in self?.placeChanged() }.store(in: &following)
+        // On the next turn, once the place told of is set; its notes may be other ones in the same bars.
+        selection.$selection.removeDuplicates().dropFirst().sink { [weak score] _ in Task { score?.fingering.follow() } }.store(in: &following)
         // The names are the musician's own place's: the line a tool took by itself leaves the piece named (PolkaToolsLine).
         selection.$selection.combineLatest(selection.$taken)
             .map { place, taken in place.flatMap { taken == $0.onset..<$0.end ? nil : $0.onset..<$0.end } }.removeDuplicates().dropFirst()
@@ -29,9 +31,9 @@ final class ScoreReading {
     /// drawn again. Changes the names, the suggested digits and the sign framed on the page.
     func turn(to help: ReadingHelp?) {
         guard model.turn(to: help) else { return }
+        score?.fingering.follow()
         Task {
             await sendNow()
-            await score?.fingering.sendNow()
             // «Знаки» reads its signs as it opens (`readSigns`), which draws them.
             if help != .signs { await sendSigns() }
         }
@@ -41,6 +43,12 @@ final class ScoreReading {
     func rendered() async {
         await sendNow()
         if model.help == .signs, model.signs != nil { Task { await readSigns() } }
+    }
+
+    /// «Показывать в нотах» of «Пальцы» turned on or off.
+    func showFingers(_ on: Bool) {
+        model.turnFingers(on)
+        score?.fingering.follow()
     }
 
     // MARK: - The names

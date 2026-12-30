@@ -139,14 +139,19 @@ final class PolkaPanelLayoutTests: XCTestCase {
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
     }
 
-    /// «Переход ничего не отменяет»: the suggested fingers, a sign framed and a take go on in the list and at the metronome.
+    /// «Переход ничего не отменяет»: a sign framed and a take go on in the list and at the metronome.
     func testWhatAToolDoesGoesOnInTheirList() {
         for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }
         for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .assistant] { XCTAssertFalse(panel.isAmongTools, "\(panel)") }
         XCTAssertTrue(PolkaToolsGoOn.goesOn(with: .tools, notesSeen: true))
         XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, notesSeen: false), "the PDF covers the notes, or they are read at sight")
         XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, notesSeen: true), "the tools closed")
-        XCTAssertFalse(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .fingering), "their panel asks for the next place's")
-        XCTAssertTrue(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .tools))
+    }
+
+    /// E-fingers-8: a touch of a note asks for its digit only where the row to choose it in can show.
+    func testNotesAreTheFingersOnlyWithTheirPanel() {
+        XCTAssertTrue(PolkaToolsGoOn.takesNotes(with: .fingering, notesSeen: true, away: false))
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .fingering, notesSeen: true, away: true), "the panels put away: a touch moves the cursor")
+        XCTAssertFalse(PolkaToolsGoOn.takesNotes(with: .reading, notesSeen: true, away: false))
     }
 }

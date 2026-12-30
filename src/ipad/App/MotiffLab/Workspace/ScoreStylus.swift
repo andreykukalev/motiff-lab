@@ -64,11 +64,11 @@ final class ScoreStylus: StepsKeeper {
 
     /// Whether the notes are open for writing. Not while they are covered, or something stands in their place, or shown large, or
     /// read at sight; not on notes that are not the written ones (a draft, another source's, another key); nor while the app waits
-    /// for a place to be shown (a phrase's boundary, a note for a finger's digit). There the stylus does what a finger does.
+    /// for a place to be shown (a phrase's boundary, a note for a digit of the fingers' tool). There the stylus does what a finger does.
     var opens: Bool {
         guard let score, score.shown, let piece = score.piece, !piece.shownOnly, piece.draft == nil else { return false }
         return score.penRefusal == nil && !notesAway && !score.covered && !score.concertWanted && !score.focusModel.focused && !score.phraseSigns.tool
-            && score.fingering.model.taking == nil
+            && score.fingering.model.taking != .tool
     }
 
     /// Looks again whether the stylus writes (`opens`), and turns the pen on or off as it does.

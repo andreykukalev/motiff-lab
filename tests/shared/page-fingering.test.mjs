@@ -22,7 +22,7 @@ const page = () => import("../../src/shared/wwwroot/js/score/ipad-page/page-fing
 
 /** The score's geometry with the noteheads `notes`, each 10 wide and 8 high at its left top corner, in one bar of one staff. */
 const geometryOf = (notes) => {
-    const heads = notes.map(([id, left, top]) => ({ id, bar: 0, staff: 1, left, top, right: left + 10, bottom: top + 8, cx: left + 5, cy: top + 4, room: 100 }));
+    const heads = notes.map(([id, left, top]) => ({ id, bar: 0, staff: 1, left, top, right: left + 10, bottom: top + 8, cx: left + 5, cy: top + 4 }));
     const bar = { id: "bar-1", system: 0, page: 1, left: 0, right: 800, top: 100, bottom: 140, staves: [{ n: 1, top: 100, bottom: 140, space: 10 }] };
     return { notes: heads, bars: [bar], note: (id) => heads.find((head) => head.id === id) };
 };
@@ -33,9 +33,9 @@ const pageWith = (touch = "44px") => {
     const own = (mark) => mark.className === "head-mark own";
     // The marks as the page asks for them: its musician's digits, the app's, and the ring; nothing else is on it.
     const found = (selector) => marks.filter((mark) => (mark.className === "head-pick" ? selector.includes(".head-pick")
-        : selector.includes(".head-mark:not(.own)") ? !own(mark) : selector.includes(".head-mark.own") && own(mark)));
+        : selector.includes(".head-mark:is(.own, .suggested)") || selector.includes(own(mark) ? ".head-mark.own" : ".head-mark:not(.own)")));
     const element = () => {
-        const own = { style: { setProperty: (name, value) => (own.style[name] = value) }, dataset: {}, attributes: new Set(), setAttribute: () => {}, toggleAttribute: (name, on) => on && own.attributes.add(name), getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 20, width: 10, height: 20 }), remove: () => marks.splice(marks.indexOf(own), 1) };
+        const own = { style: { setProperty: (name, value) => (own.style[name] = value) }, dataset: {}, setAttribute: () => {}, getBoundingClientRect: () => ({ left: 0, right: 10, top: 0, bottom: 20, width: 10, height: 20 }), remove: () => marks.splice(marks.indexOf(own), 1) };
         return own;
     };
     globalThis.document = {
@@ -47,7 +47,8 @@ const pageWith = (touch = "44px") => {
         fonts: { status: "loaded" },
         getElementById: (id) => ({ id }),
     };
-    const tokens = { "--h-touch": touch, "--polka-measure-hand-digit-beside": "14px", "--polka-measure-hand-digit-room": "24px", "--polka-measure-hand-digit-clear": "6px" };
+    const tokens = { "--h-touch": touch, "--polka-type-hand-digit": "700 21px Caveat", "--polka-type-score-help": "700 15px Nunito", "--polka-measure-help-space": "8.75px",
+        "--polka-measure-help-least": "13px", "--polka-measure-help-own-least": "18px", "--polka-measure-help-clear": "3px" };
     globalThis.getComputedStyle = () => ({ getPropertyValue: (name) => tokens[name] ?? "" });
     return marks;
 };
@@ -58,14 +59,14 @@ test("a notehead names its note only while Swift asks for them, a tied note's la
     pageWith();
     state.timeline = { spans: [{ id: "n_0004", onset: 0, end: 480 }, { id: "draft-3", onset: 480, end: 960 }], rests: [] };
     state.geometry = geometryOf([["n_0004", 100, 100], ["n_0004-2", 300, 100], ["draft-3", 500, 100], ["tab-n_0004", 700, 100]]);
-    fingering({ notes: false });
-    assert.equal(fingerNoteAt(105, 104), null, "no tool on, no finger being pinned: a tap on a note is a tap on the music");
-    fingering({ notes: true });
+    fingering({ notes: [] });
+    assert.equal(fingerNoteAt(105, 104), null, "no tool on, no panel open: a tap on a note is a tap on the music");
+    fingering({ notes: "all" });
     assert.deepEqual(fingerNoteAt(105, 104), { id: "n_0004", element: { id: "n_0004" } });
     assert.equal(fingerNoteAt(305, 104)?.id, "n_0004");
     assert.equal(fingerNoteAt(505, 104)?.id, "draft-3", "a draft's note is itself, not «draft»");
     assert.equal(fingerNoteAt(705, 104), null);
-    fingering({ notes: false });
+    fingering({ notes: [] });
     state.timeline = null;
     state.geometry = null;
 });
@@ -75,29 +76,44 @@ test("a tap beside a notehead means it from half a touch target away, the neares
     const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
     pageWith("44px");
     state.geometry = geometryOf([["n_1", 100, 100], ["n_2", 130, 100]]);
-    fingering({ notes: true });
+    fingering({ notes: "all" });
     assert.equal(fingerNoteAt(105, 84)?.id, "n_1", "20 px above the head's middle");
     assert.equal(fingerNoteAt(122, 104)?.id, "n_2", "between two heads: the nearer");
     assert.equal(fingerNoteAt(105, 130), null, "26 px away: the music");
-    fingering({ notes: false });
+    fingering({ notes: [] });
     state.geometry = null;
 });
 
-test("the digits are drawn over the notes: the musician's own and the suggested apart, where the ways differ marked, the picked head ringed", async () => {
+test("only the notes Swift names take a tap, and a digit means its note", async () => {
+    const { fingerNoteAt, fingering } = await page();
+    const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
+    pageWith();
+    state.geometry = geometryOf([["n_1", 100, 130], ["n_2", 200, 130]]);
+    fingering({ notes: ["n_1"], own: [{ id: "n_1", text: "1" }, { id: "n_2", text: "2" }] });
+    assert.equal(fingerNoteAt(105, 134)?.id, "n_1");
+    assert.equal(fingerNoteAt(205, 134), null, "a note outside the place is the music");
+    // The digits lie at 0…10 by 0…20 in this document: the first one's note, though its head is far away.
+    assert.equal(fingerNoteAt(5, 10)?.id, "n_1");
+    assert.equal(fingerNoteAt(105, 118, 12), null, "the stylus's smaller reach");
+    fingering({ notes: [] });
+    state.geometry = null;
+});
+
+test("the digits are drawn over the notes: the musician's own and the suggested apart, each as large as the notes, the picked head ringed", async () => {
     const { fingering } = await page();
     const { state } = await import("../../src/shared/wwwroot/js/score/ipad-page/page-state.js");
     const marks = pageWith();
     state.timeline = { spans: [{ id: "n_1", onset: 0, end: 480 }, { id: "n_2", onset: 480, end: 960 }], rests: [] };
     state.geometry = geometryOf([["n_1", 100, 110], ["n_2", 200, 120]]);
-    fingering({ notes: true, own: [{ id: "n_1", text: "1" }], suggested: [{ id: "n_2", text: "3" }, { id: "n_9", text: "5" }], differ: ["n_2"], picked: "n_2" });
+    fingering({ notes: "all", own: [{ id: "n_1", text: "1" }], suggested: [{ id: "n_2", text: "3" }, { id: "n_9", text: "5" }], picked: "n_2" });
     const digits = marks.filter((mark) => mark.className.startsWith("head-mark"));
-    assert.deepEqual(digits.map((mark) => [mark.className, mark.textContent, mark.dataset.note, mark.attributes.has("data-differ")]),
-        [["head-mark own", "1", "n_1", false], ["head-mark suggested", "3", "n_2", true]], "a note not engraved now has no digit");
-    assert.deepEqual([digits[0].style.left, digits[0].style.top], ["124px", "104px"], "the kit's 14 right of its notehead, level with it");
-    assert.deepEqual([digits[1].style.left, digits[1].style.top], ["200px", "70px"], "the app's over its notehead, a staff space clear of the staff");
+    assert.deepEqual(digits.map((mark) => [mark.className, mark.textContent, mark.dataset.note, mark.style.fontSize]),
+        [["head-mark own", "1", "n_1", "24px"], ["head-mark suggested", "3", "n_2", "17.142857142857142px"]], "a note not engraved now has no digit");
+    assert.deepEqual([digits[0].style.left, digits[0].style.top], ["100px", "77px"], "over its notehead, 3 clear of the staff");
+    assert.deepEqual([digits[1].style.left, digits[1].style.top], ["200px", "77px"], "on the same line");
     const ring = marks.find((mark) => mark.className === "head-pick");
     assert.deepEqual([ring.style.left, ring.style.top, ring.style.width, ring.style.height], ["200px", "120px", "10px", "8px"]);
-    fingering({ notes: false });
+    fingering({ notes: [] });
     assert.deepEqual(marks, [], "nothing told, nothing drawn");
     state.timeline = null;
     state.geometry = null;
