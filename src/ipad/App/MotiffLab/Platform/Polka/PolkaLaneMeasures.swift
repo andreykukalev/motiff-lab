@@ -11,6 +11,12 @@ enum PolkaLaneMeasure {
     static let countWidth: CGFloat = 108
     /// kit rules, «Падающие ноты», «Строка над полосами»: число 18/700, слово 15/500
     static let countNumber: CGFloat = 18
+    /// canvas IN-07 (30.12): стрелка у числа октав 12
+    static let countArrow: CGFloat = 12
+    /// canvas IN-07 (30.12): список под числом октав 232 шириной
+    static let menuWidth: CGFloat = 232
+    /// canvas IN-07 (30.12): строка списка под числом октав 52
+    static let menuRow: CGFloat = 52
     /// kit rules, «Падающие ноты», «Полосы»: просвет между повторёнными 4
     static let gap: CGFloat = 4
     /// kit rules, «Падающие ноты», «Полосы»: скругление 6

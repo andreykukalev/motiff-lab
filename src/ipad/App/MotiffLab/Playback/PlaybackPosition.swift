@@ -24,6 +24,8 @@ enum PlaybackModel {
         /// The iPad's own (answers 14 and 16, `place`): the position was put outside the selection with Цикл on, so Play plays
         /// from it into the selection, which then loops; any other move of the position, the selection or Цикл ends it.
         var leadIn = false
+        /// The iPad's own (30.12, `Player.placeOnce`): with Цикл off the selection still holds the sound, which plays it once.
+        var once = false
     }
 
     /// Which playhead a gesture held: the black one is the piece's, the blue one the selection's.
@@ -108,6 +110,17 @@ enum PlaybackModel {
         state.loop ? state.selection : nil
     }
 
+    /// The selection as the sound keeps to it, round and round or `once`; nil where the piece plays on past it.
+    static func held(_ state: State) -> Range<Double>? {
+        state.loop || state.once ? state.selection : nil
+    }
+
+    /// The engine's loop for this model, as a step: round and round, once, or none.
+    static func loopStep(_ state: State) -> TransportStep {
+        guard let selection = held(state) else { return .loopOff }
+        return state.loop ? .loop(selection) : .once(selection)
+    }
+
     /// The two playheads, the Play button's colour and the place it names.
     static func view(of state: State) -> View {
         let within = inside(state.tick, state.selection)
@@ -119,11 +132,11 @@ enum PlaybackModel {
             if within {
                 blue = state.tick
             } else {
-                blue = state.loop ? selection.lowerBound : min(max(state.tick, selection.lowerBound), selection.upperBound)
+                blue = held(state) != nil ? selection.lowerBound : min(max(state.tick, selection.lowerBound), selection.upperBound)
             }
             if !sounding && !state.leadIn {
-                holds = state.loop || within
-                if state.loop && !within { at = selection.lowerBound }
+                holds = held(state) != nil || within
+                if held(state) != nil && !within { at = selection.lowerBound }
             }
         }
         return View(inside: within, black: state.tick, blue: blue, playing: sounding, context: holds ? .selection : .piece, at: at)
@@ -169,8 +182,8 @@ enum PlaybackModel {
             return (after, [.pause])
         }
         after.transport = .playing
-        if let selection = state.selection, state.loop, !selection.contains(state.tick) {
-            if state.leadIn { return (after, [.loopOff, .play, .loop(selection)]) }
+        if let selection = held(state), !selection.contains(state.tick) {
+            if state.leadIn { return (after, [.loopOff, .play, loopStep(state)]) }
             after.tick = selection.lowerBound
             return (after, [.seek(selection.lowerBound), .play])
         }
@@ -178,14 +191,14 @@ enum PlaybackModel {
     }
 
     /// T7 on: the selection loops and the position goes to its start, playing on or waiting there as it was; T8 off:
-    /// playback goes on past the selection. Without a selection there is no Цикл to press.
+    /// playback goes on past the selection, or with `once` stops at its end. Without a selection there is no Цикл to press.
     private static func cycle(_ state: State) -> Decision {
         guard let selection = state.selection else { return (state, []) }
         var after = state
         after.loop = !state.loop
         after.leadIn = false
         if state.loop {
-            return (after, [.loopOff])
+            return (after, [loopStep(after)])
         }
         after.tick = selection.lowerBound
         return (after, [.loop(selection), .seek(selection.lowerBound)])
@@ -203,8 +216,8 @@ enum PlaybackModel {
         if state.selection == nil && selection != nil {
             after.loop = true
         }
-        let wanted = engineLoop(after)
-        var steps: [TransportStep] = wanted.map { [.loop($0)] } ?? (engineLoop(state) != nil ? [.loopOff] : [])
+        let wanted = held(after)
+        var steps: [TransportStep] = wanted != nil || held(state) != nil ? [loopStep(after)] : []
         if let to = cursor(state, in: selection, looping: wanted != nil, change) {
             after.tick = to
             after.leadIn = wanted.map { !$0.contains(to) } ?? false
@@ -239,9 +252,10 @@ enum PlaybackModel {
         var after = state
         after.tick = to
         after.leadIn = false
-        if engineLoop(state) != nil && !inside(to, state.selection) {
+        if held(state) != nil && !inside(to, state.selection) {
             after.loop = false
-            return (after, [.loopOff, .seek(to)])
+            after.leadIn = state.once
+            return (after, [loopStep(after), .seek(to)])
         }
         return (after, [.seek(to)])
     }
@@ -253,7 +267,7 @@ enum PlaybackModel {
         let to = max(0, at)
         var after = state
         after.tick = to
-        after.leadIn = engineLoop(state) != nil && !inside(to, state.selection)
+        after.leadIn = held(state) != nil && !inside(to, state.selection)
         return (after, [.seek(to)])
     }
 
@@ -301,13 +315,13 @@ enum PlaybackModel {
     private static func release(_ state: State, _ handle: Handle, resume: Bool) -> Decision {
         var after = state
         var steps: [TransportStep] = [.scrubEnd]
-        let loop = handle == .black && !inside(state.tick, state.selection) ? engineLoop(state) : nil
-        after.leadIn = loop != nil
+        let leadsIn = handle == .black && held(state) != nil && !inside(state.tick, state.selection)
+        after.leadIn = leadsIn
         if resume && !playing(state.transport) {
             after.transport = .playing
             // The engine plays a loop from its start when it starts outside it (PlaybackEngine.play), so it starts with
             // none and loops as it gets there, as Play after a lead-in (`press`).
-            steps += loop.map { [.loopOff, .play, .loop($0)] } ?? [.play]
+            steps += leadsIn ? [.loopOff, .play, loopStep(state)] : [.play]
         }
         return (after, steps)
     }
@@ -326,6 +340,8 @@ enum TransportStep: Equatable {
     case play
     case seek(Double)
     case loop(Range<Double>)
+    /// The range played through once: the sound stops at its end, back at its start.
+    case once(Range<Double>)
     case loopOff
     /// The position moved by a drag while stopped: the notes whose starts it passed sound (#495 UX-09).
     case scrub(from: Double, to: Double)

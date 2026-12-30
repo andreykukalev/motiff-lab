@@ -161,7 +161,9 @@ final class StylusPaletteTests: XCTestCase {
         for language in ["ru", "en"] {
             let text = UIText(language: language)
             for key in keys { XCTAssertFalse(text["polkaPiece.stylus.\(key)"].contains("polkaPiece"), "\(language) \(key)") }
-            for hand in WritingHand.allCases { XCTAssertFalse(text["polkaSettings.hand.\(hand.rawValue)"].contains("polkaSettings"), "\(language) \(hand)") }
+            for hand in WritingHand.allCases.map(\.rawValue) + HandSize.allCases.map(\.rawValue) + ["size"] {
+                for key in [hand, "\(hand).detail"] { XCTAssertFalse(text["polkaSettings.hand.\(key)"].contains("polkaSettings"), "\(language) \(key)") }
+            }
         }
     }
 }

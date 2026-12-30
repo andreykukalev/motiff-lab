@@ -114,7 +114,7 @@ final class PolkaHeardAlone<ID: Equatable>: ObservableObject {
         later = []
         sounding = nil
         guard !player.hearingAlone, player.loop == nil else { return }
-        player.perform([PlaybackModel.engineLoop(player.model).map { TransportStep.loop($0) } ?? .loopOff])
+        player.perform([PlaybackModel.loopStep(player.model)])
         guard let before else { return }
         if before.leadIn { player.apply(.place(before.tick)) } else { player.seek(to: before.tick) }
     }

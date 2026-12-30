@@ -3788,10 +3788,11 @@ Brief 4.3.15, 4.4.9 to 4.4.14, 4.6.9, 7.1 rules 13 to 19; kit rules (revision 54
 - `E-large-8` · «Счёт над нотами» while sight-reading · the count is not drawn there (the pages' layer;
   the card is engraved apart); it is back with the pages · self-decided, question in the pull request ·
   `page-count.test.mjs`
-- `E-large-9` · «Повтор» in the window «Падающие ноты» · the musician's, as on the notes: the window turns nothing on, and off the sound goes on past
-  the place; the lanes are then the whole piece's from the cursor, led and tapped anywhere, the two hands' rhythm of the bars from the
-  cursor's on, and the place stays chosen · Andrei, 2026-12-30, in place of brief 4.4.10 («место здесь повторяется всегда») ·
-  `PolkaFallingWindowTests.testRepeatIsTheMusiciansInTheWindow`, `PolkaPieceAsLeftTests.testBroughtBackInTheWindowTheCursorStandsWhereItStood`
+- `E-large-9` · «Повтор» in the window «Падающие ноты» · the musician's, the same button as on the notes; off, the place sounds once: the lanes stop
+  at its end, the cursor goes back to its start, and Play, a tap or the lanes led take the sound on from there. A recording plays on as
+  before. With the window closed the sound goes on past the place · Andrei, 2026-12-30 19:28Z, in place of the brief's «повторяется всегда» ·
+  `PolkaFallingWindowTests.testWithRepeatOffThePlaceSoundsOnceInTheWindow`, `testTheLanesStandAtThePlacesEndTillTheSoundGoesOn`,
+  `PlaybackPositionTests.testASelectionPlayedOnceHoldsTheSound`, `fall-scene.test.mjs`
 - `E-large-10` · The round Play of a finding touched again while music-core still answers the first touch, or the
   place changed meanwhile · one start only; the bars of a place that is no longer chosen do not sound · a second tap
   during a running action is ignored · review of #1080
@@ -4272,8 +4273,8 @@ Brief 7.1 rule 19 and 7.33; kit «Полка», «Работа музыкант�
 
 Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: ноты падают сверху на клавиши»; canvas B-08, B-08b.
 
-- `E-fall-1` · The sound is outside a place that repeats: led there, brought back so, or on its way to it · the lanes stand and go where the
-  cursor is: before the place the piece's notes fall up to it and then the place round and round, after it the piece goes on and the
+- `E-fall-1` · The sound is outside the place chosen: led there, brought back so, or on its way to it · the lanes stand and go where the
+  cursor is: before the place the piece's notes fall up to it and then the place, round and round or once, after it the piece goes on and the
   repeat waits; the lanes led go from the cursor · «оба всегда показывают один момент» (behavior.md, 4.4.9); Andrei's build 1.30 ·
   `fall-clock.test.mjs`, `fall-scene.test.mjs`, `falling-notes.test.mjs`
 - `E-fall-2` · A tap on a lane over the place's end, where the next time round already comes down · the sound goes to that note's start, and
@@ -4295,9 +4296,9 @@ Brief 4.4.9; kit revision 123, «Полосы на клавиатуре: нот�
   musician's own number stays, and the bars fill the new height: the row over the lanes says «3 такта» either way.
   In a third of the screen the row's steps stand on two lines ·
   ROLL-01 · `fall-zoom.test.mjs`, `falling-notes.test.mjs`, `PolkaNarrowRowsTests`
-- `E-fall-9` · The keys an octave aside · two fingers sideways, from one C to the next, octaves always whole; with no button on the boards, VoiceOver has «На октаву
-  ниже» and «На октаву выше» as actions of «Клавиатура», and «Авто» brings the place back · every gesture
-  has another way · in the designer's list; `fall-keys.test.mjs`
+- `E-fall-9` · The keys an octave aside · two fingers sideways, from one C to the next, octaves always whole; or the number of octaves touched,
+  with «На октаву ниже» and «На октаву выше» under it (IN-07), pale at the piano's end; the list stays open for another step ·
+  behavior.md, 4.4.9 (30.12); staying open self-decided · `fall-keys.test.mjs`
 - `E-fall-10` · Another tempo with «Авто» on while the sound stands, or while a finger leads the lanes · standing, the bars are chosen at
   once; under a finger not before it is lifted; playing, as the next bar begins or the place comes round, and the lanes come to
   it over 200 ms, at once under Reduce Motion · «на границе такта, не посреди него» · `falling-notes.test.mjs`

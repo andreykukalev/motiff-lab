@@ -64,6 +64,20 @@ final class PlaybackPositionTests: XCTestCase {
         XCTAssertNil(PlaybackModel.engineLoop(.init(selection: nil, loop: true, tick: 0, transport: .playing)))
     }
 
+    /// The iPad's own (30.12): with `once` the selection holds the sound though Цикл is off, and the steps say so.
+    func testASelectionPlayedOnceHoldsTheSound() {
+        let selection = 960.0..<1920.0
+        func state(at tick: Double, _ transport: TransportState = .stopped, loop: Bool = false, leadIn: Bool = false) -> PlaybackModel.State {
+            .init(selection: selection, loop: loop, tick: tick, transport: transport, leadIn: leadIn, once: true)
+        }
+        XCTAssertNil(PlaybackModel.engineLoop(state(at: 960)), "it does not go round")
+        XCTAssertEqual(PlaybackModel.next(state(at: 960), .press).steps, [.play])
+        XCTAssertEqual(PlaybackModel.next(state(at: 0), .press).steps, [.seek(960), .play], "from outside, from its start")
+        XCTAssertEqual(PlaybackModel.next(state(at: 0, leadIn: true), .press).steps, [.loopOff, .play, .once(selection)], "from before it, into it")
+        XCTAssertEqual(PlaybackModel.next(state(at: 960, .playing, loop: true), .cycle).steps, [.once(selection)], "Цикл off")
+        XCTAssertEqual(PlaybackModel.next(state(at: 0), .select(nil)).steps.first, .loopOff)
+    }
+
     // MARK: - Reading the case file
 
     private static func cases() throws -> [[String: Any]] {

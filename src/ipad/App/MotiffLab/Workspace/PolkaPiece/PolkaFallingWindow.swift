@@ -5,7 +5,7 @@ import UIKit
 /// рук»; canvas IN-05…IN-10): whether it is open and which of its two views it shows under the usual sheet of notes, the
 /// notes falling on the keyboard (PolkaLanesModel) or the two hands' rhythm (PolkaHandsRhythm). It owns that choice, kept
 /// while the piece is open, so a window closed comes back in the view it was left in, and tells the two what to show: the
-/// chosen place while it repeats; with none chosen, or «Повтор» off, the piece from the sound's line on.
+/// chosen place, round and round or, «Повтор» off, once (`Player.placeOnce`); with none chosen the piece from the sound's line on.
 @MainActor
 final class PolkaFallingWindow: ObservableObject {
     enum View: Hashable, CaseIterable {
@@ -48,9 +48,6 @@ final class PolkaFallingWindow: ObservableObject {
     /// What the window shows; nil while it is closed.
     var shown: View? { open ? view : nil }
 
-    /// The place that comes round again and again: the chosen one while «Повтор» is on.
-    var repeated: Range<Double>? { cycle ? place : nil }
-
     /// The hands that play of those the notes hold: the `chosen` one where they can be told apart.
     nonisolated static func playing(_ chosen: PlayerHands, of held: HandsHeld) -> [PlayerHands] {
         let hands = PolkaPieceHands.sounding(chosen, apart: held.canSeparate)
@@ -81,6 +78,7 @@ final class PolkaFallingWindow: ObservableObject {
         opensAt = tick
         behind = back == nil ? score.webView.snapshotView(afterScreenUpdates: false) : nil
         open = true
+        player.placeOnce = true
         // The sheet gets its lower height only now (`sheetResized`).
         bringsPlace = true
         showLanes()
@@ -105,6 +103,7 @@ final class PolkaFallingWindow: ObservableObject {
         guard open else { return }
         back = nil
         open = false
+        player.placeOnce = false
         behind = nil
         bringsPlace = false
         opensAt = nil
@@ -136,10 +135,10 @@ final class PolkaFallingWindow: ObservableObject {
 
     private func showLanes() {
         guard open else { return }
-        if let repeated { falling.show(repeated) } else { falling.show(player.barBeats.whole, once: true) }
+        if let place { falling.show(place, cycle ? .round : .placeOnce) } else { falling.show(player.barBeats.whole, .piece) }
         handsInferred = player.handsHeld.inferred
         if view == .hands {
-            hands.show(repeated) { [weak self] inferred in self?.handsInferred = inferred }
+            hands.show(place) { [weak self] inferred in self?.handsInferred = inferred }
         } else {
             hands.hide()
         }
