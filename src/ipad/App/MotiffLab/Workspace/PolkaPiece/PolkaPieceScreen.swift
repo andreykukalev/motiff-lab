@@ -162,7 +162,7 @@ struct PolkaPieceScreen: View {
 
     /// The take that is recorded, with its «Стоп», while its card is not in view.
     private var takeSign: some View {
-        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches(overNotes: true)
+        PolkaTakeSign(takes: session.tools.takes, text: text).overSheet()
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
@@ -178,7 +178,8 @@ struct PolkaPieceScreen: View {
     private func notes(covered: Bool, away: Bool, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: leavePanel, hasStrip: falling == nil, away: away, bringBack: session.tools.panels.bringBack,
+                               leave: leavePanel, hasStrip: falling == nil, away: away,
+                               notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
             PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
                 PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
@@ -229,7 +230,6 @@ struct PolkaPieceScreen: View {
         }
         .task {
             session.tools.acts.beside = beside
-            cards.follow(session.tools, reading: session.score.reading.model)
             pdf.wire(session, materials)
             others.wire(session, materials)
             mainNotes?.reopening.notes = session

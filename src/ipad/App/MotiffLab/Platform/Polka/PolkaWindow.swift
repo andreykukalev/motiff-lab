@@ -130,7 +130,8 @@ private struct PolkaWindowed<Under: View>: ViewModifier {
             .background { if whole, on, pull.down > 0 { under() } }
             .defersSystemGestures(on: whole && on && seen ? .top : [])
             .onChange(of: [top, screen], initial: true) { pull.stands(at: top, of: screen) }
-            .onChange(of: seen, initial: true) { pull.rest() }
+            // One pulled down and gone stays down while it is carried out of sight; the next time it is seen it is at its place.
+            .onChange(of: seen, initial: true) { if seen || !on { pull.rest() } }
     }
 }
 

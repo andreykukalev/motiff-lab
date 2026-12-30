@@ -98,7 +98,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-kept-line.ts` (#1351): the line that keeps its height as the notes get another room (`keptLine`: the place's, else the
   cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
   `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.
-  `page-motion.ts`: `moveFrom`, the notes seen on their way to the new size as a copy over them, the pages untouched.
+  `page-motion.ts`: the notes on their way to a new size, never laid out on it. With a panel or the bars the app moves the whole view (Swift's `PolkaFrameMotion`):
+  `leave` notes where the page of that line stands, `arrive` answers how it came once it is laid out in the new room. In any other room `moveFrom`
+  shows a copy over the pages, which stay untouched. `motionOf("panel" | "reflow")`: the kit's time and curve, for whatever moves on the page.
   All of it is done before the first frame in the new room: `page-layout.ts` `listenResize` watches an element of the room's size (`.room`),
   as WebKit tells `resize` a frame late.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new

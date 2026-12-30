@@ -1,8 +1,10 @@
 import SwiftUI
 
 /// What a tool put in the notes or does stays while the musician goes to the list of the tools or to another of them (behavior.ru.md,
-/// «‹ Инструменты»: «Переход ничего не отменяет»): the sign framed, a take that is recorded or heard. It
-/// ends as the tools are closed or the notes are covered by the piece's PDF or a recording, or read at sight: a take being recorded is kept, nothing of it sounds on; the sign chosen is remembered, and framed again as «Знаки» opens; the names of the notes and the suggested fingers stay with their switch.
+/// «‹ Инструменты»: «Переход ничего не отменяет»): the sign framed, a take that is heard. It
+/// ends as the tools are closed or the notes are covered by the piece's PDF or a recording, or read at sight; the sign chosen is remembered, and framed again as «Знаки» opens; the names of the notes and the suggested fingers stay with their switch.
+/// A take being recorded, its count too, is not the panel's: it goes on whatever opens or closes over the notes (instruction of 30 December,
+/// part 10), and is kept as the notes themselves go from view.
 /// The part of «Помощь в чтении» its open card shows is the one in the notes, and «Пальцы» also takes a touch of its place's notes for a digit.
 struct PolkaToolsGoOn: ViewModifier {
     let session: PolkaPieceSession
@@ -18,7 +20,7 @@ struct PolkaToolsGoOn: ViewModifier {
     /// The panel open, seen or behind the notes.
     private var kept: PolkaPieceScreen.Panel? { open.kept }
 
-    /// Whether what a tool does goes on with `panel` open.
+    /// Whether what a tool does, but recording, goes on with `panel` open.
     nonisolated static func goesOn(with panel: PolkaPieceScreen.Panel?, notesSeen: Bool) -> Bool { panel?.isAmongTools == true && notesSeen }
 
     /// Whether a touch of a note asks for its digit: with the card of «Помощь в чтении» open on «Пальцы» (`help`), but not with the panels put away, where
@@ -33,9 +35,11 @@ struct PolkaToolsGoOn: ViewModifier {
     func body(content: Content) -> some View {
         content
             .modifier(PolkaToolsCardsFollow(line: session.offers.line, cards: cards, open: open))
+            .onAppear { cards.follow(session.tools, reading: score.reading.model) }
             .onChange(of: Self.goesOn(with: kept, notesSeen: notesSeen)) { _, on in
-                if !on { session.tools.takes.leave() }
+                if !on { session.tools.takes.stopPlaying() }
             }
+            .onChange(of: notesSeen) { _, seen in if !seen { session.tools.takes.leave() } }
             .onChange(of: Self.goesOn(with: kept, notesSeen: notesSeen) ? help : nil, initial: true) { _, help in
                 score.reading.turn(to: help)
                 // The tools closed: they open again on the part that is in the notes, so opening them takes nothing away.

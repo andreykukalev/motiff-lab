@@ -12,9 +12,9 @@ import SwiftUI
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
 /// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
 /// plate, in the middle with it (`plate`; kit rules, «Состояние экрана светлой плашкой»). While the panels are away
-/// (PolkaPanelsAway) nothing of it is seen but the count before the music and the dots of the metronome, where they always
-/// stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what closes by a ×
-/// («Два места рядом»), whose title they would hide.
+/// (PolkaPanelsAway) the screen's frame carries it over the edge, all but the count before the music and the dots of the metronome, which
+/// stay where they always stand (kit rules, «Скрыть панели», «Метроном»): in the middle of the bar, in the title's place. Not over what
+/// closes by a × («Два места рядом»), whose title they would hide.
 struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
@@ -47,23 +47,24 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                 if let pair, !third, middle == nil || !upright { folding(pair) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .polkaAway(away)
+            .polkaAway(away, slides: true)
             Group {
                 if let pair, third { titled(pair) } else { heading }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .polkaAway(away || middle != nil)
+            .opacity(middle == nil ? 1 : 0)
+            .polkaAway(away || middle != nil, slides: true)
             ZStack {
-                middle.polkaAway(away)
-                if !away, let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
+                middle.polkaAway(away, slides: true)
+                if let counted { PolkaBeatsCover(notes: counted.notes, take: counted.take, taken: middle != nil) }
             }
             HStack(spacing: third ? 0 : PolkaSpace.sm) {
                 trailing.environment(\.polkaTopBarWidth, width)
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
-            .polkaAway(away)
+            .polkaAway(away, slides: true)
             ZStack {
-                if let counted { PolkaTopBeats(counted, taken: middle != nil && !away) }
+                if let counted { PolkaTopBeats(counted, taken: middle != nil && !away).polkaStaysAsTheBarGoes() }
             }
         }
         .polkaCatches(overNotes: true)
@@ -73,7 +74,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
         .frame(height: PolkaSize.topbar)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) {
-            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth).opacity(away ? 0 : 1)
+            Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }

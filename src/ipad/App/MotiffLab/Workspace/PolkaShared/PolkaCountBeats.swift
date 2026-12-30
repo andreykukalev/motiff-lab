@@ -29,6 +29,13 @@ struct PolkaBeatsCover: View {
     }
 }
 
+/// Beats show at the top of the screen, for the frame round the notes, which keeps their place free (PolkaPieceFrame).
+struct PolkaCountShows: PreferenceKey {
+    static let defaultValue = false
+
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
 /// The beats at the top of a piece's screen (kit rules, «Отсчёт», «Метроном»): those of a count while one goes, the dots of
 /// the bar while the metronome is on, on a plate of `paper` of their own, for with the panels away they lie on the page. Not
 /// VoiceOver's, for the beats sound (brief 4.4.16); with no animation at all.
@@ -61,6 +68,7 @@ struct PolkaTopBeats: View {
     private struct Plate: ViewModifier {
         func body(content: Content) -> some View {
             content.padding(.horizontal, PolkaSpace.xs).background(PolkaColor.paper, in: RoundedRectangle(cornerRadius: PolkaRadius.md))
+                .preference(key: PolkaCountShows.self, value: true)
         }
     }
 }

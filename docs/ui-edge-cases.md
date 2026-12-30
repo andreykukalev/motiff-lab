@@ -404,8 +404,8 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
   scan or an unknown drawing the reason in its place · IN-46, #1424, #1501 · `PolkaPdfUITests`
 - `E-pdf-57` · A take of such a piece · it belongs to the whole PDF, with no count-in and nothing to compare with; notes read later do not get it,
   as their takes belong to bars (joining them: #1423) · self-decided · `TakesStoreTests.testADeletedPiecesTakesAllGoAndOtherPiecesStay`
-- `E-pdf-58` · Its take still recording as the panel closes, «Игра с листа» begins, the app goes away or the notes come · it stops and is kept; behind the list
-  of the tools or with the panels away it goes on, with its time and «Стоп» · as E-takes-3 and 12 · `PolkaNotesOnlyTests.testATakeOverAPdfEndsWhereNothingShowsIt`
+- `E-pdf-58` · Its take still recording as «Игра с листа» begins, a recording covers the pages, the app goes away or the notes come · it stops and is kept; with its panel closed,
+  another open or the panels away it goes on, with its time and «Стоп» over the pages · as E-takes-3 and 12 · `PolkaNotesOnlyTests.testATakeOverAPdfEndsWhereNothingShowsIt`
 - `E-pdf-59` · A PDF of which only some pages can be read · the panel names those pages and the others with their reasons, scanned or
   written in a way the iPad does not know; the button counts the pages to be read; those left are pictures in the notes and the sound
   skips them · PD-21, 1.31, #1429 · `PdfNotesQueueTests.testThePanelNamesThePagesAndTheReason`
@@ -2226,8 +2226,23 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `PolkaPlaceInTheMiddleUITests`
 - `E-polka-panel-12` · VoiceOver's escape in a panel · a window closes as by its bar, to come back as it was; at the side the
   panel closes, as by its × · as the strip and the library's column · #1350 · device check
-- `E-polka-panel-13` · The panel comes in 220 ms, the notes beside it at once at their new width · the web page would be laid
-  out at every step of a slide; the notes shrinking with the panel, as the kit says, come with #1351 · #1350 · device check
+- `E-polka-panel-13` · The panel at the side comes and goes, or the panels are put away and brought back · the panel, the top bar, the piece's
+  line, the shelf and the notes go together, 360 ms along the kit's curve, begun in one frame and ended in one. The notes are laid out once, under a picture of
+  them as they were, and the picture and the page go as one · behavior.md, part 10; TL-04; #1500 · `PolkaFrameMotionTests`,
+  `tests/pages/panel-beside.mjs`
+- `E-polka-panel-25` · The same asked back half-way, once or again and again · all of it goes back from where it is, with no jump and nothing in a
+  queue; what was asked last stands at the end · part 10; #1500 · `PolkaFrameMotionTests.testTurnedBackAndForthItEndsWhereItWasAskedLast`
+- `E-polka-panel-26` · Half-way there something else is asked that gives the notes a third room (a panel closed as the panels are put away over a PDF) · what
+  is seen then, or the picture under which the page still waits, fades into the new place, where the notes are laid out once; the panel and the bars go on from where they are · self-decided; #1500 ·
+  `testAnotherRoomHalfWayGetsAPictureOfTheWay`, `testAnotherRoomUnderThePictureKeepsIt`
+- `E-polka-panel-27` · The page of the notes does not answer within 150 ms how it came to its new room · nothing waits for it longer: the panel and the bars
+  go, the notes fade into their new size · self-decided; #1500 · `testAPageThatDoesNotAnswerIsNotWaitedForLong`
+- `E-polka-panel-28` · «Уменьшение движения», a turn of the iPad, another width of the app's window, a screen that covers the notes meanwhile · everything is in its
+  place at once · part 10 for the first; the rest until the turn has its own motion (#1500) · `testWithReduceMotionItIsThereAtOnce`
+- `E-polka-panel-29` · What stands beside a panel is no page of notes (the falling notes, two places side by side, the whole piece, a recording) · it is at its new
+  width under a picture of it that fades as the panel comes; its lines are not followed · self-decided; #1500 · device check
+- `E-polka-panel-30` · A panel closed is still seen on its way out · it takes no touch and VoiceOver does not read it; it does not come back with the panels ·
+  part 10; #1500 · `testAClosedPanelStaysClosedAsTheBarsComeBack`
 - `E-polka-panel-14` · A window pulled down by its bar · the notes are seen under it at once, not dimmed; let go with its top
   below a quarter of the screen, the clock's place counted, it closes, sooner it comes back; pulled up, it stays; a touch taken
   away by iPadOS brings it back. The × pulls too, and once it went more than 40 with the finger it is
@@ -2263,7 +2278,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   another way to finger the place draws its digits at once. What leads elsewhere (the lanes, «Показать рядом», the pencil) and a question's answer take it away · IN-02 · #1411 · the walk's `PolkaToolsUITests`, `PolkaPdfUITests`
 - `E-polka-panel-24` · To another panel of the tools or the metronome while a tool does something · it goes on: the sign framed
   stays in the notes, a take is recorded on with its sign and «Стоп» over the foot of the notes or of the window, and the cards open again as they were. It ends
-  as the tools are closed, the PDF or a recording covers the notes or they are read at sight; the names and the suggested fingers stay with their switch (E-fingers-10). A card
+  as the tools are closed, a take being recorded only as (E-takes-3) the PDF or a recording covers the notes or they are read at sight; the names and the suggested fingers stay with their switch (E-fingers-10). A card
   folded, a sign is framed and a touch asks for a digit no more, with nothing taken off what is written · behavior, «‹ Инструменты» («Переход
   ничего не отменяет») · #1411, #1501 · `PolkaPanelLayoutTests.testWhatAToolDoesGoesOnInTheirList`, device check
 - `E-dialog-1` · «Сохранить» in «Сведения о пьесе» and «Имя и фото» · the dialog stays; «Сохранено» stands in the button's
@@ -4092,17 +4107,20 @@ listed in the pull request.
   (a take belongs to the place it was begun at) · none (layout)
 - `E-takes-2` · The microphone is not allowed · a line under the record card says so with «Открыть Настройки» right
   there; nothing else changes · rule 19's missing context, as `Dictation` · none (device check)
-- `E-takes-3` · While a take is recorded the panel closes, «Игра с листа» begins, the app leaves the screen or the screen goes · the take
+- `E-takes-3` · While a take is counted in or recorded its panel closes or another opens · the take goes on; over the notes stand its time and «Стоп» while its
+  panel is not in view. «Игра с листа» begins, the piece's PDF or a recording covers the notes, the app leaves the screen or the screen goes · the take
   stops and is kept at the place it was begun at. The place is cleared or another is chosen · the take goes on, still
   the earlier place's, and its card stays with «Идёт запись», the time and Stop; Stop keeps it at that earlier place,
-  and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6 ·
-  `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`,
+  and only then does «Место не выбрано» stand there, where no place is chosen · brief 4.9.6;
+  behavior.md, part 10 · `PolkaTakeGoesOnTests`, `PolkaTakeGroupsTests.testATakeBeingRecordedKeepsItsCardWhenThePlaceIsCleared`,
   `PolkaPanelsAwayTests.testSightReadingEndsATakeBeingRecorded`, device check (Stop)
 - `E-takes-12` · The panels put away while a take is recorded, over the notes or over their PDF · the take goes on, and at
   the middle of the screen's foot stand its time and «Стоп»; they come with the microphone when the panels went during
   the count, whose beats stand at the top. «Стоп» keeps the take as the panel's button does and brings no panel back; a
   touch beside the sign is the paper's · kit rules, «Запись себя (BP-05)»; canvas BP-05 ·
   `PolkaPanelsAwayUITests.testATakeIsStoppedWithThePanelsAway`
+- `E-takes-13` · A question to the assistant dictated while a take is recorded · one microphone: the take stops and is kept, then the question is
+  heard; a take still counted in is let go · self-decided; #1500 · device check
 - `E-takes-4` · The place's edge moved, a bar added or a phrase's boundary moved after takes were made · no take is
   deleted or rewritten: a take keeps the stretch it was played at and shows at that stretch and at every place that
   holds it whole, there under «Внутри …» by its own bars («5–8»); at a place that no longer holds it whole it is not
@@ -4586,8 +4604,16 @@ Format: id · the case · what the app does · source · tests.
 - `E-paper-30` · The place or the cursor is out of view as the panel comes or goes · the first line in view is the one that stays:
   the notes do not go elsewhere by themselves. A place over several lines: its first one in view · self-decided ·
   `tests/pages/panel-beside.mjs`
-- `E-paper-31` · The notes on their way to another size (220 ms with the panel) touched by a finger · they are at once where they
-  come to; with «Уменьшение движения» there is no way, the size changes at once · self-decided · `tests/pages/panel-beside.mjs`
+- `E-paper-31` · The notes on their way to another size in a room no panel gave them (Split View, over the falling notes) touched by a finger · they are at once where they
+  come to; with «Уменьшение движения» there is no way, the size changes at once. On the way with a panel the touch is the page's, laid out
+  already · self-decided · `tests/pages/panel-beside.mjs`
+- `E-paper-33` · The panels put away with none at the side · the notes keep their size and go up into the top bar's place, the first line stays the
+  first and the paper gets the room at the foot, where only whole lines show; back the same way. The falling notes, two places side by side and
+  the whole piece stay where they are · part 10, «Пустой бумагой спрятали всё»; TL-04; that the others stay: self-decided; #1500 ·
+  `testTheBarsGoWithoutThePanel`, device check
+- `E-paper-34` · The count before the music, or the metronome's dots, with the panels away · the beats stand where they always do, at the top, and do not go with the bar; the notes, which had
+  the top bar's place, go down under them by the same motion, their size as it is, and stay there until the panels are back, so nothing moves as the music
+  starts · brief 4.2.16, «над нотами ничего»; the way self-decided; #1500 · `PolkaFrameMotionTests.testTheNotesLeaveTheCountItsPlace`
 - `E-paper-32` · The first frame of the notes in another room, and what stands beside the page in view · the notes are laid out
   before that frame, never a staff in one size and its marks in another; the neighbouring page, out of sight at rest, stays
   out of sight on the way · #1387 (a staff flashed as a panel opened) · `ScorePageNewRoomTests`, `tests/pages/panel-beside.mjs`
