@@ -62,7 +62,8 @@ final class RecordingNotes: ObservableObject {
     }
 
     /// The notes that sound in the stretch, in milliseconds of the recording, in time order: also those struck before it;
-    /// nil until all of it was heard. A note that sounds on past what was heard ends there.
+    /// nil until all of it was heard. The windows beside the stretch may still add to it: a note that sounds on past what
+    /// was heard ends there, and one struck more than `HearingWindows.lead` before it is not known.
     func notes(in stretch: Range<Int>) -> [HeardNote]? {
         let under = plan.windows(under: stretch)
         guard under.allSatisfy({ windows[$0] != nil }) else { return nil }

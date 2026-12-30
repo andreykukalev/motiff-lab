@@ -18,6 +18,8 @@ The only change is the conversion to Core ML with the weights in half precision.
 
 **Andrei decides, before TestFlight, the App Store or any paid (Pro) use, whether these weights may ship.** Their author gives them under MIT, but they were trained on recordings whose licence forbids commercial use, and whether that binds the weights is not settled. Until then they are only in Andrei's own builds. To take them out: `RecordingNotesSources.current()` answers `nil`, and the two `.mlpackage` folders are deleted; every other part of the app works without them.
 
+A release also needs the author's name and the licence where a player can read them: the interface 2.0 has no list of licences yet, and `Transkun-LICENSE.txt` is only a file inside the app.
+
 ## Rebuilding
 
 ```bash

@@ -55,6 +55,13 @@ final class HearingWindowsTests: XCTestCase {
         XCTAssertEqual(list([0: [span(60, 5_000, 5_300)], 1: [span(62, 12_000, 12_200), span(64, 14_000, 14_500)]]), [[60, 5_000, 5_300], [64, 14_000, 14_500]])
     }
 
+    /// The window in view is heard first, and the one before it last: what it heard before its step is not left out meanwhile.
+    func testANoteBeforeAWindowHeardAloneIsNotLost() {
+        let later = [1: [span(40, 12_800, 15_000)]]
+        XCTAssertEqual(list(later), [[40, 12_800, 15_000]])
+        XCTAssertEqual(list(later.merging([0: [span(40, 12_790, 14_000, ends: false)]]) { one, _ in one }), [[40, 12_790, 15_000]], "and once when both heard it")
+    }
+
     func testALongNoteGoesOnThroughTheWindows() {
         let cut = [
             0: [span(40, 10_000, 14_000, ends: false)],
