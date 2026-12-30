@@ -8,13 +8,11 @@ struct PolkaAboutPage: View {
     private let stroke = LastStroke.saved
 
     var body: some View {
-        PolkaCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                PolkaSettingsRow(title: "Motiff Lab", detail: version) {}
-                PolkaSettingsRow(title: text["polkaSettings.about.stroke"], detail: Self.line(stroke, text)) {}
-            }
+        VStack(alignment: .leading, spacing: PolkaSpace.md) {
+            PolkaSettingsRow(title: "Motiff Lab", detail: version) {}
+            PolkaSettingsRow(title: text["polkaSettings.about.stroke"], detail: Self.line(stroke, text)) {}
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .polkaPlate()
         .accessibilityIdentifier("ml-settings-about")
     }
 
