@@ -15,7 +15,7 @@ import { aheadPart, showNextAhead, showPlace, showView, viewAtSize } from "./pag
 /** While the music plays, the system with the playhead keeps in the top third of a view taller than the room (spec §4.2). */
 const FOLLOW_SHARE = 1 / 3;
 
-/** Whether the player turned by hand since the last «Играть», touch on the playhead or «к игре»: the view is theirs. */
+/** Whether the player turned or scrolled by hand since the last «Играть», touch on the playhead or «к игре»: the view is theirs. */
 let held = false;
 
 /**
@@ -53,9 +53,14 @@ function loopReturns(page: number, line: number): boolean {
     return start !== undefined && start.page === page && start.top < line;
 }
 
-/** A turn by hand (a swipe, a key, a pedal, a tap on the next page's top half): the view is the player's. */
+/** A turn or a scroll by hand (a swipe, a key, a pedal, a tap on the next page's top half, the map of the piece): the view is the player's. */
 export function turnedByHand(): void {
     held = true;
+}
+
+/** Whether the view is the player's now. */
+export function handHolds(): boolean {
+    return held;
 }
 
 /** After a new «Играть», a touch on the playhead or «к игре»: the view follows the music again at once. */

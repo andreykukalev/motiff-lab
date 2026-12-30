@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// What the reading of a PDF left in doubt, on the piece's strip (canvas PD-18): a ring over each bar that may be wrong, and
+/// What the reading of a PDF left in doubt, on the piece's map (canvas PD-18): a ring over each bar that may be wrong, and
 /// at the place of pages not read a short dashed mark on the line, as they have no length in the piece's time.
 struct PolkaStripDoubts {
     let bars: [CheckShelf.DoubtfulBar]

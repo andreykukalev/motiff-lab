@@ -84,13 +84,13 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-motion.ts`: `moveFrom`, the notes seen on their way to the new size as a copy over them, the pages untouched.
   All of it is done before the first frame in the new room: `page-layout.ts` `listenResize` watches an element of the room's size (`.room`),
   as WebKit tells `resize` a frame late.
-- `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system) and `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
-  kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
-  the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
-  (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
-  as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
-- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
-  the phrases' numbers over it and the marks at its noteheads, which `page-foot.ts` keeps above the strip (`lineBox`);
+- `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new
+  layout (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
+- `page-sheet-view.ts`: what of the piece the sheet shows, told as `sheet` with every step of a scroll, a turn or a zoom (`reportSheet`, `forgetSheet`), and the sheet
+  brought to a stretch (`showStretch`; zoomed in it answers where Swift is to scroll), by the pure rule `../sheet-stretch.ts`; `byHand` (`page-following.ts`)
+  leaves the sheet to the hand until the next Play. Tests: `sheet-stretch.test.mjs`, `tests/pages/by-hand.mjs`.
+- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out),
+  the phrases' numbers over it and the marks at its noteheads;
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
 - `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by

@@ -99,7 +99,6 @@ const SPOKEN_BARS = new Map([
     ["bars.range", "BarSpan.words, VoiceOver's words of a stretch of bars"],
     ["bars.since", "BarSpan.words, VoiceOver's words of the bar a stretch starts in"],
     ["notes.at", "BarBeat.words, VoiceOver's words of a position"],
-    ["polkaPiece.strip.cursor.spoken", "the strip's value for VoiceOver"],
     ["polkaPiece.barCount.one", "the strip's value and the place panel's hints for VoiceOver"],
     ["polkaPiece.barCount.few", "the strip's value and the place panel's hints for VoiceOver"],
     ["polkaPiece.barCount.many", "the strip's value and the place panel's hints for VoiceOver"],
@@ -148,7 +147,7 @@ test("the place's rows and notices say «+1» and numerals, never «такт д�
     assert.equal(shown.get("polkaPiece.leadBar"), "+1 перед местом");
     assert.equal(shown.get("polkaPiece.leadBar.mark"), "+1 перед местом");
     assert.equal(shown.get("polkaPiece.addBar"), "+1 после места");
-    for (const key of ["polkaPiece.added", "polkaPiece.removeBar", "polkaPiece.strip.cursor", "polkaPiece.newPlace", "polkaPiece.cleared", "polkaPiece.addBar.becomes"]) {
+    for (const key of ["polkaPiece.added", "polkaPiece.removeBar", "polkaPiece.newPlace", "polkaPiece.cleared", "polkaPiece.addBar.becomes"]) {
         assert.doesNotMatch(shown.get(key), /такт/i, `${key} is on the screen`);
     }
 });

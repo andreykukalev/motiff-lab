@@ -21,7 +21,7 @@ final class PolkaPlacesBeside: ObservableObject {
         self.shown = shown
     }
 
-    /// «Вся пьеса» in the open strip: the whole piece shows, and the pencil's lens goes. Changes `shown`.
+    /// «Вся пьеса» in «Ещё»: the whole piece shows, and the pencil's lens goes. Changes `shown`.
     func showWhole(in session: PolkaPieceSession) {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         PolkaPencil(session).take(nil)

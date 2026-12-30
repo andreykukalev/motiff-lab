@@ -21,7 +21,7 @@ struct PolkaChooseAct: PolkaAct {
     }
 }
 
-/// The notes and the cursor go to the place, as a touch of the strip and a tap there take them; the chosen place stays.
+/// The notes and the cursor go to the place, as the map and a tap there take them; the chosen place stays.
 struct PolkaGoToAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.cursor, .beside, .sound]
     let asksCursor = true

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Whether the panels round the notes are put away (kit rules, «Скрыть панели»; brief 4.2.16; canvas PS-13…PS-15): the top
-/// bar, the piece's strip, the shelf and the open panel go with a touch of the empty paper and are back as they were with
+/// bar, the piece's map, the shelf and the open panel go with a touch of the empty paper and are back as they were with
 /// the next one. The one owner of that; it is no mode and is never kept, so a piece always opens with its panels. What is
 /// open and chosen stays its owners', unchanged: the frame only draws the panels or clean paper in their places
 /// (PolkaPieceFrame). Made with the piece's tools (PolkaPieceTools), which say when a touch of the paper counts.

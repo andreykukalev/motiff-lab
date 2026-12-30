@@ -1,9 +1,9 @@
-// A system of the notes whole, for what must leave it in view: the open strip over the notes' foot (page-foot.ts), the
+// A system of the notes whole, for what must leave it in view: the
 // panel in portrait, which leaves it above itself (Swift's `wholeLine`; issue #1228), and every scroll to a place, which
 // shows it whole there (`topFor`). Changes nothing.
 import type { PageCommands } from "../page-contract.js";
 import type { ScoreGeometry } from "../score-geometry.js";
-import type { FootLine } from "../strip-foot.js";
+import type { FootLine } from "../cut-line.js";
 import { restingTop, type Span } from "../page-turn.js";
 import { token } from "../../layout/tokens.js";
 import { headMarkBoxes } from "./page-head-marks.js";

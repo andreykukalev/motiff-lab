@@ -14,12 +14,12 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     let score: ScoreController
     let player: Player
     let text: UIText
-    /// The whole-piece strip, thin or open (PolkaStripModel): told here what closes it and what keeps it open.
-    let strip: PolkaStripModel
+    /// The notes led by the piece's map and by the strip at their right edge.
+    let sheet: PolkaPieceSheet
     /// The piece's labels of приёмы, the walk along a label and a sign's menu (PolkaPieceLabelsModel): the one owner
     /// of its state.
     let labels: PolkaPieceLabelsModel
-    /// The musician's phrases on the screen (PolkaPiecePhrases): what the strip offers of them, their edits told, the
+    /// The musician's phrases on the screen (PolkaPiecePhrases): their edits told, the
     /// pencil's lens and its first-open line; the one owner of its state.
     let phrases: PolkaPiecePhrases
     /// Stage 3's tools, each the one owner of its state: «Крупно» and the rhythm, hidden notes, takes, the chords'
@@ -29,8 +29,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     let told = PolkaTold()
     /// The notice shown now.
     var notice: PolkaSessionNotice? { told.notice }
-    /// The piece's stretch in view, in ticks, and the piece's end, for the strip; nil before the pages are drawn.
-    @Published private(set) var inView: Range<Double>?
+    /// The piece's end, for the map; 0 before the sound's beats are read.
     @Published private(set) var pieceEnd: Double = 0
     /// Whether the sound plays and whether it could not load, as the shelf shows them (not every position report).
     @Published private(set) var playing = false
@@ -46,8 +45,8 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     @Published private(set) var leadBar = false
     /// «+1 после места» asked music-core and has not had its answer: a second press waits for it (PolkaPiecePlaying.swift).
     var addingBar = false
-    /// The piece opened as it was left, and «Место не выбрано» (PolkaStripOffers): what the shelf and the strip offer of them.
-    let offers: PolkaStripOffers
+    /// The piece opened as it was left, and «Место не выбрано» (PolkaPieceOffers): what the shelf and the notices offer of them.
+    let offers: PolkaPieceOffers
     /// The ramp turned off by its switch, which needs no notice that it stopped.
     var rampTurnedOff = false
     var following: Set<AnyCancellable> = []
@@ -68,11 +67,10 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         self.score = score
         let player = Player()
         self.player = player
-        let strip = PolkaStripModel()
-        self.strip = strip
-        phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, strip: strip, text: text)
-        offers = PolkaStripOffers(piece: piece, score: score, player: player, strip: strip, atCursor: phrases.atCursor, text: text)
-        labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, strip: strip, text: text, catalogue: catalogue)
+        sheet = PolkaPieceSheet(score: score)
+        phrases = PolkaPiecePhrases(piece: piece, score: score, player: player, text: text)
+        offers = PolkaPieceOffers(piece: piece, score: score, player: player, atCursor: phrases.atCursor, text: text)
+        labels = PolkaPieceLabelsModel(piece: piece, score: score, player: player, text: text, catalogue: catalogue)
         tools = PolkaPieceTools(piece: piece, score: score, player: player, text: text, consent: consent ?? AssistantConsent())
         phrases.host = self
         labels.host = self
@@ -107,13 +105,6 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.focusModel.$playRange.removeDuplicates().sink { [weak self] range in self?.playRangeChanged(range) }.store(in: &following)
         score.selectionModel.$toast.compactMap { $0 }.sink { [weak self] toast in self?.placeLeft(toast) }.store(in: &following)
         score.$pages.removeDuplicates().sink { [weak self] _ in self?.pagesMoved() }.store(in: &following)
-        // The open strip stays with «Вернуться к курсору» while a jump from it has the cursor out of sight (answer 6 of 21.12).
-        score.$playheadAway.map { $0 != nil }.removeDuplicates().sink { [weak self] away in
-            if !away { self?.phrases.jumped(to: nil) }
-            self?.strip.take(.cursor(away: away))
-        }.store(in: &following)
-        // The page tells its pages while it draws them, before a call can go to it: the view is read once they are drawn.
-        score.$shown.removeDuplicates().filter { $0 }.sink { [weak self] _ in Task { await self?.readView() } }.store(in: &following)
         // A field over the screen let the keyboard go («Сведения о пьесе»): the page takes the page-turn keys and
         // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
@@ -128,7 +119,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         wireReading()
         phrases.wire()
         labels.wire()
-        offers.wire(host: self, repeats: tools)
+        offers.wire(host: self, repeats: tools, told: told)
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))
         tools.wire(cursorMoved: { [weak self] in self?.syncPlayheads() }, stopNotes: { [weak self] in self?.stopSound() },
                    playPlace: { [weak self] in self?.playPlaceFromStart() },
@@ -192,7 +183,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.setBeatLines(player.beatLines)
         score.phraseSigns.setBarBeats(player.barBeats)
         tools.rhythm.nameBars(by: player.barBeats)
-        pieceEnd = player.barBeats.marks.last?.at ?? 0
+        pieceEnd = player.barBeats.bars.last?.end ?? 0
         if score.holdsSelection { player.hold(selection: whatSounds) }
         syncPlayheads()
     }
@@ -204,22 +195,17 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// A new Play follows the music again, even after the musician scrolled away.
     private func playerStateChanged(to state: TransportState) {
         playing = state == .playing
-        if playing {
-            offers.asLeft.played()
-            strip.take(.play)
-        }
+        if playing { offers.asLeft.played() }
         score.playhead(player.tick, playing: state == .playing, follow: state == .playing)
     }
 
     /// The place changed: the model takes what sounds now (`sounding`), with how the musician changed the place, for where
     /// the one cursor goes (17.12); a new place and an edge moved are told with the way back, but «+1 после места», which
     /// tells its own (`tellAdded`). A notice whose way back takes back another
-    /// place than this one goes (`Notice.made`). A place chosen closes the strip; one the strip's «Вернуть прежнее» brings
-    /// back does not (`PolkaPieceAsLeft.takesBack`), nor a place cleared.
+    /// place than this one goes (`Notice.made`).
     private func playRangeChanged(_ range: FocusModel.PlayRange?) {
         if let made = notice?.made, range?.range != made { told.close() }
         let returns = offers.asLeft.takesBack(range?.range)
-        if range != nil, !returns { strip.take(.chose) }
         let kind = score.selectionModel.changed
         let change = cursorReturn.takeReturning().map(PlaybackModel.PlaceChange.back) ?? Self.placeChange(kind)
         let before = player.tick
@@ -287,7 +273,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The place cleared: a notice with the way back, for the kit's time or until it is closed while VoiceOver runs
-    /// (PolkaNotice.shownFor); none for «С начала», whose way back is the strip's. A place replaced
+    /// (PolkaNotice.shownFor); none for «С начала», whose way back stands on the piece's line. A place replaced
     /// is a new place, told as the model has taken it (`tellNewPlace`).
     private func placeLeft(_ toast: SelectionModel.Toast) {
         guard !toast.replaced, !offers.asLeft.clearing, let before = score.selectionModel.selection else { return }
@@ -312,7 +298,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     }
 
     /// The place before comes back, and the cursor to `cursor`, where it stood (the notice's, or the one a label's
-    /// walk kept for the strip's «Вернуть прежнее»). Changes the place, the cursor and the notice.
+    /// walk kept for its «Вернуть прежнее»). Changes the place, the cursor and the notice.
     func bringPlaceBack(cursor: Double?) {
         cursorReturn.bringBack(to: score.selectionModel.steps.canUndo ? cursor : nil)
         told.close()
@@ -330,39 +316,25 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     // MARK: - The pages
 
-    /// A page turned from the screen (the buttons, VoiceOver, the strip's ends): `by` views on.
+    /// A page turned from the screen (the buttons, VoiceOver, the map's step): `by` views on.
     func turn(_ by: Int) {
         turning = PolkaSpeed.begin(PolkaSpeed.pageTurn)
         score.turn(by)
     }
 
-    /// The pages in view changed: the strip's frame follows and a turn under way has its answer.
+    /// The view with `page` brought by the shelf's arrow; the cursor and the place stay.
+    func turn(toPage page: Int) {
+        turning = PolkaSpeed.begin(PolkaSpeed.pageTurn)
+        score.showPage(page)
+    }
+
+    /// The pages in view changed: a turn under way has its answer.
     private func pagesMoved() {
         if let turning {
             PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
             self.turning = nil
         }
         labels.menuFollows(pagesMoved: true)
-        Task { [weak self] in await self?.readView() }
-    }
-
-    /// The piece's stretch in view, from the first tick of the first page shown to that of the page after the last. Pages
-    /// that moved while it was read leave it to the read they started: a view changed in «Ещё» passes the pages by on its
-    /// way, and that read's answer, coming last, put the strip's frame over the first page (B2 of the 1.22 screen check).
-    func readView() async {
-        let pages = score.pages
-        guard pages.count > 0, let start = await score.firstTick(onPage: pages.first) else { return }
-        let end = pages.last < pages.count ? await score.firstTick(onPage: pages.last + 1) : nil
-        guard score.pages == pages else { return }
-        inView = start..<max(end ?? pieceEnd, start + 1)
-    }
-
-    /// A touch of the open strip's track: the notes go there, and the strip stays open while that leaves the cursor
-    /// out of sight. Scrolls the notes and tells the strip; the cursor and the place stay.
-    func jump(to tick: Double) {
-        phrases.jumped(to: tick)
-        strip.take(.jumped(cursorAway: score.playheadAway != nil))
-        Task { await score.reveal(tick) }
     }
 
     /// «+1 перед местом» on or off (brief 4.4.3): the place stays as it is and what sounds gains or loses the bar before it;

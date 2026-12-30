@@ -3,7 +3,7 @@ import Foundation
 
 /// What the musician may take in work where no place is chosen (kit rules, «Полка „Место в центре“», 23.12; canvas PS-03,
 /// PS-07; brief 4.3.14): the own phrase the cursor stands in, whole, else the line of the notes it is on. The one owner of
-/// it: the shelf's middle, the strip's «Выбрать …» and the panels' «Место не выбрано» read it here.
+/// it: the shelf's middle, the notice's «Выбрать …» and the panels' «Место не выбрано» read it here.
 ///
 /// It follows the cursor all the time, also while the piece sounds, and publishes only where what is found changes, at a
 /// phrase's or a line's edge, so nothing is drawn again between two of them. The lines are read from the page once for

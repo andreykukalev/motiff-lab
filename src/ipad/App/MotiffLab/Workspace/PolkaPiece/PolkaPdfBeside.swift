@@ -52,7 +52,7 @@ final class PolkaPdfBeside: ObservableObject {
         }
         // The PDF is read as the notes land, for the switch to know where its lines lie; then the lines of the page to be asked
         // for next: the one in view, and the one the notes stand on.
-        Publishers.Merge(session.pdf.$page.removeDuplicates(), notes.$inView.compactMap { $0.map { pages.page(of: $0.lowerBound) } }.removeDuplicates())
+        Publishers.Merge(session.pdf.$page.removeDuplicates(), notes.score.drawnPlaces.sheet.$shown.compactMap { $0.map { pages.page(of: $0.lines.lowerBound) } }.removeDuplicates())
             .receive(on: DispatchQueue.main).sink { [weak line, weak session] page in
                 guard page > 0 else { return }
                 Task { [weak line, weak session] in
@@ -87,7 +87,7 @@ final class PolkaPdfBeside: ObservableObject {
         let seen = asked == nil ? await line?.start(sound: sound, place: Self.chosen(in: notes)) : nil
         // What is in doubt may be touched meanwhile.
         let start = asked == nil ? seen : nil
-        met = asked ?? start?.page ?? Self.page(pages, sound: sound, place: place, view: notes.inView, met: met)
+        met = asked ?? start?.page ?? Self.page(pages, sound: sound, place: place, view: notes.score.drawnPlaces.sheet.shown?.lines, met: met)
         asked = nil
         if let start { return session.pdf.open(at: start) }
         // Else at the pages last on the screen; not read yet, where they were left.
@@ -114,7 +114,7 @@ final class PolkaPdfBeside: ObservableObject {
     /// The place chosen in the notes, and whether they show it.
     private static func chosen(in notes: PolkaPieceSession) -> PolkaPdfSameLine.Place {
         guard let place = notes.score.selectionModel.selection.map({ $0.onset..<$0.end }) else { return .init() }
-        return .init(chosen: place.lowerBound, shown: notes.inView?.overlaps(place) == true ? place.lowerBound : nil)
+        return .init(chosen: place.lowerBound, shown: notes.score.drawnPlaces.sheet.shown?.lines.overlaps(place) == true ? place.lowerBound : nil)
     }
 
     /// The notes show again where their change took them, not at the page of the PDF.

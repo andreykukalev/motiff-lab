@@ -57,21 +57,11 @@ screen that had it first; a part every app could use and that knows nothing of a
   строку N–M» of «Место не выбрано», `noPlace`; the screen's `PolkaPieceTells` does it); `PolkaPieceSession` and `PolkaRecordingSession`
   each hold one and `PolkaPieceTold` draws it. `PolkaNoticeWait`: tells it to VoiceOver and times it out
   (`PolkaNotice.shownFor`), the wait stopped while the notice's (i) is open (E-pupitr-rest-1; `PolkaNoticeTests`).
-- `PolkaStripOpening.swift`: `PolkaStripOpening`, the pure rule of when the whole-piece strip is open (kit «Лист на
-  пюпитре», brief 6.8.4 item 13, Andrei's answers 6 of 21.12 and 5 and 6 of 23.12: `after(_:from:panelOpen:)`: a touch opens it until a touch
-  beside it or `strip-closes` without one; opened by the app (`Hold`: a jump that left the cursor out of
-  sight, a label's walk, «Место не выбрано») it stays until a choice, Play or a touch beside, and as the piece opened
-  until a choice or Play alone, open again after a panel; never by the cursor leaving the screen, never with a panel
-  open), and `PolkaStripModel`, its one owner in each session (`take`, `panel(open:)`, `touchBegan` with `takeClosing`, whether the
-  touch now lifted closed it; the time is not counted while
-  VoiceOver runs; `tap` marked as it opens).
-- `PolkaStrip.swift`: `PolkaStrip`, the strip's shell for the notes and the recording: thin, the screen's `track` alone,
-  a button that takes a touch `line-catch` over it too (`PolkaReach`); open, over the track one `PolkaStripLine`, `PolkaStripPages` (the pages in view
-  between the kit's visible turn buttons) and at most one `PolkaStripCue` (the kit's `size.cue` capsule), or in the line's place at the left the caller's
-  `PolkaStripAction`s (the one offered: a title, what it makes, an icon or a sign), and after the pages the one `last` action that always ends the line («Фразы»); it watches
-  the touches beside it without taking them (`TouchesBegan`, [platform](platform.md)) and tells how far it covers the
-  content over its thin one (`covers`); VoiceOver: the track `ml-strip`,
-  opened by its action, closed by the escape or «Свернуть карту».
+- `PolkaMap.swift`: `PolkaMap`, the map of the piece over the shelf (kit «Карта пьесы», NT-07, NT-08), which knows nothing of notes: `length`, what is `shown`, the
+  screen's `picture` and `cursor`, `lead` as the frame is led; 32 high at rest, 96 under the finger, up over the content; the plate over the finger; one adjustable element.
+  `PolkaMapTrack.swift`: `PolkaMapTrack` (where a place lies on it) and `PolkaGrip`, the pure rule of a window taken by a finger.
+- `PolkaScrollStrip.swift`, `PolkaScrollWatch.swift`: the strip at a sheet's right edge (kit «Прокрутка»), there while the sheet moves and a second after, and the
+  one owner of where the scroll view stands. Tests: `PolkaMapTests`.
 - `PolkaNotesExcerpt.swift`: bars of the piece engraved on their own: `PolkaNotesExcerpt` (`request`: `notation` with
   `bars`, `staff: top` for a row's start, the key shown; `options`, the Reference's layout at its own scales; `engrave`
   in `MusicCore.run`; `page`, the HTML the view loads from `Web/` with `excerpt.css` and `excerpt.js` and
@@ -104,7 +94,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   list of a label, a place of another piece).
 - `PolkaLabelPicker.swift` (T-01): `PolkaLabelChip` (a name by hand; on the place, checked), `PolkaLabelPicker` (the
   popover «Метка приёма»: the place's labels, then the names last used, `offered`, at most `recentShown`; typed in its
-  field, what music-core's search finds, then «Создать «…»»; Return puts or creates). `PolkaStrip` takes `leading`, the action before its line («К списку»);
+  field, what music-core's search finds, then «Создать «…»»; Return puts or creates).
   `PolkaSessionNotice.Offer.putLabelBack`, «Метка снята» with «Вернуть». Tests: `PolkaLabelRulesTests.swift`.
 - `PolkaPieceTopBar.swift`: `PolkaPieceTopBar` (PS-01, R-01): the way out (`PolkaTopBarWay`, IN-03: the books and
   «Библиотека» at the left on the notes, a PDF and a recording, the word from 760 wide; or the × at the right of what stands in the notes' place), the title, which alone is cut when long (whole for VoiceOver and a pointer), in the middle of the whole bar (`PolkaTopBarRow`; E-pdf-21), with

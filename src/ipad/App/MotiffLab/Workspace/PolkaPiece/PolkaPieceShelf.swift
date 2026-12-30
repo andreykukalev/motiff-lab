@@ -93,7 +93,7 @@ struct PolkaPieceShelf: View {
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
-    /// Место не выбрано», and a touch opens the strip with what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
+    /// Место не выбрано», and a touch tells what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
     /// waits for the sound. In «Крупно» the place always
     /// repeats (brief 4.4.10; canvas B-08b), so there it is lit, and a touch says why it cannot be turned off
     /// (`toggleRepeat`), as its hint does.
@@ -109,7 +109,7 @@ struct PolkaPieceShelf: View {
         if selection.selection == nil { session.offers.noPlace.ask() } else { session.toggleRepeat() }
     }
 
-    /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place the strip says what
+    /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place a notice says what
     /// to choose first, as «Повтор» does.
     private func pressFalling() {
         if rhythm.lanesOpen {

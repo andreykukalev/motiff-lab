@@ -3,7 +3,7 @@ import SwiftUI
 /// The pencil's capsule in the top bar while its lens is on (kit rules, «Лист на пюпитре»; canvas B-17): on
 /// `surface-3`, «Карандаш», its tools, one on at a time (on: `paper` in an `edge` frame): the phrases' boundary (a
 /// touch of the notes sets a boundary, of a boundary takes it away, a drag moves it) and the musician's own finger
-/// digits (canvas B-93: a touch of a note, then a digit of the row in the strip's place, PolkaFingersRow); «Отменить»,
+/// digits (canvas B-93: a touch of a note, then a digit of the row in the map's place, PolkaFingersRow); «Отменить»,
 /// which takes back the last edit of the phrases, and «Готово», which puts the pencil away. Tools the app has not got are not shown. Each
 /// tool is drawn 44×40 in a touch target of 44. In a narrow window the word «Карандаш» gives way first (its name
 /// stays the capsule's for VoiceOver), then the room between the tools and round «Готово» (a third of the screen), so the

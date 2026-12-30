@@ -6,7 +6,7 @@
 import type { PageCommands } from "../page-contract.js";
 import { backTop, type CutLine, cutLine } from "../cut-line.js";
 import type { ScoreGeometry } from "../score-geometry.js";
-import type { FootLine } from "../strip-foot.js";
+import type { FootLine } from "../cut-line.js";
 import { token } from "../../layout/tokens.js";
 import { state } from "./page-state.js";
 import { roomInView } from "./page-layout.js";

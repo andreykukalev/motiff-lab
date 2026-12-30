@@ -15,7 +15,7 @@ enum PageCommand: String, CaseIterable {
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
-    case anchors, signFrame, placeOffer, stripFoot, wholeLine, onlyWholeLines
+    case anchors, signFrame, placeOffer, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown, touched
 }
 
@@ -104,12 +104,15 @@ final class DrawnPlaces: ObservableObject {
     @Published private(set) var grips: [HeadGrip] = []
     /// How many times the page has laid its bars out (`laid`): a place read from its `frames` before is an old one.
     @Published private(set) var layouts = 0
+    /// What of the piece the page shows (`sheet`), in ticks.
+    let sheet = SheetInView()
 
-    /// Keeps what `event` reports of them. Changes `grips` or `layouts`.
+    /// Keeps what `event` reports of them. Changes `grips`, `layouts` or `sheet`.
     func took(_ event: PageEvent) {
         switch event {
         case .heads(let spots): grips = spots
         case .laid: layouts += 1
+        case .sheet(let shown): sheet.shows(shown)
         default: break
         }
     }
@@ -126,7 +129,7 @@ struct LabelSpot: Equatable, Sendable {
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case pages, laid, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
+        case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank
@@ -136,6 +139,8 @@ enum PageEvent {
     case pages(first: Int, last: Int, count: Int)
     /// The bars were laid out: where they are is to be read again (`DrawnPlaces.layouts`).
     case laid
+    /// What of the piece shows is another stretch now, by a scroll, a turn or a zoom.
+    case sheet(SheetInView.Shown)
     case menu(CGPoint?)
     /// A span the selection rule chose: by bars, by beats (`beats`) or by places on the notes (`places`).
     case chosen([String: Any], start: Double, end: Double)
@@ -225,7 +230,7 @@ enum PageEvent {
             ?? guitarEvent(kind, message[kind.rawValue], message)
     }
 
-    /// The selection and its menu, and the half page ahead, where no stroke begins either.
+    /// The selection and its menu, the half page ahead, where no stroke begins either, and what of the piece shows.
     private static func selectionEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         let fields = value as? [String: Any]
         switch kind {
@@ -245,6 +250,9 @@ enum PageEvent {
             return (value as? [[String: Any]]).map { .handles(points($0)) }
         case .ahead:
             return .ahead(rect(fields))
+        case .sheet:
+            guard let stretch = ticks(fields?["start"], fields?["end"]), let lines = ticks(fields?["from"], fields?["to"]) else { return nil }
+            return .sheet(SheetInView.Shown(stretch: stretch, lines: lines))
         default:
             return nil
         }
@@ -352,6 +360,11 @@ enum PageEvent {
     }
 
     private static func number(_ value: Any?) -> Double? { (value as? NSNumber)?.doubleValue }
+
+    private static func ticks(_ from: Any?, _ to: Any?) -> Range<Double>? {
+        guard let from = number(from), let to = number(to), to >= from else { return nil }
+        return from..<to
+    }
 
     private static func int(_ value: Any?) -> Int { Int(number(value) ?? 0) }
 
