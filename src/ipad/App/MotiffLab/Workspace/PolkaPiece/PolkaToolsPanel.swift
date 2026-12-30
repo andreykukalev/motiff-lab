@@ -99,7 +99,7 @@ struct PolkaToolsPanel: View {
     private func hide() {
         if session.tools.rhythm.open, session.tools.rhythm.large == .lanes { session.tools.rhythm.enter(.notes) }
         hiding.hide()
-        leave?.perform()
+        leave?()
     }
 }
 

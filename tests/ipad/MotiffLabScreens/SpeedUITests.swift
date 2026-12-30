@@ -318,7 +318,7 @@ final class SpeedUITests: XCTestCase {
         }
     }
 
-    /// The piece's recording chosen among its sources in «Ещё» until its Play can answer (`view-switch`), then «К нотам», not
+    /// The piece's recording chosen among its sources in «Ещё» until its Play can answer (`view-switch`), then the notes, not
     /// timed here.
     func testNotesToRecording() throws {
         try materials { walk in
@@ -331,19 +331,22 @@ final class SpeedUITests: XCTestCase {
             }, until: {
                 walk.probe().map { $0.screen == "recording" && $0.ready } ?? false
             }, back: {
-                walk.button("К нотам").tap()
+                try? walk.chooseNotes()
                 _ = Speed.wait(since: Speed.now()) { walk.probe().map { $0.screen == "score" && $0.ready } ?? false }
                 walk.pause(0.5)
             })
         }
     }
 
-    /// «К нотам» until the notes are back on the screen (`view-switch`); the recording is chosen again, not timed.
+    /// The notes chosen among the sources until they are back on the screen (`view-switch`); the recording is chosen again, not timed.
     func testRecordingToNotes() throws {
         try materials { walk in
             try walk.chooseRecording()
             Speed.signposts([SpeedMark(action: "view-switch.to-notes", signpost: "view-switch", budget: .openPiece)], in: self, act: {
-                walk.button("К нотам").tap()
+                walk.element(id: "ml-materials").tap()
+                let notes = walk.element(id: "ml-materials-notes")
+                _ = notes.waitForExistence(timeout: 5)
+                notes.tap()
             }, until: {
                 walk.probe().map { $0.screen == "score" && $0.ready } ?? false
             }, back: {

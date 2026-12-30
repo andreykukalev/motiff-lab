@@ -138,7 +138,7 @@ struct PolkaPhrasesPanel: View {
         VStack(spacing: 0) {
             Button(text["polkaPiece.phrases.choose"]) {
                 session.phrases.choose(place)
-                leave?.perform()
+                leave?()
             }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel(place.chooseTitle(text))
@@ -165,7 +165,7 @@ struct PolkaPhrasesPanel: View {
             self.marked = PolkaPhraseMap.marked(marked, touching: place)
         } else {
             session.phrases.showInNotes(place)
-            leave?.perform()
+            leave?()
         }
     }
 }

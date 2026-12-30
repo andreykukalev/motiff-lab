@@ -220,7 +220,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(beside.shown, .phrases(places))
     }
 
-    /// Over the whole piece, which gives way to the notes, what plays stops as by «К нотам» (E-whole-10); a Play of the same
+    /// Over the whole piece, which gives way to the notes, what plays stops as by the × (E-whole-10); a Play of the same
     /// answer starts it, and «Вернуть как было» brings both back.
     func testLeavingTheWholePieceStopsTheSound() async throws {
         let (session, _) = try await open()

@@ -84,10 +84,10 @@ final class PolkaIntakeUITests: XCTestCase {
             try walk.press(listed, "the piece among the pieces with notes")
             try walk.press(walk.button("Добавить к пьесе"), "the main button")
             try walk.until("the piece open on the recording added", timeout: 40) { $0.screen == "recording" && $0.ready }
-            try walk.need(walk.button("К нотам"), "the recording is inside the piece with notes")
+            try walk.need(walk.element(id: "ml-materials"), "the recording is inside the piece with notes")
             XCTAssertFalse(walk.element(id: "ml-intake").exists, "the dialog is gone")
             walk.shot("intake-added")
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.chooseNotes()
             try walk.until("the piece's notes", timeout: 20) { $0.screen == "score" && $0.ready }
         }
     }

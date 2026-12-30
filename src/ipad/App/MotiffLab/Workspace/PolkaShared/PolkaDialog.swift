@@ -76,21 +76,6 @@ struct PolkaDialogCard<Content: View>: View {
     }
 }
 
-/// The close button of a dialog's header: the cross in 44.
-struct PolkaCloseButton: View {
-    let title: String
-    let close: () -> Void
-
-    var body: some View {
-        Button(action: close) {
-            PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-        .accessibilityLabel(title)
-        .help(title)
-    }
-}
-
 /// A dialog's buttons at its foot, at the end, over a `line` rule.
 struct PolkaDialogButtons<Buttons: View>: View {
     @ViewBuilder let buttons: Buttons
