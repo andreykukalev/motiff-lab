@@ -103,4 +103,22 @@ enum PolkaStylusMeasure {
     static let hintRise: CGFloat = 9
     /// canvas ST-17: тень 0 6 18
     static let hintShadowDrop: CGFloat = 6
+    /// canvas B-71…B-74: ряд цветов карандаша на месте карты, 64 высотой
+    static let rowHeight: CGFloat = 64
+    /// canvas B-71…B-74: между группами ряда 18
+    static let rowGap: CGFloat = 18
+    /// canvas B-71, B-72: «Карандаш» и «Маркер» в ряду 132×48
+    static let rowToolWidth: CGFloat = 132
+    /// canvas B-71: от значка до слова 9
+    static let rowToolGap: CGFloat = 9
+    /// canvas B-71: выбранное в ряду рамкой 2 ink
+    static let rowToolBorder: CGFloat = 2
+    /// canvas B-71: черта между группами 1×36
+    static let rowDivider: CGFloat = 36
+    /// canvas B-71…B-74: кружок цвета в ряду 30
+    static let rowDot: CGFloat = 30
+    /// canvas B-71: выбранный цвет кольцом 2,5 ink
+    static let rowRing: CGFloat = 2.5
+    /// canvas B-74: слова о закраске не шире 330
+    static let rowWords: CGFloat = 330
 }

@@ -1,4 +1,5 @@
 import Combine
+import SwiftUI
 import XCTest
 @testable import MotiffLab
 
@@ -134,5 +135,27 @@ final class PolkaLibrarySoundTests: XCTestCase {
         XCTAssertTrue(row.inView)
         row.tell(new, inView: false)
         XCTAssertFalse(row.inView)
+    }
+}
+
+/// A recording's screen and the library's hold of its sound (E-polka-library-14; PolkaRecordingUnderLibrary).
+@MainActor
+final class PolkaRecordingUnderLibraryTests: RecordingSessionTestCase {
+    /// A piece that is only its recording hands its sound to the library; a recording shown over its piece's notes or PDF does not.
+    func testOnlyAPieceThatIsItsRecordingSoundsUnderTheLibrary() async throws {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        var opened = try await piece()
+        opened.file = nil // No screen of the test writes the file as it goes.
+        for overThePiece in [false, true] {
+            let sound = PolkaLibrarySound()
+            let screen = PolkaRecordingScreen(piece: opened, materials: overThePiece ? PolkaPieceMaterials(piece: opened) : nil, back: {})
+            let window = UIWindow(windowScene: scene)
+            window.rootViewController = UIHostingController(rootView: screen.environment(\.librarySound, sound))
+            window.isHidden = false
+            let followed = await settled { sound.follows(opened) }
+            XCTAssertEqual(followed, !overThePiece)
+            window.isHidden = true
+            window.rootViewController = nil
+        }
     }
 }

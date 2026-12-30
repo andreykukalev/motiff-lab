@@ -38,7 +38,7 @@ internal static class DraftRequest
         SourceMusic fragment = Taken(() => DraftFragment.Of(music, span, part));
         Words words = owner.Words;
         List<(Draft Draft, IReadOnlyList<PlaceMatch> Matches, PlaceMatch? Suggested)> offered = [];
-        foreach (Draft draft in owner.Project.Drafts)
+        foreach (Draft draft in owner.Project.ShownDrafts())
         {
             IReadOnlyList<PlaceMatch> matches = SameMusic.Of(draft, fragment);
             offered.Add((draft, matches, SameMusic.Suggested(matches)));

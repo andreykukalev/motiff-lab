@@ -133,7 +133,7 @@ final class PdfNotesReadingTests: XCTestCase {
         let saved = await PieceSummary.read(file)
         XCTAssertEqual(saved?.hasNotes, true)
 
-        readings.show(piece, onNotes: true)
+        readings.show(piece, onNotes: true, by: PolkaPieceReopening(library: library))
         try await ScanSupport.wait("the piece with its notes") { library.piece?.isDocument == false }
         let whole = try XCTUnwrap(library.piece)
         XCTAssertFalse(whole.pages.isEmpty)
@@ -157,23 +157,21 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertEqual(readings.landing(of: next), .notesOfPdf(shown: false), "it is told there")
     }
 
-    /// The piece opens again by itself: the musician who went back to the library meanwhile, or is deleting it, stays there.
-    func testAPieceLeftOrBeingDeletedDoesNotComeBackByItself() async throws {
-        let (library, _, _, piece) = try await opened(furElise(), "Elise.pdf")
-        let again = Task { await library.reopen(piece) }
-        for _ in 0..<1000 where !library.opening { await Task.yield() }
-        XCTAssertTrue(library.opening)
-        library.piece = nil
-        await again.value
-        XCTAssertNil(library.piece)
-
-        library.piece = piece
-        PieceFileKeeper.discard(piece: piece.id)
-        await library.reopen(piece)
-        XCTAssertEqual(library.piece?.id, piece.id)
-        PieceFileKeeper.takeBack(piece: piece.id)
-        await library.reopen(piece)
-        XCTAssertNotEqual(library.piece?.id, piece.id, "in its own place it does")
+    /// Notes removed before were brought back while the PDF is read again: the reading ends, and the next PDF does not wait for it.
+    func testNotesThatCameOtherwiseEndTheReading() async throws {
+        let (_, readings, reading, piece) = try await opened(furElise(), "Elise.pdf")
+        try await offered(reading)
+        reading.start(ahead: true)
+        var back = piece
+        back.isDocument = false
+        readings.landed(back)
+        XCTAssertEqual(reading.step, .none)
+        let next = try XCTUnwrap(readings.reading(of: piece))
+        XCTAssertFalse(next === reading)
+        next.opened(piece.id)
+        try await offered(next)
+        next.start(ahead: false)
+        try await ScanSupport.wait("its turn", seconds: 60) { next.step == .ready }
     }
 
     /// The name of a piece deleted is free: what was read for it is not another's.
@@ -265,7 +263,7 @@ final class PdfNotesReadingTests: XCTestCase {
     func testThePieceOpensAgainOnlyWhereItBreaksNothing() {
         typealias Quiet = PolkaPdfNotesFollow.Quiet
         XCTAssertTrue(Quiet().holds)
-        for busy in [Quiet(panelsAway: true), Quiet(covered: true), Quiet(metronome: true), Quiet(sightReading: true)] { XCTAssertFalse(busy.holds, "\(busy)") }
+        for busy in [Quiet(panelsAway: true), Quiet(covered: true), Quiet(metronome: true), Quiet(sightReading: true), Quiet(writing: true)] { XCTAssertFalse(busy.holds, "\(busy)") }
     }
 
     /// Under a recording of the piece a failure waits for the pages (E-toprow-7).

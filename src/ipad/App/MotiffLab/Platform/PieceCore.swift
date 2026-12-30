@@ -92,6 +92,12 @@ struct PieceCore: Sendable {
         await typed("bars.earlier", nil)
     }
 
+    /// `assistant.ready`: the questions the app answers itself about a place, or about the whole piece without one, as the assistant
+    /// reads them (`AssistantReadyAnswer`).
+    func readyQuestions<Ready: Decodable & Sendable>(about place: Range<Double>?, isolation: isolated (any Actor)? = #isolation) async -> Answer<Ready> {
+        await typed("assistant.ready", place.map { facadeRequest(["selection": ["onset": Int($0.lowerBound), "end": Int($0.upperBound)]]) })
+    }
+
     /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
     func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
         await typed("rhythm.count", nil)
@@ -116,6 +122,11 @@ struct PieceCore: Sendable {
     /// with "here", the originals whose bytes the app keeps on this device.
     func sourceLayers(_ request: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<SourceLayersAnswer> {
         await typed("sources.layers", request)
+    }
+
+    /// `sources.notes.removing`: what removing the notes `id` would take away and leave, nothing changed.
+    func notesRemoving(_ id: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<NotesRemovingAnswer> {
+        await typed("sources.notes.removing", facadeRequest(["id": id]))
     }
 
     /// `drafts.sheet`: the «В черновик» sheet for the request's "span" of this piece's notes and its "part" (v1.1, ADR

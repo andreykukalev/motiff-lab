@@ -110,6 +110,8 @@ most two minutes (`Assistant:TimeoutSeconds`), and Azure Container Apps closes a
 | --- | --- |
 | `text` | `inlines`: one paragraph |
 | `table` | `columns`: the head, plain texts, the first one empty when the first column names the rows; `rows`: a list of rows, each a list of cells as long as `columns`, each cell a list of inlines (empty for an empty cell) |
+| `rows` | `rows`: each `{ "bars", "text" }`, a place and what is in it («2–4», «Am → E → Am»), which a tap plays once; `chords`: the texts are chords. Only a ready answer has them |
+| `places` | `places`: each `{ "bars" }`, places a tap goes to, all of them ringed in the notes. Only a ready answer has them |
 
 ### An inline
 
@@ -134,6 +136,8 @@ inlines are joined as they are.
 | --- | --- | --- |
 | `play` | `label` «Сыграть 7–8», `bars` | plays the bars from the notes, at most eight |
 | `compare` | `label` «Сыграть оба варианта», `bars`, `draft` | plays the bars as written, then as the draft has them |
+| `playAll` | `label` «Послушать все места подряд», `places` (each `{ "bars" }`) | plays the places as written, one after another; only in a ready answer |
+| `ask` | `label` «Где ещё в пьесе», `question`, the id of a ready question | asks it; only in a ready answer |
 
 `draft` is `{ "call": "…", "index": 0 }`: the entry `index` of `drafts` in the result of the tool call with this id, among
 the calls the app ran for this question. A draft that a comparison plays is not offered for acceptance.
@@ -141,6 +145,15 @@ the calls the app ran for this question. A draft that a comparison plays is not 
 The labels are written in the language of the app's words. The other sentences that are the app's own («Я здесь только
 для музыки и этой пьесы.», «Композитор не указан», «Приложение этого не определило», the names of the sources) come as
 ids: their words are the app's.
+
+## A ready answer
+
+The app answers some questions itself (`assistant.ready`, `Assistant/Ready`): about the place chosen, or about the whole
+piece with none, with no model, no network and nothing sent, so without Pro and the consent. Its answer has the shape
+above and stands in the conversation as any other; its `text` goes to the model only as history, with a later question of
+the musician's own. Beside the lists above it has `actions` of its own (`answer.actions`; left out in the model's answers), since it
+has no parts. It states what the notes give as a likelihood («Похоже, …»), and says what they do not tell. Nothing the
+model writes makes `rows`, `places`, `playAll` or `ask`.
 
 ## What the model writes
 

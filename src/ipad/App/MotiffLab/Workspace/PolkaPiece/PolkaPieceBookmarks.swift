@@ -42,7 +42,7 @@ struct PolkaPlaceNaming: Equatable {
 
 /// The musician's bookmarks on the piece screen (kit rules, «Экран нот»; canvas NT-02…NT-06; #1440): any place put in with the
 /// shelf's flag and taken out without a question, told with «Вернуть»; a place named; a row of the list taken in work. The
-/// bookmarks themselves are `kept`'s, through music-core; this asks and tells, and draws their flags in the notes. A phrase's
+/// bookmarks themselves are `kept`'s, through music-core; this asks and tells, and draws their flags and names in the notes. A phrase's
 /// boundary moves the bookmarks beside it in music-core, so they are read again with the phrases.
 @MainActor
 final class PolkaPieceBookmarks {
@@ -64,7 +64,10 @@ final class PolkaPieceBookmarks {
     /// The flags in the notes follow the bookmarks, and the bookmarks the phrases' edits; `told` shows the notices. Once, from the session's `wire`.
     func wire(told: PolkaTold) {
         self.told = told
-        kept.changed = { [weak score] in score?.marksModel.showBookmarks($0) }
+        kept.changed = { [weak self] shelf in
+            guard let self else { return }
+            score.marksModel.showBookmarks(shelf, names: placeNames)
+        }
         following = score.selectionModel.$phrases.map { $0?.state }.removeDuplicates().dropFirst().sink { [weak self] _ in
             Task { await self?.kept.reread() }
         }
@@ -72,6 +75,14 @@ final class PolkaPieceBookmarks {
 
     /// The list's rows, from the piece's start.
     var entries: [PolkaBookmarkEntry] { (kept.shelf?.inScoreOrder ?? []).map(entry) }
+
+    /// The places the musician named that are no own phrase or part: each stands in the notes by its name, with no number (#1433).
+    var placeNames: [PlaceNameSign] {
+        entries.filter { $0.bookmark.named && $0.own == nil }.map { entry in
+            PlaceNameSign(id: entry.id, place: entry.bookmark.ticks, name: entry.name,
+                          spoken: text.format("polkaPiece.placeNamed", entry.name, entry.address.words(text)))
+        }
+    }
 
     private func entry(_ bookmark: Bookmark) -> PolkaBookmarkEntry {
         let (whole, beats) = (bookmark.onset..<max(bookmark.end, bookmark.onset), player.barBeats)

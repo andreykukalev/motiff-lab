@@ -246,6 +246,14 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertEqual(all(file, heard, document: true).map { $0.others?.id }, [nil, "notes_2"])
     }
 
+    /// A piece with no main notes opens no others: its PDF's side is «Распознать» (IN-18), and nothing stands for the others.
+    func testWithoutMainNotesTheOthersOpenNowhere() {
+        let left = layers([original(OriginalEntry.documentId, kind: "pdf")], of: OriginalEntry.documentId, others: OriginalEntry.documentId)
+        let sources = PolkaPieceSource.all(left, document: true, notes: false)
+        XCTAssertEqual(sources.map(\.kind), [.pdf])
+        XCTAssertNil(sources.first?.others)
+    }
+
     func testTheListSaysWhatNotesASourceHas() {
         let materials = materials(document: true)
         XCTAssertEqual(materials.notes(of: materials.sources[0]), .away, "nowhere to keep them")

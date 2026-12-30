@@ -190,7 +190,7 @@ internal static class SourcesMerge
             notes.Add(Both(mine, theirs, before, conflicts));
         }
 
-        HashSet<string> known = [merged.NotesId, .. notes.Select(static each => each.Id), .. merged.Performances.Select(static each => each.Id), .. Project.UnknownIds(merged.Unknown, "notes")];
+        HashSet<string> known = [merged.NotesId, .. merged.OtherNotesIds(), .. merged.Performances.Select(static each => each.Id)];
         HashSet<string> inBase = @base is null ? [] : [@base.NotesId, .. @base.Sources.Notes.Select(static each => each.Id)];
         notes.AddRange(loser.Sources.Notes.Where(theirs => !known.Contains(theirs.Id) && !inBase.Contains(theirs.Id)));
         if (removed.Count == 0 && notes.SequenceEqual(merged.Sources.Notes))
@@ -265,7 +265,7 @@ internal static class SourcesMerge
         }
 
         HashSet<string> inBase = @base is null ? [] : [.. @base.Performances.Select(static each => each.Id)];
-        HashSet<string> known = [merged.NotesId, .. merged.Sources.Notes.Select(static each => each.Id), .. merged.Performances.Select(static each => each.Id)];
+        HashSet<string> known = [merged.NotesId, .. merged.OtherNotesIds(), .. merged.Performances.Select(static each => each.Id)];
         foreach (SavedPerformance theirs in loser.Performances.Where(theirs => !known.Contains(theirs.Id) && !inBase.Contains(theirs.Id)))
         {
             merged = merged.AddPerformance(theirs);

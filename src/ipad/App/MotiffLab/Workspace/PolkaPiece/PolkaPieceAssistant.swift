@@ -44,10 +44,23 @@ struct PolkaPieceAssistant {
     /// The field's words while nothing is written in it: the place's own name, or that it is this place, or the piece;
     /// `more` in a conversation begun.
     func prompt(more: Bool) -> String {
-        let form = more ? ".more" : ""
-        guard let place else { return session.text["polkaPiece.assistant.field.piece" + form] }
-        return place.handwritten ? session.text.format("polkaPiece.assistant.field.named" + form, place.name)
-            : session.text["polkaPiece.assistant.field.place" + form]
+        if more { return session.text["polkaPiece.assistant.field.more"] }
+        guard let place else { return session.text["polkaPiece.assistant.field.piece"] }
+        return place.handwritten ? session.text.format("polkaPiece.assistant.field.named", place.name) : session.text["polkaPiece.assistant.field.place"]
+    }
+
+    /// The ready questions of what the next question is about.
+    func readReady() async {
+        await assistant.ready.read(session.piece.id, about: place == nil ? nil : selection, scope: about.said)
+    }
+
+    /// The ready question `id` answered in the open conversation, read anew first, for the notes may have changed under the
+    /// panel; the places it lists are ringed in the notes. Its exchange's id; nil where nothing was asked.
+    func answer(ready id: String) async -> String? {
+        await readReady()
+        guard let question = assistant.ready.question(id), let asked = assistant.desk.answer(question, about: assistant.ready.scope) else { return nil }
+        if !question.answer.listed.isEmpty { mark(question.answer.listed) }
+        return asked
     }
 
     /// The piece's conversations read, those kept before 1.28 with their bars as the paper numbers them.
@@ -69,8 +82,37 @@ struct PolkaPieceAssistant {
     /// place of what stands over the notes (PolkaPlacesBeside, the window «Падающие ноты») the notes with it; the musician's own place
     /// stays. The whole piece's sound stops.
     func show(_ place: BarSpan) {
+        show(place, among: [])
+    }
+
+    /// A place of those an answer lists, brought into view, all of them ringed.
+    func show(_ place: BarSpan, among places: [BarSpan]) {
         session.sheet.eye.open()
-        session.score.ring(place, beats: session.player.barBeats)
+        mark([place] + places.filter { $0 != place }, scroll: true)
+        uncoverNotes()
+    }
+
+    /// The place the question is about, brought into view.
+    func showPlace() {
+        guard let selection else { return }
+        let score = session.score
+        session.sheet.eye.open()
+        Task { await score.reveal(selection.onset) }
+        uncoverNotes()
+    }
+
+    /// Whether the notes show the rings of just these places.
+    func marks(_ places: [BarSpan], in ringed: [Fact.Place]) -> Bool {
+        let mine = session.score.rings(places, beats: session.player.barBeats)
+        return !mine.isEmpty && Set(mine.map { $0.onset..<$0.end }) == Set(ringed.map { $0.onset..<$0.end })
+    }
+
+    /// With `scroll` the first comes into view. Changes `ScoreController.ringed`.
+    private func mark(_ places: [BarSpan], scroll: Bool = false) {
+        session.score.highlight(session.score.rings(places, beats: session.player.barBeats), scroll: scroll)
+    }
+
+    private func uncoverNotes() {
         // After the place: under the window the page goes to it at once, and keeps it in the room its closing gives (page-top.ts).
         session.tools.window.leave()
         session.tools.acts.beside?.leave(in: session)
@@ -94,6 +136,20 @@ struct PolkaPieceAssistant {
                 return []
             }
             return [PlaybackScore(written).notes, PlaybackScore(compared).notes]
+        }
+    }
+
+    /// «Послушать все места подряд»: each of `places` once as written, one after another; a place with no notes is passed over. Starts or
+    /// stops the sound.
+    func hear(_ id: String, _ places: [AssistantAnswer.Place]) {
+        let spans = places.compactMap(\.address).compactMap(session.player.barBeats.ticks(of:))
+        let request = PlayerSound(semitones: session.player.sound.semitones).request
+        let core = PieceCore(piece: session.piece.id)
+        session.tools.acts.toNotes()
+        session.tools.answersSound.press(id) {
+            guard let written = await core.playback(request).value else { return [] }
+            let notes = PlaybackScore(written).notes
+            return spans.map { PolkaHeardAlone<String>.Pass($0, of: notes) }.filter { !$0.notes.isEmpty }
         }
     }
 

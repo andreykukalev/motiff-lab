@@ -293,6 +293,8 @@ struct PolkaFieldColumns: Layout {
 /// What did not work, in `danger` with its sign (canvas AC-08), said aloud as it comes.
 struct PolkaProblemLine: View {
     let line: String
+    /// Not said by VoiceOver as it comes: a line hidden, there only for its height.
+    var silent = false
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
@@ -301,6 +303,6 @@ struct PolkaProblemLine: View {
         }
         .foregroundStyle(PolkaColor.danger)
         .accessibilityElement(children: .combine)
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: line) }
+        .onAppear { if !silent { UIAccessibility.post(notification: .announcement, argument: line) } }
     }
 }

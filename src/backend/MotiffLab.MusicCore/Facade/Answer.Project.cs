@@ -53,7 +53,7 @@ internal static partial class Answer
         json.WriteBoolean("document", project.Document is not null);
         // Within contract 17 (version 1.9, и-4): the piece has a guitar draft, for the library's guitar badge and «Для гитары»;
         // left out when it has none.
-        if (project.Drafts.Any(static draft => draft.Guitar is not null))
+        if (project.ShownDrafts().Any(static draft => draft.Guitar is not null))
         {
             json.WriteBoolean("guitar", true);
         }

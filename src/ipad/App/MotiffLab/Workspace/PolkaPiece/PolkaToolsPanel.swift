@@ -2,8 +2,8 @@ import SwiftUI
 
 /// «Инструменты» (canvas IN-29, IN-32; brief 7.1 rule 18), opened by its icon on the shelf's right: the tools for the chosen
 /// place, one row each, and only those that are built (no row for a later stage's tool). «Спрятать ноты»
-/// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты» (after the check,
-/// «Спрятать снова»); which hand is hidden is with the hints on the shelf (PolkaHiddenHints). «Записать себя», «Ритм», «Аккорды по
+/// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты», and under the tools the
+/// hints with which hand is hidden (PolkaHiddenHints). «Записать себя», «Ритм», «Аккорды по
 /// кругу» and «Помощь в чтении» open their panels in this one's place, as the metronome's row does, last, for the shelf has its button.
 /// With no place the row under the header says which line they take, the one with the cursor (PolkaToolsLine), and follows it; a
 /// row is pale only where there are no notes to take, or over notes that are not the main ones, and says so beside its name.
@@ -52,19 +52,27 @@ struct PolkaToolsPanel: View {
 
     var body: some View {
         PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.tools"], icon: .tools, place: place, text: text, close: close) {
-            PolkaCard {
-                VStack(alignment: .leading, spacing: 0) {
-                    hideRow
-                    row(text["polkaPiece.takes"], .mic, waitsForMain, id: "ml-tools-takes") { open(.takes) }
-                    row(text["polkaPiece.rhythm"], .rhythm, waitsForMain, id: "ml-tools-rhythm") { open(.rhythm) }
-                    row(text["polkaPiece.chords"], .loop, waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil), id: "ml-tools-chords") { open(.chords) }
-                    row(text["polkaPiece.reading"], .read, waitsForMain, id: "ml-tools-reading") { open(.reading) }
-                    row(text["polkaPiece.metronome"], .metro, nil, id: "ml-tools-metronome") { open(.metronome) }
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                PolkaCard {
+                    VStack(alignment: .leading, spacing: 0) {
+                        hideRow
+                        row(text["polkaPiece.takes"], .mic, waitsForMain, id: "ml-tools-takes") { open(.takes) }
+                        row(text["polkaPiece.rhythm"], .rhythm, waitsForMain, id: "ml-tools-rhythm") { open(.rhythm) }
+                        row(text["polkaPiece.chords"], .loop, waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil), id: "ml-tools-chords") { open(.chords) }
+                        row(text["polkaPiece.reading"], .read, waitsForMain, id: "ml-tools-reading") { open(.reading) }
+                        row(text["polkaPiece.metronome"], .metro, nil, id: "ml-tools-metronome") { open(.metronome) }
+                    }
+                }
+                // A container of its own, else the panel's id takes the place of the rows'.
+                .accessibilityElement(children: .contain)
+                .accessibilityIdentifier("ml-tools-panel")
+                if hiding.hidden {
+                    PolkaPanelHeading(title: text["polkaPiece.hidden.hints"])
+                    PolkaCard {
+                        PolkaHiddenHints(hiding: hiding, rhythm: session.tools.rhythm, text: text, soundWaits: session.soundWaits)
+                    }
                 }
             }
-            // A container of its own, else the panel's id takes the place of the rows'.
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("ml-tools-panel")
         }
     }
 
@@ -76,13 +84,13 @@ struct PolkaToolsPanel: View {
             .accessibilityIdentifier(id)
     }
 
-    /// «Спрятать ноты», and while they are hidden or open after a try, the way back in the same row.
+    /// «Спрятать ноты», «Показать ноты» while they are hidden; open after a try, it hides the same place with the same hands.
     @ViewBuilder private var hideRow: some View {
         if hiding.hidden {
             PolkaMoreItem(title: text["polkaPiece.hidden.show"], sign: .icon(.eye), close: {}, action: hiding.show)
                 .accessibilityIdentifier("ml-tools-show")
         } else if hiding.opened {
-            PolkaMoreItem(title: text["polkaPiece.hidden.again"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hideAgain) }
+            PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), close: {}) { hide(hiding.hideAgain) }
                 .accessibilityIdentifier("ml-tools-hide-again")
         } else {
             PolkaMoreItem(title: text["polkaPiece.hidden.hide"], sign: .icon(.eyeoff), reason: waitsForMain, close: {}) {

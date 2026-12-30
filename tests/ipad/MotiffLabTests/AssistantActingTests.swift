@@ -140,6 +140,20 @@ final class AssistantActingTests: XCTestCase {
         XCTAssertEqual(kept.first?.history.last, .answered("[[done]]"))
     }
 
+    /// Stopped by the musician while it was being done: the same, and it says that they stopped it.
+    func testAnAnswerStoppedWhileItIsDoneKeepsIt() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower, done]
+        piece.meanwhile = { fixture.desk.stop() }
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(fixture.desk.question.text, "", "sent again, it would be done twice")
+        let exchanges = try XCTUnwrap(fixture.conversations.current?.exchanges, "its conversation is open")
+        XCTAssertEqual(exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
+        XCTAssertEqual(exchanges.map(\.note), [AssistantBrokenOff.stopped])
+    }
+
     /// A part of the answer is shown before the model calls for a card and for the action.
     private let partThenActs = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 1), #"""
         {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "observation.offer", "arguments": {"text": "Бас стоит."}}, \#

@@ -6,8 +6,8 @@ import type { PageCommands, PagePoint } from "../page-contract.js";
 import { windowShift } from "./page-state.js";
 import { tapOnFinger, tapOnMark } from "./page-taps.js";
 
-/** The signs the stylus presses: a phrase's number, a part's letter, a label's words and a note's sign. */
-const SIGNS = "body > .phrase-sign:is(.number, .letter), body > .label-sign, body > .marker";
+/** The signs the stylus presses: a phrase's number, a part's letter, a place's name, a label's words and a note's sign. */
+const SIGNS = "body > .phrase-sign:is(.number, .letter, .place), body > .label-sign, body > .marker";
 
 /** The signs «назад» gives way to (ST-02). */
 const MARGIN_SIGNS = "body > .marker";
@@ -53,11 +53,11 @@ function isOn(box: DOMRect, at: PagePoint, least: number): boolean {
 }
 
 /**
- * What a press of the sign acts on: a phrase's number and letter (page-phrases.ts `drawTargets`) and a label's words
+ * What a press of the sign acts on: a phrase's number and letter and a place's name (page-phrases.ts `drawTargets`) and a label's words
  * (page-labels.ts) have their button over them.
  */
 function buttonOf(sign: Element): Element {
-    const buttons = sign.matches(".phrase-sign") ? "body > button.phrase-mark" : sign.matches(".label-sign") ? "body > button.label-mark" : null;
+    const buttons = sign.matches(".phrase-sign") ? "body > button.phrase-mark, body > button.place-mark" : sign.matches(".label-sign") ? "body > button.label-mark" : null;
     if (buttons === null) {
         return sign;
     }

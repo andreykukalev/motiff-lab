@@ -501,13 +501,13 @@ test("every call is sent to a piece the facade answers it on", () => {
 /** The calls on an open piece whose change is not written after them (`PieceEdits`, PieceFileKeeper.swift), by why. */
 const notWritten = {
     // They read, show, or work something out.
-    reads: ["assistant.call", "assistant.context", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
+    reads: ["assistant.call", "assistant.context", "assistant.ready", "bars.earlier", "beginning", "bookmarks", "check", "circle", "corrections", "dna", "document", "drafts.call",
         "drafts.carryPlaces", "drafts.context", "drafts.findNewOnRecording", "drafts.findOnRecording", "drafts.guitar", "drafts.length",
         "drafts.open", "drafts.proposal", "drafts.seams", "drafts.sheet", "drafts.techniques", "fingering.suggest", "frame", "guitar.view",
         "ideas", "labels", "lines", "lines.numbers", "marks", "notation", "path", "performance", "performances", "phrases", "phrases.neighbour",
         "pieces.find", "places.compare", "playback", "playback.chords", "playback.clicks", "project", "project.save", "reading.anchors",
         "recording.segments", "reference.key", "resume", "rhythm.count", "rhythm.hands", "rhythm.place", "roll", "settings", "sources",
-        "sources.layers", "sources.notes.open", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
+        "sources.layers", "sources.notes.open", "sources.notes.removing", "sources.pdf", "tempo", "tryFirst.rhythm", "understand"],
     // Which words the app writes about the piece, kept by the settings.
     words: ["language"],
     // The place chosen and what is tried on it: the resume point keeps the place, «Оставить» the idea.
@@ -515,7 +515,7 @@ const notWritten = {
     // The note editor's draft, which `corrections.save` keeps.
     draft: ["corrections.begin", "corrections.set", "corrections.add", "corrections.reset", "corrections.discard"],
     // A step of several calls, whose controller writes the file when it is whole.
-    steps: ["document.", "drafts.", "performance.", "pieces.save", "sources."],
+    steps: ["document.bookmark.", "document.read", "document.replace", "document.vector", "drafts.", "performance.", "pieces.save", "sources."],
 };
 
 test("every call that changes an open piece is written to its file after it, or is known not to be", () => {
