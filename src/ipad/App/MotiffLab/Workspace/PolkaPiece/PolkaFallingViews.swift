@@ -13,22 +13,28 @@ struct PolkaFallingReader<Content: View>: View {
     var body: some View { content(window.shown) }
 }
 
-/// The top bar's place: the usual bar, or the open window's: its two views, the place and the ×.
+/// The top bar's place: the usual bar, or the open window's: its two views, the place, «Закладки» by its sign and the ×.
 struct PolkaFallingBar<Usual: View>: View {
     let session: PolkaPieceSession
     @ObservedObject var window: PolkaFallingWindow
+    /// The bookmarks' list open, and what «Закладки» does with it.
+    let bookmarksOpen: Bool
+    let bookmarks: () -> Void
     let usual: Usual
-    /// Half the screen: no room for the place's name (canvas IN-50, IN-51).
-    @State private var half = false
+    @State private var width = CGFloat.infinity
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, @ViewBuilder usual: () -> Usual) {
+    init(session: PolkaPieceSession, bookmarksOpen: Bool, bookmarks: @escaping () -> Void, @ViewBuilder usual: () -> Usual) {
         self.session = session
+        self.bookmarksOpen = bookmarksOpen
+        self.bookmarks = bookmarks
         window = session.tools.window
         self.usual = usual()
     }
 
     private var text: UIText { session.text }
+    /// Half the screen: no room for the place's name (canvas IN-50, IN-51).
+    private var half: Bool { width < PolkaLaneMeasure.halfUnder }
 
     var body: some View {
         if window.open {
@@ -41,11 +47,12 @@ struct PolkaFallingBar<Usual: View>: View {
                     .frame(maxWidth: .infinity)
                     // The beats of the count stand over the place while it goes.
                     .overlay { count }
+                    PolkaBookmarksButton(text: text, open: bookmarksOpen, worded: false, press: bookmarks).environment(\.polkaTopBarWidth, width)
                     // The pencil's place beside the ×, empty until notes are edited here (canvas IN-05).
                     Color.clear.frame(width: PolkaSize.control, height: PolkaSize.touchMin).accessibilityHidden(true)
                 }
             }
-            .onGeometryChange(for: Bool.self) { $0.size.width < PolkaLaneMeasure.halfUnder } action: { half = $0 }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .polkaAway(away)
             // The count before the music is still seen with the panels away, as in the usual bar.
             .overlay { if away { count } }

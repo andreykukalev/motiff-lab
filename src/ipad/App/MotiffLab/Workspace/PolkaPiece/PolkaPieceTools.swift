@@ -2,7 +2,7 @@ import Combine
 import Foundation
 
 /// Stage 3's tools of one open piece, each the one owner of its state: the place's rhythm (PolkaRhythmModel),
-/// the window «Падающие ноты» (PolkaFallingWindow) with the place's repeat in it (PolkaPlaceRepeat), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
+/// the window «Падающие ноты» (PolkaFallingWindow), how that rhythm is made (PolkaRhythmFindings), «Спрятать ноты» for the chosen place and what
 /// ends it (PolkaHiddenNotes), the musician's takes of the place (PolkaTakes), «Аккорды по кругу» (PolkaChordRound),
 /// the trace of the musician's work (PolkaWorkTrace), whether the panels round the notes are away (PolkaPanelsAway), the
 /// piece's assistant (AssistantController), what its answers let hear (PolkaHeardAlone) and what it does by the
@@ -12,8 +12,6 @@ import Foundation
 final class PolkaPieceTools {
     let rhythm: PolkaRhythmModel
     let window: PolkaFallingWindow
-    /// «Повтор», held on while the window shows a place.
-    let repeats: PolkaPlaceRepeat
     let findings: PolkaRhythmFindings
     let hiding: PolkaHiddenNotes
     let takes: PolkaTakes
@@ -41,7 +39,6 @@ final class PolkaPieceTools {
         self.player = player
         rhythm = PolkaRhythmModel(piece: piece, score: score, player: player)
         window = PolkaFallingWindow(piece: piece, score: score, player: player, text: text)
-        repeats = PolkaPlaceRepeat(window: window, player: player)
         findings = PolkaRhythmFindings(piece: piece, score: score, player: player)
         hiding = PolkaHiddenNotes(score: score, text: text)
         takes = PolkaTakes()
@@ -66,7 +63,6 @@ final class PolkaPieceTools {
               goBack: @escaping @MainActor () -> Void, eyeOpened: @escaping @MainActor () -> Void) {
         rhythm.wire()
         window.wire(moved: cursorMoved)
-        repeats.wire()
         findings.alone.wire()
         answersSound.wire()
         hiding.wire(piece: piece)

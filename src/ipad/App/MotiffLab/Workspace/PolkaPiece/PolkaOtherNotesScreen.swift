@@ -50,7 +50,7 @@ struct PolkaOtherNotesScreen: View {
                 }
                 PolkaFallingContent(shown: falling, session: session, told: !away, labelling: false) {
                     PolkaPieceNotes(session: session, spoken: true)
-                        .overlay { PolkaPieceOverNotes(session: session, away: away).polkaOnPage() }
+                        .overlay { PolkaPieceOverNotes(session: session, cursorSign: !away).polkaOnPage() }
                         .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
                 }
             }

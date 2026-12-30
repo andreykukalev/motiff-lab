@@ -257,6 +257,37 @@ test("led while the sound goes, the lanes go on with it from where they were let
 /** What the view last said is in view. */
 const zoomed = (fall) => fall.told.filter(([kind]) => kind === "zoom").at(-1)?.[1];
 
+test("with the sound outside a place that repeats its lanes go with the finger from there, and a touch outside the place does nothing", () => {
+    const fall = opened({ tick: 480 });
+    fall.view.setPassage({ start: 1920, end: 3840 });
+    page.frame(200);
+    fall.view.position({ tick: 480, playing: false, at: 0 });
+    fall.told.length = 0;
+    const y = LINE - 240 * fall.view.scale;
+    fall.down(1, fall.over(64), y);
+    fall.up(1, fall.over(64), y);
+    assert.deepEqual(fall.told.filter(([kind]) => kind !== "zoom"), [], "E falls at the line, before the place");
+    fall.down(1, 600, 200);
+    fall.move(1, 600, 210);
+    fall.move(1, 600, 210 + 100 * fall.view.scale);
+    page.frame();
+    assert.deepEqual(dragged(fall.told).filter(([phase]) => phase === "move"), [["move", 580]], "from the cursor, not from the place's start");
+});
+
+test("the keys are the whole piece's while the sound is outside the place, and the place's own in it (E-fall-19)", () => {
+    const fall = opened({ tick: 3000 });
+    fall.view.load(packed([{ id: "low", name: "C", onset: 0, length: 480, pitch: 36 }, ...NOTES]));
+    fall.view.setPassage({ start: 1920, end: 3840 });
+    const { low } = fall.view.range;
+    fall.view.position({ tick: 0, playing: false, at: 0 });
+    assert.equal(fall.view.range.low, low, "the player has not yet told where the sound stands");
+    page.frame(200);
+    fall.view.position({ tick: 0, playing: false, at: 0 });
+    assert.ok(fall.view.range.low <= 36);
+    fall.view.position({ tick: 1920, playing: false, at: 0 });
+    assert.equal(fall.view.range.low, low);
+});
+
 test("with no place chosen the notes fall from the cursor to the end, and never come round", () => {
     const fall = opened({ tick: 1920 });
     fall.view.setPassage({ start: 0, end: 3840 }, true);

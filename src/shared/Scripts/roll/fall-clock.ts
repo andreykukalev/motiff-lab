@@ -1,7 +1,7 @@
 // Where the falling notes are in time (brief 4.4.9): the player says its place about thirty times a second, and the lanes
 // must move at every frame between. SoundClock goes on from the last place at the pace of the last words, and a small
 // difference to the next one is taken up over a moment, so the lanes never jump or run back while the sound goes on. Where
-// the sound repeats a stretch the clock goes round it, always forward. Pure; the times are the caller's, so Node tests it.
+// the sound repeats a stretch the clock goes round it, always forward; outside the stretch it goes straight on, as the sound does. Pure; the times are the caller's, so Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 
@@ -47,7 +47,7 @@ export class SoundClock {
     hear(word: Heard, now: number): void {
         const shown = this.at(now);
         const on = word.playing && this.last.playing;
-        const apart = this.apart(shown, word.tick);
+        const apart = this.holds(shown) && this.holds(word.tick) ? this.apart(shown, word.tick) : shown - word.tick;
         const near = on && Math.abs(apart) < JUMP_TICKS;
         this.drift = near ? apart : 0;
         this.measure(word, on, near);
@@ -55,12 +55,8 @@ export class SoundClock {
         this.came = now;
     }
 
-    /** The tick at the line at `now`; the stretch's start while the sound is outside it, as the notes' card has it (E-fall-1). */
+    /** The tick at the line at `now`: the cursor's in the notes, outside the stretch too (E-fall-1). */
     at(now: number): number {
-        const { start, end } = this.span;
-        if (end > start && (this.last.tick < start || this.last.tick >= end)) {
-            return start;
-        }
         if (!this.last.playing) {
             return this.last.tick;
         }
@@ -83,9 +79,15 @@ export class SoundClock {
         this.measured = word;
     }
 
+    /** Whether the stretch that repeats holds the tick. */
+    private holds(tick: number): boolean {
+        return tick >= this.span.start && tick < this.span.end;
+    }
+
+    /** A tick past the stretch's end in its next lap; where the sound is outside the stretch, as it is. */
     private wrap(tick: number): number {
         const length = this.span.end - this.span.start;
-        if (length <= 0) {
+        if (length <= 0 || !this.holds(this.last.tick)) {
             return tick;
         }
         return this.span.start + (((tick - this.span.start) % length) + length) % length;

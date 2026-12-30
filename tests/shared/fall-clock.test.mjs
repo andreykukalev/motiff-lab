@@ -74,13 +74,19 @@ test("Play told as two words at once does not throw the lanes ahead", () => {
     assert.ok(Math.abs(clock.at(149) - 1061) < 40, "and takes the small lag up over a moment");
 });
 
-test("a sound outside the place stands at the place's start, as the cursor in the notes does", () => {
+test("a sound outside the place is where the cursor in the notes is, and goes on straight as it plays (E-fall-1)", () => {
     const clock = new SoundClock();
     clock.repeat({ start: 1920, end: 3840 });
     for (const playing of [false, true]) {
         for (const tick of [480, 3840, 5000]) {
             clock.hear({ tick, playing, at: 0 }, 0);
-            assert.equal(clock.at(16), 1920, `${tick}, playing: ${playing}`);
+            assert.equal(clock.at(16), tick, `${tick}, playing: ${playing}`);
+        }
+    }
+    for (const from of [480, 5000]) {
+        const seen = playing(clock, { from, until: 1000 });
+        for (const { now, tick } of seen.filter((each) => each.now > 300)) {
+            assert.ok(Math.abs(tick - from - now) < 16, `${tick} at ${now}`);
         }
     }
 });

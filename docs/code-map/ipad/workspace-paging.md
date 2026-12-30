@@ -56,6 +56,8 @@ screen shape, one choice for both views. The lines the notes stand on, the same 
   hand), else on the view shown (`settle`, `restingView` of `page-turn.ts`): a scroll nobody made, as the browser
   snapping again when the iPad turns, never turns the pages. Commands `pageView` and `turn`. The half page ahead and following the music: [`workspace-paging-ahead.md`](workspace-paging-ahead.md).
   The row let go rests by a timer and the frame after it (`settleSoon`, `settle`; `restNow` at once): `page-rest`.
+- «Лентой» in `Web/score.css`: two pages to a row in landscape, the last alone in the middle; with `size` «width», which only the window
+  «Падающие ноты» asks for with it, one page across the room.
 - `page-layout.ts`: `inView` counts only the pages across the room while the pages turn; `roomInView` is the room above
   the roll's drawer, what a view taller than the room scrolls by. `page-ink.ts` sizes the ink layer to the row.
 
