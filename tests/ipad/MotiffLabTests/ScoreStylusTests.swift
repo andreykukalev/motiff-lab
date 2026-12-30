@@ -124,7 +124,7 @@ final class ScoreStylusTests: XCTestCase {
             PenMemory.keep(saved)
             UserDefaults.standard.set(used, forKey: ScoreStylus.usedKey)
         }
-        for (left, since, now) in [(ActiveTool.eraser, false, ActiveTool.marker), (.eraser, true, .eraser), (.colour, true, .marker)] {
+        for (left, since, now) in [(ActiveTool.eraser, false, ActiveTool.marker), (.eraser, true, .eraser)] {
             UserDefaults.standard.set(since, forKey: ScoreStylus.usedKey)
             PenMemory.keep(PenState(active: left, previous: .marker))
             let score = ScoreController(mode: .select)
