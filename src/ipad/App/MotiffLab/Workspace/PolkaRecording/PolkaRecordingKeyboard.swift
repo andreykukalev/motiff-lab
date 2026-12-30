@@ -1,34 +1,35 @@
 import SwiftUI
 
 /// The piano under the recording's wave while «Клавиши» is on (canvas ZV-30, ZV-24): the keys that sound where the cursor is, in the app's
-/// colour, for the iPad hears them and may be wrong; none is lit where it has not heard yet, and the line over the keys says why. The keys
+/// colour, for the iPad hears them and may be wrong; none is lit where it has not heard yet, and the line over the keys says why. While a
+/// hint is open the keys and the line are the hint's (ZV-19 to ZV-24, `RecordingKeyMarks`). The keys
 /// are those to press now: a sound moved by semitones moves them; the bass an octave up does not.
 struct PolkaRecordingKeyboard: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject private var keys: RecordingSoundingKeys
+    @ObservedObject private var hints: RecordingHints
     @ObservedObject private var shaping: RecordingShaping
 
     init(session: PolkaRecordingSession) {
         self.session = session
         keys = session.keys
+        hints = session.hints
         shaping = session.player.shaping
     }
 
     var body: some View {
         if keys.shown {
             VStack(spacing: 0) {
-                wait.frame(height: PolkaRecordMeasure.keysOver)
-                PolkaRecordingFollowing(session: session) { heard in
-                    let sounding = keys.sounding(at: heard)
-                    PolkaPiano(range: keys.range, sounding: sounding ?? [], names: PolkaKeyNames.current(session.text)).equatable()
-                        .accessibilityElement()
-                        .accessibilityLabel(session.text["polkaRecording.keys"])
-                        .accessibilityValue(said(sounding))
-                        .accessibilityAddTraits(.updatesFrequently)
-                        .accessibilityIdentifier("ml-recording-keys")
+                if let marks = hints.marks {
+                    hinted(marks)
+                } else {
+                    wait.frame(height: PolkaRecordMeasure.keysOver)
+                    PolkaRecordingFollowing(session: session) { heard in
+                        let sounding = keys.sounding(at: heard)
+                        piano(keys.range, RecordingKeyMarks(sounding: sounding ?? []), PolkaKeyNames.current(session.text), said: said(sounding))
+                            .accessibilityAddTraits(.updatesFrequently)
+                    }
                 }
-                .frame(height: PolkaRecordMeasure.keysHeight)
-                .padding(.horizontal, PolkaRecordMeasure.keysSide)
             }
             .frame(height: PolkaRecordMeasure.keys, alignment: .top)
             .background(PolkaColor.ground)
@@ -36,6 +37,25 @@ struct PolkaRecordingKeyboard: View {
             .onChange(of: session.moves, initial: true) { _, _ in look() }
             .onChange(of: shaping.semitones) { _, _ in look() }
         }
+    }
+
+    /// The keys an open hint marks, whatever sounds, named as it names them.
+    @ViewBuilder private func hinted(_ marks: RecordingKeyMarks) -> some View {
+        let range = keys.range.holding(marks.keys)
+        PolkaPianoSigns(range: range, marks: marks).equatable()
+            .frame(height: PolkaRecordMeasure.keysOver)
+            .padding(.horizontal, PolkaRecordMeasure.keysSide)
+        piano(range, marks, PolkaKeyNames.current(session.text).spelled(hints.answer?.names), said: hints.said ?? "")
+    }
+
+    private func piano(_ range: RecordingPianoRange, _ marks: RecordingKeyMarks, _ names: PolkaKeyNames, said: String) -> some View {
+        PolkaPiano(range: range, marks: marks, names: names).equatable()
+            .accessibilityElement()
+            .accessibilityLabel(session.text["polkaRecording.keys"])
+            .accessibilityValue(said)
+            .accessibilityIdentifier("ml-recording-keys")
+            .frame(height: PolkaRecordMeasure.keysHeight)
+            .padding(.horizontal, PolkaRecordMeasure.keysSide)
     }
 
     /// While the sound plays the notes ahead of it are asked for in time.
@@ -82,16 +102,25 @@ struct PolkaRecordingKeyboard: View {
     }
 }
 
-/// How the keys are named, as the musician chose for all the app (`NoteNaming`): with no key known, a black one by the sharp.
+/// How the keys are named, as the musician chose for all the app (`NoteNaming`): with no key known, a black one by the sharp; an open hint
+/// names them by the key it guesses.
 struct PolkaKeyNames: Equatable {
     /// The seven white keys from C.
     let whites: [String]
+    /// All twelve from C, by a key.
+    var twelve: [String] = []
 
     static func current(_ text: UIText) -> PolkaKeyNames {
         PolkaKeyNames(whites: text["polkaRecording.keys.\(NoteNaming.kept().rawValue)"].split(separator: " ").map(String.init))
     }
 
+    func spelled(_ names: [String]?) -> PolkaKeyNames {
+        PolkaKeyNames(whites: whites, twelve: names ?? [])
+    }
+
     subscript(key: Int) -> String {
+        let pitchClass = RecordingPianoRange.pitchClass(of: key)
+        if twelve.indices.contains(pitchClass) { return twelve[pitchClass] }
         let step = RecordingPianoRange.step(of: key)
         guard whites.indices.contains(step) else { return "" }
         return whites[step] + (RecordingPianoRange.isBlack(key) ? "♯" : "")
@@ -102,19 +131,23 @@ struct PolkaKeyNames: Equatable {
 /// both themes.
 struct PolkaPiano: View, Equatable {
     let range: RecordingPianoRange
-    let sounding: Set<Int>
+    let marks: RecordingKeyMarks
     let names: PolkaKeyNames
 
     var body: some View {
         Canvas { context, size in
             for key in range.whites { white(key, in: &context, size) }
             for key in range.blackKeys { black(key, in: &context, size) }
+            if let region = marks.region {
+                let around = range.frame(of: region.lowerBound, in: size).union(range.frame(of: region.upperBound, in: size))
+                context.fill(Path(around), with: .color(PolkaColor.app.opacity(PolkaRecordMeasure.keysLit)))
+            }
         }
         .environment(\.colorScheme, .light)
     }
 
     private func white(_ key: Int, in context: inout GraphicsContext, _ size: CGSize) {
-        let lit = sounding.contains(key)
+        let lit = marks.lights(key)
         let edge = lit ? PolkaMeasure.selectedBorder : PolkaSize.lineWidth
         let shape = Path(roundedRect: range.frame(of: key, in: size).insetBy(dx: edge / 2, dy: edge / 2), cornerRadius: PolkaRecordMeasure.keysRadius)
         context.fill(shape, with: .color(PolkaColor.paper))
@@ -124,7 +157,7 @@ struct PolkaPiano: View, Equatable {
     }
 
     private func black(_ key: Int, in context: inout GraphicsContext, _ size: CGSize) {
-        let lit = sounding.contains(key)
+        let lit = marks.lights(key)
         let frame = range.frame(of: key, in: size)
         let shape = Path(roundedRect: frame, cornerRadius: PolkaRecordMeasure.keysRadius)
         context.fill(shape, with: .color(lit ? PolkaColor.app : PolkaColor.ink))

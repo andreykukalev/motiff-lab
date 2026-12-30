@@ -57,8 +57,9 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     let left: RecordingLeftPlace
     private let defaults: UserDefaults
     private let balance: RecordingKeptBalance
-    /// The keyboard under the wave, and how far the recording lies from the piano's tuning.
+    /// The keyboard under the wave, the hints to the segment, and how far the recording lies from the piano's tuning.
     let keys = RecordingSoundingKeys()
+    let hints = RecordingHints()
     let tuning = PolkaRecordingTuning()
 
     /// `defaults`: where the place the musician stopped at and «Цикл» are kept; the tests give their own.
@@ -104,7 +105,9 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
         await settings.read()
         sound = player.failure.map(Sound.failed) ?? .ready
         if sound == .ready {
-            keys.take(url, milliseconds: player.length)
+            let notes = RecordingNotes(url, milliseconds: player.length)
+            keys.take(notes)
+            hints.take(notes)
             tuning.take(url, milliseconds: player.length)
         }
         if left.open() {
@@ -122,6 +125,7 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     func disappeared() {
         left.leave()
         keys.rest()
+        hints.rest()
         tuning.rest()
         player.shutdown()
         Task { [settings] in await settings.leave() }
@@ -132,12 +136,14 @@ final class PolkaRecordingSession: ObservableObject, PolkaRecordingPlacing {
     func leftActive() {
         left.keep()
         keys.rest()
+        hints.rest()
         BackgroundTime.run { [settings] in await settings.save() }
     }
 
-    /// The app is the active one again: the keyboard goes on where it was let go.
+    /// The app is the active one again: the keyboard and the hints go on where they were let go.
     func backActive() {
         keys.wake()
+        hints.wake()
     }
 
     private func wire() {

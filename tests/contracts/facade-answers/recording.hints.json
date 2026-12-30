@@ -1,0 +1,250 @@
+{
+ "note": "What music-core answers these calls on the example piece. Written and checked by tests/backend/Unit/MotiffLab.MusicCore.Tests/Facade/FacadeAnswersContractTests.cs (MOTIFF_UPDATE_SNAPSHOTS=1 writes it); decoded into the iPad's typed answers by tests/ipad/MotiffLabTests/FacadeAnswerFixturesTests.swift.",
+ "fixture": "FurElise.musicxml",
+ "answers": [
+  {
+   "call": "recording.hints",
+   "request": {
+    "startMs": 0,
+    "endMs": 3000,
+    "notes": [
+     45,
+     0,
+     400,
+     80,
+     57,
+     100,
+     500,
+     80,
+     60,
+     200,
+     600,
+     80,
+     64,
+     300,
+     700,
+     80,
+     40,
+     1000,
+     1400,
+     80,
+     56,
+     1100,
+     1500,
+     80,
+     59,
+     1200,
+     1600,
+     80,
+     64,
+     1300,
+     1700,
+     80,
+     45,
+     2000,
+     2400,
+     80,
+     57,
+     2100,
+     2500,
+     80,
+     60,
+     2200,
+     2600,
+     80,
+     88,
+     2300,
+     2400,
+     20
+    ],
+    "names": [
+     {
+      "startMs": 1000,
+      "endMs": 2000,
+      "name": "E"
+     }
+    ],
+    "language": "ru"
+   },
+   "answer": {
+    "names": [
+     "C",
+     "C♯",
+     "D",
+     "D♯",
+     "E",
+     "F",
+     "F♯",
+     "G",
+     "G♯",
+     "A",
+     "A♯",
+     "B"
+    ],
+    "region": {
+     "text": "Похоже, между C и G, около 3 октав",
+     "why": "Вокруг самого низкого и самого высокого звука, с небольшим запасом. Один звук E стоит далеко от остальных, возможно, это призвук.",
+     "low": 36,
+     "high": 67,
+     "doubtful": 88
+    },
+    "first": {
+     "text": "Похоже, A",
+     "why": "Участок начинается с одного звука.",
+     "keys": [
+      45
+     ]
+    },
+    "home": {
+     "text": "Звучат 5 клавиш из 12. Похоже на ля минор",
+     "why": "Бас возвращается на A, рядом звучит G♯.",
+     "classes": [
+      0,
+      4,
+      8,
+      9,
+      11
+     ],
+     "home": 9,
+     "choices": []
+    },
+    "bass": {
+     "text": "Похоже, в басу A",
+     "why": "Аккорд открывается касанием баса над волной. Что подписали вы, остаётся вашим.",
+     "places": [
+      {
+       "startMs": 0,
+       "key": 45,
+       "name": "A",
+       "chord": "Похоже на аккорд Am: A, C, E.",
+       "keys": [
+        45,
+        57,
+        60,
+        64
+       ]
+      },
+      {
+       "startMs": 2000,
+       "key": 45,
+       "name": "A",
+       "chord": "Аккорд над A неясен, слышен только бас.",
+       "keys": [
+        45
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "call": "recording.hints",
+   "request": {
+    "startMs": 0,
+    "endMs": 4000,
+    "notes": [
+     67,
+     0,
+     400,
+     80,
+     69,
+     500,
+     900,
+     80,
+     71,
+     1000,
+     1400,
+     80,
+     72,
+     1500,
+     1900,
+     80
+    ],
+    "home": 0,
+    "language": "en"
+   },
+   "answer": {
+    "names": [
+     "C",
+     "C♯",
+     "D",
+     "D♯",
+     "E",
+     "F",
+     "F♯",
+     "G",
+     "G♯",
+     "A",
+     "A♯",
+     "B"
+    ],
+    "region": {
+     "text": "Probably between E and E, about an octave",
+     "why": "Around the lowest and the highest sound, with some room to spare.",
+     "low": 64,
+     "high": 76,
+     "doubtful": null
+    },
+    "first": {
+     "text": "Probably G",
+     "why": "The segment starts with one sound.",
+     "keys": [
+      67
+     ]
+    },
+    "home": {
+     "text": "4 keys of 12 sound. Home is C",
+     "why": "You named it so.",
+     "classes": [
+      0,
+      7,
+      9,
+      11
+     ],
+     "home": 0,
+     "choices": [
+      {
+       "home": 0,
+       "name": "C",
+       "chosen": true
+      },
+      {
+       "home": 7,
+       "name": "G",
+       "chosen": false
+      }
+     ]
+    },
+    "bass": null
+   }
+  },
+  {
+   "call": "recording.hints",
+   "request": {
+    "startMs": 0,
+    "endMs": 1000,
+    "notes": []
+   },
+   "answer": {
+    "names": [
+     "C",
+     "C♯",
+     "D",
+     "D♯",
+     "E",
+     "F",
+     "F♯",
+     "G",
+     "G♯",
+     "A",
+     "A♯",
+     "B"
+    ],
+    "region": null,
+    "first": null,
+    "home": null,
+    "bass": null
+   }
+  }
+ ]
+}

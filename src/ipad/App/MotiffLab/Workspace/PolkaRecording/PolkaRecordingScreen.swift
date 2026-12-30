@@ -4,7 +4,7 @@ import SwiftUI
 /// only its recording, or one recording of a piece with notes, shown over the notes' screen (PolkaPieceScreen, `materials`). Laid out by the
 /// piece screen's one frame (PolkaPieceFrame), which the notes' screen shares: the top bar, the recording's wave (PolkaRecordingWaveView), under it with «Клавиши» the keyboard (PolkaRecordingKeyboard),
 /// the whole recording's map (PolkaRecordingMap) and the bar to listen, slow down and loop a segment (PolkaRecordingShelf); one panel at a
-/// time, its bookmarks from «Закладки» (ZV-34) or «Звук записи» from «•••» (ZV-17). A message on the map's line says what the
+/// time, its bookmarks from «Закладки» (ZV-34) «Звук записи» or «Подсказки» from «•••» (ZV-17, ZV-18). A message on the map's line says what the
 /// library tells of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the way
 /// back; a bookmark's name is typed at its place over the wave. All its state is its session's (PolkaRecordingSession) and the player's, but the
 /// open panel, which is the screen's.
@@ -19,7 +19,7 @@ struct PolkaRecordingScreen: View {
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
-        case bookmarks, sound, materials
+        case bookmarks, sound, materials, hints
     }
 
     /// The panel open, kept through a turn of the iPad.
@@ -55,6 +55,8 @@ struct PolkaRecordingScreen: View {
                 PolkaRecordingSoundPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.sound))
             case .materials:
                 PolkaMaterialsPanel(materials: materials, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.materials))
+            case .hints:
+                PolkaRecordingHintsPanelHost(session: session, layout: layout, close: { panel = nil }).polkaPanelLeft(remembered(.hints))
             case nil:
                 EmptyView()
             }
@@ -68,13 +70,14 @@ struct PolkaRecordingScreen: View {
         .environment(\.polkaOpensMaterials) { toggle(.materials) }
         .background { PolkaRecordingKeys(session: session, takes: isEnabled && session.bookmarks.naming == nil) }
         .modifier(PolkaSoundsUnderLibrary(source: isWholePiece ? PolkaRecordingUnderLibrary(session) : nil))
+        .modifier(PolkaRecordingHintsFollowing(session: session))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
         .onChange(of: scenePhase) { _, phase in if phase == .active { session.backActive() } else { session.leftActive() } }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
     }
 
-    /// «Закладки» in the top bar or «Звук записи» in «•••»: its panel opens (its first frame is marked for the speed tests) in place of
+    /// «Закладки» in the top bar, or «Звук записи» or «Подсказки» in «•••»: its panel opens (its first frame is marked for the speed tests) in place of
     /// the other, or closes.
     private func toggle(_ pressed: Panel) {
         if panel != pressed { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }

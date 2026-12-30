@@ -26,11 +26,6 @@ final class RecordingSoundingKeys: ObservableObject {
     private var away = false
 
     /// The recording's sound has opened.
-    func take(_ sound: URL, milliseconds: Int) {
-        take(RecordingNotes(sound, milliseconds: milliseconds))
-    }
-
-    /// The same with the notes made: the tests give their own.
     func take(_ heard: RecordingNotes) {
         notes?.rest()
         notes = heard

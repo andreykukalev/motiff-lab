@@ -1,14 +1,16 @@
 import SwiftUI
 
-/// «•••» of a recording (canvas ZV-31): «Звук записи», with several sources «Материалы пьесы», which shows them in place of the rows,
-/// the piece's details and, where the bar has no room for «Закладки», its list. «Подсказки», «Записать себя» and «Карандаш» join them as
-/// their parts are built. Lit while «Звук записи» makes the recording sound other than it is, which the screen says nowhere else.
+/// «•••» of a recording (canvas ZV-31): «Звук записи», «Подсказки», with several sources «Материалы пьесы», which shows them in place of the rows,
+/// the piece's details and, where the bar has no room for «Закладки», its list. «Записать себя» and «Карандаш» join them as
+/// their parts are built. Lit while «Звук записи» makes the recording sound other than it is, and while a hint is open, which the screen
+/// says nowhere else.
 struct PolkaRecordingMore: View {
     let session: PolkaRecordingSession
     let materials: PolkaPieceMaterials
     let details: (() -> Void)?
     let toggle: (PolkaRecordingScreen.Panel) -> Void
     @ObservedObject private var shaping: RecordingShaping
+    @ObservedObject private var hints: RecordingHints
 
     init(session: PolkaRecordingSession, materials: PolkaPieceMaterials, details: (() -> Void)?, toggle: @escaping (PolkaRecordingScreen.Panel) -> Void) {
         self.session = session
@@ -16,11 +18,12 @@ struct PolkaRecordingMore: View {
         self.details = details
         self.toggle = toggle
         shaping = session.player.shaping
+        hints = session.hints
     }
 
     var body: some View {
         let text = session.text
-        PolkaMoreButton(name: text["polkaPiece.more"], lit: shaping.semitones != 0 || shaping.cents != 0 || shaping.bassUp) { close in
+        PolkaMoreButton(name: text["polkaPiece.more"], lit: shaping.semitones != 0 || shaping.cents != 0 || shaping.bassUp || hints.open != nil) { close in
             PolkaRecordingMoreRows(session: session, materials: materials, details: details, toggle: toggle, close: close)
         }
     }
@@ -49,6 +52,9 @@ private struct PolkaRecordingMoreRows: View {
             PolkaMoreItem(title: text["polkaRecording.sound"], sign: .icon(.wave), close: close) { toggle(.sound) }
                 .polkaUnavailable(session.soundWaits)
                 .accessibilityIdentifier("ml-recording-sound")
+            PolkaMoreItem(title: text["polkaRecording.hints"], sign: .icon(.keyboard), close: close) { toggle(.hints) }
+                .polkaUnavailable(session.soundWaits)
+                .accessibilityIdentifier("ml-recording-hints")
             if materials.sources.count > 1 {
                 PolkaMoreItem(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}, action: { sources = true })
                     .accessibilityIdentifier("ml-more-materials")
