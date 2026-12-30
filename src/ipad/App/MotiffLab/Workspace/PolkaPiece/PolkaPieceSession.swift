@@ -25,7 +25,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
     /// Stage 3's tools, each the one owner of its state: the window «Падающие ноты» and the rhythm, hidden notes, takes, the chords'
     /// round, the work's trace, the assistant (PolkaPieceTools).
     let tools: PolkaPieceTools
-    /// The notice above the shelf and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
+    /// The notice on the piece's line and how long it stays (PolkaTold), the one owner of both; the notices' view observes it.
     let told = PolkaTold()
     /// The notice shown now.
     var notice: PolkaSessionNotice? { told.notice }
@@ -305,7 +305,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         score.undoSelection()
     }
 
-    /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    /// A notice on the piece's line for the kit's time (or until another while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: PolkaSessionNotice) {
         told.show(shown)
     }

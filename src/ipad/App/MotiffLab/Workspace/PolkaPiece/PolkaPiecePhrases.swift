@@ -8,7 +8,7 @@ protocol PolkaPhrasesHost: AnyObject {
     var playing: Bool { get }
     /// Play or pause, as the shelf's Play does.
     func play()
-    /// A notice above the shelf, told to VoiceOver.
+    /// A message on the piece's line, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     func closeNotice()
 }
@@ -146,7 +146,7 @@ final class PolkaPiecePhrases: ObservableObject {
         }
     }
 
-    /// An edit of the phrases told in a light notice with «Отменить», and to VoiceOver; its detail, the parts'
+    /// An edit of the phrases told with «Отменить», and to VoiceOver; after its words, the parts'
     /// boundaries the edit took with it (`edited`, the boundary edited itself, is none of them).
     private func tellEdited(_ words: String, before: PiecePhrases?, edited: Int?) {
         let lost = Self.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: edited)

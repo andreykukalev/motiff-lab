@@ -638,6 +638,10 @@
   --polka-measure-tempo-recording-step: 5;
   --polka-measure-shelf-count-width: 72px;
   --polka-measure-shelf-count-caption: 14px;
+  --polka-measure-message-text: 16px;
+  --polka-measure-message-gap: 6px;
+  --polka-measure-message-action-inset: 10px;
+  --polka-measure-message-foot: 50px;
   --polka-measure-tempo-caption-gap: 7px;
   --polka-measure-bookmark-word-least: 1000px;
   --polka-measure-bookmark-row: 72px;

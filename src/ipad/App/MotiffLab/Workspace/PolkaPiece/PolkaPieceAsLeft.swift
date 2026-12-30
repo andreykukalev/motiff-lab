@@ -5,7 +5,7 @@ import Foundation
 /// the notes, and the place left kept for the way back.
 @MainActor
 protocol PolkaAsLeftHost: AnyObject {
-    /// A notice above the shelf, told to VoiceOver.
+    /// A message on the piece's line, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     /// «С начала пьесы» is about to take the place off and the cursor from `cursor`: the shelf's way back leads there.
     func leavesForStart(cursor: Double)

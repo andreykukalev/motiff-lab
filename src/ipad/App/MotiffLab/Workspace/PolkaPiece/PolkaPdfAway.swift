@@ -41,17 +41,14 @@ struct PolkaPdfAwayScreen: View {
                 ScrollView { words }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay {
-                PolkaPieceOverFoot {
-                    if let notice = told.notice {
-                        PolkaPieceTold(notice: notice, text: text, bringBack: {}, read: { told.setRead($0, of: $1) })
-                    }
-                }
-            }
         } panel: { layout in
             PolkaPdfMetronomePanel(layout: layout, text: text, close: { metronome = false })
         } strip: {
-            line
+            line.overlay(alignment: .bottom) {
+                if let notice = told.notice {
+                    PolkaOnLine(clears: PolkaNotice.shownFor != nil) { PolkaPieceTold(notice: notice, text: text, bringBack: {}) }
+                }
+            }
         } shelf: {
             shelf
         } over: {
