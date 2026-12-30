@@ -1,6 +1,6 @@
 # UI edge cases decided by pattern
 
-**Status (2026-12-30, a message in one line E-notice-1 and 2, E-pupitr-rest-1 and 3, E-pupitr-lib-1 and 2, E-pupitr-9, E-label-21, E-ramp-4, E-beginning-1, E-trace-4 and E-near-1 amended, E-notice-3 and 4, E-paper-18 removed; a touch of a lane and the notes' names E-fall-2, 4 and E-paper-22 amended, E-fall-14 to 18; the window «Падающие ноты» E-large-14 to 24, E-large-1 to 3, 8, 9, 11 and 12, E-hidden-12 and E-assistant-21 amended; the way back to the place left E-back-1 to 18, E-ramp-4, E-leadbar-4, E-addbar-3 and 4, E-phrase-open-1, E-label-12 and 13, E-notice-2, E-whole-5, E-rule19-3 and E-rule19-10 amended; the top row and the list of sources E-toprow-1 to 14, E-pdf-21 and 35, E-recscreen-24 and 25, E-pupitr-top-1, 2 and 4 amended; the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
+**Status (2026-12-30, the library's dense list E-polka-library-14 to 17, E-polka-library-1 to 4, 8, 11 and 12 amended; a message in one line E-notice-1 and 2, E-pupitr-rest-1 and 3, E-pupitr-lib-1 and 2, E-pupitr-9, E-label-21, E-ramp-4, E-beginning-1, E-trace-4 and E-near-1 amended, E-notice-3 and 4, E-paper-18 removed; a touch of a lane and the notes' names E-fall-2, 4 and E-paper-22 amended, E-fall-14 to 18; the window «Падающие ноты» E-large-14 to 24, E-large-1 to 3, 8, 9, 11 and 12, E-hidden-12 and E-assistant-21 amended; the way back to the place left E-back-1 to 18, E-ramp-4, E-leadbar-4, E-addbar-3 and 4, E-phrase-open-1, E-label-12 and 13, E-notice-2, E-whole-5, E-rule19-3 and E-rule19-10 amended; the top row and the list of sources E-toprow-1 to 14, E-pdf-21 and 35, E-recscreen-24 and 25, E-pupitr-top-1, 2 and 4 amended; the tempo as a number E-ramp-1, 3, 5 to 7, 9 and 10, E-speed-1 to 4 and 6 and E-assistant-18 rewritten, E-speed-5 removed, E-speed-7 to 11; panels that stay open and open as they were left E-polka-panel-21 to 23, E-dialog-1, E-pdf-55, E-polka-panel-8, E-fingers-7 and 20, E-assistant-15 and 19 amended; the map of the piece E-piecemap-1 to 14 and E-leaf-1 to 3, 5, 6, 10 and 11, E-pupitr-strip-1 to 3, E-pdf-13 and 22, E-pupitr-3, E-rule19-3 and 10, E-phrase-open-1 and 2 and E-notice-2 amended, the cases of the notes' strip E-strip-1 to 5, E-pupitr-strip-4 to 6, 8 and 9, E-phrase-cue-1 to 3, E-phrase-open-7 and E-whole-12 removed; 2026-12-29, the lanes' «Авто» E-fall-7 to 13, E-fall-5 amended, a finger that slips E-touch-1 to 5 and misses a button E-near-1 to 8, E-reccursor-1, E-paper-5 and E-pdf-11 amended; the shelf of build 1.30 E-shelf26-4, 5, 8, 13, 14 and 15, E-phrase-open-1, 3, 5 and 7, E-recscreen-31, E-pupitr-2 and 5, E-pdf-10, E-label-6 and E-metro-1 amended; 2026-12-26, the first notes of a PDF E-pdf-54, E-pdf-39 amended, a tempo under the cursor's head E-pagecursor-10, the first frame in another room E-paper-32, the recording's knob E-reccursor-16, its cursor let go E-reccursor-17, the last answers E-account-18 and 19, the player's title E-polka-library-13; 2026-12-25, the account's button and windows E-account-14 to 17, E-account-5, 7 and 13 amended; 2026-12-24, the panels away: an open one's room, rings, messages, what closes first and the stylus E-paper-15 to 23, 5, 8 and 10 amended, a tap on the lanes E-fall-2 and E-large-7 amended, E-notice-2 amended; the library's row of ovals E-polka-library-7 to 10, the beam at a closed stretch's edge E-closed-2 amended, the lead bar's words clear of the notes E-leadbar-5, a notice on the strip's line E-notice-2, the largest text E-row-4, E-shelf26-12, E-pupitr-top-4, an open piece's last seconds kept E-save-7, E-recscreen-33 amended, when a piece was opened last E-library-7, a phrase's number between close systems E-phrase-name-4, a PDF's pages as paper and its shelf upright E-pdf-9 to 16, the PDF and the notes of one piece E-pdf-18 to 21, a PDF's line of pages E-pdf-12, 13 and 22, a PDF beside a panel and in part of the screen E-pdf-10 amended, E-pdf-23, all its pages E-pdf-24, its «Ещё» and half a page ahead E-pdf-25 to 28, its metronome E-pdf-29 to 31, a file that does not open or is not here E-pdf-32 and 33, E-pdf-14 amended, sight-reading on it E-pdf-34, its slider and numbers clear of the pages E-sight-6, its notes read on the iPad E-pdf-35 to 41, what a PDF's reading left in doubt E-pdf-42 to 50, E-scan-1 and 12 amended, E-pdf-5 amended, the cursor led quickly E-pagecursor-8 and 9, the paper under a short page E-paper-14, the row let go while frames are late E-score-29, a mouse's click on the paper E-paper-13, VoiceOver's bars after a new layout E-vo-bars-1, E-pagecursor-7 amended; hidden notes read by the app's bars E-closed-15 amended; the shelf with the place in the middle E-shelf26-1 to 11, the panel in a lower room and the system over it, playing too, E-polka-panel-5 and 6, E-shelf136-3, 4 and 10, E-metro-1, E-sync54-1 and 3, E-pupitr-1 to 6 and 10 and E-recscreen-31 amended, E-shelf136-1, 2 and 11 removed; 2026-12-23, the panels put away with a touch of the paper E-paper-1 to 12, E-score-8, E-pagecursor-3 and 7 amended; an open piece saved as it is worked on E-save-1 to 6; a label's sign keeps to its own system E-label-2 and 19, «Повтор» lit in «Крупно» E-large-9 amended; words in narrow rows E-notice-1 and E-row-1 to 3, E-ramp-10; the number of «−, число, +» E-metro-11; a tap on the place's edge E-pagecursor-7; signs over the notes E-phrase-name-1 to 3, E-label-2 and 19 amended; review of build 1.25 E-edge-7, E-ramp-4, E-leadbar-2, E-large-9 and E-phrase-open-6 amended; a piece opened as it was left E-pupitr-strip-8, 9, E-phrase-open-3 to 7 and E-rule19-10, E-pupitr-strip-1, 5, E-phrase-open-1, 2 and E-rule19-3 amended; edges inside a bar E-edge-1 to 6, E-addbar-5, E-captions-1, 5, E-leadbar-4, E-strip-5 and E-place-name-1 amended; «Полка» of kit revision 136 E-shelf136-1 to 11, E-metro-1, E-sync54-1, E-pupitr-1, 2, 5, 6 and 10 and E-hidden-6 amended; review of the account, sign-in and observations E-account-9 to 11, E-sync-8, E-observations-8, E-account-2, 3 and 6 and E-observations-3 amended; 2026-12-22, «Такты числами» E-captions-1 to 5, E-strip-5 amended; stage 3 PR 3 E-hidden-1 to 10, E-takes-1 to 11; «Инструменты и метроном» E-metro-1 to 9; «Сверка с китом 54» E-sync54-1 to 4, E-strip-5 amended; «Лист на пюпитре» PR 3b E-pupitr-rest-1 to 5; 2026-12-21, «Лист на пюпитре» PR 2 E-pupitr-strip-1 to 7, E-pupitr-top-1 to 3, E-strip-1 to 5 rewritten; PR 1 E-pupitr-1 to 11; 2026-12-18, answers 18.12 E-recscreen-33, E-recsaved-16 and E-polka-library-1 amended; polish nits E-reccursor-15, E-speed-1, 2, 4, E-polka-library-4 and E-recsaved-16 amended; 2.0 lane P2 E-pagecursor-1 to 6, E-pagecursor-3 rewritten; 2.0 lanes T, S, D E-leadbar-1 to 4, E-addbar-1 to 4, E-strip-1 to 5, E-sight-1 to 3; 2.0 stage 2 screens fix E-recscreen-29 to 32, E-reccursor-14, E-recsaved-16, E-video-9, E-recsaved-13, E-polka-library-1 and E-intake-2 amended; 2.0 stage 1 lane library-redo E-polka-library-1 to 6, 2.0 lane speed control E-speed-1 to 5, with the kit's speed tokens; 2026-12-17, 2.0 stage 2 fix «the segment and the cursor» E-reccursor-1 to 13; 2.0 stage 2 lane segments E-recsaved-1 to 15; 2.0 stage 2 lane screen E-recscreen-1 to 27; 2026-12-16, 2.0 stage 2 lane sound E-recloop-1 to 11; 2026-12-15, 2.0 stage 1 kit update E-polka-panel-1 to 4; 2026-12-09, v1.19 scheme E-scheme-1 to 17; 2026-12-08, v1.17 fixes E-popover-1 to 3, v1.17 starter; 2026-12-07, v1.15 map and doors; v1.13 key-button; 2026-12-06, v1.12 first-run, switch-speed, dark-insights and more-settings; 2026-12-05, v1.11 top-bar, bottom-shelf, words and walk-draft; before, v1.9 и-1, v1.8 з-6, v1.7 e-1, e-2, e-3, p-4, e-4, e-6, e-7, e-5, r-1, b-1):** current. New in v1.5 i-7; replaces nothing.
 
 The register of the iPad app's edge cases that no spec, approved mockup or `docs/ux-baseline.md` entry defines and a
 developer decided by a common pattern (`governance/roles/developer.md`, step 6; Andrei, 2026-11-26): a tap that misses
@@ -557,13 +557,6 @@ shows it (`DoorPath`).
   remembers a place, the place passed last named as music-core names it (the musician's own name of its
   phrase, else its bars), and selects it (E-path-5 for its doors); a piece with no phrases has it too · places are named
   only by music-core (`OwnPhrases.NameOf`, `PathAnswer`) · v1.16 path, named so since v2.0 stage 4 (`PathFacadeTests`)
-- `E-path-8` · The line on the library's «Продолжить» card · under the memo, «Такты 9–12: разбирали, как
-  сыграть. Дальше — понять», the place's full name, the last door as what was done there («послушали», «сделали своё»,
-  «перешли дальше»), in each language, kept on this iPad as the piece closes; «…: перешли дальше.» alone when every door
-  was passed;
-  none before a place was worked at; it goes with the piece; a piece handed to its PDF view keeps the line it had
-  until it closes from its notes; worked on the other iPad, the line here waits for the piece to close here · as the
-  memo line (E-memo) · v1.16 path (`PieceMemoLinesTests`, `DoorPathTests`)
 - `E-path-9` · A file from 1.15, and back · a file of 21 or earlier opens with no place; a 1.16 file opens read-only in
   1.6 to 1.15, which keep `path` whole and write it back, never save it; a later version's file open read-only here
   shows its places and keeps no step · the tolerant reader (0026 S6) · v1.16 path (`PathFormatTests`, Golden README)
@@ -1521,7 +1514,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   chords; a move tapped plays once where it is first heard (cobalt while it sounds), tapped while it sounds stops, its
   «В нотах» selects those bars; another sound of the map gives way to it · as an idea card's Hear (`hearButton`,
   `DnaPlaying.card`); the app shows only music-core's output (`docs/ui-conventions.md`) · v1.15 map-extras
-  (`DnaIntroTests`, `PieceMemoLinesTests`, `ChordProgressionsTests`)
+  (`DnaIntroTests`, `ChordProgressionsTests`)
 - `E-map-13` · a place the map names (a place of work, a close, the opening, the bass and the motif of «Сыграть сразу»,
   the memo's work line) in a phrase the musician gave no name · with a name: it leads, then what happens there, its bars
   after it; without one the bars lead, never a role in the app's form, whose letters only a view that asks for the app's
@@ -1533,10 +1526,6 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   · v1.15 map (`DnaIntroTests`)
 - `E-memo-2` · «Вся карта» pressed again while the map of a long piece is still worked out · as `E-dna-1`: the Contents
   close at once, the map opens once · v1.15 map
-- `E-memo-3` · a «Продолжить» card of a piece whose map was never read on this iPad, or that states nothing of its key,
-  metre or chords · no memo line: the card as before; the line is the one kept when the map was last read, kept in each interface language so a language switch shows it at once, replaced at
-  the next reading, gone with the piece · as the card's picture, taken on this iPad and gone with the piece
-  (`PiecePictures`) · v1.15 map (`PieceMemoLinesTests`)
 - `E-howto-1` · «Как сыграть» on a passage music-core hears nowhere else, with no texture stated, where no fact offers
   «Упростить», on a guitar version, or on notes whose hands cannot be told apart · that row is left out, never said
   empty: «Учить меньше, чем кажется» only with places elsewhere, «Руки» with the texture or the hands, «Пальцы» not on the
@@ -2728,63 +2717,73 @@ Format: id · the case · what the app does · source · tests.
 
 ## The library of 2.0 «Полка» (stage 1, lane library-redo)
 
-The library's card, letter groups, index, «Подробно/Кратко» and widths (kit rules, «Библиотека»; canvas L2-01 to
-L2-06): `Workspace/PolkaLibrary/PolkaLibraryCard`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
+The library's rows, groups, index and widths (kit rules, «Библиотека: плотный список»; canvas L2-01 to L2-06, IN-42 to
+IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `PolkaLibraryList`, `PolkaLibraryIndex`.
 
-- `E-polka-library-1` · «Ваше место» of a piece whose card is not read yet, or of a piece that is its recording alone ·
-  a card not read yet says «—», no place made up; a piece that is its recording alone says where the musician stopped
-  in it on this iPad, «3:12 записи», the place it opens at (E-recscreen-33), «начало» at its start as the notes' card
-  says, else «ещё не открывали»; a piece with
-  notes never worked from says «ещё не открывали», a PDF its page or «ещё не открывали» · only what music-core or the
-  device keeps is said (`docs/ui-conventions.md`); kit rules «Справа» («3:12 записи»), the stage 2 screens check S9,
-  Andrei's answer 4 of 18.12 · 2.0 stage 1 lane library-redo, answers 18.12
+- `E-polka-library-1` · «Место» of a piece whose card is not read yet, or of one never opened · the column is empty,
+  no place made up; a piece that is its recording alone says where the musician stopped in it on this iPad, «3:12» (the
+  place it opens at, E-recscreen-33), a PDF its page · only what music-core or the device keeps is said
+  (`docs/ui-conventions.md`); the stage 2 screens check S9, Andrei's answer 4 of 18.12; empty since the dense list, 29.12
   (`PolkaLibraryRulesTests.testARecordingAloneSaysWhereTheMusicianStoppedInIt`,
   `PolkaRecordingSessionTests.testARecordingReopensPausedWhereTheMusicianStoppedAndItsCardSaysIt`)
-- `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one list without headers, in composer
-  order, and no index, as by title; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
+- `E-polka-library-2` · Fewer than twenty pieces shown, sorted by composer · one sheet without headers, in composer
+  order, and no index; twenty and more are grouped by composer · the kit's rule of twenty pieces is one
   for every order but the date's (Andrei's answer 10 keeps «Сегодня / На этой неделе / Раньше» at any count) · 2.0
   stage 1 lane library-redo (`PolkaLibraryListTests.testFewerThanTwentyPiecesStandInOneListWithoutGroups`)
-- `E-polka-library-3` · The index when grouped by composer · it shows the initials of the composers' surnames, which the list is sorted by (two composers on one
-  letter are one mark, their pieces counted together); the group «Без композитора» has no letter, and while it is the
-  first group in view no letter is current · the index stands in every width (kit), and a letter that leads nowhere would be a dead control ·
-  2.0 stage 1 lane library-redo (`PolkaLibraryListTests.testTheIndexMarksTheLetterOfTheGroupAtTheTop`)
-- `E-polka-library-4` · The current letter of the index · the letter of the first group whose header is in view; a
-  letter VoiceOver stepped to is current at once, before the list has scrolled to it, and while its header is in view
-  (near the end the list cannot bring it to the top, and the group there is an earlier one), so the next step goes on
-  from it; once its header has left the view the headers decide again · as the system's section index ·
-  2.0 stage 1 lane library-redo; polish 18.12 · `PolkaLibraryListTests.testALetterSteppedToStaysCurrentWhileItsHeaderIsInView`
+- `E-polka-library-3` · The index when sorted by composer · it shows the initials of the composers' surnames, which the
+  list is sorted by (two composers on one letter are one mark, their pieces counted together); the pieces without a
+  composer have no letter, and while one is at the top no letter is current · a letter that leads nowhere would be a dead
+  control · 2.0 stage 1 lane library-redo (`PolkaLibraryListTests.testTheIndexMarksTheLetterOfThePieceAtTheTop`)
+- `E-polka-library-4` · The current letter of the index · the letter of the piece at the list's top; a letter touched or
+  stepped to by VoiceOver is current at once and while the list stands where it was led (near the end the list cannot
+  bring its first piece to the top), so the next step goes on from it; scrolled on from there, the top decides again ·
+  as the system's section index · 2.0 stage 1 lane library-redo; dense list 29.12 ·
+  `PolkaLibraryListTests.testALetterSteppedToStaysCurrentWhereItLedTheList`
 - `E-polka-library-5` · «Отбор» (filters in a narrow window) opened, then a tap outside it · it closes and keeps what
   was chosen; the button is blue while a filter is on · as every popover of the app (`E-popover-1`) · 2.0
   stage 1 lane library-redo
-- `E-polka-library-6` · «⋯» of a card while pieces are being chosen («Выбрать») · it is not shown; the card's press
+- `E-polka-library-6` · «⋯» of a row while pieces are being chosen («Выбрать») · it is not shown; the row's press
   ticks the piece, and the actions are the bar's of the choice · one action for one press (HIG: editing mode) · 2.0
   stage 1 lane library-redo
 - `E-polka-library-7` · The pieces narrowed by one tag or one playlist alone, or by filters that find nothing · no line
   «N из M» with «Сохранить подборку» and «Сбросить всё»: the title names the tag or playlist and counts its pieces
-  (B-60), and «Все пьесы» or its oval's «Все» brings the rest back; with nothing found the title has no number and
+  (B-60), and «Все пьесы» or its plate's «Все» brings the rest back; with nothing found the title has no number and
   «Искать без фильтров» stands under the words while a filter is on, though the search alone finds nothing either (B-143). Any other search or filter, a saved selection too, has the line
   (B-59) · one way out, said once · `PolkaLibraryRulesTests.testTheTitleCountsWhatItNames`,
   `PolkaLibraryTopTests.testNothingFoundWithAFilterAlwaysLeadsBack`
-- `E-polka-library-8` · The row of ovals has no room for all (a long composer, a small iPad upright, a low window) · it
+- `E-polka-library-8` · The row of plates has no room for all (a long composer, a small iPad upright, a low window) · it
   stays one line and is scrolled sideways (`design/polka/behavior.ru.md`, part 3, «Чтение, скорость, библиотека», 9),
-  «Выбрать» at its end; held sideways the look goes on after the filters there. At the accessibility sizes, and in a
-  narrow window with no room for one line, every oval goes where it finds room. Upright the look stands in the bar with
-  the title (L2-02 draws the row without it), narrower than 640 in «Отбор» · #1259 · `PolkaLibraryTopTests`
+  «Выбрать» at its end. At the accessibility sizes, and in a
+  narrow window with no room for one line, every plate goes where it finds room · #1259 · `PolkaLibraryTopTests`
 - `E-polka-library-9` · A playlist and the filters · the row has no list of playlists (L2-01): one is chosen in
-  «Разделы», and its oval stands in the row while it narrows the pieces, with other filters too, to change it or take
+  «Разделы» or its tab, and its plate stands in the row while it narrows the pieces, with other filters too, to change it or take
   it off; «Отбор» of a narrow window always has it (L2-04) · brief 4.1.6
-- `E-polka-library-10` · «Только PDF без нот» with a tag · both narrow the pieces, and the tag's oval says both; the
+- `E-polka-library-10` · «Только PDF без нот» with a tag · both narrow the pieces, and the tag's plate says both; the
   item is in the tag's menu only while the library has a piece without notes, or while it is on · kit rules, «Ширины» ·
   `PolkaLibraryTopTests.testTheTagsOvalSaysWhatItsMenuNarrowsBy`
-- `E-polka-library-11` · Upright a playlist's or a tag's long name finds no room beside «Разделы» and the look (the mini,
-  half a screen) · it stands under them on its own line, whole, two lines at most · self-decided, 24.12 ·
-  `PolkaLibraryTopTests.testALongTitleStandsUnderThePortraitBarsButtons`
-- `E-polka-library-12` · A card's title and composer take two lines each (a third of the screen, a starter beside
-  «Добавить») · both show their two lines, the card as high as they need · self-decided, 25.12 ·
-  `PolkaLibraryTopTests.testALongTitleIsNotCutInANarrowCard`
+- `E-polka-library-11` · The title beside the search and «+ Добавить» in a narrow window · it takes two lines; where it
+  would have less room than «+ Добавить» takes (a third of the screen), and at the accessibility sizes, the search
+  stands under it, as wide as the window · self-decided, 24.12, dense list 29.12 ·
+  `PolkaLibraryTopTests.testTheTitleKeepsItsRoomInANarrowWindow`
+- `E-polka-library-12` · A long title in a row · two lines, the row as high as they need · kit rules, «Библиотека: плотный
+  список» · `PolkaLibraryTopTests.testALongTitleIsNotCutInANarrowRow`
 - `E-polka-library-13` · «Сведения о пьесе» of a piece whose title the player gave and which is its file's name too · the title
   in the file never takes the field, and «Сохранить» with the title untouched keeps the player's · #1377 ·
   `PolkaLibraryDetailsTests`
+- `E-polka-library-14` · A piece left for the library while it sounds · its screen stays open under the library, and the
+  strip at the foot says «Звучит»; paused there, or heard to its end, it is left as any other. A tap on its row, on «К
+  нотам» or on its piece in «Классика» brings the same screen back; another piece opened takes its
+  place, and one closed by the library (a label edited, files added, it deleted) no longer says «Звучит» · kit rules,
+  «Открытая пьеса» · 1.31, #1426 · `PolkaLibrarySoundTests`
+- `E-polka-library-15` · What changes the file of the piece that sounds under the library · «Сведения о пьесе» and the tags
+  are written through the open piece; deleting it, and renaming or deleting a label, close it first (its sound stops)
+  with every change in its file · nothing the musician did is lost or written back · self-decided, 1.31
+- `E-polka-library-16` · The strip and the row of the piece opened last · the row counts as in view when its middle is
+  above the strip's room, whether the strip stands there or not, so the two never take turns; in «Метки приёмов» and
+  «Мои наблюдения» the strip always stands, and what they show ends above it · self-decided, 1.31 ·
+  `PolkaLibrarySoundTests.testTheOpenPiecesRowIsInViewWhileAnyOfItsRowsIs`
+- `E-polka-library-17` · A recording or a PDF beside a piece's notes, or a recording shown over them, left for the library ·
+  only what the piece's own screen plays goes on; a PDF alone has no sound and is closed · self-decided, 1.31
 
 ## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
 

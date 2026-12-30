@@ -12,7 +12,7 @@ struct PolkaIntakeWhere {
     init(library: LibraryModel, chosen: PolkaIntake.Target?) {
         let pieces = PolkaIntake.pieces(of: library)
         self.pieces = pieces
-        suggested = PolkaIntake.suggested(among: pieces, open: library.piece?.file, recent: library.continuing.map(\.entry.url))
+        suggested = PolkaIntake.suggested(among: pieces, open: library.piece?.file, recent: library.recentItems.map(\.entry.url))
         // A piece chosen that has left the library meanwhile is no choice any more.
         if case .piece(let file) = chosen, !pieces.contains(where: { $0.url == file }) {
             target = suggested

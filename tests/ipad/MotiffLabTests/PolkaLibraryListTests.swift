@@ -2,8 +2,8 @@ import XCTest
 @testable import MotiffLab
 
 /// What the library of «Полка» lists (brief 4.1.4–4.1.6, 6.8.2; PolkaLibraryList): the search finds a piece whatever the
-/// letter case and the accents, «е» finds «ё», every word typed must be found; from 20 pieces found they stand in groups by
-/// their first letter or by composer (those without one last), fewer in one list without groups (kit rules, L2-03), and
+/// letter case and the accents, «е» finds «ё», every word typed must be found; by title they stand in one sheet, by
+/// composer from 20 pieces found under each composer (those without one last; kit rules, «Группы»), and
 /// by when they were opened at any count (Andrei's answer 10 of 17.12); the index at the list's edge says each letter's
 /// pieces and the letter at the top; while a filter narrows and nothing is found, it says how many the search alone finds
 /// (B-143); and a library of 201 pieces is listed well within a key's 100 ms.
@@ -62,14 +62,15 @@ final class PolkaLibraryListTests: XCTestCase {
         XCTAssertEqual(titles("вальс барокко"), [])
     }
 
-    func testByTitleGroupsUnderTheFirstLetterFromA() {
+    /// Kit rules, «Группы» and «Указатель букв»: by title one sheet; at its edge the letters there are, those of the
+    /// other alphabet one line.
+    func testByTitleIsOneSheetWithTheLettersThereAreAtItsEdge() {
         let made = list(LibraryQuery(), large)
+        XCTAssertEqual(made.groups.map(\.kind), [.all])
         let letters = made.index.map(\.letter)
-        // The Cyrillic letters in their order; where the Latin ones stand is the language's collation.
-        XCTAssertEqual(letters.filter { $0 != "F" }, ["В", "Е", "И", "М", "Э"])
-        XCTAssertEqual(Set(letters), ["В", "Е", "И", "М", "Э", "F"])
-        let waltzes = made.groups.first { $0.kind == .letter("В") }
-        XCTAssertEqual(waltzes?.pieces.map(\.title), ["Вальс до-диез минор", "Вальс ля минор"])
+        XCTAssertEqual(letters.filter { $0 != "A–Z" }, ["В", "Е", "И", "М", "Э"])
+        XCTAssertEqual(letters.filter { $0 == "A–Z" }.count, 1, "Für Elise")
+        XCTAssertEqual(made.index.first { $0.letter == "В" }?.first, entry("Вальс до-диез минор").url, "the first piece under it")
         XCTAssertEqual(made.index.first { $0.letter == "Э" }?.pieces, 14, "«Буква Э, 14 пьес»")
     }
 
@@ -82,13 +83,14 @@ final class PolkaLibraryListTests: XCTestCase {
         XCTAssertEqual(kinds.count, 6)
         XCTAssertTrue(kinds.contains(.composer("Фредерик Шопен")))
         // The index by composer: each surname's first letter, the list's order (by surname), so a touch on a letter lands
-        // on its composer; Карл Черни is under «Ч», not «К»; the pieces without a composer under none.
+        // on its composer; Карл Черни is under «Ч», not «К», Ludwig van Beethoven under «A–Z»; the pieces without a
+        // composer under none.
         let letters = made.index.map(\.letter)
-        XCTAssertEqual(Set(letters), ["B", "Н", "П", "Ч", "Ш"])
+        XCTAssertEqual(Set(letters), ["A–Z", "Н", "П", "Ч", "Ш"])
         XCTAssertEqual(letters.count, 5, "one mark per surname letter")
         let groupLetters = made.groups.compactMap { group -> String? in
             guard case .composer(let name?) = group.kind else { return nil }
-            return LibraryShelf.fold(LibraryShelf.surname(name)).first.map { String($0).uppercased() }
+            return LibraryShelf.fold(LibraryShelf.surname(name)).first.map { LibraryShelf.indexLine(String($0).uppercased(), language: "ru") }
         }
         XCTAssertEqual(letters, groupLetters, "the index in the list's order")
         XCTAssertEqual(made.index.first { $0.letter == "Ч" }?.pieces, 14, "the studies by Карл Черни")
@@ -100,42 +102,51 @@ final class PolkaLibraryListTests: XCTestCase {
         let byTitle = list(LibraryQuery())
         XCTAssertEqual(byTitle.groups.map(\.kind), [.all])
         XCTAssertEqual(byTitle.groups.first?.pieces.count, shelf.count)
-        XCTAssertEqual(byTitle.index, [], "no letters at the edge without letter groups")
+        XCTAssertEqual(byTitle.index, [], "no letters at the edge of a short list")
         var query = LibraryQuery()
         query.sort = .composer
         let byComposer = list(query)
         XCTAssertEqual(byComposer.groups.map(\.kind), [.all])
         XCTAssertEqual(byComposer.groups.first?.pieces.last?.title, "Импровизация")
         XCTAssertEqual(list(LibraryQuery(search: "карнавал")).groups, [], "nothing found, no group")
-        XCTAssertEqual(list(LibraryQuery(), large).groups.count, 6, "from 20 the letters")
-        XCTAssertEqual(list(LibraryQuery(), Array(large.dropLast())).groups.map(\.kind), [.all], "19 pieces: one list")
+        XCTAssertEqual(list(query, large).groups.count, 6, "from 20 the composers")
+        XCTAssertEqual(list(query, Array(large.dropLast())).groups.map(\.kind), [.all], "19 pieces: one list")
+        XCTAssertEqual(list(query, Array(large.dropLast())).index, [])
     }
 
-    /// The letter the index marks is the one of the group at the list's top, the first shown in the list's order; the
-    /// pieces without a composer are under none.
-    func testTheIndexMarksTheLetterOfTheGroupAtTheTop() {
+    /// The letter the index marks is the one of the piece at the list's top; the pieces without a composer are under none.
+    func testTheIndexMarksTheLetterOfThePieceAtTheTop() {
         let byTitle = list(LibraryQuery(), large)
-        XCTAssertEqual(byTitle.indexLetter(shown: ["letter:М", "letter:Э"])?.letter, "М")
-        XCTAssertNil(byTitle.indexLetter(shown: []))
+        XCTAssertEqual(byTitle.indexLetter(top: entry("Вальс ля минор").url)?.letter, "В")
+        XCTAssertEqual(byTitle.indexLetter(top: nil), byTitle.index.first, "before the list has scrolled")
         var query = LibraryQuery()
         query.sort = .composer
         let byComposer = list(query, large)
-        XCTAssertEqual(byComposer.indexLetter(shown: ["composer:Карл Черни"])?.letter, "Ч")
-        XCTAssertNil(byComposer.indexLetter(shown: ["composer:"]), "the pieces without a composer")
+        XCTAssertEqual(byComposer.indexLetter(top: entry("Этюд 3").url)?.letter, "Ч")
+        XCTAssertNil(byComposer.indexLetter(top: entry("Импровизация").url), "the pieces without a composer")
     }
 
-    /// E-polka-library-4: a letter VoiceOver stepped to stays current while the list scrolls to it and while its header
-    /// is in view, near the end under an earlier group at the top too, so the next step goes on from it; once its
-    /// header has left the view, the headers decide again.
-    func testALetterSteppedToStaysCurrentWhileItsHeaderIsInView() throws {
+    /// E-polka-library-4: a letter touched or stepped to is current while the list stands where it was led, near the end
+    /// under an earlier letter's piece at the top too, so the next step goes on from it; scrolled on, the top decides.
+    func testALetterSteppedToStaysCurrentWhereItLedTheList() throws {
         let byTitle = list(LibraryQuery(), large)
         let last = try XCTUnwrap(byTitle.index.last)
-        let top = try XCTUnwrap(byTitle.index.first)
-        var stepped = PolkaLibraryList.SteppedLetter(last, shown: [top.group])
-        XCTAssertTrue(stepped.stays(shown: [top.group]), "the list still scrolling to it")
-        XCTAssertTrue(stepped.stays(shown: [top.group, last.group]), "near the end, its header under an earlier group's")
-        XCTAssertNotEqual(byTitle.indexLetter(shown: [top.group, last.group]), last, "which the headers alone would mark")
-        XCTAssertFalse(stepped.stays(shown: [top.group]), "scrolled away from it")
+        let from = entry("Вальс ля минор").url, landed = entry("Менуэт соль мажор").url
+        var stepped = PolkaLibraryList.SteppedLetter(last, top: from)
+        XCTAssertTrue(stepped.stays(top: from), "the list still scrolling to it")
+        XCTAssertTrue(stepped.stays(top: landed), "near the end, an earlier letter's piece at the top")
+        XCTAssertNotEqual(byTitle.indexLetter(top: landed), last, "which the top alone would mark")
+        XCTAssertFalse(stepped.stays(top: from), "scrolled away from it")
+    }
+
+    /// «Недавние» (canvas IN-42): the pieces opened last on this iPad by when they were, the last opened first.
+    func testThePiecesOpenedLastStandByWhenTheyWereOpened() {
+        let items = shelf.prefix(3).enumerated().map { at, piece in RecentItem(entry: piece, opened: now.addingTimeInterval(-Double(at * 2) * 86_400)) }
+        let made = PolkaLibraryList.recent(items, now: now, calendar: calendar)
+        XCTAssertEqual(made.groups.map(\.kind), [.when(.today), .when(.week)])
+        XCTAssertEqual(made.groups[1].pieces.map(\.title), ["Ёжик в тумане", "Вальс ля минор"])
+        XCTAssertEqual(made.found, 3)
+        XCTAssertEqual(made.index, [])
     }
 
     /// At any count (Andrei's answer 10 of 17.12): six pieces still stand under their dates.
