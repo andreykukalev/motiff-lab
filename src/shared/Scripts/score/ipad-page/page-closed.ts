@@ -10,7 +10,7 @@ import { CLOSED, closeNotes, type ClosedStretch, type EngravedElement, type Engr
 import type { PageGeometry } from "../page-reader.js";
 import { state } from "./page-state.js";
 import { closing, isClosed } from "./page-closed-state.js";
-import { putCountAway } from "./page-count.js";
+import { placeCount } from "./page-count.js";
 import { placeRings } from "./page-rings.js";
 import { placeHeadPick } from "./page-head-marks.js";
 import { placePhrases } from "./page-phrases.js";
@@ -29,7 +29,7 @@ export function closed({ notes, start, end }: Parameters<PageCommands["closed"]>
     closing.now = ids.size === 0 ? null : { ids, start: start ?? 0, end: end ?? 0 };
     const count = closePages();
     placeRings();
-    putCountAway(closing.now !== null);
+    placeCount();
     placePhrases();
     placeHeadPick();
     return count;

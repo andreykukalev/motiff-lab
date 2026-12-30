@@ -30,16 +30,13 @@ final class PolkaToolsLine: ObservableObject {
     }
 
     /// The place chosen for the tools (`SelectionModel.taken`); nil for none, and for one the musician chose.
-    private(set) var taken: Range<Double>? {
-        get { score.selectionModel.taken }
-        set { if newValue != taken { score.selectionModel.taken = newValue } }
-    }
+    var taken: Range<Double>? { score.selectionModel.taken }
 
     private var chosen: Range<Double>? { score.selectionModel.selection.map { $0.onset..<$0.end } }
 
     /// Follows the cursor, the place and, by `released`, the end of what held it. Once, from the session's `wire`.
     func wire(released: AnyPublisher<Void, Never>) {
-        score.selectionModel.chose.sink { [weak self] in self?.forget() }.store(in: &following)
+        score.selectionModel.chose.sink { [weak self] in self?.cursorIsBack() }.store(in: &following)
         // On the next turn, once what changed is set; while the notes sound nothing is asked.
         player.$tick.removeDuplicates().map { _ in () }.merge(with: player.$state.removeDuplicates().map { _ in () }).merge(with: released)
             .filter { [weak self] in self.map { $0.taken != nil || $0.waits } ?? false }
@@ -63,11 +60,8 @@ final class PolkaToolsLine: ObservableObject {
     }
 
     private func choose(_ ticks: Range<Double>) async {
-        taken = ticks
         left = false
-        await score.select(ticks.lowerBound, ticks.upperBound, step: false)
-        // As music-core answered it.
-        if taken == ticks { taken = chosen }
+        await score.select(request: ScoreController.spanRequest(ticks.lowerBound, ticks.upperBound), step: false, byTool: true)
     }
 
     private func follow() async {
@@ -77,24 +71,23 @@ final class PolkaToolsLine: ObservableObject {
             return
         }
         guard let taken else { return }
-        guard taken == chosen else { return forget() }
         let out = !sounding(taken).contains(player.tick)
         guard out, !holds() else {
             if left != out { left = out }
             return
         }
         let next = needed ? await atCursor.place() : nil
-        guard self.taken == taken, taken == chosen else { return }
+        guard self.taken == taken else { return }
         if let next {
             if next.ticks != taken { await choose(next.ticks) }
         } else {
-            forget()
+            cursorIsBack()
             score.clearSelection(step: false)
         }
     }
 
-    private func forget() {
-        taken = nil
+    /// No line is held with the cursor out of it.
+    private func cursorIsBack() {
         if left { left = false }
     }
 }

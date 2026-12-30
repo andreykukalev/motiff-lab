@@ -71,7 +71,7 @@ final class PlayerInterruptionTests: XCTestCase {
         let waited = player.tick
         let kept = player.loop
         XCTAssertEqual(later, .stopped, "still paused a few polls later")
-        XCTAssertEqual(waited, heard, accuracy: Player.heardAhead * 960, "the playhead waits where the music was heard")
+        XCTAssertEqual(waited, heard, accuracy: PositionReport.heardAhead * 960, "the playhead waits where the music was heard")
         XCTAssertEqual(kept, loop, "the loop set before is kept")
 
         player.toggle()
@@ -79,7 +79,7 @@ final class PlayerInterruptionTests: XCTestCase {
         let again = player.state
         let from = player.tick
         XCTAssertEqual(again, .playing)
-        XCTAssertEqual(from, waited, accuracy: Player.heardAhead * 960, "Play goes on from where it paused, not from the loop's start")
+        XCTAssertEqual(from, waited, accuracy: PositionReport.heardAhead * 960, "Play goes on from where it paused, not from the loop's start")
     }
 
     /// v1.4 a-1, answers 17 and 19: the app gone to the background (the screen locked too) and the headphones gone pause

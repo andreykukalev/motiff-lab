@@ -332,6 +332,9 @@
   "lane-left": { "$type": "color", "$value": "#B27F22", "$source": "kit rules, «Падающие ноты», «Полосы»: левая латунь #B27F22" },
   "lane-count-width": { "$type": "dimension", "$value": "108px", "$source": "canvas IN-05…IN-08: место числа со словом между «−» и «+» 108, на самый длинный из пяти языков" },
   "lane-count-number": { "$type": "dimension", "$value": "18px", "$source": "kit rules, «Падающие ноты», «Строка над полосами»: число 18/700, слово 15/500" },
+  "lane-count-arrow": { "$type": "dimension", "$value": "12px", "$source": "canvas IN-07 (30.12): стрелка у числа октав 12" },
+  "lane-menu-width": { "$type": "dimension", "$value": "232px", "$source": "canvas IN-07 (30.12): список под числом октав 232 шириной" },
+  "lane-menu-row": { "$type": "dimension", "$value": "52px", "$source": "canvas IN-07 (30.12): строка списка под числом октав 52" },
   "lane-gap": { "$type": "dimension", "$value": "4px", "$source": "kit rules, «Падающие ноты», «Полосы»: просвет между повторёнными 4" },
   "lane-radius": { "$type": "dimension", "$value": "6px", "$source": "kit rules, «Падающие ноты», «Полосы»: скругление 6" },
   "lane-name-gap": { "$type": "dimension", "$value": "5px", "$source": "canvas IN-11: имя, которое не поместилось в полосу, через 5 справа от неё" },
@@ -375,6 +378,7 @@
   "assistant-corner": { "$type": "dimension", "$value": "16px", "$source": "canvas B-04, B-24, NT-13 (29.12): скругление вопроса и ответа 16, угол у говорящего 4 (question-bubble-tail)" },
   "assistant-question-left": { "$type": "dimension", "$value": "40px", "$source": "canvas B-24, NT-13 (29.12): вопрос справа, не шире 88 % середины: слева не меньше 40" },
   "assistant-ready": { "$type": "dimension", "$value": "60px", "$source": "canvas B-04, NT-16 (29.12): готовый вопрос, не ниже 60" },
+  "assistant-questions-icon": { "$type": "dimension", "$value": "19px", "$source": "behavior.md, часть 9, «Ассистент» (30.12): «Готовые вопросы» со знаком questions 19" },
   "assistant-gap": { "$type": "dimension", "$value": "10px", "$source": "canvas B-04, B-24 (29.12): между вопросами и ответами 10" },
   "assistant-inset": { "$type": "dimension", "$value": "14px", "$source": "canvas B-04, B-24, NT-13 (29.12): поля середины и карточки ответа 14" },
   "assistant-move": { "$type": "dimension", "$value": "50px", "$source": "canvas NT-13 (29.12): строка хода гармонии 50" },
@@ -535,5 +539,7 @@
   "tool-chord-radius": { "$type": "dimension", "$value": "11px", "$source": "canvas B-49: скругление клетки аккорда 11" },
   "tool-chord-gap": { "$type": "dimension", "$value": "6px", "$source": "canvas B-49: между клетками аккордов 6" },
   "tool-hints": { "$type": "dimension", "$value": "384px", "$source": "canvas B-09 (30.12): карточка подсказок над полкой 400 с полями по 8" },
+  "tool-where-segment": { "$type": "dimension", "$value": "50px", "$source": "instruction 30.12, part 10; canvas TL-03: «Где показывать», сегмент 50" },
+  "tool-where-told": { "$type": "duration", "$value": "2.6s", "$source": "instruction 30.12, part 10; canvas TL-03: «Сначала дважды коснитесь такта в нотах» на 2,6 с" },
   "tool-scroll-speed": { "$type": "dimension", "$value": "360px", "$source": "предложено 30.12: у края панели список прокручивается под карточкой на 360 в секунду; у кита числа нет" }
 }

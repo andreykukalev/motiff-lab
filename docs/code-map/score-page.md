@@ -131,7 +131,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   then, either way; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none while
-  sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
+  sight-reading or over the notes hidden (`closing`, told by `page-closed.ts`); engraves nothing. With `top` («Начало страницы», TL-03) each
+  page's first line and from each of the `changes` to its line's end; in «Лентой» the top line on the screen, which `showTopSystem`
+  follows as the notes scroll: all are laid, the other lines' unseen (`data-waiting`). Tests: `page-count`, `tests/pages/count-where.mjs`.
 - `page-marks.ts`: margin notes and highlights (`notes`), `layers`, `tint`, highlight bands.
 - `page-checks.ts` (canvas PD-18, #1133): `checks`, what a PDF's reading left in doubt, as Swift's `ScoreDoubts` sends it.
   `page-doubts.ts` draws the doubtful bars over the notes (`drawDoubts`, by `layout` and after the phrases' and labels'

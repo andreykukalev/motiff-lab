@@ -52,6 +52,13 @@ final class PolkaToolCardsTests: XCTestCase {
         XCTAssertTrue(cards.expanded.isEmpty)
     }
 
+    /// The panel closed, the count over the notes needs no line of them, the rhythm that sounds alone does (E-where-9).
+    func testWithThePanelClosedOnlyTheRhythmThatSoundsNeedsALine() {
+        XCTAssertTrue(PolkaToolsCardsFollow.needing(with: nil, about: [.rhythm], rhythmSounds: false).isEmpty)
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: nil, about: [], rhythmSounds: true), [.rhythm])
+        XCTAssertEqual(PolkaToolsCardsFollow.needing(with: .tools, about: [.rhythm], rhythmSounds: false), [.rhythm])
+    }
+
     func testTheTakesStayOpenAfterATake() {
         let cards = PolkaToolCards(), acts = CurrentValueSubject<Bool, Never>(true)
         cards.follow(.takes, acts.eraseToAnyPublisher())

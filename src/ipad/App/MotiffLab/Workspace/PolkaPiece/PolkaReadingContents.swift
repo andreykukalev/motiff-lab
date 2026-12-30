@@ -29,24 +29,37 @@ struct PolkaReadingContents: View {
 }
 
 /// «Названия» (canvas IN-28): whether the notes' names stand in the notes, which stays as the panel closes; by all the notes
-/// or by the few music-core picks to steer by; and how notes are named, the choice for all the app (`NoteNaming`). The
-/// names are the chosen place's, the piece's with no place chosen, so nothing here waits for one.
+/// or by the few music-core picks to steer by; and how notes are named, the choice for all the app (`NoteNaming`). While
+/// they stand there, a switch says of what notes: the musician's place or the piece (PolkaWhereShown).
 struct PolkaNamesHelp: View {
     let session: PolkaPieceSession
     @ObservedObject var reading: ReadingHelpModel
+    @ObservedObject var selection: SelectionModel
 
     init(session: PolkaPieceSession) {
         self.session = session
+        selection = session.score.selectionModel
         reading = session.score.reading.model
     }
 
     private var text: UIText { session.text }
 
+    /// Which notes are named.
+    private var detail: String {
+        let ofPlace = reading.namesAt.stretch(hasPlace: selection.chosen != nil) == .chosen
+        return "polkaPiece.reading.names.\(reading.onlyAnchors ? "anchors" : "all").\(ofPlace ? "place" : "piece")"
+    }
+
     var body: some View {
-        PolkaToggle(title: text["polkaPiece.reading.names.show"], detail: text["polkaPiece.reading.names.show.detail"],
-                    isOn: Binding(get: { reading.namesOn }, set: { session.score.reading.showNames($0) }))
-            .accessibilityIdentifier("ml-reading-names")
-            .polkaToolRow()
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            PolkaToggle(title: text["polkaPiece.reading.names.show"], detail: text[detail],
+                        isOn: Binding(get: { reading.namesOn }, set: { session.score.reading.showNames($0) }))
+                .accessibilityIdentifier("ml-reading-names")
+            if reading.namesOn {
+                PolkaWhereShown(session: session, shown: reading.namesAt, identifier: "ml-reading-where") { session.score.reading.showNames(at: $0) }
+            }
+        }
+        .polkaToolRow()
         VStack(alignment: .leading, spacing: PolkaSpace.md) {
             PolkaMoreHeading(words: text["polkaPiece.reading.which"])
             PolkaSegments(name: text["polkaPiece.reading.which"],

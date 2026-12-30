@@ -81,7 +81,7 @@ export class FallingNotes implements LaneTarget {
     }
 
     /**
-     * The stretch that falls, round and round, or `once` where no place repeats: from the cursor to the piece's end; `from`, the
+     * The stretch that falls, round and round, or `once`: a place with the repeat off, or with none chosen the piece from the cursor to its end; `from`, the
      * place's own start, later than the stretch's where the bar before it sounds too. None hides the view's notes and lets go of what
      * is held.
      */
@@ -89,7 +89,7 @@ export class FallingNotes implements LaneTarget {
         this.input.cancel();
         this.glide = null;
         this.stretch.take(span, once, from, performance.now());
-        this.clock.repeat(span === null || once ? { start: 0, end: 0 } : span);
+        this.clock.keepTo(span, once);
         window.setTimeout(() => this.fitKeys(), TOLD_MS);
         this.zoom.show(this.stretch.place());
         this.arrange();

@@ -135,5 +135,7 @@ struct PolkaOption<Value: Hashable>: Identifiable {
     var spoken: String?
     /// A second line under the title, where the control has one (PolkaPresets).
     var detail: String?
+    /// Why it cannot be chosen now, told when it is touched (PolkaSegments); nil while it can.
+    var waits: PolkaAction?
     var id: Value { value }
 }

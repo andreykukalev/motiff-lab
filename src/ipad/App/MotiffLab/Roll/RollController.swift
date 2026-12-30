@@ -36,7 +36,7 @@ final class RollController: NSObject, ObservableObject {
     private var contentWatch: WebContentWatch?
     private var pageReady = false
     /// What the page shows and is told again on a load.
-    private var shown = RollShown()
+    private(set) var shown = RollShown()
     private var held = RollHeld()
 
     override init() {
@@ -185,7 +185,7 @@ final class RollController: NSObject, ObservableObject {
 }
 
 /// What the lanes show, kept by their controller for the page's next load.
-private struct RollShown {
+struct RollShown {
     var piece: Int32?
     var semitones = 0
     /// Whose notes the lanes show.

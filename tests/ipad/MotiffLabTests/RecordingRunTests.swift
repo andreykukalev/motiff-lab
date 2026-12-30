@@ -50,11 +50,11 @@ final class RecordingRunTests: XCTestCase {
         XCTAssertEqual(RecordingRun(from: 0, loop: 0..<441_000, length: 441_000, seamless: true).lapsQueued(ahead: 132_300), 2)
     }
 
-    /// The place heard is the node's count moved on from its last render and held back by the latency (as `Player.heard`).
+    /// The place heard is the node's count moved on from its last render and held back by the latency (as `PositionReport.heard`).
     func testTheFramesHeardMoveOnFromTheLastRenderLessTheLatency() {
         XCTAssertEqual(RecordingRun.heard(played: 44_100, since: 0.1, latency: 0.05, held: 0, perSecond: 22_050), 44_100 + 1_102, "at half speed")
         XCTAssertEqual(
-            RecordingRun.heard(played: 44_100, since: 10, latency: 0, held: 0, perSecond: 44_100), 44_100 + Int64(Player.heardAhead * 44_100),
+            RecordingRun.heard(played: 44_100, since: 10, latency: 0, held: 0, perSecond: 44_100), 44_100 + Int64(PositionReport.heardAhead * 44_100),
             "a render long ago means the audio stopped: the place waits near it"
         )
         XCTAssertEqual(RecordingRun.heard(played: 100, since: 0, latency: 0.5, held: 0, perSecond: 44_100), 0, "never before the run's start")
