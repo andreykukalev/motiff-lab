@@ -64,6 +64,7 @@ export const SWIFT_MAP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMa
 export const SWIFT_TEMPO_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTempoMeasures.swift";
 /** those of the bars over the screens and the windows, `bar-`, */
 export const SWIFT_BAR_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBarMeasures.swift";
+export const SWIFT_BOOKMARK_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBookmarkMeasures.swift";
 /** and those of the shelf, `shelf-`. */
 export const SWIFT_SHELF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaShelfMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
@@ -411,12 +412,12 @@ function swiftMeasureFile(name, about, measures) {
 
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
- * a touch's (`touch-…`), the bars' (`bar-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`)
+ * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`)
  * and the shelf's (`shelf-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|map|tempo|shelf)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -429,6 +430,7 @@ export function swiftMeasures(measures) {
         [SWIFT_MAP_MEASURES]: swiftMeasureFile("PolkaMapMeasure", "for the map of the piece", those("map-")),
         [SWIFT_TEMPO_MEASURES]: swiftMeasureFile("PolkaTempoMeasure", "for the tempo's window", those("tempo-")),
         [SWIFT_BAR_MEASURES]: swiftMeasureFile("PolkaBarMeasure", "for the bars over the screens and the windows", those("bar-")),
+        [SWIFT_BOOKMARK_MEASURES]: swiftMeasureFile("PolkaBookmarkMeasure", "for the bookmarks' button and list", those("bookmark-")),
         [SWIFT_SHELF_MEASURES]: swiftMeasureFile("PolkaShelfMeasure", "for the piece screens' shelf", those("shelf-")),
     };
 }

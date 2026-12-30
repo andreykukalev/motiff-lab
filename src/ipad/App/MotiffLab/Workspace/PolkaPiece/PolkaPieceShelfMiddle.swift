@@ -25,10 +25,11 @@ struct PolkaPieceShelfMiddle: View {
     let leadBar: Int?
     @Binding var placePanel: Bool
     @Binding var labelling: Bool
-    let name: (PhrasePlace) -> Void
+    /// «Назвать»: asks the place's name.
+    let name: (PolkaPieceDialog) -> Void
 
     init(session: PolkaPieceSession, leadBar: Int?, placePanel: Binding<Bool>, labelling: Binding<Bool>,
-         name: @escaping (PhrasePlace) -> Void) {
+         name: @escaping (PolkaPieceDialog) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         arrows = session.phrases.arrows
@@ -36,7 +37,7 @@ struct PolkaPieceShelfMiddle: View {
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
         chords = session.tools.chords
-        bookmarks = session.phrases.bookmarks
+        bookmarks = session.phrases.bookmarks.kept
         asLeft = session.offers.asLeft
         self.leadBar = leadBar
         _placePanel = placePanel
@@ -124,9 +125,10 @@ struct PolkaPieceShelfMiddle: View {
         }
     }
 
-    /// A place as VoiceOver hears it: «Фраза 2, такты 4–8», «такты 10–12».
+    /// A place as VoiceOver hears it: «Фраза 2, такты 4–8», «трудный поворот, такты 32–34», «такты 10–12».
     private func heard(_ chosen: ScoreSelection) -> String {
-        session.phrases.place?.spoken(in: beats, text) ?? session.address(of: chosen).words(text)
+        if let own = session.phrases.place { return own.spoken(in: beats, text) }
+        return [session.phrases.bookmarks.name(of: chosen), session.address(of: chosen).words(text)].compactMap { $0 }.joined(separator: ", ")
     }
 
     @ViewBuilder private var place: some View {
@@ -158,10 +160,10 @@ struct PolkaPieceShelfMiddle: View {
     /// The place's bookmark as the flag shows it and a touch changes it; nil until the piece's bookmarks are read.
     private func flag(_ chosen: ScoreSelection, name: String) -> PolkaPlaceBlock.Flag? {
         guard let shelf = bookmarks.shelf else { return nil }
-        let on = shelf.bookmark(over: chosen) != nil
+        let on = !shelf.bookmarks(over: chosen.onset..<chosen.end).isEmpty
         return PolkaPlaceBlock.Flag(on: on, press: PolkaAction(title: text.format(on ? "polkaPiece.bookmark.remove" : "polkaPiece.bookmark.add", name)) {
             PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-            Task { await bookmarks.flip(chosen) }
+            Task { await session.phrases.bookmarks.flip(chosen) }
         })
     }
 

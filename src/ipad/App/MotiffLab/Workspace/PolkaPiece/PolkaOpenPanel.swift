@@ -59,7 +59,7 @@ extension PolkaPieceScreen.Panel {
         case .rhythm, .takes, .chords, .reading: .tools
         case .rhythmFacts: .rhythm
         case .signs, .fingering: .reading
-        case .place, .phrases, .tools, .metronome, .assistant, .sample: nil
+        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .sample: nil
         }
     }
 
@@ -82,7 +82,7 @@ extension PolkaPieceScreen.Panel {
     var isAboutPlace: Bool {
         switch self {
         case .place, .rhythmFacts, .takes, .chords, .signs, .fingering: true
-        case .phrases, .tools, .metronome, .rhythm, .reading, .assistant, .sample: false
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .rhythm, .reading, .assistant, .sample: false
         }
     }
 }

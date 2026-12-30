@@ -129,7 +129,7 @@ struct LabelSpot: Equatable, Sendable {
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
+        case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank
@@ -148,7 +148,6 @@ enum PageEvent {
     case picked(id: String, [String: Any])
     case zoomSelection([String: Any]?)
     case bar(start: Double, end: Double)
-    case bookmark(String)
     case noteMarker(String)
     case handles([CGPoint])
     case playheadAway(Double)
@@ -270,12 +269,10 @@ enum PageEvent {
         return number(value).map { .performanceBar(Int($0), left: left, bottom: bottom, top: top) }
     }
 
-    /// A mark on the score tapped that names what it marks: a bookmark, a margin note, a Check flag, a phrase's number,
+    /// A mark on the score tapped that names what it marks: a margin note, a Check flag, a phrase's number,
     /// a part's letter, or a tap of the pencil's boundary tool.
     private static func tapEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         switch kind {
-        case .bookmark:
-            return (value as? String).map { .bookmark($0) }
         case .noteMarker:
             return (value as? String).map { .noteMarker($0) }
         case .checkFlag:

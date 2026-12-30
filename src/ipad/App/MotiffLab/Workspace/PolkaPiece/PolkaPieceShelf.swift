@@ -21,15 +21,15 @@ struct PolkaPieceShelf: View {
     @Binding var panel: PolkaOpenPanel
     /// The take being counted: the sound shows Stop meanwhile, and lets it go.
     @ObservedObject var take: TakeRun
-    /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
-    let name: (PhrasePlace) -> Void
+    /// «Назвать» in the place's panel: asks the place's name.
+    let name: (PolkaPieceDialog) -> Void
     /// Whether «Метка приёма» stands over the place.
     @Binding var labelling: Bool
     /// Whether the tempo's window is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var tempoOpen = false
 
     init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelling: Binding<Bool>,
-         panel: Binding<PolkaOpenPanel>, name: @escaping (PhrasePlace) -> Void) {
+         panel: Binding<PolkaOpenPanel>, name: @escaping (PolkaPieceDialog) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         rhythm = session.tools.rhythm

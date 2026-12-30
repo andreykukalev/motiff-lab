@@ -16,7 +16,7 @@ struct PolkaPieceMap: View {
         leafing = session.phrases.leafing
         selection = session.score.selectionModel
         doubts = session.score.doubts
-        bookmarks = session.phrases.bookmarks
+        bookmarks = session.phrases.bookmarks.kept
     }
 
     var body: some View {

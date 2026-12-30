@@ -8,8 +8,8 @@ import SwiftUI
 /// place there is no button and the second line says why (E-addbar-1, E-addbar-2). VoiceOver has the row's name on its
 /// control, with the bars in words in the hints (kit, «Такты числами»). «Отсчёт», one switch for every piece
 /// (PolkaCountInRow). «Метка приёма», the way to the place's first label, with the labels it has under its name (`label`).
-/// «Назвать», only for a place that is the musician's own phrase or part (`name`), which
-/// asks its name in the kit's dialog, and «Снять место». The hand that sounds and the metronome are on the shelf, not
+/// «Назвать» (`name`), which asks the place's name in the kit's dialog, a phrase's or a part's own, any other
+/// place's with its bookmark (#1440), and «Снять место». The hand that sounds and the metronome are on the shelf, not
 /// here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
 /// is open the place's edges in the notes show their handles (`ScoreController.placeHandles`).
 struct PolkaPlacePanel: View {
@@ -20,13 +20,13 @@ struct PolkaPlacePanel: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var labels: PolkaPieceLabelsModel
-    /// «Назвать»: asks the name of the own phrase or part the place is.
-    var name: ((PhrasePlace) -> Void)?
+    /// «Назвать»: asks the place's name, of an own phrase or part its own, of any other place its bookmark's.
+    let name: (PolkaPieceDialog) -> Void
     /// «Поставить» of «Метка приёма»: opens it over the shelf in place of this panel.
     let label: () -> Void
     @Environment(\.polkaPopoverWidth) private var room
 
-    init(session: PolkaPieceSession, name: ((PhrasePlace) -> Void)? = nil, label: @escaping () -> Void) {
+    init(session: PolkaPieceSession, name: @escaping (PolkaPieceDialog) -> Void, label: @escaping () -> Void) {
         self.session = session
         selection = session.score.selectionModel
         labels = session.labels
@@ -55,9 +55,7 @@ struct PolkaPlacePanel: View {
             if let chosen = selection.selection {
                 PolkaRule(colour: PolkaColor.hair)
                 HStack(spacing: PolkaSpace.sm) {
-                    if let name, let own = selection.phrases?.place(selected: chosen.onset..<chosen.end) {
-                        foot(.pencil, text["polkaPiece.name"]) { name(own) }
-                    }
+                    foot(.pencil, text["polkaPiece.name"]) { name(session.phrases.bookmarks.asking(chosen)) }
                     foot(.x, text["polkaPiece.clear"]) { session.score.clearSelection() }
                 }
                 .padding(.horizontal, PolkaSpace.sm)

@@ -72,7 +72,6 @@ struct PolkaAssistantChatRow: View {
     let show: () -> Void
     let rename: () -> Void
     let delete: () -> Void
-    @State private var more = false
 
     var body: some View {
         HStack(spacing: 0) {
@@ -100,23 +99,11 @@ struct PolkaAssistantChatRow: View {
     }
 
     private var moreButton: some View {
-        let name = text["polkaPiece.assistant.chats.more"]
-        return Button { more = true } label: {
-            PolkaIcon(.more, size: PolkaMeasure.iconMedium).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle())
-        .accessibilityLabel([name, chat.title].joined(separator: ". "))
-        .help(name)
-        .polkaPopover(isPresented: $more) {
-            VStack(alignment: .leading, spacing: 0) {
-                PolkaMoreItem(title: text["polkaPiece.assistant.chats.rename"], sign: .icon(.text), close: { more = false }, action: rename)
-                PolkaRule(colour: PolkaColor.hair)
-                PolkaMoreItem(title: text["polkaPiece.assistant.chats.delete"], sign: .icon(.trash), danger: true, close: { more = false },
-                              action: delete)
-                    .polkaUnavailable(waits ? text["polkaPiece.assistant.chats.delete.waits"] : nil)
-            }
-            .frame(minWidth: PolkaMeasure.conversationMenu)
-            .fixedSize(horizontal: true, vertical: false)
+        PolkaRowMenu(name: text["polkaPiece.assistant.chats.more"], of: chat.title) { close in
+            PolkaMoreItem(title: text["polkaPiece.assistant.chats.rename"], sign: .icon(.text), close: close, action: rename)
+            PolkaRule(colour: PolkaColor.hair)
+            PolkaMoreItem(title: text["polkaPiece.assistant.chats.delete"], sign: .icon(.trash), danger: true, close: close, action: delete)
+                .polkaUnavailable(waits ? text["polkaPiece.assistant.chats.delete.waits"] : nil)
         }
     }
 }

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// The notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, B-75, P-01): the way back to the library, the source the main notes
-/// are made from with those notes open (PolkaSourcePair), the piece's title and composer, the pencil and «Ещё» (B-102). The title is
+/// are made from with those notes open (PolkaSourcePair), the piece's title and composer, «Закладки» (PolkaBookmarksButton), the pencil and «Ещё» (B-102). The title is
 /// the one of the piece's line in the library (`details`), so what «Сведения о пьесе» writes while the piece is open shows at once.
 /// The pencil is always there; a touch
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
@@ -25,6 +25,10 @@ struct PolkaPieceHeader: View {
     /// Opens «Фразы» and «Вся пьеса».
     let phrases: () -> Void
     let whole: () -> Void
+    /// The bookmarks' list open, what «Закладки» does with it, and what opens «Оглавление».
+    let bookmarksOpen: Bool
+    let bookmarks: () -> Void
+    let contents: () -> Void
     /// Opens «Записи себя», the takes' panel.
     let takes: () -> Void
     /// Opens «Что делает касание» over the screen.
@@ -34,7 +38,8 @@ struct PolkaPieceHeader: View {
     let back: () -> Void
 
     init(session: PolkaPieceSession, hiding: PolkaHiddenNotes, landscape: Bool, details: PolkaPieceDetails?, materials: PolkaPieceMaterials,
-         settings: (() -> Void)?, phrases: @escaping () -> Void, whole: @escaping () -> Void, takes: @escaping () -> Void,
+         settings: (() -> Void)?, phrases: @escaping () -> Void, whole: @escaping () -> Void,
+         bookmarksOpen: Bool, bookmarks: @escaping () -> Void, contents: @escaping () -> Void, takes: @escaping () -> Void,
          touches: @escaping () -> Void, pencil: @escaping (PolkaPencilTool?) -> Void, back: @escaping () -> Void) {
         self.session = session
         self.hiding = hiding
@@ -47,6 +52,9 @@ struct PolkaPieceHeader: View {
         self.settings = settings
         self.phrases = phrases
         self.whole = whole
+        self.bookmarksOpen = bookmarksOpen
+        self.bookmarks = bookmarks
+        self.contents = contents
         self.takes = takes
         self.touches = touches
         self.pencil = pencil
@@ -65,6 +73,7 @@ struct PolkaPieceHeader: View {
                          pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, counting: session.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaBookmarksButton(text: text, open: bookmarksOpen, press: bookmarks)
             // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken; not
             // while the pencil's lens is on.
             if hiding.opened, !lens {
@@ -89,7 +98,7 @@ struct PolkaPieceHeader: View {
             .polkaSelected(lens)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
-                               openSettings: settings, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
+                               openSettings: settings, contents: contents, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
             }
         }
     }

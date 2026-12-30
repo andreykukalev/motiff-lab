@@ -22,7 +22,7 @@ extension PolkaPieceSession {
         if walk == nil { observed = await offers.observation.offer() }
         if !observed { phrases.offerPencilHint() }
         await labels.read()
-        await phrases.bookmarks.load(piece: piece.id)
+        await phrases.bookmarks.kept.load(piece: piece.id)
         if let walk { await labels.arrive(at: walk) }
         await PolkaPieceAssistant(self).loadConversations()
     }

@@ -12,16 +12,14 @@ struct PolkaPiecePanels: View {
     @Binding var panel: PolkaPieceScreen.Panel?
     /// The rows of «Фразы» marked to stand side by side.
     @Binding var marked: [PhrasePlace]?
-    /// «Назвать»: the screen asks the name of an own phrase or part.
-    let name: (PhrasePlace) -> Void
+    /// «Назвать» and «Переименовать»: the screen asks the name in its dialog.
+    let ask: (PolkaPieceDialog) -> Void
     /// The pencil taken with a tool (PolkaPencil).
     let pencil: (PolkaPencilTool?) -> Void
     /// «Показать рядом» of two marked rows.
     let compare: ([PhrasePlace]) -> Void
     let assistant: PolkaAssistantLinks?
     let details: PolkaPieceDetails?
-    /// «Переименовать» of a conversation with the assistant: the screen asks its name.
-    let rename: (AssistantChat) -> Void
 
     private var text: UIText { session.text }
 
@@ -49,9 +47,11 @@ struct PolkaPiecePanels: View {
             } footer: {
                 EmptyView()
             }
+        case .bookmarks, .contents:
+            PolkaContentsPanel(session: session, whole: open == .contents, layout: layout, ask: ask, close: { panel = nil })
         case .phrases:
             PolkaPhrasesPanelHost(session: session, selection: selection, layout: layout, marked: $marked,
-                                  name: name, pencil: { pencil(.boundary) }, show: compare,
+                                  name: { ask(.name($0)) }, pencil: { pencil(.boundary) }, show: compare,
                                   close: { panel = nil })
         case .rhythm:
             PolkaRhythmPanel(session: session, layout: layout, close: { panel = nil }) {
@@ -82,7 +82,7 @@ struct PolkaPiecePanels: View {
             PolkaFingeringPanel(session: session, layout: layout, close: { panel = nil },
                                 markPhrase: { pencil(.boundary) })
         case .assistant:
-            PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: rename,
+            PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })
         case .sample(let title):
             PolkaPiecePanelHost(layout: layout, title: title, icon: nil, text: text,

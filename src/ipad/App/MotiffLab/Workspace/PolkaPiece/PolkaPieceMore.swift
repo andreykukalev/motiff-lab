@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Материалы»,
-/// only with several sources, shows them here in place of the groups (PolkaSourceList, as the pair of the top bar does); «Фразы» and «Вся пьеса»; «Записи себя» (the takes' panel,
+/// only with several sources, shows them here in place of the groups (PolkaSourceList, as the pair of the top bar does); «Оглавление» (PolkaContentsPanel), «Фразы» and «Вся пьеса»; «Записи себя» (the takes' panel,
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
@@ -10,7 +10,7 @@ import SwiftUI
 /// piece «Где вы работали» (brief 4.3.16: the trace of the work shows in the notes only on request; PolkaWorkTrace), «Убрать след работы» while it shows, the switch of the one observation at
 /// a first opening (PolkaObservationSwitch; brief 4.7.11), and «Что делает касание»
 /// (brief 4.2.15); the canvas draws neither, so they stand last. A row whose screen is a later stage's is not shown: the
-/// contents, the drafts, what shows in the notes, another key. The account and «Настройки» stand
+/// drafts, what shows in the notes, another key. The account and «Настройки» stand
 /// under both groups (PolkaMoreFoot, AC-01), and open over the piece. Every choice is its owner's: PageViewModel, the piece's lines; this only shows and asks them. As B-102 draws it: the two
 /// groups side by side, in a narrow window one under the other; a hair rule over every row, the names in one column and
 /// the choices in the other, and at a row that opens something its sign in a round tile and an arrow (answer 5 of 18.12):
@@ -25,6 +25,8 @@ struct PolkaPieceMore: View {
     let details: (() -> Void)?
     /// Opens «Настройки» over the piece; nil where they cannot be shown.
     let openSettings: (() -> Void)?
+    /// Opens «Оглавление».
+    let contents: () -> Void
     /// Opens «Фразы» and «Вся пьеса».
     let phrases: () -> Void
     let whole: () -> Void
@@ -40,12 +42,13 @@ struct PolkaPieceMore: View {
     @State private var sources = false
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
-         openSettings: (() -> Void)?, phrases: @escaping () -> Void, whole: @escaping () -> Void, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
+         openSettings: (() -> Void)?, contents: @escaping () -> Void, phrases: @escaping () -> Void, whole: @escaping () -> Void, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.materials = materials
         self.details = details
         self.openSettings = openSettings
+        self.contents = contents
         self.phrases = phrases
         self.whole = whole
         self.takes = takes
@@ -62,7 +65,7 @@ struct PolkaPieceMore: View {
                 PolkaSourceList(materials: materials, close: close)
             } else {
                 PolkaMoreGroups(foot: openSettings.map { PolkaMoreFoot(text: text, openSettings: $0, close: close) }) {
-                    PolkaPieceMorePiece(text: text, materials: materials, phrases: phrases, whole: whole, takes: takes, details: details, sources: $sources, close: close)
+                    PolkaPieceMorePiece(text: text, materials: materials, contents: contents, phrases: phrases, whole: whole, takes: takes, details: details, sources: $sources, close: close)
                 } reading: {
                     reading
                 }
@@ -130,7 +133,8 @@ struct PolkaPieceMore: View {
 struct PolkaPieceMorePiece: View {
     let text: UIText
     @ObservedObject var materials: PolkaPieceMaterials
-    /// «Фразы» and «Вся пьеса» of the notes; nil over a PDF.
+    /// «Оглавление», «Фразы» and «Вся пьеса» of the notes; nil over a PDF.
+    var contents: (() -> Void)?
     var phrases: (() -> Void)?
     var whole: (() -> Void)?
     /// Opens the takes; nil for a piece that is only a PDF.
@@ -145,6 +149,9 @@ struct PolkaPieceMorePiece: View {
         if materials.sources.count > 1 {
             PolkaMoreRow(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}) { sources = true }
                 .accessibilityIdentifier("ml-more-materials")
+        }
+        if let contents {
+            PolkaMoreRow(title: text["polkaPiece.contents"], sign: .icon(.list), close: close, action: contents).accessibilityIdentifier("ml-more-contents")
         }
         if let phrases {
             PolkaMoreRow(title: text["polkaPiece.phrases"], sign: .icon(.phrases), close: close, action: phrases).accessibilityIdentifier("ml-more-phrases")
