@@ -49,7 +49,14 @@ final class InkJournal: @unchecked Sendable {
     }
 
     /// The file of the notes' steps.
-    static let notes = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InkSteps/notes.jsonl")
+    static let notes = steps("notes")
+    /// The file of the steps on a PDF's pages, never one with the notes' (behavior.md, 4.11.9).
+    static let pages = steps("pages")
+
+    private static func steps(_ name: String) -> URL {
+        FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InkSteps/\(name).jsonl")
+    }
+
     private static let desk = Desk()
     private let id = UUID()
     private let piece: String

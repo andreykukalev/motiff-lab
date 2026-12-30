@@ -2,12 +2,13 @@ import SwiftUI
 
 /// What a piece with notes shows first in place of them, once: a recording just added to it from outside (PolkaIntake), or
 /// the PDF its notes were just read from (PdfNotesReadings), or at once those notes, `shown`, at the page of the PDF; or the
-/// notes just made its main ones.
+/// screen of a piece just opened again (PolkaPieceReopening).
 enum PolkaPieceLanding: Equatable {
     case recording(String)
-    case notesOfPdf(shown: Bool)
-    /// Other notes of it just made the main ones, at the bar they were looked at (PolkaMainNotes), and what is told of it.
-    case madeMain(at: Double, told: PolkaSessionNotice)
+    /// `followed`: what became of the work done in the notes that were removed before these.
+    case notesOfPdf(shown: Bool, followed: String? = nil)
+    /// The piece just opened again after a change of it, at a tick of its notes (nil: where it was left), and what is told of the change.
+    case again(at: Double?, told: PolkaSessionNotice)
 
     /// What is on the screen from its first frame.
     var source: PolkaPieceMaterials.Source {
@@ -16,7 +17,7 @@ enum PolkaPieceLanding: Equatable {
 
     /// `piece` opening where this has it.
     func landing(_ piece: OpenPiece) -> OpenPiece {
-        guard case .madeMain(let tick, _) = self else { return piece }
+        guard case .again(let tick?, _) = self else { return piece }
         var piece = piece
         piece.landing = .tick(tick)
         return piece
@@ -45,10 +46,10 @@ struct PolkaPieceLands: ViewModifier {
             switch landing {
             case .recording(let id):
                 materials.show(recording: id)
-            case .notesOfPdf(let shown):
-                session.show(Self.ready(session.score.checkModel.check, offer: !shown, session.text))
+            case .notesOfPdf(let shown, let followed):
+                session.show(Self.ready(session.score.checkModel.check, followed: followed, offer: !shown, session.text))
                 if shown { materials.showNotes() }
-            case .madeMain(_, let told):
+            case .again(_, let told):
                 session.show(told)
             }
             landed()
@@ -56,13 +57,13 @@ struct PolkaPieceLands: ViewModifier {
     }
 
     /// «Ноты готовы. 2 места под вопросом, страница 2 не прочитана.» (canvas PD-17), one or two unread pages named and more
-    /// counted, with the way to the notes where they do not show at once (`offer`).
-    static func ready(_ check: CheckShelf, offer: Bool, _ text: UIText) -> PolkaSessionNotice {
+    /// counted, what `followed` into them, with the way to the notes where they do not show at once (`offer`).
+    static func ready(_ check: CheckShelf, followed: String? = nil, offer: Bool, _ text: UIText) -> PolkaSessionNotice {
         var facts: [String] = []
         if !check.doubtful.isEmpty { facts.append(text.count("polkaPdf.notes.doubtful", check.doubtful.count)) }
         if !check.unreadPages.isEmpty { facts.append(UnreadPage.words(check.unreadPages, text)) }
         let more = facts.joined(separator: ", ")
-        let words = [text["polkaPdf.notes.ready"], more.isEmpty ? nil : more.prefix(1).uppercased() + more.dropFirst()].compactMap { $0 }
+        let words = [text["polkaPdf.notes.ready"], more.isEmpty ? nil : more.prefix(1).uppercased() + more.dropFirst(), followed].compactMap { $0 }
         return PolkaSessionNotice(text: words.map { $0 + "." }.joined(separator: " "), offer: offer ? .openNotes : nil, waits: true)
     }
 }

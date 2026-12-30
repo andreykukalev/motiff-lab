@@ -5,15 +5,15 @@ names, `PdfContents`, `PdfMore`, `PdfNotesSwitch`, `PiecePartsSheet` (`.swift`) 
 is history; the kept files' entries stand.
 
 Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF piece's screen is
-`Workspace/PolkaPiece/PolkaPdfScreen.swift` ([`polka-piece.md`](polka-piece.md), «A piece that is only a PDF»). The pen on the PDF's pages is `Ink/PdfInk.swift`. Switching PDF | Notes:
+`Workspace/PolkaPiece/PolkaPdfScreen.swift` ([`polka-piece.md`](polka-piece.md), «A piece that is only a PDF»). The pen on the PDF's pages is `Workspace/PdfPen` and `Workspace/PdfStylus`, its strokes `Ink/PdfInk.swift`. Switching PDF | Notes:
 [`library.md`](library.md).
 
 ## Files
 
-- `PdfController.swift`: `PdfController`, the PDF piece open (an `ObservableObject` and the pen's `PenHolder`): the
+- `PdfController.swift`: `PdfController`, the PDF piece open: the
   pages read by PDFKit, the page under the bar (kept on the device, `pdf.page.<id>`), the bookmarks and strokes as
   music-core answered the last `document` call (`load`, `change`, `toggleBookmark`, `rename`, `remove`), drawn on the
-  pages (`markPages`: only the pages marked or marked before), `keepView` (where the pages are, `ViewStates`).
+  pages (`markPages`: only the pages marked or marked before; `markInk`: one page as the eraser moves; `shown`: the strokes as `PdfPen` has them, `attached`: a view made), `keepView` (where the pages are, `ViewStates`).
   `PageBookmarkEntry`.
 - `PdfPagesView.swift`: `PdfPages` (the `UIViewRepresentable` that makes the pages' view and follows the pages in view),
   `BarPdfView` (PDFKit's view between the strips, v1.7 e-2: a page brought to rest `s-4` below the top strip, the place
@@ -57,7 +57,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Pdf`; the PDF
 ## The state it owns
 
 `BarPdfView`: the view as shown (`paging`, `enlarged`, written by `apply`) and the view's first page (`first`, by `showView`).
-`PdfController`: the document, page, last page, page count, bookmarks, strokes, the pen and its history, the problem
+`PdfController`: the document, page, last page, page count, bookmarks, strokes, the problem
 line, the family (written by the screen's `.task` and a split made). `PieceSplitter`: the rows, the playlist, the split
 in progress (`making`, set before the collection is saved, so the button is off meanwhile), what was made. Rule (#675):
 `PdfPages` writes none of the controller's published values while SwiftUI makes or updates it; the pen's attach and
@@ -65,5 +65,4 @@ the page in view (PDFKit's notifications) are told on the next turn of the main 
 
 ## Baseline entries that protect it
 
-UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes). Quality ratchet: `PdfController.swift`'s nine Ink edges (the
-pen's state on the model); `PiecePartsSheet.swift`'s to `FieldLook` went with it to Platform (v1.6 i-14).
+UX baseline: `VIEW-01`, `VIEW-02` (switching PDF | Notes). Quality ratchet: `PdfController.swift`'s Ink edges (the strokes and `InkInput`); `PiecePartsSheet.swift`'s to `FieldLook` went with it to Platform (v1.6 i-14).

@@ -107,15 +107,10 @@ final class PolkaPieceTools {
     }
 
     /// The empty paper round the notes, in the window round the lanes, or round two places side by side, touched by a finger
-    /// (PolkaPanelsAway.paperTouched). None of the panels goes while the finger writes with a tool of the pencil, nor by the
-    /// palm beside the stylus, and what the palm did just before the stylus came is put back (StylusHand).
+    /// (`PolkaPencil.paperTouched`).
     func paperTouched() {
-        guard !score.stylus.hand.rests else { return }
-        let tool = PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking)
-        guard panels.away || !PolkaPencil.takesPaper(tool, pencilOnly: InkInput.stylusPreferred) else { return }
-        let away = panels.away
-        panels.paperTouched()
-        if panels.away != away { score.stylus.hand.did { [panels] in away ? panels.hide() : panels.bringBack() } }
+        PolkaPencil.paperTouched(panels, by: score.stylus.hand,
+                                 with: PolkaPencil.tool(boundary: score.phraseSigns.tool, taking: score.fingering.model.taking, drawing: score.penModel.drawing))
     }
 
     /// Another view covers the notes (a recording of the piece): the window over them goes, hidden notes show again (brief

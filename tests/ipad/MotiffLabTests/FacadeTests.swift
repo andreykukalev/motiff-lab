@@ -360,10 +360,10 @@ final class FacadeTests: XCTestCase {
         XCTAssertTrue(pdf.document?.page(at: 1)?.annotations.contains { $0 is BookmarkTab } ?? false, "a bookmarked page carries its tab")
         await pdf.rename(try XCTUnwrap(pdf.currentBookmark), "Coda")
 
-        // A stroke on page 2, kept in the page's own spaces, drawn with the page, and erased by a path over it.
+        // A stroke on page 2, kept in the page's own spaces, drawn with the page; the eraser over it is PdfStylusTests'.
         let box = try XCTUnwrap(pdf.document?.page(at: 1)).bounds(for: .cropBox)
         let line = [(CGPoint(x: 100, y: 700), 0.5), (CGPoint(x: 150, y: 690), 0.5), (CGPoint(x: 200, y: 700), 0.5)]
-        let request = try XCTUnwrap(DocumentStroke.request(id: "pk_test", tool: "pen", colour: "carmine", size: PdfController.penSize, page: 2, box: box, points: line))
+        let request = try XCTUnwrap(DocumentStroke(id: "pk_test", tool: "pen", colour: "carmine", size: PenSizes.pen[1], page: 2, box: box, points: line)?.fields)
         await pdf.change(.documentInkAdd, ["strokes": [request]])
         let kept = try XCTUnwrap(pdf.strokes.first)
         XCTAssertEqual(pdf.strokes.count, 1)
@@ -371,16 +371,11 @@ final class FacadeTests: XCTestCase {
         XCTAssertEqual(kept.u, 100 / 595, accuracy: 1e-6)
         XCTAssertEqual(kept.path(in: box).last?.x ?? 0, 200, accuracy: 1e-6, "a stroke comes back where it was written")
         XCTAssertTrue(pdf.document?.page(at: 1)?.annotations.contains { $0 is InkMark } ?? false)
-        XCTAssertEqual(pdf.erased(by: [CGPoint(x: 150, y: 691)], on: 2, box: box), ["pk_test"])
-        XCTAssertEqual(pdf.erased(by: [CGPoint(x: 150, y: 691)], on: 1, box: box), [], "the eraser takes only the page it is on")
-        let cut = pdf.erasure(by: [CGPoint(x: 150, y: 691)], on: 2, box: box)
-        XCTAssertEqual(cut.added.count, 2, "the eraser cuts the stroke in two where it passed (#479 item 7)")
-        XCTAssertEqual(cut.added.compactMap { $0["colour"] as? String }, ["carmine", "carmine"], "the pieces keep the stroke's ink")
         XCTAssertNil(request["margin"], "a stroke begun on the page is in no margin")
 
         // A stroke begun beside the page is in its margin (v0.4), kept so and drawn where it was written.
         let beside = [(CGPoint(x: -12, y: 400), 0.5), (CGPoint(x: 20, y: 400), 0.5)]
-        let marginal = try XCTUnwrap(DocumentStroke.request(id: "pk_left", tool: "pen", colour: "graphite", size: PdfController.penSize, page: 2, box: box, points: beside))
+        let marginal = try XCTUnwrap(DocumentStroke(id: "pk_left", tool: "pen", colour: "graphite", size: PenSizes.pen[1], page: 2, box: box, points: beside)?.fields)
         XCTAssertEqual(marginal["margin"] as? String, "left")
         XCTAssertEqual(DocumentStroke.margin(u: 1.02), "right")
         await pdf.change(.documentInkAdd, ["strokes": [marginal]])

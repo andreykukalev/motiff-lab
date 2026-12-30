@@ -154,4 +154,56 @@ public class OriginalOperationsTests
         Assert.Equal(ScannedPdf().Edits, project.Sources.Notes[0].Edits);
         GoldenFiles.AssertIs("v28-sources.motiff.json", ProjectFile.Write(project), ["v16-sources.motiff.json", "v17-sources.motiff.json", "v18-sources.motiff.json", "v19-sources.motiff.json", "v20-sources.motiff.json", "v21-sources.motiff.json", "v22-sources.motiff.json", "v23-sources.motiff.json", "v24-sources.motiff.json", "v25-sources.motiff.json", "v26-sources.motiff.json", "v27-sources.motiff.json"]);
     }
+
+    private static Project WithLive(Project project) =>
+        project.AddOriginal(new PieceOriginal("src_rec", OriginalKind.Audio, "Live.m4a", OriginalKept.Device, s_now) { DurationMs = 60_000 }, null)
+            .WithRecording("src_rec", RecordingWork.Empty with { Segments = [new RecordingSegment("s_1", "Ход", 1_000, 2_000, s_now)] });
+
+    [Fact]
+    public void A_recording_removed_comes_back_as_it_was_and_a_file_of_the_piece_does_not()
+    {
+        Project project = WithLive(ScannedPdf()).Renamed("src_rec", "Концерт");
+
+        Project removed = project.RemoveOriginal("src_rec", s_now.AddHours(1)).RemoveOriginal(PieceOriginal.DocumentId, s_now.AddHours(1));
+        Project back = removed.WithRemovedBack("src_rec", s_now.AddHours(2));
+
+        Assert.Equal("Концерт", back.FindOriginal("src_rec")!.Name);
+        Assert.Equal(project.RecordingOf("src_rec"), back.RecordingOf("src_rec"));
+        Assert.Equal(PieceOriginal.DocumentId, Assert.Single(back.Sources.Removed).Original.Id);
+        Assert.Throws<InvalidOperationException>(() => removed.WithRemovedBack(PieceOriginal.DocumentId, s_now.AddHours(2)));
+        Assert.Throws<KeyNotFoundException>(() => back.WithRemovedBack("src_rec", s_now.AddHours(2)));
+        // The other iPad took the removal in: the recording is back there too.
+        Assert.NotNull(ProjectSync.Pulled(back, removed, HoldingDevice.Ipad).FindOriginal("src_rec"));
+    }
+
+    [Fact]
+    public void An_original_and_other_notes_take_the_musicians_name_and_give_it_back()
+    {
+        byte[] again = Scanned();
+        Project project = WithLive(ScannedPdf()).RecognisedAgain(PieceOriginal.DocumentId, again, "homr 0.8.0", Pages(again), s_now.AddHours(1), IdSource.Numbered);
+        string notes = Assert.Single(project.Sources.Notes).Id;
+
+        Project named = RoundTrip(project.Renamed(PieceOriginal.DocumentId, " Henle ").Renamed("src_rec", "Концерт").Renamed(notes, "Второе чтение"));
+
+        Assert.Equal(("Henle", "Концерт", "Второе чтение"), (named.FindOriginal(PieceOriginal.DocumentId)!.Shown, named.FindOriginal("src_rec")!.Shown, named.Sources.Notes[0].Name));
+        Assert.Equal("Live.m4a", named.Renamed("src_rec", "  ").FindOriginal("src_rec")!.Shown);
+        Assert.Throws<KeyNotFoundException>(() => project.Renamed("src_none", "x"));
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_name_given_on_one_ipad_stands_when_both_changed_the_piece(bool hereLast)
+    {
+        Project both = WithLive(ScannedPdf()).Renamed("src_rec", "Старое");
+        Project here = both.Renamed("src_rec", "Новое");
+        Project online = both with { Edits = NoteEditLog.Empty };
+
+        SyncResolution merged = ProjectSync.Resolve(here, s_now.AddHours(hereLast ? 2 : 1), online, s_now.AddHours(hereLast ? 1 : 2), "{0} (copy)", "p_new", HoldingDevice.Ipad, both);
+
+        Assert.True(merged.Merged);
+        Assert.Null(merged.PreviousCopy);
+        Assert.Equal("Новое", merged.Kept.FindOriginal("src_rec")!.Name);
+        Assert.True(merged.Kept.Edits.IsEmpty);
+    }
 }

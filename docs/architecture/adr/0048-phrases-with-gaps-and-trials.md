@@ -59,6 +59,8 @@ scenario n of `ReadingAgain`).
 
 - Build 1.32 changed the reader's gate, not the shape: `Version` 28, `MinReader` 28, the conversion from 27, the merge of
   `spans` and `tries`, and the edits of phrases that lie apart. The trials themselves come in 1.35.
+- Notes deleted from a piece that keeps its PDF stay in the file for their return (#1435; docs/project-file.md, "Removed
+  notes"): two fields on an entry of `notes`, which build 1.31 keeps and shows as other notes.
 - The merge of a waiting copy first runs in build 1.32, but it is written and tested here, by the build that keeps such
   copies.
 - A waiting copy is on one iPad only. Deleting the piece there deletes it; removing the app loses it, as it does any

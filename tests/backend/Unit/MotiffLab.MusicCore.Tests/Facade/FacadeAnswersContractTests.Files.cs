@@ -36,7 +36,7 @@ public partial class FacadeAnswersContractTests
         // The sources by the layers of 0030, built as SourceLayersFacadeTests builds them: the example's own file, a PDF
         // added and read again into other Notes (a group, an engine, a time), a recording kept on the iPad (a performance
         // view with its sound here, "nowhere" without it), the read Notes hidden from the switch, a second PDF removed (a
-        // tombstone with its time), and a version (Notes of no original, no group). Each of the sheet's operations
+        // tombstone with its time), a version (Notes of no original, no group), and the working notes removed, what goes asked first. Each of the sheet's operations
         // answers the layers too.
         ["sources.layers"] =
         [
@@ -50,6 +50,8 @@ public partial class FacadeAnswersContractTests
             ("performance.add", """{"name":"Official","file":"<scan>","fileName":"Official.musicxml","now":"2026-11-15T13:00:00Z"}"""),
             ("sources.layers", """{"device":"ipad","here":["src_rec"]}"""),
             ("sources.layers", """{"device":"ipad","here":[]}"""),
+            ("sources.notes.removing", """{"id":"n_1","now":"2026-12-30T12:00:00Z"}"""),
+            ("sources.notes.remove", """{"device":"ipad","here":[],"id":"n_1","now":"2026-12-30T12:00:00Z"}"""),
         ],
         // A recording's saved segments, marks and sound (project file version 24, decision record 0042), as
         // RecordingFacadeTests makes them, on the example with a recording added: nothing yet, a segment and a mark, the

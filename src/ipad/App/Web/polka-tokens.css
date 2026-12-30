@@ -305,6 +305,10 @@
   --polka-measure-bar-source-line-gap: 5px;
   --polka-measure-bar-source-done-width: 150px;
   --polka-measure-bar-source-done-height: 5px;
+  --polka-measure-bar-material-row: 56px;
+  --polka-measure-bar-material-notes: 46px;
+  --polka-measure-bar-material-remove-width: 640px;
+  --polka-measure-bar-material-notes-lead: 56px;
   --polka-measure-bar-status: 60px;
   --polka-measure-bar-status-lead: 32px;
   --polka-measure-bar-status-trail: 20px;
@@ -662,6 +666,15 @@
   --polka-measure-stylus-hint-side: 13px;
   --polka-measure-stylus-hint-rise: 9px;
   --polka-measure-stylus-hint-shadow-drop: 6px;
+  --polka-measure-stylus-row-height: 64px;
+  --polka-measure-stylus-row-gap: 18px;
+  --polka-measure-stylus-row-tool-width: 132px;
+  --polka-measure-stylus-row-tool-gap: 9px;
+  --polka-measure-stylus-row-tool-border: 2px;
+  --polka-measure-stylus-row-divider: 36px;
+  --polka-measure-stylus-row-dot: 30px;
+  --polka-measure-stylus-row-ring: 2.5px;
+  --polka-measure-stylus-row-words: 330px;
   --polka-measure-list-width: 318px;
   --polka-measure-list-button-width: 210px;
   --polka-measure-whole-piece-columns: 3;
