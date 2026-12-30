@@ -11,13 +11,6 @@ enum TempoShare {
         min(range.upperBound, max(range.lowerBound, share))
     }
 
-    /// The share as the piece's file holds it, the nearest whole percent it can (`ResumePlace.tempoRange`); the exact share is
-    /// kept beside it on this iPad (`KeptTempo`).
-    static func filePercent(_ share: Double) -> Int {
-        let range = ResumePlace.tempoRange
-        return min(range.upperBound, max(range.lowerBound, Int((share * 100).rounded())))
-    }
-
     /// The share a whole number of `percent` is.
     static func share(_ percent: Int) -> Double { Double(percent) / 100 }
 

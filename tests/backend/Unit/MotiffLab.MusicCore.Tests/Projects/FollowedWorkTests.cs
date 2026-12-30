@@ -36,7 +36,7 @@ public class FollowedWorkTests
     {
         Project project = Bookmarked(Piece("E4 F4 G4 A4 | B4 C5 D5 E5", "C4 C4 C4 C4 | E4 F4 G4 A4 | B4 C5 D5 E5"), Bars(2, 2)) with
         {
-            Phrases = OwnPhrases.Of([new Tick(Bar + 480), new Tick(2 * Bar)], [new Tick(960)], [new PhraseName(new Tick(Bar + 480), "Ответ")], [], new Tick(Bar + 480)),
+            Phrases = OwnPhrases.Of(OwnPhrases.InRow([new Tick(Bar + 480), new Tick(2 * Bar)]), [new Tick(960)], [new PhraseName(new Tick(Bar + 480), "Ответ")], [], new Tick(Bar + 480)),
             ResumePoints = [ResumePoint.Start("r_0001", s_now).Touch(new SavedPassage(Bars(2, 2), SelectionFilter.All), s_now)],
             Observations = [Observation.Create("o_0001", new SavedPassage(Bars(1, 1), SelectionFilter.All), null, "Idea", "Lighter here", s_now)],
         };
@@ -44,7 +44,7 @@ public class FollowedWorkTests
         Project swapped = project.MakeWorking("n_2", out FollowedWork? followed);
 
         Assert.Equal(Bars(3, 3), Assert.Single(swapped.Bookmarks).Span);
-        Assert.Equal(OwnPhrases.Of([new Tick(2 * Bar + 480), new Tick(3 * Bar)], [new Tick(Bar + 960)], [new PhraseName(new Tick(2 * Bar + 480), "Ответ")], [], new Tick(2 * Bar + 480)), swapped.Phrases);
+        Assert.Equal(OwnPhrases.Of(OwnPhrases.InRow([new Tick(2 * Bar + 480), new Tick(3 * Bar)]), [new Tick(Bar + 960)], [new PhraseName(new Tick(2 * Bar + 480), "Ответ")], [], new Tick(2 * Bar + 480)), swapped.Phrases);
         ResumePoint point = Assert.Single(swapped.ResumePoints);
         Assert.Equal((new Tick(2 * Bar), Bars(3, 3)), (point.At, point.Passage!.Span));
         Assert.Equal(Bars(2, 2), Assert.Single(swapped.Observations).Phrase.Span);

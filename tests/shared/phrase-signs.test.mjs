@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import {
-    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, nearestStop, placeSign, splitTargets, stopIn, targetOver,
+    boundaryCaption, boundaryDrop, boundaryStops, boundaryTap, clearOf, nearestStop, phraseBoundaries, placeSign, splitTargets, stopIn, targetOver,
 } from "../../src/shared/wwwroot/js/score/phrase-signs.js";
 
 const sizes = { numberRight: 12, numberAbove: 50, commaLeft: 19, commaAbove: 27, partLeft: 7, partAbove: 24, gap: 8, target: 44 };
@@ -175,31 +175,61 @@ test("no boundary at the piece's start: the first phrase starts there", () => {
     assert.equal(boundaryTap([1920], 0), null);
 });
 
-test("a dragged boundary goes only between its neighbours", () => {
-    const around = [0, 1920, 3840, 7681];
-    assert.equal(boundaryDrop(around, 1920, 2880), 2880);
-    assert.equal(boundaryDrop(around, 1920, 3840), null);
-    assert.equal(boundaryDrop(around, 1920, 0), null);
-    assert.equal(boundaryDrop(around, 1920, 1920), null);
-    assert.equal(boundaryDrop(around, 1920, undefined), null);
-    assert.equal(boundaryDrop(around, 3840, 7680), 7680);
-    assert.equal(boundaryDrop(around, 500, 900), null);
+const phrase = (number, tick, end, parts = []) => ({ number, tick, end, label: "", parts: parts.map((at, index) => ({ index, letter: "", tick: at, label: "" })) });
+/** The boundary at `at` of the phrases, its place in the piece `end` long. */
+const boundaryAt = (phrases, at, end = 15360) => phraseBoundaries(phrases, end).find((boundary) => boundary.at === at);
+
+test("two phrases that touch share one boundary, and a part's stands between its phrase's", () => {
+    const phrases = [phrase(1, 0, 3840, [0, 1920]), phrase(2, 3840, 7680)];
+    assert.deepEqual(phraseBoundaries(phrases, 15360), [
+        { at: 3840, before: 0, after: 7680, low: 1, high: 7679 },
+        { at: 7680, before: 3840, after: null, low: 3841, high: 15360 },
+        { at: 1920, before: 0, after: 3840, low: 1, high: 3839 },
+    ]);
 });
 
-test("a dragged boundary names the two phrases it would make by their bars", () => {
+test("with music no phrase holds between them each phrase has its own start and end, which may come to touch the next", () => {
+    const phrases = [phrase(1, 1920, 3840), phrase(2, 7680, 9600)];
+    assert.deepEqual(phraseBoundaries(phrases, 15360), [
+        { at: 1920, before: null, after: 3840, low: 0, high: 3839 },
+        { at: 3840, before: 1920, after: null, low: 1921, high: 7680 },
+        { at: 7680, before: null, after: 9600, low: 3840, high: 9599 },
+        { at: 9600, before: 7680, after: null, low: 7681, high: 15360 },
+    ]);
+    assert.deepEqual(phraseBoundaries([], 15360), []);
+});
+
+test("a dragged boundary goes only where music-core moves it", () => {
+    const touching = boundaryAt([phrase(1, 0, 1920), phrase(2, 1920, 3840)], 1920);
+    assert.equal(boundaryDrop(touching, 2880), 2880);
+    assert.equal(boundaryDrop(touching, 3840), null);
+    assert.equal(boundaryDrop(touching, 0), null);
+    assert.equal(boundaryDrop(touching, 1920), null, "where it stands already");
+    assert.equal(boundaryDrop(touching, undefined), null);
+    const apart = [phrase(1, 0, 1920), phrase(2, 3840, 7680)];
+    assert.equal(boundaryDrop(boundaryAt(apart, 1920), 3840), 3840, "a free end comes to touch the next phrase");
+    assert.equal(boundaryDrop(boundaryAt(apart, 1920), 4320), null, "and never goes over it");
+    assert.equal(boundaryDrop(boundaryAt(apart, 3840), 1920), 1920);
+    assert.equal(boundaryDrop(boundaryAt(apart, 7680, 7680), 9600), null, "nothing goes past the piece's end");
+});
+
+test("a dragged boundary names what it would end and start by their bars", () => {
     const bars = [1, 2, 3, 4, 5, 6, 7, 8].map((bar) => ({ at: (bar - 1) * 1920, bar, beat: 480, lead: 0 }));
-    assert.equal(boundaryCaption(bars, 0, 7680, 15360, 15360), "1–4 · 5–8");
-    assert.equal(boundaryCaption(bars, 0, 1920, 3840, 15360), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
-    // The last phrase's end has nothing marked after it.
-    assert.equal(boundaryCaption(bars, 7680, 11520, 11520, 15360), "5–6");
-    assert.equal(boundaryCaption([], 0, 1920, 3840, 15360), "");
+    const caption = (phrases, at, to) => boundaryCaption(bars, boundaryAt(phrases, at), to, 15360);
+    assert.equal(caption([phrase(1, 0, 5760), phrase(2, 5760, 15360)], 5760, 7680), "1–4 · 5–8");
+    assert.equal(caption([phrase(1, 0, 2880), phrase(2, 2880, 3840)], 2880, 1920), "1. · 2.", "one bar is its number with a point (kit, «Такты числами»)");
+    // No phrase holds the music on the other side: the one phrase alone.
+    assert.equal(caption([phrase(1, 7680, 9600)], 9600, 11520), "5–6");
+    assert.equal(caption([phrase(1, 7680, 11520)], 7680, 5760), "4–6");
+    assert.equal(boundaryCaption([], boundaryAt([phrase(1, 0, 3840)], 3840), 1920, 15360), "");
 });
 
 test("a boundary dragged inside a bar names both phrases by the beat it stands at", () => {
     // «К Элизе»: a pickup of one eighth in 3/8 is bar 0 and starts on beat 3 (Andrei, 23.12: «0.3–4.2 · 4.3–8»).
     const bars = Array.from({ length: 9 }, (_, bar) => ({ at: bar === 0 ? 0 : 240 + (bar - 1) * 720, bar, beat: 240, lead: bar === 0 ? 480 : 0 }));
-    assert.equal(boundaryCaption(bars, 0, 2880, 6000, 6000), "0.3–4.2 · 4.3–8");
-    assert.equal(boundaryCaption(bars, 0, 2760, 6000, 6000), "0.3–4.2½ · 4.2½–8", "a sixteenth inside beat 2");
-    assert.equal(boundaryCaption(bars, 0, 240 + 4 * 720, 240 + 5 * 720, 6000), "0.3–4 · 5.");
-    assert.equal(boundaryCaption(bars, 0, 240, 240 + 720, 6000), "0. · 1.", "the pickup alone is its bar");
+    const caption = (to, end) => boundaryCaption(bars, { before: 0, after: end }, to, 6000);
+    assert.equal(caption(2880, 6000), "0.3–4.2 · 4.3–8");
+    assert.equal(caption(2760, 6000), "0.3–4.2½ · 4.2½–8", "a sixteenth inside beat 2");
+    assert.equal(caption(240 + 4 * 720, 240 + 5 * 720), "0.3–4 · 5.");
+    assert.equal(caption(240, 240 + 720), "0. · 1.", "the pickup alone is its bar");
 });

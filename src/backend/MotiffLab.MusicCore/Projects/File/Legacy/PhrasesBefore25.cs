@@ -40,7 +40,7 @@ internal static class PhrasesBefore25
         Ticks(phrases, "removed");
         return project with
         {
-            Phrases = OwnPhrases.Of(ends, cuts, [], [], null),
+            Phrases = OwnPhrases.Of(OwnPhrases.InRow(ends), cuts, [], [], null),
             PhrasesBefore25 = Kept(work, phrases),
         };
     }

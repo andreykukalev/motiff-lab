@@ -18,6 +18,7 @@ using static MotiffLab.MusicCore.Projects.File.PhrasesCodec;
 using static MotiffLab.MusicCore.Projects.File.ProvenanceCodec;
 using static MotiffLab.MusicCore.Projects.File.ResumePointsCodec;
 using static MotiffLab.MusicCore.Projects.File.SpanCodec;
+using static MotiffLab.MusicCore.Projects.File.TriesCodec;
 using static MotiffLab.MusicCore.Projects.File.UnknownEntities;
 using static MotiffLab.MusicCore.Projects.File.VariationCodec;
 
@@ -37,7 +38,7 @@ internal static class WorkspaceCodec
     internal static readonly HashSet<string> s_workspaceFields = new(StringComparer.Ordinal)
     {
         "working", "metadata", "partOf", "editsOff", "tempo", "largerNotes", "motifs", "variations", "observations", "phrases", "marks", "bookmarks",
-        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList, LabelsList, OwnReadingCodec.Field,
+        "resumePoints", "assembly", "drafts", "settings", "hiddenViews", PathList, LabelsList, OwnReadingCodec.Field, TriesList,
     };
 
     internal const string WorkspacePath = "workspace";
@@ -94,6 +95,7 @@ internal static class WorkspaceCodec
         WritePath(json, project);
         WriteLabels(json, project);
         WriteOwnReading(json, project);
+        WriteTries(json, project);
         WriteUnknownFields(json, project.UnknownFieldsAt(WorkspacePath));
         json.WriteEndObject();
     }
@@ -298,9 +300,9 @@ internal static class WorkspaceCodec
         }.WithPartOfIn(work).WithEditsOffIn(work).WithPlayerTempoIn(work).WithLargerNotesIn(work, version, unknowns).WithPhrasesIn(work, version, unknowns).WithPlacesIn(work, version, unknowns);
     }
 
-    /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections.</summary>
+    /// <summary>With what the musician said of places: the labels of приёмы, their chords, keys and sections, and the trials left at them.</summary>
     private static Project WithPlacesIn(this Project project, JsonElement work, int version, Unknowns unknowns) =>
-        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns);
+        project.WithLabelsIn(work, version).WithOwnReadingIn(work, version, unknowns).WithTriesIn(work, version);
 
     private static Observation ReadObservation(JsonElement observation, int version)
     {
