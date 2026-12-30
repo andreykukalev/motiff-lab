@@ -47,15 +47,15 @@ extension PlaybackEngineTests {
         let at = e.tick
         _ = e.takeReports()
 
-        e.handle(.rate(1.5))
+        e.handle(.rate(1.25))
 
         let report = lastPosition(e)
         XCTAssertEqual(report?.tick, at)
         XCTAssertEqual(report?.loopStart, 0)
         XCTAssertEqual(report?.loopEnd, 960)
         let rest = e.render(frames: frames(Double(quarter * 2)), startFrame: first.count)
-        let round = first.count + Int(((960 - at) * 50 / 1.5).rounded())
-        XCTAssertEqual(Array(noteStarts(rest).map { $0 + first.count }.prefix(2)), [round, round + Int((Double(quarter) / 1.5).rounded())])
+        let round = first.count + Int(((960 - at) * 50 / 1.25).rounded(.up))
+        XCTAssertEqual(Array(noteStarts(rest).map { $0 + first.count }.prefix(2)), [round, round + Int((Double(quarter) / 1.25).rounded())])
         XCTAssertEqual(e.transportState, .playing)
     }
 }

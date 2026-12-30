@@ -1,6 +1,6 @@
 import Foundation
 
-/// A tempo as a field takes it (the recording's frame, E-frame-2; «Свой темп»): digits alone, three at most, as the
+/// A tempo as a field takes it (the recording's frame, E-frame-2): digits alone, three at most, as the
 /// fastest tempo has.
 enum TypedTempo {
     /// `typed` as the field keeps it: its digits, no more than a tempo has.

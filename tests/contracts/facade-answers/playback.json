@@ -6341,6 +6341,7 @@
       "perMinute": 72,
       "source": "notated",
       "beatsPerMinute": 72,
+      "microsecondsPerQuarter": 833333,
       "from": null
      },
      "player": null

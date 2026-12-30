@@ -1,10 +1,9 @@
 import SwiftUI
 
-/// The dialog over the whole piece screen: «Что делает касание», «Свой темп» or «Темп пьесы» for the tempo as read, or the
+/// The dialog over the whole piece screen: «Что делает касание», or the
 /// name of an own phrase or part asked («Назвать»).
 enum PolkaPieceDialog {
     case touches
-    case tempo(PolkaTempoDialog.Asked, TempoReading)
     case name(PhrasePlace)
     /// A conversation with the assistant named («Переименовать», B-132).
     case conversation(AssistantChat)
@@ -22,8 +21,6 @@ struct PolkaPieceDialogView: View {
         switch dialog {
         case .touches:
             PolkaTouchGuide(text: text, close: close)
-        case .tempo(let asked, let reading):
-            PolkaTempoDialog(asked: asked, reading: reading, session: session, close: close)
         case .name(let place):
             PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,

@@ -113,5 +113,7 @@ struct PolkaOption<Value: Hashable>: Identifiable {
     let value: Value
     let title: String
     var spoken: String?
+    /// A second line under the title, where the control has one (PolkaPresets).
+    var detail: String?
     var id: Value { value }
 }

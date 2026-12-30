@@ -32,7 +32,7 @@ struct PolkaMadeAhead<Content: View>: View {
 /// Something done once in a run of the app: the first to ask does it.
 @MainActor
 final class PolkaOnceARun {
-    /// The speed's popover (PolkaSpeedControl) made ahead.
+    /// The notes' tempo window (PolkaPieceTempoWindow) made ahead.
     static let speedPopover = PolkaOnceARun()
     private var taken = false
 

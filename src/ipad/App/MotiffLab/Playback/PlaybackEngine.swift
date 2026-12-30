@@ -88,8 +88,8 @@ enum EngineMessage: Sendable {
 }
 
 final class PlaybackEngine {
-    static let minRate = 0.25
-    static let maxRate = 1.5
+    /// How far the tempo goes (`TempoShare.range`).
+    static let rates = TempoShare.range
     static let maxVoices = 96
     /// Notes the player strikes by hand: they sound at once, over playback or without it, until released.
     static let liveSource = "live"
@@ -184,7 +184,7 @@ final class PlaybackEngine {
         case .seek(let tick):
             seek(tick)
         case .rate(let value):
-            rate = min(Self.maxRate, max(Self.minRate, value))
+            rate = min(Self.rates.upperBound, max(Self.rates.lowerBound, value))
             recount()
             requestReport()
         case .loop(let start, let end, let once):

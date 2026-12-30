@@ -12,6 +12,8 @@ final class PolkaPieceResume: PieceWorkKeeping {
     /// The resume point this visit keeps (music-core's id), once read or saved.
     private var point: String?
     private let piece: Int32
+    /// The piece's project id, by which this iPad keeps the exact tempo (KeptTempo): known though the sound never loads.
+    private let project: String?
     private let score: ScoreController
     private let player: Player
     /// Where the musician is, to keep, told by the session; nil while nothing is to be kept.
@@ -26,8 +28,9 @@ final class PolkaPieceResume: PieceWorkKeeping {
     /// The screen has gone (`leave`): a piece still opening then is not followed.
     private var gone = false
 
-    init(piece: Int32, score: ScoreController, player: Player) {
+    init(piece: Int32, project: String?, score: ScoreController, player: Player) {
         self.piece = piece
+        self.project = project
         self.score = score
         self.player = player
     }
@@ -41,6 +44,11 @@ final class PolkaPieceResume: PieceWorkKeeping {
         return place
     }
 
+    /// The tempo the piece was left at: exact where this iPad keeps it, else the whole percent of `place`.
+    func share(at place: ResumePlace) -> Double {
+        KeptTempo.share(filePercent: place.tempoPercent, piece: project)
+    }
+
     /// Where the musician is now, read before the player stops, with the `cursor` (the player's unless given); while bars
     /// sound alone (`Player.alone`), where the piece stood before them. No hand where the notes have none apart, or the
     /// sound did not load to tell it: the point keeps its own.
@@ -50,7 +58,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
             passage: score.selectionModel.selection.map { $0.onset..<$0.end },
             tick: stood?.tick ?? cursor ?? player.tick,
             focused: score.focusModel.focused,
-            tempoPercent: player.tempoPercent,
+            share: player.tempo.share,
             hands: player.handsHeld.canSeparate ? player.sound.hands : nil,
             loop: stood.map { PlaybackModel.engineLoop($0) != nil } ?? (player.loop != nil)
         )
@@ -66,7 +74,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
             player.$tick.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.$loop.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.$sound.map(\.hands).removeDuplicates().map { _ in }.eraseToAnyPublisher(),
-            player.tempo.$percent.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
+            player.tempo.$share.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             score.selectionModel.$selection.map { _ in }.eraseToAnyPublisher(),
             score.focusModel.$focused.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
         ]).sink { [weak self] in self?.changed() }.store(in: &following)
@@ -128,11 +136,12 @@ final class PolkaPieceResume: PieceWorkKeeping {
     private func save(_ now: ResumePlace.Now) async {
         let id = piece
         let request = ResumePlace.saveRequest(
-            id: point, passage: now.passage, at: now.tick, focused: now.focused, tempoPercent: now.tempoPercent, hands: now.hands, loop: now.loop, now: Date()
+            id: point, passage: now.passage, at: now.tick, focused: now.focused, share: now.share, hands: now.hands, loop: now.loop, now: Date()
         )
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {
             point = kept.id
+            KeptTempo.keep(now.share, piece: project)
         }
     }
 }

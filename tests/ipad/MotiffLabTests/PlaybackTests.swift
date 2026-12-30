@@ -76,9 +76,9 @@ final class PlaybackEngineTests: XCTestCase {
         XCTAssertEqual(noteStarts(out), [0, quarter, quarter * 3 / 2, 50_000])
     }
 
-    func testTempoScalesFrom25To150PercentAndIsClampedToThatRange() {
+    func testTempoScalesFromATenthToOneAndAQuarterAndIsClampedToThatRange() {
         let q = Double(quarter)
-        let cases: [(Double, Double)] = [(0.5, q * 2), (1.5, q / 1.5), (0.25, q * 4), (3, q / 1.5), (0.1, q * 4)]
+        let cases: [(Double, Double)] = [(0.1, q * 10), (0.25, q * 4), (0.5, q * 2), (0.7, q / 0.7), (1.25, q / 1.25), (3, q / 1.25), (0.01, q * 10)]
         for (value, expected) in cases {
             let e = engine()
             source(e, "a", [(480, 240)])
@@ -86,7 +86,7 @@ final class PlaybackEngineTests: XCTestCase {
             e.handle(.rate(value))
             e.handle(.play)
 
-            let out = e.render(frames: frames(Double(quarter * 4 + 1000)))
+            let out = e.render(frames: frames(Double(quarter * 10 + 1000)))
 
             XCTAssertEqual(noteStarts(out), [Int(expected.rounded(.up))], "rate \(value)")
         }

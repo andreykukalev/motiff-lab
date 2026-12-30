@@ -56,7 +56,7 @@ final class AssistantActingTests: XCTestCase {
     }
 
     private let slower = Data(#"""
-        {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "app.speed", "arguments": {"percent": 60, "change": null}}]}}
+        {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "app.speed", "arguments": {"beats": null, "percent": 60, "change": null}}]}}
         """#.utf8)
     private let done = Data(#"""
         {"kind": "answer", "text": "[[done]]", "answer": {"said": "done", "lead": [], "more": [], "sources": [], "missing": [], "parts": [], "facts": [], "terms": []}}
@@ -143,7 +143,7 @@ final class AssistantActingTests: XCTestCase {
     /// A part of the answer is shown before the model calls for a card and for the action.
     private let partThenActs = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 1), #"""
         {"kind": "toolCalls", "entry": {"kind": "toolCalls", "calls": [{"id": "c1", "name": "observation.offer", "arguments": {"text": "Бас стоит."}}, \#
-        {"id": "c2", "name": "app.speed", "arguments": {"percent": 60, "change": null}}]}}
+        {"id": "c2", "name": "app.speed", "arguments": {"beats": null, "percent": 60, "change": null}}]}}
         """#)
 
     /// The same with parts of the answer shown: they stay, and so does the card, as the musician has left it since.

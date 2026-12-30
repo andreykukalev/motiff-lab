@@ -145,16 +145,17 @@ public class AssistantActionsTests
     }
 
     [Fact]
-    public void The_speed_is_a_value_or_a_step_within_its_range()
+    public void The_tempo_is_a_number_of_beats_a_share_or_a_step_within_its_range()
     {
         AssistantPiece piece = Piece();
 
-        Assert.Equal(60, Done(piece, "app.speed", """{"percent": 60, "change": null}""").GetProperty("percent").GetInt32());
-        Assert.Equal(-10, Done(piece, "app.speed", """{"percent": null, "change": -10}""").GetProperty("change").GetInt32());
-        Assert.Contains("from 25 to 150", Refused(piece, "app.speed", """{"percent": 300, "change": null}"""), StringComparison.Ordinal);
-        Assert.Contains("either", Refused(piece, "app.speed", """{"percent": 60, "change": -10}"""), StringComparison.Ordinal);
-        Assert.Contains("either", Refused(piece, "app.speed", """{"percent": null, "change": null}"""), StringComparison.Ordinal);
-        Assert.Contains("changes nothing", Refused(piece, "app.speed", """{"percent": null, "change": 0}"""), StringComparison.Ordinal);
+        Assert.Equal(97, Done(piece, "app.speed", """{"beats": 97, "percent": null, "change": null}""").GetProperty("beats").GetInt32());
+        Assert.Equal(70, Done(piece, "app.speed", """{"beats": null, "percent": 70, "change": null}""").GetProperty("percent").GetInt32());
+        Assert.Equal(-10, Done(piece, "app.speed", """{"beats": null, "percent": null, "change": -10}""").GetProperty("change").GetInt32());
+        Assert.Contains("from 10 to 125", Refused(piece, "app.speed", """{"beats": null, "percent": 130, "change": null}"""), StringComparison.Ordinal);
+        Assert.Contains("one of", Refused(piece, "app.speed", """{"beats": 97, "percent": 60, "change": null}"""), StringComparison.Ordinal);
+        Assert.Contains("one of", Refused(piece, "app.speed", """{"beats": null, "percent": null, "change": null}"""), StringComparison.Ordinal);
+        Assert.Contains("changes nothing", Refused(piece, "app.speed", """{"beats": null, "percent": null, "change": 0}"""), StringComparison.Ordinal);
     }
 
     [Fact]
