@@ -223,14 +223,8 @@ final class Player: ObservableObject {
         PlaybackModel.State(selection: selection, loop: cycle, tick: tick, transport: state, leadIn: leadIn, once: placeOnce)
     }
 
-    /// With «Повтор» off the selection plays through once and the sound stops there, back at its start, rather than going on
-    /// through the piece: so while the window «Падающие ноты» is open (Andrei, 30.12). Changes what the engine loops.
-    var placeOnce = false {
-        didSet {
-            guard placeOnce != oldValue, !cycle, selection != nil, !hearingAlone else { return }
-            perform([PlaybackModel.loopStep(model)])
-        }
-    }
+    /// With Цикл off the selection sounds once and the sound stops there (the model's `once`): while «Падающие ноты» is open.
+    private var placeOnce = false
     /// The sound came to the end of what it plays once, or of the piece, and stopped; told before the position moves on.
     let ended = PassthroughSubject<Void, Never>()
 
@@ -247,6 +241,7 @@ final class Player: ObservableObject {
         selection = decided.state.selection
         cycle = decided.state.loop
         leadIn = decided.state.leadIn
+        placeOnce = decided.state.once
         tempo.endRamp(unlessLooping: PlaybackModel.engineLoop(decided.state))
         if hearingAlone, decided.steps.contains(where: { $0 != .pause }) {
             // The musician's step takes the player: notes heard alone give way, and the piece plays on from there.

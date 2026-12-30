@@ -5,7 +5,7 @@ import UIKit
 /// рук»; canvas IN-05…IN-10): whether it is open and which of its two views it shows under the usual sheet of notes, the
 /// notes falling on the keyboard (PolkaLanesModel) or the two hands' rhythm (PolkaHandsRhythm). It owns that choice, kept
 /// while the piece is open, so a window closed comes back in the view it was left in, and tells the two what to show: the
-/// chosen place, round and round or, «Повтор» off, once (`Player.placeOnce`); with none chosen the piece from the sound's line on.
+/// chosen place, round and round or, «Повтор» off, once (`PlaybackModel.Event.once`); with none chosen the piece from the sound's line on.
 @MainActor
 final class PolkaFallingWindow: ObservableObject {
     enum View: Hashable, CaseIterable {
@@ -78,7 +78,7 @@ final class PolkaFallingWindow: ObservableObject {
         opensAt = tick
         behind = back == nil ? score.webView.snapshotView(afterScreenUpdates: false) : nil
         open = true
-        player.placeOnce = true
+        player.apply(.once(true))
         // The sheet gets its lower height only now (`sheetResized`).
         bringsPlace = true
         showLanes()
@@ -103,7 +103,7 @@ final class PolkaFallingWindow: ObservableObject {
         guard open else { return }
         back = nil
         open = false
-        player.placeOnce = false
+        player.apply(.once(false))
         behind = nil
         bringsPlace = false
         opensAt = nil

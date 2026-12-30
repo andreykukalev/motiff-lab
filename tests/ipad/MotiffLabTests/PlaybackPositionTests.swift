@@ -78,6 +78,22 @@ final class PlaybackPositionTests: XCTestCase {
         XCTAssertEqual(PlaybackModel.next(state(at: 0), .select(nil)).steps.first, .loopOff)
     }
 
+    /// The window opened, or Цикл turned off in it, with the cursor outside the place: Play goes on from the cursor.
+    func testTheCursorOutsideASelectionToSoundOnceIsKept() {
+        let selection = 960.0..<1920.0
+        for tick in [0.0, 2400.0] {
+            let open = PlaybackModel.next(.init(selection: selection, loop: false, tick: tick, transport: .stopped), .once(true))
+            XCTAssertEqual(open.steps, [.once(selection)])
+            XCTAssertEqual(PlaybackModel.next(open.state, .press).steps, [.loopOff, .play, .once(selection)])
+            let off = PlaybackModel.next(.init(selection: selection, loop: true, tick: tick, transport: .stopped, leadIn: true, once: true), .cycle)
+            XCTAssertTrue(off.state.leadIn)
+            let closed = PlaybackModel.next(off.state, .once(false))
+            XCTAssertEqual(closed.steps, [.loopOff])
+            XCTAssertFalse(closed.state.leadIn)
+        }
+        XCTAssertEqual(PlaybackModel.next(.init(selection: nil, loop: true, tick: 0, transport: .stopped), .once(true)).steps, [])
+    }
+
     // MARK: - Reading the case file
 
     private static func cases() throws -> [[String: Any]] {

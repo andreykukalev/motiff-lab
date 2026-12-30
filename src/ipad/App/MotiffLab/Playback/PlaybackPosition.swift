@@ -24,7 +24,7 @@ enum PlaybackModel {
         /// The iPad's own (answers 14 and 16, `place`): the position was put outside the selection with Цикл on, so Play plays
         /// from it into the selection, which then loops; any other move of the position, the selection or Цикл ends it.
         var leadIn = false
-        /// The iPad's own (30.12, `Player.placeOnce`): with Цикл off the selection still holds the sound, which plays it once.
+        /// The iPad's own (30.12, `Event.once`): with Цикл off the selection still holds the sound, which plays it once.
         var once = false
     }
 
@@ -40,6 +40,8 @@ enum PlaybackModel {
         case report(tick: Double, transport: TransportState)
         /// T7, T8: the Цикл control.
         case cycle
+        /// The iPad's own (30.12): from now on a selection sounds once with Цикл off, or the piece plays on past it again.
+        case once(Bool)
         /// T9–T11: the selection appeared, changed or went (nil), and how the musician changed it (`kept` for a change no
         /// step of theirs made now: the resume point, Undo, the recording's segment).
         case select(Range<Double>?, PlaceChange = .kept)
@@ -155,6 +157,8 @@ enum PlaybackModel {
             return (after, [])
         case .cycle:
             return cycle(state)
+        case .once(let on):
+            return once(state, on)
         case .select(let selection, let change):
             return select(state, selection, change)
         case .seek(let at):
@@ -196,12 +200,27 @@ enum PlaybackModel {
         guard let selection = state.selection else { return (state, []) }
         var after = state
         after.loop = !state.loop
-        after.leadIn = false
+        after.leadIn = state.loop && ahead(after)
         if state.loop {
             return (after, [loopStep(after)])
         }
         after.tick = selection.lowerBound
         return (after, [.loop(selection), .seek(selection.lowerBound)])
+    }
+
+    /// A selection that holds the sound with the position outside it: Play goes on from there into it.
+    private static func ahead(_ state: State) -> Bool {
+        held(state) != nil && !inside(state.tick, state.selection)
+    }
+
+    /// With Цикл on nothing changes now; off, the selection takes the sound where it is, or lets it go.
+    private static func once(_ state: State, _ on: Bool) -> Decision {
+        guard on != state.once else { return (state, []) }
+        var after = state
+        after.once = on
+        guard !state.loop, state.selection != nil else { return (after, []) }
+        after.leadIn = ahead(after)
+        return (after, [loopStep(after)])
     }
 
     /// T9 a selection appears: Цикл turns on (design question В2); T10 it changes: Цикл as it was; T11 it goes: nothing

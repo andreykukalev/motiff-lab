@@ -253,7 +253,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaFallingWindow.swift` (the window «Падающие ноты», IN-05 to IN-10, `PolkaPieceTools.window`: the one owner of whether it is `open`
   and of which `View` it shows, the notes falling or the two hands' rhythm; `present(back:)`, `show`, `close` by the
   musician, back to what it was opened from, `leave` for the notes to show something; while it is open the player plays a place once with «Повтор» off
-  (`Player.placeOnce`, E-large-9), and with no place the whole piece falls once; `playing`, the hands named over the lanes;
+  (`PlaybackModel.Event.once`, E-large-9), and with no place the whole piece falls once; `playing`, the hands named over the lanes;
   `behind`, the picture of the notes under it. The shelf's button is `PolkaPieceSession.pressFalling`
   (`PolkaPieceShelfTools.swift`). Tests: `PolkaFallingWindowTests`),
   `PolkaHandsRhythm.swift` (which stretch the two hands' rhythm is of, the place or 32 bars from the sound's line, and its reading,

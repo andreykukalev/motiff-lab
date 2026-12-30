@@ -149,6 +149,19 @@ final class PolkaFallingWindowTests: XCTestCase {
         XCTAssertFalse(PolkaLanesModel.stands(atEndWith: 1440, playing: false, last: 960, start: 960), "put elsewhere")
     }
 
+    /// The player's word that the sound ended puts the lanes at the place's end.
+    func testTheSoundsEndPutsTheLanesAtThePlacesEnd() async throws {
+        let (kit, window) = try await opened()
+        defer { kit.close() }
+        let (player, second) = (kit.session.player, PhrasePlace(unit: kit.units[1]))
+        kit.session.phrases.choose(second)
+        await until { window.place == second.span && player.cycle && abs(player.tick - second.span.lowerBound) < 1 }
+        kit.session.toggleRepeat()
+        window.present()
+        player.ended.send()
+        XCTAssertEqual(window.falling.roll.shown.position?.tick, second.span.upperBound)
+    }
+
     /// The page keys and pedals (behavior.md, 4.2.3): in the window they go from place to place however the pages turn;
     /// outside it they turn the page in «По страницам» and are not the notes' in «Лентой».
     func testThePedalGoesFromPlaceToPlaceInTheWindow() {
