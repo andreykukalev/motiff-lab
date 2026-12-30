@@ -265,6 +265,16 @@ export function boundaryTap(boundaries: readonly number[], at: number): Boundary
     return boundaries.includes(at) ? { remove: at } : { set: at };
 }
 
+/**
+ * Where «Разделить здесь» sets a boundary for the cursor at `tick` in `bar` (canvas F-11): at the first stop from the cursor on, so
+ * that the note the cursor stands at opens the new phrase. Null where that would divide no phrase in two: outside them all, at a
+ * phrase's first note, or past its last.
+ */
+export function divideStop(phrases: readonly PagePhraseMark[], bar: { tick: number; end: number }, onsets: readonly number[], tick: number): number | null {
+    const at = boundaryStops(bar, onsets).find((stop) => stop >= tick);
+    return at !== undefined && phrases.some((phrase) => tick > phrase.tick && at < phrase.end) ? at : null;
+}
+
 /** A boundary the tool shows: a phrase's start or its end, the two at once where two phrases touch, or a part's start. */
 export interface PhraseBoundary {
     at: number;

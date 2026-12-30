@@ -12,7 +12,7 @@ import WebKit
 enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
-    case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
+    case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown, touched
@@ -93,7 +93,7 @@ enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
-        case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots, labelMoved
+        case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, placeMark, labelMark, labelSpots, labelMoved
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank, wayBack, eyeOpened, edgeTouched
         case coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
@@ -132,6 +132,8 @@ enum PageEvent {
     case phraseMark(Int)
     /// A part's letter tapped on the score («Части фразы»): its phrase's number and the part's place in it, from 0.
     case partMark(phrase: Int, part: Int)
+    /// The name of a place that is no phrase tapped over its start («Имя места»): the place, in ticks.
+    case placeMark(Range<Double>)
     /// The sign of a place's labels of приёмы tapped (kit «Полка», «Метки приёмов»): the place, in ticks, and where the
     /// sign is, in the web view's points.
     case labelMark(Range<Double>, at: CGRect)
@@ -254,7 +256,7 @@ enum PageEvent {
     }
 
     /// A mark on the score tapped that names what it marks: a margin note, a Check flag, a phrase's number,
-    /// a part's letter, or a tap of the pencil's boundary tool.
+    /// a part's letter, a place's name, or a tap of the pencil's boundary tool.
     private static func tapEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         switch kind {
         case .noteMarker:
@@ -270,6 +272,9 @@ enum PageEvent {
         case .partMark:
             guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let part = number(fields["part"]) else { return nil }
             return .partMark(phrase: Int(phrase), part: Int(part))
+        case .placeMark:
+            guard let fields = value as? [String: Any], let onset = number(fields["onset"]), let end = number(fields["end"]), end > onset else { return nil }
+            return .placeMark(onset..<end)
         case .sign:
             guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
             return .sign(Int(index), tick: tick)

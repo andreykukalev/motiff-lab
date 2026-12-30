@@ -13,7 +13,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   out of `Bookmarks.swift` in v1.15 when the Contents took the piece's memo). `Bookmarks.swift`: `ContentsController`,
   the one owner of the open piece's bookmarks (`shelf`) and of those taken out last (`takenFrom`, `putBack`), through music-core's calls;
   what the screen asks and says of them is `PolkaPieceBookmarks` ([polka-piece](polka-piece.md)). It writes no file and draws nothing: `changed` hands
-  the shelf to the notes' flags (`MarksModel.showBookmarks`). Tests: `BookmarkShelfTests`, `PolkaPieceBookmarksTests`.
+  the shelf to the notes' flags and the places' names (`PlaceNameSign`; `MarksModel.showBookmarks`). Tests: `BookmarkShelfTests`, `PolkaPieceBookmarksTests`.
 
 - `HighlightPaint.swift` (v0.10 d-5, finding 31): what the pen's colour bars and the eraser do to the highlights, as a
   `Recolouring` (Platform: the highlights taken and laid, by value): a passage coloured lays it in its colour (other

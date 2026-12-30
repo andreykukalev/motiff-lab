@@ -75,8 +75,11 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   a boundary removes it), a boundary dragged posts `phraseMoved` with the caption of the two phrases it makes
   (`listenPhraseTool`); the piece's last barline is a stop too, where the app says the piece ends (`phraseMarks`' `end`;
   `endOf`, the last bar being the one no measure starts after, `ScoreTimeline.measureAfter`): a boundary there closes
-  the last phrase (E-phrase-end-1); the place layer is off meanwhile. `phraseSplit` draws the dashed line where «Разделить здесь»
-  would cut. Drawn again by `layout`, when the fonts load and when they show again after being hidden (`placePhrases`, by `layers` and `concert`); hidden by the layer `phrases` and in
+  the last phrase (E-phrase-end-1); the place layer is off meanwhile. With the cursor
+  resting inside a phrase `page-phrase-divide.ts` shows «Разделить здесь» by it and the boundary it would set, dashed (`cursorRests`, told by
+  `page-playheads.ts` `drawHeads`; `drawDivide`; the place is `phrase-signs.ts` `divideStop`; F-11, #1446), and `phraseToolTap` posts its touch as a boundary set.
+  `page-place-names.ts` (F-18, F-25, #1433): `makePlaceNames`, the names of places that are no own phrase (`bookmarks`' `names`; `span.phrase-sign.place`), placed
+  after the labels and before the numbers, which stand over them (`SignDrawing.under`); their targets (`button.place-mark`) post `placeMark`. Drawn again by `layout`, when the fonts load and when they show again after being hidden (`placePhrases`, by `layers` and `concert`); hidden by the layer `phrases` and in
   concert mode. One responsibility a module: `page-phrases.ts` takes the page's commands and draws the signs;
   `page-phrase-state.ts` is what the page was last told (`shown`, written by `page-phrases.ts` alone; `phraseToolOn`);
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `engravedOn`, `printedOn` with the headings, `boxesOf`, `systemRight`,

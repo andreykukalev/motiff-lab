@@ -7,7 +7,8 @@
 // each in a touch target of its own that the place layer leaves alone. While the pencil's boundary tool is on (`tool`)
 // the numbers take no tap and the boundaries stand as lines to tap and drag (page-phrase-tool.ts). Until a boundary
 // stands at the piece's end the piece is unmarked after the last one (brief 4.3.11, 4.3.18; Andrei's answer of 22.12).
-// «Разделить здесь» shows where the part's boundary would stand as a dashed line (`phraseSplit`). This module takes
+// At the cursor inside a phrase the tool offers «Разделить здесь» (page-phrase-divide.ts); the names of other places stand
+// between the labels and the numbers (page-place-names.ts). This module takes
 // the page's commands, keeps what they say (page-phrase-state.ts, written here alone) and draws the signs; where they
 // stand is page-phrase-places.ts. Nothing here changes the selection or the phrases.
 import type { Rect } from "../page-reader.js";
@@ -24,10 +25,12 @@ import { drawDoubts } from "./page-doubts.js";
 import { state } from "./page-state.js";
 import { type Made, button, cutTo, moveTo, sign } from "./page-phrase-elements.js";
 import { flagOf, makeFlags, putFlag } from "./page-flags.js";
-import { endAnchor, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { endAnchor, sizes, startAnchor, systemRight } from "./page-phrase-places.js";
 import { shown } from "./page-phrase-state.js";
+import { drawDivide } from "./page-phrase-divide.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
-import { type SignDrawing, pressOver, standOver } from "./page-sign-drawing.js";
+import { makePlaceNames } from "./page-place-names.js";
+import { type SignDrawing, type SignTarget, pressOver, standOver } from "./page-sign-drawing.js";
 import { measureSignRooms } from "./page-sign-room.js";
 
 /** The breath comma as a pencil writes it (canvas F-01): a round head and a tail down to the left, on a 13×20 grid. */
@@ -35,7 +38,7 @@ const COMMA = '<svg viewBox="0 0 13 20" aria-hidden="true"><circle cx="7.4" cy="
     + '<path d="M10.4 5.6c.4 4.2-2.2 8.4-6.6 11.2" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></svg>';
 
 /** Everything this module draws on the page. */
-const DRAWN = "body > .phrase-sign, body > button.phrase-mark, body > button.phrase-boundary, body > .phrase-split";
+const DRAWN = "body > .phrase-sign, body > button:is(.phrase-mark, .place-mark, .phrase-boundary)";
 
 /** Whether the signs are drawn again once the fonts they are set in have loaded. */
 let awaitingFonts = false;
@@ -50,26 +53,32 @@ export function followFonts(run: () => void): void {
 /**
  * The musician's phrases, each { number, tick, end, name, label, parts }, drawn where they start and end; none draws
  * none. `end` is where the piece ends. `bars` name a stretch led over the notes. With `tool` the pencil's
- * boundary tool is on, and `boundary` is its word. Answers how many signs take a tap.
+ * boundary tool is on, and `boundary` and `divide` are its words. Answers how many signs take a tap.
  */
-export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, boundary }: Parameters<PageCommands["phraseMarks"]>[0]): number {
+export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, boundary, divide }: Parameters<PageCommands["phraseMarks"]>[0]): number {
     shown.phrases = [...(given ?? [])].sort((a, b) => a.tick - b.tick);
     shown.pieceEnd = end ?? null;
     shown.tool = on === true;
     shown.bars = numbered ?? [];
     shown.boundaryLabel = boundary ?? "";
+    shown.divideLabel = divide ?? "";
     endDrag(false);
     document.body.toggleAttribute("data-phrase-tool", shown.tool);
     placePhrases();
     return document.querySelectorAll("body > button.phrase-mark, body > button.phrase-boundary").length;
 }
 
-/** Where the bookmarks start, each once whatever stands there: a flag by the number or the letter that is there, else alone. Answers how many are drawn. */
-export function bookmarks({ ticks }: Parameters<PageCommands["bookmarks"]>[0]): number {
+/**
+ * Where the bookmarks start, each once whatever stands there: a flag by the number or the letter that is there, else alone; and
+ * the named places, each by its name. Answers how many flags are drawn.
+ */
+export function bookmarks({ ticks, names }: Parameters<PageCommands["bookmarks"]>[0]): number {
     const now = new Set(ticks ?? []);
     // Told again with each drawing of the pages, which has drawn them already.
-    if (now.size !== shown.flags.size || [...now].some((tick) => !shown.flags.has(tick))) {
+    const named = [...(names ?? [])].sort((a, b) => a.onset - b.onset || a.end - b.end);
+    if (now.size !== shown.flags.size || [...now].some((tick) => !shown.flags.has(tick)) || JSON.stringify(named) !== JSON.stringify(shown.names)) {
         shown.flags = now;
+        shown.names = named;
         placePhrases();
     }
     return document.querySelectorAll("body > .phrase-sign.flag").length;
@@ -82,13 +91,6 @@ export function showSelectedPhrase(phrase: number | undefined): void {
         shown.selected = now;
         placePhrases();
     }
-}
-
-/** «Разделить здесь» offered at `tick`: the part's boundary it would set, dashed; null takes the line away. */
-export function phraseSplit({ tick }: Parameters<PageCommands["phraseSplit"]>[0]): boolean {
-    shown.split = tick ?? null;
-    placePhrases();
-    return document.querySelector("body > .phrase-split") !== null;
 }
 
 /**
@@ -125,15 +127,6 @@ function clear(): void {
     }
 }
 
-/** A sign's touch target: where it is, what a screen reader says of it, and the phrase and part it selects. */
-interface Target {
-    rect: Rect;
-    system: number;
-    label: string;
-    phrase: number;
-    part?: number;
-}
-
 /** Every sign over the pages, and with the tool the boundaries' lines; the targets last, shared where they are close; and the room the systems need for the signs. */
 function draw(): void {
     clear();
@@ -143,12 +136,13 @@ function draw(): void {
     if (geometry === null) {
         return;
     }
-    const drawing: SignDrawing = { geometry, measures: sizes(), seen, labels, signs: [] };
-    const targets: Target[] = [];
+    const drawing: SignDrawing = { geometry, measures: sizes(), seen, under: [...labels], signs: [] };
+    const targets: SignTarget[] = [];
     // Three passes, so the page is laid out once for all the signs and not once for each (docs/performance.md, a tap
     // answers within 100 ms): every sign is made, then all are measured with what is printed round them, then moved.
     const made: Made[] = [];
     const ends = signEnds(geometry, drawing.measures);
+    made.push(...makePlaceNames(drawing, ends, targets));
     for (const phrase of shown.phrases) {
         const parts = partsShown(phrase);
         made.push(...makeNumber(drawing, phrase, parts[0], ends, targets));
@@ -166,7 +160,7 @@ function draw(): void {
     } else {
         drawTargets(targets);
     }
-    drawSplit(geometry, drawing.measures);
+    drawDivide();
 }
 
 /** The room of the letters that do not show counts too: the systems do not move as a divided phrase is chosen. */
@@ -193,11 +187,11 @@ function signTicks(): number[] {
 }
 
 /**
- * How far right the sign that starts at an anchor may reach: to the next number, letter or flag on its system, else to the
+ * How far right the sign that starts at an anchor may reach: to the next number, letter, flag or place's name on its system, else to the
  * system's right edge.
  */
 function signEnds(geometry: ScoreGeometry, measures: SignSizes): (start: SignAnchor) => number {
-    const starts = [...new Set([...signTicks(), ...shown.flags])]
+    const starts = [...new Set([...signTicks(), ...shown.flags, ...shown.names.map((place) => place.onset)])]
         .map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
     return (start) => {
         const after = starts.filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
@@ -219,20 +213,19 @@ function drawEnds(geometry: ScoreGeometry, phrase: PagePhraseMark, measures: Sig
     }
 }
 
-/** The numbers' and the letters' touch targets, close ones sharing the room between them. */
-function drawTargets(targets: Target[]): void {
+/** The numbers', the letters' and the names' touch targets, close ones sharing the room between them. */
+function drawTargets(targets: SignTarget[]): void {
     splitTargets(targets);
     for (const target of targets) {
-        const element = button("phrase-mark", target.rect, target.label);
-        element.dataset.phrase = String(target.phrase);
-        if (target.part !== undefined) {
-            element.dataset.part = String(target.part);
+        const element = button(target.kind, target.rect, target.label);
+        for (const [name, value] of Object.entries(target.data)) {
+            element.dataset[name] = String(value);
         }
     }
 }
 
 /** A phrase's number with its name, and on the chosen phrase its first part's letter (`first`) right after the number. */
-function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhrasePart | undefined, ends: (start: SignAnchor) => number, targets: Target[]): Made[] {
+function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhrasePart | undefined, ends: (start: SignAnchor) => number, targets: SignTarget[]): Made[] {
     const start = startAnchor(drawing.geometry, phrase.tick);
     if (start === null) {
         return [];
@@ -252,11 +245,11 @@ function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhr
             moveTo(number, placed.number, placed.top);
             // The number's target takes its name too, as on the canvas.
             const wide = letter === null ? placed.right - placed.number : ink.number;
-            targets.push({ rect: press(placed.number, wide), system: start.system, label: phrase.label, phrase: phrase.number });
+            targets.push({ rect: press(placed.number, wide), system: start.system, label: phrase.label, kind: "phrase-mark", data: { phrase: phrase.number } });
             if (letter !== null && first !== undefined) {
                 const left = placed.letter ?? placed.number;
                 moveTo(letter, left, middle - letterHeight / 2);
-                targets.push({ rect: press(left, ink.letter), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
+                targets.push({ rect: press(left, ink.letter), system: start.system, label: first.label, kind: "phrase-mark", data: { phrase: phrase.number, part: first.index } });
             }
             putFlag(flag, placed.flag, middle, flagHeight);
             if (name !== null && placed.name !== null) {
@@ -272,7 +265,7 @@ function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhr
 }
 
 /** On the chosen phrase, the letter of each part after the first where the part starts. */
-function makeLetters(drawing: SignDrawing, phrase: PagePhraseMark, parts: PagePhrasePart[], targets: Target[]): Made[] {
+function makeLetters(drawing: SignDrawing, phrase: PagePhraseMark, parts: PagePhrasePart[], targets: SignTarget[]): Made[] {
     const made: Made[] = [];
     for (const part of parts) {
         const at = startAnchor(drawing.geometry, part.tick);
@@ -288,23 +281,9 @@ function makeLetters(drawing: SignDrawing, phrase: PagePhraseMark, parts: PagePh
             return () => {
                 moveTo(letter, placed.number, placed.top);
                 putFlag(flag, placed.flag, placed.top + ink.height / 2, flagHeight);
-                targets.push({ rect: pressOver(drawing, at, placed, ink.height, placed.number, ink.number), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
+                targets.push({ rect: pressOver(drawing, at, placed, ink.height, placed.number, ink.number), system: at.system, label: part.label, kind: "phrase-mark", data: { phrase: phrase.number, part: part.index } });
             };
         });
     }
     return made;
-}
-
-/** The dashed line where «Разделить здесь» would set a part's boundary, down its system. */
-function drawSplit(geometry: ScoreGeometry, measures: SignSizes): void {
-    const at = shown.split === null ? null : endAnchor(geometry, shown.split);
-    if (at === null) {
-        return;
-    }
-    const line = document.createElement("div");
-    line.className = "phrase-split";
-    line.setAttribute("aria-hidden", "true");
-    moveTo(line, at.x - measures.partLeft, at.staffTop - measures.partAbove);
-    line.style.height = `${systemBottom(at.bar) - at.staffTop + measures.partAbove}px`;
-    document.body.append(line);
 }

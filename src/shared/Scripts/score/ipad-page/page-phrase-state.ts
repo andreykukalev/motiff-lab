@@ -1,8 +1,8 @@
-// What the iPad's score page was last told of the musician's own phrases (page-phrases.ts, `phraseMarks`, `phraseSplit`,
+// What the iPad's score page was last told of the musician's own phrases (page-phrases.ts, `phraseMarks`,
 // `bookmarks` and `showSelectedPhrase`, which alone write it): the phrases, the pencil's boundary tool and its words, where the
-// piece ends, the phrase chosen, the split offered and the bookmarks' starts. The modules that draw the signs and run the tool read it.
+// piece ends, the phrase chosen, the bookmarks' starts and the names of places. The modules that draw the signs and run the tool read it.
 import type { NumberedBar } from "../bar-numerals.js";
-import type { PagePhraseMark } from "../page-sign-marks.js";
+import type { PagePhraseMark, PagePlaceName } from "../page-sign-marks.js";
 
 export const shown: {
     phrases: PagePhraseMark[];
@@ -17,13 +17,15 @@ export const shown: {
     pieceEnd: number | null;
     /** What a screen reader says of a boundary's line. */
     boundaryLabel: string;
+    /** «Разделить здесь», the words of the button at the cursor (page-phrase-divide.ts). */
+    divideLabel: string;
     /** The phrase the selection is, or whose part it is (Swift's `select`): its parts' letters show; null for none. */
     selected: number | null;
-    /** Where «Разделить здесь» would set a part's boundary; null while it is not offered. */
-    split: number | null;
     /** Where the bookmarks start: a flag stands there. */
     flags: ReadonlySet<number>;
-} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", selected: null, split: null, flags: new Set() };
+    /** The places the musician named that are no own phrase, by where they start. */
+    names: readonly PagePlaceName[];
+} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", divideLabel: "", selected: null, flags: new Set(), names: [] };
 
 /**
  * Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts).

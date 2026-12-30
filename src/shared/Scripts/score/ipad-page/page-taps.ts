@@ -151,7 +151,7 @@ function tapOnChordName(target: Element | null): boolean {
 
 /**
  * A tap on a mark over the bars names it to Swift: a version's label, a margin note, a phrase's
- * number or a part's letter, which Swift selects, the sign of a place's labels, whose menu Swift opens, or a corner of the
+ * number, a part's letter or the name of a place, which Swift selects, the sign of a place's labels, whose menu Swift opens, or a corner of the
  * place left, which Swift goes back to.
  */
 export function tapOnMark(target: Element | null): boolean {
@@ -159,6 +159,11 @@ export function tapOnMark(target: Element | null): boolean {
     if (phrase) {
         const number = Number(phrase.dataset.phrase);
         post(phrase.dataset.part === undefined ? { phraseMark: number } : { partMark: { phrase: number, part: Number(phrase.dataset.part) } });
+        return true;
+    }
+    const place = target?.closest<HTMLElement>(".place-mark");
+    if (place) {
+        post({ placeMark: { onset: Number(place.dataset.onset), end: Number(place.dataset.end) } });
         return true;
     }
     const label = target?.closest<HTMLElement>(".label-mark");

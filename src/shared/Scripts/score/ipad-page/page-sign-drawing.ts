@@ -12,19 +12,29 @@ export interface LabelOver extends SignOver {
     target: Rect;
 }
 
+/** A sign's touch target: where it is, what a screen reader says of it, its class and what `page-taps.ts` reads of it. */
+export interface SignTarget {
+    rect: Rect;
+    system: number;
+    label: string;
+    kind: "phrase-mark" | "place-mark";
+    data: Record<string, number>;
+}
+
 export interface SignDrawing {
     geometry: ScoreGeometry;
     measures: SignSizes;
     /** What is engraved on each system, read once (`engravedOn`). */
     seen: Map<number, Rect[]>;
-    labels: readonly LabelOver[];
+    /** What the next signs stand over: the labels, then the names of places (page-place-names.ts adds each it places). */
+    under: { system: number; target: Rect }[];
     /** Where the signs placed so far stand. */
     signs: SignOver[];
 }
 
-/** Places a sign over its system, clear of what is printed there and over the labels it would lie on, its name no further than `end`. */
-export function standOver({ measures, seen, labels, signs }: SignDrawing, at: SignAnchor & { bar: ScoreBar }, ink: SignInk, end = at.limit): PlacedSign {
-    const under = labels.filter((label) => label.system === at.system).map((label) => label.target);
+/** Places a sign over its system, clear of what is printed there and over the labels and the names it would lie on, its name no further than `end`. */
+export function standOver({ measures, seen, under: below, signs }: SignDrawing, at: SignAnchor & { bar: ScoreBar }, ink: SignInk, end = at.limit): PlacedSign {
+    const under = below.filter((sign) => sign.system === at.system).map((sign) => sign.target);
     const placed = placeSign(at, ink, engravedOn(at.bar, seen), measures, end, under);
     signs.push({ system: at.system, box: { left: placed.number, right: placed.right, top: placed.top, bottom: placed.top + ink.height } });
     return placed;
@@ -32,7 +42,7 @@ export function standOver({ measures, seen, labels, signs }: SignDrawing, at: Si
 
 /**
  * The touch target of a word of a placed sign, `width` wide at `left`: it starts at the sign's top at the kit's height, and ends at
- * its foot where the sign stands over a label, whose own target is under it.
+ * its foot where the sign stands over a label or a name, whose own target is under it.
  */
 export function pressOver({ measures }: SignDrawing, at: SignAnchor, { top }: PlacedSign, height: number, left: number, width: number): Rect {
     const lifted = top < at.staffTop - measures.numberAbove;

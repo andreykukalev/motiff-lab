@@ -68,6 +68,11 @@ struct PiecePhrases: Equatable, Sendable {
         units.first { $0.onset <= tick && tick < $0.end }
     }
 
+    /// Whether a boundary at `tick` makes two phrases of one: inside a phrase, past its first note.
+    func divides(at tick: Double) -> Bool {
+        unit(at: tick).map { $0.onset < tick } ?? false
+    }
+
     /// The phrase a selection lies inside without being it exactly, which «Вся фраза» selects (the phrases spec, decision 5,
     /// from option C); nil for a phrase selected exactly or a passage across a boundary.
     func unit(enclosing selection: ScoreSelection?) -> PhraseUnit? {
