@@ -32,8 +32,8 @@ final class StylusPalette: NSObject, ObservableObject {
     @Published private(set) var widths = false
     /// The touch on the sheet opened it: the rest of it is no stroke.
     private(set) var took = false
-    /// The stylus came down beside it: a dot there only closed it.
-    private(set) var closedByStroke = false
+    /// The stylus came down beside it and so closed it.
+    private var closedByStroke = false
     /// Where the stylus last wrote.
     private var last: CGPoint?
     private var hold: Task<Void, Never>?
@@ -112,6 +112,11 @@ final class StylusPalette: NSObject, ObservableObject {
             return false
         }
         return true
+    }
+
+    /// Whether the stroke of `samples` only closed it: a dot beside it, which writes and rubs out nothing.
+    func onlyClosed(_ samples: [InkSample]) -> Bool {
+        closedByStroke && InkSample.isDot(samples, within: PolkaStylusMeasure.stroke)
     }
 
     // MARK: - The tip held

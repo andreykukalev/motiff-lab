@@ -25,8 +25,8 @@ struct PolkaStylusPalette: View {
                     arcs(PaletteArc(tip: tip.at ?? CGPoint(x: proxy.size.width / 2, y: proxy.size.height / 2), barrel: tip.barrel,
                                     leftHand: score.stylus.margin.leftHand, in: proxy.size, most: StylusPalette.most))
                     // A touch on the panels closes it and does what it does there; one on the notes is the page's to tell (`takes`).
-                    TouchesBegan { [palette] point, _ in
-                        if !proxy.frame(in: .global).contains(point) { palette.close() }
+                    TouchesBegan { [palette, hand = score.stylus.hand] point, _ in
+                        if !hand.rests, !proxy.frame(in: .global).contains(point) { palette.close() }
                     }
                     .accessibilityHidden(true)
                 }

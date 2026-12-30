@@ -4770,10 +4770,10 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-32` · What opens the palette · the squeeze where the iPad's settings ask for it, or the tip held 0.5 s within 6 pt; the hold
   leaves no dot, and what the eraser took meanwhile comes back. On a label's word or an edge's ring the hold leads that; on the shelf and the
   panels, and where the stylus does not write, nothing opens. The squeeze with the tip unknown: at the last stroke, else in the middle ·
-  ST-05, 4.11.9, #1303 · `StylusPaletteTests`, `ScoreStylusTests`
+  ST-05, 4.11.9, #1303 · `StylusPaletteTests`, `ScorePaletteTests`
 - `E-stylus-33` · What closes it · a colour, a thickness, the eraser; a stroke past it, which stays; a finger's touch beside it, which does
   nothing else; a second squeeze; the page turned or the sheet moved; six seconds without a touch, though never while VoiceOver runs. A
-  dot of the stylus beside it only closes it. The palm lying there does not · ST-15; the dot, the finger's touch and the palm self-decided · `StylusPaletteTests`
+  dot of the stylus beside it only closes it. The palm lying there does not · ST-15; the dot, the finger's touch and the palm self-decided · `StylusPaletteTests`, `ScorePaletteTests`
 - `E-stylus-34` · The fill · for one movement: the bars gone over whole, a touch without a movement one bar, from anywhere on the sheet,
   a ring or a word under it too; then the stylus writes again, an eraser in hand before it left. «Не закрашивать» calls it off, in the middle of
   the movement too. A colour laid already there stays and is no step; the empty circle takes any colour off, for one movement, and the next fill has the colour laid last ·
@@ -4782,11 +4782,11 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   buttons any tool has, so another tool's colours move nothing · ST-14, ST-21 · `PaletteArcTests`
 - `E-stylus-36` · The hand · opposite the barrel; with the lean unknown up to the left of the tip, for the left hand to the right; «Рука» in
   «Настройки» wins over the lean for «назад» too · ST-05, ST-19 · `PaletteArcTests`, `StylusMarginTests`
-- `E-stylus-37` · «Назад» in the palette · one step at each touch, and the palette stays; grey with nothing to take back, and VoiceOver says why; what
-  each «назад» and «вперёд» did is told to VoiceOver · ST-05; the grey self-decided · `PenModelTests.testTheMarginAndVoiceOverHearWhatEachStepWas`
+- `E-stylus-37` · «Назад» in the palette · one step at each touch, and the palette stays, also where the sheet goes to another page for it; grey with nothing to take back, and VoiceOver says why; what
+  each «назад» and «вперёд» did is told to VoiceOver · ST-05; the grey self-decided · `PenModelTests.testTheMarginAndVoiceOverHearWhatEachStepWas`, `ScorePaletteTests`
 - `E-stylus-38` · The hint · once on this iPad, after the very first stroke kept, four seconds beside «назад», by the squeeze only where the stylus has
   one and the iPad leaves it to the app; none for who has opened the palette before · ST-17; the last self-decided · `StylusPaletteTests`
 - `E-stylus-39` · A stroke that comes down on the sheet within the near-touch zone of a button of the bar over it · the stylus writes from its first point;
-  a finger there presses the button (#1457) · IN-01 · none (device check)
+  a finger there presses the button (#1457). Beside a button of a window over the notes it writes nothing · IN-01 · `PolkaPressTests`; the writing itself on a device
 - `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing on a ring of an edge, under the open palette
   or while a fill waits, and nothing changes by it · 4.11.9; the fill self-decided · none (device check)

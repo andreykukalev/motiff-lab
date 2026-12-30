@@ -178,10 +178,12 @@ final class ScoreStylus: StepsKeeper {
         }
     }
 
-    /// Another page shows.
+    /// Another page shows. The palette stays where the sheet went there for its «назад».
     private func pageTurned() {
-        palette.sheetChanged()
-        Task { await margin.pageTurned() }
+        Task {
+            if !margin.went { palette.sheetChanged() }
+            await margin.pageTurned()
+        }
     }
 
     /// The step of the pen's at `tick` is about to go or to come back: the sheet goes there first where it is out of view, and
@@ -278,7 +280,7 @@ final class ScoreStylus: StepsKeeper {
             return point
         }
         let dot = InkSample.isDot(samples, within: PolkaStylusMeasure.stroke) ? points.first : nil
-        if dot != nil, palette.closedByStroke { return ended(.sign) }
+        if palette.onlyClosed(samples) { return ended(.sign) }
         score.penModel.keep(points, in: piece.id, unless: { [self, weak score] in
             if let dot, (try? await score?.scorePage.call(.pressSign, dot)) as? Bool == true { return true }
             self.showDrawings()
@@ -295,11 +297,12 @@ final class ScoreStylus: StepsKeeper {
     }
 
     /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels, with how far round them its ring
-    /// reaches there, which is what it takes, zoomed in or not (PenModel.rub).
+    /// reaches there, which is what it takes, zoomed in or not (PenModel.rub). A dot that closed the palette took nothing.
     func rubbed(_ points: [CGPoint], lifted: Bool) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows, let score else { return }
+        if lifted, palette.onlyClosed(score.ink.stroke.samples) { return score.ink.unrubbed() }
         let web = score.webView
         score.penModel.rub(points.map(web.pagePoint), reach: PolkaBehavior.eraserSize / 2 / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }

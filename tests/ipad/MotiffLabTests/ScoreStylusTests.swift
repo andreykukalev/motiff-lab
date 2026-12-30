@@ -165,22 +165,6 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertFalse(undo.canRedo)
     }
 
-    func testTheTipHeldOpensThePaletteAndItsTouchWritesNothing() async throws {
-        let score = try await notes(), palette = score.stylus.palette, tip = StylusPalette.Tip(at: CGPoint(x: 300, y: 200), barrel: 45)
-        await comes { score.penModel.penOn }
-        score.penModel.pen.choose(.pencil)
-        palette.came(to: tip)
-        palette.moved(to: CGPoint(x: 340, y: 200), still: false)
-        try await Task.sleep(for: .seconds(PolkaStylusMeasure.paletteHold + 0.2))
-        XCTAssertNil(palette.open, "a stroke begun at once")
-        palette.came(to: tip)
-        await comes { palette.open == tip }
-        XCTAssertNil(score.ink.style(CGPoint(x: 300, y: 200)), "the touch is no stroke, so there is no dot")
-        palette.left()
-        XCTAssertNotNil(score.ink.style(CGPoint(x: 300, y: 200)))
-        XCTAssertNotNil(palette.open, "it stays once the stylus has lifted")
-    }
-
     func testAnEraserOverHiddenDrawingsOnlyShowsThem() async throws {
         let score = try await notes()
         score.marksModel.showLayers(["ink"], false)
@@ -331,9 +315,11 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertTrue(session.tools.panels.away)
         ink.hold(true, pencil: true)
         XCTAssertFalse(session.tools.panels.away, "the palm hid them, and the stylus came")
+        session.score.stylus.palette.squeezed(at: StylusPalette.Tip())
         session.score.handle(.blank)
         session.score.handle(.place(start: 960, end: 1440))
         session.score.handle(.drag(.grab(.black)))
+        XCTAssertNotNil(session.score.stylus.palette.open, "nor closes it the palette (E-stylus-33)")
         XCTAssertNil(session.player.drag, "nor takes it the cursor")
         XCTAssertFalse(session.tools.panels.away)
         XCTAssertEqual(session.player.tick, 0)

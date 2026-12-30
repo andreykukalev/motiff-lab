@@ -86,6 +86,7 @@ final class StylusLead: NSObject {
 
     /// On a ring, which Swift shows and knows, or with the fill in hand: led from here.
     private func take(_ what: What, at point: CGPoint) {
+        if what == .fill { score?.stylus.showDrawings() }
         leads(what)
         tell("down", point)
     }
