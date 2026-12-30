@@ -30,7 +30,7 @@ public class LabelsFacadeTests
     private JsonElement Add(long onset, long end, string name, int day = 14) =>
         Edit($$"""{"add": {"place": {"onset": {{onset}}, "end": {{end}}}, "name": {{JsonSerializer.Serialize(name)}}}, "now": "2026-12-{{day}}T09:00:00Z"}""");
 
-    private static (long Onset, long End, string[] Labels)[] Places(JsonElement answer) =>
+    internal static (long Onset, long End, string[] Labels)[] Places(JsonElement answer) =>
         [.. answer.GetProperty("places").EnumerateArray().Select(static place => (
             place.GetProperty("onset").GetInt64(), place.GetProperty("end").GetInt64(),
             place.GetProperty("labels").EnumerateArray().Select(static label => label.GetProperty("name").GetString()!).ToArray()))];
@@ -157,7 +157,7 @@ public class LabelsFacadeTests
     {
         Call(_facade, "phrases.edit", """{"start": 2880}""");
         Call(_facade, "phrases.edit", """{"remember": 0}""");
-        Call(_facade, "resume.save", """{"at": 1440, "tempoPercent": 70, "now": "2026-12-14T08:00:00Z"}""");
+        Call(_facade, "resume.save", """{"at": 1440, "tempoShare": 0.7, "now": "2026-12-14T08:00:00Z"}""");
         string phrases = Call(_facade, "phrases").GetProperty("state").GetRawText();
         string resume = Call(_facade, "resume").GetRawText();
 

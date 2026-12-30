@@ -20,7 +20,7 @@ export type MarkTool = "pen" | "highlighter";
  * The four inks of the design kit (0018) and the highlighter's amber; the stylesheet gives each
  * its colour on paper. The names are the project file's (Projects/Marks.cs), so a stroke saved here is read there as it is.
  */
-export type MarkColour = "graphite" | "carmine" | "forest" | "ochre" | "amber";
+export type MarkColour = "graphite" | "carmine" | "blue" | "forest" | "ochre" | "violet" | "amber" | "pink";
 
 /** One stroke, kept against the bar it starts in. */
 export interface PencilMark {
@@ -315,7 +315,7 @@ function smooth(points: ReadonlyArray<{ x: number; y: number }>): string {
 
 const TOOLS: ReadonlySet<string> = new Set<MarkTool>(["pen", "highlighter"]);
 const MARGINS: ReadonlySet<string> = new Set<StrokeMargin>(["left", "right"]);
-const COLOURS: ReadonlySet<string> = new Set<MarkColour>(["graphite", "carmine", "forest", "ochre", "amber"]);
+const COLOURS: ReadonlySet<string> = new Set<MarkColour>(["graphite", "carmine", "blue", "forest", "ochre", "violet", "amber", "pink"]);
 
 /** The colours of a version 1 file, by the ink nearest each. */
 const VERSION_1_COLOURS: ReadonlyMap<string, MarkColour> = new Map([

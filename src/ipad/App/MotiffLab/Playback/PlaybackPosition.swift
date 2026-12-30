@@ -38,9 +38,6 @@ enum PlaybackModel {
         case report(tick: Double, transport: TransportState)
         /// T7, T8: the Цикл control.
         case cycle
-        /// Цикл on or off by itself, where the place always repeats (the window «Падающие ноты»): the position stays, outside
-        /// the selection as a lead-in (`place`).
-        case hold(Bool)
         /// T9–T11: the selection appeared, changed or went (nil), and how the musician changed it (`kept` for a change no
         /// step of theirs made now: the resume point, Undo, the recording's segment).
         case select(Range<Double>?, PlaceChange = .kept)
@@ -145,8 +142,6 @@ enum PlaybackModel {
             return (after, [])
         case .cycle:
             return cycle(state)
-        case .hold(let on):
-            return hold(state, on)
         case .select(let selection, let change):
             return select(state, selection, change)
         case .seek(let at):
@@ -194,14 +189,6 @@ enum PlaybackModel {
         }
         after.tick = selection.lowerBound
         return (after, [.loop(selection), .seek(selection.lowerBound)])
-    }
-
-    private static func hold(_ state: State, _ on: Bool) -> Decision {
-        guard let selection = state.selection, state.loop != on else { return (state, []) }
-        var after = state
-        after.loop = on
-        after.leadIn = on && !inside(state.tick, selection)
-        return (after, [on ? .loop(selection) : .loopOff])
     }
 
     /// T9 a selection appears: Цикл turns on (design question В2); T10 it changes: Цикл as it was; T11 it goes: nothing

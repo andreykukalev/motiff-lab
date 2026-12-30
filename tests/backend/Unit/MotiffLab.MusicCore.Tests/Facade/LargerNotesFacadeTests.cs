@@ -24,7 +24,7 @@ public class LargerNotesFacadeTests
         var facade = new MusicCoreFacade();
         facade.Open("eight.musicxml", PrintedScore.Xml(8, []), """{"id": "p_larger", "now": "2026-12-20T10:00:00Z"}""");
         JsonObject file = JsonNode.Parse(SavedFile(facade))!.AsObject();
-        file["version"] = 26;
+        file = GoldenFiles.AsSavedBefore28(file, 26);
         file["workspace"]!["largerNotes"] = 3;
         return Encoding.UTF8.GetBytes(file.ToJsonString());
     }
@@ -63,7 +63,7 @@ public class LargerNotesFacadeTests
     [Fact]
     public void A_later_builds_copy_pulled_from_online_keeps_its_step_as_it_came()
     {
-        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v28-future.motiff.json"))!.AsObject();
+        JsonObject file = JsonNode.Parse(GoldenFiles.Kept("v29-future.motiff.json"))!.AsObject();
         file["workspace"]!["largerNotes"] = 25;
 
         JsonElement pulled = Json(new MusicCoreFacade().Call(0, "project.pulled", JsonSerializer.Serialize(new { file = file.ToJsonString() })));

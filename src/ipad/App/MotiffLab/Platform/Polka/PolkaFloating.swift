@@ -219,7 +219,10 @@ struct PolkaNotice: View {
                     }
                 }
             } else {
-                words
+                HStack(spacing: PolkaMessageMeasure.gap) {
+                    words
+                    close
+                }
             }
         }
         .modifier(PolkaMessagePaper())
@@ -237,9 +240,13 @@ struct PolkaNotice: View {
         HStack(spacing: 0) {
             Button(action.title, action: action.perform).buttonStyle(PolkaNoticeActionStyle())
                 .accessibilityLabel(actionSpoken ?? action.title)
-            // Its target is higher than the line, which it does not make higher.
-            if let dismiss { PolkaSmallClose(title: dismiss.title, close: dismiss.perform).frame(height: PolkaSize.stripRest) }
+            close
         }
+    }
+
+    /// Its target is higher than the line, which it does not make higher.
+    @ViewBuilder private var close: some View {
+        if let dismiss { PolkaSmallClose(title: dismiss.title, close: dismiss.perform).frame(height: PolkaSize.stripRest) }
     }
 
     /// How long a message stays: the kit's 4 s, or nil (until another comes) while VoiceOver or Switch Control runs (kit

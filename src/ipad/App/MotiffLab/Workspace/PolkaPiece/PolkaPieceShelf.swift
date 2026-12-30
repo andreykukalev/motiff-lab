@@ -3,7 +3,7 @@ import SwiftUI
 /// The notes' shelf (kit rules, «Полка „Место в центре“»; canvas NE-06, NE-09, NE-19, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
 /// repeat and the three hands (PolkaPieceHands), then the metronome with «^» to its settings (PolkaShelfMetronome); in the middle the place
-/// between its arrows (PolkaPieceShelfMiddle); after it the way back to the place left, or the hidden notes' hints (PolkaPieceShelfBack), and the
+/// between its arrows (PolkaPieceShelfMiddle); after it the way back to the place left (PolkaPieceShelfBack), and the
 /// tempo (PolkaPieceTempo: its number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить»
 /// (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
@@ -12,7 +12,7 @@ import SwiftUI
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    /// The window «Падающие ноты»: open, its place always repeats, so «Повтор» cannot be turned off (`repeatButton`).
+    /// The window «Падающие ноты», whose button is lit while it is open.
     @ObservedObject var window: PolkaFallingWindow
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
     let pages: PolkaPdfSession?
@@ -70,7 +70,7 @@ struct PolkaPieceShelf: View {
                 PolkaPdfTempo(text: text, open: pressMetronome)
             }
         } edge: {
-            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: window.open,
+            PolkaPieceShelfTools(text: text, panel: $panel, fallingOpen: window.open,
                                  asksNothing: session.onlyInMain) {
                 // Over the PDF the notes come back for them, and the PDF as they close.
                 if let pages { pages.openFalling() } else { session.pressFalling() }
@@ -96,13 +96,10 @@ struct PolkaPieceShelf: View {
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
     /// Место не выбрано», and a touch points at the frame where one is taken (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound. In the window «Падающие ноты» the place always
-    /// repeats (brief 4.4.10; canvas IN-05), so there it is lit, and a touch says why it cannot be turned off
-    /// (`toggleRepeat`), as its hint does.
+    /// waits for the sound.
     private var repeatButton: some View {
         let none = selection.selection == nil
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    hint: window.repeats ? text["polkaPiece.falling.repeats"] : "",
                                     selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
                                     action: pressRepeat)
     }

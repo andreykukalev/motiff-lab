@@ -4,7 +4,7 @@
 // (`touched`), and the page takes it as the click that never came: on a note, a mark or the paper. What a short
 // tap's own click has done, or a gesture took (a hold that chose bars, an edge, the sound's line), is not done again.
 import type { PageCommands } from "../page-contract.js";
-import { colouring } from "./page-colouring.js";
+import { carrySwallowsClick } from "./page-label-carry.js";
 import { grabs, press } from "./page-playheads.js";
 import { places } from "./page-selection.js";
 import { shortPress } from "./page-sheet.js";
@@ -66,5 +66,5 @@ function tap(): void {
 
 /** Whether a gesture of the page took the press, so that it is no tap; each is asked, as each forgets it then. */
 function takenByGesture(): boolean {
-    return [grabs, press, places, colouring].map((gesture) => gesture.swallowsClick()).includes(true);
+    return [carrySwallowsClick(), ...[grabs, press, places].map((gesture) => gesture.swallowsClick())].includes(true);
 }

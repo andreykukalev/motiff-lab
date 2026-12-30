@@ -12,6 +12,17 @@ final class InkQueue {
         }
     }
 
+    /// The same, and what the change answers.
+    func answer(_ work: @escaping @MainActor () async -> Bool) async -> Bool {
+        let before = last
+        let mine = Task { @MainActor in
+            await before?.value
+            return await work()
+        }
+        last = Task { @MainActor in _ = await mine.value }
+        return await mine.value
+    }
+
     /// Ends once every change asked for so far has finished.
     func settled() async {
         await last?.value

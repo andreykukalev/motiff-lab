@@ -22,8 +22,8 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   and the walk's `RecordingSeed`; `WorkedPieceSeed`, the walk's piece worked at, and its takes `WorkedTakesSeed`, and `WalkMicrophone`, a microphone that
   hears a tone for the walk (`-ml-screens-microphone`).
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreDoubts`, `ScoreInput`,
-  `ScoreMarks`, `ScorePageLayout`, `PalmTouches`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `ScorePlayheads`, `ScorePractice`,
-  `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `StylusMargin`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
+  `ScoreMarks`, `ScorePageLayout`, `PalmTouches`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `PlaceRings`, `ScorePlayheads`, `ScorePractice`,
+  `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `SheetStylus`, `PdfStylus`, `PdfPen`, `StylusLead`, `StylusMargin`, `StylusPalette`, `PaletteArc`, `StylusHint`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
 - Drafts ([drafts](workspace-drafts.md)): `DraftVisitPieces`, `DraftPlaceChanges`, `ScoreDraftPlaces`.
 - Paging ([paging](workspace-paging.md), [half page ahead](workspace-paging-ahead.md)): `ScorePaging`, `ScoreConcert`;
   `ScoreTouches`, the hand's gestures over the notes that UIKit hears;

@@ -71,8 +71,9 @@ final class MarksModel: ObservableObject {
     }
     /// The piece's own settings, by id, as the project keeps them: the Settings sheet lists them, to clear in one tap.
     @Published private(set) var pieceOverrides: [String: String] = [:]
-    /// Where the bookmarked places start, as their flags stand in the notes.
+    /// Where the bookmarked places start, as their flags stand in the notes, and the named ones, which stand by their names.
     private var flags: [Double] = []
+    private var placeNames: [PlaceNameSign] = []
 
     /// The score the marks are drawn on, set by the root once it is made.
     weak var score: MarksScore?
@@ -173,15 +174,17 @@ final class MarksModel: ObservableObject {
 
     // MARK: - Bookmarks
 
-    /// The bookmarks' flags in the notes, one at the start of each place (kit rules, «Закладка в нотах»; NT-03).
-    func showBookmarks(_ shelf: BookmarkShelf) {
-        flags = shelf.bookmarks.map(\.onset)
+    /// The bookmarks in the notes, at the start of each place: a flag (kit rules, «Закладка в нотах»; NT-03), or for those of
+    /// `names` the place's name («Имя места»; #1433).
+    func showBookmarks(_ shelf: BookmarkShelf, names: [PlaceNameSign] = []) {
+        flags = shelf.bookmarks.filter { bookmark in !names.contains { $0.id == bookmark.id } }.map(\.onset)
+        placeNames = names
         guard let score, score.shown else { return }
         Task { await drawBookmarks() }
     }
 
     func drawBookmarks() async {
-        await score?.scorePage.send(.bookmarks, ["ticks": flags])
+        await score?.scorePage.send(.bookmarks, ["ticks": flags, "names": placeNames.map(\.fields)])
     }
 
     // MARK: - Layers and the piece's settings

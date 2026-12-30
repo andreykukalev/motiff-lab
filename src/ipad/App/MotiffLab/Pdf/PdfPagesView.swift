@@ -60,8 +60,9 @@ final class BarPdfView: PDFView {
     }
     /// The pages brought to a place have come to rest there (`place`): a turn is done but for PDFKit's own drawing.
     var rested: () -> Void = {}
-    /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
+    /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns), and the stylus's steps.
     let pageKeys = PageTurnKey(typing: { Typing.shared.focus.editing })
+    override var undoManager: UndoManager? { pageKeys.steps }
     /// Where the pages rest and are to rest (PdfRests.swift).
     var rests = PdfRests()
 
@@ -218,12 +219,20 @@ final class BarPdfView: PDFView {
     override var canBecomeFirstResponder: Bool { !covered }
 
     override var keyCommands: [UIKeyCommand]? {
-        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
+        let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:))) + pageKeys.stepCommands(back: #selector(backKey), again: #selector(againKey))
         return leaves ? PageTurnKey.leaveCommands(#selector(leaveKey(_:))) + turns : turns
     }
 
     @objc private func turnKey(_ command: UIKeyCommand) {
         pageKeys.press(command)
+    }
+
+    @objc private func backKey() {
+        pageKeys.stepped(back: true)
+    }
+
+    @objc private func againKey() {
+        pageKeys.stepped(back: false)
     }
 
     @objc private func leaveKey(_ command: UIKeyCommand) {

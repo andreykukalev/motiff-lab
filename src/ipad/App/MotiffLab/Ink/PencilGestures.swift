@@ -28,23 +28,29 @@ enum PencilGesture {
     }
 }
 
+/// Where the Pencil was over the glass as it was squeezed, in the view, and which way its barrel lay (`InkGesture.barrel`).
+struct PencilPose: Equatable {
+    var tip: CGPoint?
+    var barrel: CGFloat?
+}
+
 /// Hears the Pencil's double tap and, on iPadOS 17.5 and later, its squeeze (the Apple Pencil Pro).
 @MainActor
 final class PencilGestures: NSObject, UIPencilInteractionDelegate {
     /// What a gesture does (ScoreStylus); nothing where no one says.
-    var perform: (PencilGesture.Action) -> Void = { _ in }
+    var perform: (PencilGesture.Action, PencilPose) -> Void = { _, _ in }
 
     /// Before iPadOS 17.5: a double tap.
     nonisolated func pencilInteractionDidTap(_ interaction: UIPencilInteraction) {
         MainActor.assumeIsolated {
-            perform(PencilGesture.action(for: UIPencilInteraction.preferredTapAction))
+            perform(PencilGesture.action(for: UIPencilInteraction.preferredTapAction), PencilPose())
         }
     }
 
     @available(iOS 17.5, *)
     nonisolated func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveTap tap: UIPencilInteraction.Tap) {
         MainActor.assumeIsolated {
-            perform(PencilGesture.action(for: UIPencilInteraction.preferredTapAction))
+            perform(PencilGesture.action(for: UIPencilInteraction.preferredTapAction), Self.pose(tap.hoverPose))
         }
     }
 
@@ -53,7 +59,18 @@ final class PencilGestures: NSObject, UIPencilInteractionDelegate {
     nonisolated func pencilInteraction(_ interaction: UIPencilInteraction, didReceiveSqueeze squeeze: UIPencilInteraction.Squeeze) {
         MainActor.assumeIsolated {
             guard squeeze.phase == .ended else { return }
-            perform(PencilGesture.action(for: UIPencilInteraction.preferredSqueezeAction))
+            perform(PencilGesture.action(for: UIPencilInteraction.preferredSqueezeAction), Self.pose(squeeze.hoverPose))
         }
+    }
+
+    @available(iOS 17.5, *)
+    private static func pose(_ hover: UIPencilHoverPose?) -> PencilPose {
+        PencilPose(tip: hover?.location, barrel: hover.flatMap { InkGesture.barrel(azimuth: $0.azimuthAngle, altitude: $0.altitudeAngle) })
+    }
+
+    /// Whether the iPad leaves the squeeze to the app's palette.
+    static var squeezeOpensPalette: Bool {
+        guard #available(iOS 17.5, *) else { return false }
+        return PencilGesture.action(for: UIPencilInteraction.preferredSqueezeAction) == .palette
     }
 }

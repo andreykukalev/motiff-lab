@@ -2,7 +2,7 @@
 // клавиши»): each note of the stretch that sounds as a lane over its key, its lower edge at the line of the sound as the
 // note starts and its upper one as it ends, the bar lines with their numbers, and the keys the lanes touch. After the
 // stretch's end its start follows without a gap, as the sound repeats it; one that sounds `once`, with no place chosen, ends
-// there. A note held past the stretch's end is cut there, and one that started before it does not sound, so it is not shown
+// there. While the sound is still on its way to the stretch, what it plays before it falls first. A note held past the stretch's end is cut there, and one that started before it does not sound, so it is not shown
 // (E-fall-3). Pure geometry: the painter draws it, Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
@@ -20,6 +20,8 @@ export interface FallView {
     /** The stretch that sounds, round and round, or `once`. */
     span: Span;
     once: boolean;
+    /** From where the first lap falls: earlier than the stretch while the sound is on its way to it. */
+    from: number;
     /** The tick at the line. */
     tick: number;
     /** Pixels a tick. */
@@ -61,6 +63,20 @@ const LOWEST_LANE = 4;
 /** A bar line this near the view's top is not in view yet: a place shown whole ends there, and its start again is above. */
 const EDGE = 1;
 
+/** What falls with the sound at `tick`: the stretch, `once` or round and round, `from` where. */
+export type Course = Pick<FallView, "span" | "once" | "from">;
+
+/**
+ * The course of a stretch that repeats, as the sound takes it in a `piece`: inside it, the stretch round and round; before it, the
+ * piece up to it and then that; past it, the piece once to its end, where the repeat waits (E-fall-1).
+ */
+export function courseOf(span: Span, tick: number, piece: Span): Course {
+    if (tick >= span.end) {
+        return { span: { start: Math.min(piece.start, span.start), end: Math.max(piece.end, span.end) }, once: true, from: piece.start };
+    }
+    return { span, once: false, from: tick < span.start ? Math.min(piece.start, span.start) : span.start };
+}
+
 export function fallScene(model: RollModel, view: FallView): FallScene {
     const scene: FallScene = { lanes: [], bars: [], beats: [] };
     const { span, tick, scale, line } = view;
@@ -70,11 +86,12 @@ export function fallScene(model: RollModel, view: FallView): FallScene {
     }
     const last = tick + line / scale;
     // Each lap that reaches into the view, the one that sounds first.
-    for (let lap = 0; span.start + lap < last; lap += view.once ? Infinity : length) {
-        const from = Math.max(span.start, tick - lap);
+    for (let lap = 0; (lap === 0 ? view.from : span.start + lap) < last; lap += view.once ? Infinity : length) {
+        const falls = lap === 0 ? { ...view, span: { start: view.from, end: span.end } } : view;
+        const from = Math.max(falls.span.start, tick - lap);
         const to = Math.min(span.end, last - lap);
-        addLanes(scene.lanes, model, view, lap, { start: from, end: to });
-        addBars(scene, model, view, lap);
+        addLanes(scene.lanes, model, falls, lap, { start: from, end: to });
+        addBars(scene, model, falls, lap);
     }
     return scene;
 }

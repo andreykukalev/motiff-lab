@@ -40,7 +40,7 @@ public class HarmonyReturnsTests
         DnaSection[] form = [Section("s1", "A", 1, 4), Section("s2", "B", 5, 8), Section("s3", "A′", 9, 12)];
         PieceDna map = Map(form, "Am", "E", "Am", "-", "Em", "B", "Em", "-", "Am", "E", "Am", "-");
         OwnPhrases own = OwnPhrases.Of(
-            [new Tick(4 * Bar), new Tick(8 * Bar), new Tick(12 * Bar)], [], [new PhraseName(new Tick(4 * Bar), "Ответ"), new PhraseName(new Tick(8 * Bar), "Тема")], [], null);
+            OwnPhrases.InRow([new Tick(4 * Bar), new Tick(8 * Bar), new Tick(12 * Bar)]), [], [new PhraseName(new Tick(4 * Bar), "Ответ"), new PhraseName(new Tick(8 * Bar), "Тема")], [], null);
 
         MotifFact fact = Fact(map, 1, 3, Words.Russian, own)!;
 

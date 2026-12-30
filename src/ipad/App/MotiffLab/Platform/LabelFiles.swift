@@ -8,6 +8,8 @@ struct PlaceLabelEntry: Equatable, Sendable {
     let end: Int
     let name: String
     let at: String
+    /// Where the musician led the place's sign; nil where the page places it.
+    let sign: LabelSign?
 
     init?(_ entry: Any) {
         guard let entry = entry as? [String: Any], let onset = (entry["onset"] as? NSNumber)?.intValue,
@@ -17,10 +19,15 @@ struct PlaceLabelEntry: Equatable, Sendable {
         self.end = end
         self.name = name
         self.at = at
+        sign = LabelSign(entry["sign"])
     }
 
     /// The label as music-core takes it back: in a state to restore.
-    var fields: [String: Any] { ["onset": onset, "end": end, "name": name, "at": at] }
+    var fields: [String: Any] {
+        var fields: [String: Any] = ["onset": onset, "end": end, "name": name, "at": at]
+        if let sign { fields["sign"] = sign.fields }
+        return fields
+    }
 
     /// The labels of a list music-core answered ("labels" of a summary, a "state", a "previous").
     static func list(_ entries: Any?) -> [PlaceLabelEntry] {

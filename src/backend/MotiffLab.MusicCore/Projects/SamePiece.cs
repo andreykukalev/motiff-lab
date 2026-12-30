@@ -33,7 +33,7 @@ internal static class SamePiece
         "settings", "performances", "assembly", "metadata", "notes.name", "notes.fileName", "notes.edits", "notes.performance", "notes.scan.marks", "notes.marks", "originals.marks", "originals.segments", "originals.sound",
         "workspace", "workspace.working", "workspace.metadata", "workspace.tempo", "workspace.motifs", "workspace.variations",
         "workspace.observations", "workspace.phrases", "workspace.marks", "workspace.bookmarks", "workspace.resumePoints",
-        "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews", MergeRules.PathPath, MergeRules.LabelsPath, MergeRules.OwnReadingPath,
+        "workspace.assembly", "workspace.drafts", "workspace.settings", "workspace.hiddenViews", MergeRules.PathPath, MergeRules.LabelsPath, MergeRules.OwnReadingPath, MergeRules.TriesPath,
     };
 
     /// <summary>Each of the player's fields, as it is copied from one project onto another to be compared written.</summary>
@@ -60,6 +60,7 @@ internal static class SamePiece
         // The labels of приёмы unite by place and name (version 25): a copy whose labels the other holds adds none.
         static (to, from) => to with { Labels = PlaceLabels.Merged(to.Labels, from.Labels, null) },
         static (to, from) => to with { OwnReading = from.OwnReading },
+        static (to, from) => to with { Tries = from.Tries },
         static (to, from) => to with { Sources = to.Sources with { Notes = from.Sources.Notes } },
     ];
 
@@ -130,12 +131,6 @@ internal static class SamePiece
         ArgumentNullException.ThrowIfNull(copy);
         ArgumentNullException.ThrowIfNull(other);
         if (!SourcesAmong(copy, other) || (!joining && !DetailsAmong(copy.Metadata, other.Metadata)))
-        {
-            return false;
-        }
-
-        // Said apart: a later build's phrases may have music between them, which this build writes only as their file held it.
-        if (!copy.Phrases.IsEmpty && !copy.Phrases.Equals(other.Phrases))
         {
             return false;
         }
@@ -297,7 +292,7 @@ internal static class SamePiece
     private static bool PreviousCopy(Project one, Project other) => one.CreatedAt == other.CreatedAt;
 
     /// <summary>
-    /// Whether the copy's place in a collection, notes, originals, removals and bytes are all the other's too, and it holds
+    /// Whether the copy's place in a collection, notes, originals, removals (of originals and of Notes) and bytes are all the other's too, and it holds
     /// nothing a later build wrote that this one cannot compare.
     /// </summary>
     private static bool SourcesAmong(Project copy, Project other) =>
@@ -305,6 +300,7 @@ internal static class SamePiece
         && (copy.ReadFrom is not { } read || read.ProjectId == other.ReadFrom?.ProjectId)
         && copy.Originals.All(original => other.Originals.Any(each => SameOriginal(original, each)))
         && copy.Sources.Removed.All(removed => other.Sources.RemovedWith(removed.Original.Id) is not null)
+        && copy.Sources.RemovedNotes.All(removed => other.Sources.RemovedNotes.Any(each => removed.Notes.IsAmong(each.Notes)))
         && copy.Sources.Data.All(pair => other.Sources.Data.TryGetValue(pair.Key, out byte[]? bytes) && bytes.AsSpan().SequenceEqual(pair.Value));
 
     private static bool SameNotesOrNone(Project copy, Project other) =>

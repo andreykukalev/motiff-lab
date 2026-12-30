@@ -109,6 +109,9 @@ final class PolkaLabelRulesTests: XCTestCase {
         XCTAssertEqual(fields["end"] as? Double, 3840)
         XCTAssertEqual(fields["text"] as? String, "сексты")
         XCTAssertEqual(fields["label"] as? String, "Метка: сексты, такт 2")
+        XCTAssertNil(fields["sign"], "the page places it")
+        let led = ScoreLabelMark(place: 1920..<3840, text: "сексты", spoken: "", sign: LabelSign(tick: 2400, above: -150)).fields
+        XCTAssertEqual(led["sign"] as? [String: Int], ["tick": 2400, "above": -150])
     }
 
     // MARK: - The sign's menu
@@ -151,10 +154,10 @@ final class PolkaLabelRulesTests: XCTestCase {
 
         let russian = UIText(language: "ru")
         let several = PolkaPieceLabelElements.actions(["сексты", "трель"], lists: true, russian)
-        XCTAssertEqual(several.map(\.title), ["Все места «сексты»", "Все места «трель»", "Снять метку «сексты»", "Снять метку «трель»"])
-        XCTAssertEqual(several.map(\.action), [.all("сексты"), .all("трель"), .remove("сексты"), .remove("трель")])
+        XCTAssertEqual(several.map(\.title), ["Все места «сексты»", "Все места «трель»", "Перенести", "Снять метку «сексты»", "Снять метку «трель»"])
+        XCTAssertEqual(several.map(\.action), [.all("сексты"), .all("трель"), .move, .remove("сексты"), .remove("трель")])
         let one = PolkaPieceLabelElements.actions(["сексты"], lists: false, russian)
-        XCTAssertEqual(one.map(\.title), ["Снять метку с этого места"], "with no way to the library's list, only what the screen can do")
+        XCTAssertEqual(one.map(\.title), ["Перенести", "Снять метку с этого места"], "with no way to the library's list, only what the screen can do")
     }
 
     /// The signs' model keeps where the page drew the signs last, for those elements.
@@ -167,6 +170,39 @@ final class PolkaLabelRulesTests: XCTestCase {
         XCTAssertTrue(signs.took(.labelSpots([])))
         XCTAssertEqual(signs.spots, [], "the labels are gone, and their places with them")
         XCTAssertFalse(signs.took(.blank), "another event is not the signs'")
+    }
+
+    // MARK: - Moving
+
+    /// What the page tells of a label led is what `labels.edit` is asked: to other bars, or its sign within its own.
+    func testALabelLedIsAskedOfMusicCore() throws {
+        guard case .labelMoved(let away)? = PageEvent.events(in: ["labelMoved": ["onset": 240, "end": 1680, "to": ["onset": 3120, "end": 4560]]]).first,
+              case .labelMoved(let within)? = PageEvent.events(in: ["labelMoved": ["onset": 240, "end": 1680, "sign": ["tick": 480, "above": 250]]]).first
+        else { return XCTFail("both are told") }
+        XCTAssertEqual(away, LabelMoved(place: 240..<1680, way: .to(3120..<4560)))
+        let asked = try XCTUnwrap(away.fields["move"] as? [String: Any])
+        XCTAssertEqual(asked["place"] as? [String: Int], ["onset": 240, "end": 1680])
+        XCTAssertEqual(asked["to"] as? [String: Int], ["onset": 3120, "end": 4560])
+        XCTAssertEqual((within.fields["move"] as? [String: Any])?["sign"] as? [String: Int], ["tick": 480, "above": 250])
+        XCTAssertTrue(PageEvent.events(in: ["labelMoved": ["onset": 240, "end": 1680]]).isEmpty, "a word that went nowhere")
+    }
+
+    /// «Перенести» asks until the new place is told, or the place has no label any more.
+    @MainActor
+    func testANewPlaceIsAskedForUntilItIsTold() {
+        let signs = LabelSignsModel()
+        var told: [LabelMoved] = []
+        signs.moved = { told.append($0) }
+        signs.show([ScoreLabelMark(place: 240..<1680, text: "трель", spoken: "")])
+        signs.ask(240..<1680)
+        XCTAssertEqual(signs.moving, 240..<1680)
+        let there = LabelMoved(place: 240..<1680, way: .to(3120..<4560))
+        XCTAssertTrue(signs.took(.labelMoved(there)))
+        XCTAssertNil(signs.moving)
+        XCTAssertEqual(told, [there])
+        signs.ask(240..<1680)
+        signs.show([])
+        XCTAssertNil(signs.moving, "its labels are gone")
     }
 
     // MARK: - Walking a label

@@ -53,6 +53,7 @@ struct PolkaPieceScreen: View {
     /// A panel stands beside the notes.
     @State private var besidePanel = false
     @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.polkaMainNotes) private var mainNotes
     @Environment(\.colorScheme) private var colorScheme
 
     init(piece: OpenPiece, panel: String? = nil, details: PolkaPieceDetails? = nil, links: PolkaLabelLinks? = nil,
@@ -95,6 +96,7 @@ struct PolkaPieceScreen: View {
         .background { PolkaPieceTempoAhead(session: session) }
         .modifier(PolkaSoundsUnderLibrary(source: session))
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
+        .environment(\.polkaOpensMaterials) { opens(.materials) }
         .onChange(of: materials.on, initial: true) { _, on in covers(on) }
     }
 
@@ -147,7 +149,7 @@ struct PolkaPieceScreen: View {
                     .polkaPanelLeft("the PDF's metronome")
             } else if let framePanel {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
-                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, details: details)
+                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, materials: materials, details: details)
             }
         }
         // Over a window too, which hides the one over the notes.
@@ -157,7 +159,7 @@ struct PolkaPieceScreen: View {
 
     /// The take that is recorded, with its «Стоп», while its own panel is not in view.
     private var takeSign: some View {
-        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches()
+        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches(overNotes: true)
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
@@ -175,14 +177,16 @@ struct PolkaPieceScreen: View {
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
                                leave: leavePanel, hasStrip: falling == nil, away: away, bringBack: session.tools.panels.bringBack,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
-            PolkaFallingBar(session: session) { topBar(wide: wide) }
+            PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
+                PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
+            }
         } content: { layout, panelBeside in
             PolkaFallingContent(shown: falling, session: session, told: !covered && !away, labelling: labelling) {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
                     .modifier(PolkaSightPages(session: session, on: sight))
-                    .overlay { overNotes(sight: sight, covered: covered, away: away) }
+                    .overlay { overNotes(sight: sight, covered: covered, cursorSign: !away && falling == nil) }
                     .overlay {
                         if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
                     }
@@ -214,7 +218,7 @@ struct PolkaPieceScreen: View {
                     showPageView()
                 }
         } panel: { layout in panels(layout) } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling)
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, ask: ask)
         } shelf: {
             shelf()
         } over: {
@@ -224,10 +228,11 @@ struct PolkaPieceScreen: View {
             session.tools.acts.beside = beside
             pdf.wire(session, materials)
             others.wire(session, materials)
+            mainNotes?.reopening.notes = session
             await session.appeared(at: links?.arrival?.walk)
         }
         .onDisappear {
-            session.disappeared(saved: saved)
+            session.disappeared(keeping: { [pages = pdf.session] in await pages?.stylus.leave() }, saved: saved)
             others.screenGone()
         }
         .onChange(of: scenePhase) { _, phase in session.scenePhaseChanged(phase) }
@@ -281,13 +286,13 @@ struct PolkaPieceScreen: View {
 
     /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of
     /// a labelled place's sign.
-    @ViewBuilder private func overNotes(sight: Bool, covered: Bool, away: Bool) -> some View {
+    @ViewBuilder private func overNotes(sight: Bool, covered: Bool, cursorSign: Bool) -> some View {
         if sight {
             PolkaNotesSightReading(session: session).polkaOnPage()
         } else if let instead, !covered {
             instead
         } else if !covered {
-            PolkaPieceOverNotes(session: session, away: away).polkaOnPage()
+            PolkaPieceOverNotes(session: session, cursorSign: cursorSign).polkaOnPage()
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { label(true) })
         }
     }
@@ -330,7 +335,7 @@ struct PolkaPieceScreen: View {
         beside.shown = .phrases(places)
     }
 
-    /// The pencil in the top bar, a tool of its capsule or its «Готово»: the pencil taken with `tool`, or put away
+    /// The pencil in the top bar, a tool of its capsule or its ×: the pencil taken with `tool`, or put away
     /// (nil); taken, the open panel closes, so nothing but the capsule and the shelf stands round the notes.
     private func turnPencil(_ tool: PolkaPencilTool?) {
         if tool != nil { panel = nil }

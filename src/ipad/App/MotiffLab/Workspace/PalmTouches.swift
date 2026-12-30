@@ -48,6 +48,9 @@ final class PalmTouches: NSObject {
     /// stylus's own (`ScoreStylus.wrote` asks the page for it), and stays.
     func takes(_ event: PageEvent) -> Bool {
         switch event {
+        case .chosen(let chosen, _, _) where chosen["led"] as? Bool == true:
+            // The stylus itself moved the edge (StylusLead).
+            return false
         case let .chosen(chosen, start, end):
             return chooses(start..<max(end, start), gesture: chosen["gesture"] as? String)
         case let .bar(start, end):
@@ -56,7 +59,7 @@ final class PalmTouches: NSObject {
             return chooses(nil, gesture: gesture)
         case .picked(_, let picked):
             return chooses(nil, gesture: picked["gesture"] as? String)
-        case .phraseMark, .partMark, .labelMark:
+        case .phraseMark, .partMark, .placeMark, .labelMark:
             if !hand.rests { _ = chooses(nil, gesture: nil) }
             return false
         default:

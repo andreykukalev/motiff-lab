@@ -19,11 +19,13 @@ internal static class ResumePointsCodec
     /// <summary>The fields of a resume point this build reads; a file's others are kept (version 18).</summary>
     private static readonly HashSet<string> s_fields = new(StringComparer.Ordinal)
     {
-        "id", "name", "at", "passage", "anchor", "focused", "overlays", "tempoPercent", "hands", "loop", "createdAt", "lastActive",
+        "id", "name", "at", "passage", "anchor", "focused", "overlays", TempoPercent, TempoShare, "hands", "loop", "createdAt", "lastActive",
     };
 
-    /// <summary>A resume point's exact tempo in a file of version 28: not among the fields this build reads, so it is kept as the file held it.</summary>
+    /// <summary>A resume point's exact tempo, 1 the piece's own (version 28); files before it kept <see cref="TempoPercent"/>, a whole percent.</summary>
     private const string TempoShare = "tempoShare";
+
+    private const string TempoPercent = "tempoPercent";
 
     internal static void WriteResumePoints(Utf8JsonWriter json, Project project) =>
         WriteList(json, "resumePoints", project.ResumePoints, KeptUnknown(project.Unknown, "resumePoints", project.ResumePoints.Select(static point => point.Id), null, out _), point =>
@@ -45,13 +47,7 @@ internal static class ResumePointsCodec
 
             json.WriteBoolean("focused", point.Focused);
             JsonWrite.Texts(json, "overlays", point.Overlays.Select(static overlay => overlay.ToString()));
-            IReadOnlyList<UnknownField> unknown = project.UnknownFieldsAt(FieldsPath("resumePoints", point.Id));
-            // A later version's exact share stands in the place of the percent it was read as, and is written back below.
-            if (!project.IsReadOnly || !unknown.Any(static field => field.Name == TempoShare))
-            {
-                json.WriteNumber("tempoPercent", point.TempoPercent);
-            }
-
+            json.WriteNumber(TempoShare, point.TempoShare);
             if (point.Hands is { } hands)
             {
                 json.WriteString("hands", hands.ToString());
@@ -60,33 +56,31 @@ internal static class ResumePointsCodec
             json.WriteBoolean("loop", point.Loop);
             json.WriteString("createdAt", point.CreatedAt.ToString("O", CultureInfo.InvariantCulture));
             json.WriteString("lastActive", point.LastActive.ToString("O", CultureInfo.InvariantCulture));
-            WriteUnknownFields(json, unknown);
+            WriteUnknownFields(json, project.UnknownFieldsAt(FieldsPath("resumePoints", point.Id)));
             json.WriteEndObject();
         });
 
-    /// <summary>"tempoPercent"; in its place, in a file of version 28, the nearest whole percent this build plays to the exact "tempoShare" (1 is the piece's own tempo).</summary>
-    private static int TempoPercentOf(JsonElement point)
+    /// <summary>The tempo of a point: "tempoShare" since version 28, before it "tempoPercent" in hundredths (docs/project-file.md, "From version 27 to 28").</summary>
+    private static decimal TempoShareOf(JsonElement point, int version)
     {
-        if (point.TryGetProperty("tempoPercent", out _) || !point.TryGetProperty(TempoShare, out JsonElement share))
+        if (version < ProjectFile.ExactTempo)
         {
-            return Integer(point, "tempoPercent");
+            return Integer(point, TempoPercent) / 100m;
         }
 
-        return share.ValueKind == JsonValueKind.Number && share.TryGetDecimal(out decimal exact) && exact is > 0 and <= 10
-            ? Math.Clamp((int)Math.Round(exact * 100, MidpointRounding.AwayFromZero), ResumePoint.MinTempoPercent, ResumePoint.MaxTempoPercent)
-            : throw Damaged("resume points");
+        return point.TryGetProperty(TempoShare, out JsonElement share) && share.ValueKind == JsonValueKind.Number && share.TryGetDecimal(out decimal exact) ? exact : throw Damaged("resume points");
     }
 
     /// <summary>The resume points of a file of any version: before version 12 its sessions, before version 8 none; two of one id are damage.</summary>
     internal static List<ResumePoint> ReadResumePoints(JsonElement work, int version, Unknowns unknowns)
     {
         List<ResumePoint> points = version >= 12
-            ? ReadList(Property(work, "resumePoints", JsonValueKind.Array), "resumePoints", ReadResumePoint, unknowns, s_fields)
+            ? ReadList(Property(work, "resumePoints", JsonValueKind.Array), "resumePoints", point => ReadResumePoint(point, version), unknowns, s_fields)
             : version >= 8 ? Property(work, "sessions", JsonValueKind.Array).EnumerateArray().Select(EarlierFile.ReadSessionAsResumePoint).ToList() : [];
         return points.Select(static point => point.Id).Distinct(StringComparer.Ordinal).Count() == points.Count ? points : throw Damaged("resume points");
     }
 
-    private static ResumePoint ReadResumePoint(JsonElement point)
+    private static ResumePoint ReadResumePoint(JsonElement point, int version)
     {
         Expect(point, JsonValueKind.Object, "resume points");
         SavedPassage? passage = null;
@@ -110,7 +104,7 @@ internal static class ResumePointsCodec
                 passage,
                 Boolean(point, "focused"),
                 overlays,
-                TempoPercentOf(point),
+                TempoShareOf(point, version),
                 point.TryGetProperty("hands", out _) ? Name<Hand>(point, "hands") : null,
                 Boolean(point, "loop"),
                 JsonRead.Time(point, "createdAt"),

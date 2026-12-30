@@ -17,6 +17,7 @@ import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
 import { followTurnsAgain } from "./page-following.js";
 import { drawLeadBar } from "./page-lead-bar.js";
+import { cursorRests } from "./page-phrase-divide.js";
 import { headRise } from "./page-cursor-head.js";
 import { eyeClosed } from "./page-notes-only.js";
 import { topFor } from "./page-whole-line.js";
@@ -119,13 +120,16 @@ export function playheads(value: Parameters<PageCommands["playheads"]>[0]): void
  */
 export function drawHeads(): Playhead | undefined {
     let at: Playhead | undefined;
+    let rests: number | null = null;
     if (state.heads === null) {
         heads.hide();
     } else {
         // The model's position (playback-model.ts viewOf `black`), playing or standing: no second line held to what sounds.
         const tick = grabs.drag.heard(heard.tick);
         at = heads.place({ global: tick, held: grabs.held === "black", words: state.heads.words ?? undefined });
+        rests = heard.playing || grabs.held !== null ? null : tick;
     }
+    cursorRests(rests);
     reportGrips();
     return at;
 }

@@ -36,7 +36,7 @@ final class PracticeTests: XCTestCase {
         let place = try XCTUnwrap(ResumePlace(answer: MusicCore.call(piece: reopened, "resume")))
         XCTAssertEqual(place.passage, range)
         XCTAssertEqual(place.at, passage.onset + 480, "the cursor where it stood inside the place")
-        XCTAssertEqual(place.tempoPercent, 75)
+        XCTAssertEqual(place.tempoShare, 0.75)
         XCTAssertEqual(place.hands, .left)
         XCTAssertTrue(place.loop)
     }
@@ -46,14 +46,14 @@ final class PracticeTests: XCTestCase {
         let saved = try XCTUnwrap(facadeObject(MusicCore.call(piece: piece, "resume.save", first))?["saved"] as? [String: Any])
         let id = try XCTUnwrap(ResumePlace(point: saved)?.id)
 
-        let second = ResumePlace.saveRequest(id: id, passage: nil, at: 2880, share: 4.0, hands: nil, loop: true, now: Date())
+        let second = ResumePlace.saveRequest(id: id, passage: nil, at: 2880, share: 0.1, hands: nil, loop: true, now: Date())
         _ = MusicCore.call(piece: piece, "resume.save", second)
         let place = try XCTUnwrap(ResumePlace(answer: MusicCore.call(piece: piece, "resume")))
         XCTAssertEqual(place.id, id)
         XCTAssertNil(place.passage)
         XCTAssertEqual(place.at, 2880)
         XCTAssertFalse(place.loop, "nothing selected, nothing loops")
-        XCTAssertEqual(place.tempoPercent, ResumePlace.tempoRange.upperBound)
+        XCTAssertEqual(place.tempoShare, 0.1, "the slowest the app plays: the file held no less than a quarter once")
         XCTAssertEqual(place.hands, .right)
     }
 

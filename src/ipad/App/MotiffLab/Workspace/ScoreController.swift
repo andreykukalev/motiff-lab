@@ -16,15 +16,13 @@ import WebKit
 final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, CheckScore, SourcesScore, MarksScore, PhraseSignsScore, LabelSignsScore {
     enum Tool: Equatable {
         case pen(Ink)
-        case highlighter
-        /// The colour bars (finding 31): they colour through the page as Select selects, so nothing is written.
-        case colour
+        case highlighter(MarkerInk)
         case eraser
     }
 
-    /// The four inks of the pencil; the names are the project file's. Their words and colours are the interface's.
+    /// The inks of the pencil in the palette's order (canvas ST-05); the names are the project file's, their hues InkPaint's.
     enum Ink: String, CaseIterable {
-        case graphite, carmine, forest, ochre
+        case graphite, carmine, blue, forest, ochre, violet
     }
 
     /// How the page answers a tap (`InteractionMode`): `.select` on 2.0's piece screen.
@@ -112,8 +110,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     }
 
     let webView: WKWebView
-    /// Whether the place's edges show their handles (`InputRules.placeHandles`): the kit «Полка»'s piece screen turns
-    /// them off but while the place's panel is open. The page is told as it changes.
+    /// Whether the place's edges show their rings (`InputRules.placeHandles`), as PlaceRings alone decides.
+    /// The page is told as it changes.
     var placeHandles = true {
         didSet {
             if placeHandles != oldValue { applyInput() }
@@ -226,7 +224,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }
         turning.played = { [weak self] in self?.playPressed?() }
-        turning.steps.keeper = stylus
+        turning.pageKeys.steps.keeper = stylus
         applyInput()
 
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
@@ -301,7 +299,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
 
     /// Acts on one thing the page reported.
     func handle(_ event: PageEvent) {
-        if !stylus.palm.takes(event), !handleSelection(event) {
+        if !stylus.takes(event), !handleSelection(event) {
             handleMarks(event)
         }
     }
@@ -354,7 +352,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger, .sign:
+        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .placeMark, .labelMark, .labelSpots, .labelMoved, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
@@ -367,7 +365,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case .blank, .wayBack, .eyeOpened:
             paperTapped?(event)
         case let .coloured(start, end):
-            penModel.colour(start, end)
+            penModel.fill(start, end)
         case .markMoved, .markAway:
             markChanged(event)
         default:

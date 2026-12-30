@@ -270,8 +270,9 @@ struct SourceLayersAnswer: Decodable, Sendable {
     let hidden: Int
     /// The piece's drafts in the order they were made (since v1.1).
     let drafts: [Draft]
+    let removedNotes: [RemovedNotesAnswer]
 
-    private enum CodingKeys: String, CodingKey { case working, originals, notes, views, hidden, drafts }
+    private enum CodingKeys: String, CodingKey { case working, originals, notes, views, hidden, drafts, removedNotes }
 
     init(from decoder: Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
@@ -281,6 +282,7 @@ struct SourceLayersAnswer: Decodable, Sendable {
         views = try fields.decode([View].self, forKey: .views)
         hidden = try fields.decode(Int.self, forKey: .hidden)
         drafts = try fields.decode([Draft].self, forKey: .drafts)
+        removedNotes = try fields.decode([RemovedNotesAnswer].self, forKey: .removedNotes)
     }
 }
 

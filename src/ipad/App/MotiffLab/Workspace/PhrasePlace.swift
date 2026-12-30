@@ -84,7 +84,7 @@ extension ScoreSelection {
 extension PiecePhrases {
     /// The own phrase or part a place is exactly (a phrase first, as music-core's `Matching`); nil for any other place.
     func place(selected range: Range<Double>?) -> PhrasePlace? {
-        range.flatMap { range in places.first { $0.span == range } }
+        range.map(inPiece).flatMap { range in places.first { $0.span == range } }
     }
 
     /// The own phrase or part that lies from the start of `range` to its end, its whole length also where that is more
@@ -97,7 +97,8 @@ extension PiecePhrases {
     /// the place is a phrase and its first part at once, both cut to what a place may hold, so the steps go by the parts
     /// and pass none over (E-shelf26-10).
     func place(steppedFrom range: Range<Double>) -> PhrasePlace? {
-        places.last { $0.span == range }
+        let range = inPiece(range)
+        return places.last { $0.span == range }
     }
 
     /// Every phrase, then every part.

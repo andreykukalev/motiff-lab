@@ -112,17 +112,13 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
-        score.stylus.lost = { [weak self] in
-            guard let self, piece.triesChange() else { return }
-            show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"]))
-        }
+        PolkaPencil(self).wire()
         wirePlaying()
         wireReading()
         phrases.wire(told: told)
         labels.wire()
         offers.wire(host: self, tools: tools)
         offers.line.sounding = { [weak self] in self?.sounding($0) ?? $0 }
-        wayBack.repeats = tools.repeats
         wayBack.leadBar = { [weak self] in self?.leadBar == true }
         wayBack.corners.follow(wayBack, panels: tools.panels)
         following.formUnion(PolkaAwayTold.following(told, tools: tools, player: player, text: text))

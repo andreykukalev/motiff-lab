@@ -1,7 +1,7 @@
 import Foundation
 
 /// The copy of each project file as an earlier build left it, kept once, before this build saves the piece in a version
-/// that build cannot save (Andrei's answers of 22.12.2026 and 25.12.2026; docs/project-file.md, "The copies of earlier
+/// that build cannot save (Andrei's answers of 22.12.2026, 25.12.2026 and 29.12.2026; docs/project-file.md, "The copies of earlier
 /// files"). The copies lie beside the project files, in a folder of the projects folder for each such step: the Files app
 /// shows them, so the musician can take one back by hand; the library never lists them (it reads the folder's own files
 /// only), the sync never sends them, and a copy that is there is never written again.
@@ -25,8 +25,11 @@ enum EarlierCopies {
     /// Project file 27 keeps the lines and pages of the notes (decision record 0047): the builds before 1.28 open it only for reading.
     static let before128 = Step(folderName: "Before 1.28", firstVersion: 27)
 
+    /// Project file 28 says where each phrase starts and ends (decision record 0048): the builds before 1.32 open it only for reading, or not at all.
+    static let before132 = Step(folderName: "Before 1.32", firstVersion: 28)
+
     /// The steps in the order of their versions: a file goes to the folder of the first it is before.
-    static let steps = [before20, before128]
+    static let steps = [before20, before128, before132]
 
     /// Copies every project file of `projects` that an earlier build wrote and that has no copy yet. Called before
     /// anything here can write a project file: each time the library lists the folder (`LibraryModel.reload`, the first

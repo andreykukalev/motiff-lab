@@ -70,7 +70,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         again.session.score.rendered = true
         await resume(again, cursor: cursor)
         XCTAssertEqual(chosen(again.session), second.span)
-        XCTAssertEqual(again.session.player.tempo.share, 97.0 / 144, "exactly, though the file keeps a whole percent")
+        XCTAssertEqual(again.session.player.tempo.share, 97.0 / 144, accuracy: 0.000_001, "the file keeps it to a millionth")
         XCTAssertEqual(again.session.player.sound.hands, .left)
         XCTAssertFalse(again.session.player.cycle)
         XCTAssertNotNil(again.session.offers.asLeft.asking)
@@ -140,7 +140,7 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(left?.passage, second.span)
         XCTAssertEqual(left?.at ?? -1, cursor, accuracy: 1)
         XCTAssertEqual(left?.hands, .right)
-        XCTAssertEqual(left?.tempoPercent, 70)
+        XCTAssertEqual(left?.tempoShare, 0.7)
         XCTAssertEqual(left?.loop, false)
     }
 
@@ -166,17 +166,12 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         await until { session.player.selection == second.span && session.player.cycle }
         session.toggleRepeat()
         session.pressFalling()
-        await until { session.tools.window.open && session.player.cycle }
-        XCTAssertTrue(session.player.cycle, "the window repeats the place")
-        session.toggleRepeat()
-        XCTAssertTrue(session.player.cycle, "a touch of «Повтор» there does not turn it off")
-        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.falling.repeats"], "and says why")
+        await until { session.tools.window.open }
         session.player.apply(.place(cursor))
         await until { abs(session.player.tick - cursor) < 1 }
     }
 
-    /// Left with the window «Падающие ноты» open, where the place always repeats, the piece keeps «Повтор» as the musician
-    /// had it, off (E-large-9): opened again it is in its usual notes, with the cursor where it was.
+    /// Left with the window «Падающие ноты» open the piece keeps «Повтор» as it was, off (E-large-9): opened again it is in its usual notes, with the cursor where it was.
     func testLeftInTheWindowThePieceKeepsTheMusiciansOwnRepeat() async throws {
         let kit = try await opened()
         let second = PhrasePlace(unit: kit.units[1])
@@ -195,26 +190,23 @@ final class PolkaPieceAsLeftTests: XCTestCase {
     }
 
     /// «С начала» in the window, which stays with the whole piece, and back: the place comes back with the cursor where it
-    /// stood, repeating there, and the musician's own repeat under that.
+    /// stood and its repeat, off.
     func testBroughtBackInTheWindowTheCursorStandsWhereItStood() async throws {
         let kit = try await opened()
         let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
         let cursor = second.span.lowerBound + 720
         await inTheWindow(cursor: cursor, kit)
         session.offers.asLeft.toStart()
-        await until { session.player.selection == nil && session.tools.repeats.ownRepeat == nil && session.player.tick < 1 }
+        await until { session.player.selection == nil && session.player.tick < 1 }
         XCTAssertTrue(session.tools.window.open)
         XCTAssertEqual(session.wayBack.leads?.repeats, false)
         session.wayBack.go()
-        await until { session.player.selection == second.span && session.player.cycle && session.tools.repeats.ownRepeat != nil }
+        await until { session.player.selection == second.span && !session.player.cycle }
         await until { abs(session.player.tick - cursor) < 1 }
         // What the repeat may do to the cursor comes with the engine's next reports.
         try await Task.sleep(for: .milliseconds(200))
         XCTAssertEqual(session.player.selection, second.span)
         XCTAssertEqual(session.player.tick, cursor, accuracy: 1, "not at the place's start")
-        XCTAssertEqual(session.tools.repeats.ownRepeat, false)
-        session.tools.window.close()
-        await until { !session.player.cycle }
         XCTAssertFalse(session.player.cycle)
     }
 

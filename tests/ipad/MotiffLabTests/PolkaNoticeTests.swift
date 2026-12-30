@@ -41,6 +41,7 @@ final class PolkaNoticeTests: XCTestCase {
         let russian = UIText.of("ru")
         XCTAssertEqual(PolkaSessionNotice.Offer.undoPhrases.title(russian), "Отменить")
         XCTAssertEqual(PolkaSessionNotice.Offer.putLabelBack.title(russian), "Вернуть")
+        XCTAssertEqual(PolkaSessionNotice.Offer.putPhraseBack.title(russian), "Вернуть")
         XCTAssertNil(PolkaSessionNotice(text: "Место снято").offer)
     }
 
@@ -60,17 +61,18 @@ final class PolkaNoticeTests: XCTestCase {
     /// E-notice-2 (issue #1333): one message at a time on the line over the shelf; what would lie on the notes, or is not
     /// the PDF's, does not show.
     func testOneOfWhatLastsStandsOnTheLine() {
-        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false, walk: Bool = false) -> PolkaPieceLine.Lasting? {
-            PolkaPieceLine.lasting(under, .init(zoomed: zoomed, loading: loading, trace: trace, walk: walk))
+        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false, walk: Bool = false, moving: Bool = false) -> PolkaPieceLine.Lasting? {
+            PolkaPieceLine.lasting(under, .init(moving: moving, zoomed: zoomed, loading: loading, trace: trace, walk: walk))
         }
         XCTAssertNil(lasting(.notes))
         XCTAssertEqual(lasting(.notes, trace: true), .trace)
         XCTAssertEqual(lasting(.notes, loading: true, trace: true), .soundLoading)
         XCTAssertEqual(lasting(.notes, zoomed: "160 %", loading: true, trace: true), .zoomed("160 %"))
-        XCTAssertEqual(lasting(.fingers, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
-        XCTAssertNil(lasting(.fingers, loading: true, trace: true))
+        XCTAssertEqual(lasting(.row, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
+        XCTAssertNil(lasting(.row, loading: true, trace: true))
         XCTAssertEqual(lasting(.notes, loading: true, trace: true, walk: true), .walk)
-        XCTAssertNil(lasting(.fingers, walk: true))
+        XCTAssertNil(lasting(.row, walk: true))
+        XCTAssertEqual(lasting(.row, zoomed: "160 %", walk: true, moving: true), .moving, "the next tap is a label's new place")
         XCTAssertNil(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), "the notes', which the PDF covers")
     }
 

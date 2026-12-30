@@ -11,8 +11,8 @@ import { type Place, type PlaceRule, onEdgeHandle, placeAt } from "../selection/
 /** What the owner of the place says of its edges' rings and of what is on the notes (`PlaceHost`). */
 export interface PressHost {
     /**
-     * Whether the edges show their rings, which take a press in a touch target of their own (kit «Лист на пюпитре»: only
-     * while the place's panel is open); without it they do. With no rings an edge is still taken at its line (`placeAt`).
+     * Whether the edges show their rings, which take a press in a touch target of their own (behavior.md, 4.11.9: a while
+     * after the place was chosen or an edge touched, and with its panel open); without it they do. With no rings an edge is still taken at its line (`placeAt`).
      */
     handles?(): boolean;
     /**
@@ -26,6 +26,14 @@ export interface PressHost {
 
 /** A point of the content, in its pixels. */
 export interface PressPoint { x: number; y: number }
+
+/** What is pressed for its own sake, never a place of the selection: a phrase's mark, a place's name, a margin note, a version's label, the number of a bar read with doubts, the button of pages not read, a bar's «сыграл иначе», the next page's half, the paper over a system cut at the foot, a corner of the place left. */
+const OWN_TARGETS = "#ahead, .phrase-mark, .place-mark, .label-mark, .marker, .perf-marker, .check-flag, .unread button, .differ-mark, .cut-line, .way-back";
+
+/** Whether what is pressed is pressed for its own sake (`OWN_TARGETS`). */
+export function ownTarget(target: EventTarget | null): boolean {
+    return target instanceof Element && target.closest(OWN_TARGETS) !== null;
+}
 
 /**
  * The edge whose ring a press lands on, in the ring's touch target (`edgeRings`, `onEdgeHandle`), the nearer across where

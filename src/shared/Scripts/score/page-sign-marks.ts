@@ -1,5 +1,5 @@
 // The musician's own signs over the notes, as the app sends them to the score page (page-contract.ts types the commands that
-// take them): the phrases with their parts (page-phrases.ts) and the labels of приёмы (page-labels.ts).
+// take them): the phrases with their parts (page-phrases.ts), the places the musician named (page-place-names.ts) and the labels of приёмы (page-labels.ts).
 
 /**
  * One of the musician's own phrases on the sheet (kit «Полка», «Знак своей фразы»): its number, where it starts and
@@ -30,5 +30,15 @@ export interface PageLabelMark {
     onset: number;
     end: number;
     text: string;
+    label: string;
+    /** Where the musician led the sign: its left end over a tick, and its top over its system's top line, in hundredths of a staff space; none where the page puts it. */
+    sign?: { tick: number; above: number };
+}
+
+/** A place the musician named that is no own phrase (kit «Полка», «Имя места»): where it starts and ends (ticks), its name and what a screen reader says of it. */
+export interface PagePlaceName {
+    onset: number;
+    end: number;
+    name: string;
     label: string;
 }

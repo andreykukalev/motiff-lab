@@ -126,7 +126,7 @@ public class ContextPartsTests
         TickSpan first = TickSpan.FromBounds(Tick.Zero, edge);
         AssistantPiece piece = With(worked, project => project with
         {
-            Phrases = OwnPhrases.Of([edge, worked.Meter.GetBar(8).Span.End], [], [], [], null),
+            Phrases = OwnPhrases.Of(OwnPhrases.InRow([edge, worked.Meter.GetBar(8).Span.End]), [], [], [], null),
             Labels = [new PlaceLabel(first, "тихо", DateTimeOffset.UnixEpoch)],
             OwnReading = OwnReading.None
                 .WithChord(new OwnChord(first, new SpelledName(5, 0), ChordQuality.Minor, DateTimeOffset.UnixEpoch))

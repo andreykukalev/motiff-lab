@@ -13,7 +13,7 @@ namespace MotiffLab.MusicCore.Tests.Projects;
 /// </summary>
 public class LabelsFormatTests
 {
-    private const string Golden = "v27-labels.motiff.json";
+    private const string Golden = "v28-labels.motiff.json";
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 14, 9, 0, 0, TimeSpan.Zero);
 
@@ -24,7 +24,7 @@ public class LabelsFormatTests
         new(new TickSpan(new Tick(7200), 1440), "перелёт левой", s_now.AddDays(3)),
     ];
 
-    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v27-worked.motiff.json"));
+    private static Project Worked() => ProjectFile.Read(GoldenFiles.Kept("v28-worked.motiff.json"));
 
     private static JsonObject Node(byte[] file) => JsonNode.Parse(file)!.AsObject();
 
@@ -40,11 +40,11 @@ public class LabelsFormatTests
     {
         byte[] written = ProjectFile.Write(Worked() with { Labels = s_labels });
 
-        GoldenFiles.AssertIs(Golden, written, ["v25-labels.motiff.json", "v26-labels.motiff.json"]);
+        GoldenFiles.AssertIs(Golden, written, ["v25-labels.motiff.json", "v26-labels.motiff.json", "v27-labels.motiff.json"]);
         Project read = ProjectFile.Read(written);
         Assert.Equal(s_labels, read.Labels);
         Assert.Equal(written, ProjectFile.Write(read));
-        Assert.Equal((ProjectFile.Version, 25), (Node(written)["version"]!.GetValue<int>(), Node(written)["minReader"]!.GetValue<int>()));
+        Assert.Equal((ProjectFile.Version, ProjectFile.MinReader), (Node(written)["version"]!.GetValue<int>(), Node(written)["minReader"]!.GetValue<int>()));
         Assert.Equal(
             """[{"onset":2880,"duration":2880,"name":"перелёт левой","at":"2026-12-14T09:00:00.0000000+00:00"},{"onset":2880,"duration":2880,"name":"сексты","at":"2026-12-15T09:00:00.0000000+00:00"},{"onset":7200,"duration":1440,"name":"перелёт левой","at":"2026-12-17T09:00:00.0000000+00:00"}]""",
             Node(written)["workspace"]!["labels"]!.ToJsonString(new() { Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping }));
@@ -53,7 +53,7 @@ public class LabelsFormatTests
     [Fact]
     public void A_piece_with_no_labels_writes_none_so_a_file_without_them_is_as_it_was()
     {
-        byte[] kept = GoldenFiles.Kept("v27-worked.motiff.json");
+        byte[] kept = GoldenFiles.Kept("v28-worked.motiff.json");
 
         Assert.Empty(ProjectFile.Read(kept).Labels);
         Assert.Null(Node(ProjectFile.Write(Worked()))["workspace"]!["labels"]);
@@ -92,5 +92,26 @@ public class LabelsFormatTests
         Project online = (Worked() with { Labels = s_labels }).ForOnline()!;
 
         Assert.Equal(s_labels, ProjectFile.Read(ProjectFile.Write(online)).Labels);
+    }
+
+    [Fact]
+    public void A_sign_the_musician_led_is_kept_and_one_that_is_no_place_is_damage()
+    {
+        PlaceLabel led = s_labels[0] with { Sign = new LabelSign(new Tick(3360), -250) };
+        byte[] written = ProjectFile.Write(Worked() with { Labels = [led] });
+
+        Assert.Equal("""{"tick":3360,"above":-250}""", Node(written)["workspace"]!["labels"]![0]!["sign"]!.ToJsonString());
+        Assert.Equal([led], ProjectFile.Read(written).Labels);
+        Assert.Throws<ProjectFileException>(() => ProjectFile.Read(With(
+            """[{"onset":0,"duration":960,"name":"трель","at":"2026-12-15T09:00:00.0000000+00:00","sign":{"tick":-1,"above":0}}]""")));
+    }
+
+    [Fact]
+    public void A_sign_goes_with_its_place_into_other_notes_and_back_to_the_pages_where_the_place_no_longer_holds_it()
+    {
+        PlaceLabel led = s_labels[0] with { Sign = new LabelSign(new Tick(5000), 300) };
+
+        Assert.Equal(new LabelSign(new Tick(6920), 300), led.Following(new TickSpan(new Tick(4800), 2880)).Sign);
+        Assert.Null(led.Following(new TickSpan(new Tick(4800), 960)).Sign);
     }
 }

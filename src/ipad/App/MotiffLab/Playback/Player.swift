@@ -15,6 +15,8 @@ final class Player: ObservableObject {
     @Published private(set) var tick = 0.0
     /// The bars' starts and printed numbers, from music-core's playback score.
     private(set) var barNumbers: [(start: Double, number: Int)] = []
+    /// Where the piece's notes start, each start once, in no order; empty before the score is read.
+    private(set) var noteStarts: Set<Double> = []
 
     /// The printed number of the bar that holds the tick; nil before the score is read.
     func barNumber(at tick: Double) -> Int? {
@@ -395,6 +397,7 @@ final class Player: ObservableObject {
     private func read(_ score: PlaybackScore) {
         tempo.reading = score.tempo
         barNumbers = score.barNumbers
+        noteStarts = Set(score.notes.map(\.onset))
         timeline = score.timeline
         barBeats = score.barBeats
         handsHeld = score.hands

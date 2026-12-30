@@ -149,7 +149,7 @@ facade; the pencil and «Распознать» of a recording are later parts.
   `PolkaRecordingHeader`, its panel and strip through the frame's slots, and its marks over a row in
   `PolkaRecordingRow`, without a second copy of the segment or the position.
 - The wave is not made again as the sound moves: a row's bars are `Equatable` views compared by the wave's levels (the
-  same array), and only `PolkaRecordingFollowing`'s content is drawn each frame, while the sound plays.
+  same array), and only `PolkaRecordingFollowing`'s content is drawn each frame, while the sound plays on the screen (not under the library).
 - Every value is a kit token by name (`tests/shared/polka-kit.test.mjs` covers this folder), a measure only the canvas
   gives is in `tools/polka/kit-measures.json` (`wave-*`).
 - A limit of the sound is never written in Swift: the panel's ranges, presets and pauses come from
