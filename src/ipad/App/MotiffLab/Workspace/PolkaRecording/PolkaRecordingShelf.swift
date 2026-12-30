@@ -1,15 +1,16 @@
 import SwiftUI
 
 /// The bar of a recording's screen (kit rules, «Запись: подбор на слух», «Нижняя панель»; canvas ZV-01, ZV-04, ZV-05, ZV-29): Play, «Цикл»,
-/// the arrows to the saved segments before and after, the segment exactly in the middle of the screen, and the speed beside it. One row
-/// from `record-wide` on; narrower the segment has a row of its own over the buttons and «Цикл» is its sign alone. What there is nothing
-/// for leaves its place empty and nothing moves: the middle with no segment, the arrows with none saved. The places right of the speed
-/// are the equaliser's and the keyboard's (build 1.34, part 4). What needs the sound cannot act and says why.
+/// the arrows to the saved segments before and after, the segment exactly in the middle of the screen, the speed beside it, and at the end «EQ» and
+/// «Клавиши | Волна». One row from `record-wide` on, «EQ» with its word where there is room for it; narrower the segment has a row of its own over the buttons and «Цикл» is its sign alone. What there is nothing
+/// for leaves its place empty and nothing moves: the middle with no segment, the arrows with none saved. In the
+/// narrowest window the arrows are not there: «Закладки» has the segments. What needs the sound cannot act and says why.
 struct PolkaRecordingShelf: View {
     @ObservedObject var session: PolkaRecordingSession
     @ObservedObject var tempo: RecordingSpeed
     /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var speedOpen = false
+    @State private var balanceOpen = false
 
     init(session: PolkaRecordingSession) {
         self.session = session
@@ -21,10 +22,13 @@ struct PolkaRecordingShelf: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            row.frame(minWidth: PolkaRecordMeasure.wide, idealWidth: PolkaRecordMeasure.wide, maxWidth: .infinity)
+            row(worded: true).frame(minWidth: Self.worded, idealWidth: Self.worded, maxWidth: .infinity)
+            row(worded: false).frame(minWidth: PolkaRecordMeasure.wide, idealWidth: PolkaRecordMeasure.wide, maxWidth: .infinity)
             rows(edge: PolkaSpace.lg, speed: PolkaRecordMeasure.speed)
                 .frame(minWidth: PolkaSize.libraryWordMin, idealWidth: PolkaSize.libraryWordMin, maxWidth: .infinity)
-            rows(edge: PolkaSpace.sm, speed: PolkaRecordMeasure.speedNarrow).frame(idealWidth: 0, maxWidth: .infinity)
+            rows(edge: PolkaSpace.sm, speed: PolkaRecordMeasure.speedNarrow)
+                .frame(minWidth: PolkaRecordMeasure.arrows, idealWidth: PolkaRecordMeasure.arrows, maxWidth: .infinity)
+            rows(edge: PolkaSpace.sm, speed: PolkaRecordMeasure.speedNarrow, arrows: false).frame(idealWidth: 0, maxWidth: .infinity)
         }
         .polkaCatches(overNotes: true)
         .background(PolkaColor.shelf.ignoresSafeArea(edges: .bottom))
@@ -33,11 +37,15 @@ struct PolkaRecordingShelf: View {
         .accessibilityIdentifier("ml-shelf")
     }
 
+    /// The least width where «EQ» has its word: twice what lies right of the screen's middle.
+    private static let worded = PolkaSize.recordRegion
+        + 2 * (PolkaRecordMeasure.speed + PolkaRecordMeasure.eq + PolkaRecordMeasure.barGap + 2 * (PolkaRecordMeasure.view + PolkaRecordMeasure.barGap) + PolkaSpace.lg)
+
     /// One row, the segment in the middle of the screen whatever stands beside it.
-    private var row: some View {
+    private func row(worded: Bool) -> some View {
         ZStack {
             HStack(spacing: PolkaRecordMeasure.barGap) {
-                playButton
+                playButton()
                 loopButton(worded: true)
                 arrow(later: false)
                 arrow(later: true)
@@ -47,25 +55,38 @@ struct PolkaRecordingShelf: View {
             region
             speedButton(PolkaRecordMeasure.speed)
                 .offset(x: (PolkaSize.recordRegion + PolkaRecordMeasure.speed) / 2 + PolkaRecordMeasure.barGap)
+            HStack(spacing: PolkaRecordMeasure.barGap) {
+                equaliser(worded: worded)
+                views()
+            }
+            .padding(.trailing, PolkaSpace.lg)
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .frame(height: PolkaSize.recordBarLandscape)
     }
 
-    /// The segment over the buttons.
-    private func rows(edge: CGFloat, speed: CGFloat) -> some View {
-        VStack(spacing: 0) {
+    /// The segment over the buttons; with no `arrows` all but the speed may be as narrow as a finger, for a window of 320.
+    private func rows(edge: CGFloat, speed: CGFloat, arrows: Bool = true) -> some View {
+        let least = arrows ? nil : PolkaSize.touchMin
+        return VStack(spacing: 0) {
             region
             Spacer(minLength: 0)
             HStack(spacing: 0) {
-                playButton
+                playButton(least: least)
                 Spacer(minLength: 0)
-                loopButton(worded: false)
+                loopButton(worded: false, least: least)
                 Spacer(minLength: 0)
-                arrow(later: false)
-                Spacer(minLength: 0)
-                arrow(later: true)
-                Spacer(minLength: 0)
+                if arrows {
+                    arrow(later: false)
+                    Spacer(minLength: 0)
+                    arrow(later: true)
+                    Spacer(minLength: 0)
+                }
                 speedButton(speed)
+                Spacer(minLength: 0)
+                equaliser(worded: false, least: least)
+                Spacer(minLength: 0)
+                views(least: least ?? PolkaRecordMeasure.view)
             }
         }
         .padding(.horizontal, edge)
@@ -75,17 +96,17 @@ struct PolkaRecordingShelf: View {
 
     // MARK: - The buttons
 
-    private var playButton: some View {
+    private func playButton(least: CGFloat? = nil) -> some View {
         let sounding = player.state == .playing
-        return PolkaRecordingButton(title: sounding ? text["polkaPiece.pause"] : session.listenTitle, width: PolkaRecordMeasure.play,
+        return PolkaRecordingButton(title: sounding ? text["polkaPiece.pause"] : session.listenTitle, width: PolkaRecordMeasure.play, least: least,
                                     lit: sounding, saysLit: false, unavailable: session.soundWaits, action: session.play) {
             PolkaIcon(sounding ? .pause : .play, size: PolkaRecordMeasure.iconPlay)
         }
         .accessibilityIdentifier("ml-recording-play")
     }
 
-    private func loopButton(worded: Bool) -> some View {
-        PolkaRecordingButton(title: text["polkaRecording.repeat.spoken"], width: worded ? PolkaRecordMeasure.loop : PolkaRecordMeasure.signAlone,
+    private func loopButton(worded: Bool, least: CGFloat? = nil) -> some View {
+        PolkaRecordingButton(title: text["polkaRecording.repeat.spoken"], width: worded ? PolkaRecordMeasure.loop : PolkaRecordMeasure.signAlone, least: least,
                              lit: session.wholeSegment != nil && player.cycle,
                              unavailable: session.soundWaits ?? PolkaSegmentLacks.words(player.segment, text), action: session.toggleRepeat) {
             PolkaIcon(.loop, size: PolkaRecordMeasure.iconLoop)
@@ -114,6 +135,14 @@ struct PolkaRecordingShelf: View {
         PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { session.settings.set(.speed($0)) }), text: text,
                           range: session.settings.work?.limits.speeds ?? RecordingSpeed.range, hint: text["polkaRecording.speed.keepsPitch"],
                           width: width, unavailable: session.soundWaits, isOpen: $speedOpen)
+    }
+
+    private func equaliser(worded: Bool, least: CGFloat? = nil) -> some View {
+        PolkaRecordingEqualiser(shaping: player.shaping, text: text, worded: worded, least: least, unavailable: session.soundWaits, isOpen: $balanceOpen)
+    }
+
+    private func views(least: CGFloat = PolkaRecordMeasure.view) -> some View {
+        PolkaRecordingViews(keys: session.keys, text: text, least: least, unavailable: session.soundWaits)
     }
 
     // MARK: - The segment

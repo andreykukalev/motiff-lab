@@ -15,6 +15,13 @@ struct AnchorSpan: Equatable, Sendable {
     var bottom: Double
 }
 
+/// How a recording is made easier to hear: the bass or the high notes brought out (`RecordingTone.value`), and the bass an
+/// octave up (`RecordingShaping`).
+struct RecordingBalance: Codable, Equatable, Sendable {
+    var tone = 0
+    var bassUp = false
+}
+
 /// A place in a view: the span named by `key`, and how far into its height the place lies (0 its top, 1 its bottom).
 struct ViewAnchor: Codable, Equatable, Sendable {
     var key: Double
@@ -115,6 +122,8 @@ enum ViewStates {
     /// point is no home for it: it counts the score's ticks, which a recording has none of.
     static func recordingPlaceKey(_ project: String, _ original: String) -> String { "motiff.recording.place.\(project).\(original)" }
 
+    static func recordingBalanceKey(_ project: String, _ original: String) -> String { "motiff.recording.balance.\(project).\(original)" }
+
     /// The pencil's first-open line has shown for the piece (canvas B-01): at most once for a piece, on this iPad.
     static func pencilHintKey(_ id: String) -> String { "motiff.hint.pencil.\(id)" }
 
@@ -189,6 +198,16 @@ enum ViewStates {
 
     static func keepRecordingPlace(_ milliseconds: Int, _ project: String, _ original: String, in defaults: UserDefaults = .standard) {
         defaults.set(milliseconds, forKey: recordingPlaceKey(project, original))
+    }
+
+    /// How a recording's sound is made easier to hear on this iPad, its place's neighbour: a thing of the speaker and the
+    /// headphones here, so it is not in the piece's file. Nil with nothing kept.
+    static func recordingBalance(_ project: String, _ original: String, in defaults: UserDefaults = .standard) -> RecordingBalance? {
+        read(defaults.data(forKey: recordingBalanceKey(project, original)))
+    }
+
+    static func keepRecordingBalance(_ balance: RecordingBalance, _ project: String, _ original: String, in defaults: UserDefaults = .standard) {
+        defaults.set(try? JSONEncoder().encode(balance), forKey: recordingBalanceKey(project, original))
     }
 
     private static func read<T: Decodable>(_ data: Data?) -> T? {

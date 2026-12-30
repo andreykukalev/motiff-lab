@@ -275,14 +275,39 @@ final class RecordingPlayerTests: XCTestCase {
         XCTAssertEqual(changed, .playing, "E-recloop-8: a change of speed goes on from where the sound is")
 
         player.tempo.percent = 10
-        player.semitones = 40
-        player.cents = -80
+        player.shaping.semitones = 40
+        player.shaping.cents = -80
+        player.shaping.tone = RecordingTone(300)
         player.lapPause = 9_000
-        let (percent, semitones, cents, pause) = (player.tempo.percent, player.semitones, player.cents, player.lapPause)
+        let (percent, semitones, cents, pause) = (player.tempo.percent, player.shaping.semitones, player.shaping.cents, player.lapPause)
         XCTAssertEqual(percent, RecordingSpeed.range.lowerBound)
         XCTAssertEqual(semitones, 12)
         XCTAssertEqual(cents, -50)
         XCTAssertEqual(pause, 3_000)
+        XCTAssertEqual(player.shaping.tone.value, 100)
+    }
+
+    /// ZV-16, ZV-17: what is brought out in the sound and the bass an octave up change it while it plays, and it goes on.
+    func testTheSoundGoesOnWhileItsBalanceAndBassChange() async throws {
+        let player = try await loaded(4_000)
+        defer { player.shutdown() }
+        player.apply(.press)
+        await until { player.heard > 100 }
+        player.shaping.tone = RecordingTone(-60)
+        player.shaping.bassUp = true
+        let then = player.heard
+        await until { player.heard > then + 200 }
+        XCTAssertEqual(player.state, .playing)
+        XCTAssertGreaterThan(player.heard, then + 200)
+        player.shaping.bassUp = false
+        player.apply(.press)
+        XCTAssertEqual(player.state, .stopped)
+    }
+
+    /// The bass's unit is one the system makes and runs: without it the switch would change nothing.
+    func testTheSystemMakesTheUnitOfTheBass() async {
+        let node = await BassOctaveUnit.node()
+        XCTAssertTrue(node?.auAudioUnit is BassOctaveUnit)
     }
 
     /// The recording's screen says why the sound stopped by itself (the end heard, a call or the headphones gone), and

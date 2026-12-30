@@ -126,7 +126,7 @@ screen that had it first; a part every app could use and that knows nothing of a
   window's bar (E-polka-panel-20). `PolkaPiecePanelHost`: the kit's panel with its
   header or, in a window, `PolkaPanelWindowBar`, which pulls it down ([polka-kit](polka-kit.md), `PolkaWindow.swift`); `left` is what the panel does as the window closes; `flush`, its content goes from side to side; `row`, the line under the header (the place's by default);
   an optional `footer` that stays under the scrolled
-  content, «Звук записи»'s «Вернуть как в записи».
+  content.
 - `PolkaPanelsMemory.swift`: how an open piece's panels were left (IN-02, E-polka-panel-21). `PolkaPanelsMemory`: one for a piece, put
   over its screen by the library's root (`PolkaRemembersPanels`), so the notes, the PDF and the recordings share it; `PolkaPanelLeft`, one panel's: its
   scroll, what is opened out in it, what it showed last. A screen gives a panel its own by `polkaPanelLeft(_:at:)`, with the place if it is about one (one seen stands as the place changes); `@PolkaLeftOpen("name")`

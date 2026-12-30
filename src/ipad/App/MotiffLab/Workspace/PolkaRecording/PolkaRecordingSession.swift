@@ -53,8 +53,12 @@ final class PolkaRecordingSession: ObservableObject {
     /// How long the notice stays.
     private let noticeWait = PolkaNoticeWait()
     private var asked = false
-    /// Where the musician stopped in the recording, kept on this iPad.
+    /// Where the musician stopped in the recording, and how they made it easier to hear, kept on this iPad.
     let left: RecordingLeftPlace
+    private let balance: RecordingKeptBalance
+    /// The keyboard under the wave, and how far the recording lies from the piano's tuning.
+    let keys = RecordingSoundingKeys()
+    let tuning = PolkaRecordingTuning()
 
     /// `defaults`: where the place the musician stopped at is kept; the tests give their own.
     init(piece: OpenPiece, original: String? = nil, defaults: UserDefaults = .standard) {
@@ -62,6 +66,7 @@ final class PolkaRecordingSession: ObservableObject {
         self.piece = piece
         self.original = original ?? piece.recording
         left = RecordingLeftPlace(project: piece.own?.id, original: self.original, player: player, defaults: defaults)
+        balance = RecordingKeptBalance(project: piece.own?.id, original: self.original, shaping: player.shaping, defaults: defaults)
         settings = RecordingWorkKeeper(piece: piece, original: self.original, player: player)
     }
 
@@ -93,6 +98,10 @@ final class PolkaRecordingSession: ObservableObject {
         await player.load(url)
         await settings.read()
         sound = player.failure.map(Sound.failed) ?? .ready
+        if sound == .ready {
+            keys.take(url, milliseconds: player.length)
+            tuning.take(url, milliseconds: player.length)
+        }
         if left.open() {
             moves += 1
             sheet.show(player.heard)
@@ -107,6 +116,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// and every change made is in the piece's file.
     func disappeared() {
         left.leave()
+        keys.rest()
+        tuning.rest()
         player.shutdown()
         Task { [settings] in await settings.leave() }
     }
@@ -115,7 +126,13 @@ final class PolkaRecordingSession: ObservableObject {
     /// iPadOS gives the time to write every change made.
     func leftActive() {
         left.keep()
+        keys.rest()
         BackgroundTime.run { [settings] in await settings.save() }
+    }
+
+    /// The app is the active one again: the keyboard goes on where it was let go.
+    func backActive() {
+        keys.wake()
     }
 
     private func wire() {
@@ -394,14 +411,15 @@ final class PolkaRecordingSession: ObservableObject {
     #if DEBUG
     /// The screen's state for the UI tests' probe (`ScreensProbe.recording`): where the sound is and the segment in
     /// milliseconds, «Повтор», whether it plays, the speed, whether the wave is drawn, the milliseconds of a row
-    /// and where the rows that show start, the sound as it is heard: the pause between laps, the semitones
-    /// and the cents, and what is kept: the saved segments and the marks, counted.
+    /// and where the rows that show start, the sound as it is heard: the semitones, the cents and what is
+    /// brought out, whether the keyboard shows, and what is kept: the saved segments and the marks, counted.
     private var probed: ScreensProbe.Recording {
         let segment = player.segment
         let chosen = segment.map { held in "\(held.start)-\(held.end.map { String($0) } ?? "open")" } ?? "none"
         let state = " at=\(player.heard) length=\(player.length) sel=\(chosen) loop=\(player.cycle ? 1 : 0)"
             + " playing=\(player.state == .playing ? 1 : 0) tempo=\(player.tempo.percent) wave=\(wave == nil ? 0 : 1)"
-            + " row=\(sheet.layout.rows.rowLength) from=\(Int(sheet.shown?.lowerBound ?? 0)) pause=\(player.lapPause) pitch=\(player.semitones)/\(player.cents)"
+            + " row=\(sheet.layout.rows.rowLength) from=\(Int(sheet.shown?.lowerBound ?? 0)) pitch=\(player.shaping.semitones)/\(player.shaping.cents)"
+            + " eq=\(player.shaping.tone.value) bass=\(player.shaping.bassUp ? 1 : 0) keys=\(keys.shown ? 1 : 0)"
             + " kept=\(settings.work?.segmentCount ?? 0)/\(settings.work?.markCount ?? 0)"
         return ScreensProbe.Recording(piece: piece.id, ready: sound == .ready, state: state)
     }

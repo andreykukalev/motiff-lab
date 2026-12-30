@@ -182,7 +182,7 @@ final class PieceEdits: @unchecked Sendable {
         "check.resolve", "check.mark", "check.unmark", "idea.keep", "project.metadata",
         "corrections.change", "corrections.remove", "corrections.revert", "corrections.undo", "corrections.acceptDraft",
         "corrections.undoDraft", "corrections.variant", "corrections.layer", "corrections.drop", "corrections.save",
-        "recording.segment.add", "recording.segment.change", "recording.segment.remove", "recording.sound.set", "recording.sound.reset",
+        "recording.segment.add", "recording.segment.change", "recording.segment.remove", "recording.sound.set",
     ]
 
     /// A change tried on a piece opened only to read (`OpenPiece.readOnly`), by its number, on the main actor: one music-core

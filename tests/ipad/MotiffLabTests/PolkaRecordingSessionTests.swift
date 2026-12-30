@@ -254,8 +254,7 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
     // MARK: - «Звук записи» (B-147)
 
     /// A setting is heard at once and kept by music-core, whose answer holds the limits (Andrei's: 12 semitones and
-    /// 50 cents either way); «Сбросить» takes back the pitch alone, «Вернуть как в записи» all; and the piece's file
-    /// has them for the next opening.
+    /// 50 cents either way), and the piece's file has them for the next opening.
     func testTheSoundsSettingsAreHeardAtOnceKeptAndThereOnTheNextOpening() async throws {
         let opened = try await piece()
         let session = try await ready(opened)
@@ -264,40 +263,56 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         let limits = try XCTUnwrap(settings.work?.limits)
         XCTAssertEqual(limits.semitones, -12...12)
         XCTAssertEqual(limits.cents, -50...50)
-        XCTAssertEqual(limits.pauses, [0, 1_000, 2_000, 3_000])
         XCTAssertEqual(settings.work?.sound.asRecorded, true)
 
         settings.set(.semitones(3))
-        XCTAssertEqual(player.semitones, 3, "heard before music-core answers")
+        XCTAssertEqual(player.shaping.semitones, 3, "heard before music-core answers")
         settings.set(.cents(-20))
-        settings.set(.pause(2_000))
         settings.set(.speed(70))
         XCTAssertEqual(player.tempo.percent, 70)
         await settings.kept()
-        XCTAssertEqual(settings.work?.sound, RecordingWorkAnswer.Sound(speedPercent: 70, pauseMs: 2_000, semitones: 3, cents: -20, asRecorded: false))
+        XCTAssertEqual(settings.work?.sound, RecordingWorkAnswer.Sound(speedPercent: 70, pauseMs: 0, semitones: 3, cents: -20, asRecorded: false))
 
         settings.set(.semitones(40))
-        XCTAssertEqual(player.semitones, 12, "the player keeps the nearest it allows")
+        XCTAssertEqual(player.shaping.semitones, 12, "the player keeps the nearest it allows")
         await settings.kept()
         XCTAssertEqual(settings.work?.sound.semitones, 12, "and that is what music-core is sent")
-        XCTAssertEqual(player.semitones, 12)
-
-        settings.reset(pitchOnly: true)
-        await settings.kept()
-        XCTAssertEqual([player.semitones, player.cents, player.tempo.percent, player.lapPause], [0, 0, 70, 2_000], "«Сбросить»: the pitch alone")
-        XCTAssertEqual(settings.work?.sound.asRecorded, false)
+        XCTAssertEqual(player.shaping.semitones, 12)
 
         await settings.save()
         session.disappeared()
         let again = try await ready(reopened(try XCTUnwrap(opened.file)))
-        XCTAssertEqual(again.player.tempo.percent, 70, "the piece's file kept the speed")
-        XCTAssertEqual(again.player.lapPause, 2_000)
-        XCTAssertEqual(again.settings.work?.sound.asRecorded, false)
-        again.settings.reset(pitchOnly: false)
-        await again.settings.kept()
-        XCTAssertEqual([again.player.tempo.percent, again.player.lapPause], [100, 0], "«Вернуть как в записи»")
-        XCTAssertEqual(again.settings.work?.sound.asRecorded, true)
+        XCTAssertEqual([again.player.tempo.percent, again.player.shaping.semitones, again.player.shaping.cents], [70, 12, -20], "the piece's file kept them")
         again.disappeared()
+    }
+
+    /// E-recsound-2: a pause between laps kept by an older version is not heard: nothing on the screen would end it.
+    func testAPauseAnOlderVersionKeptIsNotHeard() async throws {
+        let opened = try await piece()
+        let recording = try XCTUnwrap(opened.recording)
+        _ = await MusicCore.run { MusicCore.call(piece: opened.id, "recording.sound.set", facadeRequest(["original": recording, "pauseMs": 2_000])) }
+        let session = try await ready(opened)
+        defer { session.disappeared() }
+        XCTAssertEqual(session.settings.work?.sound.pauseMs, 2_000)
+        XCTAssertEqual(session.player.lapPause, 0)
+    }
+
+    /// E-recsound-1: «EQ» and the bass an octave up are there again as the recording opens on this iPad, and not in another.
+    func testTheBalanceIsKeptOnThisIPadForItsRecording() async throws {
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: "balance-\(UUID().uuidString)"))
+        let opened = try await piece()
+        let session = try await ready(opened, defaults: defaults)
+        session.player.shaping.tone = RecordingTone(-40)
+        session.player.shaping.bassUp = true
+        session.disappeared()
+        let again = try await ready(opened, defaults: defaults)
+        XCTAssertEqual(again.player.shaping.tone, RecordingTone(-40))
+        XCTAssertTrue(again.player.shaping.bassUp)
+        again.disappeared()
+        let other = try await ready(piece(), defaults: defaults)
+        XCTAssertEqual(other.player.shaping.tone, .asRecorded)
+        XCTAssertFalse(other.player.shaping.bassUp)
+        other.disappeared()
     }
 
     /// Two changes made one after the other, before music-core has answered the first: the player keeps the later
@@ -311,14 +326,14 @@ final class PolkaRecordingSessionTests: RecordingSessionTestCase {
         // Each answer as it comes: the semitones music-core keeps, and those heard before the answer is followed.
         var answered: [[Int]] = []
         let answers = settings.$work.dropFirst().sink { work in
-            answered.append([work?.sound.semitones ?? 0, player.semitones])
+            answered.append([work?.sound.semitones ?? 0, player.shaping.semitones])
         }
         defer { answers.cancel() }
         settings.set(.semitones(3))
         settings.set(.semitones(5))
         await settings.kept()
         XCTAssertEqual(answered, [[3, 5], [5, 5]], "the answer to the first change left the later one heard")
-        XCTAssertEqual(player.semitones, 5)
+        XCTAssertEqual(player.shaping.semitones, 5)
         XCTAssertEqual(settings.work?.sound.semitones, 5)
     }
 

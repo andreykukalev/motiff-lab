@@ -342,7 +342,7 @@ final class PolkaRecordingSavedTests: RecordingSessionTestCase {
         session.disappeared()
         let again = try await ready(reopened(try XCTUnwrap(opened.file)))
         defer { again.disappeared() }
-        XCTAssertEqual([again.player.tempo.percent, again.player.semitones], [70, 3])
+        XCTAssertEqual([again.player.tempo.percent, again.player.shaping.semitones], [70, 3])
     }
 
     /// E-library-7: a piece that is only its recording, listened to and left with nothing changed, says in its file when

@@ -1,7 +1,7 @@
 import Foundation
 
 /// What the musician made of one recording, kept (2.0 stage 2; brief 4.13.10; canvas B-147, B-148; decision record
-/// 0042): its saved segments and marks, and how it sounds (the speed, the pause between laps, the pitch), as music-core
+/// 0042): its saved segments and marks, and how it sounds (the speed and the pitch), as music-core
 /// keeps them in the piece, with the limits it answers (`RecordingWorkAnswer`). The one reader and writer of that
 /// answer: every call goes after those made before it, and what music-core answers is what the piece's file gets.
 /// The player (`RecordingPlayer`) is the owner of what is heard now: a change of the sound goes to it at once and to
@@ -27,7 +27,6 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
     private enum Ask {
         case read
         case set(RecordingSoundChange)
-        case reset(pitchOnly: Bool)
         /// A segment, or with no end a mark, made at `now` (the device's time, ISO 8601).
         case add(RecordingSegment, name: String?, now: String)
         case restore(RecordingWorkAnswer.Segment)
@@ -59,7 +58,7 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
         await kept()
     }
 
-    /// The speed, the pause between laps or the pitch changed: heard at once, then kept by music-core. The player
+    /// The speed or the pitch changed: heard at once, then kept by music-core. The player
     /// keeps a value within its own range, and that is the value sent: music-core changes nothing for one past its
     /// limits.
     func set(_ change: RecordingSoundChange) {
@@ -68,23 +67,14 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
         case .speed(let percent):
             player.tempo.percent = percent
             heard = .speed(player.tempo.percent)
-        case .pause(let milliseconds):
-            player.lapPause = milliseconds
-            heard = .pause(player.lapPause)
         case .semitones(let count):
-            player.semitones = count
-            heard = .semitones(player.semitones)
+            player.shaping.semitones = count
+            heard = .semitones(player.shaping.semitones)
         case .cents(let count):
-            player.cents = count
-            heard = .cents(player.cents)
+            player.shaping.cents = count
+            heard = .cents(player.shaping.cents)
         }
         ask(.set(heard))
-    }
-
-    /// «Сбросить» (the recording's own pitch, the speed and the pause as set) or «Вернуть как в записи» (all its own):
-    /// music-core says what that is, and the sound follows its answer.
-    func reset(pitchOnly: Bool) {
-        ask(.reset(pitchOnly: pitchOnly))
     }
 
     /// A segment from `start` to `end` saved, or with no end a mark at `start`, named or not, as music-core holds one
@@ -175,10 +165,8 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
         switch ask {
         case .read: return await core.recordingWork(original).value
         case .set(.speed(let percent)): return await core.setRecordingSound(original, speedPercent: percent).value
-        case .set(.pause(let milliseconds)): return await core.setRecordingSound(original, pauseMs: milliseconds).value
         case .set(.semitones(let count)): return await core.setRecordingSound(original, semitones: count).value
         case .set(.cents(let count)): return await core.setRecordingSound(original, cents: count).value
-        case .reset(let pitchOnly): return await core.resetRecordingSound(original, pitchOnly: pitchOnly).value
         case .add(let stretch, let name, let now):
             guard let held = had?.held(stretch) else { return nil }
             return await core.addRecordingSegment(original, startMs: held.start, endMs: held.end, name: name, now: now).value
@@ -191,7 +179,8 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
 
     /// music-core's answer to call `number`. A change it refused (a value past its limits, a segment past the length
     /// it knows) changed nothing there, so what it keeps is read again and the sound goes back to that. The player
-    /// follows the answer of the last call only: an earlier one would take a later change back for an instant.
+    /// follows the answer of the last call only: an earlier one would take a later change back for an instant. A pause
+    /// between laps an older version kept stays in the file and is not heard: nothing on the screen shows it or ends it.
     private func took(_ answer: RecordingWorkAnswer?, of ask: Ask, _ number: Int) {
         guard let answer else {
             if ask.changes { self.ask(.read) }
@@ -201,8 +190,7 @@ final class RecordingWorkKeeper: ObservableObject, PieceWorkKeeping {
         guard number == sent else { return }
         let kept = answer.sound
         if player.tempo.percent != kept.speedPercent { player.tempo.percent = kept.speedPercent }
-        if player.lapPause != kept.pauseMs { player.lapPause = kept.pauseMs }
-        if player.semitones != kept.semitones { player.semitones = kept.semitones }
-        if player.cents != kept.cents { player.cents = kept.cents }
+        if player.shaping.semitones != kept.semitones { player.shaping.semitones = kept.semitones }
+        if player.shaping.cents != kept.cents { player.shaping.cents = kept.cents }
     }
 }

@@ -3,9 +3,9 @@ import Foundation
 import QuartzCore
 
 /// The sound of a recording picked up by ear (brief 4.13.10 and 7.20; canvas B-145 to B-147): one recording played from
-/// its file by an `AVAudioPlayerNode` through an `AVAudioUnitTimePitch`, which slows it without a change of pitch and
-/// shifts it by semitones and cents (the stage 2 brief's decision 1: the unit stays inside this type, so that a bundled
-/// library can take its place). The position, the segment as the selection, «Повтор» and the lead-in follow the app's
+/// its file by an `AVAudioPlayerNode` through an `AVAudioUnitTimePitch`, which slows it without a change of pitch
+/// (the stage 2 brief's decision 1: the unit stays inside this type, so that a bundled library can take its place), and
+/// through what changes the sound (`RecordingShaping`). The position, the segment as the selection, «Повтор» and the lead-in follow the app's
 /// one playback model (`PlaybackModel`, its tick here a millisecond); the segment's own rules are `RecordingSegment`,
 /// and what the node has played is read through `RecordingRun`. No view, no words and nothing saved belong here.
 @MainActor
@@ -39,42 +39,21 @@ final class RecordingPlayer: ObservableObject {
     /// from where it is (E-recloop-8).
     let tempo = RecordingSpeed()
 
-    static let semitoneRange = -12...12
-    static let centRange = -50...50
+    /// The pitch, and what stands out in the sound.
+    let shaping = RecordingShaping()
+
     /// The pause between laps, in milliseconds (B-147: none to 3 s).
     static let lapPauseRange = 0...3000
-
-    /// The shift of the pitch in semitones and, for a recording between the piano's keys, in cents (Andrei's answer 2 of
-    /// 16 December), heard at once; a value out of range is kept as the nearest in it, as `RecordingSpeed.percent`.
-    @Published var semitones = 0 {
-        didSet {
-            let kept = Self.nearest(semitones, in: Self.semitoneRange)
-            if kept != semitones { semitones = kept }
-            tunePitch()
-        }
-    }
-
-    @Published var cents = 0 {
-        didSet {
-            let kept = Self.nearest(cents, in: Self.centRange)
-            if kept != cents { cents = kept }
-            tunePitch()
-        }
-    }
 
     /// The pause between laps of the segment, in the listener's own time whatever the speed; at 0 the laps follow each
     /// other with no gap. E-recloop-9: changed between none and some while a lap sounds, the lap goes on from where it
     /// is, scheduled anew.
     @Published var lapPause = 0 {
         didSet {
-            let kept = Self.nearest(lapPause, in: Self.lapPauseRange)
+            let kept = Self.lapPauseRange.nearest(to: lapPause)
             if kept != lapPause { lapPause = kept }
             if let running = run, running.plan.rounds, (running.plan.lap == nil) == (lapPause == 0) { restart() }
         }
-    }
-
-    private static func nearest(_ value: Int, in range: ClosedRange<Int>) -> Int {
-        min(range.upperBound, max(range.lowerBound, value))
     }
 
     // MARK: - The playback model (PlaybackModel; a tick is a millisecond here)
@@ -282,14 +261,12 @@ final class RecordingPlayer: ObservableObject {
             return
         }
         let format = opened.file.processingFormat
+        await shaping.connect(node, through: unit, in: audio, format: format)
+        guard !shutDown else { return }
         do {
             let session = AVAudioSession.sharedInstance()
             try session.setCategory(.playback, mode: .default)
             try session.setActive(true)
-            audio.attach(node)
-            audio.attach(unit)
-            audio.connect(node, to: unit, format: format)
-            audio.connect(unit, to: audio.mainMixerNode, format: format)
             audio.prepare()
             try audio.start()
         } catch {
@@ -305,7 +282,6 @@ final class RecordingPlayer: ObservableObject {
         sampleRate = format.sampleRate
         frames = opened.file.length
         length = RecordingRun.milliseconds(at: frames, rate: sampleRate)
-        tunePitch()
         setSpeed(tempo.percent)
         ready = true
     }
@@ -361,10 +337,6 @@ final class RecordingPlayer: ObservableObject {
         guard aside != nil else { return }
         aside = nil
         node.stop()
-    }
-
-    private func tunePitch() {
-        unit.pitch = Float(semitones * 100 + cents)
     }
 
     /// The model's steps to the node, each meaning what it means to the notes' engine (`PlaybackEngine.handle`), then one

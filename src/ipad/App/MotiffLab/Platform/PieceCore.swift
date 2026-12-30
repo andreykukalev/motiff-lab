@@ -302,17 +302,11 @@ struct PieceCore: Sendable {
     }
 
     /// `recording.sound.set`: the settings given, each within `RecordingWorkAnswer.limits`; the others stay.
-    func setRecordingSound(_ original: String, speedPercent: Int? = nil, pauseMs: Int? = nil, semitones: Int? = nil, cents: Int? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
-        let settings: [String: Int?] = ["speedPercent": speedPercent, "pauseMs": pauseMs, "semitones": semitones, "cents": cents]
+    func setRecordingSound(_ original: String, speedPercent: Int? = nil, semitones: Int? = nil, cents: Int? = nil, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
+        let settings: [String: Int?] = ["speedPercent": speedPercent, "semitones": semitones, "cents": cents]
         var fields: [String: Any] = ["original": original]
         fields.merge(settings.compactMapValues { $0 }) { _, new in new }
         return await typed("recording.sound.set", facadeRequest(fields))
-    }
-
-    /// `recording.sound.reset`: the recording as it is («Вернуть как в записи»), or with `pitchOnly` its own pitch at the
-    /// speed and pause set («Сбросить»).
-    func resetRecordingSound(_ original: String, pitchOnly: Bool, isolation: isolated (any Actor)? = #isolation) async -> Answer<RecordingWorkAnswer> {
-        await typed("recording.sound.reset", facadeRequest(["original": original, "what": pitchOnly ? "pitch" : "all"]))
     }
 
     /// The call `name` on this piece and its typed answer, read on the core's thread. Every typed call above takes the

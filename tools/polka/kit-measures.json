@@ -486,5 +486,22 @@
   "record-map-line": { "$type": "dimension", "$value": "20px", "$source": "canvas ZV-01: середина волны на карте в покое, 20 от верха" },
   "record-map-line-grown": { "$type": "dimension", "$value": "57px", "$source": "canvas ZV-40: середина волны на выросшей карте, 57 от верха" },
   "record-map-wave": { "$type": "dimension", "$value": "11px", "$source": "canvas ZV-01: волна на карте в покое не выше 11" },
-  "record-map-wave-grown": { "$type": "dimension", "$value": "28px", "$source": "canvas ZV-40: волна на выросшей карте не выше 28" }
+  "record-map-wave-grown": { "$type": "dimension", "$value": "28px", "$source": "canvas ZV-40: волна на выросшей карте не выше 28" },
+  "record-eq": { "$type": "dimension", "$value": "96px", "$source": "kit rules, «Запись: подбор на слух» (28.12): EQ 96" },
+  "record-view": { "$type": "dimension", "$value": "58px", "$source": "kit rules, «Запись: подбор на слух» (28.12): «Клавиши» и «Волна» по 58" },
+  "record-arrows": { "$type": "dimension", "$value": "512px", "$source": "сумма кнопок ряда на половине экрана с полями 8: уже неё стрелок по закладкам в панели нет" },
+  "record-balance": { "$type": "dimension", "$value": "400px", "$source": "canvas ZV-16: окно EQ шириной 400" },
+  "record-balance-side": { "$type": "dimension", "$value": "74px", "$source": "canvas ZV-16: слова «Бас» и «Высокие» по краям, колонка 74" },
+  "record-balance-zero": { "$type": "dimension", "$value": "40px", "$source": "canvas ZV-16: черта «0» высотой 40" },
+  "record-pitch-width": { "$type": "dimension", "$value": "66px", "$source": "canvas ZV-17: число степпера шириной 66" },
+  "record-pitch-text": { "$type": "dimension", "$value": "17px", "$source": "canvas ZV-17: число степпера 17/700" },
+  "record-sound-row": { "$type": "dimension", "$value": "64px", "$source": "canvas ZV-17: строка «Бас на октаву выше» не ниже 64" },
+  "record-sound-row-step": { "$type": "dimension", "$value": "68px", "$source": "canvas ZV-17: строки со степпером не ниже 68" },
+  "record-keys": { "$type": "dimension", "$value": "150px", "$source": "canvas ZV-30: клавиатура под волной 150 с полем над клавишами" },
+  "record-keys-over": { "$type": "dimension", "$value": "36px", "$source": "canvas ZV-30: над клавишами 36" },
+  "record-keys-height": { "$type": "dimension", "$value": "110px", "$source": "canvas ZV-30: клавиши высотой 110" },
+  "record-keys-side": { "$type": "dimension", "$value": "13px", "$source": "canvas ZV-30: поля клавиатуры по 13" },
+  "record-keys-lit": { "$type": "number", "$value": 0.13, "$source": "kit rules, «Запись: подбор на слух» (28.12): звучащие клавиши заливкой app 13 %" },
+  "record-keys-radius": { "$type": "dimension", "$value": "4px", "$source": "canvas ZV-30: белая клавиша, скругление 4" },
+  "record-keys-name": { "$type": "dimension", "$value": "14px", "$source": "canvas ZV-30: имя на клавише 14" }
 }

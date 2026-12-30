@@ -69,4 +69,38 @@ enum PolkaRecordMeasure {
     static let mapWave: CGFloat = 11
     /// canvas ZV-40: волна на выросшей карте не выше 28
     static let mapWaveGrown: CGFloat = 28
+    /// kit rules, «Запись: подбор на слух» (28.12): EQ 96
+    static let eq: CGFloat = 96
+    /// kit rules, «Запись: подбор на слух» (28.12): «Клавиши» и «Волна» по 58
+    static let view: CGFloat = 58
+    /// сумма кнопок ряда на половине экрана с полями 8: уже неё стрелок по закладкам в панели нет
+    static let arrows: CGFloat = 512
+    /// canvas ZV-16: окно EQ шириной 400
+    static let balance: CGFloat = 400
+    /// canvas ZV-16: слова «Бас» и «Высокие» по краям, колонка 74
+    static let balanceSide: CGFloat = 74
+    /// canvas ZV-16: черта «0» высотой 40
+    static let balanceZero: CGFloat = 40
+    /// canvas ZV-17: число степпера шириной 66
+    static let pitchWidth: CGFloat = 66
+    /// canvas ZV-17: число степпера 17/700
+    static let pitchText: CGFloat = 17
+    /// canvas ZV-17: строка «Бас на октаву выше» не ниже 64
+    static let soundRow: CGFloat = 64
+    /// canvas ZV-17: строки со степпером не ниже 68
+    static let soundRowStep: CGFloat = 68
+    /// canvas ZV-30: клавиатура под волной 150 с полем над клавишами
+    static let keys: CGFloat = 150
+    /// canvas ZV-30: над клавишами 36
+    static let keysOver: CGFloat = 36
+    /// canvas ZV-30: клавиши высотой 110
+    static let keysHeight: CGFloat = 110
+    /// canvas ZV-30: поля клавиатуры по 13
+    static let keysSide: CGFloat = 13
+    /// kit rules, «Запись: подбор на слух» (28.12): звучащие клавиши заливкой app 13 %
+    static let keysLit: CGFloat = 0.13
+    /// canvas ZV-30: белая клавиша, скругление 4
+    static let keysRadius: CGFloat = 4
+    /// canvas ZV-30: имя на клавише 14
+    static let keysName: CGFloat = 14
 }

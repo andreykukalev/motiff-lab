@@ -37,11 +37,13 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `ClickPattern`. No click rule here.
 
 - The recording picked up by ear (2.0 stage 2; brief 4.13.10, B-145 to B-147), no view and no words.
-  `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
+  `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `shaping` with the player's `AVAudioUnitTimePitch` → mixer, the unit
   kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
   within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
-  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with R-05's ready values), `semitones`
-  (±12), `cents` (±50), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
+  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with R-05's ready values), `shaping`
+  (`RecordingShaping.swift`: `semitones` ±12, `cents` ±50, `tone`, `bassUp`; `connect` lays the way node → EQ → stretch → bass → mixer. `RecordingTone.swift`: the
+  EQ's one number and what each side loses. `BassOctave.swift`: the low notes an octave up, pure samples in and out; `BassOctaveUnit.swift` runs it as the app's own audio
+  unit; tests `RecordingShapingTests`), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
   millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.cycle` «Повтор», `.place` a touch or a mark),
   `model`, `cycle`, `leadIn`; its steps mean what they mean to `PlaybackEngine`. The segment is its own (`segment`),
   changed only by `markStart` («Отсюда»), `markEnd` («Досюда»), `nudge`, `draw`, `hold(segment:)`, each a `.select`

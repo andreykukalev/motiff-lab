@@ -2,9 +2,9 @@ import SwiftUI
 
 /// The piece screen of the kit «Полка» for a recording (kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV-05): a piece that is
 /// only its recording, or one recording of a piece with notes, shown over the notes' screen (PolkaPieceScreen, `materials`). Laid out by the
-/// piece screen's one frame (PolkaPieceFrame), which the notes' screen shares: the top bar, the recording's wave (PolkaRecordingWaveView),
+/// piece screen's one frame (PolkaPieceFrame), which the notes' screen shares: the top bar, the recording's wave (PolkaRecordingWaveView), under it with «Клавиши» the keyboard (PolkaRecordingKeyboard),
 /// the whole recording's map (PolkaRecordingMap) and the bar to listen, slow down and loop a segment (PolkaRecordingShelf); one panel at a
-/// time, the saved segments from «Закладки» (B-148) or «Звук записи» from «•••» (B-147). A message on the map's line says what the
+/// time, the saved segments from «Закладки» (B-148) or «Звук записи» from «•••» (ZV-17). A message on the map's line says what the
 /// library tells of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the way
 /// back; the name's dialog stands over the whole screen. All its state is its session's (PolkaRecordingSession) and the player's, but the
 /// open panel, which is the screen's.
@@ -38,7 +38,10 @@ struct PolkaRecordingScreen: View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, panel: panel, toggle: toggle, back: back)
         } content: { _, _ in
-            PolkaRecordingWaveView(session: session)
+            VStack(spacing: 0) {
+                PolkaRecordingWaveView(session: session)
+                PolkaRecordingKeyboard(session: session)
+            }
         } panel: { layout in
             switch panel {
             case .segments:
@@ -58,7 +61,7 @@ struct PolkaRecordingScreen: View {
         .modifier(PolkaSoundsUnderLibrary(source: materials == nil ? PolkaRecordingUnderLibrary(session) : nil))
         .task { await session.appeared() }
         .onDisappear { session.disappeared() }
-        .onChange(of: scenePhase) { _, phase in if phase != .active { session.leftActive() } }
+        .onChange(of: scenePhase) { _, phase in if phase == .active { session.backActive() } else { session.leftActive() } }
         .onChange(of: details?.told) { _, told in if let told { session.show(told) } }
     }
 
@@ -102,37 +105,12 @@ struct PolkaRecordingHeader: View {
             PolkaReadOnlySign(piece: session.piece, text: text)
             PolkaBookmarksButton(text: text, open: panel == .segments) { toggle(.segments) }
             PolkaReadOnlySign(piece: session.piece, text: text, inPencilPlace: true)
-            PolkaRecordingMore(session: session, details: details?.open, toggle: toggle)
+            PolkaRecordingMore(session: session, materials: materials, details: details?.open, toggle: toggle)
         }
     }
 
     /// «2:54 · Бетховен»; what is not known is left out.
     static func line(length: Int, composer: String?) -> String {
         [length > 0 ? SourceLayers.duration(length) : nil, composer].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
-    }
-}
-
-/// «•••» of a recording: «Звук записи», the piece's details and, where the bar has no room for «Закладки», its list. Lit while the pitch or
-/// the pause between laps is not the recording's own, which the screen says nowhere else.
-private struct PolkaRecordingMore: View {
-    @ObservedObject var session: PolkaRecordingSession
-    let details: (() -> Void)?
-    let toggle: (PolkaRecordingScreen.Panel) -> Void
-    @Environment(\.polkaTopBarWidth) private var width
-
-    var body: some View {
-        let text = session.text, player = session.player
-        PolkaMoreButton(name: text["polkaPiece.more"], lit: player.semitones != 0 || player.cents != 0 || player.lapPause != 0) { close in
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                if width < PolkaBarMeasure.composerLeast {
-                    PolkaMoreItem(title: text["polkaPiece.bookmarks"], sign: .icon(.bookmark), close: close) { toggle(.segments) }
-                }
-                PolkaMoreItem(title: text["polkaRecording.sound"], spoken: text["polkaRecording.sound.spoken"], sign: .icon(.wave), close: close) { toggle(.sound) }
-                    .polkaUnavailable(session.soundWaits)
-                    .accessibilityIdentifier("ml-recording-sound")
-                if let details { PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }
-            }
-            .frame(width: PolkaSize.panelWidth)
-        }
     }
 }
