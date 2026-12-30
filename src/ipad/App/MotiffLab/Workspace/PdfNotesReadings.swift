@@ -27,9 +27,7 @@ final class PdfNotesReadings: ObservableObject {
         if let reading = kept(file, project: project) { return reading }
         let key = file.standardizedFileURL
         readings[key]?.reading.stop()
-        // Of a piece just added the library alone knows how many pages it has.
-        let pages = library.entries.first { $0.url.standardizedFileURL == key }?.pages ?? 1
-        let reading = PdfNotesReading(file: file, project: project, pages: pages, checks: checks, queue: queue) { [library] in await library.reload() }
+        let reading = PdfNotesReading(file: file, project: project, checks: checks, queue: queue) { [library] in await library.reload() }
         readings[key] = (reading, reading.objectWillChange.sink { [weak self] in self?.objectWillChange.send() })
         return reading
     }

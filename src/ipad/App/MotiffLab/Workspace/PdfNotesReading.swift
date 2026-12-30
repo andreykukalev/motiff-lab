@@ -28,7 +28,7 @@ final class PdfNotesReading: ObservableObject {
     @Published private(set) var step = Step.none
     /// The page being read, from 1, of `count`.
     @Published private(set) var page = 1
-    @Published private(set) var count: Int
+    @Published private(set) var count = 1
     /// The notes show at once as the piece opens with them, asked for in the top bar, rather than its PDF.
     var showsNotes = false
 
@@ -48,10 +48,8 @@ final class PdfNotesReading: ObservableObject {
     private var reader: PdfReader?
     private var notes: [String: Any]?
 
-    /// `pages`: how many the PDF has, as the library says.
-    init(file: URL, project: String?, pages: Int, checks: PdfChecks, queue: PdfNotesQueue, finished: @escaping () async -> Void) {
+    init(file: URL, project: String?, checks: PdfChecks, queue: PdfNotesQueue, finished: @escaping () async -> Void) {
         (self.file, self.project, self.checks, self.queue, self.finished) = (file, project, checks, queue, finished)
-        count = pages
     }
 
     /// Whether the notes may still be asked for: they are neither on their way nor there.
@@ -98,7 +96,8 @@ final class PdfNotesReading: ObservableObject {
         guard mayAsk else { return }
         if case .refused = step { return }
         looking?.cancel()
-        (step, page) = (.queued, 1)
+        // Until the first page is read, as many as the check found with music.
+        (step, page, count) = (.queued, 1, checks.result(of: file)?.lastPage ?? 1)
         queue.add(self, ahead: ahead)
     }
 

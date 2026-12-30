@@ -27,6 +27,9 @@ struct PdfCheck: Codable, Equatable, Sendable {
     /// The pages with music.
     var pages: Int { read.count + unread.count }
 
+    /// The last page with music, from 1.
+    var lastPage: Int { max(1, read.last ?? 1, unread.last?.page ?? 1) }
+
     var isReadable: Bool { kind == .whole || kind == .part }
 
     /// The same PDF once its pages, each read, came to no notes together.
