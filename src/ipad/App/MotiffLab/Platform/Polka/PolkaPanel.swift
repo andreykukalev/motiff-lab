@@ -15,6 +15,8 @@ struct PolkaPanelPlace: Equatable {
     var barsSpoken: String?
     var note: String?
     var swatch = true
+    /// The place is the one with the cursor, which the musician did not choose: its swatch is dashed (canvas IN-32).
+    var offered = false
 
     /// The place by its name alone.
     var named: PolkaPanelPlace {
@@ -127,7 +129,7 @@ struct PolkaPanelPlaceWords: View {
 
     var body: some View {
         HStack(spacing: PolkaSpace.sm) {
-            if place.swatch { PolkaPlaceSwatch() }
+            if place.swatch { PolkaPlaceSwatch(offered: place.offered) }
             Text(place.name)
                 .polkaText(place.handwritten ? PolkaType.handPlace : PolkaType.label)
                 .foregroundStyle(place.handwritten ? PolkaColor.pencil : PolkaColor.ink)
@@ -142,12 +144,25 @@ struct PolkaPanelPlaceWords: View {
 /// The swatch of the selected place (`size.place-swatch`: `band` between `edge` lines), before what is said of a place:
 /// a panel's row of the place, a saved segment of a recording in its list (B-148).
 struct PolkaPlaceSwatch: View {
+    /// Taken and not chosen: a dashed frame alone.
+    var offered = false
+
     var body: some View {
-        Rectangle().fill(PolkaColor.band)
-            .overlay(alignment: .leading) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
-            .overlay(alignment: .trailing) { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
+        Rectangle().fill(offered ? Color.clear : PolkaColor.band)
+            .overlay(alignment: .leading) { edge }
+            .overlay(alignment: .trailing) { edge }
+            .overlay {
+                if offered {
+                    RoundedRectangle(cornerRadius: PolkaRadius.xs)
+                        .strokeBorder(PolkaColor.textMuted, style: StrokeStyle(lineWidth: PolkaMeasure.placeEdge, dash: [PolkaMeasure.placeOfferDashGap, PolkaMeasure.placeOfferDashGap]))
+                }
+            }
             .frame(width: PolkaSize.placeSwatch.width, height: PolkaSize.placeSwatch.height)
             .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var edge: some View {
+        if !offered { Rectangle().fill(PolkaColor.edge).frame(width: PolkaMeasure.placeEdge) }
     }
 }
 

@@ -17,6 +17,8 @@ final class PolkaPdfSession: ObservableObject {
     let notes: PolkaPieceSession?
     /// What of the pages shows, for their map, and the pages led by it.
     let sheet: PolkaPdfSheetLead
+    /// The musician's takes over a piece that is only a PDF; over notes they are the notes' (PolkaPieceTools).
+    let takes: PolkaTakes?
     /// All the pages at once, in place of those in view.
     let contents = PolkaPdfContents()
     /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
@@ -31,14 +33,15 @@ final class PolkaPdfSession: ObservableObject {
     init(piece: OpenPiece) {
         self.piece = piece
         sheet = PolkaPdfSheetLead(pdf: pdf)
-        (panels, told, notes) = (PolkaPanelsAway(), PolkaTold(), nil)
+        (panels, told, notes, takes) = (PolkaPanelsAway(), PolkaTold(), nil, PolkaTakes())
+        takes?.wire(pdf: piece)
     }
 
     /// The PDF kept in a piece with notes, with the notes' notices and whether the panels are away.
     init(over notes: PolkaPieceSession) {
         piece = notes.piece
         sheet = PolkaPdfSheetLead(pdf: pdf)
-        (panels, told, self.notes) = (notes.tools.panels, notes.told, notes)
+        (panels, told, self.notes, takes) = (notes.tools.panels, notes.told, notes, nil)
     }
 
     /// The pages read, at the page left or the one asked for from the notes, and, with no notes, the metronome given the
@@ -67,10 +70,11 @@ final class PolkaPdfSession: ObservableObject {
     }
 
     /// The screen goes: the page is kept on this iPad, the metronome stops, and the project file is written, which says when
-    /// the piece was opened last («По дате открытия»); then `saved` is told the file, as after the notes' screen. `ended`:
+    /// the piece was opened last («По дате открытия»), a take being recorded is kept; then `saved` is told the file, as after the notes' screen. `ended`:
     /// the screen writes the file no more.
     func disappeared(saved: @escaping @MainActor (URL) -> Void, ended: @escaping @MainActor () -> Void) {
         pdf.keepView()
+        takes?.leave()
         Metronome.shared.stop()
         let id = piece.id
         guard let file = piece.file else { return }

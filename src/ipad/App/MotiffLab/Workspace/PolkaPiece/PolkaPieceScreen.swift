@@ -210,7 +210,7 @@ struct PolkaPieceScreen: View {
                         if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
                     }
                     .overlay {
-                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
+                        if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, eye: session.sheet.eye, text: text).polkaOnPage() }
                     }
             }
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).

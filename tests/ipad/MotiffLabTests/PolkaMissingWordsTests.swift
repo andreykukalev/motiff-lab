@@ -37,13 +37,15 @@ final class PolkaMissingWordsTests: XCTestCase {
     }
 
     /// The action under a line names what it does, the same words wherever it stands: «Поставить границу» under
-    /// «Своих фраз нет» in a panel (kit rules, «Чего не хватает»); under «Место не выбрано» only «Выбрать фразу N»
-    /// (kit rules 108, «Стрелки на полке»).
+    /// «Своих фраз нет» in a panel (kit rules, «Чего не хватает»); under «Место не выбрано» «Выбрать фразу N»
+    /// or «Выбрать строку 6–12», what the cursor is in.
     func testTheActionsUnderTheLinesAreNamedOnce() {
         XCTAssertEqual(russian["polkaPiece.fingers.markPhrase"], "Поставить границу")
         XCTAssertEqual(english["polkaPiece.fingers.markPhrase"], "Set a boundary")
         XCTAssertEqual(russian.format("polkaPiece.choosePhrase", "2"), "Выбрать фразу 2")
         XCTAssertEqual(english.format("polkaPiece.choosePhrase", "2"), "Choose phrase 2")
+        XCTAssertEqual(russian.format("polkaPiece.chooseLine", "6–12"), "Выбрать строку 6–12")
+        XCTAssertEqual(english.format("polkaPiece.chooseLine", "6–12"), "Choose line 6–12")
     }
 
     /// «Метки приёмов» with no label (kit rules 108; canvas T-06; Andrei's answer 4 of 22.12): «Меток нет» and the

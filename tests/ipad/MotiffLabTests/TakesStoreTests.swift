@@ -123,7 +123,10 @@ final class TakesStoreTests: XCTestCase {
     func testADeletedPiecesTakesAllGoAndOtherPiecesStay() throws {
         _ = try XCTUnwrap(store.add(recorded(), to: "elise", place: 0..<960, milliseconds: 1000))
         let kept = try XCTUnwrap(store.add(recorded(), to: "minuet", place: 0..<960, milliseconds: 1000))
+        _ = try XCTUnwrap(store.add(recorded(), to: TakesStore.pdf("elise"), place: 0..<1, milliseconds: 1000))
+        XCTAssertEqual(store.takes(of: "elise").count, 1, "those over its PDF are apart")
         store.removeAll(of: "elise")
+        XCTAssertEqual(store.takes(of: TakesStore.pdf("elise")), [], "and go with it")
         XCTAssertEqual(store.takes(of: "elise"), [])
         XCTAssertFalse(FileManager.default.fileExists(atPath: store.folder(of: "elise").path))
         XCTAssertEqual(store.takes(of: "minuet"), [kept])

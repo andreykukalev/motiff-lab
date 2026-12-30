@@ -186,6 +186,8 @@ struct PolkaMoreItem: View {
     var sign: Sign?
     /// It takes something away («Удалить разговор», B-132): its words and sign in `danger`.
     var danger = false
+    /// Why it cannot act, said in the place of the arrow («нужны ноты», IN-46); `polkaUnavailable` round it makes it pale.
+    var reason: String?
     let close: () -> Void
     let action: () -> Void
     @Environment(\.isEnabled) private var enabled
@@ -201,8 +203,12 @@ struct PolkaMoreItem: View {
                 if let sign { tile(sign) }
                 Text(title).polkaText(PolkaType.label).foregroundStyle(ink).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
-                PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(ink)
-                    .accessibilityHidden(true)
+                if let reason {
+                    Text(reason).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).accessibilityHidden(true)
+                } else {
+                    PolkaIcon(.right, size: PolkaMeasure.iconSmall).foregroundStyle(ink)
+                        .accessibilityHidden(true)
+                }
             }
             .frame(maxWidth: .infinity, minHeight: PolkaSize.control, alignment: .leading)
             .padding(.horizontal, PolkaSpace.sm)

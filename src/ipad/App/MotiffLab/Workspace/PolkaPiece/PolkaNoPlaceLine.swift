@@ -1,9 +1,9 @@
 import SwiftUI
 
 /// «Место не выбрано» in a panel whose rows are the chosen place's (brief 7.1 rule 19; kit rules, «Работа музыканта
-/// как опора»): the line, and under it «Выбрать фразу N» only while the cursor stands in one of the musician's own
-/// phrases, so the panel stays open and its rows come alive; in no own phrase the line alone, for the app puts in no
-/// stretch of its own (kit rules 108, «Стрелки на полке»; Andrei's answer 2 of 22.12; brief 4.3.14). The one place
+/// как опора»), where the tools took no line by themselves (PolkaToolsLine: the notes sound, or the place was taken off with the panel
+/// open): the line, and under it what there is at the cursor, «Выбрать фразу N» or «Выбрать строку 6–12», so the panel stays
+/// open and its rows come alive; the line alone where there is nothing. The one place
 /// that words «no place»: a row that waits for a place takes its reason from `waits`. Not here: the rows, which stay
 /// `nodata` until there is a place.
 struct PolkaNoPlaceLine: View {
@@ -18,13 +18,20 @@ struct PolkaNoPlaceLine: View {
     var body: some View {
         let text = session.text
         PolkaMissingLine(words: text["polkaPiece.strip.noPlace"],
-                         action: own.map { own in PolkaAction(title: own.chooseTitle(text)) { session.phrases.choose(own) } })
+                         action: offer)
             .accessibilityIdentifier("ml-no-place")
     }
 
-    private var own: PhrasePlace? {
-        guard case .place(.phrase(let own)) = atCursor.found else { return nil }
-        return own
+    private var offer: PolkaAction? {
+        switch atCursor.found {
+        case .place(.phrase(let own)):
+            return PolkaAction(title: own.chooseTitle(session.text)) { session.phrases.choose(own) }
+        case .place(.line(let ticks)):
+            guard let bars = session.player.barBeats.address(of: ticks) else { return nil }
+            return PolkaAction(title: session.text.format("polkaPiece.chooseLine", bars.text)) { session.offers.noPlace.choose(ticks) }
+        case .reading, .nothing:
+            return nil
+        }
     }
 
     /// Why what is the place's cannot act while none is `chosen`: «Место не выбрано»; nil with a place.
