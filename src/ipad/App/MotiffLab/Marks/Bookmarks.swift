@@ -43,14 +43,15 @@ final class ContentsController: ObservableObject {
 
     /// `bookmarks`, all over one place, taken out, and kept for `putBack`; false where music-core refused every one.
     func remove(_ bookmarks: [Bookmark]) async -> Bool {
-        var removed: [[String: Any]] = []
-        for bookmark in bookmarks {
-            let answer = await call(.bookmarkRemove, ["id": bookmark.id])
-            if let one = answer.flatMap(facadeObject)?["removed"] as? [String: Any] { removed.append(one) }
-        }
+        let removed = await takeOut(bookmarks)
         guard let place = bookmarks.first, !removed.isEmpty else { return false }
         (taken, takenFrom) = (removed, place.ticks)
         return true
+    }
+
+    /// `bookmarks`, wherever they are, taken out for good: what `putBack` can put back stays as it was. False where music-core refused one.
+    func drop(_ bookmarks: [Bookmark]) async -> Bool {
+        await takeOut(bookmarks).count == bookmarks.count
     }
 
     /// What was taken out last put back as it was, once.
@@ -59,6 +60,16 @@ final class ContentsController: ObservableObject {
         forgetTaken()
         // The last one taken out first, so that each comes back to its own place in the order.
         for bookmark in bookmarks.reversed() { await call(.bookmarkAdd, ["restore": bookmark]) }
+    }
+
+    /// `bookmarks` taken out in music-core, as it answered each.
+    private func takeOut(_ bookmarks: [Bookmark]) async -> [[String: Any]] {
+        var removed: [[String: Any]] = []
+        for bookmark in bookmarks {
+            let answer = await call(.bookmarkRemove, ["id": bookmark.id])
+            if let one = answer.flatMap(facadeObject)?["removed"] as? [String: Any] { removed.append(one) }
+        }
+        return removed
     }
 
     private func forgetTaken() {

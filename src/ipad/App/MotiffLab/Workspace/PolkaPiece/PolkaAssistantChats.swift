@@ -94,9 +94,17 @@ struct PolkaAssistantChatRow: View {
         .accessibilityIdentifier("ml-assistant-chat")
     }
 
-    /// «Сегодня, 10:12 · 4 вопроса».
-    static func line(_ chat: AssistantChat, _ text: UIText) -> String {
-        [PolkaTakes.when(chat.updated, text), text.count("polkaPiece.assistant.chats.questions", chat.exchanges.count)].joined(separator: " · ")
+    /// «сегодня, 10:12 · 4 вопроса», «вчера · 2 вопроса», «12 декабря · 6 вопросов» (B-132): the time only where it tells today's apart.
+    static func line(_ chat: AssistantChat, now: Date = Date(), calendar: Calendar = .current, _ text: UIText) -> String {
+        [when(chat.updated, now: now, calendar: calendar, text), text.count("polkaPiece.assistant.chats.questions", chat.exchanges.count)].joined(separator: " · ")
+    }
+
+    private static func when(_ date: Date, now: Date, calendar: Calendar, _ text: UIText) -> String {
+        if calendar.isDate(date, inSameDayAs: now) { return PolkaTakes.when(date, now: now, calendar: calendar, text).lowercased() }
+        if let yesterday = calendar.date(byAdding: .day, value: -1, to: now), calendar.isDate(date, inSameDayAs: yesterday) {
+            return text["polkaPiece.assistant.chats.yesterday"]
+        }
+        return text.day(date, now: now, zone: calendar.timeZone)
     }
 
     private var moreButton: some View {

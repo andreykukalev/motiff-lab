@@ -71,7 +71,7 @@ const NOT_TEXT = [
     [/^play\.sound$/, "a speed mark's name (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^lab\.motiff$/, "the speed marks' subsystem (os_signpost, Platform/PolkaSpeed.swift)"],
     [/^lab\.motiff\.screens\.incoming$/, "the Darwin notification by which a speed test asks for a file (RecordingSeed, Debug)"],
-    [/^(?:app\.(?:choose|goTo|play|stop|speed|repeat|hands|sideBySide)|mark\.(?:label|boundary))$/, "an action of music-core's assistant catalogue (AssistantTools, docs/facade-contract.md)"],
+    [/^(?:app\.(?:choose|goTo|play|stop|speed|repeat|hands|sideBySide)|mark\.(?:label|bookmark|boundary))$/, "an action of music-core's assistant catalogue (AssistantTools, docs/facade-contract.md)"],
     [/^v\d+\.[a-z]+$/, "a Try chip id of music-core's catalogue (TryChips): the map's «Сыграть сразу» (DnaIntro)"],
     [/^question\.notes$/, "a part of the assistant's context (music-core's NamedNotesPart), read in AssistantAsker"],
 ];

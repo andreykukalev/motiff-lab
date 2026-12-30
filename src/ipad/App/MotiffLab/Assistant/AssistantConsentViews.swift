@@ -83,30 +83,15 @@ struct AssistantConsentCard: View {
     }
 }
 
-/// «Не сейчас» and «Согласиться», one size, over the field where the question waits (canvas B-24d: what is done stands at the
-/// right); one under the other where large text leaves no room for both.
+/// «Не сейчас» and «Согласиться» over the field where the question waits (canvas B-24d).
 struct AssistantConsentButtons: View {
     let text: UIText
     let agree: () -> Void
     let notNow: () -> Void
 
     var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: PolkaSpace.sm) { buttons }
-            VStack(spacing: PolkaSpace.sm) { buttons }
-        }
-    }
-
-    @ViewBuilder private var buttons: some View {
-        button("padAssistant.consent.notNow", .x, action: notNow).buttonStyle(.polka(.normal))
-        button("padAssistant.consent.agree", .check, action: agree).buttonStyle(.polka(.main))
-    }
-
-    private func button(_ title: String, _ icon: PolkaIconName, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Label { Text(text[title]).lineLimit(1) } icon: { PolkaIcon(icon, size: PolkaMeasure.iconMedium) }
-                .frame(maxWidth: .infinity)
-        }
+        PolkaDecisionButtons(refuse: PolkaAction(title: text["padAssistant.consent.notNow"], perform: notNow),
+                             accept: PolkaAction(title: text["padAssistant.consent.agree"], perform: agree), id: "ml-assistant-consent")
     }
 }
 
