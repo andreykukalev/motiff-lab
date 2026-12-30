@@ -28,6 +28,9 @@ struct PolkaLibraryTagsField: View {
                     }
                     .padding(.horizontal, PolkaSpace.sm)
                 }
+                // The name over a field is hidden from VoiceOver: here the group of chips and the one typed says it.
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(text["polkaLibrary.tags"])
             }
             if focused || offersAll { PolkaLibrarySuggestions(rows: suggestions) }
         }

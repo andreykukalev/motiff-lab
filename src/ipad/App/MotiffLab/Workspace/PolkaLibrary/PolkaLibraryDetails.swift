@@ -211,6 +211,7 @@ struct PolkaLibraryDetails: View {
             }
             .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.md)
+            .padding(.vertical, PolkaSpace.xs)
             .frame(minHeight: PolkaSize.control)
             .contentShape(Rectangle())
         }

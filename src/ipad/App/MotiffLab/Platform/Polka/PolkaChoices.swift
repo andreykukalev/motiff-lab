@@ -238,7 +238,7 @@ extension View {
     }
 }
 
-/// A row of a panel with a drop-down list (canvas PD-12): its name, and at its end the value that stands, which a touch
+/// A row of a panel with a drop-down list (the library's filters): its name, and at its end the value that stands, which a touch
 /// anywhere in the row changes in the system's menu.
 struct PolkaMenuRow<Value: Hashable>: View {
     let name: String

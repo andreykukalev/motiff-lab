@@ -114,6 +114,7 @@ struct PolkaLibraryNamesDialog: View {
             }
         }
         .padding(.leading, PolkaSpace.md)
+        .padding(.vertical, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
         // The row whose name is typed is the field itself: no frame stands inside the white, its `ink` line goes round the row.
         .overlay {
