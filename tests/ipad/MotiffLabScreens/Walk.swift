@@ -312,6 +312,12 @@ final class Walk {
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
     }
 
+    /// From the piece's recording back to its notes, by the source's button in the top bar.
+    func chooseNotes() throws {
+        try press(element(id: "ml-materials"), "the source's button on the recording's screen")
+        try press(element(id: "ml-materials-notes"), "the notes among the sources")
+    }
+
     /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). Whether the page
     /// turned, the next step asks.
     func turnPage() throws {

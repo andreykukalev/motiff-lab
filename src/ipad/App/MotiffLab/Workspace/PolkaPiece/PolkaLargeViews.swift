@@ -5,8 +5,8 @@ import SwiftUI
 /// score.css `#focus`). The shelf stays as it is: the place, Play, repeat and speed act
 /// on the same place.
 
-/// The top bar: the usual one, or in «Крупно» its own: «К нотам» as the way back, the plate «Крупно» before the
-/// place's bars, and «Ноты крупно | Полосы».
+/// The top bar: the usual one, or in «Крупно» its own: the plate «Крупно» before the place's bars,
+/// «Ноты крупно | Полосы» and the ×.
 struct PolkaLargeHeader<Usual: View>: View {
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var selection: SelectionModel
@@ -22,7 +22,7 @@ struct PolkaLargeHeader<Usual: View>: View {
             PolkaPieceTopBar(title: selection.selection?.address(in: beats).text ?? "",
                              titleSpoken: selection.selection?.address(in: beats).words(text),
                              plate: text["polkaPiece.large"], counting: counting,
-                             back: PolkaAction(title: text["polkaPiece.large.back"]) { rhythm.leave() }) {
+                             way: .close(PolkaAction(title: text["polkaLibrary.close"]) { rhythm.leave() })) {
                 PolkaSegments(name: text["polkaPiece.large.view"],
                               options: [PolkaOption(value: PolkaRhythmModel.Large.notes, title: text["polkaPiece.large.notes"]),
                                         PolkaOption(value: PolkaRhythmModel.Large.lanes, title: text["polkaPiece.large.lanes"])],

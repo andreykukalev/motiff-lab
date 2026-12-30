@@ -38,7 +38,7 @@ extension SpeedUITests {
                 // The phases since the piece was opened (ProbeCounts): none of a picture that failed.
                 walk.probe()?["phases"]?.contains("whole@") ?? false
             }, back: {
-                walk.button("К нотам").tap()
+                walk.button("Закрыть").tap()
                 _ = Speed.wait(since: Speed.now()) { !whole.exists }
                 walk.button("Библиотека").tap()
                 let again = walk.button(beginning: "Продолжить")
