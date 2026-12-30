@@ -124,12 +124,13 @@ struct PolkaLibraryRowFrame<Content: View, Side: View>: View {
             Button(action: act) {
                 HStack(spacing: PolkaSpace.sm) {
                     if let chosen { PolkaLibraryCheck(on: chosen) }
-                    // As high as its words are: offered less, a stack cuts the second line of the title.
-                    content().fixedSize(horizontal: false, vertical: true)
+                    content()
                 }
                 .padding(.vertical, PolkaSpace.xs)
                 .padding(.leading, PolkaSpace.lg)
                 .frame(maxWidth: .infinity, minHeight: height, alignment: .leading)
+                // As high as its words are: offered less, a stack cuts the second line of the title.
+                .fixedSize(horizontal: false, vertical: true)
                 .contentShape(Rectangle())
             }
             .buttonStyle(PolkaLibraryRowPress(pressed: $pressed))
