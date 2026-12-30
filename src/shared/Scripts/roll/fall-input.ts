@@ -24,6 +24,8 @@ export interface LaneTarget {
     lead(pointer: number, down: number): void;
     release(pointer: number): void;
     tap(x: number, y: number): void;
+    /** A finger this far from where it went down leads the lanes; nearer, it is a tap. */
+    readonly slop: number;
     readonly scale: number;
     readonly range: KeyRange;
     /** A white key's width. */
@@ -34,8 +36,6 @@ export interface LaneTarget {
     pinched(): void;
 }
 
-/** A finger this far from where it went down leads the lanes; nearer, it is a tap. */
-const SLOP = 6;
 /** Two fingers nearer than this are read as this far apart, so that a pinch from close together is no leap. */
 const NEAREST_FINGERS = 40;
 
@@ -126,7 +126,7 @@ export class FallInput {
             return;
         }
         if (single.from === null) {
-            if (Math.hypot(pointer.x - single.x, pointer.y - single.y) < SLOP) {
+            if (Math.hypot(pointer.x - single.x, pointer.y - single.y) < this.target.slop) {
                 return;
             }
             single.from = pointer.y;

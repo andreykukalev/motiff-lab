@@ -15,8 +15,14 @@ enum PolkaLaneMeasure {
     static let gap: CGFloat = 4
     /// kit rules, «Падающие ноты», «Полосы»: скругление 6
     static let radius: CGFloat = 6
-    /// canvas B-08: подпись ноты через 6 от полосы
-    static let nameGap: CGFloat = 6
+    /// canvas IN-11: имя, которое не поместилось в полосу, через 5 справа от неё
+    static let nameGap: CGFloat = 5
+    /// kit rules, «Падающие ноты», «Строка над полосами»: имена нот 52×44
+    static let namesWidth: CGFloat = 52
+    /// canvas IN-50: имена нот 48×44 на половине экрана
+    static let namesHalfWidth: CGFloat = 48
+    /// canvas IN-05, IN-11: глаз с буквой «А» 30
+    static let namesIcon: CGFloat = 30
     /// kit rules, «Падающие ноты», «Строка над полосами»: цвет руки полоской 26×16
     static let swatchWidth: CGFloat = 26
     /// kit rules, «Падающие ноты», «Строка над полосами»: цвет руки полоской 26×16

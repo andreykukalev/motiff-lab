@@ -556,7 +556,10 @@
   --polka-measure-lane-count-number: 18px;
   --polka-measure-lane-gap: 4px;
   --polka-measure-lane-radius: 6px;
-  --polka-measure-lane-name-gap: 6px;
+  --polka-measure-lane-name-gap: 5px;
+  --polka-measure-lane-names-width: 52px;
+  --polka-measure-lane-names-half-width: 48px;
+  --polka-measure-lane-names-icon: 30px;
   --polka-measure-lane-swatch-width: 26px;
   --polka-measure-lane-swatch-height: 16px;
   --polka-measure-lane-swatch-radius: 5px;

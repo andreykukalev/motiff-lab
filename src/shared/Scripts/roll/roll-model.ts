@@ -21,10 +21,13 @@ export interface RollPayload {
     ids: string[];
     notes: number[];
     bars: number[];
+    /** Each note's name without its octave, as the score spells it (NoteNames.cs). */
+    names: string[];
 }
 
 export interface RollNote {
     id: string;
+    name: string;
     onset: number;
     end: number;
     pitch: number;
@@ -52,8 +55,6 @@ export class RollModel {
     /** Ordered by onset, then pitch, then id. */
     readonly notes: readonly RollNote[];
     readonly bars: readonly RollBar[];
-    /** Each start of a note once, in time order: where the position may stand on a note (#582 item 12). */
-    readonly onsets: readonly number[];
     private readonly longest: number;
 
     private constructor(notes: RollNote[], bars: RollBar[]) {
@@ -61,14 +62,13 @@ export class RollModel {
         this.notes = notes;
         this.bars = bars;
         this.longest = notes.reduce((longest, note) => Math.max(longest, note.end - note.onset), 0);
-        this.onsets = notes.map((note) => note.onset).filter((onset, index, all) => index === 0 || onset !== all[index - 1]);
     }
 
     static fromPayload(payload: RollPayload): RollModel {
         const notes = payload.ids.map((id, index): RollNote => {
             const at = index * NOTE_FIELDS;
             const onset = payload.notes[at];
-            return { id, onset, end: onset + payload.notes[at + 1], pitch: payload.notes[at + 2], hand: payload.notes[at + 5] };
+            return { id, name: payload.names[index] ?? "", onset, end: onset + payload.notes[at + 1], pitch: payload.notes[at + 2], hand: payload.notes[at + 5] };
         });
         const bars: RollBar[] = [];
         for (let at = 0; at + BAR_FIELDS <= payload.bars.length; at += BAR_FIELDS) {
