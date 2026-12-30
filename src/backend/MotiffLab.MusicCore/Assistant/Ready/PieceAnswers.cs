@@ -28,7 +28,7 @@ internal sealed class PieceAnswers(ReadyReading reading)
         string stops = map.Cadences.Count == 0
             ? _words.T("The app found no stops in it.", "Остановок приложение в ней не нашло.")
             : half == 0 ? _words.T($"The music comes to rest {_words.Times(full)}.", $"Музыка успокаивается {_words.Times(full)}.")
-            : full == 0 ? _words.T($"The music pauses {_words.Times(half)} and never comes to rest.", $"Музыка замирает в ожидании {_words.Times(half)}, до конца не успокаивается.")
+            : full == 0 ? _words.T($"The music pauses {_words.Times(half)}; the app found no full stop.", $"Музыка замирает в ожидании {_words.Times(half)}, полных остановок приложение не нашло.")
             : _words.T($"The music comes to rest {_words.Times(full)} and pauses {_words.Times(half)}.", $"Музыка успокаивается {_words.Times(full)}, замирает в ожидании {_words.Times(half)}.");
         return new ReadyAnswer("piece.built", _words.T("How is the piece built?", "Как устроена пьеса?"), ReadyReading.Answer(
             reading.Likely(_words.T($"it begins {map.Keys[0].Key.InKeyIn(_words)}, {bars} long.", $"она начинается {map.Keys[0].Key.InKeyIn(_words)}, в ней {bars}.")),

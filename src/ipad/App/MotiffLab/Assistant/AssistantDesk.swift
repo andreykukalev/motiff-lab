@@ -66,10 +66,10 @@ final class AssistantDesk: ObservableObject {
         await look(relay, keeping: kept)
     }
 
-    /// The musician signed in, bought Pro or chose another model: a gate shown before gives way at once to the field with its
-    /// question.
+    /// The musician signed in, bought Pro or chose another model or key: a gate or a refusal of the old key shown
+    /// before gives way at once to the field with its question.
     func accountChanged(_ relay: AssistantRelay) async {
-        if AssistantRecovery.isGate(standing) { standing = nil }
+        if AssistantRecovery.isGate(standing) || standing.map(AssistantRecovery.of) == .key { standing = nil }
         await opened(relay)
     }
 

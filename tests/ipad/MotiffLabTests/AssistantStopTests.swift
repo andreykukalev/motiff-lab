@@ -70,6 +70,8 @@ final class AssistantStopTests: AssistantTestCase {
         await desk.send(about: ask)
         await desk.opened(ask.relay)
         XCTAssertEqual(desk.standing, "mentor.reason.keyRefused", "the API's status knows nothing of it")
+        await desk.accountChanged(ask.relay)
+        XCTAssertNil(desk.standing, "another key or model was chosen")
 
         AssistantStub.answers = [:]
         await desk.send(about: ask)
