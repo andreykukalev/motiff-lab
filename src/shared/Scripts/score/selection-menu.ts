@@ -7,7 +7,7 @@ import { BRACKET_LIFT } from "./score-geometry.js";
 const MENU_GAP = 14;
 
 /** The bracket's number stands this tall above the bracket line. */
-export const NUMBER_HEIGHT = 16;
+const NUMBER_HEIGHT = 16;
 
 /**
  * The menu stays this far inside the window's sides, and below the bar at the top: the web's bar floats over the score;

@@ -537,16 +537,19 @@ function cssAliasDark(tokens) {
 /** The kit's icons the notes page draws itself (a label's sign over the notes): each a mask image by name, `--polka-icon-mtag`. */
 export const PAGE_ICONS = ["mtag"];
 
-/** An icon as the page's mask image: the catalogue's own file of it (`standalone`), as a data URL. */
-function cssIcon(name, drawing) {
-    return `  ${cssName("icon", name)}: url("data:image/svg+xml,${encodeURIComponent(standalone(drawing).trim())}");`;
+/** The canvas's signs that page draws too, as its icons: a bookmark's flag, `--polka-icon-bookmark-on`. */
+const PAGE_SIGNS = ["bookmark-on"];
+
+/** An icon as the page's mask image: the catalogue's own file of it (`standalone`, given `form`), as a data URL. */
+function cssIcon(name, drawing, ...form) {
+    return `  ${cssName("icon", name)}: url("data:image/svg+xml,${encodeURIComponent(standalone(drawing, ...form).trim())}");`;
 }
 
 /**
  * The web pages' tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark"; and the notes
- * page's own icons of the kit (`icons`, name → drawing; PAGE_ICONS of them).
+ * page's own icons of the kit (`icons`, name → drawing; PAGE_ICONS of them) and signs of the canvas (`signs`; PAGE_SIGNS).
  */
-export function css(tokens, measures, faces, icons = {}) {
+export function css(tokens, measures, faces, icons = {}, signs = {}) {
     const c = tokens.color;
     const quote = (family) => (/[\s]/.test(family) && !family.includes("-apple") ? `"${family}"` : family);
     const lines = [
@@ -575,6 +578,7 @@ export function css(tokens, measures, faces, icons = {}) {
         ...entries(tokens.behavior).filter(([name, t]) => t.$type === "dimension" || name.startsWith("fall-")).map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         ...PAGE_ICONS.filter((name) => icons[name] !== undefined).map((name) => cssIcon(name, icons[name])),
+        ...PAGE_SIGNS.filter((name) => signs[name] !== undefined).map((name) => cssIcon(name, signs[name].drawing, signs[name].viewBox, signs[name].strokeWidth)),
         "}",
         "",
         ':root[data-polka-theme="dark"] {',
@@ -601,7 +605,7 @@ export function outputs() {
         [SWIFT_SIZE_TOKENS]: swiftSizeTokens(tokens),
         ...swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
-        [CSS]: css(tokens, measures, faces, icons),
+        [CSS]: css(tokens, measures, faces, icons, signs),
     };
     for (const [path, content] of Object.entries(catalogue(icons, signs))) files[`${CATALOGUE}/${path}`] = content;
     return files;

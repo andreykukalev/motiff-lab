@@ -268,6 +268,8 @@ button.differ-mark.on::before { border-style: solid; background: var(--polka-col
 .phrase-sign.comma { width: var(--polka-measure-phrase-comma-width); height: var(--polka-measure-phrase-comma-height); }
 .phrase-sign.comma svg { display: block; width: 100%; height: 100%; fill: currentColor; }
 .phrase-sign.part { width: var(--polka-measure-phrase-part-width); height: var(--polka-measure-phrase-part-height); background: var(--polka-color-pencil); border-radius: var(--polka-measure-phrase-part-width); }
+/* A bookmark's flag (kit rules, «Закладка в нотах»; canvas NT-02), 20 in pencil by the number it stands beside, on a box as high as that number; a sign, never pressed. */
+.phrase-sign.flag { width: var(--polka-measure-icon-medium); height: 1lh; font-size: var(--polka-measure-phrase-number); background: currentColor; -webkit-mask: var(--polka-icon-bookmark-on) center / var(--polka-measure-icon-medium) no-repeat; mask: var(--polka-icon-bookmark-on) center / var(--polka-measure-icon-medium) no-repeat; }
 /* The sign of a place's labels of приёмы (kit «Полка», «Метки приёмов»; canvas T-01, T-02; page-labels.ts): the kit's tag
    and the musician's words by hand, in pencil, no frame and no fill; its touch target is a button of its own. */
 .label-sign { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: var(--polka-measure-label-sign-gap); color: var(--polka-color-pencil); font: var(--polka-type-hand-mark); font-size: var(--polka-measure-label-sign); white-space: nowrap; pointer-events: none; }
@@ -290,7 +292,7 @@ button.phrase-mark { position: absolute; z-index: 2; margin: 0; padding: 0; bord
 button.phrase-boundary { position: absolute; z-index: 2; margin: 0; padding: 0; border: 0; background: none; touch-action: none; -webkit-tap-highlight-color: transparent; }
 button.phrase-boundary::before { content: ""; position: absolute; left: 50%; top: 0; bottom: var(--polka-measure-phrase-boundary-ring); width: var(--polka-measure-phrase-boundary-line); background: var(--polka-color-pencil); border-radius: var(--polka-measure-phrase-boundary-line); transform: translateX(-50%); }
 button.phrase-boundary::after { content: ""; position: absolute; left: 50%; bottom: 0; box-sizing: border-box; width: var(--polka-measure-phrase-boundary-ring); height: var(--polka-measure-phrase-boundary-ring); border: var(--polka-measure-phrase-boundary-ring-border) solid var(--polka-color-pencil); border-radius: 50%; background: var(--polka-color-paper); transform: translateX(-50%); }
-body.hide-phrases :is(.phrase-sign, button.phrase-mark, button.phrase-boundary, .phrase-split) { display: none; }
+body.hide-phrases :is(.phrase-sign:not(.flag), button.phrase-mark, button.phrase-boundary, .phrase-split) { display: none; }
 /* The marks at noteheads (stage 3; kit rules, «Отметки в нотах» and «Работа музыканта как опора», canvas B-22, B-92, B-93,
    O-01; page-head-marks.ts, placed by head-marks.ts and head-mark-room.ts). What the app suggests (a finger, a reference
    note's name) is printed, in the app's colour and frame, broken where the suggestion's ways give different fingers, over
@@ -372,7 +374,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 .ring { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-shown-place-line) dashed var(--polka-color-app); border-radius: var(--polka-radius-xs); pointer-events: none; }
 
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.bmb, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
 
 /* «Счёт над нотами» (brief 4.4.14, canvas B-43; page-count.ts): the count over the top staff of the place, the app's
    layer in the app's colour, never engraved; a mark stands over its tick, its foot a small space above the staff. */

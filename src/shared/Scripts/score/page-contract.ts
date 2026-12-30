@@ -96,14 +96,6 @@ export interface PageLeadBar extends TickRange {
     label: string;
 }
 
-/** A bookmark: its passage, title, category's ink and what a screen reader says. */
-export interface PageBookmark extends TickRange {
-    id: string;
-    title: string;
-    ink: string;
-    label: string;
-}
-
 /** A margin note at the bar it starts in, numbered in score order. */
 export interface PageNote {
     id: string;
@@ -213,7 +205,8 @@ export interface PageCommands {
     card(engraved: { pages?: string[]; timemap?: TimemapEntry[]; start: number; ossias?: PageOssia[] }): number;
     inset(room: { bottom: number }): LaidOut;
     highlight(fact: { places?: FactPlace[]; scroll?: boolean }): number;
-    bookmarks(given: { items?: PageBookmark[] }): number;
+    /** Where the bookmarks start: a pencil flag stands at each, by the phrases' signs (page-phrases.ts); answers how many are drawn. */
+    bookmarks(given: { ticks?: number[] }): number;
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
@@ -260,7 +253,7 @@ export interface PageCommands {
     pressSign(at: PagePoint): boolean;
     /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts); `held`, of the notes and never of the empty paper. */
     touched(at: PagePoint & { held: boolean }): void;
-    /** The first of the boxes that stands over no margin note's sign and no bookmark (page-stylus.ts); 0 when each does. */
+    /** The first of the boxes that stands over no margin note's sign (page-stylus.ts); 0 when each does. */
     freeSpot(asked: { spots: Rect[] }): number;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
@@ -323,7 +316,6 @@ export interface PageEvents {
     /** The selection's band, in the document's pixels; null for none. */
     zoomSelection: Rect | null;
     bar: TickRange;
-    bookmark: string | undefined;
     noteMarker: string | undefined;
     handles: PagePoint[];
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */

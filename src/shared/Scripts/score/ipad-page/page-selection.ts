@@ -10,7 +10,6 @@ import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands, PageSelection } from "../page-contract.js";
 import { byKit, pointerRules, post, state } from "./page-state.js";
-import { bookmarksTop } from "./page-bookmarks.js";
 import { phraseToolOn } from "./page-phrase-state.js";
 import { showSelectedPhrase } from "./page-phrases.js";
 import { tint } from "./page-marks.js";
@@ -53,7 +52,6 @@ export function installSelection(): void {
     document.body.append(menu);
     selection = new SelectionLayer(document.body, {
         geometry: () => state.geometry,
-        marksTop: (band) => bookmarksTop(band),
         // While the Pen is on a finger writes, and in focus the page under the veil takes no handle. Once Swift has sent the
         // rules for each pointer (`input`, #479 item 18), they say who takes a handle instead.
         penOn: () => state.focus || (state.input === null && state.pen),
