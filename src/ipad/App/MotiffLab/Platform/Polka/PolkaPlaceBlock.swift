@@ -1,19 +1,17 @@
 import SwiftUI
 
-/// The place in the middle of the shelf (kit rules, «Полка „Место в центре“», 23.12; canvas PS-01…PS-08, B-41, B-118,
-/// R-01, T-01), one frame of one size in every state, so nothing beside it moves:
-/// - taken: a solid `edge` frame filled `band`; «^» on the left opens the place's panel (`panel`, `down` while it is open),
+/// The place in the middle of the shelf (kit rules, «Полка „Место в центре“», 29.12; canvas NT-02, NT-04, PS-07, B-41, B-118,
+/// R-01), one frame of one size, `size.shelf-place` wide, in every state, so nothing beside it moves:
+/// - taken: a solid `edge` frame filled `band`; the flag on the left puts the place in the bookmarks or takes it out (`flag`),
 ///   the cross on the right lets the place go (`clear`), and between them its name in the musician's hand over its bars. A
-///   place that goes by its bars alone, «10–13», has no second line (T-01); a recording's segment has its length over
-///   its times and no panel. With a `state`, what is on for the place («звучит только ритм») stands under the name in the
-///   bars' place (B-41, B-49);
-/// - offered: the same frame dashed with a «+», the phrase or the line at the cursor; the whole of it is one button that
-///   takes it (`take`);
+///   place that goes by its bars alone has them as its name, over `bars`, «такты»; a recording's segment has its length over
+///   its times. Where it has a panel (`panel`) its words open it, with a small «^» beside their second line, «v» while it is
+///   open. With a `state`, what is on for the place («звучит только ритм») stands under the name in the bars' place (B-41, B-49);
+/// - offered: the same frame dashed with a «+» on the right, the phrase or the line at the cursor; the whole of it is one button
+///   that takes it (`take`);
 /// - plain words with no frame: why it waits, or that nothing is chosen (a recording, B-118); nothing at all while what to
 ///   offer is not known.
-/// It is `size.shelf-place` wide, or `size.shelf-place-long` where a piece `hasLongName` and the shelf has the room
-/// (PolkaShelfLayout): there an own name longer than `place-name-long` characters goes on two lines, in the usual width it
-/// ends in «…». VoiceOver reads the place in the words the caller gives («Выбрано: такты 9–16»).
+/// A name longer than its room ends in «…» (kit, 28.12). VoiceOver reads the place in the words the caller gives.
 struct PolkaPlaceBlock: View {
     enum Place: Equatable {
         /// Not known yet: the room alone.
@@ -25,11 +23,19 @@ struct PolkaPlaceBlock: View {
         case offered(name: String, bars: String, own: Bool)
     }
 
+    /// The place's bookmark: whether it has one, and what a touch does about it.
+    struct Flag {
+        let on: Bool
+        let press: PolkaAction
+    }
+
     let place: Place
     /// What VoiceOver reads for the place.
     let spoken: String
     /// «Снять место», of a place taken.
     var clear: PolkaAction?
+    /// nil where the place has no bookmark to put: its room stays empty.
+    var flag: Flag?
     /// Opens or closes the place's panel; nil where the place has none.
     var panel: PolkaAction?
     var panelOpen = false
@@ -37,27 +43,13 @@ struct PolkaPlaceBlock: View {
     var take: (() -> Void)?
     /// What is on for the place and changes how it sounds; VoiceOver hears it in `spoken`, the caller's.
     var state: String?
-    var hasLongName = false
-    /// The room of the name between «^» and the cross, grown with the text size so that «Фраза 12» is never cut: the usual
-    /// one and the long name's.
+    /// The room of the words between the flag and the cross, grown with the text size so that «Фраза 12» is never cut.
     @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
-    @ScaledMetric(relativeTo: .body) private var longRoom = PolkaSize.shelfPlaceLong - PolkaPlaceBlock.sides
 
-    /// «^» on the left and the cross on the right, or their empty places.
-    static let sides = PolkaMeasure.placeOpenWidth + PolkaMeasure.placeClearWidth
+    /// The flag on the left and the cross on the right, or their empty places.
+    static let sides = 2 * PolkaMeasure.placeSide
     /// Narrower than the usual only where the whole shelf is (a window of 320).
     static let leastWidth = sides + PolkaSize.touchMin
-    private var width: CGFloat { (hasLongName ? longRoom : room) + Self.sides }
-
-    /// Whether a piece whose places have these names takes the long form (Andrei, 23.12: one width for the whole piece).
-    nonisolated static func hasLongName(_ names: [String]) -> Bool {
-        names.contains { $0.count > PolkaMeasure.placeNameWide }
-    }
-
-    /// Whether an own name goes on two lines, in the long form's room.
-    nonisolated static func long(_ name: String) -> Bool {
-        name.count > PolkaMeasure.placeNameLong
-    }
 
     var body: some View {
         Group {
@@ -70,14 +62,14 @@ struct PolkaPlaceBlock: View {
                     .lineLimit(2)
                     .accessibilityLabel(spoken)
             case .bars(let name, let detail):
-                taken { lines(name, detail, own: false) }
+                taken { lines(name, detail, PolkaType.tempo.sized(PolkaShelfMeasure.placeBars), opens: panel != nil) }
             case .phrase(let name, let detail):
-                taken { lines(name, detail, own: true) }
+                taken { lines(name, detail, PolkaType.handPlace, opens: panel != nil) }
             case .offered(let name, let detail, let own):
-                offered { lines(name, detail, own: own) }
+                offered { lines(name, detail, own ? PolkaType.handPlace : PolkaType.tempo.sized(PolkaShelfMeasure.placeLine)) }
             }
         }
-        .frame(minWidth: Self.leastWidth, idealWidth: width, maxWidth: width)
+        .frame(minWidth: Self.leastWidth, idealWidth: room + Self.sides, maxWidth: room + Self.sides)
         .frame(minHeight: PolkaSize.reach)
     }
 
@@ -86,31 +78,31 @@ struct PolkaPlaceBlock: View {
     private func taken<Words: View>(@ViewBuilder words: () -> Words) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         return HStack(spacing: 0) {
-            if let panel {
-                Button(action: panel.perform) {
-                    face(words: words) {
-                        PolkaIcon(panelOpen ? .down : .up, size: PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.textMuted)
+            if let flag {
+                side(flag.press) {
+                    if flag.on {
+                        PolkaSign(.bookmarkOn, size: CGSize(width: PolkaMeasure.iconShelf, height: PolkaMeasure.iconShelf))
+                    } else {
+                        PolkaIcon(.bookmark, size: PolkaMeasure.iconShelf)
                     }
                 }
-                .buttonStyle(PolkaPlaceBlockStyle())
-                .accessibilityLabel(spoken)
-                .accessibilityHint(panel.title)
-                .accessibilityIdentifier("ml-place")
+                .polkaSelected(flag.on)
+                .accessibilityIdentifier("ml-place-flag")
             } else {
-                face(words: words) { EmptyView() }
+                Color.clear.frame(width: PolkaMeasure.placeSide, height: 0).accessibilityHidden(true)
+            }
+            if let panel {
+                Button(action: panel.perform) { face(words: words) }
+                    .buttonStyle(PolkaPlaceBlockStyle())
+                    .accessibilityLabel(spoken)
+                    .accessibilityHint(panel.title)
+                    .accessibilityIdentifier("ml-place")
+            } else {
+                face(words: words)
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel(spoken)
             }
-            if let clear {
-                Button(action: clear.perform) {
-                    PolkaIcon(.x, size: PolkaMeasure.iconShelfQuiet).foregroundStyle(PolkaColor.textMuted)
-                        .frame(width: PolkaMeasure.placeClearWidth)
-                        .frame(minHeight: PolkaSize.reach, maxHeight: .infinity)
-                }
-                .buttonStyle(PolkaPlaceBlockStyle())
-                .help(clear.title)
-                .accessibilityLabel(clear.title)
-            }
+            if let clear { side(clear) { PolkaIcon(.x, size: PolkaMeasure.iconShelfQuiet) } }
         }
         .background(PolkaColor.band, in: shape)
         .overlay { shape.strokeBorder(PolkaColor.edge, lineWidth: PolkaMeasure.placeEdge).allowsHitTesting(false) }
@@ -118,14 +110,27 @@ struct PolkaPlaceBlock: View {
         .fixedSize(horizontal: false, vertical: true)
     }
 
+    /// The flag's or the cross's button at a side of the frame, named by what it does.
+    private func side<Icon: View>(_ action: PolkaAction, @ViewBuilder icon: () -> Icon) -> some View {
+        Button(action: action.perform) {
+            icon().foregroundStyle(PolkaColor.ink)
+                .frame(width: PolkaMeasure.placeSide)
+                .frame(minHeight: PolkaSize.reach, maxHeight: .infinity)
+        }
+        .buttonStyle(PolkaPlaceBlockStyle())
+        .help(action.title)
+        .accessibilityLabel(action.title)
+    }
+
     private func offered<Words: View>(@ViewBuilder words: () -> Words) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xl)
         let dash = StrokeStyle(lineWidth: PolkaMeasure.placeEdge, dash: [PolkaMeasure.placeOfferDash, PolkaMeasure.placeOfferDashGap])
         return Button { take?() } label: {
             HStack(spacing: 0) {
-                face(words: words) { EmptyView() }
+                Color.clear.frame(width: PolkaMeasure.placeSide, height: 0)
+                face(words: words)
                 PolkaIcon(.plus, size: PolkaMeasure.iconShelfQuiet).foregroundStyle(PolkaColor.ink)
-                    .frame(width: PolkaMeasure.placeClearWidth)
+                    .frame(width: PolkaMeasure.placeSide)
             }
         }
         .buttonStyle(PolkaPlaceBlockStyle())
@@ -134,46 +139,35 @@ struct PolkaPlaceBlock: View {
         .accessibilityIdentifier("ml-place-offer")
     }
 
-    /// The sign at the left in its own room, and the words in the middle of theirs.
-    private func face<Words: View, Sign: View>(@ViewBuilder words: () -> Words, @ViewBuilder sign: () -> Sign) -> some View {
-        HStack(spacing: 0) {
-            HStack(spacing: 0) { sign() }.frame(width: PolkaMeasure.placeOpenWidth)
-            words().frame(maxWidth: .infinity)
-        }
-        .frame(minHeight: PolkaSize.reach)
-        .contentShape(Rectangle())
+    private func face<Words: View>(@ViewBuilder words: () -> Words) -> some View {
+        words().frame(maxWidth: .infinity, minHeight: PolkaSize.reach).contentShape(Rectangle())
     }
 
     // MARK: - The words
 
-    /// The name over the bars or over the place's `state`; bars alone are the name, in the app's own face.
-    private func lines(_ name: String, _ detail: String, own: Bool) -> some View {
-        VStack(spacing: PolkaSpace.xxs) {
-            if own, Self.long(name) {
-                // Two lines only in the long form's room (`ViewThatFits`), else one that ends in «…».
-                ViewThatFits(in: .horizontal) {
-                    Text(name).polkaText(PolkaType.handPlaceLong).lineLimit(2)
+    /// The name in `style` over the bars or over the place's `state`, with «^» beside them where a touch `opens` the panel.
+    private func lines(_ name: String, _ detail: String, _ style: PolkaTextStyle, opens: Bool = false) -> some View {
+        let own = style == PolkaType.handPlace
+        return VStack(spacing: PolkaSpace.xxs) {
+            Text(name).polkaText(style)
+                .foregroundStyle(own ? PolkaColor.pencil : PolkaColor.ink)
+                // Bars are never cut: in a large text they go on two lines.
+                .lineLimit(own ? 1 : 2)
+                .multilineTextAlignment(.center)
+            HStack(spacing: PolkaSpace.xxs) {
+                if let state {
+                    Text(state).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
                         .multilineTextAlignment(.center)
-                        .frame(minWidth: longRoom, idealWidth: longRoom)
-                    Text(name).polkaText(PolkaType.handPlace).lineLimit(1)
+                        .lineLimit(2)
+                } else if !detail.isEmpty {
+                    Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
                 }
-                .foregroundStyle(PolkaColor.pencil)
-            } else {
-                Text(name).polkaText(own ? PolkaType.handPlace : PolkaType.tempo)
-                    .foregroundStyle(own ? PolkaColor.pencil : PolkaColor.ink)
-                    // Bars are never cut: «Строка 101–108» goes on two lines.
-                    .lineLimit(own ? 1 : 2)
-                    .multilineTextAlignment(.center)
+                if opens {
+                    PolkaIcon(panelOpen ? .down : .up, size: PolkaShelfMeasure.up).foregroundStyle(PolkaColor.textMuted)
+                }
             }
-            if let state {
-                Text(state).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    // Wider than the name's room, under «^» and the cross, whose signs stand higher (B-41): on one line.
-                    .padding(.horizontal, -PolkaSpace.md)
-            } else if !detail.isEmpty {
-                Text(detail).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
-            }
+            // A state is wider than the name's room, under the flag and the cross, whose signs stand higher (B-41): on one line.
+            .padding(.horizontal, state == nil ? 0 : -PolkaSpace.md)
         }
     }
 }
@@ -187,32 +181,52 @@ struct PolkaPlaceBlockStyle: PolkaPressable {
     }
 }
 
-/// The shelf's middle, the same on the notes and on a recording: the place (`PolkaPlaceBlock`, given `hasLongName` as this
-/// is) between the arrow back and the arrow forward, which stay under the finger whatever the place says.
+/// The shelf's middle, the same on the notes, a PDF and a recording: the place (`PolkaPlaceBlock`) between the arrow back and the
+/// arrow forward, which stay under the finger whatever the place says. Where its room is less than it asks, as beside the way back
+/// (PolkaShelfLayout), the arrows and what is between them give way first, and the place keeps its width. Over a PDF (`pages`)
+/// what stands in it is narrower, in the middle of the room the notes have.
 struct PolkaShelfMiddle<Back: View, Place: View, Forward: View>: View {
-    var hasLongName = false
+    var pages = false
     @ViewBuilder let back: () -> Back
     @ViewBuilder let place: () -> Place
     @ViewBuilder let forward: () -> Forward
 
     var body: some View {
-        Row(hasLongName: hasLongName, content: HStack(spacing: PolkaSpace.xs) {
-            back()
-            place()
-            forward()
-        })
+        Group {
+            if pages { PolkaShelfPagesRoom(content: row) } else { row }
+        }
         // Larger, the words would leave the shelf no room for its targets.
         .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 
-    /// Inside the text's limit, so that the longer form is measured at the size the words are drawn at.
-    private struct Row<Content: View>: View {
-        let hasLongName: Bool
-        let content: Content
-        @ScaledMetric(relativeTo: .body) private var longer = PolkaSize.shelfPlaceLong - PolkaSize.shelfPlace
-
-        var body: some View {
-            content.layoutValue(key: PolkaShelfLongerKey.self, value: hasLongName ? longer : 0)
+    private var row: some View {
+        HStack(spacing: 0) {
+            back()
+            between
+            place().layoutPriority(1)
+            between
+            forward()
         }
+    }
+
+    private var between: some View {
+        Color.clear
+            .frame(minWidth: PolkaSpace.xxs, idealWidth: PolkaSpace.xs, maxWidth: PolkaSpace.xs)
+            .frame(height: 0)
+            // Last in the row: else the gaps take their usual width first and the arrows at their least no longer fit beside them.
+            .layoutPriority(-1)
+            .accessibilityHidden(true)
+    }
+}
+
+/// A PDF's pages between their arrows in the room the notes' middle takes, at every size of text, so the shelf folds alike over both.
+/// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
+private struct PolkaShelfPagesRoom<Content: View>: View {
+    let content: Content
+    @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
+
+    var body: some View {
+        let width = room + PolkaPlaceBlock.sides + 2 * (PolkaShelfMeasure.arrow + PolkaSpace.xs)
+        content.frame(idealWidth: width, maxWidth: width)
     }
 }

@@ -10,8 +10,8 @@ import SwiftUI
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
 /// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). The number is never cut in any
 /// form: the group is at least as wide as it, and what stands beside the group gives way (E-metro-11). `shelf`, it is the light
-/// shelf's speed (kit rules, «Полка „Место в центре“»; canvas PS-01): no frame, − and + `size.shelf-tempo-step` wide and
-/// as high as the shelf's targets, and the number, in `speed-value`, `size.shelf-tempo` wide whatever it reads, so nothing
+/// shelf's speed (kit rules, «Полка „Место в центре“»; canvas NE-06): no frame, − and + `size.shelf-tempo-step` wide and
+/// as high as the shelf's targets, and the number, in `speed-value` of `shelf-speed-number`, `size.shelf-tempo` wide whatever it reads, so nothing
 /// beside it moves; `mark` is its caption with a sign of the music face («♪ = 101»), whose words for VoiceOver are the caller's.
 /// `compact`, it is the number alone, which opens the popover (a third of the screen); VoiceOver's element is the same,
 /// adjustable as before.
@@ -92,7 +92,7 @@ struct PolkaTempo: View {
     /// (B-147), or it goes under them.
     private func number(caption: String?) -> some View {
         VStack(spacing: PolkaSpace.xs) {
-            Text(value).polkaText(shelf ? PolkaType.speedValue : PolkaType.tempo).monospacedDigit()
+            Text(value).polkaText(shelf ? PolkaType.speedValue.sized(PolkaShelfMeasure.speedNumber) : PolkaType.tempo).monospacedDigit()
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
             if let shown = mark ?? caption.map({ AttributedString($0) }) {

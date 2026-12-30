@@ -122,10 +122,10 @@ enum PolkaSize {
     static let basisTagIcon: CGFloat = 14
     static let basisTagGap: CGFloat = 6
     static let basisTagHit: CGFloat = 44
-    /// build 1.29; the kit of 29.12: 244; until 1.30/06, the shelf's middle (#1413), which first gives the PDF's middle a measure of its own, 204
-    static let shelfPlace: CGFloat = 204
-    /// build 1.29; the kit of 29.12: 244; until 1.30/06, the shelf's middle (#1413)
-    static let shelfPlaceLong: CGFloat = 232
+    /// Середина полки: флажок 48, имя и отрезок, × 48; ширина одна во всех состояниях (28.12, NT-02)
+    static let shelfPlace: CGFloat = 244
+    /// То же, что size.shelf-place: длинное имя обрывается многоточием
+    static let shelfPlaceLong: CGFloat = 244
     /// На сколько уходит середина полки, пока стоит кнопка возврата (28.12)
     static let shelfPlaceShift: CGFloat = 17
     /// Стрелка у места с номером фразы или страницы, к которой ведёт

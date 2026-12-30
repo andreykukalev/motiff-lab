@@ -177,7 +177,7 @@ final class PolkaPdfBesideTests: XCTestCase {
     }
 
     /// IN-04, IN-12: a button both shelves have stands in one place. Over the PDF the sound, the repeat and the hands leave theirs
-    /// empty, the pages are as wide as the place, and the metronome's tempo as the speed; so the two shelves fold alike.
+    /// empty, the pages stand in the room of the place and its arrows, and the metronome's tempo as the speed; so the two shelves fold alike.
     func testTheShelfIsOfOneSizeInBothViews() async throws {
         let (session, _, beside) = try await opened()
         let pages = try XCTUnwrap(beside.session)
@@ -185,23 +185,22 @@ final class PolkaPdfBesideTests: XCTestCase {
         pages.pdf.shown(first: 1, last: 2)
         session.player.tempo.reading = TempoReading(perMinute: 72, source: "notated", piecePerMinute: 72, pieceSource: "notated")
         func shelf(_ pages: PolkaPdfSession?) -> PolkaPieceShelf {
-            PolkaPieceShelf(session: session, pages: pages, placePanel: .constant(false), labelPicker: .constant(nil),
+            PolkaPieceShelf(session: session, pages: pages, placePanel: .constant(false), labelling: .constant(false),
                             panel: .constant(PolkaOpenPanel()), askTempo: { _ in }, name: { _ in })
         }
         for size in [DynamicTypeSize.large, .accessibility1, .accessibility5] {
-            for longName in [false, true] {
-                for width in [nil, 320, 0] as [CGFloat?] {
-                    let place = PolkaShelfMiddle(hasLongName: longName) {
-                        PolkaShelfArrow(way: .back, title: "", leads: nil, why: "") {}
-                    } place: {
-                        PolkaPlaceBlock(place: .offered(name: "Такты 9–16", bars: "", own: false), spoken: "", hasLongName: longName)
-                    } forward: {
-                        PolkaShelfArrow(way: .forward, title: "", leads: nil, why: "") {}
-                    }
-                    let shown = PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf, hasLongName: longName)
-                    XCTAssertEqual(OfferedSize.of(place, width: width, at: size).width, OfferedSize.of(shown, width: width, at: size).width,
-                                   accuracy: 0.5, "the middle, \(longName), \(String(describing: width)) at \(size)")
+            // 348: beside the way back (NE-27).
+            for width in [nil, 348, 320, 0] as [CGFloat?] {
+                let place = PolkaShelfMiddle {
+                    PolkaShelfArrow(way: .back, title: "", leads: nil, why: "") {}
+                } place: {
+                    PolkaPlaceBlock(place: .offered(name: "Такты 9–16", bars: "", own: false), spoken: "")
+                } forward: {
+                    PolkaShelfArrow(way: .forward, title: "", leads: nil, why: "") {}
                 }
+                let shown = PolkaPdfShelfMiddle(session: pages, pdf: pages.pdf)
+                XCTAssertEqual(OfferedSize.of(place, width: width, at: size).width, OfferedSize.of(shown, width: width, at: size).width,
+                               accuracy: 0.5, "the middle, \(String(describing: width)) at \(size)")
             }
             for width in [nil, 1_194, 834, 507, 375, 320] as [CGFloat?] {
                 let notes = OfferedSize.of(shelf(nil), width: width, at: size), pdf = OfferedSize.of(shelf(pages), width: width, at: size)

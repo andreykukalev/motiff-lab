@@ -1,22 +1,25 @@
 import SwiftUI
 
 /// The shelf of a piece that is only a PDF (kit rules, «PDF без нот (PS-09)»; canvas PS-09,
-/// PS-16): the piece screens' one shelf without what needs notes, so nothing at the left and at the side: in the middle the pages in view, «1–2» over
-/// «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings; then the
-/// metronome and its tempo in beats a minute. One row in portrait and in half the screen too, two in a third (PD-09, PD-10;
-/// PolkaShelfLayout). The middle opens all the pages, the tempo's number the metronome's panel (PD-12), or closes it.
+/// PS-16): the piece screens' one shelf, what needs notes leaving its places empty: the metronome with «^» to its settings, in the middle the
+/// pages in view, «1–2» over «из 5» with no frame, between the arrows that turn them, each with the number of the page it brings, and where
+/// the notes have the speed the metronome's tempo in beats a minute. One row upright too, two in half and in a third of the screen
+/// (PD-09, PD-10; `PolkaShelfLayout.alone`). The middle opens all the pages, the tempo's number the metronome's panel (PD-12), or closes it.
 struct PolkaPdfShelf: View {
     let session: PolkaPdfSession
     let pdf: PdfController
+    /// Whether the metronome's panel is open, and what opens or closes it.
+    let metronomeOpen: Bool
     let metronome: () -> Void
 
     var body: some View {
-        PolkaShelfRows {
-        } slot: {
+        PolkaShelfRows(alone: true) {
+        } metronome: {
+            PolkaShelfMetronome(text: session.text, settingsOpen: metronomeOpen, settings: metronome)
         } middle: {
             PolkaPdfShelfMiddle(session: session, pdf: pdf)
-        } right: {
-            PolkaPieceMetronomeButton(text: session.text)
+        } back: {
+        } speed: {
             PolkaPdfTempo(text: session.text, open: metronome)
         } edge: {
         }
@@ -33,26 +36,23 @@ struct PolkaPdfShelf: View {
 }
 
 /// The middle of the shelf while a PDF's pages are on the screen, over the piece's notes too (PS-12): the pages in view between
-/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). It is as wide as the
-/// notes' place (`PolkaPlaceBlock`, `hasLongName` as there), so the arrows stand still.
+/// the arrows that turn them; a touch of them opens all the pages, or closes them (canvas PD-04). The pages are `shelf-pages` wide, in
+/// the room of the notes' middle (`PolkaShelfMiddle.pages`), so what stands beside it is still.
 struct PolkaPdfShelfMiddle: View {
     let session: PolkaPdfSession
     @ObservedObject var pdf: PdfController
     @ObservedObject private var contents: PolkaPdfContents
-    /// Whether the piece has a long name, over its notes; nil for a piece that is only a PDF.
-    private let hasLongName: Bool?
 
-    init(session: PolkaPdfSession, pdf: PdfController, hasLongName: Bool? = nil) {
+    init(session: PolkaPdfSession, pdf: PdfController) {
         self.session = session
         self.pdf = pdf
-        self.hasLongName = hasLongName
         contents = session.contents
     }
 
     private var text: UIText { session.text }
 
     var body: some View {
-        PolkaShelfMiddle(hasLongName: hasLongName == true) {
+        PolkaShelfMiddle(pages: true) {
             arrow(.back, text["polkaPdf.back"])
         } place: {
             pages
@@ -95,25 +95,21 @@ struct PolkaPdfShelfMiddle: View {
             }
         }
         .lineLimit(1)
-        .modifier(PolkaPdfPagesRoom(hasLongName: hasLongName))
+        .modifier(PolkaPdfPagesRoom())
     }
 }
 
-/// The room of the pages in view. Over the notes it is their place's in every width and at every size of text
-/// (`PolkaPlaceBlock`), its numbers no larger than leaves it as high; of a PDF alone it narrows to `shelf-pages-narrow` (PD-09).
+/// The room of the pages in view, grown with the text size as the notes' place is (`PolkaPlaceBlock`), its numbers no larger than leaves
+/// it as high.
 /// Its own view, inside the text's limit of `PolkaShelfMiddle`, as the place is.
-private struct PolkaPdfPagesRoom: ViewModifier {
-    let hasLongName: Bool?
-    @ScaledMetric(relativeTo: .body) private var room = PolkaSize.shelfPlace - PolkaPlaceBlock.sides
-    @ScaledMetric(relativeTo: .body) private var longRoom = PolkaSize.shelfPlaceLong - PolkaPlaceBlock.sides
-    @ScaledMetric(relativeTo: .body) private var narrow = PolkaMeasure.shelfPagesNarrow
+struct PolkaPdfPagesRoom: ViewModifier {
+    @ScaledMetric(relativeTo: .body) private var room = PolkaShelfMeasure.pages - PolkaPlaceBlock.sides
 
     func body(content: Content) -> some View {
-        let overNotes = hasLongName != nil
-        let width = (hasLongName == true ? longRoom : room) + PolkaPlaceBlock.sides
+        let width = room + PolkaPlaceBlock.sides
         return content
-            .dynamicTypeSize(...(overNotes ? DynamicTypeSize.xxLarge : .accessibility1))
-            .frame(minWidth: overNotes ? PolkaPlaceBlock.leastWidth : narrow, idealWidth: width, maxWidth: width)
+            .dynamicTypeSize(...DynamicTypeSize.xxLarge)
+            .frame(minWidth: PolkaPlaceBlock.leastWidth, idealWidth: width, maxWidth: width)
             .frame(minHeight: PolkaSize.reach)
     }
 }
