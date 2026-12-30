@@ -38,12 +38,13 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// Whether no stroke begins at a point in the host's coordinates: the next page's top half shown over the page («Половина
     /// страницы заранее», v1.7 e-5), a picture of a page not turned to yet, whose press shows that page whole instead.
     var refuses: (CGPoint) -> Bool = { _ in false }
+    /// No stroke begins anywhere, and the pointers that write do nothing else: the piece is opening again from its file (`PieceFileKeeper.rest`).
+    var rests = false
     /// A stroke began (true) or ended (false), by the Pencil or a finger: the host keeps the music still under it (#521 10).
     var penDown: (_ down: Bool, _ pencil: Bool) -> Void = { _, _ in }
     private var writing: LiveInkView.Style?
-    /// The eraser is down, and how many of its points have gone to `rubbed`.
-    private var rubbing = false
-    private var rubbedCount = 0
+    /// How many of the eraser's points have gone to `rubbed` while it is down; nil while it is not.
+    private var rubbing: Int?
     /// A stroke is being written (the page's swipes turn nothing meanwhile, ScoreController).
     var down: Bool { holder != nil }
     /// Whose the stroke being written is.
@@ -67,7 +68,7 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         follow(self, #selector(drew(_:)))
         gesture.delegate = self
         host.addGestureRecognizer(gesture)
-        stray.writes = { [weak self] point in self.map { $0.rules.writes(.stylus) && !$0.refuses(point) } ?? false }
+        stray.writes = { [weak self] point in self.map { $0.rules.writes(.stylus) && $0.mayBegin(at: point) } ?? false }
         stray.follow(host)
         live.inWindow = { [stray] in stray.moved(to: $0) }
         stray.moved(to: host.window)
@@ -119,17 +120,17 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         }
         switch recognizer.state {
         case .began, .changed:
-            if writing == nil, !rubbing, let first = recognizer.samples.first {
+            if writing == nil, rubbing == nil, let first = recognizer.samples.first {
                 begins(at: first.point)
             }
-            if rubbing {
+            if rubbing != nil {
                 rub(recognizer, lifted: false)
                 return
             }
             guard let writing else { return }
             live.show(writing.cut(recognizer.samples + recognizer.predicted), style: writing)
         case .ended:
-            if rubbing {
+            if rubbing != nil {
                 rub(recognizer, lifted: true)
                 return
             }
@@ -139,8 +140,8 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         default:
             // A touch let go (a second finger came) keeps what the eraser took: the page already shows it so. A finger that had only
             // come down was to scroll with the second, and took nothing.
-            if rubbing, !recognizer.byPencil, InkSample.isDot(recognizer.samples, within: PolkaStylusMeasure.stroke) { return letGo() }
-            if rubbing { rub(recognizer, lifted: true) }
+            if rubbing != nil, !recognizer.byPencil, InkSample.isDot(recognizer.samples, within: PolkaStylusMeasure.stroke) { return letGo() }
+            if rubbing != nil { rub(recognizer, lifted: true) }
             writing = nil
             live.clear()
         }
@@ -149,8 +150,7 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// A press begins at a point: of the eraser, or a stroke in its look.
     func begins(at point: CGPoint) {
         if rubs() {
-            rubbing = true
-            rubbedCount = 0
+            rubbing = 0
         } else {
             writing = style(point)
         }
@@ -167,9 +167,8 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The stroke being written is none: it leads something on the page (StylusLead) or opens the palette (StylusPalette), and what
     /// it drew or rubbed out goes. The host's `style` and `rubs` give it neither from here on.
     func letGo() {
-        if rubbing {
-            rubbing = false
-            rubbedCount = 0
+        if rubbing != nil {
+            rubbing = nil
             live.erases(at: nil)
             unrubbed()
         }
@@ -212,23 +211,23 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// Hands the eraser's points not handed yet to `rubbed`, and, when it lifts, ends the press.
     private func rub(_ recognizer: InkGesture, lifted: Bool) {
         // Fewer than were handed over: the stylus took the palm's stroke over (InkGesture).
-        let points = recognizer.samples.dropFirst(rubbedCount > recognizer.samples.count ? 0 : rubbedCount).map(\.point)
-        rubbedCount = recognizer.samples.count
-        if lifted {
-            rubbing = false
-            rubbedCount = 0
-        }
+        let gone = rubbing ?? 0
+        let points = recognizer.samples.dropFirst(gone > recognizer.samples.count ? 0 : gone).map(\.point)
+        rubbing = lifted ? nil : recognizer.samples.count
         live.erases(at: lifted ? nil : recognizer.samples.last?.point, size: recognizer.eraser)
         if !points.isEmpty || lifted { rubbed(points, recognizer.eraser / 2, lifted, recognizer.samples) }
     }
 
     // MARK: - UIGestureRecognizerDelegate
 
-    /// Nothing writes where the host `refuses` it.
+    /// Nothing writes where the host `refuses` it, nor while it `rests`.
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
         guard recognizer === gesture, let host else { return true }
-        return rules.writes(Self.pointer(touch.type)) && !refuses(touch.location(in: host))
+        return rules.writes(Self.pointer(touch.type)) && mayBegin(at: touch.location(in: host))
     }
+
+    /// Whether a stroke of a pointer that writes may begin at a point in the host's coordinates.
+    func mayBegin(at point: CGPoint) -> Bool { !rests && !refuses(point) }
 
     /// Two fingers scroll and pinch beside a finger writing, which then lets its stroke go.
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {

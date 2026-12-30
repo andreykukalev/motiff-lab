@@ -103,6 +103,27 @@ final class PdfStylusTests: XCTestCase {
         XCTAssertTrue(pen.canUndo, "kept first")
     }
 
+    /// #1496: the piece is to open again from its file: the stroke in hand is finished and kept first, then none begins and no step goes
+    /// until the piece stays after all.
+    func testNothingIsWrittenOnAPieceAboutToOpenAgain() async throws {
+        let session = try await session(), ink = session.pdf.ink, piece = session.piece.id
+        ink.hold(true, pencil: true)
+        let resting = Task { await PieceFileKeeper.shared.rest(piece) }
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertFalse(ink.rests, "the stroke in hand is not cut short")
+        ink.ended(try line(session))
+        ink.hold(false, pencil: true)
+        await resting.value
+        XCTAssertEqual(session.pdf.strokes.count, 1, "kept before the file is written")
+        XCTAssertTrue(session.stylus.writes.canUndo)
+        XCTAssertFalse(ink.mayBegin(at: try line(session)[0].point))
+        XCTAssertFalse(session.stylus.canGoBack)
+
+        PieceFileKeeper.shared.goOn(piece)
+        XCTAssertTrue(ink.mayBegin(at: try line(session)[0].point))
+        XCTAssertTrue(session.stylus.canGoBack)
+    }
+
     /// ST-16: the eraser takes what its ring covers and one step puts it back; a press let go took nothing.
     func testTheEraserCutsAndAStepPutsBack() async throws {
         let session = try await session(), pen = session.stylus.writes, pdf = session.pdf

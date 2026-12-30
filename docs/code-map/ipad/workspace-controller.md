@@ -44,8 +44,7 @@
   `CheckScore`); `ScoreInput.swift` (`applyInput`,
   `penTurned`, the mode sent, the handles on screen); `ScoreStylus.swift` (`ScoreController.stylus`, a type of its own: whether
   the notes are open for writing, `opens`, looked at again by `look`; the strokes and the eraser in the page's pixels, a press of
-  a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened and
-  `leave`; tests: `ScoreStylusTests`); `SheetStylus.swift` (what the stylus does on both sheets, the notes and a PDF: the steps, the Pencil's gestures, the hand), `PdfStylus.swift` and `PdfPen.swift` (it and the pen on
+  a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened; tests: `ScoreStylusTests`); `SheetStylus.swift` (what the stylus does on both sheets, the notes and a PDF: the steps, the Pencil's gestures, the hand), `PdfStylus.swift` and `PdfPen.swift` (it and the pen on
   a PDF's pages, with their own steps; tests: `PdfStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
   and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
   `StylusLead.swift` (`ScoreStylus.lead`: the fill, an edge's ring or a label's word led in place of a stroke, by the page's `lead`) and

@@ -63,6 +63,30 @@ final class PolkaFieldsTests: XCTestCase {
         XCTAssertEqual(size(of: fields, width: 300).height, 48 * 2 + PolkaSpace.lg, accuracy: 0.5)
     }
 
+    /// E-form-10: a long title and its composer stand one under another and wrap; the field stays in its room.
+    func testAPiecesTitleInItsFieldIsNeverCut() {
+        let ru = UIText.of("ru")
+        let field = PolkaIntakePieceField(title: "Прелюдия и фуга до мажор из первого тома", detail: "Иоганн Себастьян Бах", text: ru) {}
+        let own = OfferedSize.of(field, width: nil)
+        XCTAssertEqual(own.height, PolkaSize.touchMin, accuracy: 1, "one line where there is room")
+        let room = PolkaFormMeasure.noteLeast
+        let narrow = OfferedSize.of(field, width: room)
+        XCTAssertGreaterThan(narrow.height, own.height)
+        XCTAssertLessThanOrEqual(narrow.width, room + 1)
+    }
+
+    /// E-form-8: a field in a window's foot stands beside the buttons, and over them where they need the width.
+    func testAFieldInAWindowsFootGoesOverTheButtonsInANarrowWindow() {
+        let foot = PolkaDialogButtons {
+            Color.clear.frame(height: PolkaSize.field)
+        } buttons: {
+            Color.clear.frame(width: PolkaFormMeasure.noteLeast, height: PolkaSize.control)
+        }
+        let beside = OfferedSize.of(foot, width: 4 * PolkaFormMeasure.noteLeast)
+        let over = OfferedSize.of(foot, width: 2 * PolkaFormMeasure.noteLeast)
+        XCTAssertEqual(over.height - beside.height, min(PolkaSize.field, PolkaSize.control) + PolkaSpace.md, accuracy: 1)
+    }
+
     private func edge(focused: Bool = false, refused: Bool = false, opensEmpty: Bool = false,
                       contrast: ColorSchemeContrast = .standard) -> PolkaFieldEdge {
         PolkaFieldEdge(focused: focused, refused: refused, opensEmpty: opensEmpty, contrast: contrast)

@@ -102,8 +102,7 @@ final class PolkaLibraryAdding: ObservableObject {
     }
 }
 
-/// «Добавить пьесу» (canvas B-26): the ways in, each its icon on a `surface-3` tile, its name and one line, what it
-/// leads to in Pro beside it, then what stays on the iPad.
+/// «Добавить пьесу» (canvas B-26): the ways in, rows of one white sheet, then what stays on the iPad.
 struct PolkaLibraryAddDialog: View {
     let text: UIText
     let close: () -> Void
@@ -113,20 +112,23 @@ struct PolkaLibraryAddDialog: View {
         PolkaDialog(title: text["polkaLibrary.add"], width: PolkaMeasure.dialogWidth, close: close) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            VStack(spacing: 0) {
                 ForEach(PolkaLibraryWay.offered) { way in
+                    if way != PolkaLibraryWay.offered.first { PolkaRule() }
                     PolkaLibraryWayRow(icon: way.icon, title: text["polkaLibrary.way." + way.rawValue],
                                        line: text["polkaLibrary.way." + way.rawValue + ".line"],
                                        pro: way.pro ? text["polkaLibrary.way." + way.rawValue + ".pro"] : nil) { choose(way) }
                 }
                 #if INTERNAL_TOOLS
                 // «Добавить по ссылке» (canvas B-151): only the test build has the row, its words and what it opens.
+                PolkaRule()
                 PolkaLinkRow {
                     close()
                     PolkaIntake.shared.askLink()
                 }
                 #endif
             }
+            .polkaRaised(cornerRadius: PolkaRadius.lg)
         } footer: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 Text(text["polkaLibrary.add.private"])
@@ -136,7 +138,7 @@ struct PolkaLibraryAddDialog: View {
             .foregroundStyle(PolkaColor.textMuted)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(PolkaSpace.xl)
-            .overlay(alignment: .top) { PolkaRule() }
+            .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
         }
     }
 }
@@ -166,10 +168,9 @@ struct PolkaLibraryWayRow: View {
                 PolkaIcon(.right, size: PolkaMeasure.iconSmall)
             }
             .foregroundStyle(PolkaColor.ink)
-            .padding(PolkaSpace.sm)
-            .frame(minHeight: PolkaSize.control)
+            .padding(PolkaSpace.md)
             .contentShape(Rectangle())
         }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.lg))
+        .buttonStyle(PolkaPressStyle(cornerRadius: 0))
     }
 }

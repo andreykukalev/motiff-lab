@@ -58,7 +58,10 @@ struct PolkaLibraryRoot: View {
         PolkaWalkForgets.once
         #endif
         let library = LibraryModel(language: AppLanguage.current, opened: { RecognitionQueue.shared.opened($0) },
-                                   pieceLeft: { PageViewModel.shared.pieceClosed() })
+                                   pieceLeft: {
+                                       PageViewModel.shared.pieceClosed()
+                                       InkJournal.forget()
+                                   })
         _library = StateObject(wrappedValue: library)
         _browser = StateObject(wrappedValue: PolkaLibraryBrowser(library: library))
         let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
@@ -261,7 +264,7 @@ struct PolkaLibraryRoot: View {
     /// The reading of the notes of a piece that is only a PDF, for its screen.
     private func notes(of piece: OpenPiece) -> PolkaPdfNotes? {
         readings.reading(of: piece).map { reading in
-            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen) { readings.show(piece, onNotes: $0) }
+            PolkaPdfNotes(reading: reading, covered: pieceAsking != nil || windows.isOpen) { readings.show(piece, onNotes: $0, by: mainNotes.reopening) }
         }
     }
 

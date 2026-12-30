@@ -50,10 +50,10 @@ struct PolkaLibraryAskingDialog: View {
                                     Task { tagged(await PolkaLibraryTagEdit.remove(tag).write(to: pieces, in: library)) }
                                 }, close: { ask(.allTags) })
         case .newPlaylist:
-            PolkaNameDialog(title: text["polkaLibrary.details.newPlaylist"], placeholder: text["polkaLibrary.details.playlistName"],
+            PolkaNameDialog(title: text["polkaLibrary.details.newPlaylist"], field: text["polkaLibrary.details.playlistName"],
                             action: text["polkaLibrary.playlists.create"], text: text, save: createPlaylist, close: close)
         case .saveSelection:
-            PolkaNameDialog(title: text["polkaLibrary.selections.save"], placeholder: text["polkaLibrary.selections.name"],
+            PolkaNameDialog(title: text["polkaLibrary.selections.save"], field: text["polkaLibrary.selections.name"],
                             action: text["polkaLibrary.selections.save"], text: text,
                             line: text["polkaLibrary.selections.save.line"], save: browser.saveSelection, close: close)
         }
