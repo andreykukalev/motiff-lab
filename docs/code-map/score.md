@@ -33,14 +33,13 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   it to its box in rows, never larger than a staff space; `legendSvg` writes it. Test: `chord-legend`.
 - `score-geometry.ts`: `ScoreGeometry` places the pages read on screen and puts their bars in time (bars, systems,
   notes, `runs`, `band`, `bracket`, `barNear`, `edgeNear`, `playhead`, `tickAt`, `ring`, `barFrames`), `placeInBar`,
-  `tickInBar`, `BRACKET_LIFT`, `BAND_PADDING`; a note has its notehead's box, the room right of it and its stem's end.
+  `tickInBar`, `BRACKET_LIFT`, `BAND_PADDING`; a note has its notehead's box and its stem's end.
   Tests: `score-geometry`, `playhead-*`, `scrub-notes`.
 - `whole-piece.ts`: `wholePiece`, the lines of the engraved pages small in columns (`WholeSheet`), as `ScoreGeometry` reads
   them: what each takes of its page and where it goes, each bar's box, time and the line its time takes across it
   (`ScoreGeometry.timeLine`), for «Вся пьеса» (`ipad-page/page-whole-piece.ts` draws its picture). Tests: `whole-piece`.
-- `head-marks.ts`: `placeHeadMarks` (where the marks at noteheads stand, pure, from the geometry: the musician's own
-  digit beside its notehead or beyond the note by `OwnDigitRule`, a chord's digits a column; the app's digits and
-  names clear of the staff and the bar's notes, a row beyond an own digit there), `nearestHead`. Test: `head-marks`.
+- `head-marks.ts`: `placeHeadMarks` (where the marks at noteheads stand, pure, from the geometry: the digits and the
+  names over or under the middle of their heads, clear of the staff and the bar's notes, a chord's one column), `nearestHead`. Test: `head-marks`.
 - `head-mark-room.ts` (DOM-free, issue #1256): `homeBox`, a mark's box at that place by its size; `settleHeadMarks`, the
   app's marks clear of each other and of all round them, none for one with no room by its note (E-fingers-23, 24); looks
   by `lead-label.ts` `clearSpot`. Test: `head-mark-room`.

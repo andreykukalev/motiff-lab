@@ -5,9 +5,11 @@ import SwiftUI
 
 /// What the kit's rules or the canvas give for «Помощь в чтении» in words, not in tokens.json (tools/polka/kit-measures.json).
 enum PolkaHelpMeasure {
-    /// instruction 29.12, part 8: имя ноты и цифра счёта не мельче 13
+    /// instruction 29.12, part 8: имя ноты, цифра пальца и цифра счёта не мельче 13
     static let least: CGFloat = 13
-    /// instruction 29.12, part 8: имя не ближе 3 к вязке и штилю
+    /// instruction 29.12, part 8: своя цифра на узком экране 18
+    static let ownLeast: CGFloat = 18
+    /// instruction 29.12, part 8: имя и цифра не ближе 3 к вязке и штилю
     static let clear: CGFloat = 3
     /// kit rules: межлинейный нот, при котором score-help 15 (≈1.2 межлинейного и не меньше 15/700)
     static let space: CGFloat = 8.75

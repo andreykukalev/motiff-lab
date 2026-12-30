@@ -75,7 +75,7 @@ async function looked({ pages, timemap, phrases, size }) {
     };
     const ids = [...document.querySelectorAll("#pages g.note")].map((note) => note.id);
     const digits = ids.map((id, index) => ({ id, text: String(index % 5 + 1) }));
-    const none = { notes: false, own: [], suggested: [], differ: [] };
+    const none = { notes: [], own: [], suggested: [] };
 
     motiff.noteNames({ names: ids.filter((_, index) => index % 7 === 0).map((id) => ({ id, text: "соль♯" })) });
     motiff.fingering({ ...none, suggested: digits });

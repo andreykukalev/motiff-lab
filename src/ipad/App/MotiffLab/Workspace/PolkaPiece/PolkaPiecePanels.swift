@@ -80,9 +80,7 @@ struct PolkaPiecePanels: View {
         case .signs:
             PolkaSignsPanel(session: session, layout: layout, helps: helps, close: { panel = nil })
         case .fingering:
-            // «Поставить границу», where the place is no own phrase: the pencil with its boundary tool.
-            PolkaFingeringPanel(session: session, layout: layout, helps: helps, close: { panel = nil },
-                                markPhrase: { pencil(.boundary) })
+            PolkaFingeringPanel(session: session, layout: layout, helps: helps, close: { panel = nil })
         case .assistant:
             PolkaAssistantPanel(session: session, layout: layout, open: { assistant?.open($0) }, details: details?.open, rename: { ask(.conversation($0)) },
                                 close: { panel = nil })

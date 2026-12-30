@@ -90,7 +90,7 @@ extension ScoreController {
             ProbeCounts.shared.mark("pageview")
             await sendConcertNow()
             ProbeCounts.shared.mark("concert")
-            await fingering.sendNow()
+            await fingering.rendered()
             await reading.rendered()
             ProbeCounts.shared.mark("fingers")
             await sendInkHiddenNow()

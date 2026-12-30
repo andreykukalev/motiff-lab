@@ -18,9 +18,8 @@ const mark = (kind, x, width, { row = 0, at = "below", around, more } = {}) =>
 const settle = (...marks) => settleHeadMarks(marks, CLEAR);
 const lying = (boxes) => boxes.map((one) => (one === null ? null : [one.left, one.top]));
 
-test("the musician's own digits lie at their place: beside, over and under the note, each a line of its own apart", () => {
+test("the musician's own digits lie at their place, over and under the note, each a line of its own apart", () => {
     const own = (at, row) => homeBox({ mark: { id: "a", text: "1", kind: "own", x: 100, y: 50, at, row }, width: 10, height: 20 });
-    assert.deepEqual(own("beside", -0.5), box(100, 110, 30, 50));
     assert.deepEqual(own("above", 1), box(95, 105, 10, 30));
     assert.deepEqual(own("below", 1), box(95, 105, 70, 90));
 });
