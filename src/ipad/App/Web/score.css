@@ -397,27 +397,6 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 }
 .count-mark:not([data-kind="beat"]) { font: var(--polka-type-caption); }
 
-/* «Крупно» (brief 4.4.9–4.4.10, canvas B-08; page-card.ts): the place alone on the sheet, its bars engraved large across
-   the room, over the pages. No dimmed page and no tap on it to leave: the way back is the × of the bar over it (Swift).
-   The room under the shelf is the body's own bottom padding (`inset`). */
-#focus {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  box-sizing: border-box;
-  padding: var(--pad-top) var(--polka-space-lg) var(--pad-bottom);
-  padding-bottom: inherit;
-  background: var(--polka-color-page);
-  overflow: hidden;
-}
-#focus[hidden], #focus .veil { display: none; }
-#focus :is(.stage, .card) { height: 100%; }
-#focus .card-score { position: relative; height: 100%; overflow: hidden auto; -webkit-overflow-scrolling: touch; }
-#focus .card-page svg { display: block; width: 100%; height: auto; }
-#focus .card-page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
-#focus :is(g.note, g.chord).playing { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }
-#focus .ossia-frame { display: none; }
-
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. */
 body[data-concert] :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.anchor, .head-pick, .sign-frame, .round-chord, .work-trace, .ring, .place-offer, .way-back) { display: none; }

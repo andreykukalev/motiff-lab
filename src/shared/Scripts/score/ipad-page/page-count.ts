@@ -2,7 +2,7 @@
 // and, where the place divides the beat, the syllables between. It is the app's layer, never part of the engraving: marks
 // laid over the pages in the app's colour (Web/score.css `.count-mark`), placed again whenever the pages are laid out and
 // engraving nothing. music-core counts (`rhythm.count`: where each mark stands and what it says); this only puts each at
-// its tick over the system that holds it. Hidden while sight-reading (score.css) and in focus, as the place's other marks,
+// its tick over the system that holds it. Hidden while sight-reading (score.css), as the place's other marks,
 // and while notes are hidden (brief 4.9.1: with the notes goes all that is tied to them; page-closed.ts says when).
 import { overlayMark } from "../playheads.js";
 import type { PageCommands } from "../page-contract.js";
@@ -29,14 +29,14 @@ export function putCountAway(on: boolean): void {
     }
 }
 
-/** Puts the count's marks where their ticks are on the pages now; none in focus or while notes are hidden. */
+/** Puts the count's marks where their ticks are on the pages now; none while notes are hidden. */
 export function placeCount(): number {
     for (const old of document.querySelectorAll(`body > .${COUNT_CLASS}`)) {
         old.remove();
     }
     const geometry = state.geometry;
     const timeline = state.timeline;
-    if (geometry === null || timeline === null || state.focus || away) {
+    if (geometry === null || timeline === null || away) {
         return 0;
     }
     let placed = 0;

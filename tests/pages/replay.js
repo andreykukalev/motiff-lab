@@ -161,22 +161,7 @@
     // ---- Where a step presses ----------------------------------------------------------------------------------------
 
     /**
-     * The bars of Expand's card, in window pixels and in time order: each bar's staff lines as the card draws them, from
-     * its left to its right and from its top line to its bottom one, as `motiff.frames()` boxes the bars of the pages.
-     */
-    function cardBars() {
-        return [...document.querySelectorAll("#focus .card-score g.measure")].map((measure) => {
-            const lines = [...measure.querySelectorAll(":scope > g.staff > path")].map((line) => line.getBoundingClientRect());
-            return {
-                left: Math.min(...lines.map((line) => line.left)), top: Math.min(...lines.map((line) => line.top)),
-                right: Math.max(...lines.map((line) => line.right)), bottom: Math.max(...lines.map((line) => line.bottom)),
-            };
-        });
-    }
-
-    /**
-     * A point on the score, in window pixels: the nth bar on the pages (from 1), or with `card` the nth bar of Expand's
-     * card, `x` across it and `y` down its ink, from 0 to 1 (below 0 or past 1 is beside it); or the handle of the
+     * A point on the score, in window pixels: the nth bar on the pages (from 1), `x` across it and `y` down its ink, from 0 to 1 (below 0 or past 1 is beside it); or the handle of the
      * selection's `edge` ("start" or "end"), or of a playhead (`grip`: "black", the cursor's line), or a marker over the bars
      * (`marker`, `markerPoint`), or a phrase's number or a part's letter (`phrase`, `part`, `phrasePoint`), as the page
      * draws it, moved by `dx` and `dy` pixels.
@@ -185,18 +170,8 @@
         if ("marker" in point) {
             return markerPoint(point);
         }
-        if ("motif" in point) {
-            return motifPoint(point);
-        }
         if ("phrase" in point) {
             return phrasePoint(point);
-        }
-        if ("card" in point) {
-            const bar = cardBars()[point.card - 1];
-            if (bar === undefined) {
-                throw new Error(`There is no bar ${point.card} on Expand's card.`);
-            }
-            return { x: bar.left + (bar.right - bar.left) * point.x + (point.dx ?? 0), y: bar.top + (bar.bottom - bar.top) * point.y + (point.dy ?? 0) };
         }
         if ("edge" in point || "grip" in point) {
             const drawn = "edge" in point
@@ -240,16 +215,6 @@
         return { x: (box.left + box.right) / 2 + (point.dx ?? 0) - window.scrollX, y: (box.top + box.bottom) / 2 + (point.dy ?? 0) - window.scrollY };
     }
 
-    /** The centre of a motif's comma on the card in focus (v1.2 i-3c): motif `motif` of phrase `of`; window pixels. */
-    function motifPoint(point) {
-        const drawn = scoreMarks.motifTargets().filter((each) => each.motif === point.motif && each.of === point.of);
-        if (drawn.length === 0) {
-            throw new Error(`The card draws no comma of motif ${point.motif} of phrase ${point.of}.`);
-        }
-        const box = drawn[0];
-        return { x: (box.left + box.right) / 2 + (point.dx ?? 0) - window.scrollX, y: (box.top + box.bottom) / 2 + (point.dy ?? 0) - window.scrollY };
-    }
-
     /**
      * A point on the falling notes: `x` across them and `y` down from their top to the line of the sound, from 0 to 1, past
      * 1 on the keys, moved by `dx` and `dy` pixels; window pixels.
@@ -274,10 +239,7 @@
     const shown = (element) => !element.hidden && element.isConnected && getComputedStyle(element).visibility !== "hidden" && element.getClientRects().length > 0;
     // A phrase's sign as each part is drawn: its kind (comma, letter, number, name or part's stroke), its text, whether it is the player's own, the selected phrase's number or the phrase playing,
     // and its box.
-    // With `painted` (the card's, v1.2 i-3b) also the token it is painted in, a comma's fill, and whether a comma's drawing
-    // keeps inside its box: what a rule of the card's engraving would take from it.
-    const phraseInks = (selector, painted = false) => [...document.querySelectorAll(selector)].filter(shown).map((ink) => {
-        const drawing = ink.querySelector("svg");
+    const phraseInks = (selector) => [...document.querySelectorAll(selector)].filter(shown).map((ink) => {
         const mark = {
             kind: ["comma", "letter", "number", "name", "part"].find((kind) => ink.classList.contains(kind)),
             phrase: ink.dataset.phrase === undefined ? null : Number(ink.dataset.phrase),
@@ -285,32 +247,12 @@
             own: ink.classList.contains("own"),
             selected: ink.classList.contains("selected"),
             current: ink.classList.contains("current"),
-            // A motif's small comma on the card (v1.2 i-3c); the key only where there is one, so the marks before read as they did.
-            ...(ink.classList.contains("motif") ? { motif: true } : {}),
-            // The faint comma left where a moved start was found (v1.2 i-3a); the key only where there is one, as `motif`.
+            // The faint comma left where a moved start was found (v1.2 i-3a); the key only where there is one.
             ...(ink.classList.contains("ghost") ? { ghost: true } : {}),
             ...boxOf(ink),
         };
-        if (!painted) {
-            return mark;
-        }
-        const box = boxOf(ink);
-        const inside = drawing === null || (({ left, top, right, bottom }) => left >= box.left && top >= box.top && right <= box.right && bottom <= box.bottom)(boxOf(drawing));
-        return { ...mark, paint: tokenOf(drawing === null ? getComputedStyle(ink).color : getComputedStyle(drawing).fill), inside };
+        return mark;
     });
-    // The colour token a computed colour is, of those the marks are painted in; null for another colour.
-    const PAINTS = ["ink", "ink-2", "ink-3", "warning", "accent", "notation"];
-    function tokenOf(colour) {
-        const probe = document.createElement("span");
-        document.body.append(probe);
-        const found = PAINTS.find((name) => {
-            probe.style.color = `var(--${name})`;
-            return getComputedStyle(probe).color === colour;
-        });
-        probe.remove();
-        return found ?? null;
-    }
-
     /** The pages, each with the room above its first ink and below its last (the paper's margins), and the room above and below them. */
     function paper() {
         const pages = [...document.querySelectorAll(PAGE)].map(boxOf);
@@ -321,25 +263,6 @@
         });
         const height = document.documentElement.scrollHeight;
         return { pages: sheets, above: pages[0]?.top ?? 0, below: height - (pages.at(-1)?.bottom ?? 0) };
-    }
-
-    /**
-     * Expand's card as it shows the passage: the box its notes scroll in, the room in it above its first bar's top line
-     * and below its last bar's bottom line, and how far its notes are scrolled; null when no card is open.
-     */
-    function card() {
-        const score = document.querySelector("#focus .card-score");
-        if (score === null || !shown(score)) {
-            return null;
-        }
-        const box = boxOf(score);
-        const bars = cardBars().map((bar) => ({ top: bar.top + window.scrollY, bottom: bar.bottom + window.scrollY }));
-        return {
-            ...box,
-            inkTop: round(Math.min(...bars.map((bar) => bar.top)) - box.top),
-            inkBottom: round(box.bottom - Math.max(...bars.map((bar) => bar.bottom))),
-            scroll: round(score.scrollTop),
-        };
     }
 
     /** The centre of an element's pseudo-element as drawn, in the document's pixels: its place, its size and its transform. */
@@ -385,8 +308,6 @@
         })),
         // The phrases' marks (v1.2), each part drawn in the order the page draws them (`phraseInks`).
         phrases: () => phraseInks("body > .phrase-sign"),
-        // The same marks over the card's bars in focus (v1.2 i-3b), only to read.
-        cardPhrases: () => phraseInks("#focus .card-score > .phrase-ink", true),
         // The touch targets of the phrases' numbers and their parts' letters: which each is, what it says, and its box.
         phraseTargets: () => [...document.querySelectorAll("body > .phrase-mark")].filter(shown).map((target) => ({
             phrase: target.dataset.phrase === undefined ? null : Number(target.dataset.phrase),
@@ -395,15 +316,7 @@
             label: target.getAttribute("aria-label"),
             ...boxOf(target),
         })),
-        // The touch targets of the motifs' commas on the card in focus (v1.2 i-3c): which motif of which phrase, its label, its box.
-        motifTargets: () => [...document.querySelectorAll("#focus .card-score > .phrase-mark")].filter(shown).map((target) => ({
-            motif: Number(target.dataset.motif),
-            of: Number(target.dataset.motifOf),
-            label: target.getAttribute("aria-label"),
-            ...boxOf(target),
-        })),
         paper,
-        card,
         scroll: () => ({ x: round(window.scrollX), y: round(window.scrollY) }),
         // The pencil marks' layer as large as it is drawn, in document pixels (page-ink.ts redraw).
         ink: () => {

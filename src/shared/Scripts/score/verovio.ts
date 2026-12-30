@@ -1,5 +1,5 @@
 // Verovio, loaded once on first use and shared by every engraving on the page (decision record 0008): the
-// score view, the phrase card in focus (0018 section 4) and the PDF export each make a toolkit of their own
+// score view and the PDF export each make a toolkit of their own
 // from the one module, so one never changes the layout or the ids of another.
 
 import type { TimemapEntry } from "./score-timeline.js";

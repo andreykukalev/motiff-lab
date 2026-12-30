@@ -64,7 +64,6 @@ struct ResumePlace: Equatable, Sendable {
     /// start, or with none the top of the pages in view.
     var at: Double
     var passage: Range<Double>?
-    var focused: Bool
     var tempoPercent: Int
     var hands: PlayerHands
     var loop: Bool
@@ -87,18 +86,16 @@ struct ResumePlace: Equatable, Sendable {
         } else {
             passage = nil
         }
-        focused = point["focused"] as? Bool ?? false
         tempoPercent = (point["tempoPercent"] as? NSNumber)?.intValue ?? 100
         hands = PlayerHands(rawValue: point["hands"] as? String ?? "both") ?? .both
         loop = point["loop"] as? Bool ?? false
     }
 
     /// Where the player is when the piece closes or the app goes to the background, taken before the player stops: the
-    /// passage selected, the playhead, focus, the tempo, the hands when hands separately is on, and whether it loops.
+    /// passage selected, the playhead, the tempo, the hands when hands separately is on, and whether it loops.
     struct Now: Equatable, Sendable {
         var passage: Range<Double>?
         var tick: Double
-        var focused: Bool
         /// The tempo's exact share; the point takes its nearest percent.
         var share: Double
         var hands: PlayerHands?
@@ -113,12 +110,13 @@ struct ResumePlace: Equatable, Sendable {
     static let tempoRange = 25...150
 
     /// What `resume.save` is sent when the piece closes: the point `id` brought up to date (a new one without it), with the
-    /// passage selected or none, the cursor (`at`), focus, the tempo, the loop and, when given, the hands; hands not given stay as
+    /// passage selected or none, the cursor (`at`), the tempo, the loop and, when given, the hands; hands not given stay as
     /// the point has them (#327 item 5).
-    static func saveRequest(id: String?, passage: Range<Double>?, at: Double, focused: Bool, share: Double, hands: PlayerHands?, loop: Bool, now: Date) -> String {
+    static func saveRequest(id: String?, passage: Range<Double>?, at: Double, share: Double, hands: PlayerHands?, loop: Bool, now: Date) -> String {
         var fields: [String: Any] = [
             "at": Int(max(0, at)),
-            "focused": focused && passage != nil,
+            // The file has the field from the time a passage could be lifted off the page; nothing reads it now.
+            "focused": false,
             "tempoPercent": TempoShare.filePercent(share),
             "loop": loop && passage != nil,
             "now": ISO8601DateFormatter().string(from: now),

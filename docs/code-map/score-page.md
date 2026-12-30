@@ -100,7 +100,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `layout` and once the notes rest, gone while they move (`listenCutLine`); `stepWithin`, how far a turn within a page goes
   then, either way; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
-  at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none in focus, while
+  at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none while
   sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
 - `page-marks.ts`: margin notes and highlights (`notes`), `layers`, `tint`, highlight bands.
 - `page-checks.ts` (canvas PD-18, #1133): `checks`, what a PDF's reading left in doubt, as Swift's `ScoreDoubts` sends it.
@@ -129,7 +129,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-lead-bar.ts` (17.12, C-04): the bar before the place while «Такт до места» sounds it (`drawLeadBar`, from
   `PagePlayheads.lead`, drawn by `playheads`, and with every drawing of the musician's signs, a layout's too, by
   `placePhrases`): hatched, a dashed edge, its words in a clear spot by it (`../lead-label.ts`, kept until the pages, the
-  signs or the bar change); none in focus.
+  signs or the bar change).
   Its marks, and the cursor's, are made by the one helper `playheads.ts` `overlayMark` (no press, not read out).
 - `page-sounding.ts`: `playing` (notes sounding, following), `writing` (the stylus on the sheet: the page stands, and for the
   kit's two seconds after), the hand-scroll listener.
@@ -137,7 +137,6 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   the margin's signs. `page-palm.ts`: `listenPalm`, before
   every other listener of the page, and `quietHand` (from `writing`): no touch of the hand is heard beside the stylus. Tests:
   `tests/shared/page-stylus.test.mjs`, `page-palm.test.mjs`.
-- `page-card.ts`: focus (`focus`, `card`): the card, its ossias, its playhead and taps; `cardLayout`, `leave`.
 - `page-taps.ts`: `mode`, `input`, `pen`; the click on the page (marks, bars, the beat under the modes); the click after a
   drag of the cursor is none, wherever it lands (`grabs.swallowsClick`, E-pagecursor-9). By the kit's
   gestures (`byKit`, `page-state.ts`) `tapOnSheet` asks `page-sheet.ts` `sheetOwner` whose the point is
@@ -177,21 +176,19 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   SMuFL glyph, a `dir`'s words, the way a hairpin opens, which bar line a repeat is, `showsSign`; a bracket over the bar,
   `isOver`; `placeSignFrame` from `layout`; `bringIntoView`, shared with `page-rings.ts`). Test: `sign-frames`.
 - `page-closed.ts` (v1.18 «Сначала сам»): `closed` (the notes Swift's `ClosedNotes` hides, the stretch),
-  drawn by `../closed-notes.ts` on the pages and the card in focus with what `show` and `showCard` read of them
-  (`engravedPages`, `card.pages`), again by `show` and `showCard`;
+  drawn by `../closed-notes.ts` on the pages with what `show` read of them (`engravedPages`), again by `show`;
   `page-closed-state.ts` holds what was closed (`closing`, written by `closed` alone) and
   `isClosed`, which `page-head-marks.ts`, `page-fingering.ts`, `page-sounding.ts` (no closed note lit) and `page-rings.ts` (`placeRings`: the frame does not grow round them) read. Tests:
   `closed-notes`, `page-closed`.
 - `page-differs.ts` (2.0 stage 3, brief 4.9.4): `differs` (the place's bars while its notes are open after a try,
   each with whether the musician marked it «сыграл иначе», and the word a marked one shows), drawn by `drawDiffers`
   from `layout` as a button under each bar's middle, below its ink, never over the notes; `tapOnDiffer`, which
-  `page-taps.ts` posts as `differBar`; none in focus and in concert mode. Swift's `ClosedNotes` owns the marks. Test:
+  `page-taps.ts` posts as `differBar`; none in concert mode. Swift's `ClosedNotes` owns the marks. Test:
   `page-differs`.
 - `page-chords.ts` (2.0 stage 3, brief 4.4.15, B-49): `chords` (the marks of «Аккорды по кругу» while it sounds: a
   chord's name over the bar where it is struck, «без имени» over a bar whose chord has none, the one sounding now
   told apart), at the bar's left, above its staves and its ink, or in the nearest clear spot by the bar
-  (`../lead-label.ts` `spotByBar`; `placeChordsAmongSigns` from `placePhrases`, after every other sign); none in focus
-  and in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
+  (`../lead-label.ts` `spotByBar`; `placeChordsAmongSigns` from `placePhrases`, after every other sign); none in concert mode. Swift's `PolkaChordRound` owns them. `page-trace.ts` (brief 4.3.16, B-106): `trace` (the stretches the
   musician worked at, while asked for), drawn by `placeTrace` from `layout` as one dotted line under each system a
   stretch touches, stretches that meet on a system joined; Swift's `PolkaWorkTrace` owns them. Neither posts a
   message: a touch of a stretch is the notes' own tap. Test: `page-chords`.

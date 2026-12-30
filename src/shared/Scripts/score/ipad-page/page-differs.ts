@@ -1,7 +1,7 @@
 // «Сыграл иначе» on the iPad's score page (2.0 stage 3, brief 4.9.4 and 6.8.8): while the notes of a place are open
 // after a try, each of its bars has a pencil mark under it that the musician sets and takes off by a touch; the app
 // marks nothing itself. Swift's ClosedNotes owns which bars are marked and sends them (`differs`); the page draws a
-// button under each bar's ink, again whenever the pages are laid out, and names the bar touched (`differBar`). Never in focus, never in sight-reading (score.css).
+// button under each bar's ink, again whenever the pages are laid out, and names the bar touched (`differBar`). Never in sight-reading (score.css).
 import type { PageCommands } from "../page-contract.js";
 import type { PageDifferBar } from "../page-tool-marks.js";
 import { post, state } from "./page-state.js";
@@ -24,7 +24,7 @@ export function drawDiffers(): number {
         old.remove();
     }
     const geometry = state.geometry;
-    if (geometry === null || state.focus) {
+    if (geometry === null) {
         return 0;
     }
     let drawn = 0;

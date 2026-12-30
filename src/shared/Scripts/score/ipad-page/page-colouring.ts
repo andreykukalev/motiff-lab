@@ -19,7 +19,7 @@ export function installColouring(): void {
     colouring = new PlaceLayer(document.body, {
         geometry: () => state.geometry,
         beats: selection.beats,
-        on: () => typeof state.input?.colour === "string" && !state.focus,
+        on: () => typeof state.input?.colour === "string",
         rule: (pointerType) => (pointerRules(pointerType)?.colour === true ? "now" : "none"),
         selection: () => null,
         show: (range) => showColouring(range),

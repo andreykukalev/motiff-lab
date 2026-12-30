@@ -1,5 +1,5 @@
 // «Счёт над нотами» (brief 4.4.14, canvas B-43; ipad-page/page-count.ts): the count music-core gives is laid over the
-// top staff at each mark's tick, placed again with the pages, never in focus nor while notes are hidden, and taken away
+// top staff at each mark's tick, placed again with the pages, never while notes are hidden, and taken away
 // with nothing to show. Run in
 // Node on the compiled module:
 //   dotnet build src/shared && node --test tests/shared
@@ -24,7 +24,7 @@ function fakeBody() {
     };
 }
 
-test("the count's marks stand over the top staff at their ticks, drawn again not twice, none in focus", async () => {
+test("the count's marks stand over the top staff at their ticks, drawn again not twice", async () => {
     const { children, document } = fakeBody();
     globalThis.document = document;
     try {
@@ -40,11 +40,6 @@ test("the count's marks stand over the top staff at their ticks, drawn again not
 
         assert.equal(placeCount(), 3, "the pages laid out again");
         assert.equal(children.length, 3);
-
-        state.focus = true;
-        assert.equal(placeCount(), 0, "none in focus");
-        assert.equal(children.length, 0);
-        state.focus = false;
 
         putCountAway(true);
         assert.equal(children.length, 0, "notes hidden: the count goes with them (brief 4.9.1)");

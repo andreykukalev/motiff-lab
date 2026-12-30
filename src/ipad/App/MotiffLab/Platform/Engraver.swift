@@ -106,21 +106,6 @@ final class Engraver {
         PieceLayout.engrave(piece: piece, title: title, former: former, semitones: semitones, language: language)
     }
 
-    /// The bars of a phrase in focus engraved on their own (0018 section 4): music-core writes the excerpt
-    /// (`notation` with `bars`, 0021) and Verovio lays it out with the card's options, which the score page gives as
-    /// the web app's phrase card has them (Scripts/score/phrase-card.ts, `cardLayout`). Call it through `MusicCore.run`.
-    /// With `ossia` the variation being tried is engraved above the original, bar for bar (0021); with `version` instead,
-    /// another version of the piece as the performer has it (0022, section 5). With `semitones`, all moved as the pages are.
-    static func engraveCard(piece: Int32, firstBar: Int, lastBar: Int, options: String, ossia: Bool = false, version: String? = nil, semitones: Int = 0) -> Result<Engraving, EngraveError> {
-        let above = ossia ? ", \"ossia\": \"variation\"" : version.map { ", \"ossia\": \(jsonString($0))" } ?? ""
-        let moved = semitones == 0 ? "" : ", \"semitones\": \(semitones)"
-        return layOut(piece: piece, request: "{\"bars\": {\"first\": \(firstBar), \"last\": \(lastBar)}\(above)\(moved)}", options: options, language: AppLanguage.current)
-    }
-
-    private static func layOut(piece: Int32, request: String, options: String, language: String) -> Result<Engraving, EngraveError> {
-        notation(piece: piece, request: request, language: language).flatMap { layOut($0, options: options, language: language) }
-    }
-
     /// A piece's whole notation, `semitones` from the written notes, headed by `title`.
     static func notation(piece: Int32, title: String, semitones: Int, language: String) -> Result<Notation, EngraveError> {
         let request = semitones == 0 ? "{\"title\": \(jsonString(title))}" : facadeRequest(KeyChoice.fields(["title": title], moved: semitones))
@@ -135,21 +120,13 @@ final class Engraver {
         guard let mei = answer["mei"] as? String, !mei.isEmpty else {
             return .failure(.core(answer["message"] as? String, else: .noNotation, language: language))
         }
-        let ossias = (answer["ossias"] as? [[String: Any]] ?? []).map { ossia in
-            Engraving.Ossia(
-                staves: (ossia["staves"] as? [[String: Any]] ?? []).compactMap { ($0["number"] as? NSNumber)?.intValue },
-                prefix: ossia["idPrefix"] as? String ?? "",
-                added: ossia["added"] as? [String] ?? [],
-                artefacts: ossia["artefacts"] as? [String] ?? []
-            )
-        }
-        return .success(Notation(mei: mei, ossias: ossias, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
+        return .success(Notation(mei: mei, appWrittenBars: Engraving.appWrittenBars(in: answer), greyNotes: Engraving.greyNotes(in: answer)))
     }
 
     /// The notation laid out by Verovio with `options`.
     static func layOut(_ notation: Notation, options: String, language: String) -> Result<Engraving, EngraveError> {
         layOut(mei: notation.mei, options: options, language: language).map { plain in
-            Engraving(pages: plain.pages, timemap: plain.timemap, ossias: notation.ossias, appWrittenBars: notation.appWrittenBars, greyNotes: notation.greyNotes)
+            Engraving(pages: plain.pages, timemap: plain.timemap, appWrittenBars: notation.appWrittenBars, greyNotes: notation.greyNotes)
         }
     }
 
@@ -182,7 +159,6 @@ extension Engraver {
     /// What music-core wrote of a piece for Verovio (`notation`), and what goes with its pages (`Engraving`).
     struct Notation: Sendable {
         let mei: String
-        let ossias: [Engraving.Ossia]
         let appWrittenBars: Int?
         let greyNotes: [String]
 
@@ -193,20 +169,10 @@ extension Engraver {
     }
 }
 
-/// A piece laid out: its pages as SVG, Verovio's timemap as JSON, and the ossias above an excerpt.
+/// A piece laid out: its pages as SVG and Verovio's timemap as JSON.
 struct Engraving: Sendable {
-    /// An ossia above the original on an excerpt: its staves' numbers in the document and its notes' id prefix.
-    struct Ossia: Sendable, Equatable {
-        let staves: [Int]
-        let prefix: String
-        /// Another version's ossia: the engraved ids of the notes it adds (plum) and of its likely artefacts (grey).
-        var added: [String] = []
-        var artefacts: [String] = []
-    }
-
     let pages: [String]
     let timemap: String
-    var ossias: [Ossia] = []
     /// «Как напечатано» (v1.4): how many bars the app wrote itself where the notes' source record did not fit; nil for
     /// notes with no record (heard, MIDI, written as heard).
     var appWrittenBars: Int?

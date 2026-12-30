@@ -3,7 +3,7 @@ import Foundation
 /// ScoreController's part of the selection (#338, #349, #511 section 11; SelectionModel owns it): selecting through
 /// music-core by a span, by beats or by bars, clearing, the band drawn over it with the phrase it is, the beat lines it
 /// snaps to sent to the page, a passage selected and brought into view, and its Undo and Redo, what follows them (the play
-/// range, Expand's card) included.
+/// range) included.
 extension ScoreController {
     /// Selects a passage through music-core, which keeps it within what a selection may hold; with `gesture`, as part of
     /// that gesture's step of the history; `replaces` for a new selection in place of the one there was (a phrase's
@@ -50,13 +50,9 @@ extension ScoreController {
         }
         await showSelection()
         focusModel.updatePlayRange()
-        if focusModel.focused {
-            await focusModel.engraveCard()
-            await focusModel.updateVersion()
-        }
     }
 
-    /// A passage selected as a tap selects it, for Expand's ‹ › and the marks gone to (`FocusScore`, `MarksScore`).
+    /// A passage selected as a tap selects it, for the marks gone to (`MarksScore`).
     func selectPassage(from start: Double, to end: Double) async {
         await select(start, end)
     }
@@ -65,8 +61,6 @@ extension ScoreController {
     func clearSelection(gesture: String? = nil, step: Bool = true) {
         guard selectionModel.selection != nil else { return }
         if step { selectionModel.record(from: selectionModel.selection, to: nil, gesture: gesture) }
-        // Nothing to lift: focus goes with the selection.
-        focusModel.leave()
         selectionModel.answered(nil)
         Task {
             await showSelection()

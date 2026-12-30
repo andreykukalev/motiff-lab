@@ -3,7 +3,7 @@ import Foundation
 /// «Слушать подряд» (v1.17 plan item 1): places of the piece heard one after another in the piece's order, each once,
 /// with a short pause between them, through the one player (`Player.setLoop(_:from:play:once:)`), the score following as
 /// it follows any playback. It holds only which place sounds; the transport and the loop stay the player's.
-/// Anything else the player is asked meanwhile ends it (E-harmony-9): another loop (a selection, the map, Expand), a pause,
+/// Anything else the player is asked meanwhile ends it (E-harmony-9): another loop (a selection, the map), a pause,
 /// or the workspace's `stopInTurn` on a touch of the notes, which pauses the sound too. Owned by the score's workspace,
 /// asked through Insights' callbacks.
 @MainActor

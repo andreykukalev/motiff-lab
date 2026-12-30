@@ -57,7 +57,6 @@ final class PolkaPieceResume: PieceWorkKeeping {
         return ResumePlace.Now(
             passage: score.selectionModel.selection.map { $0.onset..<$0.end },
             tick: stood?.tick ?? cursor ?? player.tick,
-            focused: score.focusModel.focused,
             share: player.tempo.share,
             hands: player.handsHeld.canSeparate ? player.sound.hands : nil,
             loop: stood.map { PlaybackModel.engineLoop($0) != nil } ?? (player.loop != nil)
@@ -76,7 +75,6 @@ final class PolkaPieceResume: PieceWorkKeeping {
             player.$sound.map(\.hands).removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.tempo.$share.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             score.selectionModel.$selection.map { _ in }.eraseToAnyPublisher(),
-            score.focusModel.$focused.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
         ]).sink { [weak self] in self?.changed() }.store(in: &following)
         // On the next turn, when the player has stopped where the cursor stays; after bars heard alone, whose end puts the
         // cursor and the repeat back later (`PolkaHeardAlone`), as after any other change.
@@ -136,7 +134,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
     private func save(_ now: ResumePlace.Now) async {
         let id = piece
         let request = ResumePlace.saveRequest(
-            id: point, passage: now.passage, at: now.tick, focused: now.focused, share: now.share, hands: now.hands, loop: now.loop, now: Date()
+            id: point, passage: now.passage, at: now.tick, share: now.share, hands: now.hands, loop: now.loop, now: Date()
         )
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {

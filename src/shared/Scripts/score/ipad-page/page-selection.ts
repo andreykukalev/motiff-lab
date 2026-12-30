@@ -52,9 +52,9 @@ export function installSelection(): void {
     document.body.append(menu);
     selection = new SelectionLayer(document.body, {
         geometry: () => state.geometry,
-        // While the Pen is on a finger writes, and in focus the page under the veil takes no handle. Once Swift has sent the
+        // While the Pen is on a finger writes and takes no handle. Once Swift has sent the
         // rules for each pointer (`input`, #479 item 18), they say who takes a handle instead.
-        penOn: () => state.focus || (state.input === null && state.pen),
+        penOn: () => state.input === null && state.pen,
         // How the selection changed and the gesture that changed it go along: Swift keeps a gesture's changes as one step of
         // the selection's history (#511 11).
         chosen: (first, last, _byHandle, how, gesture) => {
@@ -115,11 +115,11 @@ export function installSelection(): void {
 }
 
 /**
- * Whether the place rule takes the presses (v0.6.2, once in Settings · Experimental; `input.places`): in Select, not in
- * focus. There the stylus selects on the black playhead's line too (page-playheads.ts `grabs`).
+ * Whether the place rule takes the presses (v0.6.2, once in Settings · Experimental; `input.places`): in Select.
+ * There the stylus selects on the black playhead's line too (page-playheads.ts `grabs`).
  */
 export function placesOn(): boolean {
-    return state.input?.places === true && state.mode === "select" && !state.focus;
+    return state.input?.places === true && state.mode === "select";
 }
 
 /** The bars' starts in time order: the lines a band is cut at while Swift has sent no beats. */
@@ -281,7 +281,7 @@ export function menuMoved({ dx, dy }: Parameters<PageCommands["menuMoved"]>[0]):
     selection.moveMenuBy(Number(dx) || 0, Number(dy) || 0);
 }
 
-/** Swift's selection menu put away (Hide, the roll's drawer, Expand): the next one opens over its band again. */
+/** Swift's selection menu put away (Hide): the next one opens over its band again. */
 export function menuClosed(): void {
     selection.menuClosed();
 }

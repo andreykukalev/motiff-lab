@@ -48,7 +48,7 @@ final class CloudSyncTests: XCTestCase {
         let body = String(decoding: try JSONSerialization.data(withJSONObject: ["tags": tags]), as: UTF8.self)
         XCTAssertNil(facadeObject(MusicCore.call(piece: piece, "project.metadata", body))?["error"])
         if resume {
-            let place = ResumePlace.saveRequest(id: nil, passage: nil, at: 0, focused: false, share: 0.8, hands: nil, loop: false, now: Date(timeIntervalSince1970: 1_800_000_000))
+            let place = ResumePlace.saveRequest(id: nil, passage: nil, at: 0, share: 0.8, hands: nil, loop: false, now: Date(timeIntervalSince1970: 1_800_000_000))
             XCTAssertNil(facadeObject(MusicCore.call(piece: piece, "resume.save", place))?["error"])
         }
         let file = MusicCore.call(piece: piece, "project.save", #"{"now": "2026-11-11T09:00:00Z"}"#)

@@ -257,57 +257,6 @@ final class PencilTests: XCTestCase {
         XCTAssertEqual(cleared?.intValue, 0)
     }
 
-    func testFocusLiftsThePhraseIntoACardEngravedAtItsWidth() async throws {
-        let view = try await scorePage()
-        let example = try XCTUnwrap(KitPiece.example)
-        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()
-        defer { _ = MusicCore.close(piece: piece.id) }
-        let timemap = try JSONSerialization.jsonObject(with: Data(piece.timemap.utf8))
-        _ = try await call(view, "show", ["pages": piece.pages, "timemap": timemap, "dark": false])
-        KitPiece.markPhrases(of: piece.id)
-        let shown = try XCTUnwrap(PiecePhrases(answer: MusicCore.call(piece: piece.id, "phrases")))
-        let second = try XCTUnwrap(shown.unit(2))
-
-        // The page gives the web app's card layout at the card's width, and the phrase's bars engrave with it.
-        let opened = try await call(view, "focus", ["open": true, "label": "In focus", "back": "Back to page"])
-        let options = try XCTUnwrap((opened as? [String: Any])?["options"] as? [String: Any])
-        XCTAssertEqual(options["font"] as? String, "Leland")
-        XCTAssertGreaterThan((options["pageWidth"] as? NSNumber)?.intValue ?? 0, 0)
-        let layout = String(decoding: try JSONSerialization.data(withJSONObject: options), as: UTF8.self)
-        let id = piece.id
-        let first = second.firstBar
-        let last = second.lastBar
-        let engraved = await MusicCore.run { Engraver.engraveCard(piece: id, firstBar: first, lastBar: last, options: layout) }
-        let card = try engraved.get()
-        XCTAssertEqual(card.pages.count, 1, "one page as tall as the phrase needs")
-        let cardMap = try JSONSerialization.jsonObject(with: Data(card.timemap.utf8))
-        let notes = try await call(view, "card", ["pages": card.pages, "timemap": cardMap, "start": second.onset]) as? NSNumber
-        XCTAssertGreaterThan(notes?.intValue ?? 0, 0)
-        let onCard = try await view.evaluateJavaScript("document.querySelectorAll('#focus .card-score > .card-page > svg').length") as? NSNumber
-        XCTAssertEqual(onCard?.intValue, card.pages.count)
-        let veiled = try await view.evaluateJavaScript("document.getElementById('focus').hidden") as? Bool
-        XCTAssertEqual(veiled, false)
-
-        // A variation tried is engraved above the phrase as an ossia, framed and named on the card.
-        _ = MusicCore.call(piece: piece.id, "select", "{\"span\": {\"onset\": \(Int(second.selectableOnset)), \"end\": \(Int(second.selectableEnd))}}")
-        let understanding = try XCTUnwrap(Understanding(answer: MusicCore.call(piece: piece.id, "understand")))
-        let way = try XCTUnwrap(understanding.facts.first { !$0.tries.isEmpty }?.tries.first)
-        XCTAssertNil(facadeObject(MusicCore.call(piece: piece.id, "try", "{\"chip\": \"\(way.id)\"}"))?["error"])
-        let withOssia = await MusicCore.run { Engraver.engraveCard(piece: id, firstBar: first, lastBar: last, options: layout, ossia: true) }
-        let ossiaCard = try withOssia.get()
-        let ossias = ossiaCard.ossias.map { ["staves": $0.staves, "prefix": $0.prefix, "label": "Ossia · \(way.label)"] as [String: Any] }
-        XCTAssertFalse(ossias.isEmpty)
-        let ossiaMap = try JSONSerialization.jsonObject(with: Data(ossiaCard.timemap.utf8))
-        _ = try await call(view, "card", ["pages": ossiaCard.pages, "timemap": ossiaMap, "start": second.onset, "ossias": ossias])
-        let frames = try await view.evaluateJavaScript("document.querySelectorAll('#focus .ossia-frame').length") as? NSNumber
-        XCTAssertGreaterThan(frames?.intValue ?? 0, 0)
-        _ = MusicCore.call(piece: piece.id, "variation.clear")
-
-        _ = try await call(view, "focus", ["open": false])
-        let gone = try await view.evaluateJavaScript("document.getElementById('focus').hidden") as? Bool
-        XCTAssertEqual(gone, true)
-    }
-
     func testTheFallingNotesDrawMusicCoresNotes() async throws {
         let example = try XCTUnwrap(KitPiece.example)
         let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "en", title: example.title).get()

@@ -129,7 +129,7 @@ final class KeyViewTests: XCTestCase {
         XCTAssertTrue(score.penRefused(true))
         XCTAssertFalse(score.penModel.penOn, "the Pen goes off")
         XCTAssertEqual(score.noteEditRefusal, "key.noEdit")
-        XCTAssertEqual(score.semitonesShown, -2, "Expand's card is moved as the pages are")
+        XCTAssertEqual(score.semitonesShown, -2, "the notes the pages show, told to the window and the fingers")
         XCTAssertFalse(score.penRefused(false), "turning it off is never refused")
     }
 

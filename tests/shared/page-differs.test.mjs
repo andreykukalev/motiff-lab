@@ -1,5 +1,5 @@
 // «Сыграл иначе» on the iPad's score page (2.0 stage 3, brief 4.9.4; ipad-page/page-differs.ts): a pencil mark under each
-// bar Swift sends, under the bar's ink, marked or not as Swift says, drawn again where the bars are and never in focus;
+// bar Swift sends, under the bar's ink, marked or not as Swift says, drawn again where the bars are;
 // a touch of one names its bar and is no place of the selection. Run in Node on the compiled module:
 //   dotnet build src/shared && node --test tests/shared
 
@@ -52,10 +52,6 @@ test("each bar sent has its mark under the middle of the bar, below its ink; a m
 
         assert.equal(drawDiffers(), 2);
         assert.equal(children.length, 2, "laid out again: drawn again, not twice");
-
-        state.focus = true;
-        assert.equal(drawDiffers(), 0, "none in focus");
-        state.focus = false;
 
         const posted = [];
         globalThis.window = { webkit: { messageHandlers: { score: { postMessage: (message) => posted.push(message) } } } };

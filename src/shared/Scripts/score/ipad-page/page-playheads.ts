@@ -13,7 +13,6 @@ import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, documentPoint, pointerRules, post, state } from "./page-state.js";
 import { places, placesOn } from "./page-selection.js";
 import { shortPress } from "./page-sheet.js";
-import { cardGrabs, cardHeads, drawCardHeads } from "./page-card.js";
 import { followAgain, heard } from "./page-sounding.js";
 import { besideView, showPlace } from "./page-turning.js";
 import { followTurnsAgain } from "./page-following.js";
@@ -60,7 +59,7 @@ export const grabs = new ScoreGrab({
     geometry: () => state.geometry,
     onsetOf: (id) => state.timeline?.onsetOf(id),
     selection: () => state.heads?.selection ?? null,
-    takes: (pointerType, handle, at) => state.heads !== null && !state.focus && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
+    takes: (pointerType, handle, at) => state.heads !== null && (pointerType !== "pen" || (state.input?.pen?.tap ?? !state.pen))
         && (handle !== "black" || lineTakesHead(pointerType, state.input?.stylus === true, placesOn()) || heads.onHead(at.y)),
     point: (event) => documentPoint(event),
     moved: () => reportPlace(drawHeads()),
@@ -88,7 +87,7 @@ export function installPlayheads(): void {
     press = new ScorePress(document.body, {
         geometry: () => state.geometry,
         onsetOf: (id) => state.timeline?.onsetOf(id),
-        places: (event) => state.heads !== null && !state.focus && pressPlaces(event.pointerType, pointerRules(event.pointerType)?.hold, state.mode),
+        places: (event) => state.heads !== null && pressPlaces(event.pointerType, pointerRules(event.pointerType)?.hold, state.mode),
         point: (event) => documentPoint(event),
         moved: () => reportPlace(drawHeads()),
     }, grabs.drag);
@@ -105,24 +104,21 @@ export function playheads(value: Parameters<PageCommands["playheads"]>[0]): void
         grabs.cancel();
         press.cancel();
         heads.hide();
-        cardGrabs.cancel();
-        cardHeads.hide();
         reportGrips();
     } else {
         placePlayhead(null);
         reportPlace(drawHeads());
-        drawCardHeads();
     }
     drawLeadBar();
 }
 
 /**
- * The cursor (version 0.5.2's black playhead): out of focus it always shows, at the player's place or, while it is
+ * The cursor (version 0.5.2's black playhead): it always shows, at the player's place or, while it is
  * dragged and just after, where it was dragged to, with its words while it is held. Returns where it is.
  */
 export function drawHeads(): Playhead | undefined {
     let at: Playhead | undefined;
-    if (state.focus || state.heads === null) {
+    if (state.heads === null) {
         heads.hide();
     } else {
         // The model's position (playback-model.ts viewOf `black`), playing or standing: no second line held to what sounds.
@@ -146,7 +142,7 @@ function reportGrips(): void {
     }
     gripsAt = performance.now();
     const [across, down] = [window.scrollX, window.scrollY];
-    const shown = state.heads === null || state.focus ? [] : heads.grips();
+    const shown = state.heads === null ? [] : heads.grips();
     const grips = shown.map((grip) => ({ ...grip, x: grip.x + across, y: grip.y + down, top: grip.top + down, bottom: grip.bottom + down }));
     const key = grips.map(({ handle, x, top, bottom }) => `${handle} ${Math.round(x / 2)} ${Math.round(top / 2)} ${Math.round(bottom / 2)}`).join(",");
     if (key !== gripsReported) {

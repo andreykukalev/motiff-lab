@@ -5,8 +5,8 @@ import SwiftUI
 /// (#511 11), the event of a clear or a replace (`toast`, which the screen tells with the way back), and the piece's
 /// phrases (the phrases spec, v1.2) with their edits' Undo and Redo. It owns this state and the rules of its own that need
 /// nothing else: the history's steps, kept for the piece beside the screen (SelectionHistories), and selecting and reading
-/// the phrases through music-core (`select`, `loadPhrases`). What follows a new selection (the page, the play range,
-/// Expand) and a clear are ScoreController's, the composition root, which takes the selection away (`answered(nil)`).
+/// the phrases through music-core (`select`, `loadPhrases`). What follows a new selection (the page, the play range)
+/// and a clear are ScoreController's, the composition root, which takes the selection away (`answered(nil)`).
 @MainActor
 final class SelectionModel: ObservableObject {
     /// A clear or a replace of the selection, which the screen tells with the way back.

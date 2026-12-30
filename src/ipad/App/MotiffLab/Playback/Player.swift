@@ -154,13 +154,6 @@ final class Player: ObservableObject {
         send(down ? .noteOn(pitch: pitch, velocity: 80) : .noteOff(pitch: pitch))
     }
 
-    /// Where the playhead may go: inside the loop when one plays (before its end, so playing does not run past it), else
-    /// anywhere from the start.
-    nonisolated static func place(_ tick: Double, inside loop: Range<Double>?) -> Double {
-        guard let loop, !loop.isEmpty else { return max(0, tick) }
-        return min(max(tick, loop.lowerBound), max(loop.lowerBound, loop.upperBound - 1))
-    }
-
     /// The passage that loops, in ticks; nil when nothing loops.
     @Published private(set) var loop: Range<Double>?
 
