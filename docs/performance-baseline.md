@@ -196,7 +196,7 @@ What the first opening makes (#1262; the parts laid out and drawn one by one in 
 against the second): the slider 140 ms against 9, the first list (`Menu`) and the ramp's four 104 + 44 + 32 against 13 + 7 +
 14, the switch 61 against 7, the presets 23 against 8. No one of them is the cause, so none is left out: the popover is
 made once a run behind the paper as soon as the first piece's notes are on the screen, as a rule while its sound still loads
-(`PolkaMadeAhead`, `PolkaPieceSpeedAhead`). Measured once with that (run 51560481606): the first opening took 63 ms in
+(`PolkaMadeAhead`, `PolkaPieceSpeedAhead`, since 1.30 `PolkaPieceTempoAhead`). Measured once with that (run 51560481606): the first opening took 63 ms in
 landscape and 50 in portrait, the others 25 to 45.
 Not measured: the same work now falls once a run right after the first piece's notes appear, some 0.35 s by the parts on
 the main thread, when a touch of the shelf would wait for it (`open-piece` ends before it, and its first run is left out).
