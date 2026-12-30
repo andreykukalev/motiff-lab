@@ -36,6 +36,15 @@ final class TakeSinkTests: XCTestCase {
         XCTAssertEqual(try written(), 7200, accuracy: 1)
     }
 
+    /// The converter gives a buffer's last sound only when it is asked for: what was heard before the moment is not in that either.
+    func testTheEndOfABufferAloneIsWritten() throws {
+        let sink = try XCTUnwrap(TakeSink(file) {})
+        sink.begin(at: 10.09)
+        sink.hear(try buffer(), at: 10)
+        XCTAssertTrue(sink.close())
+        XCTAssertEqual(try written(), 480, accuracy: 1)
+    }
+
     func testAnotherBeginningKeepsNothingOfTheFirst() throws {
         let sink = try XCTUnwrap(TakeSink(file) {})
         sink.begin(at: 10)

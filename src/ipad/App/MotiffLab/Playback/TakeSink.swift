@@ -12,6 +12,8 @@ final class TakeSink: @unchecked Sendable {
     private var converter: AVAudioConverter?
     /// The moment sound is written from, in the system's seconds; nil while none is.
     private var from: Double?
+    /// How much of what the converter gives next was heard before that moment.
+    private var early = 0
     /// Bytes.
     private var written = 0
 
@@ -44,7 +46,7 @@ final class TakeSink: @unchecked Sendable {
     func empty() {
         lock.withLock {
             _ = splice.end()
-            (from, written) = (nil, 0)
+            (from, written, converter) = (nil, 0, nil)
             try? handle.truncate(atOffset: 0)
         }
     }
@@ -65,13 +67,22 @@ final class TakeSink: @unchecked Sendable {
             guard let from else { return }
             let late = from - moment
             guard late * buffer.format.sampleRate < Double(buffer.frameLength) else { return }
-            write(splice.take(Array(samples(of: buffer).dropFirst(max(Int(late * TakeSound.rate), 0)))))
+            if late > 0 { early = Int(late * TakeSound.rate) }
+            take(buffer)
         }
     }
 
     private func cut() {
+        // The converter holds up to a tenth of a second back until it is told that nothing more comes.
+        take(nil)
         write(splice.end())
-        converter = nil
+        (converter, early) = (nil, 0)
+    }
+
+    private func take(_ buffer: AVAudioPCMBuffer?) {
+        let heard = samples(of: buffer), before = min(early, heard.count)
+        early -= before
+        write(splice.take(Array(heard.dropFirst(before))))
     }
 
     private func write(_ samples: [Float]) {
@@ -88,25 +99,25 @@ final class TakeSink: @unchecked Sendable {
         }
     }
 
-    /// The buffer's sound in one channel at the file's rate.
-    private func samples(of buffer: AVAudioPCMBuffer) -> [Float] {
-        if converter?.inputFormat != buffer.format {
+    /// The buffer's sound in one channel at the file's rate; of no buffer, what the converter held back.
+    private func samples(of buffer: AVAudioPCMBuffer?) -> [Float] {
+        if let buffer, converter?.inputFormat != buffer.format {
             converter = AVAudioFormat(standardFormatWithSampleRate: TakeSound.rate, channels: 1).flatMap { AVAudioConverter(from: buffer.format, to: $0) }
             // An interface with several inputs: the one played into is not known, so all of them.
             converter?.downmix = true
         }
-        /// Room for what the converter held back before.
-        let spare = 1024.0
-        guard let converter, let output = AVAudioPCMBuffer(
-            pcmFormat: converter.outputFormat, frameCapacity: AVAudioFrameCount(Double(buffer.frameLength) * TakeSound.rate / buffer.format.sampleRate + spare)
-        ) else { return [] }
-        var given = false
-        converter.convert(to: output, error: nil) { _, state in
-            state.pointee = given ? .noDataNow : .haveData
-            defer { given = true }
-            return given ? nil : buffer
-        }
-        guard let channel = output.floatChannelData?[0] else { return [] }
-        return Array(UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
+        guard let converter, let output = AVAudioPCMBuffer(pcmFormat: converter.outputFormat, frameCapacity: 8192) else { return [] }
+        var given = buffer == nil, heard: [Float] = []
+        repeat {
+            output.frameLength = 0
+            let status = converter.convert(to: output, error: nil) { _, state in
+                state.pointee = !given ? .haveData : buffer == nil ? .endOfStream : .noDataNow
+                defer { given = true }
+                return given ? nil : buffer
+            }
+            guard status != .error else { break }
+            if let channel = output.floatChannelData?[0] { heard += UnsafeBufferPointer(start: channel, count: Int(output.frameLength)) }
+        } while output.frameLength > 0
+        return heard
     }
 }
