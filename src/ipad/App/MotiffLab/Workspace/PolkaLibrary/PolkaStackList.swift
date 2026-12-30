@@ -79,7 +79,10 @@ struct PolkaStackList: View {
                 } else {
                     heading("polkaStack.title", count: stack.rows.count)
                     PolkaStackRows(stack: stack, shown: $shown, text: text, done: ended) { entry, grip in row(entry, grip) }
-                    PolkaStackFoot(stack: stack, another: another, kept: $kept) { problem = $0 }
+                    PolkaStackFoot(stack: stack, library: another.library, text: text, kept: $kept) { words, closing in
+                        // The list closing with a name that was not taken, the piece's screen says so.
+                        if closing, let words { another.say(words) } else { problem = words }
+                    }
                 }
                 if !shown.recent.isEmpty {
                     heading("polkaLibrary.recent")

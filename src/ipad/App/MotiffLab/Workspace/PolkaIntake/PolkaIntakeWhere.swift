@@ -127,7 +127,7 @@ struct PolkaIntakePieceField: View {
 }
 
 /// The pieces to choose from, in a dialog's place while one is being chosen: the library's search over them (its own
-/// rules, `LibraryShelf.apply`), then each piece by its title and composer, the chosen one marked; with `offersNew`
+/// rules, `LibraryShelf.apply`, and its order, `LibrarySearch.ranked`), then each piece by its title and composer, the chosen one marked; with `offersNew`
 /// «Новой пьесой» stands first (B-152, where «Куда» is one field). A touch chooses and brings the dialog back.
 struct PolkaIntakePieceList: View {
     let place: PolkaIntakeWhere
@@ -137,7 +137,8 @@ struct PolkaIntakePieceList: View {
     @State private var search = ""
 
     var body: some View {
-        let found = LibraryShelf.apply(place.pieces, LibraryQuery(search: search), locale: Locale(identifier: text.language))
+        let found = LibrarySearch.ranked(LibraryShelf.apply(place.pieces, LibraryQuery(search: search), locale: Locale(identifier: text.language)),
+                                         LibraryShelf.words(search))
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaSearchField(search: $search, text: text)
             if offersNew && search.isEmpty {

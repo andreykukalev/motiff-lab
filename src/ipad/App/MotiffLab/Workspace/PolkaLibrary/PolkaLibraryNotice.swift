@@ -14,14 +14,26 @@ struct PolkaLibraryNotice: Equatable {
         /// A label renamed or deleted in every piece, with the step that takes it back; that step taken back; a
         /// change of the labels that was not made, in music-core's or the disk's words.
         case labelRenamed(LabelFiles.Step), labelDeleted(LabelFiles.Step), labelsBack, labelsKept(String)
+        case ofStack(PolkaLibraryStackNews)
         /// The player has just signed in (AC-07).
         case signedIn(PolkaAccountWindows.Welcome)
     }
 
+    /// What its button takes back: a label renamed or deleted in every piece («Вернуть»), a change of the stack («Отменить»).
+    enum Back: Equatable {
+        case labels(LabelFiles.Step), stack(StackStep)
+
+        var title: String {
+            switch self {
+            case .labels: "polkaPiece.bringBack"
+            case .stack: "polkaStack.undo"
+            }
+        }
+    }
+
     let text: String
     var detail: String?
-    /// The step «Вернуть» takes back: a label renamed or deleted in every piece.
-    var undo: LabelFiles.Step?
+    var undo: Back?
     let id = UUID()
 
     /// The line as every screen shows it.
@@ -55,15 +67,20 @@ struct PolkaLibraryNotice: Equatable {
             self.text = welcome.words(text)
         case .labelRenamed(let step):
             self.text = text["polkaLibrary.told.labelRenamed"]
-            undo = step
+            undo = .labels(step)
         case .labelDeleted(let step):
             self.text = text["polkaLibrary.told.labelDeleted"]
-            undo = step
+            undo = .labels(step)
         case .labelsBack:
             self.text = text["polkaLibrary.told.labelsBack"]
         case .labelsKept(let why):
             self.text = text["polkaLibrary.told.labelsKept"]
             detail = why
+        case .ofStack(let news):
+            let (happened, more) = news.words(text)
+            self.text = happened
+            detail = more
+            undo = news.step.map(Back.stack)
         }
     }
 }

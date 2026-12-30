@@ -1,10 +1,12 @@
 import SwiftUI
 
 /// The stack's sign at the start of a piece's row (kit rules, «Строка», «Список под названием»; canvas SP-01, SP-03): on the stack
-/// or not, `size.stack-sign` wide and as high as the row; a touch puts the piece on the stack or takes it off.
+/// or not, `size.stack-sign` wide and as high as the row; a touch puts the piece on the stack or takes it off. A piece whose file
+/// cannot be read now is not put there (`able`).
 struct PolkaStackSign: View {
     let title: String
     let held: Bool
+    var able = true
     let text: UIText
     let toggle: () -> Void
 
@@ -12,11 +14,12 @@ struct PolkaStackSign: View {
         let words = text.format(held ? "polkaStack.remove" : "polkaStack.put", title)
         Button(action: toggle) {
             PolkaIcon(held ? .stopkaLezhit : .stopkaDobavit, size: PolkaStackMeasure.icon)
-                .foregroundStyle(held ? PolkaColor.edge : PolkaColor.textMuted)
+                .foregroundStyle(held ? PolkaColor.edge : able ? PolkaColor.textMuted : PolkaColor.nodata)
                 .frame(width: PolkaSize.stackSign)
                 .frame(minHeight: PolkaSize.touchMin, maxHeight: .infinity)
         }
         .buttonStyle(PolkaPressStyle())
+        .disabled(!held && !able)
         .accessibilityLabel(words)
         .help(words)
     }

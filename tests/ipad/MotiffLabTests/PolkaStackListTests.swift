@@ -52,6 +52,13 @@ final class PolkaStackListTests: XCTestCase {
         XCTAssertEqual(shown(list).filter { $0 != "B" }, "ACD", "not written, the rows are the stack's again")
     }
 
+    func testAPieceDeletedLeavesNoRowThoughItWasTakenOff() {
+        var list = PolkaStackShown(stack: pieces("ABC"))
+        list.follow(pieces("AC"))
+        list.match(pieces("DCA"))
+        XCTAssertEqual(shown(list), "AC")
+    }
+
     func testRecentIsAFewPiecesNeitherOnTheStackNorOpen() {
         let list = PolkaStackShown(stack: pieces("AB"), recent: pieces("CADEFGH"), open: piece("C").url)
         XCTAssertEqual(list.recent.map(\.title), ["D", "E", "F", "G"])

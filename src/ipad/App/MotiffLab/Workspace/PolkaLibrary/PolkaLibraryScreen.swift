@@ -6,10 +6,12 @@ import SwiftUI
 /// column over it from the leading edge (P-05); narrower than 640 (Split View, Slide Over), and at the accessibility text
 /// sizes, the rows are compact, and in a narrow window the filters wait behind «Отбор» (L2-04). Over the list stands
 /// PolkaLibraryTop. Under it: the first-launch page while the library is empty (B-99), the pieces opened last by when
-/// (IN-42), «Классика» (IN-45), the pieces (L2-01, B-60) or nothing found (B-143), with the pieces the app carries under a
+/// (IN-42), «Стопка» (PolkaLibraryStackSection), «Классика» (IN-45), the pieces (L2-01, B-60) or nothing found (B-143), with the
+/// pieces the app carries under a
 /// small library (L2-03); at the foot the strip of the piece opened last (PolkaLibraryOpenBar), whose sound goes on here
 /// (`sound`). Each row's «⋯» offers its details, a playlist, a tag and the deleting, the dialogs the pieces chosen get. A
-/// tap opens a piece on its screen (the root shows it); one with nothing to show is told so. «Добавить пьесу» (B-26), the
+/// tap opens a piece on its screen (the root shows it); one with nothing to show is told so; the sign at the row's start puts it
+/// on the stack or takes it off (`PolkaLibraryToStack`). «Добавить пьесу» (B-26), the
 /// files not added (B-139), «Сведения о пьесе» (B-61) and what the library asks (`PolkaLibraryAsking`: a confirmation, a
 /// name, what to do to the pieces chosen) are dialogs over it. «Метки приёмов» (T-03) shows the labels and their places in
 /// the list's place (PolkaLibraryLabels), with its own dialogs (`PolkaLibraryLabelAsking`) and a notice with «Вернуть»
@@ -37,14 +39,15 @@ struct PolkaLibraryScreen: View {
     let delete: ([URL]) -> Void
 
     @EnvironmentObject private var windows: PolkaAccountWindows
+    /// The pieces worked on now (the root's).
+    @EnvironmentObject private var stack: LibraryStack
     @State private var choosingWay = false
     /// The way chosen in «Добавить пьесу», and Files open for it.
     @State private var way = PolkaLibraryWay.notes
     @State private var picking = false
     @State private var details: LibraryEntry?
     @State private var sectionsOpen = false
-    @State private var notice: PolkaLibraryNotice?
-    @State private var noticeWait = PolkaNoticeWait()
+    @StateObject private var telling = PolkaLibraryTelling()
     @State private var asking: PolkaLibraryAsking?
     /// What «Метки приёмов» asks: its labels to rename or delete, or the question before one goes.
     @State private var labelAsking: PolkaLibraryLabelAsking?
@@ -68,7 +71,7 @@ struct PolkaLibraryScreen: View {
                 if wide {
                     // The column keeps its shape under the keyboard of the search, which lies over its foot: it is not
                     // squeezed into the room the keyboard leaves while the words are typed.
-                    PolkaLibrarySections(library: library, browser: browser, text: text, ask: { asking = $0 })
+                    PolkaLibrarySections(library: library, browser: browser, onStack: stack.rows.count, text: text, ask: { asking = $0 })
                         .frame(width: PolkaSize.librarySidebar)
                         .ignoresSafeArea(.keyboard, edges: .bottom)
                 }
@@ -109,8 +112,8 @@ struct PolkaLibraryScreen: View {
             // In landscape «Метки приёмов» and «Мои наблюдения» have their own titles.
             if !wide || browser.searches {
                 PolkaLibraryTop(library: library, browser: browser, wide: wide, narrow: narrowScreen, title: title,
-                                count: browser.searches && !(library.entries.isEmpty && browser.listsPieces) ? browser.shownCount : nil, text: text,
-                                sections: { sectionsOpen = true }, add: { choosingWay = true }, ask: { asking = $0 })
+                                count: count, text: text,
+                                sections: { sectionsOpen = true }, add: { choosingWay = true }, ask: { asking = $0 }, open: open, toStack: toStack)
                     .padding(.horizontal, edge)
             }
             content(edge: edge)
@@ -155,6 +158,9 @@ struct PolkaLibraryScreen: View {
                     .padding(.bottom, PolkaSpace.xxl)
             }
             .contentMargins(.bottom, stripRoom, for: .scrollContent)
+        } else if browser.stackShown {
+            PolkaLibraryStackSection(stack: stack, library: library, to: toStack, compact: compact, edge: edge, foot: stripRoom,
+                                     open: openEntry?.url, openRow: openRow, act: open, more: more)
         } else if library.entries.isEmpty {
             ScrollView {
                 VStack(alignment: .leading, spacing: PolkaSpace.lg) {
@@ -174,13 +180,14 @@ struct PolkaLibraryScreen: View {
         } else {
             pieces(browser.list, edge: edge)
                 // Another section, order, search or composer begins from its top.
-                .id([title, library.query.sort.rawValue, library.query.search, library.query.composer ?? ""])
+                .id([title, library.query.order.rawValue, library.query.search, library.query.composer ?? ""])
         }
     }
 
     private func pieces(_ list: PolkaLibraryList, edge: CGFloat) -> some View {
         PolkaLibraryPieces(list: list, compact: compact, edge: edge, text: text, open: openEntry?.url, openRow: openRow,
-                           act: { browser.chosen == nil ? open($0) : browser.tick($0) }, more: more, chosen: browser.chosen, reads: browser.offersReading) {
+                           act: { browser.chosen == nil ? open($0) : browser.tick($0) }, more: more, chosen: browser.chosen, reads: browser.offersReading,
+                           sign: { toStack.sign(of: $0) }) {
             let others = StarterPieces.all.filter { library.copy(of: $0) == nil }
             if !browser.recentShown && library.entries.count < StarterPieces.all.count && !library.query.narrows && !others.isEmpty {
                 starters(others, .more)
@@ -214,10 +221,19 @@ struct PolkaLibraryScreen: View {
         return actions
     }
 
-    /// The section shown: «Недавние», «Все пьесы», «Классика», or the tag or playlist the pieces are narrowed to.
+    private var toStack: PolkaLibraryToStack { PolkaLibraryToStack(stack: stack, text: text, tell: tell) }
+
+    /// The count beside the title: of the stack, or of what the browser shows; none over the first-launch page.
+    private var count: Int? {
+        if browser.stackShown { return stack.rows.count }
+        return browser.searches && !(library.entries.isEmpty && browser.listsPieces) ? browser.shownCount : nil
+    }
+
+    /// The section shown: «Недавние», «Стопка», «Все пьесы», «Классика», or the tag or playlist the pieces are narrowed to.
     private var title: String {
         if browser.labelsShown { return text["polkaLibrary.labels"] }
         if browser.observationsShown { return text["polkaLibrary.observations"] }
+        if browser.stackShown { return text["polkaStack.title"] }
         if browser.classicsShown { return text["polkaLibrary.classics"] }
         if library.entries.isEmpty { return text["polkaLibrary.all"] }
         if browser.recentShown { return text["polkaLibrary.recent"] }
@@ -231,7 +247,7 @@ struct PolkaLibraryScreen: View {
     private var portraitSections: some View {
         ZStack(alignment: .leading) {
             PolkaColor.scrim.ignoresSafeArea().onTapGesture { sectionsOpen = false }.accessibilityHidden(true)
-            PolkaLibrarySections(library: library, browser: browser, text: text, ask: { asking = $0 }, chosen: { sectionsOpen = false })
+            PolkaLibrarySections(library: library, browser: browser, onStack: stack.rows.count, text: text, ask: { asking = $0 }, chosen: { sectionsOpen = false })
             .frame(width: PolkaSize.librarySidebar)
             .polkaShadow(PolkaShadow.dialog)
             .accessibilityAddTraits(.isModal)
@@ -241,7 +257,10 @@ struct PolkaLibraryScreen: View {
 
     @ViewBuilder private var dialogs: some View {
         if let labelAsking {
-            PolkaLibraryLabelAskingDialog(asking: labelAsking, catalogue: labels, text: text, ask: { self.labelAsking = $0 }, edit: editLabels)
+            PolkaLibraryLabelAskingDialog(asking: labelAsking, catalogue: labels, text: text, ask: { self.labelAsking = $0 }) { edit in
+                self.labelAsking = nil
+                telling.editLabels(edit, in: labels, library: library)
+            }
         } else if let asking {
             PolkaLibraryAskingDialog(asking: asking, library: library, browser: browser, text: text, delete: delete,
                                      ask: { self.asking = $0 }, tell: tell)
@@ -271,9 +290,11 @@ struct PolkaLibraryScreen: View {
     }
 
     @ViewBuilder private var noticeView: some View {
-        if let notice {
+        if let notice = telling.notice {
             PolkaNotice(text: notice.told.words,
-                        action: notice.undo.map { step in PolkaAction(title: text["polkaPiece.bringBack"]) { bringLabelsBack(step) } })
+                        action: notice.undo.map { step in
+                            PolkaAction(title: text[step.title]) { telling.takeBack(step, labels: labels, library: library, stack: stack) }
+                        })
                 .polkaMessageBand()
                 .id(notice.id)
         }
@@ -308,40 +329,6 @@ struct PolkaLibraryScreen: View {
         openAnew(entry)
     }
 
-    /// A label renamed or deleted in every piece, told with «Вернуть»; a refusal is told in its own words.
-    private func editLabels(_ edit: LabelFiles.Edit) {
-        labelAsking = nil
-        Task {
-            // Its labels are written into its file, past the piece open under the library.
-            await library.closeOpen()
-            do {
-                let step = try await PolkaLibraryLabelEdit.apply(edit, in: labels)
-                if case .rename = edit { tell(.labelRenamed(step)) } else { tell(.labelDeleted(step)) }
-            } catch {
-                tellLabelsKept(error)
-            }
-        }
-    }
-
-    /// The labels stayed as they were: said in music-core's or the disk's own words.
-    private func tellLabelsKept(_ error: Error) {
-        tell(.labelsKept((error as? ProjectError)?.message ?? error.localizedDescription))
-    }
-
-    /// «Вернуть» of a label renamed or deleted: the step taken back in every piece, and said.
-    private func bringLabelsBack(_ step: LabelFiles.Step) {
-        notice = nil
-        Task {
-            await library.closeOpen()
-            do {
-                try await PolkaLibraryLabelEdit.undo(step, in: labels)
-                tell(.labelsBack)
-            } catch {
-                tellLabelsKept(error)
-            }
-        }
-    }
-
     /// A piece the app carries: added with the tag «Классика» (or its copy here found) and opened.
     private func openStarter(_ starter: StarterPiece) {
         guard !isOpen(library.copy(of: starter)) else { return sound.comeBack() }
@@ -367,10 +354,5 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// A message at the screen's foot for the kit's time (PolkaNoticeWait).
-    private func tell(_ what: PolkaLibraryNotice.What) {
-        let shown = PolkaLibraryNotice(what, text)
-        notice = shown
-        noticeWait.begin(shown.told) { if notice?.id == shown.id { notice = nil } }
-    }
+    private func tell(_ what: PolkaLibraryNotice.What) { telling.tell(what, text) }
 }

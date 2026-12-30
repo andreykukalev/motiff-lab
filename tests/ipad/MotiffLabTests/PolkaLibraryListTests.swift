@@ -62,6 +62,19 @@ final class PolkaLibraryListTests: XCTestCase {
         XCTAssertEqual(titles("вальс барокко"), [])
     }
 
+    /// Part 11, «Поиск везде»: the titles that begin with what is typed, then a word inside, then the rest, in one sheet with no index
+    /// whatever the order chosen, which puts equals in their places.
+    func testWhatASearchFindsStandsByWhereItWasFound() {
+        let pieces = large + [entry("Маленький вальс"), entry("Прощание", nil, ["вальс"]), entry("Анданте", "Вальсов")]
+        XCTAssertEqual(list(LibraryQuery(search: "вальс"), pieces).groups.flatMap(\.pieces).map(\.title),
+                       ["Вальс до-диез минор", "Вальс ля минор", "Маленький вальс", "Анданте", "Прощание"])
+        for sort in [LibrarySort.composer, .recent] {
+            let made = list(LibraryQuery(search: "э", sort: sort), large)
+            XCTAssertEqual(made.groups.map(\.kind), [.all])
+            XCTAssertEqual(made.index, [])
+        }
+    }
+
     /// Kit rules, «Группы» and «Указатель букв»: by title one sheet; at its edge the letters there are, those of the
     /// other alphabet one line.
     func testByTitleIsOneSheetWithTheLettersThereAreAtItsEdge() {

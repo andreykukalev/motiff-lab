@@ -17,4 +17,6 @@ enum PolkaStackMeasure {
     static let name: CGFloat = 300
     /// instruction 30.12, часть 11: «Недавние», до четырёх
     static let recent: Int = 4
+    /// canvas SP-04: «Заменить стопку» и «Объединить» не ниже 76
+    static let choice: CGFloat = 76
 }

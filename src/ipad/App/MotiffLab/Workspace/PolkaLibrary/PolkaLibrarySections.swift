@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// The library's column of sections (kit rules, «Области»: 304 wide; canvas L2-01, IN-45), in three groups: «Недавние», «Все
-/// пьесы» and «Классика»; «Плейлисты», with «Новый плейлист» under them; «Теги и отборы», the three most used tags
+/// The library's column of sections (kit rules, «Области»: 304 wide; canvas L2-01, IN-45), in three groups: «Недавние», «Стопка»,
+/// «Все пьесы» and «Классика»; «Плейлисты», with «Новый плейлист» under them; «Теги и отборы», the three most used tags
 /// (`LibraryShelf.columnTags`; brief 7.22, item 5), the saved selections (each deleted from its context menu) and, the
 /// last, «Метки приёмов» (T-03), always there and with no number, all the tags opening from the group's name, «Все · 14».
 /// Under a rule «Мои наблюдения» (B-155); «Справка» and «Играть поверх» of the canvas come with their screens: a row
@@ -11,6 +11,8 @@ import SwiftUI
 struct PolkaLibrarySections: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
+    /// How many pieces are on the stack.
+    let onStack: Int
     let text: UIText
     let ask: (PolkaLibraryAsking) -> Void
     /// A section was chosen (portrait closes the column).
@@ -57,6 +59,9 @@ struct PolkaLibrarySections: View {
         // Nothing opened yet (the first launch, B-99): «Недавние» is not there.
         if !library.recentItems.isEmpty {
             row(.clock, text["polkaLibrary.recent"], count: library.recentItems.count, chosen: browser.recentShown) { browser.showRecent() }
+        }
+        if !library.entries.isEmpty {
+            row(.stopka, text["polkaStack.title"], count: onStack, chosen: browser.stackShown) { browser.showStack() }
         }
         row(.stack, text["polkaLibrary.all"], count: library.entries.count, chosen: browser.allShown) { browser.showAll() }
         PolkaSectionRow(sign: .classics, title: text["polkaLibrary.classics"], count: StarterPieces.all.count, chosen: browser.classicsShown) {
@@ -180,34 +185,43 @@ struct PolkaSectionRow: View {
     }
 }
 
-/// «+ Добавить» beside the search (kit rules, «Библиотека: плотный список»: 130×46), in the main button's colours (`ink`
-/// with `paper` on it, so in the dark theme a light button; `state.primary-pressed` under the finger); not `worded`
-/// (under 640), a square with its plus.
-struct PolkaLibraryAddButton: View {
-    let text: UIText
-    let worded: Bool
-    let add: () -> Void
+/// The section's one main action beside the search (kit rules, «Библиотека: плотный список»: «+ Добавить» 130×46; «Сделать стопкой»
+/// of a playlist, B-100), in the main button's colours (`ink` with `paper` on it, so in the dark theme a light button;
+/// `state.primary-pressed` under the finger); not `worded` (under 640), a square with its icon.
+struct PolkaLibraryMainButton: View {
+    let icon: PolkaIconName
+    let words: String
+    let spoken: String
+    var worded = true
+    let act: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        Button(action: add) {
+        Button(action: act) {
             HStack(spacing: PolkaSpace.sm) {
-                PolkaIcon(.plus)
-                if worded { Text(text["polkaLibrary.starter.add"]).polkaText(PolkaType.label).lineLimit(1).fixedSize() }
+                PolkaIcon(icon)
+                if worded { title(large: typeSize.isAccessibilitySize) }
             }
             .padding(.horizontal, worded ? PolkaSpace.lg : 0)
             .frame(minWidth: worded ? PolkaLibraryMeasure.addWidth : PolkaLibraryMeasure.searchHeight, minHeight: PolkaLibraryMeasure.searchHeight)
         }
         .buttonStyle(Look())
-        .accessibilityLabel(text["polkaLibrary.add"])
-        .help(text["polkaLibrary.add"])
+        .accessibilityLabel(spoken)
+        .help(spoken)
+    }
+
+    /// In one line, or at the accessibility sizes in as many as they take.
+    private func title(large: Bool) -> some View {
+        Text(words).polkaText(PolkaType.label).lineLimit(large ? nil : 1).fixedSize(horizontal: !large, vertical: true)
     }
 
     private struct Look: PolkaPressable {
         func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
             return label
-                .foregroundStyle(PolkaColor.paper)
-                .background(state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
+                .foregroundStyle(state.enabled ? PolkaColor.paper : PolkaColor.nodata)
+                .background(!state.enabled ? PolkaColor.paper : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
+                .overlay { if !state.enabled { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) } }
                 .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
         }
     }

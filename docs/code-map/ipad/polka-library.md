@@ -21,17 +21,21 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   `polkaPieceList`: «Добавить в стопку» and the search (`LibrarySearch`) stay, the rows scroll under them; `PolkaStackShown.swift`, pure: the rows as they stand while it is open (a piece taken off keeps its row) and
   «Недавние»; `PolkaStackRow.swift`: `PolkaStackSign`, the sign that puts a piece on the stack or takes it off, for every list of pieces, and the row; `PolkaStackRows.swift`: the rows with their grips; `PolkaStackFoot.swift`: saved or not, the
   name after saving, «Убрать все». `PolkaAnotherPiece.swift`: the one way to open another piece from a piece's screen (a row here, a place of a label) and what is told when it does not open. Tests: `PolkaStackListTests`.
+- The stack in the library (1.35, part 11; SP-03, SP-04, B-100): `PolkaLibraryStackSection.swift`, the section «Стопка» of the same rows and foot as the list above, its rows
+  `PolkaLibraryRow`s with a sign and a grip (`sign`, `end`); `PolkaLibraryToStack.swift`: `PolkaLibraryToStack`, what the library does to the stack and tells of it (`PolkaLibraryStackNews`): the sign of any
+  row, the pieces ticked, a playlist; `PolkaLibraryMakeStack.swift`: «Сделать стопкой» in the place of «+ Добавить» and the choice under the heading (`PolkaLibraryStackChoice`). `PolkaLibraryTelling.swift`: the
+  screen's notice, its time and its way back (labels, the stack). Tests: `PolkaLibraryStackTests`.
 - `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
   back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
   (`PolkaPiece/PolkaPieceReopening.swift`: the one way the open piece opens again from its file, for the reading of its PDF and other main notes too, one opening after another, nothing written
   meanwhile; tests: `PolkaPieceReopeningTests`). `PolkaMaterialsHost`: its dialogs over whichever screen is on. `PolkaRemoveNotesDialog.swift`: «Удалить ноты и оставить PDF?» (IN-17), what stays and what goes.
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
-  by title in one sheet (`.all`), by composer in groups from `LibraryShelf.groupsFrom` (20) pieces found, by date opened at any count, and the pieces
-  opened last (`recent`); the index's letters (`index`, composers' initials when sorted by composer; the other alphabet one line, `LibraryShelf.indexLine`) and
+  by title in one sheet (`.all`), by composer in groups from `LibraryShelf.groupsFrom` (20) pieces found, by date opened at any count, a playlist's pieces in its own order until another is chosen (`LibraryQuery.order`), what a search finds in one sheet
+  by `LibrarySearch.ranked`, and the pieces opened last (`recent`); the index's letters (`index`, composers' initials when sorted by composer; the other alphabet one line, `LibraryShelf.indexLine`) and
   the one current for the piece at the top (`indexLetter(top:)`, `SteppedLetter`); the count without the filters (B-143), `tagged`; the search's words
   (`words`), the fields they were found in (`matchedBy`, «Найдено по названию») and where they stand in a line (`marks`,
   the band of B-59).
-- `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown, the count beside its title (`shownCount`) and whether what is found is told under the row (`tellsFound`), the list made off the main thread for each
+- `PolkaLibraryBrowser.swift`: `PolkaLibraryBrowser`: the section shown, the count beside its title (`shownCount`) and whether what is found is told under the row (`tellsFound`), the first piece found for Enter (`firstFound`), the list made off the main thread for each
   change of the query, the pieces or the selections (the one before cancelled; signpost `library-search`) with how many
   each saved selection finds, the piece opened last (`open`), the saved selections (save, show, delete) and the pieces ticked with
   «Выбрать» (`chosen`, `tick`, `chosenPieces`); the sections write `LibraryModel.query`, the one owner of the search and
@@ -59,10 +63,10 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   shows (first launch, «Недавние», the pieces, nothing found), the dialogs, opening (a piece without notes is told), the
   notice; signposts `library.first-frame` and `open-piece` (`PolkaSpeed.beginOpening` as a piece with notes or a
   starter opens); whether the rows are compact (the list under `PolkaLibraryMeasure.narrow`, `narrowList`, and at the accessibility sizes), the strip at the foot, and the actions of a row's «⋯» (details, playlist, tag, delete through `PolkaLibraryAsking`).
-  `PolkaLibraryTop.swift`: title, count, search and «+ Добавить»; where the column has no room «Разделы» and the tabs (`PolkaLibraryTabs`); the row of plates (`PolkaOvalMenu`, `PolkaOvalStyle`; order, filters, «Выбрать»;
+  `PolkaLibraryTop.swift`: title, count, search and the section's main action (`PolkaLibraryMainButton`: «+ Добавить», «Сделать стопкой», none in «Стопка»); where the column has no room «Разделы» and the tabs (`PolkaLibraryTabs`); the row of plates (`PolkaOvalMenu`, `PolkaOvalStyle`; order, filters, «Выбрать»;
   in a narrow window the filters behind «Отбор», `PolkaLibraryFiltersPopover.swift`), then the choosing bar or `PolkaLibraryFoundLine`, «N из M. Найдено по …», «N из M, проверено K»
   (`PolkaLibraryFoundWords`) with «Сохранить отбор» and «Сбросить». `PolkaLibrarySections.swift`:
-  the column («Недавние», «Все пьесы», «Классика»; the playlists; «Теги и отборы» with «Метки приёмов» the last; «Мои наблюдения»; `PolkaLibraryFoot`, the account's button and «Настройки», AC-03). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
+  the column («Недавние», «Стопка», «Все пьесы», «Классика»; the playlists; «Теги и отборы» with «Метки приёмов» the last; «Мои наблюдения»; `PolkaLibraryFoot`, the account's button and «Настройки», AC-03). `PolkaLibraryHeader.swift`: the filters (`PolkaLibraryFilters`), the order, the tick box (the search field is the shared `PolkaSearchField`, [polka-shared](polka-shared.md)).
 - `PolkaLibraryPieces.swift`: the lazy list, a sheet a group; `PolkaLibraryListTop`, the piece at the top, which only the
   index observes; `PolkaLibraryOpenRow` and `PolkaLibraryRowInView`, whether the row of the piece opened last is in view.
   `PolkaLibraryIndex.swift`: the letters there are, thinned with dots to the lines its room holds
@@ -153,8 +157,8 @@ The root: the library's model, the account's windows (`PolkaAccountWindows`), th
 the section, the list, the piece opened last, the saved selections (written to `UserDefaults`, key `motiff.polka.selections`)
 and the pieces ticked. `PdfChecks`: the checks and their file (the selections' key removed by the walk's reset, once a launch, with
 the assistant's model, its consents and the key, «Отсчёт» and «Мои наблюдения»: `PolkaLibraryRoot.forgotten`, Debug).
-The pieces' list: the piece at its top (`PolkaLibraryListTop`). The root's `PolkaLibrarySound`: the piece that sounds under the library. The facts: the cards read. The screen: which dialog is open or what it asks, the way picked, the
-notice. The query stays
+The pieces' list: the piece at its top (`PolkaLibraryListTop`). The root's `PolkaLibrarySound`: the piece that sounds under the library. The facts: the cards read. The screen: which dialog is open or what it asks, the way picked;
+its notice is `PolkaLibraryTelling`'s. The query stays
 `LibraryModel.query`; the piece open stays `LibraryModel.piece`.
 
 ## Baseline entries that protect it

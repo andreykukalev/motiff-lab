@@ -1,6 +1,6 @@
 import Foundation
 
-/// The rows of the list under a piece's title while it is open (instruction of 30 December, part 11): the stack in its order; a piece
+/// The rows of the stack while the list under a piece's title, or the library's section, is open (instruction of 30 December, part 11): the stack in its order; a piece
 /// taken off stays where it was, so a second touch puts it back there; and «Недавние» as they were when the list opened, so that no
 /// row goes from under the finger.
 struct PolkaStackShown: Equatable {
@@ -30,6 +30,12 @@ struct PolkaStackShown: Equatable {
             above = row.url
         }
         rows = next
+    }
+
+    /// The library's pieces are these now: the row of a piece it has no longer goes, one renamed says its new name.
+    mutating func match(_ library: [LibraryEntry]) {
+        let now = Dictionary(library.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
+        rows = rows.compactMap { now[$0.url] }
     }
 
     /// The rows as a grip has put them; the stack follows.
