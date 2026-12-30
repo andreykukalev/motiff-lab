@@ -240,7 +240,6 @@ extension BarPdfView {
         return PdfTurn.within(top: scroll.contentOffset.y - rest, room: scroll.bounds.height, end: restOffset(page, at: 1, in: scroll) - rest, by: 1).turn != 0
     }
 
-
     /// Opens the view that begins with page `number` (from 1; past the last, the last), chosen by the musician; `led` by a finger, at once under it.
     func turn(to number: Int, led: Bool = false) {
         guard let document, let page = document.page(at: max(0, min(number, document.pageCount) - 1)) else { return }
