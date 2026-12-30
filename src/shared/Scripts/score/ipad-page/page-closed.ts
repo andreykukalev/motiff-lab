@@ -8,7 +8,6 @@
 import type { PageCommands } from "../page-contract.js";
 import { CLOSED, closeNotes, type ClosedStretch, type EngravedElement, type EngravedPage } from "../closed-notes.js";
 import type { PageGeometry } from "../page-reader.js";
-import type { ScoreTimeline } from "../score-timeline.js";
 import { state } from "./page-state.js";
 import { closing, isClosed } from "./page-closed-state.js";
 import { putCountAway } from "./page-count.js";
@@ -48,14 +47,14 @@ export function closeIn(copies: readonly Element[]): boolean {
     if (closing.now === null) {
         return false;
     }
-    closeNotes(engravedPages().map((read, index) => ({ svg: copies[index] as unknown as EngravedElement, read })), stretch(state.timeline));
+    closeNotes(engravedPages().map((read, index) => ({ svg: copies[index] as unknown as EngravedElement, read })), stretch());
     copies.forEach((copy) => copy.querySelectorAll(`.${CLOSED}`).forEach((part) => part.setAttribute("visibility", "hidden")));
     return true;
 }
 
 /** The pages marked as `closing` says; how many engraved notes hide. */
 function closePages(): number {
-    return closeNotes(pagesIn(document, "#pages > .page > svg", standingPages()), stretch(state.timeline));
+    return closeNotes(pagesIn(document, "#pages > .page > svg", standingPages()), stretch());
 }
 
 /** The engraved pages under `root` with what the page read of each when it showed them (`read`, in the same order). */
@@ -67,11 +66,12 @@ function pagesIn(root: ParentNode, selector: string, read: readonly PageGeometry
 }
 
 /** The stretch closed as the rule reads it, on the piece's timeline. */
-function stretch(timeline: ScoreTimeline | null): ClosedStretch | null {
+function stretch(): ClosedStretch | null {
     if (closing.now === null) {
         return null;
     }
     const { start, end } = closing.now;
+    const { timeline } = state;
     const onsets = new Map((timeline === null ? [] : [...timeline.spans, ...timeline.rests]).map((span) => [span.id, span.onset]));
     return {
         hides: isClosed,

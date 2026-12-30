@@ -22,8 +22,7 @@ re-homed. What is kept and not yet shown by a 2.0 screen, waiting for its stage:
   the guitar's interface; its sound and music-core's answers stay until a decision on them.
 - `InputRules.Gestures.modes`, the old gesture table, which `StylusTests` and `ScoreController`'s default still use;
   the 2.0 piece screen uses `.kit`.
-- Protocols left with no conformer once their adapters went: `RecognitionWords` (`RecognitionQueue.words` is nil) and
-  `FocusCardWords`.
+- A protocol left with no conformer once its adapter went: `RecognitionWords` (`RecognitionQueue.words` is nil).
 - Gone since (stage 2's close-out, decision 4 of its brief): the old recording player of `Sources/` (AVAudioPlayer,
   the «Исполнение» capsule's sound). A recording is heard by `Playback/RecordingPlayer`; `SourcesController` lost the
   capsule's hand-over (`performance`, `handOver`, `takeHanded`, `leave`, `switchReturned`, `handedAway`, `putAway`)

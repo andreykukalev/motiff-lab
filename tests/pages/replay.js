@@ -240,7 +240,7 @@
     // A phrase's sign as each part is drawn: its kind (comma, letter, number, name or part's stroke), its text, whether it is the player's own, the selected phrase's number or the phrase playing,
     // and its box.
     const phraseInks = (selector) => [...document.querySelectorAll(selector)].filter(shown).map((ink) => {
-        const mark = {
+        return {
             kind: ["comma", "letter", "number", "name", "part"].find((kind) => ink.classList.contains(kind)),
             phrase: ink.dataset.phrase === undefined ? null : Number(ink.dataset.phrase),
             text: ink.textContent,
@@ -251,7 +251,6 @@
             ...(ink.classList.contains("ghost") ? { ghost: true } : {}),
             ...boxOf(ink),
         };
-        return mark;
     });
     /** The pages, each with the room above its first ink and below its last (the paper's margins), and the room above and below them. */
     function paper() {

@@ -68,8 +68,7 @@ too). The note editor's calls send the selection's first bar, else none, and mus
 
 `MarksModel`: `draw` keeps and draws what a mark call answered (a refusal goes to the problem line); `showLayers`,
 `clearOverrides` change the piece's own settings at once and keep them through music-core (`settings.override`; only
-`layers.*` are read as the piece's), `showPhraseMarks` the device's choice of the phrases' marks; a bookmark gone to
-again with the selection it gave lifts into focus, but with the Pen on.
+`layers.*` are read as the piece's), `showPhraseMarks` the device's choice of the phrases' marks.
 
 ## The state it owns
 

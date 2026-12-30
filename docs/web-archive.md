@@ -94,7 +94,7 @@ Andrei decides it (product concept, `governance/README.md` decision 1), as a sep
    back to `src/shared/Scripts/<folder>` and their 12 test files to `tests/shared`, where both run unchanged; web code that
    took `parseSvg`, `parseTransform`, `viewBoxOf` or `num` from `svg-to-pdf.js` takes them from `svg-parse.js`. Since
    v1.6 (i-15) the pure selection rules are in `Scripts/selection` (`selection-gesture`, `selection-places`,
-   `selection-rect`, `selection-grid`; `docs/code-map/selection.md`), `readPage`, `staffFrames` and `Rect` in
+   `selection-rect`, `selection-grid`; `docs/code-map/selection.md`), `readPage` and `Rect` in
    `score/page-reader.ts`, and `SelectionLayer` no longer re-exports `menuClear`, `menuPlace`, `dragStartOf`,
    `handleTakes` or `ordered`: web code and tests that took them from the old modules take them from these. The
    iPad's case file `tests/ipad/MotiffLabTests/Golden/scrub.json` has had no node reader since then: `scrub-rule` runs
