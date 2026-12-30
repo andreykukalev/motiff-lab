@@ -51,6 +51,7 @@ struct PolkaPdfScreen: View {
             }
         }
         .modifier(PolkaPdfNotesFollow(session: session, notes: notes, asking: panel == .notes, panelOpen: panel != nil && panel != .notes, covered: covered))
+        .modifier(PolkaSoundsUnderLibrary(source: session))
         .onDisappear { [id = session.piece.id, reading = notes?.reading] in session.disappeared(saved: saved) { reading?.left(id) } }
         // The recording's screen tells it while it is on.
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.told.show(told) } }

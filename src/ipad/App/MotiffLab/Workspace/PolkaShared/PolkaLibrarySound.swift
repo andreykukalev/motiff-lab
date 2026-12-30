@@ -1,38 +1,56 @@
 import Combine
 import SwiftUI
 
-/// A piece on its screen whose sound may go on under the library: the notes' session or a recording's.
+/// A piece on its screen whose sound, or a take of which, may go on under the library: the notes' session, a PDF's or a recording's.
 @MainActor
 protocol PolkaLibrarySounding: AnyObject {
     var piece: OpenPiece { get }
-    /// Whether it sounds, told as it changes.
+    /// Whether it sounds or a take of it is recorded, told as it changes.
     var soundChanges: AnyPublisher<Bool, Never> { get }
     /// The library stands over the piece's screen (true), or no longer does.
     func covered(byLibrary: Bool)
     func pause()
+    /// The plaque of a take being recorded, told as it comes and goes; its name calls `open`.
+    func plaque(open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never>
+}
+
+extension PolkaLibrarySounding {
+    func plaque(open: @escaping () -> Void) -> AnyPublisher<PolkaFramePlaque?, Never> { Just(nil).eraseToAnyPublisher() }
 }
 
 /// The sound that goes on as the musician leaves a sounding piece for the library (kit rules, «Библиотека: плотный список»,
 /// «Открытая пьеса»: «уход в библиотеку звук не прерывает»): the piece's screen stays open under the library, `behind`, so
 /// the sound, its loop and its tempo are the ones that were set; a tap on the piece brings its screen back as it was. Once
-/// it no longer sounds (paused in the strip, or come to its end) `ended` is told, and the piece is left as any other. The
+/// it no longer sounds (paused in the strip, or come to its end) `ended` is told, and the piece is left as any other. So does a take being recorded
+/// (instruction of 30 December, part 11: «Выход в библиотеку запись не прерывает»), whose `plaque` the strip shows. The
 /// root owns it; the screens hand it their sound through the environment (`PolkaSoundsUnderLibrary`).
 @MainActor
 final class PolkaLibrarySound: ObservableObject {
     /// The piece whose screen stays under the library while it sounds; nil while none does.
     @Published private(set) var behind: Int32?
+    /// Of a take of that piece being recorded; nil while none is, and with the piece's own screen in view, which shows it itself.
+    @Published private(set) var plaque: PolkaFramePlaque?
     /// The piece under the library, by its id, no longer sounds.
     var ended: (Int32) -> Void = { _ in }
     private weak var source: (any PolkaLibrarySounding)?
     private var sounding = false
-    private var following: AnyCancellable?
+    /// The plaque there would be under the library.
+    private var taken: PolkaFramePlaque?
+    private var following: [AnyCancellable] = []
 
     /// The sound of the piece whose screen has just appeared, in place of the one before.
     func follow(_ piece: any PolkaLibrarySounding) {
         source = piece
         sounding = false
-        behind = nil
-        following = piece.soundChanges.removeDuplicates().sink { [weak self] now in self?.changed(now) }
+        leaveBehind()
+        following = [
+            piece.plaque { [weak self] in self?.comeBack() }.sink { [weak self] now in
+                guard let self else { return }
+                self.taken = now
+                if self.behind != nil { self.plaque = now }
+            },
+            piece.soundChanges.removeDuplicates().sink { [weak self] now in self?.changed(now) },
+        ]
     }
 
     /// Whether the sound followed is `piece`'s.
@@ -44,6 +62,7 @@ final class PolkaLibrarySound: ObservableObject {
     func stays(_ piece: OpenPiece) -> Bool {
         guard sounding, follows(piece) else { return false }
         behind = piece.id
+        plaque = taken
         source?.covered(byLibrary: true)
         return true
     }
@@ -58,16 +77,17 @@ final class PolkaLibrarySound: ObservableObject {
     func opened(_ piece: OpenPiece?) {
         if source?.piece.id != piece?.id {
             source = nil
-            following = nil
+            following = []
+            taken = nil
             sounding = false
         }
-        if behind != piece?.id { behind = nil }
+        if behind != piece?.id { leaveBehind() }
     }
 
     /// The piece's screen shows again.
     func comeBack() {
         guard behind != nil else { return }
-        behind = nil
+        leaveBehind()
         source?.covered(byLibrary: false)
     }
 
@@ -83,8 +103,14 @@ final class PolkaLibrarySound: ObservableObject {
     private func changed(_ now: Bool) {
         sounding = now
         guard !now, let piece = behind else { return }
-        behind = nil
+        leaveBehind()
         ended(piece)
+    }
+
+    /// No piece is under the library.
+    private func leaveBehind() {
+        if behind != nil { behind = nil }
+        if plaque != nil { plaque = nil }
     }
 }
 

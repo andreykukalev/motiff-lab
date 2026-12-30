@@ -122,7 +122,7 @@ struct PolkaLibraryScreen: View {
                 noticeView
                 PolkaLibraryObservationsTold(text: text)
                 if let last = openEntry {
-                    PolkaLibraryOpenBar(entry: last, sounding: sound.holds(library.piece), row: openRow, text: text, pause: sound.pause) { open(last) }
+                    PolkaLibraryOpenBar(entry: last, sounding: sound.holds(library.piece), plaque: sound.plaque, row: openRow, text: text, pause: sound.pause) { open(last) }
                 }
             }
         }
