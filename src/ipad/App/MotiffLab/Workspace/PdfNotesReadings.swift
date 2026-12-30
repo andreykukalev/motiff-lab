@@ -58,21 +58,18 @@ final class PdfNotesReadings: ObservableObject {
         return .notesOfPdf(shown: reading.showsNotes, followed: reading.followed)
     }
 
-    /// `piece` opened again in its place, with its notes: on its PDF, or `onNotes`; not once it is left. What was just written on the
-    /// PDF is in its file first, which is what opens.
-    func show(_ piece: OpenPiece, onNotes: Bool) {
+    /// `piece` opened again in its place, with its notes: on its PDF, or `onNotes`; not once it is left.
+    func show(_ piece: OpenPiece, onNotes: Bool, by reopening: PolkaPieceReopening) {
         kept(for: piece)?.showsNotes = onNotes
-        let library = library
-        Task {
-            await PieceFileKeeper.shared.settled(piece.id)
-            await library.reopen(piece)
-        }
+        reopening.show(piece)
     }
 
     /// The notes of `piece` are on its screen, or told of: it opens as any other from here on. A piece that is still only a PDF
     /// landed on something else.
     func landed(_ piece: OpenPiece) {
-        guard !piece.isDocument, kept(for: piece) != nil, let file = piece.file else { return }
+        guard !piece.isDocument, let reading = kept(for: piece), let file = piece.file else { return }
+        // Notes removed before came back meanwhile: these are wanted no more, and the next PDF does not wait for them.
+        reading.stop()
         readings[file.standardizedFileURL] = nil
     }
 

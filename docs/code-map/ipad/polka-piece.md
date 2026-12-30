@@ -363,7 +363,7 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `left` tell it whether the piece is on the screen, so the notes go into that piece or into its file), and
   `Workspace/PdfNotesReadings.swift`, the library browser's: the readings by the piece's file and project, asked for in the piece or in
   its row, which go on while it is left, one at a time (`Workspace/PdfNotesQueue.swift`), and stay until the notes
-  that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
+  that came are shown (`show`, through `PolkaPieceReopening`; `landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
   piece for the one with notes (`PolkaPdfNotesFollow`).
   `PolkaPdfNotesWords.swift`, pure: the pages read and not, and the reasons, in words.
   `PolkaPdfNotesPanel.swift`: «Распознать ноты», opened and closed by the pair's «Распознать», open while they are read (`PolkaPdfNotesProgress`, shared

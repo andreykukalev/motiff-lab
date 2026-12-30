@@ -36,7 +36,7 @@ protocol PenScore: AnyObject {
 /// (InkInput, InputRules) and where a point lies on the page stay ScoreController's, which hands the points in in the
 /// page's pixels. The views that show the pen observe this model; a PDF's pages have their own (PdfPen).
 @MainActor
-final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
+final class PenModel: ObservableObject, PenHolder {
     /// The pen's one tool and each tool's settings (PenState, #495 UX-06), as last chosen on this device (PenMemory): the
     /// same after PDF | Notes and when the piece opens again.
     @Published var pen = PenMemory.saved() {
@@ -87,11 +87,6 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         }
     }
 
-    /// The piece is left: its steps go, and what was written stays. The pen is held until they have gone, as its screen may go first.
-    func close() {
-        inkQueue.then { [self] in self.steps.close() }
-    }
-
     /// Takes back the last step, after any change still being saved: a stroke goes, a press of the eraser is put back
     /// whole, the pieces it left taken away and the marks it cut kept again (BUG-05), and the colours a step changed are
     /// as they were before it, a colour it pushed out or joined included (v1.4 i-5).
@@ -129,7 +124,6 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
         inkQueue.then { [weak self] in self?.steps.record(InkStep(labels: labels)) }
     }
 
-    /// Every stroke written and every change asked for so far is in music-core, before the piece's file is settled.
     func keepLast() async {
         await inkQueue.settled()
     }

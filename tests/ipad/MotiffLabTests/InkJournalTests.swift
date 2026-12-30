@@ -99,9 +99,23 @@ final class InkJournalTests: XCTestCase {
         _ = await second.open(with: [])
         second.add(.step(stroke("b")))
         first.add(.step(stroke("a")))
-        first.remove()
         await second.settled()
-        let history = await InkJournal(piece: "q", file: file).open(with: ["b"])
+        let history = await InkJournal(piece: "q", file: file).open(with: ["a", "b"])
         XCTAssertEqual(history.done.map(\.added), [["b"]])
+    }
+
+    /// The piece left: its steps go, and a line of its screen that comes late writes nothing back.
+    func testTheStepsOfAPieceLeftAreForgotten() async {
+        let journal = InkJournal(piece: "p", file: file)
+        _ = await journal.open(with: [])
+        journal.add(.step(stroke("a")))
+        await journal.settled()
+        XCTAssertTrue(FileManager.default.fileExists(atPath: file.path))
+        InkJournal.forget([file])
+        journal.add(.step(stroke("late")))
+        await journal.settled()
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path))
+        let history = await InkJournal(piece: "p", file: file).open(with: ["a", "late"])
+        XCTAssertFalse(history.canUndo)
     }
 }

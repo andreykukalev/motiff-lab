@@ -59,6 +59,26 @@ public class RemovedNotesMergeTests
         Assert.Equal(@base.DocumentPages, back.DocumentPages);
     }
 
+    /// <summary>#1496: what was drawn on the PDF's pages on one iPad stays, though the other removed the notes meanwhile.</summary>
+    [Theory]
+    [InlineData(true, true)]
+    [InlineData(true, false)]
+    [InlineData(false, true)]
+    [InlineData(false, false)]
+    public void Drawings_on_the_pages_meet_a_removal_of_the_notes(bool removedHere, bool hereLast)
+    {
+        Project @base = RoundTrip(Worked());
+        InkStroke stroke = new("k1", InkTool.Pen, InkColour.Graphite, 0.16, new Tick(1), 0.25, 3, [0, 0, 0.5, 1, 1, 0.5], 0.5);
+        Project removed = @base.RemoveNotes("n_1", s_removed), drawn = @base with { DocumentMarks = @base.DocumentMarks.WithInk([stroke]) };
+
+        SyncResolution met = removedHere ? Meet(removed, drawn, @base, hereLast) : Meet(drawn, removed, @base, hereLast);
+
+        Assert.Null(met.PreviousCopy);
+        Assert.False(met.Kept.HasNotes);
+        Assert.Equal(drawn.DocumentMarks, met.Kept.DocumentMarks);
+        Assert.Equal(drawn.DocumentMarks, met.Kept.WithNotesBack("n_1").DocumentMarks);
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
