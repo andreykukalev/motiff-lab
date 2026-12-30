@@ -95,7 +95,7 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - `PolkaFields.swift`: the one field. `View.polkaField` (beside the notes still `paper` in a `control-border` frame, 44 high) and in a window its line, `PolkaFieldEdge` (a value, empty to be written in, focused, refused; no
   state changes its size); `polkaFieldFace`, a button that looks as a field; `PolkaLabelledField`, its name over it and where its value comes
   from; `PolkaListField` (a list, one arrow down), `PolkaNumberField` (whole numbers, «Не знаю» while empty, read by `PolkaTypedNumber`),
-  `PolkaFieldColumns` (two in a row where their words fit), `PolkaProblemLine`. `PolkaFieldsTests.swift`.
+  `PolkaFieldColumns` (two in a row where their words fit), `PolkaProblemLine`; `polkaFieldNamed`, the same name over what is no single field. `PolkaFieldsTests.swift`.
 - `PolkaFlow.swift`: `PolkaFlow`, a layout that puts its subviews in rows and wraps them (the library card's materials
   and tags, the gallery's rows).
 - Debug only: `PolkaGallery.swift`, `PolkaGalleryControls.swift`, `PolkaGalleryWindows.swift` (a window's parts, with names half as long again beside them), `PolkaGalleryPages.swift`: every component in its

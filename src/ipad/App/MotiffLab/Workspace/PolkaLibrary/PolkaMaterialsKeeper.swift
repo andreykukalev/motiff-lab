@@ -245,7 +245,8 @@ struct PolkaMaterialsHost: ViewModifier {
         let text = UIText.of(library.language), materials = asking.materials
         switch asking.what {
         case .name(let id, let name, let shown):
-            PolkaNameDialog(title: text["polkaMaterials.name"], placeholder: shown, action: text["polkaMaterials.rename"], text: text,
+            PolkaNameDialog(title: text["polkaMaterials.name"], field: text["polkaPiece.name.field"], unnamed: shown,
+                            action: text["polkaMaterials.rename"], text: text,
                             line: text["polkaMaterials.name.line"], initial: name, mayBeEmpty: true,
                             save: { name in Task { await keeper.rename(id, name, in: materials) } }, close: keeper.close)
         case .removeRecording(let recording):

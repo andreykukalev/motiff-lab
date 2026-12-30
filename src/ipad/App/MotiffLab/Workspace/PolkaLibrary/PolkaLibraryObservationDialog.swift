@@ -73,22 +73,23 @@ struct PolkaLibraryObservationDialog: View {
     }
 
     private var field: some View {
-        HStack(alignment: .bottom, spacing: PolkaSpace.sm) {
-            TextField(text["polkaLibrary.observations.field"], text: $words, axis: .vertical)
-                .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                .lineLimit(2...)
-                .focused($focused)
-                // What is typed after «Записать» would not be in what is saved.
-                .disabled(saving)
-                .accessibilityLabel(text["polkaLibrary.observations.field"])
-                .accessibilityIdentifier("ml-observation-field")
-                .padding(.vertical, PolkaSpace.sm)
-            PolkaDictateButton(dictation: dictation, name: text["polkaLibrary.observations.dictate"], text: text) { words }
-                .disabled(saving)
-                .accessibilityIdentifier("ml-observation-dictate")
+        PolkaLabelledField(label: text["polkaLibrary.observations.field"], focused: focused, opensEmpty: isNew) {
+            HStack(alignment: .bottom, spacing: PolkaSpace.sm) {
+                TextField("", text: $words, axis: .vertical)
+                    // Words of several lines, not one value.
+                    .polkaText(PolkaType.body)
+                    .lineLimit(2...)
+                    .focused($focused)
+                    // What is typed after «Записать» would not be in what is saved.
+                    .disabled(saving)
+                    .accessibilityLabel(text["polkaLibrary.observations.field"])
+                    .accessibilityIdentifier("ml-observation-field")
+                    .padding(.vertical, PolkaSpace.sm)
+                PolkaDictateButton(dictation: dictation, name: text["polkaLibrary.observations.dictate"], text: text) { words }
+                    .disabled(saving)
+                    .accessibilityIdentifier("ml-observation-dictate")
+            }
         }
-        .padding(.leading, PolkaSpace.md)
-        .polkaField(focused: focused, opensEmpty: isNew)
     }
 
     private func begin() {

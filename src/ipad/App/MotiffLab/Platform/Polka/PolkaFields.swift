@@ -114,7 +114,7 @@ struct PolkaLabelledField<Beside: View, Field: View>: View {
     }
 
     private var name: some View {
-        Text(label).polkaText(PolkaType.caption.medium).foregroundStyle(PolkaColor.text2).accessibilityHidden(true)
+        polkaFieldName(label).accessibilityHidden(true)
     }
 
     @ViewBuilder private var end: some View {
@@ -130,6 +130,22 @@ extension PolkaLabelledField where Beside == EmptyView {
          height: CGFloat = PolkaSize.field, lead: CGFloat = PolkaFormMeasure.inset, @ViewBuilder field: () -> Field) {
         self.init(label: label, source: source, focused: focused, refused: refused, opensEmpty: opensEmpty, height: height,
                   lead: lead, beside: { EmptyView() }, field: field)
+    }
+}
+
+@MainActor private func polkaFieldName(_ name: String) -> some View {
+    Text(name).polkaText(PolkaType.caption.medium).foregroundStyle(PolkaColor.text2)
+}
+
+extension View {
+    /// Under a name in the look of a field's (B-61: «Плейлисты»; B-152: «Куда»): what is no single field to write in, but is
+    /// read beside those that are.
+    func polkaFieldNamed(_ name: String) -> some View {
+        VStack(alignment: .leading, spacing: PolkaFormMeasure.captionGap) {
+            polkaFieldName(name).padding(.horizontal, PolkaSpace.xxs).accessibilityAddTraits(.isHeader)
+            self
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

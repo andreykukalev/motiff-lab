@@ -104,24 +104,23 @@ struct PolkaLibraryPlaylistPiecesDialog: View {
         PolkaDialog(title: text["polkaLibrary.choose.playlist"], width: PolkaMeasure.dialogNarrowWidth, close: close) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close)
         } content: {
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 Text(text.count("polkaLibrary.pieces", pieces.count)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 PolkaLibrarySuggestions(rows: library.shelfPlaylists.map { playlist in
                     PolkaLibrarySuggestion(icon: .list, title: playlist.name, detail: nil) { add(to: playlist.id) }
                 })
-                HStack(spacing: PolkaSpace.sm) {
-                    TextField(text["polkaLibrary.details.playlistName"], text: $name)
-                        .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                        .focused($focused)
-                        .submitLabel(.done)
-                        .onSubmit(create)
-                        .accessibilityLabel(text["polkaLibrary.details.playlistName"])
-                    if LibraryShelf.clean(name) != nil {
-                        Button(text["polkaLibrary.details.newPlaylist"], action: create).buttonStyle(.polka(.text))
+                PolkaLabelledField(label: text["polkaLibrary.details.playlistName"], focused: focused, opensEmpty: true) {
+                    HStack(spacing: PolkaSpace.sm) {
+                        TextField("", text: $name)
+                            .focused($focused)
+                            .submitLabel(.done)
+                            .onSubmit(create)
+                            .accessibilityLabel(text["polkaLibrary.details.playlistName"])
+                        if LibraryShelf.clean(name) != nil {
+                            Button(text["polkaLibrary.details.newPlaylist"], action: create).buttonStyle(.polka(.text))
+                        }
                     }
                 }
-                .padding(.leading, PolkaSpace.md)
-                .polkaField(focused: focused, opensEmpty: true)
             }
         } footer: {
             EmptyView()

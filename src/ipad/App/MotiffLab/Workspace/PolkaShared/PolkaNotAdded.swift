@@ -75,11 +75,13 @@ struct PolkaNotAddedDialog: View {
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.md) {
                 Text(line).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                PolkaCard {
-                    VStack(alignment: .leading, spacing: PolkaSpace.md) {
-                        ForEach(report.files) { file in fileRow(file) }
+                VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                    ForEach(report.files) { file in
+                        if file.id != report.files.first?.id { PolkaRule().padding(.horizontal, -PolkaFormMeasure.inset) }
+                        fileRow(file)
                     }
                 }
+                .polkaPlate()
             }
         } footer: {
             PolkaDialogButtons {
@@ -97,12 +99,12 @@ struct PolkaNotAddedDialog: View {
 
     private func fileRow(_ file: PolkaNotAdded.File) -> some View {
         let (what, todo) = Self.words(file.reason, text)
-        return HStack(alignment: .top, spacing: PolkaSpace.md) {
+        return HStack(spacing: PolkaSpace.md) {
             PolkaIcon(.nodata, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(file.name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
                 (Text(what).bold() + Text(verbatim: " " + todo))
-                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
+                    .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2)
             }
         }
         .accessibilityElement(children: .combine)
