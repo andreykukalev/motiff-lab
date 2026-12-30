@@ -183,7 +183,8 @@ enum PenMemory {
         let previous = tool(defaults.string(forKey: previousKey))
         let ink = defaults.string(forKey: inkKey).flatMap(ScoreController.Ink.init(rawValue:)) ?? active?.ink ?? previous?.ink
         return PenState(
-            active: active?.tool ?? .pencil, previous: previous?.tool ?? .eraser,
+            // An older version's colour bars, no tool now, leave the tool before them.
+            active: active?.tool ?? previous?.tool ?? .pencil, previous: previous?.tool ?? .eraser,
             pencil: ToolSettings(width: savedWidth(highlighter: false, in: defaults), ink: ink ?? .graphite),
             marker: ToolSettings(width: savedWidth(highlighter: true, in: defaults),
                                  ink: defaults.string(forKey: markerInkKey).flatMap(MarkerInk.init(rawValue:)) ?? .amber),

@@ -120,6 +120,9 @@ final class PenStateTests: XCTestCase {
         XCTAssertEqual(old.previous, .pencil)
         XCTAssertEqual(old.pencil, ToolSettings(width: 2, ink: .forest), "the ink of the tool before, as kept before UX-06")
 
+        defaults.set("colour", forKey: PenMemory.toolKey)
+        XCTAssertEqual(PenMemory.saved(in: defaults).active, .pencil, "the colour bars of an older version leave the tool before them")
+
         for tool in ActiveTool.allCases {
             XCTAssertEqual(PenMemory.tool(PenMemory.code(tool, ink: .ochre))?.tool, tool)
         }
