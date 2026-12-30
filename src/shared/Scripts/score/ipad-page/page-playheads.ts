@@ -95,6 +95,11 @@ export function installPlayheads(): void {
     }, grabs.drag);
 }
 
+/** The moment the cursor stands at, in ticks: where the sound is, or where it is dragged to. */
+export function cursorTick(): number {
+    return grabs.drag.heard(heard.tick);
+}
+
 /**
  * The playback model under the modes (version 0.5.2, #495 UX-10): { selection: what sounds or null, loop: Цикл on, lead:
  * the bar before the place while «Такт до места» sounds it, words: the cursor's while it is held }; null draws the
@@ -125,7 +130,7 @@ export function drawHeads(): Playhead | undefined {
         heads.hide();
     } else {
         // The model's position (playback-model.ts viewOf `black`), playing or standing: no second line held to what sounds.
-        const tick = grabs.drag.heard(heard.tick);
+        const tick = cursorTick();
         at = heads.place({ global: tick, held: grabs.held === "black", words: state.heads.words ?? undefined });
         rests = heard.playing || grabs.held !== null ? null : tick;
     }

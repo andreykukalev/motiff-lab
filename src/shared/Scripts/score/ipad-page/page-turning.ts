@@ -298,6 +298,11 @@ export function holdTurningWhileWriting(on: boolean): void {
     }
 }
 
+/** Whether a stroke of the pen is being written. */
+export function writingNow(): boolean {
+    return writingOn;
+}
+
 /** The row comes to rest at once when its timer (`settleSoon`) still runs or the frame after it is waited for; nothing when neither. */
 function restNow(): void {
     if (settling === 0) {

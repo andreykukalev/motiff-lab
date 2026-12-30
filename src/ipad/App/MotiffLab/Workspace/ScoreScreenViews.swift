@@ -5,6 +5,9 @@ import WebKit
 /// in the document's points (its offset over its zoom) and back; and back where the player stopped (#327), once the
 /// pages are drawn.
 extension ScoreController {
+    /// The place at the top of the view, its zoom, and how far across the page it is as a share of its width.
+    typealias ViewKept = (place: ViewAnchor?, zoom: Double, left: Double)
+
     /// Waits for the pages to be drawn; false when they were not within ten seconds.
     func whenRendered() async -> Bool {
         var waited = 0
@@ -27,7 +30,7 @@ extension ScoreController {
 
     /// The place at the top of the view, the page's zoom and how far across it is; nil before the pages are drawn, and
     /// while they are held out of sight on their way to the view kept (E-switch-4: the player saw none of them yet).
-    func viewPlace() async -> (place: ViewAnchor?, zoom: Double, left: Double)? {
+    func viewPlace() async -> ViewKept? {
         guard rendered, webView.alpha > 0.99 else { return nil }
         let scroll = webView.scrollView
         let zoom = max(Double(scroll.zoomScale), 0.01)

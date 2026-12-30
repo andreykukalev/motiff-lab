@@ -9,14 +9,14 @@ import { VerovioToolkit } from "../../src/shared/wwwroot/lib/verovio/verovio.mjs
 const NOTES = readFileSync(new URL("../contracts/elise.musicxml", import.meta.url), "utf8");
 const ROOMS = [{ width: 834, height: 990 }, { width: 1194, height: 662 }];
 /** Sheets as wide as «Обычно» has and as two bars in a line take (Platform/PieceSheet.swift). */
-const SHEETS = { usual: 1900, few: 1050 };
+export const SHEETS = { usual: 1900, few: 1050 };
 /** The lines of a page the view is scrolled to before the other sheet comes: its own top, and lines further down. */
 const SYSTEMS = [0, 1, 2, 6];
 
-/** Für Elise on sheets `width` wide, as the app sends the page a piece. */
-export async function laid(width) {
+/** Für Elise on sheets `width` wide, as the app sends the page a piece; `more`: other options of Verovio's. */
+export async function laid(width, more = {}) {
     const toolkit = new VerovioToolkit(await createVerovioModule());
-    toolkit.setOptions({ ...A4_LAYOUT, pageWidth: width, pageHeight: Math.round((width * 297) / 210) });
+    toolkit.setOptions({ ...A4_LAYOUT, pageWidth: width, pageHeight: Math.round((width * 297) / 210), ...more });
     toolkit.loadData(NOTES);
     const pages = Array.from({ length: toolkit.getPageCount() }, (_, index) => toolkit.renderToSVG(index + 1));
     return { pages, timemap: toolkit.renderToTimemap({ includeMeasures: true, includeRests: true }) };
