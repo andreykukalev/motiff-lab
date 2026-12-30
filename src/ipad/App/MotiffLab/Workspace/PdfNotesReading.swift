@@ -48,7 +48,7 @@ final class PdfNotesReading: ObservableObject {
     private var reader: PdfReader?
     private var notes: [String: Any]?
 
-    /// `pages`: how many the PDF has, as the piece's file says.
+    /// `pages`: how many the PDF has, as the library says.
     init(file: URL, project: String?, pages: Int, checks: PdfChecks, queue: PdfNotesQueue, finished: @escaping () async -> Void) {
         (self.file, self.project, self.checks, self.queue, self.finished) = (file, project, checks, queue, finished)
         count = pages

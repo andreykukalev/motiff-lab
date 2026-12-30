@@ -450,7 +450,7 @@ extension LibraryEntry {
         line.sources = LibrarySource.of(summary)
         if let summary, !summary.hasNotes, summary.document || AwayPdf.isAway(summary) {
             line.withoutNotes = true
-            line.pages = summary.pdfPages
+            line.pages = max(1, summary.originals.first(where: \.isDocument)?.pages ?? summary.documentPages.count)
             line.pdf = LibraryPdf.of(summary)
         } else if let summary, summary.isRecordingOnly {
             line.recording = summary.originals.first { $0.kind == "audio" }?.id

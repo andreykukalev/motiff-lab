@@ -9,11 +9,6 @@ struct LibraryPdf: Equatable, Sendable {
     let isAway: Bool
 }
 
-extension PieceSummary {
-    /// How many pages the PDF of a piece that is only a PDF has.
-    var pdfPages: Int { max(1, originals.first(where: \.isDocument)?.pages ?? documentPages.count) }
-}
-
 /// What the library knows of a PDF without notes.
 enum PdfMark: Equatable, Sendable {
     case checked(PdfCheck)

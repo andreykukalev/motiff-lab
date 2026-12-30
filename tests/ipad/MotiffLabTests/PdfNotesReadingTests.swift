@@ -113,7 +113,7 @@ final class PdfNotesReadingTests: XCTestCase {
         let file = try XCTUnwrap(piece.file)
         XCTAssertTrue(reading.mayAsk)
         try await offered(reading)
-        XCTAssertEqual([reading.page, reading.count], [1, 3], "as many pages as its file says")
+        XCTAssertEqual([reading.page, reading.count], [1, 3], "as many pages as the library says")
         XCTAssertEqual(checks.result(of: file), whole, "the library says it too")
 
         reading.start(ahead: true)

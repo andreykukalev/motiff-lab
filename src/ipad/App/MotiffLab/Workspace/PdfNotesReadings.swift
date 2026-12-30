@@ -19,14 +19,16 @@ final class PdfNotesReadings: ObservableObject {
     /// The reading of the PDF of `piece`, the same while the app runs; nil where the notes could not be kept.
     func reading(of piece: OpenPiece) -> PdfNotesReading? {
         guard let file = piece.file, !piece.readOnly else { return nil }
-        return reading(file, project: piece.own?.id, pages: piece.own?.pdfPages ?? 1)
+        return reading(file, project: piece.own?.id)
     }
 
     /// That of a piece deleted, whose file's name this one has now, is over.
-    private func reading(_ file: URL, project: String?, pages: Int) -> PdfNotesReading {
+    private func reading(_ file: URL, project: String?) -> PdfNotesReading {
         if let reading = kept(file, project: project) { return reading }
         let key = file.standardizedFileURL
         readings[key]?.reading.stop()
+        // Of a piece just added the library alone knows how many pages it has.
+        let pages = library.entries.first { $0.url.standardizedFileURL == key }?.pages ?? 1
         let reading = PdfNotesReading(file: file, project: project, pages: pages, checks: checks, queue: queue) { [library] in await library.reload() }
         readings[key] = (reading, reading.objectWillChange.sink { [weak self] in self?.objectWillChange.send() })
         return reading
@@ -47,7 +49,7 @@ final class PdfNotesReadings: ObservableObject {
     /// «Прочитать ноты» in the row, after those asked for before.
     func start(_ entry: LibraryEntry) {
         guard mayKeep(entry) else { return }
-        reading(entry.url, project: entry.project, pages: entry.pages).start(ahead: false)
+        reading(entry.url, project: entry.project).start(ahead: false)
     }
 
     // MARK: - The piece on the screen
