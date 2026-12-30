@@ -71,7 +71,7 @@ struct PolkaAssistantAbout: View {
                 .accessibilityLabel(text.format("polkaPiece.assistant.about.show", place.shown.said))
                 .accessibilityIdentifier("ml-assistant-about")
             Button { desk.place { $0.remove(place.ticks) } } label: {
-                PolkaIcon(.x, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.onBrass)
+                PolkaIcon(.x, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
                     .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
             }
             .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.contextChipRadius))
@@ -120,7 +120,6 @@ struct PolkaAssistantAbout: View {
         .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaSize.contextChipRadius))
     }
 
-    /// Dark words in both themes: amber is the same in both.
     private func words(_ place: PolkaPanelPlace) -> some View {
         HStack(spacing: PolkaSpace.sm) {
             PolkaIcon(.note, size: PolkaMeasure.iconMedium)
@@ -128,7 +127,7 @@ struct PolkaAssistantAbout: View {
                 .minimumScaleFactor(PolkaBar.leastScale)
             if !place.bars.isEmpty { Text(place.bars).polkaText(PolkaType.label).lineLimit(1).fixedSize() }
         }
-        .foregroundStyle(PolkaColor.onBrass)
+        .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.md)
         .frame(minHeight: PolkaSize.contextChipHeight)
     }

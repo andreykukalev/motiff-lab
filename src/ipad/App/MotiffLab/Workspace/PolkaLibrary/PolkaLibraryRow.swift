@@ -169,8 +169,7 @@ struct PolkaLibraryOpenPill: View {
     var body: some View {
         Text(words)
             .polkaText(PolkaType.shelfLabel).lineLimit(1).fixedSize()
-            // The plate is light in the dark theme too, so its words stay dark.
-            .foregroundStyle(PolkaColor.onBrass)
+            .foregroundStyle(PolkaColor.ink)
             .padding(.horizontal, PolkaSpace.sm)
             .padding(.vertical, PolkaSpace.xs)
             .background(PolkaColor.contextChip, in: RoundedRectangle(cornerRadius: PolkaLibraryMeasure.pillRadius))

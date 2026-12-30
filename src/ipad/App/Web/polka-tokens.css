@@ -257,6 +257,8 @@
   --polka-size-draft-row-head: 40px;
   --polka-size-field: 48px;
   --polka-size-fall-key-gap: 10px;
+  --polka-size-stack-popover: 560px;
+  --polka-size-stack-sign: 58px;
   --polka-size-library-row: 52px;
   --polka-size-library-open-bar: 60px;
   --polka-size-library-word-min: 760px;
@@ -825,6 +827,7 @@
   --polka-color-control-border: #7A7365;
   --polka-color-ledge: #0E0D0A;
   --polka-color-on-ledge: #F4EFE4;
+  --polka-color-context-chip: #574318;
   --polka-color-brass: #E3B65B;
   --polka-color-band: rgba(227,182,91,0.20);
   --polka-color-edge: #C99A3C;
