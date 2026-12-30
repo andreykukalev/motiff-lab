@@ -206,7 +206,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         // Covered, it is not laid out again for panels that go and come over what covers it.
         let room = PolkaFrameMotion.Room(beside: seen && (covered || !away) && !window, filled: filled)
         let wanted = PolkaFrameMotion.Shape(room: room, panel: seen && !away, bars: !away || alone,
-                                            raised: notes != nil && !fills && !alone && away && !countedAway)
+                                            raised: notes != nil && !fills && !alone && away && !counts && !countedAway)
         let shown = motion.seen ?? wanted
         return Stand(layout: layout, safe: safe, alone: alone, window: window, wanted: wanted, shown: shown, laid: motion.laid ?? room,
                      raised: shown.raised ? PolkaSize.topbar : 0, sunk: shown.bars ? 0 : shelfHeight + (hasStrip ? PolkaSize.strip : 0) + safe.bottom,
@@ -241,7 +241,7 @@ struct PolkaPieceFrame<Header: View, Content: View, Panel: View, Strip: View, Sh
         let lift = stand.shown.bars ? 0 : PolkaSize.topbar + stand.safe.top
         return header(stand.layout.landscape)
             .environment(\.polkaPanelsAway, away)
-            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top)))
+            .environment(\.polkaBarAway, PolkaBarAway(lift: lift, onPage: onPage(.top) || filled))
             .offset(y: -lift)
             .overlay { if stand.raised == 0 { paper } }
             // Over the content as it goes; and its buttons take a touch a little under them (PolkaPress), before the content.
