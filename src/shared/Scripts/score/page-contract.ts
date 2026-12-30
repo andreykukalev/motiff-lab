@@ -13,7 +13,7 @@ import type { Rect } from "./page-reader.js";
 import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
-import type { FootLine } from "./strip-foot.js";
+import type { FootLine } from "./cut-line.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
 import type { ViewAnchor } from "./view-anchor.js";
@@ -224,6 +224,13 @@ export interface PageCommands {
     lineAt(place: unknown): number | null;
     standAt(place: unknown): boolean;
     reveal(shown: { start: number }): boolean;
+    /** The frame of the piece's map led by the finger (page-sheet-view.ts): the sheet goes at once where the stretch would be
+     * on the screen, as by the musician's hand. Zoomed in, where a scroll of the page's own moves nothing, the view's new left
+     * and top in the document's pixels, for Swift to move the sheet to. */
+    showStretch(stretch: TickRange): boolean | PagePoint;
+    /** The musician moves the sheet by hand, not by a touch of it: what plays leaves it there until the next Play or the way
+     * back to the cursor (page-sounding.ts). */
+    byHand(): void;
     showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
     /** The bars read with doubts and the pages of the PDF not read (page-doubts.ts, page-unread.ts). */
@@ -238,9 +245,6 @@ export interface PageCommands {
     phraseSplit(given: { tick?: number | null }): boolean;
     /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
     placeOffer(given: { start: number; end: number } | null | undefined): boolean;
-    /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
-     * scrolled for the line with the cursor to stand above it. */
-    stripFoot(strip: { height: number }): boolean;
     /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
     wholeLine(of: { line: number }): FootLine | null;
     /** Whether the panels are away, so that no system is cut at the view's foot: clean paper lies over one that is (page-cut-line.ts). */
@@ -300,6 +304,12 @@ export interface PageCommands {
     trace(shown: { places?: TickRange[] }): number;
 }
 
+/** What of the piece the screen shows: the stretch from the view's top to its foot, and in `from`…`to` the lines read there. */
+export interface SheetView extends TickRange {
+    from: number;
+    to: number;
+}
+
 /** A short text at a note: a finger's digit, a reference note's name. */
 export interface NoteText {
     id: string;
@@ -326,6 +336,8 @@ export interface PageEvents {
     handles: PagePoint[];
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */
     playheadAway: number;
+    /** What of the piece the screen shows (page-sheet-view.ts), whenever that changes. */
+    sheet: SheetView;
     /** The number of a bar read with doubts touched: the bar's printed number; or the button of pages not read: the first. */
     checkFlag: number;
     unreadPage: number;

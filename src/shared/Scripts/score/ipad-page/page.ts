@@ -18,11 +18,12 @@ import { labelMarks } from "./page-labels.js";
 import { listenPhraseTool } from "./page-phrase-tool.js";
 import { phraseMarks, phraseSplit } from "./page-phrases.js";
 import { placeOffer } from "./page-place-offer.js";
-import { stripFoot } from "./page-foot.js";
 import { coverCut, listenCutLine, onlyWholeLines } from "./page-cut-line.js";
 import { beats, clearLeft, installMenu, installSelection, menuClosed, menuMoved, menuSize, select } from "./page-selection.js";
 import { installColouring } from "./page-colouring.js";
 import { drawHeads, installPlayheads, playheads, returnToPlayhead } from "./page-playheads.js";
+import { turnedByHand } from "./page-following.js";
+import { listenSheetView, showStretch } from "./page-sheet-view.js";
 import { listenHandScroll, playing, writing } from "./page-sounding.js";
 import { focus, installCard, showCard } from "./page-card.js";
 import { input, listenPointerKind, listenTaps, mode, pen } from "./page-taps.js";
@@ -62,6 +63,7 @@ listenResize();
 installCard();
 listenHandScroll();
 listenTurning();
+listenSheetView();
 listenCutLine();
 listenMoving();
 
@@ -75,5 +77,5 @@ function overPaper<Given, Taken>(command: (given: Given) => Taken): (given: Give
     };
 }
 
-window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, stripFoot, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture, strokeShown, touched } satisfies PageCommands;
+window.motiff = { show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select: overPaper(select), menuSize, menuMoved, menuClosed, pen, beats, focus, card: showCard, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick, firstTickOn, placeAt, lineAt, standAt, reveal, showStretch, byHand: turnedByHand, showStep, notes, checks: overPaper(checks), performance: showVersion, phraseMarks: overPaper(phraseMarks), phraseSplit: overPaper(phraseSplit), placeOffer, wholeLine, onlyWholeLines, labelMarks: overPaper(labelMarks), layers, playing, returnToPlayhead, mode, playheads, writing, pressSign, freeSpot, markForgotten: forgetMark, pageView, turn, concert: overPaper(concert), guitar, inkHidden, fingering, closed, count, differs, anchors, signFrame, chords, trace, wholePicture, strokeShown, touched } satisfies PageCommands;
 window.webkit?.messageHandlers?.score?.postMessage("ready");
