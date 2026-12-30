@@ -66,8 +66,6 @@ struct LibraryEntry: Identifiable, Equatable, Sendable {
     let modified: Date
     /// The title, composer, tags and playlists in one folded text, for search.
     let folded: String
-    /// Its first PDF, photos or recording that is not on this iPad, said on its line (version 0.3); nil when all are here.
-    var originalAway: OriginalAway?
     /// A piece that is only a PDF, whose notes can be recognised (version 0.5, «Распознать ноты» for several), and its pages.
     var withoutNotes = false
     var pages = 0
@@ -449,7 +447,6 @@ extension LibraryEntry {
             playlists: playlists,
             modified: max(summary?.opened ?? entry.modified, openedHere ?? .distantPast)
         )
-        line.originalAway = OriginalAway.of(summary)
         line.sources = LibrarySource.of(summary)
         if let summary, !summary.hasNotes, summary.document || AwayPdf.isAway(summary) {
             line.withoutNotes = true

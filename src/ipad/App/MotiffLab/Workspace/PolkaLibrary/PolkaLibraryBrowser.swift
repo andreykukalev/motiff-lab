@@ -197,17 +197,20 @@ final class PolkaLibraryBrowser: ObservableObject {
     var shownCount: Int? {
         if recentShown { return library.recentItems.count }
         if classicsShown { return StarterPieces.all.count }
-        if list.found == 0 && library.query.narrows { return nil }
+        if findsNothing { return nil }
         return shownSelection != nil || namesOneFilter ? list.found : list.total
     }
 
     /// Whether the title names the one filter there is, a tag or a playlist.
     private var namesOneFilter: Bool { onlyTag != nil || onlyPlaylist != nil }
 
-    /// Whether the line of what is found stands over the pieces (B-59): while the search or a filter narrows them and any
-    /// is found; not under a title that says it all (B-60), nor over «ничего не нашлось», which has its own way out (B-143).
+    /// Whether «ничего не нашлось» stands in the list's place (B-143): not while PDFs still being checked may be found.
+    var findsNothing: Bool { library.query.narrows && list.isEmptyForGood }
+
+    /// Whether the line of what is found stands over the pieces (B-59): while the search or a filter narrows them; not under
+    /// a title that says it all (B-60), nor over «ничего не нашлось», which has its own way out.
     var tellsFound: Bool {
-        library.query.narrows && list.found > 0 && !namesOneFilter
+        library.query.narrows && !findsNothing && !namesOneFilter
     }
 
     // MARK: - Saved selections

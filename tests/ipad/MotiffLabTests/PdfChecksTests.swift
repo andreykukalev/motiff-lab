@@ -32,15 +32,17 @@ final class PdfChecksTests: XCTestCase {
         try Data(contentsOf: ScanSupport.promenade.deletingLastPathComponent().appendingPathComponent(name))
     }
 
-    /// A PDF of one page, a picture over the whole of it or only words.
-    private func page(picture: Bool) -> Data {
-        UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
-            context.beginPage()
-            if picture {
-                let photo = UIGraphicsImageRenderer(size: CGSize(width: 60, height: 85)).image { UIColor.gray.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 60, height: 85)) }
-                photo.draw(in: CGRect(x: 0, y: 0, width: 595, height: 842))
-            } else {
-                ("Мелизмы: таблица" as NSString).draw(at: CGPoint(x: 80, y: 80), withAttributes: [.font: UIFont.systemFont(ofSize: 20)])
+    /// A PDF of one page, or of as many the same, a picture over the whole of it or only words.
+    private func page(picture: Bool, times: Int = 1) -> Data {
+        let photo = UIGraphicsImageRenderer(size: CGSize(width: 60, height: 85)).image { UIColor.gray.setFill(); $0.fill(CGRect(x: 0, y: 0, width: 60, height: 85)) }
+        return UIGraphicsPDFRenderer(bounds: CGRect(x: 0, y: 0, width: 595, height: 842)).pdfData { context in
+            for _ in 0..<times {
+                context.beginPage()
+                if picture {
+                    photo.draw(in: CGRect(x: 0, y: 0, width: 595, height: 842))
+                } else {
+                    ("Мелизмы: таблица" as NSString).draw(at: CGPoint(x: 80, y: 80), withAttributes: [.font: UIFont.systemFont(ofSize: 20)])
+                }
             }
         }
     }
@@ -90,21 +92,25 @@ final class PdfChecksTests: XCTestCase {
         func piece(_ title: String, _ content: String?) -> LibraryEntry {
             var entry = LibraryEntry(url: URL(fileURLWithPath: "/p/\(title).motiff.json"), title: title, composer: nil, tags: [], modified: .now)
             entry.withoutNotes = content != nil
-            entry.pdf = content.map { LibraryPdf(sha256: $0, isAway: false) }
+            entry.pdf = content.map { LibraryPdf(content: $0, isAway: false) }
             return entry
         }
         let shelf = [piece("Ария", "whole"), piece("Вальс", "scan"), piece("Грёзы", "new"), piece("Думка", nil)]
         func kept(_ kind: PdfCheck.Kind) -> KeptPdfCheck { KeptPdfCheck(engine: "vector 6", check: PdfCheck(kind: kind, read: [], unread: [])) }
         var marks = PdfMarks(kept: ["whole": kept(.whole), "scan": kept(.scan)])
-        func list(_ material: LibraryMaterial, search: String = "") -> (titles: [String], line: String) {
+        func list(_ material: LibraryMaterial, search: String = "") -> (titles: [String], line: String, empty: Bool) {
             let query = LibraryQuery(search: search, material: material)
             let list = PolkaLibraryList.of(shelf, query, pdfs: marks, locale: Locale(identifier: "ru"), now: .now, calendar: .current)
-            return (list.groups.flatMap(\.pieces).map(\.title), PolkaLibraryFoundWords.line(list, query, russian))
+            return (list.groups.flatMap(\.pieces).map(\.title), PolkaLibraryFoundWords.line(list, query, russian), list.isEmptyForGood)
         }
         XCTAssertEqual(list(.onlyPdf).titles, ["Ария", "Вальс", "Грёзы"])
         XCTAssertEqual(list(.onlyPdf).line, "3 из 4, проверено 2")
         XCTAssertEqual(list(.readable).titles, ["Ария"])
         XCTAssertEqual(list(.readable).line, "1 из 4, проверено 2")
+        XCTAssertEqual(list(.readable, search: "грёзы").line, "0 из 4, проверено 0", "it may still be found")
+        XCTAssertFalse(list(.readable, search: "грёзы").empty)
+        XCTAssertTrue(list(.readable, search: "вальс").empty, "checked, and the iPad does not read it")
+        XCTAssertTrue(list(.readable, search: "думка").empty, "no PDF is found")
         XCTAssertEqual(list(.onlyPdf, search: "ари").line, "1 из 4, проверены все. Найдено по названию, только PDF без нот.")
         marks.kept["new"] = kept(.part)
         XCTAssertEqual(list(.readable).titles, ["Ария", "Грёзы"])
@@ -137,7 +143,7 @@ final class PdfChecksTests: XCTestCase {
     func testANewReaderChecksAgainWhatWasNotReadWhole() async throws {
         let elise = try await add(fixture("fur-elise-a4.pdf"), "Elise.pdf")
         let promenade = try await add(fixture("promenade-a4.pdf"), "Promenade.pdf")
-        let content = try [elise, promenade].map { try XCTUnwrap(entry($0).pdf?.sha256) }
+        let content = try [elise, promenade].map { try XCTUnwrap(entry($0).pdf?.content) }
         let whole = KeptPdfCheck(engine: "vector 1", check: PdfCheck(kind: .whole, read: [1], unread: []))
         let not = KeptPdfCheck(engine: "vector 1", check: PdfCheck(kind: .unreadable, read: [], unread: [PdfCheck.Unread(page: 1, reason: "font")]))
         await file.write([content[0]: whole, content[1]: not])
@@ -147,6 +153,38 @@ final class PdfChecksTests: XCTestCase {
         checks.isResting = false
         try await ScanSupport.wait("checked again", seconds: 60) { checks.marks.kept[content[1]]?.check.kind == .whole }
         XCTAssertEqual(checks.marks.kept[content[0]], whole)
+    }
+
+    /// A piece of an old build keeps no fingerprint of its PDF: it is checked all the same, once.
+    func testAPdfWithoutAFingerprintIsCheckedToo() async throws {
+        let url = try entry(try await add(page(picture: true), "Old.pdf")).url
+        let text = try String(contentsOf: url, encoding: .utf8)
+        let old = text.replacingOccurrences(of: #",\s*"sha256"\s*:\s*"[^"]*""#, with: "", options: .regularExpression)
+        XCTAssertNotEqual(old, text)
+        try Data(old.utf8).write(to: url)
+        await library.reload()
+        let content = try XCTUnwrap(entry(url).pdf?.content)
+        XCTAssertTrue(content.hasPrefix("piece:"), content)
+
+        let checks = PdfChecks(library: library, file: file)
+        checks.isResting = false
+        try await ScanSupport.wait("the PDF checked", seconds: 60) { checks.marks.kept[content] != nil }
+        XCTAssertEqual(try words(checks, url), "скан")
+    }
+
+    /// E-polka-library-18: a piece opened meanwhile stops the check between two pages, and it is made once the library shows.
+    func testTheCheckRestsWhileAPieceIsOpened() async throws {
+        let book = try await add(page(picture: true, times: 200), "Book.pdf")
+        let checks = PdfChecks(library: library, file: file)
+        checks.isResting = false
+        try await Task.sleep(for: .milliseconds(50))
+        checks.isResting = true
+        try await Task.sleep(for: .milliseconds(500))
+        XCTAssertNil(try words(checks, book), "left where it was")
+
+        checks.isResting = false
+        try await ScanSupport.wait("the PDF checked", seconds: 60) { !checks.marks.kept.isEmpty }
+        XCTAssertEqual(try words(checks, book), "скан")
     }
 
     /// The piece just added first, then the row in view, then the rest.
@@ -162,7 +200,7 @@ final class PdfChecksTests: XCTestCase {
 
         checks.isResting = false
         try await ScanSupport.wait("the PDFs checked", seconds: 60) { checks.marks.kept.count == 3 }
-        XCTAssertEqual(order.prefix(2).map { $0 }, [try entry(added).pdf?.sha256, try entry(seen).pdf?.sha256])
+        XCTAssertEqual(order.prefix(2).map { $0 }, [try entry(added).pdf?.content, try entry(seen).pdf?.content])
     }
 
     /// A PDF kept in the musician's folder is read there; one that has gone from it is said not to be here.
@@ -183,7 +221,7 @@ final class PdfChecksTests: XCTestCase {
         let summary = try XCTUnwrap(read)
         let link = OriginalLink(bookmark: Data(), fileName: "Waltz.pdf", sha256: CloudSync.hash(pdf), linkedAt: Date(), folderId: "f1", path: "Waltz.pdf")
         OriginalLinks.save(link, project: try XCTUnwrap(summary.id), original: OriginalEntry.documentId, in: links)
-        XCTAssertEqual(LibraryPdf.of(summary, links: links), LibraryPdf(sha256: CloudSync.hash(pdf), isAway: false))
+        XCTAssertEqual(LibraryPdf.of(summary, links: links), LibraryPdf(content: CloudSync.hash(pdf), isAway: false))
         let here = await AwayPdf.read(url, summary, links: links, folders: records, reading: LinkedFile.readHere)
         XCTAssertEqual(try here.get().data, pdf)
 

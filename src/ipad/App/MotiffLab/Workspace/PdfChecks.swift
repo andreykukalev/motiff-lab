@@ -50,7 +50,8 @@ final class PdfChecks: ObservableObject {
     /// The library's pieces when it was read last; nil until it was. The pieces that came to it since are `added`.
     private var known: Set<URL>?
     private var added: [URL] = []
-    /// The pieces whose rows are in view, in the order they came into it.
+    /// The pieces whose rows are in view, in the order they came into it: twice while a new row of a piece stands and its old
+    /// one has not gone yet.
     private var inView: [URL] = []
     /// The pieces whose PDF could not be reached, since the check rested last.
     private var tried: Set<URL> = []
@@ -65,8 +66,11 @@ final class PdfChecks: ObservableObject {
 
     /// The row of a piece without notes came into view, or went out of it.
     func row(of piece: URL, inView now: Bool) {
-        inView.removeAll { $0 == piece }
-        if now { inView.append(piece) }
+        if now {
+            inView.append(piece)
+        } else if let gone = inView.firstIndex(of: piece) {
+            inView.remove(at: gone)
+        }
     }
 
     /// The PDF of a piece was looked for as the piece was opened and is not on this iPad.
@@ -86,23 +90,29 @@ final class PdfChecks: ObservableObject {
     /// Starts the checks where there is one to do and none goes on.
     private func goOn() {
         guard !isResting, running == nil else { return }
-        running = Task { [weak self] in await self?.checkAll() }
+        // Held for one PDF at a time: the checks of a library that went (the app in another language) end with it.
+        running = Task { [weak self] in while await self?.checkNext() == true {} }
     }
 
-    private func checkAll() async {
-        defer { running = nil }
+    /// Checks the PDF whose turn it is; false when none is due or the checks rest, and then none goes on.
+    private func checkNext() async -> Bool {
         if engine == nil { engine = await MusicCore.run { facadeObject(MusicCore.version())?["reader"] as? String } ?? "" }
-        while !isResting, let entry = next() { await check(entry) }
+        guard !isResting, let entry = next() else {
+            running = nil
+            return false
+        }
+        await check(entry)
+        return true
     }
 
     private func next() -> LibraryEntry? {
         let due = library.entries.filter(isDue)
-        let first = (added + inView).first { url in due.contains { $0.url == url } }
-        return due.first { $0.url == first } ?? due.first
+        let waiting = Dictionary(due.map { ($0.url, $0) }, uniquingKeysWith: { first, _ in first })
+        return (added + inView).lazy.compactMap { waiting[$0] }.first ?? due.first
     }
 
     private func isDue(_ entry: LibraryEntry) -> Bool {
-        guard entry.withoutNotes, let pdf = entry.pdf, let content = pdf.sha256, !pdf.isAway, !tried.contains(entry.url),
+        guard entry.withoutNotes, let pdf = entry.pdf, let content = pdf.content, !pdf.isAway, !tried.contains(entry.url),
               !marks.unanswered.contains(content) else { return false }
         return marks.away.contains(entry.url) || isNew(content)
     }
@@ -115,7 +125,7 @@ final class PdfChecks: ObservableObject {
 
     /// Checks the PDF of one piece; left where it is when the check is to rest meanwhile.
     private func check(_ entry: LibraryEntry) async {
-        guard let content = entry.pdf?.sha256 else { return }
+        guard let content = entry.pdf?.content else { return }
         let found: (name: String, data: Data)
         switch await pdf(of: entry) {
         case .success(let read): found = read

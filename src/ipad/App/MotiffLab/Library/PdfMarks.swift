@@ -2,8 +2,9 @@ import Foundation
 
 /// The PDF of a piece that is only a PDF, as its project file describes it.
 struct LibraryPdf: Equatable, Sendable {
-    /// Its fingerprint, by which its check is kept: the same file under another name is checked once.
-    let sha256: String?
+    /// What its check is kept by: its fingerprint, so the same file under another name is checked once; in a piece of an old
+    /// build, whose file has none, the piece's own id: it gets a fingerprint with the first change of its PDF.
+    let content: String?
     /// It is not on this iPad, as far as the links say.
     let isAway: Bool
 }
@@ -34,12 +35,12 @@ struct PdfMarks: Equatable, Sendable {
     func of(_ entry: LibraryEntry) -> PdfMark? {
         guard entry.withoutNotes, let pdf = entry.pdf else { return nil }
         if pdf.isAway || away.contains(entry.url) { return .away }
-        return pdf.sha256.flatMap { kept[$0] }.map { .checked($0.check) }
+        return pdf.content.flatMap { kept[$0] }.map { .checked($0.check) }
     }
 
     /// Whether a piece without notes waits for its check no more.
     func isChecked(_ entry: LibraryEntry) -> Bool {
-        of(entry) != nil || entry.pdf?.sha256.map(unanswered.contains) == true
+        of(entry) != nil || entry.pdf?.content.map(unanswered.contains) == true
     }
 
     /// Whether `entry` is one the list «Материалы» narrows to.

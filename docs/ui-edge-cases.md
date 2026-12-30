@@ -2799,7 +2799,7 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
   only what the piece's own screen plays goes on; a PDF alone has no sound and is closed · self-decided, 1.31
 - `E-polka-library-18` · The PDFs being checked while a piece is opened or on the screen · the check rests, a PDF half read
   is begun again once the library shows; it goes on while a piece sounds under the library · behavior, «Отметка у PDF без
-  нот» · 1.31, #1428
+  нот» · 1.31, #1428 · `PdfChecksTests.testTheCheckRestsWhileAPieceIsOpened`
 - `E-polka-library-19` · A PDF that is only in the cloud · it is not downloaded for the check, so its row says nothing and it
   is not counted as checked; looked for again each time the library comes back · 1.31, #1428
 - `E-polka-library-20` · A linked PDF that is not where its link leads · «нет на этом iPad» once it was looked for, in place of
@@ -2808,7 +2808,9 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
 - `E-polka-library-21` · A PDF music-core cannot read at all · its row says nothing, it counts as checked, and it is tried again
   when the app starts next · self-decided, 1.31
 - `E-polka-library-22` · «iPad прочитает ноты» chosen while PDFs are being checked · those found take their places in order; the
-  row at the list's top stays where it is · behavior, «Отметка у PDF без нот» · 1.31, #1428
+  row at the list's top stays where it is; while none is found yet the line says so with how many are checked, and
+  «ничего не нашлось» only once all are · behavior, «Отметка у PDF без нот» · 1.31, #1428 ·
+  `PdfChecksTests.testTheMaterialsNarrowToWhatTheChecksSay`
 - `E-polka-library-23` · A long composer beside the PDF's words · the composer is cut, the words are whole; at the accessibility
   sizes the words have a line of their own · self-decided, 1.31
 

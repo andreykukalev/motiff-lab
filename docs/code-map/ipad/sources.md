@@ -46,7 +46,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Sources`. Cut
   draft: `saveForGuitar`, `placeGuitarNote`, `placeGuitarNoteFromPiece` (where the kept draft has the note: `keptGuitarNote`, `KeptGuitarNote`), `drafts.newGuitar` and `drafts.guitarString`,
   `openDraft` handing the view the draft's `guitar` version); one at a time
   (`stepping`, written only there); collage into another file's draft (`addedElsewhere`).
-- `OriginalsController.swift`, `Originals.swift` (`OriginalEntry`, `OriginalBadge`, `OriginalAway`, `OriginalLink`),
+- `OriginalsController.swift`, `Originals.swift` (`OriginalEntry`, `OriginalBadge`, `OriginalLink`),
   `KeptCopies.swift`: where an original's bytes are, a link to it in Files checked by size and date, and «Привязать
   оригинал» (`sources.relink`, `sources.held`).
 

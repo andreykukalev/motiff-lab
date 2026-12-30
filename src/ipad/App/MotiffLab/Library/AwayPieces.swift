@@ -144,9 +144,9 @@ extension LibraryPdf {
     /// The PDF of a piece that is only a PDF; nil when its file describes none.
     static func of(_ summary: PieceSummary, links: URL = OriginalLinks.folder) -> LibraryPdf? {
         guard let original = summary.originals.first(where: \.isDocument) else { return nil }
-        guard AwayPdf.isAway(summary) else { return LibraryPdf(sha256: original.sha256, isAway: false) }
-        let link = summary.id.flatMap { OriginalLinks.load(project: $0, original: original.id, in: links) }
-        return LibraryPdf(sha256: original.sha256, isAway: link.map(\.changed) ?? true)
+        let isAway = AwayPdf.isAway(summary)
+        let link = isAway ? summary.id.flatMap { OriginalLinks.load(project: $0, original: original.id, in: links) } : nil
+        return LibraryPdf(content: original.sha256 ?? link?.sha256 ?? summary.id.map { "piece:" + $0 }, isAway: isAway && link?.changed != false)
     }
 }
 

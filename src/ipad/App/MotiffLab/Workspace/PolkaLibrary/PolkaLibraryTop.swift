@@ -303,7 +303,7 @@ enum PolkaLibraryFoundWords {
     private static func found(_ list: PolkaLibraryList, _ text: UIText) -> String {
         let (found, total) = (String(list.found), String(list.total))
         guard let checked = list.checked else { return text.format("polkaLibrary.found", found, total) }
-        if checked.done == checked.all { return text.format("polkaLibrary.found.checkedAll", found, total) }
+        if checked.isAll { return text.format("polkaLibrary.found.checkedAll", found, total) }
         return text.format("polkaLibrary.found.checked", found, total, String(checked.done))
     }
 }

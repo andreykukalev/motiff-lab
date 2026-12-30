@@ -44,6 +44,7 @@ struct PolkaLibraryList: Equatable, Sendable {
     struct Checked: Equatable, Sendable {
         let done: Int
         let all: Int
+        var isAll: Bool { done == all }
     }
 
     /// A letter of the index at the list's edge (kit rules: «Буква В, 18 пьес»): the first piece under it and how many
@@ -87,6 +88,8 @@ struct PolkaLibraryList: Equatable, Sendable {
     let withoutFilters: Int?
     /// Narrowed to PDFs without notes: of those the rest of the query finds, how many are checked (`PdfMarks.isChecked`).
     var checked: Checked?
+    /// Nothing is found, and nothing can come yet from a PDF still to be checked (E-polka-library-22).
+    var isEmptyForGood: Bool { found == 0 && checked?.isAll != false }
     /// The index at the list's edge, in the list's order; empty where the list has none (`letters(of:)`).
     var index: [IndexLetter] = [] // E-polka-library-3
     /// The place in `index` each piece is under.
