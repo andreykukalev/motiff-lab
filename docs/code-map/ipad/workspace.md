@@ -23,7 +23,7 @@ sessions drive, and models a later stage shows. Here the folder's files by map a
   hears a tone for the walk (`-ml-screens-microphone`).
 - Controller ([controller](workspace-controller.md)): `ScoreController`, `ScoreColouring`, `ScoreDoubts`, `ScoreInput`,
   `ScoreMarks`, `ScorePageLayout`, `PalmTouches`, `PhraseSignsModel` (with `PhraseBoundaryEdit`), `LabelSignsModel`, `PlaceRings`, `ScorePlayheads`, `ScorePractice`,
-  `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `StylusLead`, `StylusMargin`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
+  `ScoreRender`, `ScoreScreenViews`, `ScoreSelecting`, `ScoreStylus`, `StylusLead`, `StylusMargin`, `StylusPalette`, `PaletteArc`, `StylusHint`, `ScoreUnreadPages`, `ScoreMarkedReading`, `ScoreVersions`.
 - Drafts ([drafts](workspace-drafts.md)): `DraftVisitPieces`, `DraftPlaceChanges`, `ScoreDraftPlaces`.
 - Paging ([paging](workspace-paging.md), [half page ahead](workspace-paging-ahead.md)): `ScorePaging`, `ScoreConcert`;
   `ScoreTouches`, the hand's gestures over the notes that UIKit hears;

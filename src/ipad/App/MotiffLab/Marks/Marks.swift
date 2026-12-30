@@ -20,7 +20,7 @@ struct HighlightMark: Identifiable, Equatable, Sendable {
     var end: Double
     var firstBar: Int
     var lastBar: Int
-    /// "amber", "carmine", "forest" or "ochre".
+    /// Its colour by the project file's name (`HighlightInk`; an older file has "carmine" and "ochre" too).
     var colour: String
     /// The notes it names, as music-core keeps them (an older file's); none for what the pen colours.
     var notes: [String] = []
