@@ -67,12 +67,12 @@ export function viewAtSize(): { first: number; size: PageSize; count: number } |
  * as the continuous document of before. The page in view stays in view.
  */
 export function pageView(given: Parameters<PageCommands["pageView"]>[0]): void {
-    hideAhead();
     const next = pageViewOf(given);
     const kept = turningPages() ? firstAt(first, chosen?.size, next.size) : Math.max(1, inView().first);
     const same = chosen !== null && chosen.turning === next.turning && chosen.size === next.size;
     const other = turningPages() !== (next.turning === "pages");
     const show = (): void => {
+        hideAhead();
         chosen = next;
         if (!same) {
             releaseFoot();

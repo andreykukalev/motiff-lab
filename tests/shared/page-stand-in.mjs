@@ -43,7 +43,7 @@ export class Element {
     }
     remove() {}
     animate() {
-        return {};
+        return { cancel() {} };
     }
     removeAttribute() {}
 }

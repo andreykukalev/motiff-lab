@@ -13,7 +13,7 @@ import { state } from "./page-state.js";
 import { roomInView } from "./page-layout.js";
 import { keptLine, type KeptLine, standLine } from "./page-kept-line.js";
 import { lineStarts, linesSeen, pictureOf, type Sheet, sheetBefore, sheetNow, type ShownLine } from "./page-lines-seen.js";
-import { motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
+import { endAsViewGoes, motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
 import { lineAt, placeAt, standAt } from "./page-navigation.js";
 import { movedMeanwhile, ownMove, waitHere, waitNoMore } from "./page-lines-wait.js";
 import { cursorBefore, cursorOn, type CursorPlace, leadCursor, type SeenCursor } from "./page-lines-cursor.js";
@@ -244,18 +244,11 @@ function goFrom(before: Before | null, anchor: number | null, starts: readonly n
     if (cursor !== null && !goes) {
         before.old.append(cursor.element);
     }
-    const stands = { x: window.scrollX, y: window.scrollY };
-    // The view went elsewhere (a turn, the music followed): the pictures are of another place.
-    const scrolled = (): void => {
-        if (Math.abs(window.scrollX - stands.x) > 1 || Math.abs(window.scrollY - stands.y) > 1) {
-            stopMoving();
-        }
-    };
-    window.addEventListener("scroll", scrolled, { passive: true });
+    const lookNoMore = endAsViewGoes();
     const drawing = leadCursor(goes ? cursor : null, share);
     under = { going, lines, share, cursor: () => (goes && cursor !== null ? cursorOn(cursor, share()) : null) };
     nowMoving(before.cover, motions, () => {
-        window.removeEventListener("scroll", scrolled);
+        lookNoMore();
         cancelAnimationFrame(drawing.frame);
         under = null;
     });

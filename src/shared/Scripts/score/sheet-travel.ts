@@ -82,6 +82,12 @@ export function sheetFor(film: readonly Sheet[], from: Sheet, key: string, step:
     return { key, at, run };
 }
 
+/** Whether the film passes a picture on its way from `from` to `to`: one that is off it is not needed any more. */
+export function passes(sheet: Sheet, from: Point, to: Point, room: Room): boolean {
+    const meets = (at: number, one: number, other: number, size: number): boolean => at < Math.max(one, other) + size && at + size > Math.min(one, other);
+    return meets(sheet.at.x, from.x, to.x, room.width) && meets(sheet.at.y, from.y, to.y, room.height);
+}
+
 /** Where the film is, `share` of the way. */
 export function between(from: Point, to: Point, share: number): Point {
     return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share };

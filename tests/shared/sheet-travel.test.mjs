@@ -3,7 +3,7 @@
 //   dotnet build src/shared && node --test tests/shared
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { apart, bandOf, between, sheetFor, stepOf } from "../../src/shared/wwwroot/js/score/sheet-travel.js";
+import { apart, bandOf, between, passes, sheetFor, stepOf } from "../../src/shared/wwwroot/js/score/sheet-travel.js";
 
 const ROOM = { width: 800, height: 1000 };
 const at = (view, top = 0, half = null) => ({ view, top, half });
@@ -47,6 +47,11 @@ test("a picture of another place is laid past those in its way, one near by lies
     const near = on([first, far], far, "near", { x: 0, y: 300 });
     assert.deepEqual([near.at, near.run], [{ x: 0, y: 1300 }, far.run]);
     assert.deepEqual(on([first, far], far, "above", { x: 0, y: -300 }).at, { x: 0, y: -1000 });
+});
+
+test("a picture the film has passed is not needed, the ones it goes between are", () => {
+    const needed = (x) => passes({ key: "", at: { x, y: 0 }, run: 0 }, { x: 900, y: 0 }, { x: 1600, y: 0 }, ROOM);
+    assert.deepEqual([0, 800, 1600, 2400].map(needed), [false, true, true, false]);
 });
 
 test("on the way", () => {

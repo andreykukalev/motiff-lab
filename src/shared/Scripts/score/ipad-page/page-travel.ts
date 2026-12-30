@@ -3,11 +3,11 @@
 // measures the pages wait for nothing; over it pass pictures of what was seen and of what is, the cursor on them led by the sound.
 // Turned again on the way, the film goes on from where it is (E-motion-1). And one view of the notes shows through another (`dissolve`).
 // One motion at a time, the page's (page-motion.ts).
-import { type Band, apart, bandOf, between, type Point, type Room, type Sheet, sheetFor, type Standing, stepOf } from "../sheet-travel.js";
+import { type Band, apart, bandOf, between, passes, type Point, type Room, type Sheet, sheetFor, type Standing, stepOf } from "../sheet-travel.js";
 import { coverCut } from "./page-cut-line.js";
 import { cursorBefore, leadCursor } from "./page-lines-cursor.js";
 import { sheetBefore } from "./page-lines-seen.js";
-import { freeze, mayMove, motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
+import { endAsViewGoes, freeze, mayMove, motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
 import { writingNow } from "./page-row-rest.js";
 import { pagesOfView, zoomed } from "./page-turning.js";
 
@@ -21,15 +21,14 @@ interface Picture {
 interface Film {
     band: Band;
     strip: HTMLElement;
-    pictures: Picture[];
-    sheets: Sheet[];
+    pictures: Map<Sheet, Picture>;
     to: Sheet;
     from: Point;
     motion: Animation;
 }
 
 /** The films on their way and what they lie on; null while none are. */
-let passing: { cover: HTMLElement; films: Film[] } | null = null;
+let passing: { cover: HTMLElement; films: Film[]; lookNoMore: () => void } | null = null;
 
 const room = (): Room => ({ width: window.innerWidth, height: window.innerHeight });
 
@@ -100,7 +99,7 @@ export function travel(change: () => void): void {
         const before = freeze();
         seen.element.append(...(before === null ? [] : [before]));
         const cover = coverScreen();
-        passing = { cover, films: [] };
+        passing = { cover, films: [], lookNoMore: () => {} };
     }
     goOn(filmOf(band, seen, keyOf(was)), now, step);
 }
@@ -115,7 +114,7 @@ function filmOf(band: Band, seen: Picture, key: string): Omit<Film, "motion"> {
     passing?.cover.append(window);
     strip.append(seen.element);
     const to = { key, at: { x: 0, y: 0 }, run: 0 };
-    return { band, strip, pictures: [seen], sheets: [to], to, from: to.at };
+    return { band, strip, pictures: new Map([[to, seen]]), to, from: to.at };
 }
 
 /** Where the film is now. */
@@ -129,25 +128,33 @@ function goOn(film: Omit<Film, "motion">, now: Standing, step: Point): void {
     if (on === null) {
         return;
     }
-    const to = sheetFor(film.sheets, film.to, keyOf(now), step, room());
-    if (!film.sheets.includes(to)) {
+    const to = sheetFor([...film.pictures.keys()], film.to, keyOf(now), step, room());
+    if (!film.pictures.has(to)) {
         const seen = picture();
         Object.assign(seen.element.style, { left: `${to.at.x}px`, top: `${to.at.y}px` });
         film.strip.append(seen.element);
-        film.pictures.push(seen);
-        film.sheets.push(to);
+        film.pictures.set(to, seen);
+    }
+    for (const [sheet, seen] of film.pictures) {
+        if (!passes(sheet, film.from, to.at, room())) {
+            seen.end();
+            seen.element.remove();
+            film.pictures.delete(sheet);
+        }
     }
     const at = ({ x, y }: Point): string => `translate(${-x}px, ${-y}px)`;
     const motion = film.strip.animate([{ transform: at(film.from) }, { transform: at(to.at) }], { ...motionOf("panel"), fill: "both" });
     const going: Film = Object.assign(film, { to, motion });
     on.films = [going, ...on.films.filter((each) => each !== going)];
     // The newest film ends the motion: it is the last to come.
-    const mine = { cover: on.cover, films: on.films };
+    on.lookNoMore();
+    const mine = { cover: on.cover, films: on.films, lookNoMore: endAsViewGoes() };
     passing = mine;
     nowMoving(on.cover, mine.films.map((each) => each.motion), () => {
         // Told also as these films go on (`nowMoving`): then others pass.
         if (passing === mine) {
             passing = null;
+            mine.lookNoMore();
             mine.films.forEach((each) => { each.pictures.forEach((seen) => { seen.end(); }); });
         }
     });
@@ -167,5 +174,9 @@ export function dissolve(change: () => void): void {
     const cover = coverScreen();
     cover.append(seen.element);
     const motion = cover.animate([{ opacity: 1 }, { opacity: 0 }], { ...motionOf("panel"), fill: "both" });
-    nowMoving(cover, [motion], seen.end);
+    const lookNoMore = endAsViewGoes();
+    nowMoving(cover, [motion], () => {
+        lookNoMore();
+        seen.end();
+    });
 }

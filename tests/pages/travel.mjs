@@ -176,6 +176,48 @@ async function soundFaults(page) {
     return faults;
 }
 
+/** By the clock: a second touch gets its whole time though the first motion would end before, a scroll is seen at once, and the second of two places gone to is marked. */
+async function clockFaults(page) {
+    const faults = [];
+    const passes = (does) => page.evaluate(async (does) => {
+        const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+        const covered = () => document.getElementById("moving") !== null, marked = () => document.querySelectorAll(".gone-to").length;
+        const bar = (line) => ({ start: window.motiff.frames().find((each) => each.line === line).tick });
+        if (does === "half") {
+            window.motiff.turn({ by: 1 });
+            const [first] = document.getAnimations();
+            await wait(120);
+            window.motiff.turn({ by: 1 });
+            const newest = document.getAnimations().find((motion) => motion !== first);
+            newest.pause();
+            await first.finished;
+            await wait(60);
+            return covered();
+        }
+        if (does === "scroll") {
+            window.motiff.reveal(bar(8));
+            document.getAnimations().forEach((motion) => motion.pause());
+            await wait(60);
+            const before = covered();
+            window.scrollBy({ top: 40, behavior: "instant" });
+            await wait(60);
+            return before && !covered();
+        }
+        window.motiff.reveal(bar(8));
+        const [old] = document.getAnimations().filter((motion) => motion.effect.target.matches(".gone-to"));
+        window.motiff.reveal(bar(1));
+        old.finish();
+        await wait(60);
+        return marked() === 1;
+    }, does);
+    for (const [view, does, says] of [[{ ...PAGE, ahead: true }, "half", "the rest of the page ends with the half"], [SCROLL, "scroll", "a scroll is hidden by the pictures"], [SCROLL, "marks", "the second place gone to is not marked"]]) {
+        await stands(page, view);
+        if (!(await passes(does))) faults.push(says);
+        await ends(page);
+    }
+    return faults;
+}
+
 /** What is wrong on the way; `open` opens the score's page in a page of the browser's. */
 export async function travelFaults(browser, open) {
     const [notes, paper] = await Promise.all([laid(SHEETS.usual), browser.newPage()]);
@@ -189,7 +231,7 @@ export async function travelFaults(browser, open) {
     };
     const found = await Promise.all([
         (page) => againFaults(page, paper, PAGE), (page) => halfFaults(page, paper), (page) => placeFaults(page, paper, SCROLL), (page) => placeFaults(page, paper, WIDTH),
-        (page) => viewFaults(page, paper), rotationFaults, soundFaults,
+        (page) => viewFaults(page, paper), rotationFaults, soundFaults, clockFaults,
     ].map(one));
     await paper.close();
     return found.flat();

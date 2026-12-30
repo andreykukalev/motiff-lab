@@ -117,6 +117,8 @@ export function overNotes(): HTMLElement {
 
 /** `copy` covers the notes and `motions` move it: it goes with the first of them, or with whatever else ends the motion, which `gone` is told; so is that of what covered them until now. */
 export function nowMoving(copy: HTMLElement, motions: readonly Animation[], gone: () => void = () => {}): void {
+    // Those that go on with the new ones do not end them.
+    moving?.motions.forEach((motion) => { motion.onfinish = null; });
     moving?.gone();
     moving = { copy, motions, gone };
     if (motions.length > 0) {
@@ -136,6 +138,18 @@ export function stopMoving(): void {
     last?.motions.forEach((motion) => { motion.cancel(); });
     last?.copy.remove();
     last?.gone();
+}
+
+/** What is on its way ends once the view goes elsewhere than it stands now (a finger, a wheel, the music followed): the pictures are of another place. Answers how to look no more. */
+export function endAsViewGoes(): () => void {
+    const stands = { x: window.scrollX, y: window.scrollY };
+    const scrolled = (): void => {
+        if (Math.abs(window.scrollX - stands.x) > 1 || Math.abs(window.scrollY - stands.y) > 1) {
+            stopMoving();
+        }
+    };
+    window.addEventListener("scroll", scrolled, { passive: true });
+    return () => { window.removeEventListener("scroll", scrolled); };
 }
 
 /** Whether something is on its way over the notes. */
