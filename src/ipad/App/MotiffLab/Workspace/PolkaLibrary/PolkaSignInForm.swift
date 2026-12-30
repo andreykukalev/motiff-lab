@@ -8,6 +8,8 @@ struct PolkaSignInForm: View {
     let form: SignInController.Form
     @ObservedObject var forms: SignInController
     let text: UIText
+    /// Two lines are kept for what may go wrong, so that nothing moves as it is said (E-account-20).
+    let keepsRoom: Bool
     @FocusState private var focus: Field?
     /// The password as typed, shown by the eye.
     @State private var shown = false
@@ -16,7 +18,7 @@ struct PolkaSignInForm: View {
         VStack(alignment: .leading, spacing: PolkaSpace.lg) {
             if let banner = forms.banner { PolkaSignInBanner(problem: banner, text: text).id(banner) }
             if asksCode { code } else { mail }
-            if form != .signInCode && form != .createCode { password }
+            if asksPassword { password }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         // The keyboard comes by itself only for the code just sent: over the first forms it would cover what they offer.
@@ -31,6 +33,7 @@ struct PolkaSignInForm: View {
     // MARK: - What the form asks
 
     private var asksCode: Bool { form == .signInCode || form == .createCode || form == .reset }
+    private var asksPassword: Bool { form != .signInCode && form != .createCode }
     /// A new password, whose rule is told before it is sent.
     private var newPassword: Bool { form == .create || form == .reset }
 
@@ -44,27 +47,47 @@ struct PolkaSignInForm: View {
         }
     }
 
+    /// The one field with the room for a problem's line under it: the problem's, or the form's last.
+    static func roomed(last: Field, problem: SignInProblem?) -> Field {
+        problem.flatMap(field) ?? last
+    }
+
     /// What went wrong with `field`.
     private func problem(at field: Field) -> SignInProblem? {
         forms.problem.flatMap { Self.field($0) == field ? $0 : nil }
     }
 
-    /// It under its field, with the way on where the mail has an account already (AC-09).
+    /// It under its field, in the room of two lines, which waits under the last field while nothing is said: the fields and the
+    /// buttons under them stay where they are (instruction of 29 December, part 4; E-account-20).
     @ViewBuilder private func line(under field: Field) -> some View {
-        if let problem = problem(at: field) {
-            HStack(spacing: PolkaSpace.xs) {
-                PolkaProblemLine(line: text["polkaSettings.problem." + problem.rawValue])
-                if problem == .accountExists {
-                    Button { forms.open(.signIn) } label: {
-                        Text(text["polkaAccount.signInWithIt"]).polkaText(PolkaType.labelSm).underline().foregroundStyle(PolkaColor.danger)
-                            .frame(minHeight: PolkaSize.touchMin)
-                    }
-                    .buttonStyle(PolkaPressStyle())
-                    .fixedSize()
+        let wrong = problem(at: field)
+        let roomed = Self.roomed(last: asksPassword ? .password : .code, problem: forms.problem)
+        if wrong != nil || (keepsRoom && field == roomed) {
+            ZStack(alignment: .topLeading) {
+                if keepsRoom {
+                    Text(verbatim: " ").polkaText(PolkaType.caption).lineLimit(2, reservesSpace: true)
+                        .frame(minHeight: PolkaSize.touchMin)
+                        .accessibilityHidden(true)
                 }
+                if let wrong { said(wrong) }
             }
-            .id(problem)
         }
+    }
+
+    /// Its words, with the way on where the mail has an account already (AC-09).
+    private func said(_ problem: SignInProblem) -> some View {
+        HStack(spacing: PolkaSpace.xs) {
+            PolkaProblemLine(line: text["polkaSettings.problem." + problem.rawValue])
+            if problem == .accountExists {
+                Button { forms.open(.signIn) } label: {
+                    Text(text["polkaAccount.signInWithIt"]).polkaText(PolkaType.labelSm).underline().foregroundStyle(PolkaColor.danger)
+                        .frame(minHeight: PolkaSize.touchMin)
+                }
+                .buttonStyle(PolkaPressStyle())
+                .fixedSize()
+            }
+        }
+        .id(problem)
     }
 
     // MARK: - The fields
@@ -115,11 +138,11 @@ struct PolkaSignInForm: View {
                     eye(typing: typing)
                 }
             }
-            line(under: .password)
             if newPassword {
                 Text(text["polkaSettings.form.rule"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            line(under: .password)
         }
         .disabled(forms.busy)
     }
@@ -142,25 +165,38 @@ struct PolkaSignInForm: View {
 
     @ViewBuilder private var code: some View {
         if form == .signInCode {
-            Text(text["polkaSettings.form.oldAccount"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
+            Text(text["polkaSettings.form.oldAccount"]).polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
+                .fixedSize(horizontal: false, vertical: true)
         }
         // The code taken already: only the password is asked for again (E-account-6).
         if forms.codeTaken == nil {
-            Text(text.format(forms.sentAgain ? "polkaSettings.form.sentAgain" : "polkaSettings.form.sentTo", forms.sentTo))
-                .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-            PolkaLabelledField(label: text["polkaSettings.form.code"], focused: focus == .code, refused: problem(at: .code) != nil, opensEmpty: true,
-                               height: PolkaSize.signinField) {
-                TextField("", text: $forms.code)
-                    .focused($focus, equals: .code)
-                    .textContentType(.oneTimeCode)
-                    .keyboardType(.numberPad)
-                    .submitLabel(form == .reset ? .next : .go)
-                    .onSubmit { if form == .reset { focus = shown ? .passwordShown : .password } else { Task { await forms.go() } } }
-                    .accessibilityLabel(text["polkaSettings.form.code"])
+            Text(sent).polkaText(PolkaType.body).foregroundStyle(PolkaColor.text2)
+                .fixedSize(horizontal: false, vertical: true)
+            // The window that asks the code alone is named by it already (AC-24).
+            let label = text[form == .reset ? "polkaSettings.form.code" : "polkaSettings.form.code.short"]
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                PolkaLabelledField(label: label, focused: focus == .code, refused: problem(at: .code) != nil, opensEmpty: true,
+                                   height: PolkaSize.signinField) {
+                    TextField("", text: $forms.code)
+                        .focused($focus, equals: .code)
+                        .textContentType(.oneTimeCode)
+                        .keyboardType(.numberPad)
+                        .submitLabel(form == .reset ? .next : .go)
+                        .onSubmit { if form == .reset { focus = shown ? .passwordShown : .password } else { Task { await forms.go() } } }
+                        .accessibilityLabel(text["polkaSettings.form.code"])
+                }
+                line(under: .code)
             }
             .disabled(forms.busy)
-            line(under: .code)
         }
+    }
+
+    /// Where the code went, the address in a stronger weight (AC-15, AC-24).
+    private var sent: AttributedString {
+        let key = forms.sentAgain ? "polkaSettings.form.sentAgain" : form == .createCode ? "polkaSettings.form.sentTo.create" : "polkaSettings.form.sentTo"
+        var words = AttributedString(text.format(key, forms.sentTo))
+        if let address = words.range(of: forms.sentTo) { words[address].font = PolkaType.body.strong.font }
+        return words
     }
 }
 

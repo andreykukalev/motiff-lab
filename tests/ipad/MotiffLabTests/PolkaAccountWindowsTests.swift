@@ -121,6 +121,15 @@ final class PolkaAccountWindowsTests: XCTestCase {
         XCTAssertEqual(shape(.signIn, 1194, 790).other, .foot, "AC-04")
     }
 
+    func testTheRoomForARefusalStandsUnderOneField() {
+        typealias Form = PolkaSignInForm
+        XCTAssertEqual(Form.roomed(last: .password, problem: nil), .password, "it waits under the last field")
+        XCTAssertEqual(Form.roomed(last: .password, problem: .wrongPassword), .password)
+        XCTAssertEqual(Form.roomed(last: .password, problem: .mailMissing), .mail, "it goes to the mail, none is left under the password")
+        XCTAssertEqual(Form.roomed(last: .password, problem: .wrongCode), .code)
+        XCTAssertEqual(Form.roomed(last: .code, problem: .offline), .code, "a frame over the fields is not a field's")
+    }
+
     func testOverAKeyboardOnlyTheFieldsAndTheMainButtonStay() {
         for form in [SignInController.Form.signIn, .create] {
             let over = shape(form, 1194, 400)

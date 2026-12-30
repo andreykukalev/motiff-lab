@@ -66,14 +66,12 @@ struct PolkaAccountWindow: View {
     }
 
     private var rows: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
-        return VStack(spacing: 0) {
+        VStack(spacing: 0) {
             row(text["polkaAccount.plan"], words.planName(account.plan, failed: account.planFailed))
             PolkaRule()
             row(text["polkaSettings.saving"], words.saved(on: syncOn, kept: sync.kept.shown(last: account.lastAnswers.pieces), isPro: account.plan?.isPro == true))
         }
-        .clipShape(shape)
-        .overlay { shape.strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth).allowsHitTesting(false) }
+        .polkaRaised(cornerRadius: PolkaRadius.lg)
     }
 
     /// A row that leads to the account's part of the settings.
@@ -92,31 +90,30 @@ struct PolkaAccountWindow: View {
     }
 }
 
-/// The header of a small window of the account that is one step (canvas AC-06, AC-15): the way back where there is one, the
-/// title and the close.
+/// The header of a small window of the account that is one step (canvas AC-06, AC-15, AC-24): the title and the close, and under
+/// them the way back where there is one, with the word where it leads (IN-03: an arrow never stands alone).
 struct PolkaWindowStepHeader: View {
     let title: String
-    let back: PolkaAction?
+    let back: PolkaPanelBack?
     let close: PolkaAction
 
     var body: some View {
-        HStack(spacing: PolkaSpace.xs) {
-            if let back {
-                Button(action: back.perform) {
-                    PolkaIcon(.left, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-                }
-                .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-                .accessibilityLabel(back.title)
-                .help(back.title)
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: PolkaSpace.xs) {
+                Text(title).polkaText(PolkaType.titlePanel.sized(PolkaSigninMeasure.stepTitle)).foregroundStyle(PolkaColor.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                PolkaCloseButton(title: close.title, close: close.perform)
             }
-            Text(title).polkaText(PolkaType.titlePanel.sized(PolkaSigninMeasure.stepTitle)).foregroundStyle(PolkaColor.ink)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            PolkaCloseButton(title: close.title, close: close.perform)
+            .padding(.leading, PolkaSpace.xxxl)
+            .padding(.trailing, PolkaSpace.md)
+            .padding(.top, PolkaSpace.md)
+            if let back {
+                // Its row is higher than its words: what follows stands as close to them as on the canvas.
+                PolkaPanelBackButton(back: back).padding(.leading, PolkaSpace.xxl).padding(.bottom, -PolkaSpace.md)
+            }
         }
-        .padding(.leading, back == nil ? PolkaSpace.xxxl : PolkaSpace.md)
-        .padding(.trailing, PolkaSpace.md)
-        .padding(.top, PolkaSpace.md)
     }
 }
 
