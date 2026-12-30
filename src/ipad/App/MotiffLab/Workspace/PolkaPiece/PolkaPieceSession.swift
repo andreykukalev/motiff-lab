@@ -90,7 +90,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
 
     /// The controllers' callbacks and what follows the player and the place. Once, as the screen appears.
     func wire() {
-        PieceFileKeeper.shared.keep(piece, with: score.penModel)
+        PieceFileKeeper.shared.keep(piece, with: score.stylus)
         PieceFileKeeper.shared.keep(piece, with: offers.asLeft.point)
         score.placeTapped = { [weak self] beat in self?.placeTapped(beat) }
         score.playheadGestured = { [weak self] gesture in self.map { PolkaPalm($0).leads(gesture) } }
@@ -112,13 +112,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         // pedals back, on the next turn of the main queue, when the field is no longer the one typed in.
         Typing.shared.$focus.map(\.editing).removeDuplicates().filter { !$0 }.receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.score.focusPage() }.store(in: &following)
-        score.stylus.lost = { [weak self] in
-            guard let self, piece.triesChange() else { return }
-            show(PolkaSessionNotice(text: text["polkaRecording.saved.told.failed"], detail: text["polkaRecording.saved.told.failed.more"]))
-        }
-        score.stylus.said = { [weak self] kind, move in
-            if let self { say(text["polkaPiece.stylus.told.\(move.rawValue).\(kind.rawValue)"]) }
-        }
+        PolkaPencil(self).wire()
         wirePlaying()
         wireReading()
         phrases.wire(told: told)

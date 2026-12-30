@@ -69,7 +69,7 @@ internal sealed class PlaceAnswers
         string first = moves[0].Chords[0];
         string last = moves[^1].Chords[^1];
         int rounds = moves.Count(move => move.Closes && move.Chords[0] == first);
-        string goes = rounds > 0
+        string goes = rounds > 0 || first == last
             ? _words.T($"the harmony leaves {first} and comes back{(rounds > 1 ? $" {_words.Times(rounds)}" : "")}.", $"гармония уходит от {first} и возвращается{(rounds > 1 ? $" {_words.Times(rounds)}" : "")}.")
             : _words.T($"the harmony goes from {first} to {last}.", $"гармония идёт от {first} к {last}.");
         var rows = new AnswerRows([.. moves.Take(MostMoves).Select(move => Row(move, unnamed))], Chords: true);
@@ -218,7 +218,22 @@ internal sealed class PlaceAnswers
             return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(fact.Text, [_words.T("Looking by the few that have one would be a guess.", "Искать по обрывкам значило бы гадать.")]));
         }
 
-        AnswerPlace[] places = [.. fact.Places.Select(place => _reading.Piece.BarsOf(place.Span)).Select(bars => _reading.Bars(bars.From, bars.To))];
-        return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(_reading.Likely(fact.Text), [places.Length > 0 ? new AnswerPlaces(places) : null], _reading.Hear(places)));
+        AnswerPlace[] places = [.. fact.Places.Select(Bars)];
+        // The move is found by its steps, so in another key its chords are others than the point names.
+        string[] moved = [.. fact.Places.Where(static place => place.InKey is not null).Select(place => $"{_reading.Run(Bars(place))} ({place.InKey})")];
+        string others = string.Join(", ", moved);
+        return new ReadyAnswer(SameHarmony, question, ReadyReading.Answer(
+            _reading.Likely(fact.Text),
+            [
+                places.Length > 0 ? new AnswerPlaces(places) : null,
+                moved.Length > 0 ? _words.T($"The same steps in another key, with other chords: {others}.", $"Те же ступени в другой тональности, другими аккордами: {others}.") : null,
+            ],
+            _reading.Hear(places)));
+
+        AnswerPlace Bars(FactPlace place)
+        {
+            (int from, int to) = _reading.Piece.BarsOf(place.Span);
+            return _reading.Bars(from, to);
+        }
     }
 }

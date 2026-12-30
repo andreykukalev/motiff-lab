@@ -39,20 +39,25 @@ struct PolkaSignInWindow: View {
             }
             // The two halves are as high as the higher of them.
             .fixedSize(horizontal: false, vertical: shape.other == .beside)
+            .id(form)
         }
-        .id(form)
+        // The card stays while its form changes, so that VoiceOver, sent to the new title, still goes back to the button that
+        // opened the window (E-form-9).
+        .onChange(of: form) { UIAccessibility.post(notification: .screenChanged, argument: nil) }
     }
 
     private func column(_ form: SignInController.Form, _ shape: PolkaSignInShape) -> some View {
         VStack(spacing: 0) {
-            header(form, shape)
+            // Over the fields, which would take the touches of the way back's lower edge.
+            header(form, shape).zIndex(1)
             // As high as its fields, scrolling only when the room is lower: the same view either way, as in PolkaDialog, so a
             // field typed in keeps the keyboard.
             ScrollView {
                 VStack(spacing: 0) {
                     PolkaSignInForm(form: form, forms: forms, text: text)
                         .padding(.horizontal, PolkaSpace.xxxl)
-                        .padding(.vertical, PolkaSpace.lg)
+                        .padding(.top, PolkaSpace.lg)
+                        .padding(.bottom, PolkaSpace.sm)
                     if shape.other == .afterFields { foot(form) }
                 }
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fieldsHeight = $0 }
@@ -72,7 +77,10 @@ struct PolkaSignInWindow: View {
         let closing = PolkaAction(title: text["polkaLibrary.close"], perform: close)
         switch form {
         case .signInCode, .createCode, .reset:
-            PolkaWindowStepHeader(title: title(form), back: PolkaAction(title: text["polkaSettings.back"], perform: forms.back), close: closing)
+            let from = title(form == .createCode ? .create : .signIn)
+            PolkaWindowStepHeader(title: title(form),
+                                  back: PolkaPanelBack(title: from, spoken: text.format("polkaPiece.panelBack.spoken", from), perform: forms.back),
+                                  close: closing)
         case .signIn, .create:
             if shape.tight {
                 PolkaWindowStepHeader(title: title(form), back: nil, close: closing).padding(.bottom, PolkaSpace.sm)
@@ -111,22 +119,22 @@ struct PolkaSignInWindow: View {
 
     private func title(_ form: SignInController.Form) -> String {
         switch form {
-        case .signIn, .signInCode: text["polkaSettings.form.signIn"]
-        case .create, .createCode: text["polkaSettings.form.create"]
+        case .signIn: text["polkaSettings.form.signIn"]
+        case .create: text["polkaSettings.form.create"]
+        case .signInCode, .createCode: text["polkaSettings.form.code"]
         case .reset: text["polkaSettings.form.reset"]
         }
     }
 
     // MARK: - The other window
 
-    /// «Впервые здесь?» on a grey strip under the sign-in (AC-04), «Уже есть учётная запись?» under a new account's form
+    /// «Впервые здесь?» on the window's plate under the sign-in (AC-04), «Уже есть учётная запись?» under a new account's form
     /// where the warm half does not hold it (AC-20); scrolled to after the fields of a tight window.
     @ViewBuilder private func foot(_ form: SignInController.Form) -> some View {
         if form == .signIn {
             other("polkaAccount.firstTime", "polkaSettings.form.toCreate", .create)
                 .padding(.vertical, PolkaSpace.md)
-                .background(PolkaColor.side)
-                .overlay(alignment: .top) { PolkaRule() }
+                .background(PolkaColor.track)
         } else if form == .create {
             other("polkaAccount.haveOne", "polkaSettings.account.signIn", .signIn).padding(.bottom, PolkaSpace.xl)
         }

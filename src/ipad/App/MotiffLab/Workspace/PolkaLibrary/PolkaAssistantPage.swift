@@ -47,12 +47,11 @@ struct PolkaAssistantPage: View {
         card { AssistantConsentNever(text: text) }
     }
 
-    /// Beside each other the two are as high as the higher one.
+    /// Only read, so on the window's plate; beside each other the two are as high as the higher one.
     private func card(@ViewBuilder _ content: () -> some View) -> some View {
-        PolkaCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.md, content: content)
-                .frame(maxHeight: .infinity, alignment: .top)
-        }
-        .frame(idealWidth: PolkaMeasure.settingsCardLeast, maxWidth: .infinity)
+        VStack(alignment: .leading, spacing: PolkaSpace.md, content: content)
+            .frame(maxHeight: .infinity, alignment: .top)
+            .polkaPlate()
+            .frame(idealWidth: PolkaMeasure.settingsCardLeast, maxWidth: .infinity)
     }
 }

@@ -178,7 +178,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
         || !project.OwnReading.IsEmpty;
 
     /// <summary>The working notes of <paramref name="project"/> as the player sees them; null when they do not open.</summary>
-    private static ImportedPiece? Seen(Project project)
+    internal static ImportedPiece? Seen(Project project)
     {
         Project bare = project with { Motifs = [], Variations = [], Observations = [] };
         try

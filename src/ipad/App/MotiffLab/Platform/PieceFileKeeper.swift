@@ -7,6 +7,15 @@ import Foundation
 protocol PieceWorkKeeping: AnyObject {
     /// Ends once everything of the piece this keeps is in music-core.
     func keepLast() async
+    /// The musician's hand is at it now (a stroke is being written), and it is not cut short.
+    var isAtWork: Bool { get }
+    /// Takes no new work from the musician from here on, or takes it again (`PieceFileKeeper.rest`).
+    func rests(_ on: Bool)
+}
+
+extension PieceWorkKeeping {
+    var isAtWork: Bool { false }
+    func rests(_ on: Bool) {}
 }
 
 /// The one writer of the open pieces' project files (2.0, the 1.25 breakage test: an app closed with no way to the
@@ -74,12 +83,27 @@ final class PieceFileKeeper {
     /// Returns once every change of the piece so far is in its file, what its screens had not asked of music-core yet too
     /// (`PieceWorkKeeping`); a write that failed is made once more. No file is written for a piece whose changes go to none.
     func settled(_ piece: Int32) async {
-        for keeper in keepers[piece] ?? [] { await keeper.work?.keepLast() }
+        for work in works(on: piece) { await work.keepLast() }
         await MusicCore.run {}
         guard let file = files[piece] else { return }
         if waiting[file] != nil || asked[piece] ?? 0 == edits.count(of: piece) { _ = await last[file]?.task.result }
         for _ in 0..<2 where written[piece] ?? 0 != edits.count(of: piece) { try? await save(piece, to: file) }
     }
+
+    /// `settled`, for the piece to open again from its file: until `goOn` its screens take no more work, which the piece opened again
+    /// would not have (#1496). What the musician's hand is at now is finished first.
+    func rest(_ piece: Int32) async {
+        while !Task.isCancelled, works(on: piece).contains(where: \.isAtWork) { try? await Task.sleep(for: .milliseconds(50)) }
+        works(on: piece).forEach { $0.rests(true) }
+        await settled(piece)
+    }
+
+    /// The piece stays on its screens after all, and they take the musician's work again.
+    func goOn(_ piece: Int32) {
+        works(on: piece).forEach { $0.rests(false) }
+    }
+
+    private func works(on piece: Int32) -> [any PieceWorkKeeping] { (keepers[piece] ?? []).compactMap(\.work) }
 
     /// The piece written to the file, whole, as it is when the write begins, after the write of that file there is;
     /// ends when it is on the disk, or throws why it is not.
@@ -172,12 +196,12 @@ final class PieceEdits: @unchecked Sendable {
 
     /// The calls that change what the piece's file keeps of the musician's work. Not here: a call that only reads or
     /// shows; `select`, whose place the resume point keeps; and the calls of a step made of several (the materials'
-    /// `sources.*` and `performance.*`, `drafts.*`, a PDF's `document.*`, `pieces.save`), whose controller writes the
+    /// `sources.*` and `performance.*`, `drafts.*`, a PDF's `document.*` but its ink, `pieces.save`), whose controller writes the
     /// file when the step is whole. tests/shared/facade-calls-contract.test.mjs has every call the app sends in one of
     /// the two.
     static let calls: Set<String> = [
         "phrases.edit", "labels.edit", "resume.save", "path.step", "tempo.set", "lines.set", "lines.read", "settings.override",
-        "fingering.set", "fingering.remove", "ink.add", "ink.remove", "highlight.add", "highlight.remove",
+        "fingering.set", "fingering.remove", "ink.add", "ink.remove", "document.ink.add", "document.ink.remove", "highlight.add", "highlight.remove",
         "note.add", "note.change", "note.remove", "bookmark.add", "bookmark.change", "bookmark.remove",
         "check.resolve", "check.mark", "check.unmark", "idea.keep", "project.metadata",
         "corrections.change", "corrections.remove", "corrections.revert", "corrections.undo", "corrections.acceptDraft",

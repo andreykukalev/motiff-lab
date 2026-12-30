@@ -3,7 +3,7 @@
 // nearest clear spot under the bar, and over it where the next system leaves no room (E-leadbar-5). Kept free of the DOM,
 // so Node tests the rule (tests/shared/lead-label.test.mjs). A chord's name over its bar («Аккорды по кругу»,
 // ipad-page/page-chords.ts) looks for its spot by the same rule (`spotByBar`).
-import { meet } from "./label-signs.js";
+import { meet } from "./phrase-signs.js";
 import type { Rect } from "./page-reader.js";
 
 /** Some words that stand by a bar: the bar, their size, and the room they have. */

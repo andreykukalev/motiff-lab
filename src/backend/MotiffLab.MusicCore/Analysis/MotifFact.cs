@@ -72,6 +72,9 @@ public sealed record FactPlace(string Label, TickSpan Span, IReadOnlyList<string
     /// </summary>
     public string? Bars { get; init; }
 
+    /// <summary>"in E minor", as the label ends, where the place is heard in another key than what it is compared with; null in the same one.</summary>
+    internal string? InKey { get; init; }
+
     public bool Equals(FactPlace? other) =>
         other is not null && Label == other.Label && Span == other.Span && Bars == other.Bars && NoteIds.SequenceEqual(other.NoteIds, StringComparer.Ordinal);
 

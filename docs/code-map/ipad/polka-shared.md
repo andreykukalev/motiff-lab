@@ -139,8 +139,12 @@ screen that had it first; a part every app could use and that knows nothing of a
   cannot be had, `pages`, the bars its PDF's pages start with; the words of the pair and the list.
 - `PolkaSourceSwitch.swift`: `PolkaSourcePair`, «PDF | Ноты» of the open source in every piece's top bar (`ml-source-pdf`, `ml-source-recording`, `ml-source-notes`; the arrow
   `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourceButton`, the one button of a narrow window, `PolkaSourcePlate`.
-  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow, from «Материалы пьесы» in «Ещё» and, with the two sides over it, from the one button.
+  `PolkaSourceList.swift`: the list of sources (`ml-source-row-pdf`, `-recording`, `-notes`), from the arrow and, with the two sides over it, from the one button.
   `PolkaPdfNotesProgress.swift`: how far the reading is, in words and as a ring.
+- «Материалы пьесы» (B-76, B-124; #1435): `PolkaMaterialsPanel.swift`, `PolkaMaterialsPanel` over `PolkaPieceMaterials`, with a menu on each row; `PolkaMaterialCard.swift`,
+  the cards of `SourceLayers` and the words of their rows (`line(of:)`, `name(of:)`, `mayRemove`); `PolkaRemovedNotes.swift`, the notes deleted, each with «Вернуть»;
+  `PolkaMaterialsKeeping.swift`, the port what changes the materials stands behind (`EnvironmentValues.polkaMaterialsKeeper`: `PolkaMaterialsKeeper`,
+  [polka-library](polka-library.md)). `PolkaNotesFollowed.swift`: what went into the notes with the musician's work, in words ("followed", "otherBars").
 - `PolkaPieceDetails.swift`: what the library's root gives the screen for «Сведения о пьесе» of its piece (Andrei,
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
@@ -157,8 +161,8 @@ screen that had it first; a part every app could use and that knows nothing of a
 - `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver, which comes to the title as it
   opens and back to the button that opened it, `polkaSaysOnOpening`: a dialog whose message is said over that; its controls are in a window's tones, `polkaWindowTones`),
-  `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the foot: a line at the start, `note`, and the buttons at the end, under it where they do not fit), `PolkaNameDialog` (a name
-  asked for: a new playlist, a selection saved, a recording's segment or mark; `initial`, `mayBeEmpty`).
+  `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the foot: a line, `note`, or a field, `lead`, at the start, and the buttons at the end, under it where they do not fit), `PolkaNameDialog` (a name
+  asked for: a new playlist, a selection saved, a recording's segment or mark; `field` is the name over it, `unnamed` what stands while it is empty, `initial`, `mayBeEmpty`).
 - `PolkaField.swift`: `PolkaSearchField` (the library's search and the intake's list of pieces); the fields themselves are the kit's, `PolkaFields.swift`.
 - `PolkaDictation.swift`: `PolkaDictateButton` and `PolkaDictationLine`, a field's words dictated on the device
   (`Assistant/Dictation`), in «Мои наблюдения» and the assistant's field. `PolkaProMark.swift`: the small «Pro».

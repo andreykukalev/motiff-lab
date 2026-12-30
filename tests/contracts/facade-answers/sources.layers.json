@@ -55,7 +55,8 @@
      }
     ],
     "hidden": 0,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -141,7 +142,8 @@
      }
     ],
     "hidden": 0,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -249,7 +251,8 @@
      }
     ],
     "hidden": 0,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -372,7 +375,8 @@
      }
     ],
     "hidden": 0,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -501,7 +505,8 @@
      }
     ],
     "hidden": 1,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -658,7 +663,8 @@
      }
     ],
     "hidden": 1,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -803,7 +809,8 @@
      }
     ],
     "hidden": 1,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -976,7 +983,8 @@
      }
     ],
     "hidden": 1,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
    }
   },
   {
@@ -1129,7 +1137,157 @@
      }
     ],
     "hidden": 1,
-    "drafts": []
+    "drafts": [],
+    "removedNotes": []
+   }
+  },
+  {
+   "call": "sources.notes.removing",
+   "request": {
+    "id": "n_1",
+    "now": "2026-12-30T12:00:00Z"
+   },
+   "answer": {
+    "stays": {
+     "pages": 1,
+     "pageMarks": 0,
+     "phrases": 0,
+     "recordings": 1
+    },
+    "goes": {
+     "fingers": 0,
+     "marginNotes": 0,
+     "drawn": 0,
+     "corrections": 0,
+     "drafts": []
+    }
+   }
+  },
+  {
+   "call": "sources.notes.remove",
+   "request": {
+    "device": "ipad",
+    "here": [],
+    "id": "n_1",
+    "now": "2026-12-30T12:00:00Z"
+   },
+   "answer": {
+    "working": null,
+    "originals": [
+     {
+      "id": "src_pdf",
+      "kind": "pdf",
+      "shown": "Nocturne.pdf",
+      "fileName": "Nocturne.pdf",
+      "name": null,
+      "state": "here",
+      "removedAt": null,
+      "kept": "file",
+      "pages": 1,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [
+       "n_2"
+      ],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_rec",
+      "kind": "audio",
+      "shown": "Live.m4a",
+      "fileName": "Live.m4a",
+      "name": null,
+      "state": "nowhere",
+      "removedAt": null,
+      "kept": "device",
+      "pages": null,
+      "durationMs": 161000,
+      "hidden": false,
+      "notes": [],
+      "pageMarks": 0
+     },
+     {
+      "id": "src_pdf_2",
+      "kind": "pdf",
+      "shown": "Henle.pdf",
+      "fileName": "Henle.pdf",
+      "name": null,
+      "state": "removed",
+      "removedAt": "2026-11-15T12:30:00.0000000+00:00",
+      "kept": "file",
+      "pages": 1,
+      "durationMs": null,
+      "hidden": false,
+      "notes": [],
+      "pageMarks": 0
+     }
+    ],
+    "notes": [
+     {
+      "id": "n_2",
+      "role": "other",
+      "name": null,
+      "op": "pdfRecognition",
+      "engine": "homr 0.8.0",
+      "at": "2026-11-15T10:00:00.0000000+00:00",
+      "original": "src_pdf",
+      "state": "here",
+      "edits": 0,
+      "taken": 0,
+      "hidden": true
+     },
+     {
+      "id": "perf_1",
+      "role": "version",
+      "name": "Official",
+      "op": "import",
+      "engine": null,
+      "at": null,
+      "original": null,
+      "state": null,
+      "edits": 0,
+      "taken": 0,
+      "hidden": false
+     }
+    ],
+    "views": [
+     {
+      "id": "src_pdf",
+      "kind": "original",
+      "group": "src_pdf",
+      "working": false,
+      "hidden": false,
+      "op": "pdf"
+     },
+     {
+      "id": "n_2",
+      "kind": "notes",
+      "group": "src_pdf",
+      "working": false,
+      "hidden": true,
+      "op": "pdfRecognition"
+     },
+     {
+      "id": "perf_1",
+      "kind": "notes",
+      "group": null,
+      "working": false,
+      "hidden": false,
+      "op": "import"
+     }
+    ],
+    "hidden": 1,
+    "drafts": [],
+    "removedNotes": [
+     {
+      "id": "n_1",
+      "name": null,
+      "op": "import",
+      "engine": null,
+      "original": "src_file",
+      "at": "2026-12-30T12:00:00.0000000+00:00"
+     }
+    ]
    }
   }
  ]

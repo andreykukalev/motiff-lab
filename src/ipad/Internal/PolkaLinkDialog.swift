@@ -118,44 +118,45 @@ struct PolkaLinkDialog: View {
 
     private func field(_ words: PolkaLinkWords) -> some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            Text(words.link).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
-            HStack(spacing: PolkaSpace.sm) {
-                TextField(words.link, text: $link)
-                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                    .focused($focused)
-                    .keyboardType(.URL)
-                    .autocorrectionDisabled()
-                    .textInputAutocapitalization(.never)
-                    .accessibilityLabel(words.link)
-                    .accessibilityIdentifier("ml-link-field")
-                if !link.isEmpty {
-                    Button {
-                        link = ""
-                        failed = nil
-                    } label: {
-                        PolkaIcon(.x, size: PolkaMeasure.iconSmall).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            PolkaLabelledField(label: words.link, focused: focused, refused: refusal(words) != nil, opensEmpty: true) {
+                HStack(spacing: PolkaSpace.sm) {
+                    TextField("", text: $link)
+                        .focused($focused)
+                        .keyboardType(.URL)
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+                        .accessibilityLabel(words.link)
+                        .accessibilityIdentifier("ml-link-field")
+                    if !link.isEmpty {
+                        Button {
+                            link = ""
+                            failed = nil
+                        } label: {
+                            PolkaIcon(.x, size: PolkaMeasure.iconSmall).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+                        }
+                        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
+                        .accessibilityLabel(words.clear)
                     }
-                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.sm))
-                    .accessibilityLabel(words.clear)
                 }
             }
-            .padding(.leading, PolkaSpace.md)
-            .polkaField(focused: focused, opensEmpty: true)
-            if let line = line(words) {
-                Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            if let refusal = refusal(words) {
+                PolkaProblemLine(line: refusal).accessibilityIdentifier("ml-link-line")
+            } else if isVideo {
+                Text(words.kept).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)
+                    .polkaPlate()
                     .accessibilityIdentifier("ml-link-line")
             }
         }
         .onChange(of: link) { _, _ in failed = nil }
     }
 
-    /// Under the field: why the last download gave nothing, else what will be kept of a link to a video, else that
-    /// what is typed is no such link; nothing while the field is empty.
-    private func line(_ words: PolkaLinkWords) -> String? {
+    /// Why the last download gave nothing, else, once the typing ends, that what is typed is no link to a video; nil for
+    /// one that is, and while the field is empty.
+    private func refusal(_ words: PolkaLinkWords) -> String? {
         if let failed { return words.failure(failed) }
-        if link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { return nil }
-        return isVideo ? words.kept : words.notLink
+        let empty = link.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return empty || isVideo || focused ? nil : words.notLink
     }
 
     /// «Загрузить»: the video's sound written into a folder of its own under the temporary folder (YouTubeAudio), then
@@ -163,6 +164,7 @@ struct PolkaLinkDialog: View {
     private func download(to target: PolkaIntake.Target) async {
         guard !intake.busy, isVideo else { return }
         focused = false
+        failed = nil
         intake.downloading(true)
         let result = await YouTubeAudio.sound(link)
         intake.downloading(false)
@@ -173,7 +175,6 @@ struct PolkaLinkDialog: View {
             await intake.add(taken, to: target, in: library)
         case .failure(let failure):
             failed = failure
-            UIAccessibility.post(notification: .announcement, argument: PolkaLinkWords(UIText.of(library.language)).failure(failure))
         }
     }
 }

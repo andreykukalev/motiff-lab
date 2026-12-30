@@ -30,10 +30,10 @@ struct PolkaAccountPage: View {
                 PolkaCard { signedOut }
             } else {
                 PolkaCard { identity }
-                PolkaCard { plan }
+                plan.polkaPlate()
                 Text(text["polkaSettings.saving"]).polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
                     .accessibilityAddTraits(.isHeader)
-                PolkaCard { saving }
+                saving.polkaRaised(cornerRadius: PolkaRadius.lg)
                 leaving
             }
         }
@@ -57,18 +57,16 @@ struct PolkaAccountPage: View {
 
     private var identity: some View {
         let who = words.identity(name: account.shownName, email: account.email)
-        return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            HStack(spacing: PolkaSpace.md) {
-                PolkaProfilePhoto(photo: account.profile?.photo, name: account.shownName)
-                PolkaSettingsRow(title: who.title, detail: account.signInExpired ? text["account.signInAgain"] : who.line) {
-                    if account.signInExpired {
-                        signInButton
-                    } else {
-                        Button(text["polkaSettings.profile"]) { ask(.profile) }
-                            .buttonStyle(.polka(.normal, place: .panel))
-                            // Unread, saving it would take off the name and photo kept online (E-account-4).
-                            .polkaUnavailable(account.profile == nil ? text["polkaSettings.profile.unread"] : nil)
-                    }
+        return HStack(spacing: PolkaSpace.md) {
+            PolkaProfilePhoto(photo: account.profile?.photo, name: account.shownName)
+            PolkaSettingsRow(title: who.title, detail: account.signInExpired ? text["account.signInAgain"] : who.line) {
+                if account.signInExpired {
+                    signInButton
+                } else {
+                    Button(text["polkaSettings.profile"]) { ask(.profile) }
+                        .buttonStyle(.polka(.normal, place: .panel))
+                        // Unread, saving it would take off the name and photo kept online (E-account-4).
+                        .polkaUnavailable(account.profile == nil ? text["polkaSettings.profile.unread"] : nil)
                 }
             }
         }
@@ -90,18 +88,21 @@ struct PolkaAccountPage: View {
 
     // MARK: - Saving online
 
+    /// Its rows on one white sheet, the rules between them from edge to edge (B-156).
     private var saving: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+        VStack(alignment: .leading, spacing: 0) {
             PolkaToggle(title: text["polkaSettings.saving.on"],
                         detail: words.saving(on: syncOn, syncing: sync.syncing, kept: sync.kept.shown(last: account.lastAnswers.pieces), overQuota: sync.overQuota,
                                              isPro: account.plan?.isPro == true),
                         isOn: $syncOn)
+                .polkaSettingsCell()
             PolkaRule()
             PolkaSettingsRow(title: text["polkaSettings.saving.nowTitle"], detail: text["polkaSettings.saving.nowLine"]) {
                 Button(text["polkaSettings.saving.save"]) { Task { await sync.refresh(account, library, syncOn: syncOn) } }
                     .buttonStyle(.polka(.normal, place: .panel))
                     .polkaUnavailable(!syncOn ? text["polkaSettings.saving.off"] : sync.syncing ? text["polkaSettings.saving.now"] : nil)
             }
+            .polkaSettingsCell()
             if !sync.online.isEmpty {
                 PolkaRule()
                 PolkaSettingsRow(title: text["polkaSettings.away"], detail: text.count("polkaLibrary.pieces", sync.online.count)) {
@@ -109,8 +110,9 @@ struct PolkaAccountPage: View {
                         .buttonStyle(.polka(.normal, place: .panel))
                         .disabled(getting)
                 }
+                .polkaSettingsCell()
             }
-            if notAllCame { PolkaProblemLine(line: text["polkaSettings.away.failed"]) }
+            if notAllCame { PolkaProblemLine(line: text["polkaSettings.away.failed"]).polkaSettingsCell() }
         }
     }
 
@@ -126,17 +128,28 @@ struct PolkaAccountPage: View {
     // MARK: - Leaving
 
     private var leaving: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+        let note = Text(text["polkaSettings.delete.note"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+        return ViewThatFits(in: .horizontal) {
             HStack(spacing: PolkaSpace.md) {
-                Button(text["polkaSettings.account.signOut"], action: account.signOut)
-                    .buttonStyle(.polka(.normal, place: .panel))
-                Button(text["polkaSettings.delete.ask"]) { ask(.delete) }
-                    .buttonStyle(.polka(.danger, place: .panel))
-                    .polkaUnavailable(account.signInExpired ? text["account.signInAgain"] : nil)
+                leavingButtons
+                note
             }
-            .disabled(account.busy)
-            Text(text["polkaSettings.delete.note"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
+            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+                leavingButtons
+                note.fixedSize(horizontal: false, vertical: true)
+            }
         }
+    }
+
+    private var leavingButtons: some View {
+        HStack(spacing: PolkaSpace.md) {
+            Button(text["polkaSettings.account.signOut"], action: account.signOut)
+                .buttonStyle(.polka(.normal, place: .panel))
+            Button(text["polkaSettings.delete.ask"]) { ask(.delete) }
+                .buttonStyle(.polka(.danger, place: .panel))
+                .polkaUnavailable(account.signInExpired ? text["account.signInAgain"] : nil)
+        }
+        .disabled(account.busy)
     }
 }
 
@@ -158,5 +171,12 @@ struct PolkaSettingsRow<Action: View>: View {
             action
         }
         .frame(minHeight: PolkaSize.control)
+    }
+}
+
+extension View {
+    /// The room round a row on a white sheet of rows, which `PolkaRule` divides from edge to edge (`polkaRaised`).
+    func polkaSettingsCell() -> some View {
+        padding(.horizontal, PolkaFormMeasure.inset).padding(.vertical, PolkaSpace.sm)
     }
 }

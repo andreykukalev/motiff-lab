@@ -2,7 +2,7 @@ import SwiftUI
 
 /// «Метроном» of a PDF (canvas PD-12, PD-13), opened by the tempo's number on its shelf. The musician sets the tempo in beats a
 /// minute, or taps it, and the count, which with notes is their metre's and is not asked (`metreKnown`); what clicks and the bars of
-/// silence are the notes' own (PolkaMetronomePanel), each chosen in its row. All of it is the metronome's, kept for the
+/// silence are the notes' own (PolkaMetronomePanel), each a field with a list. All of it is the metronome's, kept for the
 /// piece on the device. «Отсчёт перед записью» comes with recording oneself over a PDF.
 struct PolkaPdfMetronomePanel: View {
     let layout: PolkaPiecePanelLayout
@@ -84,20 +84,23 @@ struct PolkaPdfMetronomePanel: View {
         }
     }
 
-    /// What clicks, and the bars of silence with their two counts while they are on.
-    private var clicks: some View {
+    /// What clicks and whether there are bars of silence, fields in the look of a window's (PD-12, the one look of a list's
+    /// value); the two counts of the silence in a card under them while it is on.
+    @ViewBuilder private var clicks: some View {
         let pattern = metronome.pattern
-        return PolkaCard(row: true) {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaMenuRow(name: text["polkaPiece.metronome.what"], options: ClickPattern.What.allCases.map {
-                    PolkaOption(value: $0, title: text["polkaPdf.metronome.what.\($0.rawValue)"])
-                }, selection: Binding(get: { pattern.what }, set: { what in metronome.edit { $0.what = what } }))
-                PolkaRule()
-                PolkaMenuRow(name: text["polkaPdf.metronome.silence"], options: [
-                    PolkaOption(value: false, title: text["polkaPdf.metronome.silence.off"]),
-                    PolkaOption(value: true, title: text["polkaPdf.metronome.silence.on"]),
-                ], selection: Binding(get: { pattern.silence }, set: { on in metronome.edit { $0.silence = on } }))
-                if pattern.silence { PolkaClickSilence(text: text) }
+        PolkaFieldColumns {
+            PolkaListField(label: text["polkaPiece.metronome.what"], options: ClickPattern.What.allCases.map {
+                PolkaOption(value: $0, title: text["polkaPdf.metronome.what.\($0.rawValue)"])
+            }, selection: Binding(get: { pattern.what }, set: { what in metronome.edit { $0.what = what } }))
+            PolkaListField(label: text["polkaPdf.metronome.silence"], options: [
+                PolkaOption(value: false, title: text["polkaPdf.metronome.silence.off"]),
+                PolkaOption(value: true, title: text["polkaPdf.metronome.silence.on"]),
+            ], selection: Binding(get: { pattern.silence }, set: { on in metronome.edit { $0.silence = on } }))
+        }
+        .polkaWindowTones()
+        if pattern.silence {
+            PolkaCard {
+                VStack(alignment: .leading, spacing: PolkaSpace.sm) { PolkaClickSilence(text: text) }
             }
         }
     }

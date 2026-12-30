@@ -35,11 +35,16 @@ final class PolkaLibrarySound: ObservableObject {
         following = piece.soundChanges.removeDuplicates().sink { [weak self] now in self?.changed(now) }
     }
 
+    /// Whether the sound followed is `piece`'s.
+    func follows(_ piece: OpenPiece) -> Bool {
+        source?.piece.id == piece.id
+    }
+
     /// The library is asked for over `piece`: whether its screen stays under it, as it does while the piece sounds.
     func stays(_ piece: OpenPiece) -> Bool {
-        guard sounding, let source, source.piece.id == piece.id else { return false }
+        guard sounding, follows(piece) else { return false }
         behind = piece.id
-        source.covered(byLibrary: true)
+        source?.covered(byLibrary: true)
         return true
     }
 

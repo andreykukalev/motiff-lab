@@ -29,7 +29,7 @@ internal static class LaterBuildsPiece
         "performance.add", "performance.rename", "performance.dismiss", "performance.take", "performance.takeAll", "performance.restore",
         "recording.segment.add", "recording.segment.change", "recording.segment.remove",
         "sources.document", "sources.documentNotes", "sources.relink", "sources.makeWorking", "sources.notes.frame", "sources.notes.hear",
-        "sources.notes.recognise", "sources.notes.remove", "sources.original.add", "sources.original.remove",
+        "sources.notes.recognise", "sources.notes.remove", "sources.notes.restore", "sources.original.add", "sources.original.remove", "sources.original.restore", "sources.rename",
         "resume.rename", "resume.remove",
         "drafts.accept", "drafts.add", "drafts.addFromRecording", "drafts.anchor", "drafts.base", "drafts.bridge", "drafts.carry",
         "drafts.guitarString", "drafts.leave", "drafts.leaveBridge", "drafts.leaveSeam", "drafts.movePlace", "drafts.newGuitar",
