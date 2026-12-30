@@ -7,6 +7,8 @@ import SwiftUI
 struct RecordingSound: Sendable {
     static let sampleRate = 22_050.0
 
+    private static let format = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true)
+
     let samples: [Int16]
 
     var milliseconds: Int64 { Int64((Double(samples.count) * 1000 / Self.sampleRate).rounded()) }
@@ -15,7 +17,7 @@ struct RecordingSound: Sendable {
     static func read(_ url: URL, most: Int64? = nil) -> RecordingSound? {
         let wanted = most.map { Int(Double($0) / 1000 * sampleRate) } ?? Int.max
         var samples: [Int16] = []
-        let read = decode(url, wanted: wanted, length: { samples.reserveCapacity(min(wanted, $0)) }, each: { samples.append(contentsOf: $0) })
+        let read = decode(url, to: format, wanted: wanted, length: { samples.reserveCapacity(min(wanted, $0)) }, each: { samples.append(contentsOf: $0) })
         return read && !samples.isEmpty ? RecordingSound(samples: Array(samples.prefix(wanted))) : nil
     }
 
@@ -30,7 +32,7 @@ struct RecordingSound: Sendable {
         var sum = 0
         var count = 0
         var total = 0
-        let read = decode(url, wanted: Int.max, length: { levels.reserveCapacity($0 / window + 1) }, each: { block in
+        let read = decode(url, to: format, wanted: Int.max, length: { levels.reserveCapacity($0 / window + 1) }, each: { (block: UnsafeBufferPointer<Int16>) in
             for sample in block {
                 sum += abs(Int(sample))
                 count += 1
@@ -48,17 +50,20 @@ struct RecordingSound: Sendable {
         return Array(levels.prefix(windows))
     }
 
-    /// Converts a file's sound to mono 16-bit at 22,050 Hz a block at a time, at most `wanted` samples: `length` gets about
-    /// how many there will be first, `each` every block converted. False when the iPad cannot read it.
-    private static func decode(_ url: URL, wanted: Int, length: (Int) -> Void, each: (UnsafeBufferPointer<Int16>) -> Void) -> Bool {
-        guard let file = try? AVAudioFile(forReading: url),
-              let target = AVAudioFormat(commonFormat: .pcmFormatInt16, sampleRate: sampleRate, channels: 1, interleaved: true),
+    /// Converts a file's sound to `target`, a mono format of `Sample`s, a block at a time, from `start` seconds into it and
+    /// at most `wanted` samples: `length` gets about how many there will be at most first, `each` every block converted.
+    /// False when the iPad cannot read it.
+    static func decode<Sample>(
+        _ url: URL, to target: AVAudioFormat?, from start: Double = 0, wanted: Int, length: (Int) -> Void = { _ in }, each: (UnsafeBufferPointer<Sample>) -> Void
+    ) -> Bool {
+        guard let target, let file = try? AVAudioFile(forReading: url),
               let converter = AVAudioConverter(from: file.processingFormat, to: target)
         else { return false }
+        if start > 0 { file.framePosition = min(file.length, AVAudioFramePosition((start * file.processingFormat.sampleRate).rounded())) }
         converter.downmix = true
         let chunk: AVAudioFrameCount = 16_384
         guard let input = AVAudioPCMBuffer(pcmFormat: file.processingFormat, frameCapacity: chunk) else { return false }
-        length(Int(Double(file.length) * sampleRate / max(file.processingFormat.sampleRate, 1)) + Int(chunk))
+        length(Int(Double(file.length) * target.sampleRate / max(file.processingFormat.sampleRate, 1)) + Int(chunk))
         var converted = 0
         var ended = false
         while converted < wanted {
@@ -83,8 +88,8 @@ struct RecordingSound: Sendable {
                 return input
             }
             if status == .error || failure != nil { return converted > 0 }
-            if let channel = output.int16ChannelData?[0], output.frameLength > 0 {
-                each(UnsafeBufferPointer(start: channel, count: Int(output.frameLength)))
+            if let channel = output.audioBufferList.pointee.mBuffers.mData, output.frameLength > 0 {
+                each(UnsafeBufferPointer(start: channel.assumingMemoryBound(to: Sample.self), count: Int(output.frameLength)))
                 converted += Int(output.frameLength)
             }
             if status == .endOfStream || output.frameLength == 0 { break }
