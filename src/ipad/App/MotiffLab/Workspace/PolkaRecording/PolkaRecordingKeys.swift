@@ -43,7 +43,12 @@ struct PolkaRecordingKeys: UIViewRepresentable {
             // After the update of the views in which a field may be on its way out.
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
-                if takes { becomeFirstResponder() } else if isFirstResponder { resignFirstResponder() }
+                if !takes {
+                    if isFirstResponder { resignFirstResponder() }
+                } else if !Typing.shared.focus.editing {
+                    // Not from the next field, typed in as the one before it ended: its own end asks again.
+                    becomeFirstResponder()
+                }
             }
         }
 

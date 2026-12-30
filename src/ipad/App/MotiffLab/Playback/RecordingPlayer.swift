@@ -383,8 +383,8 @@ final class RecordingPlayer: ObservableObject {
             switch step {
             case .pause:
                 settle()
-                // Its last frame was heard, only the stretch unit was still playing it out: over, as `end`.
-                if place >= passage.upperBound { place = passage.lowerBound }
+                // At its end to the millisecond, only the stretch unit was still playing it out: over, as `end`.
+                if heard >= RecordingRun.milliseconds(at: passage.upperBound, rate: sampleRate) { place = passage.lowerBound }
                 playing = false
             case .play:
                 if !playing, begin() {
