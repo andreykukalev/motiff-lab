@@ -12,7 +12,8 @@ final class InkJournal: @unchecked Sendable {
 
         var fields: [String: Any] {
             switch self {
-            case .step(let step): ["added": step.added, "removed": step.removed, "strokes": step.strokes]
+            case .step(let step):
+                ["added": step.added, "removed": step.removed, "strokes": step.strokes, "labels": step.labels?.fields ?? [:]]
             case .back: ["back": true]
             case .again: ["again": true]
             }
@@ -20,7 +21,8 @@ final class InkJournal: @unchecked Sendable {
 
         init?(_ fields: [String: Any]) {
             if let added = fields["added"] as? [String] {
-                self = .step(InkStep(added: added, removed: fields["removed"] as? [[String: Any]] ?? [], strokes: fields["strokes"] as? [[String: Any]] ?? []))
+                self = .step(InkStep(added: added, removed: fields["removed"] as? [[String: Any]] ?? [], strokes: fields["strokes"] as? [[String: Any]] ?? [],
+                                     labels: LabelStep(fields["labels"])))
             } else if fields["back"] != nil {
                 self = .back
             } else if fields["again"] != nil {

@@ -635,6 +635,8 @@
   --polka-measure-stylus-marker-layer: 0.42;
   --polka-measure-stylus-eraser-fill: 0.75;
   --polka-measure-stylus-back-goes: 300ms;
+  --polka-measure-stylus-edge: 32px;
+  --polka-measure-stylus-edge-stays: 10000ms;
   --polka-measure-list-width: 318px;
   --polka-measure-list-button-width: 210px;
   --polka-measure-whole-piece-columns: 3;
@@ -679,6 +681,18 @@
   --polka-measure-help-count-between: 14px;
   --polka-measure-help-picture-width: 92px;
   --polka-measure-help-picture-height: 72px;
+  --polka-measure-carry-word: 23px;
+  --polka-measure-carry-padding: 10px;
+  --polka-measure-carry-above: 13px;
+  --polka-measure-carry-shadow-drop: 10px;
+  --polka-measure-carry-shadow-blur: 26px;
+  --polka-measure-carry-shadow: rgba(20,16,8,0.26);
+  --polka-measure-carry-old: 0.35;
+  --polka-measure-carry-room: rgba(85,90,99,0.07);
+  --polka-measure-carry-room-radius: 4px;
+  --polka-measure-carry-address: 28px;
+  --polka-measure-carry-address-radius: 8px;
+  --polka-measure-carry-address-gap: 20px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);
@@ -689,6 +703,7 @@
   --polka-motion-toast: 4000ms;
   --polka-motion-panels: 160ms;
   --polka-motion-map: 200ms;
+  --polka-behavior-label-hold: 400ms;
   --polka-behavior-touch-slop: 24px;
   --polka-behavior-touch-catch: 14px;
   --polka-behavior-touch-hold: 40px;

@@ -8,6 +8,8 @@ import SwiftUI
 struct PolkaPieceLine: View {
     /// What tells of a state and stays as long as it.
     enum Lasting: Equatable {
+        /// «Перенести» waits for a tap on a label's new bar (NE-17), with the way to leave it where it is.
+        case moving
         /// The notes zoomed by a pinch, how far, with the way back to their size (B-104; kit rules, «У каждого жеста есть
         /// видимая альтернатива кнопкой»).
         case zoomed(String)
@@ -21,6 +23,7 @@ struct PolkaPieceLine: View {
 
     /// Which states there are to tell of.
     struct States {
+        var moving = false
         var zoomed: String?
         var loading = false
         var trace = false
@@ -32,10 +35,11 @@ struct PolkaPieceLine: View {
         case notes, fingers, window, pdf
     }
 
-    /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's, whose button has no
-    /// other place; over a PDF and in the window none, all being the notes'.
+    /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's and a label's move, whose buttons have
+    /// no other place; over a PDF and in the window none, all being the notes'.
     nonisolated static func lasting(_ under: Under, _ states: States) -> Lasting? {
         if under == .pdf || under == .window { return nil }
+        if states.moving { return .moving }
         if let zoomed = states.zoomed { return .zoomed(zoomed) }
         if under == .fingers { return nil }
         if states.walk { return .walk }
@@ -46,6 +50,8 @@ struct PolkaPieceLine: View {
     @ObservedObject var told: PolkaTold
     @ObservedObject var trace: PolkaWorkTrace
     @ObservedObject var labels: PolkaPieceLabelsModel
+    /// Observed for whether a label's new place is asked for.
+    @ObservedObject var signs: LabelSignsModel
     /// Observed for whether «Стр. | Фразы» stands at the line's start.
     @ObservedObject var leafing: PolkaPieceLeafing
     /// Observed for whether a label's walk still holds the place.
@@ -67,6 +73,7 @@ struct PolkaPieceLine: View {
         told = session.told
         trace = session.tools.trace
         labels = session.labels
+        signs = session.score.labelSigns
         leafing = session.phrases.leafing
         selection = session.score.selectionModel
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
@@ -99,12 +106,14 @@ struct PolkaPieceLine: View {
     private var start: CGFloat { under == .notes && leafing.choosable ? PolkaPieceLeafToggle.room : PolkaSpace.md }
 
     private var states: States {
-        States(zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown,
+        States(moving: signs.moving != nil, zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown,
                walk: links != nil && labels.heldWalk != nil)
     }
 
     @ViewBuilder private func notice(_ lasting: Lasting) -> some View {
         switch lasting {
+        case .moving:
+            PolkaNotice(text: text["polkaPiece.label.move.ask"], dismiss: PolkaAction(title: text["polkaPiece.label.move.stop"]) { signs.ask(nil) })
         case .zoomed(let zoomed):
             PolkaNotice(text: text.format("polkaPiece.zoomed", zoomed), spoken: spoken(text.format("polkaPiece.zoomed", zoomed), "polkaPiece.zoomed.more"),
                         action: PolkaAction(title: text["polkaPiece.normalSize"], perform: session.normalSize))

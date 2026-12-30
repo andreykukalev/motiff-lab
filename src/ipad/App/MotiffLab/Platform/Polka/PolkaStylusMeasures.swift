@@ -33,4 +33,8 @@ enum PolkaStylusMeasure {
     static let eraserFill: CGFloat = 0.75
     /// behavior.md, 4.11.9: если отменяемого не видно, лист сначала переходит туда; 0,3 с, чтобы увидеть, что уйдёт (без Андрея, 24.12)
     static let backGoes: TimeInterval = 0.3
+    /// behavior.md, 4.11.9; canvas ST-08: стилус берёт кружок края места в 32×32
+    static let edge: CGFloat = 32
+    /// behavior.md, 4.11.9: кружки у краёв уходят через 10 с
+    static let edgeStays: TimeInterval = 10
 }

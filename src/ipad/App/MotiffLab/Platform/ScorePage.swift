@@ -12,7 +12,7 @@ import WebKit
 enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
     case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
-    case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
+    case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, moveLabel, lead, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown, touched
@@ -93,9 +93,9 @@ enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
         case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
-        case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
+        case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots, labelMoved
         case phraseBoundary, phraseMoved
-        case place, heads, drag, blank, wayBack, eyeOpened
+        case place, heads, drag, blank, wayBack, eyeOpened, edgeTouched
         case coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
     }
 
@@ -137,6 +137,8 @@ enum PageEvent {
     case labelMark(Range<Double>, at: CGRect)
     /// Where the page drew the labelled places' signs, each drawing anew.
     case labelSpots([LabelSpot])
+    /// A labelled place led to other bars, or its sign within its own; or its new bar tapped (page-label-carry.ts).
+    case labelMoved(LabelMoved)
     /// A tap of the pencil's boundary tool (canvas B-17): a boundary to set at a tick, or (`remove`) the one there to
     /// take away.
     case phraseBoundary(at: Double, remove: Bool)
@@ -150,6 +152,8 @@ enum PageEvent {
     case wayBack
     /// A gesture that chooses a place opened the eye of the top bar (page-notes-only.ts).
     case eyeOpened
+    /// A finger touched an edge of the place, or an edge is moved now (4.11.9).
+    case edgeTouched
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
     case coloured(start: Double, end: Double)
     /// A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, and where it is, for its card.
@@ -192,8 +196,8 @@ enum PageEvent {
     }
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
-        selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
-            ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
+        selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? labelEvent(kind, message[kind.rawValue])
+            ?? markEvent(kind, message[kind.rawValue], message) ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
     }
 
     /// The messages that carry nothing but their kind.
@@ -203,6 +207,7 @@ enum PageEvent {
         case .blank: .blank
         case .wayBack: .wayBack
         case .eyeOpened: .eyeOpened
+        case .edgeTouched: .edgeTouched
         case .markAway: .markAway
         default: nil
         }
@@ -265,20 +270,30 @@ enum PageEvent {
         case .partMark:
             guard let fields = value as? [String: Any], let phrase = number(fields["phrase"]), let part = number(fields["part"]) else { return nil }
             return .partMark(phrase: Int(phrase), part: Int(part))
+        case .sign:
+            guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
+            return .sign(Int(index), tick: tick)
+        case .phraseBoundary:
+            let fields = value as? [String: Any]
+            if let at = number(fields?["set"]) { return .phraseBoundary(at: at, remove: false) }
+            return number(fields?["remove"]).map { .phraseBoundary(at: $0, remove: true) }
+        default:
+            return nil
+        }
+    }
+
+    /// The signs of the labels of приёмы: one tapped, where they are drawn, and a place led elsewhere.
+    private static func labelEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
+        switch kind {
         case .labelMark:
             guard let fields = value as? [String: Any], let onset = number(fields["onset"]), let end = number(fields["end"]), end > onset,
                   let left = number(fields["left"]), let top = number(fields["top"]), let right = number(fields["right"]),
                   let bottom = number(fields["bottom"]) else { return nil }
             return .labelMark(onset..<end, at: CGRect(x: left, y: top, width: right - left, height: bottom - top))
-        case .sign:
-            guard let fields = value as? [String: Any], let index = number(fields["index"]), let tick = number(fields["tick"]) else { return nil }
-            return .sign(Int(index), tick: tick)
         case .labelSpots:
             return (value as? [[String: Any]]).map { .labelSpots($0.compactMap(labelSpot)) }
-        case .phraseBoundary:
-            let fields = value as? [String: Any]
-            if let at = number(fields?["set"]) { return .phraseBoundary(at: at, remove: false) }
-            return number(fields?["remove"]).map { .phraseBoundary(at: $0, remove: true) }
+        case .labelMoved:
+            return LabelMoved(value).map { .labelMoved($0) }
         default:
             return nil
         }

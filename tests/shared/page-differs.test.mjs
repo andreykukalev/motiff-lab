@@ -69,7 +69,7 @@ test("each bar sent has its mark under the middle of the bar, below its ink; a m
 
 test("a mark is pressed for its own sake, and a touch of it names its bar", () => {
     const root = new URL("../../src/shared/Scripts/score/", import.meta.url);
-    assert.match(readFileSync(new URL("selection-place-layer.ts", root), "utf8"), /OWN_TARGETS = "[^"]*\.differ-mark[^"]*"/);
+    assert.match(readFileSync(new URL("selection-place-press.ts", root), "utf8"), /OWN_TARGETS = "[^"]*\.differ-mark[^"]*"/);
     assert.match(readFileSync(new URL("ipad-page/page-taps.ts", root), "utf8"), /tapOnMark\(target\) \|\| tapOnDiffer\(target\)/, "before a tap on the notes under it");
     const css = readFileSync(new URL("../../src/ipad/App/Web/score.css", import.meta.url), "utf8");
     assert.match(css, /button\.differ-mark \{[^}]*height: var\(--polka-size-touch-min\)/, "a touch target of 44");

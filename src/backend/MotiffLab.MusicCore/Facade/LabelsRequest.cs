@@ -40,7 +40,9 @@ internal static class LabelsRequest
     /// <summary>
     /// labels.edit: one change of the piece's labels, one step for Undo. "add" {"place": {onset, end}, "name"} with "now"
     /// (the label put on the place; one the piece has in another spelling takes that spelling), "remove" {"place", "name"}
-    /// (taken off the place), or what <see cref="Edited"/> takes for the whole piece ("rename", "delete", "restore" with
+    /// (taken off the place), "move" {"place", "to" (another place) or "sign" (where their sign was led within this one)}
+    /// (all the place's labels), "exchange" {"taken", "put"} (labels as "state" has them: a move taken back or done again
+    /// whatever else changed since; refused <c>unavailable</c> once one of "taken" is not as it was), or what <see cref="Edited"/> takes for the whole piece ("rename", "delete", "restore" with
     /// "expected"). The answer is the labels with "previous", the state before the edit.
     /// </summary>
     private static string Edit(OpenPiece piece, Request request)
@@ -218,7 +220,7 @@ internal static class LabelsRequest
     /// under another name on every place; onto a name the piece has, the two are one), "delete" (a name: off every place),
     /// "restore" (a "state" or "previous" an answer gave) with "expected" (the "state" the step being undone or redone
     /// left; refused <c>unavailable</c> when the labels have changed since); and, on an open piece (<paramref name="end"/>,
-    /// its end), "add" and "remove" of one place.
+    /// its end), "add" and "remove" of one place, "move" and "exchange".
     /// </summary>
     public static IReadOnlyList<PlaceLabel> Edited(IReadOnlyList<PlaceLabel> labels, Request request, Tick? end, Words words)
     {
@@ -236,6 +238,19 @@ internal static class LabelsRequest
                 return PlaceLabels.Removed(labels, PlaceOf(remove, within), remove.Required("name"));
             }
 
+            if (end is { } last && request.Has("move"))
+            {
+                Request move = request.Object("move");
+                TickSpan from = PlaceOf(move, last);
+                return PlaceLabels.Moved(labels, from, move.Has("to") ? PlaceOf(move, last, "to") : from, move.Has("sign") ? SignOf(move.Object("sign")) : null);
+            }
+
+            if (end is not null && request.Has("exchange"))
+            {
+                Request exchange = request.Object("exchange");
+                return PlaceLabels.Exchanged(labels, StateOf(exchange.Elements("taken")), StateOf(exchange.Elements("put"))) ?? throw Changed(words);
+            }
+
             if (request.Has("rename"))
             {
                 Request rename = request.Object("rename");
@@ -244,7 +259,7 @@ internal static class LabelsRequest
 
             return request.Text("delete") is { } name ? PlaceLabels.Deleted(labels, name)
                 : request.Has("restore") ? Restored(labels, request, words)
-                : throw FacadeException.BadRequest("Send \"rename\" {from, to}, \"delete\" (a name) or \"restore\" (a state) with \"expected\"; on an open piece also \"add\" or \"remove\" {place, name}.");
+                : throw FacadeException.BadRequest("Send \"rename\" {from, to}, \"delete\" (a name) or \"restore\" (a state) with \"expected\"; on an open piece also \"add\" or \"remove\" {place, name}, \"move\" {place, to or sign} or \"exchange\" {taken, put}.");
         }
         catch (ArgumentException exception)
         {
@@ -262,12 +277,21 @@ internal static class LabelsRequest
 
         return StateOf(request.Elements("expected")).SequenceEqual(labels)
             ? StateOf(request.Elements("restore"))
-            : throw FacadeException.Unavailable(words.T(
-                "The labels have changed since, so this step can no longer be undone.",
-                "Метки с тех пор изменились, этот шаг уже не отменить."));
+            : throw Changed(words);
     }
 
-    /// <summary>The labels a state holds, [{onset, end, name, at}] as the answers write it.</summary>
+    /// <summary>The refusal of a step over labels that have changed since.</summary>
+    private static FacadeException Changed(Words words) => FacadeException.Unavailable(words.T(
+        "The labels have changed since, so this step can no longer be undone.",
+        "Метки с тех пор изменились, этот шаг уже не отменить."));
+
+    /// <summary>A "sign" {tick, above} of a request.</summary>
+    private static LabelSign SignOf(Request sign) =>
+        sign.Long("tick") is >= 0 and { } tick && sign.Int("above") is { } above
+            ? new LabelSign(new Tick(tick), above)
+            : throw FacadeException.BadRequest("A label's \"sign\" is {tick, above}.");
+
+    /// <summary>The labels a state holds, [{onset, end, name, at, sign}] as the answers write it.</summary>
     internal static IReadOnlyList<PlaceLabel> StateOf(IReadOnlyList<JsonElement> state) => PlaceLabels.Ordered(state.Select(static element =>
     {
         if (element.ValueKind != JsonValueKind.Object)
@@ -280,13 +304,13 @@ internal static class LabelsRequest
         long labelEnd = label.Long("end") ?? -1;
         return onset >= 0 && labelEnd > onset && PlaceLabels.Clean(label.Text("name")) is { } name && label.Text("at") is { } at
                 && TimeOf(at) is { } time
-            ? new PlaceLabel(TickSpan.FromBounds(new Tick(onset), new Tick(labelEnd)), name, time)
+            ? new PlaceLabel(TickSpan.FromBounds(new Tick(onset), new Tick(labelEnd)), name, time, label.Has("sign") ? SignOf(label.Object("sign")) : null)
             : throw FacadeException.BadRequest("A label is {onset, end, name, at}.");
     }));
 
-    /// <summary>The "place" {onset, end} of an edit, within the piece.</summary>
-    private static TickSpan PlaceOf(Request edit, Tick end) =>
-        edit.Span("place") is { } place && place.End <= end ? place : throw FacadeException.BadRequest("A label is put on a \"place\" {onset, end} within the piece.");
+    /// <summary>The "place" {onset, end} of an edit, or the one it calls <paramref name="name"/>, within the piece.</summary>
+    private static TickSpan PlaceOf(Request edit, Tick end, string name = "place") =>
+        edit.Span(name) is { } place && place.End <= end ? place : throw FacadeException.BadRequest("A label is put on a \"place\" {onset, end} within the piece.");
 
     private static LabelOrder OrderOf(Request fields) => fields.Text("order") switch
     {

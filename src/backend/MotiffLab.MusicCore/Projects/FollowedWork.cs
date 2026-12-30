@@ -163,7 +163,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             // Version 22 (0040): the places of the path by their bars, as the bookmarks; two that land on one span are one.
             PathPlaces = PathMemory.Ordered(made.PathPlaces.Select(place => place with { Span = follow.Span(place.Span, Told.None) })),
             // Version 25 (0044): the labels of приёмы by their places' bars; two of one name that land on one span are one.
-            Labels = PlaceLabels.Ordered(made.Labels.Select(label => label with { Span = follow.Span(label.Span, Told.None) })),
+            Labels = PlaceLabels.Ordered(made.Labels.Select(label => label.Following(follow.Span(label.Span, Told.None)))),
             // Version 26 (0046): the musician's chords, keys and sections by their places' bars.
             OwnReading = follow.Reading(made.OwnReading),
         };

@@ -7,6 +7,7 @@ import type { InteractionMode } from "../score-modes.js";
 import type { BarFrame } from "../pencil-marks.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { ScoreTimeline } from "../score-timeline.js";
+import type { TickRange } from "../../selection/selection-gesture.js";
 import type { InputRules, PageMessage, PagePlayheads, PagePoint, PointerRules } from "../page-contract.js";
 
 /** The reading line, this far below the top of the view: the pages it crosses are the ones the bar names, as on the web. */
@@ -30,9 +31,11 @@ export interface PageState {
     input: InputRules | null;
     /** A finger on the page: what moves under it does not come to rest. */
     touching: boolean;
+    /** The labelled place «Перенести» asks a new place for (page-label-carry.ts): the next tap on the notes is its; null for none. */
+    movingLabel: TickRange | null;
 }
 
-export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), pen: false, beats: null, mode: null, heads: null, input: null, touching: false };
+export const state: PageState = { svgs: [], timeline: null, geometry: null, frames: [], byTick: new Map(), pen: false, beats: null, mode: null, heads: null, input: null, touching: false, movingLabel: null };
 
 /** Posts a message to the app (`webkit.messageHandlers.score`); nothing outside the app. */
 export function post(message: PageMessage): void {
@@ -64,7 +67,7 @@ export function windowShift(): PagePoint {
 }
 
 /** A pointer's place in the document's pixels, as the geometry places the bars. */
-export function documentPoint(event: MouseEvent): PagePoint {
+export function documentPoint(event: Pick<MouseEvent, "clientX" | "clientY">): PagePoint {
     const by = windowShift();
     return { x: event.clientX - by.x, y: event.clientY - by.y };
 }

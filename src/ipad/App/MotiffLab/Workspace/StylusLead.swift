@@ -1,0 +1,116 @@
+import UIKit
+
+/// What the stylus leads instead of writing (behavior.md, 4.11.9; canvas ST-08, NE-16; #1302, #1434): an edge of the place, taken by
+/// its ring at once, and a label's word, once the stylus has held it still for the kit's `label-hold`; moved before that it writes.
+/// It hears the pen's own gesture (InkInput), whose stroke then draws and keeps nothing, and hands the points to the page (`lead`,
+/// page-lead.ts), which moves both as it does under a finger, and which alone says whether a word is under it. The eraser takes edges only: held on a word, it rubs out.
+@MainActor
+final class StylusLead: NSObject {
+    enum What: String {
+        case edge, label
+    }
+
+    /// What is led now.
+    private(set) var what: What?
+    private var hold: Task<Void, Never>?
+    private weak var score: ScoreController?
+
+    /// Follows the score's pen. Once, as the score is made.
+    func follow(_ score: ScoreController) {
+        self.score = score
+        score.ink.gesture.addTarget(self, action: #selector(drew(_:)))
+    }
+
+    /// Whether a stroke that began at `point`, in the web view, is no stroke: it leads something, or is about to, by a ring that shows.
+    func takes(_ point: CGPoint) -> Bool {
+        what != nil || onRing(point)
+    }
+
+    @objc private func drew(_ stroke: InkGesture) {
+        guard let point = stroke.samples.last?.point else { return }
+        switch stroke.state {
+        case .began:
+            if stroke.byPencil { came(to: point) }
+        case .changed:
+            moved(to: point, still: InkSample.isDot(stroke.samples, within: PolkaStylusMeasure.stroke))
+        default:
+            left(at: point, lifted: stroke.state == .ended)
+        }
+    }
+
+    /// The stylus came down: on a ring it leads the edge from here, on a word it may after the hold.
+    func came(to point: CGPoint) {
+        guard let score else { return }
+        if onRing(point) {
+            takeEdge(at: point)
+        } else if score.penModel.tool != .eraser, onWord(point) {
+            hold = Task { [weak self] in
+                try? await Task.sleep(for: .seconds(PolkaBehavior.labelHold))
+                if !Task.isCancelled { await self?.takeWord(at: point) }
+            }
+        }
+    }
+
+    /// It moved; `still` while it has not left the point it came to: past it, before the hold is over, it writes.
+    func moved(to point: CGPoint, still: Bool) {
+        if what != nil {
+            tell("move", point)
+        } else if !still {
+            hold?.cancel()
+        }
+    }
+
+    /// It lifted, or the iPad took the touch back: what was led goes where it is, or back.
+    func left(at point: CGPoint, lifted: Bool) {
+        hold?.cancel()
+        tell(lifted ? "up" : "cancel", point)
+        what = nil
+    }
+
+    /// Held long enough by a word: the page takes it, or none is just under the stylus, whose stroke then goes on. One that moved or
+    /// lifted before the page answered writes, and the word goes back.
+    private func takeWord(at point: CGPoint) async {
+        guard let score, (try? await score.scorePage.call(.lead, step("down", of: .label, at: point))) as? Bool == true else { return }
+        if Task.isCancelled {
+            score.scorePage.post(.lead, step("cancel", of: .label, at: point))
+        } else {
+            leads(.label)
+        }
+    }
+
+    /// On a ring, which Swift shows and knows: the edge is led from here.
+    private func takeEdge(at point: CGPoint) {
+        leads(.edge)
+        tell("down", point)
+    }
+
+    /// The stylus has it from here: what it drew so far goes.
+    private func leads(_ what: What) {
+        self.what = what
+        score?.ink.letGo()
+        score?.stylus.leads()
+    }
+
+    /// Told in order and not waited for, as the stylus moves many times a second.
+    private func tell(_ name: String, _ point: CGPoint) {
+        guard let score, let what else { return }
+        score.scorePage.post(.lead, step(name, of: what, at: point))
+    }
+
+    private func step(_ name: String, of what: What, at point: CGPoint) -> [String: Any] {
+        let at = score?.webView.pagePoint(point) ?? [:]
+        return ["what": what.rawValue, "step": name, "x": at["x"] ?? 0, "y": at["y"] ?? 0]
+    }
+
+    private func onRing(_ point: CGPoint) -> Bool {
+        guard let score, score.placeHandles else { return false }
+        let reach = PolkaStylusMeasure.edge / 2
+        return score.ink.handles().contains { abs($0.x - point.x) <= reach && abs($0.y - point.y) <= reach }
+    }
+
+    /// Whether a word may be there: on the label's touch target, which is larger than the word.
+    private func onWord(_ point: CGPoint) -> Bool {
+        guard let score else { return false }
+        return score.labelSigns.spots.contains { score.inView($0.target).contains(point) }
+    }
+}

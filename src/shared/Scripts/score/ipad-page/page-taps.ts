@@ -11,10 +11,11 @@ import type { ScoreBar } from "../score-geometry.js";
 import type { PageCommands, PagePoint } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
 import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
-import { places, selection } from "./page-selection.js";
+import { places, reportHandles, selection } from "./page-selection.js";
 import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
+import { carrySwallowsClick, labelTap } from "./page-label-carry.js";
 import { followMark, windowPoint } from "./page-mark-place.js";
 import { paperTap, sheetOwner, shortPress } from "./page-sheet.js";
 import { chordNameAt, chordNameElement, tabNoteAt } from "./page-guitar.js";
@@ -68,6 +69,7 @@ export function input(rules: Parameters<PageCommands["input"]>[0]): void {
     selection.place();
     // The rules say whether the place's edges show their rings (`placeHandles`): the edges are drawn again.
     places.decorate();
+    reportHandles();
 }
 
 /** While the bar's Pen is on, a finger writes: it neither selects nor taps. */
@@ -254,8 +256,8 @@ export function listenTaps(): void {
         if (target === undefined) {
             return;
         }
-        // The pencil's boundary tool takes every tap on the sheet while it is on (canvas B-17).
-        if (phraseToolTap(event, target, barUnder(event))) {
+        // «Перенести» and the pencil's boundary tool take every tap on the sheet while they ask for a place (canvas B-17).
+        if (carrySwallowsClick() || labelTap(event, barUnder(event)) || phraseToolTap(event, target, barUnder(event))) {
             return;
         }
         if (tapOnChordName(target) || tapOnMark(target) || tapOnDiffer(target) || tapOnDoubt(target) || tapOnUnread(target)) {
