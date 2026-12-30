@@ -99,7 +99,8 @@ private struct PolkaRecordingBasses: View {
             ForEach(Array(basses.enumerated()), id: \.element.id) { index, bass in
                 line.offset(x: starts[index] - PolkaMeasure.placeEdge / 2, y: -PolkaRecordMeasure.bassFoot)
                 if let place = tags[index] {
-                    tag(bass).offset(x: place, y: -PolkaRecordMeasure.bassFoot - (PolkaRecordMeasure.bassHeight + PolkaSize.touchMin) / 2)
+                    tag(bass).frame(maxWidth: place.upperBound - place.lowerBound, alignment: .leading)
+                        .offset(x: place.lowerBound, y: -PolkaRecordMeasure.bassFoot - (PolkaRecordMeasure.bassHeight + PolkaSize.touchMin) / 2)
                 }
             }
         }
@@ -122,7 +123,8 @@ private struct PolkaRecordingBasses: View {
             hints.toggle(bass: bass.startMs)
             if hints.place != nil { UIAccessibility.post(notification: .announcement, argument: bass.chord) }
         } label: {
-            Text(bass.name).polkaText(PolkaType.appLabel.sized(PolkaRecordMeasure.bassName)).lineLimit(1)
+            Text(bass.name).polkaText(PolkaType.appLabel.sized(PolkaRecordMeasure.bassName))
+                .lineLimit(1).minimumScaleFactor(PolkaBar.leastScale)
                 .foregroundStyle(PolkaColor.app)
                 .padding(.horizontal, PolkaRecordMeasure.bassInset)
                 .frame(height: PolkaRecordMeasure.bassHeight)
@@ -146,16 +148,19 @@ private struct PolkaRecordingBasses: View {
 
 /// Where the basses' tags stand along a row.
 enum PolkaRecordingBassTags {
-    /// Each at its bass, held within a row `width` wide; nil for one whose touch would lie over the tag before: its line stays, and the wave
-    /// made closer gives it its tag.
-    static func places(_ starts: [Double], width: Double) -> [Double?] {
+    /// Each from its bass to the tag after it, held within a row `width` wide; nil for one whose touch would lie over the tag before: its line
+    /// stays, and the wave made closer gives it its tag.
+    static func places(_ starts: [Double], width: Double) -> [Range<Double>?] {
         let least = Double(PolkaSize.touchMin)
         var last = -Double.infinity
-        return starts.map { start in
+        let from: [Double?] = starts.map { start in
             let place = max(0, min(start, width - least))
             guard place >= last + least else { return nil }
             last = place
             return place
+        }
+        return from.indices.map { index in
+            from[index].map { start in start..<(from[(index + 1)...].lazy.compactMap { $0 }.first ?? max(width, start + least)) }
         }
     }
 }

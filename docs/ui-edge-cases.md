@@ -2651,6 +2651,8 @@ Brief 4.13.11, canvas ZV-18 to ZV-24. All self-decided where the design is silen
 - `E-rechints-12` · A lone short soft note an octave or more past the rest · left out of the hints and told of under «Где играют» as perhaps an echo ·
   `RecordingHintsTests` (core)
 - `E-rechints-13` · The keyboard and the hints both ask the iPad to listen · the segment first; one letting go does not stop the other · `RecordingNotesTests`
+- `E-rechints-14` · The pitch moved after a home was chosen or a place named · the name is of the recording's own pitch, so the home and its keys move with
+  the sound: «Am» over a sound 2 semitones up is home B · `RecordingHintsFacadeTests`
 
 ## A recording that comes from outside, of 2.0 «Полка» (stage 2, lane intake)
 

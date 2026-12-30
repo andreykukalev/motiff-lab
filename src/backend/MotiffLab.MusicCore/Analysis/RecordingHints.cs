@@ -73,10 +73,11 @@ internal sealed partial record RecordingHints(HintRegion? Region, IReadOnlyList<
     /// <param name="heard">The notes heard, in any order; those struck outside the stretch are left out.</param>
     /// <param name="names">What the musician named in the recording; a name that is neither a chord nor a note says nothing.</param>
     /// <param name="chosen">The home the musician chose of two, a pitch class; null for none.</param>
-    public static RecordingHints Of(IEnumerable<HeardKey> heard, long startMs, long endMs, IReadOnlyList<OwnSoundName> names, int? chosen)
+    /// <param name="moved">The semitones the keys are moved by from the recording's own: what is a bass goes by its own.</param>
+    public static RecordingHints Of(IEnumerable<HeardKey> heard, long startMs, long endMs, IReadOnlyList<OwnSoundName> names, int? chosen, int moved = 0)
     {
         HeardKey[] notes = [.. heard
-            .Where(note => note.StartMs >= startMs - EdgeMs && note.StartMs < endMs && note.Key is >= LowestKey and <= HighestKey)
+            .Where(note => note.StartMs >= startMs - EdgeMs && note.StartMs < endMs && note.Key - moved is >= LowestKey and <= HighestKey)
             .OrderBy(static note => note.StartMs).ThenBy(static note => note.Key)];
         if (notes.Length == 0)
         {
@@ -85,7 +86,7 @@ internal sealed partial record RecordingHints(HintRegion? Region, IReadOnlyList<
 
         int? echo = Echo(notes);
         notes = [.. notes.Where(note => note.Key != echo)];
-        HintBass[] basses = BassesOf(notes, endMs);
+        HintBass[] basses = BassesOf(notes, endMs, HighestBass + moved);
         OwnSoundName? whole = names.FirstOrDefault(name => Math.Abs(name.StartMs - startMs) <= ChordEdgeMs && Math.Abs(name.EndMs - endMs) <= ChordEdgeMs);
         HintBass[] unnamed = [.. basses.Where(bass => !names.Any(name => name.Holds(bass.StartMs + ChordEdgeMs)))];
         bool named = names.Any(name => name.StartMs < endMs && name.EndMs > startMs);
@@ -163,10 +164,10 @@ internal sealed partial record RecordingHints(HintRegion? Region, IReadOnlyList<
 
     private static KeyMode ModeOf(ChordQuality quality) => new ChordLabel(0, quality).Contains(3) ? KeyMode.Minor : KeyMode.Major;
 
-    private static HintBass[] BassesOf(HeardKey[] notes, long endMs)
+    private static HintBass[] BassesOf(HeardKey[] notes, long endMs, int highest)
     {
         var starts = new List<HeardKey>();
-        foreach (HeardKey note in notes.Where(static note => note.Key <= HighestBass))
+        foreach (HeardKey note in notes.Where(note => note.Key <= highest))
         {
             if (!notes.Any(other => other.Key < note.Key && Math.Abs(other.StartMs - note.StartMs) <= BassMs)
                 && (starts.Count == 0 || starts[^1].PitchClass != note.PitchClass))
