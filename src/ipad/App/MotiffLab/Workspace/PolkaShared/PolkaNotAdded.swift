@@ -86,7 +86,7 @@ struct PolkaNotAddedDialog: View {
                 Button(text["polkaLibrary.notAdded.ok"], action: close).buttonStyle(.polka(.main))
             }
         }
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: line) }
+        .polkaSaysOnOpening(line)
     }
 
     private var line: String {

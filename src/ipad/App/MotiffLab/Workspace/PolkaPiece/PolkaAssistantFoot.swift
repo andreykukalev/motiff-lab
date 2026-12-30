@@ -72,7 +72,7 @@ struct PolkaAssistantFoot: View {
         .disabled(waiting || offline)
         .padding(.leading, PolkaSpace.lg)
         .padding(.trailing, PolkaSpace.xs)
-        .polkaField(focused: focused, height: PolkaAssistantMeasure.field, radius: PolkaRadius.lg)
+        .polkaField(focused: focused, opensEmpty: true, height: PolkaAssistantMeasure.field, radius: PolkaRadius.lg)
     }
 
     private var sendButton: some View {

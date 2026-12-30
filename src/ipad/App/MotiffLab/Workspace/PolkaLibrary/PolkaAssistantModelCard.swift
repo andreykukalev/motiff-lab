@@ -43,7 +43,7 @@ struct PolkaAssistantModelCard: View {
 
     private var field: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaFormField(label: text["padAssistant.key"], focused: typing, refused: problem != nil) {
+            PolkaLabelledField(label: text["padAssistant.key"], focused: typing, refused: problem != nil, opensEmpty: true) {
                 SecureField("", text: $typed)
                     .focused($typing)
                     .textInputAutocapitalization(.never)

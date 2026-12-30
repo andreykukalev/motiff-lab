@@ -102,7 +102,7 @@ struct PolkaSignInWindow: View {
         .padding(.horizontal, PolkaSpace.xxxl)
         .padding(.top, PolkaSpace.xxl)
         .padding(.bottom, form == .create ? PolkaSpace.xl : 0)
-        .background(form == .create ? PolkaColor.ground : Color.clear)
+        .background(form == .create ? PolkaColor.side : Color.clear)
         .overlay(alignment: .bottom) { if form == .create { PolkaRule() } }
         .overlay(alignment: .topTrailing) {
             PolkaCloseButton(title: text["polkaLibrary.close"], close: close).padding([.top, .trailing], PolkaSpace.md)
@@ -125,7 +125,7 @@ struct PolkaSignInWindow: View {
         if form == .signIn {
             other("polkaAccount.firstTime", "polkaSettings.form.toCreate", .create)
                 .padding(.vertical, PolkaSpace.md)
-                .background(PolkaColor.surface2)
+                .background(PolkaColor.side)
                 .overlay(alignment: .top) { PolkaRule() }
         } else if form == .create {
             other("polkaAccount.haveOne", "polkaSettings.account.signIn", .signIn).padding(.bottom, PolkaSpace.xl)
@@ -218,7 +218,7 @@ struct PolkaNewAccountSide: View {
         }
         .padding(PolkaSpace.xxxl)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(PolkaColor.ground)
+        .background(PolkaColor.side)
         .overlay(alignment: .trailing) { PolkaColor.line.frame(width: PolkaSize.lineWidth) }
     }
 

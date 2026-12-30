@@ -102,7 +102,7 @@ struct PolkaLabelPicker: View {
                 .accessibilityLabel(text["polkaPiece.label.field"])
         }
         .padding(.horizontal, PolkaSpace.md)
-        .polkaField(focused: focused)
+        .polkaField(focused: focused, opensEmpty: true)
     }
 
     private func creating(_ name: String) -> some View {

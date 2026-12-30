@@ -73,7 +73,8 @@ struct PolkaSignInForm: View {
         // A mail and a password that do not fit are framed both: which one is wrong is not known.
         let refused = problem(at: .mail) != nil || forms.problem == .wrongPassword
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaFormField(label: text["polkaSettings.form.mail"], focused: focus == .mail, refused: refused) {
+            PolkaLabelledField(label: text["polkaSettings.form.mail"], focused: focus == .mail, refused: refused, opensEmpty: true,
+                               height: PolkaSize.signinField) {
                 TextField("", text: $forms.mail)
                     .focused($focus, equals: .mail)
                     .textContentType(.username)
@@ -94,7 +95,8 @@ struct PolkaSignInForm: View {
         let label = text[form == .reset ? "polkaSettings.form.newPassword" : form == .create ? "polkaAccount.choosePassword" : "polkaSettings.form.password"]
         let typing = focus == .password || focus == .passwordShown
         return VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaFormField(label: label, focused: typing, refused: problem(at: .password) != nil) {
+            PolkaLabelledField(label: label, focused: typing, refused: problem(at: .password) != nil, opensEmpty: true,
+                               height: PolkaSize.signinField) {
                 HStack(spacing: 0) {
                     Group {
                         if shown {
@@ -146,8 +148,8 @@ struct PolkaSignInForm: View {
         if forms.codeTaken == nil {
             Text(text.format(forms.sentAgain ? "polkaSettings.form.sentAgain" : "polkaSettings.form.sentTo", forms.sentTo))
                 .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-            PolkaFormField(label: text["polkaSettings.form.code"], focused: focus == .code,
-                           refused: problem(at: .code) != nil) {
+            PolkaLabelledField(label: text["polkaSettings.form.code"], focused: focus == .code, refused: problem(at: .code) != nil, opensEmpty: true,
+                               height: PolkaSize.signinField) {
                 TextField("", text: $forms.code)
                     .focused($focus, equals: .code)
                     .textContentType(.oneTimeCode)
@@ -242,27 +244,5 @@ extension SignInController {
     /// What stands in the frame over the fields: no connection while there is none, or what is about no field.
     var banner: SignInProblem? {
         offline ? .offline : problem.flatMap { PolkaSignInForm.field($0) == nil ? $0 : nil }
-    }
-}
-
-/// A field of a form (canvas AC-04): its name over it, 50 high, framed `danger` when what it holds was refused, thicker then
-/// and in focus.
-struct PolkaFormField<Field: View>: View {
-    let label: String
-    let focused: Bool
-    var refused = false
-    @ViewBuilder let field: Field
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            Text(label).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
-            field
-                .polkaText(PolkaType.body)
-                .foregroundStyle(PolkaColor.ink)
-                .padding(.leading, PolkaSpace.md)
-                .polkaField(focused: focused, refused: refused, height: PolkaSize.signinField,
-                            frame: focused || refused ? PolkaSigninMeasure.fieldStrong : PolkaMeasure.controlBorderWidth)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

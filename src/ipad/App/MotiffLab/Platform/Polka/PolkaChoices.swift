@@ -203,52 +203,38 @@ struct PolkaChoiceRowStyle: PolkaPressable {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
         return label()
             .frame(minHeight: PolkaSize.control)
-            .background(state.pressed && !chosen ? PolkaColor.surface2 : Color.clear, in: shape)
+            .background(state.pressed && !chosen ? state.pressFill : Color.clear, in: shape)
             .polkaChoiceCard(chosen: chosen, framed: framed)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
 
-extension View {
-    /// A choice row's fill and frame: `paper`, or `surface-selected` in an `ink` frame of 2 while chosen. Round a
-    /// row and what it holds besides under its words, as one card (canvas B-149: the piece a recording goes to), the row
-    /// inside not `framed`, which draws neither.
-    func polkaChoiceCard(chosen: Bool, framed: Bool = true) -> some View {
+/// A choice's fill and frame: `paper`, or `surface-selected` in an `ink` frame of 2 while chosen; in a window it is the window's
+/// white with a field's shadow, chosen in the same `ink` frame.
+private struct PolkaChoiceCard: ViewModifier {
+    let chosen: Bool
+    let framed: Bool
+    @Environment(\.polkaWindowTones) private var window
+
+    func body(content: Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        return background(framed ? (chosen ? PolkaColor.surfaceSelected : PolkaColor.paper) : Color.clear, in: shape)
+        content
+            .background {
+                if framed, window {
+                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.field)
+                } else if framed {
+                    shape.fill(chosen ? PolkaColor.surfaceSelected : PolkaColor.paper)
+                }
+            }
             .overlay { shape.strokeBorder(framed && chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
     }
 }
 
-/// A drop-down list (kit rules, «Компоненты и состояния»; canvas B-57, B-65): 48 high in a `control-border` frame, its
-/// caption over the value, which stands large; open, the system's menu lists the options with the chosen one ticked.
-/// With `fitsAll` the closed list is as wide as its widest option, so a short list of fixed words is never cut and does not
-/// change its width with the choice; a list of the musician's own words (composers, tags) takes the room it is given.
-struct PolkaDropdown<Value: Hashable>: View {
-    let caption: String
-    let options: [PolkaOption<Value>]
-    @Binding var selection: Value
-    var fitsAll = false
-
-    var body: some View {
-        Menu {
-            Picker(caption, selection: $selection) {
-                ForEach(options) { option in
-                    Text(option.title).tag(option.value)
-                }
-            }
-        } label: {
-            PolkaDropdownFace(caption: caption, value: title, widest: fitsAll ? options.map(\.title) : [])
-        }
-        .menuIndicator(.hidden)
-        .polkaListTouch(nil)
-        .tint(PolkaColor.ink)
-        .accessibilityLabel(caption)
-        .accessibilityValue(title)
-    }
-
-    private var title: String {
-        options.first { $0.value == selection }?.title ?? ""
+extension View {
+    /// Round a row and what it holds besides under its words, as one card (canvas B-149: the piece a recording goes to), the row
+    /// inside not `framed`, which draws neither.
+    func polkaChoiceCard(chosen: Bool, framed: Bool = true) -> some View {
+        modifier(PolkaChoiceCard(chosen: chosen, framed: framed))
     }
 }
 
@@ -270,7 +256,7 @@ struct PolkaMenuRow<Value: Hashable>: View {
                 Text(name).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.text2)
                 Spacer(minLength: 0)
                 Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).multilineTextAlignment(.trailing)
-                PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
+                PolkaIcon(.down, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.textMuted)
             }
             .frame(minHeight: PolkaSize.control)
             .contentShape(Rectangle())
@@ -280,36 +266,5 @@ struct PolkaMenuRow<Value: Hashable>: View {
         .tint(PolkaColor.ink)
         .accessibilityLabel(name)
         .accessibilityValue(value)
-    }
-}
-
-/// What the closed list shows.
-struct PolkaDropdownFace: View {
-    let caption: String
-    let value: String
-    /// The values the face makes room for, whichever shows (`PolkaDropdown.fitsAll`).
-    var widest: [String] = []
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        HStack(spacing: PolkaSpace.sm) {
-            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
-                ZStack(alignment: .leading) {
-                    ForEach(widest, id: \.self) { other in
-                        Text(other).polkaText(PolkaType.label).lineLimit(1).hidden().accessibilityHidden(true)
-                    }
-                    Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
-        }
-        .padding(.horizontal, PolkaSpace.md)
-        .padding(.vertical, PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.control)
-        .background(PolkaColor.paper, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
-        .contentShape(shape)
     }
 }

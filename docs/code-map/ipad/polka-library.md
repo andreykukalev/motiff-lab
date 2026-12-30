@@ -106,13 +106,13 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   (AC-06, who is signed in; `PolkaWindowStepHeader`; `PolkaAccountAsked`, the API asked until it answers, the settings' page too), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
   scrolling fields, the main button in view; `PolkaSignInShape`, the pure rule of its width and of what a low room leaves;
   `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
-  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`, `PolkaFormField`). Tests:
+  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`). Tests:
   `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, the walk `PolkaAccountUITests.swift`.
   `PolkaSettings.swift`: over `PolkaShared/PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
   its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы». `PolkaWritingHandPage.swift`: «Рука» over `Platform/WritingHand`.
   `PolkaSettingsPage`: a page's header and its scrolling content.
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
-  `PolkaSettingsRow`, `PolkaProblemLine`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
+  `PolkaSettingsRow`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
   until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
   `PolkaAssistantPage.swift`: «ИИ» (B-98, B-160) over the root's `AssistantConsent` ([assistant](assistant.md)); `PolkaAssistantModelCard.swift`: whose model answers, and the key.
   `PolkaNoteNamesPage.swift`: «Названия нот» (B-135): how notes are named (`PolkaNamingSegments` of `PolkaShared`) and the names in «Падающие ноты».

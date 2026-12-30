@@ -4877,3 +4877,23 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-materials-18` · After one deletion both iPads read the PDF again · one iPad's notes stay, the other's copy is kept beside the piece · as any two copies that cannot be merged · none
 - `E-materials-15` · Other notes of a piece whose main ones were deleted · they open nowhere, the PDF offers «Распознать» (IN-18); in the panel they can be made the main ones · self-decided · `PolkaPieceMaterialsTests.testWithoutMainNotesTheOthersOpenNowhere`, `RemovedNotesFacadeTests`
 - `E-materials-16` · A draft made only of deleted notes · not shown, and back with them · IN-17 · `RemovedNotesFacadeTests.Drafts_made_only_of_the_notes_removed_are_shown_again_with_them`
+
+## Windows and forms (build 1.33, #1447)
+
+- `E-form-1` · A field's name and where its value comes from do not fit one line · the second goes under the first; neither is cut ·
+  instruction of 29 December, part 4 · the gallery's «Формы»
+- `E-form-2` · Two fields in a row, and the words of one are wider than half the window · all of the row's fields stand one under another ·
+  instruction, part 4 · `PolkaFieldsTests.swift`
+- `E-form-3` · A number outside its range · nothing is said while it is typed; the field is refused with the range under it once the typing
+  ends, and what was typed stays · self-decided · `PolkaFieldsTests.swift`
+- `E-form-4` · Letters, a sign or too many digits pasted in a number's field · only its digits stay, no more than the range's largest number
+  has · self-decided · `PolkaFieldsTests.swift`
+- `E-form-5` · A field that opened empty is written in · its line stays `control-border`, for a line that changed with the first letter would
+  flicker; it is quiet the next time the window opens with a value · instruction, part 4
+- `E-form-6` · «Increase Contrast» is on · every field has the `control-border` line · instruction, part 4 · `PolkaFieldsTests.swift`
+- `E-form-7` · The words of a segment do not fit · they take a second line; in the accessibility sizes of text the segments stand one under
+  another · instruction, part 4
+- `E-form-8` · The foot of a window is too narrow for its line and its buttons · the line goes over the buttons, and then the buttons one under
+  another, «Отмена» over the main one; a button's words are never cut · self-decided
+- `E-form-9` · VoiceOver as a window opens and closes · it comes to the title, a message's words are said over it, and it goes back to the
+  button that opened the window; where that button is gone, to where iPadOS puts it · instruction, part 4; not tried on an iPad

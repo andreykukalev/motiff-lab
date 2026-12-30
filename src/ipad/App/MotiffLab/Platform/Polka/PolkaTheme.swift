@@ -23,6 +23,11 @@ struct PolkaControlState: Equatable, Sendable {
     var pressed = false
     var enabled = true
     var focused = false
+    /// It stands in the tones of a window (PolkaWindowTones.swift).
+    var window = false
+
+    /// The fill of a pressed control that has none of its own: `surface-2`, which is a window's own tone, so `track` there.
+    var pressFill: Color { window ? PolkaColor.track : PolkaColor.surface2 }
 }
 
 /// A button style's body that reads the enabled and focus states from the environment once and hands them, with the
@@ -32,6 +37,7 @@ struct PolkaStateReader<Content: View>: View {
     let draw: (PolkaControlState) -> Content
     @Environment(\.isEnabled) private var enabled
     @Environment(\.isFocused) private var focused
+    @Environment(\.polkaWindowTones) private var window
 
     init(pressed: Bool, @ViewBuilder draw: @escaping (PolkaControlState) -> Content) {
         self.pressed = pressed
@@ -39,20 +45,20 @@ struct PolkaStateReader<Content: View>: View {
     }
 
     var body: some View {
-        draw(PolkaControlState(pressed: pressed, enabled: enabled, focused: focused))
+        draw(PolkaControlState(pressed: pressed, enabled: enabled, focused: focused, window: window))
     }
 }
 
-/// A plain control's press (an icon button: close, ±, a neighbour): `surface-2` while pressed (kit rules, «Общие правила
-/// состояний»), or `fill` on a ground of that colour, `nodata` when it cannot act, its focus ring.
+/// A plain control's press (an icon button: close, ±, a neighbour): `surface-2`, `track` in a window, while pressed (kit
+/// rules, «Общие правила состояний»), or `fill` on a ground of that colour, `nodata` when it cannot act, its focus ring.
 struct PolkaPressStyle: PolkaPressable {
     var cornerRadius = PolkaRadius.sm
-    var fill = PolkaColor.surface2
+    var fill: Color?
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
         label
             .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-            .background(state.pressed ? fill : Color.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
+            .background(state.pressed ? fill ?? state.pressFill : Color.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
             .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
     }
 }

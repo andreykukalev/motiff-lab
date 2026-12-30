@@ -33,7 +33,7 @@ struct PolkaPdfNotAddedDialog: View {
                 Button(text["polkaLibrary.pdfNotAdded.another"], action: another).buttonStyle(.polka(.main))
             }
         }
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: text[key + ".line"]) }
+        .polkaSaysOnOpening(text[key + ".line"])
     }
 
     /// «1,2 МБ».
