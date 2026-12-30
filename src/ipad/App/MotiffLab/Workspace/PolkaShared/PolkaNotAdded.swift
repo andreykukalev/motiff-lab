@@ -9,6 +9,8 @@ struct PolkaNotAdded: Equatable {
         case locked, unreadablePdf, unread(String?), notSaved, soundUnread(String?), picture
         /// A recording protected from copying (canvas B-150).
         case protected
+        /// The piece it was to go into has its PDF elsewhere, so it does not open.
+        case pdfAway
     }
 
     struct File: Identifiable, Equatable {
@@ -115,6 +117,7 @@ struct PolkaNotAddedDialog: View {
         case .notSaved: (text["polkaLibrary.reason.notSaved"], text["polkaLibrary.reason.notSaved.todo"])
         case .soundUnread(let words): (text["polkaLibrary.reason.sound"], words ?? text["polkaLibrary.reason.sound.todo"])
         case .picture: (text["polkaLibrary.reason.picture"], text["polkaLibrary.reason.picture.todo"])
+        case .pdfAway: (text["polkaIntake.pdfAway"], text["polkaIntake.pdfAway.todo"])
         case .protected: (text["polkaIntake.protected.short"], text["polkaIntake.protected.todo"])
         }
     }

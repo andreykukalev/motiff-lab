@@ -4,7 +4,7 @@ import SwiftUI
 /// between the arrows to the neighbouring pages or own phrases, whichever «Стр. | Фразы» says (PolkaPieceLeafing, PolkaPhraseArrows). A place chosen goes by the own phrase or part it is
 /// («тема», «Фраза 2», «Часть 3б») over its bars, else by its bars over «такты» (`PlaceName`), with the flag of its bookmark, «^» to
 /// its panel and the cross; none chosen, the own phrase or the line at the cursor stands there dashed and a touch takes it
-/// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound. As the piece opens as it was left, the middle asks
+/// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens as it was left, the middle asks
 /// where to begin instead (PolkaWhereToBegin). While «Аккорды по кругу» or «Ритм без
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the name, which VoiceOver hears after the place; with
 /// both on the chords sound (`PlayerSound.request`), so it says them; else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
@@ -18,26 +18,31 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var leafing: PolkaPieceLeafing
     @ObservedObject var atCursor: PolkaPlaceAtCursor
     @ObservedObject var rhythm: PolkaRhythmModel
+    @ObservedObject var window: PolkaFallingWindow
     @ObservedObject var chords: PolkaChordRound
     @ObservedObject var bookmarks: ContentsController
     @ObservedObject var asLeft: PolkaPieceAsLeft
+    @ObservedObject var noPlace: PolkaNoPlaceOffer
     /// The bar that sounds before the place; nil for none.
     let leadBar: Int?
     @Binding var placePanel: Bool
     @Binding var labelling: Bool
-    let name: (PhrasePlace) -> Void
+    /// «Назвать»: asks the place's name.
+    let name: (PolkaPieceDialog) -> Void
 
     init(session: PolkaPieceSession, leadBar: Int?, placePanel: Binding<Bool>, labelling: Binding<Bool>,
-         name: @escaping (PhrasePlace) -> Void) {
+         name: @escaping (PolkaPieceDialog) -> Void) {
         self.session = session
         selection = session.score.selectionModel
         arrows = session.phrases.arrows
         leafing = session.phrases.leafing
         atCursor = session.phrases.atCursor
         rhythm = session.tools.rhythm
+        window = session.tools.window
         chords = session.tools.chords
-        bookmarks = session.phrases.bookmarks
+        bookmarks = session.phrases.bookmarks.kept
         asLeft = session.offers.asLeft
+        noPlace = session.offers.noPlace
         self.leadBar = leadBar
         _placePanel = placePanel
         _labelling = labelling
@@ -88,9 +93,12 @@ struct PolkaPieceShelfMiddle: View {
         if labelling { labelling = false } else { placePanel = false }
     }
 
-    /// An arrow to the next page or phrase that way; while «Крупно» hides the pages, to the phrase alone.
+    /// Whether the arrows turn pages: not in the window «Падающие ноты», whose sheet is one strip (E-leaf-10).
+    nonisolated static func turnsPages(by: PolkaPieceLeafing.By, inWindow: Bool) -> Bool { by == .pages && !inWindow }
+
+    /// An arrow to the next page or phrase that way.
     @ViewBuilder private func arrow(_ way: PolkaShelfArrow.Way) -> some View {
-        if leafing.by == .pages, !rhythm.open {
+        if Self.turnsPages(by: leafing.by, inWindow: window.open) {
             toPage(way, way == .back ? leafing.next.back : leafing.next.forward)
         } else if way == .back {
             toPhrase(way, text["polkaPiece.previous"], arrows.before)
@@ -124,9 +132,10 @@ struct PolkaPieceShelfMiddle: View {
         }
     }
 
-    /// A place as VoiceOver hears it: «Фраза 2, такты 4–8», «такты 10–12».
+    /// A place as VoiceOver hears it: «Фраза 2, такты 4–8», «трудный поворот, такты 32–34», «такты 10–12».
     private func heard(_ chosen: ScoreSelection) -> String {
-        session.phrases.place?.spoken(in: beats, text) ?? session.address(of: chosen).words(text)
+        if let own = session.phrases.place { return own.spoken(in: beats, text) }
+        return [session.phrases.bookmarks.name(of: chosen), session.address(of: chosen).words(text)].compactMap { $0 }.joined(separator: ", ")
     }
 
     @ViewBuilder private var place: some View {
@@ -158,10 +167,10 @@ struct PolkaPieceShelfMiddle: View {
     /// The place's bookmark as the flag shows it and a touch changes it; nil until the piece's bookmarks are read.
     private func flag(_ chosen: ScoreSelection, name: String) -> PolkaPlaceBlock.Flag? {
         guard let shelf = bookmarks.shelf else { return nil }
-        let on = shelf.bookmark(over: chosen) != nil
+        let on = !shelf.bookmarks(over: chosen.onset..<chosen.end).isEmpty
         return PolkaPlaceBlock.Flag(on: on, press: PolkaAction(title: text.format(on ? "polkaPiece.bookmark.remove" : "polkaPiece.bookmark.add", name)) {
             PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-            Task { await bookmarks.flip(chosen) }
+            Task { await session.phrases.bookmarks.flip(chosen) }
         })
     }
 
@@ -180,29 +189,11 @@ struct PolkaPieceShelfMiddle: View {
         }
         return PolkaPlaceBlock(place: .offered(name: name, bars: bars, own: own),
                                spoken: text.format("polkaPiece.place.take", spoken),
-                               take: { session.offers.noPlace.choose(found.ticks) })
+                               take: { noPlace.choose(found.ticks) }, pointed: noPlace.pointed)
     }
 
     private func togglePanel() {
         if !placePanel { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
         placePanel.toggle()
-    }
-}
-
-/// The way back's place after the last arrow (kit rules, «Полка»; canvas NE-27): while the place's notes are hidden their hints
-/// stand there (PolkaHiddenHintsButton, B-09); else it is empty.
-struct PolkaPieceShelfBack: View {
-    let session: PolkaPieceSession
-    @ObservedObject private var hiding: PolkaHiddenNotes
-
-    init(session: PolkaPieceSession) {
-        self.session = session
-        hiding = session.tools.hiding
-    }
-
-    var body: some View {
-        if hiding.hidden {
-            PolkaHiddenHintsButton(hiding: hiding, rhythm: session.tools.rhythm, text: session.text, soundWaits: session.soundWaits)
-        }
     }
 }

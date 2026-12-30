@@ -2,7 +2,7 @@
 // cursor on the beat under it, or the empty paper's, which hides the panels round the notes and brings them back. The one
 // place this is decided: the page asks it for a tap (ipad-page/page-taps.ts) and for a hold or a double tap, which choose a
 // bar only on the notes (selection-place-layer.ts). It knows nothing of the panels, so it answers the same with them on the
-// screen and hidden. The marks that are pressed for their own sake (a phrase's number, a bookmark, a label's sign) are
+// screen and hidden. The marks that are pressed for their own sake (a phrase's number, a label's sign) are
 // elements 44 wide of their own and take their taps before it is asked. Pure; nothing here touches the DOM.
 
 import type { Rect } from "./page-reader.js";

@@ -1,11 +1,13 @@
 import SwiftUI
 
-/// The piece screen's top bar (kit rules, «Лист на пюпитре»: «назад (значок), название, «ещё»»; canvas PS-01, P-01,
-/// R-01; `topbar` high): the way out (PolkaTopBarWay); the piece's title in `title-page`
-/// in the middle of the bar, whatever controls the view has, on `paper` over a `hair` line; and the controls
-/// at its end (`trailing`: «Ещё», on the notes the pencil before it, on a recording of a piece with notes the source).
-/// While the pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between «Библиотека»
-/// and the controls and never over them. Nothing else of the piece stands here: its composer, key, metre and tempo are in «Сведения о
+/// The piece screen's top bar (kit rules, «Верхняя строка», 28 and 29.12; canvas B-75, NT-01, PD-09, PD-10, PS-09; `topbar` high):
+/// the way out (PolkaTopBarWay) and right after it the open source and its notes (`pair`), in one place on the notes, a PDF and a
+/// recording; the piece's title in `title-page` with its composer under it, in the middle of the bar, in an upright iPad's right
+/// after the pair, on `paper` over a `hair` line; and the controls at its end (`trailing`: the pencil, «Ещё»), each always in its
+/// place (PolkaBarPlace). In a window of half the screen the pair is one button, in a third it is one with the title. While the
+/// pencil's lens is on, its capsule stands in the title's place (`middle`), in the room between what stands before it
+/// and the controls and never over them; on an upright iPad and in a window it takes the pair's room too (E-toprow-4). Nothing else of
+/// the piece stands here: its key, metre and tempo are in «Сведения о
 /// пьесе» (Andrei's answer 7 of 21.12). A title longer than its room is cut, the title alone and never a control's
 /// name, whole for VoiceOver and a pointer (E-pupitr-top-1); it grows with the text to the first accessibility size, what
 /// the bar has the height for (E-pupitr-top-4). The screen's state stands before the title on a light
@@ -15,8 +17,12 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     let title: String
     /// The title for VoiceOver where it writes bars in numerals («5–8» is said «такты 5–8»); nil: the title as shown.
     var titleSpoken: String?
-    /// The screen's state told before the title: «Крупно», «Два места рядом», «Запись», «Фраза 3 спрятана» (canvas B-08b,
-    /// B-21, B-10, O-04): `ink` on a light `surface-3` plate, in the middle with the title.
+    /// Under the title; nil where the library knows none, and on what is not the piece itself (two places side by side).
+    var composer: String?
+    /// The open source and its notes; nil where there is nothing to choose (`PolkaPieceMaterials.paired`).
+    var pair: PolkaSourcePair?
+    /// The screen's state told before the title: «Два места рядом», «Фраза 3 спрятана» (canvas B-08b,
+    /// B-21, O-04): `ink` on a light `surface-3` plate, in the middle with the title.
     var plate: String?
     /// What stands in the title's place instead of it (the pencil's capsule), in the title's room alone.
     var middle: AnyView?
@@ -24,54 +30,102 @@ struct PolkaPieceTopBar<Trailing: View>: View {
     var counting: PolkaCounting?
     let way: PolkaTopBarWay
     @ViewBuilder let trailing: Trailing
-    /// The bar is wide enough for the word «Библиотека».
-    @State private var worded = true
+    @State private var width = CGFloat.infinity
     @Environment(\.polkaPanelsAway) private var away
 
+    /// A third of the screen: the title and the source are one button.
+    private var third: Bool { width < PolkaBarMeasure.composerLeast }
+    /// The title stands right after the pair, not in the middle of the bar.
+    private var upright: Bool { width < PolkaBarMeasure.titleMiddleLeast }
+
     var body: some View {
-        PolkaTopBarRow {
-            HStack(spacing: 0) {
-                if case .library(let library) = way { PolkaLibraryButton(library: library, worded: worded) }
-            }
-            .polkaAway(away)
-            HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.md) {
-                if let plate {
-                    Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                        .fixedSize()
-                        .padding(.horizontal, PolkaSpace.md)
-                        .padding(.vertical, PolkaSpace.xs)
-                        .background(PolkaColor.surface3, in: Capsule())
-                        .accessibilityIdentifier("ml-notes-plate")
-                }
-                Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
-                    .accessibilityLabel(titleSpoken ?? title)
-                    .accessibilityAddTraits(.isHeader)
+        PolkaTopBarRow(leading: pair != nil && upright) {
+            HStack(spacing: PolkaSpace.sm) {
+                if case .library(let library) = way { PolkaLibraryButton(library: library, worded: width >= PolkaSize.libraryWordMin) }
+                if let pair, !third, middle == nil || !upright { folding(pair) }
             }
             .dynamicTypeSize(...DynamicTypeSize.accessibility1)
-            .padding(.horizontal, PolkaSpace.sm)
-            .accessibilityElement(children: .combine)
-            .help(title)
+            .polkaAway(away)
+            Group {
+                if let pair, third { titled(pair) } else { heading }
+            }
+            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
             .polkaAway(away || middle != nil)
             ZStack {
                 middle.polkaAway(away)
                 if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) }
             }
-            HStack(spacing: PolkaSpace.xs) {
-                trailing
+            HStack(spacing: third ? 0 : PolkaSpace.sm) {
+                trailing.environment(\.polkaTopBarWidth, width)
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
             .polkaAway(away)
         }
         .polkaCatches()
         .foregroundStyle(PolkaColor.ink)
-        .padding(.leading, PolkaSpace.xs)
-        .padding(.trailing, PolkaSpace.sm)
+        .padding(.leading, PolkaSpace.sm)
+        .padding(.trailing, third ? PolkaSpace.xs : PolkaBarMeasure.end)
         .frame(height: PolkaSize.topbar)
         .background(PolkaColor.paper)
         .overlay(alignment: .bottom) {
             Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth).opacity(away ? 0 : 1)
         }
-        .onGeometryChange(for: Bool.self) { $0.size.width >= PolkaSize.libraryWordMin } action: { worded = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    }
+
+    /// The pair, in a window of half the screen its one button.
+    private func folding(_ pair: PolkaSourcePair) -> PolkaSourcePair {
+        var shown = pair
+        shown.folded = width < PolkaBarMeasure.pairLeast
+        return shown
+    }
+
+    /// The title with its state before it and its composer under it.
+    private var heading: some View {
+        HStack(spacing: PolkaSpace.md) {
+            if let plate {
+                Text(plate).polkaText(PolkaType.shelfLabel).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, PolkaSpace.md)
+                    .padding(.vertical, PolkaSpace.xs)
+                    .background(PolkaColor.surface3, in: Capsule())
+                    .accessibilityIdentifier("ml-notes-plate")
+            }
+            VStack(alignment: pair != nil && upright ? .leading : .center, spacing: PolkaBarMeasure.composerGap) {
+                Text(title).polkaText(PolkaType.titlePage).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    .accessibilityLabel(titleSpoken ?? title)
+                    .accessibilityAddTraits(.isHeader)
+                if let composer, !composer.isEmpty, !third {
+                    Text(composer).polkaText(PolkaType.caption.sized(PolkaBarMeasure.composer)).foregroundStyle(PolkaColor.textMuted).lineLimit(1)
+                }
+            }
+        }
+        .padding(.horizontal, PolkaSpace.sm)
+        .accessibilityElement(children: .combine)
+        .help(title)
+    }
+
+    /// The title and the source in one button (PD-10).
+    private func titled(_ pair: PolkaSourcePair) -> some View {
+        PolkaSourceButton(materials: pair.materials, asking: pair.asking, ask: pair.ask, title: [title, plate].compactMap { $0 }.joined(separator: ". ")) { shown in
+            VStack(alignment: .leading, spacing: PolkaSpace.xs) {
+                Text(title).polkaText(PolkaType.cardTitle).lineLimit(1)
+                HStack(spacing: PolkaSpace.xs) {
+                    Text([plate, shown].compactMap { $0 }.joined(separator: " · ")).polkaText(PolkaType.labelSm).lineLimit(1)
+                    PolkaIcon(.down, size: PolkaMeasure.iconSmall)
+                }
+            }
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(minHeight: PolkaBarMeasure.sourceTitled)
+        }
+    }
+}
+
+/// The place of a control that this screen has not, or not now: kept empty, so the ones beside it stand in one place on the notes, a
+/// PDF and a recording. The eye's is empty until it comes (1.31).
+struct PolkaBarPlace: View {
+    var body: some View {
+        Color.clear.frame(width: PolkaSize.control, height: PolkaSize.control).accessibilityHidden(true)
     }
 }
 
@@ -98,17 +152,18 @@ private struct PolkaLibraryButton: View {
             .frame(minWidth: PolkaSize.control, minHeight: PolkaSize.control)
         }
         .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
-        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .accessibilityLabel(library.title)
         .help(library.title)
     }
 }
 
-/// The top bar's row: the way to the library, the title, what stands over the title's room and the controls. The title is in the
+/// The top bar's row: the way to the library with the pair, the title, what stands over the title's room and the controls. The title is in the
 /// middle of the whole bar, so it does not move with the controls (Andrei, 26.12, № 8); one too wide for that moves only as
-/// far as its room between that and the controls asks, and is cut there. Controls that can be shorter (a recording's
+/// far as its room between that and the controls asks, and is cut there; `leading`, it begins at its room's start. Controls that can be shorter (a recording's
 /// name) leave it its width, or half of what the way out leaves.
 struct PolkaTopBarRow: Layout {
+    var leading = false
+
     /// The title's left edge in a bar, for a title `width` wide in its room between `from` and `to`.
     static func title(_ width: CGFloat, middle: CGFloat, from: CGFloat, to: CGFloat) -> CGFloat {
         max(from, min(middle - width / 2, to - width))
@@ -128,7 +183,7 @@ struct PolkaTopBarRow: Layout {
         let room = ProposedViewSize(width: max(both - subviews[3].sizeThatFits(controls).width, 0), height: bounds.height)
         let (to, title) = (from + (room.width ?? 0), subviews[1].sizeThatFits(room).width)
         subviews[0].place(at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading, proposal: .unspecified)
-        subviews[1].place(at: CGPoint(x: Self.title(title, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
+        subviews[1].place(at: CGPoint(x: leading ? from : Self.title(title, middle: bounds.midX, from: from, to: to), y: bounds.midY), anchor: .leading, proposal: room)
         subviews[2].place(at: CGPoint(x: (from + to) / 2, y: bounds.midY), anchor: .center, proposal: room)
         subviews[3].place(at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing, proposal: controls)
     }

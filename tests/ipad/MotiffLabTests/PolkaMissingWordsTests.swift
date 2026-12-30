@@ -37,8 +37,8 @@ final class PolkaMissingWordsTests: XCTestCase {
     }
 
     /// The action under a line names what it does, the same words wherever it stands: «Поставить границу» under
-    /// «Своих фраз нет» in a panel (kit rules, «Чего не хватает»); under «Место не выбрано» only «Выбрать фразу N»,
-    /// the words the strip's button has (kit rules 108, «Стрелки на полке»).
+    /// «Своих фраз нет» in a panel (kit rules, «Чего не хватает»); under «Место не выбрано» only «Выбрать фразу N»
+    /// (kit rules 108, «Стрелки на полке»).
     func testTheActionsUnderTheLinesAreNamedOnce() {
         XCTAssertEqual(russian["polkaPiece.fingers.markPhrase"], "Поставить границу")
         XCTAssertEqual(english["polkaPiece.fingers.markPhrase"], "Set a boundary")

@@ -13,6 +13,7 @@
 //   …/PolkaTouchMeasures.swift, …/PolkaBarMeasures.swift      a touch (`touch-…`), the bars over the screens (`bar-…`)
 //   …/PolkaMapMeasures.swift                                   the map of the piece (`map-…`)
 //   …/PolkaTempoMeasures.swift                                the tempo's window (`tempo-…`)
+//   …/PolkaMessageMeasures.swift                              a message (`message-…`)
 //   …/PolkaShelfMeasures.swift                                 and the piece screens' shelf (`shelf-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
 //   src/ipad/App/MotiffLab/PolkaIcons.xcassets                 one vector image per icon and sign, a template the app tints
@@ -62,8 +63,11 @@ export const SWIFT_TOUCH_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/Polka
 export const SWIFT_MAP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMapMeasures.swift";
 /** the tempo's window, `tempo-`, */
 export const SWIFT_TEMPO_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTempoMeasures.swift";
+/** those of a message, `message-`, */
+export const SWIFT_MESSAGE_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMessageMeasures.swift";
 /** those of the bars over the screens and the windows, `bar-`, */
 export const SWIFT_BAR_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBarMeasures.swift";
+export const SWIFT_BOOKMARK_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaBookmarkMeasures.swift";
 /** and those of the shelf, `shelf-`. */
 export const SWIFT_SHELF_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaShelfMeasures.swift";
 export const SWIFT_ICONS = "src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift";
@@ -411,12 +415,12 @@ function swiftMeasureFile(name, about, measures) {
 
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
- * a touch's (`touch-…`), the bars' (`bar-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`)
- * and the shelf's (`shelf-…`), named without it, and the rest. */
+ * a touch's (`touch-…`), the bars' (`bar-…`), the bookmarks' (`bookmark-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`),
+ * the shelf's (`shelf-…`) and a message's (`message-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|map|tempo|shelf)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|bookmark|map|tempo|shelf|message)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -429,6 +433,8 @@ export function swiftMeasures(measures) {
         [SWIFT_MAP_MEASURES]: swiftMeasureFile("PolkaMapMeasure", "for the map of the piece", those("map-")),
         [SWIFT_TEMPO_MEASURES]: swiftMeasureFile("PolkaTempoMeasure", "for the tempo's window", those("tempo-")),
         [SWIFT_BAR_MEASURES]: swiftMeasureFile("PolkaBarMeasure", "for the bars over the screens and the windows", those("bar-")),
+        [SWIFT_MESSAGE_MEASURES]: swiftMeasureFile("PolkaMessageMeasure", "for a message after an action", those("message-")),
+        [SWIFT_BOOKMARK_MEASURES]: swiftMeasureFile("PolkaBookmarkMeasure", "for the bookmarks' button and list", those("bookmark-")),
         [SWIFT_SHELF_MEASURES]: swiftMeasureFile("PolkaShelfMeasure", "for the piece screens' shelf", those("shelf-")),
     };
 }
@@ -535,18 +541,21 @@ function cssAliasDark(tokens) {
 }
 
 /** The kit's icons the notes page draws itself (a label's sign over the notes): each a mask image by name, `--polka-icon-mtag`. */
-export const PAGE_ICONS = ["mtag"];
+export const PAGE_ICONS = ["mtag", "hand"];
 
-/** An icon as the page's mask image: the catalogue's own file of it (`standalone`), as a data URL. */
-function cssIcon(name, drawing) {
-    return `  ${cssName("icon", name)}: url("data:image/svg+xml,${encodeURIComponent(standalone(drawing).trim())}");`;
+/** The canvas's signs that page draws too, as its icons: a bookmark's flag, `--polka-icon-bookmark-on`. */
+const PAGE_SIGNS = ["bookmark-on"];
+
+/** An icon as the page's mask image: the catalogue's own file of it (`standalone`, given `form`), as a data URL. */
+function cssIcon(name, drawing, ...form) {
+    return `  ${cssName("icon", name)}: url("data:image/svg+xml,${encodeURIComponent(standalone(drawing, ...form).trim())}");`;
 }
 
 /**
  * The web pages' tokens: the light theme on :root, the dark one when the app sets data-polka-theme="dark"; and the notes
- * page's own icons of the kit (`icons`, name → drawing; PAGE_ICONS of them).
+ * page's own icons of the kit (`icons`, name → drawing; PAGE_ICONS of them) and signs of the canvas (`signs`; PAGE_SIGNS).
  */
-export function css(tokens, measures, faces, icons = {}) {
+export function css(tokens, measures, faces, icons = {}, signs = {}) {
     const c = tokens.color;
     const quote = (family) => (/[\s]/.test(family) && !family.includes("-apple") ? `"${family}"` : family);
     const lines = [
@@ -575,6 +584,7 @@ export function css(tokens, measures, faces, icons = {}) {
         ...entries(tokens.behavior).filter(([name, t]) => t.$type === "dimension" || name.startsWith("fall-")).map(([name, t]) => `  ${cssName("behavior", name)}: ${t.$value};`),
         ...entries(tokens.opacity).map(([name, t]) => `  ${cssName("opacity", name)}: ${t.$value};`),
         ...PAGE_ICONS.filter((name) => icons[name] !== undefined).map((name) => cssIcon(name, icons[name])),
+        ...PAGE_SIGNS.filter((name) => signs[name] !== undefined).map((name) => cssIcon(name, signs[name].drawing, signs[name].viewBox, signs[name].strokeWidth)),
         "}",
         "",
         ':root[data-polka-theme="dark"] {',
@@ -601,7 +611,7 @@ export function outputs() {
         [SWIFT_SIZE_TOKENS]: swiftSizeTokens(tokens),
         ...swiftMeasures(measures),
         [SWIFT_ICONS]: swiftIconNames(icons, signs),
-        [CSS]: css(tokens, measures, faces, icons),
+        [CSS]: css(tokens, measures, faces, icons, signs),
     };
     for (const [path, content] of Object.entries(catalogue(icons, signs))) files[`${CATALOGUE}/${path}`] = content;
     return files;

@@ -1,6 +1,6 @@
 // Taps on the iPad's score page, and who may make them. Who selects, taps or writes with a finger or the Pencil is
 // Swift's (`input`, InputRules.swift, #479 item 18), under the bar's mode (`mode`) and its Pen (`pen`). A tap on a mark over
-// the bars names it to Swift (a Check flag, a version's label, a margin note, a bookmark, a phrase's number or a part's
+// the bars names it to Swift (a Check flag, a version's label, a margin note, a phrase's number or a part's
 // letter, a guitar version's chord name); a tap on the music
 // names its bar, or under the modes puts the playhead on the beat under it, but outside Select a guitar version's tablature
 // note names the note (v1.9 и-3), and a notehead names its note while Swift asks for them, for the fingers' 1–5 row;
@@ -149,8 +149,9 @@ function tapOnChordName(target: Element | null): boolean {
 }
 
 /**
- * A tap on a mark over the bars names it to Swift: a version's label, a margin note, a bookmark, a phrase's
- * number or a part's letter, which Swift selects, or the sign of a place's labels, whose menu Swift opens.
+ * A tap on a mark over the bars names it to Swift: a version's label, a margin note, a phrase's
+ * number or a part's letter, which Swift selects, the sign of a place's labels, whose menu Swift opens, or a corner of the
+ * place left, which Swift goes back to.
  */
 export function tapOnMark(target: Element | null): boolean {
     const phrase = target?.closest<HTMLElement>(".phrase-mark");
@@ -185,9 +186,8 @@ export function tapOnMark(target: Element | null): boolean {
         post({ noteMarker: marker.dataset.note });
         return true;
     }
-    const bookmark = target?.closest<HTMLElement>(".bmb");
-    if (bookmark) {
-        post({ bookmark: bookmark.dataset.bookmark });
+    if (target?.closest(".way-back")) {
+        post({ wayBack: true });
         return true;
     }
     return false;

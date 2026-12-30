@@ -7,19 +7,20 @@
       "roll": {
         "ids": ["n_0001", "n_0002"],
         "notes": [0, 240, 76, 0, 0, 0, 1, 240, 240, 75, 0, 0, 0, 1],
-        "bars": [0, 720, 0, 1]
+        "bars": [0, 720, 0, 1],
+        "names": { "short": ["E", "D♯"] }
       },
       "dark": false
     },
     "theme": true,
     "position": { "tick": 960, "playing": true, "at": 125000 },
-    "passage": { "start": 720, "end": 2160 },
-    "names": [{ "id": "n_0001", "name": "E5" }],
+    "passage": { "start": 720, "end": 2160, "once": false, "from": 1440 },
+    "names": true,
     "tempo": 404,
     "zoom": "timeOut",
     "rhythm": {
       "hands": { "bars": [{ "number": 1, "onset": 0, "end": 720 }], "beats": [0, 240, 480], "right": [{ "onset": 0, "end": 240 }], "left": [{ "onset": 0, "end": 720 }], "together": [0] },
-      "labels": { "right": "right", "left": "left", "aria": "The rhythm of bar 1 in two lines" }
+      "words": "The rhythm of bar 1 in two lines"
     }
   },
   "zoomSteps": ["timeIn", "timeOut", "keysIn", "keysOut", "lower", "higher", "auto"],

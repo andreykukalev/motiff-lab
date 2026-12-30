@@ -1,4 +1,3 @@
-import Combine
 import CoreGraphics
 import UIKit
 import WebKit
@@ -15,7 +14,7 @@ enum PageCommand: String, CaseIterable {
     case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, guitar, fingering, inkHidden, closed, count, differs
-    case anchors, signFrame, placeOffer, showStretch, byHand, wholeLine, onlyWholeLines
+    case anchors, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
     case chords, trace, wholePicture, strokeShown, touched
 }
 
@@ -88,51 +87,15 @@ func pagePicture(_ answer: Any?, scale: CGFloat = 1) -> UIImage? {
         .flatMap { UIImage(data: $0, scale: scale) }
 }
 
-/// A playhead's handle as the page reports it (`heads`, Scripts/score/playheads.ts `Grip`): the black line from its top to
-/// its bottom, itself its handle (v1.11); the cobalt knob a point, its top and its bottom the same.
-struct HeadGrip: Equatable, Sendable {
-    var top: CGPoint
-    var bottom: CGPoint
-}
-
-/// Where the page drew what is followed on it, apart from the controller, so a report draws none of the controller's
-/// views again. Only `took` writes them.
-@MainActor
-final class DrawnPlaces: ObservableObject {
-    /// The playheads' handles, in the document's pixels, as the page last reported them (`heads`): InkInput leaves a
-    /// finger there to the handle, and VoiceOver's «Курсор звука» follows them.
-    @Published private(set) var grips: [HeadGrip] = []
-    /// How many times the page has laid its bars out (`laid`): a place read from its `frames` before is an old one.
-    @Published private(set) var layouts = 0
-    /// What of the piece the page shows (`sheet`), in ticks.
-    let sheet = SheetInView()
-
-    /// Keeps what `event` reports of them. Changes `grips`, `layouts` or `sheet`.
-    func took(_ event: PageEvent) {
-        switch event {
-        case .heads(let spots): grips = spots
-        case .laid: layouts += 1
-        case .sheet(let shown): sheet.shows(shown)
-        default: break
-        }
-    }
-}
-
-/// Where the page drew the sign of a labelled place (ticks): its touch target, in the document's pixels.
-struct LabelSpot: Equatable, Sendable {
-    let place: Range<Double>
-    let target: CGRect
-}
-
 /// What the page posts, each kind decoded in one place. A message carries one kind, a mark whose card opens at it
 /// (`performanceBar`, `tabNote`, `chordName`) with its place (and a приём's number or a seam's diamond its key).
 enum PageEvent {
     /// The keys of the page's messages; the contract's list.
     enum Kind: String, CaseIterable {
-        case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar, bookmark
+        case pages, laid, sheet, menu, chosen, cleared, picked, zoomSelection, bar
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
-        case place, heads, drag, blank
+        case place, heads, drag, blank, wayBack
         case leave, cardLayout, coloured, tabNote, chordName, finger, markMoved, markAway, ahead
     }
 
@@ -148,7 +111,6 @@ enum PageEvent {
     case picked(id: String, [String: Any])
     case zoomSelection([String: Any]?)
     case bar(start: Double, end: Double)
-    case bookmark(String)
     case noteMarker(String)
     case handles([CGPoint])
     case playheadAway(Double)
@@ -184,6 +146,8 @@ enum PageEvent {
     case heads([HeadGrip])
     case drag(PlayheadGesture)
     case blank
+    /// A corner of the place left touched, on the paper while the panels are away (page-way-back.ts).
+    case wayBack
     case leave
     case cardLayout([String: Any])
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
@@ -227,7 +191,19 @@ enum PageEvent {
 
     private static func event(_ kind: Kind, _ message: [String: Any]) -> PageEvent? {
         selectionEvent(kind, message[kind.rawValue]) ?? tapEvent(kind, message[kind.rawValue]) ?? markEvent(kind, message[kind.rawValue], message)
-            ?? guitarEvent(kind, message[kind.rawValue], message)
+            ?? guitarEvent(kind, message[kind.rawValue], message) ?? plainEvent(kind)
+    }
+
+    /// The messages that carry nothing but their kind.
+    private static func plainEvent(_ kind: Kind) -> PageEvent? {
+        switch kind {
+        case .laid: .laid
+        case .blank: .blank
+        case .wayBack: .wayBack
+        case .leave: .leave
+        case .markAway: .markAway
+        default: nil
+        }
     }
 
     /// The selection and its menu, the half page ahead, where no stroke begins either, and what of the piece shows.
@@ -270,12 +246,10 @@ enum PageEvent {
         return number(value).map { .performanceBar(Int($0), left: left, bottom: bottom, top: top) }
     }
 
-    /// A mark on the score tapped that names what it marks: a bookmark, a margin note, a Check flag, a phrase's number,
+    /// A mark on the score tapped that names what it marks: a margin note, a Check flag, a phrase's number,
     /// a part's letter, or a tap of the pencil's boundary tool.
     private static func tapEvent(_ kind: Kind, _ value: Any?) -> PageEvent? {
         switch kind {
-        case .bookmark:
-            return (value as? String).map { .bookmark($0) }
         case .noteMarker:
             return (value as? String).map { .noteMarker($0) }
         case .checkFlag:
@@ -328,8 +302,6 @@ enum PageEvent {
         switch kind {
         case .pages:
             return fields.map { .pages(first: int($0["first"]), last: int($0["last"]), count: int($0["count"])) }
-        case .laid:
-            return .laid
         case .performanceBar:
             return markerTap(value, message)
         case .phraseMoved:
@@ -342,18 +314,12 @@ enum PageEvent {
             return (value as? [[String: Any]]).map { .heads(grips($0)) }
         case .drag:
             return PlayheadGesture(message: value).map { .drag($0) }
-        case .blank:
-            return .blank
-        case .leave:
-            return .leave
         case .cardLayout:
             return fields.map { .cardLayout($0) }
         case .coloured:
             return span(fields).map { .coloured(start: $0.start, end: $0.end) }
         case .markMoved:
             return fields.flatMap { place in number(place["left"]).map { PageEvent.markMoved(CGPoint(x: $0, y: number(place["bottom"]) ?? 0), top: number(place["top"])) } }
-        case .markAway:
-            return .markAway
         default:
             return nil
         }

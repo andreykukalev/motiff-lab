@@ -1,15 +1,13 @@
 import SwiftUI
 
-/// The notes' top bar (kit rules, «Лист на пюпитре»; canvas PS-01, P-01; Andrei's answer 7 of 21.12): the way back to
-/// the library, the piece's title, the pencil and «Ещё» (B-102), nothing else. The title is the one of the piece's line
-/// in the library (`details`), so what «Сведения о пьесе» writes while the piece is open shows at once. The notes are
-/// the piece's main source, so none is named here but in a piece with a PDF too, whose «PDF | Ноты» stands before the pencil
-/// (PolkaSourceSwitch, PS-12): a piece's recordings are chosen in «Ещё» (PolkaPieceMore), and
-/// the source's button stands only on a recording's screen (PolkaRecordingHeader). The pencil is always there; a touch
+/// The notes' top bar (kit rules, «Верхняя строка»; canvas NT-01, B-75, P-01): the way back to the library, the source the main notes
+/// are made from with those notes open (PolkaSourcePair), the piece's title and composer, «Закладки» (PolkaBookmarksButton), the pencil and «Ещё» (B-102). The title is
+/// the one of the piece's line in the library (`details`), so what «Сведения о пьесе» writes while the piece is open shows at once.
+/// The pencil is always there; a touch
 /// turns its lens on (canvas B-17): the shelf stays, and in the title's place stands the pencil's one capsule
 /// (PolkaPencilCapsule) with the phrases' boundary tool, the fingers' tool (B-93), «Отменить» and «Готово»; nothing
 /// lies over the notes. Which tool is on is read from the two models (`PolkaPencil.tool`). While the
-/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate); while they are open after a try «Спрятать снова» stands before the pencil.
+/// place's notes are hidden a light plate before the title says so (canvas B-09, O-04; PolkaHiddenNotes.plate); while they are open after a try «Спрятать снова» stands before the pencil, in the place the eye will have.
 struct PolkaPieceHeader: View {
     let session: PolkaPieceSession
     /// Observed for the plate: «Ноты спрятаны», «Фраза 3 спрятана», and for a moment «Ноты показаны».
@@ -21,12 +19,16 @@ struct PolkaPieceHeader: View {
     @ObservedObject var selection: SelectionModel
     let landscape: Bool
     let details: PolkaPieceDetails?
-    let materials: PolkaPieceMaterials
+    @ObservedObject var materials: PolkaPieceMaterials
     /// Opens «Настройки» over the piece; nil where they cannot be shown.
     let settings: (() -> Void)?
     /// Opens «Фразы» and «Вся пьеса».
     let phrases: () -> Void
     let whole: () -> Void
+    /// The bookmarks' list open, what «Закладки» does with it, and what opens «Оглавление».
+    let bookmarksOpen: Bool
+    let bookmarks: () -> Void
+    let contents: () -> Void
     /// Opens «Записи себя», the takes' panel.
     let takes: () -> Void
     /// Opens «Что делает касание» over the screen.
@@ -36,7 +38,8 @@ struct PolkaPieceHeader: View {
     let back: () -> Void
 
     init(session: PolkaPieceSession, hiding: PolkaHiddenNotes, landscape: Bool, details: PolkaPieceDetails?, materials: PolkaPieceMaterials,
-         settings: (() -> Void)?, phrases: @escaping () -> Void, whole: @escaping () -> Void, takes: @escaping () -> Void,
+         settings: (() -> Void)?, phrases: @escaping () -> Void, whole: @escaping () -> Void,
+         bookmarksOpen: Bool, bookmarks: @escaping () -> Void, contents: @escaping () -> Void, takes: @escaping () -> Void,
          touches: @escaping () -> Void, pencil: @escaping (PolkaPencilTool?) -> Void, back: @escaping () -> Void) {
         self.session = session
         self.hiding = hiding
@@ -49,6 +52,9 @@ struct PolkaPieceHeader: View {
         self.settings = settings
         self.phrases = phrases
         self.whole = whole
+        self.bookmarksOpen = bookmarksOpen
+        self.bookmarks = bookmarks
+        self.contents = contents
         self.takes = takes
         self.touches = touches
         self.pencil = pencil
@@ -63,11 +69,13 @@ struct PolkaPieceHeader: View {
         let canUndo = PolkaPencil.canUndo(chosen, digits: fingering.digits.count, phraseSteps: selection.phraseSteps.canUndo)
         let capsule = PolkaPencilCapsule(text: text, chosen: chosen, choose: { pencil($0) }, canUndo: canUndo,
                                          undo: { PolkaPencil(session).undo(chosen) }) { pencil(nil) }
-        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, plate: hiding.plate,
+        PolkaPieceTopBar(title: details?.title ?? session.score.piece?.title ?? session.piece.title, composer: details?.composer,
+                         pair: materials.paired ? PolkaSourcePair(materials: materials) : nil, plate: hiding.plate,
                          middle: lens ? AnyView(capsule) : nil, counting: session.tools.counting,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            PolkaBookmarksButton(text: text, open: bookmarksOpen, press: bookmarks)
             // The way back after a try, by one action (brief 4.9.4): here, for on the shelf every place is taken; not
-            // beside the pencil's capsule, which needs the room.
+            // while the pencil's lens is on.
             if hiding.opened, !lens {
                 Button(action: hiding.hideAgain) {
                     PolkaIcon(.eyeoff, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
@@ -77,9 +85,9 @@ struct PolkaPieceHeader: View {
                 .accessibilityHint(text["polkaPiece.hidden.again.hint"])
                 .accessibilityIdentifier("ml-hidden-again")
                 .help(text["polkaPiece.hidden.again"])
+            } else {
+                PolkaBarPlace()
             }
-            // Not beside the pencil's capsule, which needs the room.
-            if !lens { PolkaSourceSwitch(materials: materials) }
             Button { pencil(lens ? nil : .boundary) } label: {
                 PolkaIcon(.pencil, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
             }
@@ -90,7 +98,7 @@ struct PolkaPieceHeader: View {
             .polkaSelected(lens)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open,
-                               openSettings: settings, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
+                               openSettings: settings, contents: contents, phrases: phrases, whole: whole, takes: takes, touches: touches, close: close)
             }
         }
     }

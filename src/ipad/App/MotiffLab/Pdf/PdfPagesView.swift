@@ -50,6 +50,14 @@ final class BarPdfView: PDFView {
     /// the pages take the keys for it, scrolling too.
     let paper = SheetTouch()
     var leaves = false { didSet { if leaves, !oldValue { focusPages() } } }
+    /// Something of the piece stands over the pages (a recording): they take no keys and no pedals until they are seen again,
+    /// and then have them back (E-recscreen-24).
+    var covered = false {
+        didSet {
+            guard covered != oldValue else { return }
+            if covered { resignFirstResponder() } else { focusPages() }
+        }
+    }
     /// The pages brought to a place have come to rest there (`place`): a turn is done but for PDFKit's own drawing.
     var rested: () -> Void = {}
     /// The page-turn keys and pedals, while the pages turn (PdfController.attachTurns).
@@ -207,7 +215,7 @@ final class BarPdfView: PDFView {
 
     // The page-turn keys and pedals while the pages turn (`pageKeys`, PdfPaging.swift `focusPages`), as the notes' web
     // view takes them (TurningWebView).
-    override var canBecomeFirstResponder: Bool { true }
+    override var canBecomeFirstResponder: Bool { !covered }
 
     override var keyCommands: [UIKeyCommand]? {
         let turns = pageKeys.commands(super.keyCommands, action: #selector(turnKey(_:)))
@@ -284,6 +292,7 @@ struct PdfPages: UIViewRepresentable {
     var white: CGFloat = 0
     let controller: PdfController
     let away: Bool
+    var covered = false
     let touched: () -> Void
 
     /// The paper round a page (PS-09, PS-14): the least, so that two side by side are as high as the whole screen.
@@ -316,6 +325,7 @@ struct PdfPages: UIViewRepresentable {
     }
 
     func updateUIView(_ view: BarPdfView, context: Context) {
+        view.covered = covered
         view.leaves = away
         view.paper.touched = { _, held in if !held { touched() } }
         view.show(document, at: controller.startPage)

@@ -255,7 +255,38 @@ final class PolkaIntakeTests: XCTestCase {
         XCTAssertTrue(todo.hasPrefix("Подойдёт файл без защиты"))
     }
 
-    func testOnlyPiecesWithNotesThatAreNotReadOnlyTakeARecording() async throws {
+    /// #1438, step 4: a piece that is only a PDF takes one too; one that is only a recording does not.
+    func testAPieceWithNotesOrAPdfTakesARecording() throws {
+        func takes(_ fields: String) throws -> Bool {
+            PolkaIntake.takesRecording(try XCTUnwrap(PieceSummary(answer: #"{"project":{\#(fields)}}"#)))
+        }
+        XCTAssertTrue(try takes(#""hasNotes":true"#))
+        XCTAssertTrue(try takes(#""hasNotes":false,"document":true"#))
+        XCTAssertTrue(try takes(#""hasNotes":false,"document":false,"originals":[{"id":"src_pdf","kind":"pdf"}]"#), "a PDF read where it lies")
+        XCTAssertFalse(try takes(#""hasNotes":false,"originals":[{"id":"src_rec","kind":"audio"}]"#))
+        XCTAssertFalse(try takes(#""hasNotes":true,"readOnly":true"#))
+    }
+
+    /// E-toprow-13: a piece whose PDF is not on this iPad does not open for the recording, and says so.
+    func testAPieceWhosePdfIsElsewhereSaysSoAndLeavesNoScreen() async throws {
+        let made = await LibraryLink.create(fileName: "Ballade.pdf", folder: "Chopin", sha256: CloudSync.hash(Data("pdf".utf8)), bytes: 3, pages: 1)
+        let file = folder.appendingPathComponent("Ballade.motiff.json")
+        try Data(try XCTUnwrap(made).utf8).write(to: file)
+        let library = library()
+        await library.reload()
+        let entry = try XCTUnwrap(library.entries.first)
+        XCTAssertEqual(PolkaIntake.pieces(of: library).map(\.url), [entry.url])
+        let intake = PolkaIntake()
+        let sound = PolkaIntake.Sound(url: try intakeTone(named: "Lesson.wav"), name: "Lesson.wav", milliseconds: 1_000, origin: .files)
+
+        await intake.add(sound, to: .piece(entry.url), in: library)
+        guard case .refused(let refused)? = intake.step else { return XCTFail("told") }
+        XCTAssertEqual(refused.why, .notAdded(.pdfAway))
+        XCTAssertNil(library.away, "no screen of it under the dialog")
+        XCTAssertNil(intake.landing)
+    }
+
+    func testThePieceOnTheScreenIsSuggestedForARecording() async throws {
         let library = library()
         let piece = try await withNotes(library)
         let file = try XCTUnwrap(piece.file)
@@ -272,7 +303,7 @@ final class PolkaIntakeTests: XCTestCase {
         let whys: [PolkaIntake.Why] = [
             .sound(.protected), .sound(.unreadable), .sound(.noSpace), .sound(.noSound),
             .video(.protected), .video(.noSound), .video(.unreadable), .video(.noSpace),
-            .notAdded(.notSaved), .notAdded(.soundUnread(nil)), .notAdded(.protected), .unsaved,
+            .notAdded(.notSaved), .notAdded(.soundUnread(nil)), .notAdded(.protected), .notAdded(.pdfAway), .unsaved,
         ]
         for language in ["ru", "en"] {
             let text = UIText.of(language)

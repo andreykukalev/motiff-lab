@@ -3,16 +3,17 @@ import SwiftUI
 /// The notes' shelf (kit rules, «Полка „Место в центре“»; canvas NE-06, NE-09, NE-19, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
 /// repeat and the three hands (PolkaPieceHands), then the metronome with «^» to its settings (PolkaShelfMetronome); in the middle the place
-/// between its arrows (PolkaPieceShelfMiddle); after it the hidden notes' hints (PolkaPieceShelfBack) and the tempo (PolkaPieceTempo: its
-/// number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
+/// between its arrows (PolkaPieceShelfMiddle); after it the way back to the place left, or the hidden notes' hints (PolkaPieceShelfBack), and the
+/// tempo (PolkaPieceTempo: its number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить»
+/// (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
 /// place it plays the piece from the cursor. Over the notes' PDF (`pages`; IN-12, IN-14), which is never played, what sounds
 /// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the piece's does.
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
-    @ObservedObject var rhythm: PolkaRhythmModel
+    /// The window «Падающие ноты»: open, its place always repeats, so «Повтор» cannot be turned off (`repeatButton`).
+    @ObservedObject var window: PolkaFallingWindow
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
     let pages: PolkaPdfSession?
     /// Whether the place's panel is open.
@@ -21,18 +22,18 @@ struct PolkaPieceShelf: View {
     @Binding var panel: PolkaOpenPanel
     /// The take being counted: the sound shows Stop meanwhile, and lets it go.
     @ObservedObject var take: TakeRun
-    /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
-    let name: (PhrasePlace) -> Void
+    /// «Назвать» in the place's panel: asks the place's name.
+    let name: (PolkaPieceDialog) -> Void
     /// Whether «Метка приёма» stands over the place.
     @Binding var labelling: Bool
     /// Whether the tempo's window is open, kept here, where it stays through a turn of the iPad (E-speed-4).
     @State private var tempoOpen = false
 
     init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelling: Binding<Bool>,
-         panel: Binding<PolkaOpenPanel>, name: @escaping (PhrasePlace) -> Void) {
+         panel: Binding<PolkaOpenPanel>, name: @escaping (PolkaPieceDialog) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        rhythm = session.tools.rhythm
+        window = session.tools.window
         self.pages = pages
         _placePanel = placePanel
         _labelling = labelling
@@ -69,9 +70,9 @@ struct PolkaPieceShelf: View {
                 PolkaPdfTempo(text: text, open: pressMetronome)
             }
         } edge: {
-            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: rhythm.lanesOpen) {
-                pages?.openNotes() // They are of the notes, which come back for them.
-                pressFalling()
+            PolkaPieceShelfTools(hiding: session.tools.hiding, text: text, panel: $panel, fallingOpen: window.open) {
+                // Over the PDF the notes come back for them, and the PDF as they close.
+                if let pages { pages.openFalling() } else { session.pressFalling() }
             }
         }
         // «Снять место» is the way back to the clean sheet: the place's panel and «Метка приёма» go with the place.
@@ -93,32 +94,20 @@ struct PolkaPieceShelf: View {
     }
 
     /// «Повтор»: the place's. With no place it is dimmed as the arrows are with no phrases, named «Повтор места.
-    /// Место не выбрано», and a touch tells what to choose (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
-    /// waits for the sound. In «Крупно» the place always
-    /// repeats (brief 4.4.10; canvas B-08b), so there it is lit, and a touch says why it cannot be turned off
+    /// Место не выбрано», and a touch points at the frame where one is taken (PolkaNoPlaceOffer; canvas B-01, PS-01, PS-07); it
+    /// waits for the sound. In the window «Падающие ноты» the place always
+    /// repeats (brief 4.4.10; canvas IN-05), so there it is lit, and a touch says why it cannot be turned off
     /// (`toggleRepeat`), as its hint does.
     private var repeatButton: some View {
         let none = selection.selection == nil
         return PolkaShelfIconButton(icon: .loop, title: text[none ? "polkaPiece.repeat.noPlace" : "polkaPiece.repeat.spoken"],
-                                    hint: rhythm.open && !none ? text["polkaPiece.large.repeats"] : "",
+                                    hint: window.repeats ? text["polkaPiece.falling.repeats"] : "",
                                     selected: session.repeating && !none, dimmed: none, unavailable: session.soundWaits,
                                     action: pressRepeat)
     }
 
     private func pressRepeat() {
-        if selection.selection == nil { session.offers.noPlace.ask() } else { session.toggleRepeat() }
-    }
-
-    /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place a notice says what
-    /// to choose first, as «Повтор» does.
-    private func pressFalling() {
-        if rhythm.lanesOpen {
-            rhythm.leave()
-        } else if selection.selection == nil {
-            session.offers.noPlace.ask()
-        } else {
-            rhythm.enterLanes(.keyboard)
-        }
+        if selection.selection == nil { session.offers.pointAtPlace() } else { session.toggleRepeat() }
     }
 
     private func pressMetronome() {

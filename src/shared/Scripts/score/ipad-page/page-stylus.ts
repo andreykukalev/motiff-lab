@@ -6,11 +6,11 @@ import type { PageCommands, PagePoint } from "../page-contract.js";
 import { windowShift } from "./page-state.js";
 import { tapOnMark } from "./page-taps.js";
 
-/** The signs the stylus presses: a phrase's number, a part's letter, a label's words, a note's sign and a bookmark's title. */
-const SIGNS = "body > .phrase-sign:is(.number, .letter), body > .label-sign, body > .marker, body > .bmb > .w";
+/** The signs the stylus presses: a phrase's number, a part's letter, a label's words and a note's sign. */
+const SIGNS = "body > .phrase-sign:is(.number, .letter), body > .label-sign, body > .marker";
 
 /** The signs «назад» gives way to (ST-02). */
-const MARGIN_SIGNS = "body > .marker, body > .bmb";
+const MARGIN_SIGNS = "body > .marker";
 
 /**
  * The stylus lifted where it came down, in the document's pixels: on a sign, or within the kit's 24 by 24 round it, the sign
@@ -25,7 +25,7 @@ export function pressSign({ x, y }: Parameters<PageCommands["pressSign"]>[0]): b
     return sign !== undefined && tapOnMark(buttonOf(sign));
 }
 
-/** The first of the boxes that stands over no margin note's sign and no bookmark; the first when each does. */
+/** The first of the boxes that stands over no margin note's sign; the first when each does. */
 export function freeSpot({ spots }: Parameters<PageCommands["freeSpot"]>[0]): number {
     const by = windowShift();
     const signs = [...document.querySelectorAll(MARGIN_SIGNS)].map((shown) => shown.getBoundingClientRect()).filter((box) => box.width > 0);

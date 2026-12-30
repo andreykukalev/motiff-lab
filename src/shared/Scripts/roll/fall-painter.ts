@@ -1,11 +1,11 @@
-// Draws the falling notes (canvas B-08, B-08b) on three canvases, so that a frame while the sound goes on draws the lanes
+// Draws the falling notes (canvas IN-05 to IN-08) on three canvases, so that a frame while the sound goes on draws the lanes
 // alone: the ground (the black keys' columns, the lines between octaves, the keyboard at rest) is drawn again only for
 // another size, other keys or another theme, and the keys' marks with the sound's line only when they change
 // (docs/performance.md). Every colour and measure is the palette's (roll-palette.ts).
 
 import type { KeyBox, KeyLayout } from "./fall-keys.js";
 import type { FallScene, Lane } from "./fall-scene.js";
-import { placeNames, placeNumbers } from "./fall-scene.js";
+import { type FallBar, placeNames, placeNumbers } from "./fall-scene.js";
 import { HAND_LEFT } from "./roll-model.js";
 import { measures, palette, prepare } from "./roll-palette.js";
 
@@ -14,30 +14,30 @@ export interface FallLayout {
     width: number;
     height: number;
     line: number;
+    /** From the line of the sound to the keys (`size.fall-key-gap`). */
+    keyGap: number;
     keys: KeyLayout;
 }
 
-/** A key marked: by the hands whose lanes touch it, or by the musician's finger alone. */
-export interface KeyMark {
-    pitch: number;
-    left: boolean;
-    right: boolean;
-}
-
-/** A black key's length as a share of a white one's (canvas B-08: 53.4 of 84). */
-const BLACK_LENGTH = 0.636;
-/** The keys' room over them, under the line, and under them (canvas B-08: 2 and 6 of the keyboard's 92). */
-const KEYS_TOP = 2;
-const KEYS_FOOT = 6;
+/** A black key's length as a share of a white one's (canvas IN-05: 59.2 of 99). */
+const BLACK_LENGTH = 0.6;
+/** Under the keys, and between two white ones (canvas IN-05: 3 and 1.5). */
+const KEYS_FOOT = 3;
+const KEYS_APART = 1.5;
 /** A bar's number stands this much over its line, and never higher than this under the view's top. */
-const NUMBER_LIFT = 11;
+const NUMBER_LIFT = 13;
 const NUMBER_TOP = 30;
-/** The least from one number to the next: their type's height and a little air. */
-const NUMBER_APART = 18;
+/** The ground under a number, the paper's: its height, from the view's edge and round the digits; no less from one to the next. */
+const NUMBER_GROUND = { height: 20, edge: 6, inset: 4, radius: 5 };
+/** The rim of paper round a name beside its lane, both sides of the letters together (canvas IN-11: 4). */
+const NAME_RIM = 4;
+/** The lines of a bar and of an octave or a beat. */
+const BAR_LINE = 2;
+const THIN_LINE = 1;
 
 /** Where the keys lie under the line, and how long the black ones are. */
 export function keysAt(layout: FallLayout): { top: number; length: number; black: number } {
-    const top = layout.line + KEYS_TOP;
+    const top = layout.line + layout.keyGap;
     const length = Math.max(0, layout.height - KEYS_FOOT - top);
     return { top, length, black: length * BLACK_LENGTH };
 }
@@ -57,61 +57,44 @@ export class FallPainter {
             context.fillRect(key.left, 0, key.width, line);
         }
         context.fillStyle = palette.hair;
-        for (const key of keys.boxes.filter((box) => box.pitch % 12 === 0 || box.pitch % 12 === 5)) {
-            context.fillRect(Math.round(key.left), 0, 1, line);
+        for (const key of keys.boxes.filter((box) => box.pitch % 12 === 0 && box.left > 0)) {
+            context.fillRect(Math.round(key.left), 0, THIN_LINE, line);
         }
-        context.fillRect(Math.round(keys.right), 0, 1, line);
-        context.fillStyle = palette.barLine;
+        context.fillStyle = palette.line;
         context.fillRect(0, line, width, height - line);
         drawKeys(context, layout, keys.boxes, (key) => key.black ? palette.keyBlack : palette.keyWhite);
     }
 
-    drawLanes(layout: FallLayout, scene: FallScene, names: ReadonlyMap<string, string>): void {
-        const { width, line, keys } = layout;
+    /** The lanes of a moment, with their notes' names where `named`. */
+    drawLanes(layout: FallLayout, scene: FallScene, named: boolean): void {
+        const { width, line } = layout;
         const context = prepare(this.lanes, width, line);
         context.clearRect(0, 0, width, line);
-        context.font = palette.numberFont;
-        context.textAlign = "right";
-        context.textBaseline = "middle";
+        context.fillStyle = palette.line;
+        for (const y of scene.beats) {
+            context.fillRect(0, Math.round(y), width, THIN_LINE);
+        }
         context.fillStyle = palette.barLine;
         for (const bar of scene.bars) {
-            context.fillRect(keys.left, Math.round(bar.y), keys.right - keys.left, 1);
-        }
-        context.fillStyle = palette.muted;
-        for (const { number, y } of placeNumbers(scene.bars, { lift: NUMBER_LIFT, top: NUMBER_TOP, apart: NUMBER_APART })) {
-            context.fillText(String(number), keys.left - measures.laneNameGap, y);
+            context.fillRect(0, Math.round(bar.y) - BAR_LINE / 2, width, BAR_LINE);
         }
         for (const lane of scene.lanes) {
             drawLane(context, lane);
         }
-        context.font = palette.nameFont;
-        context.fillStyle = palette.ink;
-        context.textAlign = "left";
-        context.textBaseline = "alphabetic";
-        const room = {
-            left: keys.left, right: width, line, gap: measures.laneNameGap, height: measures.fitMargin,
-            width: (text: string) => context.measureText(text).width,
-        };
-        for (const name of placeNames(scene.lanes, names, room)) {
-            context.fillText(name.text, name.x, name.y - KEYS_TOP);
+        if (named) {
+            drawNames(context, layout, scene.lanes);
         }
+        drawNumbers(context, width, scene.bars);
     }
 
     /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`). */
-    drawMarks(layout: FallLayout, marks: readonly KeyMark[], held: boolean): void {
+    drawMarks(layout: FallLayout, marked: ReadonlySet<number>, held: boolean): void {
         const { width, height, line, keys } = layout;
         const context = prepare(this.marks, width, height);
         context.clearRect(0, 0, width, height);
-        const marked = new Map(marks.map((mark) => [mark.pitch, mark]));
-        // A white key marked is drawn over its neighbours' edges, so the black ones beside it are drawn again over it.
+        // A white key marked is drawn over the black ones beside it, so they are drawn again over it.
         const beside = keys.boxes.filter((key) => marked.has(key.pitch) || (key.black && (marked.has(key.pitch - 1) || marked.has(key.pitch + 1))));
-        drawKeys(context, layout, beside, (key) => marked.has(key.pitch) ? palette.keyDown : palette.keyBlack, (key) => marked.has(key.pitch));
-        for (const key of beside) {
-            const mark = marked.get(key.pitch);
-            if (mark !== undefined) {
-                drawDash(context, layout, key, mark);
-            }
-        }
+        drawKeys(context, layout, beside, (key) => marked.has(key.pitch) ? palette.keyOn : palette.keyBlack);
         const thick = held ? measures.soundLineHeld : measures.soundLine;
         context.fillStyle = palette.playhead;
         context.fillRect(0, line - thick / 2, width, thick);
@@ -123,53 +106,73 @@ export class FallPainter {
     }
 }
 
-/** Keys as they lie, the white ones first; `down` ones in the marked key's border. */
-function drawKeys(context: CanvasRenderingContext2D, layout: FallLayout, boxes: readonly KeyBox[], fill: (key: KeyBox) => string, down: (key: KeyBox) => boolean = () => false): void {
+/** Keys as they lie, the white ones first. */
+function drawKeys(context: CanvasRenderingContext2D, layout: FallLayout, boxes: readonly KeyBox[], fill: (key: KeyBox) => string): void {
     const at = keysAt(layout);
     for (const key of [...boxes.filter((box) => !box.black), ...boxes.filter((box) => box.black)]) {
-        const pressed = down(key);
-        const border = pressed ? measures.keyDownBorder : key.black ? 0 : 1;
+        const apart = key.black ? 0 : KEYS_APART;
         context.fillStyle = fill(key);
-        context.strokeStyle = pressed ? palette.keyDownBorder : palette.keyBorder;
-        context.lineWidth = border;
         context.beginPath();
-        context.roundRect(key.left + border / 2, at.top + border / 2, key.width - border, (key.black ? at.black : at.length) - border, measures.laneRadius);
+        context.roundRect(key.left + apart / 2, at.top, key.width - apart, key.black ? at.black : at.length, measures.keyRadius);
         context.fill();
-        if (border > 0) {
-            context.stroke();
+    }
+}
+
+/** The names inside the lanes in the paper's colour, those beside them in the hand's on a rim of paper. */
+function drawNames(context: CanvasRenderingContext2D, { width: right, line }: FallLayout, lanes: readonly Lane[]): void {
+    const widthIn = (font: string) => (text: string): number => {
+        context.font = font;
+        return context.measureText(text).width;
+    };
+    const names = placeNames(lanes, {
+        right, line, gap: measures.laneNameGap, height: measures.fitMargin,
+        inside: widthIn(palette.nameFont), beside: widthIn(palette.nameBesideFont),
+    });
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    context.strokeStyle = palette.paper;
+    context.lineWidth = NAME_RIM;
+    context.lineJoin = "round";
+    for (const { text, x, y, inside, hand } of names) {
+        context.font = inside ? palette.nameFont : palette.nameBesideFont;
+        if (inside) {
+            context.fillStyle = palette.paper;
+        } else {
+            context.strokeText(text, x, y);
+            context.fillStyle = hand === HAND_LEFT ? palette.leftText : palette.ink;
+        }
+        context.fillText(text, x, y);
+    }
+}
+
+/** The bars' numbers at both edges, on the paper's ground so that a lane under them does not take them. */
+function drawNumbers(context: CanvasRenderingContext2D, width: number, bars: readonly FallBar[]): void {
+    const { height, edge, inset, radius } = NUMBER_GROUND;
+    context.font = palette.numberFont;
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    for (const { number, y } of placeNumbers(bars, { lift: NUMBER_LIFT, top: NUMBER_TOP, apart: height })) {
+        const text = String(number);
+        const across = context.measureText(text).width + inset * 2;
+        for (const left of [edge, width - edge - across]) {
+            context.fillStyle = palette.paper;
+            context.beginPath();
+            context.roundRect(left, y - height / 2, across, height, radius);
+            context.fill();
+            context.fillStyle = palette.ink;
+            context.fillText(text, left + across / 2, y);
         }
     }
 }
 
-/** The dash of the hand at a marked key's lower edge, both hands' side by side; none for a key the musician presses. */
-function drawDash(context: CanvasRenderingContext2D, layout: FallLayout, key: KeyBox, mark: KeyMark): void {
-    const at = keysAt(layout);
-    const inset = Math.min(KEYS_FOOT, key.width / 5);
-    const y = at.top + (key.black ? at.black : at.length) - KEYS_FOOT - measures.keyDash;
-    const hands = [...(mark.left ? [palette.keyLeft] : []), ...(mark.right ? [palette.keyRight] : [])];
-    const width = (key.width - inset * 2) / hands.length;
-    hands.forEach((colour, index) => {
-        context.fillStyle = colour;
-        context.beginPath();
-        context.roundRect(key.left + inset + width * index, y, width, measures.keyDash, measures.keyDash / 2);
-        context.fill();
-    });
-}
-
-/** A lane in its hand's colour, in an outline of the paper that keeps it apart from the next key's; the left hand's with a line along it. */
+/** A lane in its hand's colour, in an outline of the paper that keeps it apart from the next key's. */
 function drawLane(context: CanvasRenderingContext2D, lane: Lane): void {
-    const left = lane.note.hand === HAND_LEFT;
     const height = lane.bottom - lane.top;
-    context.fillStyle = left ? palette.left : palette.right;
+    context.fillStyle = lane.note.hand === HAND_LEFT ? palette.left : palette.right;
     context.strokeStyle = palette.paper;
-    context.lineWidth = 1;
+    context.lineWidth = THIN_LINE;
     context.beginPath();
     context.roundRect(lane.left, lane.top, lane.width, height, Math.min(measures.laneRadius, height / 2));
     context.fill();
     context.stroke();
-    if (left) {
-        const inset = Math.min(measures.laneRadius, height / 4);
-        context.fillStyle = palette.leftMark;
-        context.fillRect(lane.left + (lane.width - measures.laneMark) / 2, lane.top + inset, measures.laneMark, height - inset * 2);
-    }
 }

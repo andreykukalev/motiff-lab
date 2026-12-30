@@ -21,4 +21,32 @@ enum PolkaBarMeasure {
     static let panelWindow: CGFloat = 58
     /// kit rules, ««‹ Инструменты»» (26.12, B-03, IN-29): отступ слева 10
     static let backLead: CGFloat = 10
+    /// canvas B-75, NT-01: кнопки справа в 10 от края
+    static let end: CGFloat = 10
+    /// canvas B-75, NT-01: композитор под названием 14/400
+    static let composer: CGFloat = 14
+    /// canvas NT-01: от названия до композитора 6
+    static let composerGap: CGFloat = 6
+    /// kit rules, «Верхняя строка» (28.12): уже 500 композитора нет; тогда же источник вместе с названием (PD-10)
+    static let composerLeast: CGFloat = 500
+    /// canvas PS-09, PD-16: вертикально название сразу за парой, не по центру; граница как у слова «Закладки», 1000 (предложено)
+    static let titleMiddleLeast: CGFloat = 1000
+    /// canvas PD-09, ZV-05: половина экрана (590–678) одной кнопкой; самый узкий iPad вертикально (744) парой; граница 700 (предложено)
+    static let pairLeast: CGFloat = 700
+    /// kit rules, «Пара „PDF | Ноты“» (29.12): стрелка источников, цель 40
+    static let sourceArrow: CGFloat = 40
+    /// canvas PD-10: название и источник одной кнопкой высотой 52
+    static let sourceTitled: CGFloat = 52
+    /// canvas B-75: список источников 420 шириной
+    static let sourceList: CGFloat = 420
+    /// canvas B-75: строка источника не ниже 68
+    static let sourceRow: CGFloat = 68
+    /// canvas B-75: плитка значка источника 36, скругление 10
+    static let sourceTile: CGFloat = 36
+    /// canvas B-75: между строками источника 5
+    static let sourceLineGap: CGFloat = 5
+    /// canvas B-75: полоса чтения нот 150×5
+    static let sourceDoneWidth: CGFloat = 150
+    /// canvas B-75: полоса чтения нот 150×5
+    static let sourceDoneHeight: CGFloat = 5
 }

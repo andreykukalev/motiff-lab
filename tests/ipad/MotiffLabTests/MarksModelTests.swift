@@ -3,10 +3,9 @@ import XCTest
 @testable import MotiffLab
 
 /// MarksModel (S6, ADR 0031 section 3): the layers hidden are the piece's own choice, else the device's; the phrases'
-/// marks hidden are the device's; extra information shows a kind only while it is on; the kinds a piece has; the highlight over the selection; a bookmark gone to stays the
-/// one shown only while the selection is what it gave; a note starts over the selection. Since v1.6 i-10b against a fake
-/// score (`MarksScore`): the marks music-core answered are drawn, a bookmark gone to again lifts into focus but with the
-/// Pen on, and the page hides Check unless its drawer or extra information shows it. What ScoreController did before the
+/// marks hidden are the device's; extra information shows a kind only while it is on; the kinds a piece has; the highlight over the selection; a note starts over the
+/// selection. Since v1.6 i-10b against a fake score (`MarksScore`): the marks music-core answered and the bookmarks' flags are
+/// drawn, and the page hides Check unless its drawer or extra information shows it. What ScoreController did before the
 /// move, rule for rule.
 @MainActor
 final class MarksModelTests: XCTestCase {
@@ -36,7 +35,6 @@ final class MarksModelTests: XCTestCase {
         var checkDrawerOpen = false
         /// The selection a passage selected gives.
         weak var selection: SelectionModel?
-        private(set) var lifted = 0
         private(set) var versionsDrawn = 0
 
         func selectPassage(from start: Double, to end: Double) async {
@@ -44,10 +42,6 @@ final class MarksModelTests: XCTestCase {
         }
 
         func reveal(_ tick: Double) async {}
-
-        func enterFocus() {
-            lifted += 1
-        }
 
         func drawVersions() async {
             versionsDrawn += 1
@@ -207,30 +201,22 @@ final class MarksModelTests: XCTestCase {
         XCTAssertEqual(sent?.first?["label"] as? String, UIText.current.format("margin.markerLabel", "1", "с такта 4, доли 3, по такт 8", "Тише"))
     }
 
-    func testABookmarkGoneToIsShownWhileTheSelectionIsWhatItGave() async throws {
-        let (model, selection) = made()
-        let bookmark: [String: Any] = [
-            "id": "b1", "title": "Theme", "category": "practise", "span": ["onset": 960, "end": 960], "bars": ["first": 1, "last": 1],
-            "addressSpoken": "bar 1, beat 3",
-        ]
-        let categories: [[String: Any]] = [["id": "practise", "name": "Practise", "ink": "forest"]]
-        let shelf = try XCTUnwrap(BookmarkShelf(answer: facadeRequest(["categories": categories, "bookmarks": [bookmark]])))
-        model.showBookmarks(shelf)
-        XCTAssertEqual(model.span(ofBookmark: "b1"), 960..<961, "a bookmark of no length still has a place")
-        XCTAssertNil(model.span(ofBookmark: "b2"))
-        XCTAssertEqual(model.bookmarkItems.first?["ink"] as? String, "forest")
-        XCTAssertEqual(model.bookmarkItems.first?["label"] as? String, UIText.current.format("bookmark.label", "Theme", "bar 1, beat 3"),
-                       "VoiceOver has the place with its beats, as music-core says it (Andrei, 23.12)")
-        XCTAssertFalse(model.goToBookmark("b1"), "gone to: selected, not lifted")
-        await until { model.isShown("b1") }
-        XCTAssertTrue(model.isShown("b1"))
-        XCTAssertFalse(model.isShown("b2"))
-        XCTAssertEqual(selection.selection?.onset, 960)
-        XCTAssertTrue(model.goToBookmark("b1"), "gone to again with the selection it gave: it lifts into focus")
-        XCTAssertEqual(score.lifted, 1)
-        selection.answered(ScoreSelection(onset: 0, end: 3840, firstBar: 1, lastBar: 2))
-        XCTAssertFalse(model.isShown("b1"), "another selection: the bookmark is no longer the one shown")
-        XCTAssertTrue(score.page.commands.contains(.bookmarks), "the brackets drawn on the pages shown")
+    /// The flags are signs of where the places in the bookmarks start (#1440): the page gets the ticks alone, and none as the last is taken out.
+    func testTheBookmarksFlagsStandWhereTheirPlacesStart() async throws {
+        let (model, _) = made()
+        func shelf(_ onsets: [Int]) throws -> BookmarkShelf {
+            let bookmarks: [[String: Any]] = onsets.map { ["id": "b\($0)", "title": "Theme", "span": ["onset": $0, "end": $0 + 480], "bars": ["first": 1, "last": 1]] }
+            return try XCTUnwrap(BookmarkShelf(answer: facadeRequest(["categories": [Any](), "bookmarks": bookmarks])))
+        }
+        func drawn() -> [Double]? {
+            (score.page.sent.last { $0.command == .bookmarks }?.argument as? [String: Any])?["ticks"] as? [Double]
+        }
+        model.showBookmarks(try shelf([960, 0]))
+        await until { drawn()?.sorted() == [0, 960] }
+        XCTAssertEqual(drawn()?.sorted(), [0, 960])
+        model.showBookmarks(try shelf([]))
+        await until { drawn()?.isEmpty == true }
+        XCTAssertEqual(drawn(), [])
     }
 
     func testANoteStartsOverTheSelection() {

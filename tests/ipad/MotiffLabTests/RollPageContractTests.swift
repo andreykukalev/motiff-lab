@@ -58,15 +58,15 @@ final class RollPageContractTests: XCTestCase {
         try await page.load(Self.roll, dark: false)
         await page.theme(dark: true)
         await page.position(RollPosition(tick: 960, playing: true, at: 125))
-        await page.passage(720..<2160)
-        await page.names([.init(noteId: "n_0001", name: "E5", hand: "right", reasons: [])])
+        await page.passage(720..<2160, once: false, from: 1440)
+        await page.names(shown: true)
         await page.tempo(404)
         await page.zoom(.timeOut)
         let hands = RhythmHandsAnswer(
             bars: [.init(number: 1, onset: 0, end: 720)], beats: [0, 240, 480], right: [RhythmSpan(onset: 0, end: 240)],
             left: [RhythmSpan(onset: 0, end: 720)], together: [0], inferred: false
         )
-        await page.rhythm(hands, labels: ["right": "right", "left": "left", "aria": "The rhythm of bar 1 in two lines"])
+        await page.rhythm(hands, words: "The rhythm of bar 1 in two lines")
 
         XCTAssertEqual(record.calls.map(\.name).sorted(), RollCommand.allCases.map(\.rawValue).sorted(), "each function once")
         for call in record.calls {

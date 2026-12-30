@@ -88,6 +88,32 @@ final class PolkaPdfBesideTests: XCTestCase {
         XCTAssertNotNil(beside.session, "the pages stay read")
     }
 
+    /// The window «Падающие ноты» is not over the PDF: its button there brings the notes with the lanes back, in the view they
+    /// were left in, and closed they lead to the PDF again.
+    func testTheFallingNotesComeBackFromOverThePdf() async throws {
+        let (session, materials, beside) = try await opened()
+        await session.player.load(piece: session.piece.id)
+        let window = session.tools.window
+        session.pressFalling()
+        window.show(.hands)
+        materials.showPdf()
+        try await until("the PDF") { materials.on == .pdf }
+        session.coverNotes(.pdf)
+        XCTAssertFalse(window.open, "not lit over the pages")
+        await beside.session?.appeared()
+        beside.session?.pdf.open(at: 4)
+        beside.session?.openFalling()
+        try await until("the notes") { materials.on == .notes }
+        XCTAssertEqual(window.shown, .hands)
+        XCTAssertEqual(beside.met, 4, "the sheet stands at the window's place, not at the page's middle line")
+        let start = try XCTUnwrap(materials.pages?.starts[3])
+        // With no place the lanes fall from the page in view.
+        try await until("the cursor at the page") { abs(session.player.tick - start) < 1 }
+        session.pressFalling()
+        XCTAssertFalse(window.open)
+        try await until("the PDF again") { materials.on == .pdf }
+    }
+
     /// PD-18: a bar in doubt touched in the notes opens the PDF at its page, wherever the notes stand; the switch after it opens
     /// by its own rule again.
     func testABarInDoubtOpensThePdfAtItsPage() async throws {
@@ -164,9 +190,11 @@ final class PolkaPdfBesideTests: XCTestCase {
     func testTheTitleAndTheSwitchStandStillInBothViews() async throws {
         let (session, materials, beside) = try await opened()
         let pages = try XCTUnwrap(beside.session)
+        XCTAssertTrue(materials.paired, "«PDF | Ноты»")
         for size in [DynamicTypeSize.large, .accessibility5] {
             let notes = PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: true, details: nil, materials: materials,
-                                         settings: nil, phrases: {}, whole: {}, takes: {}, touches: {}, pencil: { _ in }, back: {})
+                                         settings: nil, phrases: {}, whole: {}, bookmarksOpen: false, bookmarks: {}, contents: {},
+                                         takes: {}, touches: {}, pencil: { _ in }, back: {})
             let pdf = PolkaPdfHeader(session: pages, room: PolkaPdfRoom(landscape: true, narrow: false), details: nil, materials: materials,
                                      settings: nil, back: {})
             XCTAssertEqual(OfferedSize.of(notes, width: nil, at: size).width, OfferedSize.of(pdf, width: nil, at: size).width, accuracy: 0.5, "\(size)")

@@ -7,7 +7,7 @@ struct ScoreLabelMark: Equatable, Sendable {
     let text: String
     let spoken: String
 
-    /// The sign as the page takes it (`labelMarks`, Scripts/score/page-contract.ts `PageLabelMark`).
+    /// The sign as the page takes it (`labelMarks`, Scripts/score/page-sign-marks.ts `PageLabelMark`).
     var fields: [String: Any] {
         ["onset": place.lowerBound, "end": place.upperBound, "text": text, "label": spoken]
     }

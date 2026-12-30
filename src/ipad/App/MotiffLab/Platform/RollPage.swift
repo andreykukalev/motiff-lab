@@ -57,7 +57,7 @@ final class RollPage {
 
     /// Shows a piece's notes (music-core's `roll` answer).
     func load(_ roll: RollAnswer, dark: Bool) async throws {
-        let notes: [String: Any] = ["ids": roll.ids, "notes": roll.notes, "bars": roll.bars]
+        let notes: [String: Any] = ["ids": roll.ids, "notes": roll.notes, "bars": roll.bars, "names": ["short": roll.names.short]]
         try await call(.load, ["roll": notes, "dark": dark] as [String: Any])
     }
 
@@ -69,13 +69,18 @@ final class RollPage {
         await send(.position, ["tick": place.tick, "playing": place.playing, "at": place.at * 1000] as [String: Any])
     }
 
-    /// The stretch that falls round and round, or none (nil).
-    func passage(_ span: Range<Double>?) async {
-        await send(.passage, span.map { ["start": $0.lowerBound, "end": $0.upperBound] as Any } ?? NSNull())
+    /// The stretch that falls, round and round or `once`, and where the place in it begins (`from`), later than the stretch
+    /// where the bar before it sounds too; or none (nil).
+    func passage(_ span: Range<Double>?, once: Bool, from: Double? = nil) async {
+        let argument = span.map { span -> Any in
+            ["start": span.lowerBound, "end": span.upperBound, "once": once, "from": from ?? span.lowerBound] as [String: Any]
+        }
+        await send(.passage, argument ?? NSNull())
     }
 
-    func names(_ anchors: [ReadingAnchorsAnswer.Anchor]) async {
-        await send(.names, anchors.map { ["id": $0.noteId, "name": $0.name] })
+    /// Whether the notes' names are written on the lanes.
+    func names(shown: Bool) async {
+        await send(.names, shown)
     }
 
     /// The tempo the stretch sounds at now, in ticks a second.
@@ -87,16 +92,18 @@ final class RollPage {
         await send(.zoom, step.rawValue)
     }
 
-    /// The rhythm of two hands as one strip in the lanes' place (`rhythm.hands`, with the strip's words), or the lanes
+    /// The rhythm of two hands as one strip in the lanes' place (`rhythm.hands`, with the strip's name for VoiceOver), or the lanes
     /// again (nil).
-    func rhythm(_ hands: RhythmHandsAnswer?, labels: [String: String]) async {
-        await send(.rhythm, ["hands": hands.map { $0.argument as Any } ?? NSNull(), "labels": labels] as [String: Any])
+    func rhythm(_ hands: RhythmHandsAnswer?, words: String) async {
+        await send(.rhythm, ["hands": hands.map { $0.argument as Any } ?? NSNull(), "words": words] as [String: Any])
     }
 }
 
 extension RollAnswer {
     /// How many numbers each note takes in `notes`.
     static let noteFields = 7
+    /// Where a note's hand stands among its numbers, and what tells the left and the right.
+    static let handField = 5, leftHand = 1, rightHand = 2
     /// The keys of an octave.
     static let octave = 12
 
@@ -104,6 +111,21 @@ extension RollAnswer {
     struct Sounding: Equatable {
         let name: String
         let pitch: Int
+    }
+
+    /// The notes of one hand alone, or of both; a note of no known hand is only both's.
+    func of(_ hand: PlayerHands) -> RollAnswer {
+        guard hand != .both else { return self }
+        let wanted = hand == .left ? Self.leftHand : Self.rightHand
+        let kept = ids.indices.filter { index in
+            let at = index * Self.noteFields + Self.handField
+            return notes.indices.contains(at) && notes[at] == wanted
+        }
+        func pick(_ all: [String]) -> [String] { all.count == ids.count ? kept.map { all[$0] } : all }
+        let fields = kept.flatMap { notes[($0 * Self.noteFields)..<(($0 + 1) * Self.noteFields)] }
+        let names = Names(notes: pick(names.notes), keyTicks: names.keyTicks, rows: names.rows, short: pick(names.short),
+                          shortRows: names.shortRows, octaves: names.octaves, voices: names.voices)
+        return RollAnswer(ids: pick(ids), notes: fields, bars: bars, end: end, names: names)
     }
 
     /// The notes that sound at a tick, the lowest first, each pitch once.

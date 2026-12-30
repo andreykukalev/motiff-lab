@@ -128,8 +128,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
         try WorkedPiece.journey("away-lanes", .light, of: self) { piece in
             let walk = piece.walk, paper = SheetPaper(walk: walk)
             try piece.next(WorkedPiece.second)
-            try piece.tools()
-            try piece.pressInPanel("Полосы на клавиатуре")
+            try walk.press(walk.element(id: "ml-falling"), "«Падающие ноты» on the shelf")
             try walk.see("the lanes drawn", timeout: 20) { walk.button("Авто").isEnabled }
             try piece.play()
             let lanes = try walk.settled(walk.element(id: "ml-lanes"), "the lanes").frame
@@ -195,7 +194,7 @@ final class PolkaPanelsAwayUITests: XCTestCase {
             try walk.until("the edge a bar further") { $0.span("sel") == Self.bars6to8 }
             let back = try walk.settled(walk.button(beginning: "Вернуть"), "the answer's «Вернуть»").frame
             let screen = walk.app.windows.firstMatch.frame
-            XCTAssertGreaterThan(back.minY, screen.maxY - 160, "at the screen's foot")
+            XCTAssertGreaterThan(back.minY, screen.maxY - 60, "50 from the screen's edge (NE-21)")
             XCTAssertTrue((screen.width * 0.3...screen.width * 0.8).contains(back.midX), "in its middle")
             walk.shot("away-told", settle: 0)
             try walk.press(walk.button(beginning: "Вернуть"), "«Вернуть»")

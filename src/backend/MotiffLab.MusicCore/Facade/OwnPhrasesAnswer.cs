@@ -123,6 +123,21 @@ internal static class OwnPhrasesAnswer
         json.WriteEndObject();
     }
 
+    /// <summary>Where the bookmarks stand, as phrases.edit answers and "restore" takes them: each {id, span}.</summary>
+    public static void Bookmarks(Utf8JsonWriter json, string name, IReadOnlyDictionary<string, TickSpan> places)
+    {
+        json.WriteStartArray(name);
+        foreach ((string id, TickSpan span) in places)
+        {
+            json.WriteStartObject();
+            json.WriteString("id", id);
+            Answer.Span(json, "span", span);
+            json.WriteEndObject();
+        }
+
+        json.WriteEndArray();
+    }
+
     /// <summary>
     /// Where a phrase or a part lies: its ticks, the bars it touches, the bar and beat it starts at, and "selectable", the
     /// span a tap selects (<see cref="FormAnalyzer.Selectable(TickSpan, int, MeterMap)"/>).

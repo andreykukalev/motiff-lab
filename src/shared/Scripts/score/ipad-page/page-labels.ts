@@ -6,7 +6,8 @@
 // targets stand (`labelSpots`), so that VoiceOver's elements lie over the signs. The words («перелёт левой · сексты
 // +1») and what a screen reader says are Swift's. Nothing here changes the selection or the labels.
 import type { Rect } from "../page-reader.js";
-import type { PageCommands, PageLabelMark, PageLabelSpot } from "../page-contract.js";
+import type { PageCommands, PageLabelSpot } from "../page-contract.js";
+import type { PageLabelMark } from "../page-sign-marks.js";
 import { type LabelAround, type LabelSizes, type PlacedLabel, meet, nameBeside, placeLabel, takesName } from "../label-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";

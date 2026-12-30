@@ -76,32 +76,33 @@ final class PolkaPieceObservation: ObservableObject {
     }
 }
 
-/// The observation at the end of the piece's line, where it covers no note, until its × or the piece is left. All
+/// The observation on the piece's line, where it covers no note, until its × or the piece is left. All
 /// else that stands on the line comes before it (PolkaPieceLine).
 struct PolkaObservationOnLine: View {
     let session: PolkaPieceSession
     @ObservedObject var observation: PolkaPieceObservation
+    let start: CGFloat
 
-    init(session: PolkaPieceSession) {
+    init(session: PolkaPieceSession, start: CGFloat) {
+        self.start = start
         self.session = session
         observation = session.offers.observation
     }
 
     var body: some View {
         if let shown = observation.shown {
-            PolkaNotice(text: shown.text, action: PolkaAction(title: session.text["polkaPiece.beginning.show"], perform: show),
-                        dismiss: PolkaAction(title: session.text["polkaPiece.beginning.close"], perform: observation.close))
-                .padding(.horizontal, PolkaSpace.md)
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .fixedSize(horizontal: false, vertical: true)
+            PolkaOnLine(start: start) {
+                PolkaNotice(text: shown.text, action: PolkaAction(title: session.text["polkaPiece.beginning.show"], perform: show),
+                            dismiss: PolkaAction(title: session.text["polkaPiece.beginning.close"], perform: observation.close))
+            }
         }
     }
 
-    /// What stands over the notes gives way to them, where the places are ringed (E-beginning-5); «Крупно» after them, as
+    /// What stands over the notes gives way to them, where the places are ringed (E-beginning-5); the window «Падающие ноты» after them, as
     /// for an answer's place (PolkaPieceAssistant).
     private func show() {
         session.tools.acts.beside?.leave(in: session)
         observation.show()
-        session.tools.rhythm.leave()
+        session.tools.window.leave()
     }
 }

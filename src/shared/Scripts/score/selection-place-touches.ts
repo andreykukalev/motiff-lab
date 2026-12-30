@@ -1,6 +1,6 @@
 // The touches the place rule's layer (selection-place-layer.ts) keeps from WebKit's own scrolling, zoom and click, while
 // the rule is on: the stylus' (v0.6.3, #608: it selects and never moves the page), on what is pressed for its own sake
-// too (a label's sign, a bookmark; #1330), but never where it writes: WebKit lets no gesture over the web view take a touch
+// too (a label's sign; #1330), but never where it writes: WebKit lets no gesture over the web view take a touch
 // the page kept from its start, the pen's own (InkInput) among them (#1381); and a finger's on an edge of the place under the kit's `touch` rule,
 // which moves at once, so WebKit must not start to scroll the page from it (its first move would cancel the pointer before
 // the edge is taken). A finger's other touches stay the page's. A touch kept from its start brings no click, so the layer

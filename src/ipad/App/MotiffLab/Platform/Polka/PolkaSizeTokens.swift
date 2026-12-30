@@ -39,8 +39,8 @@ enum PolkaSize {
     static let control: CGFloat = 48
     /// Высота кнопки в панели
     static let controlCompact: CGFloat = 44
-    /// build 1.29; the kit of 29.12: 64; until 1.30/05, the top row (#1438)
-    static let topbar: CGFloat = 52
+    /// Верхняя строка нот и PDF: библиотека, название с композитором, «Закладки», глаз, карандаш, «•••» (28.12, NT-02)
+    static let topbar: CGFloat = 64
     /// Светлая полка внизу, цвета бумаги, с волосяной линией сверху (правило 18 «Лист на пюпитре», 20.12, PS-01…PS-05)
     static let shelf: CGFloat = 88
     /// Карта пьесы, пока на ней палец: растёт вверх поверх нот, поднят палец, снова 32 (28.12, NT-08, ZV-40)
@@ -97,9 +97,9 @@ enum PolkaSize {
     static let sliderTickMajor: CGFloat = 10
     static let sliderTickWidth: CGFloat = 1.5
     static let sliderHeight: CGFloat = 60
-    /// build 1.29; the kit of 29.12: 48 and 24; until 1.30/08, the way back (#1418)
-    static let cueHeight: CGFloat = 44
-    static let cueRadius: CGFloat = 22
+    /// Знак «к курсору» у края листа (NT-09): высота 48, скругление 24, фон paper, рамка playhead 2, стрелка и такт 17/700
+    static let cueHeight: CGFloat = 48
+    static let cueRadius: CGFloat = 24
     static let cueBorder: CGFloat = 2
     static let cueMarkWidth: CGFloat = 3
     static let cueMarkHeight: CGFloat = 16

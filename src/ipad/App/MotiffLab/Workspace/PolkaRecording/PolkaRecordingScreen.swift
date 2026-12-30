@@ -5,7 +5,7 @@ import SwiftUI
 /// screen (PolkaPieceScreen, `materials`). Laid out by the piece screen's one frame (PolkaPieceFrame), which the notes'
 /// screen shares: the top bar, the recording's wave (PolkaRecordingWaveView), the shelf to listen, slow down and loop a
 /// segment (PolkaRecordingShelf), and one panel at a time, «Отрезки записи» from the shelf's «Отрезки» (B-148) or
-/// «Звук записи» from its «Звук» (B-147), and over the shelf the recording's whole strip (PolkaRecordingStrip, R-01). A notice over the wave's foot says what the library tells
+/// «Звук записи» from its «Звук» (B-147), and over the shelf the recording's whole strip (PolkaRecordingStrip, R-01). A message on that strip says what the library tells
 /// of the piece, a press on Play the iPad's audio could not take, a segment taken off or an entry removed, with the
 /// way back, and a mark put, with the offer of a name; the name's dialog stands over the whole screen. All its state
 /// is its session's (PolkaRecordingSession) and the player's, but the open panel, which is the
@@ -13,8 +13,8 @@ import SwiftUI
 struct PolkaRecordingScreen: View {
     @StateObject private var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
-    /// The piece's notes and recordings, when the piece has notes too; nil for a piece that is only its recording.
-    let materials: PolkaPieceMaterials?
+    /// The piece's sources: those of the screen it stands over, or its own for a piece that is only its recording.
+    @StateObject private var materials: PolkaPieceMaterials
     let back: () -> Void
     /// A panel of the recording's screen: one at a time (kit rules, «Области»).
     enum Panel {
@@ -28,8 +28,8 @@ struct PolkaRecordingScreen: View {
     init(piece: OpenPiece, original: String? = nil, details: PolkaPieceDetails? = nil, materials: PolkaPieceMaterials? = nil,
          back: @escaping () -> Void) {
         _session = StateObject(wrappedValue: PolkaRecordingSession(piece: piece, original: original))
+        _materials = StateObject(wrappedValue: materials ?? PolkaPieceMaterials(piece: piece))
         self.details = details
-        self.materials = materials
         self.back = back
     }
 
@@ -40,7 +40,7 @@ struct PolkaRecordingScreen: View {
         PolkaPieceFrame(panelOpen: panel != nil, leave: { panel = nil }, hasStrip: true) { _ in
             PolkaRecordingHeader(session: session, details: details, materials: materials, back: back)
         } content: { _, _ in
-            PolkaRecordingWaveView(session: session) { told }
+            PolkaRecordingWaveView(session: session)
         } panel: { layout in
             switch panel {
             case .segments:
@@ -51,7 +51,7 @@ struct PolkaRecordingScreen: View {
                 EmptyView()
             }
         } strip: {
-            PolkaRecordingStrip(session: session)
+            PolkaRecordingStrip(session: session).overlay(alignment: .bottom) { PolkaRecordingTells(session: session, strip: session.strip) }
         } shelf: {
             PolkaRecordingShelf(session: session, panel: panel, toggle: toggle)
         } over: {
@@ -71,35 +71,43 @@ struct PolkaRecordingScreen: View {
         if panel != pressed { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
         panel = panel == pressed ? nil : pressed
     }
+}
 
-    /// The notice over the wave's foot, as the notes' stands over the foot of the notes: what the session tells, with
-    /// what it offers (the way back of a segment taken off or an entry removed, a name for a mark just put).
-    @ViewBuilder private var told: some View {
+/// What the session tells, on the recording's strip as on the piece's line, or over the open one, with what it offers (the way back of a
+/// segment taken off or an entry removed, a name for a mark just put).
+private struct PolkaRecordingTells: View {
+    @ObservedObject var session: PolkaRecordingSession
+    @ObservedObject var strip: PolkaStripModel
+
+    var body: some View {
         if let shown = session.notice {
-            PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer,
-                           read: session.noticeWait.setRead)
+            PolkaOnLine(clears: !strip.isOpen && PolkaNotice.shownFor != nil) {
+                PolkaPieceTold(notice: shown, text: session.text, bringBack: session.bringBack, offer: session.offer)
+            }
+            .padding(.bottom, strip.isOpen ? PolkaSize.strip : 0)
         }
     }
 }
 
-/// The top bar of a recording's screen (canvas R-01, B-10; B-118 for a piece that is only its recording): «Библиотека»,
-/// «Запись» before the title, the source's button in a piece with notes, whose main source the recording is not
-/// (PolkaMaterialsButton) and which leads to them, and «Ещё» at the end
-/// with «Сведения о пьесе», the one thing of «Ещё» that is a recording's too. The pencil and «Получить ноты из
-/// записи» come with their parts. The title is the one of the piece's line in the library (`details`), so what the
-/// details write shows at once.
+/// The top bar of a recording's screen (canvas ZV-01, B-75; B-118 for a piece that is only its recording): «Библиотека»,
+/// «Запись | Ноты» or «Запись | Распознать» with the way to the piece's other sources (PolkaSourcePair), and «Ещё» at the end
+/// with «Сведения о пьесе», the one thing of «Ещё» that is a recording's too. The title is the one of the piece's line in the
+/// library (`details`), so what the details write shows at once.
 struct PolkaRecordingHeader: View {
     @ObservedObject var session: PolkaRecordingSession
     let details: PolkaPieceDetails?
-    let materials: PolkaPieceMaterials?
+    @ObservedObject var materials: PolkaPieceMaterials
     let back: () -> Void
 
     var body: some View {
         let text = session.text
-        PolkaPieceTopBar(title: details?.title ?? session.piece.title,
-                         plate: text["polkaRecording.badge"],
+        PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer,
+                         pair: materials.paired ? PolkaSourcePair(materials: materials) : nil,
                          way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            if let materials { PolkaMaterialsButton(materials: materials) }
+            // The places of «Закладки», the eye and the pencil on the notes.
+            PolkaBookmarksPlace(text: text)
+            PolkaBarPlace()
+            PolkaBarPlace()
             if let open = details?.open {
                 PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                     PolkaMoreItem(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: open)

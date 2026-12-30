@@ -161,6 +161,10 @@ internal sealed class Request : IDisposable
             ? DateTimeOffset.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out DateTimeOffset parsed) ? parsed : throw FacadeException.BadRequest("\"now\" must be an ISO 8601 time.")
             : null;
 
+    /// <summary>A time as an answer writes it (round-trip, "O"): when what is put back was made.</summary>
+    public DateTimeOffset Time(string name) =>
+        DateTimeOffset.TryParseExact(Required(name), "O", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTimeOffset at) ? at : throw FacadeException.BadRequest($"\"{name}\" is a time as it was answered.");
+
     /// <summary>A span {"onset", "end"} in ticks.</summary>
     public TickSpan? Span(string name)
     {

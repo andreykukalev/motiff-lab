@@ -1,12 +1,13 @@
 // What falls onto the keyboard at one moment (brief 4.4.9; kit rules, «Полосы на клавиатуре: ноты падают сверху на
 // клавиши»): each note of the stretch that sounds as a lane over its key, its lower edge at the line of the sound as the
 // note starts and its upper one as it ends, the bar lines with their numbers, and the keys the lanes touch. After the
-// stretch's end its start follows without a gap, as the sound repeats it. A note held past the stretch's end is cut there,
-// and one that started before it does not sound, so it is not shown (E-fall-3). Pure geometry: the painter draws it, Node tests it.
+// stretch's end its start follows without a gap, as the sound repeats it; one that sounds `once`, with no place chosen, ends
+// there. A note held past the stretch's end is cut there, and one that started before it does not sound, so it is not shown
+// (E-fall-3). Pure geometry: the painter draws it, Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 import type { KeyLayout } from "./fall-keys.js";
-import type { RollModel, RollNote } from "./roll-model.js";
+import type { RollBar, RollModel, RollNote } from "./roll-model.js";
 
 /** The kit's measures of a lane, in pixels but `width`, a share of a white key. */
 export interface LaneMeasures {
@@ -16,8 +17,9 @@ export interface LaneMeasures {
 }
 
 export interface FallView {
-    /** The stretch that sounds, round and round. */
+    /** The stretch that sounds, round and round, or `once`. */
     span: Span;
+    once: boolean;
     /** The tick at the line. */
     tick: number;
     /** Pixels a tick. */
@@ -30,6 +32,8 @@ export interface FallView {
 
 export interface Lane {
     note: RollNote;
+    /** Where its note starts, counted on from the lap that sounds: past the stretch's end in the next one. */
+    start: number;
     left: number;
     width: number;
     top: number;
@@ -48,6 +52,8 @@ export interface FallBar {
 export interface FallScene {
     lanes: Lane[];
     bars: FallBar[];
+    /** The lines of the beats between the bar lines. */
+    beats: number[];
 }
 
 /** A lane is never drawn lower than this, in pixels, however short its note. */
@@ -56,7 +62,7 @@ const LOWEST_LANE = 4;
 const EDGE = 1;
 
 export function fallScene(model: RollModel, view: FallView): FallScene {
-    const scene: FallScene = { lanes: [], bars: [] };
+    const scene: FallScene = { lanes: [], bars: [], beats: [] };
     const { span, tick, scale, line } = view;
     const length = span.end - span.start;
     if (length <= 0 || scale <= 0) {
@@ -64,11 +70,11 @@ export function fallScene(model: RollModel, view: FallView): FallScene {
     }
     const last = tick + line / scale;
     // Each lap that reaches into the view, the one that sounds first.
-    for (let lap = 0; span.start + lap < last; lap += length) {
+    for (let lap = 0; span.start + lap < last; lap += view.once ? Infinity : length) {
         const from = Math.max(span.start, tick - lap);
         const to = Math.min(span.end, last - lap);
         addLanes(scene.lanes, model, view, lap, { start: from, end: to });
-        addBars(scene.bars, model, view, lap);
+        addBars(scene, model, view, lap);
     }
     return scene;
 }
@@ -84,26 +90,40 @@ function addLanes(lanes: Lane[], model: RollModel, view: FallView, lap: number, 
         const bottom = line - (note.onset + lap - tick) * scale;
         const top = Math.min(line - (Math.min(note.end, span.end) + lap - tick) * scale + lane.gap, bottom - LOWEST_LANE);
         if (top < line) {
-            lanes.push({ note, left: keys.centre(note.pitch) - width / 2, width, top, bottom, touches: bottom >= line });
+            lanes.push({ note, start: note.onset + lap, left: keys.centre(note.pitch) - width / 2, width, top, bottom, touches: bottom >= line });
         }
     }
 }
 
-function addBars(bars: FallBar[], model: RollModel, view: FallView, lap: number): void {
+function addBars({ bars, beats }: FallScene, model: RollModel, view: FallView, lap: number): void {
     const { span, tick, scale, line } = view;
-    const add = (at: number, number: number | null): void => {
+    const seen = (at: number, add: (y: number) => void): void => {
         const y = line - (at + lap - tick) * scale;
         if (y >= EDGE && y <= line) {
-            bars.push({ y, number });
+            add(y);
         }
     };
     const inside = model.bars.filter((bar) => bar.onset >= span.start && bar.onset < span.end);
     if (inside[0]?.onset !== span.start) {
-        add(span.start, null);
+        seen(span.start, (y) => bars.push({ y, number: null }));
     }
     for (const bar of inside) {
-        add(bar.onset, bar.number);
+        seen(bar.onset, (y) => bars.push({ y, number: bar.number }));
     }
+    for (const beat of model.bars.filter((bar) => bar.end > span.start && bar.onset < span.end).flatMap(beatsInside)) {
+        if (beat > span.start && beat < span.end) {
+            seen(beat, (y) => beats.push(y));
+        }
+    }
+}
+
+/** The beats of a bar after its line; those of a pickup are counted back from its end, as in the full bar it is part of. */
+function beatsInside({ onset, end, beat, number }: RollBar): number[] {
+    if (beat <= 0) {
+        return [];
+    }
+    const first = number === 0 ? (end - onset) % beat || beat : beat;
+    return Array.from({ length: Math.ceil((end - onset - first) / beat) }, (_, index) => onset + first + index * beat);
 }
 
 /** A bar's number and the middle of its height. */
@@ -135,32 +155,71 @@ export function placeNumbers(bars: readonly FallBar[], room: { lift: number; top
     return placed;
 }
 
-/** A name beside its lane: its left edge and the baseline's y. */
+/** A lane's name: its left edge and the baseline's y; `inside` the lane, or beside it. */
 export interface PlacedName {
     text: string;
     x: number;
     y: number;
+    inside: boolean;
+    hand: number;
 }
 
+/** What the names stand by: the view's right edge, the line of the sound, and the measures of a name. */
+export interface NameRoom {
+    right: number;
+    line: number;
+    /** From a lane to the name beside it. */
+    gap: number;
+    /** The height of a name. */
+    height: number;
+    /** A name's width inside its lane and beside it. */
+    inside(text: string): number;
+    beside(text: string): number;
+}
+
+/** From a name inside a lane to the lane's sides, at least. */
+const NAME_INSET = 2;
+/** From the middle of a name's letters down to their baseline, and from a lane's foot up to that of the name beside it (canvas IN-11). */
+const NAME_HALF = 5.5;
+const NAME_FOOT = 4.5;
+
 /**
- * The reference notes' names (brief 4.4.9, 4.5.9: only theirs) beside their lanes' lower ends: on the right, or on the left
- * where another lane or the view's edge (`right`) is in the way; a name with no room on either side is left out (E-fall-4).
+ * The notes' names (canvas IN-07, IN-11): in the middle of what is seen of the lane over the line, or, where the lane is too
+ * narrow or too low for it, at the lane's foot on its right. One that would lie there on another lane or another name, or
+ * past the view's edge, is left out (E-fall-4).
  */
-export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, string>, room: { left: number; right: number; line: number; gap: number; height: number; width: (text: string) => number }): PlacedName[] {
+export function placeNames(lanes: readonly Lane[], room: NameRoom): PlacedName[] {
     const placed: PlacedName[] = [];
+    const beside: { left: number; right: number; y: number }[] = [];
     for (const lane of lanes) {
-        const text = names.get(lane.note.id);
-        const y = Math.min(lane.bottom, room.line);
-        if (text === undefined || y - room.height < 0) {
+        const { name: text, hand } = lane.note;
+        const foot = Math.min(lane.bottom, room.line);
+        if (text === "" || foot <= 0) {
             continue;
         }
-        const width = room.width(text);
-        const free = (x: number): boolean => x >= room.left && x + width <= room.right
-            && !lanes.some((other) => other !== lane && other.left < x + width && other.left + other.width > x && other.top < y && other.bottom > y - room.height);
-        const x = [lane.left + lane.width + room.gap, lane.left - room.gap - width].find(free);
-        if (x !== undefined) {
-            placed.push({ text, x, y });
+        const width = room.inside(text);
+        if (foot - lane.top >= room.height && width + NAME_INSET * 2 <= lane.width) {
+            placed.push({ text, x: lane.left + (lane.width - width) / 2, y: (lane.top + foot) / 2 + NAME_HALF, inside: true, hand });
+            continue;
+        }
+        const left = lane.left + lane.width + room.gap;
+        const right = left + room.beside(text);
+        const free = right <= room.right
+            && !lanes.some((other) => other !== lane && other.left < right && other.left + other.width > left && other.top < foot && other.bottom > foot - room.height)
+            && !beside.some((other) => other.left < right && other.right > left && Math.abs(other.y - foot) < room.height);
+        if (free) {
+            beside.push({ left, right, y: foot });
+            placed.push({ text, x: left, y: foot - NAME_FOOT, inside: false, hand });
         }
     }
     return placed;
+}
+
+/** The lane at a point, or the nearest no further than `reach` from it; of two that overlap, a semitone apart, the one whose middle is nearer. */
+export function laneNear(lanes: readonly Lane[], x: number, y: number, reach: number): Lane | undefined {
+    const away = (lane: Lane): number =>
+        Math.hypot(Math.max(lane.left - x, 0, x - lane.left - lane.width), Math.max(lane.top - y, 0, y - lane.bottom));
+    const aside = (lane: Lane): number => Math.abs(lane.left + lane.width / 2 - x);
+    const near = lanes.map((lane) => ({ lane, away: away(lane) })).filter((each) => each.away <= reach);
+    return near.sort((a, b) => a.away - b.away || aside(a.lane) - aside(b.lane))[0]?.lane;
 }

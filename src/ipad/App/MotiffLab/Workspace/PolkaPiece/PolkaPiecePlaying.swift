@@ -23,12 +23,12 @@ extension PolkaPieceSession {
 
     // MARK: - Repeat and what sounds
 
-    /// «Повтор»: the place loops, or plays once and stops at its end. In «Крупно» it always loops (brief 4.4.10), so
-    /// there a notice says that instead.
+    /// «Повтор»: the place loops, or plays once and stops at its end. In the window «Падающие ноты» it always loops
+    /// (brief 4.4.10), so there a notice says that instead.
     func toggleRepeat() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        guard !tools.rhythm.open else {
-            show(PolkaSessionNotice(text: text["polkaPiece.large.repeats"]))
+        guard !tools.window.repeats else {
+            show(PolkaSessionNotice(text: text["polkaPiece.falling.repeats"]))
             return
         }
         player.apply(.cycle)
@@ -142,11 +142,11 @@ extension PolkaPieceSession {
             UIAccessibility.post(notification: .announcement, argument: text.format("polkaPiece.rampStep", tempoWords.spokenNumber(step.pace)))
             return
         }
-        show(PolkaSessionNotice(text: text.format("polkaPiece.rampReached", tempoWords.beats(step.pace)), detail: text["polkaPiece.rampReached.more"], waits: true))
+        let words = text.format("polkaPiece.rampReached", tempoWords.beats(step.pace))
+        show(PolkaSessionNotice(text: words, spoken: PolkaSessionNotice.sentences(words, text["polkaPiece.rampReached.more"]), waits: true))
     }
 
-    /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so,
-    /// and the new place's goes on saying it.
+    /// The ramp ended other than by its switch (the tempo set by hand, another place, the repeat off): a notice says so.
     private func rampEnded() {
         guard !rampTurnedOff else {
             rampTurnedOff = false

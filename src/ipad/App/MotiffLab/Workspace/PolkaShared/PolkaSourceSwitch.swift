@@ -1,24 +1,199 @@
 import SwiftUI
 
-/// «PDF | Ноты» in the top bar of a piece that has both (canvas PS-12; brief 4.2.1): which of the two is on the screen, and
-/// one touch to the other, on the notes and on the PDF's pages alike. The one on the screen stands on `paper` in an `ink`
-/// frame, on a plate of `surface-2`. A piece's recordings are chosen in «Ещё» (PolkaMaterialsList).
-struct PolkaSourceSwitch: View {
+/// The open source of the piece and the notes made from it (kit rules, «Пара „PDF | Ноты“», 29.12; canvas B-75, PS-12, PD-15, PD-16):
+/// «PDF | Ноты», «Запись | Ноты», «Фото | Ноты», right after «Библиотека» and in one place on all of them. No notes yet: «Распознать»;
+/// while they are read, how far that is. With several sources an arrow inside the first button opens their list (PolkaSourceList).
+/// `folded`, in a narrow window (PD-09, B-124), it is one button with the name of the side open, whose list has both sides.
+struct PolkaSourcePair: View {
     @ObservedObject var materials: PolkaPieceMaterials
+    var folded = false
+    /// The panel «Распознать ноты» is open.
+    var asking = false
+    /// Opens it, or closes it.
+    var ask: () -> Void = {}
+    @State private var listOpen = false
 
     var body: some View {
-        if materials.pages != nil {
-            PolkaSourcePlate(name: materials.text["polkaPiece.materials.switch"]) {
-                PolkaSourceTab(title: materials.text["polkaPiece.materials.pdf"], chosen: materials.on == .pdf, action: materials.showPdf)
-                    .accessibilityIdentifier("ml-source-pdf")
-                PolkaSourceTab(title: materials.text["polkaPiece.materials.notes"], chosen: materials.on == .notes, action: materials.showNotes)
-                    .accessibilityIdentifier("ml-source-notes")
+        if let source = materials.open {
+            if folded || source.kind == .notes {
+                PolkaSourceButton(materials: materials, asking: asking, ask: ask) { chosen in
+                    HStack(spacing: PolkaSpace.sm) {
+                        Text(chosen).polkaText(PolkaType.label).lineLimit(1).fixedSize()
+                        PolkaIcon(.down, size: PolkaMeasure.iconSmall)
+                    }
+                    .padding(.horizontal, PolkaSpace.md)
+                    .frame(height: PolkaSize.control)
+                }
+            } else {
+                PolkaSourcePlate(name: materials.text["polkaPiece.source"]) {
+                    original(source)
+                    PolkaSourceNotesTab(materials: materials, source: source, asking: asking, ask: ask)
+                }
+                .fixedSize()
             }
+        }
+    }
+
+    /// The source itself, with the arrow to the others.
+    private func original(_ source: PolkaPieceSource) -> some View {
+        let several = materials.sources.count > 1
+        let chosen = materials.on != .notes
+        let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
+        return HStack(spacing: 0) {
+            Button(action: materials.showOriginal) {
+                PolkaSourceWord(materials.title(of: source)).padding(.trailing, several ? PolkaSpace.xxs : PolkaRadius.lg)
+            }
+            .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.lg))
+            .polkaSelected(chosen)
+            .accessibilityIdentifier(source.sideIdentifier)
+            if several { arrow }
+        }
+        .background(chosen ? PolkaColor.paper : Color.clear, in: shape)
+        .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder).allowsHitTesting(false) }
+    }
+
+    private var arrow: some View {
+        Button {
+            PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+            listOpen = true
+        } label: {
+            PolkaIcon(.down, size: PolkaMeasure.iconSmall).frame(width: PolkaBarMeasure.sourceArrow, height: PolkaSize.controlCompact)
+        }
+        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.md))
+        .polkaAmber(listOpen, cornerRadius: PolkaRadius.md)
+        .padding(.trailing, PolkaMeasure.selectedBorder)
+        .accessibilityLabel(materials.text["polkaPiece.source.other"])
+        .accessibilityIdentifier("ml-sources")
+        .help(materials.text["polkaPiece.source.other"])
+        .polkaPopover(isPresented: $listOpen) { PolkaSourceList(materials: materials) { listOpen = false } }
+    }
+}
+
+/// A word of the pair in its button's room, but for the room at its end.
+private struct PolkaSourceWord: View {
+    let word: String
+
+    init(_ word: String) { self.word = word }
+
+    var body: some View {
+        Text(word).polkaText(PolkaType.label).monospacedDigit().lineLimit(1)
+            .padding(.leading, PolkaRadius.lg)
+            .frame(minHeight: PolkaSize.control)
+    }
+}
+
+/// The one button of a narrow window, as `label` draws it with the name of the side open; it opens the list with both sides.
+struct PolkaSourceButton<Label: View>: View {
+    @ObservedObject var materials: PolkaPieceMaterials
+    let asking: Bool
+    let ask: () -> Void
+    /// The piece's title, where the button holds it too (PD-10).
+    var title: String?
+    @ViewBuilder let label: (_ shown: String) -> Label
+    @State private var listOpen = false
+
+    var body: some View {
+        let text = materials.text
+        Button {
+            PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
+            listOpen = true
+        } label: {
+            label(materials.shownTitle)
+        }
+        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.lg))
+        .polkaAmber(listOpen, cornerRadius: PolkaRadius.lg)
+        .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
+        .accessibilityLabel([title, text.format("polkaPiece.source.folded", materials.shownTitle)].compactMap { $0 }.joined(separator: ". "))
+        .accessibilityInputLabels([materials.shownTitle])
+        .accessibilityIdentifier("ml-sources")
+        .polkaPopover(isPresented: $listOpen) {
+            PolkaSourceList(materials: materials, sides: PolkaSourceList.Sides(asking: asking, ask: ask)) { listOpen = false }
         }
     }
 }
 
-/// The plate the tabs of a piece's two views stand on.
+/// The notes of the open source: «Ноты», open where they are; «Распознать» while there are none, amber with its panel open, pale but
+/// pressed all the same where they cannot be got, to say why; or how far their reading is, with what may be done meanwhile
+/// and «Остановить» behind it (PD-16).
+struct PolkaSourceNotesTab: View {
+    @ObservedObject var materials: PolkaPieceMaterials
+    let source: PolkaPieceSource
+    let asking: Bool
+    let ask: () -> Void
+    /// In the list of a narrow window: what the tab has to tell is told there, under it.
+    var told = true
+    @State private var open = false
+
+    var body: some View {
+        let notes = materials.notes(of: source)
+        Button { press(notes) } label: { label(notes) }
+            .buttonStyle(PolkaPlateStyle(chosen: materials.on == .notes, cornerRadius: PolkaRadius.lg))
+            .polkaAmber(asking || open, cornerRadius: PolkaRadius.lg)
+            .polkaSelected(materials.on == .notes)
+            .accessibilityLabel(spoken(notes))
+            .accessibilityHint(materials.why(source) ?? "")
+            .accessibilityIdentifier("ml-source-notes")
+            .polkaPopover(isPresented: $open) {
+                Group {
+                    if case .reading(let page, let count) = materials.notes(of: source) {
+                        PolkaPdfNotesProgress(page: page, count: count, text: materials.text, stop: materials.stopReading)
+                    } else if let why = materials.why(source) {
+                        Text(why).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+                .foregroundStyle(PolkaColor.ink)
+                .padding(PolkaSpace.sm)
+                .frame(width: PolkaPdfMeasure.notesPopover, alignment: .leading)
+            }
+            // Read to the end, or stopped: there is nothing more to tell.
+            .onChange(of: notes) { before, now in
+                if case .reading = before, case .reading = now { return }
+                open = false
+            }
+    }
+
+    private func press(_ notes: PolkaPieceMaterials.Notes) {
+        switch notes {
+        case .main, .ready: materials.showNotes()
+        case .none, .refused: ask()
+        case .reading, .others, .away: if told { open = true }
+        }
+    }
+
+    @ViewBuilder private func label(_ notes: PolkaPieceMaterials.Notes) -> some View {
+        let text = materials.text
+        Group {
+            switch notes {
+            case .main, .ready:
+                PolkaSourceWord(text["polkaPiece.materials.notes"])
+            case .others:
+                PolkaSourceWord(text["polkaPiece.materials.notes"]).foregroundStyle(PolkaColor.nodata)
+            case .none:
+                PolkaSourceWord(text["polkaPiece.source.recognise"])
+            case .refused, .away:
+                PolkaSourceWord(text["polkaPiece.source.recognise"]).foregroundStyle(PolkaColor.nodata)
+            case .reading(let page, let count):
+                HStack(spacing: 0) {
+                    PolkaPdfNotesRing(done: Double(page) / Double(max(count, 1))).padding(.leading, PolkaRadius.lg)
+                    PolkaSourceWord(text.format("polkaPdf.notes.progress", String(page), String(count))).padding(.leading, PolkaSpace.sm - PolkaRadius.lg)
+                }
+            }
+        }
+        .padding(.trailing, PolkaRadius.lg)
+    }
+
+    private func spoken(_ notes: PolkaPieceMaterials.Notes) -> String {
+        let text = materials.text
+        switch notes {
+        case .main, .ready, .others: return text["polkaPiece.materials.notes"]
+        case .none, .away: return text["polkaPdf.notes.get"]
+        case .refused: return text["polkaPiece.source.recognise.refused"]
+        case .reading(let page, let count): return text.format("polkaPdf.notes.progress.spoken", String(page), String(count))
+        }
+    }
+}
+
+/// The plate the two sides of a source stand on.
 struct PolkaSourcePlate<Tabs: View>: View {
     let name: String
     @ViewBuilder let tabs: Tabs
@@ -26,25 +201,16 @@ struct PolkaSourcePlate<Tabs: View>: View {
     var body: some View {
         HStack(spacing: 0) { tabs }
             .background(PolkaColor.surface2, in: RoundedRectangle(cornerRadius: PolkaRadius.lg))
-            .fixedSize()
             .accessibilityElement(children: .contain)
             .accessibilityLabel(name)
     }
 }
 
-/// One of the piece's two views, by its name.
-struct PolkaSourceTab: View {
-    let title: String
-    let chosen: Bool
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Text(title).polkaText(PolkaType.label).lineLimit(1)
-                .padding(.horizontal, PolkaSpace.md)
-                .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPlateStyle(chosen: chosen, cornerRadius: PolkaRadius.md))
-        .polkaSelected(chosen)
+private extension View {
+    /// The amber of a button whose list or panel is open.
+    func polkaAmber(_ on: Bool, cornerRadius: CGFloat) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        return background(on ? PolkaColor.band : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(on ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.selectedBorder).allowsHitTesting(false) }
     }
 }

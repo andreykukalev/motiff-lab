@@ -13,15 +13,15 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// The width of a third of the screen of the 13-inch iPad.
     private let third: CGFloat = 375
 
-    private func notice(_ text: String, _ detail: String?, _ action: String) -> PolkaNotice {
-        PolkaNotice(text: text, detail: detail, action: PolkaAction(title: action) {})
+    private func notice(_ text: String, _ action: String) -> PolkaNotice {
+        PolkaNotice(text: text, action: PolkaAction(title: action) {})
     }
 
     /// Laid out in the very width it asked for, a notice keeps all of it: its action gives none of its words' room.
     func testANoticeInItsOwnWidthCutsNothing() {
-        let notices = [notice("Место: 4.", "Прежнее место снято.", ru["polkaPiece.bringBack"]),
-                       notice("Закладка на 0:11,8", nil, ru["polkaRecording.saved.name.mark"]),
-                       notice("Снято: 4.3–8", nil, ru["polkaPiece.bringBack"])]
+        let notices = [notice("Место теперь 5–9", ru["polkaPiece.bringBack"]),
+                       notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"]),
+                       notice("Снято: 4.3–8", ru["polkaPiece.bringBack"])]
         for size in sizes {
             for notice in notices {
                 let own = OfferedSize.of(notice, width: nil, at: size).width
@@ -33,7 +33,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// Where one line is too narrow the words wrap, then the action goes under them; the notice stays in its room.
     func testANoticeInANarrowWindowGrowsInHeight() {
         let room = 6 * PolkaSize.control
-        let named = notice("Закладка на 0:11,8", nil, ru["polkaRecording.saved.name.mark"])
+        let named = notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"])
         for size in sizes {
             let own = OfferedSize.of(named, width: nil, at: size)
             let narrow = OfferedSize.of(named, width: room, at: size)
@@ -77,7 +77,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     func testTheLanesScaleFitsAThirdOfTheScreen() {
         let room = third - PolkaSpace.xl - PolkaSpace.lg
         for text in [ru, UIText.of("en")] {
-            let zoom = PolkaLanesZoom(roll: RollController(), text: text)
+            let zoom = PolkaLanesZoom(shown: .falling, roll: RollController(), half: false, text: text)
             XCTAssertGreaterThan(OfferedSize.of(zoom, width: nil).width, room)
             for size in sizes.prefix(3) {
                 XCTAssertLessThanOrEqual(OfferedSize.of(zoom, width: room, at: size).width, room + 1, "at \(size)")
