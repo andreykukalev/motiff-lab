@@ -3,20 +3,17 @@ import SwiftUI
 /// The filters over the pieces (brief 4.1.6, 6.8.2 item 6; canvas L2-01, L2-07, L2-08, B-59, B-60): one composer, what the
 /// pieces hold (`PolkaLibraryMaterialPlate`) and one tag, each a plate in the app's colours while it narrows the pieces. A
 /// playlist is chosen in the column of sections, which the canvas's row leaves out: it stands in the row only while it
-/// narrows the pieces. `listed`, one under the other in «Отбор» (L2-04): the playlists always.
+/// narrows the pieces.
 struct PolkaLibraryFilters: View {
     @ObservedObject var library: LibraryModel
     let checks: PdfChecks
     let text: UIText
-    var listed = false
 
     var body: some View {
         plate("polkaLibrary.composer.caption", library.composers, $library.query.composer)
-        if library.query.material != nil || library.entries.contains(where: { $0.pdf != nil }) {
-            PolkaLibraryMaterialPlate(entries: library.entries, checks: checks, chosen: $library.query.material, text: text)
-        }
+        PolkaLibraryMaterialPlate(entries: library.entries, checks: checks, chosen: $library.query.material, text: text)
         plate("polkaLibrary.tag.caption", library.tags, $library.query.tag)
-        if library.query.playlist != nil || (listed && !library.playlists.isEmpty) {
+        if library.query.playlist != nil {
             plate("polkaLibrary.playlist.caption", library.playlists, $library.query.playlist)
         }
     }

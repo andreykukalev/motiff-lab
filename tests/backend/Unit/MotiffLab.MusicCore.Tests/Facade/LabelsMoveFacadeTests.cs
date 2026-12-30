@@ -68,4 +68,31 @@ public class LabelsMoveFacadeTests
         Assert.False(moved.GetProperty("places")[0].TryGetProperty("sign", out _));
         Assert.Equal("badRequest", Error(_facade, "labels.edit", """{"move": {"place": {"onset": 0, "end": 2880}, "sign": {"tick": 3360}}}"""));
     }
+
+    [Fact]
+    public void A_sign_led_stays_while_the_place_has_a_label_and_goes_back_with_its_step()
+    {
+        const string LedTo = """{"tick":3360,"above":-250}""";
+        static string sign(JsonElement answer) => answer.GetProperty("places")[0].TryGetProperty("sign", out JsonElement led) ? led.GetRawText() : "none";
+        Add(2880, 5760, "перелёт левой");
+        JsonElement led = Edit("""{"move": {"place": {"onset": 2880, "end": 5760}, "sign": {"tick": 3360, "above": -250}}}""");
+
+        Add(2880, 5760, "сексты", 15);
+        Assert.Equal(LedTo, sign(Edit("""{"remove": {"place": {"onset": 2880, "end": 5760}, "name": "перелёт левой"}}""")));
+        Add(2880, 5760, "трель", 16);
+        Assert.Equal(LedTo, sign(Edit("""{"delete": "сексты"}""")));
+
+        // Led to where it is, with no sign told («Перенести» and a tap of its own bar): nothing changes.
+        JsonElement same = Edit("""{"move": {"place": {"onset": 2880, "end": 5760}, "to": {"onset": 2880, "end": 5760}}}""");
+        Assert.Equal(LedTo, sign(same));
+        Assert.Equal(same.GetProperty("previous").GetRawText(), same.GetProperty("state").GetRawText());
+
+        // «назад» of the sign led takes it from a label put since too.
+        Edit("""{"delete": "трель"}""");
+        Edit($$"""{"exchange": {"taken": [], "put": {{led.GetProperty("state").GetRawText()}} } }""");
+        Add(2880, 5760, "сексты", 15);
+        JsonElement back = Edit($$"""{"exchange": {"taken": {{led.GetProperty("state").GetRawText()}}, "put": {{led.GetProperty("previous").GetRawText()}} } }""");
+        Assert.Equal("none", sign(back));
+        Assert.Equal([(2880L, 5760L, ["перелёт левой", "сексты"])], Places(back));
+    }
 }

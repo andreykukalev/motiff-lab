@@ -39,8 +39,8 @@ struct PolkaStylusPalette: View {
         let choices = palette.choices
         return ZStack {
             ZStack {
-                PolkaPaletteBand(arc: arc, ring: .outer, count: StylusPalette.Item.allCases.count, touched: palette.touched)
-                if !choices.isEmpty { PolkaPaletteBand(arc: arc, ring: .inner, count: choices.count, touched: palette.touched) }
+                PolkaPaletteBand(arc: arc, ring: .outer, count: StylusPalette.Item.allCases.count, touched: { palette.touched() })
+                if !choices.isEmpty { PolkaPaletteBand(arc: arc, ring: .inner, count: choices.count, touched: { palette.touched() }) }
             }
             .compositingGroup()
             .shadow(color: PolkaStylusMeasure.paletteShadow, radius: PolkaStylusMeasure.paletteShadowBlur / 2, y: PolkaStylusMeasure.paletteShadowDrop)

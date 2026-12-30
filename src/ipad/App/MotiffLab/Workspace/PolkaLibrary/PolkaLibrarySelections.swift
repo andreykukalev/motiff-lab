@@ -1,6 +1,6 @@
 import Foundation
 
-/// A saved selection of the library («Подборка», brief 6.8.2 item 7; canvas B-58, B-59): a search and its filters kept by
+/// A saved selection of the library («Сохранённый отбор», brief 6.8.2 item 7; canvas L2-07): a search and its filters kept by
 /// name, which lists again whatever pieces they find now, so it updates itself. Kept on this iPad with the library's view
 /// states (`UserDefaults`), the order of the column the order they were saved in.
 struct PolkaLibrarySelection: Codable, Equatable, Identifiable, Sendable {

@@ -44,7 +44,7 @@ final class PenStateTests: XCTestCase {
         pen.setInk(.carmine)
         XCTAssertEqual(pen.active, .marker, "an ink does not switch to the pencil")
         XCTAssertEqual(pen.stroke, .highlighter(.amber), "nor colour the marker")
-        pen.setInk(.blue)
+        pen.setInk(MarkerInk.blue)
         XCTAssertEqual(pen.stroke, .highlighter(.blue), "which has its own colours")
         pen.choose(.pencil)
         XCTAssertEqual(pen.stroke, .pen(.carmine))
@@ -167,7 +167,7 @@ final class PenStateTests: XCTestCase {
     func testChoosingThePenAlwaysWritesWithTheLastInkAndThickness() {
         // v0.6.4 (Andrei): erase, go to Select, choose the Pen again: it writes, in the ink and thickness it had.
         var pen = PenState()
-        pen.setInk(.forest)
+        pen.setInk(ScoreController.Ink.forest)
         pen.setWidth(0)
         pen.choose(.eraser)
         pen.writeOnChoosing()

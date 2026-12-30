@@ -139,13 +139,13 @@ final class PolkaLibraryRulesTests: XCTestCase {
     /// Kit rules, «Материалы»: five places, each lit by what the piece has, notes wherever they came from and photos of the
     /// pages as the PDF they are read as; a guitar's draft lights none.
     func testEachMaterialHasItsOwnPlace() {
-        func lit(_ sources: [LibrarySource]) -> [PolkaLibraryMaterials.Material] {
-            PolkaLibraryMaterials.Material.allCases.filter { $0.isIn(sources) }
+        func lit(_ sources: [LibrarySource]) -> [LibraryMaterial] {
+            LibraryMaterial.allCases.filter { $0.isIn(sources) }
         }
-        XCTAssertEqual(PolkaLibraryMaterials.Material.allCases, [.notes, .pdf, .recording, .draft, .marks])
+        XCTAssertEqual(LibraryMaterial.signs, [.notes, .pdf, .recording, .drafts, .marks])
         XCTAssertEqual(lit([.pdf, .notes, .scanned]), [.notes, .pdf])
         XCTAssertEqual(lit([.photos]), [.pdf])
-        XCTAssertEqual(lit([.recording, .drafts, .marks]), [.recording, .draft, .marks])
+        XCTAssertEqual(lit([.recording, .drafts, .marks]), [.recording, .drafts, .marks])
         XCTAssertEqual(lit([.guitar]), [])
     }
 
@@ -199,15 +199,19 @@ final class PolkaLibraryRulesTests: XCTestCase {
         XCTAssertEqual(PolkaLibrarySelections.read(defaults), saved)
     }
 
-    /// A selection a build before 1.31 kept has «Только PDF без нот» as a flag, and none of what is not set.
+    /// The file of build 1.30, as it wrote it: every selection is a filter of the same name, in its place, none lost.
+    /// «Только PDF без нот» was a flag there, and what is not set is not in it.
     func testTheSelectionsOfAnEarlierBuildStay() throws {
-        let kept = #"[{"name":"Сканы","search":"","withoutNotes":true},{"name":"Бах","search":"бах","tag":"учу","withoutNotes":false}]"#
+        let kept = #"[{"name":"Сканы","search":"","withoutNotes":true},{"name":"Бах","search":"бах","tag":"учу","withoutNotes":false},{"composer":"Фредерик Шопен","name":"Шопен к весне","playlist":"Программа к весне","search":"вальс","withoutNotes":true}]"#
         let defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaLibrarySelections"))
         defaults.set(Data(kept.utf8), forKey: PolkaLibrarySelections.key)
 
         let read = PolkaLibrarySelections.read(defaults)
 
-        XCTAssertEqual(read.map { $0.query(sort: .title) }, [LibraryQuery(material: .onlyPdf), LibraryQuery(search: "бах", tag: "учу")])
+        XCTAssertEqual(read.map(\.name), ["Сканы", "Бах", "Шопен к весне"])
+        XCTAssertEqual(read.map { $0.query(sort: .title) },
+                       [LibraryQuery(material: .onlyPdf), LibraryQuery(search: "бах", tag: "учу"),
+                        LibraryQuery(search: "вальс", composer: "Фредерик Шопен", playlist: "Программа к весне", material: .onlyPdf)])
         PolkaLibrarySelections.write(read, defaults)
         XCTAssertEqual(PolkaLibrarySelections.read(defaults), read)
     }

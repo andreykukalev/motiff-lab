@@ -37,7 +37,7 @@ struct InkStep {
 
     /// Where on the notes it is, in ticks: the bar its first stroke is kept against, or where a label was led; nil on a PDF's pages.
     var tick: Double? {
-        if let place = labels?.put.first { return Double(place.onset) }
+        if let place = labels?.put.first ?? labels?.taken.first { return Double(place.onset) }
         return ((strokes.first ?? removed.first)?["bar"] as? NSNumber)?.doubleValue ?? colouring.reversed.taken.first?.onset ?? colouring.taken.first?.onset
     }
 

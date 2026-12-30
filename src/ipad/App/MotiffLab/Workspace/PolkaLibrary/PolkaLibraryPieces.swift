@@ -18,6 +18,8 @@ struct PolkaLibraryPieces<Footer: View>: View {
     /// What a row's «⋯» offers for its piece.
     let more: (LibraryEntry) -> [PolkaAction]
     var chosen: Set<URL>?
+    /// The rows offer «Прочитать ноты» (`PolkaLibraryBrowser.offersReading`).
+    var reads = false
     @ViewBuilder let footer: Footer
     /// The piece at the list's top, which only the index reads (docs/performance.md: no reader in a row).
     @State private var top = PolkaLibraryListTop()
@@ -29,7 +31,8 @@ struct PolkaLibraryPieces<Footer: View>: View {
                     ForEach(list.groups) { group in
                         PolkaLibraryColumnHeads(group: name(of: group).map { ($0, text.count("polkaLibrary.pieces", group.pieces.count)) },
                                                 first: text["polkaLibrary.column.piece"],
-                                                columns: group.id == list.groups.first?.id ? PolkaLibraryColumnHeads.ofPieces(compact: compact, text: text) : [])
+                                                columns: group.id == list.groups.first?.id ? PolkaLibraryColumnHeads.ofPieces(compact: compact, reads: reads, text: text) : [],
+                                                side: reads && !compact && chosen == nil ? PolkaLibraryReadButton.side : PolkaSize.touchMin + PolkaSpace.xxs)
                         ForEach(group.pieces) { row($0, in: group) }
                     }
                     footer.padding(.top, PolkaSpace.xxl)
@@ -58,7 +61,7 @@ struct PolkaLibraryPieces<Footer: View>: View {
         return PolkaLibraryRow(entry: entry, compact: compact,
                                place: PolkaLibraryRowPlace(first: entry.url == group.pieces.first?.url, last: entry.url == group.pieces.last?.url),
                                open: isOpen, marked: list.searched, choice: chosen.map { $0.contains(entry.url) },
-                               text: text, act: { act(entry) }, more: more(entry))
+                               reads: reads, text: text, act: { act(entry) }, more: more(entry))
             .modifier(PolkaLibraryRowInView(row: isOpen ? openRow : nil))
             .id(entry.url)
     }
