@@ -37,7 +37,7 @@ struct PolkaSourcePair: View {
     /// The source itself, with the arrow to the others.
     private func original(_ source: PolkaPieceSource) -> some View {
         let several = materials.sources.count > 1
-        let chosen = materials.on != .notes
+        let chosen = !materials.onNotes
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         return HStack(spacing: 0) {
             Button(action: materials.showOriginal) {
@@ -127,9 +127,9 @@ struct PolkaSourceNotesTab: View {
     var body: some View {
         let notes = materials.notes(of: source)
         Button { press(notes) } label: { label(notes) }
-            .buttonStyle(PolkaPlateStyle(chosen: materials.on == .notes, cornerRadius: PolkaRadius.lg))
+            .buttonStyle(PolkaPlateStyle(chosen: materials.onNotes, cornerRadius: PolkaRadius.lg))
             .polkaAmber(asking || open, cornerRadius: PolkaRadius.lg)
-            .polkaSelected(materials.on == .notes)
+            .polkaSelected(materials.onNotes)
             .accessibilityLabel(spoken(notes))
             .accessibilityHint(materials.why(source) ?? "")
             .accessibilityIdentifier("ml-source-notes")
@@ -154,9 +154,9 @@ struct PolkaSourceNotesTab: View {
 
     private func press(_ notes: PolkaPieceMaterials.Notes) {
         switch notes {
-        case .main, .ready: materials.showNotes()
+        case .main, .ready, .others: materials.showNotes(of: source)
         case .none, .refused: ask()
-        case .queued, .reading, .others, .away: if told { open = true }
+        case .queued, .reading, .away: if told { open = true }
         }
     }
 
@@ -164,10 +164,8 @@ struct PolkaSourceNotesTab: View {
         let text = materials.text
         Group {
             switch notes {
-            case .main, .ready:
+            case .main, .ready, .others:
                 PolkaSourceWord(text["polkaPiece.materials.notes"])
-            case .others:
-                PolkaSourceWord(text["polkaPiece.materials.notes"]).foregroundStyle(PolkaColor.nodata)
             case .none:
                 PolkaSourceWord(text["polkaPiece.source.recognise"])
             case .refused, .away:

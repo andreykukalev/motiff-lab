@@ -1,14 +1,25 @@
 import SwiftUI
 
 /// What a piece with notes shows first in place of them, once: a recording just added to it from outside (PolkaIntake), or
-/// the PDF its notes were just read from (PdfNotesReadings), or at once those notes, `shown`, at the page of the PDF.
+/// the PDF its notes were just read from (PdfNotesReadings), or at once those notes, `shown`, at the page of the PDF; or the
+/// notes just made its main ones.
 enum PolkaPieceLanding: Equatable {
     case recording(String)
     case notesOfPdf(shown: Bool)
+    /// Other notes of it just made the main ones, at the bar they were looked at (PolkaMainNotes), and what is told of it.
+    case madeMain(at: Double, told: PolkaSessionNotice)
 
     /// What is on the screen from its first frame.
     var source: PolkaPieceMaterials.Source {
         if case .notesOfPdf = self { .pdf } else { .notes }
+    }
+
+    /// `piece` opening where this has it.
+    func landing(_ piece: OpenPiece) -> OpenPiece {
+        guard case .madeMain(let tick, _) = self else { return piece }
+        var piece = piece
+        piece.landing = .tick(tick)
+        return piece
     }
 }
 
@@ -37,6 +48,8 @@ struct PolkaPieceLands: ViewModifier {
             case .notesOfPdf(let shown):
                 session.show(Self.ready(session.score.checkModel.check, offer: !shown, session.text))
                 if shown { materials.showNotes() }
+            case .madeMain(_, let told):
+                session.show(told)
             }
             landed()
         }

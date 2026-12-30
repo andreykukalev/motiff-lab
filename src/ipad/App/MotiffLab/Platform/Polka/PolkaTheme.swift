@@ -99,6 +99,20 @@ extension View {
         disabled(reason != nil)
             .accessibilityHint(reason ?? hint)
     }
+
+    /// The same for a control whose reason nothing beside it says: a touch tells it (`why`, its words and what shows them).
+    func polkaUnavailable(telling why: PolkaAction?) -> some View {
+        polkaUnavailable(why?.title).polkaTells(why)
+    }
+
+    /// A touch of this unavailable control tells why.
+    func polkaTells(_ why: PolkaAction?) -> some View {
+        overlay {
+            if let why {
+                Color.clear.contentShape(Rectangle()).onTapGesture(perform: why.perform).accessibilityHidden(true)
+            }
+        }
+    }
 }
 
 /// An action as a caller names it: the words on its button and what it does (a neighbouring phrase, a notice's «Вернуть»).

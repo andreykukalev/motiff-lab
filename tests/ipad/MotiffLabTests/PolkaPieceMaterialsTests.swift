@@ -10,6 +10,19 @@ private final class StagedReading: PolkaNotesReading {
     func stop() { stops += 1 }
 }
 
+/// Other notes that open, or do not, as their owner answers.
+@MainActor
+private final class StagedOthers: PolkaOtherNotesOpening {
+    var opens = true
+    private(set) var steps: [String] = []
+    func open(_ source: PolkaPieceSource) async -> Bool {
+        steps.append("open " + source.id)
+        return opens
+    }
+    func leave() async { steps.append("leave") }
+    func forget() { steps.append("forget") }
+}
+
 /// A piece's sources and which of them is on its screen (brief of 29.12, part 9; canvas B-75, B-124, B-10; `PolkaPieceSource`,
 /// `PolkaPieceMaterials`): what the list has, what stands in the pair of the top bar, where another source opens, and what a recording
 /// over the notes does to them (`PolkaPieceSession.coverNotes`).
@@ -159,13 +172,12 @@ final class PolkaPieceMaterialsTests: XCTestCase {
     func testARecordingChosenIsShownAndTheNotesComeBack() {
         let materials = materials()
         let away = original("away", state: "onAnotherDevice")
-        materials.take(layers([original("a"), away], others: "a"))
+        materials.take(layers([original("a"), away]))
         XCTAssertNil(materials.shown)
         materials.show(recording: "nobody")
         XCTAssertNil(materials.shown, "only a recording of the piece")
         materials.choose(materials.sources[1])
-        XCTAssertEqual(materials.shown, "a", "a source without main notes opens itself")
-        XCTAssertEqual(materials.notes(of: materials.sources[1]), .others)
+        XCTAssertEqual(materials.shown, "a", "a source without notes opens itself")
         XCTAssertEqual(materials.shownTitle, materials.text["polkaRecording.badge"])
         materials.show(recording: "away")
         XCTAssertEqual(materials.shown, "away", "one whose sound is elsewhere opens too: its screen says so")
@@ -173,6 +185,65 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertEqual(materials.size(of: materials.sources[2]), "2:41 · " + materials.text["polkaRecording.missing.short"])
         materials.choose(materials.sources[0])
         XCTAssertEqual(materials.on, .notes)
+    }
+
+    /// #1444: from notes another source opens on its notes, from itself on itself; they take each other's place through the main ones.
+    func testNotesOfAnotherSourceOpenOnTheNotesSide() async {
+        let materials = materials(), others = StagedOthers()
+        materials.otherNotes = others
+        materials.take(layers([original("a"), original("b")], others: "a"))
+        let (main, recording, bare) = (materials.sources[0], materials.sources[1], materials.sources[2])
+        XCTAssertEqual(materials.notes(of: recording), .others)
+        XCTAssertNil(materials.why(recording), "they open")
+
+        materials.choose(recording)
+        XCTAssertTrue(materials.onNotes)
+        await until { materials.on == .others("a") }
+        XCTAssertEqual(materials.on, .others("a"))
+        XCTAssertEqual([materials.open?.id, materials.shown], ["a", nil])
+        XCTAssertEqual(materials.shownTitle, materials.text["polkaPiece.materials.notes"])
+
+        materials.showOriginal()
+        XCTAssertEqual(materials.shown, "a", "its own side")
+        await until { others.steps.last == "forget" }
+        XCTAssertEqual(others.steps, ["open a", "leave", "forget"])
+        materials.choose(main)
+        XCTAssertEqual(materials.on, .notes)
+
+        materials.choose(recording)
+        await until { materials.on == .others("a") }
+        materials.choose(main)
+        await until { materials.on == .notes }
+        XCTAssertEqual(others.steps.suffix(3), ["open a", "leave", "forget"], "the main notes at the bar of the others")
+
+        materials.choose(bare)
+        XCTAssertEqual(materials.shown, "b", "no notes: itself")
+        others.opens = false
+        materials.showNotes(of: recording)
+        XCTAssertTrue(materials.onNotes, "the side is chosen at the touch")
+        await until { !materials.onNotes }
+        XCTAssertEqual(materials.shown, "b", "they did not open: what was there stays")
+    }
+
+    /// Notes made the main ones leave those before them in the list, whichever source they were of.
+    func testEveryNotesOfThePieceCanBeOpened() {
+        func all(_ working: (op: String, original: String?), _ other: (op: String, original: String?), document: Bool) -> [PolkaPieceSource] {
+            func notes(_ id: String, _ role: String, _ made: (op: String, original: String?)) -> SourceLayers.Notes {
+                SourceLayers.Notes(id: id, role: role, name: nil, op: made.op, engine: nil, at: nil, original: made.original, state: nil, edits: 0, taken: 0,
+                                   hidden: false)
+            }
+            var read = layers(document ? [pdf, original("a")] : [original("a")])
+            read.notes = [notes("notes_1", "working", working), notes("notes_2", "other", other)]
+            return PolkaPieceSource.all(read, document: document, notes: true)
+        }
+        let heard = (op: "audioRecognition", original: String?("a")), file = (op: "import", original: String?.none)
+        let read = (op: "pdfRecognition", original: String?(OriginalEntry.documentId))
+        let alone = all(heard, file, document: false)
+        XCTAssertEqual(alone.map(\.id), ["a", "notes_2"], "the file's notes stand alone")
+        XCTAssertEqual([alone[1].kind == .notes, alone[1].main, alone[1].others?.id == "notes_2"], [true, false, true])
+        XCTAssertEqual(all(heard, file, document: true).first?.others?.id, "notes_2", "a file's notes are its PDF's")
+        XCTAssertEqual(all(read, file, document: true).map(\.id), [OriginalEntry.documentId, "a", "notes_2"], "the PDF opens its main notes")
+        XCTAssertEqual(all(file, heard, document: true).map { $0.others?.id }, [nil, "notes_2"])
     }
 
     func testTheListSaysWhatNotesASourceHas() {

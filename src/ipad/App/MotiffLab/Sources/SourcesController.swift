@@ -3,9 +3,8 @@ import SwiftUI
 
 /// The piece's sources on its screen (version 0.6; decision record 0030): music-core's
 /// `sources.layers` for this iPad, with the recordings whose sound is kept here, and the Sources sheet's operations, each
-/// saved to the project file at once. What changes the working notes («Сделать рабочими», an Undo) opens the piece
-/// again in its screen's place (`reopen`). The player's own files are never changed: a recording is a copy kept in
-/// Application Support (`OriginalSounds`), a linked original is only unlinked by music-core.
+/// saved to the project file at once. What changes the main notes («Сделать основными», an Undo) opens the piece
+/// again in its screen's place (`reopen`). The player's own files are never changed: a recording is a copy kept here (`OriginalSounds`).
 @MainActor
 final class SourcesController: ObservableObject {
     @Published private(set) var layers = SourceLayers()
@@ -36,8 +35,9 @@ final class SourcesController: ObservableObject {
     var reopen: (() async -> Void)?
     let text = UIText.current
 
-    /// `layers` are the ones the screen before handed over (SourcesHandover), shown until the piece's own are read.
-    init(layers handed: SourceLayers? = nil) {
+    /// `layers`: those the screen before handed over (SourcesHandover); `piece` and `file` for one that shows none (`load`).
+    init(layers handed: SourceLayers? = nil, piece: Int32 = 0, file: URL? = nil) {
+        (self.piece, self.file) = (piece, file)
         if let handed { layers = handed }
     }
 

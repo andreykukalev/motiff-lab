@@ -10,7 +10,7 @@ import SwiftUI
 /// both on the chords sound (`PlayerSound.request`), so it says them; else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
 /// in the bars' place (NE-27…NE-29). It alone observes what follows the cursor, so a
 /// phrase passed draws the middle again and not the rest of the shelf. The place's panel (PolkaPlacePanel) opens over it, a
-/// popover (`placePanel`, the screen's); so does «Метка приёма» opened from that panel or from a sign's menu (`labelling`).
+/// popover (`placePanel`, the screen's), but over notes that are not the main ones; so does «Метка приёма» opened from that panel or from a sign's menu (`labelling`).
 struct PolkaPieceShelfMiddle: View {
     let session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
@@ -149,7 +149,7 @@ struct PolkaPieceShelfMiddle: View {
                             spoken: [spoken, lead?.spoken, state].compactMap { $0 }.joined(separator: ", "),
                             clear: PolkaAction(title: text["polkaPiece.clear"]) { session.score.clearSelection() },
                             flag: flag(chosen, name: words.name),
-                            panel: PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
+                            panel: session.piece.shownOnly ? nil : PolkaAction(title: text["polkaPiece.place.open"], perform: togglePanel),
                             panelOpen: placePanel, state: state)
         } else {
             switch atCursor.found {
