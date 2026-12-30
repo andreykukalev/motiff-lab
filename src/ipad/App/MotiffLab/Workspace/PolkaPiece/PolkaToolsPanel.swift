@@ -4,7 +4,7 @@ import SwiftUI
 /// place, one row each, and only those that are built (no row for a later stage's tool). «Спрятать ноты»
 /// hides the place's notes at once (brief 4.9.1) and the panel stays, its row then «Показать ноты», and under the tools the
 /// hints with which hand is hidden (PolkaHiddenHints). «Записать себя», «Ритм», «Аккорды по
-/// кругу» and «Помощь в чтении» open their panels in this one's place, as the metronome's row does, last, for the shelf has its button.
+/// кругу» and «Помощь в чтении» open their panels in this one's place. The metronome has no row: it and its settings are on the shelf (canvas TL-01).
 /// With no place the row under the header says which line they take, the one with the cursor (PolkaToolsLine), and follows it; a
 /// row is pale only where there are no notes to take, or over notes that are not the main ones, and says so beside its name.
 struct PolkaToolsPanel: View {
@@ -60,8 +60,7 @@ struct PolkaToolsPanel: View {
                         row(text["polkaPiece.rhythm"], .rhythm, waitsForMain, id: "ml-tools-rhythm") { open(.rhythm) }
                         row(text["polkaPiece.chords"], .loop, waits ?? (chords.noChord ? text["polkaPiece.chords.none"] : nil), id: "ml-tools-chords") { open(.chords) }
                         row(text["polkaPiece.reading"], .read, waitsForMain, id: "ml-tools-reading") { open(.reading) }
-                        row(text["polkaPiece.metronome"], .metro, nil, id: "ml-tools-metronome") { open(.metronome) }
-                    }
+                        }
                 }
                 // A container of its own, else the panel's id takes the place of the rows'.
                 .accessibilityElement(children: .contain)

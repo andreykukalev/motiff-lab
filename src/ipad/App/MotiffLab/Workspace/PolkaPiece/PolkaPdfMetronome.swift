@@ -2,14 +2,16 @@ import SwiftUI
 
 /// «Метроном» of a PDF (canvas PD-12, PD-13), opened by the tempo's number on its shelf. The musician sets the tempo in beats a
 /// minute, or taps it, and the count, which with notes is their metre's and is not asked (`metreKnown`); what clicks and the bars of
-/// silence are the notes' own (PolkaMetronomePanel), each a field with a list. All of it is the metronome's, kept for the
-/// piece on the device. «Отсчёт перед записью» comes with recording oneself over a PDF.
+/// silence are the notes' own (PolkaMetronomePanel), each a field with a list, and so is whether the beats are heard, seen as the
+/// dots at the top, or both. All of it is the metronome's, kept for the piece on the device, the last for every piece. «Отсчёт перед
+/// записью» comes with recording oneself over a PDF.
 struct PolkaPdfMetronomePanel: View {
     let layout: PolkaPiecePanelLayout
     let text: UIText
     var metreKnown = false
     let close: () -> Void
     @ObservedObject private var metronome = Metronome.shared
+    @ObservedObject private var choices = Metronome.shared.choices
     @State private var taps = TempoTaps()
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -43,10 +45,10 @@ struct PolkaPdfMetronomePanel: View {
                 HStack(spacing: PolkaSpace.sm) {
                     Text(name).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
                     Spacer(minLength: 0)
-                    PolkaTempo(value: String(metronome.bpm), caption: nil, name: name,
+                    PolkaTempo(value: String(metronome.byItself), caption: nil, name: name,
                                slower: PolkaAction(title: text.format("polkaPiece.metronome.less", name)) { metronome.slower() },
                                faster: PolkaAction(title: text.format("polkaPiece.metronome.more", name)) { metronome.faster() },
-                               canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm, accelerates: true)
+                               canSlow: metronome.byItself > Metronome.minBpm, canSpeed: metronome.byItself < Metronome.maxBpm, accelerates: true)
                 }
                 Button {
                     if let bpm = taps.tap(at: ProcessInfo.processInfo.systemUptime) { metronome.change(bpm: bpm) }
@@ -59,7 +61,7 @@ struct PolkaPdfMetronomePanel: View {
                 }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel("\(tap): \(how)")
-                .accessibilityValue(String(metronome.bpm))
+                .accessibilityValue(String(metronome.byItself))
             }
             .frame(maxHeight: .infinity, alignment: .top)
         }
@@ -85,7 +87,7 @@ struct PolkaPdfMetronomePanel: View {
     }
 
     /// What clicks and whether there are bars of silence, fields in the look of a window's (PD-12, the one look of a list's
-    /// value); the two counts of the silence in a card under them while it is on.
+    /// value), and whether the beats are heard, seen or both; the two counts of the silence in a card under them while it is on.
     @ViewBuilder private var clicks: some View {
         let pattern = metronome.pattern
         PolkaFieldColumns {
@@ -103,6 +105,10 @@ struct PolkaPdfMetronomePanel: View {
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) { PolkaClickSilence(text: text) }
             }
         }
+        PolkaListField(label: text["polkaPiece.metronome.sense"], options: ClickSense.allCases.map {
+            PolkaOption(value: $0, title: text["polkaPiece.metronome.sense.\($0.rawValue)"])
+        }, selection: $choices.sense)
+        .polkaWindowTones()
     }
 }
 
@@ -112,19 +118,9 @@ private struct PolkaPdfClicks: View {
     @ObservedObject private var metronome = Metronome.shared
 
     var body: some View {
-        HStack(spacing: PolkaSpace.md) {
+        PolkaMetronomeSwitchRow(text: text) {
             Text(text["polkaPdf.metronome.clicks"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).accessibilityHidden(true)
             PolkaClickDots(levels: (0..<metronome.beats).map { ($0 == 0 ? ClickLevel.first : .beat).rawValue }, spacing: PolkaSpace.lg)
-            Spacer(minLength: 0)
-            PolkaSwitch(isOn: Binding(get: { metronome.running }, set: { on in
-                if on != metronome.running { metronome.toggle() }
-            }), name: text["polkaPiece.metronome"], hint: nil)
-                .fixedSize()
-                .polkaSwitchFrame()
         }
-        .padding(.horizontal, PolkaSpace.lg)
-        .padding(.vertical, PolkaSpace.sm)
-        .background(PolkaColor.paper)
-        .overlay(alignment: .bottom) { PolkaRule() }
     }
 }
