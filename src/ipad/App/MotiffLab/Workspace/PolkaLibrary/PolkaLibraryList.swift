@@ -41,6 +41,12 @@ struct PolkaLibraryList: Equatable, Sendable {
         case title, composer, tags, playlists
     }
 
+    struct Checked: Equatable, Sendable {
+        let done: Int
+        let all: Int
+        var isAll: Bool { done == all }
+    }
+
     /// A letter of the index at the list's edge (kit rules: «Буква В, 18 пьес»): the first piece under it and how many
     /// are. The letters of the alphabet that is not the interface's are one line, «A–Z».
     struct IndexLetter: Equatable, Sendable {
@@ -80,6 +86,10 @@ struct PolkaLibraryList: Equatable, Sendable {
     let total: Int
     /// While a filter narrows and nothing is found: how many the search alone finds (B-143, «без него нашлась 1 пьеса»).
     let withoutFilters: Int?
+    /// Narrowed to PDFs without notes: of those the rest of the query finds, how many are checked (`PdfMarks.isChecked`).
+    var checked: Checked?
+    /// Nothing is found, and nothing can come yet from a PDF still to be checked (E-polka-library-22).
+    var isEmptyForGood: Bool { found == 0 && checked?.isAll != false }
     /// The index at the list's edge, in the list's order; empty where the list has none (`letters(of:)`).
     var index: [IndexLetter] = [] // E-polka-library-3
     /// The place in `index` each piece is under.
@@ -94,11 +104,12 @@ struct PolkaLibraryList: Equatable, Sendable {
 
     static let empty = PolkaLibraryList(groups: [], found: 0, total: 0, withoutFilters: nil)
 
-    /// The list for `query` (its search, filters and order; always from A, or the last opened first) over `entries`.
-    static func of(_ entries: [LibraryEntry], _ query: LibraryQuery, locale: Locale, now: Date, calendar: Calendar) -> PolkaLibraryList {
+    /// The list for `query` (its search, filters and order; always from A, or the last opened first) over `entries`,
+    /// `pdfs` being the checks of their PDFs.
+    static func of(_ entries: [LibraryEntry], _ query: LibraryQuery, pdfs: PdfMarks = PdfMarks(), locale: Locale, now: Date, calendar: Calendar) -> PolkaLibraryList {
         var asked = query
         asked.ascending = true
-        let found = LibraryShelf.apply(entries, asked, locale: locale)
+        let found = LibraryShelf.apply(entries, asked, pdfs: pdfs, locale: locale)
         let groups: [Group]
         switch asked.sort {
         case .recent:
@@ -111,13 +122,18 @@ struct PolkaLibraryList: Equatable, Sendable {
         case .title, .own:
             groups = one(found)
         }
-        let filtered = asked.composer != nil || asked.tag != nil || asked.playlist != nil || asked.withoutNotes
+        let filtered = asked.composer != nil || asked.tag != nil || asked.playlist != nil || asked.material != nil
         let searchAlone = found.isEmpty && filtered
             ? LibraryShelf.apply(entries, LibraryQuery(search: asked.search), locale: locale).count
             : nil
         var list = PolkaLibraryList(groups: groups, found: found.count, total: entries.count, withoutFilters: searchAlone)
         list.searched = Self.words(asked.search)
         list.matchedBy = Self.matchedBy(found, list.searched)
+        if asked.material != nil {
+            asked.material = .onlyPdf
+            let alone = LibraryShelf.apply(entries, asked, locale: locale)
+            list.checked = Checked(done: alone.filter(pdfs.isChecked).count, all: alone.count)
+        }
         if found.count >= LibraryShelf.groupsFrom, asked.sort != .recent {
             list.letter(groups.flatMap(\.pieces), by: asked.sort, language: locale.language.languageCode?.identifier ?? "")
         }

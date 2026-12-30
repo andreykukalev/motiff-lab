@@ -167,7 +167,7 @@ struct PolkaLibraryScreen: View {
             }
         } else if browser.recentShown {
             pieces(PolkaLibraryList.recent(library.recentItems, now: Date(), calendar: .current), edge: edge)
-        } else if browser.list.found == 0 && library.query.narrows {
+        } else if browser.findsNothing {
             PolkaLibraryNothingFound(query: library.query, withoutFilters: browser.list.withoutFilters, text: text,
                                      clearFilters: browser.clearFilters)
             Spacer(minLength: 0)

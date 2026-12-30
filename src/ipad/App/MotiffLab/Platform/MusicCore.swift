@@ -10,8 +10,8 @@ import os
 /// `MusicCore.run`, one at a time and in the order issued, on the core's one thread with the 8 MB stack the .NET runtime
 /// expects, off the main thread.
 enum MusicCore {
-    /// {"contract": n, "projectFile": n, "runtime": "…"}: the facade contract's number (docs/facade-contract.md) and the
-    /// project file's version.
+    /// {"contract": n, "projectFile": n, "runtime": "…", "reader": "vector n"}: the facade contract's number
+    /// (docs/facade-contract.md), the project file's version and the PDF reader's.
     static func version() -> String {
         take(ml_version())
     }
