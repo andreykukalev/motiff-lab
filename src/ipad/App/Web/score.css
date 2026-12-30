@@ -37,6 +37,10 @@ body {
   --page-w: min(calc((100vw - var(--polka-space-lg) * 2 - var(--page-gap)) / 2), calc((100vh - var(--pad-top) - var(--polka-space-lg)) * var(--page-ratio)));
 }
 #pages:has(> .page:only-child) { grid-template-columns: auto; }
+/* The last page with none beside it stands in the middle of its row. */
+body:not([data-turning="pages"]) #pages > .page:last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; }
+/* The sheet over the falling notes (E-large-15): one page to a row, across the room in a low one too. */
+body[data-turning="scroll"][data-size="width"] #pages { grid-template-columns: auto; --page-w: calc(100vw - var(--polka-space-lg) * 2); }
 @media (orientation: portrait) {
   #pages { grid-template-columns: auto; --page-w: calc(100vw - var(--polka-space-lg) * 2); }
 }

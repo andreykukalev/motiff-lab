@@ -28,7 +28,7 @@ final class PolkaLanesModel {
     private var handLoaded = PlayerHands.both
     /// The stretch shown; nil while the lanes show none.
     private var stretch: Range<Double>?
-    /// It is the piece with no place chosen, which falls once.
+    /// It is the whole piece, which falls once: no place is chosen, or none repeats.
     private var once = false
     private var following: Set<AnyCancellable> = []
 
@@ -69,7 +69,7 @@ final class PolkaLanesModel {
         load()
     }
 
-    /// Shows the lanes of a place, or of the piece with none chosen, which fall `once`; or none (nil).
+    /// Shows the lanes of a place that repeats, or of the whole piece, which fall `once`; or none (nil).
     func show(_ stretch: Range<Double>?, once: Bool = false) {
         self.stretch = stretch
         self.once = once
@@ -112,13 +112,12 @@ final class PolkaLanesModel {
         roll.position(RollPosition(tick: tick, playing: playing, at: CACurrentMediaTime()))
     }
 
-    /// The stretch that sounds comes down: the place with the bar before it where that sounds too («+1 перед местом»), else
-    /// the piece, once. The place begins where it was chosen: a note of the bar before it is not in it.
+    /// The stretch comes down: the piece `once`, or a place that repeats, with the bar before it where that sounds too («+1 перед местом»).
+    /// The place begins where it was chosen: a note of the bar before it is not in it.
     private func fall(_ sounding: Range<Double>?) {
         guard let stretch else { return }
         tellTempo()
-        let span = sounding ?? stretch
-        roll.bind(span, once: once && sounding == nil, from: once ? nil : stretch.lowerBound)
+        roll.bind(once ? stretch : sounding ?? stretch, once: once, from: once ? nil : stretch.lowerBound)
     }
 
     /// The tempo the stretch starts at, as it is played now; the lanes fit their scale to it at a bar line (`falling-notes.ts`).

@@ -21,7 +21,6 @@ final class PolkaPieceOffers {
     /// What follows the player and the place. Once, from the session's `wire`; `host` is the session, `tools` its tools.
     func wire(host: PolkaAsLeftHost, tools: PolkaPieceTools) {
         asLeft.host = host
-        asLeft.repeats = tools.repeats
         asLeft.wire()
         noPlace.wire(panels: tools.panels, asLeft: asLeft)
         line.holds = { [weak tools] in tools?.workInPlace ?? false }

@@ -175,14 +175,16 @@ struct PolkaPieceScreen: View {
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
                                leave: leavePanel, hasStrip: falling == nil, away: away, bringBack: session.tools.panels.bringBack,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
-            PolkaFallingBar(session: session) { topBar(wide: wide) }
+            PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
+                PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
+            }
         } content: { layout, panelBeside in
             PolkaFallingContent(shown: falling, session: session, told: !covered && !away, labelling: labelling) {
                 PolkaPieceNotes(session: session, spoken: !covered && !comparing,
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
                     .modifier(PolkaSightPages(session: session, on: sight))
-                    .overlay { overNotes(sight: sight, covered: covered, away: away) }
+                    .overlay { overNotes(sight: sight, covered: covered, cursorSign: !away && falling == nil) }
                     .overlay {
                         if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
                     }
@@ -281,13 +283,13 @@ struct PolkaPieceScreen: View {
 
     /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of
     /// a labelled place's sign.
-    @ViewBuilder private func overNotes(sight: Bool, covered: Bool, away: Bool) -> some View {
+    @ViewBuilder private func overNotes(sight: Bool, covered: Bool, cursorSign: Bool) -> some View {
         if sight {
             PolkaNotesSightReading(session: session).polkaOnPage()
         } else if let instead, !covered {
             instead
         } else if !covered {
-            PolkaPieceOverNotes(session: session, away: away).polkaOnPage()
+            PolkaPieceOverNotes(session: session, cursorSign: cursorSign).polkaOnPage()
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { label(true) })
         }
     }
