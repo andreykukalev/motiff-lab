@@ -24,6 +24,7 @@ struct PolkaPenRow<Pen: PenHolder>: View {
         .frame(maxWidth: .infinity, minHeight: PolkaStylusMeasure.rowHeight, alignment: .leading)
         .background(PolkaColor.paper)
         .overlay(alignment: .top) { Rectangle().fill(PolkaColor.hair).frame(height: PolkaSize.lineWidth) }
+        .polkaCatches(overNotes: true)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text[pen.pen.inHand.words])
         .accessibilityIdentifier("ml-pen-row")

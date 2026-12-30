@@ -117,4 +117,43 @@ final class FingerToolTests: XCTestCase {
         XCTAssertEqual(fingering.model.taking, .panel)
         XCTAssertNil(pencil.tool, "the panel shows no capsule")
     }
+
+    /// E-stylus-45: the fill taken right from a tool that waits for a place, under which nothing is written, is there as the notes open.
+    func testTheFillIsKeptComingFromThePhrasesAndTheFingers() async throws {
+        let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
+        let piece = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
+        defer { _ = MusicCore.close(piece: piece.id) }
+        let saved = PenMemory.saved()
+        defer { PenMemory.keep(saved) }
+        let session = PolkaPieceSession(piece: piece), score = session.score, pencil = PolkaPencil(session)
+        score.scorePage = RecordingScorePage()
+        score.show(piece)
+        score.shown = true
+        await until { score.penModel.penOn }
+        for tool in [PolkaPencilTool.boundary, .fingers] {
+            pencil.take(tool)
+            await until { !score.penModel.penOn }
+            XCTAssertFalse(score.penModel.penOn)
+            pencil.take(.draw(.fill))
+            await until { score.penModel.penOn }
+            XCTAssertTrue(score.penModel.penOn)
+            XCTAssertEqual(pencil.tool, .draw(.fill))
+        }
+    }
+
+    /// E-stylus-43: what the palm rubbed out as a finger comes back, and the stylus's press is one of its own.
+    func testTheStylusTakesItsPalmsStrokeOver() {
+        let ink = InkInput()
+        var held: [String] = []
+        var back = 0
+        ink.rubs = { true }
+        ink.unrubbed = { back += 1 }
+        ink.penDown = { held.append("\($0 ? "down" : "up") \($1 ? "stylus" : "finger")") }
+        ink.hold(true, pencil: false)
+        ink.begins(at: .zero)
+        ink.takesOver()
+        XCTAssertEqual(back, 1)
+        XCTAssertEqual(held, ["down finger", "up finger", "down stylus"])
+        XCTAssertTrue(ink.down)
+    }
 }

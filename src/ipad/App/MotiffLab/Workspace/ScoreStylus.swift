@@ -109,8 +109,12 @@ final class ScoreStylus: SheetStylus {
         // The capsule's tool waits for nothing: notes that open again are the stylus's.
         if !opens { score.penModel.stopDrawing() }
         guard score.penModel.penOn != opens else { return }
-        // What was chosen on the piece's PDF meanwhile.
-        if opens { score.penModel.pen = PenMemory.saved() }
+        // What was chosen on the piece's PDF meanwhile; the fill just taken from the phrases' or the fingers' tool is not kept there.
+        if opens {
+            let filling = score.penModel.pen.filling
+            score.penModel.pen = PenMemory.saved()
+            if let filling { score.penModel.pen.fill(filling) }
+        }
         score.penModel.penOn = opens
         if !opens {
             palette.close()

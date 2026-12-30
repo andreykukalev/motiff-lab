@@ -81,6 +81,28 @@ final class PdfStylusTests: XCTestCase {
         XCTAssertNil(session.pencil, "the capsule goes with the pages")
     }
 
+    /// 4.11.9: a stroke led over the page's edge ends there, live and kept, and none begins beside the page.
+    func testAStrokeEndsAtThePagesEdge() async throws {
+        let session = try await session(), view = try XCTUnwrap(session.pdf.view), page = try XCTUnwrap(view.currentPage)
+        let edge = view.convert(page.bounds(for: .cropBox), from: page), line = try line(session)
+        let style = try XCTUnwrap(session.stylus.writes.liveStyle(at: line[0].point))
+        let beyond = InkSample(CGPoint(x: edge.maxX + 5, y: edge.midY))
+        XCTAssertEqual(style.cut(line + [beyond, line[0]]).count, line.count)
+        XCTAssertNil(session.stylus.writes.liveStyle(at: beyond.point))
+    }
+
+    /// E-stylus-52: the pages count as written on until the stroke is kept.
+    func testAStrokeIsBeingWrittenUntilItIsKept() async throws {
+        let session = try await session(), pen = session.stylus.writes, ink = session.pdf.ink
+        ink.hold(true, pencil: true)
+        ink.ended(try line(session))
+        ink.hold(false, pencil: true)
+        XCTAssertTrue(pen.writing)
+        await until { !pen.writing }
+        XCTAssertFalse(pen.writing)
+        XCTAssertTrue(pen.canUndo, "kept first")
+    }
+
     /// ST-16: the eraser takes what its ring covers and one step puts it back; a press let go took nothing.
     func testTheEraserCutsAndAStepPutsBack() async throws {
         let session = try await session(), pen = session.stylus.writes, pdf = session.pdf

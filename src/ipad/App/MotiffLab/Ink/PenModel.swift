@@ -201,16 +201,22 @@ final class PenModel: ObservableObject, PenHolder, PieceWorkKeeping {
     /// The strokes of the pencil and the marker on the `pages`, those still being kept too (`motiff.pagesInk`).
     func strokes(on pages: ClosedRange<Int>) async -> [[String: Any]] {
         await inkQueue.settled()
+        return await found(on: pages)
+    }
+
+    private func found(on pages: ClosedRange<Int>) async -> [[String: Any]] {
         let found = try? await score?.scorePage.call(.pagesInk, ["first": pages.lowerBound, "last": pages.upperBound]) as? [String: Any]
         return found?["marks"] as? [[String: Any]] ?? []
     }
 
-    /// Every stroke of the pencil and the marker on the `pages` goes from `piece`, as one step; whether any did.
+    /// Every stroke of the pencil and the marker on the `pages` goes from `piece`, as one step after those asked for so far; whether any did.
     func erase(_ pages: ClosedRange<Int>, in piece: Int32) async -> Bool {
-        let gone = await strokes(on: pages)
-        let step = await saveRub(gone, [], in: piece)
-        steps.record(step)
-        return !step.isEmpty
+        await inkQueue.answer { [weak self] in
+            guard let self else { return false }
+            let step = await self.saveRub(await self.found(on: pages), [], in: piece)
+            self.steps.record(step)
+            return !step.isEmpty
+        }
     }
 
     private func rub(_ send: RubSend, reach: Double) async {

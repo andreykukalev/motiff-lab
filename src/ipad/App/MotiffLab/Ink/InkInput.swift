@@ -112,28 +112,22 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     }
 
     @objc private func drew(_ recognizer: InkGesture) {
-        // The stylus took its palm's stroke over (InkGesture): the finger's is over, and the stylus's begins.
-        if recognizer.state == .changed, recognizer.byPencil, holder == .finger { hold(false, pencil: false) }
-        if recognizer.state == .began || recognizer.state == .changed { hold(true, pencil: recognizer.byPencil) }
+        if recognizer.state == .changed, recognizer.byPencil, holder == .finger { takesOver() }
+        if recognizer.state == .began { hold(true, pencil: recognizer.byPencil) }
         defer {
             if recognizer.state != .began && recognizer.state != .changed { hold(false, pencil: recognizer.byPencil) }
         }
         switch recognizer.state {
         case .began, .changed:
             if writing == nil, !rubbing, let first = recognizer.samples.first {
-                if rubs() {
-                    rubbing = true
-                    rubbedCount = 0
-                } else {
-                    writing = style(first.point)
-                }
+                begins(at: first.point)
             }
             if rubbing {
                 rub(recognizer, lifted: false)
                 return
             }
             guard let writing else { return }
-            live.show(recognizer.samples + recognizer.predicted, style: writing)
+            live.show(writing.cut(recognizer.samples + recognizer.predicted), style: writing)
         case .ended:
             if rubbing {
                 rub(recognizer, lifted: true)
@@ -150,6 +144,24 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
             writing = nil
             live.clear()
         }
+    }
+
+    /// A press begins at a point: of the eraser, or a stroke in its look.
+    func begins(at point: CGPoint) {
+        if rubs() {
+            rubbing = true
+            rubbedCount = 0
+        } else {
+            writing = style(point)
+        }
+    }
+
+    /// The stylus came down over its palm's stroke, which wrote or rubbed out as a finger's (InkGesture): that one goes, what it took
+    /// comes back, and the stylus's own begins.
+    func takesOver() {
+        letGo()
+        hold(false, pencil: false)
+        hold(true, pencil: true)
     }
 
     /// The stroke being written is none: it leads something on the page (StylusLead) or opens the palette (StylusPalette), and what
@@ -176,6 +188,7 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     private func written(_ samples: [InkSample]) {
         guard let writing else { return }
         self.writing = nil
+        let samples = writing.cut(samples)
         live.show(samples, style: writing)
         live.finish()
         ended(samples)

@@ -19,7 +19,7 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
     @Published var fingerOn = false {
         didSet { if fingerOn != oldValue { applyInput() } }
     }
-    /// A stroke is being written.
+    /// A stroke is being written, or is not kept yet.
     @Published var writing = false
     @Published private(set) var canUndo = false
     @Published private(set) var canRedo = false
@@ -107,9 +107,11 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
 
     /// How the stroke beginning at a point looks while it is written: as the page will draw it at this zoom (InkOutline),
     /// the pencil with the grain from the page's top left corner, the marker opaque on a layer as translucent as the
-    /// page's. The eraser draws nothing here: its ring is LiveInkView's (`erases`).
+    /// page's. It ends at the page's edge, and none begins off the pages. The eraser draws nothing here: its ring is LiveInkView's (`erases`).
     func liveStyle(at point: CGPoint) -> LiveInkView.Style? {
         guard let view = pdf.view, let on = page(at: point) else { return nil }
+        let edge = view.convert(on.box, from: on.page)
+        guard edge.contains(point) else { return nil }
         let scale = Double(view.scaleFactor)
         switch tool {
         case .pen(let colour):
@@ -117,13 +119,13 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
             return LiveInkView.Style(
                 colour: InkPaint.pen(colour.rawValue).uiColor,
                 radius: max(0.25, PenSizes.pen[pen.pencil.width] * on.space / 2) * scale, followsPressure: true,
-                grain: (origin: origin, tile: InkPaint.tile * CGFloat(scale))
+                grain: (origin: origin, tile: InkPaint.tile * CGFloat(scale)), edge: edge
             )
         case .highlighter(let colour):
             return LiveInkView.Style(
                 colour: InkPaint.marker(colour.rawValue).uiColor,
                 radius: PenSizes.highlighter[pen.marker.width] * on.space / 2 * scale, followsPressure: false,
-                alpha: PenSizes.highlighterAlpha
+                alpha: PenSizes.highlighterAlpha, edge: edge
             )
         case .eraser:
             return nil
@@ -199,6 +201,7 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
     /// The strokes taken and the pieces left of them, saved; answers them as one step, none where music-core did not take them, and
     /// then the strokes stay.
     private func replace(_ removed: [DocumentStroke], with pieces: [DocumentStroke]) async -> InkStep {
+        guard !removed.isEmpty else { return InkStep() }
         if !pieces.isEmpty, !(await pdf.change(.documentInkAdd, ["strokes": pieces.map(\.fields)], draws: false)) {
             lost()
             return InkStep()
@@ -218,12 +221,13 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
         return pdf.strokes.filter { pages.contains($0.page) }
     }
 
-    /// Every stroke of the pencil and the marker on the `pages` goes, as one step; whether any did.
+    /// Every stroke of the pencil and the marker on the `pages` goes, as one step after those asked for so far; whether any did.
     func erase(_ pages: ClosedRange<Int>) async -> Bool {
-        let gone = await strokes(on: pages)
-        guard !gone.isEmpty else { return false }
-        let step = await replace(gone, with: [])
-        steps.record(step)
-        return !step.isEmpty
+        await inkQueue.answer { [weak self] in
+            guard let self else { return false }
+            let step = await self.replace(self.pdf.strokes.filter { pages.contains($0.page) }, with: [])
+            self.steps.record(step)
+            return !step.isEmpty
+        }
     }
 }

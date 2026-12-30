@@ -106,11 +106,16 @@ final class PdfStylus: SheetStylus {
 
     /// The stylus or a finger that writes came to the page (`down`) or left it.
     private func pressed(_ down: Bool, byPencil: Bool) {
-        writes.writing = down
         if down {
+            writes.writing = true
             _ = came(pdf.ink.stroke, byPencil: byPencil)
         } else {
             hand.stylus(down: false)
+            // Until it is kept.
+            Task {
+                await writes.keepLast()
+                if !pdf.ink.down { writes.writing = false }
+            }
         }
     }
 

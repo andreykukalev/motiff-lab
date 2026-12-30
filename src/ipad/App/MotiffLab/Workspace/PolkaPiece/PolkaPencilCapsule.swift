@@ -59,6 +59,7 @@ struct PolkaPencilCapsule: View {
             if led {
                 ScrollViewReader { proxy in
                     ScrollView(.horizontal, showsIndicators: false) { HStack(spacing: 0) { buttons } }
+                        .polkaScrollsInBar()
                         .onChange(of: chosen, initial: true) { _, chosen in proxy.scrollTo(chosen) }
                 }
             } else {

@@ -15,6 +15,13 @@ final class LiveInkView: UIView {
         var alpha: CGFloat = 1
         /// Where the page's grain tiles start and how big a tile is, in this view's points; nil for no grain.
         var grain: (origin: CGPoint, tile: CGFloat)?
+        /// Where the stroke ends as it leaves it, in this view's points: the PDF's page it began on; nil for the whole view.
+        var edge: CGRect?
+
+        /// The stroke up to that edge.
+        func cut(_ samples: [InkSample]) -> [InkSample] {
+            edge.map { InkSample.within($0, samples) } ?? samples
+        }
     }
 
     private struct Drawn {
