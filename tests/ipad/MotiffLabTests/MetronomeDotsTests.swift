@@ -24,6 +24,8 @@ final class MetronomeDotsTests: XCTestCase {
         XCTAssertEqual(dots.shown?.now, 0)
         dots.step(at: 10.7)
         XCTAssertEqual(dots.shown?.now, 1)
+        dots.follow(.notes, beats: 4)
+        XCTAssertEqual(dots.shown?.now, 1, "another choice of what clicks leaves the dot lit")
         dots.follow(.nothing, beats: 3)
         XCTAssertNil(dots.shown)
     }
@@ -52,13 +54,5 @@ final class MetronomeDotsTests: XCTestCase {
         dots.step(at: 1)
         XCTAssertEqual(dots.shown?.now, 1)
         dots.follow(.nothing, beats: 3)
-    }
-
-    /// A cell of 38 for every beat, closer where there is less room, and the beat heard alone in a very narrow one.
-    func testTheDotsGiveWayToTheRoom() {
-        let dots = PolkaBeatDots(shown: .init(beats: 4, now: 2, silent: false))
-        for (room, width) in [(200, 4 * PolkaSize.beatCell), (120, 4 * PolkaSize.beatNowFirst), (60, PolkaSize.beatCell)] as [(CGFloat, CGFloat)] {
-            XCTAssertEqual(OfferedSize.of(dots, width: room).width, width, accuracy: 0.5, "in \(room)")
-        }
     }
 }

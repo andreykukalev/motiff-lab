@@ -475,13 +475,15 @@ final class Player: ObservableObject {
     private func poll() {
         guard let renderer else { return }
         let latency = audio.outputNode.presentationLatency
-        for report in renderer.takeReports() {
-            if case .position = report.report { last = report }
-            if case .beat(let beat, _) = report.report { Metronome.shared.dots.take(beat, at: report.at + latency) }
-        }
+        let reports = renderer.takeReports()
+        if let position = reports.last(where: { if case .position = $0.report { true } else { false } }) { last = position }
         guard let last, case .position(let position) = last.report else { return }
         tempo.stepRamp(wraps: position.laps, looping: loop)
         if state != position.state { show(position.state) }
+        // After the state, which has the dots follow the notes: the first beat may come with it.
+        for report in reports {
+            if case .beat(let beat, _) = report.report { Metronome.shared.dots.take(beat, at: report.at + latency) }
+        }
         let since = CACurrentMediaTime() - last.at - latency
         counting.show(position.countIn, after: since, music: position.state == .playing)
         let now = Self.heard(position, after: since)

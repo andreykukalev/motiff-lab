@@ -115,9 +115,10 @@ final class Metronome: ObservableObject {
         followDots()
     }
 
-    /// The pattern's places to the notes' player while the metronome runs, none while it does not.
+    /// The pattern's places to the notes' player while the metronome runs, none while it does not; until music-core has answered
+    /// them, only when and how it clicks, for the count and the dots.
     private func tellPlayer() {
-        playback?.clicks = running ? track.map(choices.marked) : nil
+        playback?.clicks = running ? choices.marked(track ?? ClickTrack(at: [], levels: [], starts: [])) : nil
     }
 
     /// The dots follow the notes while they play, the metronome's own clicks otherwise.

@@ -5,7 +5,8 @@ import Foundation
 /// bar's first beat it is counted whole, from another the music comes in on its beat there, so a place from the third
 /// eighth of 3/8 is counted «1 2 3 | 1 2» and comes in on 3. The beats are the meter's as the metronome counts them
 /// (music-core's `countTicks` and `origin` of each bar, `PlaybackBar`); a start between two of them is counted up to the
-/// last beat before it. A beat longer than `PolkaBehavior.countInHalfBeat` clicks quietly in its middle too. Pure: the
+/// last beat before it, and one inside the first beat has the whole count of its bar's start, then «1»: never a click right
+/// at the music alone. A beat longer than `PolkaBehavior.countInHalfBeat` clicks quietly in its middle too. Pure: the
 /// same bars, start and tempo give the same count.
 struct CountIn: Equatable, Sendable {
     /// A beat of the count.
@@ -45,11 +46,13 @@ struct CountIn: Equatable, Sendable {
     init?(to tick: Double, bars: [PlaybackTimeline.Bar], ticksPerSecond: Double) {
         guard let bar = PlaybackTimeline.Bar.at(tick, in: bars), bar.countTicks > 0 else { return nil }
         let beat = bar.countTicks, full = bar.beatTicks * bar.beatsPerBar
-        let into = max(0, tick - bar.origin)
+        // A start less than a tick into its bar is the bar's.
+        let into = tick - bar.origin < 1 ? 0 : tick - bar.origin
         func numbers(to end: Double) -> [Int] { Array(0..<Int((end / beat).rounded(.up))) }
         let whole = numbers(to: full)
         let last = into > 0 ? into : full
-        let counted = (0..<max(0, Self.bars(of: whole.count) - 1)).reversed().flatMap { bar in
+        let before = Self.bars(of: whole.count) - (into > 0 && into < beat ? 0 : 1)
+        let counted = (0..<max(0, before)).reversed().flatMap { bar in
             whole.map { Beat(before: last + Double(bar + 1) * full - Double($0) * beat, number: $0 + 1) }
         } + numbers(to: last).map { Beat(before: last - Double($0) * beat, number: $0 + 1) }
         guard !counted.isEmpty else { return nil }

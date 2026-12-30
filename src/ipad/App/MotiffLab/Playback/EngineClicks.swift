@@ -23,8 +23,9 @@ struct EngineClicks {
 
     /// The loudest click of the music after a count that fades («Только отсчёт»).
     private static let fadeFrom = 0.6
-    /// Rounding slack, in ticks: the bar after the fade does not click, whatever the played ticks add up to.
-    private static let rounding = 1e-3
+    /// Slack, in ticks: the bar after the fade does not click, though the music began up to a frame late and a repeat goes
+    /// round up to a frame late.
+    private static let rounding = 1.0
 
     private struct Click {
         var startAt: Int

@@ -228,4 +228,12 @@ final class PolkaNarrowRowsTests: XCTestCase {
         XCTAssertEqual(taken.width, drawn.width, accuracy: 0.5)
         XCTAssertEqual(taken.height, drawn.height, accuracy: 0.5)
     }
+
+    /// A cell of 38 for every beat, closer where there is less room, and the beat heard alone in a very narrow one.
+    func testTheDotsGiveWayToTheRoom() {
+        let dots = PolkaBeatDots(shown: .init(beats: 4, now: 2, silent: false))
+        for (room, width) in [(200, 4 * PolkaSize.beatCell), (120, 4 * PolkaSize.beatNowFirst), (60, PolkaSize.beatCell)] as [(CGFloat, CGFloat)] {
+            XCTAssertEqual(OfferedSize.of(dots, width: room).width, width, accuracy: 0.5, "in \(room)")
+        }
+    }
 }

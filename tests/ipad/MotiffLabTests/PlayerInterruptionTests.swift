@@ -129,8 +129,14 @@ final class PlayerInterruptionTests: XCTestCase {
         player.toggle()
         await until { player.state == .stopped }
         metronome.start()
+        player.setLoop(960..<7680, play: false)
         player.apply(.press, counted: false)
-        await until { player.state == .playing && player.tick > 960 }
+        await until { player.state == .playing }
+        // The first beat comes with the word that the music plays, and its dot lights.
+        await until { metronome.dots.shown?.now != nil }
+        XCTAssertNotNil(metronome.dots.shown?.now)
+        XCTAssertLessThan(player.tick, 960 + 240, "lit on the first beat, not the next")
+        await until { player.tick > 1200 }
         XCTAssertNil(player.counting.shown, "no count was asked for")
         player.toggle()
         await until { player.state == .stopped }
@@ -144,7 +150,7 @@ final class PlayerInterruptionTests: XCTestCase {
         await Task.yield()
         XCTAssertNil(player.counting.shown, "the title is back at once")
         XCTAssertEqual(player.state, .stopped)
-        try await Task.sleep(for: .milliseconds(1500))
+        try await Task.sleep(for: .milliseconds(2600))
         XCTAssertEqual(player.state, .stopped, "and nothing comes in where the count would have ended")
         XCTAssertEqual(player.tick, from, accuracy: 1)
     }

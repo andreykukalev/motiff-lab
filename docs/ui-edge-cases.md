@@ -4276,11 +4276,12 @@ Format: id · the case · what the app does · source · tests.
 
 - `E-countin-1` · A start inside a bar, or in a pickup · the count is as long as from a bar's start (two bars of two or three
   beats, one of four and more) and the music comes in on its own beat of the last bar, a note's sign in its place: from 4.3 in 3/8 «1 2 3 | 1 2 ♪»; between two beats the
-  count ends on the last beat before the start and the music comes in at its own time after it; so 4/4 from beat 2 counts one beat ·
-  NT-41 · `CountInTests.testAStartInsideABarIsCountedOnToItsBeat`, `testAnUpbeatIsCountedAsTheEndOfItsFullBar`
+  count ends on the last beat before the start and the music comes in at its own time after it; so 4/4 from beat 2 counts one beat;
+  a start inside the first beat (paused just after it) has the whole count of the bar's start, then «1» · NT-41, the last self-decided ·
+  `CountInTests.testAStartInsideABarComesInOnItsBeatOfTheLastBarCounted`, `testAStartInsideTheFirstBeatHasTheWholeCountBeforeIt`, `testAnUpbeatIsCountedAsTheEndOfItsFullBar`
 - `E-countin-2` · The meter or the tempo changes in the piece · the count is in the meter and at the tempo the start's
   own bar has, at the speed chosen; an accelerando has no part in it · «в размере и темпе того, что зазвучит» ·
-  `CountInTests.testOneFullBarInTheBeatEachMeterCounts`
+  `CountInTests.testTheCountIsAlwaysAsLongInOneMeter`
 - `E-countin-3` · Play touched during the count · it goes and nothing sounds, the cursor on its first note; the next Play
   counts from «1» · brief 4.4.16 · `CountInTests.testAPauseInTheMiddleOfTheCountLetsItGoAndNothingPlays`
 - `E-countin-4` · An arrow, a touch of the notes, the speed or the piece's tempo changed during the count · it begins
@@ -4324,7 +4325,7 @@ Format: id · the case · what the app does · source · tests.
 - `E-countin-18` · Headphones with a delay · the numbers and the dots wait for the output's delay, and the numbers go when the
   music is heard, not when it is sent · issue #1422 · `MetronomeDotsTests` (the delay itself: device check)
 - `E-dots-1` · More dots than the room (12/8 as twelve, half the screen, the pencil's capsule beside) · closer to each other, then the beat heard alone; under the
-  capsule none; they lie over the title and let a touch through · self-decided · `MetronomeDotsTests.testTheDotsGiveWayToTheRoom`
+  capsule none; they lie over the title and let a touch through · self-decided · `PolkaNarrowRowsTests.testTheDotsGiveWayToTheRoom`
 - `E-dots-2` · The panels hidden by a touch, a PDF's pages, the falling notes · the dots and the count stay at the top of what is seen; not
   while playing at sight and not over «Два места рядом» · NT-41, the last two self-decided · none (device check)
 - `E-metro-10` · The speed changed while the metronome follows it · its number follows at once, 72 quarters in 3/8 at

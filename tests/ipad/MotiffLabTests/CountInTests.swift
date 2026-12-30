@@ -54,6 +54,15 @@ final class CountInTests: XCTestCase {
         XCTAssertEqual(try numbers(to: 720, Self.bars(4, of: 480, count: 480)), [1, 2])
     }
 
+    /// Paused just after a downbeat: as from the bar's start, then «1».
+    func testAStartInsideTheFirstBeatHasTheWholeCountBeforeIt() throws {
+        let four = try count(to: 1920 + 50, Self.bars(4, of: 480, count: 480))
+        XCTAssertEqual(four.beats.map(\.number), [1, 2, 3, 4, 1])
+        XCTAssertEqual(four.length, 1920 + 50)
+        XCTAssertEqual(try numbers(to: 720 + 50, Self.bars(3, of: 240, count: 240)), [1, 2, 3, 1, 2, 3, 1])
+        XCTAssertEqual(try count(to: 1920.4, Self.bars(4, of: 480, count: 480)).beats.map(\.number), [1, 2, 3, 4], "the bar's own start")
+    }
+
     func testAnUpbeatIsCountedAsTheEndOfItsFullBar() throws {
         // «К Элизе»: an eighth before 3/8 comes in on 3.
         XCTAssertEqual(try numbers(to: 0, Self.bars(3, of: 240, count: 240, pickup: 240)), [1, 2, 3, 1, 2])
@@ -247,6 +256,17 @@ extension PlaybackEngineTests {
         XCTAssertLessThan(loudest(4), loudest(0) * 0.7)
         XCTAssertLessThan(loudest(5), loudest(4) * 0.7)
         XCTAssertEqual(beats(e).map(\.beat.sounds), [true, true, false, false])
+    }
+
+    /// At a tempo whose beats fall between frames the music begins a part of a frame late: the bar after is silent all the same.
+    func testTheFadeEndsWithItsBarAtATempoBetweenFrames() {
+        for speed in [0.42, 0.495, 0.525, 0.8417] {
+            let e = clicking(fades: true)
+            e.handle(.rate(speed))
+            e.handle(.start(counted: true))
+            _ = e.render(frames: frames(Double(quarter) * 7.5 / speed))
+            XCTAssertEqual(beats(e).map(\.beat.sounds), [true, true, false, false], "at \(speed)")
+        }
     }
 
     func testOnlyTheCountGoesOnFadingRoundAPlaceShorterThanABar() {

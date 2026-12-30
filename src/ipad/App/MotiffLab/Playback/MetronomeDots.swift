@@ -22,6 +22,13 @@ final class MetronomeDots: ObservableObject {
         case notes
         /// The metronome's own, as they are heard now.
         case clock(@MainActor () -> ClickBeat?)
+
+        func same(as other: Following) -> Bool {
+            switch (self, other) {
+            case (.nothing, .nothing), (.notes, .notes), (.clock, .clock): true
+            default: false
+            }
+        }
     }
 
     /// Nil while no dots are shown.
@@ -34,8 +41,9 @@ final class MetronomeDots: ObservableObject {
     /// How often a beat is looked for: as often as the screen is drawn.
     private static let look = Duration.milliseconds(16)
 
-    /// Follows `next` from here on, in bars of `beats` until a beat says its own.
+    /// Follows `next` from here on, in bars of `beats` until a beat says its own; what it follows already goes on undisturbed.
     func follow(_ next: Following, beats: Int) {
+        if beats == self.beats, next.same(as: following) { return }
         following = next
         self.beats = beats
         coming.removeAll()
