@@ -35,7 +35,7 @@ final class PolkaPanelsMemoryTests: XCTestCase {
     /// Opened again, the panel is scrolled where it was, what it holds coming later than the panel; behind the notes with another
     /// place, it is at its top.
     func testThePanelsScrollIsKeptAndBroughtBack() async throws {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 400)), left = PolkaPanelLeft()
+        let window = try shownWindow(), left = PolkaPanelLeft()
         defer { window.isHidden = true }
         func show(_ height: CGFloat, _ left: PolkaPanelLeft) -> Scrolled { Scrolled(height: height, left: left) }
         left.scroll = 250
@@ -60,7 +60,7 @@ final class PolkaPanelsMemoryTests: XCTestCase {
 
     /// A scroll that is no finger's, before the panel holds enough to be where it was, ends the bringing back.
     func testAnyOtherScrollEndsTheBringingBack() async throws {
-        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 320, height: 400)), left = PolkaPanelLeft()
+        let window = try shownWindow(), left = PolkaPanelLeft()
         defer { window.isHidden = true }
         left.scroll = 900
         let host = UIHostingController(rootView: Scrolled(height: 1_000, left: left))
@@ -73,6 +73,14 @@ final class PolkaPanelsMemoryTests: XCTestCase {
         host.rootView = Scrolled(height: 2_000, left: left)
         await until { scroll.contentSize.height == 2_000 }
         XCTAssertEqual(scroll.contentOffset.y, 200, "not thrown back")
+    }
+
+    /// Of the app's scene: SwiftUI lays nothing out in a window of none.
+    private func shownWindow() throws -> UIWindow {
+        let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first)
+        let window = UIWindow(windowScene: scene)
+        window.frame = CGRect(x: 0, y: 0, width: 320, height: 400)
+        return window
     }
 
     private static func scroll(in view: UIView) -> UIScrollView? {
