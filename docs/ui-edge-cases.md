@@ -1214,7 +1214,7 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   the piece's screen from one place (`PieceEdits.readOnlyTried`), so no control has words of its own and no notice stands
   beside it. The stroke written goes, what the eraser took comes back, no step is left for «назад», and digits not kept are
   not said to be. The app's own saving opens nothing, nor does a change tried in the
-  library over a piece that sounds. «Сведения о пьесе» of such a piece, here and in the library, says in music-core's words why
+  library over a piece that sounds. «Сведения о пьесе» of such a piece, here and in the library, says why
   they were not kept, never «Попробуйте ещё раз»; ticking a playlist alone works, for it is the library's · `PolkaReadOnlyTests`,
   `PolkaLibraryDetailsTests`, `PenModelTests`, `FingerChangesTests`
 - `E-later-4` · A change that begins with a name or with the pencil · the window opens before the name's dialog or the pencil's lens

@@ -875,6 +875,7 @@
   "polkaLibrary.details.playlistsLocked": "Плейлисты сейчас не меняются: их файл записан более новой версией или повреждён.",
   "polkaLibrary.saved": "Сохранено",
   "polkaLibrary.details.notSaved": "Сведения не сохранились. Попробуйте ещё раз.",
+  "polkaLibrary.details.readOnly": "Сведения не сохранились: пьеса сохранена в новой версии. Обновите приложение, чтобы менять их.",
   "polkaLibrary.details.playlistsFailed": "Плейлисты не изменились. Попробуйте ещё раз.",
   "polkaLibrary.cancel": "Отмена",
   "polkaLibrary.key.inferred.spoken": "предположительно {0}",

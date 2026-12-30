@@ -239,10 +239,9 @@ struct PolkaLibraryDetails: View {
         return LibraryShelf.playersTitle(title, file: file)
     }
 
-    /// Why the details were not kept: a piece a later build saved says so in music-core's words, for trying again cannot help.
-    static func problem(_ error: Error, readOnly: Bool, text: UIText) -> String {
-        guard readOnly, let error = error as? ProjectError else { return text["polkaLibrary.details.notSaved"] }
-        return error.message
+    /// Why the details were not kept: a piece a later build saved says so, for trying again cannot help.
+    static func problem(readOnly: Bool, text: UIText) -> String {
+        text[readOnly ? "polkaLibrary.details.readOnly" : "polkaLibrary.details.notSaved"]
     }
 
     /// «Сохранить сведения»: the title, composer and tags, where they changed, into the file, the playlists into the library's playlists file, the
@@ -261,7 +260,7 @@ struct PolkaLibraryDetails: View {
                                                 composer: LibraryShelf.clean(kept.composer), tags: kept.tags)
                 written = kept
             } catch {
-                problem = Self.problem(error, readOnly: library.summaries[entry.url]?.readOnly == true, text: text)
+                problem = Self.problem(readOnly: library.summaries[entry.url]?.readOnly == true, text: text)
                 return
             }
         }

@@ -78,20 +78,12 @@ final class PolkaReadOnlyTests: XCTestCase {
         XCTAssertFalse(PolkaReadOnlyHost.answers(8, on: 7, behind: false))
     }
 
-    /// «Сведения о пьесе» of such a piece: the reason, never «Попробуйте ещё раз».
-    func testItsDetailsNotKeptSayWhy() async throws {
-        let piece = try await opened()
-        let text = UIText.of("en")
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("later-details.motiff.json")
-        do {
-            try await PieceDetailsFile.save(url, open: piece.id, title: "Other", composer: nil, tags: [])
-            XCTFail("a later build's piece took new details")
-        } catch {
-            let said = PolkaLibraryDetails.problem(error, readOnly: true, text: text)
-            XCTAssertEqual(said, (error as? ProjectError)?.message)
-            XCTAssertNotEqual(said, text["polkaLibrary.details.notSaved"])
-            XCTAssertEqual(PolkaLibraryDetails.problem(error, readOnly: false, text: text), text["polkaLibrary.details.notSaved"])
-        }
+    /// «Сведения о пьесе» of such a piece: the reason in the interface's language, never «Попробуйте ещё раз».
+    func testItsDetailsNotKeptSayWhy() {
+        let text = UIText.of("ru")
+        let said = PolkaLibraryDetails.problem(readOnly: true, text: text)
+        XCTAssertTrue(said.contains("Обновите приложение"), said)
+        XCTAssertEqual(PolkaLibraryDetails.problem(readOnly: false, text: text), text["polkaLibrary.details.notSaved"])
     }
 
     /// E-later-3: what the eraser took from the page comes back, as music-core keeps it.
