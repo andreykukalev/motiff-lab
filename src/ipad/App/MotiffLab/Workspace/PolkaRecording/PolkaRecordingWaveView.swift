@@ -5,7 +5,7 @@ import SwiftUI
 /// finger on the wave, by the strip, by the map and by itself after the playing sound, and none of them moves the cursor, the segment or
 /// the sound. A touch puts the cursor there; a finger along a row draws a segment, or drags the cursor or an edge (PolkaRecordingTouches);
 /// two fingers make the wave closer or farther about the moment between them. While the sound plays the row it enters comes to the top,
-/// until the musician moves the wave by hand; Play and the cursor put somewhere set it going again (PolkaRecordingSheet). Under the wave a
+/// until the musician moves the wave by hand; the next Play sets it going again (PolkaRecordingSheet). Under the wave a
 /// line only for what stands in the way of the sound (`PolkaRecordingSession.hint`). Until the recording's length is known (its sound
 /// still being opened, or not to be had) there is no wave, only the line.
 struct PolkaRecordingWaveView: View {
@@ -73,7 +73,7 @@ private struct PolkaRecordingRows: View {
             ScrollView {
                 LazyVStack(spacing: 0) {
                     ForEach(0..<layout.rows.count, id: \.self) { row in
-                        PolkaRecordingRow(session: session, rows: layout.rows, row: row, look: PolkaRecordingRow.Look(layout.rows))
+                        PolkaRecordingRow(session: session, layout: layout, row: row, look: PolkaRecordingRow.Look(layout.rows))
                             .frame(height: PolkaRecordMeasure.waveStep, alignment: .top)
                     }
                 }

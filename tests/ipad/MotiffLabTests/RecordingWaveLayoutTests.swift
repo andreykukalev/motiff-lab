@@ -36,6 +36,10 @@ final class RecordingWaveLayoutTests: XCTestCase {
         XCTAssertEqual(sheet.shown(at: sheet.end), 154_000..<174_000, "ends with the recording")
         XCTAssertEqual(sheet.offset(from: 10_000), 188)
         XCTAssertEqual(sheet.offset(from: 500_000), sheet.end)
+        for height in [560.0, 600, 634, 700] {
+            let sheet = layout(height: height)
+            XCTAssertEqual(sheet.offset(from: sheet.shown(at: sheet.end).lowerBound), sheet.end, "the frame led to the end shows the end, \(height)")
+        }
         let short = layout(length: 8_000)
         XCTAssertEqual(short.end, 0)
         XCTAssertEqual(short.shown(at: 0), 0..<8_000)

@@ -71,15 +71,17 @@ struct RecordingWaveLayout: Equatable, Sendable {
 
     /// What the map's frame holds: the rows that show whole, from where the sheet is scrolled to; ends with the recording.
     func shown(at offset: Double) -> Range<Double> {
-        let length = Double(rows.length)
-        let across = min(Double(whole * rows.rowLength), length)
-        let start = min(max(offset, 0) / Self.step * Double(rows.rowLength), max(length - across, 0))
-        return start..<(start + across)
+        let start = min(max(offset, 0) / Self.step * Double(rows.rowLength), lastStart)
+        return start..<(Double(rows.length) - lastStart + start)
     }
 
-    /// Where the sheet is scrolled for the map's frame to start at a moment.
+    /// Where the map's frame starts with its end at the recording's.
+    private var lastStart: Double { Double(max(rows.length - whole * rows.rowLength, 0)) }
+
+    /// Where the sheet is scrolled for the map's frame to start at a moment; at its last place the sheet is at its end, past which the last
+    /// row, shorter than the others, would not show whole.
     func offset(from moment: Double) -> Double {
-        within(moment / Double(rows.rowLength) * Self.step)
+        moment >= lastStart ? end : within(moment / Double(rows.rowLength) * Self.step)
     }
 
     /// Whether the row a moment is in shows whole.

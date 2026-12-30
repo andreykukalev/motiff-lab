@@ -87,8 +87,7 @@ extreme selection. Agents keep it; specs and mockups are never edited to record 
 ## Settings: «ИИ»
 
 - `E-settings-ai-1` · The page «ИИ» in a narrow window (Split View, Slide Over), where its two cards have less than
-  `settings-card-least` each · one under the other, what the assistant gets first · as the recording's edge cards
-  (`PolkaRecordingEdges`) · device check
+  `settings-card-least` each · one under the other, what the assistant gets first · device check
 - `E-settings-ai-2` · The page with no consent given yet, or with one to an earlier list or another company (neither is
   drawn) · B-160's card without a day: «Согласие не дано»; «Нужно новое согласие», with the list as B-24d has it, «Новое»
   and «Как и раньше» · canvas B-160, B-24d · `AssistantConsentTests.testThePageAsksAConsentOf1xAgain`
@@ -2567,7 +2566,8 @@ Format: id · the case · what the app does · source · tests.
 - `E-reccursor-12` · A drawing that replaces a whole segment · the old one shows dashed while the finger draws; the
   notice of the new one offers «Вернуть прежний» · R-02; kit rules, «Сообщение» · (`PolkaRecordingSessionTests`)
 - `E-reccursor-13` · Two fingers on the wave · they zoom only: the wave's one-finger gesture takes one finger, and a
-  pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» · (`PolkaRecordingTouchTests`)
+  pinch takes back what its first finger began to draw, scrub or move · kit rules, «Зоны касания и жесты» ·
+  `PolkaRecordingTouchTests.testAPinchTakesBackWhatItsFirstFingerBeganToDraw`; the pinch itself, the iPad's check
 - `E-reccursor-14` · A segment drawn by a finger while the sound stands · at the lift the cursor goes to the new
   segment's start, as it does while the sound plays, and Play starts there; a drawing taken away leaves the cursor
   where it was · kit rules, «Курсор звука, место и что звучит» (state rule: «Новое место любым путём: курсор в начало
@@ -2592,8 +2592,8 @@ Kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV
 `PolkaRecording/PolkaRecordingSheet`, `PolkaShared/PolkaScrollStrip`. They replace the zoom, the rows that follow and the hints of stage 2.
 
 - `E-recwave-1` · The wave moved by hand while the sound plays (a finger, the strip, the map) · the sound plays on and the wave stays
-  where it was put; the next Play, or the cursor put somewhere, sets it following again · kit rules (four ways to scroll); the way back
-  self-decided · `PolkaRecordingSheetTests.testTheMapLeadsTheWaveWhichThenFollowsTheSoundNoMoreUntilPlay`
+  where it was put until the next Play; the cursor put somewhere brings its row into view and no more · kit rules (four ways to scroll),
+  `behavior.ru.md` · `PolkaRecordingSheetTests.testTheMapLeadsTheWaveWhichThenFollowsTheSoundNoMoreUntilPlay`
 - `E-recwave-2` · The playing sound enters a row that does not show whole · the row comes to the top of the view, without motion where iPadOS reduces it ·
   kit rules · `RecordingWaveLayoutTests.testAMomentsRowIsBroughtToTheTopUnlessItShows`
 - `E-recwave-3` · The iPad turned, the window's width changed or the wave drawn closer · the first row that showed is first again; the cursor's
@@ -2608,7 +2608,7 @@ Kit rules, «Запись: подбор на слух»; canvas ZV-01, ZV-04, ZV
   kit rules · `PolkaMapTests.testTheStripThatStaysHasAThumbToTake`
 - `E-recwave-7` · A segment with only a start (VoiceOver sets the edges one after the other) · the bar says it as far as it has grown, its flag waits with the
   reason, the cross takes it off · R-06 · `PolkaRecordingSessionTests.testTheEdgesAtTheCursorMakeTheSegmentTheBarSays`
-- `E-recwave-8` · Large text on the bar · its words grow to the third size and stop, as its buttons keep theirs; a long name or time is made smaller, then
+- `E-recwave-8` · Large text on the bar · its words grow one size over the ordinary one and stop, as its buttons keep theirs; a long name or time is made smaller, then
   cut; VoiceOver reads it whole · self-decided; the iPad's check
 - `E-recwave-9` · The pitch or the pause between laps is not the recording's own, and «Звук записи» is in «•••» · «•••» is lit · self-decided; the iPad's check
 

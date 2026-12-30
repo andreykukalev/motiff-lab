@@ -719,7 +719,6 @@
   "polkaRecording.segment.named.spoken": "Выбрано: отрезок «{0}» с {1} по {2}",
   "polkaRecording.mark": "Закладка",
   "polkaRecording.saved": "Отрезки записи",
-  "polkaRecording.saved.spoken": "Отрезки: сохранённые отрезки и закладки этой записи",
   "polkaRecording.saved.count.one": "{0} отрезок",
   "polkaRecording.saved.count.few": "{0} отрезка",
   "polkaRecording.saved.count.many": "{0} отрезков",
