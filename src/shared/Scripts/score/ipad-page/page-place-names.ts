@@ -10,7 +10,7 @@ import { type SignDrawing, type SignTarget, pressOver, standOver } from "./page-
 
 /**
  * The names, each to be placed before the numbers, which stand over it. One longer than its room, to the next sign on its system or
- * the system's end (`ends`), is cut there, but keeps a touch target's width: the sign it then reaches stands over it.
+ * the system's end (`ends`), is cut there (a letter of a phrase that is chosen stands over it instead, so that a choice changes no name), but keeps a touch target's width: the sign it then reaches stands over it.
  */
 export function makePlaceNames(drawing: SignDrawing, ends: (start: SignAnchor) => number, targets: SignTarget[]): Made[] {
     return shown.names.flatMap((place) => {
@@ -28,7 +28,7 @@ export function makePlaceNames(drawing: SignDrawing, ends: (start: SignAnchor) =
             const width = Math.min(whole, Math.max(room, drawing.measures.target));
             const placed = standOver(drawing, at, { number: width, letter: 0, name: 0, height, nameHeight: 0 });
             const rect = pressOver(drawing, at, placed, height, placed.number, width);
-            drawing.under.push({ system: at.system, target: { ...rect } });
+            drawing.under.push({ system: at.system, bar: at.bar, x: start.x, target: { ...rect } });
             targets.push({ rect, system: at.system, label: place.label, kind: "place-mark", data: { onset: place.onset, end: place.end } });
             return () => {
                 moveTo(name, placed.number, placed.top);

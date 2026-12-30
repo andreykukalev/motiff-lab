@@ -14,9 +14,8 @@
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import type { PageCommands } from "../page-contract.js";
-import type { PagePhraseMark, PagePhrasePart } from "../page-sign-marks.js";
-import { type SignAnchor, type SignSizes, splitTargets } from "../phrase-signs.js";
-import { token } from "../../layout/tokens.js";
+import type { PagePhraseMark } from "../page-sign-marks.js";
+import { type PlacedSign, type SignAnchor, type SignSizes, splitTargets } from "../phrase-signs.js";
 import { placeLabels } from "./page-labels.js";
 import { placeMarks, placeOwnDigits } from "./page-head-marks.js";
 import { placeChordsAmongSigns } from "./page-chords.js";
@@ -127,6 +126,9 @@ function clear(): void {
     }
 }
 
+/** How far right the sign at `start` may reach, with the letters of its phrase that stand at `letters`. */
+type SignEnds = (start: SignAnchor, letters: number[]) => number;
+
 /** Every sign over the pages, and with the tool the boundaries' lines; the targets last, shared where they are close; and the room the systems need for the signs. */
 function draw(): void {
     clear();
@@ -142,18 +144,16 @@ function draw(): void {
     // answers within 100 ms): every sign is made, then all are measured with what is printed round them, then moved.
     const made: Made[] = [];
     const ends = signEnds(geometry, drawing.measures);
-    made.push(...makePlaceNames(drawing, ends, targets));
+    made.push(...makePlaceNames(drawing, (start) => ends(start, []), targets));
     for (const phrase of shown.phrases) {
-        const parts = partsShown(phrase);
-        made.push(...makeNumber(drawing, phrase, parts[0], ends, targets));
-        made.push(...makeLetters(drawing, phrase, parts.slice(1), targets));
+        made.push(...makeNumber(drawing, phrase, ends, targets));
+        made.push(...makeLetters(drawing, phrase, targets));
         drawEnds(geometry, phrase, drawing.measures);
     }
     made.push(...makeFlags(drawing, new Set(signTicks())));
     for (const move of made.map((measure) => measure())) {
         move();
     }
-    keepRoomForLetters(drawing);
     measureSignRooms(geometry, [...labels, ...drawing.signs], seen);
     if (shown.tool) {
         drawBoundaries(geometry, drawing.measures);
@@ -163,38 +163,30 @@ function draw(): void {
     drawDivide();
 }
 
-/** The room of the letters that do not show counts too: the systems do not move as a divided phrase is chosen. */
-function keepRoomForLetters(drawing: SignDrawing): void {
-    const size = Number.parseFloat(token("polka-measure-phrase-letter")) || 0;
-    for (const phrase of shown.phrases.filter((each) => each.number !== shown.selected)) {
-        for (const part of (phrase.parts ?? []).slice(1)) {
-            const at = startAnchor(drawing.geometry, part.tick);
-            if (at !== null) {
-                standOver(drawing, at, { number: size, letter: 0, name: 0, height: size, nameHeight: 0 });
-            }
-        }
-    }
+/** The phrase whose parts' letters show: the chosen one. */
+function isChosen(phrase: PagePhraseMark): boolean {
+    return phrase.number === shown.selected;
 }
 
-/** The parts whose letters show: the chosen phrase's. */
-function partsShown(phrase: PagePhraseMark): PagePhrasePart[] {
-    return phrase.number === shown.selected ? phrase.parts ?? [] : [];
+/** The starts of a phrase's parts after the first, where a letter stands while the phrase is chosen. */
+function letterTicks(phrase: PagePhraseMark): number[] {
+    return (phrase.parts ?? []).slice(1).map((part) => part.tick);
 }
 
 /** Where a number or a letter stands: a bookmark that starts there has its flag by it, any other a flag alone. */
 function signTicks(): number[] {
-    return shown.phrases.flatMap((phrase) => [phrase.tick, ...partsShown(phrase).slice(1).map((part) => part.tick)]);
+    return shown.phrases.flatMap((phrase) => [phrase.tick, ...(isChosen(phrase) ? letterTicks(phrase) : [])]);
 }
 
 /**
- * How far right the sign that starts at an anchor may reach: to the next number, letter, flag or place's name on its system, else to the
- * system's right edge.
+ * How far right a number or a place's name that starts at an anchor may reach: to the next number, flag, place's name or letter of its own
+ * phrase (`letters`, where those stand that show) on its system, else to the system's right edge.
  */
-function signEnds(geometry: ScoreGeometry, measures: SignSizes): (start: SignAnchor) => number {
-    const starts = [...new Set([...signTicks(), ...shown.flags, ...shown.names.map((place) => place.onset)])]
-        .map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
-    return (start) => {
-        const after = starts.filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
+function signEnds(geometry: ScoreGeometry, measures: SignSizes): SignEnds {
+    const anchors = (ticks: number[]): SignAnchor[] => ticks.map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
+    const starts = anchors([...new Set([...shown.phrases.map((phrase) => phrase.tick), ...shown.flags, ...shown.names.map((place) => place.onset)])]);
+    return (start, letters) => {
+        const after = [...starts, ...anchors(letters)].filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
         return Math.min(systemRight(geometry, start.system), ...after.map((left) => left - measures.gap));
     };
 }
@@ -224,12 +216,16 @@ function drawTargets(targets: SignTarget[]): void {
     }
 }
 
-/** A phrase's number with its name, and on the chosen phrase its first part's letter (`first`) right after the number. */
-function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhrasePart | undefined, ends: (start: SignAnchor) => number, targets: SignTarget[]): Made[] {
+/**
+ * A phrase's number with its name, and on the chosen phrase its first part's letter right after the number. A divided phrase is
+ * measured as it stands chosen and as it stands not, so that its choice moves no system (E-sign-rows-3).
+ */
+function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, ends: SignEnds, targets: SignTarget[]): Made[] {
     const start = startAnchor(drawing.geometry, phrase.tick);
     if (start === null) {
         return [];
     }
+    const [chosen, first] = [isChosen(phrase), phrase.parts?.[0]];
     const number = sign("number", String(phrase.number));
     const letter = first === undefined ? null : sign("letter", first.letter);
     const flag = flagOf(phrase.tick);
@@ -238,18 +234,24 @@ function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhr
         const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, flag: flag?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
         const letterHeight = letter?.offsetHeight ?? 0;
         const flagHeight = flag?.offsetHeight ?? 0;
-        const placed = standOver(drawing, start, ink, ends(start));
+        const stand = (lettered: boolean): PlacedSign =>
+            standOver(drawing, start, lettered ? ink : { ...ink, letter: 0 }, ends(start, lettered ? letterTicks(phrase) : []));
+        const placed = stand(chosen);
+        if (letter !== null) {
+            stand(!chosen);
+        }
         const middle = placed.top + ink.height / 2;
         const press = (left: number, width: number): Rect => pressOver(drawing, start, placed, ink.height, left, width);
         return () => {
             moveTo(number, placed.number, placed.top);
             // The number's target takes its name too, as on the canvas.
-            const wide = letter === null ? placed.right - placed.number : ink.number;
+            const wide = placed.letter === null ? placed.right - placed.number : ink.number;
             targets.push({ rect: press(placed.number, wide), system: start.system, label: phrase.label, kind: "phrase-mark", data: { phrase: phrase.number } });
-            if (letter !== null && first !== undefined) {
-                const left = placed.letter ?? placed.number;
-                moveTo(letter, left, middle - letterHeight / 2);
-                targets.push({ rect: press(left, ink.letter), system: start.system, label: first.label, kind: "phrase-mark", data: { phrase: phrase.number, part: first.index } });
+            if (letter !== null && first !== undefined && placed.letter !== null) {
+                moveTo(letter, placed.letter, middle - letterHeight / 2);
+                targets.push({ rect: press(placed.letter, ink.letter), system: start.system, label: first.label, kind: "phrase-mark", data: { phrase: phrase.number, part: first.index } });
+            } else {
+                letter?.remove();
             }
             putFlag(flag, placed.flag, middle, flagHeight);
             if (name !== null && placed.name !== null) {
@@ -264,10 +266,11 @@ function makeNumber(drawing: SignDrawing, phrase: PagePhraseMark, first: PagePhr
     }];
 }
 
-/** On the chosen phrase, the letter of each part after the first where the part starts. */
-function makeLetters(drawing: SignDrawing, phrase: PagePhraseMark, parts: PagePhrasePart[], targets: SignTarget[]): Made[] {
+/** The letter of each part of a divided phrase after the first where the part starts: on the chosen phrase alone, on another only measured (E-sign-rows-3). */
+function makeLetters(drawing: SignDrawing, phrase: PagePhraseMark, targets: SignTarget[]): Made[] {
+    const chosen = isChosen(phrase);
     const made: Made[] = [];
-    for (const part of parts) {
+    for (const part of (phrase.parts ?? []).slice(1)) {
         const at = startAnchor(drawing.geometry, part.tick);
         if (at === null) {
             continue;
@@ -278,6 +281,16 @@ function makeLetters(drawing: SignDrawing, phrase: PagePhraseMark, parts: PagePh
             const ink = { number: letter.offsetWidth, letter: 0, flag: flag?.offsetWidth ?? 0, name: 0, height: letter.offsetHeight, nameHeight: 0 };
             const placed = standOver(drawing, at, ink);
             const flagHeight = flag?.offsetHeight ?? 0;
+            if (!chosen) {
+                // A bookmark's flag there stands alone (page-flags.ts).
+                return () => {
+                    letter.remove();
+                    flag?.remove();
+                };
+            }
+            if (flag !== null) {
+                standOver(drawing, at, { ...ink, number: ink.flag, flag: 0, height: flagHeight });
+            }
             return () => {
                 moveTo(letter, placed.number, placed.top);
                 putFlag(flag, placed.flag, placed.top + ink.height / 2, flagHeight);

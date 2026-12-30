@@ -106,7 +106,7 @@ final class StylusPalette: NSObject, ObservableObject {
         case .chosen, .bar, .cleared, .picked:
             close()
             Task { [score] in await score?.showSelection() }
-        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .labelMark, .checkFlag, .unreadPage, .differBar, .sign, .finger:
+        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .placeMark, .labelMark, .checkFlag, .unreadPage, .differBar, .sign, .finger:
             close()
         default:
             return false

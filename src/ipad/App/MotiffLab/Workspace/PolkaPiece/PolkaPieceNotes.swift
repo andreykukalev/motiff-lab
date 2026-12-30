@@ -287,7 +287,7 @@ struct PolkaSoundCursorElement: View {
                 session.moveSound(by: direction == .increment ? 1 : -1)
             }
             .accessibilityActions {
-                if signs.tool, score.selectionModel.phrases?.divides(at: player.tick) == true {
+                if signs.tool, player.state == .stopped, score.selectionModel.phrases?.divides(at: player.tick, onsets: player.noteStarts) == true {
                     Button(text["polkaPiece.pencil.divide"]) { session.phrases.editBoundary(.set(player.tick)) }
                 }
             }
