@@ -169,9 +169,13 @@ public sealed partial record OwnPhrases
     public OwnPlace? PlaceAt(Tick at) =>
         PhraseAt(at) is { } phrase ? new OwnPlace(phrase, phrase.Parts.FirstOrDefault(part => part.Span.Contains(at))) : null;
 
-    /// <summary>The phrase or the part whose span is exactly <paramref name="span"/> (a phrase first), or null: what a chosen place is when it is one of them.</summary>
+    /// <summary>
+    /// The phrase or the part whose span is exactly <paramref name="span"/> (a phrase first), or null: what a chosen place is
+    /// when it is one of them. The piece may end before its last bar does: that bar chosen whole is the place that ends with the piece.
+    /// </summary>
     public OwnPlace? Matching(TickSpan span)
     {
+        span = InPiece(span);
         foreach (OwnPhrase phrase in Phrases)
         {
             if (phrase.Span == span)
@@ -191,9 +195,13 @@ public sealed partial record OwnPhrases
     /// <summary>The name the musician gave to the part that holds <paramref name="span"/> whole, else to the phrase that does; null where they gave none.</summary>
     public string? NameOf(TickSpan span) =>
         PlaceAt(span.Onset) is not { } place ? null
-        : place.Part is { Name: { } part } && span.End <= place.Span.End ? part
-        : span.End <= place.Phrase.Span.End ? place.Phrase.Name
+        : place.Part is { Name: { } part } && InPiece(span).End <= place.Span.End ? part
+        : InPiece(span).End <= place.Phrase.Span.End ? place.Phrase.Name
         : null;
+
+    /// <summary><paramref name="span"/> up to the piece's end, where the last phrase is closed there (<see cref="ToEnd"/>).</summary>
+    private TickSpan InPiece(TickSpan span) =>
+        ToEnd && span.Onset < Ends[^1] && span.End > Ends[^1] ? TickSpan.FromBounds(span.Onset, Ends[^1]) : span;
 
     /// <summary>The phrase or part the musician stopped at, as the phrases are now; null with none remembered, or where nothing is marked any more.</summary>
     public OwnPlace? RememberedPlace => Remembered is { } at ? PlaceAt(at) : null;

@@ -81,7 +81,7 @@ struct PolkaPlacePanel: View {
     /// What the place is to the phrases; nil on a view only shown, whose piece has none.
     private func asPhrase(_ chosen: ScoreSelection) -> PolkaPlacePhrase? {
         guard let phrases = selection.phrases, session.score.piece?.shownOnly == false else { return nil }
-        return PolkaPlacePhrase(of: chosen.onset..<chosen.end, among: phrases.units)
+        return PolkaPlacePhrase(of: phrases.inPiece(chosen.onset..<chosen.end), among: phrases.units)
     }
 
     /// «+1 перед местом», VoiceOver's name too (kit: a name starts with the words on the screen; its hint says the bar

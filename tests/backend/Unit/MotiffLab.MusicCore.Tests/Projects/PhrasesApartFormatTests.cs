@@ -92,6 +92,7 @@ public class PhrasesApartFormatTests
     [InlineData("""[{"onset":0}]""")]
     [InlineData("""[{"onset":0,"duration":0}]""")]
     [InlineData("""[{"onset":0.5,"duration":10}]""")]
+    [InlineData("""[{"onset":9000000000000000000,"duration":9000000000000000000}]""")]
     [InlineData("""{"onset":0,"duration":3840}""")]
     [InlineData("null")]
     public void Phrases_over_each_other_or_without_both_ends_or_a_length_are_damage(string spans) =>

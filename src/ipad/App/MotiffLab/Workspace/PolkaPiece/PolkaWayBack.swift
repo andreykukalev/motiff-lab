@@ -61,8 +61,6 @@ final class PolkaWayBack: ObservableObject {
     let corners: PolkaWayBackCorners
     /// Where the cursor stood before a double tap's first tap moved it.
     var cursor = PolkaCursorReturn()
-    /// «Повтор» as the musician has it, also in the window «Падающие ноты»; set once, by the session.
-    weak var repeats: PolkaOwnRepeat?
     /// Whether «+1 перед местом» is on; set once, by the session, which owns it.
     var leadBar: () -> Bool = { false }
     /// The way taken, until its place is the place again, and the place it leaves.
@@ -120,7 +118,7 @@ final class PolkaWayBack: ObservableObject {
     }
 
     private func stood(at place: SelectionSpan?, cursor: Double) -> Stood {
-        Stood(place: place, cursor: cursor, repeats: repeats?.ownRepeat ?? player.cycle, hands: player.sound.hands,
+        Stood(place: place, cursor: cursor, repeats: player.cycle, hands: player.sound.hands,
               tempo: player.tempo.share, leadBar: leadBar())
     }
 
@@ -184,9 +182,8 @@ final class PolkaWayBack: ObservableObject {
 
     /// The repeat, the hand and the speed as they stood; the cursor stays where it was put. Changes the player.
     func bring(_ stood: Stood) {
-        let turns = (repeats?.ownRepeat ?? player.cycle) != stood.repeats
-        if turns {
-            repeats?.takeRepeat(stood.repeats)
+        if player.cycle != stood.repeats {
+            player.apply(.cycle)
             // Turned on, the repeat has taken the cursor to the place's start.
             player.apply(.place(stood.cursor))
         }

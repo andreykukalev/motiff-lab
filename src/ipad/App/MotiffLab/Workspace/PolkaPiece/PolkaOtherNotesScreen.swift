@@ -40,7 +40,7 @@ struct PolkaOtherNotesScreen: View {
                             landscape = now
                             fitPages()
                         }) { _ in
-            PolkaFallingBar(session: session) { topBar }
+            PolkaFallingBar(session: session) { topBar } bookmarks: { bookmarks(worded: false) }
         } content: { layout, panelBeside in
             VStack(spacing: 0) {
                 if falling == nil {
@@ -50,7 +50,7 @@ struct PolkaOtherNotesScreen: View {
                 }
                 PolkaFallingContent(shown: falling, session: session, told: !away, labelling: false) {
                     PolkaPieceNotes(session: session, spoken: true)
-                        .overlay { PolkaPieceOverNotes(session: session, away: away).polkaOnPage() }
+                        .overlay { PolkaPieceOverNotes(session: session, cursorSign: !away && falling == nil).polkaOnPage() }
                         .overlay { PolkaScrollStrip(watch: session.sheet.scrolling) }
                 }
             }
@@ -82,13 +82,17 @@ struct PolkaOtherNotesScreen: View {
         let text = session.text
         return PolkaPieceTopBar(title: details?.title ?? session.piece.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
                                 counting: session.tools.counting, way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
-            PolkaBookmarksButton(text: text, open: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
+            bookmarks(worded: true)
             PolkaEyeButton(text: text, eye: session.sheet.eye)
             PolkaPencilButton(text: text, on: false, press: {}).polkaUnavailable(telling: session.onlyInMain)
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 PolkaPieceMore(session: session, landscape: landscape, materials: materials, details: details?.open, openSettings: settings, close: close)
             }
         }
+    }
+
+    private func bookmarks(worded: Bool) -> some View {
+        PolkaBookmarksButton(text: session.text, open: false, worded: worded, press: {}).polkaUnavailable(telling: session.onlyInMain)
     }
 
     private func fitPages() {

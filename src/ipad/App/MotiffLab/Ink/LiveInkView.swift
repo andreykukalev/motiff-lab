@@ -27,8 +27,12 @@ final class LiveInkView: UIView {
     /// The part of the view the stroke's newest points covered at the last draw, drawn again with the next ones.
     private var tail = CGRect.null
 
-    /// The eraser's ring, on a layer of its own, which moves without a drawing.
+    /// The eraser's ring, and where a stroke would begin under the stylus over the glass, on layers of their own, which move without
+    /// a drawing.
     private let ring = CAShapeLayer()
+    private let dot = CAShapeLayer()
+    /// The view came to a window, or left it.
+    var inWindow: (UIWindow?) -> Void = { _ in }
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -43,6 +47,13 @@ final class LiveInkView: UIView {
         ring.lineWidth = PolkaMeasure.controlBorderWidth
         ring.isHidden = true
         layer.addSublayer(ring)
+        dot.isHidden = true
+        layer.addSublayer(dot)
+    }
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        inWindow(window)
     }
 
     required init?(coder: NSCoder) {
@@ -52,6 +63,7 @@ final class LiveInkView: UIView {
     /// The stroke being written, drawn again where its newest points are (only there the outline changes).
     func show(_ samples: [InkSample], style: Style) {
         guard !samples.isEmpty else { return }
+        if !dot.isHidden { dot.isHidden = true }
         let path = InkOutline.path(samples, radius: style.radius, followsPressure: style.followsPressure)
         let starting = current == nil || samples.count <= Self.tailPoints
         current = Drawn(path: path, style: style)
@@ -96,10 +108,26 @@ final class LiveInkView: UIView {
         CATransaction.commit()
     }
 
+    /// The stylus is over `point` of the glass, and a stroke there would look so; nil: it is not, or would write nothing.
+    func hovers(_ look: InkHover.Look?, at point: CGPoint) {
+        guard case .stroke(let style)? = look else {
+            dot.isHidden = true
+            return erases(at: look == nil ? nil : point)
+        }
+        erases(at: nil)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        dot.path = CGPath(ellipseIn: CGRect(x: -style.radius, y: -style.radius, width: 2 * style.radius, height: 2 * style.radius), transform: nil)
+        dot.fillColor = style.colour.withAlphaComponent(style.alpha).cgColor
+        dot.position = point
+        dot.isHidden = false
+        CATransaction.commit()
+    }
+
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
         for drawn in pending + [current].compactMap({ $0 }) {
-            InkPaint.fill([drawn.path], colour: drawn.style.colour.cgColor, alpha: drawn.style.alpha, grain: drawn.style.grain, in: context)
+            InkPaint.fill([InkPaint.Outline(path: drawn.path, colour: drawn.style.colour.cgColor)], alpha: drawn.style.alpha, grain: drawn.style.grain, in: context)
         }
     }
 }
@@ -115,28 +143,44 @@ enum InkPaint {
     /// A tile of grain, in the page's own units: the score page's 48 pixels, and as much of a PDF's page.
     static let tile: CGFloat = 48
 
-    /// The highlighter's colour: the kit's yellow marker (`color.marker.yellow`).
-    static let marker = PolkaMarker.yellow
+    /// A colour of the marker, by its name in the project file, in the kit's marker colours (`color.marker`): forest the green,
+    /// amber and any other name the yellow.
+    static func marker(_ name: String) -> PolkaRGBA {
+        switch name {
+        case "blue": PolkaMarker.blue
+        case "pink": PolkaMarker.pink
+        case "forest": PolkaMarker.green
+        default: PolkaMarker.yellow
+        }
+    }
 
     /// An ink of the pencil, by its name in the project file, in the kit's pen colours (`color.pen`): carmine the red,
     /// forest the green, ochre the orange, graphite and any other name graphite.
     static func pen(_ name: String) -> PolkaRGBA {
         switch name {
         case "carmine": PolkaPen.red
+        case "blue": PolkaPen.blue
         case "forest": PolkaPen.green
         case "ochre": PolkaPen.orange
+        case "violet": PolkaPen.violet
         default: PolkaPen.graphite
         }
     }
 
-    static func fill(_ paths: [CGPath], colour: CGColor, alpha: CGFloat, grain: (origin: CGPoint, tile: CGFloat)?, in context: CGContext) {
+    /// A stroke's shape and its ink.
+    struct Outline {
+        let path: CGPath
+        let colour: CGColor
+    }
+
+    static func fill(_ outlines: [Outline], alpha: CGFloat, grain: (origin: CGPoint, tile: CGFloat)?, in context: CGContext) {
         context.saveGState()
         context.setAlpha(alpha)
         context.beginTransparencyLayer(auxiliaryInfo: nil)
-        context.setFillColor(colour)
         // Each outline is filled on its own: two strokes' outlines in one path could cancel where they overlap.
-        for path in paths {
-            context.addPath(path)
+        for outline in outlines {
+            context.setFillColor(outline.colour)
+            context.addPath(outline.path)
             context.fillPath()
         }
         if let grain, let image = Self.grain {

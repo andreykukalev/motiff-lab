@@ -12,7 +12,6 @@ import type { PageCommands, PagePoint } from "../page-contract.js";
 import { BLACK_CLASS } from "../playheads.js";
 import { byKit, documentPoint, post, state, tapRules } from "./page-state.js";
 import { places, reportHandles, selection } from "./page-selection.js";
-import { colouring } from "./page-colouring.js";
 import { cursorPlace, grabs, press } from "./page-playheads.js";
 import { phraseToolTap } from "./page-phrase-tool.js";
 import { carrySwallowsClick, labelTap } from "./page-label-carry.js";
@@ -272,8 +271,7 @@ export function listenTaps(): void {
         // The release of a long press that put the playhead is no tap on a beat (#543 3.1).
         const pressed = press.swallowsClick();
         const placed = places.swallowsClick();
-        const painted = colouring.swallowsClick();
-        if (pressed || placed || painted || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
+        if (pressed || placed || !tapActs() || target === null || target.closest(".sel-handle, .grip")) {
             return;
         }
         // A guitar version's tablature note names the note, its card opening at it (v1.9 и-3, E-guitar-20); in Select a
