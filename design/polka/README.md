@@ -86,11 +86,17 @@ and `behavior.speed-step`, now the metronome's marks. `ear-row`, `ear-shelf`, `a
 `speed` and `stopwatch` are one drawing. Nothing of it is on a screen with these copies: `tools/polka/token-holds.json`
 keeps the changed values, and the icons `loopout` and `phrases`, at build 1.29's until the pull request that rebuilds the screen, and
 the button back to the place at Andrei's 49 (29 December, 15:35Z).
+The rules and the tokens of 2026-12-30 (the tokens' page is 1798653065-6ed1) add «Инструменты», the recording of oneself and
+the motion of every change of the notes' look (TL-01…TL-04, brief rule 22) for build 1.34; part 10 of `behavior.ru.md` wins
+over its older parts. Tokens: `size.record-plaque` 56, `size.tool-grip` 54, `motion.reflow` 500 ms and `motion.reorder`
+150 ms are new; `motion.panel` (was 220 ms) and `motion.panels` (was 160 ms) are 360 ms with one curve, `easing`, which the
+generator does not read yet. The icons did not change. Nothing of it is on a screen with these copies:
+`tools/polka/token-holds.json` keeps the two times at build 1.33's until the notes move with the panels (#1500).
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
-| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-29; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
+| `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-30; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
 | `icons/` | 122 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
