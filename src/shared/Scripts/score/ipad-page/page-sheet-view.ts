@@ -1,8 +1,8 @@
 // What of the piece the screen shows, told to Swift as it changes (`sheet`) for the frame of the piece's map, and the sheet
 // led by that frame (`showStretch`; the rule: ../sheet-stretch.ts). The lines are measured once for each layout: as the notes
 // scroll only the view's edges are read.
-import { linesRead, type SheetLine, stretchIn, topOf } from "../sheet-stretch.js";
-import type { PageCommands, PagePoint, SheetView } from "../page-contract.js";
+import { linesRead, type SheetLine, type SheetView, stretchIn, topOf } from "../sheet-stretch.js";
+import type { PageCommands, PagePoint } from "../page-contract.js";
 import type { ScoreGeometry } from "../score-geometry.js";
 import { post, state } from "./page-state.js";
 import { pagesOfView, showView, turningPages, zoomed } from "./page-turning.js";

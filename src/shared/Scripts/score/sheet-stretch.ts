@@ -10,6 +10,12 @@ export interface Stretch {
     end: number;
 }
 
+/** What the screen shows: the stretch from the view's top to its foot, and in `from`…`to` the lines read there. */
+export interface SheetView extends Stretch {
+    from: number;
+    to: number;
+}
+
 /**
  * A line of the notes: its music, where its staves are, in the document's pixels, and `from`, where the view's top is as the
  * line comes first (its page's own top for a page's first line, so that a title above it is of it).

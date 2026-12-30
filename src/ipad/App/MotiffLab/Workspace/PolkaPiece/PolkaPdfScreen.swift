@@ -86,7 +86,7 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } panel: { layout in
                 panel(layout)
             } strip: {
-                PolkaPdfStrip(session: session, pdf: session.pdf).overlay(alignment: .bottom) {
+                PolkaPdfMap(session: session).overlay(alignment: .bottom) {
                     // What is told stands on the line as over the notes (E-notice-2).
                     if let notes = session.notes {
                         PolkaPieceLine(session: notes, under: .pdf, openNotes: session.openNotes)
@@ -204,7 +204,12 @@ private struct PolkaPdfSheet: View {
                         let read = await pictures.whites()
                         if !Task.isCancelled { white = (ObjectIdentifier(document), read) }
                     }
-                if contents.open { PolkaPdfAllPages(session: session, pdf: pdf) } else if !sight { spoken }
+                if contents.open {
+                    PolkaPdfAllPages(session: session, pdf: pdf)
+                } else if !sight {
+                    spoken
+                    PolkaScrollStrip(watch: session.sheet.scrolling)
+                }
             } else if let problem = pdf.problem {
                 PolkaMissingLine(words: problem, alignment: .center).padding(PolkaSpace.xl)
             }

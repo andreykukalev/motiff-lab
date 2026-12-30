@@ -28,9 +28,9 @@ final class PolkaNoticeTests: XCTestCase {
     }
 
     /// Kit rules 108, «Стрелки на полке» (Andrei's answer 2 of 22.12): the shelf's arrows with no own phrases say
-    /// «Своих фраз нет», the words alone; «Повтор» with no place, while a panel keeps the strip thin, says «Место не
-    /// выбрано» with the strip's one button (answer 6 of 23.12), or the words alone where there is nothing to choose.
-    func testTheNoticesOfWhatIsMissingHaveTheStripsButtonOrNone() throws {
+    /// «Своих фраз нет», the words alone; «Повтор» with no place says «Место не
+    /// выбрано» with one button (answer 6 of 23.12), or how a place is chosen where there is nothing to offer.
+    func testTheNoticesOfWhatIsMissingHaveOneButtonOrNone() throws {
         let answer = #"{"phrases": [{"number": 2, "name": null, "onset": 1920, "end": 3840, "selectable": {"onset": 1920, "end": 3840}, "#
             + #""firstBar": 2, "lastBar": 2, "bar": 2, "beat": 1, "parts": [], "splitLetters": ["а", "б"]}], "remembered": null, "#
             + #""state": {"ends": [], "cuts": [], "names": [], "partNames": [], "remembered": null}, "sections": []}"#
@@ -40,13 +40,15 @@ final class PolkaNoticeTests: XCTestCase {
             let text = UIText.of(language)
             XCTAssertEqual(text["polkaPiece.noOwnPhrases"], phrases)
 
-            let inPhrase = PolkaSessionNotice.noPlace(text, choose: (ticks: own.span, title: own.chooseTitle(text)))
+            let inPhrase = PolkaSessionNotice.noPlace(text, choose: .init(ticks: own.span, title: own.chooseTitle(text), spoken: "spoken"))
             XCTAssertEqual(inPhrase.text, place)
             XCTAssertEqual(inPhrase.offer, .choosePlace(1920..<3840, title: button))
             XCTAssertEqual(inPhrase.offer?.title(text), button)
             XCTAssertFalse(inPhrase.bringsBack)
             XCTAssertNil(inPhrase.detail)
-            XCTAssertNil(PolkaSessionNotice.noPlace(text, choose: nil).offer, "nothing to choose: the words alone")
+            let nothing = PolkaSessionNotice.noPlace(text, choose: nil)
+            XCTAssertNil(nothing.offer)
+            XCTAssertEqual(nothing.detail, text["polkaPiece.strip.noPlace.how"])
         }
         // One action a notice, each with its own words: the three ways back keep theirs.
         let russian = UIText.of("ru")
@@ -74,8 +76,9 @@ final class PolkaNoticeTests: XCTestCase {
     /// E-notice-2 (issue #1333): one strip of paper at a time on the line over the shelf; what would lie on the notes, or is not
     /// the PDF's, does not show.
     func testOneOfWhatLastsStandsOnTheLine() {
-        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false) -> PolkaPieceLine.Lasting? {
-            PolkaPieceLine.lasting(under, zoomed: zoomed, loading: loading, trace: trace)
+        func lasting(_ under: PolkaPieceLine.Under, zoomed: String? = nil, loading: Bool = false, trace: Bool = false, fromStart: Bool = false,
+                     walk: Bool = false) -> PolkaPieceLine.Lasting? {
+            PolkaPieceLine.lasting(under, .init(zoomed: zoomed, loading: loading, trace: trace, fromStart: fromStart, walk: walk))
         }
         XCTAssertNil(lasting(.notes))
         XCTAssertEqual(lasting(.notes, trace: true), .trace)
@@ -83,6 +86,9 @@ final class PolkaNoticeTests: XCTestCase {
         XCTAssertEqual(lasting(.notes, zoomed: "160 %", loading: true, trace: true), .zoomed("160 %"))
         XCTAssertEqual(lasting(.fingers, zoomed: "160 %", trace: true), .zoomed("160 %"), "its button has no other place")
         XCTAssertNil(lasting(.fingers, loading: true, trace: true))
+        XCTAssertEqual(lasting(.notes, loading: true, trace: true, fromStart: true), .fromStart, "the way back has no other place")
+        XCTAssertEqual(lasting(.notes, trace: true, fromStart: true, walk: true), .walk)
+        XCTAssertNil(lasting(.fingers, fromStart: true, walk: true))
         XCTAssertNil(lasting(.pdf, zoomed: "160 %", loading: true, trace: true), "the notes', which the PDF covers")
     }
 

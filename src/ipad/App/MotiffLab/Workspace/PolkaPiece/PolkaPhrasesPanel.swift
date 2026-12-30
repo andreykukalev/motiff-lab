@@ -25,7 +25,7 @@ enum PolkaPhraseMap {
 }
 
 /// «Фразы» (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-04, F-06, F-12; brief 4.3.18), opened by «Фразы»
-/// in the open strip: the musician's phrases in the piece's order, each row with its number by hand, its name, its
+/// in «Ещё»: the musician's phrases in the piece's order, each row with its number by hand, its name, its
 /// bars and its start in notes (the top staff). A touch of a row brings the notes to it; «Выбрать» makes it the place
 /// and «Назвать» asks its name. The parts of a divided phrase stand under it, indented behind a `line` stripe. While
 /// two rows are being marked (`marked`, «Две фразы рядом») a touch of a row marks it and the rows' own buttons are

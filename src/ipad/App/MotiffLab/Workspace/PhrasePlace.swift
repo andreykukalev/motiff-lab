@@ -44,14 +44,9 @@ struct PhrasePlace: Equatable, Sendable {
     }
 
     /// The shelf's name of it: its own name alone, as the musician wrote it («тема»; kit rev 53, canvas PS-02, C-01),
-    /// else «Фраза 2», «Часть 3б». Its number stays in the strip and in what VoiceOver says (`spoken`).
+    /// else «Фраза 2», «Часть 3б». Its number stays on the map and in what VoiceOver says (`spoken`).
     func title(_ text: UIText) -> String {
         name.isEmpty ? kind(text) : name
-    }
-
-    /// The open strip's name of it, as the musician's hand writes it: «фраза 5», «часть 3б», or its own name.
-    func hand(_ text: UIText) -> String {
-        name.isEmpty ? text.format(part == nil ? "polkaPiece.phrase.hand" : "polkaPiece.part.hand", number) : name
     }
 
     /// What VoiceOver says of its number or letter: «Фраза 1, тема, такты 1–4», «Часть 3б, такты 12–15».

@@ -16,6 +16,7 @@ import type { TimemapEntry } from "./score-timeline.js";
 import type { FootLine } from "./cut-line.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
+import type { SheetView } from "./sheet-stretch.js";
 import type { ViewAnchor } from "./view-anchor.js";
 import type { WholePiece, WholeSheet } from "./whole-piece.js";
 
@@ -224,12 +225,9 @@ export interface PageCommands {
     lineAt(place: unknown): number | null;
     standAt(place: unknown): boolean;
     reveal(shown: { start: number }): boolean;
-    /** The frame of the piece's map led by the finger (page-sheet-view.ts): the sheet goes at once where the stretch would be
-     * on the screen, as by the musician's hand. Zoomed in, where a scroll of the page's own moves nothing, the view's new left
-     * and top in the document's pixels, for Swift to move the sheet to. */
+    /** The sheet goes where the stretch would show, as by hand (page-sheet-view.ts); zoomed in, answers its new left and top, for Swift to move it. */
     showStretch(stretch: TickRange): boolean | PagePoint;
-    /** The musician moves the sheet by hand, not by a touch of it: what plays leaves it there until the next Play or the way
-     * back to the cursor (page-sounding.ts). */
+    /** The musician moves the sheet, not by a touch of it: what plays leaves it there until Play or the way back (page-sounding.ts). */
     byHand(): void;
     showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
@@ -304,12 +302,6 @@ export interface PageCommands {
     trace(shown: { places?: TickRange[] }): number;
 }
 
-/** What of the piece the screen shows: the stretch from the view's top to its foot, and in `from`…`to` the lines read there. */
-export interface SheetView extends TickRange {
-    from: number;
-    to: number;
-}
-
 /** A short text at a note: a finger's digit, a reference note's name. */
 export interface NoteText {
     id: string;
@@ -379,10 +371,7 @@ export interface PageEvents {
 }
 
 /** Where the sign of a labelled place (ticks) takes its tap, in the document's pixels. */
-export interface PageLabelSpot extends Rect {
-    onset: number;
-    end: number;
-}
+export type PageLabelSpot = Rect & { onset: number; end: number };
 
 /** Where a mark is, in the web view's points (`windowPoint`): its left, and its top and bottom, so a card opens under it or above it. */
 export interface MarkPlace {

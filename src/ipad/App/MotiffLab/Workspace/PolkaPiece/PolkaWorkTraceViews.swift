@@ -1,13 +1,12 @@
 import SwiftUI
 
 /// «Здесь вы работали» (canvas B-106): the card of the stretch touched while the trace shows, at the notes' lower
-/// right, above the strip (`lift`): where (an own phrase or part by its name in the musician's hand, its bars beside
+/// right, above the map: where (an own phrase or part by its name in the musician's hand, its bars beside
 /// it; `WorkTrace.name`), what was done there a line each, when last, and «Выбрать это место». No
 /// count and no state of the place (brief 7.1 rule 19), and no next step advised (brief 4.3.17). A touch of the notes
 /// outside every stretch closes it, as its cross does; VoiceOver's escape too.
 struct PolkaWorkTraceCard: View {
     @ObservedObject var trace: PolkaWorkTrace
-    @ObservedObject var strip: PolkaStripModel
     /// Observed for the musician's phrases, which name a stretch that is one of them.
     @ObservedObject var selection: SelectionModel
     let text: UIText
@@ -17,7 +16,7 @@ struct PolkaWorkTraceCard: View {
             card(place)
                 .frame(maxWidth: PolkaSize.panelWidth)
                 .padding(.horizontal, PolkaSpace.md)
-                .padding(.bottom, PolkaSpace.sm + (strip.isOpen ? PolkaSize.strip - PolkaSize.stripRest : 0))
+                .padding(.bottom, PolkaSpace.sm)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
                 .polkaOnPage()
         }

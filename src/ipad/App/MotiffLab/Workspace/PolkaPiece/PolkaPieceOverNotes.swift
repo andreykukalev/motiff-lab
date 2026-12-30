@@ -3,7 +3,7 @@ import SwiftUI
 /// What stands on the line of the whole piece, close over the shelf, one strip of paper at a time (kit rules, «Уведомление»:
 /// «над полкой»; «Весь холст в виде «Лист на пюпитре»»: two to four words, what explains them in an (i)), so no note is under
 /// it but what reaches the last few points over the line (E-notice-2; Andrei, 25.12): what the session tells for the kit's
-/// 4 s, with the way back; else what lasts (`Lasting`), which gives way to the open strip; else the app's observation at the
+/// 4 s, with the way back; else what lasts (`Lasting`); else the app's observation at the
 /// line's end (PolkaObservationOnLine). While the panels are away what is told stands in the middle of the clean paper's
 /// foot instead (PolkaAwayFoot). The page draws none of these, so none engraves the notes again.
 struct PolkaPieceLine: View {
@@ -16,6 +16,19 @@ struct PolkaPieceLine: View {
         case soundLoading
         /// The trace of the work shows (brief 7.34): what it is and how it goes.
         case trace
+        /// «С начала» in the shelf's middle put the place away: «Вернуть прежнее», until a place is chosen or the piece plays.
+        case fromStart
+        /// A label's walk holds the place: its ways on (PolkaLabelWalkLine).
+        case walk
+    }
+
+    /// Which states there are to tell of.
+    struct States {
+        var zoomed: String?
+        var loading = false
+        var trace = false
+        var fromStart = false
+        var walk = false
     }
 
     /// What the line is of: the notes, the fingers' row in its place, or the notes' PDF.
@@ -25,19 +38,26 @@ struct PolkaPieceLine: View {
 
     /// The one that shows of what lasts. Over the fingers' row it would lie on the notes: only the zoom's, whose button has no
     /// other place; over a PDF none, all being the notes'.
-    nonisolated static func lasting(_ under: Under, zoomed: String?, loading: Bool, trace: Bool) -> Lasting? {
+    nonisolated static func lasting(_ under: Under, _ states: States) -> Lasting? {
         if under == .pdf { return nil }
-        if let zoomed { return .zoomed(zoomed) }
+        if let zoomed = states.zoomed { return .zoomed(zoomed) }
         if under == .fingers { return nil }
-        return loading ? .soundLoading : trace ? .trace : nil
+        if states.walk { return .walk }
+        if states.fromStart { return .fromStart }
+        return states.loading ? .soundLoading : states.trace ? .trace : nil
     }
 
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var told: PolkaTold
-    @ObservedObject var strip: PolkaStripModel
     @ObservedObject var trace: PolkaWorkTrace
+    @ObservedObject var asLeft: PolkaPieceAsLeft
+    @ObservedObject var labels: PolkaPieceLabelsModel
+    /// Observed for whether a label's walk still holds the place.
+    @ObservedObject var selection: SelectionModel
     @StateObject private var zoom: PolkaZoomWatch
     let under: Under
+    /// The library's labels, for a label's walk; nil with no library behind.
+    let links: PolkaLabelLinks?
     /// The place's popover stands over the middle of the shelf: what stands on the line ends before it.
     let besidePopover: Bool
     /// «Метка приёма» is open: what is told of the labels stands in it (PolkaPieceLabelPicker).
@@ -46,13 +66,16 @@ struct PolkaPieceLine: View {
     let openNotes: () -> Void
     @Environment(\.polkaPanelsAway) private var away
 
-    init(session: PolkaPieceSession, under: Under, besidePopover: Bool = false, labelling: Bool = false, openNotes: @escaping () -> Void = {}) {
+    init(session: PolkaPieceSession, under: Under, links: PolkaLabelLinks? = nil, besidePopover: Bool = false, labelling: Bool = false, openNotes: @escaping () -> Void = {}) {
         self.session = session
         told = session.told
-        strip = session.strip
         trace = session.tools.trace
+        asLeft = session.offers.asLeft
+        labels = session.labels
+        selection = session.score.selectionModel
         _zoom = StateObject(wrappedValue: PolkaZoomWatch(score: session.score))
         self.under = under
+        self.links = links
         self.besidePopover = besidePopover
         self.labelling = labelling
         self.openNotes = openNotes
@@ -61,19 +84,24 @@ struct PolkaPieceLine: View {
     private var text: UIText { session.text }
 
     var body: some View {
+        let lasting = Self.lasting(under, states)
         if !away {
-            if let notice = told.notice {
+            // The walk's line has the new place's way back itself.
+            if let notice = told.notice, !(lasting == .walk && notice.bringsBack) {
                 if !(labelling && notice.ofLabels) {
                     PolkaOnLine(besidePopover: besidePopover) { PolkaPieceTells(session: session, openNotes: openNotes) }
                 }
-            } else if !strip.isOpen {
-                if let lasting = Self.lasting(under, zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown) {
-                    PolkaOnLine(besidePopover: besidePopover) { notice(lasting) }
-                } else if under == .notes, !besidePopover {
-                    PolkaObservationOnLine(session: session)
-                }
+            } else if let lasting {
+                PolkaOnLine(besidePopover: besidePopover) { notice(lasting) }
+            } else if under == .notes, !besidePopover {
+                PolkaObservationOnLine(session: session)
             }
         }
+    }
+
+    private var states: States {
+        States(zoomed: zoom.shown, loading: !session.ready && !session.soundFailed, trace: trace.shown, fromStart: asLeft.before != nil,
+               walk: links != nil && labels.heldWalk != nil)
     }
 
     @ViewBuilder private func notice(_ lasting: Lasting) -> some View {
@@ -87,6 +115,10 @@ struct PolkaPieceLine: View {
             PolkaNotice(text: text["polkaPiece.trace"], detail: text["polkaPiece.trace.more"],
                         action: PolkaAction(title: text["polkaPiece.trace.hide"]) { trace.show(false) })
                 .accessibilityIdentifier("ml-trace-notice")
+        case .fromStart:
+            PolkaNotice(text: text["polkaPiece.fromStart"], action: PolkaAction(title: text["polkaPiece.label.bringBack"], perform: asLeft.bringBack))
+        case .walk:
+            if let links, let walk = labels.heldWalk { PolkaLabelWalkLine(session: session, labels: labels, walk: walk, links: links) }
         }
     }
 }
@@ -110,7 +142,7 @@ struct PolkaOnLine<Content: View>: View {
 }
 
 /// The notice of the notes' session with its button. The digits just kept as the musician's are told so, and «Место не
-/// выбрано» while a panel is open.
+/// выбрано».
 struct PolkaPieceTells: View {
     let session: PolkaPieceSession
     @ObservedObject private var told: PolkaTold
@@ -155,9 +187,9 @@ struct PolkaPieceTells: View {
     }
 }
 
-/// What stands over the notes' edges (canvas B-103): while half of the next page shows over this one, the names of the
-/// two halves. The way back to the sound's cursor and the pages in view are the open strip's (PolkaPieceStrip), the
-/// notices stand on the strip's line (PolkaPieceLine). The page draws none of these, so none engraves
+/// What stands over the notes' edges (canvas B-103, NT-09): while half of the next page shows over this one, the names of the
+/// two halves, and while the cursor is out of sight the way back to it (PolkaCursorSign). The
+/// notices stand on the piece's line (PolkaPieceLine). The page draws none of these, so none engraves
 /// the notes again.
 struct PolkaPieceOverNotes: View {
     @ObservedObject var session: PolkaPieceSession
@@ -172,6 +204,7 @@ struct PolkaPieceOverNotes: View {
 
     var body: some View {
         if let area = score.aheadArea.map { score.inView($0) } { halves(area) }
+        PolkaCursorSign(session: session)
     }
 
     /// The names of the two halves while half of the next page shows over this one (B-103): at the seam's end, the next

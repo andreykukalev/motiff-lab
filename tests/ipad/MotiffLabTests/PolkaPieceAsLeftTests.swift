@@ -4,7 +4,7 @@ import XCTest
 
 /// A piece opened as it was left (PolkaPieceAsLeft; Andrei's assignment of 29.12; canvas NT-01) and «Место не выбрано»
 /// (PolkaNoPlaceOffer; answer 6; canvas PS-07) on the kit's piece with its three phrases: what comes back, in silence;
-/// where to begin, «С начала» and its «Вернуть прежнее»; what the strip offers with no place.
+/// where to begin, «С начала» and its «Вернуть прежнее»; what the notice offers with no place.
 @MainActor
 final class PolkaPieceAsLeftTests: XCTestCase {
     private var kit: OpenedKitSession?
@@ -47,7 +47,6 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertEqual(session.player.tempoPercent, 70)
         XCTAssertEqual(session.player.sound.hands, .right)
         XCTAssertEqual(session.offers.asLeft.asking, PolkaPieceAsLeft.Left(place: second.span, cursor: cursor), "the shelf asks where to begin")
-        XCTAssertNil(session.strip.opening, "the strip stays thin")
         XCTAssertNil(session.notice)
     }
 
@@ -291,11 +290,9 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         XCTAssertNotEqual(session.player.state, .playing)
         XCTAssertEqual(session.player.tempoPercent, 70, "the speed and the hand stay")
         XCTAssertEqual(session.player.sound.hands, .right)
-        XCTAssertNil(session.notice, "the way back is the strip's")
+        XCTAssertNil(session.notice, "the way back stands on the piece's line")
         XCTAssertNil(asLeft.asking)
         XCTAssertNotNil(asLeft.before)
-        session.strip.take(.outside)
-        XCTAssertNotNil(asLeft.before, "a touch of the notes does not take it away")
 
         asLeft.bringBack()
         await until { self.chosen(session) == second.span && abs(session.player.tick - cursor) < 1 && asLeft.left != nil }
@@ -339,21 +336,19 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         let session = kit.session
         let first = PhrasePlace(unit: kit.units[0])
         session.offers.noPlace.ask()
-        XCTAssertEqual(session.strip.opening, .held(.noPlace))
-        await until { session.offers.noPlace.offer == .place(.phrase(first)) }
-        XCTAssertEqual(session.offers.noPlace.offer, .place(.phrase(first)))
-        XCTAssertEqual(session.offers.noPlace.title(.phrase(first)), session.text.format("polkaPiece.choosePhrase", "1"))
+        await until { session.notice != nil }
+        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.strip.noPlace"])
+        XCTAssertEqual(session.notice?.offer, .choosePlace(first.span, title: session.text.format("polkaPiece.choosePhrase", "1")))
+        XCTAssertEqual(session.notice?.offerSpoken, session.offers.noPlace.spoken(.phrase(first)))
 
         session.offers.noPlace.choose(first.span)
         await until { self.chosen(session) == first.span && session.player.cycle }
         XCTAssertEqual(chosen(session), first.span)
         XCTAssertTrue(session.player.cycle, "the repeat on")
         XCTAssertNotEqual(session.player.state, .playing, "no sound")
-        XCTAssertNil(session.strip.opening)
-        XCTAssertNil(session.offers.noPlace.offer)
     }
 
-    /// The cursor after the last own phrase and a page that tells no bars, as a PDF with no notes: no button.
+    /// The cursor after the last own phrase and a page that tells no bars, as a PDF with no notes: no button, but how to choose.
     func testWithNoPhraseAndNoBarsThereIsNothingToChoose() async throws {
         let kit = try await opened()
         let session = kit.session
@@ -361,22 +356,8 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.player.apply(.place(after))
         await until { abs(session.player.tick - after) < 1 }
         session.offers.noPlace.ask()
-        await until { session.offers.noPlace.offer == .nothing }
-        XCTAssertEqual(session.offers.noPlace.offer, .nothing)
-        session.strip.take(.outside)
-        XCTAssertNil(session.offers.noPlace.offer, "the offer goes with the strip")
-    }
-
-    /// With a panel open the strip stays thin, so a notice has the same button.
-    func testWithAPanelOpenANoticeHasTheButton() async throws {
-        let kit = try await opened()
-        let session = kit.session
-        let first = PhrasePlace(unit: kit.units[0])
-        session.strip.panel(open: true)
-        session.offers.noPlace.ask()
         await until { session.notice != nil }
-        XCTAssertEqual(session.notice?.text, session.text["polkaPiece.strip.noPlace"])
-        XCTAssertEqual(session.notice?.offer, .choosePlace(first.span, title: session.text.format("polkaPiece.choosePhrase", "1")))
-        XCTAssertNil(session.strip.opening)
+        XCTAssertNil(session.notice?.offer)
+        XCTAssertEqual(session.notice?.detail, session.text["polkaPiece.strip.noPlace.how"])
     }
 }

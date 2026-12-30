@@ -44,7 +44,7 @@ enum PolkaLabelWords {
 
 /// A walk along the places of one label (kit «Полка», «Метки приёмов»: «Идти по метке»; brief 4.11.11; canvas T-04):
 /// the label, the order its places are walked in and the place stood at. While the screen's place is that place the
-/// open strip offers «К списку» and «Следующее место с меткой», and the piece does not keep the place as the one it
+/// piece's line offers «К списку» and «Следующее место с меткой», and the piece does not keep the place as the one it
 /// was left at (`holds`); a place the musician makes themself is theirs.
 struct PolkaLabelWalk: Equatable, Sendable {
     let label: String

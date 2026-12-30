@@ -23,7 +23,7 @@ protocol PolkaOwnRepeat: AnyObject {
 /// A piece already played, opened as the musician left it (Andrei's assignment of 29.12; canvas NT-01): the place, the
 /// repeat, the speed, the hand and the cursor back with no sound, and the shelf's middle asks where to begin (`asking`;
 /// PolkaWhereToBegin): to go on, or from the piece's start, which clears the place and puts the cursor there; then
-/// «Вернуть прежнее» in the open strip brings both back, until a place is chosen or the piece plays. The one owner of what
+/// «Вернуть прежнее» on the piece's line (PolkaPieceLine) brings both back, until a place is chosen or the piece plays. The one owner of what
 /// was left, of whether that is answered and of what «С начала» put away; the resume point itself is `point`'s.
 @MainActor
 final class PolkaPieceAsLeft: ObservableObject {
@@ -62,7 +62,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     var asking: Left? { answered ? nil : left }
     /// What «Вернуть прежнее» brings back; nil when there is nothing to.
     @Published private(set) var before: Before?
-    /// «С начала» is clearing the place: the strip has the way back, so no notice tells it.
+    /// «С начала» is clearing the place: the piece's line has the way back, so no notice tells it.
     private(set) var clearing = false
     weak var host: PolkaAsLeftHost?
     weak var repeats: PolkaOwnRepeat?
@@ -156,7 +156,7 @@ final class PolkaPieceAsLeft: ObservableObject {
         show(left.cursor)
     }
 
-    /// «С начала»: no place, the cursor and the notes at the piece's start, no sound; the open strip offers «Вернуть
+    /// «С начала»: no place, the cursor and the notes at the piece's start, no sound; the piece's line offers «Вернуть
     /// прежнее». Changes the place, the sound's position, `asking` and `before`.
     func toStart() {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)

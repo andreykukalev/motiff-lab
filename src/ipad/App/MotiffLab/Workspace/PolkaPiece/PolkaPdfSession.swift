@@ -15,6 +15,8 @@ final class PolkaPdfSession: ObservableObject {
     let told: PolkaTold
     /// The notes these pages stand over; nil for a piece that is only a PDF.
     let notes: PolkaPieceSession?
+    /// What of the pages shows, for their map, and the pages led by it.
+    let sheet: PolkaPdfSheetLead
     /// All the pages at once, in place of those in view.
     let contents = PolkaPdfContents()
     /// «Открыть ноты» of a notice: the notes at the page the pages were turned to, as the switch (PolkaPdfBeside).
@@ -26,12 +28,14 @@ final class PolkaPdfSession: ObservableObject {
 
     init(piece: OpenPiece) {
         self.piece = piece
+        sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, notes) = (PolkaPanelsAway(), PolkaTold(), nil)
     }
 
     /// The PDF kept in a piece with notes, with the notes' notices and whether the panels are away.
     init(over notes: PolkaPieceSession) {
         piece = notes.piece
+        sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, self.notes) = (notes.tools.panels, notes.told, notes)
     }
 
@@ -125,6 +129,7 @@ final class PolkaPdfSession: ObservableObject {
     /// The pages are at rest: a turn under way has its answer, and the way here from the notes.
     private func turned() {
         PolkaSpeed.endOpening()
+        sheet.rested()
         guard let turning else { return }
         PolkaSpeed.end(PolkaSpeed.pageTurn, turning)
         self.turning = nil

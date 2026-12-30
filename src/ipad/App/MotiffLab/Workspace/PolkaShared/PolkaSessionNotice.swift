@@ -46,6 +46,8 @@ struct PolkaSessionNotice: Equatable {
     /// скорость»; «Вернуть» since 21.12).
     var backTitle: String?
     var backSpoken: String?
+    /// VoiceOver's words for the button of its own (`offer`) where those on it are numerals («Выбрать строку, где курсор: такты 9–17»).
+    var offerSpoken: String?
     /// The place the way back takes back, as Play takes it: once the place is another (an edge or a handle moved, another
     /// place), the way back would undo that step instead, so the notice goes (`playRangeChanged`, E-addbar-4).
     var made: Range<Double>?
@@ -72,10 +74,17 @@ struct PolkaSessionNotice: Equatable {
         return both
     }
 
-    /// «Место не выбрано», told by the shelf's «Повтор» while a panel keeps the strip thin, with the button the strip
-    /// would have (`choose`: the ticks it makes the place and its words; nil: nothing to choose).
-    static func noPlace(_ text: UIText, choose: (ticks: Range<Double>, title: String)?) -> PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"], offer: choose.map { .choosePlace($0.ticks, title: $0.title) })
+    /// What «Место не выбрано» offers to choose: the ticks it makes the place, and the words of its button.
+    struct Choice {
+        let ticks: Range<Double>
+        let title: String
+        let spoken: String
+    }
+
+    /// «Место не выбрано», told by the shelf's «Повтор»; with nothing to `choose`, how a place is chosen.
+    static func noPlace(_ text: UIText, choose: Choice?) -> PolkaSessionNotice {
+        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"], detail: choose == nil ? text["polkaPiece.strip.noPlace.how"] : nil,
+                           offerSpoken: choose?.spoken, offer: choose.map { .choosePlace($0.ticks, title: $0.title) })
     }
 }
 

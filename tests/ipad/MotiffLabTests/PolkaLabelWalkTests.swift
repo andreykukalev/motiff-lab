@@ -47,7 +47,6 @@ final class PolkaLabelWalkTests: XCTestCase {
 
         await session.labels.arrive(at: walk(to: units[1]))
         XCTAssertNotNil(session.labels.heldWalk, "the walk holds the place it came to")
-        XCTAssertEqual(session.strip.opening, .held(.walk), "the strip opens with the walk's ways on")
         await leave(session)
         let after = await kit?.left()?.passage
         XCTAssertEqual(after, before, "the piece opens next time where the musician worked on it themself")
