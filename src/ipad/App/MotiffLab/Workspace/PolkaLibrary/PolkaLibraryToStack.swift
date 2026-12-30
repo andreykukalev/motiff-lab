@@ -57,6 +57,9 @@ enum PolkaLibraryStackNews: Equatable {
         }
     }
 
+    /// How many of the stack's pieces are on this iPad, as the choice and the section count them.
+    private static func here(_ stack: PieceStack) -> Int { stack.items.filter { $0.file != nil }.count }
+
     func words(_ text: UIText) -> (String, String?) {
         switch self {
         case .made(let step):
@@ -64,7 +67,7 @@ enum PolkaLibraryStackNews: Equatable {
             guard case .made(let playlist)? = step.playlist else { return (text["polkaStack.replaced"], nil) }
             return (text["polkaStack.replaced"], text.format("polkaStack.replaced.kept", playlist.name))
         case .added(let step):
-            return (text.format("polkaStack.put.told", text.count("polkaLibrary.pieces", step.after.items.count - step.before.items.count)), nil)
+            return (text.format("polkaStack.put.told", text.count("polkaLibrary.pieces", Self.here(step.after) - Self.here(step.before))), nil)
         case .back: return (text["polkaStack.back"], nil)
         case .words(let words): return (words, nil)
         }

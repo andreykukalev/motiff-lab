@@ -5084,7 +5084,9 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stacklib-4` · «Стопка» chosen while a search or a filter narrows the pieces · they are cleared, as «Все пьесы» does; typed there, the search
   goes over all the pieces · self-decided · `PolkaLibraryStackTests.testTheSectionShowsTheStackAndTypingFindsAllThePieces`
 - `E-stacklib-5` · A playlist that is the stack already · «Сделать стопкой» is unavailable and a touch says why; with none of its pieces on this
-  iPad «+ Добавить» stands in its place · self-decided · none (layout)
+  iPad the button is not there · self-decided · none (layout)
+- `E-stacklib-12` · «Сделать стопкой» and «+ Добавить» at a playlist · the plus alone, white, so that the playlist's name has room (B-100 draws its word); in a
+  third of the screen and in large words «Сделать стопкой» stands under the name · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
 - `E-stacklib-6` · A playlist whose pieces are all on the stack, in another order or among others · «Объединить» is unavailable and says so, «Заменить стопку» is
   there · self-decided · `PolkaLibraryStackTests.testTheChoiceSaysBeforeTheTouchWhatWillBe`
 - `E-stacklib-7` · The stack to be replaced is a playlist already · no second one is made, and the choice names it · as E-stack-3 · the same test

@@ -140,7 +140,9 @@ struct PolkaIntakePieceList: View {
         let found = LibrarySearch.ranked(LibraryShelf.apply(place.pieces, LibraryQuery(search: search), locale: Locale(identifier: text.language)),
                                          LibraryShelf.words(search))
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaSearchField(search: $search, text: text)
+            PolkaSearchField(search: $search, text: text) {
+                if !LibraryShelf.words(search).isEmpty, let first = found.first { choose(.piece(first.url)) }
+            }
             if offersNew && search.isEmpty {
                 PolkaChoiceRow(title: text["polkaIntake.newPiece"], detail: text["polkaIntake.newPiece.line"], chosen: place.piece == nil) {
                     choose(.newPiece)

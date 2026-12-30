@@ -1184,7 +1184,7 @@
   "polkaStack.differs": "«{0}» и стопка теперь разные",
   "polkaStack.failed": "Стопка не изменилась: её не удалось записать. Попробуйте ещё раз.",
   "polkaStack.make": "Сделать стопкой",
-  "polkaStack.make.same": "Эта стопка уже собрана из плейлиста",
+  "polkaStack.make.same": "Этот плейлист уже и есть стопка",
   "polkaStack.replace": "Заменить стопку",
   "polkaStack.replace.keeps": "Нынешняя, {0}, сохранится плейлистом «{1}»",
   "polkaStack.replace.kept": "Нынешняя, {0}, уже есть в плейлисте «{1}»",

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Сделать стопкой» at a playlist (canvas B-100), in the place of «+ Добавить»: the playlist's pieces lie on an empty stack at once;
+/// «Сделать стопкой» at a playlist (canvas B-100), beside «+ Добавить»: the playlist's pieces lie on an empty stack at once;
 /// over a stack with pieces the musician chooses under it (`PolkaLibraryStackChoice`). A playlist that is the stack already says so.
 struct PolkaLibraryMakeStack: View {
     @ObservedObject var stack: LibraryStack
@@ -9,11 +9,18 @@ struct PolkaLibraryMakeStack: View {
     /// The choice stands under the button.
     @Binding var asks: Bool
 
+    private var isChoice: Bool {
+        if case .choice = stack.offer(playlist) { true } else { false }
+    }
+
     var body: some View {
         let offer = stack.offer(playlist)
         PolkaLibraryMainButton(icon: .stopka, words: to.text["polkaStack.make"], spoken: to.text["polkaStack.make"]) {
-            if case .choice = offer { asks.toggle() } else { to.replace(with: playlist) }
+            if isChoice { asks.toggle() } else { to.replace(with: playlist) }
         }
+        .accessibilityValue(isChoice ? to.text[asks ? "polkaPiece.title.open" : "polkaPiece.title.closed"] : "")
+        // Gone with the pieces taken off or put on in the rows below, the choice does not come back by itself.
+        .onChange(of: isChoice) { _, now in if !now { asks = false } }
         .polkaUnavailable(telling: offer == .same ? PolkaAction(title: to.text["polkaStack.make.same"]) { to.tell(.ofStack(.words(to.text["polkaStack.make.same"]))) } : nil)
     }
 }

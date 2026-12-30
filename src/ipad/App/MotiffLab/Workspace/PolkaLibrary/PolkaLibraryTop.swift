@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What stands over the library's list (kit rules, «Библиотека: плотный список», «Над списком»; canvas L2-01, L2-02, L2-04,
 /// B-59, B-60, B-142, B-143): the section's title in `display` with its count, the search and «+ Добавить», at a playlist
-/// «Сделать стопкой» in its place with the choice under it (B-100, SP-04), in «Стопка» nothing (SP-03). Where the
+/// also «Сделать стопкой» with the choice under it (B-100, SP-04), in «Стопка» neither (SP-03). Where the
 /// column of sections has no room (portrait, a narrow window) «Разделы», which opens it, and the sections most gone to
 /// as tabs (`PolkaLibraryTabs`). Over the pieces a row of plates: the order, a line, the filters and, at the end,
 /// «Выбрать» (B-58); narrower than 640 the filters wait behind «Отбор» (L2-04). While the search or a filter narrows the
@@ -86,26 +86,28 @@ struct PolkaLibraryTop: View {
     }
 
     private func titleAndAdd<Middle: View>(@ViewBuilder middle: () -> Middle) -> some View {
-        // «Сделать стопкой» in large words leaves a title no room beside it.
-        let under = making != nil && (typeSize.isAccessibilitySize || (narrow && typeSize > .xLarge))
+        let under = making != nil && Self.standsUnder(narrow: narrow, stacked: stacked, typeSize)
         let layout = under ? AnyLayout(VStackLayout(alignment: .leading, spacing: PolkaSpace.sm)) : AnyLayout(HStackLayout(spacing: PolkaSpace.md))
         return layout {
             HStack(spacing: PolkaSpace.md) {
                 PolkaLibraryTitle(title: title, count: count, lines: 2)
                 Spacer(minLength: 0)
                 middle()
+                if !browser.stackShown {
+                    // Beside «Сделать стопкой» its plus alone and white, for the title to keep its room.
+                    PolkaLibraryMainButton(icon: .plus, words: text["polkaLibrary.starter.add"], spoken: text["polkaLibrary.add"],
+                                           worded: making == nil && !narrow && !typeSize.isAccessibilitySize, isMain: making == nil, act: add)
+                }
             }
-            mainButton
+            if let making {
+                PolkaLibraryMakeStack(stack: making.to.stack, to: making.to, playlist: making.playlist, asks: $asksOfStack)
+            }
         }
     }
 
-    @ViewBuilder private var mainButton: some View {
-        if let making {
-            PolkaLibraryMakeStack(stack: making.to.stack, to: making.to, playlist: making.playlist, asks: $asksOfStack)
-        } else if !browser.stackShown {
-            PolkaLibraryMainButton(icon: .plus, words: text["polkaLibrary.starter.add"], spoken: text["polkaLibrary.add"],
-                                   worded: !narrow && !typeSize.isAccessibilitySize, act: add)
-        }
+    /// Whether «Сделать стопкой» stands under the title, which has no room beside it: in a third of the screen, or in large words.
+    static func standsUnder(narrow: Bool, stacked: Bool, _ size: DynamicTypeSize) -> Bool {
+        size.isAccessibilitySize || (narrow && (stacked || size > .xLarge))
     }
 
     private var search: some View {

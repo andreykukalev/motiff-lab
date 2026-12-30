@@ -125,6 +125,16 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         XCTAssertEqual(told.map { PolkaLibraryNotice($0, text).undo?.title }, ["polkaStack.undo", "polkaStack.undo", nil])
     }
 
+    /// A piece of the playlist saved online only is on the stack unseen, and is not counted before the touch or after.
+    func testAPieceThatIsNotHereIsNotCounted() {
+        stack.put([entry("A")])
+        let away = ShelfPlaylist(id: "list_x", name: "Away", pieces: ["p_online", "p_b"])
+        guard case .choice(let choice) = stack.offer(away) else { return XCTFail("no choice") }
+        XCTAssertEqual(choice.adds, 1)
+        toStack.join(with: away)
+        XCTAssertEqual(told.map { PolkaLibraryNotice($0, UIText.of("en")).told.words }, ["Added to the stack: 1 piece"])
+    }
+
     func testThePiecesTickedGoAsTheListShowsThem() async throws {
         browser.showPlaylist("Concert")
         try await until("the playlist") { listed == "CA" }
@@ -162,9 +172,13 @@ final class PolkaLibraryStackTests: OwnLibraryTestCase {
         for size in [DynamicTypeSize.large, .accessibility3] {
             XCTAssertEqual(OfferedSize.of(row(sign: true), width: 700, at: size).height, OfferedSize.of(row(sign: false), width: 700, at: size).height, accuracy: 1)
         }
+        XCTAssertTrue(PolkaLibraryTop.standsUnder(narrow: true, stacked: true, .large), "a third of the screen: the title has its line")
+        XCTAssertFalse(PolkaLibraryTop.standsUnder(narrow: true, stacked: false, .large))
+        XCTAssertFalse(PolkaLibraryTop.standsUnder(narrow: false, stacked: false, .xxxLarge))
+        XCTAssertTrue(PolkaLibraryTop.standsUnder(narrow: true, stacked: false, .xxLarge))
         stack.put([entry("B")])
         browser.showPlaylist("Concert")
-        for (width, wide, narrow) in [(842.0, true, false), (712, false, false), (558, false, true), (343, false, true)] {
+        for (width, wide, narrow) in [(842.0, true, false), (712, false, false), (558, false, true), (343, false, true), (288, false, true)] {
             for size in [DynamicTypeSize.large, .accessibility3] {
                 let top = PolkaLibraryTop(library: library, browser: browser, wide: wide, narrow: narrow, title: "Концерт 22 марта", count: 2, text: UIText.of("ru"),
                                           sections: {}, add: {}, ask: { _ in }, toStack: toStack)

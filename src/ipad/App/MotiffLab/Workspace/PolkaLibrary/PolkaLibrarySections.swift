@@ -185,14 +185,15 @@ struct PolkaSectionRow: View {
     }
 }
 
-/// The section's one main action beside the search (kit rules, «Библиотека: плотный список»: «+ Добавить» 130×46; «Сделать стопкой»
+/// The section's action beside the search (kit rules, «Библиотека: плотный список»: «+ Добавить» 130×46; «Сделать стопкой»
 /// of a playlist, B-100), in the main button's colours (`ink` with `paper` on it, so in the dark theme a light button;
-/// `state.primary-pressed` under the finger); not `worded` (under 640), a square with its icon.
+/// `state.primary-pressed` under the finger), or a normal one's beside another; not `worded` (under 640), a square with its icon.
 struct PolkaLibraryMainButton: View {
     let icon: PolkaIconName
     let words: String
     let spoken: String
     var worded = true
+    var isMain = true
     let act: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -205,7 +206,7 @@ struct PolkaLibraryMainButton: View {
             .padding(.horizontal, worded ? PolkaSpace.lg : 0)
             .frame(minWidth: worded ? PolkaLibraryMeasure.addWidth : PolkaLibraryMeasure.searchHeight, minHeight: PolkaLibraryMeasure.searchHeight)
         }
-        .buttonStyle(Look())
+        .buttonStyle(Look(isMain: isMain))
         .accessibilityLabel(spoken)
         .help(spoken)
     }
@@ -216,13 +217,24 @@ struct PolkaLibraryMainButton: View {
     }
 
     private struct Look: PolkaPressable {
+        let isMain: Bool
+
         func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
             let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
             return label
-                .foregroundStyle(state.enabled ? PolkaColor.paper : PolkaColor.nodata)
-                .background(!state.enabled ? PolkaColor.paper : state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink, in: shape)
-                .overlay { if !state.enabled { shape.strokeBorder(PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth) } }
+                .foregroundStyle(!state.enabled ? PolkaColor.nodata : isMain ? PolkaColor.paper : PolkaColor.ink)
+                .background(fill(state), in: shape)
+                .overlay {
+                    if !state.enabled || !isMain {
+                        shape.strokeBorder(state.enabled ? PolkaColor.controlBorder : PolkaColor.hair, lineWidth: PolkaMeasure.controlBorderWidth)
+                    }
+                }
                 .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
+        }
+
+        private func fill(_ state: PolkaControlState) -> Color {
+            guard isMain, state.enabled else { return state.pressed ? state.pressFill : PolkaColor.paper }
+            return state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink
         }
     }
 }
