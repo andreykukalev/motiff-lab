@@ -54,8 +54,8 @@ function stopAt(geometry: ScoreGeometry, x: number, y: number): number | undefin
 }
 
 /**
- * A tap while the boundary tool is on (page-taps.ts): on a boundary's line it takes that boundary away, on a bar it
- * sets one at the nearest barline or note, or takes away the one there; beside the bars, on the empty paper, it is the
+ * A tap while the boundary tool is on (page-taps.ts): on «Разделить здесь» it sets the boundary offered, on a boundary's line it
+ * takes that boundary away, on a bar it sets one at the nearest barline or note, or takes away the one there; beside the bars, on the empty paper, it is the
  * paper's, which brings back panels put away in «Ещё» (kit rules, «Скрыть панели»). False while the tool is off, and in
  * sight-reading: the tap is the page's. With the tool on a tap never places the cursor or chooses a bar.
  */
@@ -68,8 +68,11 @@ export function phraseToolTap(event: MouseEvent, target: Element | null, bar: Sc
         return true;
     }
     const geometry = state.geometry;
+    const divide = target?.closest<HTMLElement>("button.phrase-divide");
     const grip = target?.closest<HTMLElement>("button.phrase-boundary");
-    if (grip) {
+    if (divide) {
+        post({ phraseBoundary: { set: Number(divide.dataset.at) } });
+    } else if (grip) {
         post({ phraseBoundary: { remove: Number(grip.dataset.at) } });
     } else if (geometry !== null && bar !== undefined) {
         const point = documentPoint(event);

@@ -12,11 +12,15 @@ final class PolkaPieceBookmarksTests: XCTestCase {
     private var bookmarks: PolkaPieceBookmarks { session.phrases.bookmarks }
     /// The ticks of the flags the notes were given last.
     private var flags: [Double] = []
+    /// The names of places the notes were given last, with where each starts and ends.
+    private var names: [String] = []
 
     override func setUp() async throws {
         kit = try await OpenedKitSession.open(sound: false)
         (session.score.scorePage as? RecordingScorePage)?.called = { [weak self] command, argument in
-            if command == .bookmarks { self?.flags = (argument as? [String: Any])?["ticks"] as? [Double] ?? [] }
+            guard command == .bookmarks, let told = argument as? [String: Any] else { return }
+            self?.flags = told["ticks"] as? [Double] ?? []
+            self?.names = (told["names"] as? [[String: Any]] ?? []).map { "\($0["name"] ?? "") \($0["onset"] ?? "")-\($0["end"] ?? "")" }
         }
         await bookmarks.kept.load(piece: session.piece.id)
     }
@@ -56,6 +60,28 @@ final class PolkaPieceBookmarksTests: XCTestCase {
         async let second: Void = bookmarks.flip(bars)
         _ = await (first, second)
         XCTAssertEqual(spans(), [phrase.onset..<phrase.end])
+    }
+
+    /// #1433: a place named stands in the notes by its name, without a flag; a touch of the name chooses the whole place. A phrase's
+    /// bookmark keeps its flag, its name being the phrase's sign's; with the name taken away the place has its flag again.
+    func testANamedPlaceStandsInTheNotesByItsNameAndATouchChoosesIt() async throws {
+        await bookmarks.flip(phrase)
+        try await named(bars, "трудный поворот")
+        await until { self.names.count == 1 }
+        XCTAssertEqual(names, ["трудный поворот 6720.0-8640.0"])
+        XCTAssertEqual(flags, [phrase.onset])
+        let spoken = try XCTUnwrap(bookmarks.placeNames.first?.spoken)
+        XCTAssertTrue(spoken.contains("трудный поворот"), spoken)
+
+        XCTAssertTrue(session.score.phraseSigns.tapped(.placeMark(bars.onset..<bars.end)))
+        await until { self.session.score.selectionModel.selection?.onset == self.bars.onset }
+        let chosen = session.score.selectionModel.selection
+        XCTAssertEqual([chosen?.onset, chosen?.end], [bars.onset, bars.end])
+
+        guard case .place(let asked) = bookmarks.asking(bars) else { return XCTFail("the place is asked its name") }
+        bookmarks.name(asked, "")
+        await until { self.names.isEmpty && self.flags.count == 2 }
+        XCTAssertEqual(flags.sorted(), [phrase.onset, bars.onset])
     }
 
     /// Test 7, 2: named, taken out by the flag, and back with the name by «Вернуть»; so by the flag pressed there again.

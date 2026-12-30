@@ -15,8 +15,8 @@
   `tool` (whether the pencil's boundary tool is on, drawn again as it changes) and `barBeats` (`setBarBeats`); `marks`
   (what the page's `phraseMarks` draws: each phrase's number, ticks, name, parts and the label VoiceOver reads; `end`,
   where the piece ends, the boundary tool's last stop; with `tool` the bars with their beats (`numberedBars`) and the boundary's words; none on
-  a view only shown, `OpenPiece.shownOnly`), `draw`, `showSplit(at:)`; `tapped(_:)` (the page's `phraseMark`,
-  `partMark`, `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markEvent`), `pickPhrase`, `pickPart`
+  a view only shown, `OpenPiece.shownOnly`), `draw`; `tapped(_:)` (the page's `phraseMark`,
+  `partMark`, `placeMark` (the name of any other place), `phraseBoundary`, `phraseMoved`, handed on by `ScoreController.markEvent`), `pickPhrase`, `pickPart`
   and `pick(_:)` (a tap on a number or a letter: the phrase or the part as the place, a replace with «Вернуть»),
   `selectWholePhrase`; the edits through `SelectionModel` (`phrases.edit`): `editBoundary` (tells `boundaryEdited`
   what was before), `startPhrase`, `editPhrases` and `stepPhraseEdit` (Undo and Redo of an edit, both say whether

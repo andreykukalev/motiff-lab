@@ -128,7 +128,6 @@
   "place-side": { "$type": "dimension", "$value": "54px", "$source": "canvas NT-02, NT-04: в месте слева флажок, справа крестик, по 54" },
   "shelf-edge-width": { "$type": "dimension", "$value": "52px", "$source": "canvas NE-06: справа «Падающие ноты», «Инструменты» и «Спросить» по 52" },
   "shelf-edge-gap": { "$type": "dimension", "$value": "2px", "$source": "canvas NE-06: 2 между тремя кнопками справа" },
-  "shelf-show-notes": { "$type": "dimension", "$value": "129px", "$source": "canvas B-09: «Показать ноты» 129 на месте трёх кнопок справа" },
   "shelf-back-hand": { "$type": "dimension", "$value": "19px", "$source": "canvas NE-06, NE-27 of 29.12: имя рукой 19 в кнопке возврата 49" },
   "shelf-back-bars": { "$type": "dimension", "$value": "16px", "$source": "kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600" },
   "shelf-back-corner": { "$type": "dimension", "$value": "14px", "$source": "kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки, стороны 14" },
@@ -467,5 +466,17 @@
   "carry-room-radius": { "$type": "dimension", "$value": "4px", "$source": "canvas NE-16, «Метка: перенести»: новые такты, радиус 4" },
   "carry-address": { "$type": "dimension", "$value": "28px", "$source": "canvas NE-16, «Метка: перенести»: адрес нового места, плашка pencil высотой 28" },
   "carry-address-radius": { "$type": "dimension", "$value": "8px", "$source": "canvas NE-16, «Метка: перенести»: адрес нового места, радиус 8" },
-  "carry-address-gap": { "$type": "dimension", "$value": "20px", "$source": "canvas NE-16, «Метка: перенести»: адрес в 20 справа от слова" }
+  "carry-address-gap": { "$type": "dimension", "$value": "20px", "$source": "canvas NE-16, «Метка: перенести»: адрес в 20 справа от слова" },
+  "divide-left": { "$type": "dimension", "$value": "13px", "$source": "canvas F-11, «Разделить здесь»: кнопка на 13 правее линии курсора" },
+  "divide-gap": { "$type": "dimension", "$value": "10px", "$source": "canvas F-11, «Разделить здесь»: 10 между знаком и словами" },
+  "divide-inset": { "$type": "dimension", "$value": "14px", "$source": "canvas F-11, «Разделить здесь»: поле 14 перед знаком" },
+  "divide-inset-end": { "$type": "dimension", "$value": "18px", "$source": "canvas F-11, «Разделить здесь»: поле 18 после слов" },
+  "divide-icon": { "$type": "dimension", "$value": "22px", "$source": "canvas F-11, «Разделить здесь»: знак 22" },
+  "divide-text": { "$type": "dimension", "$value": "16px", "$source": "canvas F-11, «Разделить здесь»: слова 16/600" },
+  "divide-line": { "$type": "dimension", "$value": "3px", "$source": "canvas F-11, «Разделить здесь»: будущая граница, пунктир edge толщиной 3" },
+  "divide-dash": { "$type": "dimension", "$value": "7px", "$source": "canvas F-11, «Разделить здесь»: штрих пунктира 7" },
+  "divide-dash-gap": { "$type": "dimension", "$value": "6px", "$source": "canvas F-11, «Разделить здесь»: 6 между штрихами пунктира" },
+  "divide-shadow-drop": { "$type": "dimension", "$value": "6px", "$source": "canvas F-11, «Разделить здесь»: тень кнопки 0 6 18" },
+  "divide-shadow-blur": { "$type": "dimension", "$value": "18px", "$source": "canvas F-11, «Разделить здесь»: тень кнопки 0 6 18" },
+  "divide-shadow": { "$type": "color", "$value": "rgba(20,16,8,0.25)", "$source": "canvas F-11, «Разделить здесь»: тень кнопки; такой тени нет в tokens.json" }
 }

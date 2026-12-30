@@ -267,6 +267,16 @@ export function boundaryTap(boundaries: readonly number[], at: number): Boundary
     return boundaries.includes(at) ? { remove: at } : { set: at };
 }
 
+/**
+ * Where «Разделить здесь» sets a boundary for the cursor at `tick` (canvas F-11): at the first note to start from the cursor on, in its
+ * bar or a later one, where music-core sets it. `onsets` answers the notes' starts up to a tick, in time order. Null where that would
+ * divide no phrase in two: outside them all, at a phrase's first note, or past its last.
+ */
+export function divideStop(phrases: readonly PagePhraseMark[], onsets: (end: number) => readonly number[], tick: number): number | null {
+    const divided = phrases.find((phrase) => tick > phrase.tick && tick < phrase.end);
+    return divided === undefined ? null : onsets(divided.end).find((onset) => onset >= tick && onset < divided.end) ?? null;
+}
+
 /** A boundary the tool shows: a phrase's start or its end, the two at once where two phrases touch, or a part's start. */
 export interface PhraseBoundary {
     at: number;
