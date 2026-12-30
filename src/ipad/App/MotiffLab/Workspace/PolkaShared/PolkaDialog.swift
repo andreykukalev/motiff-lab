@@ -1,8 +1,8 @@
 import SwiftUI
 
 /// A dialog of «Полка», on every screen (kit rules, «Области»: in the middle, corners `radius.2xl`, `scrim` under it, the `dialog`
-/// shadow; canvas B-26, B-61, B-70, B-139): a `paper` card with its title in `title-panel` and its close or its text button at the
-/// header's end over a `line` rule, its content inside the kit's 20, and its footer, on `PolkaDialogCard`.
+/// shadow; canvas B-61, B-119, B-139): a card in the `window` tone with its title in `title-panel` and its close or its text button at the
+/// header's end over a `hair` rule, its content inside the kit's 20, and its footer, on `PolkaDialogCard`.
 struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
     let title: String
     let width: CGFloat
@@ -17,7 +17,9 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
         PolkaDialogCard(width: width, close: close) {
             VStack(spacing: 0) {
                 HStack(spacing: PolkaSpace.md) {
-                    Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink).lineLimit(1)
+                    Text(title).polkaText(PolkaType.titlePanel).foregroundStyle(PolkaColor.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.vertical, PolkaSpace.sm)
                         .accessibilityAddTraits(.isHeader)
                     Spacer(minLength: 0)
                     trailing
@@ -26,7 +28,7 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
                 .padding(.trailing, PolkaSpace.sm)
                 .frame(minHeight: PolkaSize.panelHeader)
                 .polkaCatches()
-                .overlay(alignment: .bottom) { PolkaRule() }
+                .overlay(alignment: .bottom) { PolkaRule(colour: PolkaColor.hair) }
                 // As high as its content, scrolling only when the room is lower than that: the screen, or what the
                 // keyboard leaves of it. The same view either way, so a field typed in keeps the keyboard as the
                 // keyboard takes the room (two views to choose from made the field anew, and it lost the keyboard).
@@ -47,14 +49,16 @@ struct PolkaDialog<Trailing: View, Content: View, Footer: View>: View {
     }
 }
 
-/// The card a dialog and the settings' sheet (B-97) stand on: `paper` with corners `radius.2xl` and the `dialog` shadow, in
-/// the middle over the `scrim`. In portrait it narrows to the screen's width with the kit's margins (plan, «Книжная
+/// The card a dialog and the settings' sheet (B-97) stand on, whose controls are in the tones of a window: `window` with
+/// corners `radius.2xl` and the `dialog` shadow, in the middle over the `scrim`. In portrait it narrows to the screen's width with the kit's margins (plan, «Книжная
 /// ориентация»). A touch on the scrim closes it, as the canvas's dimmed library under it suggests; VoiceOver reads it as
-/// modal and its escape closes it.
+/// modal and its escape closes it; it comes to the title as the window opens, and back to the button that opened it as it closes.
 struct PolkaDialogCard<Content: View>: View {
     let width: CGFloat
     let close: () -> Void
     @ViewBuilder let content: Content
+    /// What VoiceOver stood on as the window opened.
+    @State private var opener: Any?
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.xxl)
@@ -65,13 +69,34 @@ struct PolkaDialogCard<Content: View>: View {
                 .accessibilityHidden(true)
             content
                 .frame(maxWidth: width)
-                .background(PolkaColor.paper, in: shape)
+                .polkaWindowTones()
+                .background(PolkaColor.window, in: shape)
                 .clipShape(shape)
                 .polkaShadow(PolkaShadow.dialog)
                 .padding(PolkaSpace.xl)
                 .accessibilityElement(children: .contain)
                 .accessibilityAddTraits(.isModal)
                 .accessibilityAction(.escape, close)
+        }
+        .onAppear {
+            guard UIAccessibility.isVoiceOverRunning else { return }
+            opener = UIAccessibility.focusedElement(using: .notificationVoiceOver)
+            // The first element of what is modal now, which is the title.
+            UIAccessibility.post(notification: .screenChanged, argument: nil)
+        }
+        .onDisappear {
+            if let opener { UIAccessibility.post(notification: .layoutChanged, argument: opener) }
+        }
+    }
+}
+
+extension View {
+    /// Says a dialog's own message as the dialog opens, over the title VoiceOver comes to (`PolkaDialogCard`).
+    func polkaSaysOnOpening(_ line: String) -> some View {
+        onAppear {
+            var words = AttributedString(line)
+            words.accessibilitySpeechAnnouncementPriority = .high
+            AccessibilityNotification.Announcement(words).post()
         }
     }
 }
@@ -88,18 +113,44 @@ struct PolkaDialogSaved: View {
     }
 }
 
-/// A dialog's buttons at its foot, at the end, over a `line` rule.
+/// A dialog's foot, which does not scroll (instruction of 29 December, part 4, «Низ окна»; canvas B-119): at the start one line,
+/// what is sent and what is in Pro (`note`), at the end the buttons, «Отмена» first, the main one last. The line wraps and the
+/// buttons do not: short of room they stand under it, and at the last one under another.
 struct PolkaDialogButtons<Buttons: View>: View {
+    var note: String?
     @ViewBuilder let buttons: Buttons
+    @ScaledMetric(relativeTo: .body) private var noteLeast = PolkaFormMeasure.noteLeast
 
     var body: some View {
-        HStack(spacing: PolkaSpace.md) {
-            Spacer(minLength: 0)
-            buttons
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: PolkaSpace.md) {
+                said?.frame(minWidth: noteLeast, idealWidth: noteLeast, maxWidth: .infinity, alignment: .leading)
+                if note == nil { Spacer(minLength: 0) }
+                buttons
+            }
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                said
+                HStack(spacing: PolkaSpace.md) {
+                    Spacer(minLength: 0)
+                    buttons
+                }
+            }
+            VStack(alignment: .leading, spacing: PolkaSpace.md) {
+                said
+                VStack(alignment: .trailing, spacing: PolkaSpace.sm) { buttons }
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
         }
-        .padding(PolkaSpace.xl)
+        .padding(.horizontal, PolkaSpace.xl)
+        .padding(.vertical, PolkaSpace.lg)
         .polkaCatches()
-        .overlay(alignment: .top) { PolkaRule() }
+        .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair) }
+    }
+
+    private var said: (some View)? {
+        note.map { line in
+            Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted).fixedSize(horizontal: false, vertical: true)
+        }
     }
 }
 
@@ -117,6 +168,7 @@ struct PolkaNameDialog: View {
     let mayBeEmpty: Bool
     let save: (String) -> Void
     let close: () -> Void
+    private let opensEmpty: Bool
     @State private var name: String
     @FocusState private var focused: Bool
 
@@ -130,6 +182,7 @@ struct PolkaNameDialog: View {
         self.mayBeEmpty = mayBeEmpty
         self.save = save
         self.close = close
+        opensEmpty = initial.isEmpty
         _name = State(initialValue: initial)
     }
 
@@ -149,7 +202,7 @@ struct PolkaNameDialog: View {
                     .onSubmit(done)
                     .accessibilityLabel(placeholder)
                     .padding(.horizontal, PolkaSpace.md)
-                    .polkaField(focused: focused)
+                    .polkaField(focused: focused, opensEmpty: opensEmpty)
             }
         } footer: {
             PolkaDialogButtons {

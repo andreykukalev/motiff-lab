@@ -121,32 +121,35 @@ struct PolkaLibraryDetails: View {
 
     private var titleField: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            caption("polkaLibrary.details.title")
-            HStack(spacing: PolkaSpace.sm) {
+            PolkaLabelledField(label: text["polkaLibrary.details.title"], focused: focus == .title) {
+                if LibraryShelf.playersTitle(title, file: fileTitle) != nil {
+                    Button { title = fileTitle } label: {
+                        Text(text["polkaLibrary.details.fromFile"]).polkaText(PolkaType.caption.medium).underline()
+                            .frame(minHeight: PolkaSize.touchMin)
+                    }
+                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.xs))
+                    // Its touch is higher than the row of the names, which it does not make higher (B-61).
+                    .padding(.vertical, -PolkaFormMeasure.inset)
+                }
+            } field: {
                 TextField(fileTitle, text: $title)
-                    .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                     .focused($focus, equals: .title)
                     .accessibilityLabel(text["polkaLibrary.details.title"])
-                if LibraryShelf.playersTitle(title, file: fileTitle) != nil {
-                    Button(text["polkaLibrary.details.fromFile"]) { title = fileTitle }.buttonStyle(.polka(.text))
-                }
+                    .padding(.trailing, PolkaFormMeasure.inset)
             }
-            .padding(.leading, PolkaSpace.md)
-            .polkaField(focused: focus == .title)
             Text(text.format("polkaLibrary.details.inFile", fileTitle)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
         }
     }
 
     private var composerField: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            caption("polkaLibrary.details.composer")
-            // One rule for a piece without a composer (L2-03): the empty field says what its card says, «композитор не указан».
-            TextField(text["polkaLibrary.noComposer"], text: $composer)
-                .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
-                .focused($focus, equals: .composer)
-                .accessibilityLabel(text["polkaLibrary.details.composer"])
-                .padding(.horizontal, PolkaSpace.md)
-                .polkaField(focused: focus == .composer)
+            PolkaLabelledField(label: text["polkaLibrary.details.composer"], focused: focus == .composer, opensEmpty: written.composer.isEmpty) {
+                // One rule for a piece without a composer (L2-03): the empty field says what its card says, «композитор не указан».
+                TextField(text["polkaLibrary.noComposer"], text: $composer)
+                    .focused($focus, equals: .composer)
+                    .accessibilityLabel(text["polkaLibrary.details.composer"])
+                    .padding(.trailing, PolkaFormMeasure.inset)
+            }
             if focus == .composer {
                 PolkaLibrarySuggestions(rows: LibraryShelf.composerSuggestions(composer, library.composers).map { name in
                     PolkaLibrarySuggestion(icon: .user, title: name, detail: nil) { composer = name }
@@ -180,7 +183,7 @@ struct PolkaLibraryDetails: View {
                     .submitLabel(.done)
                     .onSubmit(addTypedPlaylist)
                     .padding(.horizontal, PolkaSpace.md)
-                    .polkaField(focused: focus == .playlist)
+                    .polkaField(focused: focus == .playlist, opensEmpty: true)
             } else {
                 Button {
                     addingPlaylist = true
@@ -304,7 +307,7 @@ struct PolkaLibraryTagsField: View {
                 }
                 .padding(.horizontal, PolkaSpace.sm)
             }
-            .polkaField(focused: focused)
+            .polkaField(focused: focused, opensEmpty: offersAll)
             if focused || offersAll { PolkaLibrarySuggestions(rows: suggestions) }
         }
     }
@@ -358,7 +361,7 @@ struct PolkaLibrarySuggestion: Identifiable {
     var id: String { title }
 }
 
-/// The lines offered under a field (B-61): in a `line` frame on `paper`, ruled between, each 44 high.
+/// The lines offered under a field (B-61): on the window's white, ruled between, each 44 high.
 struct PolkaLibrarySuggestions: View {
     let rows: [PolkaLibrarySuggestion]
 
@@ -382,7 +385,7 @@ struct PolkaLibrarySuggestions: View {
                     .overlay(alignment: .bottom) { if row.id != rows.last?.id { PolkaRule() } }
                 }
             }
-            .overlay { RoundedRectangle(cornerRadius: PolkaRadius.md).strokeBorder(PolkaColor.line, lineWidth: PolkaSize.lineWidth) }
+            .polkaRaised()
         }
     }
 }

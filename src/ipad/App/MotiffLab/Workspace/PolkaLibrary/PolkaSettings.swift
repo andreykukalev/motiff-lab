@@ -63,7 +63,7 @@ struct PolkaSettings: View {
             .padding(PolkaSpace.md)
         }
         .frame(width: PolkaMeasure.settingsSections)
-        .background(PolkaColor.surface2)
+        .background(PolkaColor.side)
         .overlay(alignment: .trailing) { PolkaColor.line.frame(width: PolkaSize.lineWidth) }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(text["polkaLibrary.sections"])

@@ -26,6 +26,6 @@ struct PolkaLibraryConfirm: View {
                 .buttonStyle(.polka(.danger))
             }
         }
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: line) }
+        .polkaSaysOnOpening(line)
     }
 }

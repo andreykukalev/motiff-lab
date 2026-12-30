@@ -5,18 +5,25 @@ import SwiftUI
 /// `selected-border` («Весь холст в виде «Лист на пюпитре»», 21.12: «выбранный сегмент белый с чернильным контуром»; no
 /// dark fill, whatever the canvas still draws on B-96, B-102, B-147) and read by VoiceOver as selected. The group is
 /// named for VoiceOver («Какая рука звучит»).
+/// In a window, the settings and the library (instruction of 29 December, part 4, «Переключатель»; canvas B-119): a `track`
+/// with no frame, the chosen one on a white raised plate with no outline, the others in the middle weight; a long title takes
+/// a second line, and in the largest texts the segments stand one under another.
 struct PolkaSegments<Value: Hashable>: View {
     let name: String
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
+    @Environment(\.polkaWindowTones) private var window
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        PolkaSegmentsRow(spacing: PolkaSpace.xxs) {
+        let shape = RoundedRectangle(cornerRadius: window ? PolkaFormMeasure.trackRadius : PolkaRadius.md)
+        let row = window && typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PolkaSpace.xxs))
+            : AnyLayout(PolkaSegmentsRow(spacing: PolkaSpace.xxs))
+        row {
             ForEach(options) { option in
                 let chosen = option.value == selection
                 Button { selection = option.value } label: {
-                    let title = Text(option.title).polkaText(PolkaType.label).lineLimit(1)
+                    let title = self.title(option.title, chosen: chosen)
                     // The room beside the title gives way before the title does: seven steps of «Скорость» share a
                     // popover's width, and «100» was cut to «…» between its sides (screens of 16 December).
                     ViewThatFits(in: .horizontal) {
@@ -30,12 +37,22 @@ struct PolkaSegments<Value: Hashable>: View {
                 .accessibilityLabel(option.spoken ?? option.title)
             }
         }
-        .padding(PolkaSpace.xs)
-        .frame(minHeight: PolkaSize.segmentGroup)
-        .background(PolkaColor.paper, in: shape)
-        .overlay { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+        .padding(window ? PolkaFormMeasure.trackInset : PolkaSpace.xs)
+        .frame(minHeight: window ? nil : PolkaSize.segmentGroup)
+        .background(window ? PolkaColor.track : PolkaColor.paper, in: shape)
+        .overlay { if !window { shape.strokeBorder(PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) } }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(name)
+    }
+
+    /// A segment's words. In a window one not chosen is lighter and keeps the room of its chosen weight, so that no segment
+    /// moves as the choice does.
+    private func title(_ words: String, chosen: Bool) -> some View {
+        Text(words).polkaText(PolkaType.label)
+            .opacity(window && !chosen ? 0 : 1)
+            .overlay { if window && !chosen { Text(words).polkaText(PolkaType.label.medium) } }
+            .multilineTextAlignment(.center)
+            .lineLimit(window ? 2 : 1)
     }
 }
 
@@ -50,7 +67,10 @@ struct PolkaSegmentsRow: Layout {
         let sizes = subviews.map { $0.sizeThatFits(.unspecified) }
         let wanted = sizes.map(\.width).reduce(0, +) + spacing * CGFloat(max(subviews.count - 1, 0))
         let width = proposal.width.flatMap { $0.isFinite ? $0 : nil } ?? wanted
-        return CGSize(width: width, height: sizes.map(\.height).max() ?? 0)
+        // A title that takes a second line in its share of a short room makes the row higher.
+        let widths = Self.widths(sizes.map(\.width), spacing: spacing, room: width)
+        let heights = zip(subviews, widths).map { $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height }
+        return CGSize(width: width, height: heights.max() ?? 0)
     }
 
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
@@ -84,10 +104,17 @@ struct PolkaSegmentStyle: PolkaPressable {
 
     static func look<Label: View>(chosen: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
+        let outlined = chosen && !state.window
         return label()
-            .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-            .background(chosen ? PolkaColor.paper : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
-            .overlay { shape.strokeBorder(chosen ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
+            .foregroundStyle(!state.enabled ? PolkaColor.nodata : state.window && !chosen ? PolkaColor.text2 : PolkaColor.ink)
+            .background {
+                if chosen && state.window {
+                    shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.pill)
+                } else {
+                    shape.fill(chosen ? PolkaColor.paper : !state.pressed ? Color.clear : state.window ? PolkaColor.line : PolkaColor.surface2)
+                }
+            }
+            .overlay { shape.strokeBorder(outlined ? PolkaColor.ink : Color.clear, lineWidth: PolkaMeasure.selectedBorder) }
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.sm)
     }
 }

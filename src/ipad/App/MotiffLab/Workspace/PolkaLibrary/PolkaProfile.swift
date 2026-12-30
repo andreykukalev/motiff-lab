@@ -6,6 +6,8 @@ import SwiftUI
 struct PolkaProfileDialog: View {
     let text: UIText
     let close: () -> Void
+    /// The account had no name yet when the dialog opened: its field is one to write in (PolkaFields.swift).
+    private let opensEmpty: Bool
     @StateObject private var profile: ProfileController
     @State private var picking = false
     @State private var picked: PhotosPickerItem?
@@ -14,6 +16,7 @@ struct PolkaProfileDialog: View {
     init(account: Account, text: UIText, close: @escaping () -> Void) {
         self.text = text
         self.close = close
+        opensEmpty = account.profile?.name == nil
         _profile = StateObject(wrappedValue: ProfileController(profile: account.profile, keep: { edited, opened in
             let words = PolkaAccountWords(text: text)
             // The API keeps the name and the photo whole, so they are read again first: another device may have changed the
@@ -38,18 +41,14 @@ struct PolkaProfileDialog: View {
                             .buttonStyle(.polka(.text, place: .panel))
                     }
                 }
-                VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-                    Text(text["polkaSettings.profile.name"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink)
-                        .accessibilityHidden(true)
+                PolkaLabelledField(label: text["polkaSettings.profile.name"], focused: focused, opensEmpty: opensEmpty) {
                     TextField("", text: $profile.name)
-                        .polkaText(PolkaType.body).foregroundStyle(PolkaColor.ink)
                         .textContentType(.name)
                         .focused($focused)
                         .submitLabel(.done)
                         .onSubmit(save)
                         .accessibilityLabel(text["polkaSettings.profile.name"])
-                        .padding(.horizontal, PolkaSpace.md)
-                        .polkaField(focused: focused)
+                        .padding(.trailing, PolkaFormMeasure.inset)
                 }
                 switch profile.message {
                 case .photoUnreadable: PolkaProblemLine(line: text["polkaSettings.profile.photoUnreadable"])

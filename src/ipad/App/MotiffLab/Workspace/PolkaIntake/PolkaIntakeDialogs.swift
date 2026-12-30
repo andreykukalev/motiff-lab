@@ -148,7 +148,7 @@ struct PolkaIntakeRefusedDialog: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-intake-refused")
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: words.what + " " + words.todo) }
+        .polkaSaysOnOpening(words.what + " " + words.todo)
     }
 }
 

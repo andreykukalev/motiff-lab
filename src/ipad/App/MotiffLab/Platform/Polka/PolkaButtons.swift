@@ -55,7 +55,7 @@ struct PolkaButtonStyle: PolkaPressable {
     /// rules, «Нажатие и включение»).
     private static func fill(_ kind: Kind, _ state: PolkaControlState) -> Color {
         if kind == .main && state.enabled { return state.pressed ? PolkaColor.statePrimaryPressed : PolkaColor.ink }
-        if state.pressed { return PolkaColor.surface2 }
+        if state.pressed { return state.pressFill }
         return kind == .text ? Color.clear : PolkaColor.paper
     }
 

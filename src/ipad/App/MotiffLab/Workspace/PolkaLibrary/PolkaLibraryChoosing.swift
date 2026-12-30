@@ -121,7 +121,7 @@ struct PolkaLibraryPlaylistPiecesDialog: View {
                     }
                 }
                 .padding(.leading, PolkaSpace.md)
-                .polkaField(focused: focused)
+                .polkaField(focused: focused, opensEmpty: true)
             }
         } footer: {
             EmptyView()

@@ -83,6 +83,11 @@ struct PolkaTextStyle: Equatable, Sendable {
         PolkaTextStyle(family: family, weight: 600, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: uppercase)
     }
 
+    /// The same style in the middle weight: a field's name, a segment not chosen.
+    var medium: PolkaTextStyle {
+        PolkaTextStyle(family: family, weight: 500, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: uppercase)
+    }
+
     /// The same size and leading in the music face, for a note's sign among words («♩ = 72», «𝅗𝅥 = 36»).
     var music: PolkaTextStyle {
         PolkaTextStyle(family: .music, weight: weight, size: size, lineHeight: lineHeight, trackingEm: trackingEm, uppercase: false)

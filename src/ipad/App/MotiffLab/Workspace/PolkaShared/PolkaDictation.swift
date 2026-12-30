@@ -59,18 +59,3 @@ struct PolkaDictationLine: View {
         }
     }
 }
-
-/// What did not work, in `danger` with its sign (canvas AC-08), said aloud as it comes.
-struct PolkaProblemLine: View {
-    let line: String
-
-    var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: PolkaSpace.sm) {
-            PolkaIcon(.info, size: PolkaMeasure.iconSmall)
-            Text(line).polkaText(PolkaType.caption).fixedSize(horizontal: false, vertical: true)
-        }
-        .foregroundStyle(PolkaColor.danger)
-        .accessibilityElement(children: .combine)
-        .onAppear { UIAccessibility.post(notification: .announcement, argument: line) }
-    }
-}
