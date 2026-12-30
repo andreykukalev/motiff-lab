@@ -29,10 +29,10 @@ document.addEventListener("keydown", (event) => {
     }
 });
 
-/** Shows a piece: music-core's `roll` answer, the name of the middle C's key as the notes are named now, the appearance. */
-function load({ roll, middleC, dark }) {
+/** Shows a piece: music-core's `roll` answer, the appearance. */
+function load({ roll, dark }) {
     theme(dark);
-    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars }, middleC);
+    view.load({ ids: roll.ids, notes: roll.notes, bars: roll.bars });
 }
 
 function theme(dark) {
@@ -61,6 +61,11 @@ function names(anchors) {
     view.setNames(new Map(anchors.map(({ id, name }) => [id, name])));
 }
 
+/** The tempo the stretch sounds at now, in ticks a second, by which «Авто» shows a few seconds ahead. */
+function tempo(pace) {
+    view.setPace(pace);
+}
+
 /** A step of Swift's scale controls (fall-zoom.ts, `ZoomStep`). */
 function zoom(step) {
     view.step(step);
@@ -75,5 +80,5 @@ function rhythm({ hands, labels }) {
     rhythmView.show(hands ?? null, labels);
 }
 
-window.roll = { load, theme, position, passage, names, zoom, rhythm };
+window.roll = { load, theme, position, passage, names, tempo, zoom, rhythm };
 post("ready");

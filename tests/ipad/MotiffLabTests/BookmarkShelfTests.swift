@@ -52,5 +52,11 @@ final class BookmarkShelfTests: XCTestCase {
         XCTAssertFalse(kept.title.isEmpty, "music-core names it by its bars")
         await bookmarks.flip(place)
         XCTAssertNil(bookmarks.shelf?.bookmark(over: place))
+
+        // Pressed twice before the first is answered, it is one press.
+        async let first: Void = bookmarks.flip(place)
+        async let second: Void = bookmarks.flip(place)
+        _ = await (first, second)
+        XCTAssertEqual(bookmarks.shelf?.bookmarks.count, 1)
     }
 }

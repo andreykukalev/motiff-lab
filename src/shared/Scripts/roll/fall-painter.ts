@@ -29,7 +29,6 @@ const BLACK_LENGTH = 0.636;
 /** The keys' room over them, under the line, and under them (canvas B-08: 2 and 6 of the keyboard's 92). */
 const KEYS_TOP = 2;
 const KEYS_FOOT = 6;
-const MIDDLE_C = 60;
 /** A bar's number stands this much over its line, and never higher than this under the view's top. */
 const NUMBER_LIFT = 11;
 const NUMBER_TOP = 30;
@@ -48,7 +47,7 @@ export class FallPainter {
     readonly lanes = document.createElement("canvas");
     readonly marks = document.createElement("canvas");
 
-    drawGround(layout: FallLayout, middleC: string): void {
+    drawGround(layout: FallLayout): void {
         const { width, height, line, keys } = layout;
         const context = prepare(this.ground, width, height);
         context.fillStyle = palette.paper;
@@ -65,16 +64,6 @@ export class FallPainter {
         context.fillStyle = palette.barLine;
         context.fillRect(0, line, width, height - line);
         drawKeys(context, layout, keys.boxes, (key) => key.black ? palette.keyBlack : palette.keyWhite);
-        if (keys.holds(MIDDLE_C)) {
-            context.font = palette.numberFont;
-            context.fillStyle = palette.keyName;
-            context.textAlign = "center";
-            context.textBaseline = "alphabetic";
-            if (context.measureText(middleC).width <= keys.white) {
-                const at = keysAt(layout);
-                context.fillText(middleC, keys.centre(MIDDLE_C), at.top + at.length - KEYS_FOOT);
-            }
-        }
     }
 
     drawLanes(layout: FallLayout, scene: FallScene, names: ReadonlyMap<string, string>): void {

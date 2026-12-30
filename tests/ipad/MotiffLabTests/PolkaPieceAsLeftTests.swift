@@ -97,18 +97,6 @@ final class PolkaPieceAsLeftTests: XCTestCase {
         session.stopSound()
     }
 
-    /// The first touch of the notes gives way to the usual middle, on the very beat the piece was left at too (#1439).
-    func testATouchOfTheNotesAnswersToo() async throws {
-        let kit = try await opened()
-        let (session, second) = (kit.session, PhrasePlace(unit: kit.units[1]))
-        await kit.leave(passage: second.span, at: second.span.lowerBound)
-        await resume(kit, cursor: second.span.lowerBound)
-        XCTAssertNotNil(session.offers.asLeft.asking)
-        session.score.placeTapped?(second.span.lowerBound..<(second.span.lowerBound + 480))
-        XCTAssertNil(session.offers.asLeft.asking)
-        XCTAssertEqual(chosen(session), second.span)
-    }
-
     /// Moved after the piece opened, the cursor ends what it opened with, and «Вернуть прежнее» brings back the moved one.
     func testACursorMovedSinceEndsAsLeftAndIsTheOneBroughtBack() async throws {
         try await move(from: 1440, to: 480)

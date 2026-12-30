@@ -15,7 +15,6 @@
       "call": "load",
       "with": {
         "roll": "$fixture.roll",
-        "middleC": "C4",
         "dark": false
       },
       "note": "the lanes open on the piece (RollController.load)"
@@ -26,7 +25,17 @@
         "start": 720,
         "end": 6480
       },
-      "note": "four bars fall round and round"
+      "note": "eight bars fall round and round"
+    },
+    {
+      "call": "tempo",
+      "with": 404,
+      "note": "♪ = 101: three bars under «Авто»"
+    },
+    {
+      "call": "zoom",
+      "with": "timeIn",
+      "note": "two, as the musician set it"
     },
     {
       "call": "position",

@@ -28,27 +28,29 @@ export interface FallingHost {
     zoom(report: ZoomReport): void;
 }
 
-/** How long the lanes take to a place tapped while the sound stands, in ms; none under Reduce Motion. */
+/** How long the lanes take to a place tapped while the sound stands, and to another scale, in ms; none under Reduce Motion. */
 const GLIDE_MS = 200;
-/** How long after the lanes open a new size is still the opening's, in ms: Swift says the place before the view has its room. */
-const OPENING_MS = 500;
+/** The clock may fall back by less than this as it takes up a difference; by more, the place has begun again. */
+const BACK_TICKS = 120;
 
 export class FallingNotes implements LaneTarget {
     private readonly painter = new FallPainter();
     private readonly clock = new SoundClock();
-    private readonly zoom = new FallZoom(() => ({ sixteenth: measures.laneSixteenth, gap: measures.laneGap }));
+    private readonly zoom = new FallZoom(() => measures);
     private readonly input = new FallInput(this);
     private readonly press = new ShortPress(tapSlop);
     private readonly drag: PlayheadDrag;
     private model = RollModel.fromPayload({ ids: [], notes: [], bars: [] });
-    private middleC = "";
     private names: ReadonlyMap<string, string> = new Map();
     private span: Span | null = null;
-    private openedAt = -OPENING_MS;
     private layout: FallLayout | null = null;
     /** The tick at the line as the lanes were taken. */
     private takenAt = 0;
     private glide: { from: number; to: number; since: number } | null = null;
+    /** The scale on its way from the one shown before. */
+    private rescale: { from: number; since: number } | null = null;
+    /** The tick at the line as another tempo came and the furthest since, until the view is fitted to it at the next bar line. */
+    private due: { since: number; furthest: number } | null = null;
     private readonly pressed = new Set<number>();
     /** The marks and the zoom last drawn and told, so that they are again only when they change. */
     private marked = "";
@@ -63,11 +65,9 @@ export class FallingNotes implements LaneTarget {
         document.addEventListener(THEME_CHANGED, () => this.arrange());
     }
 
-    /** Shows a piece's notes; `middleC` is what the key of the middle C is called. */
-    load(payload: RollPayload, middleC: string): void {
+    load(payload: RollPayload): void {
         this.input.cancel();
         this.model = RollModel.fromPayload(payload);
-        this.middleC = middleC;
         this.zoom.show(this.placeOf(this.span));
         this.arrange();
     }
@@ -82,9 +82,6 @@ export class FallingNotes implements LaneTarget {
     setPassage(span: Span | null): void {
         this.input.cancel();
         this.glide = null;
-        if (this.span === null) {
-            this.openedAt = performance.now();
-        }
         this.span = span;
         this.clock.repeat(span ?? { start: 0, end: 0 });
         this.zoom.show(this.placeOf(span));
@@ -100,15 +97,27 @@ export class FallingNotes implements LaneTarget {
         this.wake();
     }
 
+    /** The place sounds at so many ticks a second now: «Авто» fits the view to it as the next bar begins, at once while the sound stands. */
+    setPace(pace: number): void {
+        this.zoom.setPace(pace);
+        const now = this.tickNow();
+        this.due ??= { since: now, furthest: now };
+        this.wake();
+    }
+
     step(step: ZoomStep): void {
         this.zoom.step(step);
+        this.rescale = null;
         this.arrange();
     }
 
     // MARK: LaneTarget, what the fingers do
 
+    /** The scale shown now: the zoom's, or on the way to it. */
     get scale(): number {
-        return this.zoom.scale;
+        const { rescale, zoom } = this;
+        const share = rescale === null ? 1 : (performance.now() - rescale.since) / GLIDE_MS;
+        return rescale === null || share >= 1 ? zoom.scale : rescale.from + (zoom.scale - rescale.from) * eased(share);
     }
 
     get range(): KeyRange {
@@ -187,13 +196,17 @@ export class FallingNotes implements LaneTarget {
 
     pinchTime(scale: number): void {
         this.zoom.scaleTo(scale);
+        this.rescale = null;
         this.arrange();
     }
 
-    pinchKeys(from: KeyRange, whites: number, by: number): void {
-        this.zoom.keysTo(whites, from);
-        this.zoom.shift(by);
+    pinchKeys(from: KeyRange, octaves: number, by: number): void {
+        this.zoom.keysTo(octaves, from, by);
         this.arrange();
+    }
+
+    pinched(): void {
+        this.scaled(() => this.zoom.settle());
     }
 
     // MARK: Drawing
@@ -220,13 +233,14 @@ export class FallingNotes implements LaneTarget {
         const width = this.root.clientWidth;
         const height = this.root.clientHeight;
         const line = Math.max(0, height - measures.keyboard);
-        if (width <= measures.laneMargin * 2 || line === 0) {
+        const margin = width < measures.wideFrom ? measures.laneMarginNarrow : measures.laneMargin;
+        if (width <= margin * 2 || line === 0) {
             this.layout = null;
             return;
         }
-        this.zoom.resize(line, performance.now() - this.openedAt < OPENING_MS);
-        this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, measures.laneMargin, width - measures.laneMargin) };
-        this.painter.drawGround(this.layout, this.middleC);
+        this.zoom.resize(line);
+        this.layout = { width, height, line, keys: new KeyLayout(this.zoom.range, margin, width - margin) };
+        this.painter.drawGround(this.layout);
         this.marked = "";
         this.draw();
         const report = this.zoom.report();
@@ -241,9 +255,32 @@ export class FallingNotes implements LaneTarget {
         if (this.frame === 0) {
             this.frame = requestAnimationFrame(() => {
                 this.frame = 0;
-                this.draw();
+                if (this.due !== null && this.maySettle(this.due)) {
+                    this.due = null;
+                    this.scaled(() => this.zoom.fit());
+                } else {
+                    this.draw();
+                }
             });
         }
+    }
+
+    /** Whether the view may be fitted to a tempo that came: the sound stands, or a bar or the place has begun since; never under a finger. */
+    private maySettle(due: { since: number; furthest: number }): boolean {
+        if (this.drag.handle !== null) {
+            return false;
+        }
+        const now = this.tickNow();
+        due.furthest = Math.max(due.furthest, now);
+        return !this.clock.playing || now < due.furthest - BACK_TICKS || this.model.bars.some((bar) => bar.onset > due.since && bar.onset <= now);
+    }
+
+    /** Changes the zoom, and lets the lanes come to the new scale. */
+    private scaled(change: () => void): void {
+        const from = this.scale;
+        change();
+        this.rescale = from === this.zoom.scale || from === 0 || stillness() ? null : { from, since: performance.now() };
+        this.arrange();
     }
 
     /** What falls now. */
@@ -257,7 +294,7 @@ export class FallingNotes implements LaneTarget {
     /** Whether a point is a lane's, with the slack round it; never in the margins beside the keys. */
     private onLane(layout: FallLayout, x: number, y: number): boolean {
         const reach = measures.laneReach;
-        return x >= measures.laneMargin && x <= layout.width - measures.laneMargin && this.scene(layout).lanes.some((lane) =>
+        return x >= layout.keys.left && x <= layout.keys.right && this.scene(layout).lanes.some((lane) =>
             x >= lane.left - reach && x <= lane.left + lane.width + reach && y >= lane.top - reach && y <= lane.bottom + reach);
     }
 
@@ -270,7 +307,10 @@ export class FallingNotes implements LaneTarget {
         const scene = this.scene(layout);
         this.painter.drawLanes(layout, scene, this.names);
         this.drawMarks(layout, scene, held);
-        if (span !== null && (held || this.glide !== null || this.clock.playing)) {
+        if (this.rescale !== null && performance.now() - this.rescale.since >= GLIDE_MS) {
+            this.rescale = null;
+        }
+        if (span !== null && (held || this.glide !== null || this.rescale !== null || this.clock.playing)) {
             this.wake();
         }
     }
@@ -299,7 +339,7 @@ export class FallingNotes implements LaneTarget {
         if (this.glide !== null) {
             const share = (now - this.glide.since) / GLIDE_MS;
             if (share < 1) {
-                return this.glide.from + (this.glide.to - this.glide.from) * (1 - (1 - share) ** 3);
+                return this.glide.from + (this.glide.to - this.glide.from) * eased(share);
             }
             this.glide = null;
         }
@@ -313,8 +353,7 @@ export class FallingNotes implements LaneTarget {
     }
 
     private glideTo(from: number, to: number): void {
-        const still = this.clock.playing || matchMedia("(prefers-reduced-motion: reduce)").matches;
-        this.glide = still ? null : { from, to, since: performance.now() };
+        this.glide = this.clock.playing || stillness() ? null : { from, to, since: performance.now() };
         this.wake();
     }
 
@@ -332,6 +371,15 @@ export class FallingNotes implements LaneTarget {
         surface.addEventListener("pointerup", (event) => this.input.up(at(event)));
         surface.addEventListener("pointercancel", (event) => this.input.up(at(event), true));
     }
+}
+
+/** How far a glide has come at a share of its time: fast first, then slower. */
+function eased(share: number): number {
+    return 1 - (1 - share) ** 3;
+}
+
+function stillness(): boolean {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /** A lane's width as a share of a white key's, over a white key and a black one alike (kit rules: 0.62). */

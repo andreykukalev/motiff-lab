@@ -52,6 +52,8 @@ export interface FallScene {
 
 /** A lane is never drawn lower than this, in pixels, however short its note. */
 const LOWEST_LANE = 4;
+/** A bar line this near the view's top is not in view yet: a place shown whole ends there, and its start again is above. */
+const EDGE = 1;
 
 export function fallScene(model: RollModel, view: FallView): FallScene {
     const scene: FallScene = { lanes: [], bars: [] };
@@ -91,7 +93,7 @@ function addBars(bars: FallBar[], model: RollModel, view: FallView, lap: number)
     const { span, tick, scale, line } = view;
     const add = (at: number, number: number | null): void => {
         const y = line - (at + lap - tick) * scale;
-        if (y >= 0 && y <= line) {
+        if (y >= EDGE && y <= line) {
             bars.push({ y, number });
         }
     };
@@ -161,9 +163,4 @@ export function placeNames(lanes: readonly Lane[], names: ReadonlyMap<string, st
         }
     }
     return placed;
-}
-
-/** The scale the lanes open at: about two bars in view, a sixteenth's lane never lower than `sixteenth` pixels. */
-export function openingScale(height: number, barTicks: number, sixteenth: number, gap: number, ticksPerSixteenth: number): number {
-    return Math.max(height / (2 * Math.max(1, barTicks)), (sixteenth + gap) / ticksPerSixteenth);
 }

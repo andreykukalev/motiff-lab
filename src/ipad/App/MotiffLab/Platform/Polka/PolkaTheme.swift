@@ -44,15 +44,16 @@ struct PolkaStateReader<Content: View>: View {
 }
 
 /// A plain control's press (an icon button: close, ±, a neighbour): `surface-2` while pressed (kit rules, «Общие правила
-/// состояний»), `nodata` when it cannot act, its focus ring.
+/// состояний»), or `fill` on a ground of that colour, `nodata` when it cannot act, its focus ring.
 struct PolkaPressStyle: ButtonStyle {
     var cornerRadius = PolkaRadius.sm
+    var fill = PolkaColor.surface2
 
     func makeBody(configuration: Configuration) -> some View {
         PolkaStateReader(pressed: configuration.isPressed) { state in
             configuration.label
                 .foregroundStyle(state.enabled ? PolkaColor.ink : PolkaColor.nodata)
-                .background(state.pressed ? PolkaColor.surface2 : Color.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
+                .background(state.pressed ? fill : Color.clear, in: RoundedRectangle(cornerRadius: cornerRadius))
                 .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
                 .polkaFocusRing(state.focused, cornerRadius: cornerRadius)
         }

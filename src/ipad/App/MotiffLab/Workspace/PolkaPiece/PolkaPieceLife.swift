@@ -14,7 +14,7 @@ extension PolkaPieceSession {
         wire()
         await player.load(piece: piece.id, key: piece.own?.id)
         applyModel()
-        await offers.asLeft.resume(landed: piece.landing != nil)
+        await offers.asLeft.resume(landed: piece.landing != nil, asks: walk == nil)
         offers.asLeft.point.follow { [weak self] in self?.leavingNow() }
         tools.rhythm.falling.prepare()
         // One hint at a time (brief 4.2.14): beside the observation the pencil's line waits for the next opening.

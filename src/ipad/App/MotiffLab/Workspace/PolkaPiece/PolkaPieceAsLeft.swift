@@ -74,7 +74,7 @@ final class PolkaPieceAsLeft: ObservableObject {
     private let score: ScoreController
     private let player: Player
     private let text: UIText
-    private var following: AnyCancellable?
+    private var following: Set<AnyCancellable> = []
 
     init(point: PolkaPieceResume, score: ScoreController, player: Player, text: UIText) {
         self.point = point
@@ -83,9 +83,10 @@ final class PolkaPieceAsLeft: ObservableObject {
         self.text = text
     }
 
-    /// What follows the cursor. Once, from the session's `wire`.
+    /// What follows the cursor and the places the musician chooses. Once, from the session's `wire`.
     func wire() {
-        following = player.$tick.removeDuplicates().sink { [weak self] tick in self?.cursorMoved(to: tick) }
+        player.$tick.removeDuplicates().sink { [weak self] tick in self?.cursorMoved(to: tick) }.store(in: &following)
+        score.selectionModel.chose.sink { [weak self] in self?.answer() }.store(in: &following)
     }
 
     /// Where the piece starts: its pickup, or its first bar.
@@ -110,9 +111,10 @@ final class PolkaPieceAsLeft: ObservableObject {
 
     /// Back where the musician stopped (#327): the project's latest resume point, with its place, repeat, speed, hand and
     /// cursor, in «Крупно» when it was left there (brief 4.3.15; `ScoreController.arrive`); nothing with `landed`, a piece
-    /// opened at a place of its own. Nothing starts playing. A place the notes no longer hold is said to be gone. Changes
-    /// the place, the player, `left` and `back`.
-    func resume(landed: Bool = false) async {
+    /// opened at a place of its own. Not `asks`, where to begin is chosen already (a label's walk). Nothing starts playing. A
+    /// place the notes no longer hold is said to be gone. Changes the place, the player, `left`, `asking` and `back`.
+    func resume(landed: Bool = false, asks: Bool = true) async {
+        if !asks { answered = true }
         guard !landed, var place = await point.read() else {
             back = .done
             return
@@ -140,7 +142,8 @@ final class PolkaPieceAsLeft: ObservableObject {
         return at < end ? max(at, first) : last
     }
 
-    /// The question is answered by a touch of the notes, wherever it was: the usual middle of the shelf comes.
+    /// The question is answered by a touch of the notes or a place chosen, the one the piece was left at too: the usual middle
+    /// of the shelf comes. Changes `asking`.
     func answer() {
         if asking != nil { answered = true }
     }
