@@ -7,16 +7,17 @@ struct PolkaWritingHandPage: View {
     @AppStorage(WritingHand.key) private var chosen = WritingHand.byLean.rawValue
 
     var body: some View {
-        PolkaCard {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaTitleAndDetail(title: text["polkaSettings.hand.writes"], detail: text["polkaSettings.hand.writes.detail"])
-                    .fixedSize(horizontal: false, vertical: true)
-                ForEach(WritingHand.allCases, id: \.self) { hand in
-                    PolkaChoiceRow(title: text["polkaSettings.hand.\(hand.rawValue)"], chosen: chosen == hand.rawValue) { hand.choose() }
-                        .accessibilityIdentifier("ml-settings-hand-\(hand.rawValue)")
-                }
+        VStack(alignment: .leading, spacing: 0) {
+            PolkaTitleAndDetail(title: text["polkaSettings.hand.writes"], detail: text["polkaSettings.hand.writes.detail"])
+                .fixedSize(horizontal: false, vertical: true)
+                .polkaSettingsCell()
+            ForEach(WritingHand.allCases, id: \.self) { hand in
+                PolkaRule()
+                PolkaChoiceRow(title: text["polkaSettings.hand.\(hand.rawValue)"], chosen: chosen == hand.rawValue, action: { hand.choose() }, framed: false)
+                    .accessibilityIdentifier("ml-settings-hand-\(hand.rawValue)")
             }
         }
+        .polkaRaised(cornerRadius: PolkaRadius.lg)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityIdentifier("ml-settings-hand")
     }
