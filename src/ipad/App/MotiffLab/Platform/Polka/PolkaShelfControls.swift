@@ -115,7 +115,7 @@ struct PolkaPlayStyle: PolkaPressable {
 }
 
 /// An arrow beside the place in the shelf's middle (kit rules, «Полка „Место в центре“»; canvas NT-02, R-01):
-/// 66 wide, on a PDF `size.shelf-step`, and down to 50 where the shelf's middle has less room (NE-27); a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
+/// 66 wide, on a PDF alone `size.shelf-step`, and down to 50 where the shelf's middle has less room (NE-27); a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
 /// recording; on a PDF the number of the page, `printed` (canvas PS-09). An arrow is always there: with nothing to go to it is dimmed, with no number, and its name and its press
 /// say `why`.
 struct PolkaShelfArrow: View {
@@ -155,13 +155,16 @@ struct PolkaShelfArrow: View {
             }
         }
         .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil,
-                                         size: CGSize(width: printed ? PolkaSize.shelfStep : PolkaShelfMeasure.arrow, height: PolkaSize.reach),
+                                         size: CGSize(width: width, height: PolkaSize.reach),
                                          least: PolkaShelfMeasure.arrowLeast))
         .polkaUnavailable(unavailable)
         .help(name)
         .accessibilityLabel(name)
         .accessibilityValue(why == nil ? leads?.spoken ?? "" : "")
     }
+
+    /// With a `caption` as wide as a phrase's arrow, whose place it takes, so the shelf stays still as the step changes.
+    private var width: CGFloat { printed && caption == nil ? PolkaSize.shelfStep : PolkaShelfMeasure.arrow }
 
     private var numberStyle: PolkaTextStyle {
         guard printed else { return PolkaType.handMark }
