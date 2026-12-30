@@ -3,7 +3,7 @@ import XCTest
 @testable import MotiffLab
 
 /// Walking a label on the piece's screen (kit «Полка», «Метки приёмов»; brief 4.11.11; canvas T-04; review of #1077):
-/// the place a walk comes to is a new place with its way back in the open strip, and the walk does not change the
+/// the place a walk comes to is a new place with its way back on the piece's line, and the walk does not change the
 /// place the piece was left at (PolkaPieceLife `leavingNow`); a place the musician makes ends the walk, and is kept
 /// again. And a labelled place's
 /// element for VoiceOver opens its sign's menu as a tap on the sign does. The kit's piece, its phrases marked
@@ -47,7 +47,6 @@ final class PolkaLabelWalkTests: XCTestCase {
 
         await session.labels.arrive(at: walk(to: units[1]))
         XCTAssertNotNil(session.labels.heldWalk, "the walk holds the place it came to")
-        XCTAssertEqual(session.strip.opening, .held(.walk), "the strip opens with the walk's ways on")
         await leave(session)
         let after = await kit?.left()?.passage
         XCTAssertEqual(after, before, "the piece opens next time where the musician worked on it themself")

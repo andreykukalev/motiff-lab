@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The fingers' row over the screen's foot, in the strip's place (canvas B-93; brief 4.10.23), while the pencil's tool
+/// The fingers' row over the screen's foot, in the map's place (canvas B-93; brief 4.10.23), while the pencil's tool
 /// «пальцы» is on, for the musician's own digits: a touch of a note rings it; then 1 to 5 writes its finger and «Убрать
 /// цифру» takes it away (PolkaFingerDigits); and «Показывать свои», the layer of the musician's digits among their
 /// marks. The tool is the pencil's: its capsule in the top bar has «Отменить», which takes the last digit back, and
@@ -148,27 +148,23 @@ enum PolkaFingerNoteWords {
     }
 }
 
-/// The screen's foot over the shelf: the whole-piece strip, or the fingers' row while the pencil's tool «пальцы» is on
-/// (B-93: the row stands where the strip does); and what is told on the strip's line, or over the
+/// The screen's foot over the shelf: the piece's map (PolkaPieceMap), or the fingers' row while the pencil's tool «пальцы» is on
+/// (B-93: the row stands where the map does); and what is told on the map's line, or over the
 /// fingers' row (PolkaPieceLine).
 struct PolkaPieceFoot: View {
     let session: PolkaPieceSession
     @ObservedObject var fingering: FingeringModel
-    /// The library's labels, «Фразы» and «Вся пьеса», the open strip's (PolkaPieceStrip).
+    /// The library's labels, for a label's walk (PolkaPieceLine).
     let links: PolkaLabelLinks?
-    let phrases: () -> Void
-    let whole: () -> Void
     /// The place's popover is open over the middle of the shelf.
     let popover: Bool
     /// «Метка приёма» is open (PolkaPieceLine).
     let labelling: Bool
 
-    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, labelling: Bool, phrases: @escaping () -> Void, whole: @escaping () -> Void) {
+    init(session: PolkaPieceSession, links: PolkaLabelLinks?, popover: Bool, labelling: Bool) {
         self.session = session
         fingering = session.score.fingering.model
         self.links = links
-        self.phrases = phrases
-        self.whole = whole
         self.popover = popover
         self.labelling = labelling
     }
@@ -180,9 +176,9 @@ struct PolkaPieceFoot: View {
                 PolkaFingersRow(score: session.score, text: session.text)
             }
         } else {
-            PolkaPieceStrip(session: session, links: links, phrases: phrases, whole: whole)
+            PolkaPieceMap(session: session)
                 .overlay(alignment: .bottom) {
-                    PolkaPieceLine(session: session, under: .notes, besidePopover: popover, labelling: labelling)
+                    PolkaPieceLine(session: session, under: .notes, links: links, besidePopover: popover, labelling: labelling)
                 }
         }
     }

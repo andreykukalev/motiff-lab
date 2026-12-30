@@ -152,6 +152,17 @@ enum ViewStates {
         return true
     }
 
+    /// Whether the shelf's arrows step by the piece's pages or by its own phrases, as chosen for it on this iPad.
+    static func leafingKey(_ id: String) -> String { "motiff.view.leafing.\(id)" }
+
+    static func leafing(_ id: String, in defaults: UserDefaults = .standard) -> String? {
+        defaults.string(forKey: leafingKey(id))
+    }
+
+    static func keepLeafing(_ by: String, _ id: String, in defaults: UserDefaults = .standard) {
+        defaults.set(by, forKey: leafingKey(id))
+    }
+
     static func notes(_ id: String, in defaults: UserDefaults = .standard) -> NotesViewState? {
         read(defaults.data(forKey: notesKey(id)))
     }

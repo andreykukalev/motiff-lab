@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The piece screen's one layout (kit rules, «Области» and «Платформа и экран»; canvas B-01, B-62, B-145, P-01, P-02),
 /// whatever the piece shows, its notes (PolkaPieceScreen) or its recording (PolkaRecordingScreen): the top bar, the
-/// content at the width the panel leaves, the whole-piece strip where there is one, and the shelf; the panel at the content's
+/// content at the width the panel leaves, the piece's map where there is one, and the shelf; the panel at the content's
 /// side however the iPad is held, or, where the notes would keep too little, a window over the content
 /// (PolkaPiecePanelLayout; IN-47), which keeps its size under it, is seen while it is pulled down (PolkaWindow) and is not VoiceOver's; the top bar
 /// with «Библиотека» and the shelf stay in view (IN-03). The panel comes from the side, the window from the foot, in
@@ -208,7 +208,7 @@ private struct PolkaContentEdge: ViewModifier {
 /// left corner, the kit's `md` from its side and `sm` from its foot. The recording lays it over its wave, a PDF that is
 /// not here over its words; what is told over notes stands on the line under them (PolkaPieceLine).
 struct PolkaPieceOverFoot<Content: View>: View {
-    /// How far over the foot they stand: over the open strip, which lies on the content's foot.
+    /// How far over the foot they stand: over a recording's open strip, which lies on the content's foot.
     var lift: CGFloat = 0
     @ViewBuilder let content: () -> Content
 
@@ -238,7 +238,7 @@ struct PolkaPieceTold: View {
     var body: some View {
         PolkaNotice(text: notice.text, detail: notice.detail, spoken: notice.spoken,
                     action: notice.bringsBack ? PolkaAction(title: notice.backTitle ?? text["polkaPiece.bringBack"], perform: bringBack) : offer,
-                    actionSpoken: notice.bringsBack ? notice.backSpoken : nil, detailToggled: { read($0, notice.id) })
+                    actionSpoken: notice.bringsBack ? notice.backSpoken : notice.offerSpoken, detailToggled: { read($0, notice.id) })
             .id(notice.id)
     }
 }

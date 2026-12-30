@@ -76,7 +76,7 @@ final class PolkaPieceObservation: ObservableObject {
     }
 }
 
-/// The observation at the end of the strip's line, where it covers no note, until its × or the piece is left. All
+/// The observation at the end of the piece's line, where it covers no note, until its × or the piece is left. All
 /// else that stands on the line comes before it (PolkaPieceLine).
 struct PolkaObservationOnLine: View {
     let session: PolkaPieceSession

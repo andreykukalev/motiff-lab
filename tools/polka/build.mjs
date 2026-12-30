@@ -11,6 +11,7 @@
 //   …/PolkaLaneMeasures.swift, …/PolkaSigninMeasures.swift,   of the falling notes (`lane-…`), the account's windows (`signin-…`),
 //   …/PolkaLibraryMeasures.swift, …/PolkaAssistantMeasures.swift, the library (`library-…`), the assistant (`assistant-…`)
 //   …/PolkaTouchMeasures.swift, …/PolkaBarMeasures.swift      a touch (`touch-…`), the bars over the screens (`bar-…`)
+//   …/PolkaMapMeasures.swift                                   the map of the piece (`map-…`)
 //   …/PolkaTempoMeasures.swift                                the tempo's window (`tempo-…`)
 //   …/PolkaShelfMeasures.swift                                 and the piece screens' shelf (`shelf-…`)
 //   src/ipad/App/MotiffLab/Platform/Polka/PolkaIconName.swift  the icons' and the canvas's signs' names
@@ -57,6 +58,8 @@ export const SWIFT_LIBRARY_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/Pol
 export const SWIFT_ASSISTANT_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaAssistantMeasures.swift";
 /** those of a touch, `touch-`, */
 export const SWIFT_TOUCH_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTouchMeasures.swift";
+/** those of the map of the piece and what stands with it at the edges of the notes, `map-`, */
+export const SWIFT_MAP_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaMapMeasures.swift";
 /** the tempo's window, `tempo-`, */
 export const SWIFT_TEMPO_MEASURES = "src/ipad/App/MotiffLab/Platform/Polka/PolkaTempoMeasures.swift";
 /** those of the bars over the screens and the windows, `bar-`, */
@@ -408,11 +411,12 @@ function swiftMeasureFile(name, about, measures) {
 
 /** The Swift files of the kit's measures: a PDF's screens' (`pdf-…`), the stylus' (`stylus-…`), the falling notes'
  * (`lane-…`), the account's windows' (`signin-…`), the library's (`library-…`), the assistant's (`assistant-…`),
- * a touch's (`touch-…`), the bars' (`bar-…`), the tempo's window's (`tempo-…`) and the shelf's (`shelf-…`), named without it, and the rest. */
+ * a touch's (`touch-…`), the bars' (`bar-…`), the piece's map's (`map-…`), the tempo's window's (`tempo-…`)
+ * and the shelf's (`shelf-…`), named without it, and the rest. */
 export function swiftMeasures(measures) {
     const all = Object.entries(measures);
     const those = (prefix) => Object.fromEntries(all.filter(([name]) => name.startsWith(prefix)).map(([name, measure]) => [name.slice(prefix.length), measure]));
-    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|tempo|shelf)-/.test(name)));
+    const rest = Object.fromEntries(all.filter(([name]) => !/^(pdf|stylus|lane|signin|library|assistant|touch|bar|map|tempo|shelf)-/.test(name)));
     return {
         [SWIFT_MEASURES]: swiftMeasureFile("PolkaMeasure", "for all the screens", rest),
         [SWIFT_PDF_MEASURES]: swiftMeasureFile("PolkaPdfMeasure", "for a PDF's screens", those("pdf-")),
@@ -422,6 +426,7 @@ export function swiftMeasures(measures) {
         [SWIFT_LIBRARY_MEASURES]: swiftMeasureFile("PolkaLibraryMeasure", "for the library", those("library-")),
         [SWIFT_ASSISTANT_MEASURES]: swiftMeasureFile("PolkaAssistantMeasure", "for the assistant", those("assistant-")),
         [SWIFT_TOUCH_MEASURES]: swiftMeasureFile("PolkaTouchMeasure", "for a touch and the dialog of what touches do", those("touch-")),
+        [SWIFT_MAP_MEASURES]: swiftMeasureFile("PolkaMapMeasure", "for the map of the piece", those("map-")),
         [SWIFT_TEMPO_MEASURES]: swiftMeasureFile("PolkaTempoMeasure", "for the tempo's window", those("tempo-")),
         [SWIFT_BAR_MEASURES]: swiftMeasureFile("PolkaBarMeasure", "for the bars over the screens and the windows", those("bar-")),
         [SWIFT_SHELF_MEASURES]: swiftMeasureFile("PolkaShelfMeasure", "for the piece screens' shelf", those("shelf-")),

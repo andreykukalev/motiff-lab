@@ -2,16 +2,15 @@ import SwiftUI
 
 /// The piece screen of the kit «Полка» for a piece's notes (version 2.0, stage 1; canvas B-01, B-62, B-63, B-65, P-01,
 /// P-02), laid out by the piece screen's one frame (PolkaPieceFrame), which a recording's screen shares: the top bar, the
-/// notes at the width the panel leaves, the whole-piece strip and the shelf. The notes' web view stays the same view
+/// notes at the width the panel leaves, the piece's map and the shelf. The notes' web view stays the same view
 /// through a turn of the iPad: the place in the notes (the page keeps its view on a resize,
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws; the light notices stand on the
-/// strip's line (PolkaPieceFoot, PolkaPieceLine); the way back to the cursor and the pages in view are the open strip's (PolkaPieceStrip; Andrei's answer 6
-/// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) is its dialog. A
+/// map's line (PolkaPieceFoot, PolkaPieceLine); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) is its dialog. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) or its PDF (PS-12) is shown by its own
 /// screen over the notes' (PolkaRecordingScreen, PolkaPiecePdfScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so the notes chosen among the sources take the other screen away and are where
-/// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from the open strip; two
+/// they were, their panel open as it was (the screen's state). «Фразы» (PolkaPhrasesPanel) opens from «Ещё»; two
 /// of its rows marked stand side by side over the notes' place (PolkaPieceCompare), with the × in the top bar the one
 /// way back; the pencil's first-open line (PolkaPencilHint, B-01) stands under the pencil once for a piece. The labels
 /// of приёмы (kit «Метки приёмов»; canvas T-01, T-02, T-04, T-05): «Метка приёма» is the shelf's popover, which the
@@ -25,7 +24,7 @@ struct PolkaPieceScreen: View {
     /// title (the tempo's is the shelf's window, PolkaPieceTempo).
     enum Panel: Hashable {
         case place
-        /// «Фразы», from the open strip (PolkaPhrasesPanel).
+        /// «Фразы», from «Ещё» (PolkaPhrasesPanel).
         case phrases
         case tools
         case metronome
@@ -199,7 +198,8 @@ struct PolkaPieceScreen: View {
                     instead.header(title: details?.title ?? session.piece.title)
                 } else {
                     PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
-                                     settings: settings, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
+                                     settings: settings, phrases: openPhrases,
+                                     whole: showWhole, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
                 }
             }
         } content: { layout, panelBeside in
@@ -208,7 +208,10 @@ struct PolkaPieceScreen: View {
                                 allLabelPlaces: links?.list)
                     .accessibilityHidden(sight || comparing)
                     .modifier(PolkaSightPages(session: session, on: sight))
-                    .overlay { overNotes(sight: sight, covered: covered) }
+                    .overlay { overNotes(sight: sight, covered: covered, away: away) }
+                    .overlay {
+                        if !sight, !covered, !comparing { PolkaScrollStrip(watch: session.sheet.scrolling) }
+                    }
                     .overlay {
                         if !sight, !covered, !comparing, !away { PolkaPencilHintOverNotes(phrases: session.phrases, text: text).polkaOnPage() }
                     }
@@ -216,7 +219,7 @@ struct PolkaPieceScreen: View {
                 // «Здесь вы работали», while the trace of the work shows and a stretch of it was touched (B-106).
                 .overlay {
                     if !sight, !covered, !comparing {
-                        PolkaWorkTraceCard(trace: session.tools.trace, strip: session.strip, selection: session.score.selectionModel, text: text)
+                        PolkaWorkTraceCard(trace: session.tools.trace, selection: session.score.selectionModel, text: text)
                             .polkaAway(away)
                     }
                 }
@@ -237,10 +240,7 @@ struct PolkaPieceScreen: View {
                     showPageView()
                 }
         } panel: { layout in panels(layout) } strip: {
-            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling, phrases: openPhrases) {
-                panel = nil
-                beside.showWhole(in: session)
-            }
+            PolkaPieceFoot(session: session, links: links, popover: panel == .place, labelling: labelling)
         } shelf: {
             shelf()
         } over: {
@@ -258,9 +258,6 @@ struct PolkaPieceScreen: View {
         .onChange(of: details?.told) { _, told in if let told, materials.shown == nil { session.show(told) } }
         .modifier(PolkaPanelsFollow(session: session, away: away, place: $open.shown.place, answer: open.kept == .assistant,
                                     open: [panel != nil, labelling, comparing]))
-        // While a panel is open the strip stays thin (kit «Весь холст в виде «Лист на пюпитре»»); sight-reading, which
-        // shows no strip, closes it too, so it is thin when the screen is back.
-        .onChange(of: panel != nil || comparing || pageViews.concert, initial: true) { _, open in session.strip.panel(open: open) }
         .onChange(of: open.behind) { _, behind in if behind { Typing.shared.hide() } }
         // A panel of what only the notes show or sound brings them back.
         .onChange(of: open.kept) { _, kept in
@@ -291,13 +288,13 @@ struct PolkaPieceScreen: View {
 
     /// What stands over the notes: sight-reading's cover, what stands in their place, else the halves' names and the menu of
     /// a labelled place's sign.
-    @ViewBuilder private func overNotes(sight: Bool, covered: Bool) -> some View {
+    @ViewBuilder private func overNotes(sight: Bool, covered: Bool, away: Bool) -> some View {
         if sight {
             PolkaNotesSightReading(session: session).polkaOnPage()
         } else if let instead, !covered {
             instead
         } else if !covered {
-            PolkaPieceOverNotes(session: session).polkaOnPage()
+            PolkaPieceOverNotes(session: session, away: away).polkaOnPage()
             PolkaPieceLabelMenu(session: session, all: { links?.list($0) }, another: { label(true) })
         }
     }
@@ -316,12 +313,18 @@ struct PolkaPieceScreen: View {
         labelling = on
     }
 
-    /// «Фразы» in the open strip: its panel opens, in place of any other; the pencil's lens goes, which has the notes
+    /// «Фразы» in «Ещё»: its panel opens, in place of any other; the pencil's lens goes, which has the notes
     /// to itself.
     private func openPhrases() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         PolkaPencil(session).take(nil)
         panel = .phrases
+    }
+
+    /// «Вся пьеса» in «Ещё»: the whole piece over the notes, and the panel goes.
+    private func showWhole() {
+        panel = nil
+        beside.showWhole(in: session)
     }
 
     /// «Показать рядом»: the two marked rows stand side by side over the notes, and the panel goes.
@@ -372,7 +375,7 @@ struct PolkaPieceScreen: View {
         let state = PolkaSpeed.begin(PolkaSpeed.rotation)
         showPageView()
         Task {
-            await session.readView()
+            await session.score.sendPageViewNow()
             PolkaSpeed.end(PolkaSpeed.rotation, state)
         }
     }

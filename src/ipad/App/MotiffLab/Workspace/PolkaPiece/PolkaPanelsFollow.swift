@@ -4,7 +4,7 @@ import SwiftUI
 /// while its panel is open and seen (kit «Лист на пюпитре»), the bars an answer or the observation ringed go and
 /// come with it (BP-02), and what opens from the notes while the panels are away, a sign's «Ещё метка этому месту» or an answer's
 /// action, comes with them, so it is never open unseen. What a touch of the paper closes before the panels is named here
-/// too (BP-01): the open strip, the card of the work's trace and the place's panel. VoiceOver is told that they went or are back, whatever put them
+/// too (BP-01): the card of the work's trace and the place's panel. VoiceOver is told that they went or are back, whatever put them
 /// away (brief 4.2.16).
 struct PolkaPanelsFollow: ViewModifier {
     let session: PolkaPieceSession
@@ -49,7 +49,7 @@ struct PolkaPanelsFollow: ViewModifier {
     func body(content: Content) -> some View {
         content
             .onAppear {
-                session.tools.panels.onTop = [session.strip.takeClosing, Self.closing(session.tools.trace), Self.closing(place)]
+                session.tools.panels.onTop = [Self.closing(session.tools.trace), Self.closing(place)]
             }
             .onChange(of: place.wrappedValue && !away, initial: true) { _, shown in session.score.placeHandles = shown }
             .onChange(of: away) { _, away in

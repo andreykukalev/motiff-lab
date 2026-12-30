@@ -11,8 +11,8 @@ function highest(pages: readonly HTMLElement[]): number {
 /**
  * Whether `view`, the pages of one view, is taller than the room: only then does it scroll within itself. A view whole in
  * the room rests at its top whatever place is asked for on it, though the document may reach below the room (the margins
- * round the page, or an overlay laid lower, as WebKit showed): else it would show below its pages. With room under it for
- * the open strip (page-foot.ts) it scrolls too.
+ * round the page, or an overlay laid lower, as WebKit showed): else it would show below its pages. With room held
+ * under it (page-foot.ts) it scrolls too.
  */
 export function viewTaller(view: readonly HTMLElement[]): boolean {
     return footHeld() || highest(view) > roomInView() + 1;

@@ -44,7 +44,7 @@ final class PolkaPieceLabelsModel: ObservableObject {
     let catalogue: LabelCatalogue?
     /// The session that tells and brings the place back; set once by it.
     weak var host: PolkaLabelsHost?
-    /// Where the cursor stood before the walk came to its place, for «Вернуть прежнее» of the open strip.
+    /// Where the cursor stood before the walk came to its place, for the walk's «Вернуть прежнее».
     private var cursorBefore: Double?
     /// A walk has chosen its place and waits for it (`arrive`).
     private var arriving = false
@@ -53,14 +53,12 @@ final class PolkaPieceLabelsModel: ObservableObject {
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
-    private let strip: PolkaStripModel
     private let text: UIText
 
-    init(piece: OpenPiece, score: ScoreController, player: Player, strip: PolkaStripModel, text: UIText, catalogue: LabelCatalogue?) {
+    init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText, catalogue: LabelCatalogue?) {
         self.piece = piece
         self.score = score
         self.player = player
-        self.strip = strip
         self.text = text
         self.catalogue = catalogue
     }
@@ -204,8 +202,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
 
     // MARK: - Walking a label
 
-    /// The walk along a label, while the screen's place is the walk's place (`PolkaLabelWalk.holds`): then the open
-    /// strip offers the walk's ways on, and the piece keeps neither this place as the one it was left at nor its
+    /// The walk along a label, while the screen's place is the walk's place (`PolkaLabelWalk.holds`): then the
+    /// piece's line has the walk's ways on (PolkaLabelWalkLine), and the piece keeps neither this place as the one it was left at nor its
     /// phrase to go on from.
     var heldWalk: PolkaLabelWalk? {
         walk.flatMap { $0.holds(placeTicks) ? $0 : nil }
@@ -215,9 +213,8 @@ final class PolkaPieceLabelsModel: ObservableObject {
     var walking: Bool { arriving || heldWalk != nil }
 
     /// The piece opened from a label, or the walk came to another place of it: the place becomes the screen's as a new
-    /// place does (the way back in its notice and, while the walk holds the place, in the open strip; the repeat on,
-    /// the speed the piece's own), the notes go there and the strip opens with the walk's ways on. Changes the place,
-    /// the repeat, `walk` and the strip.
+    /// place does (the way back in its notice and, while the walk holds the place, on the piece's line; the repeat on,
+    /// the speed the piece's own) and the notes go there. Changes the place, the repeat and `walk`.
     func arrive(at walk: PolkaLabelWalk) async {
         self.walk = walk
         next = nil
@@ -229,17 +226,16 @@ final class PolkaPieceLabelsModel: ObservableObject {
         guard heldWalk != nil else { return }
         if !player.cycle { player.apply(.cycle) }
         await score.reveal(place.lowerBound)
-        strip.take(.walked)
         await readNext(after: walk)
     }
 
-    /// Whether the open strip offers «Вернуть прежнее»: a label's walk holds the place, and there is a step to take
+    /// Whether the walk offers «Вернуть прежнее»: a label's walk holds the place, and there is a step to take
     /// back.
     var walkBringsBack: Bool {
         heldWalk != nil && score.selectionModel.steps.canUndo
     }
 
-    /// «Вернуть прежнее» of the open strip while a label's walk holds the place (kit «Метки приёмов»: «в полосе есть
+    /// «Вернуть прежнее» while a label's walk holds the place (kit «Метки приёмов»: «в полосе есть
     /// «Вернуть прежнее»»; brief 4.11.11): the place before the walk came and the cursor where it stood, as the new
     /// place's notice brings them back (the session's `bringBack`). Changes the place and the cursor.
     func bringBackFromWalk() {

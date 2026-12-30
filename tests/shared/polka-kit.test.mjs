@@ -230,7 +230,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaTempoMeasures.swift", "PolkaBarMeasures.swift", "PolkaShelfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaMapMeasures.swift", "PolkaTempoMeasures.swift", "PolkaBarMeasures.swift", "PolkaShelfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -263,9 +263,7 @@ test("the light shelf, the place's fill and the cue of revision 52 are the kit's
     assert.match(swift, /static let reach: CGFloat = 64\n/);
     const measures = read(SWIFT_MEASURES);
     assert.doesNotMatch(measures, /stripBeforePupitr|stripTrack\b|stripViewport/, "the strip of before «Лист на пюпитре» is gone");
-    assert.match(measures, /static let stripPhraseLine: CGFloat = 3\n/);
     assert.match(measures, /static let stripPlaceLine: CGFloat = 6\n/);
-    assert.match(measures, /static let stripNumber: CGFloat = 18\n/);
     assert.match(measures, /static let stripCell: CGFloat = 40\n/);
     assert.match(measures, /static let stripCloses: TimeInterval = 3\n/);
     assert.match(swift, /static let cueHeight: CGFloat = 44\n {4}static let cueRadius: CGFloat = 22\n {4}static let cueBorder: CGFloat = 2\n {4}static let cueMarkWidth: CGFloat = 3\n/);

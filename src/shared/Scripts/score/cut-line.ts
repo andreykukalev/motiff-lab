@@ -1,7 +1,12 @@
 // «Только целые строки» (kit rules of «Полка», «Скрыть панели»; canvas BP-11): with the panels away the system the view's foot
 // cuts gives its place to clean paper. Where that paper begins and how far a turn goes then, kept free of the DOM, so Node tests the rule
 // (tests/shared/cut-line.test.mjs); the iPad's page lays it (ipad-page/page-cut-line.ts).
-import type { FootLine } from "./strip-foot.js";
+
+/** A system as the rule needs it, in the document's pixels: from the top of what belongs to it to its lowest ink. */
+export interface FootLine {
+    top: number;
+    bottom: number;
+}
 
 /** The view's top and foot, in the document's pixels. */
 export interface LineView {

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// «Ещё» at the top bar's end (canvas B-102; kit rules, «Семь правок», 23.12), in its groups. «Эта пьеса»: «Запись
 /// пьесы», first and only with a recording beside the notes, opens it; «Материалы», then too, shows the piece's sources
-/// here in place of the groups (PolkaMaterialsList, the part of B-75 that is built); «Записи себя» (the takes' panel,
+/// here in place of the groups (PolkaMaterialsList, the part of B-75 that is built); «Фразы» and «Вся пьеса»; «Записи себя» (the takes' panel,
 /// O-03) and «Сведения о пьесе». «Как читать»: the pages turned one at a time or the piece as one scroll, under that
 /// choice «Размер» (Andrei, 2026-12-17: a page whole or across the width, in landscape two side by side too, kept for
 /// each shape of the screen; the canvas does not draw the row) and «Полстраницы вперёд» (brief 4.2.4: off until turned
@@ -27,6 +27,9 @@ struct PolkaPieceMore: View {
     let details: (() -> Void)?
     /// Opens «Настройки» over the piece; nil where they cannot be shown.
     let openSettings: (() -> Void)?
+    /// Opens «Фразы» and «Вся пьеса».
+    let phrases: () -> Void
+    let whole: () -> Void
     /// Opens «Записи себя», the takes' panel.
     let takes: () -> Void
     /// Opens «Что делает касание».
@@ -39,12 +42,14 @@ struct PolkaPieceMore: View {
     @State private var sources = false
 
     init(session: PolkaPieceSession, landscape: Bool, materials: PolkaPieceMaterials, details: (() -> Void)? = nil,
-         openSettings: (() -> Void)?, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
+         openSettings: (() -> Void)?, phrases: @escaping () -> Void, whole: @escaping () -> Void, takes: @escaping () -> Void, touches: @escaping () -> Void, close: @escaping () -> Void) {
         self.session = session
         self.landscape = landscape
         self.materials = materials
         self.details = details
         self.openSettings = openSettings
+        self.phrases = phrases
+        self.whole = whole
         self.takes = takes
         self.touches = touches
         self.close = close
@@ -59,7 +64,7 @@ struct PolkaPieceMore: View {
                 PolkaMaterialsList(materials: materials, close: close).frame(width: PolkaSize.panelWidth)
             } else {
                 PolkaMoreGroups(foot: openSettings.map { PolkaMoreFoot(text: text, openSettings: $0, close: close) }) {
-                    PolkaPieceMorePiece(text: text, materials: materials, takes: takes, details: details, sources: $sources, close: close)
+                    PolkaPieceMorePiece(text: text, materials: materials, phrases: phrases, whole: whole, takes: takes, details: details, sources: $sources, close: close)
                 } reading: {
                     reading
                 }
@@ -130,6 +135,9 @@ struct PolkaPieceMorePiece: View {
     let materials: PolkaPieceMaterials?
     /// «Получить ноты» from the piece's PDF; nil where there is nothing to get.
     var getNotes: (() -> Void)?
+    /// «Фразы» and «Вся пьеса» of the notes; nil over a PDF.
+    var phrases: (() -> Void)?
+    var whole: (() -> Void)?
     let takes: (() -> Void)?
     let details: (() -> Void)?
     /// «Материалы» was touched.
@@ -146,6 +154,12 @@ struct PolkaPieceMorePiece: View {
                 .accessibilityIdentifier("ml-materials-recording")
             PolkaMoreRow(title: text["polkaPiece.more.materials"], sign: .icon(.layers), close: {}) { sources = true }
                 .accessibilityIdentifier("ml-more-materials")
+        }
+        if let phrases {
+            PolkaMoreRow(title: text["polkaPiece.phrases"], sign: .icon(.phrases), close: close, action: phrases).accessibilityIdentifier("ml-more-phrases")
+        }
+        if let whole {
+            PolkaMoreRow(title: text["polkaPiece.whole"], sign: .icon(.whole), close: close, action: whole).accessibilityIdentifier("ml-more-whole")
         }
         if let takes { PolkaMoreRow(title: text["polkaPiece.more.takes"], sign: .icon(.mic), close: close, action: takes) }
         if let details { PolkaMoreRow(title: text["polkaLibrary.details"], sign: .icon(.info), close: close, action: details) }

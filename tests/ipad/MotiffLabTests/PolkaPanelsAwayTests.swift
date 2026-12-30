@@ -52,17 +52,11 @@ final class PolkaPanelsAwayTests: XCTestCase {
         let panels = session.tools.panels
         var open: PolkaPieceScreen.Panel? = .place
         let place = Binding(get: { open }, set: { open = $0 }).place
-        panels.onTop = [session.strip.takeClosing, PolkaPanelsFollow.closing(session.tools.trace), PolkaPanelsFollow.closing(place)]
+        panels.onTop = [PolkaPanelsFollow.closing(session.tools.trace), PolkaPanelsFollow.closing(place)]
         session.score.handle(.blank)
         XCTAssertNil(open)
         XCTAssertFalse(panels.away, "the place's panel alone")
 
-        session.strip.take(.touch)
-        session.strip.touchBegan(beside: true)
-        session.score.handle(.blank)
-        XCTAssertFalse(session.strip.isOpen)
-        XCTAssertFalse(panels.away, "the strip alone")
-        session.strip.touchBegan(beside: true)
         session.score.handle(.blank)
         XCTAssertTrue(panels.away)
 
@@ -71,26 +65,6 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.score.handle(.blank)
         XCTAssertTrue(panels.away, "another panel goes with the rest")
         XCTAssertEqual(open, .tools, "and is open when they are back")
-    }
-
-    /// The strip closed by the touch that put a PDF over the notes: the first touch of its page hides the panels.
-    func testTheTouchThatLeftTheNotesIsNotThePdfs() {
-        let session = session()
-        session.tools.panels.onTop = [session.strip.takeClosing]
-        session.strip.take(.touch)
-        session.strip.touchBegan(beside: true)
-        session.strip.leftScreen()
-        PolkaPdfSession(over: session).paperTouched()
-        XCTAssertTrue(session.tools.panels.away)
-    }
-
-    /// A piece just opened has the strip thin, so one touch leaves the notes alone (Andrei, 24 December).
-    func testAPieceJustOpenedHidesAllWithOneTouch() {
-        let session = session()
-        session.tools.panels.onTop = [session.strip.takeClosing]
-        session.strip.touchBegan(beside: true)
-        session.score.handle(.blank)
-        XCTAssertTrue(session.tools.panels.away)
     }
 
     /// BP-01: with the keyboard up the touch puts it away and leaves the panel with what was typed in it.
