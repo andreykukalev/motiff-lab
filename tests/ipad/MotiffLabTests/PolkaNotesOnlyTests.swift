@@ -142,6 +142,20 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertEqual(session.score.selectionModel.chosen.map { $0.onset..<$0.end }, phrases[0].span)
     }
 
+    /// The assistant's «Вернуть как было» goes back to what the musician had: no place.
+    func testAPlaceChosenOverTheLineGoesBackToNone() async throws {
+        let (session, phrases) = try await opened()
+        let there = await session.offers.line.take()
+        XCTAssertTrue(there)
+        let state = PolkaActState(session: session, beside: nil)
+        let before = state.now([.place])
+        session.phrases.choose(phrases[1])
+        await until { self.chosen(session) == phrases[1].span }
+        let back = await state.putBack(before.values, cursor: before.cursor)
+        XCTAssertTrue(back)
+        XCTAssertNil(chosen(session))
+    }
+
     func testTheEyeStaysClosedAsTheToolsLineFollowsTheCursor() async throws {
         let (session, phrases) = try await opened()
         let there = await session.offers.line.take()
