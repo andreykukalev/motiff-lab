@@ -2,9 +2,9 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The pen's colour bars and the eraser on the highlights (v0.10, finding 31, HighlightPaint): a passage coloured lays it
-/// in its colour, other colours give way there and the same colour joins it; a passage all that colour already loses it;
-/// the eraser takes the colour from what it passed; a highlight cut keeps its colour in what is left. Each change names
+/// The stylus' fill on the highlights (v0.10, finding 31, #1303, HighlightPaint): a passage filled lies in its colour, other
+/// colours give way there and the same colour joins it; a passage all that colour already stays as it is; the palette's empty
+/// circle takes the colour from what it passed; a highlight cut keeps its colour in what is left. Each change names
 /// the highlights it takes by value, so the Pen's Undo and Redo (v1.4 i-5) find them again after music-core gave them new
 /// ids.
 final class HighlightPaintTests: XCTestCase {
@@ -22,21 +22,11 @@ final class HighlightPaintTests: XCTestCase {
         XCTAssertTrue(HighlightPaint.colouring(960..<960, "amber", over: []).isEmpty, "a passage of no length colours nothing")
     }
 
-    func testTheSameColourAgainTakesItOffAndAPartOfItSplitsIt() {
-        let bar = [lit("h1", 0, 1920, "amber")]
-        XCTAssertEqual(
-            HighlightPaint.colouring(0..<1920, "amber", over: bar), Recolouring(taken: [laid(0, 1920, "amber")], laid: []), "a tap again with the same colour"
-        )
-        XCTAssertEqual(
-            HighlightPaint.colouring(480..<960, "amber", over: bar),
-            Recolouring(taken: [laid(0, 1920, "amber")], laid: [laid(0, 480, "amber"), laid(960, 1920, "amber")]),
-            "a beat inside a coloured bar loses its colour, the rest keeps it"
-        )
+    func testTheSameColourAgainChangesNothing() {
+        XCTAssertTrue(HighlightPaint.colouring(0..<1920, "amber", over: [lit("h1", 0, 1920, "amber")]).isEmpty)
+        XCTAssertTrue(HighlightPaint.colouring(480..<960, "amber", over: [lit("h1", 0, 1920, "amber")]).isEmpty, "a part of it")
         let two = [lit("h1", 0, 960, "amber"), lit("h2", 960, 1920, "amber")]
-        XCTAssertEqual(
-            HighlightPaint.colouring(480..<1440, "amber", over: two).taken, [laid(0, 960, "amber"), laid(960, 1920, "amber")],
-            "covered by two of the same colour is covered"
-        )
+        XCTAssertTrue(HighlightPaint.colouring(480..<1440, "amber", over: two).isEmpty, "covered by two of the same colour is covered")
     }
 
     func testTheSameColourOverlappingOrTouchingBecomesOne() {
@@ -60,7 +50,7 @@ final class HighlightPaintTests: XCTestCase {
         )
     }
 
-    func testTheEraserTakesTheColourFromWhatItPassedWhateverItIs() {
+    func testTheEmptyCircleTakesTheColourFromWhatItPassedWhateverItIs() {
         let marks = [lit("h1", 0, 1920, "amber"), lit("h2", 1920, 3840, "forest"), lit("h3", 7680, 9600, "ochre"), lit("h4", 100, 100, "amber")]
         XCTAssertEqual(
             HighlightPaint.uncolouring([1800..<2040, 3720..<3840], over: marks),

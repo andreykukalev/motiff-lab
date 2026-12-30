@@ -86,11 +86,20 @@ struct PolkaPieceNotes: View {
             .background(PolkaColor.page)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .overlay { if spoken { PolkaStylusMargin(session: session) } }
+            .overlay { if spoken { stylus } }
             .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 spokenBars.follow(Self.speaks)
             }
+    }
+
+    /// What stands over the notes for the stylus.
+    private var stylus: some View {
+        ZStack {
+            PolkaStylusMargin(session: session)
+            PolkaStylusWords(session: session)
+            PolkaStylusPalette(session: session)
+        }
     }
 
     /// What VoiceOver reads in the notes' place, in this order: the notes, the bars in view, the place's start and end, the

@@ -2,7 +2,8 @@ using MotiffLab.MusicCore.Time;
 
 namespace MotiffLab.MusicCore.Projects;
 
-/// <summary>The inks the player writes with (0018, section 5): four pencil colours and the amber highlighter.</summary>
+/// <summary>The colours of the pen, the marker and the filled bars, by their names in the project file (0018, section 5); which hue of the kit
+/// each tool shows one in is the app's. Blue, Violet and Pink came with the stylus' palette (#1303); an app before it keeps a mark in them whole.</summary>
 public enum InkColour
 {
     Graphite,
@@ -10,6 +11,9 @@ public enum InkColour
     Forest,
     Ochre,
     Amber,
+    Blue,
+    Violet,
+    Pink,
 }
 
 /// <summary>Which margin of its line a stroke begun outside the bars is in (version 0.4).</summary>

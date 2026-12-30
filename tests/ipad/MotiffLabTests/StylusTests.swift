@@ -64,22 +64,6 @@ final class StylusTests: XCTestCase {
         XCTAssertFalse(InputRules.reaches(grips: [], CGPoint(x: 100, y: 100)))
     }
 
-    func testWithTheColourBarsThePointerThatWritesColoursThroughThePage() {
-        // Finding 31: the colour bars colour on the page; the pen's own gesture takes no stroke.
-        let bars = InputRules(writers: [.stylus], colour: "forest")
-        XCTAssertTrue(bars.colours(.stylus))
-        XCTAssertFalse(bars.inks(.stylus), "no stroke is written")
-        XCTAssertFalse(bars.colours(.finger))
-        XCTAssertFalse(bars.taps(.stylus), "its tap colours and moves no cursor")
-        XCTAssertFalse(bars.inkTakes(.stylus, onHandle: false))
-        XCTAssertEqual(bars.page["colour"] as? String, "forest")
-        XCTAssertEqual((bars.page["pen"] as? [String: Any])?["colour"] as? Bool, true)
-        XCTAssertEqual((bars.page["touch"] as? [String: Any])?["colour"] as? Bool, false)
-        XCTAssertFalse(InputRules(colour: "amber").colours(.stylus), "only where it writes")
-        XCTAssertFalse(InputRules(writers: [.stylus], surface: .pdf, colour: "amber").colours(.stylus), "a PDF has no bars")
-        XCTAssertNil(writes.page["colour"])
-    }
-
     // MARK: - The stroke's outline
 
     func testThePressureSetsTheThicknessForThePencilOnly() {
@@ -227,8 +211,8 @@ final class StylusTests: XCTestCase {
         pdf.attach(to: PDFView(frame: CGRect(x: 0, y: 0, width: 600, height: 800)))
         let tool = score.penModel.pen
         for action in [PencilGesture.Action.eraser, .previous, .palette] {
-            score.ink.pencil.perform(action)
-            pdf.ink.pencil.perform(action)
+            score.ink.pencil.perform(action, PencilPose())
+            pdf.ink.pencil.perform(action, PencilPose())
             XCTAssertEqual(score.penModel.pen, tool, "\(action)")
             XCTAssertFalse(score.penModel.penOn || pdf.penOn, "\(action)")
             XCTAssertFalse(score.ink.gesture.isEnabled || pdf.ink.gesture.isEnabled, "\(action)")

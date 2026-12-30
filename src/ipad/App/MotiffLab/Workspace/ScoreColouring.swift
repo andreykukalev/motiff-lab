@@ -1,20 +1,28 @@
 import Foundation
 
-/// The pen's colour bars on the score (finding 31, v0.10): what the page coloured (`coloured`, PenModel.colour) becomes
+/// The stylus' fill of bars on the score (finding 31, #1303): what the page shaded (`coloured`, PenModel.fill) becomes
 /// music-core's highlights (HighlightPaint), each change sent
 /// as `highlight.remove` and `highlight.add` and drawn once, at its last call, and handed back to the pen, which keeps it
 /// in its history and sends it again, or reversed, for its Redo and Undo (`recolour`, v1.4 i-5), drawn by the step's ink
 /// call after it when there is one. The selection never changes. In the pen's ink queue (PenModel), so each change meets the highlights as the one before left them.
 extension ScoreController {
-    func colouringChanged() {
-        applyInput()
+    func fillBars(_ span: Range<Double>, _ fill: BarFill) async -> Recolouring {
+        stylus.showDrawings()
+        let there = marksModel.marks.highlights
+        let change = switch fill {
+        case .lay(let ink): HighlightPaint.colouring(span, ink.rawValue, over: there)
+        case .clear: HighlightPaint.uncolouring([span], over: there)
+        }
+        let made = await paint(change)
+        // The page shows what the stylus went over until the marks are drawn again.
+        if made.isEmpty, let piece { await changeMarks(piece.id, .inkRemove, ["ids": [String]()], draws: true) }
+        return made
     }
 
-    func colourBars(_ span: Range<Double>, in colour: String) async -> Recolouring {
-        await paint(HighlightPaint.colouring(span, colour, over: marksModel.marks.highlights))
-    }
-
+    /// A step is made only of the highlights as it left them, since the piece's file may be older than the pen's journal.
     func recolour(_ change: Recolouring, draws: Bool) async {
+        let there = marksModel.marks.highlights
+        guard HighlightPaint.ids(of: change.taken, over: there).count == change.taken.count, HighlightPaint.ids(of: change.laid, over: there).isEmpty else { return }
         _ = await paint(change, draws: draws)
     }
 

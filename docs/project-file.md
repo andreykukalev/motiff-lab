@@ -324,7 +324,7 @@ Everything the player writes on the score, kept with the piece ([0018](architect
 "marks": {
   "ink": [                      // strokes, in the pencil layer's shape (Scripts/score/pencil-marks.ts)
     { "id": "m…", "tool": "pen" | "highlighter",
-      "colour": "graphite" | "carmine" | "forest" | "ochre" | "amber",   // the design kit's inks; lower case here
+      "colour": "graphite" | "carmine" | "blue" | "forest" | "ochre" | "violet" | "amber" | "pink",   // lower case here; the pen's first six, the marker's amber, blue, pink, forest
       "size": 0.16,             // thickness in staff spaces
       "bar": 1920,              // the tick where the bar the stroke starts in begins
       "u": 0.25, "v": -1,       // where it starts: share across the bar, staff spaces below the bar's top line

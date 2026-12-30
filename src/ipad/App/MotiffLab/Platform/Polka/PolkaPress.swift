@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 // The touch of every button of the kit, in one place (kit rules, «Зоны касания и жесты»; IN-01): on the music stand the arm
@@ -75,6 +76,9 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
     private func press(_ face: CGRect) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .updating($held) { touch, held, _ in held = holds(touch, face) }
+            .onChanged { touch in
+                if !field.finger, !face.contains(touch.startLocation) { PolkaCatchField.missed.send() }
+            }
             .onEnded { touch in
                 if holds(touch, face) { configuration.trigger() }
             }
@@ -113,6 +117,8 @@ struct PolkaNeighbour: ViewModifier {
 @MainActor
 final class PolkaCatchField: ObservableObject {
     nonisolated static let space = "polka-catch"
+    /// A touch of the stylus or a pointer landed beside a button and is not the button's: what lies there may have it (InkStray).
+    static let missed = PassthroughSubject<Void, Never>()
 
     @Published private(set) var frames: [UUID: CGRect] = [:]
     /// Whether the last touch to begin is a finger's, which SwiftUI's gestures do not tell.

@@ -10,16 +10,13 @@ final class PenStateTests: XCTestCase {
         XCTAssertEqual(pen.active, .pencil, "the pencil the first time")
         pen.choose(.eraser)
         XCTAssertEqual(ActiveTool.allCases.filter { pen.active == $0 }, [.eraser])
-        XCTAssertNil(pen.current, "the eraser has no settings to show")
-        XCTAssertFalse(PenSizes.pen.indices.contains { pen.isChosen(width: $0) }, "with the eraser no thickness shows as chosen")
-        XCTAssertFalse(ScoreController.Ink.allCases.contains { pen.isChosen(ink: $0) }, "nor an ink")
+        XCTAssertNil(pen.width, "with the eraser no thickness shows as chosen")
         XCTAssertEqual(pen.stroke, .eraser)
 
         pen.choose(.pencil)
         XCTAssertEqual(ActiveTool.allCases.filter { pen.active == $0 }, [.pencil])
         XCTAssertEqual(pen.stroke, .pen(.graphite))
-        XCTAssertEqual(PenSizes.pen.indices.filter { pen.isChosen(width: $0) }, [PenSizes.defaultWidth], "one thickness, the pencil's")
-        XCTAssertEqual(ScoreController.Ink.allCases.filter { pen.isChosen(ink: $0) }, [.graphite], "one ink, the pencil's")
+        XCTAssertEqual(pen.width, PenSizes.defaultWidth, "the pencil's")
     }
 
     func testAThicknessNeverSwitchesTheTool() {
@@ -41,13 +38,14 @@ final class PenStateTests: XCTestCase {
 
     func testAnInkIsThePencilsAndNeverSwitchesTheTool() {
         var pen = PenState()
-        pen.setInk(.forest)
-        XCTAssertEqual(pen.stroke, .pen(.forest))
+        pen.setInk(.violet)
+        XCTAssertEqual(pen.stroke, .pen(.violet))
         pen.choose(.marker)
         pen.setInk(.carmine)
         XCTAssertEqual(pen.active, .marker, "an ink does not switch to the pencil")
-        XCTAssertEqual(pen.stroke, .highlighter)
-        XCTAssertFalse(ScoreController.Ink.allCases.contains { pen.isChosen(ink: $0) }, "the marker shows no ink as chosen")
+        XCTAssertEqual(pen.stroke, .highlighter(.amber), "nor colour the marker")
+        pen.setInk(.blue)
+        XCTAssertEqual(pen.stroke, .highlighter(.blue), "which has its own colours")
         pen.choose(.pencil)
         XCTAssertEqual(pen.stroke, .pen(.carmine))
     }
@@ -58,13 +56,14 @@ final class PenStateTests: XCTestCase {
         pen.setWidth(2)
         pen.choose(.marker)
         pen.setWidth(0)
+        pen.setInk(.pink)
         pen.choose(.eraser)
         pen.choose(.pencil)
         XCTAssertEqual(pen.pencil, ToolSettings(width: 2, ink: .ochre))
-        XCTAssertEqual(pen.current, pen.pencil)
+        XCTAssertEqual(pen.width, 2)
         pen.choose(.marker)
-        XCTAssertEqual(pen.current, ToolSettings(width: 0, ink: nil))
-        XCTAssertEqual(PenSizes.pen.indices.filter { pen.isChosen(width: $0) }, [0], "the marker's own thickness shows")
+        XCTAssertEqual(pen.marker, ToolSettings(width: 0, ink: .pink))
+        XCTAssertEqual(pen.width, 0, "the marker's own thickness shows")
     }
 
     func testTheEraserAndThePreviousToolAreTheWaysBack() {
@@ -86,9 +85,9 @@ final class PenStateTests: XCTestCase {
     }
 
     func testSettingsOutOfRangeAreTheMiddleOnes() {
-        let pen = PenState(pencil: ToolSettings(width: 9, ink: nil), marker: ToolSettings(width: -1, ink: .carmine))
-        XCTAssertEqual(pen.pencil, ToolSettings(width: PenSizes.defaultWidth, ink: .graphite))
-        XCTAssertEqual(pen.marker, ToolSettings(width: PenSizes.defaultWidth, ink: nil), "the marker has no ink")
+        let pen = PenState(pencil: ToolSettings(width: 9, ink: .carmine), marker: ToolSettings(width: -1, ink: .forest))
+        XCTAssertEqual(pen.pencil, ToolSettings(width: PenSizes.defaultWidth, ink: .carmine))
+        XCTAssertEqual(pen.marker, ToolSettings(width: PenSizes.defaultWidth, ink: .forest))
     }
 
     /// The pen's tool and each tool's settings are kept on the device (#479 item 11), so PDF | Notes and opening a piece
@@ -106,8 +105,11 @@ final class PenStateTests: XCTestCase {
         pen.setWidth(2)
         pen.choose(.marker)
         pen.setWidth(0)
+        pen.setInk(.pink)
+        pen.fill(.lay(.violet))
         PenMemory.keep(pen, in: defaults)
-        XCTAssertEqual(PenMemory.saved(in: defaults), pen, "the marker chosen, the pencil kept carmine and thick")
+        pen.endFill()
+        XCTAssertEqual(PenMemory.saved(in: defaults), pen, "the marker chosen, the pencil kept carmine and thick; a fill waiting is not kept, its colour is")
 
         defaults.removePersistentDomain(forName: suite)
         defaults.set("highlighter", forKey: PenMemory.toolKey)
@@ -121,55 +123,34 @@ final class PenStateTests: XCTestCase {
         for tool in ActiveTool.allCases {
             XCTAssertEqual(PenMemory.tool(PenMemory.code(tool, ink: .ochre))?.tool, tool)
         }
-        XCTAssertNil(PenMemory.tool("pen.violet"), "an ink the app does not have is not a tool")
+        XCTAssertNil(PenMemory.tool("pen.gold"), "an ink the app does not have is not a tool")
         defaults.set(7, forKey: PenMemory.penWidthKey)
         XCTAssertEqual(PenMemory.savedWidth(highlighter: false, in: defaults), PenSizes.defaultWidth, "a thickness out of range is the middle one")
     }
 
-    func testAPdfsPagesHaveNoBarsToColour() {
-    }
-
-    /// Finding 31 (v0.10): the colour bars are a tool of their own, with one of the four colours a highlight has, chosen
-    /// only while they are the tool; kept on the device like the rest; and never the pen of a PDF's pages.
-    func testTheColourBarsAreAToolWithTheirOwnColour() throws {
+    /// #1303: the fill is no tool; it is for one movement, in the colour laid last, and the eraser is left for it.
+    func testTheFillLiesOverTheToolForOneMovement() {
         var pen = PenState()
-        XCTAssertNil(pen.colouring, "the pencil colours nothing")
-        pen.setBarColour(.carmine)
-        XCTAssertEqual(pen.active, .pencil, "a colour never switches the tool")
-        XCTAssertFalse(HighlightInk.allCases.contains { pen.isChosen(barColour: $0) })
-        pen.choose(.colour)
-        XCTAssertEqual(pen.colouring, .carmine)
-        XCTAssertEqual(HighlightInk.allCases.filter { pen.isChosen(barColour: $0) }, [.carmine])
-        XCTAssertEqual(pen.stroke, .colour)
-        XCTAssertNil(pen.current, "no thickness")
+        pen.fill()
+        XCTAssertEqual(pen.filling, .lay(.pink), "pink the first time")
+        XCTAssertEqual(pen.active, .pencil)
+        XCTAssertNil(pen.width, "no thickness")
         pen.setWidth(0)
         XCTAssertEqual(pen.pencil.width, PenSizes.defaultWidth, "a thickness chosen there changes no tool's")
-        XCTAssertEqual(pen.marker.width, PenSizes.defaultWidth)
-        XCTAssertFalse(ScoreController.Ink.allCases.contains { pen.isChosen(ink: $0) })
-        XCTAssertEqual(HighlightInk.allCases.map(\.rawValue), ["amber", "carmine", "forest", "ochre"], "the four a highlight has")
-        pen.toggleEraser()
-        XCTAssertEqual(pen.active, .eraser)
-        pen.toggleEraser()
-        XCTAssertEqual(pen.active, .colour, "the Pencil's double tap goes to the eraser and back to the colour bars")
-
-        let suite = "motiff.tests.pen.colour"
-        let defaults = try XCTUnwrap(UserDefaults(suiteName: suite))
-        defaults.removePersistentDomain(forName: suite)
-        defer { defaults.removePersistentDomain(forName: suite) }
-        PenMemory.keep(pen, in: defaults)
-        XCTAssertEqual(PenMemory.saved(in: defaults), pen)
-
-        var pages = pen
-        pages.leaveColourBars()
-        XCTAssertEqual(pages.active, .eraser, "on a PDF's pages the tool before the colour bars")
-        XCTAssertEqual(pages.previous, .pencil, "and the colour bars are no way back")
-        var fresh = PenState(active: .colour, previous: .colour)
-        fresh.leaveColourBars()
-        XCTAssertEqual(fresh.active, .pencil)
-        XCTAssertEqual(fresh.previous, .eraser)
-        var writing = PenState(active: .marker, previous: .eraser)
-        writing.leaveColourBars()
-        XCTAssertEqual(writing, PenState(active: .marker, previous: .eraser), "a pen without the colour bars stays as it is")
+        pen.fill(.lay(.violet))
+        pen.fill(.clear)
+        XCTAssertEqual(pen.filling, .clear)
+        pen.endFill()
+        XCTAssertNil(pen.filling)
+        XCTAssertEqual(pen.stroke, .pen(.graphite))
+        pen.fill()
+        XCTAssertEqual(pen.filling, .lay(.violet), "the colour laid last, not the taking off")
+        pen.choose(.pencil)
+        XCTAssertNil(pen.filling, "a tool taken, even the one in hand")
+        pen.choose(.marker)
+        pen.choose(.eraser)
+        pen.fill()
+        XCTAssertEqual(pen.active, .marker, "after it the stylus writes")
     }
 
     func testThePdfsPagesUndoAndRedoAsTheScoreDoes() {
@@ -192,7 +173,7 @@ final class PenStateTests: XCTestCase {
         pen.writeOnChoosing()
         XCTAssertEqual(pen.active, .pencil)
         XCTAssertEqual(pen.stroke, .pen(.forest))
-        XCTAssertEqual(pen.settings(of: .pencil)?.width, 0)
+        XCTAssertEqual(pen.pencil.width, 0)
         // From the marker to the eraser: back to the marker.
         pen.choose(.marker)
         pen.choose(.eraser)

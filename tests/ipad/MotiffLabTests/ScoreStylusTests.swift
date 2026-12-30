@@ -145,12 +145,13 @@ final class ScoreStylusTests: XCTestCase {
         await comes({ score.stylus.margin.shows }, "«назад» has come")
         undo.undo()
         await comes { undo.canRedo }
-        score.ink.pencil.perform(.eraser)
+        score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser)
-        score.ink.pencil.perform(.palette)
-        XCTAssertEqual(score.penModel.tool, .eraser, "no palette yet")
+        score.ink.pencil.perform(.palette, PencilPose(tip: CGPoint(x: 90, y: 80), barrel: 45))
+        XCTAssertEqual(score.stylus.palette.open, StylusPalette.Tip(at: CGPoint(x: 90, y: 80), barrel: 45))
+        XCTAssertEqual(score.penModel.tool, .eraser)
         score.ink.hold(true, pencil: true)
-        score.ink.pencil.perform(.eraser)
+        score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser, "a stroke being written keeps its tool")
         score.ink.hold(false, pencil: true)
         score.stylus.notesAway = true
@@ -159,7 +160,7 @@ final class ScoreStylusTests: XCTestCase {
         XCTAssertTrue(undo.canRedo)
         score.cover = .pdf
         await comes { !score.penModel.penOn }
-        score.ink.pencil.perform(.eraser)
+        score.ink.pencil.perform(.eraser, PencilPose())
         XCTAssertEqual(score.penModel.tool, .eraser, "not where nothing is drawn")
         XCTAssertFalse(undo.canRedo)
     }

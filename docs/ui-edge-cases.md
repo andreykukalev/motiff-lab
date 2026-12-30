@@ -4682,7 +4682,7 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   they do not move · ST-19; the steps self-decided · `StylusMarginTests`, `page-stylus.test.mjs`
 - `E-stylus-12` · The step taken back or done again is out of view · the notes go to its bar first and stand 0.3 s, then it goes ·
   ST-03; zoomed in, to the bar's middle; the time self-decided · `page-resting.test.mjs`, `PenModelTests.testAStepIsShownFirstAndTheMarginToldOfEach`
-- `E-stylus-13` · What is a step · a stroke, a press of the eraser, a colouring; a finger's digit, a place, a phrase and a note
+- `E-stylus-13` · What is a step · a stroke, a press of the eraser, a fill of bars, a label led; a finger's digit, a place, a phrase and a note
   have their own «Отменить» or «Вернуть» · ST-03 · `FingerChangesTests`
 - `E-stylus-14` · The app put away, closed by the system or swiped away with the piece open · the steps go on from the iPad's disk;
   a step the piece's file does not show (the app went between the two) is left out. ‹ and another piece clear them, and what was
@@ -4695,8 +4695,8 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-16` · The eraser over a mark · what is under its ring goes as it moves, and the rest of the line stays as it was, in
   pieces; as much as the ring shows (`behavior.eraser-size`, 12 pt on the screen, so finer on a sheet zoomed in), and a quick pass leaves no gap. Across a marker's band the whole width
   goes where the ring meets it. A crumb shorter than half its thickness goes too, and held still it takes nothing more. A phrase, a digit, a note, a bookmark and the
-  bars' colour stay · Andrei, 2026-12-26 (#1398), ST-16, B-73 and 4.11.9 of the same day; the ring before the touch
-  comes with the hover (#1303) · `pencil-marks.test.mjs`, `page-ink.test.mjs`, `EraserTests.swift`
+  bars' colour stay · Andrei, 2026-12-26 (#1398), ST-16, B-73 and 4.11.9 of the same day; the ring shows before the touch
+  where the iPad knows the hover (E-stylus-40) · `pencil-marks.test.mjs`, `page-ink.test.mjs`, `EraserTests.swift`
 - `E-stylus-17` · The eraser with the drawings hidden in the notes · the first press shows them and rubs nothing, so nothing unseen
   goes; the next one rubs · self-decided · `ScoreStylusTests.testAnEraserOverHiddenDrawingsOnlyShowsThem`
 - `E-stylus-18` · The piece left, or the app, right after a stroke · the stroke is in the piece's file: it is kept before the file
@@ -4741,3 +4741,26 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
   issue #1302, canvas ST-08 · `StylusLeadTests`, `selection-place-layer.test.mjs`, `tests/pages/label-carry.mjs`
 - `E-stylus-31` · The stylus on a label's word · held still 0.4 s it leads the word; moved sooner it writes through it; the eraser
   rubs out there and leads no word · issue #1434; the eraser self-decided · `StylusLeadTests`
+- `E-stylus-32` · What opens the palette · the squeeze where the iPad's settings ask for it, or the tip held 0.5 s within 6 pt; the hold
+  leaves no dot, and what the eraser took meanwhile comes back. On a label's word or an edge's ring the hold leads that; on the shelf and the
+  panels, and where the stylus does not write, nothing opens. The squeeze with the tip unknown: at the last stroke, else in the middle ·
+  ST-05, 4.11.9, #1303 · `StylusPaletteTests`, `ScoreStylusTests`
+- `E-stylus-33` · What closes it · a colour, a thickness, the eraser; a stroke past it, which stays; a finger's touch beside it, which does
+  nothing else; a second squeeze; the page turned or the sheet moved; six seconds without a touch, though never while VoiceOver runs. A
+  dot of the stylus beside it only closes it. The palm lying there does not · ST-15; the dot, the finger's touch and the palm self-decided · `StylusPaletteTests`
+- `E-stylus-34` · The fill · for one movement: the bars gone over whole, a touch without a movement one bar, from anywhere on the sheet,
+  a ring or a word under it too; then the stylus writes again, an eraser in hand before it left. «Не закрашивать» calls it off, in the middle of
+  the movement too. A colour laid already there stays and is no step; the empty circle takes any colour off, for one movement, and the next fill has the colour laid last ·
+  ST-07, ST-10; the last two self-decided · `tests/pages/bar-fill.mjs`, `PenStateTests`, `PenModelTests`, `HighlightPaintTests`, `StylusPaletteTests`
+- `E-stylus-35` · The palette at an edge or in a corner · turned up to 60° round the tip, else moved the least that shows it whole, for the most
+  buttons any tool has, so another tool's colours move nothing · ST-14, ST-21 · `PaletteArcTests`
+- `E-stylus-36` · The hand · opposite the barrel; with the lean unknown up to the left of the tip, for the left hand to the right; «Рука» in
+  «Настройки» wins over the lean for «назад» too · ST-05, ST-19 · `PaletteArcTests`, `StylusMarginTests`
+- `E-stylus-37` · «Назад» in the palette · one step at each touch, and the palette stays; grey with nothing to take back, and VoiceOver says why; what
+  each «назад» and «вперёд» did is told to VoiceOver · ST-05; the grey self-decided · `PenModelTests.testTheMarginAndVoiceOverHearWhatEachStepWas`
+- `E-stylus-38` · The hint · once on this iPad, after the very first stroke kept, four seconds beside «назад», by the squeeze only where the stylus has
+  one and the iPad leaves it to the app; none for who has opened the palette before · ST-17; the last self-decided · `StylusPaletteTests`
+- `E-stylus-39` · A stroke that comes down on the sheet within the near-touch zone of a button of the bar over it · the stylus writes from its first point;
+  a finger there presses the button (#1457) · IN-01 · none (device check)
+- `E-stylus-40` · The stylus over the glass · a dot in the colour and thickness it would write, or the eraser's ring; nothing on a ring of an edge, under the open palette
+  or while a fill waits, and nothing changes by it · 4.11.9; the fill self-decided · none (device check)

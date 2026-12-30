@@ -73,23 +73,40 @@ body[data-turning="pages"][data-size="two"] #pages {
    black too. */
 .page svg.definition-scale { color: var(--polka-color-ink); fill: var(--polka-color-ink); }
 #ink, .ink { position: absolute; top: 0; left: 0; overflow: visible; pointer-events: none; }
-/* The musician's strokes (page-ink.ts) in the kit's pens and yellow marker, exactly as Swift draws the one being written
+/* The musician's strokes (page-ink.ts) in the kit's pens and markers, exactly as Swift draws the one being written
    (InkPaint in LiveInkView.swift), which they follow as the stylus lifts (E-stylus-24): the pencil through its grain
-   (score.html `#grain`), the marker's strokes opaque in one layer, the layer as light as the kit's yellow fill; a note under it
+   (score.html `#grain`), the marker's strokes opaque in one layer, the layer as light as the kit's yellow fill, whichever the marker's colour; a note under it
    stays `ink`, as under the place. */
 .mark.pen.graphite { fill: url(#pencil-graphite) var(--polka-color-pen-graphite); }
 .mark.pen.carmine { fill: url(#pencil-carmine) var(--polka-color-pen-red); }
+.mark.pen.blue { fill: url(#pencil-blue) var(--polka-color-pen-blue); }
 .mark.pen.forest { fill: url(#pencil-forest) var(--polka-color-pen-green); }
 .mark.pen.ochre { fill: url(#pencil-ochre) var(--polka-color-pen-orange); }
+.mark.pen.violet { fill: url(#pencil-violet) var(--polka-color-pen-violet); }
 #grain { position: absolute; width: 0; height: 0; overflow: hidden; }
 #grain rect.graphite { fill: var(--polka-color-pen-graphite); }
 #grain rect.carmine { fill: var(--polka-color-pen-red); }
+#grain rect.blue { fill: var(--polka-color-pen-blue); }
 #grain rect.forest { fill: var(--polka-color-pen-green); }
 #grain rect.ochre { fill: var(--polka-color-pen-orange); }
+#grain rect.violet { fill: var(--polka-color-pen-violet); }
 .mark.highlighter { fill: var(--polka-color-marker-yellow); }
+.mark.highlighter.blue { fill: var(--polka-color-marker-blue); }
+.mark.highlighter.pink { fill: var(--polka-color-marker-pink); }
+.mark.highlighter.forest { fill: var(--polka-color-marker-green); }
 :is(#ink, .ink) .highlights { opacity: var(--polka-measure-stylus-marker-layer); mix-blend-mode: multiply; }
 /* Hidden in «Видно в нотах», or on notes that are not the written ones (page-ink-hidden.ts): kept, not shown. */
-body.hide-ink :is(#ink, .ink), body[data-ink-hidden] :is(#ink, .ink) { display: none; }
+body:is(.hide-ink, [data-ink-hidden]) :is(#ink, .ink, .hl) { display: none; }
+
+/* The bars the stylus shaded whole (behavior.md, 4.11.9; page-marks.ts, page-colouring.ts), in the kit's fills, a note
+   under them `ink`; while it takes the colour off, what would go is outlined. An earlier app's carmine and ochre are pink and yellow. */
+.hl { position: absolute; box-sizing: border-box; border-radius: var(--polka-radius-xs); mix-blend-mode: multiply; pointer-events: none; }
+.hl:is(.ink-pink, .ink-carmine) { background: var(--polka-color-fill-pink); }
+.hl:is(.ink-amber, .ink-ochre) { background: var(--polka-color-fill-yellow); }
+.hl.ink-forest { background: var(--polka-color-fill-green); }
+.hl.ink-blue { background: var(--polka-color-fill-blue); }
+.hl.ink-violet { background: var(--polka-color-fill-lilac); }
+.hl.ink-none { border: var(--polka-measure-shown-place-line) dashed var(--polka-color-control-border); }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */
@@ -381,7 +398,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 .ring { position: absolute; z-index: 1; box-sizing: border-box; border: var(--polka-measure-shown-place-line) dashed var(--polka-color-app); border-radius: var(--polka-radius-xs); pointer-events: none; }
 
 /* Not in stage 1: the old marks the score modules still draw, hidden until their stage. */
-:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.marker, .hl, button.perf-marker, div.taken-bar) { display: none; }
+:is(#menu-place, .playhead, .play-bar, .sel-beat, button.sel-handle, button.marker, button.perf-marker, div.taken-bar) { display: none; }
 
 /* «Счёт над нотами» (brief 4.4.14, canvas B-43; page-count.ts): the count over the top staff of the place, the app's
    layer in the names' type and as large as they are (page-help-type.ts), never engraved; a mark stands over its tick, its foot a small space above the staff. */
@@ -399,6 +416,7 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. The same with the eye closed (NT-10, page-notes-only.ts), touches taken. */
 body:is([data-concert], [data-notes-only]) :is(.sel-band, .sel-edge, .sel-ghost, .sel-add, .sel-trace, .sel-target, .lead-bar, .lead-bar-label, .ph-black, .count-mark, .phrase-sign, .label-sign, .label-carried, .label-room, .label-corner, .label-address, button.label-mark, button.phrase-mark, button.phrase-boundary, .phrase-split, .phrase-caption, .differ-mark, .check-frame, .check-flag, .head-mark.suggested, .head-mark.name, .head-pick, .sign-frame, .round-chord, .work-trace, .ring, .place-offer, .way-back) { display: none; }
+body[data-notes-only] .hl { display: none; }
 /* The button's room stays, as its page is not laid out again. */
 body:is([data-concert], [data-notes-only]) .unread-words button { visibility: hidden; }
 body:is([data-concert], [data-notes-only]) .page :is(g.note, g.chord):is(.sel-picked, .playing) { fill: var(--polka-color-ink); stroke: var(--polka-color-ink); color: var(--polka-color-ink); }

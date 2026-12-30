@@ -154,7 +154,7 @@ enum PageEvent {
     case eyeOpened
     /// A finger touched an edge of the place, or an edge is moved now (4.11.9).
     case edgeTouched
-    /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
+    /// The bars the stylus filled (finding 31, page-colouring.ts); the selection stays.
     case coloured(start: Double, end: Double)
     /// A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, and where it is, for its card.
     case tabNote(String, left: Double, bottom: Double, top: Double? = nil)
