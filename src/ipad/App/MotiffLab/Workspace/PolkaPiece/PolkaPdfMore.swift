@@ -7,33 +7,26 @@ import SwiftUI
 struct PolkaPdfMore: View {
     let session: PolkaPdfSession
     let room: PolkaPdfRoom
-    let materials: PolkaPieceMaterials
     let details: (() -> Void)?
     let settings: (() -> Void)?
     let takes: (() -> Void)?
     let close: () -> Void
     @ObservedObject private var view = PdfViewModel.shared
-    /// «Материалы» was touched: the piece's sources show in place of the groups.
-    @State private var sources = false
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(session: PolkaPdfSession, room: PolkaPdfRoom, materials: PolkaPieceMaterials, details: (() -> Void)?,
+    init(session: PolkaPdfSession, room: PolkaPdfRoom, details: (() -> Void)?,
          settings: (() -> Void)?, takes: (() -> Void)?, close: @escaping () -> Void) {
-        (self.session, self.room, self.materials) = (session, room, materials)
+        (self.session, self.room) = (session, room)
         (self.details, self.settings, self.takes, self.close) = (details, settings, takes, close)
     }
 
     private var text: UIText { session.text }
 
     var body: some View {
-        if sources {
-            PolkaSourceList(materials: materials, close: close)
-        } else {
-            PolkaMoreGroups(foot: settings.map { PolkaMoreFoot(text: text, openSettings: $0, close: close) }) {
-                PolkaPieceMorePiece(text: text, materials: materials, takes: takes, details: details, sources: $sources, close: close)
-            } reading: {
-                reading
-            }
+        PolkaMoreGroups(foot: settings.map { PolkaMoreFoot(text: text, openSettings: $0, close: close) }) {
+            PolkaPieceMorePiece(text: text, takes: takes, details: details, close: close)
+        } reading: {
+            reading
         }
     }
 

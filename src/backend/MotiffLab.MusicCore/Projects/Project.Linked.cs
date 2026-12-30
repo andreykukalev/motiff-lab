@@ -34,9 +34,9 @@ public sealed partial record Project
         ? WithOriginal(FindOriginal(PieceOriginal.DocumentId)! with { Kept = OriginalKept.File })
         : this;
 
-    /// <summary>The project without its PDF's bytes and page map, every original described, as the online copy holds it.</summary>
+    /// <summary>The project without its PDF's bytes and the page maps its Notes have of it, every original described, as the online copy holds it.</summary>
     private static Project WithoutDocument(Project project) =>
-        project with { Document = null, DocumentPages = null, KeptOriginals = [.. project.Originals] };
+        project with { Document = null, DocumentPages = null, KeptOriginals = [.. project.Originals], Sources = project.Sources.WithPages(static _ => null) };
 
     /// <summary>
     /// A new piece for a PDF that stays in the player's folder (version 0.5): no notes and no PDF bytes, its original

@@ -63,10 +63,13 @@ extension PieceCore {
         case sourcesNotesHear = "sources.notes.hear"
         case sourcesNotesRecognise = "sources.notes.recognise"
         case sourcesNotesRemove = "sources.notes.remove"
+        case sourcesNotesRestore = "sources.notes.restore"
         case sourcesPdf = "sources.pdf"
         case sourcesViewHide = "sources.view.hide"
         case sourcesOriginalAdd = "sources.original.add"
         case sourcesOriginalRemove = "sources.original.remove"
+        case sourcesOriginalRestore = "sources.original.restore"
+        case sourcesRename = "sources.rename"
         case sourcesRelink = "sources.relink"
         case sourcesHeld = "sources.held"
         // Drafts: made, renamed, removed, undone, and each step of one.

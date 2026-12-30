@@ -262,16 +262,20 @@ Every answer is one JSON object. A refusal is `{"error": code, "message": text}`
 | `sources.documentNotes` | piece |  |
 | `sources.held` | piece |  |
 | `sources.layers` | piece, pdf, recording |  |
-| `sources.makeWorking` | piece |  |
+| `sources.makeWorking` | piece, pdf, recording |  |
 | `sources.notes.frame` | piece |  |
 | `sources.notes.hear` | piece, pdf, recording |  |
 | `sources.notes.open` | piece |  |
 | `sources.notes.recognise` | piece |  |
 | `sources.notes.remove` | piece, pdf, recording |  |
+| `sources.notes.removing` | piece, pdf, recording |  |
+| `sources.notes.restore` | piece, pdf, recording |  |
 | `sources.original.add` | piece, pdf, recording |  |
 | `sources.original.remove` | piece, pdf, recording |  |
+| `sources.original.restore` | piece, pdf, recording |  |
 | `sources.pdf` | piece |  |
 | `sources.relink` | piece |  |
+| `sources.rename` | piece, pdf, recording |  |
 | `sources.view.hide` | piece, pdf, recording |  |
 | `tempo` | piece |  |
 | `tempo.set` | piece | Showing |
@@ -397,6 +401,13 @@ Also within 18 (version 2.0, build 1.30, bookmarks at any place; #1440), the pro
 Also within 18 (build 1.31, decision record [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), #1427): a file of project file version 28 opens read-only, with phrases that may have music between them (phrases answers each with its own "onset" and "end" as before; "unmarked" is still only the rest after the last). A call that changes the musician's work in a piece a later build saved answers `readOnly` in the piece's language and changes nothing. project.resolve answers "waits": true when "file" is a later build's copy and "here" has changes it lacks (something added, or taken away since "base"); "copy" is then null (it was "here" as a piece of its own), and the app keeps "here" and "base" to resolve them with the file here once it is updated. Nothing saved is new; the project file stays version 27.
 
 Also within 18 (build 1.32, decision record [0048](architecture/adr/0048-phrases-with-gaps-and-trials.md), #1430 to #1432): the project file is version 28. phrases.edit takes two more: "make" {"onset", "end"}, «Сделать фразой»: that stretch a phrase as it is, under the name its bookmark has, refused `badRequest` where it lies over a phrase or outside the piece; the last bar chosen whole goes on after the last note, where the piece ends, so the phrase made of it ends with the piece, and that bar chosen again is that phrase; and "unmake" (the tick a phrase starts at), «Убрать фразу»: the phrase goes with its parts and names, those beside it stay as they are. "start" sets a boundary: inside a phrase it divides it, in music no phrase holds it ends a new phrase that starts where the one before ends (the piece's start with none). "remove" makes two phrases that touch one, and takes away a phrase whose boundary touches no other; "move" moves the boundary of both where two touch, else of its phrase alone, up to the next phrase. In "state" and "previous" (and so in "restore" and "expected") "spans" [{"onset", "end"}] stands in the place of "ends". resume, resume.save and project.card's "stopped" give and take "tempoShare" (a share of the piece's own tempo, 1 being the piece's) in the place of "tempoPercent".
+
+Also within 18 (build 1.32, «Материалы пьесы» and the notes deleted with the PDF kept; #1435, brief 4.13.6 to 4.13.8, canvas B-76, B-124, IN-16, IN-17; `RemovedNotesRequest`, `SourceRequest`; what is saved: docs/project-file.md, "Removed notes"), five calls and fields added, each on every kind of piece:
+
+- sources.rename {"id", "name"} names an original or notes; an empty name takes the musician's away. sources.original.restore {"id", "now"} brings back an original removed whose bytes were never in the file (a recording), with its segments, sound and marks; `unavailable` for one whose bytes were.
+- sources.notes.removing {"id"} changes nothing and tells what the removal would do: {"stays": {"pages" (the PDF's; null when not known), "pageMarks", "phrases", "recordings"}, "goes": {"fingers", "marginNotes", "drawn", "corrections", "drafts": [names]}}. sources.notes.remove {"id", "now"} removes the notes, the working ones too where the piece has a PDF, and sources.notes.restore {"id", "now"} brings them back; both answer the sources. Refused `unavailable`: the working notes of a piece with no PDF, notes with bars taken from versions or an assembly; `badRequest`: an id of no such notes.
+- The sources' answer has "removedNotes" [{"id", "name", "op", "engine", "original", "at"}], the latest first. "drafts" leaves out those made only of removed notes.
+- document.read and sources.notes.hear on a piece whose notes were removed, and sources.makeWorking there, put the work that waited into the new notes by its bars and answer "followed" as sources.makeWorking does; the first two also "otherBars" {"before", "now"} where the notes now have another number of bars.
 
 ### 17
 

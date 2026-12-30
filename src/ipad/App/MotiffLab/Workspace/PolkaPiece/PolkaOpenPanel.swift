@@ -25,10 +25,12 @@ extension PolkaPieceScreen {
         case fingering
         /// «Ассистент» (PolkaAssistantPanel, B-24, B-04).
         case assistant
+        /// «Материалы пьесы» (PolkaMaterialsPanel, B-76, B-124).
+        case materials
         case sample(String)
 
         /// Whether it opens over the piece's PDF too (PS-12); the others are of what only the notes show or sound.
-        var standsOverPdf: Bool { [.tools, .metronome, .assistant].contains(self) }
+        var standsOverPdf: Bool { [.tools, .metronome, .assistant, .materials].contains(self) }
     }
 }
 
@@ -90,7 +92,7 @@ extension PolkaPieceScreen.Panel {
         switch self {
         case .rhythm, .takes, .chords, .reading, .signs, .fingering: .tools
         case .rhythmFacts: .rhythm
-        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .sample: nil
+        case .place, .bookmarks, .contents, .phrases, .tools, .metronome, .assistant, .materials, .sample: nil
         }
     }
 
@@ -112,7 +114,7 @@ extension PolkaPieceScreen.Panel {
     var isAboutPlace: Bool {
         switch self {
         case .place, .rhythmFacts, .takes, .chords, .signs, .fingering: true
-        case .bookmarks, .contents, .phrases, .tools, .metronome, .rhythm, .reading, .assistant, .sample: false
+        case .bookmarks, .contents, .phrases, .tools, .metronome, .rhythm, .reading, .assistant, .materials, .sample: false
         }
     }
 }

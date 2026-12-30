@@ -55,7 +55,7 @@ final class PdfNotesReadings: ObservableObject {
     /// How the piece on the screen came by its notes, for its screen to begin on its PDF; nil for one that did not just now.
     func landing(of piece: OpenPiece) -> PolkaPieceLanding? {
         guard !piece.isDocument, let reading = kept(for: piece), [.placing, .ready].contains(reading.step) else { return nil }
-        return .notesOfPdf(shown: reading.showsNotes)
+        return .notesOfPdf(shown: reading.showsNotes, followed: reading.followed)
     }
 
     /// `piece` opened again in its place, with its notes: on its PDF, or `onNotes`; not once it is left. What was just written on the

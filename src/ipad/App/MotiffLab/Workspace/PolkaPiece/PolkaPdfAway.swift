@@ -75,7 +75,7 @@ struct PolkaPdfAwayScreen: View {
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 let foot = PolkaMoreFoot(text: text, openSettings: settings, close: close)
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    PolkaPieceMorePiece(text: text, materials: materials, takes: nil, details: details?.open, sources: .constant(false), close: close)
+                    PolkaPieceMorePiece(text: text, takes: nil, details: details?.open, close: close)
                     foot.account
                     foot.settings
                 }

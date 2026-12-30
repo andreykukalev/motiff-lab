@@ -147,6 +147,7 @@ internal sealed class OpenDocument
         new("document", static (document, request) => document.Pages(request), CallFlags.NeedsPdf),
         new("document.replace", static (document, request) => document.Replace(request), CallFlags.NeedsPdf),
         new("document.read", static (document, request) => document.Read(request), CallFlags.NeedsPdf),
+        new("sources.makeWorking", static (document, request) => document.MakeWorking(request)),
         new("document.vector", static (document, request) => document.reading.Read(document.Project.Document!, request), CallFlags.NeedsPdf),
     ];
 
@@ -208,6 +209,7 @@ internal sealed class OpenDocument
     /// of the notes, the scan keeps the server's page reports and the bars on a poor page are flagged PageQuality. The piece
     /// is then opened as notes; until it is closed, saving it here writes the notes too. The engine's mistakes are put right
     /// first (<see cref="ScanRepair"/>), as scan.join does, so a PDF read in one request is repaired as one read in parts.
+    /// Where notes were removed before (#1435) the work that waited follows into these (<see cref="RemovedNotesRequest.ReadAgain"/>).
     /// </summary>
     private string Read(Request request)
     {
@@ -256,12 +258,26 @@ internal sealed class OpenDocument
             throw FacadeException.BadRequest(exception.Message);
         }
 
-        Project = read.AddResumePoint(ResumePoint.Start(read.NextResumePointId(Ids), now));
+        NotesReadAgain again = RemovedNotesRequest.ReadAgain(Project, read, Ids);
+        read = again.Project with { LastOpened = now };
+        Project = read.ResumePoints.Count > 0 ? read : read.AddResumePoint(ResumePoint.Start(read.NextResumePointId(Ids), now));
         return Answer.Write(json =>
         {
             Answer.Project(json, "project", Project);
             json.WriteString("file", System.Text.Encoding.UTF8.GetString(ProjectFile.Save(Project)));
+            RemovedNotesRequest.Followed(json, again, words);
         });
+    }
+
+    /// <summary>
+    /// «Сделать основными» on a piece whose notes were removed: other Notes, "id", become its working notes. Answers the
+    /// sources and what followed (<see cref="RemovedNotesRequest.Followed(Utf8JsonWriter, FollowedWork?, Words)"/>); the piece is then opened as notes.
+    /// </summary>
+    private string MakeWorking(Request request)
+    {
+        FollowedWork? followed = null;
+        SourceOwner on = HeldSources(request);
+        return SourceRequest.Changed(request, on.Get, on.Set, on.Words, project => project.MakeWorking(request.Required("id"), out followed), json => RemovedNotesRequest.Followed(json, followed, on.Words));
     }
 
     /// <summary>
