@@ -48,13 +48,15 @@ struct PolkaLibraryRow: View {
         } side: {
             if choice == nil { // E-polka-library-6
                 HStack(spacing: PolkaSpace.xs) {
-                    // Its room is kept where there is nothing to press, for the columns to stand.
+                    // Its room is kept where there is nothing to press, for the rows to stand.
                     if reads, !compact { ZStack { read }.frame(minWidth: PolkaLibraryMeasure.readButton) }
                     PolkaLibraryMoreButton(title: entry.title, actions: more, text: text).foregroundStyle(PolkaColor.textMuted)
                 }
             }
         } foot: {
-            if reads, compact, choice == nil { read.padding(.leading, PolkaSpace.lg).padding(.bottom, PolkaSpace.sm) }
+            if reads, compact, choice == nil {
+                ZStack { read }.frame(minHeight: PolkaSize.controlCompact).padding(.leading, PolkaSpace.lg).padding(.bottom, PolkaSpace.sm)
+            }
         }
         .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
         .onAppear { if entry.pdf != nil { checks.row(of: entry.url, inView: true) } }
@@ -90,11 +92,19 @@ struct PolkaLibraryRow: View {
         VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
             title
             // At the accessibility sizes the PDF's words have a line of their own: beside a composer they would be cut.
-            if let words = reading.words { ofReading(words) } else if typeSize.isAccessibilitySize { ofPdf(after: nil) }
+            if typeSize.isAccessibilitySize {
+                if let words = reading.words { ofReading(words) } else { ofPdf(after: nil) }
+            }
             HStack(spacing: PolkaSpace.sm) {
                 HStack(spacing: 0) {
-                    if reading.words == nil { composer }
-                    if reading.words == nil, !typeSize.isAccessibilitySize { ofPdf(after: entry.composer) }
+                    if typeSize.isAccessibilitySize {
+                        if reading.words == nil { composer }
+                    } else if let words = reading.words {
+                        ofReading(words)
+                    } else {
+                        composer
+                        ofPdf(after: entry.composer)
+                    }
                 }
                 .layoutPriority(-1)
                 PolkaLibraryMaterials(sources: entry.sources, small: true)
@@ -121,7 +131,7 @@ struct PolkaLibraryRow: View {
 
     private func ofReading(_ words: String) -> some View {
         Text(words).polkaText(PolkaType.cardKey.strong).foregroundStyle(PolkaColor.brassText).monospacedDigit()
-            .fixedSize(horizontal: false, vertical: true)
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
     }
 
     /// Those words in the composer's grey, after the composer (canvas L2-07, L2-11).

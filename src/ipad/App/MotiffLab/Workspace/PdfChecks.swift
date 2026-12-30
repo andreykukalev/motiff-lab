@@ -82,20 +82,21 @@ final class PdfChecks: ObservableObject {
 
     /// The same, found now by reading the PDF of the `open` piece, though the checks rest, and kept; nil when music-core
     /// does not answer, or the task was cancelled.
-    func check(_ piece: URL, open: Int32) async -> PdfCheck? {
+    func check(_ piece: URL, of project: String?, open: Int32) async -> PdfCheck? {
         await learnReader()
         if let known = result(of: piece) { return known }
         let reader = PdfReader(withMusic: false)
         defer { reader.close() }
         guard await reader.open(open), let check = await read(reader, while: { !Task.isCancelled }) else { return nil }
-        await keep(check, of: piece)
+        await keep(check, of: piece, project: project)
         return check
     }
 
-    /// What the PDF of `piece` turned out to be, by a reading of its notes: it is said from here on.
-    func keep(_ check: PdfCheck, of piece: URL) async {
+    /// What the PDF of `piece` turned out to be, by a reading of its notes: it is said from here on. Not of another piece,
+    /// which has the file's name since `project` was deleted.
+    func keep(_ check: PdfCheck, of piece: URL, project: String?) async {
         await learnReader()
-        guard let content = entry(piece)?.pdf?.content else { return }
+        guard let entry = entry(piece), entry.project == project, let content = entry.pdf?.content else { return }
         await keep(check, content)
     }
 

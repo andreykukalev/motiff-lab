@@ -2842,7 +2842,7 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
 - `E-polka-library-23` · A long composer beside the PDF's words · the composer is cut, the words are whole; at the accessibility
   sizes the words have a line of their own · self-decided, 1.31
 - `E-polka-library-24` · «Прочитать ноты» pressed in several rows · one is read, page by page, the others stand «В очереди» in the
-  order they were asked for; any can be cancelled, but for one whose every page is read; closed by iPadOS or the player, the app
+  order they were asked for; any can be cancelled, but for one whose every page is read, and the next begins at once; closed by iPadOS or the player, the app
   starts none of them again · L2-09, 1.31, #1429 · `PdfNotesQueueTests.testThePiecesAskedForInTheLibraryAreReadOneAtATime`
 - `E-polka-library-25` · A piece read while the list «iPad прочитает ноты» stands, or one that came to no notes · it stays in its place,
   «Ноты распознаны» or why not, with no button, and goes once the list is chosen anew; no piece opens by itself. Sorted by the
@@ -2853,7 +2853,7 @@ IN-45): `Workspace/PolkaLibrary/PolkaLibraryRow`, `PolkaLibraryCardFacts`, `Polk
 - `E-polka-library-27` · A reading that failed · «Ноты прочитать не получилось» and «Прочитать ноты» again; one whose PDF is no longer
   here says «нет на этом iPad» instead · self-decided, 1.31 · `PdfNotesQueueTests.testARowSaysHowFarItsNotesAre`
 - `E-polka-library-28` · «Прочитать ноты» in a narrow window or at the accessibility sizes · it stands on a line of its own under the
-  piece's words; hidden while pieces are chosen, and for a piece a newer build saved · self-decided, 1.31
+  piece's words, whose room stays when there is nothing to press; hidden while pieces are chosen, and for a piece a newer build saved · self-decided, 1.31
 
 ## The speed of the notes and the recording, of 2.0 «Полка» (lane speed control, 18 December)
 

@@ -48,7 +48,7 @@ final class PdfNotesQueueTests: XCTestCase {
         let readings = PdfNotesReadings(library: library, checks: checks)
         let entries = library.entries.sorted { $0.title < $1.title }
         XCTAssertEqual(entries.count, 3)
-        await checks.keep(whole, of: entries[0].url)
+        await checks.keep(whole, of: entries[0].url, project: entries[0].project)
         func row(_ index: Int) -> PolkaLibraryReading {
             PolkaLibraryReading.of(readings.reading(of: entries[index]), checks.marks.of(entries[index]), UIText.of("ru"))
         }
@@ -70,6 +70,61 @@ final class PdfNotesQueueTests: XCTestCase {
         XCTAssertEqual(entries.map { entry in library.entries.first { $0.url == entry.url }?.pdf == nil }, [true, false, true])
     }
 
+    /// A reading that waits for its PDF to come from the cloud, for ever here.
+    private final class Turn: PdfNotesTurn {
+        private(set) var began = 0
+        private var waiting: [CheckedContinuation<Void, Never>] = []
+
+        func read() async {
+            began += 1
+            await withCheckedContinuation { waiting.append($0) }
+        }
+
+        func end() {
+            waiting.forEach { $0.resume() }
+            waiting = []
+        }
+    }
+
+    /// One cancelled while it cannot go on holds nobody up, and its end, late, starts nothing.
+    func testAReadingCancelledGivesWayToTheNextAtOnce() async throws {
+        let (queue, first, second, third) = (PdfNotesQueue(), Turn(), Turn(), Turn())
+        for turn in [first, second, third] { queue.add(turn, ahead: false) }
+        try await ScanSupport.wait("the first") { first.began == 1 }
+        XCTAssertEqual(second.began, 0)
+        queue.remove(first)
+        try await ScanSupport.wait("the second") { second.began == 1 }
+        queue.add(first, ahead: true)
+        first.end()
+        try await Task.sleep(for: .milliseconds(200))
+        XCTAssertEqual([first.began, third.began], [1, 0], "the second is still being read")
+        second.end()
+        try await ScanSupport.wait("the first again") { first.began == 2 }
+        first.end()
+        try await ScanSupport.wait("the third") { third.began == 1 }
+        third.end()
+    }
+
+    /// The rows under the finger do not move as one is asked for: a narrow row is as high in the queue as before.
+    func testANarrowRowKeepsItsHeight() async throws {
+        let library = try await self.library(ScanSupport.scannedPdf(pages: 1), ["Photos.pdf"])
+        let checks = PdfChecks(library: library, file: checksFile)
+        let readings = PdfNotesReadings(library: library, checks: checks)
+        let entry = try XCTUnwrap(library.entries.first)
+        await checks.keep(whole, of: entry.url, project: entry.project)
+        func height() -> CGFloat {
+            let row = PolkaLibraryRow(entry: entry, compact: true, place: PolkaLibraryRowPlace(), reads: true, text: UIText.of("ru"), act: {}, more: [])
+                .environmentObject(PolkaLibraryFacts(language: "ru")).environmentObject(checks).environmentObject(readings)
+            return OfferedSize.of(row, width: 375 - 2 * PolkaSpace.lg).height
+        }
+        let before = height()
+        XCTAssertGreaterThan(before, PolkaLibraryMeasure.readRow, "the button is under the words")
+        readings.start(entry)
+        XCTAssertEqual(readings.reading(of: entry)?.step, .queued)
+        XCTAssertEqual(height(), before, accuracy: 1)
+        readings.reading(of: entry)?.stop()
+    }
+
     func testARowSaysHowFarItsNotesAre() {
         let text = UIText.of("ru")
         func row(_ step: PdfNotesReading.Step, _ mark: PdfMark?) -> PolkaLibraryReading { .of(step, page: 5, count: 5, mark, text) }
@@ -86,13 +141,13 @@ final class PdfNotesQueueTests: XCTestCase {
         let library = try await self.library(ScanSupport.scannedPdf(pages: 1), ["Photos.pdf"])
         let browser = PolkaLibraryBrowser(library: library, defaults: defaults, checksFile: checksFile)
         browser.section = .pieces
-        let file = try XCTUnwrap(library.entries.first?.url)
-        await browser.checks.keep(whole, of: file)
+        let entry = try XCTUnwrap(library.entries.first)
+        await browser.checks.keep(whole, of: entry.url, project: entry.project)
         library.query.material = .readable
         try await ScanSupport.wait("listed") { browser.list.found == 1 }
         XCTAssertTrue(browser.offersReading)
 
-        await browser.checks.keep(PdfCheck(kind: .scan, read: [], unread: []), of: file)
+        await browser.checks.keep(PdfCheck(kind: .scan, read: [], unread: []), of: entry.url, project: entry.project)
         try await Task.sleep(for: .milliseconds(1500))
         XCTAssertEqual(browser.list.found, 1, "it came to no notes and stays")
         library.query.material = nil

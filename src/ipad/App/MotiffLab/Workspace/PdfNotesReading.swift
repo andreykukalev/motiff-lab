@@ -5,7 +5,7 @@ import Foundation
 /// leave the piece, and put into the piece's own file. The piece's screen shows how far it is and shows the notes
 /// (PolkaPdfNotes), the library its row (PolkaLibraryReading); what reads is PdfReader. Not kept over a relaunch.
 @MainActor
-final class PdfNotesReading: ObservableObject {
+final class PdfNotesReading: ObservableObject, PdfNotesTurn {
     enum Step: Equatable {
         /// Nothing is asked: not yet, or it was stopped.
         case none
@@ -37,7 +37,8 @@ final class PdfNotesReading: ObservableObject {
     /// The piece itself: another may come to the file once this one is deleted.
     let project: String?
     private let checks: PdfChecks
-    private let queue: PdfNotesQueue
+    /// The library's, which owns it.
+    private weak var queue: PdfNotesQueue?
     /// Told as the notes are in the file, before `step` is.
     private let finished: () async -> Void
     /// The piece while its screen shows it and until the screen's last save: the notes go into it, and its save has them.
@@ -61,7 +62,7 @@ final class PdfNotesReading: ObservableObject {
     /// piece too.
     func opened(_ piece: Int32) {
         screen = piece
-        guard step == .ready, let notes else { return }
+        guard let notes else { return }
         Task { _ = await give(notes, to: piece) }
     }
 
@@ -80,7 +81,7 @@ final class PdfNotesReading: ObservableObject {
         if let check = checks.result(of: file) { return answer(check) }
         step = .looking
         looking = Task {
-            let check = await checks.check(file, open: screen)
+            let check = await checks.check(file, of: project, open: screen)
             guard !Task.isCancelled else { return }
             // No answer says nothing of the PDF.
             if let check { answer(check) } else { step = .failed }
@@ -98,7 +99,7 @@ final class PdfNotesReading: ObservableObject {
         looking?.cancel()
         // Until the first page is read, as many as the check found with music.
         (step, page, count) = (.queued, 1, checks.result(of: file)?.lastPage ?? 1)
-        queue.add(self, ahead: ahead)
+        queue?.add(self, ahead: ahead)
     }
 
     /// The turn has come: the pages are read and the notes put into the piece's file.
@@ -128,10 +129,10 @@ final class PdfNotesReading: ObservableObject {
         guard let notes = joined else {
             let unread = check.isReadable ? check.unjoined : check
             end(.refused(unread))
-            return await checks.keep(unread, of: file)
+            return await checks.keep(unread, of: file, project: project)
         }
         step = .placing
-        await checks.keep(check, of: file)
+        await checks.keep(check, of: file, project: project)
         guard await put(notes) else { return end(.failed) }
         self.notes = notes
         await finished()
@@ -142,7 +143,7 @@ final class PdfNotesReading: ObservableObject {
     func stop() {
         guard step != .placing else { return }
         looking?.cancel()
-        queue.remove(self)
+        queue?.remove(self)
         end(.none)
     }
 

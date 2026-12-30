@@ -195,6 +195,8 @@ final class PdfNotesReadingTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(500))
         let kept = await PieceSummary.read(file)
         XCTAssertEqual(kept?.hasNotes, false)
+        await checks.keep(PdfCheck(kind: .text, read: [], unread: []), of: file, project: reading.project)
+        XCTAssertNil(checks.result(of: file), "nor what its PDF turned out to be")
     }
 
     /// The piece deleted while its notes are read stays deleted.
@@ -288,7 +290,7 @@ final class PdfNotesReadingTests: XCTestCase {
     func testAPdfCheckedBeforeIsAnsweredAtOnce() async throws {
         let (_, _, reading, piece) = try await opened(ScanSupport.scannedPdf(pages: 1), "Photos.pdf")
         let part = PdfCheck(kind: .part, read: [1], unread: [PdfCheck.Unread(page: 2, reason: "font")])
-        try await checks.keep(part, of: XCTUnwrap(piece.file))
+        try await checks.keep(part, of: XCTUnwrap(piece.file), project: piece.own?.id)
         reading.look()
         XCTAssertEqual(reading.step, .offered(part), "nothing is read a second time")
 
