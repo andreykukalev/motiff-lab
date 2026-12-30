@@ -5,7 +5,7 @@ import SwiftUI
 extension PolkaPdfSession {
     /// The stylus tells and goes where this session says.
     func wireStylus() {
-        PieceFileKeeper.shared.keep(piece, with: stylus.writes)
+        PieceFileKeeper.shared.keep(piece, with: stylus)
         stylus.goes = { [weak self] in self?.go(to: $0) }
         stylus.said = { [text] kind, move in PolkaStylusTells.say(kind, move, text) }
         stylus.steppedOn = { [told] in told.close(offering: .putDrawingsBack) }

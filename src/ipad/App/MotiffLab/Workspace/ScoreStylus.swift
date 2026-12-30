@@ -123,12 +123,6 @@ final class ScoreStylus: SheetStylus {
         if opens, let own = score.piece?.own?.id { score.penModel.open(InkJournal(piece: own)) }
     }
 
-    /// The musician leaves the piece, for the library or another one: what was written stays, and its steps go.
-    func leave() {
-        margin.hide()
-        score?.penModel.close()
-    }
-
     /// The step of the pen's at `tick` is about to go or to come back: the sheet goes there first where it is out of view, and
     /// stands long enough for the musician to see what does.
     func showStep(at tick: Double) async {

@@ -36,7 +36,7 @@ final class PolkaPdfSession: ObservableObject {
         self.piece = piece
         sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, notes, takes) = (PolkaPanelsAway(), PolkaTold(), nil, PolkaTakes())
-        stylus = PdfStylus(pdf, readOnly: piece.readOnly)
+        stylus = PdfStylus(pdf, of: piece)
         takes?.wire(pdf: piece)
         wireStylus()
     }
@@ -46,7 +46,7 @@ final class PolkaPdfSession: ObservableObject {
         piece = notes.piece
         sheet = PolkaPdfSheetLead(pdf: pdf)
         (panels, told, self.notes, takes) = (notes.tools.panels, notes.told, notes, nil)
-        stylus = PdfStylus(pdf, readOnly: notes.piece.readOnly)
+        stylus = PdfStylus(pdf, of: notes.piece)
         wireStylus()
     }
 

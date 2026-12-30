@@ -195,7 +195,7 @@ final class StylusTests: XCTestCase {
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }
         let score = ScoreController(mode: .select)
-        let pdf = PdfController(), pages = PdfStylus(pdf, readOnly: false)
+        let pdf = PdfController(), pages = PdfStylus(pdf, of: OpenPiece(id: 9_000_030, title: "Pages", pages: [], timemap: ""))
         pdf.attach(to: BarPdfView(frame: CGRect(x: 0, y: 0, width: 600, height: 800)))
         let tool = score.penModel.pen, onPages = pages.writes.pen
         for action in [PencilGesture.Action.eraser, .previous, .palette] {

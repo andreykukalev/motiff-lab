@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
+using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 
@@ -46,8 +47,7 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
     public async Task The_selected_bars_notes_and_facts_reach_the_models_input_beside_the_question()
     {
         (AssistantPiece piece, TurnRequest turn) = SelectedTurn();
-        HttpResponseMessage response = await Client().PostAsync("/assistant/turn", new ByteArrayContent(turn.ToJson()) { Headers = { ContentType = new MediaTypeHeaderValue("application/json") } });
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        await AskAsync(turn.ToJson());
 
         // The context stands just before the question it belongs to, after the earlier one, and says which bars were selected.
         JsonElement given = ContextBeside("What happens here?", "What is the form?", "The player selected bars 3-4 in the score");
@@ -63,6 +63,50 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
         Assert.Contains("never ask which bars are meant", api.Provider.Body.GetProperty("instructions").GetString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task Several_places_stand_beside_the_question_with_all_their_notes()
+    {
+        (AssistantPiece piece, _) = SelectedTurn();
+        JsonElement context = AssistantContext.OfPlaces(piece, [piece.Meter.GetBar(1).Span, piece.Meter.GetBar(3).Span])!.Value;
+
+        await AskAsync(AssistantSession.Start().Ask("How do these places differ?").Request("en", context).ToJson());
+
+        string seen = Beside("How do these places differ?");
+        Assert.StartsWith("The player attached 2 places, bar 1, bar 3, and the next question is about all of them", seen, StringComparison.Ordinal);
+        Assert.Contains("E5@0:1/4", seen, StringComparison.Ordinal);
+        Assert.Contains("G5@0:1/4", seen, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task The_whole_piece_is_named_as_such_with_all_its_notes()
+    {
+        (AssistantPiece piece, _) = SelectedTurn();
+
+        await AskAsync(AssistantSession.Start().Ask("How is it made?").Request("en", AssistantContext.OfPiece(piece)).ToJson());
+
+        Assert.StartsWith("The next question is about the whole piece: all its notes in attached.notes", Beside("How is it made?"), StringComparison.Ordinal);
+    }
+
+    /// <summary>The app installed before 1.33 keeps being answered by the server released ahead of it (issue 1450): turns written by the code of the tag v1.31.</summary>
+    [Theory]
+    [InlineData("place-1.31.json", "Why is it calm?", "The player selected bars 1-2 in the score, and the next question is about them (\"here\", \"this\", \"these bars\" mean them): place.notes")]
+    [InlineData("piece-1.31.json", "How is it built?", "The next question is about the whole piece: piece.facts")]
+    public async Task A_turn_of_the_app_before_is_answered_as_before(string file, string question, string about)
+    {
+        await AskAsync(await File.ReadAllBytesAsync(TurnPath(file)));
+
+        Assert.StartsWith(about, Beside(question), StringComparison.Ordinal);
+    }
+
+    private static string TurnPath(string file, [CallerFilePath] string source = "") =>
+        Path.Combine(Path.GetDirectoryName(source)!, "..", "..", "..", "contracts", "assistant-turns", file);
+
+    private async Task AskAsync(byte[] turn)
+    {
+        HttpResponseMessage response = await Client().PostAsync("/assistant/turn", new ByteArrayContent(turn) { Headers = { ContentType = new MediaTypeHeaderValue("application/json") } });
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
     /// <summary>
     /// The turn the device sends: the assistant opened with nothing selected and asked about the whole piece, then the
     /// player selected bars 3-4 on the score, mid-bar to mid-bar, with the assistant still open, and asked about them.
@@ -72,16 +116,10 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
         ImportedPiece imported = Piece();
         var piece = new AssistantPiece(imported, imported.Notes, []);
 
-        AskScope scope = AskScope.Choose(false, null);
-        JsonElement whole = AssistantContext.OfQuestion(piece, null, scope)!.Value;
         AssistantSession session = AssistantSession.Start().Ask("What is the form?").Answered("One phrase [[x]].");
 
         var selection = TickSpan.FromBounds(new Tick(imported.Meter.GetBar(3).Span.Onset.Value + 240), new Tick(imported.Meter.GetBar(4).Span.End.Value - 240));
-        Assert.False(scope.IsWholePiece(selection));
-        JsonElement context = AssistantContext.OfQuestion(piece, selection, scope)!.Value;
-        Assert.NotEqual(whole.GetRawText(), context.GetRawText());
-        return (piece, session.Ask("What happens here?").Request("en", context));
-
+        return (piece, session.Ask("What happens here?").Request("en", AssistantContext.OfPlaces(piece, [selection])!.Value));
     }
 
     /// <summary>
@@ -90,16 +128,25 @@ public sealed class AssistantSelectionTests(AssistantSelectionTests.WithAzure ap
     /// </summary>
     private JsonElement ContextBeside(string question, string earlier, string about)
     {
-        string[] texts = [.. api.Provider.Body.GetProperty("input").EnumerateArray().Select(static item => item.TryGetProperty("content", out JsonElement content) ? content[0].GetProperty("text").GetString()! : "")];
-        int at = Array.LastIndexOf(texts, question);
-        Assert.True(at > Array.IndexOf(texts, earlier));
-        string seen = texts[at - 1];
+        string[] texts = Texts();
+        Assert.True(Array.LastIndexOf(texts, question) > Array.IndexOf(texts, earlier));
+        string seen = Beside(question);
         Assert.StartsWith(about, seen, StringComparison.Ordinal);
         JsonElement given = JsonDocument.Parse(seen[(seen.IndexOf('\n', StringComparison.Ordinal) + 1)..]).RootElement.Clone();
         Assert.Equal(3, given.GetProperty("question").GetProperty("bars").GetProperty("from").GetInt32());
         Assert.Equal(4, given.GetProperty("question").GetProperty("bars").GetProperty("to").GetInt32());
         return given;
     }
+
+    /// <summary>What the model was told just before <paramref name="question"/>.</summary>
+    private string Beside(string question)
+    {
+        string[] texts = Texts();
+        return texts[Array.LastIndexOf(texts, question) - 1];
+    }
+
+    private string[] Texts() =>
+        [.. api.Provider.Body.GetProperty("input").EnumerateArray().Select(static item => item.TryGetProperty("content", out JsonElement content) ? content[0].GetProperty("text").GetString()! : "")];
 
     private HttpClient Client()
     {

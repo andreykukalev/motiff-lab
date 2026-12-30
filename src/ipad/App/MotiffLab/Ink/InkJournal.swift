@@ -3,8 +3,8 @@ import Foundation
 /// The steps of the pen on an open piece, kept on this iPad so that «назад» and «вперёд» go on after the app was closed with the
 /// piece open, by the system or by the musician (behavior.md, 4.11.9; #1300). One file, of the piece opened last: a line of JSON
 /// for the piece and for each step made, taken back or done again, each added as it happens, so a line the app was closed in the
-/// middle of loses that one alone. Never in the piece's file, and gone with the piece's screen (`remove`). The disk's work runs
-/// off the main thread, in order; a step that cannot be written is still there while the app runs.
+/// middle of loses that one alone. Never in the piece's file, and gone as the piece is left (`forget`), not as it opens again in
+/// its place. The disk's work runs off the main thread, in order; a step that cannot be written is still there while the app runs.
 final class InkJournal: @unchecked Sendable {
     enum Line {
         case step(InkStep), back, again
@@ -89,13 +89,15 @@ final class InkJournal: @unchecked Sendable {
         }
     }
 
-    /// The piece's screen goes: so do its steps.
-    func remove() {
-        write { [file, id] in
-            guard let writer = Self.desk.writers[file], writer.journal == id else { return }
-            try? writer.file.close()
-            Self.desk.writers[file] = nil
-            try? FileManager.default.removeItem(at: file)
+    /// The steps kept in the `files` are over, whichever journal writes them: the musician left the piece (LibraryModel's `pieceLeft`), or
+    /// other notes became its main ones (PolkaPieceReopening).
+    static func forget(_ files: [URL] = [notes, pages]) {
+        desk.queue.async {
+            for file in files {
+                try? desk.writers[file]?.file.close()
+                desk.writers[file] = nil
+                try? FileManager.default.removeItem(at: file)
+            }
         }
     }
 

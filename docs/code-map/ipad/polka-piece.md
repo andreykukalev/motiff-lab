@@ -265,14 +265,20 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `Player.hearAlone`: which one sounds, its passes one after another, the place's loop and the cursor put back; the rhythm's findings and
   the assistant's answers each have one),
   `PolkaPieceAssistant.swift` (brief 4.14: the assistant with the piece's own words and notes, no state: `about`, `send`,
-  `show` rings an answer's bars, `hear` sounds them or both variants of a comparison, `delete` with «Вернуть»; the models
+  `show` rings an answer's bars or goes to a place of the question, `begin` and `mark` («Отметить в нотах»), `answer(ready:)` answers a ready question and rings its places, `hear` sounds bars, both variants of a comparison or places one after another, `delete` with «Вернуть»; the models
   are `Assistant/`, [assistant](assistant.md); `PolkaAssistantLinks`, the consent and the ways to the sign-in and the settings' parts from the root),
-  `PolkaAssistantPanel.swift` (canvas B-24: the panel, one of its four contents: the conversation, their list, a gate, the
-  consent), `PolkaAssistantFoot.swift` (the field with dictation and «Отправить»), `PolkaAssistantChats.swift` (B-132: the
+  `PolkaAssistantPanel.swift` (canvas B-24, NE-24: one frame in every state: the header, what the question is about, the middle that alone
+  scrolls, the foot), `PolkaAssistantAbout.swift` (a chip for each place with «+», or «Вся пьеса», «‹ К разговору» over the list),
+  `PolkaAssistantAddList.swift` (NT-15: what «+» offers), `PolkaAskedPlaces.swift` (no state: the question's places, and the phrases and
+  bookmarks not among them, as the panel names them; `PolkaAttachedPlace`), `PolkaAskedInNotes.swift` (`PolkaPieceTools.askedInNotes`: the place
+  chosen in the notes told to the question, its places tinted there while the panel is open; `PolkaAssistantMarking`, the panel put away
+  while «Отметить в нотах» waits; tests `PolkaAskedPlacesTests`),
+  `PolkaAssistantFoot.swift` (the field, always in the same place, with dictation, «Отправить» or «Остановить»), `PolkaAssistantFootLine.swift` (the one
+  line over it, pure `of`: no network, Pro, the ready questions or back to the conversation), `PolkaAssistantReady.swift` (the ready questions), `PolkaAssistantChats.swift` (B-132: the
   list), `PolkaAssistantConversation.swift` (the questions and answers, the one on its way growing in its place, shown
   from its start), `PolkaAssistantCards.swift` (the question, the waiting, a state with what to do), `PolkaAssistantObservationCard.swift`
   (B-24h, «Записать в мои наблюдения?» under an answer, over `AssistantObservationCards`), `PolkaAssistantAnswer.swift` (the
-  answer's parts, their sources and actions), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
+  answer's parts, their sources and actions), `PolkaAnswerPlaces.swift` (a ready answer's rows and places, «Убрать ответ из нот»), `PolkaAnswerText.swift` (a paragraph with its links, the table, the source
   mark), `PolkaAnswerWords.swift` (pure: what a touch of a link does, how VoiceOver hears a paragraph),
   `PolkaAssistantActs.swift` (0045 section 5, B-24e: the one owner of what a question's words had the app do and whether it
   can go back, `PolkaPieceTools.acts`: `all`, each action of music-core's catalogue by its tool's name; `act`, `told`,
@@ -283,7 +289,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   the app's line and why something could not be done), `PolkaAssistantDone.swift` (the line with «Вернуть как было»),
   `PolkaPlacesBeside.swift` (what stands over the notes, two places side by side or the whole piece, the screen's `beside`, which the actions set too),
   `PolkaInsteadOfNotes.swift` (its views and their top bars);
-  tests `PolkaAssistantActsTests.swift`, `PolkaActWordsTests.swift`,
+  tests `PolkaAssistantActsTests.swift`, `PolkaMarkActsTests.swift` (over `PolkaActsTestCase`), `PolkaActWordsTests.swift`,
   `PolkaFallingViews.swift` (IN-05, IN-09: `PolkaFallingBar`, the window's bar with its two tabs, the place's name, the pencil's empty
   place and the ×; `PolkaFallingContent`, what the chosen tab shows under the notes, which stay the same view),
   `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the row with the hands' signs and colours and
@@ -363,7 +369,7 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   `left` tell it whether the piece is on the screen, so the notes go into that piece or into its file), and
   `Workspace/PdfNotesReadings.swift`, the library browser's: the readings by the piece's file and project, asked for in the piece or in
   its row, which go on while it is left, one at a time (`Workspace/PdfNotesQueue.swift`), and stay until the notes
-  that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
+  that came are shown (`show`, through `PolkaPieceReopening`; `landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
   piece for the one with notes (`PolkaPdfNotesFollow`).
   `PolkaPdfNotesWords.swift`, pure: the pages read and not, and the reasons, in words.
   `PolkaPdfNotesPanel.swift`: «Распознать ноты», opened and closed by the pair's «Распознать», open while they are read (`PolkaPdfNotesProgress`, shared

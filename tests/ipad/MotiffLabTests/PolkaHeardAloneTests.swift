@@ -45,6 +45,25 @@ final class PolkaHeardAloneTests: XCTestCase {
         XCTAssertNil(heard.sounding, "and no third")
     }
 
+    /// «Послушать все места подряд»: each place over its own bars, with the notes that begin in it.
+    func testPlacesSoundOneAfterAnotherEachOverItsOwnBars() async {
+        let player = Player()
+        let heard = PolkaHeardAlone<String>(player: player)
+        heard.wire()
+        let notes = [note(0), note(480), note(1920)]
+        let passes = [PolkaHeardAlone<String>.Pass(0..<960, of: notes), PolkaHeardAlone<String>.Pass(1920..<2880, of: notes)]
+        XCTAssertEqual(passes.map(\.notes.count), [2, 1])
+        heard.press("all") { passes }
+        await settle { heard.sounding != nil }
+        player.setLoop(nil)
+        await settle { player.hearingAlone }
+        XCTAssertTrue(player.hearingAlone, "the second place follows")
+        XCTAssertEqual(heard.sounding, "all")
+        player.setLoop(nil)
+        await settle { heard.sounding == nil }
+        XCTAssertNil(heard.sounding)
+    }
+
     func testAPlayWithNothingToHearOrGoneMeanwhileStartsNothing() async {
         let player = Player()
         let heard = PolkaHeardAlone<String>(player: player)

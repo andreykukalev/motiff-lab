@@ -133,7 +133,7 @@ final class PdfNotesReadingTests: XCTestCase {
         let saved = await PieceSummary.read(file)
         XCTAssertEqual(saved?.hasNotes, true)
 
-        readings.show(piece, onNotes: true)
+        readings.show(piece, onNotes: true, by: PolkaPieceReopening(library: library))
         try await ScanSupport.wait("the piece with its notes") { library.piece?.isDocument == false }
         let whole = try XCTUnwrap(library.piece)
         XCTAssertFalse(whole.pages.isEmpty)
@@ -157,54 +157,21 @@ final class PdfNotesReadingTests: XCTestCase {
         XCTAssertEqual(readings.landing(of: next), .notesOfPdf(shown: false), "it is told there")
     }
 
-    /// A screen whose last stroke is kept only when it is asked for.
-    private final class LateStroke: PieceWorkKeeping {
-        let piece: Int32
-        private var kept = false
-
-        init(_ piece: Int32) { self.piece = piece }
-
-        func keepLast() async {
-            guard !kept else { return }
-            kept = true
-            let points = [(CGPoint(x: 10, y: 10), 0.5), (CGPoint(x: 90, y: 10), 0.5)]
-            guard let stroke = DocumentStroke(id: "late", tool: "pen", colour: "graphite", size: 0.16, page: 1,
-                                              box: CGRect(x: 0, y: 0, width: 595, height: 842), points: points) else { return }
-            let request = facadeRequest(["strokes": [stroke.fields]]), piece = piece
-            _ = await MusicCore.run { PieceCore(piece: piece).send(.documentInkAdd, request) }
-        }
-    }
-
-    /// The piece opens again from its file: a stroke written on its PDF just before is there.
-    func testAStrokeJustWrittenIsThereAsThePieceOpensAgain() async throws {
-        let (library, readings, _, piece) = try await opened(furElise(), "Elise.pdf")
-        let screen = LateStroke(piece.id)
-        PieceFileKeeper.shared.keep(piece, with: screen)
-        readings.show(piece, onNotes: false)
-        try await ScanSupport.wait("the piece opened again") { library.piece.map { $0.id != piece.id } ?? false }
-        let pdf = PdfController()
-        await pdf.load(piece: try XCTUnwrap(library.piece).id, beside: false, text: UIText.of("en"))
-        XCTAssertEqual(pdf.strokes.map(\.id), ["late"])
-        withExtendedLifetime(screen) {}
-    }
-
-    /// The piece opens again by itself: the musician who went back to the library meanwhile, or is deleting it, stays there.
-    func testAPieceLeftOrBeingDeletedDoesNotComeBackByItself() async throws {
-        let (library, _, _, piece) = try await opened(furElise(), "Elise.pdf")
-        let again = Task { await library.reopen(piece) }
-        for _ in 0..<1000 where !library.opening { await Task.yield() }
-        XCTAssertTrue(library.opening)
-        library.piece = nil
-        await again.value
-        XCTAssertNil(library.piece)
-
-        library.piece = piece
-        PieceFileKeeper.discard(piece: piece.id)
-        await library.reopen(piece)
-        XCTAssertEqual(library.piece?.id, piece.id)
-        PieceFileKeeper.takeBack(piece: piece.id)
-        await library.reopen(piece)
-        XCTAssertNotEqual(library.piece?.id, piece.id, "in its own place it does")
+    /// Notes removed before were brought back while the PDF is read again: the reading ends, and the next PDF does not wait for it.
+    func testNotesThatCameOtherwiseEndTheReading() async throws {
+        let (_, readings, reading, piece) = try await opened(furElise(), "Elise.pdf")
+        try await offered(reading)
+        reading.start(ahead: true)
+        var back = piece
+        back.isDocument = false
+        readings.landed(back)
+        XCTAssertEqual(reading.step, .none)
+        let next = try XCTUnwrap(readings.reading(of: piece))
+        XCTAssertFalse(next === reading)
+        next.opened(piece.id)
+        try await offered(next)
+        next.start(ahead: false)
+        try await ScanSupport.wait("its turn", seconds: 60) { next.step == .ready }
     }
 
     /// The name of a piece deleted is free: what was read for it is not another's.

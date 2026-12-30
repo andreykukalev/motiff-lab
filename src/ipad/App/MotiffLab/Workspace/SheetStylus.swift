@@ -5,7 +5,7 @@ import UIKit
 /// the keyboard, its tool changes by the palette at the tip and the Pencil's own gestures, and what the hand did just before it is
 /// put back.
 @MainActor
-protocol SheetStylus: StepsKeeper {
+protocol SheetStylus: StepsKeeper, PieceWorkKeeping {
     /// The sheet's pen; nil before the stylus follows its sheet, as `ink` is.
     var pen: (any PenHolder)? { get }
     var ink: InkInput? { get }
@@ -35,8 +35,13 @@ extension SheetStylus {
         UserDefaults.standard.set(true, forKey: ScoreStylus.usedKey)
     }
 
-    var canGoBack: Bool { pen.map { $0.penOn && $0.canUndo } ?? false }
-    var canGoForward: Bool { pen.map { $0.penOn && $0.canRedo } ?? false }
+    var canGoBack: Bool { pen.map { $0.penOn && $0.canUndo } ?? false && ink?.rests != true }
+    var canGoForward: Bool { pen.map { $0.penOn && $0.canRedo } ?? false && ink?.rests != true }
+
+    // The piece's file is settled with every stroke, and as the piece opens again no stroke begins and no step goes (`PieceFileKeeper.rest`).
+    var isAtWork: Bool { ink?.down == true }
+    func keepLast() async { await pen?.keepLast() }
+    func rests(_ on: Bool) { ink?.rests = on }
 
     /// «Назад»: the last step of the pen's is taken back; again, the one before it.
     func back() {

@@ -48,7 +48,7 @@ public class EditsLayerFacadeTests
     public void The_assistant_is_told_no_correction_while_they_are_off()
     {
         (MusicCoreFacade facade, _) = OpenFile(Worked(), """{"edits": "on"}""");
-        string Corrections() => Call(facade, "assistant.context", """{"wholePiece": true, "question": "Что в такте 1?"}""").GetProperty("context").GetProperty("layers")
+        string Corrections() => Call(facade, "assistant.context", """{"question": "Что в такте 1?"}""").GetProperty("context").GetProperty("layers")
             .GetProperty("musician").EnumerateArray().Single(part => part.GetProperty("part").GetString() == "corrections").GetProperty("state").GetString()!;
 
         Assert.Equal("given", Corrections());

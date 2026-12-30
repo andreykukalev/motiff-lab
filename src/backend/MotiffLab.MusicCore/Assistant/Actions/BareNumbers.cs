@@ -50,7 +50,7 @@ internal static partial class BareNumbers
         if (run.Groups["alone"].Success)
         {
             string before = said[..run.Index];
-            return first || Object().IsMatch(before) || (Made().IsMatch(before) && Becomes().IsMatch(said, run.Index + run.Length));
+            return first || Object().IsMatch(before) || Bookmarked().IsMatch(said, run.Index + run.Length) || (Made().IsMatch(before) && Becomes().IsMatch(said, run.Index + run.Length));
         }
 
         return first || (Mark().IsMatch(here) && !Played().IsMatch(here) && !Divides().IsMatch(here));
@@ -80,7 +80,7 @@ internal static partial class BareNumbers
     private const string Dash = @"\s*[-\u2011–—]\s*";
 
     /// <summary>What marks a place, or says where a phrase is; «пометь фразы» asks for all of them, wherever they are.</summary>
-    private const string Marking = @"(?:границ\w*|метк\w*|boundar\w*|(?:помет\w*|отмет\w*|подпи\w*|обознач\w*|mark|label)\b(?!\s+(?:(?:мне|все|the|my|all|me)\s+)*(?:фразы|phrases))|(?:начн\w*|начин\w*|конч\w*|законч\w*|нов\w+|start|begin|end|new)\s+(?:(?:нов\w+|a|the|new)\s+)*(?:фраз[ауые]|phrase))\b";
+    private const string Marking = @"(?:границ\w*|метк\w*|закладк\w*|boundar\w*|bookmark\w*|(?:помет\w*|отмет\w*|подпи\w*|обознач\w*|mark|label)\b(?!\s+(?:(?:мне|все|the|my|all|me)\s+)*(?:фразы|phrases))|(?:начн\w*|начин\w*|конч\w*|законч\w*|нов\w+|start|begin|end|new)\s+(?:(?:нов\w+|a|the|new)\s+)*(?:фраз[ауые]|phrase))\b";
 
     /// <summary>A number or a list after a preposition, or a list that starts with a stretch and has none.</summary>
     [GeneratedRegex(@"(?:\b(?:(?<beside>после|перед|before|after)|(?<since>с|со|от|между|from|between)|на|в|во|до|к|on|in|into|at|to|until|till)\s+(?:the\s+)?|(?<![\w.,:/\u2011–—-])(?<alone>)(?=\d{1,4}" + Dash + @"\d))(?<list>" + NumberedPlaces.List + @")(?![\w/%]|:\d)", Options, AnswerMarkup.PatternLimit)]
@@ -110,6 +110,10 @@ internal static partial class BareNumbers
     /// <summary>What a stretch alone stands right after: a marking word, a label's quoted name, or «фразы» as a heading of the list.</summary>
     [GeneratedRegex(@"(?:\b(?:" + Marking + @"|фраз[аыу]|phrases?)(?:\s+(?:мне|место|the|for\s+me))?|\|)(?:\s*[:—–-])?\s*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Object();
+
+    /// <summary>After a stretch, where it is put, whatever the verb: «добавь 5–8 в закладки», and not «добавь 2–3 закладки».</summary>
+    [GeneratedRegex(@"\G\s+(?:в|to|in|into)\s+(?:(?:мои|my|the)\s+)?(?:закладк\w*|bookmarks?)\b", Options, AnswerMarkup.PatternLimit)]
+    private static partial Regex Bookmarked();
 
     [GeneratedRegex(@"\b(?:сдела\w*|назов\w*|make|call)(?:\s+(?:мне|из|the))?\s*$", Options, AnswerMarkup.PatternLimit)]
     private static partial Regex Made();

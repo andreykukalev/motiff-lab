@@ -51,7 +51,7 @@ final class AssistantActingTests: XCTestCase {
         let example = try XCTUnwrap(KitPiece.example, "the kit's piece is bundled with the tests")
         let open = try await OpenPiece.open(fileName: example.fileName, data: example.data, language: "ru", title: example.title).get()
         opened = open.id
-        return (made, AssistantAsk(piece: open.id, selection: nil, wholePiece: true, scope: "Вся пьеса", language: "ru",
+        return (made, AssistantAsk(piece: open.id, scope: "Вся пьеса", language: "ru",
                                    relay: AssistantFixture.relay(), acts: piece))
     }
 
@@ -138,6 +138,20 @@ final class AssistantActingTests: XCTestCase {
         let kept = await fixture.store.read("p1").list
         XCTAssertEqual(kept.first?.exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
         XCTAssertEqual(kept.first?.history.last, .answered("[[done]]"))
+    }
+
+    /// Stopped by the musician while it was being done: the same, and it says that they stopped it.
+    func testAnAnswerStoppedWhileItIsDoneKeepsIt() async throws {
+        let (fixture, ask) = try await start()
+        AssistantStub.answers = ["status": AssistantFixture.ready]
+        AssistantStub.turns = [slower, done]
+        piece.meanwhile = { fixture.desk.stop() }
+        fixture.desk.question.text = "Помедленнее"
+        await fixture.desk.send(about: ask)
+        XCTAssertEqual(fixture.desk.question.text, "", "sent again, it would be done twice")
+        let exchanges = try XCTUnwrap(fixture.conversations.current?.exchanges, "its conversation is open")
+        XCTAssertEqual(exchanges.map { $0.done?.shown }, ["Звучит на 60 %."])
+        XCTAssertEqual(exchanges.map(\.note), [AssistantBrokenOff.stopped])
     }
 
     /// A part of the answer is shown before the model calls for a card and for the action.

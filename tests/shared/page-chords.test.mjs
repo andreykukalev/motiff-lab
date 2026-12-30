@@ -78,6 +78,28 @@ test("a chord of the round stands at its bar's left, above the staves and ink th
     }
 });
 
+test("the places a question is about are filled over their staves, each its own band, and drawn again where their bars are", async () => {
+    const { children, document } = fakeBody();
+    globalThis.document = document;
+    try {
+        const { state } = await import(`${js}page-state.js`);
+        const { asked, placeAsked } = await import(`${js}page-asked.js`);
+        const run = (system, left, right, top, bottom) => ({ page: 0, system, left, right, top, bottom, first: true, last: true });
+        const runs = { "0-1920": [run(0, 100, 300, 40, 200)], "960-3840": [run(0, 200, 520, 30, 190)], "7680-9600": [run(1, 100, 250, 400, 560)] };
+        state.geometry = { band: (start, end) => runs[`${start}-${end}`] ?? [] };
+        assert.equal(asked({ places: [{ start: 7680, end: 9600 }, { start: 0, end: 1920 }, { start: 960, end: 3840 }] }), 2, "two that overlap are filled once");
+        const bands = () => children.map((band) => [band.className, band.style.left, band.style.top, band.style.width, band.style.height]);
+        assert.deepEqual(bands(), [["asked-band", "100px", "30px", "420px", "170px"], ["asked-band", "100px", "400px", "150px", "160px"]]);
+        runs["7680-9600"] = [run(2, 100, 250, 700, 860)];
+        assert.equal(placeAsked(), 2);
+        assert.equal(children[1].style.top, "700px", "laid out again: drawn there, not twice");
+        assert.equal(asked({}), 0);
+        assert.equal(children.length, 0);
+    } finally {
+        delete globalThis.document;
+    }
+});
+
 test("the trace is one dotted line under each system: places that meet on a system join, others stay apart", async () => {
     const { children, document } = fakeBody();
     globalThis.document = document;

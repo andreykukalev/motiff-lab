@@ -92,6 +92,12 @@ struct PieceCore: Sendable {
         await typed("bars.earlier", nil)
     }
 
+    /// `assistant.ready`: the questions the app answers itself about places, or about the whole piece without one, as the assistant
+    /// reads them (`AssistantReadyAnswer`).
+    func readyQuestions<Ready: Decodable & Sendable>(about places: [Range<Double>], isolation: isolated (any Actor)? = #isolation) async -> Answer<Ready> {
+        await typed("assistant.ready", facadeRequest(["places": places.map { ["onset": Int($0.lowerBound), "end": Int($0.upperBound)] }]))
+    }
+
     /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
     func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
         await typed("rhythm.count", nil)

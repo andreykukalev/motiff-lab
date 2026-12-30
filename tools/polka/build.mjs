@@ -252,8 +252,10 @@ function dimensions(group) {
             // A count the kit's rules state (the characters past which an own name takes two lines), or a share of a size.
             lines = [`    static let ${id}: ${Number.isInteger(value) ? "Int" : "CGFloat"} = ${value}`];
         } else if (token.$type === "color") {
-            // A colour the kit's rules or the canvas give and the tokens lack (the left hand's lanes), the same in both themes.
-            lines = [`    static let ${id} = Color(polka: ${swiftColour(value)})`];
+            // A colour the kit's rules or the canvas give and the tokens lack (the left hand's lanes): the same in both themes,
+            // or with the dark one the app takes beside it (`$dark`) until a kit has a token.
+            const dark = token.$dark;
+            lines = [`    static let ${id} = Color(polka: ${dark === undefined ? swiftColour(value) : pair(value, dark)})`];
         } else if (token.$type === "strokeStyle") {
             lines = [`    static let ${id}: [CGFloat] = [${value.dashArray.map(points).join(", ")}]`,
                 `    static let ${id}Cap: CGLineCap = .${value.lineCap}`];

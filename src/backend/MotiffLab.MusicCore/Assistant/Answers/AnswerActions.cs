@@ -10,18 +10,40 @@ public enum AnswerActionKind
 
     /// <summary>Plays the bars as written, then as the draft has them.</summary>
     Compare,
+
+    /// <summary>Plays several places from the notes, one after another; only under a ready answer.</summary>
+    PlayAll,
+
+    /// <summary>Asks another ready question; only under a ready answer.</summary>
+    Ask,
 }
 
-/// <summary>An action under a part of an answer: its button's words, the bars it plays and, to compare, the draft.</summary>
-public sealed record AnswerAction(AnswerActionKind Kind, string Label, AnswerPlace Bars, AnswerDraft? Draft = null)
+/// <summary>An action under an answer or a part of one: its button's words, the bars it plays and, to compare, the draft.</summary>
+public sealed record AnswerAction(AnswerActionKind Kind, string Label, AnswerPlace? Bars, AnswerDraft? Draft = null)
 {
-    /// <summary>{"kind", "label", "bars": {"from", "to", "beats"?}, "draft"?: {"call", "index"}}.</summary>
+    /// <summary>What <see cref="AnswerActionKind.PlayAll"/> plays, in order.</summary>
+    public IReadOnlyList<AnswerPlace> Places { get; init; } = [];
+
+    /// <summary>The id of the ready question <see cref="AnswerActionKind.Ask"/> asks (<see cref="Ready.ReadyAnswers"/>).</summary>
+    public string? Question { get; init; }
+
+    /// <summary>{"kind", "label", "bars"?: {"from", "to", "beats"?}, "draft"?: {"call", "index"}, "places"?: [{"bars"}], "question"?}.</summary>
     internal void Write(Utf8JsonWriter json)
     {
         json.WriteStartObject();
         json.WriteString("kind", ToolSchema.Camel(Kind.ToString()));
         json.WriteString("label", Label);
-        Bars.Write(json);
+        Bars?.Write(json);
+        if (Places.Count > 0)
+        {
+            AnswerPlaces.Write(json, Places);
+        }
+
+        if (Question is not null)
+        {
+            json.WriteString("question", Question);
+        }
+
         if (Draft is { } draft)
         {
             json.WriteStartObject("draft");
@@ -52,7 +74,7 @@ internal static class AnswerActions
         string Written(AnswerPlace place) => ground.Bars.Numerals(ground.Bars.Whole(place));
 
         // By the address written: «0.3–4» named with the pickup's beat and by its bars alone are one place.
-        HashSet<string> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(static action => action.Bars).Select(Written)];
+        HashSet<string> played = [.. above.SelectMany(static part => part.Actions).Where(static action => action.Kind == AnswerActionKind.Play).Select(static action => action.Bars).OfType<AnswerPlace>().Select(Written)];
         var acting = new List<AnswerPart>();
         foreach ((AnswerPart part, int index) in parts.Select(static (part, index) => (part, index)))
         {

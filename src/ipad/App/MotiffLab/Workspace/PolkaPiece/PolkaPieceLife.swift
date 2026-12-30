@@ -50,7 +50,7 @@ extension PolkaPieceSession {
         tools.takes.leave()
         tools.assistant.desk.leave()
         player.shutdown()
-        score.stylus.leave()
+        score.stylus.margin.hide()
         score.lines.leave()
         let id = piece.id
         let file = piece.file

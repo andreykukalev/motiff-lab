@@ -93,7 +93,7 @@ final class PolkaAssistantUITests: XCTestCase {
             // No turn is left: the next question finds no network and stays in the field.
             try ask("А в левой руке?", piece)
             try send(piece)
-            try walk.need(walk.button("Проверить ещё раз"), "the way to look for the network again", timeout: 15)
+            try walk.need(walk.element(id: "ml-assistant-line"), "the way to look for the network again", timeout: 15)
             walk.shot("assistant-9-offline")
         }
     }
@@ -122,9 +122,9 @@ final class PolkaAssistantUITests: XCTestCase {
 
             try ask(server.question("remember"), piece)
             try send(piece)
-            try walk.need(walk.element(id: "ml-assistant-remember-write"), "the card of what is to be remembered", timeout: 15)
+            try walk.need(walk.element(id: "ml-assistant-remember-yes"), "the card of what is to be remembered", timeout: 15)
             walk.shot("assistant-done-3-remember")
-            try walk.press(walk.element(id: "ml-assistant-remember-write"), "«Записать»")
+            try walk.press(walk.element(id: "ml-assistant-remember-yes"), "«Записать»")
             try walk.need(walk.said("Записано в мои наблюдения"), "the observation written")
             walk.shot("assistant-done-4-remembered")
 

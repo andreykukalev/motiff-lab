@@ -191,6 +191,80 @@ final class PolkaMaterialsTests: OwnLibraryTestCase {
         XCTAssertEqual(PiecePhrases(answer: shelf)?.units.count, 3, "the phrases waited")
     }
 
+    /// The PDF's pages of `piece` open for writing.
+    private func pages(of piece: OpenPiece) async -> PdfStylus {
+        let pdf = PdfController()
+        await pdf.load(piece: piece.id, beside: !piece.isDocument, text: UIText.of("en"))
+        let stylus = PdfStylus(pdf, of: piece)
+        PieceFileKeeper.shared.keep(piece, with: stylus)
+        stylus.away = false
+        await stylus.keepLast()
+        addTeardownBlock { @MainActor in _ = (pdf, stylus) }
+        return stylus
+    }
+
+    /// A stroke on the first page, kept with its step.
+    private func write(_ id: String, on piece: OpenPiece, _ stylus: PdfStylus) async throws {
+        let stroke = try XCTUnwrap(DocumentStroke(id: id, tool: "pen", colour: "graphite", size: 0.16, page: 1, box: CGRect(x: 0, y: 0, width: 595, height: 842),
+                                                  points: [(CGPoint(x: 10, y: 10), 0.5), (CGPoint(x: 90, y: 10), 0.5)]))
+        let request = facadeRequest(["strokes": [stroke.fields]])
+        _ = await MusicCore.run { PieceCore(piece: piece.id).send(.documentInkAdd, request) }
+        stylus.writes.steps.record(InkStep(added: [id], strokes: [stroke.fields]))
+    }
+
+    /// Für Elise with a PDF beside it, its main notes, and what keeps its materials; the pen's steps are forgotten after the test.
+    private func besidePdf() async throws -> (materials: PolkaPieceMaterials, main: SourceLayers.Notes, keeper: PolkaMaterialsKeeper, reopening: PolkaPieceReopening) {
+        let (_, keeper, reopening) = try await piece()
+        let both = PolkaPieceMaterials(piece: try await addEdition(keeper))
+        await both.read()
+        addTeardownBlock { InkJournal.forget() }
+        return (both, try XCTUnwrap(both.layers.notes.first(where: \.isWorking)), keeper, reopening)
+    }
+
+    /// #1496: the drawings on the PDF's pages and the steps to take them back outlive the notes removed and brought back, and so do the
+    /// steps in those notes.
+    func testThePenGoesOnAsTheNotesAreRemovedAndComeBack() async throws {
+        let (both, main, keeper, _) = try await besidePdf()
+        let own = try XCTUnwrap(both.piece.own?.id), inNotes = InkJournal(piece: own)
+        _ = await inNotes.open(with: [])
+        inNotes.add(.step(InkStep(added: ["n"], strokes: [["id": "n", "bar": 0]])))
+        let first = await pages(of: both.piece)
+        try await write("s1", on: both.piece, first)
+        await keeper.remove(main, from: both)
+        await first.leave()
+
+        let left = try nowOpen(), second = await pages(of: left)
+        XCTAssertTrue(second.canGoBack, "the step before the notes went")
+        try await write("s2", on: left, second)
+        keeper.bringBack()
+        await until(20) { self.library.piece?.isDocument == false }
+        await second.leave()
+
+        let back = try nowOpen(), third = await pages(of: back)
+        let strokes = await third.writes.strokes(on: 1...1)
+        XCTAssertEqual(strokes.map(\.id), ["s1", "s2"])
+        XCTAssertEqual(third.writes.steps.last?.added, ["s2"])
+        third.writes.steps.takeBack()
+        XCTAssertEqual(third.writes.steps.last?.added, ["s1"])
+        let steps = await InkJournal(piece: own).open(with: ["n"])
+        XCTAssertEqual(steps.done.map(\.added), [["n"]])
+    }
+
+    /// The notes read from the PDF show just as those removed before are brought back: one opens after the other, and the piece stays.
+    func testTwoOpeningsAtOnceLeaveThePieceOnTheScreenWithItsNotes() async throws {
+        let (both, main, keeper, reopening) = try await besidePdf()
+        await keeper.remove(main, from: both)
+        let left = try nowOpen()
+        reopening.show(left)
+        keeper.bringBack()
+        await until(20) { self.library.piece.map { !$0.isDocument } ?? true }
+        let back = try nowOpen()
+        XCTAssertFalse(back.isDocument)
+        XCTAssertEqual(told(reopening, back)?.text, UIText.of("en")["polkaMaterials.notes.back"])
+        let gone = await reopening.inTurn(OpenPiece(id: 9_000_022, title: "Another", pages: [], timemap: "")) { _ in true }
+        XCTAssertFalse(gone, "a piece left is not changed")
+    }
+
     /// Only what the piece has is named; with other notes than the main ones, those stay.
     func testTheQuestionNamesWhatStaysAndWhatGoes() {
         let text = UIText.of("en")

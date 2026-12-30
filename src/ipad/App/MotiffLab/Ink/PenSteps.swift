@@ -29,14 +29,6 @@ final class PenSteps {
         changed()
     }
 
-    /// The piece is left: its steps go.
-    func close() {
-        journal?.remove()
-        journal = nil
-        history = InkHistory()
-        changed()
-    }
-
     /// Keeps a step that changed something.
     func record(_ step: InkStep) {
         guard !step.isEmpty else { return }
