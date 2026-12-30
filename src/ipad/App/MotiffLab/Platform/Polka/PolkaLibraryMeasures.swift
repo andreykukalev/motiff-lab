@@ -21,6 +21,12 @@ enum PolkaLibraryMeasure {
     static let materialSmall: CGFloat = 16
     /// kit rules, «Библиотека: плотный список»: столбец «Место» 104
     static let placeColumn: CGFloat = 104
+    /// canvas L2-09: «Прочитать ноты» в строке 152×44
+    static let readButton: CGFloat = 152
+    /// canvas L2-09: столбец «Место» 84 рядом с кнопкой
+    static let readPlace: CGFloat = 84
+    /// canvas L2-09: строка с кнопкой 60
+    static let readRow: CGFloat = 60
     /// canvas L2-01, L2-02: строка названий столбцов 26
     static let columnsHead: CGFloat = 26
     /// kit rules, «Библиотека: плотный список», «Режим „Выбрать“»: круг 26

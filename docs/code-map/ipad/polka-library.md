@@ -10,7 +10,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
 
 - `PolkaLibraryRoot.swift`: `PolkaLibraryRoot` (the app's root, `Workspace/MotiffLabApp.swift`), the one owner of the library's state (`LibraryModel`, `LibrarySync`, `PolkaLibraryAdding`,
   `PolkaLibraryBrowser`, `PolkaLibraryFacts`), which also hosts the dialogs of a recording that comes from outside over
-  whichever screen is on and hands the piece screen the recording to open on ([polka-intake](polka-intake.md)), and the readings of PDFs' notes, which go on while their pieces are left (`PdfNotesReadings`, [polka-piece](polka-piece.md)), and what makes other notes the piece's main ones (`PolkaMainNotes`, there too): the launch (the piece opened last; `PolkaLibraryScreen.mayOpen` says of a line whether it is worth opening), the piece screen
+  whichever screen is on and hands the piece screen the recording to open on ([polka-intake](polka-intake.md)), and the readings of PDFs' notes (the browser's `readings`, [polka-piece](polka-piece.md)), and what makes other notes the piece's main ones (`PolkaMainNotes`, there too): the launch (the piece opened last; `PolkaLibraryScreen.mayOpen` says of a line whether it is worth opening), the piece screen
   while a piece is open (the notes', [polka-piece](polka-piece.md), or for a piece that is only its recording the recording's, [polka-recording](polka-recording.md), for one that is only a PDF `PolkaPdfScreen`), the sync passes, «Загрузить сохранённые онлайн», the deleting
   here and online (`LibrarySync.deleteHereAndOnline`, one pass for several pieces), and «Сведения о пьесе» of the
   piece on the screen: the library's dialog over it (the details set on the open piece, `PieceDetailsFile.save(open:)`)
@@ -35,7 +35,12 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   rest), the one writer of its `marks` (`PdfMarks`); `PdfCheckFile`, where the checks are kept by the PDF's content
   (Application Support, `PdfChecks.json`). Made by the browser (`checks`), which lists again as a check comes; set at
   rest by the root (`PolkaPdfChecksHost`) while a piece is on the screen or being opened. `PolkaLibraryMaterial.swift`: the plate
-  «Материалы», the words beside the composer (`PolkaLibraryPdfWords`) and that host.
+  «Материалы», the words beside the composer (`PolkaLibraryPdfWords`) and that host. «Распознать ноты» asks the same checks
+  (`result(of:)`, `check(_:open:)`), and a reading that ended otherwise corrects them (`keep`).
+- `PolkaLibraryReading.swift` (#1429, L2-09): `PolkaLibraryReading`, pure: what a row says of the reading of its PDF's notes
+  and what its button offers; `PolkaLibraryReadButton`, «Прочитать ноты» or «Отменить», in the list «iPad прочитает ноты» alone
+  (`PolkaLibraryBrowser.offersReading`), whose pieces keep their places until it is chosen anew (`stays`). The readings are the
+  browser's `readings` (`PdfNotesReadings`, [polka-piece](polka-piece.md)).
 - `PolkaLibraryFacts.swift`: `PolkaPieceCard` (key, whether inferred, meter, tempo, where the musician stopped and the own phrase or part that
   place is exactly, `Phrase`, as `project.card` answers) and `PolkaLibraryFacts`, the cards read as lines come into view, off the main thread, kept
   while the file's date and size are the same, read again for the piece left once its screen has written its file (a

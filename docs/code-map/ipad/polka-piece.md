@@ -355,15 +355,17 @@ The screen of canvas PS-09, PS-14 and PS-16 (#1132), in this folder because a pi
   tapped too (`Playback/TempoTaps.swift`), the count and the click pattern of `Metronome.shared`.
 - `PolkaPdfAway.swift` (PD-03; E-pdf-14, 32): `PolkaPdfAwayScreen`, a piece whose PDF is not on this iPad, shown by the root
   while `LibraryModel.away` is one (`AwayReason.isAway`); «Найти файл» is `AwayPrompt.find`.
-- The notes read from it (#1133; PD-15 to PD-17, PD-19; E-pdf-35 to 40). `Workspace/PdfNotesReading.swift`:
-  `PdfNotesReading`, the reading of one piece's PDF and the owner of its `step` (`look`, `start`, `stop`; `opened` and
+- The notes read from it (#1133, #1429; PD-15 to PD-17, PD-19, PD-21, PD-22; E-pdf-35 to 40, 59, 60). `Workspace/PdfNotesReading.swift`:
+  `PdfNotesReading`, the reading of one piece's PDF and the owner of its `step` (`look`, which asks the library's checks, `start`, `read` once its turn has come, `stop`; `opened` and
   `left` tell it whether the piece is on the screen, so the notes go into that piece or into its file), and
-  `PdfNotesReadings`, the root's: the readings by the piece's file and project, which go on while it is left and stay until the notes
+  `Workspace/PdfNotesReadings.swift`, the library browser's: the readings by the piece's file and project, asked for in the piece or in
+  its row, which go on while it is left, one at a time (`Workspace/PdfNotesQueue.swift`), and stay until the notes
   that came are shown (`landing(of:)`, `landed`). `PolkaPdfNotes.swift`: what the screen is given of it, what swaps the
   piece for the one with notes (`PolkaPdfNotesFollow`).
+  `PolkaPdfNotesWords.swift`, pure: the pages read and not, and the reasons, in words.
   `PolkaPdfNotesPanel.swift`: «Распознать ноты», opened and closed by the pair's «Распознать», open while they are read (`PolkaPdfNotesProgress`, shared
   with the pair; E-pdf-55). A recording of such a piece is shown over its pages by `PolkaPdfScreen`.
-- Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`,
+- Tests: `PdfViewSettingsTests`, `PdfNotesReadingTests`, `PdfNotesQueueTests`,
   `PolkaPdfTests`, the walk's `PolkaPdfUITests`, a turn's time in a hundred pages `SpeedUITests.testPdfPageTurn`, `PolkaPdfAllPagesTests`.
 
 ## The PDF of a piece with notes
