@@ -178,9 +178,17 @@ export function standStill(slices: readonly Slice[]): boolean {
 /**
  * From where to where each line of a page reaches, from the top down: its own box and the `marks` nearest to it (their
  * labels, numbers, flags), and never over the middle between it and the next one, so that no two of them have the same paper.
+ * A box is higher than what is seen of it (the engraver's words have air over them): the notes' own `ink` is never cut for it.
  */
-export function reachOfLines(boxes: readonly Span[], marks: readonly Span[]): Span[] {
-    const between = boxes.map((box, index) => (index === 0 ? -Infinity : (boxes[index - 1].bottom + box.top) / 2));
+export function reachOfLines(boxes: readonly (Span & { ink: Span })[], marks: readonly Span[]): Span[] {
+    const between = boxes.map((box, index) => {
+        if (index === 0) {
+            return -Infinity;
+        }
+        const before = boxes[index - 1];
+        const [foot, top] = [before.ink.bottom, box.ink.top];
+        return foot > top ? (foot + top) / 2 : Math.min(top, Math.max(foot, (before.bottom + box.top) / 2));
+    });
     return boxes.map((box, index) => {
         const [from, to] = [between[index], between[index + 1] ?? Infinity];
         const own = [box, ...marks.filter(({ top, bottom }) => (top + bottom) / 2 >= from && (top + bottom) / 2 < to)];

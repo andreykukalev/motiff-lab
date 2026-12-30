@@ -96,8 +96,10 @@ test("the lines are the same while each begins where it did; pieces that did not
 });
 
 test("a line reaches to its marks, and never over the middle of the gap to the next", () => {
-    const boxes = [{ top: 100, bottom: 200 }, { top: 300, bottom: 400 }];
+    const box = (top, bottom, ink = { top, bottom }) => ({ top, bottom, ink });
+    const boxes = [box(100, 200), box(300, 400)];
     assert.deepEqual(reachOfLines(boxes, [{ top: 260, bottom: 290 }, { top: 60, bottom: 80 }]), [{ top: 60, bottom: 200 }, { top: 260, bottom: 400 }]);
     assert.deepEqual(reachOfLines(boxes, [{ top: 230, bottom: 290 }]), [{ top: 100, bottom: 200 }, { top: 250, bottom: 400 }]);
-    assert.deepEqual(reachOfLines([{ top: 100, bottom: 220 }, { top: 200, bottom: 400 }], []), [{ top: 100, bottom: 210 }, { top: 210, bottom: 400 }], "two that reach into each other part in the middle");
+    assert.deepEqual(reachOfLines([box(100, 220), box(200, 400)], []), [{ top: 100, bottom: 210 }, { top: 210, bottom: 400 }], "two that reach into each other part in the middle");
+    assert.deepEqual(reachOfLines([box(100, 220), box(180, 400, { top: 240, bottom: 400 })], []), [{ top: 100, bottom: 220 }, { top: 220, bottom: 400 }], "the air over words cuts no note");
 });

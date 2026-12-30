@@ -9,7 +9,7 @@ import type { ScoreGeometry } from "../score-geometry.js";
 import { state } from "./page-state.js";
 import { inkCopy } from "./page-ahead.js";
 import { marksOver } from "./page-motion.js";
-import { lineBox } from "./page-whole-line.js";
+import { lineBox, lineSlack } from "./page-whole-line.js";
 
 /** The notes as they stood at one moment: their pages, the marks and the strokes over them, and where the document's corner was on the screen. */
 export interface Sheet {
@@ -26,6 +26,8 @@ export interface Sheet {
 export interface ShownLine extends SeenLine {
     page: number;
     ids: readonly string[];
+    /** From its highest note to its lowest beam, without the air that words and a phrase's number have over the notes. */
+    ink: Span;
 }
 
 /** The signs a line begins with, drawn in its first bar. */
@@ -152,6 +154,7 @@ function lineOn(geometry: ScoreGeometry, index: number, sheet: Sheet, paper: Rec
     ];
     return {
         page: system.page, ids: bars.map((bar) => bar.id), starts: bars[0].tick, cells,
+        ink: { top: Math.min(...bars.map((bar) => bar.ink.top)) + y, bottom: box.bottom - lineSlack() + y },
         top: box.top + y, bottom: box.bottom + y, staves: { top: system.top + y, bottom: system.bottom + y },
     };
 }
@@ -164,7 +167,7 @@ function printedOn(page: HTMLElement, number: number, paper: Rect): ShownLine[] 
             return [];
         }
         const span: Span = { top: box.top, bottom: box.bottom };
-        return [{ page: number, ids: [], starts: `${name} ${number}`, staves: span, ...span, cells: [{ key: "signs" as const, left: paper.left, right: paper.right }] }];
+        return [{ page: number, ids: [], starts: `${name} ${number}`, staves: span, ink: span, ...span, cells: [{ key: "signs" as const, left: paper.left, right: paper.right }] }];
     });
 }
 

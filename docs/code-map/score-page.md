@@ -108,7 +108,7 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   picture over the pages (`otherPages`), Swift tells the marks, and `arriveLines` brings the line worked on to its height (`page-kept-line.ts`
   `standLine`) and starts; `layoutInView` moves the lines of the same pages (`moveLines`), once those have all their marks. `page-lines-seen.ts` reads
   where the lines in view stand and cuts pictures of their pieces out of the old and the new pages; `page-lines-cursor.ts` leads the cursor
-  over them by the sound; which piece goes where, and what fades: the pure `../lines-motion.ts`. While they move the page does not
+  over them by the sound; `page-lines-wait.ts` tells whether the musician moved the notes before `arriveLines` (`ownMove`: the page did); which piece goes where, and what fades: the pure `../lines-motion.ts`. While they move the page does not
   follow the music (`linesMove`). Tests: `lines-motion.test.mjs`, `tests/pages/lines-motion.mjs`.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new
   layout (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).

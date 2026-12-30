@@ -28,7 +28,8 @@ import { placeAsked } from "./page-asked.js";
 import { placeTrace } from "./page-trace.js";
 import { keepView, turningPages } from "./page-turning.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
-import { moveLines, otherPages } from "./page-lines-motion.js";
+import { moveLines, otherPages, pagesCame } from "./page-lines-motion.js";
+import { ownMove } from "./page-lines-wait.js";
 import { stopMoving } from "./page-motion.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
@@ -71,7 +72,9 @@ export function show({ pages, timemap, moves = false }: Parameters<PageCommands[
     tintUnheard();
     // Closed notes stay closed on pages engraved again (a turn of the iPad, «Вид страницы»), with no frame of them shown.
     drawClosed();
-    return layout();
+    const laid = layout();
+    pagesCame();
+    return laid;
 }
 
 /** What each engraved page shown holds (their shape: page-shape.ts). */
@@ -259,9 +262,11 @@ export function listenResize(): void {
         cancelAnimationFrame(resizing);
         stopMoving();
         releaseFoot();
-        const bringBack = keepTop();
-        layout();
-        bringBack();
+        ownMove(() => {
+            const bringBack = keepTop();
+            layout();
+            bringBack();
+        });
         tellMarkMoved(false);
     };
     window.addEventListener("resize", () => {

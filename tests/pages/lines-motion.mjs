@@ -163,6 +163,59 @@ async function onTheWayFaults(page, paper, usual, few) {
     return faults;
 }
 
+/** While the notes wait for their marks they stay where the musician brings them, seen there at once; and marks told late lose the motion only, not the line worked on. */
+async function waitFaults(page, usual, few) {
+    const faults = [];
+    const waits = (shown, does, ms) => page.evaluate(async ({ shown, does, ms }) => {
+        const { motiff } = window;
+        const frames = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+        const at = () => ({ x: window.scrollX, y: window.scrollY });
+        const cursor = () => motiff.frames().find((bar) => bar.tick === window.looked.tick).staffTop - window.scrollY;
+        const place = motiff.placeAt({ y: window.scrollY }), height = cursor();
+        motiff.show({ ...shown, moves: true });
+        const came = at();
+        if (does === "turn") { motiff.turn({ by: 1 }); motiff.turn({ by: 1 }); }
+        if (does === "scroll") window.scrollBy({ top: window.scrollY > 60 ? -60 : 60, behavior: "instant" });
+        if (does === "place") motiff.reveal({ start: motiff.frames().at(-3).tick });
+        await frames();
+        await new Promise((done) => setTimeout(done, ms));
+        const brought = at(), covered = document.getElementById("moving") !== null;
+        const arrived = motiff.arriveLines(place), stands = at(), lasts = document.getAnimations().length;
+        return { came, brought, covered, arrived, stands, lasts, by: cursor() - height };
+    }, { shown, does, ms });
+    for (const does of ["turn", "scroll", "place"]) {
+        await stands(page, usual, { turning: "pages", size: "width" }, 2);
+        const { came, brought, covered, arrived, stands: at } = await waits(usual, does, 0);
+        if (came.x === brought.x && came.y === brought.y) faults.push(`a ${does} meanwhile moves nothing`);
+        if (covered) faults.push(`a ${does} meanwhile is not seen`);
+        if (!arrived || at.x !== brought.x || at.y !== brought.y) faults.push(`a ${does} meanwhile is undone: ${JSON.stringify(brought)} became ${JSON.stringify(at)}`);
+    }
+    await stands(page, usual, { turning: "scroll", size: "page" }, 4);
+    const late = await waits(few, "nothing", 2200);
+    if (!late.arrived || late.covered || late.lasts > 0 || Math.abs(late.by) > 1) faults.push(`told late the line worked on is ${late.by} px off, ${JSON.stringify(late)}`);
+    return faults.map((fault) => `waiting: ${fault}`);
+}
+
+/** A line worked on that began over the view's top stands whole in the view on smaller lines. */
+async function topFaults(page, usual, few) {
+    const faults = [];
+    for (const view of [{ turning: "pages", size: "width" }, { turning: "scroll", size: "page" }]) {
+        await stands(page, few, view, 4);
+        const { top, bottom } = await page.evaluate(async (other) => {
+            const { motiff } = window;
+            const line = () => { const bar = motiff.frames().find((each) => each.tick === window.looked.tick); return { top: bar.staffTop - window.scrollY, bottom: bar.staffBottom - window.scrollY }; };
+            const stood = line();
+            window.scrollBy({ top: stood.top + (stood.bottom - stood.top) * 0.6, behavior: "instant" });
+            motiff.show({ ...other, moves: true });
+            motiff.arriveLines({});
+            return line();
+        }, usual);
+        await ends(page);
+        if (top < 0 || bottom > page.viewportSize().height) faults.push(`${view.turning}: the line that began over the top stands from ${top} to ${bottom}`);
+    }
+    return faults;
+}
+
 /** The cursor goes on with the sound while the lines move, and stands on the page's own as they arrive. */
 async function soundFaults(page, usual, few) {
     await stands(page, usual, { turning: "pages", size: "width" }, 3);
@@ -188,6 +241,8 @@ async function soundFaults(page, usual, few) {
 /** Labels over the notes, on the page whose systems move apart for them: the line with the cursor stays, and it moves only once the page has all its marks. */
 async function labelFaults(page, paper) {
     await page.setViewportSize({ width: 375, height: 420 });
+    // The new words are there from the first frame: it is the notes under them that are compared.
+    await page.addStyleTag({ content: ".label-sign { opacity: 0; }" });
     const fixture = JSON.parse(readFileSync(new URL("../contracts/page-scenarios/fixtures/fur-elise-score.json", import.meta.url), "utf8"));
     const faults = [];
     const labels = () => page.evaluate(() => {
@@ -218,10 +273,16 @@ export async function lineMotionFaults(browser, open) {
             faults.push(...await linesFaults(page, paper, room, view, usual, few));
         }
         if (room.height > room.width) {
-            faults.push(...await sameLinesFaults(page, paper, usual, closer), ...await onTheWayFaults(page, paper, usual, few), ...await soundFaults(page, usual, few), ...await labelFaults(page, paper));
+            faults.push(...await sameLinesFaults(page, paper, usual, closer), ...await onTheWayFaults(page, paper, usual, few), ...await soundFaults(page, usual, few), ...await waitFaults(page, usual, few), ...await topFaults(page, usual, few));
         }
         await page.close();
     }
+    // On a page of its own: labels over a piece just opened, nothing laid out for them before.
+    const page = await browser.newPage({ hasTouch: true });
+    await open(page);
+    await page.evaluate(() => { window.webkit = { messageHandlers: { score: { postMessage: () => {} } } }; });
+    faults.push(...await labelFaults(page, paper));
+    await page.close();
     await paper.close();
     return faults;
 }

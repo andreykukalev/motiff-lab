@@ -11,7 +11,7 @@ import { cursorPlace } from "./page-playheads.js";
 import { chosenPlace } from "./page-selection.js";
 import { holdView } from "./page-foot.js";
 import { keepView, pagesOfView, showView, turningPages } from "./page-turning.js";
-import { lineSlack } from "./page-whole-line.js";
+import { lineAround, lineSlack } from "./page-whole-line.js";
 
 /** The line kept: the start of its system, for the place it has once laid out again, and where that was on the screen and on its page. */
 export interface KeptLine {
@@ -107,9 +107,11 @@ function systemWith(tick: number): ScoreSystem | undefined {
 
 /**
  * The notes came on other lines: the one that holds the bar of `kept` now comes to the height that line stood at, with clean
- * paper over the pages or room under them where they end too soon. False where the notes have no such bar.
+ * paper over the pages or room under them where they end too soon. A line that began over the view's top stands whole under it
+ * on other lines (not the `same`): smaller now, it could be out of sight at that height (E-lines-29). False where the notes
+ * have no such bar.
  */
-export function standLine(kept: KeptLine): boolean {
+export function standLine(kept: KeptLine, same: boolean): boolean {
     const page = systemWith(kept.bar)?.page;
     const shown = pagesOfView();
     if (page === undefined) {
@@ -121,7 +123,8 @@ export function standLine(kept: KeptLine): boolean {
     const geometry = state.geometry;
     const bar = geometry?.barAt(kept.bar);
     const before = over;
-    const { at, whole } = holdOver(!geometry || bar === undefined ? null : lineOfBar(geometry, bar, kept.at));
+    const height = same || kept.at >= 0 || bar === undefined ? kept.at : bar.top - lineAround(bar, bar.page).top;
+    const { at, whole } = holdOver(!geometry || bar === undefined ? null : lineOfBar(geometry, bar, height));
     if (over !== before) {
         layout();
     }

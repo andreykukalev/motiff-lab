@@ -2353,7 +2353,13 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   `tests/pages/lines-motion.mjs`
 - `E-lines-26` · A piece just opened: its labels and numbers come one after another and move the lines apart · at once, no motion before the page has
   them all · opening is not a change the musician made · #1500 · `tests/pages/lines-motion.mjs`
-- `E-lines-27` · The app does not say within two seconds that the new pages have their marks · the notes are seen as they are, without a motion · #1500
+- `E-lines-27` · The app does not say within two seconds that the new pages have their marks · the notes are seen as they are, and once it says so
+  the line worked on comes to its height without a motion · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-28` · A page turned, a scroll or a place gone to before the new pages have their marks · seen at once, and the notes stay where the
+  musician brought them · the musician's own move wins, as with E-lines-23 · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-29` · The line worked on began over the view's top, and other lines come · it stands whole under the top: a smaller line would be out of
+  sight at the old height · «Опора видна в каждом кадре» (behavior.md, part 10) · #1500 · `tests/pages/lines-motion.mjs`
+- `E-lines-30` · The pen writes as the notes change · at once, with no picture over them, so its stroke is seen as it lifts · as E-stylus-24 · #1500
 - `E-list-1` · A list opened in a popover (canvas NE-31) with little room under its button · it moves up over the button, and
   scrolls where the whole screen is lower than it; a touch outside or VoiceOver's escape closes the list alone, and
   VoiceOver reads nothing under it meanwhile · as the system's menus · #1348 · `PolkaLinesChoiceTests`

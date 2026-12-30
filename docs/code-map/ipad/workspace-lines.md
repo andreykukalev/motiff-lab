@@ -3,7 +3,7 @@
 Part of [`workspace.md`](workspace.md), beside [`workspace-paging.md`](workspace-paging.md). Build 1.28, decision record
 0047, brief 4.2.7: a piece keeps the first bar of each of its lines and pages in its file, so nothing but the musician's
 choice moves a bar. «Тактов в строке» and «Ровные | Плотные» in «Ещё» (canvas NE-31) are that choice.
-Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 18.
+Edge cases: `docs/ui-edge-cases.md` E-lines-1 to 30.
 
 ## Laying out (`Platform/`)
 

@@ -15,15 +15,16 @@ import { keptLine, type KeptLine, standLine } from "./page-kept-line.js";
 import { lineStarts, linesSeen, pictureOf, type Sheet, sheetBefore, sheetNow, type ShownLine } from "./page-lines-seen.js";
 import { motionOf, nowMoving, overNotes, stopMoving } from "./page-motion.js";
 import { lineAt, placeAt, standAt } from "./page-navigation.js";
+import { movedMeanwhile, ownMove, waitHere, waitNoMore } from "./page-lines-wait.js";
 import { cursorBefore, cursorOn, type CursorPlace, leadCursor, type SeenCursor } from "./page-lines-cursor.js";
 import { cursorTick } from "./page-playheads.js";
-import { turningPages, zoomed } from "./page-turning.js";
+import { keepView, turningPages, writingNow, zoomed } from "./page-turning.js";
 
 /** What changed its line fades over the first of the way, comes over the last, and in between the old picture of a piece gives way to the new (behavior.md, part 10). */
 const GONE_BY = 0.35;
 const COMES_FROM = 0.6;
 const HALF_WAY = (GONE_BY + COMES_FROM) / 2;
-/** The app is to say `arriveLines` within this long, in ms; without it the notes are seen as they are, and nothing waits for it. */
+/** The app is to say `arriveLines` within this long, in ms; without it the notes are seen as they are, and come to their place without a motion. */
 const KEPT_MOST_MS = 2000;
 
 /** What was seen before the change, over the notes meanwhile. */
@@ -61,15 +62,16 @@ function lessMotion(): boolean {
     return matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Whether the lines are on their way, or left and not there yet. */
+/** Whether the lines are on their way, or left and not there yet, behind what was seen before. */
 export function linesMove(): boolean {
-    return left !== null || under !== null;
+    return under !== null || left?.before?.cover.isConnected === true;
 }
 
 /** Other pages come: `moves`, from what the musician sees now to the same piece on its new lines; else at once, and until they have their marks nothing moves. */
 export function otherPages(moves: boolean): void {
     if (moves && !zoomed()) {
-        left ??= leave(true);
+        // Changes one after another leave from the first, unless the musician went elsewhere since.
+        left = left === null || movedMeanwhile() ? leave(true) : left;
     } else {
         left = null;
         stopMoving();
@@ -77,10 +79,21 @@ export function otherPages(moves: boolean): void {
     whole = false;
 }
 
+/** The other pages are laid out and wait for their marks, where a scroll on its way or fewer pages leave the view. */
+export function pagesCame(): void {
+    if (left === null) {
+        waitNoMore();
+        return;
+    }
+    window.scrollTo({ left: window.scrollX, top: window.scrollY, behavior: "instant" });
+    keepView();
+    waitHere();
+}
+
 /** `lay` lays the pages shown out with their lines elsewhere, the line worked on where it is, and they go there; `arriveLines` moves those that wait for it. */
 export function moveLines(lay: () => void): void {
     const mine = left === null && whole && !zoomed() && !lessMotion() ? leave(false) : null;
-    lay();
+    ownMove(lay);
     if (mine !== null) {
         goFrom(mine.before, mine.kept?.bar ?? null, mine.starts);
     }
@@ -92,8 +105,9 @@ function leave(replaced: boolean): Left {
 
 /**
  * The pages shown have all their marks: the notes stand with the line worked on at its height, or, where neither the place
- * nor the cursor was in view, at `place`, else as they stood, and go there. False where they did not leave (a page just
- * opened, or zoomed in), and the app brings the place back itself.
+ * nor the cursor was in view, at `place`, else as they stood, and go there; where the musician moved them meanwhile, they
+ * stay (E-lines-28). False where they did not leave (a page just opened, or zoomed in), and the app brings the place back
+ * itself.
  */
 export function arriveLines(place: Parameters<PageCommands["arriveLines"]>[0]): boolean {
     whole = true;
@@ -102,8 +116,14 @@ export function arriveLines(place: Parameters<PageCommands["arriveLines"]>[0]): 
     if (mine === null) {
         return false;
     }
+    const stays = movedMeanwhile() || zoomed();
+    waitNoMore();
+    if (stays) {
+        stopMoving();
+        return true;
+    }
     const at = anchorOf(place) ?? mine.place;
-    if (mine.kept === null || !standLine(mine.kept)) {
+    if (mine.kept === null || !standLine(mine.kept, sameLines(mine.starts, lineStarts()))) {
         standBy(at);
     }
     goFrom(mine.before, mine.kept?.bar ?? at?.key ?? null, mine.starts);
@@ -121,10 +141,11 @@ function standBy(place: ViewAnchor | null): void {
     }
 }
 
-/** What is seen now, kept over the notes: their pages and marks, or, where they were on their way, that picture as it stands. */
+/** What is seen now, kept over the notes: their pages and marks, or, where they were on their way, that picture as it stands. Null, and the notes change at once, while the pen writes: its stroke is to be seen as it lifts (E-stylus-24). */
 function seenBefore(replaced: boolean): Before | null {
     const geometry = state.geometry;
-    if (geometry === null) {
+    if (geometry === null || writingNow()) {
+        stopMoving();
         return null;
     }
     const was = under;
@@ -151,13 +172,18 @@ function seenBefore(replaced: boolean): Before | null {
     const sheet = sheetBefore(kept, replaced);
     stopMoving();
     document.body.append(cover);
-    const late = setTimeout(() => {
-        left = null;
-        stopMoving();
-    }, KEPT_MOST_MS);
+    const late = setTimeout(stopMoving, KEPT_MOST_MS);
+    // The musician goes elsewhere: the notes are seen there.
+    const scrolled = (): void => {
+        if (movedMeanwhile()) {
+            stopMoving();
+        }
+    };
+    window.addEventListener("scroll", scrolled, { passive: true });
     const drawing = leadCursor(cursor, () => null);
     nowMoving(cover, [], () => {
         clearTimeout(late);
+        window.removeEventListener("scroll", scrolled);
         cancelAnimationFrame(drawing.frame);
     });
     const goOn: Before["goOn"] = (keys) => {
