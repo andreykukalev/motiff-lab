@@ -287,7 +287,7 @@ Index: [`../ipad.md`](../ipad.md), part of [`workspace.md`](workspace.md). Folde
   `PolkaFallingViews.swift` (IN-05, IN-09: `PolkaFallingBar`, the window's bar with its two tabs, the place's name, the pencil's empty
   place and the ×; `PolkaFallingContent`, what the chosen tab shows under the notes, which stay the same view),
   `PolkaLanes.swift` (IN-05, IN-07, IN-50: `PolkaLanes`, the row with the hands' signs and colours and
-  the scale, both away with the panels: `PolkaLanesZoom`, «Авто», «− 2 такта +» and «− 4 октавы +» (`PolkaZoom.swift`), over the falling notes or the hands' rhythm;
+  the scale, both away with the panels: `PolkaLanesZoom`, the eye of the notes' names (`PolkaNamesButton`; the choice is the device's setting `roll.noteNames`, `PolkaLanesModel.namesSetting`), «Авто», «− 2 такта +» and «− 4 октавы +» (`PolkaZoom.swift`), over the falling notes or the hands' rhythm;
   a load that failed with «Показать ещё раз»; the line of the sound as VoiceOver's adjustable element, the keyboard as one that moves the keys an octave, E-fall-9),
   `PolkaRhythmPanel.swift` (B-41, B-43: «Ритм» under «Услышать», «Считать», «Разобрать»; the last only
   where `rhythm.place` has a finding; its headings are `PolkaPanelHeading`, [polka-shared](polka-shared.md)), `PolkaRhythmFacts.swift` (B-45: «Ритм места», the repeated figures and the syncopations, each a row that

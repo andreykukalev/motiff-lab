@@ -29,6 +29,8 @@ const NUMBER_LIFT = 13;
 const NUMBER_TOP = 30;
 /** The ground under a number, the paper's: its height, from the view's edge and round the digits; no less from one to the next. */
 const NUMBER_GROUND = { height: 20, edge: 6, inset: 4, radius: 5 };
+/** The rim of paper round a name beside its lane, both sides of the letters together (canvas IN-11: 4). */
+const NAME_RIM = 4;
 /** The lines of a bar and of an octave or a beat. */
 const BAR_LINE = 2;
 const THIN_LINE = 1;
@@ -63,8 +65,9 @@ export class FallPainter {
         drawKeys(context, layout, keys.boxes, (key) => key.black ? palette.keyBlack : palette.keyWhite);
     }
 
-    drawLanes(layout: FallLayout, scene: FallScene, names: ReadonlyMap<string, string>): void {
-        const { width, line, keys } = layout;
+    /** The lanes of a moment, with their notes' names where `named`. */
+    drawLanes(layout: FallLayout, scene: FallScene, named: boolean): void {
+        const { width, line } = layout;
         const context = prepare(this.lanes, width, line);
         context.clearRect(0, 0, width, line);
         context.fillStyle = palette.line;
@@ -78,18 +81,10 @@ export class FallPainter {
         for (const lane of scene.lanes) {
             drawLane(context, lane);
         }
-        drawNumbers(context, width, scene.bars);
-        context.font = palette.nameFont;
-        context.fillStyle = palette.ink;
-        context.textAlign = "left";
-        context.textBaseline = "alphabetic";
-        const room = {
-            left: keys.left, right: width, line, gap: measures.laneNameGap, height: measures.fitMargin,
-            width: (text: string) => context.measureText(text).width,
-        };
-        for (const name of placeNames(scene.lanes, names, room)) {
-            context.fillText(name.text, name.x, name.y - BAR_LINE);
+        if (named) {
+            drawNames(context, layout, scene.lanes);
         }
+        drawNumbers(context, width, scene.bars);
     }
 
     /** The keys marked and the sound's line over the keys' upper edge, thicker while the musician leads it (`held`). */
@@ -120,6 +115,33 @@ function drawKeys(context: CanvasRenderingContext2D, layout: FallLayout, boxes: 
         context.beginPath();
         context.roundRect(key.left + apart / 2, at.top, key.width - apart, key.black ? at.black : at.length, measures.keyRadius);
         context.fill();
+    }
+}
+
+/** The names inside the lanes in the paper's colour, those beside them in the hand's on a rim of paper. */
+function drawNames(context: CanvasRenderingContext2D, { width: right, line }: FallLayout, lanes: readonly Lane[]): void {
+    const widthIn = (font: string) => (text: string): number => {
+        context.font = font;
+        return context.measureText(text).width;
+    };
+    const names = placeNames(lanes, {
+        right, line, gap: measures.laneNameGap, height: measures.fitMargin,
+        inside: widthIn(palette.nameFont), beside: widthIn(palette.nameBesideFont),
+    });
+    context.textAlign = "left";
+    context.textBaseline = "alphabetic";
+    context.strokeStyle = palette.paper;
+    context.lineWidth = NAME_RIM;
+    context.lineJoin = "round";
+    for (const { text, x, y, inside, hand } of names) {
+        context.font = inside ? palette.nameFont : palette.nameBesideFont;
+        if (inside) {
+            context.fillStyle = palette.paper;
+        } else {
+            context.strokeText(text, x, y);
+            context.fillStyle = hand === HAND_LEFT ? palette.leftText : palette.ink;
+        }
+        context.fillText(text, x, y);
     }
 }
 

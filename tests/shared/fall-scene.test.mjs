@@ -68,7 +68,7 @@ test("a place from the middle of a bar has a line at its start without a number"
 });
 
 test("the beats have lines between the bars', a pickup's counted back from its end", () => {
-    const roll = RollModel.fromPayload({ ids: [], notes: [], bars: [0, 360, 240, 0, 360, 720, 240, 1] });
+    const roll = RollModel.fromPayload({ ids: [], notes: [], names: [], bars: [0, 360, 240, 0, 360, 720, 240, 1] });
     const { bars, beats } = fallScene(roll, view({ span: { start: 0, end: 1080 }, once: true }));
     assert.deepEqual(bars.map((bar) => [bar.y, bar.number]), [[400, 0], [328, 1]]);
     assert.deepEqual(beats, [376, 280, 232]);
@@ -79,17 +79,34 @@ test("a place shown whole ends at the view's top: its start again is not in view
     assert.deepEqual(scene.bars.map((bar) => bar.number), [1, 2]);
 });
 
-test("a reference note's name stands on its lane's right, on the left where that is taken, never over a lane", () => {
-    const width = (text) => text.length * 8;
-    const room = { left: 32, right: 1194, line: 400, gap: 6, height: 16, width };
-    const roll = rollOf([{ id: "a", onset: 240, length: 240, pitch: 60 }, { id: "b", onset: 240, length: 240, pitch: 62 }, { id: "c", onset: 240, length: 240, pitch: 59 }]);
-    const { lanes } = fallScene(roll, view());
-    const of = (id) => lanes.find((each) => each.note.id === id);
-    const [b] = placeNames(lanes, new Map([["b", "ре¹"]]), room);
-    assert.deepEqual(b, { text: "ре¹", x: of("b").left + of("b").width + 6, y: of("b").bottom });
-    const [c] = placeNames(lanes, new Map([["c", "си"]]), room);
-    assert.equal(c.x, of("c").left - 6 - 16, "the next key's lane is on the right");
-    assert.deepEqual(placeNames(lanes, new Map([["a", "до¹"]]), room), [], "lanes on both sides");
+test("a note's name stands inside its lane, on the right of one too narrow or too low, never over another lane or name", () => {
+    const of = (roll, room = {}) => placeNames(fallScene(roll, view()).lanes, {
+        right: 1194, line: 400, gap: 5, height: 16, inside: (text) => text.length * 8, beside: (text) => text.length * 8, ...room,
+    }).map((name) => [name.text, name.inside]);
+    const lanes = (...notes) => rollOf(notes.map(([name, onset, length, pitch]) => ({ name, onset, length, pitch })));
+    const long = lanes(["C", 240, 480, 60]);
+    assert.deepEqual(of(long), [["C", true]]);
+    const [lane] = fallScene(long, view()).lanes;
+    const [name] = placeNames([lane], { right: 1194, line: 400, gap: 5, height: 16, inside: () => 8, beside: () => 8 });
+    assert.deepEqual([name.x + 4, name.y], [lane.left + lane.width / 2, (lane.top + lane.bottom) / 2 + 5.5], "in its middle");
+    assert.deepEqual(of(long, { inside: () => 100 }), [["C", false]], "too narrow");
+    const low = lanes(["C", 240, 90, 60]);
+    assert.deepEqual(of(low), [["C", false]], "too low");
+    const [short] = fallScene(low, view()).lanes;
+    const [beside] = placeNames([short], { right: 1194, line: 400, gap: 5, height: 16, inside: () => 8, beside: () => 8 });
+    assert.deepEqual([beside.x, beside.y], [short.left + short.width + 5, short.bottom - 4.5]);
+    assert.deepEqual(of(low, { right: beside.x + 7 }), [], "past the view's edge");
+    assert.deepEqual(of(lanes(["C", 240, 90, 60], ["D", 240, 90, 62]), { beside: () => 20 }), [["D", false]], "another lane is there");
+    assert.deepEqual(of(lanes(["", 240, 480, 60])), []);
+});
+
+test("a lane sounding keeps its name in what is seen of it, until too little is left", () => {
+    const names = (tick) => {
+        const { lanes } = fallScene(rollOf([{ name: "C", onset: 0, length: 480, pitch: 60 }]), view({ tick }));
+        return placeNames(lanes, { right: 1194, line: 400, gap: 5, height: 16, inside: () => 8, beside: () => 8 }).map(({ y, inside }) => [y < 400, inside]);
+    };
+    assert.deepEqual(names(240), [[true, true]]);
+    assert.deepEqual(names(400), [[true, false]]);
 });
 
 test("the bars' numbers stand over their lines and never on each other", () => {

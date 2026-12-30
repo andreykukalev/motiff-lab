@@ -58,10 +58,9 @@ final class RollTests: XCTestCase {
     }
 
     func testTheNotesThatSoundAreSaidWithTheirOctaves() {
-        for (language, said) in [("ru", "4.1, звучат ля большой октавы и ми второй октавы"), ("en", "4.1, sounding: A2 and E5")] {
+        for (language, said) in [("ru", "4.1, звучат A большой октавы и D диез второй октавы"), ("en", "4.1, sounding: A 2 and D sharp 5")] {
             let text = UIText(language: language)
-            let names = language == "ru" ? ["ля", "ми"] : ["A", "E"]
-            let notes = [RollAnswer.Sounding(name: names[0], pitch: 45), RollAnswer.Sounding(name: names[1], pitch: 76)]
+            let notes = [RollAnswer.Sounding(name: "A", pitch: 45), RollAnswer.Sounding(name: "D♯", pitch: 75)]
             XCTAssertEqual(PolkaLanesModel.spoken(at: "4.1", notes, text), said)
             XCTAssertEqual(PolkaLanesModel.spoken(at: "4.1", [], text), "4.1", "nothing sounds: the place alone")
         }

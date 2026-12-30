@@ -12,8 +12,8 @@ struct PlayheadDrag: Equatable {
 }
 
 /// What the score (its page) and the roll (roll.js) report of a playhead's handle: `{ drag: { phase, handle, tick } }`. The
-/// page puts the place on the sixteenth grid or a note's start and in its bar or the selection
-/// (Scripts/playback/playhead-drag.ts) and sends it at most once a frame; a long press puts the playhead down first
+/// score puts the place on the sixteenth grid or a note's start and in its bar or the selection
+/// (Scripts/playback/playhead-drag.ts), the roll on no grid; each sends it at most once a frame; a long press puts the playhead down first
 /// (`place`).
 enum PlayheadGesture: Equatable {
     /// T14: the handle taken, with its first move.
