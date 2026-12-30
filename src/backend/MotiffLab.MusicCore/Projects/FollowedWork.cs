@@ -163,7 +163,7 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
             // Version 22 (0040): the places of the path by their bars, as the bookmarks; two that land on one span are one.
             PathPlaces = PathMemory.Ordered(made.PathPlaces.Select(place => place with { Span = follow.Span(place.Span, Told.None) })),
             // Version 25 (0044): the labels of приёмы by their places' bars; two of one name that land on one span are one.
-            Labels = PlaceLabels.Ordered(made.Labels.Select(label => label with { Span = follow.Span(label.Span, Told.None) })),
+            Labels = PlaceLabels.Ordered(made.Labels.Select(label => label.Following(follow.Span(label.Span, Told.None)))),
             // Version 26 (0046): the musician's chords, keys and sections by their places' bars.
             OwnReading = follow.Reading(made.OwnReading),
         };
@@ -258,14 +258,17 @@ internal sealed record FollowedWork(Project Project, int Bookmarks, int Phrases,
 
         /// <summary>
         /// The musician's phrases with every boundary, name and the phrase remembered placed (<see cref="OwnPhrases.Placed"/>);
-        /// only the phrases' boundaries are told. A boundary is placed as the start of the phrase after it, and the last one,
-        /// which no phrase starts at, as the end of its phrase.
+        /// only the phrases' boundaries are told, each once. A boundary a phrase starts at is placed as that start, also for a
+        /// phrase that ends there, so two that touch still do; any other as the end of its phrase. A phrase from the piece's
+        /// start is on its music when a page is put in before it; in other Notes, the same piece read again with a bar more
+        /// or less at the start, it is still from the piece's start.
         /// </summary>
         public OwnPhrases Phrases(OwnPhrases phrases)
         {
-            Tick last = phrases.Ends.Count > 0 ? phrases.Ends.Max() : Tick.Zero;
-            Dictionary<Tick, Tick> ends = phrases.Ends.ToDictionary(static end => end, end => At(end, Told.Phrase, end: end == last));
-            return phrases.Placed(tick => ends.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None));
+            Dictionary<Tick, Tick> starts = phrases.Spans.Select(static span => span.Onset).ToDictionary(static onset => onset, onset => ids is null && onset == Tick.Zero ? onset : At(onset, Told.Phrase));
+            return phrases.Placed(
+                tick => starts.TryGetValue(tick, out Tick placed) ? placed : At(tick, Told.None),
+                end => starts.TryGetValue(end, out Tick placed) ? placed : At(end, Told.Phrase, end: true));
         }
 
         /// <summary>The musician's own reading at its places, those that begin or end in a bar with no match told as near and those not found as waiting.</summary>

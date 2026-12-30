@@ -5,12 +5,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { KeyLayout } from "../../src/shared/wwwroot/js/roll/fall-keys.js";
-import { fallScene, placeNames, placeNumbers } from "../../src/shared/wwwroot/js/roll/fall-scene.js";
+import { courseOf, fallScene, placeNames, placeNumbers } from "../../src/shared/wwwroot/js/roll/fall-scene.js";
 import { RollModel } from "../../src/shared/wwwroot/js/roll/roll-model.js";
 import { rollOf } from "./roll-notes.mjs";
 
 const keys = new KeyLayout({ low: 36, high: 79 }, 32, 1162);
-const view = (more) => ({ span: { start: 0, end: 3840 }, once: false, tick: 0, scale: 0.2, line: 400, keys, lane: { gap: 3, width: 0.62 }, ...more });
+const view = (more) => ({ span: { start: 0, end: 3840 }, from: more?.span?.start ?? 0, once: false, tick: 0, scale: 0.2, line: 400, keys, lane: { gap: 3, width: 0.62 }, ...more });
 const lane = (scene, id) => scene.lanes.find((each) => each.note.id === id);
 
 test("pitch goes across as the keys do, time comes down: a note's lower edge is at the line as it starts, its height its length", () => {
@@ -48,6 +48,20 @@ test("the place's start follows its end without a gap, and what is outside the p
     assert.equal(lane(scene, "over").top, 400 - 240 * 0.2 + 3, "held on past the place's end, it is cut there");
     assert.equal(lane(scene, "first").bottom, 400 - 240 * 0.2, "the first note again, right after the end");
     assert.deepEqual(scene.bars.map((bar) => [Math.round(bar.y), bar.number]), [[352, 2]]);
+});
+
+test("the sound on its way to a place has the piece's notes fall before it, then the place round and round", () => {
+    const roll = rollOf([
+        { id: "way", onset: 1440, length: 480, pitch: 60 }, { id: "in", onset: 1920, length: 480, pitch: 64 }, { id: "after", onset: 2400, length: 480, pitch: 67 },
+    ]);
+    const place = { start: 1920, end: 2400 }, piece = { start: 0, end: 3840 };
+    const falls = (tick) => fallScene(roll, view({ ...courseOf(place, tick, piece), tick })).lanes.map((each) => [each.note.id, each.start]);
+    assert.deepEqual(falls(1440), [["way", 1440], ["in", 1920], ["in", 2400], ["in", 2880], ["in", 3360]]);
+    assert.deepEqual(falls(1920)[0], ["in", 1920]);
+    const far = { start: 9600, end: 11520 };
+    const before = fallScene(roll, view({ ...courseOf(far, 1440, { start: 0, end: 11520 }), tick: 1440 })).lanes.map((each) => each.note.id);
+    assert.deepEqual(before, ["way", "in", "after"], "a place farther than the view reaches");
+    assert.deepEqual(falls(2400), [["after", 2400]], "past the place the piece goes on, and the repeat waits");
 });
 
 test("a short place comes again as often as the height holds", () => {

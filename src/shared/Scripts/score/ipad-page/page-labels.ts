@@ -9,11 +9,13 @@ import type { Rect } from "../page-reader.js";
 import type { PageCommands, PageLabelSpot } from "../page-contract.js";
 import type { PageLabelMark } from "../page-sign-marks.js";
 import { type LabelAround, type LabelSizes, type PlacedLabel, meet, nameBeside, placeLabel, takesName } from "../label-signs.js";
+import { targetOver } from "../phrase-signs.js";
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
 import { token } from "../../layout/tokens.js";
-import { endAnchor, printedAbove, printedOn, startAnchor, stavesAbove, systemRight } from "./page-phrase-places.js";
+import { endAnchor, onsetOf, printedAbove, printedOn, startAnchor, stavesAbove, systemRight } from "./page-phrase-places.js";
 import { cutTo, moveTo } from "./page-phrase-elements.js";
 import { moveName, phraseNames, phraseSignBoxes, phraseStrokeBoxes, phraseTargetBoxes, placePhrases } from "./page-phrases.js";
+import { isLed, putBack } from "./page-label-carry.js";
 import { post, state } from "./page-state.js";
 
 /** Everything this module draws on the page. */
@@ -81,13 +83,28 @@ function namesBeside(placed: PlacedLabel, names: ReturnType<typeof phraseNames>,
     });
 }
 
+/** A sign where the musician led it: its left end over its tick, inside its system, as high over it as it was; null for one the page puts. */
+function ledSign(geometry: ScoreGeometry, { sign }: PageLabelMark, width: number, height: number, target: number): PlacedLabel | null {
+    const over = sign === undefined ? undefined : geometry.playhead(sign.tick, onsetOf);
+    if (sign === undefined || over === undefined) {
+        return null;
+    }
+    const { bar } = over;
+    const system = geometry.systems[bar.system];
+    const left = Math.max(system.left, Math.min(over.x, system.right - width));
+    const top = Math.max(0, (bar.staves[0]?.top ?? bar.top) - sign.above / 100 * (bar.staves[0]?.space ?? (bar.bottom - bar.top) / 8));
+    return { left, top, width, target: targetOver(left, width, top + height / 2, target) };
+}
+
 /**
  * Draws the signs again where the places are now (the page laid out, the phrases' signs drawn again). In three passes,
  * so the page is laid out once for all the signs (docs/performance.md): every sign is made, then all are measured with
  * what is printed and written round them, then each is placed and gets its touch target. The kit's tag icon before
  * the words is the stylesheet's (Web/score.css, `--polka-icon-mtag`). Posts where the signs' targets are.
+ * One the musician led to its place (`sign`) stands there, before the others, which keep clear of it.
  */
 export function placeLabels(): void {
+    putBack();
     for (const old of document.querySelectorAll(DRAWN)) {
         old.remove();
     }
@@ -101,7 +118,9 @@ export function placeLabels(): void {
             return [];
         }
         const sign = document.createElement("span");
-        sign.className = "label-sign";
+        sign.className = isLed(label) ? "label-sign led" : "label-sign";
+        sign.dataset.onset = String(label.onset);
+        sign.dataset.end = String(label.end);
         sign.setAttribute("aria-hidden", "true");
         const words = document.createElement("span");
         words.textContent = label.text;
@@ -119,13 +138,13 @@ export function placeLabels(): void {
     const targets = phraseTargetBoxes();
     const measured = made.map((each) => ({ ...each, width: each.sign.offsetWidth, height: each.sign.offsetHeight, marks: aroundOn(geometry, each.start.bar, printed) }));
     const spots: PageLabelSpot[] = [];
-    for (const { label, start, sign, width, height, marks } of measured) {
+    for (const { label, start, sign, width, height, marks } of measured.sort((one, other) => Number(other.label.sign !== undefined) - Number(one.label.sign !== undefined))) {
         const anchor = {
             x: start.x, staffTop: start.staffTop, bar: start.limit, limit: systemRight(geometry, start.system),
             end: endOn(geometry, start.system, label.end, measures), ceiling: ceilingOver(geometry, start.bar, start.staffTop),
         };
         const around = { printed: marks, written, names: names.map(({ box }) => box), targets };
-        const placed = placeLabel(anchor, width, height, around, measures);
+        const placed = ledSign(geometry, label, width, height, measures.target) ?? placeLabel(anchor, width, height, around, measures);
         if (placed.movesNames === true) {
             names = namesBeside(placed, names, { written, printed: printedOn(start.bar, printed) }, [...strokes, ...printedAbove(geometry, start.bar, printed)], targets, anchor.limit, measures);
         }

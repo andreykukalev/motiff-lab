@@ -40,7 +40,8 @@ public class LongBarsFormatTests
         JsonObject before = JsonNode.Parse(GoldenFiles.Kept(Golden))!.AsObject();
         JsonObject after = JsonNode.Parse(ProjectFile.Write(Opened()))!.AsObject();
 
-        foreach (string field in new[] { "phrases", "bookmarks", "labels" })
+        Assert.True(JsonNode.DeepEquals(GoldenFiles.WithSpans(before["workspace"]!["phrases"]!), after["workspace"]!["phrases"]), "phrases");
+        foreach (string field in new[] { "bookmarks", "labels" })
         {
             Assert.True(JsonNode.DeepEquals(before["workspace"]![field], after["workspace"]![field]), field);
         }

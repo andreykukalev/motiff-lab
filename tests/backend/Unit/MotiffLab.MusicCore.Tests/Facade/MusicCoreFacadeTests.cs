@@ -612,7 +612,7 @@ public class MusicCoreFacadeTests
         JsonElement chain = Call(again, "variation");
         Assert.Single(chain.GetProperty("steps").EnumerateArray());
         Assert.Equal("V1", chain.GetProperty("steps")[0].GetProperty("operation").GetString());
-        Assert.Equal([2880L], Call(again, "phrases").GetProperty("state").GetProperty("ends").EnumerateArray().Select(end => end.GetInt64()));
+        Assert.Equal([2880L], Call(again, "phrases").GetProperty("state").GetProperty("spans").EnumerateArray().Select(span => span.GetProperty("end").GetInt64()));
 
         // Saved again without a change, the file is the same bytes.
         Assert.Equal(saved, again.Call(1, "project.save", """{"now": "2026-11-01T12:00:00Z"}"""));
@@ -701,21 +701,21 @@ public class MusicCoreFacadeTests
 
         JsonElement started = Call(facade, "resume.save", """{"now": "2026-11-01T10:00:00Z"}""");
         Assert.Equal("r_0001", started.GetProperty("saved").GetProperty("id").GetString());
-        Assert.Equal(100, started.GetProperty("saved").GetProperty("tempoPercent").GetInt32());
+        Assert.Equal(1, started.GetProperty("saved").GetProperty("tempoShare").GetDecimal());
         Assert.Equal("both", started.GetProperty("saved").GetProperty("hands").GetString());
 
-        JsonElement touched = Call(facade, "resume.save", """{"id": "r_0001", "passage": {"span": {"onset": 1920, "end": 3840}, "filter": {"hand": "left"}}, "overlays": ["insights", "pianoRoll"], "tempoPercent": 70, "hands": "left", "loop": true, "focused": true, "now": "2026-11-01T11:00:00Z"}""");
+        JsonElement touched = Call(facade, "resume.save", """{"id": "r_0001", "passage": {"span": {"onset": 1920, "end": 3840}, "filter": {"hand": "left"}}, "overlays": ["insights", "pianoRoll"], "tempoShare": 0.7, "hands": "left", "loop": true, "focused": true, "now": "2026-11-01T11:00:00Z"}""");
         JsonElement point = touched.GetProperty("saved");
         Assert.Equal(1920, point.GetProperty("at").GetInt64());
         Assert.Equal("left", point.GetProperty("passage").GetProperty("filter").GetProperty("hand").GetString());
         Assert.Equal(["pianoRoll", "insights"], point.GetProperty("overlays").EnumerateArray().Select(overlay => overlay.GetString()!).ToArray());
-        Assert.Equal((70, "left", true, true), (point.GetProperty("tempoPercent").GetInt32(), point.GetProperty("hands").GetString(), point.GetProperty("loop").GetBoolean(), point.GetProperty("focused").GetBoolean()));
+        Assert.Equal((0.7m, "left", true, true), (point.GetProperty("tempoShare").GetDecimal(), point.GetProperty("hands").GetString(), point.GetProperty("loop").GetBoolean(), point.GetProperty("focused").GetBoolean()));
 
         Call(facade, "resume.save", """{"name": "Coda", "now": "2026-11-01T09:00:00Z"}""");
         JsonElement listed = Call(facade, "resume").GetProperty("resumePoints");
         Assert.Equal(["r_0001", "r_0002"], listed.EnumerateArray().Select(entry => entry.GetProperty("id").GetString()!).ToArray());
         Assert.Equal("Coda", listed[1].GetProperty("name").GetString());
-        Assert.Equal("badRequest", Error(facade, 1, "resume.save", """{"id": "r_0001", "tempoPercent": 10}"""));
+        Assert.Equal("badRequest", Error(facade, 1, "resume.save", """{"id": "r_0001", "tempoShare": 0}"""));
         Assert.Single(Call(facade, "resume.remove", """{"id": "r_0002"}""").GetProperty("resumePoints").EnumerateArray());
 
         JsonElement saved = Json(facade.Call(1, "project.save"));

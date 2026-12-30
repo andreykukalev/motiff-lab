@@ -1,47 +1,34 @@
 // The pencil's boundary tool on the iPad's score page (kit «Полка», canvas B-17; brief 4.3.11, 4.3.18): while it is on
 // (`shown.tool`, page-phrase-state.ts) every boundary of the musician's phrases stands as a line with a ring at its
 // foot, a tap sets a boundary at the nearest barline or note or takes away the one there (`phraseBoundary`), and a
-// boundary dragged by its line goes to another stop, the two phrases it would make written beside the finger
+// boundary dragged by its line goes to another stop, the phrases it would end and start written beside the finger
 // (`phraseMoved`). The piece's last barline is a stop too: a boundary there closes the last phrase (Andrei's answer of
 // 22.12). Nothing here changes the phrases: Swift is told, and draws them again (page-phrases.ts).
 import type { ScoreBar, ScoreGeometry } from "../score-geometry.js";
-import { type SignSizes, boundaryCaption, boundaryDrop, boundaryTap, stopIn } from "../phrase-signs.js";
+import { type PhraseBoundary, type SignSizes, boundaryCaption, boundaryDrop, boundaryTap, phraseBoundaries, stopIn } from "../phrase-signs.js";
 import { HOLD_SLOP } from "../../selection/selection-gesture.js";
 import { token } from "../../layout/tokens.js";
 import { documentPoint, post, state } from "./page-state.js";
 import { button, moveTo } from "./page-phrase-elements.js";
-import { endAnchor, endOf, onsetOf, sizes, systemBottom } from "./page-phrase-places.js";
+import { endAnchor, endOf, onsetOf, sizes, startAnchor, systemBottom } from "./page-phrase-places.js";
 import { paperTap, sheetOwner } from "./page-sheet.js";
 import { phraseToolOn, shown } from "./page-phrase-state.js";
 
-/** A boundary the tool shows: where it stands and whether it ends a phrase or divides one into parts. */
-interface Boundary {
-    at: number;
-    /** The boundaries of its kind it may move between, with the ends it cannot pass. */
-    around: number[];
-    /** Whether the piece goes on unmarked after it (the last phrase's end). */
-    last: boolean;
+/** Every boundary of the phrases told, as the tool shows and moves it. */
+function boundaries(): PhraseBoundary[] {
+    return phraseBoundaries(shown.phrases, shown.pieceEnd);
 }
 
-/**
- * Every boundary: each phrase's end between the piece's start and past its end (the last may stand at the end itself),
- * each part's between its phrase's ends.
- */
-function boundaries(): Boundary[] {
-    const ends = shown.phrases.map((phrase) => phrase.end);
-    const found: Boundary[] = ends.map((at, index) => ({ at, around: [0, ...ends, (shown.pieceEnd ?? Infinity) + 1], last: index === ends.length - 1 }));
-    for (const phrase of shown.phrases) {
-        const cuts = (phrase.parts ?? []).slice(1).map((part) => part.tick);
-        found.push(...cuts.map((at) => ({ at, around: [phrase.tick, ...cuts, phrase.end], last: false })));
-    }
-    return found;
+/** Where a boundary's line stands at `tick`: at the end of what it ends, or, with no phrase before it, at the start of its phrase. */
+function lineAt(geometry: ScoreGeometry, { before }: PhraseBoundary, tick: number): ReturnType<typeof endAnchor> {
+    return before === null ? startAnchor(geometry, tick) : endAnchor(geometry, tick);
 }
 
 /** Each boundary as a line down its system with a ring at its foot (canvas B-17), a touch target wide. */
 export function drawBoundaries(geometry: ScoreGeometry, measures: SignSizes): void {
     const ring = Number.parseFloat(token("polka-measure-phrase-boundary-ring")) || 0;
     for (const boundary of boundaries()) {
-        const at = endAnchor(geometry, boundary.at);
+        const at = lineAt(geometry, boundary, boundary.at);
         if (at === null) {
             continue;
         }
@@ -98,7 +85,7 @@ export function phraseToolTap(event: MouseEvent, target: Element | null, bar: Sc
 }
 
 /** The boundary a pointer holds by its line: where the press came down, and where it would be let go now. */
-let drag: { pointer: number; boundary: Boundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
+let drag: { pointer: number; boundary: PhraseBoundary; x: number; y: number; moving: boolean; to: number | null } | null = null;
 /** The click that ends a drag of a boundary is no tap on it. */
 let swallowNextClick = false;
 
@@ -132,7 +119,7 @@ export function listenPhraseTool(): void {
     });
 }
 
-/** The boundary follows the pointer from stop to stop: a dashed line where it would stand, and the two phrases it would make. */
+/** The boundary follows the pointer from stop to stop: a dashed line where it would stand, and the phrases it would end and start. */
 function moveDrag(point: { x: number; y: number }): void {
     const geometry = state.geometry;
     if (drag === null || geometry === null) {
@@ -143,9 +130,8 @@ function moveDrag(point: { x: number; y: number }): void {
     }
     drag.moving = true;
     clearDragMarks();
-    const { at, around, last } = drag.boundary;
-    drag.to = boundaryDrop(around, at, stopAt(geometry, point.x, point.y));
-    const where = drag.to === null ? null : endAnchor(geometry, drag.to);
+    drag.to = boundaryDrop(drag.boundary, stopAt(geometry, point.x, point.y));
+    const where = drag.to === null ? null : lineAt(geometry, drag.boundary, drag.to);
     if (drag.to === null || where === null) {
         return;
     }
@@ -154,8 +140,7 @@ function moveDrag(point: { x: number; y: number }): void {
     line.className = "phrase-split phrase-dragged";
     moveTo(line, where.x, where.staffTop - measures.commaAbove);
     line.style.height = `${systemBottom(where.bar) - where.staffTop + measures.commaAbove}px`;
-    const index = around.indexOf(at);
-    const words = boundaryCaption(shown.bars, around[index - 1], drag.to, last ? drag.to : around[index + 1], shown.pieceEnd);
+    const words = boundaryCaption(shown.bars, drag.boundary, drag.to, shown.pieceEnd);
     const caption = document.createElement("div");
     caption.className = "phrase-caption phrase-dragged";
     caption.textContent = words;

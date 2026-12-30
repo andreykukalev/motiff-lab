@@ -106,7 +106,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         await ClosedPieces.close(session.piece.id)
         let there = try await left(file)
         XCTAssertGreaterThan(there?.at ?? 0, second.span.lowerBound + 400, "where the sound was")
-        XCTAssertEqual(there?.tempoPercent, 70)
+        XCTAssertEqual(there?.tempoShare, 0.7)
         await leave(session)
     }
 
@@ -174,7 +174,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         let there = try await left(file)
         XCTAssertEqual(there?.passage, second.span)
         XCTAssertEqual(there?.at ?? 0, cursor, accuracy: 1)
-        XCTAssertEqual(there?.tempoPercent, 70)
+        XCTAssertEqual(there?.tempoShare, 0.7)
         XCTAssertEqual(there?.hands, .left)
         XCTAssertEqual(there?.loop, false)
     }

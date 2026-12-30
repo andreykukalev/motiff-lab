@@ -1,7 +1,7 @@
 import Combine
 
 /// «Ритм двух рук» in the window «Падающие ноты» (brief 4.4.13; canvas IN-10): music-core's `rhythm.hands` of the chosen
-/// place, or, with none chosen, of the bars from the sound's line on, as many as a place may hold, read again once the
+/// place while it repeats, else of the bars from the sound's line on, as many as a place may hold, read again once the
 /// line leaves them. It owns which stretch that is and tells the lanes' page what to draw (RollRhythmStrip).
 @MainActor
 final class PolkaHandsRhythm {
@@ -9,7 +9,7 @@ final class PolkaHandsRhythm {
     private let player: Player
     private let text: UIText
     private let strip: RollRhythmStrip
-    /// The chosen place; nil: the stretch follows the sound's line.
+    /// The place that repeats; nil: the stretch follows the sound's line.
     private var place: Range<Double>?
     /// The stretch shown or being read; nil while the rhythm is not shown.
     private var stretch: Range<Double>?

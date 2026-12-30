@@ -86,11 +86,20 @@ struct PolkaPieceNotes: View {
             .background(PolkaColor.page)
             .accessibilityHidden(true)
             .overlay { if spoken { elements } }
-            .overlay { if spoken { PolkaStylusMargin(session: session) } }
+            .overlay { if spoken { stylus } }
             .onAppear { spokenBars.follow(Self.speaks) }
             .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.voiceOverStatusDidChangeNotification)) { _ in
                 spokenBars.follow(Self.speaks)
             }
+    }
+
+    /// What stands over the notes for the stylus.
+    private var stylus: some View {
+        ZStack {
+            PolkaStylusMargin(session: session)
+            PolkaStylusWords(session: session)
+            PolkaStylusPalette(session: session)
+        }
     }
 
     /// What VoiceOver reads in the notes' place, in this order: the notes, the bars in view, the place's start and end, the
@@ -134,6 +143,7 @@ struct PolkaPieceNotes: View {
                                     text: text))
             .modifier(PolkaHidingBar(hiding: session.tools.hiding, bar: bar.number, ticks: session.player.barBeats.span(bars: bar.number...bar.number),
                                      text: text))
+            .modifier(PolkaLabelMoveBar(signs: score.labelSigns, bar: bar.id, text: text))
         if signs.tool, bar.id > 0 {
             element.accessibilityAction(named: text["polkaPiece.pencil.boundary.here"]) { session.phrases.editBoundary(.set(bar.id)) }
         } else if let page = doubts.page(ofBar: bar.number) {
@@ -174,11 +184,11 @@ struct PolkaPieceNotes: View {
             .accessibilityAction { session.phrases.choose(phrase.place) }
     }
 
-    /// The boundaries in view while the pencil's tool is on: each phrase's end and each part's, at the right of the
+    /// The boundaries in view while the pencil's tool is on: each phrase's end, its start where none ends there, and each part's, at the right of the
     /// bar it closes.
     private var spokenBoundaries: [SpokenBoundary] {
         let units = selection.phrases?.units ?? []
-        let ends = units.map { (at: $0.end, part: false) }
+        let ends = units.map { (at: $0.end, part: false) } + PiecePhrases.freeStarts(units).map { (at: $0, part: false) }
         let cuts = units.flatMap { unit in unit.parts.dropFirst().map { (at: $0.onset, part: true) } }
         let side = PolkaSize.touchMin
         return (ends + cuts).compactMap { boundary in

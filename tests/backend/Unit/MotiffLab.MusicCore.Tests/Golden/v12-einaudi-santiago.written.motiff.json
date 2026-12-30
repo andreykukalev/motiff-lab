@@ -1,7 +1,7 @@
 {
   "format": "motiff-lab-project",
-  "version": 27,
-  "minReader": 25,
+  "version": 28,
+  "minReader": 28,
   "id": "p_c23a6f74c9334f77ae14b938ee7ffdb7",
   "fileName": "Ludovico Einaudi - Santiago, Live At The National Gallery for Mahogany Sessions.mid",
   "createdAt": "2026-10-31T14:20:38.6400000\u002B02:00",
@@ -1202,7 +1202,7 @@
     "variations": [],
     "observations": [],
     "phrases": {
-      "ends": [],
+      "spans": [],
       "cuts": [],
       "names": [],
       "partNames": []
@@ -1240,7 +1240,7 @@
         "at": 0,
         "focused": false,
         "overlays": [],
-        "tempoPercent": 100,
+        "tempoShare": 1,
         "loop": false,
         "createdAt": "2026-11-04T18:14:57.9550000\u002B02:00",
         "lastActive": "2026-11-04T18:14:57.9550000\u002B02:00"

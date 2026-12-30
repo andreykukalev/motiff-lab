@@ -61,7 +61,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             }
             .polkaAway(away)
         }
-        .polkaCatches()
+        .polkaCatches(overNotes: true)
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.sm)
         .padding(.trailing, third ? PolkaSpace.xs : PolkaBarMeasure.end)

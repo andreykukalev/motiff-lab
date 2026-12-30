@@ -1,3 +1,4 @@
+import Combine
 import SwiftUI
 
 // The touch of every button of the kit, in one place (kit rules, «Зоны касания и жесты»; IN-01): on the music stand the arm
@@ -75,6 +76,7 @@ private struct PolkaCaughtPress<Style: PolkaPressable>: View {
     private func press(_ face: CGRect) -> some Gesture {
         DragGesture(minimumDistance: 0)
             .updating($held) { touch, held, _ in held = holds(touch, face) }
+            .onChanged { touch in field.came(down: touch.startLocation, face) }
             .onEnded { touch in
                 if holds(touch, face) { configuration.trigger() }
             }
@@ -113,12 +115,23 @@ struct PolkaNeighbour: ViewModifier {
 @MainActor
 final class PolkaCatchField: ObservableObject {
     nonisolated static let space = "polka-catch"
+    /// A touch of the stylus or a pointer landed beside a button and is not the button's: the notes there may have it (InkStray).
+    /// Told only by the bars whose buttons' touches reach over the notes themselves.
+    static let missed = PassthroughSubject<Void, Never>()
+    private let overNotes: Bool
+
+    init(overNotes: Bool = false) { self.overNotes = overNotes }
 
     @Published private(set) var frames: [UUID: CGRect] = [:]
     /// Whether the last touch to begin is a finger's, which SwiftUI's gestures do not tell.
     private(set) var finger = true
 
     func began(_ type: UITouch.TouchType) { finger = type == .direct }
+
+    /// A touch of a button came down at `start`, the button's own frame being `face`; tells `missed` of one that is the notes'.
+    func came(down start: CGPoint, _ face: CGRect) {
+        if overNotes, !finger, !face.contains(start) { Self.missed.send() }
+    }
 
     func stands(_ button: UUID, at frame: CGRect) { frames[button] = frame }
 
@@ -174,8 +187,12 @@ extension EdgeInsets {
 
 /// Gives a bar's buttons their field; a bar within a bar has the outer one's.
 private struct PolkaCatches: ViewModifier {
-    @StateObject private var field = PolkaCatchField()
+    @StateObject private var field: PolkaCatchField
     @Environment(\.polkaCatchField) private var outer
+
+    init(overNotes: Bool) {
+        _field = StateObject(wrappedValue: PolkaCatchField(overNotes: overNotes))
+    }
 
     func body(content: Content) -> some View {
         if outer == nil {
@@ -202,7 +219,8 @@ extension EnvironmentValues {
 extension View {
     /// A bar whose buttons take the touches beside them (PolkaPress): the shelf, the top bar, a window's header, a panel's foot, a
     /// notice, what stands over the library's list. What scrolls in it says so (`polkaScrollsInBar`), as a drag there would press.
-    func polkaCatches() -> some View { modifier(PolkaCatches()) }
+    /// `overNotes`: what lies beside them is the notes, where the stylus writes; never for a window, whose scrim lies there.
+    func polkaCatches(overNotes: Bool = false) -> some View { modifier(PolkaCatches(overNotes: overNotes)) }
 
     /// What scrolls in a bar: its buttons are a list's, and it stands beside the bar's own.
     func polkaScrollsInBar() -> some View { environment(\.polkaCatchField, nil).modifier(PolkaNeighbour()) }

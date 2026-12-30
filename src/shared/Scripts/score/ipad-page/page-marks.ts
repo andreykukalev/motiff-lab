@@ -28,7 +28,7 @@ let highlightsShown: PageHighlight[] = [];
 /**
  * The margin notes, each { id, tick, number, label }, as amber markers numbered in score order at the top right of the
  * bar they start in, side by side on one bar; and the highlights, each { id, start, end, ink }, as bands behind the
- * staves of their bars in "amber", "carmine", "forest" or "ochre".
+ * staves of their bars in "pink", "amber", "forest", "blue" or "violet" (a file of an earlier app's has "carmine" and "ochre" too).
  */
 export function notes({ notes, highlights }: Parameters<PageCommands["notes"]>[0]): number {
     notesShown = notes ?? [];
@@ -57,7 +57,7 @@ export function tint(root: ParentNode, timeline: ScoreTimeline | null, ids: Read
 
 /**
  * A highlight's band: the staves of the bars it lies in, cut where it starts and ends inside a bar, as the selection's band
- * is (ScoreBeats.cutEdges), since the pen's colour bars colour beats and sixteenths too (finding 31).
+ * is (ScoreBeats.cutEdges), since an earlier app shaded beats and sixteenths too (finding 31).
  */
 export function highlightRuns(geometry: ScoreGeometry, start: number, end: number): Run[] {
     const runs = geometry.band(start, end, 2);

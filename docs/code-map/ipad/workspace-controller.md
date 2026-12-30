@@ -7,7 +7,7 @@
   `ScoreController` holds as `labelSigns` and serves through `LabelSignsScore` (the page, the piece): the signs of
   the labelled places given to the page (`show`, `draw`, the page's `labelMarks`), drawn again after each layout
   (`ScoreRender`), none on a view only shown; where the page drew them (`spots`, the page's `labelSpots`) and a sign's
-  tap (the page's `labelMark`) told to the piece's screen (`signTapped`), both taken by `took(_:)`, handed on by
+  tap (the page's `labelMark`) told to the piece's screen (`signTapped`); a place led elsewhere (`moved`, the page's `labelMoved`) and the one «Перенести» asks for (`ask`, `moving`, `put`); all taken by `took(_:)`, handed on by
   `ScoreController.markEvent`.
 - `PhraseSignsModel.swift` (the musician's own phrases on the sheet, 0043): `PhraseSignsModel`, a type of its own that
   `ScoreController` holds as `phraseSigns` and serves through `PhraseSignsScore` (the page, the piece, the selection
@@ -24,8 +24,8 @@
 - `PhraseBoundaryEdit.swift`: `PhraseBoundaryEdit`, the tool's set, remove and move as `phrases.edit` requests.
 - `ScorePractice.swift` (v1.2 i-4): `playSelection`, the selection just made played looped (Цикл on) or once, which
   `loopPlace` uses.
-- `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the pen's colour bars (`PenScore`'s
-  `colouringChanged`, `colourBars`, `recolour`): the change `Marks/HighlightPaint` works out, sent to
+- `ScoreColouring.swift` (v0.10 d-5, finding 31): `ScoreController`'s part of the stylus' fill of bars (`PenScore`'s
+  `fillBars`, `recolour`): the change `Marks/HighlightPaint` works out, sent to
   music-core as `highlight.remove` (ids found by value) and `highlight.add`, drawn at its last call and answered to the
   pen for its history; `recolour` sends a step's change again for the Pen's Undo and Redo (v1.4 i-5).
 - `ScoreController.swift` (574 lines since v1.6 i-10b): the root's own state (the piece, the pages in view, the playhead
@@ -47,6 +47,11 @@
   a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened and
   `leave`; the Pencil's gestures; tests: `ScoreStylusTests`); `StylusMargin.swift` (`ScoreStylus.margin`: when «назад», «вперёд»
   and the eraser's sign show, on which margin and how high; drawn by `PolkaPiece/PolkaStylusMargin`; tests: `StylusMarginTests`);
+  `StylusLead.swift` (`ScoreStylus.lead`: the fill, an edge's ring or a label's word led in place of a stroke, by the page's `lead`) and
+  `PlaceRings.swift` (`ScoreStylus.rings`: when the rings show; the one writer of `ScoreController.placeHandles`); tests: `StylusLeadTests`;
+  `StylusPalette.swift` (`ScoreStylus.palette`: the palette at the tip, what opens and closes it, what its arcs hold and do to the pen),
+  `PaletteArc.swift` (where its arcs stand, pure) and `StylusHint.swift` (`ScoreStylus.hint`: the one hint of it), drawn by
+  `PolkaPiece/PolkaStylusPalette` and `PolkaStylusWords`; the hand chosen in «Настройки» is `Platform/WritingHand`; tests: `StylusPaletteTests`, `ScorePaletteTests`, `PaletteArcTests`;
   `PalmTouches.swift` (`ScoreStylus.palm`: every event of the page asks it first, `takes`; the place a touch chose and the sheet it moved, put back
   should it be the palm's);
   `ScoreTouches.swift` (wires the two fingers' double tap and `Platform/SheetTouch`, whose touches the page is told of, `touched`;

@@ -75,7 +75,7 @@ public class PieceWorkTests
         new(id, label, new TickSpan(new Tick((first - 1) * Bar), (last - first + 1) * Bar), first, last, []);
 
     /// <summary>Phrases of 8 bars, the first with a name.</summary>
-    private static readonly OwnPhrases s_theme = OwnPhrases.Of([new Tick(8 * Bar), new Tick(16 * Bar)], [], [new PhraseName(Tick.Zero, "Тема")], [], null);
+    private static readonly OwnPhrases s_theme = OwnPhrases.Of(OwnPhrases.InRow([new Tick(8 * Bar), new Tick(16 * Bar)]), [], [new PhraseName(Tick.Zero, "Тема")], [], null);
 
     [Fact]
     public void Six_notes_of_one_hand_at_eight_a_second_are_a_fast_run_and_five_or_slower_are_not()
