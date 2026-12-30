@@ -4859,10 +4859,10 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-stylus-54` · The piece opens again in its place: its notes read, deleted, brought back or other ones its main ones, a PDF added · the stroke in hand is finished and kept first; from
   then until the piece is there again, about a second, the stylus and a drawing finger do nothing and «назад» and «вперёд» rest, so nothing written is lost. Where it did not open, they go on ·
   #1496; the rest self-decided · `PolkaPieceReopeningTests`, `PdfStylusTests.testNothingIsWrittenOnAPieceAboutToOpenAgain`, `PieceFileKeeperTests`
-- `E-stylus-55` · «Назад» after such an opening · the steps on the PDF's pages go on, and those in the notes where the same notes are the main ones again; other main notes begin with none ·
+- `E-stylus-55` · «Назад» after such an opening · the steps on the PDF's pages go on, and those in the notes where the same notes are the main ones again; other main notes begin with none, and so do the same ones brought back after the app was closed meanwhile ·
   4.11.9 (the steps last while the piece is open); other notes self-decided · `PolkaMaterialsTests.testThePenGoesOnAsTheNotesAreRemovedAndComeBack`
-- `E-stylus-56` · Two such openings at once: the notes read show just as «Вернуть» is tapped · one after the other, on the notes brought back; the reading ends · self-decided ·
-  `PolkaMaterialsTests.testTwoOpeningsAtOnceLeaveThePieceOnTheScreenWithItsNotes`, `PdfNotesReadingTests.testNotesThatCameOtherwiseEndTheReading`
+- `E-stylus-56` · Two such openings at once: the notes read show just as «Вернуть» is tapped, or other notes become the main ones · one after the other; notes brought back end the reading · self-decided ·
+  `PolkaMaterialsTests.testTwoOpeningsAtOnceLeaveThePieceOnTheScreenWithItsNotes`, `PolkaOtherNotesTests.testNotesMadeMainAndNotesBroughtBackAtOnceAreBothKept`, `PdfNotesReadingTests.testNotesThatCameOtherwiseEndTheReading`
 
 ## The piece's materials, and its notes deleted with the PDF kept (1.32, #1435; B-76, B-124, IN-16 to IN-18)
 

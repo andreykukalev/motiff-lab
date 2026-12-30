@@ -319,4 +319,37 @@ final class PolkaOtherNotesTests: OwnLibraryTestCase {
         let after = await phrases(session.piece.id)
         XCTAssertEqual(after, 3)
     }
+
+    /// #1496: other notes become the main ones just as those removed before are brought back: both are done, one after the other, and the
+    /// pages that go are not written on again in between.
+    func testNotesMadeMainAndNotesBroughtBackAtOnceAreBothKept() async throws {
+        let (session, materials, _) = try await piece(recordings: 2)
+        PieceFileKeeper.shared.keep(session.piece, with: session.score.stylus)
+        let reopening = PolkaPieceReopening(library: library)
+        let mainNotes = PolkaMainNotes(reopening: reopening), keeper = PolkaMaterialsKeeper(library: library, mainNotes: mainNotes)
+        let others = materials.sources.compactMap(\.others)
+        XCTAssertEqual(others.count, 2)
+        let (wanted, removed) = (try XCTUnwrap(others.first), try XCTUnwrap(others.last))
+        await keeper.remove(removed, from: materials)
+        XCTAssertEqual(library.piece?.id, session.piece.id)
+        XCTAssertFalse(session.score.ink.rests)
+
+        let made = Task { await mainNotes.make(wanted, of: session) }
+        await until { mainNotes.making }
+        keeper.bringBack()
+        let done = await made.value
+        XCTAssertTrue(done)
+        XCTAssertTrue(session.score.ink.rests, "the notes before are no more")
+        let again = try XCTUnwrap(library.piece)
+        opened.insert(again.id)
+        XCTAssertNotEqual(again.id, session.piece.id)
+        let now = PolkaPieceMaterials(piece: again)
+        for _ in 0..<100 where !now.layers.notes.contains(where: { $0.id == removed.id }) {
+            try await Task.sleep(for: .milliseconds(100))
+            await now.read()
+        }
+        XCTAssertEqual(now.layers.working, wanted.id)
+        XCTAssertTrue(now.layers.notes.contains { $0.id == removed.id })
+        XCTAssertEqual(library.piece?.id, again.id, "the piece stays")
+    }
 }

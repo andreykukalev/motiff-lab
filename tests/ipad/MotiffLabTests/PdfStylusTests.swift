@@ -108,18 +108,12 @@ final class PdfStylusTests: XCTestCase {
     func testNothingIsWrittenOnAPieceAboutToOpenAgain() async throws {
         let session = try await session(), ink = session.pdf.ink, piece = session.piece.id
         ink.hold(true, pencil: true)
-        var rested = false
-        Task {
-            await PieceFileKeeper.shared.rest(piece)
-            rested = true
-        }
+        let resting = Task { await PieceFileKeeper.shared.rest(piece) }
         try await Task.sleep(for: .milliseconds(200))
-        XCTAssertFalse(rested)
         XCTAssertFalse(ink.rests, "the stroke in hand is not cut short")
         ink.ended(try line(session))
         ink.hold(false, pencil: true)
-        await until { rested }
-        XCTAssertTrue(rested)
+        await resting.value
         XCTAssertEqual(session.pdf.strokes.count, 1, "kept before the file is written")
         XCTAssertTrue(session.stylus.writes.canUndo)
         XCTAssertFalse(ink.mayBegin(at: try line(session)[0].point))

@@ -33,6 +33,12 @@ final class PolkaMainNotes: ObservableObject {
         guard !making, let file = piece.file else { return false }
         making = true
         defer { making = false }
+        return await reopening.inTurn { [self] in await makeInTurn(notes, of: session, in: file, at: tick) }
+    }
+
+    private func makeInTurn(_ notes: SourceLayers.Notes, of session: PolkaPieceSession, in file: URL, at tick: Double?) async -> Bool {
+        let piece = session.piece
+        guard !reopening.isPast(piece) else { return false }
         reopening.notes = session
         let bar = session.player.barNumber(at: PolkaOtherNotes.seen(in: session))
         await reopening.rest(piece)
@@ -58,21 +64,29 @@ final class PolkaMainNotes: ObservableObject {
         let piece = session.piece
         guard !making, let made, made.file == piece.file else { return }
         making = true
-        self.made = nil
-        reopening.notes = session
         Task {
             defer { making = false }
-            let place = session.player.tick
-            await reopening.rest(piece)
-            guard await reopening.isKept(piece), let back = await restore(made, piece) else {
-                session.show(Self.notKept(session.text))
-                return reopening.goOn(piece)
-            }
-            if !back { self.made = made }
-            await reopen(piece, on: back ? nil : .again(at: place, told: Self.notKept(session.text)))
-            // Written once more as of now, so that the piece online takes it for the newer.
-            if let piece = library.piece, piece.file == made.file { try? await ProjectFiles.save(piece: piece.id, to: made.file) }
+            _ = await reopening.inTurn { [self] in await bringBackInTurn(made, from: session) }
         }
+    }
+
+    private func bringBackInTurn(_ made: Made, from session: PolkaPieceSession) async -> Bool {
+        let piece = session.piece
+        guard !reopening.isPast(piece) else { return false }
+        self.made = nil
+        reopening.notes = session
+        let place = session.player.tick
+        await reopening.rest(piece)
+        guard await reopening.isKept(piece), let back = await restore(made, piece) else {
+            session.show(Self.notKept(session.text))
+            reopening.goOn(piece)
+            return false
+        }
+        if !back { self.made = made }
+        await reopen(piece, on: back ? nil : .again(at: place, told: Self.notKept(session.text)))
+        // Written once more as of now, so that the piece online takes it for the newer.
+        if let piece = library.piece, piece.file == made.file { try? await ProjectFiles.save(piece: piece.id, to: made.file) }
+        return back
     }
 
     // MARK: - The steps

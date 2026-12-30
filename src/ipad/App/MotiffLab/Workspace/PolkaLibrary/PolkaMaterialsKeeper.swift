@@ -141,8 +141,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
 
     /// The piece's PDF, where it had none: the piece opens again with it beside its notes, or as a PDF with its recording.
     private func addPdf(_ url: URL, to piece: OpenPiece, _ file: URL) async {
-        let sources = SourcesController(piece: piece.id, file: file), reopening = mainNotes.reopening
-        guard let data = await sources.read(picked: url) else {
+        guard let data = await SourcesController(piece: piece.id, file: file).read(picked: url) else {
             return told = PolkaSessionNotice(text: text["polkaPdf.away.unread"], detail: text["polkaLibrary.told.again"])
         }
         guard OpenPiece.readablePdf(data) != nil else {
@@ -150,17 +149,24 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
             return told = PolkaSessionNotice(text: text[key], detail: text[key + ".todo"])
         }
         // Meanwhile another piece may have come on the screen.
-        guard library.piece?.id == piece.id, await sources.refresh() else { return }
-        await reopening.rest(piece)
-        guard await reopening.isKept(piece) else { return notKept(piece) }
-        await sources.addPages(data, fileName: url.lastPathComponent, kind: "pdf")
-        guard sources.status == nil, await reopening.isKept(piece) else { return notKept(piece) }
-        await reopening.reopen(piece, on: .again(at: nil, told: PolkaSessionNotice(text: text.format("polkaMaterials.pdf.added", url.lastPathComponent))), sameNotes: true)
+        _ = await mainNotes.reopening.inTurn(piece) { [self] open in await addInTurn(data, named: url.lastPathComponent, to: open) }
     }
 
-    private func notKept(_ piece: OpenPiece) {
+    private func addInTurn(_ pdf: Data, named name: String, to piece: OpenPiece) async -> Bool {
+        let sources = SourcesController(piece: piece.id, file: piece.file), reopening = mainNotes.reopening
+        guard await sources.refresh() else { return false }
+        await reopening.rest(piece)
+        guard await reopening.isKept(piece) else { return notKept(piece) }
+        await sources.addPages(pdf, fileName: name, kind: "pdf")
+        guard sources.status == nil, await reopening.isKept(piece) else { return notKept(piece) }
+        return await reopening.reopen(piece, on: .again(at: nil, told: PolkaSessionNotice(text: text.format("polkaMaterials.pdf.added", name))), sameNotes: true)
+    }
+
+    /// `piece` goes on as it was, which is told; always false.
+    private func notKept(_ piece: OpenPiece) -> Bool {
         mainNotes.reopening.goOn(piece)
         told = unwritten
+        return false
     }
 
     private var unwritten: PolkaSessionNotice {
@@ -182,8 +188,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         let sources = SourcesController(piece: piece.id, file: piece.file)
         await reopening.rest(piece)
         guard await reopening.isKept(piece) else {
-            notKept(piece)
-            return false
+            return notKept(piece)
         }
         guard let answer = await sources.change(call, ["id": id, "now": SourcesController.now(), "language": text.language]) else {
             reopening.goOn(piece)

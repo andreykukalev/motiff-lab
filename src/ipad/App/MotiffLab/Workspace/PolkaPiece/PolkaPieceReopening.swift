@@ -17,7 +17,7 @@ final class PolkaPieceReopening {
     /// The main notes of the piece on the screen, which keep where the musician is; nil for a piece without notes.
     weak var notes: PolkaPieceSession?
     private var again: Again?
-    /// The openings that may meet, one after another: the musician brings notes back just as those read from the PDF show.
+    /// The openings one after another, for two may meet: the musician brings notes back just as those read from the PDF show.
     private let turns = InkQueue()
 
     init(library: LibraryModel) {
@@ -34,12 +34,22 @@ final class PolkaPieceReopening {
         if landing(of: piece) != nil { again = nil }
     }
 
-    /// Runs `change` on the piece as it is open once the opening before has ended, `piece` or itself opened again since; false once it is left.
+    /// Runs `change`, which rests a piece and opens it again, once the opening before has ended. Never within another: it would wait for itself.
+    func inTurn(_ change: @escaping @MainActor () async -> Bool) async -> Bool {
+        await turns.answer(change)
+    }
+
+    /// The same on the piece as it is open then, `piece` or itself opened again since; false once it is left.
     func inTurn(_ piece: OpenPiece, _ change: @escaping @MainActor (OpenPiece) async -> Bool) async -> Bool {
-        await turns.answer { [library] in
+        await inTurn { [library] in
             guard let open = library.piece, open.id == piece.id || open.isSamePiece(as: piece) else { return false }
             return await change(open)
         }
+    }
+
+    /// `piece` opened again since, so its screen is of the past.
+    func isPast(_ piece: OpenPiece) -> Bool {
+        library.piece.map { $0.id != piece.id && $0.isSamePiece(as: piece) } ?? false
     }
 
     /// `piece`, whose file has the notes just read from its PDF, opened again in its turn; not where it opened again before that. Where it
