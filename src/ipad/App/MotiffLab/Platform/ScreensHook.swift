@@ -156,11 +156,11 @@ enum ScreensProbe {
         return "over=\(shown.isEmpty ? "none" : shown.joined(separator: ",")) first=\(typing.map(name) ?? "none")"
     }
 
-    /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400 focus=0
-    /// as=notes mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 ring=none tick=480 loop=1 playing=0
+    /// The score's screen as the UI tests assert it, empty on any other screen: ` sel=480-2400 range=480-2400
+    /// mode=select pen=0 ink=0 undo=0 stroke=0/0/0 scroll=0 across=0 key=0 closed=0 ring=none tick=480 loop=1 playing=0
     /// sounds=0-2400 panels=1`.
-    /// The selection and what Play takes for it in ticks (`none` without one), Expand and whether it shows the passage as a
-    /// roll, the mode, the Pen, the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture
+    /// The selection and what Play takes for it in ticks (`none` without one),
+    /// the mode, the Pen, the ink's strokes and whether the Pen's history has a step to undo, the pen's gesture
     /// (`stroke`), the page's scroll in points, down (`scroll`) and along the row of pages that turn (`across`), the key
     /// shown in semitones from the written notes, the notes «Сам» has closed (`ClosedNotes.hidden`, v1.18), the first
     /// bars ringed, where the page shows a ring (`ring`), and the sound's one cursor in ticks as the engine reports it, «Повтор», whether it plays, what it sounds and whether the panels are
@@ -174,7 +174,7 @@ enum ScreensProbe {
         }
         let range = score.focusModel.playRange?.range
         var line = " sel=\(span(score.selectionModel.selection?.onset, score.selectionModel.selection?.end)) range=\(span(range?.lowerBound, range?.upperBound))"
-        line += " focus=\(score.focusModel.focused ? 1 : 0) as=\(score.focusModel.asRoll ? "roll" : "notes") mode=\(score.mode.rawValue) pen=\(score.penModel.penOn ? 1 : 0)"
+        line += " mode=\(score.mode.rawValue) pen=\(score.penModel.penOn ? 1 : 0)"
         // The pen's gesture (#939): whether a stroke is being written (`down`, cleared only when its end or cancel reaches
         // the pen), the gesture's state (UIGestureRecognizer.State: 0 possible, 2 changed, 3 ended, 4 cancelled) and its
         // points. A stroke drawn and not kept: `1/2/…` its end never came, `1/0/0` the gesture was reset without its end

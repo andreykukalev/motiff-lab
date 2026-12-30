@@ -108,7 +108,7 @@ final class PageViewTests: XCTestCase {
         view.pageKeys.turns = { true }
         Self.assertPageKeysFirst(view.keyCommands ?? [])
         view.pageKeys.turns = { false }
-        XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой» and Expand: the keys are the web view's")
+        XCTAssertEqual(view.keyCommands?.count ?? 0, own, "«Лентой»: the keys are the web view's")
     }
 
     /// Space plays and stops over the notes (kit rules, «Зоны касания и жесты»; answer 5 of 18.12), ahead of WebKit's

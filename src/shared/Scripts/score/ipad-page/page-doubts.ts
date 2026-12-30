@@ -26,13 +26,13 @@ export function setDoubts(given: readonly PageDoubt[]): number {
     return document.querySelectorAll(`body > .${FRAME_CLASS}`).length;
 }
 
-/** Draws the frames and the numbers where their bars are now; none in focus. */
+/** Draws the frames and the numbers where their bars are now. */
 export function drawDoubts(): void {
     for (const old of document.querySelectorAll(`body > :is(.${FRAME_CLASS}, .${NUMBER_CLASS})`)) {
         old.remove();
     }
     const geometry = state.geometry;
-    if (geometry === null || state.focus || doubtful.length === 0) {
+    if (geometry === null || doubtful.length === 0) {
         return;
     }
     const numbers = doubtful.flatMap((doubt) => {

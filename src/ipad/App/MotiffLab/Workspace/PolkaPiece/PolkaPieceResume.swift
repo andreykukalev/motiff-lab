@@ -57,7 +57,6 @@ final class PolkaPieceResume: PieceWorkKeeping {
         return ResumePlace.Now(
             passage: score.selectionModel.selection.map { $0.onset..<$0.end },
             tick: stood?.tick ?? cursor ?? player.tick,
-            focused: score.focusModel.focused,
             share: player.tempo.share,
             hands: player.handsHeld.canSeparate ? player.sound.hands : nil,
             loop: stood.map { PlaybackModel.engineLoop($0) != nil } ?? (player.loop != nil)
@@ -76,7 +75,6 @@ final class PolkaPieceResume: PieceWorkKeeping {
             player.$sound.map(\.hands).removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             player.tempo.$share.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
             score.selectionModel.$selection.map { _ in }.eraseToAnyPublisher(),
-            score.focusModel.$focused.removeDuplicates().map { _ in }.eraseToAnyPublisher(),
         ]).sink { [weak self] in self?.changed() }.store(in: &following)
         // On the next turn, when the player has stopped where the cursor stays; after bars heard alone, whose end puts the
         // cursor and the repeat back later (`PolkaHeardAlone`), as after any other change.
@@ -112,13 +110,21 @@ final class PolkaPieceResume: PieceWorkKeeping {
         }
     }
 
-    /// The screen goes: `now` is kept, the last of this visit, and nothing after it changes the point.
+    /// The screen goes, or the piece is about to open again on other notes: `now` is kept, the last of this visit, and nothing
+    /// after it changes the point.
     func leave(_ now: ResumePlace.Now?) {
+        guard !gone else { return }
         gone = true
         following = []
         place = { nil }
         soon.stop()
         keep(now)
+    }
+
+    /// The piece stays on the screen after all: it is followed again.
+    func stays(_ place: @escaping @MainActor () -> ResumePlace.Now?) {
+        gone = false
+        follow(place)
     }
 
     /// Where the musician is now is kept, though its time has not come: another piece is taking the screen while the notes
@@ -136,7 +142,7 @@ final class PolkaPieceResume: PieceWorkKeeping {
     private func save(_ now: ResumePlace.Now) async {
         let id = piece
         let request = ResumePlace.saveRequest(
-            id: point, passage: now.passage, at: now.tick, focused: now.focused, share: now.share, hands: now.hands, loop: now.loop, now: Date()
+            id: point, passage: now.passage, at: now.tick, share: now.share, hands: now.hands, loop: now.loop, now: Date()
         )
         let answer = await MusicCore.run { PieceCore(piece: id).send(.resumeSave, request) }
         if let saved = facadeObject(answer)?["saved"] as? [String: Any], let kept = ResumePlace(point: saved) {

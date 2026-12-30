@@ -79,16 +79,12 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
 - On the score:
   - `{"bar": n, "x": 0.3, "y": 0.4}` is a point in bar *n* (1-based, in the order of `motiff.frames()`). `x` and `y` are
     fractions of the bar's box, from its left to its right and from its top line to its bottom one.
-  - `{"card": n, "x": 0.5, "y": 0.5}` is a point in bar *n* of Expand's card (1-based, in time order), boxed as a bar of
-    the pages is, from the staff lines the card draws.
   - `{"edge": "start" | "end"}` is the centre of a drawn selection edge's handle.
   - `{"grip": "black" | "blue"}` is the centre of a drawn playhead handle.
   - `{"marker": "place", "bar": 6}` is the centre of the first drawn marker over the bars of that kind (`version`,
     `place`, `technique`, `seam` or `anchor`, as the mark `markers` reads them), of that bar when `bar` is given.
   - `{"phrase": 2}` is the centre of the touch target of phrase 2's number, `{"phrase": 2, "part": 1}` of the letter of
     its part 1 (from 0), as the mark `phraseTargets` reads them.
-  - `{"motif": 1, "of": 2}` is the centre of the touch target of motif 1's comma of phrase 2 on Expand's card, as the
-    mark `motifTargets` reads them.
   - Each point may add `dx` and `dy` in pixels.
 - On the falling notes (`roll`): `{"x": 0.5, "y": 0.7}` is a point across them and down from their top to the line of the
   sound, as fractions; a `y` past 1 is on the keys. Each point may add `dx` and `dy` in pixels.
@@ -118,9 +114,6 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
     - `grips`: `{handle: black|blue, x, y}`;
     - `paper`: `{pages: [{left, top, right, bottom, inkTop, inkBottom}], above, below}`, where `inkTop` and `inkBottom`
       are the room between the paper's edge and its first and last staff;
-    - `card`: Expand's card, `{left, top, right, bottom, inkTop, inkBottom, scroll}`: the box its notes scroll in, the
-      room in it above its first bar's top line and below its last bar's bottom line, and how far its notes are
-      scrolled; null when no card is open;
     - `markers`: the labels over the bars that `performance` gives, in the order the page draws them, `{kind, bar,
       text, state, left, top, right, bottom}`: `kind` is `version` (another version's label), or a draft's `place`
       label, `technique` number, `seam` diamond or `anchor` mark, `bar` the bar it names, `state` its `state-…` class
@@ -128,10 +121,8 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
     - `phrases`: the phrases' signs on the pages (version 2.0), each part as it is drawn, `{kind, text, left, top,
       right, bottom}` with the keys of the marks before 2.0 (`phrase`, `own`, `selected`, `current`) empty: `kind` is
       `number`, `name`, `letter`, `comma` or `part` (a part's stroke);
-    - `cardPhrases`: the same marks over Expand's card, adding `motif: true` on a motif's small comma, `paint` (the
-      token it is painted in) and `inside` (whether a comma's drawing keeps inside its box);
     - `phraseTargets`: the touch targets of the numbers and the parts' letters, `{phrase, part, label, left, top,
-      right, bottom}`, `part` null for a number; `motifTargets`: those of the motifs' commas on the card, `{motif, of, label, left, top, right, bottom}`;
+      right, bottom}`, `part` null for a number;
     - `scroll`: `{x, y}`;
     - `ink`: the pencil marks' layer as drawn, `{width, height}`.
     - `ahead`: the next page's top half over the page («Половина страницы заранее»), `{left, top, right, bottom,
@@ -149,9 +140,7 @@ tap's 320 ms between them (`DOUBLE_TAP_MS`); no scenario has them yet.
 `fixtures/` holds the input the app gives each page for *Für Elise* (`src/shared/Playback/FurElise.musicxml`):
 
 - `fur-elise-score.json`: the first A4 page as Verovio engraves it with the app's options (`A4_LAYOUT` and
-  `NOTE_SPACING` of `score-page.ts`), its timemap, and the piece's beat lines; and under `card`, bars 5–20 as the app
-  engraves them for the place shown large, as wide as the card on a page of 1024 × 1366 (964 px), their pages and
-  timemap (`tests/pages/fixture.mjs` makes both);
+  `NOTE_SPACING` of `score-page.ts`), its timemap and the piece's beat lines (`tests/pages/fixture.mjs` makes both);
 - `fur-elise-roll.json`: music-core's roll payload.
 
 They are made by music-core and Verovio. Remake them after a change to either, or to the engraving options, and review

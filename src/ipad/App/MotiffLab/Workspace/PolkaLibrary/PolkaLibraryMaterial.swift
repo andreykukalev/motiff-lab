@@ -124,16 +124,18 @@ enum PolkaLibraryPdfWords {
     }
 }
 
-/// The checks of the PDFs over the app's root: for the rows to say, and at rest while a piece is on the screen or being
-/// opened (E-polka-library-18). `away` is the piece just opened whose PDF is not here.
+/// The checks of the PDFs and the readings of their notes over the app's root: for the rows to say; the checks
+/// at rest while a piece is on the screen or being opened (E-polka-library-18). `away` is the piece just opened whose PDF is not here.
 struct PolkaPdfChecksHost: ViewModifier {
     let checks: PdfChecks
+    let readings: PdfNotesReadings
     let away: AwayPrompt?
     let isResting: Bool
 
     func body(content: Content) -> some View {
         content
             .environmentObject(checks)
+            .environmentObject(readings)
             .onChange(of: isResting, initial: true) { _, resting in checks.isResting = resting }
             .onChange(of: away?.id) { _, _ in
                 if let away, away.reason.isAway { checks.isNotHere(away.url) }

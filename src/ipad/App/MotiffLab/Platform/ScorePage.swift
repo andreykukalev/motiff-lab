@@ -11,7 +11,7 @@ import WebKit
 /// The functions of `window.motiff`; the only place that names them.
 enum PageCommand: String, CaseIterable {
     case show, layout, anchor, rub, rubEnd, input, draw, frames, inView, select, menuSize, menuMoved
-    case menuClosed, pen, beats, focus, card, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
+    case menuClosed, pen, beats, inset, highlight, bookmarks, clearLeft, outline, excerptPicture, showPage, showTick
     case firstTickOn, placeAt, lineAt, standAt, reveal, showStep, notes, checks, performance, phraseMarks, phraseSplit, labelMarks, layers, playing, returnToPlayhead
     case mode, playheads, writing, pressSign, freeSpot, markForgotten, pageView, turn, concert, notesOnly, guitar, fingering, inkHidden, closed, count, differs
     case noteNames, signs, signFrame, placeOffer, wayBack, showStretch, byHand, wholeLine, onlyWholeLines
@@ -96,7 +96,7 @@ enum PageEvent {
         case noteMarker, handles, playheadAway, checkFlag, unreadPage, differBar, performanceBar, phraseMark, partMark, labelMark, labelSpots
         case phraseBoundary, phraseMoved
         case place, heads, drag, blank, wayBack, eyeOpened
-        case leave, cardLayout, coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
+        case coloured, tabNote, chordName, finger, sign, markMoved, markAway, ahead
     }
 
     case pages(first: Int, last: Int, count: Int)
@@ -150,8 +150,6 @@ enum PageEvent {
     case wayBack
     /// A gesture that chooses a place opened the eye of the top bar (page-notes-only.ts).
     case eyeOpened
-    case leave
-    case cardLayout([String: Any])
     /// A passage the pen's colour bars coloured (finding 31), as Select would have selected it; the selection stays.
     case coloured(start: Double, end: Double)
     /// A guitar version's tablature note tapped (v1.9 и-3): the piece's note it stands for, and where it is, for its card.
@@ -205,7 +203,6 @@ enum PageEvent {
         case .blank: .blank
         case .wayBack: .wayBack
         case .eyeOpened: .eyeOpened
-        case .leave: .leave
         case .markAway: .markAway
         default: nil
         }
@@ -304,7 +301,7 @@ enum PageEvent {
         }
     }
 
-    /// The pages, the version's markers on them, the playheads and Expand's card.
+    /// The pages, the version's markers on them and the playheads.
     private static func markEvent(_ kind: Kind, _ value: Any?, _ message: [String: Any]) -> PageEvent? {
         let fields = value as? [String: Any]
         switch kind {
@@ -322,8 +319,6 @@ enum PageEvent {
             return (value as? [[String: Any]]).map { .heads(grips($0)) }
         case .drag:
             return PlayheadGesture(message: value).map { .drag($0) }
-        case .cardLayout:
-            return fields.map { .cardLayout($0) }
         case .coloured:
             return span(fields).map { .coloured(start: $0.start, end: $0.end) }
         case .markMoved:

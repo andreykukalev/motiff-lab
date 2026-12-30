@@ -305,6 +305,10 @@
   --polka-measure-bar-source-line-gap: 5px;
   --polka-measure-bar-source-done-width: 150px;
   --polka-measure-bar-source-done-height: 5px;
+  --polka-measure-bar-status: 60px;
+  --polka-measure-bar-status-lead: 32px;
+  --polka-measure-bar-status-trail: 20px;
+  --polka-measure-bar-status-gap: 14px;
   --polka-measure-bar-read-only-window: 400px;
   --polka-measure-more-piece-width: 300px;
   --polka-measure-more-icon-tile: 28px;
@@ -365,6 +369,9 @@
   --polka-measure-library-filters-list: 360px;
   --polka-measure-library-material-small: 16px;
   --polka-measure-library-place-column: 104px;
+  --polka-measure-library-read-button: 152px;
+  --polka-measure-library-read-place: 84px;
+  --polka-measure-library-read-row: 60px;
   --polka-measure-library-columns-head: 26px;
   --polka-measure-library-check: 26px;
   --polka-measure-library-starter-row: 60px;

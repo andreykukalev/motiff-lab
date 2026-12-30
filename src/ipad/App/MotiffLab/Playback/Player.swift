@@ -154,13 +154,6 @@ final class Player: ObservableObject {
         send(down ? .noteOn(pitch: pitch, velocity: 80) : .noteOff(pitch: pitch))
     }
 
-    /// Where the playhead may go: inside the loop when one plays (before its end, so playing does not run past it), else
-    /// anywhere from the start.
-    nonisolated static func place(_ tick: Double, inside loop: Range<Double>?) -> Double {
-        guard let loop, !loop.isEmpty else { return max(0, tick) }
-        return min(max(tick, loop.lowerBound), max(loop.lowerBound, loop.upperBound - 1))
-    }
-
     /// The passage that loops, in ticks; nil when nothing loops.
     @Published private(set) var loop: Range<Double>?
 
@@ -250,8 +243,8 @@ final class Player: ObservableObject {
         return decided.state
     }
 
-    /// The score's selection as it is now, after focus: the model takes it (T9–T11), and
-    /// the engine loops what the model says again, in place of the loop another owner, such as focus, gave it.
+    /// The score's selection as it is now: the model takes it (T9–T11), and
+    /// the engine loops what the model says again, in place of the loop another owner gave it.
     func hold(selection range: Range<Double>?) {
         apply(.select(range))
         let wanted = PlaybackModel.engineLoop(model)
@@ -313,7 +306,7 @@ final class Player: ObservableObject {
     @Published private(set) var hearing = Hearing.original
     /// Whether a variation is there to hear.
     @Published private(set) var hasVariation = false
-    /// Whether what stands in the variation's place is another version of the piece, heard in focus (0022, section 5):
+    /// Whether what stands in the variation's place is another version of the piece (0022, section 5):
     /// then the switch reads Notes / Version / Alternate.
     @Published private(set) var secondIsVersion = false
 

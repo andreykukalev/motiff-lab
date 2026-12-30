@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The open source of the piece and the notes made from it (kit rules, «Пара „PDF | Ноты“», 29.12; canvas B-75, PS-12, PD-15, PD-16):
 /// «PDF | Ноты», «Запись | Ноты», «Фото | Ноты», right after «Библиотека» and in one place on all of them. No notes yet: «Распознать»;
-/// while they are read, how far that is. With several sources an arrow inside the first button opens their list (PolkaSourceList).
+/// while they are read, how far that is, or «В очереди». With several sources an arrow inside the first button opens their list (PolkaSourceList).
 /// `folded`, in a narrow window (PD-09, B-124), it is one button with the name of the side open, whose list has both sides.
 struct PolkaSourcePair: View {
     @ObservedObject var materials: PolkaPieceMaterials
@@ -37,7 +37,7 @@ struct PolkaSourcePair: View {
     /// The source itself, with the arrow to the others.
     private func original(_ source: PolkaPieceSource) -> some View {
         let several = materials.sources.count > 1
-        let chosen = materials.on != .notes
+        let chosen = !materials.onNotes
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.lg)
         return HStack(spacing: 0) {
             Button(action: materials.showOriginal) {
@@ -127,16 +127,16 @@ struct PolkaSourceNotesTab: View {
     var body: some View {
         let notes = materials.notes(of: source)
         Button { press(notes) } label: { label(notes) }
-            .buttonStyle(PolkaPlateStyle(chosen: materials.on == .notes, cornerRadius: PolkaRadius.lg))
+            .buttonStyle(PolkaPlateStyle(chosen: materials.onNotes, cornerRadius: PolkaRadius.lg))
             .polkaAmber(asking || open, cornerRadius: PolkaRadius.lg)
-            .polkaSelected(materials.on == .notes)
+            .polkaSelected(materials.onNotes)
             .accessibilityLabel(spoken(notes))
             .accessibilityHint(materials.why(source) ?? "")
             .accessibilityIdentifier("ml-source-notes")
             .polkaPopover(isPresented: $open) {
                 Group {
-                    if case .reading(let page, let count) = materials.notes(of: source) {
-                        PolkaPdfNotesProgress(page: page, count: count, text: materials.text, stop: materials.stopReading)
+                    if let progress = PolkaPdfNotesProgress(materials, source) {
+                        progress
                     } else if let why = materials.why(source) {
                         Text(why).polkaText(PolkaType.body).fixedSize(horizontal: false, vertical: true)
                     }
@@ -147,16 +147,16 @@ struct PolkaSourceNotesTab: View {
             }
             // Read to the end, or stopped: there is nothing more to tell.
             .onChange(of: notes) { before, now in
-                if case .reading = before, case .reading = now { return }
+                if before.isComing && now.isComing { return }
                 open = false
             }
     }
 
     private func press(_ notes: PolkaPieceMaterials.Notes) {
         switch notes {
-        case .main, .ready: materials.showNotes()
+        case .main, .ready, .others: materials.showNotes(of: source)
         case .none, .refused: ask()
-        case .reading, .others, .away: if told { open = true }
+        case .queued, .reading, .away: if told { open = true }
         }
     }
 
@@ -164,14 +164,14 @@ struct PolkaSourceNotesTab: View {
         let text = materials.text
         Group {
             switch notes {
-            case .main, .ready:
+            case .main, .ready, .others:
                 PolkaSourceWord(text["polkaPiece.materials.notes"])
-            case .others:
-                PolkaSourceWord(text["polkaPiece.materials.notes"]).foregroundStyle(PolkaColor.nodata)
             case .none:
                 PolkaSourceWord(text["polkaPiece.source.recognise"])
             case .refused, .away:
                 PolkaSourceWord(text["polkaPiece.source.recognise"]).foregroundStyle(PolkaColor.nodata)
+            case .queued:
+                PolkaSourceWord(text["polkaPdf.notes.queued"])
             case .reading(let page, let count):
                 HStack(spacing: 0) {
                     PolkaPdfNotesRing(done: Double(page) / Double(max(count, 1))).padding(.leading, PolkaRadius.lg)
@@ -188,6 +188,7 @@ struct PolkaSourceNotesTab: View {
         case .main, .ready, .others: return text["polkaPiece.materials.notes"]
         case .none, .away: return text["polkaPdf.notes.get"]
         case .refused: return text["polkaPiece.source.recognise.refused"]
+        case .queued: return text["polkaPdf.notes.queued.spoken"]
         case .reading(let page, let count): return text.format("polkaPdf.notes.progress.spoken", String(page), String(count))
         }
     }

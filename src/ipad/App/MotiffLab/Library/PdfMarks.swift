@@ -23,13 +23,16 @@ struct KeptPdfCheck: Codable, Equatable, Sendable {
 }
 
 /// The checks of the library's PDFs, by content, and the PDFs found not to be where their links lead. Written by
-/// `PdfChecks` alone.
+/// `PdfChecks` alone, but for `staying`.
 struct PdfMarks: Equatable, Sendable {
     var kept: [String: KeptPdfCheck] = [:]
     /// The pieces whose PDF was looked for since the app started and is not there.
     var away: Set<URL> = []
     /// The PDFs music-core gave no answer to since the app started, by content: nothing is said of them.
     var unanswered: Set<String> = []
+    /// The pieces that keep their place in the list «iPad прочитает ноты» whatever became of them (`PolkaLibraryBrowser`,
+    /// in the marks it makes its list by).
+    var staying: Set<URL> = []
 
     /// Nil for a piece with notes, and for a PDF not checked yet.
     func of(_ entry: LibraryEntry) -> PdfMark? {
@@ -48,6 +51,7 @@ struct PdfMarks: Equatable, Sendable {
         switch material {
         case .onlyPdf: return entry.pdf != nil
         case .readable:
+            if staying.contains(entry.url) { return true }
             guard case .checked(let check) = of(entry) else { return false }
             return check.isReadable
         case .notes, .pdf, .recording, .drafts, .marks: return material.isIn(entry.sources)

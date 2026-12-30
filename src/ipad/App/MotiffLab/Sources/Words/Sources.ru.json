@@ -39,7 +39,7 @@
   "sources.sheet.toastRead.few": "Ноты распознаны · {0} страницы",
   "sources.sheet.toastRead.many": "Ноты распознаны · {0} страниц",
   "sources.sheet.toastRead.one": "Ноты распознаны · {0} страница",
-  "sources.sheet.toastWorking": "Теперь рабочие — ноты с {0}",
+  "sources.sheet.toastWorking": "Теперь это основные ноты: {0}",
   "drafts.word": "Черновик",
   "drafts.toastRemoved": "Черновик «{0}» удалён",
   "drafts.elsewhereUnread": "Файл пьесы «{0}» не удалось прочитать: черновик не изменён.",

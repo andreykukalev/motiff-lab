@@ -41,8 +41,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   `PhrasesAnswer`, `PhraseState`, `PhraseNeighbourAnswer`, `PlacesCompareAnswer`), `GuitarAnswer.swift` (`GuitarViewAnswer`, `guitar.view`, v1.9 и-1),
   `GuitarChoice.swift` (the piece's «Инструмент» choice kept on the device, `motiff.guitar.<id>`, its Pro part, and
   `GuitarPlay`, what of it sounds), `DraftAnswers.swift` (the drafts' answers), `IdeasAnswer.swift` (`ideas`, `idea.keep`, v1.6 i-18), `FormSection.swift` (Piece DNA's lane, the Contents, the
-  letters), `CheckPageEntry.swift` (a scan's page as `check` counts it, v1.6 i-8), `VersionEntry.swift` (the version
-  Expand is handed, v1.6 i-10b).
+  letters), `CheckPageEntry.swift` (a scan's page as `check` counts it, v1.6 i-8), `VersionEntry.swift` (a version as
+  `performances` lists it).
 - The piece. `OpenPiece.swift`: a piece opened in music-core, engraved, a PDF piece (`isDocument`), a recording only
   (`recording`), a draft shown (`draft`); `readablePdf`, the one test of a PDF this iPad can show; `title(of:given:own:)`,
   the one title a piece opens with (a new file's music-core's, its name cleaned; a project file's own name, v1.13);
@@ -56,7 +56,8 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Platform`. Wh
   at a time, those asked for meanwhile one more), `settled` (every change so far is on the disk, for the app being left and for another piece taking the screen,
   `ClosedPieces.close`; the screens are asked for theirs first, `PieceWorkKeeping`),
   `discard` and `takeBack` (an open piece being deleted: nothing writes its file); `PieceEdits`, which counts the changes
-  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps),
+  as `MusicCore.call` gets their answers and tells the keeper (`calls`, the calls that change what the file keeps; `isWorked`, whether
+  any but where the musician is was among them),
   and tells of a change refused or not begun because the piece is a later build's (`readOnlyTried`, `OpenPiece.triesChange`), for its window
   (`PolkaReadOnlyHost`, [polka-shared](polka-shared.md)).
   `LabelFiles.swift` (2.0 PR 7, decision record 0044):

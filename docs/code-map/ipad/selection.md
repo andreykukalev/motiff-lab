@@ -46,7 +46,7 @@ selection, so the play range's readers read it with it: the notes' one cursor, `
 `redo` give the step whose selection the caller selects again, with the toast put away; `takeBack` is the history as it was
 before the palm's touch (`PalmTouches`). `select` (music-core's
 refusal back, nil once selected) and `loadPhrases` ask music-core and keep its answer. `ScoreController` (the composition root) calls them, then runs what follows (the
-page, the play range, Expand), and clears the selection (`answered(nil)`) after leaving Expand. The views that show the selection or the phrases observe
+page, the play range), and clears the selection (`answered(nil)`). The views that show the selection or the phrases observe
 the model themselves (S7b, S7c). The model's
 state is set only through its methods. What stays in the root, and the step that removes it (S7): [ADR 0031](../../architecture/adr/0031-ipad-score-modules.md), the
 notes of 2026-11-18.

@@ -22,13 +22,11 @@ const anything = new Proxy(function () {}, {
 /** Something that answers `overrides` as given and anything else as `anything`. */
 const fake = (overrides) => new Proxy(anything, { get: (_, key) => (key in overrides ? overrides[key] : anything) });
 
-/** The engraved pages and the card's pages the document holds now, as parsed SVG. */
-const shownNow = { pages: [], card: [] };
-/** The card's score (page-card.ts `cardScore`, made as the modules load): its pages are the card's. */
-const cardScore = fake({ querySelectorAll: (selector) => (selector === ":scope > .card-page > svg" ? shownNow.card : []), querySelector: () => null });
+/** The engraved pages the document holds now, as parsed SVG. */
+const shownNow = { pages: [] };
 /** The page's document: its pages are the engraved ones; it finds nothing else. */
 const pageDocument = fake({
-    createElement: () => fake({ querySelector: (selector) => (selector === ".card-score" ? cardScore : anything) }),
+    createElement: () => fake({ querySelector: () => anything }),
     querySelectorAll: (selector) => (selector === "#pages > .page > svg" ? shownNow.pages : []),
     querySelector: () => null,
 });
@@ -53,10 +51,9 @@ test("the notes Swift closed are closed, with a tied note's later piece and its 
     assert.ok(!isClosed("n_0003"));
 });
 
-test("pages engraved again close the same notes, and so does every new card in focus (E-closed-1, E-closed-11)", async () => {
+test("pages engraved again close the same notes (E-closed-1)", async () => {
     const { closed } = await page("page-closed");
     const { show } = await page("page-layout");
-    const { showCard } = await page("page-card");
     // The page's selection layer, as page.ts adds it before the first pages show.
     (await page("page-selection")).installSelection();
     shownNow.pages = [parse(svg)];
@@ -67,13 +64,9 @@ test("pages engraved again close the same notes, and so does every new card in f
     shownNow.pages = [parse(svg)];
     show({ pages: [svg], timemap });
     assert.ok(headHidden(shownNow.pages[0], "a1"), "closed on the pages engraved again");
-    shownNow.card = [parse(svg)];
-    showCard({ pages: [svg], timemap, start: 0 });
-    assert.ok(headHidden(shownNow.card[0], "a1") && !headHidden(shownNow.card[0], "b1"), "closed on the card");
     closed({});
-    assert.ok(!headHidden(shownNow.pages[0], "a1") && !headHidden(shownNow.card[0], "a1"), "open everywhere again");
+    assert.ok(!headHidden(shownNow.pages[0], "a1"), "open again");
     shownNow.pages = [];
-    shownNow.card = [];
 });
 
 /** Plays `tick` on a page whose notes sounding are `ids`, `lit` keeping those marked as playing; what `playing` answered. */

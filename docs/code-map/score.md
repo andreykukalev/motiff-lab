@@ -18,7 +18,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
   (`ipad-page/page-pictures.ts`).
   Tests: `excerpt.test.mjs`.
 - `page-reader.ts` (W3.13): one engraved page read from Verovio's SVG text in page units (`readPage`: a `PageReader`
-  walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`; `placedMatrix`), `staffFrames`, the page types and
+  walk, a reader per `g.system`, `g.measure`, `g.staff`, `g.note`; `placedMatrix`), the page types and
   `Rect`, `FING` (a fingering digit's id, `page-fingering.ts`). Parser:
   `svg-parse.ts`. `page-shape.ts` (v1.7 e-6, DOM-free): the pages' shape (`pageShape`), the Contents' pictures' height, `markPageShape` (`--page-ratio` for `Web/score.css`).
 - `closed-notes.ts` (v1.18 «Сначала сам»): `closeNotes`, which parts of Verovio's SVG hide in a closed stretch (heads,
@@ -75,7 +75,7 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 - `sheet-taps.ts` (kit rules, «Скрыть панели»; 2.0): `tapOwner`, pure: whose a point of the sheet is, `notes` (the place
   whole, its edges, the cursor's strip, a system with its slack, a notehead with its own), `paper` (a margin or a gap of at
   least `polka-size-paper-margin`; the slack gives way to it along the view's sides) or `neither` (a narrower gap). The one
-  owner of the zones: the page's taps, «Крупно»'s card (`cardOwner`) and the place layer (`PressHost.onNotes`) ask it through
+  owner of the zones: the page's taps and the place layer (`PressHost.onNotes`) ask it through
   `ipad-page/page-sheet.ts`, and nobody measures a zone beside it. `short-press.ts`: `ShortPress`, whether the last press
   was a short tap of one finger, never the stylus's (`follow` listens; the lanes' page has its own), and `tapSlop`, how far a tap may move (`drag-start`, 10), which the place layer goes by too; a press the app takes for a tap all the same is `forgive`n (`ipad-page/page-touch.ts`). Tests:
   `sheet-taps` (a sweep over the whole view of both appearances of the page), `page-paper-tap` (what the page tells the app, over
@@ -113,12 +113,11 @@ change to the engraving options (`score-page.ts`) fails the run's fixture check 
 
 `score-page.ts` is loaded by no page (the A4 layout the node tests and `Engraver.swift` share).
 
-- Members: `PhraseCard`, `createPhraseCard` (the page uses `cardLayout`); `ScoreRules`, `ScorePan` (it uses `modeOf`,
+- Members: `ScoreRules`, `ScorePan` (it uses `modeOf`,
   `beatUnder`); `readMarks`, `writeMarks`, `anchorBar`, `MIN_POINT_DISTANCE`, `TAP_DISTANCE`; `ScoreGeometry.barToPage`,
   `pageOf`; `MenuPin.moving`; `dispose` of `SelectionLayer`, `PlaceLayer`, `ScorePress`, `ScorePlayheadMarks`; `num`;
   `PlayheadPress.owns`; `next` and its steps in `playback-model.ts`; `applyTheme`,
   `applyStoredTheme`, `themeChoice`; `applyLanguage`, `clampSplit`.
-- Branches: the dot handles draw in Select with `places()` false, which is in focus: confirm on the device before
-  cutting.
+- Branches: the dot handles draw in Select with `places()` false: confirm on the device before cutting.
 
 The Swift side of the selection: [`ipad/selection.md`](ipad/selection.md).

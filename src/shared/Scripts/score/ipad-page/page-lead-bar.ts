@@ -15,14 +15,14 @@ import { state } from "./page-state.js";
 const LEAD_CLASS = "lead-bar";
 const LABEL_CLASS = "lead-bar-label";
 
-/** Draws the bar before the place as the playback model last gave it, or takes it away; none in focus. */
+/** Draws the bar before the place as the playback model last gave it, or takes it away. */
 export function drawLeadBar(): void {
     for (const old of document.querySelectorAll(`body > .${LEAD_CLASS}, body > .${LABEL_CLASS}`)) {
         old.remove();
     }
     const lead = state.heads?.lead ?? null;
     const geometry = state.geometry;
-    if (lead === null || geometry === null || state.focus) {
+    if (lead === null || geometry === null) {
         return;
     }
     // Open on its right toward the place also when the place goes on on the next system (E-pagecursor-4).

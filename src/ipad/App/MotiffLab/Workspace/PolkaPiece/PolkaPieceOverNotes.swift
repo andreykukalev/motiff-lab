@@ -129,6 +129,7 @@ struct PolkaPieceTells: View {
     @ObservedObject private var told: PolkaTold
     /// Over the piece's PDF, the way to the notes; over them nothing, as they are there (`PolkaPdfBeside`).
     private let openNotes: () -> Void
+    @Environment(\.polkaMainNotes) private var mainNotes
 
     init(session: PolkaPieceSession, openNotes: @escaping () -> Void) {
         self.session = session
@@ -152,6 +153,11 @@ struct PolkaPieceTells: View {
         case .putLabelBack: return PolkaAction(title: title, perform: session.labels.putBack)
         case .putBookmarkBack: return PolkaAction(title: title, perform: session.phrases.bookmarks.putBack)
         case .putConversationBack: return PolkaAction(title: title, perform: PolkaPieceAssistant(session).putConversationBack)
+        case .bringMainBack:
+            return PolkaAction(title: title) {
+                told.close()
+                mainNotes?.bringBack(from: session)
+            }
         case .openNotes:
             return PolkaAction(title: title) {
                 told.close()

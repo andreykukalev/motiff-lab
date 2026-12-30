@@ -82,13 +82,7 @@ test("the numbers of two short bars side by side do not lie on each other", () =
     }
 });
 
-test("none stand in focus, and all go with the doubts", () => {
-    state.focus = true;
-    try {
-        assert.equal(checks({ doubtful: [{ tick: 0, bar: 1 }] }), 0);
-    } finally {
-        state.focus = false;
-    }
+test("all go with the doubts", () => {
     checks({ doubtful: [{ tick: 0, bar: 1 }] });
     assert.equal(checks({}), 0);
     assert.equal(drawn("check-flag").length, 0);

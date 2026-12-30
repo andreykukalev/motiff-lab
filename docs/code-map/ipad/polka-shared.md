@@ -131,10 +131,11 @@ screen that had it first; a part every app could use and that knows nothing of a
   scroll, what is opened out in it, what it showed last. A screen gives a panel its own by `polkaPanelLeft(_:at:)`, with the place if it is about one (one seen stands as the place changes); `@PolkaLeftOpen("name")`
   is a panel's flag kept there, in place of a `@State`; `PolkaPanelScroll`, under the content in `PolkaPiecePanelHost`, keeps the scroll and brings it back.
 - `PolkaPieceSource.swift` (B-75; #1438): `PolkaPieceSource`, one of the piece's sources (PDF, photos, recording, notes alone) and the pure rule
-  `all(_:document:notes:)` that works them out from music-core's `SourceLayers`; `SourceLayers(expected:)`, the same from the piece's summary for the first frame.
+  `all(_:document:notes:)` that works them out from music-core's `SourceLayers`; `others`, the notes a source opens that are not the main ones (#1444); those no source opens stand alone at the end;
+  `SourceLayers(expected:)`, the same from the piece's summary for the first frame.
 - `PolkaPieceMaterials.swift`: `PolkaPieceMaterials`, the piece's sources (`sources`, read from `sources.layers` once the screen has landed) and which of them
-  is on the screen, itself or its notes (`on`, its one owner: `.notes`, `.pdf`, `.recording`; `choose`, `showOriginal`, `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
-  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s, `opensRead` and the reading, `PolkaNotesReading`, a PDF-only piece's); `notes(of:)`, the state of a source's notes, `why`, why they
+  is on the screen, itself or its notes (`on`, its one owner: `.notes`, `.pdf`, `.recording`, `.others`, notes that are not the main ones; `coming`, those on their way, and `onNotes`, the pair's side; `choose`, `showOriginal`, `showNotes(of:)`, `show(recording:)`, `showPdf` and `showNotes` mark `view-switch`;
+  `opensPdf` and `leavesPdf` are `PolkaPdfBeside`'s, `otherNotes` (`PolkaOtherNotesOpening`) is `PolkaOtherNotes`, `opensRead` and the reading, `PolkaNotesReading`, a PDF-only piece's); `notes(of:)`, the state of a source's notes, `why`, why they
   cannot be had, `pages`, the bars its PDF's pages start with; the words of the pair and the list.
 - `PolkaSourceSwitch.swift`: `PolkaSourcePair`, «PDF | Ноты» of the open source in every piece's top bar (`ml-source-pdf`, `ml-source-recording`, `ml-source-notes`; the arrow
   `ml-sources`), `PolkaSourceNotesTab`, its second button («Ноты», «Распознать», «Ноты: 3 из 5»), `PolkaSourceButton`, the one button of a narrow window, `PolkaSourcePlate`.
