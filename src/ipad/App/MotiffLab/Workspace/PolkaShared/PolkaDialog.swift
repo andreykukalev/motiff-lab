@@ -168,7 +168,7 @@ struct PolkaNameDialog: View {
     let mayBeEmpty: Bool
     let save: (String) -> Void
     let close: () -> Void
-    private let opensEmpty: Bool
+    @State private var opensEmpty: Bool
     @State private var name: String
     @FocusState private var focused: Bool
 
@@ -182,7 +182,7 @@ struct PolkaNameDialog: View {
         self.mayBeEmpty = mayBeEmpty
         self.save = save
         self.close = close
-        opensEmpty = initial.isEmpty
+        _opensEmpty = State(initialValue: initial.isEmpty)
         _name = State(initialValue: initial)
     }
 

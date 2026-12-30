@@ -16,11 +16,16 @@ final class PolkaFieldsTests: XCTestCase {
 
     func testNoStateChangesAFieldsSize() {
         let sizes = [(false, false), (true, false), (false, true)].map { focused, refused in
-            size(of: Text(verbatim: "3/8").polkaField(focused: focused, refused: refused))
+            size(of: Text(verbatim: "3/8").polkaField(focused: focused, refused: refused).polkaWindowTones())
         }
         XCTAssertEqual(Set(sizes.map(\.height)).count, 1)
         XCTAssertEqual(Set(sizes.map(\.width)).count, 1)
         XCTAssertEqual(sizes[0].height, PolkaSize.field, accuracy: 0.5)
+    }
+
+    /// The label's, the assistant's and the observation's fields did not change (part 4, «Где это на холсте»).
+    func testAFieldBesideTheNotesKeepsItsHeight() {
+        XCTAssertEqual(size(of: Text(verbatim: "3/8").polkaField(focused: false)).height, PolkaSize.touchMin, accuracy: 0.5)
     }
 
     func testANumberIsReadInItsRange() {

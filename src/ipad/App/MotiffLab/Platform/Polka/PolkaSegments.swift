@@ -17,7 +17,8 @@ struct PolkaSegments<Value: Hashable>: View {
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: window ? PolkaFormMeasure.trackRadius : PolkaRadius.md)
-        let row = window && typeSize.isAccessibilitySize ? AnyLayout(VStackLayout(spacing: PolkaSpace.xxs))
+        let stacked = window && typeSize.isAccessibilitySize
+        let row = stacked ? AnyLayout(VStackLayout(spacing: PolkaSpace.xxs))
             : AnyLayout(PolkaSegmentsRow(spacing: PolkaSpace.xxs))
         row {
             ForEach(options) { option in
@@ -30,7 +31,8 @@ struct PolkaSegments<Value: Hashable>: View {
                         title.padding(.horizontal, PolkaSpace.md)
                         title
                     }
-                    .frame(maxWidth: .infinity, minHeight: PolkaSize.segment)
+                    // As high as the row, which a title on two lines makes higher; one under another each keeps its own.
+                    .frame(maxWidth: .infinity, minHeight: PolkaSize.segment, maxHeight: stacked ? nil : .infinity)
                 }
                 .buttonStyle(PolkaSegmentStyle(chosen: chosen))
                 .polkaSelected(chosen)

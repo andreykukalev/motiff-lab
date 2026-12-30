@@ -46,6 +46,8 @@ struct PolkaLibraryDetails: View {
     @State private var saved: Typed?
     /// The fields as the piece's file has them: as the dialog opened, then as last written.
     @State private var written: Typed
+    /// The fields as the dialog opened: one that was empty then keeps the line of a field to write in (E-form-5).
+    @State private var opened: Typed
     @State private var problem: String?
     @State private var lines: LinesAnswer?
     @FocusState private var focus: Field?
@@ -67,6 +69,7 @@ struct PolkaLibraryDetails: View {
         let opened = Typed(title: summary?.playersTitle ?? entry.title, composer: summary?.playersComposer ?? entry.composer ?? "",
                            tags: summary?.tags ?? entry.tags, playlists: entry.playlists)
         _written = State(initialValue: opened)
+        _opened = State(initialValue: opened)
         _title = State(initialValue: opened.title)
         let named = summary?.titleFrom == "file" ? summary?.title : nil
         _fileTitle = State(initialValue: named ?? ProjectFiles.title(of: entry.url.lastPathComponent))
@@ -92,7 +95,7 @@ struct PolkaLibraryDetails: View {
                 PolkaLibraryLinesUnread(lines: lines, text: text)
                 composerField
                 musicLine
-                PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text)
+                PolkaLibraryTagsField(tags: $tags, typed: $newTag, library: library, text: text, opensEmpty: opened.tags.isEmpty)
                 playlistsList
                 if let source = starter?.source { PolkaLibraryEdition(source: source, text: text) }
                 if let problem {
@@ -143,7 +146,7 @@ struct PolkaLibraryDetails: View {
 
     private var composerField: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            PolkaLabelledField(label: text["polkaLibrary.details.composer"], focused: focus == .composer, opensEmpty: written.composer.isEmpty) {
+            PolkaLabelledField(label: text["polkaLibrary.details.composer"], focused: focus == .composer, opensEmpty: opened.composer.isEmpty) {
                 // One rule for a piece without a composer (L2-03): the empty field says what its card says, «композитор не указан».
                 TextField(text["polkaLibrary.noComposer"], text: $composer)
                     .focused($focus, equals: .composer)
@@ -287,6 +290,7 @@ struct PolkaLibraryTagsField: View {
     @Binding var typed: String
     let library: LibraryModel
     let text: UIText
+    let opensEmpty: Bool
     var offersAll = false
     @FocusState private var focused: Bool
 
@@ -307,7 +311,7 @@ struct PolkaLibraryTagsField: View {
                 }
                 .padding(.horizontal, PolkaSpace.sm)
             }
-            .polkaField(focused: focused, opensEmpty: offersAll)
+            .polkaField(focused: focused, opensEmpty: opensEmpty)
             if focused || offersAll { PolkaLibrarySuggestions(rows: suggestions) }
         }
     }

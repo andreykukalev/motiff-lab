@@ -140,7 +140,7 @@ struct PolkaLinkDialog: View {
                 }
             }
             .padding(.leading, PolkaSpace.md)
-            .polkaField(focused: focused)
+            .polkaField(focused: focused, opensEmpty: true)
             if let line = line(words) {
                 Text(line).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                     .fixedSize(horizontal: false, vertical: true)

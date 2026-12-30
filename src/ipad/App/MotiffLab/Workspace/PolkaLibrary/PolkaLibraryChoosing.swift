@@ -59,7 +59,7 @@ struct PolkaLibraryTagPiecesDialog: View {
         } content: {
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 Text(text.count("polkaLibrary.pieces", pieces.count)).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
-                PolkaLibraryTagsField(tags: $tags, typed: $typed, library: library, text: text, offersAll: true)
+                PolkaLibraryTagsField(tags: $tags, typed: $typed, library: library, text: text, opensEmpty: true, offersAll: true)
                 if let why = Self.cannotPut(chosen, library: library.tags, text: text) {
                     Text(why).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.textMuted)
                 }
