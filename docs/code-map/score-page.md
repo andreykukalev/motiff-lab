@@ -101,8 +101,15 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-motion.ts`: the notes on their way to a new size, never laid out on it. With a panel or the bars the app moves the whole view (Swift's `PolkaFrameMotion`):
   `leave` notes where the page of that line stands, `arrive` answers how it came once it is laid out in the new room. In any other room `moveFrom`
   shows a copy over the pages, which stay untouched. `motionOf("panel" | "reflow")`: the kit's time and curve, for whatever moves on the page.
+  `overNotes` and `nowMoving` put what covers the notes over them, one motion at a time; `stopMoving` ends it (a finger, another view or room).
   All of it is done before the first frame in the new room: `page-layout.ts` `listenResize` watches an element of the room's size (`.room`),
   as WebKit tells `resize` a frame late.
+- `page-lines-motion.ts` (#1500): the notes on their way to other lines, or the lines to other heights. `show` with `moves` leaves the old
+  picture over the pages (`otherPages`), Swift tells the marks, and `arriveLines` brings the line worked on to its height (`page-kept-line.ts`
+  `standLine`) and starts; `layoutInView` moves the lines of the same pages (`moveLines`), once those have all their marks. `page-lines-seen.ts` reads
+  where the lines in view stand and cuts pictures of their pieces out of the old and the new pages; `page-lines-cursor.ts` leads the cursor
+  over them by the sound; which piece goes where, and what fades: the pure `../lines-motion.ts`. While they move the page does not
+  follow the music (`linesMove`). Tests: `lines-motion.test.mjs`, `tests/pages/lines-motion.mjs`.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new
   layout (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-sheet-view.ts`: what of the piece the sheet shows, told as `sheet` with every step of a scroll, a turn or a zoom (`reportSheet`, `forgetSheet`), and the sheet

@@ -71,8 +71,8 @@ export async function arrive({ more }: Parameters<PageCommands["arrive"]>[0]): P
     const scale = box.height / way.from.height;
     return { scale, x: box.left - way.from.left * scale, y: box.top - way.from.top * scale };
 }
-/** The copy on its way; null for none. */
-let moving: { copy: HTMLElement; motion: Animation } | null = null;
+/** What is on its way over the notes, and what more goes with it; null for none. */
+let moving: { copy: HTMLElement; motions: readonly Animation[]; gone: () => void } | null = null;
 
 /** The pages came to stand where they do now from where `from` stood: shows them on the way. Nothing with «Уменьшение движения», nor while the app moves them. */
 export function moveFrom(from: PageOnScreen): void {
@@ -90,10 +90,7 @@ export function moveFrom(from: PageOnScreen): void {
     // way to grow, would look in from the side.
     const seen = (box: DOMRect): boolean => box.right > 0 && box.left < window.innerWidth
         && [{ y: 0, scale: 1 }, { y: move.y, scale }].some(({ y, scale: by }) => box.bottom * by + y > 0 && box.top * by + y < window.innerHeight);
-    const copy = document.createElement("div");
-    copy.id = "moving";
-    copy.setAttribute("aria-hidden", "true");
-    Object.assign(copy.style, { left: `${window.scrollX}px`, top: `${window.scrollY}px`, width: `${window.innerWidth}px`, height: `${window.innerHeight}px` });
+    const copy = overNotes();
     const sheet = document.createElement("div");
     sheet.append(...copies(seen));
     copy.append(sheet);
@@ -101,8 +98,25 @@ export function moveFrom(from: PageOnScreen): void {
     // The sheet holds the document's pixels; the way is of the view's.
     const at = (by: number, x: number, y: number): string => `translate(${x}px, ${y}px) scale(${by}) translate(${-window.scrollX}px, ${-window.scrollY}px)`;
     const motion = sheet.animate([{ transform: at(scale, move.x, move.y) }, { transform: at(1, 0, 0) }], { ...motionOf("panel"), fill: "both" });
-    moving = { copy, motion };
-    motion.onfinish = stopMoving;
+    nowMoving(copy, [motion]);
+}
+
+/** An empty sheet as large as the screen, for what covers the notes meanwhile (score.css `#moving`). It is not a thing of its own to VoiceOver. */
+export function overNotes(): HTMLElement {
+    const copy = document.createElement("div");
+    copy.id = "moving";
+    copy.setAttribute("aria-hidden", "true");
+    Object.assign(copy.style, { left: `${window.scrollX}px`, top: `${window.scrollY}px`, width: `${window.innerWidth}px`, height: `${window.innerHeight}px` });
+    return copy;
+}
+
+/** `copy` covers the notes and `motions` move it: it goes with the first of them, or with whatever else ends the motion, which `gone` is told; so is that of what covered them until now. */
+export function nowMoving(copy: HTMLElement, motions: readonly Animation[], gone: () => void = () => {}): void {
+    moving?.gone();
+    moving = { copy, motions, gone };
+    if (motions.length > 0) {
+        motions[0].onfinish = stopMoving;
+    }
 }
 
 /** The time and the curve of a motion of the kit (`motion`), for whatever moves on the page by itself. */
@@ -112,9 +126,16 @@ export function motionOf(name: "panel" | "reflow"): { duration: number; easing: 
 
 /** The copy goes, and the notes are seen as they stand. */
 export function stopMoving(): void {
-    moving?.motion.cancel();
-    moving?.copy.remove();
+    const last = moving;
     moving = null;
+    last?.motions.forEach((motion) => { motion.cancel(); });
+    last?.copy.remove();
+    last?.gone();
+}
+
+/** The marks drawn over the pages, each an element of its own. */
+export function marksOver(): Element[] {
+    return [...document.body.children].filter((mark) => !mark.matches("#pages, #ink, #ahead, #moving, script"));
 }
 
 /** Copies of the pages and of the marks on them that are `seen`, where they stand in the document. */
@@ -125,7 +146,7 @@ function copies(seen: (box: DOMRect) => boolean): Element[] {
         Object.assign(copy.style, { position: "absolute", left: `${box.left + window.scrollX}px`, top: `${box.top + window.scrollY}px`, width: `${box.width}px`, height: `${box.height}px` });
         return copy;
     });
-    const marks = [...document.body.children].filter((mark) => !mark.matches("#pages, #ink, #ahead, script") && seen(mark.getBoundingClientRect())).map((mark) => {
+    const marks = marksOver().filter((mark) => seen(mark.getBoundingClientRect())).map((mark) => {
         const copy = mark.cloneNode(true) as Element;
         copy.removeAttribute("id");
         return copy;

@@ -185,11 +185,12 @@ final class KeptPlaceTests: XCTestCase {
             await Task.yield()
             self.log.append(name)
             return changes
-        }, engrave: {
+        }, engrave: { place in
             self.view = 1
             await Task.yield()
             self.log.append("laid out")
-        }, show: { self.view = $0 })
+            if let place { self.view = place }
+        })
     }
 
     func testTwoQuickChoicesComeBackToThePlaceOfBeforeTheFirst() async {

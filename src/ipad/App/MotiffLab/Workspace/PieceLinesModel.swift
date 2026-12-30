@@ -37,7 +37,7 @@ final class PieceLinesModel: ObservableObject {
     /// The numbers offered, and whether the notes keep apart at each; none until they are measured.
     @Published private(set) var numbers: [PieceLayout.Number] = []
     /// Where the view is while the notes are laid out on other lines.
-    let place = KeptPlace<(place: ViewAnchor?, zoom: Double, left: Double)>()
+    let place = KeptPlace<ScoreController.ViewKept>()
     private var piece: Int32?
 
     /// The choice the list shows: the one just made, at once, else the piece's.
