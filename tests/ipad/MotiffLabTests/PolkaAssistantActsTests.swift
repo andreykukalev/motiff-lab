@@ -101,6 +101,22 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span)
     }
 
+    /// The way back leads where it led before the request's places, not to nowhere (E-back-18).
+    func testTheWayBackLeadsWhereItLedBefore() async throws {
+        let (session, units) = try await open()
+        let (first, second) = (PhrasePlace(unit: units[0]), PhrasePlace(unit: units[1]))
+        session.phrases.choose(first)
+        await until { self.chosen(session) == first.span && session.player.selection == first.span }
+        session.phrases.choose(second)
+        await until { self.chosen(session) == second.span && session.wayBack.leads?.place?.ticks == first.span }
+        try await ask(session, "app.choose", #"{"place": \#(phrase(3))}"#)
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, second.span)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(chosen(session), second.span)
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, first.span)
+    }
+
     /// The musician's own change of the same thing since: nothing of the request goes back, and it says so.
     func testAChangeOfTheMusiciansOwnKeepsAllOfIt() async throws {
         let (session, units) = try await open()
