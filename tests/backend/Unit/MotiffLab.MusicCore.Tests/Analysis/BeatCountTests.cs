@@ -16,7 +16,7 @@ public class BeatCountTests
     private static Note[] At(params long[] onsets) => [.. onsets.Select((onset, i) => ImportedNote.Of($"n{i}", 60, onset, 60))];
 
     private static string Said(Note[] notes, MeterMap meter, long from, long to, Words words = default) =>
-        string.Join(" ", BeatCount.Of(notes, meter, TickSpan.FromBounds(new Tick(from), new Tick(to)), words).Select(static mark => mark.Text));
+        string.Join(" ", BeatCount.Of(notes, meter, TickSpan.FromBounds(new Tick(from), new Tick(to)), words).Marks.Select(static mark => mark.Text));
 
     [Fact]
     public void Quarters_are_counted_by_the_beats_alone()
@@ -25,7 +25,7 @@ public class BeatCountTests
     }
 
     [Fact]
-    public void Eighths_anywhere_in_the_place_put_an_and_between_every_two_beats()
+    public void Eighths_anywhere_in_the_bar_put_an_and_between_every_two_beats()
     {
         Assert.Equal("1 и 2 и 3 и 4 и", Said(At(0, 480, 720, 960), Meter(4, 4), 0, 1920, Words.Russian));
         Assert.Equal("1 & 2 & 3 & 4 &", Said(At(0, 480, 720, 960), Meter(4, 4), 0, 1920, Words.English));
@@ -51,7 +51,7 @@ public class BeatCountTests
     }
 
     [Fact]
-    public void A_place_all_in_triplets_gives_every_beat_its_three_parts()
+    public void A_bar_all_in_triplets_gives_every_beat_its_three_parts()
     {
         Assert.Equal("1 · · 2 · · 3 · ·", Said(At(0, 160, 320, 480, 960), Meter(3, 4), 0, 1440));
     }
@@ -67,7 +67,7 @@ public class BeatCountTests
     public void The_mark_stands_where_the_place_is_in_the_beat_whatever_note_is_there()
     {
         // One long note and one off-beat eighth: every half of every beat is still marked.
-        IReadOnlyList<CountMark> marks = BeatCount.Of(At(0, 1200), Meter(4, 4), TickSpan.FromBounds(Tick.Zero, new Tick(1920)));
+        IReadOnlyList<CountMark> marks = BeatCount.Of(At(0, 1200), Meter(4, 4), TickSpan.FromBounds(Tick.Zero, new Tick(1920))).Marks;
 
         Assert.Equal([0, 240, 480, 720, 960, 1200, 1440, 1680], marks.Select(static mark => mark.At.Value));
         Assert.Equal([CountKind.Beat, CountKind.Half], marks.Take(2).Select(static mark => mark.Kind));
@@ -84,6 +84,41 @@ public class BeatCountTests
     public void A_place_that_starts_inside_a_bar_is_counted_from_there()
     {
         Assert.Equal("3 4 1", Said(At(960), Meter(4, 4), 960, 2400));
+    }
+
+    /// <summary>Two bars of 3/4, two of 4/4, one of 6/8: each is counted by its own meter and its own notes.</summary>
+    [Fact]
+    public void A_piece_that_changes_its_meter_is_counted_bar_by_bar()
+    {
+        var meter = new MeterMap([
+            new MeterChange(Tick.Zero, new TimeSignature(3, 4)),
+            new MeterChange(new Tick(2880), new TimeSignature(4, 4)),
+            new MeterChange(new Tick(6720), new TimeSignature(6, 8)),
+        ]);
+        PlaceCount count = BeatCount.Of(At(0, 480, 960, 1440, 2880, 3120, 4800, 6720, 6960), meter, TickSpan.FromBounds(Tick.Zero, new Tick(8160)), Words.Russian);
+
+        Assert.Equal("1 2 3 1 2 3 1 и 2 и 3 и 4 и 1 2 3 4 1 · · 2 · ·", string.Join(" ", count.Marks.Select(static mark => mark.Text)));
+        Assert.Equal([2880, 6720], count.Changes.Select(static change => change.Value));
+    }
+
+    [Fact]
+    public void The_count_changes_where_the_beat_is_cut_otherwise_and_not_at_a_bar_of_beats_alone()
+    {
+        // Bars of 2/4: quarters, eighths, quarters, eighths, triplets, sixteenths.
+        long[] onsets = [0, 480, 960, 1200, 1920, 2400, 2880, 3120, 3840, 4000, 4160, 4320, 4480, 4640, 4800, 4920];
+        PlaceCount count = BeatCount.Of(At(onsets), Meter(2, 4), TickSpan.FromBounds(Tick.Zero, new Tick(5760)));
+
+        Assert.Equal([960, 3840, 4800], count.Changes.Select(static change => change.Value));
+    }
+
+    [Fact]
+    public void Where_the_meter_is_not_known_nothing_is_counted_and_the_count_starts_anew_after_it()
+    {
+        TickSpan free = TickSpan.FromBounds(new Tick(1920), new Tick(5760));
+        PlaceCount count = BeatCount.Of(At(0, 1920, 2400, 3840, 5760), Meter(4, 4), TickSpan.FromBounds(Tick.Zero, new Tick(7680)), default, [free]);
+
+        Assert.Equal([0, 480, 960, 1440, 5760, 6240, 6720, 7200], count.Marks.Select(static mark => mark.At.Value));
+        Assert.Equal([5760], count.Changes.Select(static change => change.Value));
     }
 
     [Fact]

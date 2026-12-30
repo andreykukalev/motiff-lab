@@ -33,8 +33,8 @@ struct PolkaAssistantFootLineView: View {
         switch line {
         case .offline: said(RelayProblem.offline.note, "polkaPiece.assistant.offline.check").disabled(checking)
         case .pro: said("polkaPiece.assistant.pro", "polkaPiece.assistant.pro.more")
-        case .ready: way("polkaPiece.assistant.ready")
-        case .conversation: way("polkaPiece.assistant.toChat")
+        case .ready: way("polkaPiece.assistant.ready", .questions, PolkaAssistantMeasure.questionsIcon)
+        case .conversation: way("polkaPiece.assistant.toChat", .left, PolkaMeasure.iconSmall)
         }
     }
 
@@ -59,10 +59,10 @@ struct PolkaAssistantFootLineView: View {
         Text(text[words]).polkaText(PolkaType.label).foregroundStyle(checking ? PolkaColor.nodata : PolkaColor.ink).underline().fixedSize()
     }
 
-    private func way(_ words: String) -> some View {
+    private func way(_ words: String, _ sign: PolkaIconName, _ size: CGFloat) -> some View {
         Button(action: press) {
             HStack(spacing: PolkaSpace.sm) {
-                PolkaIcon(.left, size: PolkaMeasure.iconSmall)
+                PolkaIcon(sign, size: size)
                 Text(text[words]).polkaText(PolkaType.label).lineLimit(1)
             }
             .frame(minHeight: PolkaSize.touchMin)

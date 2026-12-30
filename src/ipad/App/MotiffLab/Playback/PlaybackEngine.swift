@@ -669,7 +669,7 @@ final class PlaybackEngine {
         let perSecond = playing ? ticksPerFrame(tempoIndex(position)) * sampleRate : 0
         reports.append(.position(PositionReport(
             tick: position, state: transportState, frame: frame, ticksPerSecond: countIn == nil ? perSecond : 0,
-            loopStart: loopStart, loopEnd: loopEnd, pass: pass, laps: laps,
+            loopStart: loopStart, loopEnd: loopEnd, pass: pass, laps: laps, once: loopOnce,
             countIn: countIn.map { CountInReport(count: $0.count, left: $0.left, ticksPerSecond: perSecond) }
         )))
     }

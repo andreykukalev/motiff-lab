@@ -23,6 +23,22 @@ final class SelectionModelTests: XCTestCase {
         XCTAssertNil(model.undo())
     }
 
+    /// The line a tool took by itself is no place of the musician's: what stands «в выбранном» does not go to it (E-where-3).
+    func testTheMusiciansPlacesAreToldAndNotTheOneAToolTook() {
+        let model = opened(9_107)
+        var told: [Range<Double>?] = []
+        let following = model.$chosenPlace.sink { told.append($0) }
+        model.answered(one, byTool: true)
+        model.answered(far, byTool: true)
+        XCTAssertEqual(model.taken, far.onset..<far.end)
+        XCTAssertEqual(told, [nil], "the cursor put on another line: the tool's place too")
+        model.answered(far)
+        XCTAssertEqual(told, [nil, far.onset..<far.end])
+        model.answered(nil)
+        XCTAssertEqual(told, [nil, far.onset..<far.end, nil])
+        following.cancel()
+    }
+
     func testAnyOtherStepPutsTheToastAway() {
         let model = opened(9_106)
         model.record(from: nil, to: one, gesture: nil)

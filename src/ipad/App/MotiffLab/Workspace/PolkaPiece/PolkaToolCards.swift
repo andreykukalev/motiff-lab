@@ -15,6 +15,8 @@ final class PolkaToolCards: ObservableObject {
     @Published private(set) var wanted: PolkaTool?
     /// Counts the times the panel came back from behind the notes by its button: its list looks for a card that acts anew.
     @Published private(set) var openings = 0
+    /// The rhythm of a place sounds alone: it has nothing to sound without one, the count over the notes has.
+    @Published private(set) var rhythmSounds = false
     private var following: Set<AnyCancellable> = []
 
     var expanded: Set<PolkaTool> { opened.union(acting) }
@@ -46,6 +48,7 @@ final class PolkaToolCards: ObservableObject {
         guard following.isEmpty else { return }
         follow(tools.takes)
         follow(.hide, tools.hiding.closed.$span.combineLatest(tools.hiding.closed.$opened).map { $0 != nil && !$1 }.eraseToAnyPublisher())
+        tools.rhythm.$alone.removeDuplicates().assign(to: &$rhythmSounds)
         follow(.rhythm, tools.rhythm.$alone.combineLatest(tools.rhythm.$counting).map { $0 || $1 }.eraseToAnyPublisher())
         follow(.chords, tools.chords.$on.eraseToAnyPublisher())
         follow(.reading, reading.$namesOn.combineLatest(reading.$fingersOn).map { $0 || $1 }.eraseToAnyPublisher())

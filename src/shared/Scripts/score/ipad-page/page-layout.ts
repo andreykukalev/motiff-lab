@@ -17,7 +17,7 @@ import { placeHeadPick } from "./page-head-marks.js";
 import { placeSignFrame } from "./page-signs.js";
 import { markPicked, keepTuplets, selection } from "./page-selection.js";
 import { drawHeads, reportPlace, reportPlayheadAway } from "./page-playheads.js";
-import { placeCount } from "./page-count.js";
+import { placeCount, showTopSystem } from "./page-count.js";
 import { forgetSounding } from "./page-sounding.js";
 import { forgetMark, tellMarkMoved } from "./page-mark-place.js";
 import { drawClosed } from "./page-closed.js";
@@ -243,6 +243,7 @@ export function listenScroll(): void {
             reportPages();
             reportSheet();
             reportPlayheadAway();
+            showTopSystem();
             selection.placeMenu();
             tellMarkMoved(true);
         });

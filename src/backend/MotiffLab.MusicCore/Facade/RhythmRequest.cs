@@ -12,7 +12,7 @@ namespace MotiffLab.MusicCore.Facade;
 
 /// <summary>
 /// The rhythm of the selection for the tools of 2.0 stage 3 (brief 4.4.13, 4.4.14, 4.6.9; canvas B-42, B-43, B-45),
-/// three calls that only read: rhythm.count, the count over the notes (<see cref="BeatCount"/>); rhythm.hands, the two
+/// three calls that only read: rhythm.count, the count over the notes, of the whole piece too (<see cref="BeatCount"/>); rhythm.hands, the two
 /// hands' rhythm as two lanes (the strokes <see cref="RhythmSound"/> sounds, so what is seen is what is heard);
 /// rhythm.place, how the place's rhythm is made (<see cref="PlaceRhythm"/>). Its own class, with its calls' list
 /// (<see cref="CallRegistry.OnPiece"/>), keeps them out of <see cref="OpenPiece"/>.
@@ -22,19 +22,25 @@ internal static class RhythmRequest
     /// <summary>The rhythm's calls on an open piece, each answered for its selection; rhythm.hands for a "span" too.</summary>
     public static readonly FacadeCall<OpenPiece>[] Calls =
     [
-        new("rhythm.count", static (piece, _) => Count(piece.State, piece.Selection.Required())),
+        new("rhythm.count", static (piece, request) => Count(piece, request.Bool("whole") == true)),
         new("rhythm.hands", static (piece, request) => Hands(piece, request.Span("span"))),
         new("rhythm.place", static (piece, _) => Place(piece.State, piece.Selection.Required())),
     ];
 
-    /// <summary>{"marks": [{"at", "text", "kind": "beat" | "half" | "part"}]}.</summary>
-    public static string Count(SessionPiece state, MotifSelection selection)
+    /// <summary>
+    /// {"marks": [{"at", "text", "kind": "beat" | "half" | "part"}], "changes": [the starts of the bars where the count changes],
+    /// "noMeter": nothing is counted, as the meter is not known there} of the selection, or of the whole piece whatever is selected.
+    /// </summary>
+    private static string Count(OpenPiece piece, bool whole)
     {
-        IReadOnlyList<CountMark> marks = BeatCount.Of(MotifAnalyzer.Chosen(state.Notes, selection), state.Piece.Meter, selection.Span, state.Words);
+        SessionPiece state = piece.State;
+        TickSpan span = whole ? TickSpan.FromBounds(Tick.Zero, state.Piece.End) : piece.Selection.Required().Span;
+        IReadOnlyList<Note> counted = whole ? state.Notes : MotifAnalyzer.Chosen(state.Notes, piece.Selection.Required());
+        PlaceCount count = BeatCount.Of(counted, state.Piece.Meter, span, state.Words, state.Piece.FreeTime);
         return Answer.Write(json =>
         {
             json.WriteStartArray("marks");
-            foreach (CountMark mark in marks)
+            foreach (CountMark mark in count.Marks)
             {
                 json.WriteStartObject();
                 json.WriteNumber("at", mark.At.Value);
@@ -44,6 +50,14 @@ internal static class RhythmRequest
             }
 
             json.WriteEndArray();
+            json.WriteStartArray("changes");
+            foreach (Tick change in count.Changes)
+            {
+                json.WriteNumberValue(change.Value);
+            }
+
+            json.WriteEndArray();
+            json.WriteBoolean("noMeter", count.Marks.Count == 0 && state.Piece.FreeTime.Any(free => free.Onset < span.End && free.End > span.Onset));
         });
     }
 

@@ -25,9 +25,11 @@ final class SelectionModel: ObservableObject {
     @Published private(set) var phraseSteps = SelectionHistory<PhraseStand>()
     /// The passage selected on the score: a bar tapped, or bars chosen by a long press and a drag.
     @Published private(set) var selection: ScoreSelection?
-    /// The place a tool took by itself where none was chosen (PolkaToolsLine, the one who sets it). Selected as any other, it is
+    /// The place a tool took by itself where none was chosen (PolkaToolsLine asks for it, `select`'s `byTool`). Selected as any other, it is
     /// none of the musician's (`chosen`): a step from it is one from no place, and the piece is not left at it.
-    @Published var taken: Range<Double>?
+    @Published private(set) var taken: Range<Double>?
+    /// `chosen`'s stretch, told once the selection and whose it is are both set: what stands in the musician's place follows it.
+    @Published private(set) var chosenPlace: Range<Double>?
     /// The selection's Undo and Redo (#511 11, SelectionHistory), kept for the piece beside the screen (SelectionHistories).
     @Published private(set) var steps = SelectionHistory<SelectionSpan>()
     /// A clear or a replace, for a while after it (#511 11); nil while none is recent.
@@ -47,17 +49,21 @@ final class SelectionModel: ObservableObject {
     /// Whether `place` is the one a tool took.
     func took(_ place: ScoreSelection) -> Bool { taken == place.onset..<place.end }
 
-    /// The selection as music-core answered it (a select, a clear), or none.
-    func answered(_ selection: ScoreSelection?) {
-        if selection == nil { taken = nil }
+    /// The selection as music-core answered it (a select, a clear), or none; `byTool` for one a tool asked for by itself.
+    func answered(_ selection: ScoreSelection?, byTool: Bool = false) {
+        // First whose it is: whoever reads the selection as it is told reads that with it.
+        taken = byTool ? selection.map { $0.onset..<$0.end } : nil
         self.selection = selection
+        let place = chosen.map { $0.onset..<$0.end }
+        if place != chosenPlace { chosenPlace = place }
     }
 
     /// Selects through music-core in the piece (`piece`), which keeps the selection within what a selection may hold:
     /// `step` false for a selection the player did not make now (the resume point, Undo), `picked` for notes picked one by
-    /// one (v0.6.2), which the selection then names, `replaces` for a new selection in place of the one there was.
+    /// one (v0.6.2), which the selection then names, `replaces` for a new selection in place of the one there was,
+    /// `byTool` for the place a tool takes.
     /// Returns false when music-core refused it.
-    func select(in piece: Int32, request: String, gesture: String?, step: Bool, picked: Bool, replaces: Bool) async -> Bool {
+    func select(in piece: Int32, request: String, gesture: String?, step: Bool, picked: Bool, replaces: Bool, byTool: Bool = false) async -> Bool {
         let answer = await PieceCore(piece: piece).select(request)
         guard var chosen = answer.value?.selection.map(ScoreSelection.init) else { return false }
         if picked { chosen.picked = chosen.noteIds }
@@ -66,7 +72,7 @@ final class SelectionModel: ObservableObject {
         } else {
             changed = nil
         }
-        answered(chosen)
+        answered(chosen, byTool: byTool)
         if step { chose.send() }
         return true
     }

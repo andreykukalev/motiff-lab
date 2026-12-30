@@ -258,9 +258,10 @@ export interface PageCommands {
     /** Closed notes (v1.18 «Сначала сам», page-closed.ts): the piece's notes `notes` hidden in the stretch [start, end), none
      * for nothing closed. Answers how many engraved notes hide. */
     closed(chosen: { notes?: string[]; start?: number; end?: number }): number;
-    /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the place's count as music-core gives it (`rhythm.count`), each mark
-     * over the top staff at its tick; none takes it away. Answers how many marks it placed. */
-    count(shown: { marks?: PageCountMark[] }): number;
+    /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the count as music-core gives it (`rhythm.count`), each mark
+     * over the top staff at its tick; none takes it away. With `top` («Начало страницы») only the page's first system is counted, in
+     * «Лентой» the top one on the screen, and each of the `changes`' systems from the change on. Answers how many marks it placed. */
+    count(shown: { marks?: PageCountMark[]; changes?: number[]; top?: boolean }): number;
     /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
      * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
     differs(given: { bars?: PageDifferBar[]; word?: string }): number;

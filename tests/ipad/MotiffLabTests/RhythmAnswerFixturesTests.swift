@@ -17,7 +17,7 @@ final class RhythmAnswerFixturesTests: FacadeFixturesCase {
         let count = try XCTUnwrap(FacadeAnswer.decode(RhythmCountAnswer.self, counted, of: "rhythm.count"), "\(reported)")
         XCTAssertEqual(count.marks.first?.text, "1")
         XCTAssertEqual(count.marks.first?.kind, "beat")
-        XCTAssertEqual((count.argument["marks"] as? [[String: Any]])?.count, count.marks.count)
+        XCTAssertEqual((count.argument(top: false)["marks"] as? [[String: Any]])?.count, count.marks.count)
         XCTAssertEqual(count.marks.map(\.at), count.marks.map(\.at).sorted())
 
         let lanes = try XCTUnwrap(FacadeAnswerFixturesTests.answers("rhythm", call: "rhythm.hands").first).text

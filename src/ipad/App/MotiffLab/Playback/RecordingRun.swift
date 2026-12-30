@@ -55,11 +55,11 @@ struct RecordingRun: Equatable, Sendable {
     }
 
     /// The frames of a run heard `since` seconds after the node's last render had played `played`: moved on at
-    /// `perSecond` frames a second, at most `Player.heardAhead` (the place never runs on once the audio stopped, as
-    /// `Player.heard`), less the `latency` seconds of sound still on their way to the ear after the stretch unit and the
+    /// `perSecond` frames a second, at most `PositionReport.heardAhead` (the place never runs on once the audio stopped, as
+    /// `PositionReport.heard`), less the `latency` seconds of sound still on their way to the ear after the stretch unit and the
     /// `held` frames of the file the unit still holds, whatever the speed (E-recloop-12).
     static func heard(played: Int64, since: Double, latency: Double, held: Int64, perSecond: Double) -> Int64 {
-        let moved = (min(max(0, since), Player.heardAhead) - max(0, latency)) * perSecond
+        let moved = (min(max(0, since), PositionReport.heardAhead) - max(0, latency)) * perSecond
         return max(0, Int64((Double(played) + moved).rounded(.down)) - max(0, held))
     }
 

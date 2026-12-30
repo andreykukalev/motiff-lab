@@ -1,7 +1,7 @@
 // Where the falling notes are in time (brief 4.4.9): the player says its place about thirty times a second, and the lanes
 // must move at every frame between. SoundClock goes on from the last place at the pace of the last words, and a small
 // difference to the next one is taken up over a moment, so the lanes never jump or run back while the sound goes on. Where
-// the sound repeats a stretch the clock goes round it, always forward; outside the stretch it goes straight on, as the sound does. Pure; the times are the caller's, so Node tests it.
+// the sound repeats a stretch the clock goes round it, always forward, and one that sounds once it never passes the end of; outside the stretch it goes straight on, as the sound does. Pure; the times are the caller's, so Node tests it.
 
 import type { Span } from "../playback/playback-model.js";
 
@@ -32,6 +32,8 @@ export class SoundClock {
     /** How far the place shown was from the player's as the last word came. */
     private drift = 0;
     private span: Span = { start: 0, end: 0 };
+    /** Where a stretch that sounds once ends, and the sound with it. */
+    private end = Infinity;
     /** The sound has just come into the stretch, and the place shown is still on its way there. */
     private entering = false;
 
@@ -39,9 +41,10 @@ export class SoundClock {
         return this.last.playing;
     }
 
-    /** The stretch that sounds round and round. */
-    repeat(span: Span): void {
-        this.span = span;
+    /** The stretch that sounds, round and round or `once`, up to its end; none (null). */
+    keepTo(span: Span | null, once: boolean): void {
+        this.span = span === null || once ? { start: 0, end: 0 } : span;
+        this.end = span !== null && once ? span.end : Infinity;
         this.drift = 0;
     }
 
@@ -64,7 +67,8 @@ export class SoundClock {
             return this.last.tick;
         }
         const since = Math.max(0, now - this.came);
-        return this.wrap(this.last.tick + this.pace * Math.min(since, ALONE_MS) + this.drift * Math.exp(-since / SETTLE_MS));
+        const tick = this.wrap(this.last.tick + this.pace * Math.min(since, ALONE_MS) + this.drift * Math.exp(-since / SETTLE_MS));
+        return this.last.tick <= this.end ? Math.min(tick, this.end) : tick;
     }
 
     /** The pace from the word it is measured from to this one; a jump, a lap's end and a place said again keep the last. */

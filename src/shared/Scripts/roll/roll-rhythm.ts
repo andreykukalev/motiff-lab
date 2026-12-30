@@ -36,7 +36,7 @@ export class RollRhythm {
     private data: HandsRhythm | null = null;
     private layout: RhythmLayout | null = null;
     private tick = 0;
-    /** The stretch sounds once: no place is chosen, and the piece goes on past what is shown. */
+    /** The stretch sounds once: its repeat is off, or no place is chosen and the piece goes on past what is shown. */
     private once = false;
     /** The row the cursor stands in, so the strip scrolls only when the sound comes to another. */
     private row = -1;
