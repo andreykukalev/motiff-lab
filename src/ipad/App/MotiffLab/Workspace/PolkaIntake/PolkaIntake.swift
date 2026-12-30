@@ -259,6 +259,22 @@ final class PolkaIntake: ObservableObject {
         step = why.map { .refused(Refused(name: sound.name, why: $0)) }
     }
 
+    /// A sound's file picked for the piece on the screen, in `file` («Добавить материал»): there is nothing to ask, so it is looked at and
+    /// added there at once, or refused in words.
+    func take(_ url: URL, to file: URL, in library: LibraryModel) async {
+        guard !busy else { return }
+        dismiss()
+        busy = true
+        let checked = await RecordingIntake.check(url)
+        busy = false
+        switch checked {
+        case .success(let milliseconds):
+            await add(Sound(url: url, name: url.lastPathComponent, milliseconds: milliseconds, origin: .files), to: .piece(file), in: library)
+        case .failure(let refusal):
+            step = .refused(Refused(name: url.lastPathComponent, why: .sound(refusal)))
+        }
+    }
+
     /// The piece opened on its screen as from the library; nil when it is the piece on the screen now, else why not.
     private func open(_ file: URL, in library: LibraryModel) async -> PolkaNotAdded.Reason? {
         PolkaSpeed.beginOpening()

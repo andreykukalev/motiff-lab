@@ -9,8 +9,6 @@ enum PolkaShelfMeasure {
     static let edgeWidth: CGFloat = 52
     /// canvas NE-06: 2 между тремя кнопками справа
     static let edgeGap: CGFloat = 2
-    /// canvas B-09: «Показать ноты» 129 на месте трёх кнопок справа
-    static let showNotes: CGFloat = 129
     /// canvas NE-06, NE-27 of 29.12: имя рукой 19 в кнопке возврата 49
     static let backHand: CGFloat = 19
     /// kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600

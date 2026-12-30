@@ -161,14 +161,14 @@ internal static class OriginalOperations
     /// </summary>
     /// <exception cref="KeyNotFoundException">No original has the id.</exception>
     /// <exception cref="InvalidOperationException">
-    /// The original is the only PDF or recording a piece with no notes has (remove the piece instead), or it is to go with
-    /// its notes and the working notes were made from it.
+    /// The original is the PDF or the only recording a piece with no working notes is (remove the piece instead), or it is to
+    /// go with its notes and the working notes were made from it.
     /// </exception>
     public static Project RemoveOriginal(this Project project, string id, DateTimeOffset at, bool withNotes = false)
     {
         ArgumentNullException.ThrowIfNull(project);
         PieceOriginal original = project.FindOriginal(id) ?? throw new KeyNotFoundException($"There is no original {id}.");
-        if (!project.HasNotes && project.Sources.Notes.Count == 0 && id == PieceOriginal.DocumentId)
+        if (!project.HasNotes && id == PieceOriginal.DocumentId)
         {
             throw new InvalidOperationException("A piece that is only its PDF is removed as a piece.");
         }
@@ -194,21 +194,59 @@ internal static class OriginalOperations
     }
 
     /// <summary>
+    /// The piece with the removed original <paramref name="id"/> back as it was, with the segments and sound of its recording and
+    /// the marks on its pages: the way back of a removal, for an original whose bytes were never in the file (a recording's sound).
+    /// It counts as added again <paramref name="at"/>, so another device that took the removal in has it back too.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">No removed original has the id.</exception>
+    /// <exception cref="InvalidOperationException">Its bytes were in the file and went with it: it comes back with its file (<see cref="AddOriginal"/>).</exception>
+    public static Project WithRemovedBack(this Project project, string id, DateTimeOffset at)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        RemovedOriginal tombstone = project.Sources.Removed.FirstOrDefault(removed => removed.Original.Id == id) ?? throw new KeyNotFoundException($"There is no removed original {id}.");
+        if (tombstone.Original.Kept == OriginalKept.File)
+        {
+            throw new InvalidOperationException("The file of a removed original is gone from the piece: add it again.");
+        }
+
+        Project back = project with { Sources = project.Sources with { Removed = [.. project.Sources.Removed.Where(removed => removed != tombstone)] } };
+        return back.WithOriginal(tombstone.Original with { AddedAt = at }).WithPageMarks(id, tombstone.Marks).WithRecordingBack(tombstone.Original, tombstone);
+    }
+
+    /// <summary>
+    /// The piece with its original or its other Notes <paramref name="id"/> called <paramref name="name"/> by the musician; null or
+    /// blank takes the name off, and an original is called by its file again.
+    /// </summary>
+    /// <exception cref="KeyNotFoundException">Neither an original nor other Notes have the id.</exception>
+    public static Project Renamed(this Project project, string id, string? name)
+    {
+        ArgumentNullException.ThrowIfNull(project);
+        string? given = string.IsNullOrWhiteSpace(name) ? null : name.Trim();
+        if (project.Sources.Notes.Any(notes => notes.Id == id))
+        {
+            return project with { Sources = project.Sources with { Notes = [.. project.Sources.Notes.Select(notes => notes.Id == id ? notes with { Name = given } : notes)] } };
+        }
+
+        PieceOriginal original = project.FindOriginal(id) ?? throw new KeyNotFoundException($"There is no original {id}.");
+        return project.WithOriginal(original with { Name = given });
+    }
+
+    /// <summary>
     /// The piece without an original's description and bytes, as its tombstone leaves it: the first PDF's bytes, page map
     /// and marks go with it, as a recording's segments and sound do (the tombstone keeps them), and the page maps other
     /// Notes have of it.
     /// </summary>
     internal static Project Gone(Project project, string id)
     {
+        SourcesLayer sources = id == PieceOriginal.DocumentId ? project.Sources.WithPages(static _ => null) : project.Sources;
         Project gone = project with
         {
             KeptOriginals = [.. project.KeptOriginals.Where(kept => kept.Id != id)],
-            Sources = project.Sources with
+            Sources = sources with
             {
                 Data = Without(project.Sources.Data, id),
                 Marks = Without(project.Sources.Marks, id),
                 Recordings = Without(project.Sources.Recordings, id),
-                Notes = id == PieceOriginal.DocumentId ? [.. project.Sources.Notes.Select(static notes => notes with { Pages = null })] : project.Sources.Notes,
             },
         };
         return id == PieceOriginal.DocumentId ? gone with { Document = null, DocumentMarks = DocumentMarks.Empty, DocumentPages = null } : gone;

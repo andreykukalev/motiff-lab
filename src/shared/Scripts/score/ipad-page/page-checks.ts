@@ -2,8 +2,7 @@
 // pages not read (page-unread.ts), whose room among the systems is made by a layout.
 import type { PageCommands } from "../page-contract.js";
 import { setDoubts } from "./page-doubts.js";
-import { layout } from "./page-layout.js";
-import { keepTop } from "./page-top.js";
+import { layoutInView } from "./page-layout.js";
 import { setUnread } from "./page-unread.js";
 
 /**
@@ -12,9 +11,7 @@ import { setUnread } from "./page-unread.js";
  */
 export function checks({ doubtful = [], unread: pages = [] }: Parameters<PageCommands["checks"]>[0]): number {
     if (setUnread(pages)) {
-        const bringBack = keepTop(true);
-        layout();
-        bringBack();
+        layoutInView();
     }
     return setDoubts(doubtful);
 }

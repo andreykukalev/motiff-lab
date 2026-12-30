@@ -6,38 +6,12 @@ import XCTest
 /// bar and back, with none of the musician's marks, made the main ones with the work kept, and the way back. Over the real music-core and a
 /// library of its own: Für Elise with a performance of it heard on its bars, as the scan server answers. The page is the walk's.
 @MainActor
-final class PolkaOtherNotesTests: XCTestCase {
-    private var folder: URL!
-    private var defaults: UserDefaults!
-    private var library: LibraryModel!
-    private var opened: Set<Int32> = []
-
-    override func setUp() async throws {
-        folder = FileManager.default.temporaryDirectory.appendingPathComponent("others-\(UUID().uuidString)")
-        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        defaults = try XCTUnwrap(UserDefaults(suiteName: "PolkaOtherNotesTests"))
-        defaults.removePersistentDomain(forName: "PolkaOtherNotesTests")
-        let folder = folder!
-        library = LibraryModel(language: "en", folder: { folder }, defaults: defaults)
-    }
-
-    override func tearDown() async throws {
-        for id in opened { _ = await MusicCore.run { MusicCore.close(piece: id) } }
-        opened = []
-        library = nil
-        try? FileManager.default.removeItem(at: folder)
-        defaults.removePersistentDomain(forName: "PolkaOtherNotesTests")
-    }
-
+final class PolkaOtherNotesTests: OwnLibraryTestCase {
     // MARK: - The piece
 
     /// Für Elise in the library with the notes of recordings of it, in phrases and with a bookmark, on its screen.
     private func piece(recordings: Int = 1) async throws -> (session: PolkaPieceSession, materials: PolkaPieceMaterials, others: PolkaOtherNotes) {
-        let example = try XCTUnwrap(OpenPiece.example)
-        let picked = folder.appendingPathComponent("picked-" + example.fileName)
-        try example.data.write(to: picked)
-        await library.open(.success(picked))
-        let piece = try XCTUnwrap(library.piece)
+        let piece = try await example()
         for take in 0..<recordings { try await hear(piece, take: UInt8(take)) }
         KitPiece.markPhrases(of: piece.id)
         let kept = MusicCore.call(piece: piece.id, "bookmark.add", #"{"span": {"onset": 2880, "end": 5760}, "title": "Theme", "now": "2026-12-30T10:00:00Z"}"#)
@@ -206,20 +180,20 @@ final class PolkaOtherNotesTests: XCTestCase {
         await others.becomeMain(by: mainNotes)
         let again = try XCTUnwrap(library.piece)
         XCTAssertNotEqual(again.id, session.piece.id, "the piece opened again")
-        let landing = try XCTUnwrap(mainNotes.landing(of: again))
-        guard case .madeMain(let at, let told) = landing else { throw CancellationError() }
+        let landing = try XCTUnwrap(mainNotes.reopening.landing(of: again))
+        guard case .again(let at?, let told) = landing else { throw CancellationError() }
         XCTAssertEqual(at, tick, accuracy: 1)
         XCTAssertEqual(landing.landing(again).landing?.tick, at)
         XCTAssertEqual(told.offer, .bringMainBack)
         XCTAssertTrue(told.detail?.contains("1 bookmark") == true, told.detail ?? "nothing told of the work")
-        mainNotes.landed(again)
-        XCTAssertNil(mainNotes.landing(of: again), "once")
+        mainNotes.reopening.landed(again)
+        XCTAssertNil(mainNotes.reopening.landing(of: again), "once")
         let now = try await screen(again)
         return (session.piece.id, was, now.session, now.materials)
     }
 
     func testTheOthersMadeMainTakeTheWorkAndTheNotesBeforeAreStillThere() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, materials) = try await made(by: mainNotes)
         let id = session.piece.id
         let (now, count, kept) = (await working(id), await phrases(id), await bookmarks(id))
@@ -233,7 +207,7 @@ final class PolkaOtherNotesTests: XCTestCase {
 
     /// The way back with nothing done since: the piece is as it was, to the tick.
     func testTheWayBackBringsThePieceBackAsItWas() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, _) = try await made(by: mainNotes)
         mainNotes.bringBack(from: session)
         await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
@@ -242,12 +216,12 @@ final class PolkaOtherNotesTests: XCTestCase {
         let (now, ends) = (await working(back.id), PiecePhrases(answer: await call(back.id, "phrases"))?.units.map(\.end))
         XCTAssertEqual(now, was)
         XCTAssertEqual(ends, KitPiece.phraseEnds.map(Double.init))
-        XCTAssertNil(mainNotes.landing(of: back))
+        XCTAssertNil(mainNotes.reopening.landing(of: back))
     }
 
     /// Work done in the piece since stays: the notes change places once more, and it follows them.
     func testTheWayBackKeepsTheWorkDoneSince() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, _) = try await made(by: mainNotes)
         let id = session.piece.id
         let added = await MusicCore.run {
@@ -264,6 +238,24 @@ final class PolkaOtherNotesTests: XCTestCase {
         XCTAssertEqual(Set(kept), ["Theme", "Since"])
     }
 
+    /// So does a material's new name, given in «Материалы пьесы»: the piece then has other materials than right after the change, so its
+    /// file does not come back over the name.
+    func testTheWayBackKeepsWhatWasChangedInTheMaterialsSince() async throws {
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
+        let (_, was, session, materials) = try await made(by: mainNotes)
+        let recording = try XCTUnwrap(materials.layers.originals.first(where: \.isRecording))
+        let made = PolkaMainNotes.materials(materials.layers)
+        await PolkaMaterialsKeeper(library: library, mainNotes: mainNotes).rename(recording.id, "Slow one", in: materials)
+        XCTAssertNotEqual(PolkaMainNotes.materials(materials.layers), made)
+        mainNotes.bringBack(from: session)
+        await until(20) { !mainNotes.making && self.library.piece?.id != session.piece.id }
+        let back = try XCTUnwrap(library.piece)
+        opened.insert(back.id)
+        let layers = SourceLayers(answer: await call(back.id, "sources.layers"))
+        XCTAssertEqual(layers?.working, was)
+        XCTAssertEqual(layers?.original(recording.id)?.shown, "Slow one")
+    }
+
     /// The disk refuses the file: nothing is changed, for the piece opened again from it would have lost what is only in music-core.
     func testNothingChangesWhileTheFileCannotBeWritten() async throws {
         let (session, materials, others) = try await piece()
@@ -272,7 +264,7 @@ final class PolkaOtherNotesTests: XCTestCase {
         let place = try XCTUnwrap(session.piece.file).deletingLastPathComponent()
         try FileManager.default.setAttributes([.posixPermissions: 0o555], ofItemAtPath: place.path)
         addTeardownBlock { try? FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: place.path) }
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         await others.becomeMain(by: mainNotes)
         try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: place.path)
         let (now, count) = (await working(session.piece.id), await phrases(session.piece.id))
@@ -284,7 +276,7 @@ final class PolkaOtherNotesTests: XCTestCase {
 
     /// The piece left right after «Вернуть»: its screen writes nothing over the file brought back.
     func testAPieceLeftWhileItIsBroughtBackStaysBroughtBack() async throws {
-        let mainNotes = PolkaMainNotes(library: library)
+        let mainNotes = PolkaMainNotes(reopening: PolkaPieceReopening(library: library))
         let (_, was, session, _) = try await made(by: mainNotes)
         let file = try XCTUnwrap(session.piece.file)
         mainNotes.bringBack(from: session)
@@ -303,5 +295,28 @@ final class PolkaOtherNotesTests: XCTestCase {
         XCTAssertEqual(told.text, "These are the main notes now: take.wav")
         XCTAssertEqual(told.detail, "Moved with their bars: 1 bookmark · kept: 1")
         XCTAssertNil(PolkaMainNotes.told("These are the main notes now: take.wav").detail)
+    }
+
+    // MARK: - Removing them
+
+    /// «Удалить эти ноты…» (B-124): the piece stays open, its recording has no notes to open, and the panel has their way back.
+    func testOtherNotesRemovedLeaveThePieceAsItIsAndComeBackFromThePanel() async throws {
+        let (session, materials, _) = try await piece()
+        let reopening = PolkaPieceReopening(library: library)
+        let keeper = PolkaMaterialsKeeper(library: library, mainNotes: PolkaMainNotes(reopening: reopening))
+        let notes = try XCTUnwrap(materials.sources.compactMap(\.others).first)
+        XCTAssertTrue(materials.mayRemove(notes))
+        await keeper.remove(notes, from: materials)
+        XCTAssertEqual(library.piece?.id, session.piece.id, "not opened again")
+        XCTAssertEqual(keeper.told?.offer, .bringMaterialBack)
+        XCTAssertTrue(materials.sources.allSatisfy { $0.others == nil })
+        let removed = try XCTUnwrap(materials.layers.removedNotes.first)
+        XCTAssertEqual(removed.id, notes.id)
+        XCTAssertEqual(materials.name(of: removed), materials.name(of: notes))
+        keeper.bringBack(removed, in: materials)
+        await until(10) { materials.layers.removedNotes.isEmpty }
+        XCTAssertEqual(materials.sources.compactMap(\.others?.id), [notes.id])
+        let after = await phrases(session.piece.id)
+        XCTAssertEqual(after, 3)
     }
 }

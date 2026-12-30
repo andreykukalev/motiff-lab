@@ -124,6 +124,11 @@ struct PieceCore: Sendable {
         await typed("sources.layers", request)
     }
 
+    /// `sources.notes.removing`: what removing the notes `id` would take away and leave, nothing changed.
+    func notesRemoving(_ id: String, isolation: isolated (any Actor)? = #isolation) async -> Answer<NotesRemovingAnswer> {
+        await typed("sources.notes.removing", facadeRequest(["id": id]))
+    }
+
     /// `drafts.sheet`: the «В черновик» sheet for the request's "span" of this piece's notes and its "part" (v1.1, ADR
     /// 0034): what can be taken, the piece's drafts and the place where the fragment is the same music. On notes opened
     /// only to be shown, the drafts are those of the piece they were opened from.

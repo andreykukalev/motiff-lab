@@ -189,7 +189,7 @@ final class PolkaPanelsAwayTests: XCTestCase {
 
     /// With «Only draw with Apple Pencil» the finger does not write, so its touch hides the capsule with the rest (BP-03).
     func testTheCapsuleGoesWhereOnlyThePencilWrites() {
-        for tool in [PolkaPencilTool.boundary, .fingers] {
+        for tool in [PolkaPencilTool.boundary, .fingers, .draw(.marker)] {
             XCTAssertTrue(PolkaPencil.takesPaper(tool, pencilOnly: false))
             XCTAssertFalse(PolkaPencil.takesPaper(tool, pencilOnly: true))
         }

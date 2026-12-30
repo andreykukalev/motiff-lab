@@ -17,6 +17,9 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   and its deleting (`deleteOpen`: the piece discarded first, `PieceFileKeeper.discard`, so no save writes its file back;
   its screen leaves once the file has gone, or says that it would not go); under `-ml-screens` it runs
   `ScreensHook.start()` first (the walk's reset and copies, [`../ipad.md`](../ipad.md)).
+- `PolkaMaterialsKeeper.swift` (#1435): `PolkaMaterialsKeeper`, the root's, what changes the materials of the open piece (names, the list of sources, a recording or notes removed and brought
+  back, a PDF added), one owner of its question (`asking`), its notice (`told`) and the last thing removed; a change that gives the piece its main notes or takes them away opens it again
+  (`PolkaPieceReopening`). `PolkaMaterialsHost`: its dialogs over whichever screen is on. `PolkaRemoveNotesDialog.swift`: «Удалить ноты и оставить PDF?» (IN-17), what stays and what goes.
 - `PolkaLibraryList.swift`: `PolkaLibraryList`, pure: the pieces a query finds (`LibraryShelf.apply`, its search rules)
   by title in one sheet (`.all`), by composer in groups from `LibraryShelf.groupsFrom` (20) pieces found, by date opened at any count, and the pieces
   opened last (`recent`); the index's letters (`index`, composers' initials when sorted by composer; the other alphabet one line, `LibraryShelf.indexLine`) and
@@ -100,16 +103,16 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
 - «Настройки» (assistant step A4; canvas B-97, B-156, B-161), opened by
   `PolkaAccountWindows.openSettings` ([polka-shared](polka-shared.md)) and laid over every screen by `PolkaAccountWindowsHost`,
   as are the small windows of the account over them (brief 4.1.20; kit rules, «Вход и учётная запись»): `PolkaAccountWindow.swift`
-  (AC-06, who is signed in; `PolkaWindowStepHeader`; `PolkaAccountAsked`, the API asked until it answers, the settings' page too), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
+  (AC-06, who is signed in; `PolkaWindowStepHeader`, the title with the way back in words under it; `PolkaAccountAsked`, the API asked until it answers, the settings' page too), `PolkaSignInWindow.swift` (AC-04, AC-05, AC-15, AC-16, AC-18, AC-20: the header, the
   scrolling fields, the main button in view; `PolkaSignInShape`, the pure rule of its width and of what a low room leaves;
   `PolkaNewAccountSide`, the warm half) and `PolkaSignInForm.swift` (the fields over `SignInController`, [account](account.md), and
-  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `PolkaSignInActions`). Tests:
+  what went wrong at its cause: `PolkaSignInForm.field`, `banner`; `place`, the field it is said under; `PolkaSignInActions`). Tests:
   `PolkaAccountWindowsTests.swift`, `SignInControllerTests.swift`, the walk `PolkaAccountUITests.swift`.
   `PolkaSettings.swift`: over `PolkaShared/PolkaSettingsSection`, the parts that are done (a new part: a case with its name and icon, and
   its page in `PolkaSettings`), and the sheet: the column beside the page, in portrait behind «Разделы». `PolkaWritingHandPage.swift`: «Рука» over `Platform/WritingHand`.
   `PolkaSettingsPage`: a page's header and its scrolling content.
   `PolkaAccountPage.swift`: «Учётная запись и тариф» over `Account` and `LibrarySync` (`kept`, `online`, `getAllHere`);
-  `PolkaSettingsRow`. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
+  `PolkaSettingsRow`, and `polkaSettingsCell`, the room round a row on a white sheet of rows. `PolkaAccountWords.swift`: its words, pure. `PolkaProfile.swift`: «Имя и фото» over `ProfileController`. `PolkaAccountDeletion.swift`: the deleting step by step (nothing goes
   until what is online was read) and its dialog. The column's row is `PolkaSectionRow`, shared with the library's.
   `PolkaAssistantPage.swift`: «ИИ» (B-98, B-160) over the root's `AssistantConsent` ([assistant](assistant.md)); `PolkaAssistantModelCard.swift`: whose model answers, and the key.
   `PolkaNoteNamesPage.swift`: «Названия нот» (B-135): how notes are named (`PolkaNamingSegments` of `PolkaShared`) and the names in «Падающие ноты».

@@ -206,7 +206,7 @@ final class PenModelTests: XCTestCase {
     func testAStepIsShownFirstAndTheMarginToldOfEach() async {
         let (model, score) = made()
         var told = 0
-        model.stepped = { _, _ in told += 1 }
+        model.steps.stepped = { _, _ in told += 1 }
         score.page.anchored = ["id": "s1", "bar": 1920]
         model.keep(points, in: 7) { _ in }
         model.undo()
@@ -335,7 +335,7 @@ final class PenModelTests: XCTestCase {
     func testTheMarginAndVoiceOverHearWhatEachStepWas() async {
         let (model, score) = made()
         var heard: [String] = []
-        model.stepped = { heard.append("\($0.rawValue) \($1.rawValue)") }
+        model.steps.stepped = { heard.append("\($0.rawValue) \($1.rawValue)") }
         model.keep(points, in: 7) { _ in }
         model.pen.fill(.lay(.blue))
         model.fill(0, 1920)

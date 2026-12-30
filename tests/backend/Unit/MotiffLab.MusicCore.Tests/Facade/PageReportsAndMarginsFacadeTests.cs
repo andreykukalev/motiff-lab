@@ -130,6 +130,28 @@ public sealed class PageReportsAndMarginsFacadeTests
         Assert.Equal("right", Json(again.Call(1, "document.marks")).GetProperty("marks").GetProperty("ink")[0].GetProperty("margin").GetString());
     }
 
+    /// <summary>#1304: the musician writes on the PDF of a piece that has notes too: its marks and the notes' stay apart.</summary>
+    [Fact]
+    public void A_stroke_on_the_pdf_beside_the_notes_is_kept_with_the_pdf_alone()
+    {
+        const string Stroke = """{"strokes": [{"id": "s1", "tool": "pen", "colour": "carmine", "size": 0.16, "page": 1, "u": 0.1, "v": 4, "points": [0, 0, 0.5], "pressure": 0.5}]}""";
+        var facade = new MusicCoreFacade();
+        Json(facade.Open("Scan.musicxml", Score, """{"id": "p_both"}"""));
+        Assert.Equal("badRequest", Error(facade.Call(1, "document.ink.add", Stroke)));
+        Json(facade.Call(1, "sources.document", JsonSerializer.Serialize(new { pdf = Convert.ToBase64String(Photos), pages = 2 })));
+
+        Assert.Equal("s1", Ids(Json(facade.Call(1, "document.ink.add", Stroke)).GetProperty("marks")));
+
+        Assert.Equal("s1", Ids(Json(facade.Call(1, "sources.pdf")).GetProperty("marks")));
+        Assert.Equal("", Ids(Json(facade.Call(1, "marks"))));
+        var again = new MusicCoreFacade();
+        Json(again.Open("Scan.motiff.json", Encoding.UTF8.GetBytes(facade.Call(1, "project.save"))));
+        Assert.Equal("s1", Ids(Json(again.Call(1, "document.marks")).GetProperty("marks")));
+        Assert.Equal("", Ids(Json(again.Call(1, "document.ink.remove", """{"ids": ["s1"]}""")).GetProperty("marks")));
+
+        static string Ids(JsonElement marks) => string.Join(' ', marks.GetProperty("ink").EnumerateArray().Select(static stroke => stroke.GetProperty("id").GetString()));
+    }
+
     private static string Error(string answer) => Json(answer).GetProperty("error").GetString()!;
 
     private static JsonElement Json(string answer) => JsonDocument.Parse(answer).RootElement.Clone();

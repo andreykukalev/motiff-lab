@@ -86,8 +86,8 @@ final class PolkaPieceMaterials: ObservableObject {
     private let reading: (any PolkaNotesReading)?
     /// The piece is only a PDF, and that is not on this iPad: its screen shows nothing else of the piece.
     private let absent: Bool
-    /// The piece's sources in the list's order.
-    @Published private(set) var sources: [PolkaPieceSource]
+    /// What music-core lists of the piece, as read last; until then, what its own summary says.
+    @Published private(set) var layers: SourceLayers
     @Published private(set) var on: Source
     /// The notes that are opening, for the pair to show their side at the touch.
     @Published private(set) var coming: Source?
@@ -116,7 +116,7 @@ final class PolkaPieceMaterials: ObservableObject {
         self.reading = reading
         absent = false
         pages = piece.own.flatMap { $0.hasNotes && $0.document ? PageMap(starts: $0.documentPages) : nil }
-        sources = Self.sources(of: piece, SourceLayers(expected: piece.own))
+        layers = SourceLayers(expected: piece.own)
         if let recording = piece.recording {
             self.on = .recording(recording)
         } else if piece.isDocument {
@@ -127,16 +127,18 @@ final class PolkaPieceMaterials: ObservableObject {
         following = reading?.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }
     }
 
-    private static func sources(of piece: OpenPiece, _ layers: SourceLayers) -> [PolkaPieceSource] {
-        PolkaPieceSource.all(layers, document: piece.isDocument || (piece.own.map { $0.hasNotes && $0.document } ?? false),
-                             notes: !piece.isDocument && piece.recording == nil)
+    /// The piece's sources in the list's order, worked out from `layers`; of a piece whose PDF is not on this iPad only that.
+    var sources: [PolkaPieceSource] {
+        let all = PolkaPieceSource.all(layers, document: piece.isDocument || (piece.own.map { $0.hasNotes && $0.document } ?? false),
+                                       notes: !piece.isDocument && piece.recording == nil)
+        return absent ? all.filter { $0.kind != .recording } : all
     }
 
     /// Those of a piece that is only a PDF which is not on this iPad.
     init(absent summary: PieceSummary, title: String) {
         piece = OpenPiece(id: 0, title: title, pages: [], timemap: "", isDocument: true, own: summary)
         (reading, pages, absent, on) = (nil, nil, true, .pdf)
-        sources = Self.sources(of: piece, SourceLayers(expected: summary)).filter { $0.kind != .recording }
+        layers = SourceLayers(expected: summary)
     }
 
     /// The piece's sources read from music-core, once its screen has landed.
@@ -146,9 +148,12 @@ final class PolkaPieceMaterials: ObservableObject {
         take(layers)
     }
 
-    /// The layers as read.
+    /// The layers as read. What was on the screen and is a source no longer, removed or put away from the list, gives way to the
+    /// piece's PDF or its main notes: changes `on`.
     func take(_ layers: SourceLayers) {
-        sources = Self.sources(of: piece, layers)
+        self.layers = layers
+        guard open == nil, piece.recording == nil, on != .notes else { return }
+        if piece.isDocument { showPdf() } else { showNotes() }
     }
 
     // MARK: - The open source and its notes
@@ -225,7 +230,8 @@ final class PolkaPieceMaterials: ObservableObject {
         if !source.main, source.others != nil { showOthers(source) } else { showNotes() }
     }
 
-    private func show(_ source: PolkaPieceSource) {
+    /// `source` itself.
+    func show(_ source: PolkaPieceSource) {
         switch source.kind {
         case .notes: break
         case .pdf, .photos: showPdf()
@@ -348,15 +354,14 @@ final class PolkaPieceMaterials: ObservableObject {
     /// Its name in the list (B-75): the file's or the musician's, else what it is; notes alone by how they came, for
     /// those read or heard are never shown as a file's.
     func name(of source: PolkaPieceSource) -> String {
-        if source.kind == .notes {
-            switch source.from {
-            case "import": return text["polkaPiece.materials.notes.file"]
-            case "pdfRecognition": return text["polkaPiece.materials.notes.scan"]
-            case "audioRecognition": return text["polkaPiece.materials.notes.recording"]
-            default: return text["polkaPiece.materials.notes"]
-            }
-        }
+        if source.kind == .notes { return name(ofNotesFrom: source.from) }
         return source.name.isEmpty ? title(of: source) : source.name
+    }
+
+    /// Notes named by how they came (`from`, as music-core names it): «Ноты из PDF».
+    func name(ofNotesFrom from: String?) -> String {
+        let how = ["import": ".file", "pdfRecognition": ".scan", "audioRecognition": ".recording"][from ?? ""] ?? ""
+        return text["polkaPiece.materials.notes" + how]
     }
 
     /// How long it is, under its name: «5 страниц», «3:02», and that a recording's sound is not on this iPad.

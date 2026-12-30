@@ -1,0 +1,110 @@
+import SwiftUI
+
+/// The pencil on a PDF's pages (#1304, #1135; canvas B-71, B-73): its tools through the capsule, the stylus's steps told, and every
+/// drawing of the pages in view rubbed out at once, as on the notes (PolkaPenErase).
+extension PolkaPdfSession {
+    /// The stylus tells and goes where this session says.
+    func wireStylus() {
+        PieceFileKeeper.shared.keep(piece, with: stylus.writes)
+        stylus.goes = { [weak self] in self?.go(to: $0) }
+        stylus.said = { [text] kind, move in PolkaStylusTells.say(kind, move, text) }
+        stylus.steppedOn = { [told] in told.close(offering: .putDrawingsBack) }
+        stylus.writes.lost = { [text, told] in told.show(PolkaStylusTells.lost(text)) }
+    }
+
+    /// The capsule's tool that is on; nil while the pencil is put away.
+    var pencil: PolkaPencilTool? { stylus.writes.drawing.map(PolkaPencilTool.draw) }
+
+    /// The pencil taken with `tool`, or put away (nil). All the pages at once close for it.
+    func take(_ tool: PolkaPencilTool?) {
+        guard case .draw(let hand)? = tool else { return stylus.writes.stopDrawing() }
+        contents.close()
+        stylus.writes.draw(with: hand)
+    }
+
+    /// The pages in view are to lose their drawings: `ask` opens the question, unless there are none.
+    func askErase(_ ask: @escaping (ClosedRange<Int>) -> Void) {
+        guard pdf.page > 0 else { return }
+        let pages = pdf.inWhole
+        Task {
+            if await stylus.writes.strokes(on: pages).isEmpty { told.show(PolkaPenErase.told(false, pages, text)) } else { ask(pages) }
+        }
+    }
+
+    func erase(_ pages: ClosedRange<Int>) {
+        Task {
+            if await stylus.writes.erase(pages) { told.show(PolkaPenErase.told(true, pages, text)) }
+        }
+    }
+}
+
+/// The pencil's capsule in a PDF's top bar.
+struct PolkaPdfCapsule: View {
+    let session: PolkaPdfSession
+    /// Observed for the tool in hand and the steps there are.
+    @ObservedObject var pen: PdfPen
+    let tool: PolkaPencilTool
+
+    var body: some View {
+        PolkaPencilCapsule(text: session.text, tools: PolkaPencilCapsule.onPages, chosen: tool, choose: { session.take($0) },
+                           undo: .init(can: pen.canUndo) { session.stylus.back() }, redo: .init(can: pen.canRedo) { session.stylus.forward() }) { session.take(nil) }
+    }
+}
+
+/// What stands over the shelf of a PDF: its map, or while the pencil draws its colours and thicknesses in the map's place; and what is
+/// told, on the line as over the notes (E-notice-2).
+struct PolkaPdfFoot: View {
+    let session: PolkaPdfSession
+    /// Observed for the pencil's drawing tools.
+    @ObservedObject var pen: PdfPen
+    let away: Bool
+    /// Asks whether every drawing on these pages goes.
+    let ask: (ClosedRange<Int>) -> Void
+
+    init(session: PolkaPdfSession, away: Bool, ask: @escaping (ClosedRange<Int>) -> Void) {
+        self.session = session
+        pen = session.stylus.writes
+        self.away = away
+        self.ask = ask
+    }
+
+    var body: some View {
+        if pen.fingerOn {
+            VStack(spacing: PolkaSpace.sm) {
+                line
+                PolkaPenRow(text: session.text, pen: pen, pair: false) { session.askErase(ask) }
+            }
+        } else {
+            PolkaPdfMap(session: session).overlay(alignment: .bottom) { line }
+        }
+    }
+
+    @ViewBuilder private var line: some View {
+        if let notes = session.notes {
+            PolkaPieceLine(session: notes, under: .pdf, openNotes: session.openNotes, pdfSteps: session.stylus)
+        } else if !away {
+            PolkaOnLine(clears: PolkaNotice.shownFor != nil) { PolkaPdfTells(session: session) }
+        }
+    }
+}
+
+/// The notice of a PDF's own session, of a piece that is only a PDF.
+struct PolkaPdfTells: View {
+    let session: PolkaPdfSession
+    @ObservedObject private var told: PolkaTold
+
+    init(session: PolkaPdfSession) {
+        self.session = session
+        told = session.told
+    }
+
+    var body: some View {
+        if let notice = told.notice {
+            PolkaPieceTold(notice: notice, text: session.text, bringBack: {}, offer: notice.offer == .putDrawingsBack ? putBack : nil)
+        }
+    }
+
+    private var putBack: PolkaAction {
+        PolkaAction(title: PolkaSessionNotice.Offer.putDrawingsBack.title(session.text)) { session.stylus.back() }
+    }
+}

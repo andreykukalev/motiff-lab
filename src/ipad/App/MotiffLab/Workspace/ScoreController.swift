@@ -224,7 +224,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }
         turning.played = { [weak self] in self?.playPressed?() }
-        turning.steps.keeper = stylus
+        turning.pageKeys.steps.keeper = stylus
         applyInput()
 
         let watch = WebContentWatch(phase: "") { [weak self] in self?.pageLost() }
@@ -352,7 +352,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .labelMoved, .phraseBoundary, .phraseMoved, .finger, .sign:
+        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .placeMark, .labelMark, .labelSpots, .labelMoved, .phraseBoundary, .phraseMoved, .finger, .sign:
             markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away

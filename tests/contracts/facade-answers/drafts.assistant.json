@@ -84,7 +84,8 @@
        "total": 0
       }
      }
-    ]
+    ],
+    "removedNotes": []
    }
   },
   {
@@ -172,7 +173,8 @@
        "total": 1
       }
      }
-    ]
+    ],
+    "removedNotes": []
    }
   },
   {
@@ -1629,7 +1631,8 @@
        "total": 1
       }
      }
-    ]
+    ],
+    "removedNotes": []
    }
   },
   {
@@ -1712,7 +1715,8 @@
        "total": 1
       }
      }
-    ]
+    ],
+    "removedNotes": []
    }
   }
  ]

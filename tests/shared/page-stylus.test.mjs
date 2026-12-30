@@ -20,15 +20,17 @@ function sign(selector, [left, top, width, height], dataset = {}, mark = undefin
 
 const number = sign(".phrase-sign", [100, 50, 10, 14]);
 const target = sign(".phrase-mark", [83, 35, 44, 44], { phrase: "3" });
+const name = sign(".phrase-sign", [200, 50, 60, 22]);
+const nameTarget = sign(".place-mark", [200, 39, 60, 44], { onset: "480", end: "1920" });
 const note = sign(".marker", [300, 60, 24, 24], { note: "n7" });
 const label = sign(".label-sign", [400, 90, 50, 16]);
 const labelTarget = sign(".label-mark", [390, 76, 70, 44], { onset: "480", end: "960" });
 const hidden = sign(".marker", [0, 0, 0, 0], { note: "away" });
 page.querySelectorAll = (asked) => {
     if (asked.includes("button.")) {
-        return asked.includes(".phrase-mark") ? [target] : [labelTarget];
+        return asked.includes(".phrase-mark") ? [target, nameTarget] : [labelTarget];
     }
-    return [[".marker", hidden], [".phrase-sign", number], [".label-sign", label], [".marker", note]]
+    return [[".marker", hidden], [".phrase-sign", number], [".phrase-sign", name], [".label-sign", label], [".marker", note]]
         .filter(([kind]) => asked.includes(kind)).map(([, shown]) => shown);
 };
 
@@ -41,6 +43,10 @@ test("the stylus lifted on a phrase's number or a margin note's sign presses it,
     assert.deepEqual(press(105, 57), [true, { phraseMark: 3 }]);
     assert.deepEqual(press(116, 68), [true, { phraseMark: 3 }], "12 beside a number 10 by 14, and 11 under its middle");
     assert.deepEqual(press(312, 72), [true, { noteMarker: "n7" }]);
+});
+
+test("the stylus lifted on a place's name names its place, as a finger does (#1433)", () => {
+    assert.deepEqual(press(230, 60), [true, { placeMark: { onset: 480, end: 1920 } }]);
 });
 
 test("the stylus lifted on a label's words opens its menu beside the sign, as a finger does", () => {

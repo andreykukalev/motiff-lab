@@ -1,5 +1,4 @@
 import CoreGraphics
-import PDFKit
 import UIKit
 import XCTest
 
@@ -29,16 +28,17 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual((writes.page["touch"] as? [String: Any])?["select"] as? String, "touch")
     }
 
-    func testAStrokeAtAHandleOrTheCursorIsThePensAndAFingerThatWritesLeavesThemAlone() {
-        XCTAssertTrue(writes.inkTakes(.stylus, onHandle: true), "so no edge moves")
-        XCTAssertFalse(writes.inkTakes(.finger, onHandle: false), "a finger beside it never writes")
-        let finger = InputRules(writers: [.finger])
-        XCTAssertTrue(finger.inkTakes(.finger, onHandle: false))
-        XCTAssertFalse(finger.inkTakes(.finger, onHandle: true))
+    /// #1135: a finger writes only through the pencil's capsule, over the place's edges too, and then two fingers scroll.
+    func testAFingerWritesOnlyWhereTheCapsuleLetsItAndTwoThenScroll() {
+        XCTAssertEqual(InputRules.writers(open: true, finger: false, pencilOnly: false), [.stylus])
+        XCTAssertEqual(InputRules.writers(open: true, finger: true, pencilOnly: false), [.stylus, .finger])
+        XCTAssertEqual(InputRules.writers(open: true, finger: true, pencilOnly: true), [.stylus], "«Only draw with Apple Pencil»")
+        XCTAssertEqual(InputRules.writers(open: false, finger: true, pencilOnly: false), [])
+        let finger = InputRules(writers: [.stylus, .finger])
+        XCTAssertTrue(finger.writes(.finger))
+        XCTAssertFalse(finger.takesHandles(.finger) || finger.choosesPlaces(.finger) || finger.taps(.finger))
+        XCTAssertTrue(finger.scrolls(.finger))
         XCTAssertEqual(finger.scrollFingers, 2, "one writes, two scroll")
-        for pointer in InputRules.Pointer.allCases {
-            XCTAssertFalse(InputRules().inkTakes(pointer, onHandle: false), "nothing writes: \(pointer)")
-        }
     }
 
     func testOnAPdfNothingIsChosen() {
@@ -46,22 +46,6 @@ final class StylusTests: XCTestCase {
         XCTAssertFalse(rules.choosesPlaces(.stylus) || rules.choosesPlaces(.finger))
         XCTAssertTrue(rules.scrolls(.stylus))
         XCTAssertTrue(InputRules(writers: [.stylus], surface: .pdf).writes(.stylus), "the same rules hold on a PDF's pages")
-    }
-
-    /// The cursor is a line taken by itself, so a finger anywhere down it, within the 44 pt target, drags it; a handle of the
-    /// place is reached round its centre.
-    func testAFingerReachesTheCursorAnywhereDownItAndAHandleRoundItsCentre() {
-        XCTAssertEqual(InputRules.handleReach * 2, 44, "a handle's target is 44 points across")
-        let line = HeadGrip(top: CGPoint(x: 100, y: 40), bottom: CGPoint(x: 100, y: 240))
-        XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 115, y: 200)), "near the line's foot, far from its middle")
-        XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 78, y: 60)), "22 pt beside it, near the top")
-        XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 123, y: 140)), "beyond the reach beside it")
-        XCTAssertTrue(InputRules.reaches(grips: [line], CGPoint(x: 100, y: 262)), "22 pt past its bottom")
-        XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 100, y: 263)), "past the bottom's reach")
-        XCTAssertFalse(InputRules.reaches(grips: [line], CGPoint(x: 110, y: 17)), "past the top's reach, diagonally")
-        XCTAssertTrue(InputRules.reaches([CGPoint(x: 300, y: 30)], CGPoint(x: 315, y: 45)))
-        XCTAssertFalse(InputRules.reaches([CGPoint(x: 300, y: 30)], CGPoint(x: 300, y: 53)))
-        XCTAssertFalse(InputRules.reaches(grips: [], CGPoint(x: 100, y: 100)))
     }
 
     // MARK: - The stroke's outline
@@ -169,10 +153,14 @@ final class StylusTests: XCTestCase {
         XCTAssertEqual(calls, ["ink.remove true"], "a stroke written goes, drawn at once")
     }
 
-    func testTheLineIsWalkedInShortStepsWithItsPressure() {
-        let walked = InkSplit.densified([InkSample(.zero, pressure: 0), InkSample(CGPoint(x: 10, y: 0), pressure: 1)], step: 2.5)
-        XCTAssertEqual(walked.map(\.point.x), [0, 2.5, 5, 7.5, 10])
-        XCTAssertEqual(walked.map(\.pressure), [0, 0.25, 0.5, 0.75, 1])
+    /// ST-16: what is left ends at the ring's very edge, however far apart the stroke's points are.
+    func testTheStrokeIsCutAtTheEdgeOfTheRing() throws {
+        let line = [InkSample(.zero, pressure: 0), InkSample(CGPoint(x: 100, y: 0), pressure: 1)]
+        let pieces = try XCTUnwrap(InkSplit.pieces(line, radius: 1, path: [CGPoint(x: 50, y: 0)], reach: 5))
+        XCTAssertEqual(pieces.map(\.count), [2, 2])
+        XCTAssertEqual(try XCTUnwrap(pieces.first?.last).point.x, 44, accuracy: 0.05)
+        XCTAssertEqual(try XCTUnwrap(pieces.last?.first).point.x, 56, accuracy: 0.05)
+        XCTAssertEqual(try XCTUnwrap(pieces.first?.last).pressure, 0.44, accuracy: 0.01)
         XCTAssertEqual(InkSplit.distance(from: CGPoint(x: 5, y: 3), to: [.zero, CGPoint(x: 10, y: 0)]), 3, accuracy: 1e-9)
         XCTAssertEqual(InkSplit.distance(from: CGPoint(x: 3, y: 4), to: [.zero]), 5, accuracy: 1e-9)
     }
@@ -201,20 +189,21 @@ final class StylusTests: XCTestCase {
         }
     }
 
-    /// E-paper-29: with no notes open for writing, and on a PDF, whose strokes come with #1304, the double tap changes nothing.
+    /// E-paper-29: with no notes or pages open for writing the double tap changes nothing.
     @MainActor
-    func testTheDoubleTapChangesNoTool() {
+    func testTheDoubleTapChangesNoToolWhereNothingIsWritten() {
         let saved = PenMemory.saved()
         defer { PenMemory.keep(saved) }
         let score = ScoreController(mode: .select)
-        let pdf = PdfController()
-        pdf.attach(to: PDFView(frame: CGRect(x: 0, y: 0, width: 600, height: 800)))
-        let tool = score.penModel.pen
+        let pdf = PdfController(), pages = PdfStylus(pdf, readOnly: false)
+        pdf.attach(to: BarPdfView(frame: CGRect(x: 0, y: 0, width: 600, height: 800)))
+        let tool = score.penModel.pen, onPages = pages.writes.pen
         for action in [PencilGesture.Action.eraser, .previous, .palette] {
             score.ink.pencil.perform(action, PencilPose())
             pdf.ink.pencil.perform(action, PencilPose())
             XCTAssertEqual(score.penModel.pen, tool, "\(action)")
-            XCTAssertFalse(score.penModel.penOn || pdf.penOn, "\(action)")
+            XCTAssertEqual(pages.writes.pen, onPages, "\(action)")
+            XCTAssertFalse(score.penModel.penOn || pages.writes.penOn, "\(action)")
             XCTAssertFalse(score.ink.gesture.isEnabled || pdf.ink.gesture.isEnabled, "\(action)")
         }
     }

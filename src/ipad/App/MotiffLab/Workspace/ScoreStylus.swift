@@ -8,14 +8,13 @@ import WebKit
 /// for writing (`opens`, the one writer of `PenModel.penOn`, which who takes a touch follows: InputRules), hands what was
 /// written to the pen in the page's pixels, tells a dot from a press of a sign, knows what the hand did just before (`hand`),
 /// takes back and does again what the pen did, by the buttons on the page's margin (`margin`), the iPad's gestures and the
-/// keyboard, for as long as the piece is open, and changes the tool by the palette at its tip (`palette`).
+/// keyboard, for as long as the piece is open, and changes the tool by the palette at its tip (`palette`). What it does as on a PDF's
+/// pages is SheetStylus's. A finger writes with it, by the same rules, while a drawing tool of the pencil's capsule is on.
 @MainActor
-final class ScoreStylus: StepsKeeper {
-    /// The hand beside the stylus: what it does on the sheet is put back when the stylus comes at once after it.
+final class ScoreStylus: SheetStylus {
     let hand = StylusHand()
-    /// «Назад», «вперёд» and the eraser's sign beside the notes.
     let margin = StylusMargin()
-    /// Whether a stylus has written on this iPad since 2.0: an eraser chosen before it, by the old pen, is none of its.
+    /// Whether a stylus has written on this iPad (`used`).
     static let usedKey = "motiff.stylus.used"
     /// What the hand's touches chose on the notes, asked of every event of the page first.
     private(set) lazy var palm = PalmTouches(hand: hand)
@@ -23,15 +22,14 @@ final class ScoreStylus: StepsKeeper {
     let lead = StylusLead()
     /// The rings at the place's edges, which it moves them by.
     let rings = PlaceRings()
-    /// The palette at its tip, and the one hint of it.
     let palette = StylusPalette()
     let hint = StylusHint()
     /// Something of the piece's stands over the notes in their place (PolkaPlacesBeside); told by the piece's screen.
     var notesAway = false {
         didSet { look() }
     }
-    /// A step was taken back or done again, for who cannot see it.
     var said: (InkStep.Kind, InkHistory.Move) -> Void = { _, _ in }
+    var steppedOn: () -> Void = {}
     /// A line the musician wrote could not be kept, and is gone.
     var lost: () -> Void = {}
     /// The stroke being written, for «О приложении».
@@ -39,10 +37,12 @@ final class ScoreStylus: StepsKeeper {
     /// The score written on; set once, by the controller that holds this.
     private weak var score: ScoreController?
     private var following: Set<AnyCancellable> = []
-    /// The piece's steps are on their way from the disk, or here.
-    private var stepsOpen = false
     /// The press of the eraser now began where the drawings were hidden: it shows them and takes nothing it could not show.
     private var onlyShows = false
+
+    var pen: (any PenHolder)? { score?.penModel }
+    var ink: InkInput? { score?.ink }
+    var leading: Bool { lead.what != nil }
 
     /// Follows the score: its pen's strokes, and all that opens and closes the notes for writing. Once, as the score is made.
     func follow(_ score: ScoreController) {
@@ -51,9 +51,11 @@ final class ScoreStylus: StepsKeeper {
         palm.follow(score.webView.scrollView)
         lead.follow(score)
         rings.follow(score)
-        palette.follow(score)
-        if !UserDefaults.standard.bool(forKey: Self.usedKey) { score.penModel.pen.writeOnChoosing() }
-        score.penModel.stepped = { [weak self] in self?.stepped($0, $1) }
+        palette.follow(self)
+        palette.follow(score.webView.scrollView)
+        palette.unchoose = { [weak score] in Task { await score?.showSelection() } }
+        if !Self.used { score.penModel.pen.writeOnChoosing() }
+        score.penModel.steps.stepped = { [weak self] in self?.stepped($0, $1) }
         margin.clear = { [weak self] in await self?.clear(of: $0) ?? 0 }
         score.ink.pencil.perform = { [weak self] in self?.gestured($0, at: $1) }
         score.$pages.removeDuplicates().dropFirst().sink { [weak self] _ in self?.pageTurned() }.store(in: &following)
@@ -61,13 +63,13 @@ final class ScoreStylus: StepsKeeper {
         ink.style = { [weak self] point in self.flatMap { $0.taken(point) ? nil : $0.liveStyle } }
         ink.ended = { [weak self] samples in self?.wrote(samples) }
         ink.rubs = { [weak self] in self?.rubs ?? false }
-        ink.rubbed = { [weak self] in self?.rubbed($0, lifted: $1, press: $2) }
+        ink.rubbed = { [weak self] in self?.rubbed($0, reach: $1, lifted: $2, press: $3) }
         ink.unrubbed = { [weak self, weak score] in
             self?.onlyShows = false
             score?.penModel.leaveRub(in: score?.piece?.id)
         }
         ink.hover.look = { [weak self] in self?.hovers(at: $0) }
-        ink.penDown = { [weak self] down in self?.pressed(down) }
+        ink.penDown = { [weak self] in self?.pressed($0, byPencil: $1) }
         // Read on the next turn of the main queue, once the change each tells of is made.
         Publishers.MergeMany(
             score.$shown.map { _ in }.eraseToAnyPublisher(), score.keyModel.objectWillChange.map { _ in }.eraseToAnyPublisher(),
@@ -103,87 +105,28 @@ final class ScoreStylus: StepsKeeper {
 
     /// Looks again whether the stylus writes (`opens`), and turns the pen on or off as it does.
     func look() {
-        guard let score, score.penModel.penOn != opens else { return }
+        guard let score else { return }
+        // The capsule's tool waits for nothing: notes that open again are the stylus's.
+        if !opens { score.penModel.stopDrawing() }
+        guard score.penModel.penOn != opens else { return }
+        // What was chosen on the piece's PDF meanwhile; the fill just taken from the phrases' or the fingers' tool is not kept there.
+        if opens {
+            let filling = score.penModel.pen.filling
+            score.penModel.pen = PenMemory.saved()
+            if let filling { score.penModel.pen.fill(filling) }
+        }
         score.penModel.penOn = opens
         if !opens {
             palette.close()
             score.penModel.pen.endFill()
         }
-        if opens, !stepsOpen, let own = score.piece?.own?.id {
-            stepsOpen = true
-            score.penModel.open(InkJournal(piece: own))
-        }
+        if opens, let own = score.piece?.own?.id { score.penModel.open(InkJournal(piece: own)) }
     }
 
     /// The musician leaves the piece, for the library or another one: what was written stays, and its steps go.
     func leave() {
         margin.hide()
         score?.penModel.close()
-    }
-
-    // MARK: - Back, forward and the eraser
-
-    var canGoBack: Bool { score.map { $0.penModel.penOn && $0.penModel.canUndo } ?? false }
-    var canGoForward: Bool { score.map { $0.penModel.penOn && $0.penModel.canRedo } ?? false }
-
-    /// «Назад»: the last step of the pen's is taken back; again, the one before it.
-    func back() {
-        guard canGoBack else { return }
-        score?.penModel.undo()
-    }
-
-    /// «Вперёд»: the step taken back last is done again.
-    func forward() {
-        guard canGoForward else { return }
-        score?.penModel.redo()
-    }
-
-    /// The eraser's sign tapped: the stylus writes again with what it wrote with before the eraser.
-    func leaveEraser() {
-        score?.penModel.pen.writeOnChoosing()
-    }
-
-    /// The Pencil's double tap or squeeze where it writes, as the iPad's Settings say: another tool, or the palette at the tip.
-    /// None while a stroke is written: a finger slips on the barrel then, and the stroke keeps its tool.
-    private func gestured(_ action: PencilGesture.Action, at pose: PencilPose) {
-        guard let score, score.penModel.penOn, !score.ink.down else { return }
-        switch action {
-        case .eraser: takesTool { $0.toggleEraser() }
-        case .previous: takesTool { $0.choosePrevious() }
-        case .palette: palette.squeezed(at: StylusPalette.Tip(at: pose.tip, barrel: pose.barrel))
-        case .nothing: return
-        }
-    }
-
-    /// The palette's eraser.
-    func takeEraser() {
-        takesTool { $0.choose(.eraser) }
-    }
-
-    /// Another tool is taken in hand; the eraser's sign finds its place on the margin.
-    private func takesTool(_ choose: (inout PenState) -> Void) {
-        guard let pen = score?.penModel else { return }
-        choose(&pen.pen)
-        UserDefaults.standard.set(true, forKey: Self.usedKey)
-        if pen.tool == .eraser, !margin.shows { Task { await margin.place() } }
-    }
-
-    /// The pen made a step, or took one back or did it again: the margin shows its buttons, and the very first stroke brings the hint.
-    private func stepped(_ kind: InkStep.Kind, _ move: InkHistory.Move) {
-        Task { await margin.show() }
-        if move != .made {
-            said(kind, move)
-        } else if kind == .stroke {
-            hint.wrote()
-        }
-    }
-
-    /// Another page shows. The palette stays where the sheet went there for its «назад».
-    private func pageTurned() {
-        Task {
-            if !margin.went { palette.sheetChanged() }
-            await margin.pageTurned()
-        }
     }
 
     /// The step of the pen's at `tick` is about to go or to come back: the sheet goes there first where it is out of view, and
@@ -218,18 +161,15 @@ final class ScoreStylus: StepsKeeper {
 
     /// The stylus came to the sheet (`down`) or left it: the page stands and hears no hand meanwhile (#521 10; page-sounding.ts
     /// `writing`), and what the hand did just before is put back.
-    private func pressed(_ down: Bool) {
-        hand.stylus(down: down)
-        if down, let gesture = score?.ink.stroke, gesture.byPencil {
-            hint.squeezes = gesture.turns && PencilGestures.squeezeOpensPalette
+    private func pressed(_ down: Bool, byPencil: Bool) {
+        if down, let gesture = score?.ink.stroke, came(gesture, byPencil: byPencil) {
             if let point = gesture.samples.first?.point, !lead.takes(point) { rings.go() }
-            margin.writes(leaning: gesture.lean)
-            UserDefaults.standard.set(true, forKey: Self.usedKey)
             if score?.penModel.tool != .eraser {
                 writing = LastStroke()
                 writing?.came(to: .began)
             }
         } else if !down {
+            hand.stylus(down: false)
             // Not handed over (`wrote`) before the stylus was gone.
             writing?.came(to: .letGo)
             writing = nil
@@ -240,7 +180,7 @@ final class ScoreStylus: StepsKeeper {
 
     /// Whether a stroke that began at `point` is none: it leads something, or its touch opened the palette.
     private func taken(_ point: CGPoint) -> Bool {
-        palette.took || lead.takes(point)
+        palette.took || lead.takes(point, byPencil: score?.ink.stroke.byPencil ?? true)
     }
 
     /// Whether the stroke beginning now rubs out: the eraser is in hand and leads no edge.
@@ -255,7 +195,6 @@ final class ScoreStylus: StepsKeeper {
         return score.penModel.tool == .eraser ? .eraser : liveStyle.map(InkHover.Look.stroke)
     }
 
-    /// The stroke leads a sign of the page (StylusLead) or opens the palette, and leaves nothing.
     func leads() {
         writing?.came(to: .sign)
         writing = nil
@@ -297,14 +236,15 @@ final class ScoreStylus: StepsKeeper {
     }
 
     /// The eraser moved (InkInput, BUG-05): its points go to the pen in the page's pixels, with how far round them its ring
-    /// reaches there, which is what it takes, zoomed in or not (PenModel.rub). A dot that closed the palette took nothing.
-    func rubbed(_ points: [CGPoint], lifted: Bool, press: [InkSample] = []) {
+    /// reaches there (`reach` on the screen), which is what it takes, zoomed in or not (PenModel.rub). A dot that closed the palette
+    /// took nothing.
+    func rubbed(_ points: [CGPoint], reach: CGFloat, lifted: Bool, press: [InkSample] = []) {
         if showDrawings() { onlyShows = true }
         defer { if lifted { onlyShows = false } }
         guard !onlyShows, let score else { return }
         if lifted, palette.onlyClosed(press) { return score.ink.unrubbed() }
         let web = score.webView
-        score.penModel.rub(points.map(web.pagePoint), reach: PolkaBehavior.eraserSize / 2 / web.shownZoom, lifted: lifted, in: score.piece?.id)
+        score.penModel.rub(points.map(web.pagePoint), reach: reach / web.shownZoom, lifted: lifted, in: score.piece?.id)
     }
 
     /// How the stroke beginning now looks while it is written, at the page's zoom and in its colours (PenModel.liveStyle).

@@ -88,19 +88,13 @@ async function looked({ pages, timemap, phrases, size }) {
 
     motiff.noteNames({ names: [] });
     // At a third of the upper staff's notes: with one at every note of a short bar a number finds no clear place in it, and
-    // where the system above hangs down to it is another rule's (E-phrase-name-4).
+    // where the system above hangs down to it is another rule's (E-sign-rows-2).
     const upper = (id) => document.getElementById(id).closest("g.measure").querySelector("g.staff") === document.getElementById(id).closest("g.staff");
     const written = digits.filter(({ id }) => upper(id)).filter((_, index) => index % 3 === 2);
     motiff.fingering({ ...none, own: written });
     await settled();
     const own = boxes("body > .head-mark.own");
-    // A word's line is higher than its ink, and between close systems the page counts the ink alone.
-    const { inkOf } = await import("/score/ipad-page/page-phrase-elements.js");
-    const words = [...document.querySelectorAll(SIGNS)].map((sign) => {
-        const [{ left, right, top }, ink] = [sign.getBoundingClientRect(), inkOf(sign)];
-        return { text: `${sign.className} «${sign.textContent}»`, box: { left, right, top: top + ink.top, bottom: top + ink.bottom } };
-    });
-    faults.push(...met(words, own));
+    faults.push(...met(boxes(SIGNS), own));
     if (own.length !== written.length || boxes("body > .phrase-sign.number").length !== phrases.length) {
         faults.push(`${own.length} own digits and ${boxes("body > .phrase-sign.number").length} numbers drawn, not ${written.length} and ${phrases.length}`);
     }

@@ -12,6 +12,9 @@ public sealed partial record Project
     internal Project WithJournal(IEnumerable<global::MotiffLab.MusicCore.Assembly.AssemblyStep> steps, int next) =>
         this with { Assembly = Assembly with { Steps = [.. steps], Next = next } };
 
+    /// <summary>Whether bars of the working notes are taken from versions, or an assembly is applied: other Notes cannot take their place, nor can they be removed, until it is undone.</summary>
+    internal bool TakesBars => TakenBars.Any() || Assembly.Applied is not null;
+
     /// <summary>
     /// «Сделать нотами», the one rule that changes the piece's notes (decision record 0024, section 7): the notes the
     /// journal builds become the piece's notes. The notes before the first apply are kept as «Ноты до сборки» and stay the

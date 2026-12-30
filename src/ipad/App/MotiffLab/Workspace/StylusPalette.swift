@@ -1,7 +1,7 @@
 import UIKit
 
 /// The palette at the stylus' tip (behavior.md, 4.11.9; canvas ST-05…ST-07, ST-15, ST-21; #1303): whether it is open and where the
-/// tip was, what its two arcs hold, and what a touch of them does to the pen. It opens by the squeeze (ScoreStylus) or by the tip
+/// tip was, what its two arcs hold, and what a touch of them does to the pen. It opens by the squeeze (SheetStylus) or by the tip
 /// held still on the sheet, which then writes nothing (`took`); it closes with a colour, a thickness or the eraser, with whatever
 /// the stylus or a finger does beside it, by a second squeeze and by itself after the kit's time, though never while VoiceOver runs.
 /// Where its arcs stand is PaletteArc's, how they look PolkaStylusPalette's.
@@ -17,14 +17,16 @@ final class StylusPalette: NSObject, ObservableObject {
         case ink(ScoreController.Ink), marker(MarkerInk), fill(HighlightInk), noFill, width(Int)
     }
 
-    /// Where the stylus was as it opened, in the notes' view, and which way its barrel lay, in degrees; nil where they are not known.
+    /// Where the stylus was as it opened, in the sheet's view, and which way its barrel lay, in degrees; nil where they are not known.
     struct Tip: Equatable {
         var at: CGPoint?
         var barrel: CGFloat?
     }
 
+    /// The outer arc's buttons on its sheet: a PDF's pages have no bars to fill.
+    let items: [Item]
     /// The most buttons its arcs have, whatever the tool.
-    static let most = PaletteArc.Most(outer: Item.allCases.count, inner: max(ScoreController.Ink.allCases.count, HighlightInk.allCases.count + 1))
+    let most: PaletteArc.Most
 
     /// The palette is open, from here; nil: closed.
     @Published private(set) var open: Tip?
@@ -38,18 +40,26 @@ final class StylusPalette: NSObject, ObservableObject {
     private var last: CGPoint?
     private var hold: Task<Void, Never>?
     private var going: Task<Void, Never>?
-    private weak var score: ScoreController?
+    /// The touch that closed it chose something on the notes: what was chosen before shows again.
+    var unchoose: () -> Void = {}
+    private weak var stylus: (any SheetStylus)?
+    private var pen: (any PenHolder)? { stylus?.pen }
     private let stays: TimeInterval
 
-    init(stays: TimeInterval = PolkaStylusMeasure.paletteStays) {
+    init(items: [Item] = Item.allCases, stays: TimeInterval = PolkaStylusMeasure.paletteStays) {
+        self.items = items
+        most = PaletteArc.Most(outer: items.count, inner: max(ScoreController.Ink.allCases.count, items.contains(.fill) ? HighlightInk.allCases.count + 1 : 0))
         self.stays = stays
     }
 
-    /// Follows the score's pen. Once, as the score is made.
-    func follow(_ score: ScoreController) {
-        self.score = score
-        score.ink.follow(self, #selector(drew(_:)))
-        let sheet = score.webView.scrollView
+    /// Follows the stylus' strokes. Once, as its sheet is made.
+    func follow(_ stylus: any SheetStylus) {
+        self.stylus = stylus
+        stylus.ink?.follow(self, #selector(drew(_:)))
+    }
+
+    /// Follows what scrolls the sheet: a finger that moves it closes the palette.
+    func follow(_ sheet: UIScrollView) {
         for gesture in [sheet.panGestureRecognizer, sheet.pinchGestureRecognizer].compactMap({ $0 }) {
             gesture.addTarget(self, action: #selector(moves(_:)))
         }
@@ -75,7 +85,7 @@ final class StylusPalette: NSObject, ObservableObject {
         PolkaSpeed.untilDrawn(PolkaSpeed.tap)
         widths = false
         open = tip
-        score?.stylus.hint.known()
+        stylus?.hint.known()
         waits()
     }
 
@@ -105,8 +115,8 @@ final class StylusPalette: NSObject, ObservableObject {
         switch event {
         case .chosen, .bar, .cleared, .picked:
             close()
-            Task { [score] in await score?.showSelection() }
-        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .labelMark, .checkFlag, .unreadPage, .differBar, .sign, .finger:
+            unchoose()
+        case .place, .blank, .wayBack, .edgeTouched, .zoomSelection, .phraseMark, .partMark, .placeMark, .labelMark, .checkFlag, .unreadPage, .differBar, .sign, .finger:
             close()
         default:
             return false
@@ -123,9 +133,11 @@ final class StylusPalette: NSObject, ObservableObject {
 
     @objc private func drew(_ stroke: InkGesture) {
         guard let point = stroke.samples.last?.point else { return }
+        // A finger that writes opens nothing; its touch only closes the open one.
+        if !stroke.byPencil, stroke.state == .began { return closes() }
         switch stroke.state {
         case .began:
-            if stroke.byPencil { came(to: Tip(at: point, barrel: stroke.barrel)) }
+            came(to: Tip(at: point, barrel: stroke.barrel))
         case .changed:
             moved(to: point, still: InkSample.isDot(stroke.samples, within: PolkaStylusMeasure.paletteSlip))
         default:
@@ -135,13 +147,18 @@ final class StylusPalette: NSObject, ObservableObject {
 
     /// The stylus came to the sheet: held still from here it opens the palette, unless it leads something (StylusLead).
     func came(to tip: Tip) {
-        closedByStroke = open != nil
-        close()
+        closes()
         last = tip.at
         hold = Task { [weak self] in
             try? await Task.sleep(for: .seconds(PolkaStylusMeasure.paletteHold))
             if !Task.isCancelled { self?.held(at: tip) }
         }
+    }
+
+    /// A stroke begins beside it.
+    private func closes() {
+        closedByStroke = open != nil
+        close()
     }
 
     /// It moved; `still` while it is as near its first point as a hand holds it.
@@ -157,10 +174,10 @@ final class StylusPalette: NSObject, ObservableObject {
 
     /// Held long enough: what the touch wrote or rubbed out so far goes, and the palette opens.
     private func held(at tip: Tip) {
-        guard let score, score.penModel.penOn, score.stylus.lead.what == nil else { return }
+        guard let stylus, stylus.pen?.penOn == true, !stylus.leading else { return }
         took = true
-        score.ink.letGo()
-        score.stylus.leads()
+        stylus.ink?.letGo()
+        stylus.leads()
         opens(at: tip)
     }
 
@@ -168,75 +185,84 @@ final class StylusPalette: NSObject, ObservableObject {
 
     /// The inner arc's buttons now, in turn: none for the eraser.
     var choices: [Choice] {
-        guard let pen = score?.penModel.pen else { return [] }
-        if pen.filling != nil { return HighlightInk.allCases.map(Choice.fill) + [.noFill] }
-        if widths { return PenSizes.pen.indices.map(Choice.width) }
-        return switch pen.active {
-        case .pencil: ScoreController.Ink.allCases.map(Choice.ink)
-        case .marker: MarkerInk.allCases.map(Choice.marker)
-        case .eraser: []
-        }
+        guard let pen = pen?.pen else { return [] }
+        return widths && pen.width != nil ? PenState.widths : pen.colours
     }
 
     func isChosen(_ item: Item) -> Bool {
-        guard let pen = score?.penModel.pen else { return false }
-        return switch item {
-        case .back: false
-        case .fill: pen.filling != nil
-        case .pencil: pen.filling == nil && pen.active == .pencil
-        case .marker: pen.filling == nil && pen.active == .marker
-        case .eraser: pen.filling == nil && pen.active == .eraser
-        }
+        pen?.pen.inHand.rawValue == item.rawValue
     }
 
     func isChosen(_ choice: Choice) -> Bool {
-        guard let pen = score?.penModel.pen else { return false }
-        return switch choice {
-        case .ink(let ink): pen.pencil.ink == ink
-        case .marker(let ink): pen.marker.ink == ink
-        case .fill(let ink): pen.filling == .lay(ink)
-        case .noFill: pen.filling == .clear
-        case .width(let width): pen.width == width
-        }
+        pen?.pen.has(choice) ?? false
     }
 
     /// A button of the outer arc: «назад» takes one step back, a tool is taken, touched again it shows its thicknesses or its
     /// colours again; the eraser closes the palette.
     func press(_ item: Item) {
-        guard let score else { return }
         waits()
         switch item {
-        case .back: score.stylus.back()
-        case .pencil, .marker: take(item == .pencil ? .pencil : .marker, in: score.penModel)
+        case .back: stylus?.back()
+        case .pencil: take(.pencil)
+        case .marker: take(.marker)
         case .fill:
             widths = false
-            if score.penModel.pen.filling == nil { score.penModel.pen.fill() }
+            pen?.pen.take(.fill)
         case .eraser:
-            score.stylus.takeEraser()
+            stylus?.takeEraser()
             close()
         }
     }
 
-    private func take(_ tool: ActiveTool, in pen: PenModel) {
-        widths = pen.pen.filling == nil && pen.pen.active == tool && !widths
-        pen.pen.choose(tool)
+    private func take(_ hand: PenState.Hand) {
+        guard let pen else { return }
+        widths = pen.pen.inHand == hand && !widths
+        pen.pen.take(hand)
     }
 
     /// A colour or a thickness of the inner arc: taken, and the palette closes.
     func press(_ choice: Choice) {
-        guard let pen = score?.penModel else { return }
-        switch choice {
-        case .ink(let ink): pen.pen.setInk(ink)
-        case .marker(let ink): pen.pen.setInk(ink)
-        case .fill(let ink): pen.pen.fill(.lay(ink))
-        case .noFill: pen.pen.fill(.clear)
-        case .width(let width): pen.pen.setWidth(width)
-        }
+        pen?.pen.take(choice)
         close()
     }
 
     /// Its band touched between two buttons: nothing, and it stays.
     func touched() {
         waits()
+    }
+}
+
+/// The colours and the thicknesses of what is in hand, as the palette and the pencil's row under a finger (PolkaPenRow) offer them.
+extension PenState {
+    static let widths = PenSizes.pen.indices.map(StylusPalette.Choice.width)
+
+    /// The colours of the tool in hand; the fill's, with the taking of it off; none for the eraser.
+    var colours: [StylusPalette.Choice] {
+        switch inHand {
+        case .pencil: ScoreController.Ink.allCases.map(StylusPalette.Choice.ink)
+        case .marker: MarkerInk.allCases.map(StylusPalette.Choice.marker)
+        case .fill: HighlightInk.allCases.map(StylusPalette.Choice.fill) + [.noFill]
+        case .eraser: []
+        }
+    }
+
+    func has(_ choice: StylusPalette.Choice) -> Bool {
+        switch choice {
+        case .ink(let ink): pencil.ink == ink
+        case .marker(let ink): marker.ink == ink
+        case .fill(let ink): filling == .lay(ink)
+        case .noFill: filling == .clear
+        case .width(let width): self.width == width
+        }
+    }
+
+    mutating func take(_ choice: StylusPalette.Choice) {
+        switch choice {
+        case .ink(let ink): setInk(ink)
+        case .marker(let ink): setInk(ink)
+        case .fill(let ink): fill(.lay(ink))
+        case .noFill: fill(.clear)
+        case .width(let width): setWidth(width)
+        }
     }
 }

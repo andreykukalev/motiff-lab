@@ -172,12 +172,12 @@ final class PieceEdits: @unchecked Sendable {
 
     /// The calls that change what the piece's file keeps of the musician's work. Not here: a call that only reads or
     /// shows; `select`, whose place the resume point keeps; and the calls of a step made of several (the materials'
-    /// `sources.*` and `performance.*`, `drafts.*`, a PDF's `document.*`, `pieces.save`), whose controller writes the
+    /// `sources.*` and `performance.*`, `drafts.*`, a PDF's `document.*` but its ink, `pieces.save`), whose controller writes the
     /// file when the step is whole. tests/shared/facade-calls-contract.test.mjs has every call the app sends in one of
     /// the two.
     static let calls: Set<String> = [
         "phrases.edit", "labels.edit", "resume.save", "path.step", "tempo.set", "lines.set", "lines.read", "settings.override",
-        "fingering.set", "fingering.remove", "ink.add", "ink.remove", "highlight.add", "highlight.remove",
+        "fingering.set", "fingering.remove", "ink.add", "ink.remove", "document.ink.add", "document.ink.remove", "highlight.add", "highlight.remove",
         "note.add", "note.change", "note.remove", "bookmark.add", "bookmark.change", "bookmark.remove",
         "check.resolve", "check.mark", "check.unmark", "idea.keep", "project.metadata",
         "corrections.change", "corrections.remove", "corrections.revert", "corrections.undo", "corrections.acceptDraft",
