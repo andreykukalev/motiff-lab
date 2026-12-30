@@ -165,15 +165,11 @@ final class PolkaFrameMotion: ObservableObject {
         let before = origin(of: notes), top = safeTop
         notes?.leave()
         laid = room
-        guard let notes else {
-            Task {
-                try? await Task.sleep(for: Self.frame)
-                arrived(nil)
-            }
-            return
-        }
+        // Not before the picture is drawn over the notes: what has not been seen at its beginning does not go, it jumps.
+        let drawn = ContinuousClock.now + Self.frame
         Task { [weak self] in
-            let move = await notes.arrive()
+            let move = await notes?.arrive()
+            try? await Task.sleep(until: drawn)
             guard let self else { return }
             // Where the room itself went with the safe area, its picture did not.
             arrived(move?.inRoom(from: CGPoint(x: before.x, y: before.y + top - self.safeTop), to: self.origin(of: notes)))

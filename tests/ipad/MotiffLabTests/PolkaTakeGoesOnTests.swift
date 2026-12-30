@@ -25,6 +25,8 @@ final class PolkaTakeGoesOnTests: XCTestCase {
         for panel in [nil, .assistant, .takes, .tools, nil] as [PolkaPieceScreen.Panel?] {
             on.panel = panel
             await until { on.drawn == panel }
+            // SwiftUI drops a third change told within one frame, and no one presses so fast.
+            try await Task.sleep(for: .milliseconds(50))
             XCTAssertEqual(on.drawn, panel)
             XCTAssertTrue(session.tools.takes.recording, "\(String(describing: panel))")
         }
@@ -47,8 +49,9 @@ private struct Under: View {
     @ObservedObject var on: OnTheScreen
 
     var body: some View {
-        Color.clear
+        // Drawn anew with every panel, so that each has a frame of its own.
+        Text(verbatim: String(describing: on.panel))
             .modifier(PolkaToolsGoOn(session: session, open: $on.panel, kept: on.panel, notesSeen: on.notesSeen, away: false))
-            .onChange(of: on.panel) { _, now in on.drawn = now }
+            .onChange(of: on.panel, initial: true) { _, now in on.drawn = now }
     }
 }
