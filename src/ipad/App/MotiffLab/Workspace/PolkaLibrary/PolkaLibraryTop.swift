@@ -134,7 +134,7 @@ struct PolkaLibraryTop: View {
         .buttonStyle(PolkaOvalStyle(on: browser.filtered))
         .polkaSelected(browser.filtered)
         .accessibilityValue(browser.filtered ? text["polkaLibrary.filters.on"] : "")
-        .polkaPopover(isPresented: $filtersOpen) { PolkaLibraryFiltersPopover(library: library, checks: browser.checks, text: text) }
+        .polkaPopover(isPresented: $filtersOpen) { PolkaLibraryFiltersPopover(library: library, browser: browser, text: text) { filtersOpen = false } }
     }
 
     /// «Выбрать» (B-58): several pieces chosen, to put a tag on, add to a playlist or delete at once.
@@ -221,25 +221,9 @@ private struct PolkaLibraryTabs: View {
     }
 }
 
-/// What «Отбор» opens: the filters one under the other, no wider than the window.
-struct PolkaLibraryFiltersPopover: View {
-    let library: LibraryModel
-    let checks: PdfChecks
-    let text: UIText
-    @Environment(\.polkaPopoverWidth) private var room
-    @Environment(\.dynamicTypeSize) private var typeSize
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-            PolkaLibraryFilters(library: library, checks: checks, text: text, listed: true)
-        }
-        .frame(width: room.map { typeSize.isAccessibilitySize ? $0 : min($0, PolkaSize.librarySidebar) }, alignment: .leading)
-    }
-}
-
 /// The line under the filters while they or the search narrow the pieces (canvas B-59): how many are found and where, and
-/// as words at its end «Сохранить подборку» (kept by name, it updates itself; not offered for a selection already saved)
-/// and «Сбросить всё», the search and the filters cleared at once; `stacked`, the words stand under the line.
+/// as words at its end «Сохранить отбор» (kept by name, it updates itself; not offered for a selection already saved)
+/// and «Сбросить», the search and the filters cleared at once; `stacked`, the words stand under the line.
 struct PolkaLibraryFoundLine: View {
     @ObservedObject var library: LibraryModel
     @ObservedObject var browser: PolkaLibraryBrowser
@@ -267,7 +251,7 @@ struct PolkaLibraryFoundLine: View {
 
     @ViewBuilder private var words: some View {
         if browser.shownSelection == nil {
-            word("polkaLibrary.selections.save", .plus, save)
+            word("polkaLibrary.selections.save", .filter, save)
                 .accessibilityHint(text["polkaLibrary.selections.save.line"])
         }
         word("polkaLibrary.clearAll", .x, browser.clearAll)
@@ -296,7 +280,7 @@ enum PolkaLibraryFoundWords {
         if let composer = query.composer { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.composer"], composer)) }
         if let tag = query.tag { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.tag"], tag)) }
         if let playlist = query.playlist { parts.append(text.format("polkaLibrary.foundWith", text["polkaLibrary.playlist"], playlist)) }
-        if let material = query.material { parts.append(text["polkaLibrary.foundWith." + material.rawValue]) }
+        if let material = query.material { parts.append(text.format("polkaLibrary.foundWith.material", material.value(text))) }
         return head + (list.checked == nil ? " " : ". ") + parts.joined(separator: ", ") + "."
     }
 

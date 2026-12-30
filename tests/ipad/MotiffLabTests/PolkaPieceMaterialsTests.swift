@@ -144,8 +144,11 @@ final class PolkaPieceMaterialsTests: XCTestCase {
         XCTAssertEqual(materials.notes(of: pdf), .none)
         XCTAssertNil(materials.stopReading)
 
-        reading.stage = .reading(page: 3, count: 5, stoppable: true)
+        reading.stage = .queued
         XCTAssertEqual(told, 1, "the pair is drawn anew with the reading")
+        XCTAssertEqual(materials.notes(of: pdf), .queued)
+        XCTAssertNotNil(materials.stopReading, "taken out of the queue")
+        reading.stage = .reading(page: 3, count: 5, stoppable: true)
         XCTAssertEqual(materials.notes(of: pdf), .reading(page: 3, count: 5))
         materials.stopReading?()
         XCTAssertEqual(reading.stops, 1)
