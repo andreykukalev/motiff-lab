@@ -7,11 +7,10 @@ import SwiftUI
 /// which its second line says (E-leadbar-1). «+1 после места» with what the place becomes in its second line, «место
 /// станет 0.3–5», and the button that names the result, «До 5.» (brief 4.3.13); at the piece's end or at the longest
 /// place there is no button and the second line says why (E-addbar-1, E-addbar-2). VoiceOver has the row's name on its
-/// control, with the bars in words in the hints (kit, «Такты числами»). «Отсчёт», one switch for every piece
-/// (PolkaCountInRow). «Фраза», the place made a phrase or taken away as one, or why it cannot be (PolkaPlacePhraseRow).
+/// control, with the bars in words in the hints (kit, «Такты числами»). «Фраза», the place made a phrase or taken away as one, or why it cannot be (PolkaPlacePhraseRow).
 /// «Назвать», «Изменить имя» where it has one (`name`), which asks the place's name in the kit's dialog, a phrase's or a
-/// part's own, any other place's with its bookmark (#1440), the panel's main button where no phrase can be made; and «Снять место». The hand that sounds and the metronome are on the shelf, not
-/// here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
+/// part's own, any other place's with its bookmark (#1440), the panel's main button where no phrase can be made; and «Снять место». The hand that sounds and the metronome, which
+/// counts before the notes, are on the shelf, not here. It is a popover over the shelf's middle (PolkaPieceShelfMiddle); while it
 /// is open the place's edges in the notes show their handles (PlaceRings).
 struct PolkaPlacePanel: View {
     /// How far from the middle of the screen its popover, over the middle of the shelf, reaches to either side
@@ -51,8 +50,6 @@ struct PolkaPlacePanel: View {
             leadBarRow
             PolkaRule(colour: PolkaColor.hair)
             addBarRow
-            PolkaRule(colour: PolkaColor.hair)
-            PolkaCountInRow(tempo: session.player.tempo, text: text)
             if let chosen = selection.selection {
                 let phrase = asPhrase(chosen)
                 if let phrase {

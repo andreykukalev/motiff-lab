@@ -49,9 +49,9 @@ struct PolkaPiecePanels: View {
                 panel = next
             }
         case .metronome:
-            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeTempoRow(text: text),
+            PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.metronome"], icon: .metro, row: PolkaMetronomeWith(text: text),
                                 text: text, close: { panel = nil }) {
-                PolkaMetronomePanel(tempo: session.player.tempo, text: text)
+                PolkaMetronomePanel(text: text)
             } footer: {
                 EmptyView()
             }

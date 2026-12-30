@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The count before the music (brief 4.4.16): which beats, how long before the start, in each meter, with an upbeat and
+/// The count before the music (kit rules, «Отсчёт»): which beats, how long before the start, in each meter, with an upbeat and
 /// from inside a bar; and the engine that sounds it, comes in on time at any speed, and starts it again or lets it go.
 final class CountInTests: XCTestCase {
     /// A meter's bars as music-core answers them: `pickup` ticks of an upbeat, then full bars.
@@ -14,65 +14,80 @@ final class CountInTests: XCTestCase {
         return (pickup > 0 ? [bar(0, pickup - length)] : []) + (0..<full).map { bar(pickup + Double($0) * length, pickup + Double($0) * length) }
     }
 
-    private func count(to tick: Double, _ bars: [PlaybackTimeline.Bar]) throws -> [CountIn.Beat] {
-        try XCTUnwrap(CountIn(to: tick, bars: bars)).beats
+    private func count(to tick: Double, _ bars: [PlaybackTimeline.Bar], ticksPerSecond: Double = 960) throws -> CountIn {
+        try XCTUnwrap(CountIn(to: tick, bars: bars, ticksPerSecond: ticksPerSecond))
     }
 
-    private func beats(_ pairs: [(Int, Double)]) -> [CountIn.Beat] {
-        pairs.map { CountIn.Beat(before: $0.1, number: $0.0) }
+    private func numbers(to tick: Double, _ bars: [PlaybackTimeline.Bar]) throws -> [Int] {
+        try count(to: tick, bars).beats.map(\.number)
     }
 
-    func testOneFullBarInTheBeatEachMeterCounts() throws {
-        let meters: [(String, [PlaybackTimeline.Bar], [(Int, Double)])] = [
-            ("2/4", Self.bars(2, of: 480, count: 480), [(1, 960), (2, 480)]),
-            ("3/4", Self.bars(3, of: 480, count: 480), [(1, 1440), (2, 960), (3, 480)]),
-            ("4/4", Self.bars(4, of: 480, count: 480), [(1, 1920), (2, 1440), (3, 960), (4, 480)]),
-            ("3/8", Self.bars(3, of: 240, count: 240), [(1, 720), (2, 480), (3, 240)]),
-            ("6/8", Self.bars(6, of: 240, count: 720), [(1, 1440), (2, 720)]),
-            ("2/2", Self.bars(2, of: 960, count: 960), [(1, 1920), (2, 960)]),
+    /// Kit rules, «Отсчёт»: two or three beats to a bar are counted for two bars, four and more for one.
+    func testTheCountIsAlwaysAsLongInOneMeter() throws {
+        let meters: [(String, [PlaybackTimeline.Bar], [Int], Double)] = [
+            ("2/4", Self.bars(2, of: 480, count: 480), [1, 2, 1, 2], 1920),
+            ("3/4", Self.bars(3, of: 480, count: 480), [1, 2, 3, 1, 2, 3], 2880),
+            ("4/4", Self.bars(4, of: 480, count: 480), [1, 2, 3, 4], 1920),
+            ("3/8", Self.bars(3, of: 240, count: 240), [1, 2, 3, 1, 2, 3], 1440),
+            ("6/8", Self.bars(6, of: 240, count: 720), [1, 2, 1, 2], 2880),
+            ("2/2", Self.bars(2, of: 960, count: 960), [1, 2, 1, 2], 3840),
         ]
-        for (meter, bars, expected) in meters {
-            XCTAssertEqual(try count(to: 0, bars), beats(expected), "\(meter) from the start")
-            XCTAssertEqual(try count(to: bars[2].start, bars), beats(expected), "\(meter) from bar 3")
+        for (meter, bars, expected, length) in meters {
+            for start in [0, bars[2].start] {
+                let count = try count(to: start, bars)
+                XCTAssertEqual(count.beats.map(\.number), expected, "\(meter) from \(start)")
+                XCTAssertEqual(count.length, length, "\(meter) from \(start)")
+                XCTAssertFalse(count.entersInside, meter)
+            }
         }
     }
 
-    func testAStartInsideABarIsCountedOnToItsBeat() throws {
-        // The third eighth of 3/8: «1 2 3 | 1 2», the music on 3.
-        XCTAssertEqual(try count(to: 720 + 480, Self.bars(3, of: 240, count: 240)),
-                       beats([(1, 1200), (2, 960), (3, 720), (1, 480), (2, 240)]))
+    func testAStartInsideABarComesInOnItsBeatOfTheLastBarCounted() throws {
+        // The third eighth of 3/8, «К Элизе» 4.3: «1 2 3 | 1 2», the music on 3.
+        let third = try count(to: 720 + 480, Self.bars(3, of: 240, count: 240))
+        XCTAssertEqual(third.beats, [(1, 1200), (2, 960), (3, 720), (1, 480), (2, 240)].map { CountIn.Beat(before: $0.1, number: $0.0) })
+        XCTAssertTrue(third.entersInside)
         // The fourth eighth of 6/8 is its second beat.
-        XCTAssertEqual(try count(to: 720, Self.bars(6, of: 240, count: 720)), beats([(1, 2160), (2, 1440), (1, 720)]))
-        // An eighth after the second quarter of 4/4: up to the last beat before it, the music in its own time.
-        XCTAssertEqual(try count(to: 720, Self.bars(4, of: 480, count: 480)),
-                       beats([(1, 2640), (2, 2160), (3, 1680), (4, 1200), (1, 720), (2, 240)]))
+        XCTAssertEqual(try numbers(to: 720, Self.bars(6, of: 240, count: 720)), [1, 2, 1])
+        // The third quarter of 4/4: one bar, the music on 3; an eighth after its second, up to the last beat before it.
+        XCTAssertEqual(try numbers(to: 960, Self.bars(4, of: 480, count: 480)), [1, 2])
+        XCTAssertEqual(try numbers(to: 720, Self.bars(4, of: 480, count: 480)), [1, 2])
     }
 
     func testAnUpbeatIsCountedAsTheEndOfItsFullBar() throws {
         // «К Элизе»: an eighth before 3/8 comes in on 3.
-        XCTAssertEqual(try count(to: 0, Self.bars(3, of: 240, count: 240, pickup: 240)),
-                       beats([(1, 1200), (2, 960), (3, 720), (1, 480), (2, 240)]))
+        XCTAssertEqual(try numbers(to: 0, Self.bars(3, of: 240, count: 240, pickup: 240)), [1, 2, 3, 1, 2])
         // A quarter before 4/4 comes in on 4, an eighth before 2/2 after its 2.
-        XCTAssertEqual(try count(to: 0, Self.bars(4, of: 480, count: 480, pickup: 480)).map(\.number), [1, 2, 3, 4, 1, 2, 3])
-        XCTAssertEqual(try count(to: 0, Self.bars(2, of: 960, count: 960, pickup: 240)),
-                       beats([(1, 3600), (2, 2640), (1, 1680), (2, 720)]))
+        XCTAssertEqual(try numbers(to: 0, Self.bars(4, of: 480, count: 480, pickup: 480)), [1, 2, 3])
+        XCTAssertEqual(try numbers(to: 0, Self.bars(2, of: 960, count: 960, pickup: 240)), [1, 2, 1, 2])
     }
 
-    func testNoBarsMeanNoCountAndTheFirstBeatIsHigher() throws {
-        XCTAssertNil(CountIn(to: 0, bars: []))
-        XCTAssertNil(CountIn(to: 0, bars: [.init(start: 0, beatTicks: 480, beatsPerBar: 4)]), "no beat to count in")
-        XCTAssertEqual(try count(to: 480, Self.bars(2, of: 480, count: 480)).map(\.level), [.first, .beat, .first])
+    func testNoBarsMeanNoCount() {
+        XCTAssertNil(CountIn(to: 0, bars: [], ticksPerSecond: 960))
+        XCTAssertNil(CountIn(to: 0, bars: [.init(start: 0, beatTicks: 480, beatsPerBar: 4)], ticksPerSecond: 960), "no beat to count in")
+    }
+
+    /// 2/2 at ♩ = 60: a beat of two seconds has a quiet click in its middle, none after the music has come in.
+    func testABeatLongerThanASecondClicksQuietlyInItsMiddle() throws {
+        let slow = Self.bars(2, of: 960, count: 960)
+        let whole = try count(to: 0, slow, ticksPerSecond: 480)
+        XCTAssertTrue(whole.halved)
+        XCTAssertEqual(whole.clicks.map(\.level), [.first, .part, .beat, .part, .first, .part, .beat, .part])
+        XCTAssertEqual(whole.clicks.map(\.before), stride(from: 3840, to: 0, by: -480).map { $0 })
+        XCTAssertEqual(try count(to: 0, slow, ticksPerSecond: 960).clicks.map(\.level), [.first, .beat, .first, .beat], "a second is not longer than one")
+        XCTAssertEqual(try count(to: 1200, slow, ticksPerSecond: 480).clicks.last, CountIn.Click(before: 240, level: .beat),
+                       "nothing between the last beat and music that comes in before its middle")
     }
 
     func testTheBeatHeardIsTheLastOneBegun() throws {
-        let count = try XCTUnwrap(CountIn(to: 0, bars: Self.bars(3, of: 480, count: 480)))
-        XCTAssertEqual(count.length, 1440)
-        XCTAssertNil(count.sounding(left: 1441), "on its way to the speaker")
-        XCTAssertEqual(count.sounding(left: 1440), 0)
-        XCTAssertEqual(count.sounding(left: 961), 0)
-        XCTAssertEqual(count.sounding(left: 960), 1)
-        XCTAssertEqual(count.sounding(left: 0), 2)
-        let report = CountInReport(count: count, left: 960, ticksPerSecond: 960)
+        let count = try count(to: 0, Self.bars(4, of: 480, count: 480))
+        XCTAssertEqual(count.length, 1920)
+        XCTAssertNil(count.sounding(left: 1921), "on its way to the speaker")
+        XCTAssertEqual(count.sounding(left: 1920), 0)
+        XCTAssertEqual(count.sounding(left: 1441), 0)
+        XCTAssertEqual(count.sounding(left: 1440), 1)
+        XCTAssertEqual(count.sounding(left: 0), 3)
+        let report = CountInReport(count: count, left: 1440, ticksPerSecond: 960)
         XCTAssertEqual(report.heard(after: 0), 1)
         XCTAssertEqual(report.heard(after: -0.1), 0, "the speaker is behind the engine")
         XCTAssertEqual(report.heard(after: 0.5), 2)
@@ -81,7 +96,7 @@ final class CountInTests: XCTestCase {
 
 /// The engine's count-in: exact to the frame, as its notes and clicks are.
 extension PlaybackEngineTests {
-    /// 3/8 at 120 quarters a minute, an eighth 12 000 frames; notes on bar 2's three eighths.
+    /// 3/8 at 120 quarters a minute, an eighth 12 000 frames, its count six of them; notes on bar 2's three eighths.
     private func counting() -> PlaybackEngine {
         let e = engine(bars: CountInTests.bars(3, of: 240, count: 240))
         source(e, "a", [(720, 240), (960, 240), (1200, 240)])
@@ -90,7 +105,7 @@ extension PlaybackEngineTests {
     }
 
     func testTheMusicComesInAsTheCountEndsAtEverySpeed() {
-        for speed in [0.1, 0.25, 0.7, 1.25] {
+        for speed in [0.25, 0.7, 1.25] {
             let eighth = 12_000 / speed
             func frame(_ beats: Int) -> Int { Int((Double(beats) * eighth - 1e-6).rounded(.up)) }
             let clicks = counting(), notes = counting()
@@ -120,10 +135,10 @@ extension PlaybackEngineTests {
         XCTAssertEqual(report.state, .playing, "Play shows stop while it counts")
         XCTAssertEqual(report.tick, 720)
         XCTAssertEqual(report.ticksPerSecond, 0)
-        XCTAssertEqual(report.countIn?.count.beats.map(\.number), [1, 2, 3])
+        XCTAssertEqual(report.countIn?.count.beats.map(\.number), [1, 2, 3, 1, 2, 3])
         XCTAssertEqual(report.countIn?.heard(after: 0), 1)
 
-        _ = e.render(frames: 24_000, block: 100)
+        _ = e.render(frames: 60_000, block: 100)
         let playing = try XCTUnwrap(lastPosition(e))
         XCTAssertNil(playing.countIn)
         XCTAssertGreaterThan(playing.tick, 720)
@@ -146,9 +161,9 @@ extension PlaybackEngineTests {
     func testANewPlaceSpeedOrTempoStartsTheCountAgain() {
         let half = 128 * 140 // 17 920 frames, into the second beat.
         let changes: [(String, EngineMessage, Int)] = [
-            ("place", .seek(960), 4 * 12_000), ("speed", .rate(0.5), 3 * 24_000),
+            ("place", .seek(960), 4 * 12_000), ("speed", .rate(0.5), 6 * 24_000),
             ("tempo", .timeline(PlaybackTimeline(tempos: [.init(at: 0, microsecondsPerQuarter: 250_000)], beats: [],
-                                                 bars: CountInTests.bars(3, of: 240, count: 240), end: 7680)), 3 * 6_000),
+                                                 bars: CountInTests.bars(3, of: 240, count: 240), end: 7680)), 6 * 6_000),
         ]
         for (what, change, wait) in changes {
             let e = counting()
@@ -170,7 +185,7 @@ extension PlaybackEngineTests {
         e.handle(.loop(start: 720, end: 1440))
         e.handle(.start(counted: true))
 
-        XCTAssertEqual(onsets(e.render(frames: frames(12_000 * 10))), [1, 12_001, 24_001])
+        XCTAssertEqual(onsets(e.render(frames: frames(12_000 * 14))), (0..<6).map { 12_000 * $0 + 1 })
         XCTAssertGreaterThan(lastPosition(e)?.laps ?? 0, 0)
     }
 
@@ -191,8 +206,86 @@ extension PlaybackEngineTests {
         e.handle(.seek(960))
         e.handle(.start(counted: true))
 
-        let out = e.render(frames: frames(Double(quarter * 2 + 500)), block: 100)
-        XCTAssertLessThan(out[(quarter * 2 - 200)..<(quarter * 2 + 40)].map(abs).max() ?? 1, 0.01)
-        XCTAssertGreaterThan(out[quarter * 2 + 40], 0.3)
+        let out = e.render(frames: frames(Double(quarter * 4 + 500)), block: 100)
+        XCTAssertLessThan(out[(quarter * 4 - 200)..<(quarter * 4 + 40)].map(abs).max() ?? 1, 0.01)
+        XCTAssertGreaterThan(out[quarter * 4 + 40], 0.3)
+    }
+
+    /// A count at a tenth of the speed: an eighth of 2.5 s has its quiet click between, to the frame.
+    func testALongBeatOfTheCountHasItsQuietClickBetween() {
+        let e = counting()
+        e.handle(.activeSources([]))
+        e.handle(.rate(0.1))
+        e.handle(.start(counted: true))
+        XCTAssertEqual(onsets(e.render(frames: frames(120_000 * 7))), (0..<12).map { 60_000 * $0 + 1 })
+    }
+
+    // MARK: - «Когда щёлкает» and the beats for the dots
+
+    /// 2/4 at 120, clicked on every beat, as «Только отсчёт» or «Только видно» marks it.
+    private func clicking(fades: Bool = false, heard: Bool = true, cycle: [Bool] = [true]) -> PlaybackEngine {
+        let e = engine(bars: CountInTests.bars(2, of: 480, count: 480, full: 8))
+        var track = ClickTrack(at: (0..<16).map { Double($0) * 480 }, levels: (0..<16).map { $0 % 2 == 0 ? 3 : 2 },
+                               starts: (0..<16).map { $0 % 2 == 0 }, cycle: cycle)
+        (track.fades, track.heard) = (fades, heard)
+        e.handle(.metronome(track))
+        return e
+    }
+
+    private func beats(_ e: PlaybackEngine) -> [(beat: ClickBeat, frame: Int)] {
+        e.takeReports().compactMap { report in
+            if case .beat(let beat, let frame) = report { (beat, frame) } else { nil }
+        }
+    }
+
+    func testOnlyTheCountFadesWithinTheFirstBarOfTheMusicAndItsDotsGoHollow() {
+        let e = clicking(fades: true)
+        e.handle(.start(counted: true))
+        let out = e.render(frames: frames(Double(quarter * 8)))
+        XCTAssertEqual(onsets(out), (0..<6).map { quarter * $0 + 1 }, "two bars of the count, the first bar of the music, then silence")
+        func loudest(_ beat: Int) -> Float { out[(quarter * beat)..<(quarter * beat + 2_000)].map(abs).max() ?? 0 }
+        XCTAssertLessThan(loudest(4), loudest(0) * 0.7)
+        XCTAssertLessThan(loudest(5), loudest(4) * 0.7)
+        XCTAssertEqual(beats(e).map(\.beat.sounds), [true, true, false, false])
+    }
+
+    func testOnlyTheCountGoesOnFadingRoundAPlaceShorterThanABar() {
+        let e = clicking(fades: true)
+        e.handle(.loop(start: 0, end: 480))
+        e.handle(.start(counted: true))
+        XCTAssertEqual(onsets(e.render(frames: frames(Double(quarter * 9)))), (0..<6).map { quarter * $0 + 1 })
+    }
+
+    func testOnlyTheCountIsSilentWhereNothingWasCounted() {
+        let e = clicking(fades: true)
+        e.handle(.play)
+        XCTAssertEqual(onsets(e.render(frames: frames(Double(quarter * 3 - 200)))), [])
+        XCTAssertEqual(beats(e).map(\.beat.sounds), [false, false, false])
+    }
+
+    func testOnlySeenHasNoClickInTheCountOrTheMusicAndTellsEveryBeat() {
+        let e = clicking(heard: false)
+        e.handle(.start(counted: true))
+        XCTAssertEqual(onsets(e.render(frames: frames(Double(quarter * 7 - 200)), startFrame: 5_000)), [])
+        let told = beats(e)
+        XCTAssertEqual(told.map(\.beat), [0, 1, 0].map { ClickBeat(index: $0, of: 2, sounds: true) })
+        XCTAssertEqual(told.map(\.frame), [4, 5, 6].map { 5_000 + quarter * $0 }, "each at its own frame")
+    }
+
+    func testABarOfSilenceTellsItsBeatsAsSilentAndTheMetersBeatsWhateverClicks() {
+        let e = engine(bars: CountInTests.bars(6, of: 240, count: 720, pickup: 720))
+        // Only the first beat of a bar clicks, every second bar silent; an upbeat of a beat before them.
+        e.handle(.metronome(ClickTrack(at: [0, 720, 2160, 3600], levels: [0, 3, 3, 3], starts: [false, true, true, true], cycle: [true, false])))
+        e.handle(.play)
+        _ = e.render(frames: frames(Double(quarter) * 7.4))
+        XCTAssertEqual(beats(e).map(\.beat), [(1, true), (0, true), (1, true), (0, false), (1, false)].map { ClickBeat(index: $0.0, of: 2, sounds: $0.1) })
+    }
+
+    func testNoBeatIsToldWithoutTheMetronome() {
+        let e = clicking()
+        e.handle(.metronome(nil))
+        e.handle(.play)
+        _ = e.render(frames: frames(Double(quarter * 3)))
+        XCTAssertTrue(beats(e).isEmpty)
     }
 }

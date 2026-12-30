@@ -1,5 +1,6 @@
 import AVFoundation
 import Foundation
+import QuartzCore
 
 /// The metronome's rules, kept apart from the sound for the tests (#521 section 15).
 enum MetronomeTempo {
@@ -72,21 +73,22 @@ final class Metronome: ObservableObject {
     @Published private(set) var pace = TempoShare.whole
     /// The piece tempo in beats a minute, exact.
     private var pieceBpm = Double(MetronomeTempo.pieceDefault)
-    /// What it clicks while it follows the notes.
-    private var followed: Int { max(1, Int((pieceBpm * pace).rounded())) }
+    /// The notes' tempo as they sound, «С музыкой»: what it clicks while it follows them.
+    var followed: Int { max(1, Int((pieceBpm * pace).rounded())) }
 
     /// The tempo it clicks at by itself, whatever plays now: the player's own for the piece, else the one the notes sound at.
     var byItself: Int { own ?? followed }
 
     /// Its clicks: a take's count goes before them on the same clock (TakeRun).
     let clock = ClickClock()
-    private var engine: AVAudioEngine?
-    /// Starts the clicks' engine again after an interruption or a route change while it clicks, and stops the metronome
-    /// when a call takes the audio, the app goes to the background or the screen locks, or the headphones go (EngineKeeper;
-    /// v1.5 a-2, answer 29).
-    private var keeper: EngineKeeper?
-    /// Whether the pattern's bar was asked of music-core (`readBar`): a metronome started before any piece asks then.
-    private var barAsked = false
+    /// When it clicks and whether its beats are heard, seen or both.
+    let choices: MetronomeChoices
+    /// Its beats at the top of the screen.
+    let dots = MetronomeDots()
+    /// The clicks' engine, and what starts it again after an interruption or a route change while it clicks, and stops the
+    /// metronome when a call takes the audio, the app goes to the background or the screen locks, or the headphones go
+    /// (EngineKeeper; v1.5 a-2, answer 29).
+    private var sound: (engine: AVAudioEngine, keeper: EngineKeeper)?
     /// The pattern's places over the attached player's bars, as music-core answered them; nil until it has.
     private var track: ClickTrack?
     private var id: String?
@@ -98,6 +100,33 @@ final class Metronome: ObservableObject {
 
     init(store: UserDefaults = .standard) {
         self.store = store
+        choices = MetronomeChoices(store: store)
+        clock.hear(choices.sense != .seen)
+        choices.changed = { [weak self] in self?.chosen() }
+    }
+
+    /// Whether a start by Play is counted first.
+    var counts: Bool { running && choices.when.counts }
+
+    /// Another choice of when or how it clicks, heard and seen at once.
+    private func chosen() {
+        clock.hear(choices.sense != .seen)
+        tellPlayer()
+        followDots()
+    }
+
+    /// The pattern's places to the notes' player while the metronome runs, none while it does not.
+    private func tellPlayer() {
+        playback?.clicks = running ? track.map(choices.marked) : nil
+    }
+
+    /// The dots follow the notes while they play, the metronome's own clicks otherwise.
+    private func followDots() {
+        guard running, choices.sense != .heard else { return dots.follow(.nothing, beats: beats) }
+        dots.follow(locked ? .notes : .clock { [weak self] in
+            guard let self, let sound else { return nil }
+            return clock.beat(at: CACurrentMediaTime() - sound.engine.outputNode.presentationLatency)
+        }, beats: beats)
     }
 
     private func key(_ id: String) -> String { "motiff.pdf.metronome.\(id)" }
@@ -126,6 +155,7 @@ final class Metronome: ObservableObject {
         }
         apply()
         readBar()
+        followDots()
     }
 
     /// The score's player: its engine clicks while the metronome runs, and the metronome follows its piece tempo and keeps
@@ -192,16 +222,17 @@ final class Metronome: ObservableObject {
         do {
             try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
             try AVAudioSession.sharedInstance().setActive(true)
-            let engine = try self.engine ?? clock.makeEngine()
-            if self.engine == nil {
-                keeper = EngineKeeper(engine, wanted: { [weak self] in self?.running == true }) { [weak self] in self?.stop() }
+            let engine = try sound?.engine ?? clock.makeEngine()
+            if sound == nil {
+                sound = (engine, EngineKeeper(engine, wanted: { [weak self] in self?.running == true }) { [weak self] in self?.stop() })
             }
-            self.engine = engine
             running = true
-            if !barAsked { readBar() }
+            // A metronome started before any piece asks for its bar now.
+            if clock.barless { readBar() }
             restartBars()
             if !engine.isRunning { try engine.start() }
-            playback?.clicks = track
+            tellPlayer()
+            followDots()
         } catch {
             stop()
         }
@@ -209,18 +240,24 @@ final class Metronome: ObservableObject {
 
     func stop() {
         clock.stop()
-        engine?.pause()
+        sound?.engine.pause()
         running = false
-        playback?.clicks = nil
+        tellPlayer()
+        followDots()
     }
 
-    /// A tempo of the metronome's own, heard from the next beat and kept for the piece; the one the notes sound at is the
-    /// metronome following them again.
+    /// A tempo of the metronome's own («Без музыки»), heard from the next beat, once the notes stop where they play, and kept
+    /// for the piece; the one the notes sound at is the metronome following them again.
     func change(bpm: Int) {
-        // A + still held as the notes start changes nothing: what is shown then is theirs.
-        guard !locked else { return }
         let bpm = MetronomeTempo.clamped(bpm)
         own = bpm == followed ? nil : bpm
+        apply()
+        keep()
+    }
+
+    /// «Темп пьесы»: the metronome alone clicks at the notes' tempo again.
+    func followNotes() {
+        own = nil
         apply()
         keep()
     }
@@ -240,6 +277,7 @@ final class Metronome: ObservableObject {
         guard beats != self.beats, MetronomeTempo.beatRange.contains(beats) else { return }
         self.beats = beats
         readBar()
+        followDots()
         keep()
     }
 
@@ -257,7 +295,6 @@ final class Metronome: ObservableObject {
     /// A bar of the pattern from music-core for the metronome's own clicks, which then start from a bar's start; a
     /// pattern or beats set while it answered read their own.
     private func readBar() {
-        barAsked = true
         let asked = (pattern: pattern, beats: beats)
         Task {
             let answer = await PieceCore.clickBar(facadeRequest(asked.pattern.fields(beats: asked.beats)))
@@ -275,12 +312,12 @@ final class Metronome: ObservableObject {
             let answer = await PieceCore(piece: piece).clicks(facadeRequest(asked.fields()))
             guard asked == pattern, playback === player, let clicks = answer.value else { return }
             track = ClickTrack(clicks)
-            if running { player.clicks = track }
+            tellPlayer()
         }
     }
 
-    func slower() { change(bpm: bpm - Self.step) }
-    func faster() { change(bpm: bpm + Self.step) }
+    func slower() { change(bpm: byItself - Self.step) }
+    func faster() { change(bpm: byItself + Self.step) }
 
     /// The tempo heard: while the score plays the one the notes sound at.
     private func apply() {
@@ -294,6 +331,7 @@ final class Metronome: ObservableObject {
         locked = playing
         apply()
         restartBars()
+        followDots()
     }
 
     /// Its bars from their first beat, unless the score plays: a take's count before them ends.

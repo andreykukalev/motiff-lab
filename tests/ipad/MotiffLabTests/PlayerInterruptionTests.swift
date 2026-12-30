@@ -116,19 +116,19 @@ final class PlayerInterruptionTests: XCTestCase {
         XCTAssertEqual(kept, loop, "the loop kept")
     }
 
-    /// «Отсчёт» (brief 4.4.16): Play counts first, the playhead on its note; the app gone to the background lets the count go,
+    /// The metronome counts (kit rules, «Отсчёт»): Play counts first, the playhead on its note; the app gone to the background lets the count go,
     /// and the music does not come in after it. A start that is no press of Play is not counted.
     func testTheBackgroundLetsTheCountGoAndNothingPlaysAfter() async throws {
         let (player, piece) = try await playing(0.0..<7680.0)
-        let kept = CountInSwitch.shared.on
+        let metronome = Metronome.shared
         defer {
-            CountInSwitch.shared.on = kept
+            metronome.stop()
             player.shutdown()
             _ = MusicCore.close(piece: piece)
         }
         player.toggle()
         await until { player.state == .stopped }
-        CountInSwitch.shared.on = true
+        metronome.start()
         player.apply(.press, counted: false)
         await until { player.state == .playing && player.tick > 960 }
         XCTAssertNil(player.counting.shown, "no count was asked for")

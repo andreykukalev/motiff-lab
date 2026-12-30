@@ -122,12 +122,38 @@ final class MetronomeTests: XCTestCase {
         metronome.change(bpm: 80)
         metronome.lock(true)
         XCTAssertEqual(metronome.bpm, 70, "the notes' tempo")
-        metronome.faster()
         metronome.pace(0.9)
         XCTAssertEqual(metronome.bpm, 90, "and their new speed")
-        XCTAssertEqual(metronome.byItself, 80, "a take, which stops the notes, clicks at the player's own")
+        metronome.faster()
+        XCTAssertEqual(metronome.bpm, 90, "«Без музыки» set meanwhile leaves the music's tempo")
+        XCTAssertEqual(metronome.byItself, 81, "a take, which stops the notes, clicks at the player's own")
         metronome.lock(false)
-        XCTAssertEqual(metronome.bpm, 80, "and is back once they stop")
+        XCTAssertEqual(metronome.bpm, 81, "and it is heard once they stop")
+        metronome.followNotes()
+        XCTAssertNil(metronome.own)
+        XCTAssertEqual(metronome.bpm, 90, "«Темп пьесы»")
+        XCTAssertEqual(store.string(forKey: "motiff.pdf.metronome.p"), "-,4")
+    }
+
+    /// Kit rules, «Отсчёт» and «Точки долей»: both choices are every piece's, and mark the clicks the engine sounds.
+    @MainActor
+    func testWhenAndHowItClicksAreKeptForEveryPiece() throws {
+        let store = try XCTUnwrap(UserDefaults(suiteName: "metronome-choices"))
+        store.removePersistentDomain(forName: "metronome-choices")
+        defer { store.removePersistentDomain(forName: "metronome-choices") }
+        let metronome = Metronome(store: store), track = ClickTrack(at: [0], levels: [3], starts: [true])
+        XCTAssertEqual(metronome.choices.when, .both)
+        XCTAssertEqual(metronome.choices.sense, .both)
+        XCTAssertEqual(metronome.choices.marked(track), track)
+        XCTAssertFalse(metronome.counts, "a metronome that is off counts nothing")
+        metronome.choices.when = .count
+        metronome.choices.sense = .seen
+        XCTAssertTrue(metronome.choices.marked(track).fades)
+        XCTAssertFalse(metronome.choices.marked(track).heard)
+        let again = Metronome(store: store)
+        XCTAssertEqual(again.choices.when, .count)
+        XCTAssertEqual(again.choices.sense, .seen)
+        XCTAssertEqual(ClickWhen.allCases.filter(\.counts), [.both, .count])
     }
 
     /// PD-12: a PDF has no metre of its own, so its count is the musician's, kept for the piece with its tempo.

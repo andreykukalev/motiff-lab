@@ -24,7 +24,7 @@ final class PolkaPieceTools {
     let acts = PolkaAssistantActs()
     private let score: ScoreController
     private let player: Player
-    /// The count before the notes and before a take, for the beats at the top (PolkaCountCover).
+    /// The count before the notes and before a take, for the beats at the top (PolkaTopBeats).
     var counting: PolkaCounting { PolkaCounting(notes: player.counting, take: takes.run.beats) }
     /// Whether a tool works in the chosen place: its notes are hidden, a take of it is made, its chords sound or the lanes show it.
     var workInPlace: Bool { hiding.hidden || takes.run.stage != .none || chords.on || window.open }
@@ -69,7 +69,9 @@ final class PolkaPieceTools {
         takes.wire(piece: piece, score: score)
         takes.stopNotes = stopNotes
         takes.playPlace = playPlace
-        takes.count = { [player] tick, beatsPerMinute in player.count(to: tick, beatsPerMinute: beatsPerMinute) }
+        takes.count = { [player] tick, beatsPerMinute in
+            CountInSwitch.shared.on ? player.count(to: tick, beatsPerMinute: beatsPerMinute) : nil
+        }
         player.$state.removeDuplicates().filter { $0 == .playing }
             .sink { [weak self] _ in self?.takes.notesPlay() }.store(in: &following)
         chords.wire()

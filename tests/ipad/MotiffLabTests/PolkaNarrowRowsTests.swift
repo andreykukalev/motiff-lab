@@ -92,7 +92,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     }
 
     func testARowOfThePlacesPanelGrowsWithItsWords() {
-        let row = PolkaPlacePanelRow(sign: .icon(.metro), title: ru["polkaPiece.countIn"], detail: ru["polkaPiece.countIn.detail"]) {
+        let row = PolkaPlacePanelRow(sign: .icon(.metro), title: ru["polkaPiece.metronome.silence"], detail: ru["polkaPiece.metronome.silence.note"]) {
             Color.clear.frame(width: PolkaSize.reach, height: PolkaSpace.xl)
         }
         XCTAssertGreaterThan(OfferedSize.of(row, width: PolkaSize.panelWidth - 2 * PolkaSpace.lg).height, PolkaSize.reach + PolkaSpace.sm)

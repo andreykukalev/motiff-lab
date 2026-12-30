@@ -147,6 +147,10 @@ struct PolkaPdfFrame<Header: View, Panel: View, Shelf: View>: View {
             } shelf: {
                 shelf()
             } over: {
+                // The pages lie over the top bar then, so the metronome's dots stand here.
+                if away, !sight {
+                    PolkaTopBeats(session.notes?.tools.counting).frame(height: PolkaSize.topbar).frame(maxHeight: .infinity, alignment: .top).polkaOnPage()
+                }
                 if sight {
                     PolkaPdfSightReading(session: session, pdf: session.pdf, numberHeight: $sightNumber).polkaOnPage()
                 } else if away {
