@@ -7,7 +7,7 @@ import SwiftUI
 /// page-layout.ts `keepView`), the place chosen and the open panel all stay, and the page is told the view for the new
 /// shape («Вид страницы»). Over the notes stands what PolkaPieceOverNotes draws; the light notices stand on the
 /// strip's line (PolkaPieceFoot, PolkaPieceLine); the way back to the cursor and the pages in view are the open strip's (PolkaPieceStrip; Andrei's answer 6
-/// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) and «Свой темп» of the speed's popover are its dialogs. A
+/// of 21.12: no band under the notes); in sight-reading (B-27) only the notes show, under their cover. «Что делает касание» (B-70) is its dialog. A
 /// recording of the piece chosen among its materials (PolkaPieceMaterials, B-10) or its PDF (PS-12) is shown by its own
 /// screen over the notes' (PolkaRecordingScreen, PolkaPiecePdfScreen): under it the notes' web view stays the same view in its place and nothing else of the notes'
 /// screen is built (`PolkaPieceFrame.covered`), so «К нотам» takes the other screen away and the notes are where
@@ -22,7 +22,7 @@ struct PolkaPieceScreen: View {
     /// The panel open: the place's (PolkaPlacePanel, a popover over the shelf's middle), the phrases', «Инструменты» (PolkaToolsPanel, B-06), the metronome's (PolkaMetronomePanel,
     /// B-44), «Ритм» (PolkaRhythmPanel, B-41) and its «Ритм места» (PolkaRhythmFacts, B-45), the takes'
     /// (PolkaTakesPanel, O-03), «Аккорды по кругу» (PolkaChordsPanel, B-49), or a Debug build's sample panel by its
-    /// title (the speed is the shelf's popover, PolkaSpeedControl).
+    /// title (the tempo's is the shelf's window, PolkaPieceTempo).
     enum Panel: Equatable {
         case place
         /// «Фразы», from the open strip (PolkaPhrasesPanel).
@@ -114,7 +114,7 @@ struct PolkaPieceScreen: View {
             cover
             if let dialog { PolkaPieceDialogView(dialog: dialog, session: session) { self.dialog = nil } }
         }
-        .background { PolkaPieceSpeedAhead(session: session) }
+        .background { PolkaPieceTempoAhead(session: session) }
         .modifier(PolkaPieceLands(session: session, materials: materials, landing: landing, landed: landed))
         .onChange(of: materials.on, initial: true) { _, on in covers(on) }
     }
@@ -169,7 +169,7 @@ struct PolkaPieceScreen: View {
         PolkaPieceShelf(session: session, pages: pages,
                         placePanel: $open.shown.place,
                         labelling: Binding(get: { labelling }, set: label),
-                        panel: $open, askTempo: askTempo, name: askName)
+                        panel: $open, name: askName)
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
@@ -323,10 +323,6 @@ struct PolkaPieceScreen: View {
     private func turnPencil(_ tool: PolkaPencilTool?) {
         if tool != nil { panel = nil }
         PolkaPencil(session).take(tool)
-    }
-
-    private func askTempo(_ asked: PolkaTempoDialog.Asked) {
-        dialog = session.player.tempo.reading.map { .tempo(asked, $0) }
     }
 
     /// «Настройки» in «Ещё», over the piece as the assistant's account is; nil with no library behind the screen.

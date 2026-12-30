@@ -4,8 +4,8 @@ import XCTest
 @testable import MotiffLab
 
 /// Words in a narrow row are never cut and never touch its edges (E-notice-1, E-row-1 to 4): a notice's action, a
-/// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the numbers of
-/// «Ускорять по кругу» (E-ramp-10), a panel's header and the pencil's capsule in a third of the screen (E-shelf26-11).
+/// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the rows of
+/// the tempo's window (E-ramp-10), a panel's header and the pencil's capsule in a third of the screen (E-shelf26-11).
 @MainActor
 final class PolkaNarrowRowsTests: XCTestCase {
     private let sizes: [DynamicTypeSize] = [.large, .xLarge, .xxxLarge, .accessibility1, .accessibility5]
@@ -162,31 +162,29 @@ final class PolkaNarrowRowsTests: XCTestCase {
                         panel: PolkaAction(title: "") {}, state: state)
     }
 
-    /// The four numbers keep their words whole and on their lines however little width each is offered, so they are of one
-    /// height; at the ordinary text size all four stand side by side in the speed's popover (B-65), and at every size they
-    /// stay inside it.
-    func testTheRampsNumbersAreNeverCut() {
+    /// What the tempo's window has stays inside it in both languages at every text size: the slider with its words, the five ready
+    /// shares, the piece's own tempo and the ramp's ladder; the shares stand in one row at the ordinary size (IN-22, IN-23).
+    func testTheRowsOfTheTempoWindowStayInsideIt() {
+        let room = PolkaSize.speedPopover - 4 * PolkaSpace.sm
+        let reading = TempoReading(perMinute: 72, source: "player", piecePerMinute: 80, pieceSource: "notated", player: 72, counted: .eighth)
         for language in ["ru", "en"] {
             let text = UIText.of(language)
-            let step = { (value: Int) in text.format("polkaPiece.ramp.stepValue", String(value)) }
-            let numbers: [(caption: String, values: [String])] = [
-                ("polkaPiece.ramp.from", TempoRamp.fromChoices.map(text.percent)), ("polkaPiece.ramp.to", TempoRamp.toChoices.map(text.percent)),
-                ("polkaPiece.ramp.step", TempoRamp.stepChoices.map(step)),
-                ("polkaPiece.ramp.every", TempoRamp.everyChoices.map { text.count("polkaPiece.laps", $0) })
-            ]
+            let words = PolkaTempoWords(text, reading)
+            let slider = PolkaTempoSlider(name: "", range: TempoShare.range, value: .constant(0.7), whole: 1,
+                                          wholeWords: text.format("polkaPiece.tempo.whole", words.beats(1)),
+                                          ends: (words.end(TempoShare.range.lowerBound), words.end(TempoShare.range.upperBound)), spoken: "") { _ in }
+            let presets = PolkaPresets(name: "", options: PolkaBehavior.tempoPresets.map {
+                PolkaOption(value: $0, title: TempoShare.text($0) + "×", detail: words.beats($0))
+            }, selection: .constant(1))
+            let own = PolkaPieceOwnTempo(reading: reading, text: text) { _ in true }
+            let ladder = PolkaTempoLadder(run: TempoRamp.Run(ramp: TempoRamp(), passage: 0..<960, laps: 2), tempo: TempoSetting(), words: words)
             for size in sizes {
-                let faces = numbers.map { PolkaDropdownFace(caption: text[$0.caption], value: $0.values[0], widest: $0.values, tight: true) }
-                let own = faces.map { OfferedSize.of($0, width: nil, at: size) }
-                for (face, whole) in zip(faces, own) {
-                    let squeezed = OfferedSize.of(face, width: 0, at: size)
-                    XCTAssertEqual(squeezed.width, whole.width, accuracy: 1, "\(face.caption) at \(size)")
-                    XCTAssertEqual(squeezed.height, own[0].height, accuracy: 1, "\(face.caption) at \(size)")
-                }
-                let room = PolkaSize.speedPopover - 4 * PolkaSpace.sm
-                let laid = OfferedSize.of(PolkaRampNumbers(tempo: TempoSetting(), text: text), width: room, at: size)
-                XCTAssertLessThanOrEqual(laid.width, room + 1, "\(language) at \(size)")
-                if size == .large { XCTAssertEqual(laid.height, own[0].height, accuracy: 1, language) }
+                XCTAssertLessThanOrEqual(OfferedSize.of(slider, width: room, at: size).width, room + 1, "the slider, \(language) at \(size)")
+                XCTAssertLessThanOrEqual(OfferedSize.of(presets, width: room, at: size).width, room + 1, "the shares, \(language) at \(size)")
+                XCTAssertLessThanOrEqual(OfferedSize.of(own, width: room, at: size).width, room + 1, "the piece's tempo, \(language) at \(size)")
+                XCTAssertLessThanOrEqual(OfferedSize.of(ladder, width: room, at: size).width, room + 1, "the ladder, \(language) at \(size)")
             }
+            XCTAssertEqual(OfferedSize.of(presets, width: room, at: .large).height, PolkaSize.reach, accuracy: 1, language)
         }
     }
 

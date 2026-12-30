@@ -21,7 +21,7 @@ struct PolkaTakeSign: View {
     private func sign(_ since: Date, at now: Date) -> some View {
         HStack(spacing: PolkaMeasure.takeSignGap) {
             Circle().fill(PolkaColor.danger).frame(width: PolkaMeasure.takeSignDot, height: PolkaMeasure.takeSignDot)
-            PolkaTakeTime(since: since, now: now).polkaText(PolkaType.tempo).foregroundStyle(PolkaColor.ink)
+            PolkaTakeTime(since: since, now: now).polkaText(PolkaType.tempo.sized(PolkaTempoMeasure.number)).foregroundStyle(PolkaColor.ink)
             RoundedRectangle(cornerRadius: PolkaMeasure.takeSignStopRadius).fill(PolkaColor.paper)
                 .frame(width: PolkaMeasure.takeSignStop, height: PolkaMeasure.takeSignStop)
                 .frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)

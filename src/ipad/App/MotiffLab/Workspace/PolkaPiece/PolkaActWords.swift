@@ -18,7 +18,8 @@ enum PolkaDeed: Equatable {
     case showed(PolkaActPlace)
     case played
     case stopped
-    case setSpeed(Int)
+    /// The tempo, as it is shown and said.
+    case setTempo(SaidWords)
     case setRepeat(Bool)
     case setHands(PlayerHands)
     /// Two places side by side, in the words of the plate over them.
@@ -44,8 +45,9 @@ enum PolkaActTrouble: Equatable {
     case away
     case notPlayed
     case silent
-    case fastest(Int)
-    case slowest(Int)
+    /// The tempo it stayed at, already the limit.
+    case fastest(SaidWords)
+    case slowest(SaidWords)
     case handsTogether
     case tooLong(PolkaActPlace)
     case notChosen(PolkaActPlace)
@@ -56,8 +58,8 @@ enum PolkaActTrouble: Equatable {
         func same(_ words: String) -> SaidWords { SaidWords(shown: words, spoken: words) }
         switch self {
         case .soundWaits(let why): return same(text.format("polkaPiece.assistant.couldNot.play.why", why))
-        case .fastest(let percent): return same(text.format("polkaPiece.assistant.couldNot.fastest", text.percent(percent)))
-        case .slowest(let percent): return same(text.format("polkaPiece.assistant.couldNot.slowest", text.percent(percent)))
+        case .fastest(let tempo): return tempo.map { text.format("polkaPiece.assistant.couldNot.fastest", $0) }
+        case .slowest(let tempo): return tempo.map { text.format("polkaPiece.assistant.couldNot.slowest", $0) }
         case .alwaysRepeats: return same(text["polkaPiece.large.repeats"])
         case .notLabelled(let name): return same(text.format("polkaPiece.assistant.couldNot.label", name))
         case .tooLong(let place): return place.words.map { text.format("polkaPiece.assistant.couldNot.tooLong", $0, text.count("polkaPiece.barCount", ScoreSelection.mostBars)) }
@@ -91,7 +93,7 @@ extension SaidWords {
 }
 
 /// The app's one line of what a question had done (canvas B-24e), from what really happened and never the model's words:
-/// «Тема, 1–8, звучит по кругу на 60 %.» while it sounds, else each change said by itself; then what could not be done and
+/// «Тема, 1–8, звучит по кругу, ♪ = 86 (0.6×).» while it sounds, else each change said by itself; then what could not be done and
 /// why. Pure.
 struct PolkaActWords {
     /// What sounded once the last action was done.
@@ -108,7 +110,7 @@ struct PolkaActWords {
         if let sounding, deeds.contains(where: \.isHeard) {
             sentences.append(sounds(sounding, deeds))
         } else {
-            // Said once, as it was left: a speed set twice is one speed.
+            // Said once, as it was left: a tempo set twice is one tempo.
             sentences += PolkaDeed.heardKinds.compactMap { kind in deeds.last(where: kind).map(said) }
         }
         sentences += deeds.filter { !$0.isHeard }.map(said)
@@ -117,21 +119,22 @@ struct PolkaActWords {
                          spoken: sentences.map { Self.sentence($0.spoken) }.joined(separator: " "))
     }
 
-    /// «Тема, 1–8, звучит по кругу на 60 %, правая рука»: the speed, the repeat off and the hand where the question set them.
+    /// «Тема, 1–8, звучит по кругу, ♪ = 86 (0.6×), правая рука»: the tempo, the repeat off and the hand where the question set them.
     private func sounds(_ sounding: Sounding, _ deeds: [PolkaDeed]) -> SaidWords {
         var how: [String] = []
         var hand = ""
         if sounding.repeats { how.append(text["polkaPiece.assistant.done.loop"]) }
         if !sounding.repeats, sounding.place != nil, deeds.contains(.setRepeat(false)) { how.append(text["polkaPiece.assistant.done.once"]) }
-        if case .setSpeed(let percent)? = deeds.last(where: { if case .setSpeed = $0 { true } else { false } }) {
-            how.append(text.format("polkaPiece.assistant.done.at", text.percent(percent)))
-        }
         if case .setHands(let hands)? = deeds.last(where: { if case .setHands = $0 { true } else { false } }) {
             hand = ", " + text["polkaPiece.assistant.done.hand.\(hands.rawValue)"]
         }
-        let rest = how.map { " " + $0 }.joined() + hand
-        guard let place = sounding.place else { return said(.played).map { $0 + rest } }
-        return place.words.map { text.format(place.name.own ? "polkaPiece.assistant.done.sounds.named" : "polkaPiece.assistant.done.sounds.bars", $0) + rest }
+        let begun = sounding.place.map { place in
+            place.words.map { text.format(place.name.own ? "polkaPiece.assistant.done.sounds.named" : "polkaPiece.assistant.done.sounds.bars", $0) }
+        } ?? said(.played)
+        var tempo = SaidWords(shown: "", spoken: "")
+        if case .setTempo(let set)? = deeds.last(where: { if case .setTempo = $0 { true } else { false } }) { tempo = set.map { ", " + $0 } }
+        let round = how.map { " " + $0 }.joined()
+        return SaidWords(shown: begun.shown + round + tempo.shown + hand, spoken: begun.spoken + round + tempo.spoken + hand)
     }
 
     private func said(_ deed: PolkaDeed) -> SaidWords {
@@ -141,7 +144,7 @@ struct PolkaActWords {
         case .showed(let place): return place.words.map { text.format("polkaPiece.assistant.done.shown", $0) }
         case .played: return same(text["polkaPiece.assistant.sounds"])
         case .stopped: return same(text["polkaPiece.assistant.done.stopped"])
-        case .setSpeed(let percent): return same(text.format("polkaPiece.assistant.done.speed", text.percent(percent)))
+        case .setTempo(let tempo): return tempo.map { text.format("polkaPiece.assistant.done.tempo", $0) }
         case .setRepeat(let on): return same(text[on ? "polkaPiece.assistant.done.repeat.on" : "polkaPiece.assistant.done.repeat.off"])
         case .setHands(let hands): return same(text.format("polkaPiece.assistant.done.hands", text["polkaPiece.assistant.done.hand.\(hands.rawValue)"]))
         case .besideEachOther(let title): return same(title)
@@ -172,7 +175,7 @@ private extension PolkaDeed {
         { if case .stopped = $0 { true } else { false } },
         { if case .chose = $0 { true } else { false } },
         { if case .setHands = $0 { true } else { false } },
-        { if case .setSpeed = $0 { true } else { false } },
+        { if case .setTempo = $0 { true } else { false } },
         { if case .setRepeat = $0 { true } else { false } },
         { if case .played = $0 { true } else { false } },
     ]

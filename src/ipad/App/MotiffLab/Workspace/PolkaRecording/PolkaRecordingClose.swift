@@ -103,7 +103,7 @@ struct PolkaRecordingEdges: View {
                     VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                         Text(text[start ? "polkaRecording.edge.start.short" : "polkaRecording.edge.end.short"])
                             .polkaText(PolkaType.overline).foregroundStyle(PolkaColor.textMuted)
-                        Text(session.exact(moment)).polkaText(PolkaType.tempo).monospacedDigit()
+                        Text(session.exact(moment)).polkaText(PolkaType.tempo.sized(PolkaTempoMeasure.number)).monospacedDigit()
                             .foregroundStyle(PolkaColor.ink)
                     }
                     .frame(minWidth: PolkaMeasure.waveEdgeTimeWidth, alignment: .leading)

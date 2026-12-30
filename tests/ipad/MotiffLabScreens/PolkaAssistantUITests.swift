@@ -106,7 +106,7 @@ final class PolkaAssistantUITests: XCTestCase {
     private func done(_ look: ScreensLook) throws {
         var server = try PretendedServer()
         server.asks([("app.choose", ["place": ["bars": NSNull(), "phrase": 1, "part": NSNull()] as [String: Any]]),
-                     ("app.speed", ["percent": 60, "change": NSNull()]), ("app.repeat", ["on": true]), ("app.play", [:])])
+                     ("app.speed", ["beats": NSNull(), "percent": 60, "change": NSNull()]), ("app.repeat", ["on": true]), ("app.play", [:])])
         try server.answers("playSlower")
         server.asks([("observation.offer", ["text": "Если мелодия качается на полутон, а бас стоит, это держит напряжение без смены аккорда."])])
         try server.answers("remember")

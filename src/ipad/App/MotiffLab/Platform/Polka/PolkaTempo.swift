@@ -1,24 +1,56 @@
 import SwiftUI
 
+/// The number of a stepper and what stands with it: how it is set and the least width it has whatever it reads, so nothing beside it
+/// moves.
+struct PolkaTempoLook {
+    var number: PolkaTextStyle
+    var caption = PolkaType.small
+    /// nil: as wide as the number.
+    var width: CGFloat?
+    /// Between the number and its caption.
+    var gap = PolkaSpace.xs
+    /// Of − and +, and the least of the group.
+    var height = PolkaSize.control
+    /// On the light shelf: no frame, and − and + of the shelf's size.
+    var onShelf = false
+
+    /// In a panel (canvas B-65, B-102).
+    static let panel = PolkaTempoLook(number: PolkaType.tempo.sized(PolkaTempoMeasure.number))
+    /// The notes' tempo on the shelf (NT-01): «♪ = 101» over «(0.7×)».
+    static let shelf = PolkaTempoLook(number: PolkaType.tempo, caption: PolkaType.tempoShare, width: PolkaSize.shelfTempo,
+                                      gap: PolkaTempoMeasure.captionGap, height: PolkaSize.reach, onShelf: true)
+    /// Another number on the shelf, of the metronome (PS-09) or of a recording.
+    static let shelfCount = PolkaTempoLook(number: PolkaType.speedValue.sized(PolkaShelfMeasure.speedNumber),
+                                           caption: PolkaType.tempoShare.sized(PolkaShelfMeasure.countCaption),
+                                           width: PolkaShelfMeasure.countWidth, height: PolkaSize.reach, onShelf: true)
+
+    /// A stepper of the tempo's window (IN-22, IN-23), its number `width` wide.
+    static func window(_ width: CGFloat) -> PolkaTempoLook {
+        PolkaTempoLook(number: PolkaType.tempo.sized(PolkaTempoMeasure.stepperText), width: width, height: PolkaSize.touchMin)
+    }
+}
+
 /// The tempo (kit rules, «Компоненты и состояния»; canvas B-65): «−, число, +» in a group 48 high in a `control-border`
-/// frame, the number in the `tempo` style over its caption, on paper as the notes' size in B-102. A −
+/// frame, the number over its caption, on paper as the notes' size in B-102. A −
 /// or + steps on while held and is off at its bound (Andrei's answer 15 of 1.4); `accelerates`, the longer it is held
-/// the faster it steps (PolkaHold; the speed's, kit rules «Скорость»). For VoiceOver the group is one adjustable element
-/// named by `name` («Темп»), its value the number. With `open` the number is a button too (the shelf's speed opens its
-/// popover, PolkaSpeedControl), and VoiceOver has it as the element's named action. `wide`, the group takes the width
+/// the faster it steps (PolkaHold; the tempo's, kit rules «Скорость»). For VoiceOver the group is one adjustable element
+/// named by `name` («Темп»), its value the number. With `open` the number is a button too (the shelf's tempo opens its
+/// window), and VoiceOver has it as the element's named action. `wide`, the group takes the width
 /// and the height it is given, its number in the middle (the steppers of «Звук записи», B-147, side by side as tall as
 /// each other): its caption is never broken inside a word, so where it does not fit between − and + on one line it
 /// goes under them across the whole group (the stage 2 screens check, B2: «полутонов»). The number is never cut in any
-/// form: the group is at least as wide as it, and what stands beside the group gives way (E-metro-11). `shelf`, it is the light
-/// shelf's speed (kit rules, «Полка „Место в центре“»; canvas NE-06): no frame, − and + `size.shelf-tempo-step` wide and
-/// as high as the shelf's targets, and the number, in `speed-value` of `shelf-speed-number`, `size.shelf-tempo` wide whatever it reads, so nothing
-/// beside it moves; `mark` is its caption with a sign of the music face («♪ = 101»), whose words for VoiceOver are the caller's.
-/// `compact`, it is the number alone, which opens the popover (a third of the screen); VoiceOver's element is the same,
+/// form: the group is at least as wide as it, and what stands beside the group gives way (E-metro-11). On the light
+/// shelf (`look`; kit rules, «Полка „Место в центре“»; canvas NT-01) it has no frame, − and + `size.shelf-tempo-step` wide and
+/// as high as the shelf's targets; `lit` while its window is open. `marked` is the value with a note's sign in the music face («♪ = 101»),
+/// whose words for VoiceOver are the caller's.
+/// `compact`, it is the number alone, which opens the window (a third of the screen); VoiceOver's element is the same,
 /// adjustable as before.
 struct PolkaTempo: View {
     let value: String
     let caption: String?
-    var mark: AttributedString?
+    var marked: AttributedString?
+    /// Stands before the caption: the stopwatch of the tempo's share.
+    var captionIcon: PolkaIconName?
     let name: String
     let slower: PolkaAction
     let faster: PolkaAction
@@ -27,13 +59,13 @@ struct PolkaTempo: View {
     var open: PolkaAction?
     var wide = false
     var accelerates = false
-    var shelf = false
+    var look = PolkaTempoLook.panel
     var compact = false
-    /// What VoiceOver reads as the value where it is more than the number shown (the ramp's «75 % → 100»).
+    var lit = false
+    /// What VoiceOver reads as the value where it is more than the number shown («восьмая 101 в минуту, 0.7 от темпа пьесы»).
     var spoken: String?
-    /// The number's one width on the shelf, whatever it reads, grown with the text size as its `speed-value` words are, so a
-    /// larger text never cuts «150 %» (CLAUDE.md: Dynamic Type).
-    @ScaledMetric(relativeTo: .body) private var valueWidth = PolkaSize.shelfTempo
+    /// How much larger the text size makes the number, which its width keeps to.
+    @ScaledMetric(relativeTo: .body) private var grown: CGFloat = 1
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
@@ -53,9 +85,9 @@ struct PolkaTempo: View {
             }
         }
         .foregroundStyle(PolkaColor.ink)
-        .frame(minHeight: height, maxHeight: wide ? .infinity : nil)
-        .background(shelf ? Color.clear : PolkaColor.paper, in: shape)
-        .overlay { shape.strokeBorder(shelf ? Color.clear : PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
+        .frame(minHeight: look.height, maxHeight: wide ? .infinity : nil)
+        .background(look.onShelf ? Color.clear : PolkaColor.paper, in: shape)
+        .overlay { shape.strokeBorder(look.onShelf ? Color.clear : PolkaColor.controlBorder, lineWidth: PolkaMeasure.controlBorderWidth) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(name)
         .accessibilityValue(spoken ?? value)
@@ -71,16 +103,13 @@ struct PolkaTempo: View {
         }
     }
 
-    /// The height of − and +, and the least of the group.
-    private var height: CGFloat { shelf ? PolkaSize.reach : PolkaSize.control }
-
     /// −, the number with `caption` under it, +.
     private func steps(caption: String?) -> some View {
         HStack(spacing: 0) {
             if !compact { step(.minus, slower, enabled: canSlow) }
             if let open {
                 Button(action: open.perform) { number(caption: caption) }
-                    .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
+                    .buttonStyle(PolkaTempoNumberStyle(cornerRadius: corner, lit: lit))
             } else {
                 number(caption: caption)
             }
@@ -91,38 +120,57 @@ struct PolkaTempo: View {
     /// The number over its caption; in a wide group the caption on one line, as wide as the room between − and +
     /// (B-147), or it goes under them.
     private func number(caption: String?) -> some View {
-        VStack(spacing: PolkaSpace.xs) {
-            Text(value).polkaText(shelf ? PolkaType.speedValue.sized(PolkaShelfMeasure.speedNumber) : PolkaType.tempo).monospacedDigit()
+        VStack(spacing: look.gap) {
+            Text(marked ?? AttributedString(value)).polkaText(look.number).monospacedDigit()
                 .lineLimit(1)
                 .fixedSize(horizontal: true, vertical: false)
-            if let shown = mark ?? caption.map({ AttributedString($0) }) {
-                Text(shown).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
-                    .lineLimit(wide || shelf ? 1 : nil)
-                    .fixedSize(horizontal: wide, vertical: false)
+            if let caption {
+                HStack(spacing: PolkaSpace.xs) {
+                    if let captionIcon { PolkaIcon(captionIcon, size: PolkaMeasure.iconSmall) }
+                    Text(caption).polkaText(look.caption)
+                        .lineLimit(wide || look.onShelf ? 1 : nil)
+                        .fixedSize(horizontal: wide || look.onShelf, vertical: false)
+                }
+                .foregroundStyle(PolkaColor.textMuted)
             }
         }
-        .frame(width: shelf ? valueWidth : nil)
-        .padding(.horizontal, wide || shelf ? 0 : PolkaSpace.sm)
-        .frame(maxWidth: wide ? .infinity : nil, minHeight: height)
+        .frame(minWidth: look.width.map { $0 * grown })
+        .padding(.horizontal, wide || look.width != nil ? 0 : PolkaSpace.sm)
+        .frame(maxWidth: wide ? .infinity : nil, minHeight: look.height)
     }
+
+    private var corner: CGFloat { look.onShelf ? PolkaRadius.xl : PolkaRadius.md }
 
     @ViewBuilder
     private func step(_ icon: PolkaIconName, _ action: PolkaAction, enabled: Bool) -> some View {
-        let look = PolkaPressStyle(cornerRadius: PolkaRadius.md)
-        let face = PolkaIcon(icon, size: shelf ? PolkaMeasure.iconShelf : PolkaMeasure.iconMedium)
-            .frame(width: shelf ? PolkaSize.shelfTempoStep : PolkaSize.touchMin, height: height)
+        let pressed = PolkaPressStyle(cornerRadius: corner)
+        let face = PolkaIcon(icon, size: look.onShelf ? PolkaMeasure.iconShelf : PolkaMeasure.iconMedium)
+            .frame(width: look.onShelf ? PolkaSize.shelfTempoStep : PolkaSize.touchMin, height: look.height)
         Group {
             if accelerates {
-                PolkaHeldStep(look: look, step: action.perform) { face }
+                PolkaHeldStep(look: pressed, step: action.perform) { face }
             } else {
                 Button(action: action.perform) { face }
-                    .buttonStyle(look)
+                    .buttonStyle(pressed)
                     .buttonRepeatBehavior(.enabled)
             }
         }
         .disabled(!enabled)
         .help(action.title)
         .accessibilityLabel(action.title)
+    }
+}
+
+/// The number as a button: lit while the window it opens is open (IN-22), as a shelf's button that is on.
+private struct PolkaTempoNumberStyle: PolkaPressable {
+    let cornerRadius: CGFloat
+    let lit: Bool
+
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        let shape = RoundedRectangle(cornerRadius: cornerRadius)
+        return PolkaPressStyle(cornerRadius: cornerRadius).face(label, state)
+            .background(lit ? PolkaColor.band : Color.clear, in: shape)
+            .overlay { shape.strokeBorder(lit ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
     }
 }
 

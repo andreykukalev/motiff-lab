@@ -189,6 +189,6 @@ final class PolkaPlaceAtCursorTests: XCTestCase {
         XCTAssertEqual(english["polkaPiece.line"], "Line")
         XCTAssertEqual(russian.format("polkaPiece.place.take", "Фраза 2"), "Фраза 2. Взять в работу")
         XCTAssertEqual(russian.format("polkaPiece.line.spoken", "такты 9–17"), "Строка, где курсор: такты 9–17")
-        XCTAssertEqual(russian.format("polkaPiece.speed.upTo", russian.percent(100)), "до 100 %")
+        XCTAssertEqual(russian.format("polkaPiece.tempo.upTo", "144"), "до 144")
     }
 }

@@ -93,7 +93,7 @@ struct PolkaClickSilence: View {
 /// «− 101 + ♪ в минуту» and the metronome's switch, on `paper` between the panel's header and its body (B-44): the beats
 /// are the meter's, at the speed the notes sound at, which the second line says («70 % темпа») until the musician gives
 /// the metronome a tempo of its own. While the notes play the metronome goes with them: the number is theirs, the line says
-/// so («вместе с нотами, 70 % темпа») and − and + are off (E-metro-12). The words give way to the number: they wrap, and at the accessibility sizes of text
+/// so («вместе с нотами, 0.7× темпа пьесы») and − and + are off (E-metro-12). The words give way to the number: they wrap, and at the accessibility sizes of text
 /// they stand under the row (E-metro-11).
 struct PolkaMetronomeTempoRow: View {
     let text: UIText
@@ -120,10 +120,10 @@ struct PolkaMetronomeTempoRow: View {
         .overlay(alignment: .bottom) { PolkaRule() }
     }
 
-    /// «70 % темпа» while the metronome follows the notes' speed, «вместе с нотами» before it while they play.
+    /// «0.7× темпа пьесы» while the metronome follows the notes' tempo, «вместе с нотами» before it while they play.
     private var follows: String? {
-        if metronome.locked { return text.format("polkaPiece.metronome.withNotes", String(metronome.pace)) }
-        return metronome.own == nil ? text.format("polkaPiece.metronome.follows", String(metronome.pace)) : nil
+        if metronome.locked { return text.format("polkaPiece.metronome.withNotes", TempoShare.text(metronome.pace)) }
+        return metronome.own == nil ? text.format("polkaPiece.metronome.follows", TempoShare.text(metronome.pace)) : nil
     }
 
     private var tempo: some View {

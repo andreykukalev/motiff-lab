@@ -11,7 +11,7 @@ enum PolkaActValue: Equatable {
     case phrases(PhraseState?)
     case beside(PolkaPlacesBeside.Shown?)
     case hands(PlayerHands)
-    case speed(Int)
+    case tempo(Double)
     /// nil with no place: nothing repeats.
     case repeats(Bool?)
     case place(SelectionSpan?)

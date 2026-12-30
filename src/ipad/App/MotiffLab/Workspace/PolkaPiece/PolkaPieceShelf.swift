@@ -3,15 +3,14 @@ import SwiftUI
 /// The notes' shelf (kit rules, «Полка „Место в центре“»; canvas NE-06, NE-09, NE-19, P-01):
 /// light, with no words under its icons, the same in every state, laid out by PolkaShelfLayout. On the left the sound, the
 /// repeat and the three hands (PolkaPieceHands), then the metronome with «^» to its settings (PolkaShelfMetronome); in the middle the place
-/// between its arrows (PolkaPieceShelfMiddle); after it the hidden notes' hints (PolkaPieceShelfBack) and the speed (PolkaSpeedControl: its
-/// number opens the speed's popover); at the side «Падающие ноты», «Инструменты» and «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
+/// between its arrows (PolkaPieceShelfMiddle); after it the hidden notes' hints (PolkaPieceShelfBack) and the tempo (PolkaPieceTempo: its
+/// number opens the tempo's window); at the side «Падающие ноты», «Инструменты» and «Спросить» (PolkaPieceShelfTools). The sound is a tool like the others: silent it has no background, sounding it is
 /// filled as the repeat is while it is on. While the sound loads (B-14) what needs it cannot act and says why; with no
 /// place it plays the piece from the cursor. Over the notes' PDF (`pages`; IN-12, IN-14), which is never played, what sounds
-/// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the speed does.
+/// leaves its place empty, the middle is the pages in view and the metronome's own tempo stands where the piece's does.
 struct PolkaPieceShelf: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
-    @ObservedObject var tempo: TempoSetting
     /// «Крупно» open: the place always repeats there, so «Повтор» cannot be turned off (`repeatButton`).
     @ObservedObject var rhythm: PolkaRhythmModel
     /// The pages of the piece's PDF while they are on the screen; nil over the notes.
@@ -22,27 +21,23 @@ struct PolkaPieceShelf: View {
     @Binding var panel: PolkaOpenPanel
     /// The take being counted: the sound shows Stop meanwhile, and lets it go.
     @ObservedObject var take: TakeRun
-    /// Opens «Свой темп» or «Темп пьесы» from the speed's popover.
-    let askTempo: (PolkaTempoDialog.Asked) -> Void
     /// «Назвать» in the place's panel: asks the name of the own phrase or part the place is.
     let name: (PhrasePlace) -> Void
     /// Whether «Метка приёма» stands over the place.
     @Binding var labelling: Bool
-    /// Whether the speed's popover is open, kept here, where it stays through a turn of the iPad (E-speed-4).
-    @State private var speedOpen = false
+    /// Whether the tempo's window is open, kept here, where it stays through a turn of the iPad (E-speed-4).
+    @State private var tempoOpen = false
 
     init(session: PolkaPieceSession, pages: PolkaPdfSession? = nil, placePanel: Binding<Bool>, labelling: Binding<Bool>,
-         panel: Binding<PolkaOpenPanel>, askTempo: @escaping (PolkaTempoDialog.Asked) -> Void, name: @escaping (PhrasePlace) -> Void) {
+         panel: Binding<PolkaOpenPanel>, name: @escaping (PhrasePlace) -> Void) {
         self.session = session
         selection = session.score.selectionModel
-        tempo = session.player.tempo
         rhythm = session.tools.rhythm
         self.pages = pages
         _placePanel = placePanel
         _labelling = labelling
         _panel = panel
         take = session.tools.takes.run
-        self.askTempo = askTempo
         self.name = name
     }
 
@@ -69,7 +64,7 @@ struct PolkaPieceShelf: View {
             if pages == nil { PolkaPieceShelfBack(session: session) }
         } speed: {
             if pages == nil {
-                tempoControl
+                PolkaPieceTempo(session: session, unavailable: session.soundWaits, open: $tempoOpen)
             } else {
                 PolkaPdfTempo(text: text, open: pressMetronome)
             }
@@ -112,20 +107,6 @@ struct PolkaPieceShelf: View {
 
     private func pressRepeat() {
         if selection.selection == nil { session.offers.noPlace.ask() } else { session.toggleRepeat() }
-    }
-
-    /// The speed: «70 %» over the beat it is heard at, «♪ = 101», or over «до 100 %» while the ramp has not come to its
-    /// target. Set by hand, it ends the ramp (TempoSetting).
-    private var tempoControl: some View {
-        PolkaSpeedControl(percent: Binding(get: { tempo.percent }, set: { tempo.percent = $0 }), text: text,
-                          reading: tempo.reading, target: tempo.ramp.flatMap { $0.nextStep == nil ? nil : $0.ramp.target },
-                          own: tempo.reading?.known == true ? PolkaAction(title: text["polkaPiece.speed.own"]) { askTempo(.own) } : nil,
-                          unavailable: session.soundWaits, isOpen: $speedOpen) { close in
-            PolkaPieceSpeed(session: session) {
-                close() // E-speed-5: no popover under the dialog
-                askTempo(.piece)
-            }
-        }
     }
 
     /// «Падающие ноты»: «Крупно» with the lanes on the keyboard, or, open already, back to the pages; with no place the strip says what
