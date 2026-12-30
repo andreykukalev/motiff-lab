@@ -22,9 +22,6 @@ struct InputRules: Equatable, Sendable {
     /// The pointers that take the pen's tool now.
     var writers: Set<Pointer> = []
     var surface: Surface = .notes
-    /// The colour the pen's colour bars lay ("amber", …) while they are its tool (finding 31); nil for any other tool. The
-    /// pointers that write then colour through the page, as a place is chosen, instead of writing a stroke.
-    var colour: String?
     /// Whether the place's edges show their rings, which a press takes in a touch target of their own (PlaceRings decides). Without
     /// them an edge is still taken at its line.
     var placeHandles = true
@@ -32,16 +29,6 @@ struct InputRules: Equatable, Sendable {
     /// Whether the pointer takes the pen's tool.
     func writes(_ pointer: Pointer) -> Bool {
         writers.contains(pointer)
-    }
-
-    /// Whether the pointer colours bars (finding 31): one that writes while the tool is the colour bars, on the notes.
-    func colours(_ pointer: Pointer) -> Bool {
-        colour != nil && surface == .notes && writes(pointer)
-    }
-
-    /// Whether the pen's own gesture (InkInput) takes the pointer: one that writes, unless it colours through the page.
-    func inks(_ pointer: Pointer) -> Bool {
-        writes(pointer) && !colours(pointer)
     }
 
     /// Whether the pointer scrolls the music, with as many fingers as `scrollFingers` asks: a stylus that writes never does.
@@ -68,25 +55,22 @@ struct InputRules: Equatable, Sendable {
         pointer == .finger || !writes(pointer)
     }
 
-    /// Whether the pen's gesture takes a touch of the pointer: one that inks, unless it is `onHandle` (an edge of the place or
+    /// Whether the pen's gesture takes a touch of the pointer: one that writes, unless it is `onHandle` (an edge of the place or
     /// the cursor, within `handleReach`) and the handle is the pointer's to take.
     func inkTakes(_ pointer: Pointer, onHandle: Bool) -> Bool {
-        inks(pointer) && !(onHandle && takesHandles(pointer))
+        writes(pointer) && !(onHandle && takesHandles(pointer))
     }
 
     /// What the score page is told (`motiff.input`): for "touch" and "pen", how a press chooses a place, whether a tap acts,
-    /// whether a press on the place's handles takes them and whether it colours bars (`colour`), and the colour they are
-    /// coloured in while a pointer does; that a place is chosen by where a press lands (`places`); and whether the place's
+    /// whether a press on the place's handles takes them; that a place is chosen by where a press lands (`places`); and whether the place's
     /// edges show their handles (`placeHandles`).
     var page: [String: Any] {
         var rules: [String: Any] = [:]
         for pointer in Pointer.allCases {
             rules[pointer.pageName] = [
                 "select": choosesPlaces(pointer) ? "touch" : "none", "tap": taps(pointer), "handles": surface == .notes && takesHandles(pointer),
-                "colour": colours(pointer),
             ] as [String: Any]
         }
-        if let colour, Pointer.allCases.contains(where: colours) { rules["colour"] = colour }
         rules["places"] = surface == .notes
         rules["placeHandles"] = placeHandles
         return rules

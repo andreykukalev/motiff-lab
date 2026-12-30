@@ -13,8 +13,11 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     let live = LiveInkView()
     /// The Pencil's double tap and squeeze over the same view (#479 item 8).
     let pencil = PencilGestures()
+    /// A stroke begun beside a bar's button, and the stylus over the glass.
+    private let stray = InkStray()
+    let hover = InkHover()
+    private let sheet = SheetStill()
     private weak var host: UIView?
-    private weak var pan: UIPanGestureRecognizer?
     private(set) var rules = InputRules()
     /// The look of the stroke now beginning at a point, in the host's coordinates; nil writes nothing there.
     var style: (CGPoint) -> LiveInkView.Style? = { _ in nil }
@@ -24,8 +27,11 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// the page; its points go to `rubbed` as they come.
     var rubs: () -> Bool = { false }
     /// The eraser's newest points in the host's coordinates, as they come, the reported ones only (never the predicted:
-    /// the eraser takes only where it has been); `lifted` is true once, last, when it lifts or the touch is let go.
-    var rubbed: (_ points: [CGPoint], _ lifted: Bool) -> Void = { _, _ in }
+    /// the eraser takes only where it has been); `lifted` is true once, last, when it lifts or the touch is let go;
+    /// `press` is all of the press so far.
+    var rubbed: (_ points: [CGPoint], _ lifted: Bool, _ press: [InkSample]) -> Void = { _, _, _ in }
+    /// The eraser's press was none (`letGo`): what it took comes back.
+    var unrubbed: () -> Void = {}
     /// The place's handles' centres in the host's coordinates, while they show: a finger there moves the handle and never writes;
     /// the stylus moves it too (StylusLead).
     var handles: () -> [CGPoint] = { [] }
@@ -41,20 +47,16 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
     /// The eraser is down, and how many of its points have gone to `rubbed`.
     private var rubbing = false
     private var rubbedCount = 0
-    /// A stroke is being written (the page's swipes turn nothing meanwhile, ScoreController), whether the scroll view's pan was
-    /// let go for it (and how it was), and what gives it back once the palm is no longer in the way.
+    /// A stroke is being written (the page's swipes turn nothing meanwhile, ScoreController).
     private(set) var down = false
-    private var heldStill: Bool?
-    private var givesBack: Task<Void, Never>?
-    /// The host holds the page's zoom (the music playing in «По страницам», spec score-reading §4.2): the pinch is let go
-    /// until it says so, as during a stroke. This is the pinch's one writer (`holdPinch`). While held, each time the host
-    /// says so again (every position the music reports) the pinch is let go again, should WebKit have taken it back as it
-    /// updates its scroll view (decision 22).
-    var pinchHeld = false {
-        didSet {
-            if pinchHeld || pinchHeld != oldValue { holdPinch() }
-        }
+    /// The host holds the page's zoom (SheetStill).
+    var pinchHeld: Bool {
+        get { sheet.pinchHeld }
+        set { sheet.pinchHeld = newValue }
     }
+
+    /// The stroke written now, wherever it began.
+    var stroke: InkGesture { stray.gesture.state == .began || stray.gesture.state == .changed ? stray.gesture : gesture }
 
     /// Whether a finger never writes: the iPad's setting «Only draw with Apple Pencil», read when asked.
     static var stylusPreferred: Bool { UIPencilInteraction.prefersPencilOnlyDrawing }
@@ -63,25 +65,34 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         live.frame = host.bounds
         live.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         host.addSubview(live)
-        gesture.addTarget(self, action: #selector(drew(_:)))
+        follow(self, #selector(drew(_:)))
         gesture.delegate = self
         host.addGestureRecognizer(gesture)
+        stray.writes = { [weak self] point in self.map { $0.rules.writes(.stylus) && !$0.refuses(point) } ?? false }
+        stray.follow(host)
+        live.inWindow = { [stray] in stray.moved(to: $0) }
+        stray.moved(to: host.window)
+        hover.attach(to: host, drawing: live)
         let interaction = UIPencilInteraction()
         interaction.delegate = pencil
         host.addInteraction(interaction)
         self.host = host
-        self.pan = pan
+        sheet.follow(pan)
         apply(rules)
     }
 
-    /// Takes the rules: the pen's gesture for the pointers that write a stroke (the colour bars' colour through the page,
-    /// InputRules.inks), the pan for those that scroll.
+    /// Whoever else hears the strokes, as the gesture's state changes (StylusLead, StylusPalette).
+    func follow(_ target: AnyObject, _ action: Selector) {
+        for gesture in [gesture, stray.gesture] { gesture.addTarget(target, action: action) }
+    }
+
+    /// Takes the rules: the pen's gesture for the pointers that write, the pan for those that scroll.
     func apply(_ rules: InputRules) {
         self.rules = rules
-        let writers = InputRules.Pointer.allCases.filter { rules.inks($0) }
+        let writers = InputRules.Pointer.allCases.filter { rules.writes($0) }
         gesture.allowedTouchTypes = writers.flatMap(Self.touchTypes)
         gesture.isEnabled = !writers.isEmpty
-        guard let pan else { return }
+        guard let pan = sheet.pan else { return }
         let scrollers = InputRules.Pointer.allCases.filter { rules.scrolls($0) }
         pan.allowedTouchTypes = scrollers.flatMap(Self.touchTypes) + [NSNumber(value: UITouch.TouchType.indirectPointer.rawValue)]
         pan.minimumNumberOfTouches = rules.scrollFingers
@@ -138,9 +149,15 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         }
     }
 
-    /// The stroke being written is none: it leads something on the page (StylusLead), and what it drew goes. The host's `style` gives
-    /// it no look from here on.
+    /// The stroke being written is none: it leads something on the page (StylusLead) or opens the palette (StylusPalette), and what
+    /// it drew or rubbed out goes. The host's `style` and `rubs` give it neither from here on.
     func letGo() {
+        if rubbing {
+            rubbing = false
+            rubbedCount = 0
+            live.erases(at: nil)
+            unrubbed()
+        }
         guard writing != nil else { return }
         writing = nil
         live.clear()
@@ -161,37 +178,19 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
         ended(samples)
     }
 
-    /// A gesture belongs to one tool (#521 10): while the Pencil writes or rubs out, the music under it stays still. The
-    /// scroll view's pan and pinch let go of a palm or a finger beside the Pencil and take none until it lifts and the kit's
-    /// `stylus-palm` after it (ST-01), and a scroll still gliding stops, so a stroke never moves the score: a resting palm is
-    /// a finger to the pan. A finger writing (an iPad without a stylus) keeps the rule of before: a second finger lets its
-    /// stroke go and two fingers scroll. The host hears every stroke begin and end, so playback does not move the page under
-    /// the pen either. Called by the pen's gesture as a stroke begins and ends (`drew`); sets `down` and starts a timer.
+    /// A gesture belongs to one tool (#521 10): while the Pencil writes or rubs out, the music under it stays still
+    /// (SheetStill), so a stroke never moves the score: a resting palm is a finger to the pan. A finger writing (an
+    /// iPad without a stylus) keeps the rule of before: a second finger lets its stroke go and two fingers scroll. The host hears every stroke begin and end, so playback does not move the page under
+    /// the pen either. Called by the pen's gesture as a stroke begins and ends (`drew`); sets `down`.
     func hold(_ on: Bool, pencil: Bool) {
         guard on != down else { return }
         down = on
-        if on, pencil, let pan {
-            let scroll = pan.view as? UIScrollView
-            if let scroll, scroll.isDecelerating { scroll.setContentOffset(scroll.contentOffset, animated: false) }
-            givesBack?.cancel()
-            heldStill = heldStill ?? pan.isEnabled
-            pan.isEnabled = false
-            holdPinch()
-        } else if !on, let held = heldStill {
-            givesBack = Task { [weak self] in
-                try? await Task.sleep(for: .seconds(PolkaStylusMeasure.palm))
-                guard let self, !Task.isCancelled else { return }
-                self.heldStill = nil
-                self.pan?.isEnabled = held
-                self.holdPinch()
-            }
+        if on, pencil {
+            sheet.hold()
+        } else if !on {
+            sheet.letGo()
         }
         penDown(on)
-    }
-
-    /// The scroll view's pinch: let go while the Pencil writes and while the host holds it (`pinchHeld`).
-    private func holdPinch() {
-        (pan?.view as? UIScrollView)?.pinchGestureRecognizer?.isEnabled = heldStill == nil && !pinchHeld
     }
 
     /// Hands the eraser's points not handed yet to `rubbed`, and, when it lifts, ends the press.
@@ -203,7 +202,7 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
             rubbedCount = 0
         }
         live.erases(at: lifted ? nil : recognizer.samples.last?.point)
-        if !points.isEmpty || lifted { rubbed(points, lifted) }
+        if !points.isEmpty || lifted { rubbed(points, lifted, recognizer.samples) }
     }
 
     // MARK: - UIGestureRecognizerDelegate
@@ -219,6 +218,6 @@ final class InkInput: NSObject, UIGestureRecognizerDelegate {
 
     /// Two fingers scroll and pinch beside a finger writing, which then lets its stroke go.
     func gestureRecognizer(_ recognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool {
-        other === pan || other is UIPinchGestureRecognizer
+        other === sheet.pan || other is UIPinchGestureRecognizer
     }
 }

@@ -15,10 +15,10 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
   what the screen asks and says of them is `PolkaPieceBookmarks` ([polka-piece](polka-piece.md)). It writes no file and draws nothing: `changed` hands
   the shelf to the notes' flags (`MarksModel.showBookmarks`). Tests: `BookmarkShelfTests`, `PolkaPieceBookmarksTests`.
 
-- `HighlightPaint.swift` (v0.10 d-5, finding 31): what the pen's colour bars and the eraser do to the highlights, as a
+- `HighlightPaint.swift` (v0.10 d-5, finding 31): what the stylus' fill does to the highlights, as a
   `Recolouring` (Platform: the highlights taken and laid, by value): a passage coloured lays it in its colour (other
-  colours give way there, the same colour joins it), one all that colour already loses it, the eraser takes the colour
-  where it passed; `ids(of:over:)` finds by value the ids of what a change takes, so the Pen's Undo and Redo (v1.4 i-5)
+  colours give way there, the same colour joins it), one all that colour already stays, and taking it off, `uncolouring`, cuts it
+  where the stylus passed; `ids(of:over:)` finds by value the ids of what a change takes, so the Pen's Undo and Redo (v1.4 i-5)
   find highlights music-core laid again under new ids. `HighlightMark.notes` keeps an older file's notes for that. Pure; `Workspace/ScoreColouring.swift` sends the calls. Tests: `MotiffLabTests/HighlightPaintTests`. The
   selection menu's «Выделить цветом» (`HighlightRow`) is gone with it.
 

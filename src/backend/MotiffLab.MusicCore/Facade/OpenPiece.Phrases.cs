@@ -87,7 +87,7 @@ internal sealed partial class OpenPiece
 
         if (request.Span("make") is { } place)
         {
-            return phrases.Made(place, Project.Bookmarks.FirstOrDefault(bookmark => bookmark.Span == place && bookmark.IsNamed(Piece.Meter))?.Title);
+            return phrases.Made(InPiece(place), Project.Bookmarks.FirstOrDefault(bookmark => bookmark.Span == place && bookmark.IsNamed(Piece.Meter))?.Title);
         }
 
         return request.Long("unmake") is long unmake ? phrases.Unmade(new Tick(unmake))
@@ -102,6 +102,12 @@ internal sealed partial class OpenPiece
     /// <summary>A tick a boundary is asked at, within the piece, its end the last a phrase can end at; refused outside it.</summary>
     private Tick Within(long at) =>
         at >= 0 && at <= Piece.End.Value ? new Tick(at) : throw FacadeException.BadRequest("A boundary lies within the piece.");
+
+    /// <summary>A place to be a phrase, which ends with the piece where the last bar goes on after its last note; refused outside the piece's bars.</summary>
+    private TickSpan InPiece(TickSpan place) =>
+        place.Onset >= Tick.Zero && place.Onset < Piece.End && place.End <= Piece.Meter.BarAt(new Tick(Piece.End.Value - 1)).Span.End
+            ? TickSpan.FromBounds(place.Onset, place.End < Piece.End ? place.End : Piece.End)
+            : throw FacadeException.BadRequest("A phrase lies within the piece.");
 
     /// <summary>The first note to start at or after <paramref name="at"/>; the piece's end when none does.</summary>
     private Tick NoteFrom(Tick at) => OwnPhrases.NoteFrom(Notes, at, Piece.End);

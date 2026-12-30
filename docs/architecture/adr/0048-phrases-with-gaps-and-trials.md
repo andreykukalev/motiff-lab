@@ -50,7 +50,10 @@ A boundary two phrases share is one: moved or taken away, it is so for both. One
 phrase's own: it moves for that phrase alone, up to the next phrase, and taken away the phrase goes with it (`OwnPhrases.Edits`).
 A place is made a phrase as it lies, and refused over another phrase; a phrase taken away leaves those beside it as they
 are. Two copies' phrases merge by the tick each starts at (`LaidMerge`); one that would lie over another is a conflict, so
-the previous copy is kept beside, and nothing is cut to fit.
+the previous copy is kept beside, and nothing is cut to fit. A phrase is kept with its name and parts, whichever copy it is
+from. A page put in before the piece's first bar moves the phrase there as it moves a bookmark, where a phrase of version 25
+began with the piece; other Notes with a bar more at the start leave it at the piece's start, as before (the acceptance
+scenario n of `ReadingAgain`).
 
 ## Consequences
 

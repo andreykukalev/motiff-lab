@@ -88,4 +88,19 @@ final class PolkaPlacePhraseTests: XCTestCase {
         XCTAssertEqual(session.score.selectionModel.phrases?.units.map(\.name), ["", "тема", ""])
         XCTAssertNil(session.told.notice)
     }
+
+    /// The piece's last bar chosen whole ends after its last note, where the piece does: the phrase made of it is that
+    /// place's own phrase, for the panel, for the name and for the steps, not a place that runs over it.
+    func testTheLastBarChosenPastThePiecesEndIsItsPhrase() throws {
+        var phrases = try XCTUnwrap(session.score.selectionModel.phrases)
+        let last = try XCTUnwrap(phrases.units.last)
+        phrases.unmarked = nil
+        let chosen = ScoreSelection(onset: last.onset, end: last.end + 480, firstBar: last.firstBar, lastBar: last.lastBar)
+        XCTAssertEqual(phrases.inPiece(chosen.onset..<chosen.end), last.onset..<last.end)
+        XCTAssertEqual(PolkaPlacePhrase(of: phrases.inPiece(chosen.onset..<chosen.end), among: phrases.units), .own(last))
+        XCTAssertEqual(phrases.unit(selected: chosen), last)
+        XCTAssertNil(phrases.unit(enclosing: chosen))
+        XCTAssertNotNil(phrases.place(selected: chosen.onset..<chosen.end))
+        XCTAssertEqual(phrases.inPiece(0..<last.onset), 0..<last.onset, "a place inside the piece is as it is")
+    }
 }

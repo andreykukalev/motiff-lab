@@ -72,7 +72,7 @@ it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком м�
 | Concept | RU | EN | Never say | Note |
 |---|---|---|---|---|
 | The modes of the score | Навигация, Выделение, Перо | Navigate, Select, Pen | | One mode button in the top bar |
-| The pen's tools | Карандаш, Маркер, Закрасить такты, Ластик | Pencil, Highlighter, Colour bars, Eraser | | |
+| The pen's tools | Карандаш, Маркер, Ластик, Закраска | Pencil, Marker, Eraser, Shade bars | | |
 | The top bar's menu of how the page shows | Вид | View | | «Вид страницы» and the layers |
 | How the pages turn and how large they are | Вид страницы | Page view | | «По страницам» / «Лентой» |
 | Only the pages, nothing else on the screen | концертный режим | concert mode | | |

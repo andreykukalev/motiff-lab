@@ -4,8 +4,8 @@
 import { laid } from "./new-lines.mjs";
 
 const VIEWS = [
-    { turning: "scroll", size: "width", room: { width: 834, height: 990 } },
-    { turning: "scroll", size: "width", room: { width: 1194, height: 640 } },
+    { turning: "scroll", size: "page", room: { width: 834, height: 990 } },
+    { turning: "scroll", size: "page", room: { width: 1194, height: 640 } },
     { turning: "pages", size: "width", room: { width: 834, height: 600 } },
     { turning: "pages", size: "page", room: { width: 834, height: 990 } },
     { turning: "pages", size: "two", room: { width: 1194, height: 640 } },

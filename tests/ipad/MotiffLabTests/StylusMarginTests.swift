@@ -45,6 +45,20 @@ final class StylusMarginTests: XCTestCase {
         XCTAssertFalse(margin.shows, "once the stylus wrote again it is")
     }
 
+    /// «Рука» of «Настройки» wins over the lean of the stylus (#1303).
+    func testTheHandChosenWinsOverTheLean() async {
+        let margin = made()
+        WritingHand.left.choose(in: defaults)
+        XCTAssertTrue(margin.leftHand)
+        await margin.place()
+        XCTAssertTrue(margin.onRight)
+        margin.writes(leaning: 0.5)
+        XCTAssertTrue(margin.leftHand)
+        WritingHand.byLean.choose(in: defaults)
+        XCTAssertFalse(margin.leftHand, "the stylus tells again")
+        XCTAssertEqual(StylusMargin(defaults: defaults).leftHand, false)
+    }
+
     func testItStandsOppositeTheHandAndNeverMovesWhileItShows() async {
         let margin = made()
         margin.writes(leaning: 0.5)
