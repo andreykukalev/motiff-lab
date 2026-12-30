@@ -29,20 +29,15 @@ final class Player: ObservableObject {
     let tempo = TempoSetting()
     /// The count before the music while one goes (brief 4.4.16), an object of its own as the tempo is.
     let counting = CountInBeats()
-    /// The playback tempo, 25 % to 150 % of the piece's, as resume points keep it.
-    var tempoPercent: Int {
-        get { tempo.percent }
-        set { tempo.percent = newValue }
-    }
     /// The engine's clicks while the piece plays, where the metronome's pattern has them over its bars: the metronome's
     /// (`Metronome.shared`) to set while it runs, nil while it does not; its own clicks are silent then (#521 section 15).
     var clicks: ClickTrack? { didSet { send(.metronome(clicks)) } }
 
     init() {
         ProbeCounts.shared.add("player")
-        tempo.changed = { [weak self] percent in
+        tempo.changed = { [weak self] share in
             guard let self else { return }
-            self.send(.rate(Double(percent) / 100))
+            self.send(.rate(share))
             Metronome.shared.paceChanged(self)
         }
     }
@@ -128,7 +123,7 @@ final class Player: ObservableObject {
             renderer.send(.samples(regions))
             sounding = sound
             renderer.send(.timeline(score.timeline))
-            renderer.send(.rate(Double(tempo.percent) / 100))
+            renderer.send(.rate(tempo.share))
             read(score)
             self.piece = piece
             renderer.send(.source(id: "piece", notes: score.notes))
@@ -278,12 +273,12 @@ final class Player: ObservableObject {
     /// The count a take from `tick` begins with, as the notes would there or at the metronome's `beatsPerMinute`; nil where
     /// a start is not counted.
     func count(to tick: Double, beatsPerMinute: Int?) -> CountInReport? {
-        counts ? timeline?.count(to: tick, rate: Double(tempo.percent) / 100, beatsPerMinute: beatsPerMinute) : nil
+        counts ? timeline?.count(to: tick, rate: tempo.share, beatsPerMinute: beatsPerMinute) : nil
     }
 
     /// How fast the notes at `tick` go by at the tempo played now, in ticks a second; nil before the piece's sound is read.
     func pace(at tick: Double) -> Double? {
-        timeline?.ticksPerSecond(at: tick).map { $0 * Double(tempo.percent) / 100 }
+        timeline?.ticksPerSecond(at: tick).map { $0 * tempo.share }
     }
 
     /// The model's steps to the engine; its loop goes through applyLoop, so `loop` says what the engine loops. With

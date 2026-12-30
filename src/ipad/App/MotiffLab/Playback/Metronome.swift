@@ -68,12 +68,12 @@ final class Metronome: ObservableObject {
     @Published private(set) var note = CountedNote.quarter
     /// The tempo the player gave the metronome for this piece, or nil while it follows the notes.
     @Published private(set) var own: Int?
-    /// The speed the notes sound at in percent, which a metronome following them counts at.
-    @Published private(set) var pace = 100
+    /// The share of the piece's tempo the notes sound at, which a metronome following them counts at.
+    @Published private(set) var pace = TempoShare.whole
     /// The piece tempo in beats a minute, exact.
     private var pieceBpm = Double(MetronomeTempo.pieceDefault)
     /// What it clicks while it follows the notes.
-    private var followed: Int { max(1, Int((pieceBpm * Double(pace) / 100).rounded())) }
+    private var followed: Int { max(1, Int((pieceBpm * pace).rounded())) }
 
     /// The tempo it clicks at by itself, whatever plays now: the player's own for the piece, else the one the notes sound at.
     var byItself: Int { own ?? followed }
@@ -111,7 +111,7 @@ final class Metronome: ObservableObject {
             self.note = .quarter
             beats = 4
             // With no notes to follow (a PDF) the speed of the piece before is nobody's.
-            if playback == nil { pace = 100 }
+            if playback == nil { pace = TempoShare.whole }
         }
         self.id = id
         if let tempo { pieceBpm = tempo }
@@ -150,7 +150,7 @@ final class Metronome: ObservableObject {
     func pieceChanged(_ player: Player) {
         guard playback === player else { return }
         let reading = player.tempo.reading
-        pace = player.tempoPercent
+        pace = player.tempo.share
         load(piece: player.pieceKey, tempo: reading?.beatsPerMinute, note: reading?.counted, beats: player.firstBarBeats)
         readClicks()
     }
@@ -158,11 +158,11 @@ final class Metronome: ObservableObject {
     /// The speed changed: a metronome that follows the notes counts at it (brief 4.4.8).
     func paceChanged(_ player: Player) {
         guard playback === player else { return }
-        pace(player.tempoPercent)
+        pace(player.tempo.share)
     }
 
-    func pace(_ percent: Int) {
-        pace = percent
+    func pace(_ share: Double) {
+        pace = share
         apply()
     }
 

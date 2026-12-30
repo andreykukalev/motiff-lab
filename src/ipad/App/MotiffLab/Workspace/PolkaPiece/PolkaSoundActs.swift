@@ -33,17 +33,30 @@ struct PolkaStopAct: PolkaAct {
     }
 }
 
-/// The speed, to a percent or by a step from what it is, which the device alone knows; kept within what the player plays at.
+/// The tempo, to a number of beats, to a share of the piece's or by a step from what it is, which the device alone knows; kept
+/// within what the player plays at.
 struct PolkaSpeedAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.speed]
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
-        let was = piece.player.tempoPercent
-        guard let asked = action["percent"]?.int ?? action["change"]?.int.map({ was + $0 }) else { return .couldNot(.unknown) }
-        let speed = TempoReading.clamped(asked)
-        guard speed != was || asked == was else { return .couldNot(asked > was ? .fastest(speed) : .slowest(speed)) }
-        piece.player.tempoPercent = speed
-        return .setSpeed(speed)
+        let tempo = piece.player.tempo
+        guard let asked = Self.asked(action, of: tempo) else { return .couldNot(.unknown) }
+        let was = tempo.share
+        let words = PolkaTempoWords(piece.session.text, tempo.reading)
+        let share = TempoShare.clamped(asked)
+        guard share != was || asked == was else { return .couldNot(asked > was ? .fastest(words.said(share)) : .slowest(words.said(share))) }
+        tempo.share = share
+        return .setTempo(words.said(share))
+    }
+
+    /// The share asked, past the limits too; nil for beats of a piece whose beats are not known.
+    static func asked(_ action: JSONValue, of tempo: TempoSetting) -> Double? {
+        if let beats = action["beats"]?.int {
+            guard let reading = tempo.reading, reading.known else { return nil }
+            return beats == reading.heard() ? TempoShare.whole : Double(beats) / reading.beatsPerMinute
+        }
+        if let percent = action["percent"]?.int { return TempoShare.share(percent) }
+        return action["change"]?.int.map { TempoShare.rounded(tempo.share + TempoShare.share($0)) }
     }
 }
 

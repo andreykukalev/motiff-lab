@@ -150,15 +150,15 @@ screen that had it first; a part every app could use and that knows nothing of a
   2026-12-16): the title of the piece's line in the library, for the top bar (a new title engraves the
   notes again under it, `PolkaPieceSession.retitled`), the way to open the library's dialog over the screen, and what
   the library tells over the shelf (a piece that would not be deleted).
-- `PolkaSpeedControl.swift`: the speed of either screen's shelf, kit rules «Скорость», R-05: `PolkaTempo` as the light shelf's «− 70 % +» (`shelf`: one width whatever it reads; under the number the beat, «♪ = 101», or while the ramp climbs `target`, «до 100 %», also in VoiceOver's value and in brass on the slider), or its number alone where the shelf gives it no more room (`ViewThatFits`, a third of the screen; − and + are in the popover then, `stepsInside`; the popover hangs on the pair, so it stays open through the change), with − and + by
-  `PolkaBehavior.speedStep` (`behavior.speed-step`), held faster, and the number's popover, `size.speed-popover` wide:
-  value (`typography.speed-value`) and beat, presets (`typography.preset`), slider with its ticks, the screen's
-  `extra`; the notes' has «Ввести свой» (`own`) in its header and no hint (B-65), the recording's a title and a hint (`hint`, R-05); the speed is the caller's binding, and whether the popover is open too where the caller keeps it (`isOpen`:
-  a shelf whose speed changes rows as the iPad turns, E-speed-4); the notes fill its `extra` with `PolkaPieceSpeed`, [polka-piece](polka-piece.md).
+- `PolkaSpeedControl.swift`: the speed on the recording's shelf, R-05, in percent until 1.34 (the notes' tempo is `PolkaPieceTempo`,
+  [polka-piece](polka-piece.md)): `PolkaTempo` as «− 70 % +», or its number alone where the shelf gives it no more room (`ViewThatFits`, a third of the
+  screen; − and + are in the popover then, `stepsInside`), with − and + by `PolkaTempoMeasure.recordingStep`, held faster, and the number's
+  popover, `size.speed-popover` wide: a title, the value (`typography.speed-value`), presets, slider with its ticks and a hint; the speed is the
+  caller's binding, and whether the popover is open too (`isOpen`: a shelf whose speed changes rows as the iPad turns, E-speed-4).
 - `PolkaMadeAhead.swift`: views that are slow the first time in a run, made once behind the screen's paper before a touch
-  asks for them (`PolkaOnceARun`: which); the notes' speed popover is (`PolkaPieceSpeedAhead`). Tests: `PolkaMadeAheadTests.swift`.
+  asks for them (`PolkaOnceARun`: which); the notes' tempo window is (`PolkaPieceTempoAhead`). Tests: `PolkaMadeAheadTests.swift`.
 - `PolkaTempoMark.swift`: the metronome mark among words, «♩ = 72», its note in the music face at the words' size: the
-  top bar, the library's card and the speed popover's heading; the mark's text itself is `TempoReading.mark`.
+  top bar, the library's card, the shelf's tempo and its window; the mark's text itself is `TempoReading.mark`.
 - `PolkaDialog.swift`: `PolkaDialogCard` (the card over the scrim, the settings' sheet's too), `PolkaDialog` (a dialog in the middle over the scrim: its title, close or a text button, content
   as high as it is, scrolling only when the room is lower, its footer; narrowed in portrait; modal for VoiceOver),
   `PolkaDialogSaved` («Сохранено» in the saving button's place), `PolkaDialogButtons` (the footer's buttons at the end over a rule), `PolkaNameDialog` (a name

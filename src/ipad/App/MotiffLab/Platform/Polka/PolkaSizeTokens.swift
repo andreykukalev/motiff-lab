@@ -88,8 +88,8 @@ enum PolkaSize {
     static let exitSlider = CGSize(width: 216, height: 44)
     static let exitSliderHandle: CGFloat = 36
     static let exitSliderTop: CGFloat = 24
-    /// build 1.29; the kit of 29.12: 470; until 1.30/10, the tempo by its number (#1419)
-    static let speedPopover: CGFloat = 430
+    /// Ширина окна темпа у нот (IN-22)
+    static let speedPopover: CGFloat = 470
     /// Ползунок темпа (IN-22): дорожка, бегунок, черта темпа пьесы; рисок и чисел шкалы нет, подписаны только края
     static let sliderTrack: CGFloat = 6
     static let sliderThumb: CGFloat = 28
@@ -132,10 +132,10 @@ enum PolkaSize {
     static let shelfStep: CGFloat = 70
     /// Одна из трёх рук на полке, высота 64, в общей плашке
     static let shelfHand: CGFloat = 46
-    /// build 1.29; the kit of 29.12: 48; until 1.30/10, the tempo by its number (#1419)
-    static let shelfTempoStep: CGFloat = 54
-    /// build 1.29; the kit of 29.12: 108; until 1.30/10, the tempo by its number (#1419)
-    static let shelfTempo: CGFloat = 78
+    /// − и + у темпа на полке, высота 64 (NE-06)
+    static let shelfTempoStep: CGFloat = 48
+    /// Число темпа на полке и доля под ним (28.12)
+    static let shelfTempo: CGFloat = 108
     /// Поле листа слева и справа, которое всегда пустая бумага: касание прячет и возвращает панели (PS-15)
     static let paperMargin: CGFloat = 44
     /// Зона края выбранного места, старше всех остальных
@@ -280,8 +280,8 @@ enum PolkaBehavior {
     static let repeatFastAfter: TimeInterval = 1.5
     /// Удержание: быстрый шаг (80, а не 60 мс, чтобы не проскакивать нужное значение)
     static let repeatIntervalFast: TimeInterval = 0.08
-    /// build 1.29, a step in percent; the kit of 29.12: the metronome's marks; until 1.30/10, the tempo by its number (#1419)
-    static let speedStep: Int = 5
+    /// Шаг − и + на полке: деления метронома 40–60 через 2, 60–72 через 3, 72–120 через 4, 120–144 через 6, 144–208 через 8; ниже 40 через 2, выше 208 через 8. От точного темпа к ближайшему делению в свою сторону
+    static let speedStep: String = "metronome"
     /// Сообщение после действия на линии пьесы
     static let messageDuration: TimeInterval = 4
     /// Удержание метки до того, как её можно вести

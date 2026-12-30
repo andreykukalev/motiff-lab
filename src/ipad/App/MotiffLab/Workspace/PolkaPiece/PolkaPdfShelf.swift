@@ -116,7 +116,7 @@ struct PolkaPdfPagesRoom: ViewModifier {
 
 /// The metronome's own tempo where the notes have their speed (PS-09): «80» over «в минуту». It alone observes the
 /// metronome, so the shelf is not drawn again as a held + steps. In a third of the screen the number is alone where the
-/// speed's is (PolkaSpeedControl); its panel has − and +.
+/// speed's is (PolkaPieceTempo); its panel has − and +.
 struct PolkaPdfTempo: View {
     let text: UIText
     let open: () -> Void
@@ -135,7 +135,7 @@ struct PolkaPdfTempo: View {
                    slower: PolkaAction(title: text["polkaPiece.slower"]) { metronome.slower() },
                    faster: PolkaAction(title: text["polkaPiece.faster"]) { metronome.faster() },
                    canSlow: metronome.bpm > Metronome.minBpm, canSpeed: metronome.bpm < Metronome.maxBpm,
-                   open: PolkaAction(title: text["polkaPdf.metronome.open"], perform: open), accelerates: true, shelf: true, compact: compact,
+                   open: PolkaAction(title: text["polkaPdf.metronome.open"], perform: open), accelerates: true, look: .shelfCount, compact: compact,
                    spoken: text.format("polkaPiece.metronome.perMinute", bpm))
     }
 }

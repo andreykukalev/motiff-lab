@@ -106,7 +106,8 @@ struct ResumePlace: Equatable, Sendable {
         var passage: Range<Double>?
         var tick: Double
         var focused: Bool
-        var tempoPercent: Int
+        /// The tempo's exact share; the point takes its nearest percent.
+        var share: Double
         var hands: PlayerHands?
         var loop: Bool
     }
@@ -121,11 +122,11 @@ struct ResumePlace: Equatable, Sendable {
     /// What `resume.save` is sent when the piece closes: the point `id` brought up to date (a new one without it), with the
     /// passage selected or none, the cursor (`at`), focus, the tempo, the loop and, when given, the hands; hands not given stay as
     /// the point has them (#327 item 5).
-    static func saveRequest(id: String?, passage: Range<Double>?, at: Double, focused: Bool, tempoPercent: Int, hands: PlayerHands?, loop: Bool, now: Date) -> String {
+    static func saveRequest(id: String?, passage: Range<Double>?, at: Double, focused: Bool, share: Double, hands: PlayerHands?, loop: Bool, now: Date) -> String {
         var fields: [String: Any] = [
             "at": Int(max(0, at)),
             "focused": focused && passage != nil,
-            "tempoPercent": min(tempoRange.upperBound, max(tempoRange.lowerBound, tempoPercent)),
+            "tempoPercent": TempoShare.filePercent(share),
             "loop": loop && passage != nil,
             "now": ISO8601DateFormatter().string(from: now),
         ]

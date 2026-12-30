@@ -151,7 +151,7 @@ test("the strip, the cursor and the sight-reading slider of 17 December are the 
 });
 
 // The speed control's tokens of 18 December (Andrei's answers 1, 3, 5 and 7 on the kit rules' «Скорость (и у нот, и у
-// записи)»): the hold's times and the speed's step are behaviour (a duration in seconds, a whole number an Int), the
+// записи)»): the hold's times and the speed's step are behaviour (a duration in seconds, the metronome's marks a word since 29 December), the
 // popover's width and the slider's parts sizes, the big value and the presets text styles; the measures that stood in
 // for them are gone.
 test("the speed's hold, step, popover, slider and styles are the kit's tokens, no longer measures", () => {
@@ -161,8 +161,8 @@ test("the speed's hold, step, popover, slider and styles are the kit's tokens, n
     assert.match(swift, /static let repeatInterval: TimeInterval = 0\.15\n/);
     assert.match(swift, /static let repeatFastAfter: TimeInterval = 1\.5\n/);
     assert.match(swift, /static let repeatIntervalFast: TimeInterval = 0\.08\n/);
-    assert.match(swift, /static let speedStep: Int = 5\n/);
-    assert.match(swift, /static let speedPopover: CGFloat = 430\n/);
+    assert.match(swift, /static let speedStep: String = "metronome"\n/);
+    assert.match(swift, /static let speedPopover: CGFloat = 470\n/);
     assert.match(swift, /static let sliderTrack: CGFloat = 6\n {4}static let sliderThumb: CGFloat = 28\n {4}static let sliderTick: CGFloat = 5\n/);
     assert.match(swift, /static let sliderTickMajor: CGFloat = 10\n {4}static let sliderTickWidth: CGFloat = 1\.5\n {4}static let sliderHeight: CGFloat = 60\n/);
     assert.match(swift, /static let speedValue = PolkaTextStyle\(family: \.ui, weight: 700, size: 26,/);
@@ -180,8 +180,9 @@ test("the speed's hold, step, popover, slider and styles are the kit's tokens, n
 test("a behaviour number is an Int only where it is declared a count, whatever its value looks like", () => {
     assert.equal(behaviourType("exit-slider-threshold", { $type: "number", $value: 1 }), "Double = 1");
     assert.equal(behaviourType("exit-slider-threshold", { $type: "number", $value: 0.85 }), "Double = 0.85");
-    assert.equal(behaviourType("speed-step", { $type: "number", $value: 5 }), "Int = 5");
-    assert.throws(() => behaviourType("speed-step", { $type: "number", $value: 5.5 }), /counts whole things/);
+    assert.equal(behaviourType("tempo-fine-step", { $type: "number", $value: 1 }), "Int = 1");
+    assert.equal(behaviourType("speed-step", { $type: "number", $value: "metronome" }), 'String = "metronome"', "a step told in a word");
+    assert.throws(() => behaviourType("tempo-fine-step", { $type: "number", $value: 5.5 }), /counts whole things/);
     assert.equal(behaviourType("repeat-delay", { $type: "duration", $value: "400ms" }), "TimeInterval = 0.4");
     assert.equal(behaviourType("fall-ahead-min", { $type: "duration", $value: "4s" }), "TimeInterval = 4");
     assert.equal(behaviourType("scrollbar-linger", { $value: "1000ms" }), "TimeInterval = 1", "a time the kit gives no type");
@@ -229,7 +230,7 @@ test("every measure the kit's tokens lack says where the kit or the canvas state
 // The screens built of the kit are held to the same: the piece screen (Workspace/PolkaPiece), the library
 // (Workspace/PolkaLibrary), the recording's screen (Workspace/PolkaRecording) and what comes from outside (Workspace/PolkaIntake).
 test("the kit's components and the screens built of them take every value from the tokens", () => {
-    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaBarMeasures.swift", "PolkaShelfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
+    const generated = new Set(["PolkaTokens.swift", "PolkaTypeTokens.swift", "PolkaSizeTokens.swift", "PolkaMeasures.swift", "PolkaPdfMeasures.swift", "PolkaStylusMeasures.swift", "PolkaLaneMeasures.swift", "PolkaSigninMeasures.swift", "PolkaLibraryMeasures.swift", "PolkaAssistantMeasures.swift", "PolkaTouchMeasures.swift", "PolkaTempoMeasures.swift", "PolkaBarMeasures.swift", "PolkaShelfMeasures.swift", "PolkaIconName.swift", "PolkaValues.swift"]);
     const swiftIn = (folder) => readdirSync(new URL(`${folder}/`, root)).filter((name) => name.endsWith(".swift") && !generated.has(name)).map((name) => `${folder}/${name}`);
     const screens = ["PolkaPiece", "PolkaLibrary", "PolkaRecording", "PolkaIntake"].flatMap((folder) => swiftIn(`src/ipad/App/MotiffLab/Workspace/${folder}`));
     const sources = [...swiftIn(kit), ...screens];
@@ -304,7 +305,7 @@ test("the tokens of 22 December, revision 103, are the kit's tokens, the assista
 test("the tokens of 23 December, revision 143, are the kit's tokens: the place in the middle and the empty paper", () => {
     const swift = SWIFT_TOKEN_FILES.map(read).join("");
     const css = read(CSS);
-    const sizes = { play: 64, shelfPlace: 244, shelfStep: 70, shelfHand: 46, shelfTempoStep: 54, shelfTempo: 78,
+    const sizes = { play: 64, shelfPlace: 244, shelfStep: 70, shelfHand: 46, shelfTempoStep: 48, shelfTempo: 108,
         paperMargin: 44, hitPlaceEdge: 48, hitCursor: 24, hitStaff: 14, hitNotehead: 22 };
     for (const [name, value] of Object.entries(sizes)) assert.match(swift, new RegExp(`static let ${name}: CGFloat = ${value}\\n`), name);
     assert.match(swift, /static let panels: TimeInterval = 0\.16\n/);

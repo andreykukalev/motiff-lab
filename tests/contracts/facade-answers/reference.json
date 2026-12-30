@@ -1662,6 +1662,7 @@
       "perMinute": 72,
       "source": "assumed",
       "beatsPerMinute": 72,
+      "microsecondsPerQuarter": 833333,
       "from": null
      },
      "player": null

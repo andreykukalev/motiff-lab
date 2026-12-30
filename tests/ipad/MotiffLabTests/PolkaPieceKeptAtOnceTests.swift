@@ -102,7 +102,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         try await Task.sleep(for: ResumePlace.settled * 2)
         session.play()
         await until { session.player.state == .playing && session.player.tick > second.span.lowerBound + 480 }
-        session.player.tempoPercent = 70
+        session.player.tempo.share = 0.7
         await ClosedPieces.close(session.piece.id)
         let there = try await left(file)
         XCTAssertGreaterThan(there?.at ?? 0, second.span.lowerBound + 400, "where the sound was")
@@ -162,7 +162,7 @@ final class PolkaPieceKeptAtOnceTests: XCTestCase {
         try await choose(second, in: session, file)
         let before = try Data(contentsOf: file)
         let cursor = second.span.lowerBound + 720
-        session.player.tempoPercent = 70
+        session.player.tempo.share = 0.7
         session.player.sound.hands = .left
         session.player.apply(.cycle)
         session.player.apply(.place(cursor))

@@ -11,7 +11,7 @@ internal static partial class Answer
 {
     /// <summary>
     /// "tempo": {"perMinute", "source"} of the tempo at the start as played, quarter notes a minute; "piece": the same as
-    /// the piece states it, before the player's tempo, with "from": "pdf" or "scan" where the notes were read from one, else null; "player": the player's tempo for the piece, or null (version 0.5.4).
+    /// the piece states it, before the player's tempo, with "from": "pdf" or "scan" where the notes were read from one, else null, and "microsecondsPerQuarter", the same tempo exact (♪ = 145 is 72.5 quarters); "player": the player's tempo for the piece, or null (version 0.5.4).
     /// "beat": "quarter", or "dottedQuarter" in 6/8 and the other compound meters, the note the player reads and types the
     /// tempo in (<see cref="TempoBeats"/>); "perMinute" and "player" stay quarter notes, "beatsPerMinute" counts the beat.
     /// "countTicks": the beat the count-in and the metronome count at the start, in ticks (brief 4.4.16: an eighth in 3/8,
@@ -30,6 +30,7 @@ internal static partial class Answer
         json.WriteNumber("perMinute", score.PieceTempos[0].PerMinute);
         json.WriteString("source", score.PieceTempos[0].Source.Name());
         json.WriteNumber("beatsPerMinute", beat.PerMinute(score.PieceTempos[0].MicrosecondsPerQuarter));
+        json.WriteNumber("microsecondsPerQuarter", score.PieceTempos[0].MicrosecondsPerQuarter);
         json.WriteString("from", scan is null ? null : JsonWrite.Name(PieceLayout.ReadFrom(scan.Engine)));
         json.WriteEndObject();
         if (score.StartTempo.Source == TempoSource.Player)

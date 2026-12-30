@@ -45,4 +45,8 @@ enum PolkaShelfMeasure {
     static let hands: CGFloat = 138
     /// canvas PS-01: плашка трёх рук, углы 16
     static let handsRadius: CGFloat = 16
+    /// canvas PS-09: темп метронома на полке PDF 72; так же «150 %» у записи
+    static let countWidth: CGFloat = 72
+    /// canvas PS-09: «в минуту» 14/500
+    static let countCaption: CGFloat = 14
 }
