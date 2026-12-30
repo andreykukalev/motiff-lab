@@ -62,11 +62,46 @@ struct PolkaCleanPaper: UIViewRepresentable {
 }
 
 extension View {
-    /// A panel put away: in its place and at its size, with all it holds, and neither seen, touched nor read.
-    func polkaAway(_ away: Bool) -> some View {
-        opacity(away ? 0 : 1).allowsHitTesting(!away).accessibilityHidden(away)
+    /// A panel put away: at its size, with all it holds, and neither seen, touched nor read. It fades in the panels' own time or, one that
+    /// `slides`, is carried out of sight by the frame it stands in (PolkaPieceFrame).
+    func polkaAway(_ away: Bool, slides: Bool = false) -> some View {
+        modifier(PolkaPutAway(away: away, slides: slides))
+    }
+}
+
+private struct PolkaPutAway: ViewModifier {
+    let away: Bool
+    let slides: Bool
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func body(content: Content) -> some View {
+        content.animation(still ? nil : PolkaMotion.panelMove) { $0.opacity(away && !slides ? 0 : 1) }
+            .allowsHitTesting(!away).accessibilityHidden(away)
             .transformEnvironment(\.polkaPutAway) { $0 = $0 || away }
     }
+}
+
+/// How the top bar is put away, for the count before the music, which stays where it always stands.
+struct PolkaBarAway: Equatable {
+    /// How far up the bar is carried.
+    var lift: CGFloat = 0
+    /// What is seen in its place lies on the notes' page.
+    var onPage = false
+}
+
+private struct PolkaBarAwayKey: EnvironmentKey {
+    static let defaultValue = PolkaBarAway()
+}
+
+extension View {
+    /// Of the top bar, but still seen in its place while it is away (kit rules, «Скрыть панели»).
+    func polkaStaysAsTheBarGoes() -> some View { modifier(PolkaStaysAsTheBarGoes()) }
+}
+
+private struct PolkaStaysAsTheBarGoes: ViewModifier {
+    @Environment(\.polkaBarAway) private var bar
+
+    func body(content: Content) -> some View { content.offset(y: bar.lift).polkaOnPage(bar.onPage) }
 }
 
 private struct PolkaPanelsAwayKey: EnvironmentKey {
@@ -74,6 +109,11 @@ private struct PolkaPanelsAwayKey: EnvironmentKey {
 }
 
 extension EnvironmentValues {
+    var polkaBarAway: PolkaBarAway {
+        get { self[PolkaBarAwayKey.self] }
+        set { self[PolkaBarAwayKey.self] = newValue }
+    }
+
     /// The panels are away, for the top bar, whose count before the music is still seen (PolkaPieceTopBar), the strip's
     /// line, whose notice is the clean paper's then (PolkaPieceLine), and the open panel, whose microphone stops
     /// (PolkaAssistantFoot).

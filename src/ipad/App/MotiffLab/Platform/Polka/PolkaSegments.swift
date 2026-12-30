@@ -7,10 +7,12 @@ import SwiftUI
 /// named for VoiceOver («Какая рука звучит»).
 /// In a window, the settings and the library (instruction of 29 December, part 4, «Переключатель»; canvas B-119): a `track`
 /// with no frame, the chosen one on a white raised plate with no outline, the others in the middle weight; a long title takes
-/// a second line, and in the largest texts the segments stand one under another.
+/// a second line, one that cannot be chosen yet (`waits`) is pale and a touch tells why, and in the largest texts the segments stand one under another.
 struct PolkaSegments<Value: Hashable>: View {
     let name: String
     let options: [PolkaOption<Value>]
+    /// The least height of a segment.
+    var height = PolkaSize.segment
     @Binding var selection: Value
     @Environment(\.polkaWindowTones) private var window
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -24,7 +26,7 @@ struct PolkaSegments<Value: Hashable>: View {
             ForEach(options) { option in
                 let chosen = option.value == selection
                 Button { selection = option.value } label: {
-                    let title = self.title(option.title, chosen: chosen)
+                    let title = self.title(option.title, chosen: chosen, waits: option.waits != nil)
                     // The room beside the title gives way before the title does: seven steps of «Скорость» share a
                     // popover's width, and «100» was cut to «…» between its sides (screens of 16 December).
                     ViewThatFits(in: .horizontal) {
@@ -32,9 +34,10 @@ struct PolkaSegments<Value: Hashable>: View {
                         title
                     }
                     // As high as the row, which a title on two lines makes higher; one under another each keeps its own.
-                    .frame(maxWidth: .infinity, minHeight: PolkaSize.segment, maxHeight: stacked ? nil : .infinity)
+                    .frame(maxWidth: .infinity, minHeight: height, maxHeight: stacked ? nil : .infinity)
                 }
-                .buttonStyle(PolkaSegmentStyle(chosen: chosen))
+                .buttonStyle(PolkaSegmentStyle(chosen: chosen, waits: option.waits != nil))
+                .polkaUnavailable(telling: option.waits)
                 .polkaSelected(chosen)
                 .accessibilityLabel(option.spoken ?? option.title)
             }
@@ -49,10 +52,10 @@ struct PolkaSegments<Value: Hashable>: View {
 
     /// A segment's words. In a window one not chosen is lighter and keeps the room of its chosen weight, so that no segment
     /// moves as the choice does.
-    private func title(_ words: String, chosen: Bool) -> some View {
+    private func title(_ words: String, chosen: Bool, waits: Bool) -> some View {
         Text(words).polkaText(PolkaType.label)
             .opacity(window && !chosen ? 0 : 1)
-            .overlay { if window && !chosen { Text(words).polkaText(PolkaType.label.medium) } }
+            .overlay { if window && !chosen { Text(words).polkaText(waits ? PolkaType.label.regular : PolkaType.label.medium) } }
             .multilineTextAlignment(.center)
             .lineLimit(window ? 2 : 1)
     }
@@ -99,16 +102,17 @@ struct PolkaSegmentsRow: Layout {
 /// One segment's colours in each state.
 struct PolkaSegmentStyle: PolkaPressable {
     let chosen: Bool
+    var waits = false
 
     func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
-        Self.look(chosen: chosen, state: state) { label }
+        Self.look(chosen: chosen, waits: waits, state: state) { label }
     }
 
-    static func look<Label: View>(chosen: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
+    static func look<Label: View>(chosen: Bool, waits: Bool = false, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.sm)
         let outlined = chosen && !state.window
         return label()
-            .foregroundStyle(!state.enabled ? PolkaColor.nodata : state.window && !chosen ? PolkaColor.text2 : PolkaColor.ink)
+            .foregroundStyle(waits ? PolkaColor.textMuted : !state.enabled ? PolkaColor.nodata : state.window && !chosen ? PolkaColor.text2 : PolkaColor.ink)
             .background {
                 if chosen && state.window {
                     shape.fill(PolkaColor.raised).polkaShadow(PolkaShadow.pill)

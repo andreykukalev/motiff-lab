@@ -30,6 +30,7 @@ test('a change in a suite\'s area, or of the suite itself, runs it', () => {
   assert.deepEqual(runs(`${app}/Reference/Reference.swift`), sound);
   assert.deepEqual(runs(`${app}/Ink/PenModel.swift`), ['PencilTests']);
   assert.deepEqual(runs(`${app}/Import/ScanJobs.swift`), ['ScanTests']);
+  assert.deepEqual(runs(`${app}/Import/RecordingNotes/Transkun/TranskunPath.swift`), [...sound, 'ScanTests', 'TranskunSourceTests']);
   assert.deepEqual(runs(`${app}/Platform/MusicCore.swift`), ['MusicCoreOrderTests']);
   assert.deepEqual(runs('src/ipad/App/Web/score.js'), ['PageScenarioTests', 'PencilTests']);
   assert.deepEqual(runs('src/shared/Scripts/score/geometry.ts'), ['PageScenarioTests', 'PencilTests']);
@@ -49,6 +50,6 @@ test('what every suite is built from or shares, or no list of files at all, skip
 test('the command answers with xcodebuild\'s flags', () => {
   const run = (input) => spawnSync(process.execPath, [path.join(here, 'slow-suites.mjs')], { input, encoding: 'utf8' }).stdout.trim();
   assert.equal(run(`${app}/Playback/Player.swift\n${app}/Ink/PenModel.swift\nsrc/ipad/App/Web/score.js\n`),
-    '-skip-testing:MotiffLabTests/MusicCoreOrderTests -skip-testing:MotiffLabTests/ScanTests');
+    '-skip-testing:MotiffLabTests/MusicCoreOrderTests -skip-testing:MotiffLabTests/ScanTests -skip-testing:MotiffLabTests/TranskunSourceTests');
   assert.equal(run('src/ipad/App/project.yml\n'), '');
 });

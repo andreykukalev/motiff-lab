@@ -1,3 +1,4 @@
+import Combine
 import Foundation
 import WebKit
 
@@ -13,6 +14,9 @@ final class RenderQueue {
     private(set) var engravings = 0
     /// How many times pages were drawn: which of them what the page tells is about (`ScoreController.PagesInView`).
     private(set) var drawn = 0
+
+    /// The page is told what stands in the notes it drew: a tool that keeps something there tells it again.
+    let tells = PassthroughSubject<Void, Never>()
 
     /// Whether no render is under way.
     var idle: Bool { rendering == nil }
@@ -59,8 +63,10 @@ extension ScoreController {
         return (piece.pages, piece.timemap)
     }
 
-    /// Draws the piece: its pages (`pagesToShow`), where they land, and every mark on them.
-    func render() async {
+    /// Draws the piece: its pages (`pagesToShow`), where they land, and every mark on them. The pages of a piece drawn already
+    /// are seen until then, and go to where they stand now (ipad-page/page-lines-motion.ts), back at `view` where the line
+    /// worked on was not in it.
+    func render(at view: ViewKept? = nil) async {
         guard let piece else { return }
         let shownPages = await pagesToShow(piece)
         ProbeCounts.shared.add("renders")
@@ -70,7 +76,7 @@ extension ScoreController {
             // show, not first as «Лентой»; one that shows pages knows it.
             if !shown { await sendPageViewNow() }
             renders.draws()
-            let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap]) as? [String: Any]
+            let laid = try await scorePage.call(.show, ["pages": shownPages.pages, "timemap": timemap, "moves": rendered]) as? [String: Any]
             if let space = (laid?["space"] as? NSNumber)?.doubleValue, space > 0 {
                 staffSpace = space
             }
@@ -92,6 +98,7 @@ extension ScoreController {
             ProbeCounts.shared.mark("concert")
             await fingering.rendered()
             await reading.rendered()
+            renders.tells.send()
             ProbeCounts.shared.mark("fingers")
             await sendInkHiddenNow()
             ProbeCounts.shared.mark("inkhidden")
@@ -123,7 +130,9 @@ extension ScoreController {
             await sourcesModel.loadVersions(of: piece.id)
             if !ringed.isEmpty { await showRings(scroll: false) }
             await applyBeats()
+            let moved = try? await scorePage.call(.arriveLines, view?.place?.page ?? [:]) as? Bool
             rendered = true
+            if moved != true, let view { await showPlace(view.place, zoom: view.zoom, left: view.left) }
             ProbeCounts.shared.mark("rendered")
         } catch {
             land()

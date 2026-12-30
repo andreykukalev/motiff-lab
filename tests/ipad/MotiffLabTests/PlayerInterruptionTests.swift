@@ -71,7 +71,7 @@ final class PlayerInterruptionTests: XCTestCase {
         let waited = player.tick
         let kept = player.loop
         XCTAssertEqual(later, .stopped, "still paused a few polls later")
-        XCTAssertEqual(waited, heard, accuracy: Player.heardAhead * 960, "the playhead waits where the music was heard")
+        XCTAssertEqual(waited, heard, accuracy: PositionReport.heardAhead * 960, "the playhead waits where the music was heard")
         XCTAssertEqual(kept, loop, "the loop set before is kept")
 
         player.toggle()
@@ -79,7 +79,7 @@ final class PlayerInterruptionTests: XCTestCase {
         let again = player.state
         let from = player.tick
         XCTAssertEqual(again, .playing)
-        XCTAssertEqual(from, waited, accuracy: Player.heardAhead * 960, "Play goes on from where it paused, not from the loop's start")
+        XCTAssertEqual(from, waited, accuracy: PositionReport.heardAhead * 960, "Play goes on from where it paused, not from the loop's start")
     }
 
     /// v1.4 a-1, answers 17 and 19: the app gone to the background (the screen locked too) and the headphones gone pause
@@ -116,21 +116,27 @@ final class PlayerInterruptionTests: XCTestCase {
         XCTAssertEqual(kept, loop, "the loop kept")
     }
 
-    /// «Отсчёт» (brief 4.4.16): Play counts first, the playhead on its note; the app gone to the background lets the count go,
+    /// The metronome counts (kit rules, «Отсчёт»): Play counts first, the playhead on its note; the app gone to the background lets the count go,
     /// and the music does not come in after it. A start that is no press of Play is not counted.
     func testTheBackgroundLetsTheCountGoAndNothingPlaysAfter() async throws {
         let (player, piece) = try await playing(0.0..<7680.0)
-        let kept = CountInSwitch.shared.on
+        let metronome = Metronome.shared
         defer {
-            CountInSwitch.shared.on = kept
+            metronome.stop()
             player.shutdown()
             _ = MusicCore.close(piece: piece)
         }
         player.toggle()
         await until { player.state == .stopped }
-        CountInSwitch.shared.on = true
+        metronome.start()
+        player.setLoop(960..<7680, play: false)
         player.apply(.press, counted: false)
-        await until { player.state == .playing && player.tick > 960 }
+        await until { player.state == .playing }
+        // The first beat comes with the word that the music plays, and its dot lights.
+        await until { metronome.dots.shown?.now != nil }
+        XCTAssertNotNil(metronome.dots.shown?.now)
+        XCTAssertLessThan(player.tick, 960 + 240, "lit on the first beat, not the next")
+        await until { player.tick > 1200 }
         XCTAssertNil(player.counting.shown, "no count was asked for")
         player.toggle()
         await until { player.state == .stopped }
@@ -144,7 +150,7 @@ final class PlayerInterruptionTests: XCTestCase {
         await Task.yield()
         XCTAssertNil(player.counting.shown, "the title is back at once")
         XCTAssertEqual(player.state, .stopped)
-        try await Task.sleep(for: .milliseconds(1500))
+        try await Task.sleep(for: .milliseconds(2600))
         XCTAssertEqual(player.state, .stopped, "and nothing comes in where the count would have ended")
         XCTAssertEqual(player.tick, from, accuracy: 1)
     }

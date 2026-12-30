@@ -7,7 +7,7 @@ import SwiftUI
 /// (PolkaPlaceAtCursor), also while the piece sounds, the offer following the sound; «Повтор» makes it stand out (PolkaNoPlaceOffer). As the piece opens as it was left, the middle asks
 /// where to begin instead (PolkaWhereToBegin). While «Аккорды по кругу» or «Ритм без
 /// высоты» is on, «звучат аккорды» or «звучит только ритм» is under the name, which VoiceOver hears after the place; with
-/// both on the chords sound (`PlayerSound.request`), so it says them; else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
+/// both on the chords sound (`PlayerSound.request`), so it says them; with neither, «ноты спрятаны» while they are (B-09); else, while «+1 перед местом» sounds a bar (`leadBar`), «+1 · с 21.» stands
 /// in the bars' place (NE-27…NE-29). It alone observes what follows the cursor, so a
 /// phrase passed draws the middle again and not the rest of the shelf. The place's panel (PolkaPlacePanel) opens over it, a
 /// popover (`placePanel`, the screen's), but over notes that are not the main ones; so does «Метка приёма» opened from that panel or from a sign's menu (`labelling`).
@@ -20,6 +20,7 @@ struct PolkaPieceShelfMiddle: View {
     @ObservedObject var rhythm: PolkaRhythmModel
     @ObservedObject var window: PolkaFallingWindow
     @ObservedObject var chords: PolkaChordRound
+    @ObservedObject var hiding: PolkaHiddenNotes
     @ObservedObject var bookmarks: ContentsController
     @ObservedObject var asLeft: PolkaPieceAsLeft
     @ObservedObject var noPlace: PolkaNoPlaceOffer
@@ -40,6 +41,7 @@ struct PolkaPieceShelfMiddle: View {
         rhythm = session.tools.rhythm
         window = session.tools.window
         chords = session.tools.chords
+        hiding = session.tools.hiding
         bookmarks = session.phrases.bookmarks.kept
         asLeft = session.offers.asLeft
         noPlace = session.offers.noPlace
@@ -141,7 +143,7 @@ struct PolkaPieceShelfMiddle: View {
     @ViewBuilder private var place: some View {
         if let chosen = selection.selection {
             let words = session.phrases.words(of: chosen, titled: true)
-            let state = chords.on ? text["polkaPiece.chords.chip"] : rhythm.alone ? text["polkaPiece.rhythm.alone.chip"] : nil
+            let state = Self.state(chords: chords.on, rhythm: rhythm.alone, hidden: hiding.hidden).map { text[$0] }
             let spoken = text.format("polkaPiece.newPlace", heard(chosen))
             let lead = leadBar.map { session.placeWords.leadBar($0) }
             let under = lead?.shown ?? (words.own ? words.bars : text[chosen.firstBar == chosen.lastBar ? "polkaPiece.place.bar" : "polkaPiece.place.bars"])
@@ -162,6 +164,11 @@ struct PolkaPieceShelfMiddle: View {
                 PolkaPlaceBlock(place: .unknown, spoken: "")
             }
         }
+    }
+
+    /// The words' key of what a tool does with the place: what of it sounds, before what of it is seen.
+    nonisolated static func state(chords: Bool, rhythm: Bool, hidden: Bool) -> String? {
+        chords ? "polkaPiece.chords.chip" : rhythm ? "polkaPiece.rhythm.alone.chip" : hidden ? "polkaPiece.hidden.chip" : nil
     }
 
     /// The place's bookmark as the flag shows it and a touch changes it; nil until the piece's bookmarks are read.

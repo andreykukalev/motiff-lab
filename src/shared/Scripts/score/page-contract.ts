@@ -38,6 +38,13 @@ export interface LaidOut {
     space: number;
 }
 
+/** How a page came from one room to another: what of it was at (x, y) of the view is at (x * scale + move.x, y * scale + move.y) now. */
+export interface PageMove {
+    scale: number;
+    x: number;
+    y: number;
+}
+
 /** The pages under the reading line, from 1, and how many there are; 0 for none. */
 export interface PagesInView {
     first: number;
@@ -148,8 +155,8 @@ export interface Rubbed {
 
 /** The functions of `window.motiff`, the app's PageCommand. */
 export interface PageCommands {
-    /** The pages and their timemap. */
-    show(shown: { pages: string[]; timemap: TimemapEntry[] }): LaidOut;
+    /** The pages and their timemap. `moves`: the same piece on other lines, which the notes seen now go to once `arriveLines` comes. */
+    show(shown: { pages: string[]; timemap: TimemapEntry[]; moves?: boolean }): LaidOut;
     layout(): LaidOut;
     anchor(stroke: { points: InkPoint[]; tool: MarkTool; colour: MarkColour; width?: number }): PencilMark | Record<string, never>;
     rub(path: { points?: PagePoint[]; reach: number }): number;
@@ -226,6 +233,12 @@ export interface PageCommands {
     markForgotten(): void;
     /** «Вид страницы» for the screen's shape (0036 section 3): how the pages turn and their size (page-turn.ts). */
     pageView(chosen: { turning?: string; size?: string; ahead?: boolean }): void;
+    /** The app gives the notes another room next and moves them there itself: where the page stands is noted (page-motion.ts). */
+    leave(): void;
+    /** Once the notes stand in the room given since `leave`: how their page came there; null where no page was in view. `more`: the way goes on with another call. */
+    arrive(asked: { more: boolean }): Promise<PageMove | null>;
+    /** The pages shown have all their marks: the notes stand with the line worked on at its height, else at the place given (a ViewAnchor), and go there (page-lines-motion.ts). False where they do not move from the pages before. */
+    arriveLines(place?: unknown): boolean;
     /** «По страницам»: `by` views forward (1) or back (-1), or the view shown again whole (0); true when the page moved. */
     turn(turned: { by: number }): boolean;
     /** Concert mode (0036 section 4): only the pages and the player's marks (page-concert.ts). */
@@ -245,9 +258,10 @@ export interface PageCommands {
     /** Closed notes (v1.18 «Сначала сам», page-closed.ts): the piece's notes `notes` hidden in the stretch [start, end), none
      * for nothing closed. Answers how many engraved notes hide. */
     closed(chosen: { notes?: string[]; start?: number; end?: number }): number;
-    /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the place's count as music-core gives it (`rhythm.count`), each mark
-     * over the top staff at its tick; none takes it away. Answers how many marks it placed. */
-    count(shown: { marks?: PageCountMark[] }): number;
+    /** «Счёт над нотами» (brief 4.4.14, page-count.ts): the count as music-core gives it (`rhythm.count`), each mark
+     * over the top staff at its tick; none takes it away. With `top` («Начало страницы») only the page's first system is counted, in
+     * «Лентой» the top one on the screen, and each of the `changes`' systems from the change on. Answers how many marks it placed. */
+    count(shown: { marks?: PageCountMark[]; changes?: number[]; top?: boolean }): number;
     /** «Сыграл иначе» (2.0 stage 3, page-differs.ts): the bars of the place open after a try, each with whether the musician
      * marked it, none for no marks; `word` is what a marked bar shows («иначе»). Answers how many marks are drawn. */
     differs(given: { bars?: PageDifferBar[]; word?: string }): number;

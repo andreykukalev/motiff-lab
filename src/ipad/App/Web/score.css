@@ -10,9 +10,10 @@
   --page-gap: var(--polka-space-lg);
   --pad-top: var(--polka-space-lg);
   --pad-bottom: var(--polka-space-lg);
-  /* The names the score modules read (layout/tokens.ts `token`): a touch target, the turn's settling time. */
+  /* The names the score modules read (layout/tokens.ts `token`): a touch target, and how long the notes stand still before they
+     count as at rest (page-turning.ts, page-cut-line.ts): no motion of the kit's, so not the panel's 360 ms, a wait felt after a swipe. */
   --h-touch: var(--polka-size-touch-min);
-  --t-base: var(--polka-motion-panel);
+  --t-base: var(--polka-motion-map);
 }
 body {
   margin: 0;
@@ -114,12 +115,22 @@ body:is(.hide-ink, [data-ink-hidden]) :is(#ink, .ink, .hl) { display: none; }
 
 /* Half a page ahead (canvas B-103, page-ahead.ts): the next page's top half over the page's top, on the paper, the seam
    where the page goes on a dashed `control-border` line under it. */
+.ahead,
 #ahead { position: absolute; z-index: 4; overflow: hidden; box-sizing: border-box; background: var(--polka-color-page); border-bottom: var(--polka-measure-ahead-seam) dashed var(--polka-color-control-border); }
-#ahead .ahead-cut { position: relative; overflow: hidden; }
+#ahead .ahead-cut, .ahead .ahead-cut { position: relative; overflow: hidden; }
 
-/* The notes on their way to another size beside a panel (page-motion.ts), over all of them. */
+/* The notes on their way to another size (page-motion.ts), over all of them. */
 #moving { position: absolute; z-index: 5; overflow: hidden; background: var(--polka-color-page); pointer-events: none; }
 #moving > div { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
+/* On their way to other lines (page-lines-motion.ts): clean paper, the old picture on it and the pieces of both, on the screen.
+   A piece is cut out whole, on its paper; the marks on it (`.document`) are in one layer with its notes, for those that multiply. */
+#moving.lines { position: fixed; background: none; }
+#moving.lines .whole, #moving.lines .old { width: 100%; height: 100%; }
+#moving.lines .old, #moving.lines .kept { background: var(--polka-color-page); }
+#moving.lines .kept { position: absolute; inset: 0; overflow: hidden; }
+#moving.lines .paper { position: absolute; background: var(--polka-color-page); }
+#moving.lines .piece { overflow: hidden; background: var(--polka-color-page); will-change: transform, opacity; }
+#moving.lines .document { position: absolute; }
 
 /* The clean paper over a system cut at the view's foot while the panels are away (page-cut-line.ts), over every mark. */
 .cut-line { position: absolute; z-index: 4; background: var(--polka-color-page); }
@@ -422,6 +433,8 @@ button.check-flag::before { content: ""; position: absolute; left: 50%; bottom: 
   pointer-events: none;
 }
 .count-mark:not([data-kind="beat"]) { font-weight: 400; }
+/* «Начало страницы» in «Лентой»: its room is kept, and it shows once its system is the top one on the screen (page-count.ts). */
+.count-mark[data-waiting] { visibility: hidden; }
 
 /* Sight-reading (canvas B-27, page-concert.ts `data-concert`): only the pages and the musician's own marks; the place, the
    bar before it and the sound's cursor go, the notes in `ink`. The same with the eye closed (NT-10, page-notes-only.ts), touches taken. */

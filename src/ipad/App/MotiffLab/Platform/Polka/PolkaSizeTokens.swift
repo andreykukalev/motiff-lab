@@ -84,7 +84,7 @@ enum PolkaSize {
     static let stripSlot: CGFloat = 206
     /// «Такт до места», «Добавить такт N»: значок, подпись, вторая строка
     static let shelfItemWide: CGFloat = 110
-    /// Выход из игры с листа сдвигом (D-01…D-03)
+    /// Выход из игры с листа сдвигом (D-01)
     static let exitSlider = CGSize(width: 216, height: 44)
     static let exitSliderHandle: CGFloat = 36
     static let exitSliderTop: CGFloat = 24
@@ -232,6 +232,10 @@ enum PolkaSize {
     static let field: CGFloat = 48
     /// Просвет между красной чертой и клавишами, полосы на клавиши не заходят; на половине экрана 5 (29.12, IN-05, IN-50)
     static let fallKeyGap: CGFloat = 10
+    /// Список под названием пьесы: поиск, стопка, недавние; не ближе 8 к краям окна (30.12, SP-01)
+    static let stackPopover: CGFloat = 560
+    /// Зона знака стопки слева в строке, знак 26 (30.12, SP-03)
+    static let stackSign: CGFloat = 58
     /// Строка списка библиотеки: название и композитор под ним, иконки материалов по 30, «Место» 104 (29.12, L2-01, L2-05)
     static let libraryRow: CGFloat = 52
     /// Полоса открытой пьесы внизу библиотеки, только если пьесы не видно в списке или она звучит (29.12, L2-01, IN-45)
@@ -255,17 +259,21 @@ enum PolkaShadow {
 
 /// Durations (`motion`), in seconds.
 enum PolkaMotion {
-    /// build 1.33, a panel and what else moves by this time; until 1.34, the panels move with the notes (#1500)
-    static let panel: TimeInterval = 0.22
+    /// Панель выезжает справа, страница нот в это же время уменьшается; обратно так же. То же при любом изменении вида партитуры (30.12, behavior.md, часть 10); разворот с текущего положения (30.12, TL-04)
+    static let panel: TimeInterval = 0.36
+    /// `panel` along the kit's curve.
+    static let panelMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.36)
     static let popover: TimeInterval = 0.16
     /// Сколько держится уведомление с «Вернуть»
     static let toast: TimeInterval = 4
-    /// build 1.33, the panels hide and come back by themselves, the notes not with them; until 1.34, the panels move with the notes (#1500)
-    static let panels: TimeInterval = 0.16
+    /// Управление прячется и возвращается по касанию бумаги тем же движением, что motion.panel; при «Уменьшении движения» сразу (30.12)
+    static let panels: TimeInterval = 0.36
     /// Карта растёт под пальцем и складывается; при «Уменьшении движения» сразу
     static let map: TimeInterval = 0.2
     /// Такты переходят на другие строки: строка с курсором едет прямо и не гаснет, сменившие строку гаснут до 35 % и проявляются с 60 % (30.12, TL-04)
     static let reflow: TimeInterval = 0.5
+    /// `reflow` along the kit's curve.
+    static let reflowMove = Animation.timingCurve(0.4, 0, 0.1, 1, duration: 0.5)
     /// Соседние карточки инструментов расступаются при перетаскивании, ease-out (30.12)
     static let reorder: TimeInterval = 0.15
 }

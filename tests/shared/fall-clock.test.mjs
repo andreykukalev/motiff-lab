@@ -40,7 +40,7 @@ test("words that come late now and then never make it jump or run back", () => {
 test("the end of the place goes over into its start without a stop or a step back through it", () => {
     const span = { start: 1000, end: 1500 };
     const clock = new SoundClock();
-    clock.repeat(span);
+    clock.keepTo(span, false);
     const seen = playing(clock, { from: 1000, until: 2600, span });
     for (let i = 20; i < seen.length; i++) {
         const forward = (seen[i].tick - seen[i - 1].tick + 500) % 500;
@@ -76,7 +76,7 @@ test("Play told as two words at once does not throw the lanes ahead", () => {
 
 test("a sound outside the place is where the cursor in the notes is, and goes on straight as it plays (E-fall-1)", () => {
     const clock = new SoundClock();
-    clock.repeat({ start: 1920, end: 3840 });
+    clock.keepTo({ start: 1920, end: 3840 }, false);
     for (const playing of [false, true]) {
         for (const tick of [480, 3840, 5000]) {
             clock.hear({ tick, playing, at: 0 }, 0);
@@ -100,8 +100,19 @@ test("a player gone silent does not let the notes run on", () => {
 
 test("the lanes a little behind as the sound comes into the place come to its start, not to its end", () => {
     const clock = new SoundClock();
-    clock.repeat({ start: 1920, end: 3840 });
+    clock.keepTo({ start: 1920, end: 3840 }, false);
     [1860, 1875, 1890].forEach((tick, word) => clock.hear({ tick, playing: true, at: word * 33 }, word * 33));
     clock.hear({ tick: 1924, playing: true, at: 99 }, 80);
     assert.ok(clock.at(80) < 1930, String(clock.at(80)));
+});
+
+test("a place that sounds once is never passed between two words, but the sound already past it goes on (E-large-9)", () => {
+    const clock = new SoundClock();
+    clock.keepTo({ start: 0, end: 1000 }, true);
+    playing(clock, { until: 990 });
+    assert.ok(clock.at(996) > 960);
+    assert.equal(clock.at(1030), 1000);
+    clock.hear({ tick: 1100, playing: true, at: 1100 }, 1100);
+    clock.hear({ tick: 1133, playing: true, at: 1133 }, 1133);
+    assert.ok(clock.at(1149) > clock.at(1141) && clock.at(1141) > 1000);
 });

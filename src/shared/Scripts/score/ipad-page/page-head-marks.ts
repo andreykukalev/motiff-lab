@@ -158,17 +158,30 @@ export function placeHeadPick(): void {
     document.body.append(ring);
 }
 
+/** The count's marks by the system they stand over: a mark at a note is near those of its own system and of the next. */
+function countBoxes(): Map<number, Rect[]> {
+    const boxes = new Map<number, Rect[]>();
+    for (const mark of document.querySelectorAll<HTMLElement>("body > .count-mark")) {
+        const system = Number(mark.dataset.system);
+        const there = boxes.get(system) ?? [];
+        there.push(...boxesOf([mark]));
+        boxes.set(system, there);
+    }
+    return boxes;
+}
+
 /** What is round the staff a note is on, read once for each system that has marks. */
 function roomsOf(geometry: ScoreGeometry): (head: ScoreNote) => MarkRoom {
     const seen = new Map<number, Rect[]>();
     const rooms = new Map<number, Omit<MarkRoom, "staff">>();
-    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign, .count-mark)"));
+    const written = boxesOf(document.querySelectorAll("body > :is(.phrase-sign, .label-sign)"));
+    const counts = countBoxes();
     return (head) => {
         const bar = geometry.bars[head.bar];
         let room = rooms.get(bar.system);
         if (room === undefined) {
             const { printed, ceiling, floor } = roomRound(geometry, bar, seen);
-            const around = [...printedOn(bar, seen), ...stavesOn(geometry, bar.system), ...printed, ...written];
+            const around = [...printedOn(bar, seen), ...stavesOn(geometry, bar.system), ...printed, ...written, ...counts.get(bar.system) ?? [], ...counts.get(bar.system + 1) ?? []];
             room = { ceiling, floor, around, page: pageOf(bar) ?? { left: -Infinity, right: Infinity } };
             rooms.set(bar.system, room);
         }

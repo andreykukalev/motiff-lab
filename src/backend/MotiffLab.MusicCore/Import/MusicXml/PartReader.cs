@@ -58,7 +58,7 @@ internal sealed partial class PartReader(int index, string id, string? name, str
 
     public List<Timed<decimal>> Tempos { get; } = [];
 
-    public List<Timed<TimeSignature>> Times { get; } = [];
+    public PartTimes Times { get; } = new();
 
     public List<Timed<(int Fifths, string? Mode)>> Keys { get; } = [];
 

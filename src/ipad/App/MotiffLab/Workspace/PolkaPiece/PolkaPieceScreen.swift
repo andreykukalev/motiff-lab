@@ -47,6 +47,8 @@ struct PolkaPieceScreen: View {
     @StateObject private var pdf = PolkaPdfBeside()
     /// The notes of a source that are not the main ones, shown over those.
     @StateObject private var others = PolkaOtherNotes()
+    /// Which cards of «Инструменты» are open; the panel and PolkaToolsGoOn observe it, the screen does not.
+    @State private var cards = PolkaToolCards()
     /// Whether «Метка приёма» of the chosen place, the shelf's popover, is open.
     @State private var labelling = false
     @State private var landscape: Bool?
@@ -116,7 +118,7 @@ struct PolkaPieceScreen: View {
         case .pdf:
             if let pages = pdf.session {
                 PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
-                                    panelBehind: open.behind, leavePanel: leavePanel, settings: settings, takes: { opens(.takes) }, back: back, panel: panels) { shelf(pages: pages) }
+                                    panelBehind: open.behind, leavePanel: leavePanel, settings: settings, takes: openTakes, back: back, panel: panels) { shelf(pages: pages) }
             } else {
                 // A piece that opens on its PDF, before its pages are made with the notes (`wire`).
                 PolkaColor.paper.ignoresSafeArea()
@@ -149,17 +151,18 @@ struct PolkaPieceScreen: View {
                     .polkaPanelLeft("the PDF's metronome")
             } else if let framePanel {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
-                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, materials: materials, details: details)
+                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, materials: materials, details: details,
+                                 cards: cards, overPdf: materials.on == .pdf, fall: fall)
             }
         }
         // Over a window too, which hides the one over the notes.
-        .overlay(alignment: .bottom) { if layout.side == nil, framePanel != .takes { takeSign } }
+        .overlay(alignment: .bottom) { if layout.side == nil, framePanel != .tools { takeSign } }
         .polkaStepsBack(from: framePanel, text) { panel = $0 }
     }
 
-    /// The take that is recorded, with its «Стоп», while its own panel is not in view.
+    /// The take that is recorded, with its «Стоп», while its card is not in view.
     private var takeSign: some View {
-        PolkaTakeSign(takes: session.tools.takes, text: text).padding(PolkaSpace.sm).polkaCatches(overNotes: true)
+        PolkaTakeSign(takes: session.tools.takes, text: text).overSheet()
     }
 
     /// The shelf, of the notes or with the PDF's `pages` in its middle.
@@ -175,7 +178,8 @@ struct PolkaPieceScreen: View {
     private func notes(covered: Bool, away: Bool, falling: PolkaFallingWindow.View?) -> some View {
         let sight = atSight
         return PolkaPieceFrame(bare: sight, covered: covered, panelOpen: framePanel != nil, panelBehind: open.behind,
-                               leave: leavePanel, hasStrip: falling == nil, away: away, bringBack: session.tools.panels.bringBack,
+                               leave: leavePanel, hasStrip: falling == nil, away: away,
+                               notes: falling == nil && !comparing ? PolkaCarriedScore(score: session.score) : nil, bringBack: session.tools.panels.bringBack,
                                behind: falling.map { _ in PolkaNotesBehind(picture: session.tools.window.behind) }, turned: turned) { wide in
             PolkaFallingBar(session: session) { topBar(wide: wide) } bookmarks: {
                 PolkaBookmarksButton(text: text, open: open.shows(.bookmarks), worded: false, press: pressBookmarks)
@@ -204,7 +208,7 @@ struct PolkaPieceScreen: View {
                 // A take goes on with its window left for the notes (E-polka-panel-8) or another tool open: that is seen, as with
                 // the panels away.
                 .overlay(alignment: .bottom) {
-                    if open.shown != .takes, !away { takeSign }
+                    if open.shown != .tools, !away { takeSign }
                 }
                 // Neither the stylus nor its keys and gestures act on notes that are not in view (E-stylus-15).
                 .onChange(of: comparing || layout.covers(panel: panel != nil && framePanel != nil && !away), initial: true) { _, on in
@@ -246,7 +250,7 @@ struct PolkaPieceScreen: View {
         .onChange(of: open.kept) { _, kept in
             if kept?.standsOverPdf == false, materials.on == .pdf { materials.showNotes() }
         }
-        .modifier(PolkaToolsGoOn(session: session, open: $open.shown, kept: open.kept, notesSeen: materials.on == .notes && !atSight, away: away))
+        .modifier(PolkaToolsGoOn(session: session, cards: cards, open: $open, notesSeen: materials.on == .notes && !atSight, away: away))
         .modifier(PolkaAssistantMarking(session: session, open: $open))
         // Its panel closed, no bars of an answer stay ringed; the answer itself is written to its end (E-assistant-15).
         .onChange(of: open.kept == .assistant) { _, open in if !open { PolkaPieceAssistant(session).clearShown() } }
@@ -271,7 +275,7 @@ struct PolkaPieceScreen: View {
             PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
                              settings: settings, phrases: { opens(.phrases) }, whole: showWhole,
                              bookmarksOpen: open.shows(.bookmarks), bookmarks: pressBookmarks, contents: { opens(.contents) },
-                             takes: { opens(.takes) }, touches: openTouchGuide, pencil: turnPencil, back: back)
+                             takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
         }
     }
 
@@ -317,6 +321,19 @@ struct PolkaPieceScreen: View {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         PolkaPencil(session).take(nil)
         panel = wanted
+    }
+
+    /// «Записи себя» in «Ещё»: the card of «Записать себя», at the notes.
+    private func openTakes() {
+        if materials.on == .pdf { materials.showNotes() }
+        cards.show(.takes)
+        opens(.tools)
+    }
+
+    /// «Падающие ноты» from their card or the rhythm's; over the PDF as by their button there.
+    private func fall(_ view: PolkaFallingWindow.View) {
+        if materials.on == .pdf { pdf.session?.openFalling() }
+        session.openFalling(view)
     }
 
     /// «Закладки» of the top bar: the list opens, and seen, it closes.

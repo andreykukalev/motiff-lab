@@ -400,7 +400,7 @@ final class RecordingPlayer: ObservableObject {
                 if case .scrub = step { scrubbed = Int(at) }
             case .scrubEnd:
                 quiet()
-            case .loop, .loopOff:
+            case .loop, .loopOff, .once:
                 // Asked only for a selection, which the model is not given (`apply`).
                 break
             }

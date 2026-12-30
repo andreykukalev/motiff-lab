@@ -1,4 +1,5 @@
 import AVFoundation
+import Combine
 import Foundation
 import QuartzCore
 
@@ -219,27 +220,38 @@ final class Player: ObservableObject {
 
     /// The model's state now: the selection and Цикл are the player's, the position and the transport the engine's.
     var model: PlaybackModel.State {
-        PlaybackModel.State(selection: selection, loop: cycle, tick: tick, transport: state, leadIn: leadIn)
+        PlaybackModel.State(selection: selection, loop: cycle, tick: tick, transport: state, leadIn: leadIn, once: placeOnce)
     }
+
+    /// With Цикл off the selection sounds once and the sound stops there (the model's `once`): while «Падающие ноты» is open.
+    private var placeOnce = false
+    /// The sound came to the end of what it plays once, or of the piece, and stopped; told before the position moves on.
+    let ended = PassthroughSubject<Void, Never>()
 
     /// A playhead held by the pen or a finger now (T14–T16, PlayheadDrag.swift); nil while none is.
     var drag: PlayheadDrag?
 
     /// One event of the playback model: the engine gets its steps, and the selection and Цикл become what the model says;
     /// the position and the transport come back from the engine. A drag gives the state as it holds it (`from`). Returns the
-    /// state the model expects once the engine has the steps. With «Отсчёт» on, a start by Play counts a bar first, any
+    /// state the model expects once the engine has the steps. With the metronome on, a start by Play is counted first, any
     /// other only when `counted` says so.
     @discardableResult
     func apply(_ event: PlaybackModel.Event, from given: PlaybackModel.State? = nil, counted: Bool? = nil) -> PlaybackModel.State {
+        if hearingAlone, case .once(let on) = event {
+            // The window alone does not end notes heard alone; their end puts the piece back by this.
+            placeOnce = on
+            return model
+        }
         let decided = PlaybackModel.next(given ?? model, event)
         selection = decided.state.selection
         cycle = decided.state.loop
         leadIn = decided.state.leadIn
+        placeOnce = decided.state.once
         tempo.endRamp(unlessLooping: PlaybackModel.engineLoop(decided.state))
         if hearingAlone, decided.steps.contains(where: { $0 != .pause }) {
             // The musician's step takes the player: notes heard alone give way, and the piece plays on from there.
             alone = AloneSound(before: nil)
-            applyLoop(PlaybackModel.engineLoop(decided.state))
+            perform([PlaybackModel.loopStep(decided.state)])
         }
         perform(decided.steps, counted: (counted ?? (event == .press)) && counts)
         return decided.state
@@ -250,7 +262,7 @@ final class Player: ObservableObject {
     func hold(selection range: Range<Double>?) {
         apply(.select(range))
         let wanted = PlaybackModel.engineLoop(model)
-        if wanted != loop { applyLoop(wanted) }
+        if wanted != loop { perform([PlaybackModel.loopStep(model)]) }
     }
 
     /// A tap on the roll's bars or strips (T12): the position goes there, playing on from there when it plays, and Цикл
@@ -262,13 +274,13 @@ final class Player: ObservableObject {
         }
     }
 
-    /// Whether a start is counted: «Отсчёт» on, in a piece whose bars and tempo are known.
-    private var counts: Bool { CountInSwitch.shared.on && tempo.reading?.known == true }
+    /// Whether a start is counted: the metronome counts, in a piece whose bars and tempo are known.
+    private var counts: Bool { Metronome.shared.counts && tempo.reading?.known == true }
 
-    /// The count a take from `tick` begins with, as the notes would there or at the metronome's `beatsPerMinute`; nil where
-    /// a start is not counted.
+    /// The count to a start at `tick`, as the notes would go there or at the metronome's `beatsPerMinute`; nil in a piece whose
+    /// bars and tempo are not known.
     func count(to tick: Double, beatsPerMinute: Int?) -> CountInReport? {
-        counts ? timeline?.count(to: tick, rate: tempo.share, beatsPerMinute: beatsPerMinute) : nil
+        tempo.reading?.known == true ? timeline?.count(to: tick, rate: tempo.share, beatsPerMinute: beatsPerMinute) : nil
     }
 
     /// How fast the notes at `tick` go by at the tempo played now, in ticks a second; nil before the piece's sound is read.
@@ -277,7 +289,7 @@ final class Player: ObservableObject {
     }
 
     /// The model's steps to the engine; its loop goes through applyLoop, so `loop` says what the engine loops. With
-    /// `counted` a start counts a bar first.
+    /// `counted` a start is counted first.
     func perform(_ steps: [TransportStep], counted: Bool = false) {
         for step in steps {
             switch step {
@@ -289,6 +301,10 @@ final class Player: ObservableObject {
                 send(.seek(at))
             case .loop(let range):
                 applyLoop(range)
+            case .once(let range):
+                // `loop` says what goes round, and nothing does.
+                applyLoop(nil)
+                send(.loop(start: range.lowerBound, end: range.upperBound, once: true))
             case .loopOff:
                 applyLoop(nil)
             case .scrub(let from, let to):
@@ -477,17 +493,20 @@ final class Player: ObservableObject {
 
     private func poll() {
         guard let renderer else { return }
-        for report in renderer.takeReports() {
-            if case .position = report.report {
-                last = report
-            }
-        }
+        let latency = audio.outputNode.presentationLatency
+        let reports = renderer.takeReports()
+        if reports.contains(where: { if case .ended = $0.report { true } else { false } }) { ended.send() }
+        if let position = reports.last(where: { if case .position = $0.report { true } else { false } }) { last = position }
         guard let last, case .position(let position) = last.report else { return }
         tempo.stepRamp(wraps: position.laps, looping: loop)
         if state != position.state { show(position.state) }
-        let since = CACurrentMediaTime() - last.at - audio.outputNode.presentationLatency
-        counting.show(position.countIn, after: since)
-        let now = Self.heard(position, after: since)
+        // After the state, which has the dots follow the notes: the first beat may come with it.
+        for report in reports {
+            if case .beat(let beat, _) = report.report { Metronome.shared.dots.take(beat, at: report.at + latency) }
+        }
+        let since = CACurrentMediaTime() - last.at - latency
+        counting.show(position.countIn, after: since, music: position.state == .playing)
+        let now = position.heard(after: since)
         if abs(now - tick) >= 1 {
             tick = now
         }
@@ -515,23 +534,6 @@ final class Player: ObservableObject {
         // A metronome clicking with the piece stops with it, before the pause lets it click on its own.
         Metronome.shared.stopWithSystemPause(of: self)
         if state != .stopped { show(.stopped) }
-    }
-
-    /// The longest the playhead runs on from the engine's last report (v1.4 r-1b): reports come about 30 times a second, so an
-    /// older one means the audio stopped (the app in the background, the screen locked, an interruption, a route
-    /// change), and the playhead waits there for the next report rather than running on past the loop or the end.
-    nonisolated static let heardAhead = 0.25
-
-    /// The tick heard `seconds` after a report was rendered: the report's tick, moved on at its speed while it plays, at
-    /// most `heardAhead`, and wrapped inside the loop it plays in.
-    nonisolated static func heard(_ position: PositionReport, after seconds: Double) -> Double {
-        guard position.state == .playing && position.ticksPerSecond > 0 else { return position.tick }
-        var now = position.tick + min(max(0, seconds), heardAhead) * position.ticksPerSecond
-        if position.loopEnd > position.loopStart && position.tick >= position.loopStart && position.tick < position.loopEnd {
-            let length = position.loopEnd - position.loopStart
-            now = position.loopStart + (now - position.loopStart).truncatingRemainder(dividingBy: length)
-        }
-        return now
     }
 }
 

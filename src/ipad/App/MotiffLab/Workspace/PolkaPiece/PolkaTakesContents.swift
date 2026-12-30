@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// «Записать себя» (canvas O-03, B-48; brief 4.9.6; kit rules, «Самозапись (O-03)»): under «Новая запись» the record
+/// What «Записать себя» holds in its card of «Инструменты» (canvas O-03, B-48; brief 4.9.6; kit rules, «Самозапись (O-03)»): under «Новая запись» the record
 /// button for the chosen place, with the metronome's tempo beside it while it clicks, and «Отсчёт» (PolkaCountInCard);
 /// then that place's takes, the newest first, each with its Play, when it was recorded, how long it is, its wave and
 /// «Ещё» (compare with the notes' sound, delete); with two takes or more of the place's own stretch, «Новый и прежний
@@ -11,19 +11,15 @@ import SwiftUI
 /// (PolkaNoPlaceLine) in the record card's place. While a take is counted the button lets it go, while it is recorded
 /// the button stops it and the card shows the time, also when its place is cleared or another is chosen; a microphone
 /// that is not allowed says so with the way to Settings right there.
-struct PolkaTakesPanel: View {
+struct PolkaTakesContents: View {
     @ObservedObject var session: PolkaPieceSession
     @ObservedObject var selection: SelectionModel
     @ObservedObject var takes: PolkaTakes
-    let layout: PolkaPiecePanelLayout
-    let close: () -> Void
 
-    init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
+    init(session: PolkaPieceSession) {
         self.session = session
         selection = session.score.selectionModel
         takes = session.tools.takes
-        self.layout = layout
-        self.close = close
     }
 
     private var text: UIText { session.text }
@@ -61,27 +57,25 @@ struct PolkaTakesPanel: View {
     }
 
     var body: some View {
-        PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.takes"], icon: .mic,
-                            place: selection.selection.map { session.toolPlace($0) }, text: text,
-                            close: close) {
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                if PolkaTakes.saysNoPlace(chosen: selection.selection, recording: takes.recording, keepsTakes: waits == nil) {
-                    PolkaNoPlaceLine(session: session)
-                } else {
-                    PolkaPanelHeading(title: text["polkaPiece.takes.new"])
-                    PolkaTakeRecordCard(takes: takes, waits: waits, spoken: text.format("polkaPiece.takes.record", placeWords ?? ""), text: text) {
-                        PolkaTakeInvitation(title: recordTitle, tempo: session.player.tempo, text: text)
-                    }
-                    if waits == nil { PolkaCountInCard(tempo: session.player.tempo, text: text) }
+        VStack(alignment: .leading, spacing: PolkaSpace.sm) {
+            if PolkaTakes.saysNoPlace(chosen: selection.selection, recording: takes.recording, keepsTakes: waits == nil) {
+                PolkaNoPlaceLine(session: session)
+            } else {
+                PolkaPanelHeading(title: text["polkaPiece.takes.new"])
+                PolkaTakeRecordCard(takes: takes, waits: waits, spoken: text.format("polkaPiece.takes.record", placeWords ?? ""), text: text) {
+                    PolkaTakeInvitation(title: recordTitle, tempo: session.player.tempo, text: text)
                 }
-                if let problem = takes.problem { PolkaTakeProblem(problem: problem, text: text) }
-                if !takes.takes.isEmpty { list }
-                PolkaTakesKept(words: ownWords("polkaPiece.takes.note") ?? text["polkaPiece.takes.note"])
+                if waits == nil { PolkaCountInCard(tempo: session.player.tempo, text: text) }
             }
-            // A container of its own, else its id takes the place of the rows' (as PolkaToolsPanel).
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("ml-takes-panel")
+            if let problem = takes.problem { PolkaTakeProblem(problem: problem, text: text) }
+            if !takes.takes.isEmpty { list }
+            PolkaTakesKept(words: ownWords("polkaPiece.takes.note") ?? text["polkaPiece.takes.note"])
         }
+        .padding(.vertical, PolkaSpace.xs)
+        .polkaToolRow()
+        // A container of its own, else its id takes the place of the rows'.
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("ml-takes-panel")
     }
 
     // MARK: - The takes

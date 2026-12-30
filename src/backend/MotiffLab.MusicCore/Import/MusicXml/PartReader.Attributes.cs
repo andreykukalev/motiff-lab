@@ -74,20 +74,34 @@ internal sealed partial class PartReader
         Keys.Add(new Timed<(int, string?)>(index, _order++, _measureIndex, _cursor, (value, XmlValues.Trimmed(key.Element("mode")?.Value))));
     }
 
+    /// <summary>A time signature, or where the meter is not known from here on: none written (<c>senza-misura</c>), or one that is not read.</summary>
     private void ReadTime(XElement time)
+    {
+        if (SignatureOf(time) is { } signature)
+        {
+            Times.Written.Add(new Timed<TimeSignature>(index, _order++, _measureIndex, _cursor, signature));
+        }
+        else
+        {
+            Times.Free.Add((_measureIndex, _cursor));
+        }
+    }
+
+    /// <summary>The signature written; null, with its issue, where there is none or it is not read.</summary>
+    private TimeSignature? SignatureOf(XElement time)
     {
         var beats = time.Elements("beats").ToList();
         var beatTypes = time.Elements("beat-type").ToList();
         if (time.Element("senza-misura") is not null)
         {
             issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaUnsupported, index);
-            return;
+            return null;
         }
 
         if (beats.Count == 0 || beats.Count != beatTypes.Count)
         {
             issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaInvalid, index);
-            return;
+            return null;
         }
 
         var denominators = new List<int>();
@@ -96,7 +110,7 @@ internal sealed partial class PartReader
             if (!XmlValues.TryParseInt(beatType.Value, out int denominator))
             {
                 issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaInvalid, index);
-                return;
+                return null;
             }
 
             denominators.Add(denominator);
@@ -105,7 +119,7 @@ internal sealed partial class PartReader
         if (denominators.Distinct().Count() > 1)
         {
             issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaUnsupported, index);
-            return;
+            return null;
         }
 
         // Additive numerators (3+2/8) and repeated pairs with one beat type (3/8 + 2/8) are given as their sum.
@@ -115,7 +129,7 @@ internal sealed partial class PartReader
             if (!XmlValues.TryParseInt(part, out int value) || value < 1)
             {
                 issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaInvalid, index);
-                return;
+                return null;
             }
 
             numerator += value;
@@ -125,10 +139,10 @@ internal sealed partial class PartReader
         if (numerator > TimeSignature.MaxNumerator || den < 1 || den > TimeSignature.MaxDenominator || !int.IsPow2(den))
         {
             issues.Add(ImportIssueKind.Dropped, MusicXmlIssueCodes.MetaInvalid, index);
-            return;
+            return null;
         }
 
-        Times.Add(new Timed<TimeSignature>(index, _order++, _measureIndex, _cursor, new TimeSignature((int)numerator, den)));
+        return new TimeSignature((int)numerator, den);
     }
 
     private void ReadDirection(XElement direction)

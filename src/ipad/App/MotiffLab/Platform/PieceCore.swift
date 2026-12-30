@@ -98,9 +98,9 @@ struct PieceCore: Sendable {
         await typed("assistant.ready", facadeRequest(["places": places.map { ["onset": Int($0.lowerBound), "end": Int($0.upperBound)] }]))
     }
 
-    /// `rhythm.count`: the count over the chosen place's notes («Счёт над нотами», 2.0 stage 3).
-    func rhythmCount(isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
-        await typed("rhythm.count", nil)
+    /// `rhythm.count`: the count over the notes («Счёт над нотами», 2.0 stage 3), the chosen place's or the whole piece's.
+    func rhythmCount(ofPiece whole: Bool, isolation: isolated (any Actor)? = #isolation) async -> Answer<RhythmCountAnswer> {
+        await typed("rhythm.count", facadeRequest(["whole": whole]))
     }
 
     /// `rhythm.hands`: a stretch's rhythm hand by hand («Ритм двух рук»).

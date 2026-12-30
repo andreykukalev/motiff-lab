@@ -2,7 +2,7 @@ import XCTest
 
 @testable import MotiffLab
 
-/// The place's rhythm (2.0 stage 3; PolkaRhythmModel, PolkaRhythmPanel): what the player is
+/// The place's rhythm (2.0 stage 3; PolkaRhythmModel, PolkaRhythmContents): what the player is
 /// asked to sound for «Ритм без высоты», and the count over the place.
 @MainActor
 final class PolkaRhythmTests: XCTestCase {
@@ -28,8 +28,11 @@ final class PolkaRhythmTests: XCTestCase {
 
     /// The count goes to the notes' page mark by mark, as music-core wrote it.
     func testTheCountIsHandedToThePageAsItIs() throws {
-        let count = RhythmCountAnswer(marks: [.init(at: 0, text: "1", kind: "beat"), .init(at: 240, text: "и", kind: "half")])
-        let marks = try XCTUnwrap(count.argument["marks"] as? [[String: Any]])
+        let count = RhythmCountAnswer(marks: [.init(at: 0, text: "1", kind: "beat"), .init(at: 240, text: "и", kind: "half")], changes: [240], noMeter: false)
+        let argument = count.argument(top: true)
+        XCTAssertEqual(argument["changes"] as? [Double], [240])
+        XCTAssertEqual(argument["top"] as? Bool, true)
+        let marks = try XCTUnwrap(argument["marks"] as? [[String: Any]])
         XCTAssertEqual(marks.map { $0["text"] as? String }, ["1", "и"])
         XCTAssertEqual(marks.map { $0["kind"] as? String }, ["beat", "half"])
         XCTAssertEqual(marks.map { $0["at"] as? Double }, [0, 240])
@@ -49,10 +52,43 @@ final class PolkaRhythmTests: XCTestCase {
 
     /// A count's answer is drawn only for what it was asked for (E-large-3): the count still on and the place the same.
     func testALateCountIsNotDrawnOverAnotherPlace() {
-        let asked = PolkaCountAsk(on: true, place: 0..<1920)
-        XCTAssertEqual(asked, PolkaCountAsk(on: true, place: 0..<1920))
-        XCTAssertNotEqual(asked, PolkaCountAsk(on: true, place: 1920..<3840), "another place chosen while music-core answered")
-        XCTAssertNotEqual(asked, PolkaCountAsk(on: false, place: 0..<1920), "the count turned off meanwhile")
-        XCTAssertNotEqual(asked, PolkaCountAsk(on: true, place: nil), "the place taken away")
+        let shown = PolkaShownWhere(rest: .pageTop)
+        let asked = PolkaCountAsk(on: true, at: shown, place: 0..<1920)
+        XCTAssertEqual(asked.stretch, .chosen)
+        XCTAssertEqual(asked, PolkaCountAsk(on: true, at: shown, place: 0..<1920))
+        XCTAssertNotEqual(asked, PolkaCountAsk(on: true, at: shown, place: 1920..<3840), "another place chosen while music-core answered")
+        XCTAssertNotEqual(asked, PolkaCountAsk(on: false, at: shown, place: 0..<1920), "the count turned off meanwhile")
+        XCTAssertEqual(PolkaCountAsk(on: true, at: shown, place: nil).stretch, .pageTop, "the place taken away: the top of the page")
+    }
+
+    /// The whole piece's count is not asked for again as places are chosen.
+    func testTheWholePieceIsCountedOnceWhateverIsChosen() {
+        var shown = PolkaShownWhere(rest: .pageTop)
+        shown.choose(.piece)
+        XCTAssertEqual(PolkaCountAsk(on: true, at: shown, place: 0..<1920), PolkaCountAsk(on: true, at: shown, place: nil))
+    }
+}
+
+/// Where the count and the names stand (canvas TL-03; instruction of 30 December, part 10).
+final class PolkaShownWhereTests: XCTestCase {
+    func testWithNothingChosenEachToolHasItsOwnStretchAndAPlaceTakesIt() {
+        for rest in [PolkaShownWhere.Stretch.pageTop, .piece] {
+            var shown = PolkaShownWhere(rest: rest)
+            XCTAssertEqual(shown.stretch(hasPlace: false), rest)
+            shown.placeChosen()
+            XCTAssertEqual(shown.stretch(hasPlace: true), .chosen)
+            XCTAssertEqual(shown.stretch(hasPlace: false), rest, "the place taken off")
+        }
+    }
+
+    func testTheWholePieceStaysAsPlacesAreChosenAndTheTopOfThePageDoesNot() {
+        var shown = PolkaShownWhere(rest: .pageTop)
+        shown.choose(.piece)
+        shown.placeChosen()
+        XCTAssertEqual(shown.stretch(hasPlace: true), .piece)
+        shown.choose(.pageTop)
+        XCTAssertEqual(shown.stretch(hasPlace: true), .pageTop, "chosen with a place there")
+        shown.placeChosen()
+        XCTAssertEqual(shown.stretch(hasPlace: true), .chosen, "another place chosen")
     }
 }

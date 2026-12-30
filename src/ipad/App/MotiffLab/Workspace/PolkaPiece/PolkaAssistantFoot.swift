@@ -65,7 +65,11 @@ struct PolkaAssistantFoot: View {
         .background(PolkaColor.paper)
         .overlay(alignment: .top) { PolkaAssistantRule() }
         .polkaAboveKeyboard()
-        .onAppear { dictation.write = { [question] in question.text = $0 } }
+        .onAppear {
+            dictation.write = { [question] in question.text = $0 }
+            // One microphone: a take being recorded is kept as a question is dictated.
+            dictation.begins = { [takes = session.tools.takes] in takes.leave() }
+        }
         .onDisappear { dictation.halt() }
         .onChange(of: phase) { _, now in if now == .background { dictation.halt() } }
         .onChange(of: away) { _, now in if now { dictation.halt() } }

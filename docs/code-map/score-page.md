@@ -98,9 +98,18 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
 - `page-kept-line.ts` (#1351): the line that keeps its height as the notes get another room (`keptLine`: the place's, else the
   cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
   `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.
-  `page-motion.ts`: `moveFrom`, the notes seen on their way to the new size as a copy over them, the pages untouched.
+  `page-motion.ts`: the notes on their way to a new size, never laid out on it. With a panel or the bars the app moves the whole view (Swift's `PolkaFrameMotion`):
+  `leave` notes where the page of that line stands, `arrive` answers how it came once it is laid out in the new room. In any other room `moveFrom`
+  shows a copy over the pages, which stay untouched. `motionOf("panel" | "reflow")`: the kit's time and curve, for whatever moves on the page.
+  `overNotes` and `nowMoving` put what covers the notes over them, one motion at a time; `stopMoving` ends it (a finger, another view or room).
   All of it is done before the first frame in the new room: `page-layout.ts` `listenResize` watches an element of the room's size (`.room`),
   as WebKit tells `resize` a frame late.
+- `page-lines-motion.ts` (#1500): the notes on their way to other lines, or the lines to other heights. `show` with `moves` leaves the old
+  picture over the pages (`otherPages`), Swift tells the marks, and `arriveLines` brings the line worked on to its height (`page-kept-line.ts`
+  `standLine`) and starts; `layoutInView` moves the lines of the same pages (`moveLines`), once those have all their marks. `page-lines-seen.ts` reads
+  where the lines in view stand and cuts pictures of their pieces out of the old and the new pages; `page-lines-cursor.ts` leads the cursor
+  over them by the sound; `page-lines-wait.ts` tells whether the musician moved the notes before `arriveLines` (`ownMove`: the page did); which piece goes where, and what fades: the pure `../lines-motion.ts`. While they move the page does not
+  follow the music (`linesMove`). Tests: `lines-motion.test.mjs`, `tests/pages/lines-motion.mjs`.
 - `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new
   layout (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
 - `page-sheet-view.ts`: what of the piece the sheet shows, told as `sheet` with every step of a scroll, a turn or a zoom (`reportSheet`, `forgetSheet`), and the sheet
@@ -115,7 +124,9 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   then, either way; `page.ts` lays it anew after what draws signs over the systems (`overPaper`). Tests: `cut-line.test.mjs`, `tests/pages/cut-line.mjs`.
 - `page-count.ts` (2.0 stage 3): «Счёт над нотами» (`count`): music-core's `rhythm.count` marks laid over the top staff
   at their ticks (`.count-mark`, the app's colour), placed again by `layout` (`placeCount`), none while
-  sight-reading or while notes are hidden (`putCountAway`, told by `page-closed.ts`); engraves nothing.
+  sight-reading or over the notes hidden (`closing`, told by `page-closed.ts`); engraves nothing. With `top` («Начало страницы», TL-03) each
+  page's first line and from each of the `changes` to its line's end; in «Лентой» the top line on the screen, which `showTopSystem`
+  follows as the notes scroll: all are laid, the other lines' unseen (`data-waiting`). Tests: `page-count`, `tests/pages/count-where.mjs`.
 - `page-marks.ts`: margin notes and highlights (`notes`), `layers`, `tint`, highlight bands.
 - `page-checks.ts` (canvas PD-18, #1133): `checks`, what a PDF's reading left in doubt, as Swift's `ScoreDoubts` sends it.
   `page-doubts.ts` draws the doubtful bars over the notes (`drawDoubts`, by `layout` and after the phrases' and labels'

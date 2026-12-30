@@ -10,10 +10,9 @@ final class KeptPlace<Place> {
     private var place: Place?
     private var seen = false
 
-    /// Makes `change`, which says whether it changed anything; when no other waits, lays the notes out (`engrave`) and shows
-    /// the place that `see` gave.
-    func keep(_ see: @escaping () async -> Place?, after change: @escaping () async -> Bool, engrave: @escaping () async -> Void,
-              show: @escaping (Place) async -> Void) async {
+    /// Makes `change`, which says whether it changed anything; when no other waits, lays the notes out (`engrave`) at the place
+    /// that `see` gave.
+    func keep(_ see: @escaping () async -> Place?, after change: @escaping () async -> Bool, engrave: @escaping (Place?) async -> Void) async {
         waiting += 1
         let before = last
         let mine = Task {
@@ -27,8 +26,7 @@ final class KeptPlace<Place> {
             guard waiting == 0 else { return }
             if changed {
                 changed = false
-                await engrave()
-                if let place { await show(place) }
+                await engrave(place)
             }
             // Another change asked meanwhile comes back to the same place.
             if waiting == 0 {

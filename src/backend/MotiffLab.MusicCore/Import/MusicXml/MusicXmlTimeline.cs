@@ -25,6 +25,15 @@ internal static class MusicXmlTimeline
         return tempos;
     }
 
+    /// <summary>The time signatures of every part as written, in time order.</summary>
+    public static List<Timed<TimeSignature>> WrittenTimes(List<PartReader> parts) =>
+        [.. parts
+            .SelectMany(part => part.Times.Written)
+            .OrderBy(time => time.MeasureIndex)
+            .ThenBy(time => time.Offset)
+            .ThenBy(time => time.Track)
+            .ThenBy(time => time.Order)];
+
     /// <summary>
     /// The time signatures, a change only where the signature changes (4/4 assumed at the start when none is written there),
     /// and the bars: a short first measure is a pickup, a signature inside it is dropped, and the bars are aligned to the
@@ -65,6 +74,27 @@ internal static class MusicXmlTimeline
         timeSignatures.RemoveAll(time => time.At.Value > 0 && time.At.Value < pickup);
         List<TickSpan> longBars = AlignBarsToMeasures(changes, boundaries, pickup, issues);
         return (timeSignatures, new MeterMap(changes.Select(change => new MeterChange(new Tick(change.Key), change.Value)), pickup, longBars));
+    }
+
+    /// <summary>
+    /// The stretches with no meter written: from the start where the first signature is assumed, and from a <c>senza-misura</c>
+    /// or a signature that is not read, with no signature of another part beside it, each to the next signature written or the piece's end.
+    /// </summary>
+    public static IReadOnlyList<TickSpan> FreeTime(List<PartReader> parts, Func<int, QuarterFraction, QuarterFraction> at, MusicXmlTimeSignature first, Tick end)
+    {
+        Tick[] written = [.. WrittenTimes(parts).Select(time => CanonicalTime.ToTick(at(time.MeasureIndex, time.Offset)).Tick)];
+        IEnumerable<Tick> starts = parts.SelectMany(part => part.Times.Free).Select(free => CanonicalTime.ToTick(at(free.MeasureIndex, free.Offset)).Tick);
+        var spans = new List<TickSpan>();
+        foreach (Tick start in (first.IsAssumed ? starts.Append(Tick.Zero) : starts).Distinct().Order())
+        {
+            Tick to = written.Where(time => time >= start).DefaultIfEmpty(end).First();
+            if (to > start && (spans.Count == 0 || spans[^1].End <= start))
+            {
+                spans.Add(TickSpan.FromBounds(start, to));
+            }
+        }
+
+        return spans;
     }
 
     /// <summary>Each part's key signatures, a change only where the key or mode changes.</summary>

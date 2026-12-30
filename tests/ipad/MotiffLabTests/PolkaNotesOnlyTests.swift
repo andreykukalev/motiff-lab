@@ -137,8 +137,11 @@ final class PolkaNotesOnlyTests: XCTestCase {
         XCTAssertTrue(there)
         XCTAssertEqual(chosen(session), phrases[0].span)
         XCTAssertNil(session.wayBack.leads)
+        session.sheet.eye.press()
+        XCTAssertTrue(session.sheet.eye.on)
         session.score.undoSelection()
         await until { session.score.selectionModel.taken == nil }
+        XCTAssertFalse(session.sheet.eye.on, "a place of theirs opens the eye")
         XCTAssertEqual(session.score.selectionModel.chosen.map { $0.onset..<$0.end }, phrases[0].span)
     }
 
@@ -184,19 +187,20 @@ final class PolkaNotesOnlyTests: XCTestCase {
     }
 
     func testATakeOverAPdfEndsWhereNothingShowsIt() {
-        XCTAssertTrue(PolkaPdfScreen.takeGoesOn(listed: true, covered: false, sightReading: false))
-        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: true, covered: false, sightReading: true))
-        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: true, covered: true, sightReading: false))
-        XCTAssertFalse(PolkaPdfScreen.takeGoesOn(listed: false, covered: false, sightReading: false))
+        XCTAssertTrue(PolkaPdfScreen.recordingGoesOn(covered: false, sightReading: false))
+        XCTAssertFalse(PolkaPdfScreen.recordingGoesOn(covered: false, sightReading: true))
+        XCTAssertFalse(PolkaPdfScreen.recordingGoesOn(covered: true, sightReading: false))
     }
 
-    func testTheRowSaysWhichLineAndWhere() throws {
-        let text = UIText.of("ru")
-        let row = PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: false, text)
-        XCTAssertEqual([row.name, row.bars], ["Возьмут строку 6–12", "где курсор"])
+    func testATakenLineSaysItsBarsAndWhere() {
+        let text = UIText.of("ru"), line = BarSpan(bars: 6...12)
+        let row = PolkaToolsLine.row(at: line, left: false, text)
+        XCTAssertEqual([row.name, row.bars], ["Строка 6–12", "где курсор"])
         XCTAssertTrue(row.offered)
-        XCTAssertEqual(row.said, "Возьмут строку: такты 6–12, где курсор")
-        XCTAssertEqual(PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: false, left: true, text).name, "Строка 6–12")
-        XCTAssertEqual(PolkaToolsLine.row(nil, at: BarSpan(bars: 6...12), list: true, left: true, text).bars, "", "the cursor is elsewhere")
+        XCTAssertEqual(PolkaToolsLine.row(at: line, left: true, text).bars, "", "the cursor is elsewhere")
+        let card = PolkaToolsLine.detail(nil, at: line, left: false, text)
+        XCTAssertEqual(card.shown, "строку 6–12, где курсор", "under the tool's name, IN-32")
+        XCTAssertEqual(card.spoken, "строку: такты 6–12, где курсор")
+        XCTAssertEqual(PolkaToolsLine.detail(nil, at: line, left: true, text).shown, "строку 6–12")
     }
 }

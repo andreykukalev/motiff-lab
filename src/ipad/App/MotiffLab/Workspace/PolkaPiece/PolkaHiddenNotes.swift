@@ -61,25 +61,6 @@ final class PolkaHiddenNotes: ObservableObject {
     /// The notes are shown for the check after a try: «Спрятать ноты» hides the same place.
     var opened: Bool { closed.span != nil && closed.opened }
 
-    /// The top bar's plate while the notes are hidden: «Фраза 3 спрятана» for an own phrase, «Часть 3б спрятана» for a
-    /// part, else «Ноты спрятаны»; for the notice time after the hiding ended by itself, «Ноты показаны»; else nil.
-    var plate: String? {
-        if endedNow { return text["polkaPiece.hidden.ended"] }
-        guard hidden else { return nil }
-        return Self.plate(of: ownName, text)
-    }
-
-    /// The plate's words for a place named `own` (an own phrase's number, with a part's letter), or any other place.
-    nonisolated static func plate(of own: String?, _ text: UIText) -> String {
-        guard let own else { return text["polkaPiece.hidden.plate"] }
-        return text.format(own.contains(where: \.isLetter) ? "polkaPiece.hidden.plate.part" : "polkaPiece.hidden.plate.phrase", own)
-    }
-
-    /// The chosen place as the musician's own phrase or part names it: «3», «3б»; nil for any other place.
-    var ownName: String? {
-        Self.ownName(of: score.selectionModel.selection, in: score.selectionModel.phrases)
-    }
-
     /// The number of the own phrase the place `place` is exactly, with its letter for a part of one; nil otherwise.
     nonisolated static func ownName(of place: ScoreSelection?, in phrases: PiecePhrases?) -> String? {
         phrases?.place(selected: place.map { $0.onset..<$0.end })?.number

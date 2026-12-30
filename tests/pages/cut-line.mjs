@@ -10,7 +10,7 @@ const SCROLLS = [0, 37, 180, 260];
 
 /** The notes at rest: past the time the paper waits. */
 const rest = (page) => page.evaluate(() => {
-    const wait = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--polka-motion-panel"));
+    const wait = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--t-base"));
     return new Promise((done) => setTimeout(() => requestAnimationFrame(() => done()), wait + 120));
 });
 

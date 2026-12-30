@@ -23,8 +23,24 @@ struct PositionReport: Sendable, Equatable {
     /// too; a loop played once never): a count, so a report missed between two polls loses no wrap. The loop's tempo ramp
     /// reads it (`TempoSetting.stepRamp`, v1.13).
     var laps = 0
+    /// The loop plays once and stops at its end, never round.
+    var once = false
     /// The count going before the music, nil when there is none: the position waits meanwhile.
     var countIn: CountInReport?
+
+    /// The longest the playhead runs on from the engine's last report (v1.4 r-1b): reports come about 30 times a second, so an
+    /// older one means the audio stopped (the app in the background, the screen locked, an interruption, a route
+    /// change), and the playhead waits there for the next report rather than running on past the loop or the end.
+    static let heardAhead = 0.25
+
+    /// The tick heard `seconds` after this was rendered: its tick, moved on at its speed while it plays, at most
+    /// `heardAhead`, and inside the loop it plays in: wrapped, or `once` no farther than its end.
+    func heard(after seconds: Double) -> Double {
+        guard state == .playing && ticksPerSecond > 0 else { return tick }
+        let now = tick + min(max(0, seconds), Self.heardAhead) * ticksPerSecond
+        guard loopEnd > loopStart && tick >= loopStart && tick < loopEnd else { return now }
+        return once ? min(now, loopEnd) : loopStart + (now - loopStart).truncatingRemainder(dividingBy: loopEnd - loopStart)
+    }
 }
 
 /// Where a count was at a report's frame (the engine's, or a take's clock's).
@@ -44,7 +60,26 @@ struct CountInReport: Sendable, Equatable {
     }
 }
 
+/// A beat of the meter reached while the metronome clicks with the notes, for the dots at the top (`MetronomeDots`).
+struct ClickBeat: Sendable, Equatable {
+    /// Its place in its bar, from 0, and the bar's beats.
+    let index: Int
+    let of: Int
+    /// Whether its bar clicks: not in a bar of silence, nor once «Только отсчёт» has faded.
+    let sounds: Bool
+}
+
 enum EngineReport: Sendable, Equatable {
     case position(PositionReport)
+    case beat(ClickBeat, frame: Int)
     case ended(tick: Double)
+
+    /// The frame it belongs to, counted from the engine's first block; nil where it has none.
+    var frame: Int? {
+        switch self {
+        case .position(let position): position.frame >= 0 ? position.frame : nil
+        case .beat(_, let frame): frame
+        case .ended: nil
+        }
+    }
 }

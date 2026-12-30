@@ -30,16 +30,13 @@ final class PolkaToolsLine: ObservableObject {
     }
 
     /// The place chosen for the tools (`SelectionModel.taken`); nil for none, and for one the musician chose.
-    private(set) var taken: Range<Double>? {
-        get { score.selectionModel.taken }
-        set { if newValue != taken { score.selectionModel.taken = newValue } }
-    }
+    var taken: Range<Double>? { score.selectionModel.taken }
 
     private var chosen: Range<Double>? { score.selectionModel.selection.map { $0.onset..<$0.end } }
 
     /// Follows the cursor, the place and, by `released`, the end of what held it. Once, from the session's `wire`.
     func wire(released: AnyPublisher<Void, Never>) {
-        score.selectionModel.chose.sink { [weak self] in self?.forget() }.store(in: &following)
+        score.selectionModel.chose.sink { [weak self] in self?.cursorIsBack() }.store(in: &following)
         // On the next turn, once what changed is set; while the notes sound nothing is asked.
         player.$tick.removeDuplicates().map { _ in () }.merge(with: player.$state.removeDuplicates().map { _ in () }).merge(with: released)
             .filter { [weak self] in self.map { $0.taken != nil || $0.waits } ?? false }
@@ -63,11 +60,8 @@ final class PolkaToolsLine: ObservableObject {
     }
 
     private func choose(_ ticks: Range<Double>) async {
-        taken = ticks
         left = false
-        await score.select(ticks.lowerBound, ticks.upperBound, step: false)
-        // As music-core answered it.
-        if taken == ticks { taken = chosen }
+        await score.select(request: ScoreController.spanRequest(ticks.lowerBound, ticks.upperBound), step: false, byTool: true)
     }
 
     private func follow() async {
@@ -77,39 +71,45 @@ final class PolkaToolsLine: ObservableObject {
             return
         }
         guard let taken else { return }
-        guard taken == chosen else { return forget() }
         let out = !sounding(taken).contains(player.tick)
         guard out, !holds() else {
             if left != out { left = out }
             return
         }
         let next = needed ? await atCursor.place() : nil
-        guard self.taken == taken, taken == chosen else { return }
+        guard self.taken == taken else { return }
         if let next {
             if next.ticks != taken { await choose(next.ticks) }
         } else {
-            forget()
+            cursorIsBack()
             score.clearSelection(step: false)
         }
     }
 
-    private func forget() {
-        taken = nil
+    /// No line is held with the cursor out of it.
+    private func cursorIsBack() {
         if left { left = false }
     }
 }
 
 extension PolkaToolsLine {
-    /// The line as a panel's row under its header writes it: with the tools' `list`, «Возьмут строку 6–12», of an own phrase «Возьмут
-    /// фразу 3»; in a tool, «Строка 6–12»; «где курсор» beside it while the cursor is there.
-    nonisolated static func row(_ own: PhrasePlace?, at address: BarSpan, list: Bool, left: Bool, _ text: UIText) -> PolkaPanelPlace {
-        let cursor = left ? "" : text["polkaPiece.toolsLine.cursor"]
+    /// The line as the row of a tool's panel writes it: «Строка 6–12», «где курсор» beside it while the cursor is there.
+    nonisolated static func row(at address: BarSpan, left: Bool, _ text: UIText) -> PolkaPanelPlace {
+        PolkaPanelPlace(name: text.format("polkaPiece.toolsLine.taken", address.text), handwritten: false, bars: left ? "" : text["polkaPiece.toolsLine.cursor"],
+                        spoken: text.format("polkaPiece.toolsLine.taken.spoken", address.words(text)), offered: true)
+    }
+
+    /// The same under a tool's name on its card: «строку 6–12, где курсор», of an own phrase «фразу 3, где курсор».
+    nonisolated static func detail(_ own: PhrasePlace?, at address: BarSpan, left: Bool, _ text: UIText) -> PolkaToolDetail {
+        let shown, spoken: String
         if let own {
-            return PolkaPanelPlace(name: text.format(own.part == nil ? "polkaPiece.toolsLine.phrase" : "polkaPiece.toolsLine.part", own.number),
-                                   handwritten: false, bars: cursor, offered: true)
+            shown = text.format(own.part == nil ? "polkaPiece.toolsLine.phrase" : "polkaPiece.toolsLine.part", own.number)
+            spoken = shown
+        } else {
+            shown = text.format("polkaPiece.toolsLine.line", address.text)
+            spoken = text.format("polkaPiece.toolsLine.line.spoken", address.words(text))
         }
-        let key = list ? "polkaPiece.toolsLine.line" : "polkaPiece.toolsLine.taken"
-        return PolkaPanelPlace(name: text.format(key, address.text), handwritten: false, bars: cursor,
-                               spoken: text.format(key + ".spoken", address.words(text)), offered: true)
+        let cursor = left ? "" : ", " + text["polkaPiece.toolsLine.cursor"]
+        return PolkaToolDetail(shown: shown + cursor, spoken: spoken + cursor)
     }
 }

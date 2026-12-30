@@ -86,8 +86,7 @@ extension PolkaPieceSession {
     /// The notes engraved again after `change`, at the place in view (`KeptPlace`).
     private func engrave(after change: @escaping () async -> Bool) {
         Task { [score] in
-            await score.lines.place.keep({ await score.viewPlace() }, after: change, engrave: { await score.engraveScore() },
-                                         show: { await score.showPlace($0.place, zoom: $0.zoom, left: $0.left) })
+            await score.lines.place.keep({ await score.viewPlace() }, after: change, engrave: { await score.engraveScore(at: $0) })
         }
     }
 

@@ -92,13 +92,18 @@ over its older parts. Tokens: `size.record-plaque` 56, `size.tool-grip` 54, `mot
 150 ms are new; `motion.panel` (was 220 ms) and `motion.panels` (was 160 ms) are 360 ms with one curve, `easing`, which the
 generator does not read yet. The icons did not change. Nothing of it is on a screen with these copies:
 `tools/polka/token-holds.json` keeps the two times at build 1.33's until the notes move with the panels (#1500).
+The same evening's rules and tokens (19:28Z; the tokens' page is 1798658456-a72f) add the stack of pieces and the button of
+the sources (SP-01…SP-06; part 11 of `behavior.ru.md`, which wins over its older parts) and Andrei's seven answers. Tokens:
+`size.stack-popover` 560, `size.stack-sign` 58 and `color.dark.context-chip` #574318, so the words on that plate are `ink`
+in both themes. Icons: 4 new, `questions`, `stopka`, `stopka-dobavit` and `stopka-lezhit`. Of it only the dark plate is on a
+screen with these copies; the answers and the stack come with builds 1.34 and 1.35.
 
 | File | What it is |
 | --- | --- |
 | `kit-rules.ru.md` | The kit's rules (Russian, Andrei's document): colours and their roles, the dark theme, type, spacing and areas of the screen, components and states, marks in the notes, touch targets and gestures, accessibility and motion, portrait, what the canvas draws smaller than the kit |
 | `behavior.ru.md` | The interface behaviour moved out of the brief on 2026-12-22 (Russian, from the kit's tokens page, copied 2026-12-30; check against the source where they differ): part of the kit, below `kit-rules.ru.md`, which wins where they differ |
 | `tokens.json` | Every value by name, in DTCG format: light and dark colours, the pen's palettes, fonts and text styles, spacing, radii, sizes, shadows, motion, opacity, behaviour's thresholds, steps and times. Units are iOS points |
-| `icons/` | 122 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
+| `icons/` | 126 icons, SVG on a 24 grid, stroke 1.75, colour from `currentColor`; the file name is the icon's name |
 
 The kit beats the canvas on values; the brief decides behaviour; what none of them says goes to Andrei. The canvas, the
 brief and the vision live in the project files, not here. Fonts (Golos Text, Old Standard TT, Caveat, Noto Music, all

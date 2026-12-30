@@ -67,6 +67,10 @@ struct ClickTrack: Equatable, Sendable {
     var levels: [Int]
     var starts: [Bool]
     var cycle: [Bool] = [true]
+    /// Whether the clicks are heard: with «Только видно» only the beats' dots go (`ClickSense`).
+    var heard = true
+    /// «Только отсчёт»: the clicks fade over the first bar after a count and are silent otherwise (`ClickWhen`).
+    var fades = false
 
     init(at: [Double], levels: [Int], starts: [Bool], cycle: [Bool] = [true]) {
         // The engine reads the three by one index: an answer that is not one for one is cut to what all three have.

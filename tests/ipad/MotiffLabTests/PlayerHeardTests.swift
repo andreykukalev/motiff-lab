@@ -10,22 +10,28 @@ final class PlayerHeardTests: XCTestCase {
     }
 
     func testBetweenReportsThePlayheadMovesOnAtItsSpeed() {
-        XCTAssertEqual(Player.heard(playing(at: 1000), after: 0.1), 1096, accuracy: 0.001)
-        XCTAssertEqual(Player.heard(playing(at: 1000), after: -0.05), 1000, "a report not heard yet holds its tick")
+        XCTAssertEqual(playing(at: 1000).heard(after: 0.1), 1096, accuracy: 0.001)
+        XCTAssertEqual(playing(at: 1000).heard(after: -0.05), 1000, "a report not heard yet holds its tick")
     }
 
     func testAReportLongAgoMeansTheAudioStoppedAndThePlayheadWaitsNearIt() {
         // Ten seconds in the background at 960 ticks a second ran the playhead 9600 ticks on, past the piece's end.
-        XCTAssertEqual(Player.heard(playing(at: 1000), after: 10), 1000 + Player.heardAhead * 960, accuracy: 0.001)
+        XCTAssertEqual(playing(at: 1000).heard(after: 10), 1000 + PositionReport.heardAhead * 960, accuracy: 0.001)
     }
 
     func testInsideALoopThePlayheadWrapsToItsStart() {
-        XCTAssertEqual(Player.heard(playing(at: 1900, loop: 0..<1920), after: 0.1), 76, accuracy: 0.001)
+        XCTAssertEqual(playing(at: 1900, loop: 0..<1920).heard(after: 0.1), 76, accuracy: 0.001)
+    }
+
+    func testInsideALoopPlayedOnceThePlayheadWaitsAtItsEnd() {
+        var once = playing(at: 1900, loop: 0..<1920)
+        once.once = true
+        XCTAssertEqual(once.heard(after: 0.1), 1920, accuracy: 0.001)
     }
 
     func testStoppedThePlayheadIsTheReportsTick() {
         var stopped = playing(at: 1000)
         stopped.state = .stopped
-        XCTAssertEqual(Player.heard(stopped, after: 5), 1000)
+        XCTAssertEqual(stopped.heard(after: 5), 1000)
     }
 }

@@ -50,6 +50,8 @@ const NEVER = {
 /** Texts that keep such a word, with why. */
 const ALLOWED = new Map([
     ["polkaPiece.metronome.what", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
+    ["polkaPiece.metronome.when", "the metronome's own sound, not a mouse's word: the canvas's words (IN-27)"],
+    ["polkaPiece.metronome.sense", "the metronome's own sound, not a mouse's word"],
     ["polkaPiece.metronome.silence", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.silence.note", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
     ["polkaPiece.metronome.clickBars", "the metronome's own sound, not a mouse's word: the canvas's words (B-44)"],
@@ -111,6 +113,7 @@ const SPOKEN_BARS = new Map([
     ["polkaPiece.compare.alone.bars", "VoiceOver's label of «9–10: пары нет»"],
     ["polkaPiece.fromBar", "the hint of «+1 перед местом» for VoiceOver"],
     ["polkaPiece.addBar.hint", "VoiceOver's hint of «+1 после места»"],
+    ["polkaPiece.toolsLine.from.spoken", "VoiceOver's words of «с 6. и до конца» on a tool's card"],
     ["closed.differs.on", "the aria-label of the page's mark under a bar"],
     ["closed.differs.off", "the aria-label of the page's mark under a bar"],
     ["drafts.techniqueLabel", "the aria-label of the page's number of a technique"],
