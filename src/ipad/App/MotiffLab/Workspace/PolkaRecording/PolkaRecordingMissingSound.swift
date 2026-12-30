@@ -14,6 +14,7 @@ struct PolkaRecordingMissingSound: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, PolkaRecordingWave.margin)
             .padding(.bottom, PolkaSpace.md)
+            .polkaCatches()
             .accessibilityIdentifier("ml-recording-add-sound")
             .fileImporter(isPresented: $picking, allowedContentTypes: [.audio]) { result in
                 guard case .success(let file) = result else { return }

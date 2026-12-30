@@ -16,12 +16,20 @@ struct PolkaRecordingTouches: ViewModifier {
     /// Where the finger went down and where it is now; nil with none.
     @State private var from: CGPoint?
     @State private var finger: CGPoint?
+    @State private var hand = Hand()
+
+    /// Whether the last touch to begin is a finger's, which the gesture does not tell. No state of the view's: nothing is
+    /// drawn by it.
+    private final class Hand {
+        var finger = true
+    }
 
     func body(content: Content) -> some View {
         content
             .coordinateSpace(.named(Self.space))
             .onPreferenceChange(PolkaRecordingBarsKey.self) { bars = $0 }
             .onDragAlong(touch)
+            .background(TouchesBegan { [hand] _, type in hand.finger = type == .direct }.accessibilityHidden(true))
             .overlay(alignment: .topLeading) {
                 GeometryReader { proxy in loupe(in: proxy.size) }.allowsHitTesting(false)
             }
@@ -33,7 +41,7 @@ struct PolkaRecordingTouches: ViewModifier {
             guard let at = place(point) else { return }
             from = point
             finger = point
-            session.beginDraw(session.taken(at: at.x, over: at.over, in: at.row, of: rows), at: at.moment)
+            session.beginDraw(session.taken(at: at.x, over: at.over, in: at.row, of: rows), at: at.moment, finger: hand.finger)
         case .moved:
             guard let from, let at = place(point) else { return }
             finger = point

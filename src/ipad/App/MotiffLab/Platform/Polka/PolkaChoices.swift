@@ -105,12 +105,14 @@ struct PolkaSwitch: UIViewRepresentable {
 
 extension View {
     /// The `control-border` frame round a switch in a panel's row (kit rules, «Лист на пюпитре»: «переключатели с
-    /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper.
+    /// рамкой control-border»; canvas PS-04, B-44), so the switch reads as one while it is off on paper. A touch of it or
+    /// beside it is no other control's (`polkaListTouch`).
     func polkaSwitchFrame(_ framed: Bool = true) -> some View {
         overlay {
             Capsule().strokeBorder(framed ? PolkaColor.controlBorder : Color.clear, lineWidth: PolkaMeasure.controlBorderWidth)
                 .allowsHitTesting(false)
         }
+        .polkaListTouch(nil)
     }
 }
 
@@ -185,15 +187,13 @@ struct PolkaChoiceMark: View {
 }
 
 /// The choice row's fill and frame in each state.
-struct PolkaChoiceRowStyle: ButtonStyle {
+struct PolkaChoiceRowStyle: PolkaPressable {
     let chosen: Bool
     /// Not framed, only a press fills the row: the card round it has the fill and the frame (`polkaChoiceCard`).
     var framed = true
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(chosen: chosen, framed: framed, state: state) { configuration.label }
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(chosen: chosen, framed: framed, state: state) { label }
     }
 
     static func look<Label: View>(chosen: Bool, framed: Bool = true, state: PolkaControlState,
@@ -203,7 +203,6 @@ struct PolkaChoiceRowStyle: ButtonStyle {
             .frame(minHeight: PolkaSize.control)
             .background(state.pressed && !chosen ? PolkaColor.surface2 : Color.clear, in: shape)
             .polkaChoiceCard(chosen: chosen, framed: framed)
-            .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 }
@@ -243,6 +242,7 @@ struct PolkaDropdown<Value: Hashable>: View {
             PolkaDropdownFace(caption: caption, value: title, widest: fitsAll ? options.map(\.title) : [], tight: tight)
         }
         .menuIndicator(.hidden)
+        .polkaListTouch(nil)
         .tint(PolkaColor.ink)
         .accessibilityLabel(caption)
         .accessibilityValue(title)
@@ -277,6 +277,7 @@ struct PolkaMenuRow<Value: Hashable>: View {
             .contentShape(Rectangle())
         }
         .menuIndicator(.hidden)
+        .polkaListTouch(nil)
         .tint(PolkaColor.ink)
         .accessibilityLabel(name)
         .accessibilityValue(value)

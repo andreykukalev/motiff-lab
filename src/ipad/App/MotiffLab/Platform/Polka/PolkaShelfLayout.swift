@@ -26,6 +26,7 @@ struct PolkaShelfRows<Left: View, Click: View, Middle: View, Back: View, Speed: 
             HStack(spacing: 0) { speed() }
             HStack(spacing: PolkaShelfMeasure.edgeGap) { edge() }.frame(maxWidth: .infinity)
         }
+        .polkaCatches()
         .frame(maxWidth: .infinity)
         .background(PolkaColor.shelf.ignoresSafeArea(edges: .bottom))
         .overlay(alignment: .top) { PolkaRule(colour: PolkaColor.hair).accessibilityHidden(true) }

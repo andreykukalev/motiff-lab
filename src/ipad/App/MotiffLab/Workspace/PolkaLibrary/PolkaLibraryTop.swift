@@ -44,6 +44,7 @@ struct PolkaLibraryTop: View {
                 }
             }
         }
+        .polkaCatches()
     }
 
     /// The row of ovals, one line that is scrolled sideways where it has no room for the filters (design/polka/behavior.ru.md,
@@ -81,6 +82,7 @@ struct PolkaLibraryTop: View {
                     if wide { look }
                 }
             }
+            .polkaScrollsInBar()
             chooseButton
         }
     }
@@ -251,6 +253,7 @@ struct PolkaLibraryPortraitBar: View {
             }
         }
         .padding(.vertical, PolkaSpace.xs)
+        .polkaCatches()
         .overlay(alignment: .bottom) { PolkaRule() }
     }
 

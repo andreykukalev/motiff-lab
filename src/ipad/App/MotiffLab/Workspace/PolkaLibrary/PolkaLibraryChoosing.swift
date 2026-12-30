@@ -35,6 +35,7 @@ struct PolkaLibraryChoosingBar: View {
                 Button(text["polkaLibrary.choose.done"], action: done).buttonStyle(.polka(.text))
             }
         }
+        .polkaScrollsInBar()
     }
 }
 

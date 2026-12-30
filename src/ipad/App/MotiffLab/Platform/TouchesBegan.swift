@@ -1,12 +1,13 @@
 import SwiftUI
 import UIKit.UIGestureRecognizerSubclass
 
-/// Every touch that begins in the window this view is in, told with its place in the window and never taken: the
-/// recognizer fails as the touch begins, so the touch goes on to whatever it landed on (the notes scroll, a button
+/// Every touch that begins in the window this view is in, told with its place in the window and its type and never taken:
+/// the recognizer fails as the touch begins, so the touch goes on to whatever it landed on (the notes scroll, a button
 /// acts). For what closes by a touch beside it without eating that touch (the open whole-piece strip, kit «Лист на
-/// пюпитре»: «касание мимо закрывает»). Only the watching: what a touch means is the caller's.
+/// пюпитре»: «касание мимо закрывает») and for a press that SwiftUI tells with no type (PolkaPress). Only the watching:
+/// what a touch means is the caller's.
 struct TouchesBegan: UIViewRepresentable {
-    let began: (CGPoint) -> Void
+    let began: (CGPoint, UITouch.TouchType) -> Void
 
     func makeUIView(context: Context) -> Probe {
         let probe = Probe()
@@ -38,7 +39,7 @@ struct TouchesBegan: UIViewRepresentable {
     }
 
     final class Watcher: UIGestureRecognizer {
-        var began: ((CGPoint) -> Void)?
+        var began: ((CGPoint, UITouch.TouchType) -> Void)?
 
         init() {
             super.init(target: nil, action: nil)
@@ -48,7 +49,7 @@ struct TouchesBegan: UIViewRepresentable {
         }
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-            if let touch = touches.first { began?(touch.location(in: nil)) }
+            if let touch = touches.first { began?(touch.location(in: nil), touch.type) }
             state = .failed
         }
     }

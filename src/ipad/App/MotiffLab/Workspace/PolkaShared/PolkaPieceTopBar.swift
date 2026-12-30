@@ -59,6 +59,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
             }
             HStack(spacing: PolkaSpace.xs) { trailing }.polkaAway(away)
         }
+        .polkaCatches()
         .foregroundStyle(PolkaColor.ink)
         .padding(.leading, PolkaSpace.xs)
         .padding(.trailing, PolkaSpace.sm)

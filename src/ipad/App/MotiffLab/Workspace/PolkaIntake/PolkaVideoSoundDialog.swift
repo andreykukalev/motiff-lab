@@ -139,6 +139,7 @@ struct PolkaVideoSoundWave: View {
         .frame(height: look.height)
         .contentShape(Rectangle())
         .gesture(SpatialTapGesture().onEnded { touch in session.place(at: rows.moment(at: touch.location.x, in: 0)) })
+        .polkaListTouch { place in session.place(at: rows.moment(at: place.x, in: 0)) }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text.format("polkaIntake.video.wave.spoken", SourceLayers.duration(session.length),
                                         SourceLayers.duration(whole.lowerBound), SourceLayers.duration(whole.upperBound)))

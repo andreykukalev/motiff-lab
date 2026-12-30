@@ -28,7 +28,8 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
     `PolkaStylusMeasures.swift`: `PolkaStylusMeasure`, those of the stylus (`stylus-…`), `PolkaLaneMeasures.swift`:
     `PolkaLaneMeasure`, those of the falling notes (`lane-…`), `PolkaSigninMeasures.swift`:
     `PolkaSigninMeasure`, those of the account's windows (`signin-…`), `PolkaLibraryMeasures.swift`: `PolkaLibraryMeasure`
-    (`library-…`), `PolkaAssistantMeasures.swift`: `PolkaAssistantMeasure` (`assistant-…`), and
+    (`library-…`), `PolkaAssistantMeasures.swift`: `PolkaAssistantMeasure` (`assistant-…`), `PolkaTouchMeasures.swift`:
+    `PolkaTouchMeasure`, those of a touch and of the dialog of what touches do (`touch-…`), and
     `PolkaShelfMeasures.swift`: `PolkaShelfMeasure`, every width on the shelf (`shelf-…`; `PolkaShelfLayout` places its
     groups by them).
   - `PolkaIconName.swift`: the 122 icons by name, `assetName` in `PolkaIcons.xcassets` (namespace `Polka`, vector,
@@ -44,6 +45,18 @@ every screen of the app is built from it. As part of `Platform` it uses nothing 
 - `PolkaTheme.swift`: `PolkaAppearance` (the device's, light or dark), `PolkaControlState`, `PolkaStateReader`, `PolkaPressStyle` (every control stands on paper, the light shelf included: `surface-2` while pressed), the focus ring (the
   system's in the light theme, `dark.focus` in the dark), selected and unavailable modifiers, `PolkaAction`,
   `PolkaOption`. `PolkaIcon.swift`: an icon at the kit's sizes.
+- `PolkaPress.swift`: every button's touch (IN-01). A style of the kit is a `PolkaPressable`, which only says how the button
+  looks (`face`); `PolkaPress` is its touch. In a bar (`polkaCatches()`: the shelf, the top bar, a panel's and a
+  dialog's header and foot, a notice, over the library's list, a recording's rows; what scrolls in one says `polkaScrollsInBar`) the button takes a finger's touch `touch-catch` beside it up to the middle to the next
+  one (`PolkaCatchField.reach`, by the frames the bar's buttons and their neighbours, `PolkaNeighbour`, tell) and holds until `touch-hold` from its edge (`holds`);
+  the stylus and a pointer press it only on it (`finger`, told by `TouchesBegan`); elsewhere it is the system's button and tells the list round it what it
+  does (`polkaListTouch`). `PolkaReach`: a control's place and what it takes past it, the line's `line-catch` too. A
+  style sets no `contentShape` of its own. `PolkaPressTests.swift`.
+- `PolkaListTouch.swift` (E-near-4, 7): a finger's touch in what scrolls. The outermost scroll view hears its fingers once
+  (`Platform/SheetTouch`) and touches, after a slip, the view under where the finger came down (`under`), after a touch the
+  nearest `touch-catch` beside it (`beside`). `polkaListTouch` tells the list what a touch of a view does, nil for nothing: the
+  kit's buttons have it of `PolkaPress`, anything else touched in a list says it itself. Nothing put away
+  (`polkaPutAway`, set by `polkaAway`) is touched. `PolkaListTouchTests.swift`.
 - `PolkaPage.swift`: the page of notes is white in both themes (`color.page`, #1284): `polkaOnPage`, what lies on it drawn in the light
   theme; `polkaNotesCard`, a panel's notes on a white card in the dark one.
 - Components, each with a static `look(…)` for every state: `PolkaButtons.swift` (main, normal, text, danger, on a

@@ -52,7 +52,7 @@ facade; the pencil and «Получить ноты из записи» are later
   `neighbour(of:cursor:starts:after:)` or say there is none), and an entry's words (`title`, `time`, `called`, `described`, `touchWords`).
 - `PolkaRecordingTouch.swift` (Andrei 18.12): the session's part for a finger on the wave, by what it took
   (`Workspace/RecordingWaveTouch`): `taken(at:in:of:)`, `handles(in:of:)`, `beginDraw`, `draw(to:moved:)`,
-  `endDraw(cancelled:)` (`Drawing`): a new segment drawn after 10 pt by the player's `draw`, across rows; the cursor
+  `endDraw(cancelled:)` (`Drawing`): a new segment drawn past a finger's slip of 24 pt (the stylus's 10) by the player's `draw`, across rows; the cursor
   scrubbed (the model's `.grab`, drag, `.release`); an edge moved by the finger's way while the player's `audition`
   plays its second round; a playing sound waits and goes on at release; `replaced`, the segment before, dashed.
 - `PolkaRecordingTouches.swift`: `PolkaRecordingTouches`, the one gesture of the rows and the close row
@@ -122,7 +122,7 @@ facade; the pencil and «Получить ноты из записи» are later
   another, each change given to the player at once and the answer's values after the last call only; the piece's file is written after each change by
   `PieceFileKeeper`, [platform](platform.md), and `save` waits for that), `Workspace/RecordingEntries.swift` (the rules of the kept entries over `RecordingWorkAnswer`: which saved segment is the one in the loop, the entry a call made, a stretch held to the length music-core knows, the counts), `Workspace/RecordingMarkPresses.swift` (which press of «Отсюда»,
   «Досюда» or «Метка» counts), `Workspace/RecordingWaveTouch.swift` (what a finger on the wave takes: a handle, the
-  cursor, a new segment after 10 pt; handles spread on a short segment; the row of a place),
+  cursor, a new segment past a slip; handles spread on a short segment; the row of a place),
   `Platform/DragAlong.swift` (the one gesture «the first movement decides»), `Playback/RecordingScrub.swift` (what a
   gesture sounds, [playback](playback.md)), `Workspace/RecordingSeed.swift` (Debug: the walk's recordings, `-ml-screens-recording` a piece
   that is only a recording, `-ml-screens-materials` the example's notes with a recording, added with the fields

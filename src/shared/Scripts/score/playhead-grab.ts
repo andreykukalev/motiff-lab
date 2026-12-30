@@ -17,6 +17,7 @@ import { PlayheadDrag, snapTick } from "../playback/playhead-drag.js";
 import { PlayheadPress } from "../playback/playhead-press.js";
 import type { ScoreGeometry } from "./score-geometry.js";
 import { barUnder } from "./score-modes.js";
+import { tapSlop } from "./short-press.js";
 
 /** What a drag on the score asks of the page. */
 export interface ScoreGrabHost {
@@ -34,7 +35,7 @@ export interface ScoreGrabHost {
     point(event: PointerEvent): { x: number; y: number };
     /** The place dragged to changed: the playheads are drawn again. */
     moved(): void;
-    /** A press on a handle let go where it was taken (`TAP_SLOP`): no drag, a tap at its point if the page takes it so. */
+    /** A press on a handle let go where it was taken (`TAP_SLOP`, a finger's `tapSlop`): no drag, a tap at its point if the page takes it so. */
     tapped?(handle: Handle, event: PointerEvent): void;
 }
 
@@ -57,7 +58,7 @@ export function scoreDragTick(geometry: ScoreGeometry, onsetOf: (id: string) => 
     return snapTick(tick, { start: bar.tick, end: bar.end }, handle === "blue" ? selection : null, geometry.onsets(bar, onsetOf));
 }
 
-/** A press that moves less than this, in pixels, is a tap: it moves nothing. */
+/** A stylus' or a pointer's press that moves less than this, in pixels, is a tap: it moves nothing. A finger's is `tapSlop`. */
 const TAP_SLOP = 4;
 
 /** A held handle: its element, which has the pointer captured, and where it was pressed. */
@@ -66,6 +67,7 @@ interface Grabbed {
     pointer: number;
     handle: Handle;
     from: { x: number; y: number } | null;
+    slop: number;
 }
 
 /** The drag of the score's playheads by their handles. */
@@ -96,7 +98,7 @@ export class ScoreGrab {
         if (!this.drag.grab(handle, event.pointerId)) {
             return true;
         }
-        const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from };
+        const grabbed: Grabbed = { element, pointer: event.pointerId, handle, from, slop: event.pointerType === "touch" ? tapSlop() : TAP_SLOP };
         this.grabbed = grabbed;
         element.addEventListener("pointermove", this.onMove);
         for (const name of ["pointerup", "pointercancel", "lostpointercapture"] as const) {
@@ -156,7 +158,7 @@ export class ScoreGrab {
     private follow(grabbed: Grabbed, event: PointerEvent): void {
         const geometry = this.host.geometry();
         const point = this.host.point(event);
-        if (geometry === null || (grabbed.from !== null && Math.hypot(point.x - grabbed.from.x, point.y - grabbed.from.y) < TAP_SLOP)) {
+        if (geometry === null || (grabbed.from !== null && Math.hypot(point.x - grabbed.from.x, point.y - grabbed.from.y) < grabbed.slop)) {
             return;
         }
         grabbed.from = null;

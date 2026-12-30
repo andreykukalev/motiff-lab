@@ -44,20 +44,20 @@ struct PolkaPanelsReader<Content: View>: View {
 }
 
 /// Clean paper, where a panel was or behind two places side by side: what a finger's touch of it does, the stylus's never
-/// (PdfPaper).
+/// (SheetTouch).
 struct PolkaCleanPaper: UIViewRepresentable {
     let touched: () -> Void
 
-    func makeCoordinator() -> PdfPaper { PdfPaper() }
+    func makeCoordinator() -> SheetTouch { SheetTouch() }
 
     func makeUIView(context: Context) -> UIView {
         let view = UIView()
-        context.coordinator.attach(to: view)
+        view.addGestureRecognizer(context.coordinator)
         return view
     }
 
     func updateUIView(_ view: UIView, context: Context) {
-        context.coordinator.touched = touched
+        context.coordinator.touched = { [touched] _, held in if !held { touched() } }
     }
 }
 
@@ -65,6 +65,7 @@ extension View {
     /// A panel put away: in its place and at its size, with all it holds, and neither seen, touched nor read.
     func polkaAway(_ away: Bool) -> some View {
         opacity(away ? 0 : 1).allowsHitTesting(!away).accessibilityHidden(away)
+            .transformEnvironment(\.polkaPutAway) { $0 = $0 || away }
     }
 }
 

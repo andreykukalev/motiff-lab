@@ -4,7 +4,7 @@ import SwiftUI
 /// (`paper` in a 1.5 `control-border` frame), the text one (underlined, no frame) and the dangerous one (a normal one in
 /// `danger`), in the `label` style, 48 high, 44 in a panel, corners `radius.md`. A button names its action whole, a verb
 /// and its object («Получить Pro»); the caller gives the words, and the buttons of one row are one height.
-struct PolkaButtonStyle: ButtonStyle {
+struct PolkaButtonStyle: PolkaPressable {
     enum Kind: Sendable { case main, normal, text, danger }
     /// Where the button stands: anywhere (48), in a panel (44) or under the fields of a sign-in window, as high as they are (50).
     enum Place: Sendable { case screen, panel, signIn }
@@ -14,10 +14,8 @@ struct PolkaButtonStyle: ButtonStyle {
     /// The room at the words' two sides: less only where a narrow window would cut the words (PolkaPencilCapsule).
     var sides = PolkaSpace.lg
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(kind, place: place, sides: sides, state: state) { configuration.label }
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(kind, place: place, sides: sides, state: state) { label }
     }
 
     /// The button in a state, for the style and for the gallery, which shows the states a finger cannot hold.
@@ -32,7 +30,6 @@ struct PolkaButtonStyle: ButtonStyle {
             .frame(minWidth: PolkaSize.touchMin, minHeight: height(place))
             .background(fill(kind, state), in: shape)
             .overlay { shape.strokeBorder(frame(kind, state), lineWidth: PolkaMeasure.controlBorderWidth) }
-            .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.md)
     }
 
@@ -70,7 +67,7 @@ struct PolkaButtonStyle: ButtonStyle {
     }
 }
 
-extension ButtonStyle where Self == PolkaButtonStyle {
+extension PrimitiveButtonStyle where Self == PolkaButtonStyle {
     /// `.buttonStyle(.polka(.main))`, `.buttonStyle(.polka(.normal, place: .panel))`.
     static func polka(_ kind: PolkaButtonStyle.Kind, place: PolkaButtonStyle.Place = .screen, sides: CGFloat = PolkaSpace.lg) -> PolkaButtonStyle {
         PolkaButtonStyle(kind: kind, place: place, sides: sides)

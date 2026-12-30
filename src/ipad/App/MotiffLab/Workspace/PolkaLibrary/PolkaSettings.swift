@@ -120,6 +120,7 @@ struct PolkaSettingsPage<Leading: View, Content: View>: View {
             .padding(.leading, wide ? PolkaSpace.xxl : PolkaSpace.md)
             .padding(.trailing, PolkaSpace.sm)
             .frame(minHeight: PolkaSize.panelHeader)
+            .polkaCatches()
             .overlay(alignment: .bottom) { PolkaRule() }
             ScrollView {
                 content

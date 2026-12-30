@@ -143,13 +143,13 @@ function placeStep(place: Place, held: boolean): "edge" | "extend" | "draw" | "b
 }
 
 /**
- * The pointer moved `distance` pixels from the press. Past DRAG_DISTANCE a pointer that selects at once does what its
- * place says (from the margin it draws, as from outside); a finger that holds scrolls once it moves past HOLD_SLOP before
+ * The pointer moved `distance` pixels from the press. Past DRAG_DISTANCE the stylus and the mouse do at once what their
+ * place says (from the margin they draw, as from outside); a finger that holds scrolls once it moves past HOLD_SLOP before
  * the hold, and held on a bar, past HOLD_SLOP after it draws from where it pressed, as the stylus does (Andrei, 2026-11-17).
- * `slop` stands for HOLD_SLOP under the kit's `touch` rule, whose tap may move by `tapSlop` (../score/short-press).
+ * `slop` stands for both under the kit's `touch` rule, whose tap may move by `tapSlop` (../score/short-press), on an edge too.
  */
 export function placeMoved(gesture: PlaceGesture, distance: number, slop = HOLD_SLOP): PlaceStep {
-    if (distance < (atOnce(gesture) ? DRAG_DISTANCE : slop)) {
+    if (distance < (gesture.rule === "now" ? DRAG_DISTANCE : slop)) {
         return "none";
     }
     if (gesture.phase === "bar") {

@@ -43,7 +43,7 @@ struct PolkaShelfIconButton: View {
 }
 
 /// The icon button's colours in each state.
-struct PolkaShelfIconStyle: ButtonStyle {
+struct PolkaShelfIconStyle: PolkaPressable {
     let selected: Bool
     /// The colour of one with nothing to do now; nil for one that has.
     var dimmed: Color?
@@ -51,10 +51,8 @@ struct PolkaShelfIconStyle: ButtonStyle {
     /// How narrow it goes where its row has not the room (an arrow beside the place); nil: always `size`.
     var least: CGFloat?
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(selected: selected, dimmed: dimmed, state: state, size: size, least: least) { configuration.label }
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(selected: selected, dimmed: dimmed, state: state, size: size, least: least) { label }
     }
 
     static func look<Label: View>(selected: Bool, dimmed: Color? = nil, state: PolkaControlState,
@@ -69,7 +67,6 @@ struct PolkaShelfIconStyle: ButtonStyle {
             .frame(height: size.height)
             .background(lit ? PolkaColor.band : state.pressed ? PolkaColor.surface2 : Color.clear, in: shape)
             .overlay { shape.strokeBorder(lit ? PolkaColor.edge : Color.clear, lineWidth: PolkaMeasure.placeEdge) }
-            .contentShape(shape)
             .polkaFocusRing(state.focused, cornerRadius: PolkaRadius.xl)
     }
 }
@@ -96,13 +93,11 @@ struct PolkaPlayButton: View {
     }
 }
 
-struct PolkaPlayStyle: ButtonStyle {
+struct PolkaPlayStyle: PolkaPressable {
     let playing: Bool
 
-    func makeBody(configuration: Configuration) -> some View {
-        PolkaStateReader(pressed: configuration.isPressed) { state in
-            Self.look(playing: playing, state: state) { configuration.label }
-        }
+    func face(_ label: Configuration.Label, _ state: PolkaControlState) -> some View {
+        Self.look(playing: playing, state: state) { label }
     }
 
     static func look<Label: View>(playing: Bool, state: PolkaControlState, @ViewBuilder label: () -> Label) -> some View {
@@ -115,7 +110,6 @@ struct PolkaPlayStyle: ButtonStyle {
             .frame(width: PolkaMeasure.playCircle, height: PolkaMeasure.playCircle)
             .background(fill, in: Circle())
             .overlay { Circle().strokeBorder(ring, lineWidth: PolkaMeasure.selectedBorder) }
-            .contentShape(Circle())
             .polkaFocusRing(state.focused, cornerRadius: PolkaMeasure.playCircle / 2)
     }
 }

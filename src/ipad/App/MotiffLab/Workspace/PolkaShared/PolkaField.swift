@@ -18,6 +18,7 @@ struct PolkaSearchField: View {
                 .submitLabel(.search)
                 .autocorrectionDisabled()
                 .textInputAutocapitalization(.never)
+                .polkaListTouch(nil)
             if !search.isEmpty {
                 Button {
                     search = ""
@@ -50,5 +51,6 @@ extension View {
                                    lineWidth: line)
             }
             .contentShape(shape)
+            .polkaListTouch(nil)
     }
 }
