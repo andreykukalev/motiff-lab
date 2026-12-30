@@ -294,6 +294,8 @@ extension PdfController {
 
     /// The first page's top, or the last page's end, at the chosen size; nothing until the pages turn one view at a time.
     func showEnd(last: Bool) {
+        // At once: no picture of where they were goes on over them.
+        pages?.way.stop()
         pages?.pair.turnedByHand()
         pages?.showView(last ? pageCount : 1, fraction: last ? 1 : 0)
     }
