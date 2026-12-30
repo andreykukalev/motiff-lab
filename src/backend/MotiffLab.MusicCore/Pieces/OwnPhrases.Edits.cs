@@ -96,6 +96,33 @@ public sealed partial record OwnPhrases
     }
 
     /// <summary>
+    /// The phrases and parts that begin or end at the one boundary whose place alone differs in <paramref name="after"/>, each
+    /// as it was and as it is there; none where more or less than one boundary differs (one set, taken away, a phrase
+    /// divided), nor for a part the boundary passed.
+    /// </summary>
+    public IEnumerable<(TickSpan Was, TickSpan Now)> MovedTo(OwnPhrases after)
+    {
+        ArgumentNullException.ThrowIfNull(after);
+        if ((Ends.SequenceEqual(after.Ends) ? Moved(Cuts, after.Cuts) : Moved(Ends, after.Ends)) is not (Tick from, Tick to))
+        {
+            return [];
+        }
+
+        Tick At(Tick tick) => tick == from ? to : tick;
+        return Phrases.SelectMany(static phrase => phrase.Parts.Select(static part => part.Span).Prepend(phrase.Span))
+            .Where(was => (was.Onset == from || was.End == from) && At(was.Onset) < At(was.End))
+            .Select(was => (was, TickSpan.FromBounds(At(was.Onset), At(was.End))))
+            .Where(place => after.Matching(place.Item2) is not null);
+    }
+
+    /// <summary>The one boundary at another tick in <paramref name="after"/>, and that tick; null where they differ otherwise, or not at all.</summary>
+    private static (Tick From, Tick To)? Moved(IReadOnlyList<Tick> before, IReadOnlyList<Tick> after)
+    {
+        (Tick, Tick)[] differ = [.. before.Zip(after).Where(static pair => pair.First != pair.Second)];
+        return before.Count == after.Count && differ.Length == 1 ? differ[0] : null;
+    }
+
+    /// <summary>
     /// «Назвать»: the phrase that starts at <paramref name="at"/>, or with <paramref name="part"/> the part that starts
     /// there, named <paramref name="name"/> (cleaned, <see cref="PieceMetadata.Clean"/>); a blank name takes the name away.
     /// </summary>

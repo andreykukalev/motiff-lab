@@ -3,6 +3,12 @@
 import type { Rect } from "../page-reader.js";
 import type { Reach } from "../phrase-signs.js";
 
+/**
+ * A sign made and on the page, not yet in its place: called, it reads the sign's size and what is printed on its
+ * system (reads only, never a write), and answers what moves the sign there and names its touch target.
+ */
+export type Made = () => (() => void);
+
 /** What measures the words' ink; made at the first sign that needs it. */
 let measuring: CanvasRenderingContext2D | null = null;
 
@@ -21,10 +27,10 @@ export function sign(kind: string, content: string, left = 0, top = 0): HTMLElem
     return element;
 }
 
-/** From where to where the ink of a word on one line reaches in its box, from the box's top; reads only. */
+/** From where to where the ink of a word on one line reaches in its box, from the box's top; a sign with no words (a flag) is its box; reads only. */
 export function inkOf(element: HTMLElement): Reach {
     measuring ??= document.createElement("canvas").getContext("2d");
-    if (measuring === null) {
+    if (measuring === null || element.textContent === "") {
         return { top: 0, bottom: element.offsetHeight };
     }
     measuring.font = getComputedStyle(element).font;

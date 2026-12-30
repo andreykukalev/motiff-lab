@@ -10,10 +10,10 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
 `LayersList`, `NotesList`) and `ReadingMarksViews`, their words to `MarksWords` (`docs/v20-kept-layer.md`).
 
 - `BookmarkShelf.swift`: `BookmarkCategory`, `Bookmark` and `BookmarkShelf`, the typed answer of every bookmark call (moved
-  out of `Bookmarks.swift` in v1.15 when the Contents took the piece's memo). `Bookmarks.swift`: `ContentsController`
-  (the bookmarks' calls, the drawer's search, order and folds, the pages, the piece's map read by `loadMap` for the memo
-  and the form's sections), `BookmarkCard`, `ContentsDrawer` (the memo atop it handed in by Workspace, `PieceMemoView`),
-  `StructureChips`, `ContentsList`, `PagesStrip`.
+  out of `Bookmarks.swift` in v1.15 when the Contents took the piece's memo). `Bookmarks.swift`: `ContentsController`,
+  the one owner of the open piece's bookmarks (`shelf`) and of those taken out last (`takenFrom`, `putBack`), through music-core's calls;
+  what the screen asks and says of them is `PolkaPieceBookmarks` ([polka-piece](polka-piece.md)). It writes no file and draws nothing: `changed` hands
+  the shelf to the notes' flags (`MarksModel.showBookmarks`). Tests: `BookmarkShelfTests`, `PolkaPieceBookmarksTests`.
 
 - `HighlightPaint.swift` (v0.10 d-5, finding 31): what the pen's colour bars and the eraser do to the highlights, as a
   `Recolouring` (Platform: the highlights taken and laid, by value): a passage coloured lays it in its colour (other
@@ -24,7 +24,7 @@ the models keep their files, their views moved to `CheckDrawer`, `EditsLayerSect
 
 - `MarksModel.swift` (S6, ADR 0031 section 3, v0.10 d-4): `MarksModel`, the marks' state and their own rules; it reads
   `SelectionModel` and is given the device's settings resolved for a piece (`DeviceSettings.resolved`). Since v1.6
-  i-10b it draws and changes the marks (`draw`, `changeMarks`), the bookmarks and margin notes, the layers and the
+  i-10b it draws and changes the marks (`draw`, `changeMarks`), the bookmarks' flags and margin notes, the layers and the
   settings followed, and what the page hides (`applyLayers`), through `MarksScore` (what Marks may not name: Check's
   drawer, Expand, the versions). The lists of layers and of the kinds of extra information (`layers`,
   `extra`) are here, which `tests/shared/i18n.test.mjs` reads. Tests: `MotiffLabTests/MarksModelTests` (fake score);

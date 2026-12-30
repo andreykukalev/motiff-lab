@@ -117,7 +117,7 @@ final class PolkaPieceSession: ObservableObject, PolkaPhrasesHost, PolkaLabelsHo
         }
         wirePlaying()
         wireReading()
-        phrases.wire()
+        phrases.wire(told: told)
         labels.wire()
         offers.wire(host: self, repeats: tools.repeats, panels: tools.panels)
         wayBack.repeats = tools.repeats

@@ -25,6 +25,9 @@ struct PolkaPieceScreen: View {
     /// title (the tempo's is the shelf's window, PolkaPieceTempo).
     enum Panel: Hashable {
         case place
+        /// «Закладки» of the top bar and «Оглавление» of «Ещё», the same list (PolkaContentsPanel).
+        case bookmarks
+        case contents
         /// «Фразы», from «Ещё» (PolkaPhrasesPanel).
         case phrases
         case tools
@@ -132,7 +135,7 @@ struct PolkaPieceScreen: View {
         case .pdf:
             if let pages = pdf.session {
                 PolkaPiecePdfScreen(pages: pages, materials: materials, details: details, panelOpen: framePanel != nil,
-                                    panelBehind: open.behind, leavePanel: leavePanel, settings: settings, takes: openTakes, back: back, panel: panels) { shelf(pages: pages) }
+                                    panelBehind: open.behind, leavePanel: leavePanel, settings: settings, takes: { opens(.takes) }, back: back, panel: panels) { shelf(pages: pages) }
             } else {
                 // A piece that opens on its PDF, before its pages are made with the notes (`wire`).
                 PolkaColor.paper.ignoresSafeArea()
@@ -163,8 +166,7 @@ struct PolkaPieceScreen: View {
                     .polkaPanelLeft("the PDF's metronome")
             } else if let framePanel {
                 PolkaPiecePanels(session: session, selection: session.score.selectionModel, open: framePanel, layout: layout, panel: $open.shown,
-                                 marked: $marked, name: askName, pencil: turnPencil, compare: compare, assistant: assistant, details: details,
-                                 rename: { dialog = .conversation($0) })
+                                 marked: $marked, ask: ask, pencil: turnPencil, compare: compare, assistant: assistant, details: details)
             }
         }
         // Over a window too, which hides the one over the notes.
@@ -185,7 +187,7 @@ struct PolkaPieceScreen: View {
         PolkaPieceShelf(session: session, pages: pages,
                         placePanel: $open.shown.place,
                         labelling: Binding(get: { labelling }, set: label),
-                        panel: $open, name: askName)
+                        panel: $open, name: ask)
     }
 
     /// The notes' screen in the piece screen's frame; `covered` by a recording's, the notes alone, with nothing over them;
@@ -279,7 +281,9 @@ struct PolkaPieceScreen: View {
             instead.header(title: details?.title ?? session.piece.title)
         } else {
             PolkaPieceHeader(session: session, hiding: session.tools.hiding, landscape: wide, details: details, materials: materials,
-                             settings: settings, phrases: openPhrases, whole: showWhole, takes: openTakes, touches: openTouchGuide, pencil: turnPencil, back: back)
+                             settings: settings, phrases: { opens(.phrases) }, whole: showWhole,
+                             bookmarksOpen: open.shows(.bookmarks), bookmarks: pressBookmarks, contents: { opens(.contents) },
+                             takes: { opens(.takes) }, touches: openTouchGuide, pencil: turnPencil, back: back)
         }
     }
 
@@ -306,11 +310,11 @@ struct PolkaPieceScreen: View {
         }
     }
 
-    /// «Назвать» in the place's panel or in a row of «Фразы»: the name is asked; the place's panel goes (no popover
-    /// under the dialog), «Фразы» stays, to show the name given.
-    private func askName(_ place: PhrasePlace) {
+    /// «Назвать» in the place's panel, «Назвать» or «Переименовать» of a list's row: the name is asked; the place's panel goes (no popover
+    /// under the dialog), a list stays, to show the name given.
+    private func ask(_ asked: PolkaPieceDialog) {
         if panel == .place { panel = nil }
-        dialog = .name(place)
+        dialog = asked
     }
 
     /// «Метка приёма» of the place's panel or «Ещё метка этому месту»: it opens over the shelf, in place of the place's panel (one
@@ -320,12 +324,16 @@ struct PolkaPieceScreen: View {
         labelling = on
     }
 
-    /// «Фразы» in «Ещё»: its panel opens, in place of any other; the pencil's lens goes, which has the notes
-    /// to itself.
-    private func openPhrases() {
+    /// A panel of «Ещё» or «Закладки»: it opens in place of any other; the pencil's lens goes, which has the notes to itself.
+    private func opens(_ wanted: Panel) {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
         PolkaPencil(session).take(nil)
-        panel = .phrases
+        panel = wanted
+    }
+
+    /// «Закладки» of the top bar: the list opens, and seen, it closes.
+    private func pressBookmarks() {
+        if open.shows(.bookmarks) { open.press(.bookmarks) } else { opens(.bookmarks) }
     }
 
     /// «Вся пьеса» in «Ещё»: the whole piece over the notes, and the panel goes.
@@ -349,13 +357,6 @@ struct PolkaPieceScreen: View {
 
     /// «Настройки» in «Ещё», over the piece as the assistant's account is; nil with no library behind the screen.
     private var settings: (() -> Void)? { assistant.map { links in { links.open(.settings(.account)) } } }
-
-    /// «Записи себя» in «Ещё»: the takes' panel, in place of any other; the pencil's lens goes.
-    private func openTakes() {
-        PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
-        PolkaPencil(session).take(nil)
-        panel = .takes
-    }
 
     private func openTouchGuide() {
         PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)

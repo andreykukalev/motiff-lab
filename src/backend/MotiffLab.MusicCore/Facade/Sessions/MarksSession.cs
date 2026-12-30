@@ -80,29 +80,36 @@ internal static class MarksSession
         Changed(() => piece.Project.AddBookmark(new Bookmark(piece.Project.NextBookmarkId(piece.Ids), title ?? BarsTitle(piece, span), category ?? BookmarkCategory.PractiseId, span, FromPhrase(piece, span, phraseNamed), now)));
 
     /// <summary>
-    /// The project with the bookmark <paramref name="id"/> retitled, put in another category or moved to another
-    /// <paramref name="span"/> (from a phrase as <see cref="WithBookmark"/> says), what is not given kept; its id, its place
-    /// in the order and when it was made stay; refused when there is no such bookmark. The new title and category are
+    /// The project with the bookmark <paramref name="id"/> retitled (a blank title takes its name away: it is titled by its
+    /// bars again), put in another category or moved to another <paramref name="span"/> (from a phrase as
+    /// <see cref="WithBookmark"/> says), what is not given kept; its id, its place in the order and when it was made stay; refused when there is no such bookmark. The new title and category are
     /// <paramref name="named"/> only once the bookmark is found, so a change of one that is not there is refused as that first.
     /// </summary>
     public static Project WithBookmarkChanged(SessionPiece piece, string id, TickSpan? span, bool phraseNamed, Func<(string? Title, string? Category)> named) =>
         Changed(() => piece.Project.ChangeBookmark(id, kept =>
         {
             (string? title, string? category) = named();
-            return new Bookmark(
-                kept.Id,
-                title ?? kept.Title,
-                category ?? kept.CategoryId,
-                span ?? kept.Span,
-                span is { } moved ? FromPhrase(piece, moved, phraseNamed) : kept.FromPhrase,
-                kept.CreatedAt);
+            Bookmark changed = span is { } moved ? kept.At(moved, piece.Piece.Meter, piece.Piece.Meter) with { FromPhrase = FromPhrase(piece, moved, phraseNamed) } : kept;
+            return changed with
+            {
+                Title = title is null ? changed.Title : string.IsNullOrWhiteSpace(title) ? BarsTitle(piece, changed.Span) : title.Trim(),
+                CategoryId = category ?? changed.CategoryId,
+            };
         }));
 
     /// <summary>The project with the bookmark <paramref name="id"/> at <paramref name="index"/> in the player's order.</summary>
     public static Project WithBookmarkMoved(SessionPiece piece, string id, int index) => Changed(() => piece.Project.MoveBookmark(id, index));
 
-    /// <summary>The project without the bookmark <paramref name="id"/>.</summary>
-    public static Project WithoutBookmark(SessionPiece piece, string id) => Changed(() => piece.Project.RemoveBookmark(id));
+    /// <summary>The project without the bookmark <paramref name="id"/>, and that bookmark with its place in the player's order, for <see cref="WithBookmarkRestored"/>.</summary>
+    public static (Project Project, Bookmark Removed, int Index) WithoutBookmark(SessionPiece piece, string id)
+    {
+        Project project = Changed(() => piece.Project.RemoveBookmark(id));
+        int index = piece.Project.Bookmarks.TakeWhile(bookmark => bookmark.Id != id).Count();
+        return (project, piece.Project.Bookmarks[index], index);
+    }
+
+    /// <summary>The project with a bookmark <see cref="WithoutBookmark"/> took out put back as it was; refused when its id is taken again or its category is gone.</summary>
+    public static Project WithBookmarkRestored(SessionPiece piece, Bookmark removed, int index) => Changed(() => piece.Project.RestoreBookmark(removed, index));
 
     /// <summary>The project with a Structure bookmark for every section of the form not bookmarked there yet, made <paramref name="now"/>.</summary>
     public static Project WithFormBookmarks(SessionPiece piece, DateTimeOffset now) =>

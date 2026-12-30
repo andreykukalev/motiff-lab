@@ -1,6 +1,6 @@
-// What the iPad's score page was last told of the musician's own phrases (page-phrases.ts, `phraseMarks`, `phraseSplit`
-// and `showSelectedPhrase`, which alone write it): the phrases, the pencil's boundary tool and its words, where the
-// piece ends, the phrase chosen and the split offered. The modules that draw the signs and run the tool read it.
+// What the iPad's score page was last told of the musician's own phrases (page-phrases.ts, `phraseMarks`, `phraseSplit`,
+// `bookmarks` and `showSelectedPhrase`, which alone write it): the phrases, the pencil's boundary tool and its words, where the
+// piece ends, the phrase chosen, the split offered and the bookmarks' starts. The modules that draw the signs and run the tool read it.
 import type { NumberedBar } from "../bar-numerals.js";
 import type { PagePhraseMark } from "../page-sign-marks.js";
 
@@ -21,7 +21,9 @@ export const shown: {
     selected: number | null;
     /** Where «Разделить здесь» would set a part's boundary; null while it is not offered. */
     split: number | null;
-} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", selected: null, split: null };
+    /** Where the bookmarks start: a flag stands there. */
+    flags: ReadonlySet<number>;
+} = { phrases: [], tool: false, bars: [], pieceEnd: null, boundaryLabel: "", selected: null, split: null, flags: new Set() };
 
 /**
  * Whether the pencil's boundary tool is on: the place layer and the cursor take no press then (page-selection.ts).

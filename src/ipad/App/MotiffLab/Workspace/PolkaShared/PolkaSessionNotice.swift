@@ -11,6 +11,8 @@ struct PolkaSessionNotice: Equatable {
         case undoPhrases
         /// A label taken off a place («Метка снята»): «Вернуть», which puts the label back.
         case putLabelBack
+        /// A place taken out of the bookmarks: «Вернуть», which puts it back with its name.
+        case putBookmarkBack
         /// A conversation with the assistant deleted: «Вернуть» (brief 4.14.5).
         case putConversationBack
         /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
@@ -23,7 +25,7 @@ struct PolkaSessionNotice: Equatable {
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putLabelBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
+            case .putLabelBack, .putBookmarkBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }

@@ -1,10 +1,11 @@
 import SwiftUI
 
 /// The dialog over the whole piece screen: «Что делает касание», or the
-/// name of an own phrase or part asked («Назвать»).
+/// name of an own phrase or part, or of any other place, asked («Назвать»).
 enum PolkaPieceDialog {
     case touches
     case name(PhrasePlace)
+    case place(PolkaPlaceNaming)
     /// A conversation with the assistant named («Переименовать», B-132).
     case conversation(AssistantChat)
 }
@@ -26,6 +27,10 @@ struct PolkaPieceDialogView: View {
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
                             line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
                             save: { session.phrases.name(place, $0) }, close: close)
+        case .place(let asked):
+            PolkaNameDialog(title: text["polkaPiece.name.place"], placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"],
+                            text: text, line: text[asked.bookmark == nil ? "polkaPiece.name.place.line" : "polkaPiece.name.line"],
+                            initial: asked.name, mayBeEmpty: true, save: { session.phrases.bookmarks.name(asked, $0) }, close: close)
         case .conversation(let chat):
             PolkaNameDialog(title: text["polkaPiece.assistant.chats.rename.title"], placeholder: text["polkaPiece.name.field"],
                             action: text["polkaPiece.assistant.chats.rename"], text: text,

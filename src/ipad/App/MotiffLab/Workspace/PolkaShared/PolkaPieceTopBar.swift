@@ -56,7 +56,7 @@ struct PolkaPieceTopBar<Trailing: View>: View {
                 if let counting { PolkaCountCover(notes: counting.notes, take: counting.take) }
             }
             HStack(spacing: third ? 0 : PolkaSpace.sm) {
-                trailing
+                trailing.environment(\.polkaTopBarWidth, width)
                 if case .close(let close) = way { PolkaCloseButton(title: close.title, close: close.perform) }
             }
             .polkaAway(away)

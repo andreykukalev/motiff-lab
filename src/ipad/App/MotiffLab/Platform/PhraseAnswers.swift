@@ -59,13 +59,16 @@ struct PhrasesAnswer: Decodable, Sendable {
     /// What the project keeps of the phrases now, and (from `phrases.edit`) before the edit: one step of Undo.
     let state: PhraseState
     let previous: PhraseState?
+    /// Where every bookmark stands after `phrases.edit`, and stood before it.
+    let bookmarks: [BookmarkPlace]?
+    let previousBookmarks: [BookmarkPlace]?
     let sections: [Section]
 }
 
 /// What the project keeps of the musician's phrases, as music-core answers it ("state", "previous"): the ticks the phrases
 /// end at, the ticks their parts are divided at, the names by the tick each phrase or part starts at, and the tick of the
 /// place an earlier version kept to go on from, which nothing shows now. Sent back as it is to undo or redo a step
-/// (`phrases.edit` "restore" and "expected").
+/// (`PhraseStand.request`).
 struct PhraseState: Codable, Equatable, Sendable {
     struct Name: Codable, Equatable, Sendable {
         var at: Int
@@ -77,10 +80,36 @@ struct PhraseState: Codable, Equatable, Sendable {
     var names: [Name]
     var partNames: [Name]
     var remembered: Int?
+}
 
-    /// The state as JSON, for a request.
-    var json: String {
-        (try? JSONEncoder().encode(self)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
+/// Where a bookmark stands, as `phrases.edit` answers it and takes it back.
+struct BookmarkPlace: Codable, Equatable, Sendable {
+    struct Span: Codable, Equatable, Sendable {
+        var onset: Int
+        var end: Int
+    }
+
+    var id: String
+    var span: Span
+}
+
+/// One side of a step of the phrases' Undo: the phrases, and where the bookmarks stood with them, as a boundary moved takes
+/// those of its phrases along (#1440).
+struct PhraseStand: Equatable, Sendable {
+    var state: PhraseState
+    var bookmarks: [BookmarkPlace]
+
+    private struct Restore: Encodable {
+        let restore: PhraseState
+        let expected: PhraseState
+        let bookmarks: [BookmarkPlace]
+        let expectedBookmarks: [BookmarkPlace]
+    }
+
+    /// What `phrases.edit` is asked to bring this back from `left`, the other side of the step.
+    func request(from left: PhraseStand) -> String {
+        let asked = Restore(restore: state, expected: left.state, bookmarks: bookmarks, expectedBookmarks: left.bookmarks)
+        return (try? JSONEncoder().encode(asked)).flatMap { String(data: $0, encoding: .utf8) } ?? "{}"
     }
 }
 
