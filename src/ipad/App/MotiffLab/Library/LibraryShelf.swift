@@ -382,7 +382,7 @@ enum LibraryShelf {
         }
     }
 
-    private static func same(_ one: String?, _ other: String) -> Bool {
+    static func same(_ one: String?, _ other: String) -> Bool {
         one?.caseInsensitiveCompare(other) == .orderedSame
     }
 

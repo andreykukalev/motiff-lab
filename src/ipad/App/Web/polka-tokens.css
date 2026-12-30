@@ -827,6 +827,7 @@
   --polka-measure-stack-name: 300px;
   --polka-measure-stack-next: 19px;
   --polka-measure-stack-recent: 4;
+  --polka-measure-stack-choice: 76px;
   --polka-shadow-popover: 0px 16px 44px 0px rgba(30,24,10,0.20);
   --polka-shadow-dialog: 0px 24px 60px 0px rgba(20,16,8,0.32);
   --polka-shadow-cue: 0px 6px 18px 0px rgba(20,16,8,0.18);

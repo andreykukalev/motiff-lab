@@ -4,7 +4,8 @@ import Foundation
 /// canvas L2-01…L2-05, IN-42, B-59, B-143): the pieces the search and the filters find, by title in one sheet, by
 /// composer under the composer with the pieces without one last (from `LibraryShelf.groupsFrom` pieces found, fewer in
 /// one sheet), by the date opened under «сегодня», «на этой неделе», «раньше»; the pieces opened last under the same
-/// three (`recent`); the letters at the list's edge, and how many the search finds without the filters, for the empty
+/// three (`recent`); a playlist's in its own order until another is chosen, and what a search finds in one sheet, the titles that
+/// begin with it first (`LibrarySearch.ranked`); the letters at the list's edge, and how many the search finds without the filters, for the empty
 /// result. Pure, off the main thread: the search's rules are the kept shelf's (`LibraryShelf.apply`: every word of the
 /// query in the title, composer, tags or playlists, whatever the letter case and the accents, «е» finding «ё»), over the
 /// folded text each line keeps (`LibraryEntry.folded`). No words here: the screen names the groups.
@@ -105,37 +106,32 @@ struct PolkaLibraryList: Equatable, Sendable {
     static let empty = PolkaLibraryList(groups: [], found: 0, total: 0, withoutFilters: nil)
 
     /// The list for `query` (its search, filters and order; always from A, or the last opened first) over `entries`,
-    /// `pdfs` being the checks of their PDFs.
-    static func of(_ entries: [LibraryEntry], _ query: LibraryQuery, pdfs: PdfMarks = PdfMarks(), locale: Locale, now: Date, calendar: Calendar) -> PolkaLibraryList {
+    /// `pdfs` being the checks of their PDFs and `playlists` the library's, for a playlist's own order.
+    static func of(_ entries: [LibraryEntry], _ query: LibraryQuery, pdfs: PdfMarks = PdfMarks(), playlists: [ShelfPlaylist] = [],
+                   locale: Locale, now: Date, calendar: Calendar) -> PolkaLibraryList {
         var asked = query
         asked.ascending = true
-        let found = LibraryShelf.apply(entries, asked, pdfs: pdfs, locale: locale)
-        let groups: [Group]
-        switch asked.sort {
-        case .recent:
-            groups = byWhen(found.map { ($0, $0.modified) }, now: now, calendar: calendar)
-        case .composer:
-            let composers = LibraryShelf.byComposer(found, locale: locale)
-            groups = found.count < LibraryShelf.groupsFrom // E-polka-library-2
-                ? one(composers.flatMap(\.pieces))
-                : composers.map { Group(kind: .composer($0.composer), pieces: $0.pieces) }
-        case .title, .own:
-            groups = one(found)
+        var found = LibraryShelf.apply(entries, asked, pdfs: pdfs, locale: locale)
+        if asked.order == .own, let playlist = playlists.first(where: { LibraryShelf.same(asked.playlist, $0.name) }) {
+            found = LibraryShelf.pieces(on: LibraryGroup.of(playlist, entries), found, own: true)
         }
+        let words = Self.words(asked.search)
+        let groups = words.isEmpty
+            ? Self.groups(found, by: asked.order, locale: locale, now: now, calendar: calendar) : one(LibrarySearch.ranked(found, words))
         let filtered = asked.composer != nil || asked.tag != nil || asked.playlist != nil || asked.material != nil
         let searchAlone = found.isEmpty && filtered
             ? LibraryShelf.apply(entries, LibraryQuery(search: asked.search), locale: locale).count
             : nil
         var list = PolkaLibraryList(groups: groups, found: found.count, total: entries.count, withoutFilters: searchAlone)
-        list.searched = Self.words(asked.search)
+        list.searched = words
         list.matchedBy = Self.matchedBy(found, list.searched)
         if asked.material?.isOfPdfsAlone == true {
             asked.material = .onlyPdf
             let alone = LibraryShelf.apply(entries, asked, locale: locale)
             list.checked = Checked(done: alone.filter(pdfs.isChecked).count, all: alone.count)
         }
-        if found.count >= LibraryShelf.groupsFrom, asked.sort != .recent {
-            list.letter(groups.flatMap(\.pieces), by: asked.sort, language: locale.language.languageCode?.identifier ?? "")
+        if words.isEmpty, found.count >= LibraryShelf.groupsFrom, asked.order == .title || asked.order == .composer {
+            list.letter(groups.flatMap(\.pieces), by: asked.order, language: locale.language.languageCode?.identifier ?? "")
         }
         return list
     }
@@ -144,6 +140,21 @@ struct PolkaLibraryList: Equatable, Sendable {
     static func recent(_ items: [RecentItem], now: Date, calendar: Calendar) -> PolkaLibraryList {
         PolkaLibraryList(groups: byWhen(items.map { ($0.entry, $0.opened) }, now: now, calendar: calendar),
                          found: items.count, total: items.count, withoutFilters: nil)
+    }
+
+    /// The pieces found, in the order asked for, under its groups.
+    private static func groups(_ found: [LibraryEntry], by order: LibrarySort, locale: Locale, now: Date, calendar: Calendar) -> [Group] {
+        switch order {
+        case .recent:
+            return byWhen(found.map { ($0, $0.modified) }, now: now, calendar: calendar)
+        case .composer:
+            let composers = LibraryShelf.byComposer(found, locale: locale)
+            return found.count < LibraryShelf.groupsFrom // E-polka-library-2
+                ? one(composers.flatMap(\.pieces))
+                : composers.map { Group(kind: .composer($0.composer), pieces: $0.pieces) }
+        case .title, .own:
+            return one(found)
+        }
     }
 
     private static func one(_ pieces: [LibraryEntry]) -> [Group] {

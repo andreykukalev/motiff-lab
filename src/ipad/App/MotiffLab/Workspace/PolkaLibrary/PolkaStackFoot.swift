@@ -12,12 +12,11 @@ struct PolkaStackFoot: View {
     }
 
     @ObservedObject var stack: LibraryStack
-    let another: PolkaAnotherPiece
+    let library: LibraryModel
+    let text: UIText
     @Binding var kept: Kept
-    /// What was not done, in words; nil: the change was made.
-    let tell: (String?) -> Void
-
-    private var text: UIText { another.text }
+    /// What was not done, in words, and whether the foot is going, a name being kept as it goes; nil: the change was made.
+    let tell: (_ words: String?, _ closing: Bool) -> Void
 
     var body: some View {
         PolkaFlow(spacing: PolkaSpace.sm) {
@@ -80,20 +79,20 @@ struct PolkaStackFoot: View {
     }
 
     private func ended(_ edit: StackEdit, ofPlaylist: Bool = false) {
-        tell(edit == .failed ? ofPlaylist ? playlistsKept : text["polkaStack.failed"] : nil)
+        tell(edit == .failed ? ofPlaylist ? playlistsKept : text["polkaStack.failed"] : nil, false)
     }
 
     private var playlistsKept: String { text["polkaLibrary.told.playlists"] + ". " + text["polkaLibrary.told.again"] }
 
-    /// Whether the playlist has the name now. The list closing with a name that was not taken, the piece's screen says so.
+    /// Whether the playlist has the name now.
     private func rename(_ playlist: ShelfPlaylist, to name: String, closing: Bool) async -> Bool {
         let problem: String?
-        switch await another.library.renamePlaylist(playlist.id, to: name) {
+        switch await library.renamePlaylist(playlist.id, to: name) {
         case .done: problem = nil
         case .taken(let other): problem = text.format("polkaStack.name.taken", other.name)
         case .failed: problem = playlistsKept
         }
-        if closing, let problem { another.say(problem) } else { tell(problem) }
+        tell(problem, closing)
         return problem == nil
     }
 }

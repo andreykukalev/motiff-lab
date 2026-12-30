@@ -7,7 +7,7 @@ import SwiftUI
 /// piece opened last stands on `band` with «Открыта» after its title. `compact` (under 640, and at the accessibility text
 /// sizes), the signs of what it has follow the composer and the place ends the second line. Where it was left is asked
 /// for as the row comes into view (`PolkaLibraryFacts`). A tap opens the piece where it was left; while pieces are chosen
-/// («Выбрать») a circle leads the row, a tap ticks it and «⋯» is hidden. While its notes are read from its PDF that stands
+/// («Выбрать») a circle leads the row in place of the stack's sign, a tap ticks it and «⋯» is hidden. While its notes are read from its PDF that stands
 /// in the composer's place; `reads`, in the list «iPad прочитает ноты» (L2-09), «Прочитать ноты» stands before «⋯», under the
 /// words of a compact row, in place of the signs. No picture and no geometry is read here: 214 of them scroll within the budget (docs/performance.md).
 struct PolkaLibraryRow: View {
@@ -21,10 +21,14 @@ struct PolkaLibraryRow: View {
     /// Ticked or not while pieces are chosen; nil otherwise.
     var choice: Bool?
     var reads = false
+    /// The stack's sign at the row's start.
+    var sign: PolkaStackSign?
     let text: UIText
     let act: () -> Void
     /// What «⋯» offers, in the kit's order.
     let more: [PolkaAction]
+    /// What stands after «⋯»: the row's grip in the stack.
+    var end: AnyView?
     @EnvironmentObject private var facts: PolkaLibraryFacts
     @EnvironmentObject private var checks: PdfChecks
     @EnvironmentObject private var readings: PdfNotesReadings
@@ -34,6 +38,8 @@ struct PolkaLibraryRow: View {
         PolkaLibraryFactsWords.place(facts.cards[entry.url], entry: entry, text: text)
     }
 
+    private var lead: PolkaStackSign? { choice == nil ? sign : nil }
+
     /// How far the notes are; nothing for a piece that has them.
     private var reading: PolkaLibraryReading {
         guard entry.pdf != nil else { return PolkaLibraryReading() }
@@ -41,7 +47,7 @@ struct PolkaLibraryRow: View {
     }
 
     var body: some View {
-        PolkaLibraryRowFrame(place: place, chosen: choice, open: open, height: reads ? PolkaLibraryMeasure.readRow : PolkaSize.libraryRow,
+        PolkaLibraryRowFrame(place: place, chosen: choice, open: open, height: reads ? PolkaLibraryMeasure.readRow : PolkaSize.libraryRow, sign: lead,
                              spoken: entry.composer.map { text.format("polkaLibrary.row.spoken", entry.title, $0) } ?? entry.title,
                              described: described, act: act) {
             if compact { small } else { columns }
@@ -51,11 +57,13 @@ struct PolkaLibraryRow: View {
                     // Its room is kept where there is nothing to press, for the rows to stand.
                     if reads, !compact { ZStack { read }.frame(minWidth: PolkaLibraryMeasure.readButton) }
                     PolkaLibraryMoreButton(title: entry.title, actions: more, text: text).foregroundStyle(PolkaColor.textMuted)
+                    end
                 }
             }
         } foot: {
             if reads, compact, choice == nil {
-                ZStack { read }.frame(minHeight: PolkaSize.controlCompact).padding(.leading, PolkaSpace.lg).padding(.bottom, PolkaSpace.sm)
+                ZStack { read }.frame(minHeight: PolkaSize.controlCompact).padding(.leading, lead == nil ? PolkaSpace.lg : PolkaSize.stackSign)
+                    .padding(.bottom, PolkaSpace.sm)
             }
         }
         .task(id: entry.url) { if entry.sources.contains(.notes) { await facts.want(entry.url) } }
@@ -233,6 +241,8 @@ struct PolkaLibraryColumnHeads: View {
     var group: (name: String, count: String)?
     let first: String
     let columns: [Column]
+    /// Where `first` stands: over the rows' titles.
+    var lead = PolkaSpace.lg
     var side = PolkaSize.touchMin + PolkaSpace.xxs
 
     /// The columns of a piece's row, `reads` with the button.
@@ -268,7 +278,7 @@ struct PolkaLibraryColumnHeads: View {
         }
         .foregroundStyle(PolkaColor.textMuted)
         .lineLimit(1)
-        .padding(.leading, PolkaSpace.lg)
+        .padding(.leading, group == nil ? lead : PolkaSpace.lg)
         .padding(.trailing, side)
         .padding(.bottom, PolkaSpace.xs)
         .frame(minHeight: PolkaLibraryMeasure.columnsHead, alignment: .bottom)

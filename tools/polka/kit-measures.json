@@ -562,5 +562,6 @@
   "stack-title": { "$type": "dimension", "$value": "20px", "$source": "kit rules 30.12, «Список под названием»: «Стопка» 20/700" },
   "stack-name": { "$type": "dimension", "$value": "300px", "$source": "canvas SP-02, «Сохранили плейлистом»: поле имени от 300" },
   "stack-next": { "$type": "dimension", "$value": "19px", "$source": "canvas SP-05: имя следующей пьесы внизу 19/700" },
-  "stack-recent": { "$type": "number", "$value": 4, "$source": "instruction 30.12, часть 11: «Недавние», до четырёх" }
+  "stack-recent": { "$type": "number", "$value": 4, "$source": "instruction 30.12, часть 11: «Недавние», до четырёх" },
+  "stack-choice": { "$type": "dimension", "$value": "76px", "$source": "canvas SP-04: «Заменить стопку» и «Объединить» не ниже 76" }
 }

@@ -5131,6 +5131,30 @@ Brief 4.7.12, 4.7.13; canvas B-07, B-16, P-06, BP-13, C-07.
 - `E-title-9` · The name of the playlist just saved, emptied or left as the list closes · an empty one goes back to the name it had; one written is kept as the writing ends and as the list closes; a name another playlist
   has is not taken, the old one is back and a line says so, on the piece's screen when the list has closed · none (layout)
 
+### The stack in the library (canvas SP-03, SP-04, B-100)
+
+- `E-stacklib-1` · A piece taken off in the section «Стопка» · its row stays with the sign «добавить» until another section is chosen, and a second
+  touch puts it back at its place; in any other list a second touch puts it at the end · part 11, the first as E-title-2 · `PolkaLibraryStackTests`
+- `E-stacklib-2` · A piece deleted while its row stays so · the row goes · `PolkaStackListTests.testAPieceDeletedLeavesNoRowThoughItWasTakenOff`
+- `E-stacklib-3` · The empty library · no «Стопка» in the column and the tabs · self-decided · none (layout)
+- `E-stacklib-4` · «Стопка» chosen while a search or a filter narrows the pieces · they are cleared, as «Все пьесы» does; typed there, the search
+  goes over all the pieces · self-decided · `PolkaLibraryStackTests.testTheSectionShowsTheStackAndTypingFindsAllThePieces`
+- `E-stacklib-5` · A playlist that is the stack already · «Сделать стопкой» is unavailable and a touch says why; with none of its pieces on this
+  iPad the button is not there · self-decided · none (layout)
+- `E-stacklib-12` · «Сделать стопкой» and «+ Добавить» at a playlist · the plus alone, white, so that the playlist's name has room (B-100 draws its word); in a
+  third of the screen and in large words «Сделать стопкой» stands under the name · self-decided · `PolkaLibraryStackTests.testTheRowAndTheButtonKeepTheirRoom`
+- `E-stacklib-6` · A playlist whose pieces are all on the stack, in another order or among others · «Объединить» is unavailable and says so, «Заменить стопку» is
+  there · self-decided · `PolkaLibraryStackTests.testTheChoiceSaysBeforeTheTouchWhatWillBe`
+- `E-stacklib-7` · The stack to be replaced is a playlist already · no second one is made, and the choice names it · as E-stack-3 · the same test
+- `E-stacklib-8` · A search with the order by composer or by date · one sheet with no groups and no letters: where the words were found goes first, the order
+  chosen places the equals · part 11 · `PolkaLibraryListTests.testWhatASearchFindsStandsByWhereItWasFound`
+- `E-stacklib-9` · A playlist opened · its own order, «Свой порядок», until another is chosen there; another playlist opens in its own again · B-100 ·
+  `PolkaLibraryStackTests.testAPlaylistIsListedInItsOwnOrderUntilAnotherIsChosen`
+- `E-stacklib-10` · Enter before the list has caught up with the typing · the first piece found for what is typed opens, not of the list before; nothing while pieces are
+  chosen · self-decided · the test of E-stacklib-4
+- `E-stacklib-11` · A piece whose file cannot be read now · its sign does nothing and is faint; one that is on the stack can be taken off · self-decided ·
+  `PolkaLibraryStackTests.testTheSignPutsAtTheEndAndInTheSectionBackAtItsPlace`
+
 ## The stack read at sight in a row (build 1.35, instruction of 30 December, part 11; canvas SP-05)
 
 - `E-inturn-1` · A turn past the end of a piece of the stack, by a tap, a swipe, a key, a pedal or VoiceOver · the next piece of the stack at its first

@@ -2,7 +2,7 @@ import Combine
 import SwiftUI
 
 /// What the library of «Полка» shows now (brief 4.1.2–4.1.6, 6.8.2; canvas B-12, B-58–B-60, B-143, P-05, T-03): the section
-/// chosen in its column («Недавние», the pieces, all or narrowed to a tag or a playlist, «Классика», «Метки приёмов» or
+/// chosen in its column («Недавние», «Стопка», the pieces, all or narrowed to a tag or a playlist, «Классика», «Метки приёмов» or
 /// «Мои наблюдения»), the list made for the library's query, and the piece opened last. The query itself (search, filters, order) is the library's model's
 /// (`LibraryModel.query`), the one owner; this only writes it as a section is chosen. The list is made off the main
 /// thread for each change of the query or the pieces, the one before cancelled, and timed per key
@@ -13,6 +13,8 @@ import SwiftUI
 final class PolkaLibraryBrowser: ObservableObject {
     enum Section: Equatable {
         case recent, pieces
+        /// «Стопка»: the pieces worked on now (PolkaLibraryStackSection).
+        case stack
         /// «Классика»: the pieces the app carries (PolkaLibraryStarters).
         case classics
         /// «Метки приёмов»: the labels and the places of the one chosen (PolkaLibraryLabels).
@@ -72,10 +74,10 @@ final class PolkaLibraryBrowser: ObservableObject {
         var listed = pdfs
         listed.staying = stays
         let mark = PolkaSpeed.begin(PolkaSpeed.librarySearch)
-        let locale = Locale(identifier: library.language)
+        let locale = Locale(identifier: library.language), playlists = library.shelfPlaylists
         listing = Task { [weak self, listed] in
             let (made, counts) = await Task.detached(priority: .userInitiated) {
-                let list = PolkaLibraryList.of(entries, query, pdfs: listed, locale: locale, now: Date(), calendar: .current)
+                let list = PolkaLibraryList.of(entries, query, pdfs: listed, playlists: playlists, locale: locale, now: Date(), calendar: .current)
                 let counts = Dictionary(selections.map { ($0.name, LibraryShelf.apply(entries, $0.query(sort: .title), pdfs: pdfs, locale: locale).count) },
                                         uniquingKeysWith: { first, _ in first })
                 return (list, counts)
@@ -101,6 +103,15 @@ final class PolkaLibraryBrowser: ObservableObject {
     func showRecent() {
         section = .recent
         chosen = nil
+    }
+
+    /// Whether «Стопка» shows; an empty library has its first page there.
+    var stackShown: Bool { section == .stack && !library.entries.isEmpty }
+
+    func showStack() {
+        section = .stack
+        chosen = nil
+        library.query = library.query.cleared
     }
 
     /// Whether «Классика» shows.
@@ -133,10 +144,10 @@ final class PolkaLibraryBrowser: ObservableObject {
     var offersReading: Bool { listsPieces && !recentShown && library.query.material == .readable }
 
     /// Whether the list is of the library's pieces: «Недавние» or the pieces, whose count and filters stand over it.
-    var listsPieces: Bool { section == .recent || section == .pieces }
+    var listsPieces: Bool { section == .recent || section == .pieces || (section == .stack && !stackShown) }
 
-    /// Whether the search stands over what is shown: over the pieces, and over «Классика», from which it finds them.
-    var searches: Bool { listsPieces || classicsShown }
+    /// Whether the search stands over what is shown: over the pieces, and over «Стопка» and «Классика», from which it finds them.
+    var searches: Bool { listsPieces || stackShown || classicsShown }
 
     /// «Все пьесы»: the search and filters cleared, the order kept.
     func showAll() {
@@ -160,9 +171,16 @@ final class PolkaLibraryBrowser: ObservableObject {
         library.query = query
     }
 
-    /// Typed in the search from «Недавние» or «Классика»: the search runs over all the pieces (brief 6.8.2, item 2: «из любого вида»).
+    /// Typed in the search from «Недавние», «Стопка» or «Классика»: the search runs over all the pieces (brief 6.8.2, item 2: «из любого вида»).
     func searched() {
         if section != .pieces && searches && !library.query.search.isEmpty { section = .pieces }
+    }
+
+    /// Enter in the search: the first piece it finds, once the list is made for what is typed; none while pieces are chosen.
+    func firstFound() async -> LibraryEntry? {
+        await listing?.value
+        guard chosen == nil, section == .pieces, !list.searched.isEmpty, list.searched == LibraryShelf.words(library.query.search) else { return nil }
+        return list.groups.first?.pieces.first
     }
 
     /// The section's one filter, when the pieces are narrowed to a tag or a playlist alone (the column marks it).
@@ -178,6 +196,11 @@ final class PolkaLibraryBrowser: ObservableObject {
         guard !recentShown, listsPieces, shownSelection == nil, query.search.isEmpty, query.composer == nil, query.tag == nil,
               query.material == nil else { return nil }
         return query.playlist
+    }
+
+    /// The playlist the title names.
+    var shownPlaylist: ShelfPlaylist? {
+        onlyPlaylist.flatMap { name in library.shelfPlaylists.first { LibraryShelf.same(name, $0.name) } }
     }
 
     /// Whether «Все пьесы» shows, narrowed to no section of its own (the column marks it).
@@ -268,5 +291,13 @@ final class PolkaLibraryBrowser: ObservableObject {
     var chosenPieces: [URL] {
         guard let chosen else { return [] }
         return library.entries.map(\.url).filter(chosen.contains)
+    }
+
+    /// Those as the list shows them from top to bottom, then the ones a search hides, for the stack.
+    var chosenInOrder: [LibraryEntry] {
+        guard let chosen else { return [] }
+        let shown = list.groups.flatMap(\.pieces).filter { chosen.contains($0.url) }
+        let there = Set(shown.map(\.url))
+        return shown + library.entries.filter { chosen.contains($0.url) && !there.contains($0.url) }
     }
 }
