@@ -15,6 +15,11 @@ enum PolkaPhraseMap {
         return Array((marked + [place]).suffix(2))
     }
 
+    /// The rows marked before as they are among `rows` now, named or numbered anew; one whose place is no row any more is gone.
+    static func still(_ marked: [PhrasePlace], in rows: [PhrasePlace]) -> [PhrasePlace] {
+        marked.compactMap { mark in rows.first { $0.ticks == mark.ticks && ($0.part == nil) == (mark.part == nil) } }
+    }
+
     /// The two marked rows in the piece's order, a phrase before its own parts; nil until two are marked.
     static func pair(_ marked: [PhrasePlace]) -> [PhrasePlace]? {
         guard marked.count == 2 else { return nil }
@@ -25,7 +30,7 @@ enum PolkaPhraseMap {
 }
 
 /// «Фразы» (kit rules, «Знак своей фразы» and «Части фразы»; canvas F-04, F-06, F-12; brief 4.3.18), opened by «Фразы»
-/// in the open strip: the musician's phrases in the piece's order, each row with its number by hand, its name, its
+/// in «Ещё»: the musician's phrases in the piece's order, each row with its number by hand, its name, its
 /// bars and its start in notes (the top staff). A touch of a row brings the notes to it; «Выбрать» makes it the place
 /// and «Назвать» asks its name. The parts of a divided phrase stand under it, indented behind a `line` stripe. While
 /// two rows are being marked (`marked`, «Две фразы рядом») a touch of a row marks it and the rows' own buttons are
@@ -40,7 +45,7 @@ struct PolkaPhrasesPanel: View {
     let name: (PhrasePlace) -> Void
     /// The pencil taken, to set the first phrases.
     let pencil: () -> Void
-    /// From a window back to the notes, where what was touched shows.
+    /// From a window back to the notes a row touched goes to.
     @Environment(\.polkaPanelLeave) private var leave
 
     init(session: PolkaPieceSession, marked: Binding<[PhrasePlace]?>, name: @escaping (PhrasePlace) -> Void,
@@ -136,10 +141,7 @@ struct PolkaPhrasesPanel: View {
     /// «Выбрать» and «Назвать», each a touch target of its own (brief 4.3.18).
     private func buttons(_ place: PhrasePlace) -> some View {
         VStack(spacing: 0) {
-            Button(text["polkaPiece.phrases.choose"]) {
-                session.phrases.choose(place)
-                leave?.perform()
-            }
+            Button(text["polkaPiece.phrases.choose"]) { session.phrases.choose(place) }
                 .buttonStyle(.polka(.normal, place: .panel))
                 .accessibilityLabel(place.chooseTitle(text))
                 .accessibilityIdentifier("ml-phrases-choose")
@@ -165,7 +167,7 @@ struct PolkaPhrasesPanel: View {
             self.marked = PolkaPhraseMap.marked(marked, touching: place)
         } else {
             session.phrases.showInNotes(place)
-            leave?.perform()
+            leave?()
         }
     }
 }
@@ -247,6 +249,10 @@ struct PolkaPhrasesPanelHost: View {
             PolkaPhrasesPanel(session: session, marked: $marked, name: name, pencil: pencil)
         } footer: {
             PolkaPhrasesFooter(phrases: selection.phrases, marked: $marked, text: text, show: show)
+        }
+        // Marked rows stay with the panel closed too, while the phrases may change (E-phrase-map-5).
+        .onChange(of: selection.phrases, initial: true) { _, phrases in
+            marked = marked.map { PolkaPhraseMap.still($0, in: PolkaPhraseMap.rows(phrases)) }
         }
     }
 

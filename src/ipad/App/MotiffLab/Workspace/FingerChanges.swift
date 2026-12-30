@@ -27,11 +27,12 @@ final class FingerChanges {
         }
     }
 
-    /// Puts back the fingers `change` changed, while its notes have still the ones it set.
-    func takeBack(_ change: FingerChange, on score: FingerScore?) {
+    /// Puts back the fingers `change` changed, while its notes have still the ones it set, and says so by `taken`.
+    func takeBack(_ change: FingerChange, on score: FingerScore?, then taken: @escaping @MainActor () -> Void = {}) {
         queue.then { [weak score] in
             guard let score, change.notes.allSatisfy({ score.ownFingers[$0] == change.after[$0] }) else { return }
             await score.changeFingers(change.reversed)
+            taken()
         }
     }
 }

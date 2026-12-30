@@ -1,11 +1,11 @@
 import SwiftUI
 
-/// The dialog over the whole piece screen: «Что делает касание», «Свой темп» or «Темп пьесы» for the tempo as read, or the
-/// name of an own phrase or part asked («Назвать»).
+/// The dialog over the whole piece screen: «Что делает касание», or the
+/// name of an own phrase or part, or of any other place, asked («Назвать»).
 enum PolkaPieceDialog {
     case touches
-    case tempo(PolkaTempoDialog.Asked, TempoReading)
     case name(PhrasePlace)
+    case place(PolkaPlaceNaming)
     /// A conversation with the assistant named («Переименовать», B-132).
     case conversation(AssistantChat)
 }
@@ -22,13 +22,15 @@ struct PolkaPieceDialogView: View {
         switch dialog {
         case .touches:
             PolkaTouchGuide(text: text, close: close)
-        case .tempo(let asked, let reading):
-            PolkaTempoDialog(asked: asked, reading: reading, session: session, close: close)
         case .name(let place):
             PolkaNameDialog(title: text.format(place.part == nil ? "polkaPiece.name.phrase" : "polkaPiece.name.part", place.number),
                             placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"], text: text,
                             line: text["polkaPiece.name.line"], initial: place.name, mayBeEmpty: true,
                             save: { session.phrases.name(place, $0) }, close: close)
+        case .place(let asked):
+            PolkaNameDialog(title: text["polkaPiece.name.place"], placeholder: text["polkaPiece.name.field"], action: text["polkaPiece.name"],
+                            text: text, line: text[asked.bookmark == nil ? "polkaPiece.name.place.line" : "polkaPiece.name.line"],
+                            initial: asked.name, mayBeEmpty: true, save: { session.phrases.bookmarks.name(asked, $0) }, close: close)
         case .conversation(let chat):
             PolkaNameDialog(title: text["polkaPiece.assistant.chats.rename.title"], placeholder: text["polkaPiece.name.field"],
                             action: text["polkaPiece.assistant.chats.rename"], text: text,

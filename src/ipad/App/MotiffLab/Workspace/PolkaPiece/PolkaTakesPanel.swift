@@ -18,7 +18,7 @@ struct PolkaTakesPanel: View {
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
     @Environment(\.openURL) private var openURL
-    @State private var keptShown = false
+    @PolkaLeftOpen("kept") private var keptShown
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
         self.session = session

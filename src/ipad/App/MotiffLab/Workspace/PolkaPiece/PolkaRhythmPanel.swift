@@ -1,11 +1,10 @@
 import SwiftUI
 
 /// «Ритм» (canvas B-41, B-43; brief 4.4.12–4.4.14), opened from «Инструменты»: what can be done with the chosen place's
-/// rhythm, under the canvas's four headings. «Ритм без высоты» sounds the place as its rhythm alone, each hand on one
-/// sound (PolkaRhythmModel; the shelf's repeat, speed and hand work on as usual); «Ритм двух рук одной полосой» opens
-/// «Крупно» with the two hands' lanes (B-42); «Счёт над нотами» writes the count over the place (B-43); «Как устроен ритм
-/// этого места» opens what the app reads of it (B-45, PolkaRhythmFacts), and stands only where the app has something to
-/// say. All are the place's, so without one they cannot act and the panel's first line says so with the way to choose
+/// rhythm, under the canvas's headings. «Ритм без высоты» sounds the place as its rhythm alone, each hand on one
+/// sound (PolkaRhythmModel; the shelf's repeat, speed and hand work on as usual); «Счёт над нотами» writes
+/// the count over the place (B-43); «Как устроен ритм этого места» opens what the app reads of it (B-45, PolkaRhythmFacts),
+/// and stands only where the app has something to say. The two hands' rhythm is a view of the window «Падающие ноты». All are the place's, so without one they cannot act and the panel's first line says so with the way to choose
 /// one (PolkaNoPlaceLine). A row's footnote is folded into its (i), and is VoiceOver's hint (kit, 21.12).
 struct PolkaRhythmPanel: View {
     @ObservedObject var session: PolkaPieceSession
@@ -42,12 +41,6 @@ struct PolkaRhythmPanel: View {
                 PolkaCard {
                     switchRow(.rhythm, text["polkaPiece.rhythm.alone"], note: text["polkaPiece.rhythm.alone.note"], on: rhythm.alone,
                               unavailable: waits ?? session.soundWaits) { rhythm.soundAlone($0) }
-                }
-                PolkaPanelHeading(title: text["polkaPiece.rhythm.see"])
-                PolkaCard {
-                    PolkaMoreItem(title: text["polkaPiece.rhythm.hands"], sign: .icon(.keys), close: close) { rhythm.enterLanes(.hands) }
-                        .polkaUnavailable(waits, hint: text["polkaPiece.rhythm.hands.hint"])
-                        .help(text["polkaPiece.rhythm.hands.hint"])
                 }
                 PolkaPanelHeading(title: text["polkaPiece.rhythm.count"])
                 PolkaCard {

@@ -1,22 +1,26 @@
 // What sounds, on the iPad's score page: while the piece plays, the notes sounding turn cobalt on the page and on the card
 // in focus (`playing`), and the page follows unless the player turned that off: the system playing is kept below the bar,
 // so the next one shows beneath it (0018 section 7); «По страницам» turns the pages to it instead (page-following.ts). A
-// scroll by hand wins for a few seconds, and the next Play follows again; a page written on stands while the stylus is on
+// scroll by hand wins until the next Play or the way back to the cursor (canvas NT-07); a page written on stands while the stylus is on
 // the screen and the kit's two seconds more, then catches up with the cursor (canvas ST-01).
 import type { PageCommands } from "../page-contract.js";
 import { READING_LINE_PX, state } from "./page-state.js";
 import { drawHeads, placePlayhead, playheadAt, reportPlace } from "./page-playheads.js";
 import { card, cardScore, drawCardHeads } from "./page-card.js";
 import { holdTurningWhileWriting, turningPages } from "./page-turning.js";
-import { followPlaying, followTurnsAgain } from "./page-following.js";
+import { followPlaying, followTurnsAgain, handHolds, turnedByHand } from "./page-following.js";
 import { isClosed } from "./page-closed-state.js";
 import { placeSeen } from "../page-turn.js";
 import { token } from "../../layout/tokens.js";
 import { quietHand } from "./page-palm.js";
 import { lineAround, topFor } from "./page-whole-line.js";
 
-/** After the player scrolls by hand, playback leaves the page where they put it for this long before following again (score-view.ts). */
+/** A finger that has not moved the page (a touch that slipped, a row let go on its own view) keeps playback off it for this long. */
 const FOLLOW_PAUSE_MS = 4000;
+/** A page moved less than this by a touch is no scroll, in pixels. */
+const SCROLLED_PX = 4;
+/** A finger that travelled this far flicked the sheet, though it was gone before the scroll was told; iPadOS scrolls from about here. */
+const FLICKED_PX = 10;
 
 /**
  * The notes sounding now, marked on the page or on the card; until when the page stays where the hand or the stylus left it
@@ -43,11 +47,30 @@ export function followAgain(): void {
     followTurnsAgain();
 }
 
-/** Listens for the player's own scroll: a touch or the wheel moving the page, after which playback leaves the page alone for a while. */
+/**
+ * Listens for the player's own scroll, up or down: a page that moved under a finger or by the wheel is
+ * theirs (page-following.ts), not one the app scrolls after a touch that moved nothing, until something else has it follow; across, the row says so as it comes to rest on another
+ * view (page-turning.ts).
+ */
 export function listenHandScroll(): void {
-    for (const name of ["touchmove", "wheel"]) {
-        window.addEventListener(name, () => { sounding.still = performance.now() + FOLLOW_PAUSE_MS; }, { passive: true });
-    }
+    let from = 0, finger = 0, until = -Infinity;
+    /** The browser took the touch to scroll with it, a flick was over before its scroll was told, or the wheel turned: a scroll now is theirs with no finger there. */
+    let scrolls = false;
+    const top = (): number => window.visualViewport?.pageTop ?? window.scrollY;
+    const moved = (): void => {
+        until = performance.now() + FOLLOW_PAUSE_MS;
+        sounding.still = until;
+    };
+    window.addEventListener("touchstart", (event) => { from = top(); finger = event.touches[0]?.clientY ?? 0; scrolls = false; }, { passive: true });
+    window.addEventListener("touchend", (event) => { scrolls = Math.abs((event.changedTouches[0]?.clientY ?? finger) - finger) > FLICKED_PX; }, { passive: true });
+    window.addEventListener("touchcancel", () => { scrolls = true; }, { passive: true });
+    window.addEventListener("touchmove", moved, { passive: true });
+    window.addEventListener("wheel", () => { scrolls = true; moved(); }, { passive: true });
+    window.addEventListener("scroll", () => {
+        if ((state.touching || scrolls) && performance.now() < Math.min(until, sounding.still) && Math.abs(top() - from) > SCROLLED_PX) {
+            turnedByHand();
+        }
+    }, { passive: true });
 }
 
 /**
@@ -78,7 +101,7 @@ export function playing({ tick, playing, follow, auto = true }: Parameters<PageC
     const onPage = playing && state.timeline !== null ? state.timeline.soundingAt(tick) : [];
     const onCard = playing && state.focus && card.timeline ? card.timeline.soundingAt(tick - (card.offset ?? 0)) : [];
     const key = `${onPage.join(" ")}|${onCard.join(" ")}`;
-    const still = performance.now() < sounding.still;
+    const still = handHolds() || performance.now() < sounding.still;
     // Swift says `auto` false too while a stroke is written: the page is behind then as well.
     const follows = playing && auto && !state.focus && !still;
     if (key === sounding.key && !(follows && sounding.behind)) {

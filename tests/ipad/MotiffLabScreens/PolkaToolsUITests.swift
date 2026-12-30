@@ -1,7 +1,7 @@
 import UIKit
 import XCTest
 
-/// The tools of a place (canvas B-06, B-08, B-09, B-22, B-41, B-45, B-49, B-92, B-107, O-01, O-04), each by a musician's
+/// The tools of a place (canvas B-06, IN-05 to IN-11, B-09, B-22, B-41, B-45, B-49, B-92, B-107, O-01, O-04), each by a musician's
 /// task on «К Элизе» worked at (WorkedPiece): the notes falling onto the keyboard and the two hands' rhythm, the rhythm
 /// heard, counted and read, one's own melody over the chords going round, signs, anchor notes and fingers of a passage
 /// read, and a phrase played with its notes hidden. The metronome and «Записать себя»: PolkaPracticeUITests.
@@ -26,10 +26,8 @@ final class PolkaToolsUITests: XCTestCase {
         try WorkedPiece.journey("lanes", look, of: self) { piece in
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
-            try piece.tools()
-            walk.shot("tools")
-            try piece.pressInPanel("Полосы на клавиатуре")
-            try walk.need(walk.button("К нотам"), "«Крупно» with its way back", timeout: 10)
+            try walk.press(walk.element(id: "ml-falling"), "«Падающие ноты» on the shelf")
+            try walk.need(walk.element(id: "ml-falling-bar"), "the window with its bar", timeout: 10)
             try walk.see("the lanes drawn", timeout: 20) { walk.button("Авто").isEnabled && walk.button("Авто").isSelected }
             walk.shot("lanes-1-keyboard", settle: 2)
             try piece.play()
@@ -43,13 +41,10 @@ final class PolkaToolsUITests: XCTestCase {
             walk.shot("lanes-3-scale")
             try walk.press(walk.button("Авто"), "«Авто»")
             try walk.see("«Авто» on again", timeout: 4) { walk.button("Авто").isSelected }
-            try walk.press(walk.button("Что показывают полосы"), "«Что показывают полосы»")
             try walk.press(walk.button("Ритм двух рук"), "«Ритм двух рук»")
             try walk.need(walk.said("руки вместе"), "the two hands' rhythm")
             walk.shot("lanes-4-hands", settle: 2)
-            try walk.press(walk.button("Ноты крупно"), "«Ноты крупно»")
-            walk.shot("lanes-5-large-notes", settle: 2)
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try walk.need(walk.button("Библиотека"), "the pages again")
             try piece.chosen(WorkedPiece.second)
         }
@@ -116,7 +111,12 @@ final class PolkaToolsUITests: XCTestCase {
             let signs = walk.element(id: "ml-panel").buttons.matching(NSPredicate(format: "label CONTAINS %@", "такт"))
             try walk.need(signs.firstMatch, "the signs of the place", timeout: 10)
             walk.shot("reading-2-signs")
+            // Test 3 of build 1.30: closed, the same button brings the same tool back; pressed once more, it closes it.
             try piece.closePanel()
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты»")
+            try walk.need(signs.firstMatch, "the signs again, not the list of the tools", timeout: 10)
+            try walk.press(walk.element(id: "ml-tools"), "«Инструменты» again")
+            try walk.see("the panel closed by its button") { !walk.element(id: "ml-panel").exists }
 
             try piece.tool("Помощь в чтении")
             try piece.pressInPanel("Подсказка пальцев")
@@ -125,6 +125,9 @@ final class PolkaToolsUITests: XCTestCase {
             try walk.press(walk.button("Оставить как свои"), "«Оставить как свои»")
             try walk.need(walk.said("Цифры теперь ваши"), "the digits kept as the musician's")
             walk.shot("reading-4-own-digits", settle: 0)
+            try walk.press(walk.button("Убрать"), "«Убрать»")
+            try walk.press(walk.element(id: "ml-fingers-show"), "«Показать в нотах» in its place, the panel open")
+            try walk.need(walk.said("Меньше перемещений"), "the ways again", timeout: 15)
         }
     }
 
@@ -134,8 +137,9 @@ final class PolkaToolsUITests: XCTestCase {
             let walk = piece.walk
             try piece.next(WorkedPiece.second)
             try piece.tool("Спрятать ноты")
-            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
+            try walk.need(piece.inPanel("Показать ноты"), "the panel still open, its row the way back")
             try piece.closePanel()
+            try walk.need(walk.said("Фраза 2 спрятана"), "the plate of the phrase hidden")
             // The engraved notes are no elements of VoiceOver's: the app's own bars say what is hidden (#1229, E-closed-15).
             try walk.see("bar 6 says its notes are hidden") { walk.element("такт 6").value as? String == "Ноты спрятаны" }
             walk.shot("hidden-1")

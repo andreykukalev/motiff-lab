@@ -84,14 +84,14 @@ final class PageTurnKey {
     }
 }
 
-/// What a page-turn key or pedal does on the notes (behavior.md, «Педаль и клавиатура», 4.2.3): in «Крупно» it goes
+/// What a page-turn key or pedal does on the notes (behavior.md, «Педаль и клавиатура», 4.2.3): in the window «Падающие ноты» it goes
 /// to the next or the previous place, however the pages turn; outside it, it turns the page in «По страницам»; in
 /// «Лентой» the keys are not the notes' (nil).
 enum PageKeyUse: Equatable {
     case turn, place
 
-    static func of(turnsPages: Bool, focused: Bool) -> PageKeyUse? {
-        focused ? .place : turnsPages ? .turn : nil
+    static func of(turnsPages: Bool, places: Bool) -> PageKeyUse? {
+        places ? .place : turnsPages ? .turn : nil
     }
 }
 

@@ -41,6 +41,8 @@ struct PolkaPlaceBlock: View {
     var panelOpen = false
     /// Takes the place offered.
     var take: (() -> Void)?
+    /// The place offered stands out for a moment: filled `band`, its dashes `edge`.
+    var pointed = false
     /// What is on for the place and changes how it sounds; VoiceOver hears it in `spoken`, the caller's.
     var state: String?
     /// The room of the words between the flag and the cross, grown with the text size so that «Фраза 12» is never cut.
@@ -134,7 +136,8 @@ struct PolkaPlaceBlock: View {
             }
         }
         .buttonStyle(PolkaPlaceBlockStyle())
-        .overlay { shape.strokeBorder(PolkaColor.controlBorder, style: dash).allowsHitTesting(false) }
+        .background(pointed ? PolkaColor.band : Color.clear, in: shape)
+        .overlay { shape.strokeBorder(pointed ? PolkaColor.edge : PolkaColor.controlBorder, style: dash).allowsHitTesting(false) }
         .accessibilityLabel(spoken)
         .accessibilityIdentifier("ml-place-offer")
     }

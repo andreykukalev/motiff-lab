@@ -115,7 +115,7 @@ struct PolkaPlayStyle: PolkaPressable {
 }
 
 /// An arrow beside the place in the shelf's middle (kit rules, «Полка „Место в центре“»; canvas NT-02, R-01):
-/// 66 wide, on a PDF `size.shelf-step`, and down to 50 where the shelf's middle has less room (NE-27); a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
+/// 66 wide, on a PDF alone `size.shelf-step`, and down to 50 where the shelf's middle has less room (NE-27); a chevron and, on the place's side of it, the pencil number of the phrase it leads to; plain on a
 /// recording; on a PDF the number of the page, `printed` (canvas PS-09). An arrow is always there: with nothing to go to it is dimmed, with no number, and its name and its press
 /// say `why`.
 struct PolkaShelfArrow: View {
@@ -133,30 +133,48 @@ struct PolkaShelfArrow: View {
     var unavailable: String?
     /// The number is a printed page's, not the musician's own phrase's.
     var printed = false
+    /// What stands under a page's number where the arrows may lead to phrases too, «стр.» (canvas IN-20); nil for the number alone.
+    var caption: String?
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: PolkaSpace.xs) {
                 if way == .back { PolkaIcon(.left, size: PolkaMeasure.iconShelf) }
-                Text(why == nil && unavailable == nil ? leads?.number ?? "" : "")
-                    .polkaText(printed ? PolkaType.label.sized(PolkaShelfMeasure.pageNumber) : PolkaType.handMark)
-                    .foregroundStyle(printed ? PolkaColor.textMuted : PolkaColor.pencil)
-                    .lineLimit(1)
-                    .fixedSize()
-                    // The number's room stays without one and the target keeps its width, so nothing moves.
-                    .frame(minWidth: PolkaShelfMeasure.stepNumber)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                VStack(spacing: PolkaSpace.xs) {
+                    let shown = why == nil && unavailable == nil ? leads?.number : nil
+                    Text(shown ?? "").polkaText(numberStyle).foregroundStyle(numberColour)
+                    if let caption, shown != nil { Text(caption).polkaText(PolkaType.pageNumber).foregroundStyle(PolkaColor.textMuted) }
+                }
+                .lineLimit(1)
+                .fixedSize()
+                // The number's room stays without one and the target keeps its width, so nothing moves.
+                .frame(minWidth: PolkaShelfMeasure.stepNumber)
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 if way == .forward { PolkaIcon(.right, size: PolkaMeasure.iconShelf) }
             }
         }
         .buttonStyle(PolkaShelfIconStyle(selected: false, dimmed: why != nil ? PolkaColor.nodata : nil,
-                                         size: CGSize(width: printed ? PolkaSize.shelfStep : PolkaShelfMeasure.arrow, height: PolkaSize.reach),
+                                         size: CGSize(width: width, height: PolkaSize.reach),
                                          least: PolkaShelfMeasure.arrowLeast))
         .polkaUnavailable(unavailable)
         .help(name)
         .accessibilityLabel(name)
         .accessibilityValue(why == nil ? leads?.spoken ?? "" : "")
+    }
+
+    /// With a `caption` as wide as a phrase's arrow, whose place it takes, so the shelf stays still as the step changes.
+    private var width: CGFloat { printed && caption == nil ? PolkaSize.shelfStep : PolkaShelfMeasure.arrow }
+
+    private var numberStyle: PolkaTextStyle {
+        guard printed else { return PolkaType.handMark }
+        let page = PolkaType.label.sized(PolkaShelfMeasure.pageNumber)
+        return caption == nil ? page : page.bolder
+    }
+
+    private var numberColour: Color {
+        guard printed else { return PolkaColor.pencil }
+        return caption == nil ? PolkaColor.textMuted : PolkaColor.ink
     }
 
     private var name: String { Self.name(title, why: why) }

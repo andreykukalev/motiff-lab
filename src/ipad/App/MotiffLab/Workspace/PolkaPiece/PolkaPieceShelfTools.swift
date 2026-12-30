@@ -34,9 +34,9 @@ struct PolkaPieceShelfTools: View {
             .accessibilityIdentifier("ml-hidden-show")
     }
 
-    /// «Инструменты», «Спросить»: pressed again, the panel closes; one left behind the notes comes back (`PolkaOpenPanel.press`).
+    /// «Инструменты», «Спросить»: pressed again, the panel closes, and once more it is back (`PolkaOpenPanel.press`).
     private func quietButton(_ icon: PolkaIconName, _ title: String, opens wanted: PolkaPieceScreen.Panel) -> some View {
-        quietButton(icon, title, selected: panel.shown == wanted) { panel.press(wanted) }
+        quietButton(icon, title, selected: panel.shows(wanted)) { panel.press(wanted) }
     }
 
     /// One of the three: quiet (`text-muted`, the kit's 24) until what it opens is open, then selected as any shelf icon.
@@ -47,5 +47,20 @@ struct PolkaPieceShelfTools: View {
             if !open { PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame) }
             press()
         }
+    }
+}
+
+extension PolkaPieceSession {
+    /// VoiceOver's step on the lanes, `by` bars: as a tap there, inside the place, or with none anywhere in the piece.
+    func moveSoundInWindow(by bars: Int) {
+        moveSound(by: bars, inPlace: tools.window.place != nil)
+    }
+
+    /// «Падающие ноты» on the shelf: the window over the notes, with a place or without one, in the view it was left in; open
+    /// already, it closes. What stands over the notes gives way to it.
+    func pressFalling() {
+        if tools.window.open { return tools.window.close() }
+        tools.acts.beside?.leave(in: self)
+        tools.window.present()
     }
 }

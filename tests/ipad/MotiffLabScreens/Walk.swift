@@ -297,19 +297,24 @@ final class Walk {
     }
 
     /// The walk's piece with notes and a recording (`-ml-screens-materials`: «Пьеса с записью», RecordingSeed) opened
-    /// from the library on its notes; its recording is a row of «Ещё» there (the top bar names a source only while one
-    /// that is not the main one is open, Andrei's answer 7 of 21.12).
+    /// from the library on its notes; its recording is in the list of sources behind «Ноты» in the top bar.
     func openNotesWithRecording() throws {
         try openNotes("Пьеса с записью")
-        try need(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё», where the piece's sources are", timeout: 10)
+        try need(element(id: "ml-sources"), "«Ноты» with the piece's sources", timeout: 10)
     }
 
-    /// A recording of the piece chosen among its sources in the notes' «Ещё», until its screen is there with its sound
+    /// A recording of the piece chosen among its sources, until its screen is there with its sound
     /// ready.
     func chooseRecording() throws {
-        try press(button("Ещё: о пьесе, источники нот, настройки"), "«Ещё»")
-        try press(element(id: "ml-materials-recording"), "the recording among the sources in «Ещё»")
+        try press(element(id: "ml-sources"), "the piece's sources")
+        try press(element(id: "ml-source-row-recording"), "the recording among them")
         try until("the recording's screen with its sound ready", timeout: 30) { $0.screen == "recording" && $0.ready }
+    }
+
+    /// From the piece's recording back to its notes, by the source's button in the top bar.
+    func chooseNotes() throws {
+        try press(element(id: "ml-sources"), "the arrow on the recording's screen")
+        try press(element(id: "ml-source-row-notes"), "the notes among the sources")
     }
 
     /// The page turned by «Следующая страница» in the whole-piece strip (Andrei's answer 6 of 21.12). Whether the page

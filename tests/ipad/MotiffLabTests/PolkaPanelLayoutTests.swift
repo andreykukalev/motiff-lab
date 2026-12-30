@@ -3,7 +3,7 @@ import XCTest
 
 /// Where a panel stands (kit rules, «Боковая панель и страница» and «Другие iPad», 25.12; PolkaPiecePanelLayout): at the
 /// side while the notes keep 90 mm of the screen's glass, else a window over the whole width; and what the notes' screen
-/// keeps of a panel the musician went back from (PolkaOpenPanel).
+/// opens by a button of the shelf (PolkaOpenPanel).
 final class PolkaPanelLayoutTests: XCTestCase {
     /// A screen by its width in points, its short side in pixels and its pixels to a point.
     private func side(_ width: CGFloat, short: CGFloat, scale: CGFloat = 2) -> CGFloat? {
@@ -52,35 +52,101 @@ final class PolkaPanelLayoutTests: XCTestCase {
         XCTAssertFalse(layout(1488).covers(panel: false), "behind the notes, or with no panel")
     }
 
-    /// NE-24: «К нотам» and an address leave the conversation behind the notes, and «Спросить» brings it back.
-    func testAPanelLeftForTheNotesComesBackByWhatOpenedIt() {
+    /// IN-02: the button that shows a panel closes it, and the same button opens it again.
+    func testAButtonOfTheShelfClosesThePanelItShowsAndOpensItAgain() {
+        var open = PolkaOpenPanel()
+        open.press(.assistant)
+        XCTAssertEqual(open.shown, .assistant)
+        XCTAssertTrue(open.shows(.assistant))
+        XCTAssertFalse(open.shows(.tools))
+        open.press(.assistant)
+        XCTAssertNil(open.kept)
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .tools, "their list, with no tool opened yet")
+    }
+
+    func testToolsOpensTheToolThatWasOpen() {
+        var open = PolkaOpenPanel()
+        open.press(.tools)
+        open.shown = .reading
+        open.shown = .fingering
+        XCTAssertTrue(open.shows(.tools), "its button is lit by any of the tools")
+        open.press(.tools)
+        XCTAssertNil(open.shown)
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .fingering)
+        open.shown = nil
+        open.press(.assistant)
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .fingering, "by its × or by another panel in its place, all the same")
+        open.shown = .tools
+        open.press(.tools)
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .tools, "«‹ Инструменты» leads back to the list, and it is what was open")
+        open.shown = .metronome
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .tools, "the metronome, with no way back to the list, is not the tool left")
+    }
+
+    /// A window goes behind the notes, whose marks are the panel's, and comes back from there.
+    func testAWindowIsKeptBehindTheNotes() {
         var open = PolkaOpenPanel()
         open.leave()
         XCTAssertFalse(open.behind, "nothing is behind the notes with no panel open")
-        open.press(.assistant)
+        open.isWindow = true
+        open.shown = .fingering
+        let ways: [(inout PolkaOpenPanel) -> Void] = [{ $0.leave() }, { $0.press(.tools) }]
+        for close in ways {
+            close(&open)
+            XCTAssertNil(open.shown)
+            XCTAssertEqual(open.kept, .fingering)
+            open.press(.tools)
+            XCTAssertEqual(open.shown, .fingering)
+        }
         open.leave()
-        XCTAssertNil(open.shown)
-        XCTAssertEqual(open.kept, .assistant)
         open.press(.assistant)
-        XCTAssertEqual(open.shown, .assistant)
-        open.press(.assistant)
-        XCTAssertNil(open.kept, "the same button closes the panel it shows")
+        XCTAssertEqual(open.kept, .assistant, "another panel opens in its place")
+        open.shown = nil
+        XCTAssertFalse(open.behind)
     }
 
-    func testToolsBringsBackTheToolLeftForTheNotes() {
-        var open = PolkaOpenPanel(.fingering)
-        open.leave()
-        open.press(.tools)
-        XCTAssertEqual(open.shown, .fingering)
-        open.leave()
-        open.press(.assistant)
-        XCTAssertEqual(open.shown, .assistant, "another panel opens in its place")
-        open.leave()
+    /// A tool of what only the notes show would take the PDF away: over it «Инструменты» opens their list.
+    func testOverThePdfToolsOpensOnlyWhatStandsThere() {
+        var open = PolkaOpenPanel(.takes)
+        open.shown = nil
+        open.overPdf = true
         open.press(.tools)
         XCTAssertEqual(open.shown, .tools)
-        open.leave()
-        open.shown = nil
-        XCTAssertNil(open.kept)
-        XCTAssertFalse(open.behind)
+        open.press(.tools)
+        XCTAssertNil(open.shown)
+        open.overPdf = false
+        open.press(.tools)
+        XCTAssertEqual(open.shown, .takes, "at the notes the tool again")
+    }
+
+    /// «‹ Инструменты» leads from every tool to their list, «‹ Ритм» and «‹ Помощь в чтении» from what those open a step back; the
+    /// list, the metronome and what is no tool have no such way.
+    func testEveryToolLeadsAStepBack() {
+        let steps: [(PolkaPieceScreen.Panel, PolkaPieceScreen.Panel, String)] = [
+            (.takes, .tools, "Инструменты"), (.rhythm, .tools, "Инструменты"), (.chords, .tools, "Инструменты"), (.reading, .tools, "Инструменты"),
+            (.rhythmFacts, .rhythm, "Ритм"), (.signs, .reading, "Помощь в чтении"), (.fingering, .reading, "Помощь в чтении"),
+        ]
+        for (tool, back, name) in steps {
+            XCTAssertEqual(tool.stepBack, back, "\(tool)")
+            XCTAssertEqual(UIText.of("ru")[back.backTitle], name)
+            XCTAssertTrue(tool.isAmongTools, "\(tool)")
+        }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .tools, .metronome, .assistant] { XCTAssertNil(panel.stepBack, "\(panel)") }
+    }
+
+    /// «Переход ничего не отменяет»: the suggested fingers, a sign framed and a take go on in the list and at the metronome.
+    func testWhatAToolDoesGoesOnInTheirList() {
+        for panel in [PolkaPieceScreen.Panel.tools, .metronome] { XCTAssertTrue(panel.isAmongTools, "\(panel)") }
+        for panel in [PolkaPieceScreen.Panel.place, .phrases, .bookmarks, .contents, .assistant] { XCTAssertFalse(panel.isAmongTools, "\(panel)") }
+        XCTAssertTrue(PolkaToolsGoOn.goesOn(with: .tools, notesSeen: true))
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: .takes, notesSeen: false), "the PDF covers the notes, or they are read at sight")
+        XCTAssertFalse(PolkaToolsGoOn.goesOn(with: nil, notesSeen: true), "the tools closed")
+        XCTAssertFalse(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .fingering), "their panel asks for the next place's")
+        XCTAssertTrue(PolkaToolsGoOn.fingersGoWithTheirPlace(with: .tools))
     }
 }

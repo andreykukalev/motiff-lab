@@ -2,7 +2,7 @@ import SwiftUI
 
 /// What the marks need of the score they are drawn on (ADR 0031 section 3, v1.6 i-10b), as `PenScore`, `CheckScore`,
 /// `SourcesScore` and `FocusScore`: the page and the piece, whether the pages are drawn and the Pen is on, whether the
-/// Check drawer is open (handed in as a value), a passage selected, a tick brought into view, Expand opened, the versions drawn again with the layers, and the problem line. ScoreController, the
+/// Check drawer is open (handed in as a value), a passage selected, a tick brought into view, the versions drawn again with the layers, and the problem line. ScoreController, the
 /// composition root, is it.
 @MainActor
 protocol MarksScore: AnyObject {
@@ -18,19 +18,16 @@ protocol MarksScore: AnyObject {
     func selectPassage(from start: Double, to end: Double) async
     /// The page scrolled smoothly to where a tick is.
     func reveal(_ tick: Double) async
-    /// The selection lifted into focus (Expand).
-    func enterFocus()
     /// The versions drawn again: their markers follow the kinds of extra information shown.
     func drawVersions() async
 }
 
 /// The player's marks on the score (ADR 0031 section 3, S6): the margin notes, highlights and inked bars as music-core
 /// answered the last mark call, the note being written, the layers of marks hidden and the piece's own settings they are
-/// kept in, whether the phrases' marks show on this device, and the bookmarks as the page draws them with the one last
-/// gone to. It owns this state and the rules of its own that need only the selection (SelectionModel, which it reads):
-/// whether the selection is the bookmark gone to, the layers and the kinds of extra information a piece has, and reading
-/// and keeping the piece's settings through music-core. Since v1.6 i-10b it changes a mark and draws music-core's answer,
-/// draws the bookmarks, goes to a bookmark or a note and sends what the page hides, through the score it is given
+/// kept in, whether the phrases' marks show on this device, and where the bookmarks' flags stand. It owns this state and the
+/// rules of its own that need only the selection (SelectionModel, which it reads): the layers and the kinds of extra
+/// information a piece has, and reading and keeping the piece's settings through music-core. Since v1.6 i-10b it changes a
+/// mark and draws music-core's answer, draws the bookmarks' flags, goes to a note and sends what the page hides, through the score it is given
 /// (`MarksScore`), as CheckModel does; the views observe this model.
 @MainActor
 final class MarksModel: ObservableObject {
@@ -44,14 +41,8 @@ final class MarksModel: ObservableObject {
         var text: String
     }
 
-    /// The bookmark last gone to and the selection that gave.
-    struct ShownBookmark: Equatable {
-        var id: String
-        var selection: ScoreSelection
-    }
-
     /// The layers of the player's marks (0018 section 5), which show as before.
-    static let layers = ["ink", "notes", "bookmarks", "analysis"]
+    static let layers = ["ink", "notes", "analysis"]
     /// Extra information (testing item 33): what the app adds over the notes, off by default behind the ⓘ button, each
     /// kind with its own switch: differences from versions, the bars taken from a version, and the Check flags.
     static let extra = ["performance", "taken", "check"]
@@ -80,11 +71,8 @@ final class MarksModel: ObservableObject {
     }
     /// The piece's own settings, by id, as the project keeps them: the Settings sheet lists them, to clear in one tap.
     @Published private(set) var pieceOverrides: [String: String] = [:]
-    /// The bookmark last gone to and the selection that gave: a second tap on it lifts the passage into focus.
-    @Published private(set) var shownBookmark: ShownBookmark?
-    /// The bookmarks as the page draws them, and where each is, for a tap on its bracket or its entry in the Contents.
-    private(set) var bookmarkItems: [[String: Any]] = []
-    private var bookmarkSpans: [String: Range<Double>] = [:]
+    /// Where the bookmarked places start, as their flags stand in the notes.
+    private var flags: [Double] = []
 
     /// The score the marks are drawn on, set by the root once it is made.
     weak var score: MarksScore?
@@ -180,55 +168,15 @@ final class MarksModel: ObservableObject {
 
     // MARK: - Bookmarks
 
-    /// Draws the bookmarks as brackets in their categories' inks above the top staff (0018 section 5), and keeps where
-    /// each is.
-    func showBookmarks(_ shelf: BookmarkShelf?) {
-        let bookmarks = shelf?.bookmarks ?? []
-        bookmarkSpans = Dictionary(bookmarks.map { ($0.id, $0.onset..<max($0.end, $0.onset + 1)) }, uniquingKeysWith: { first, _ in first })
-        bookmarkItems = bookmarks.map { bookmark in
-            [
-                "id": bookmark.id, "start": bookmark.onset, "end": bookmark.end, "title": bookmark.title,
-                "ink": shelf?.category(of: bookmark)?.ink ?? "graphite", "label": text.format("bookmark.label", bookmark.title, bookmark.addressSpoken),
-            ] as [String: Any]
-        }
+    /// The bookmarks' flags in the notes, one at the start of each place (kit rules, «Закладка в нотах»; NT-03).
+    func showBookmarks(_ shelf: BookmarkShelf) {
+        flags = shelf.bookmarks.map(\.onset)
         guard let score, score.shown else { return }
         Task { await drawBookmarks() }
     }
 
     func drawBookmarks() async {
-        await score?.scorePage.send(.bookmarks, ["items": bookmarkItems])
-    }
-
-    /// A bookmark gone to from its bracket or its entry: the score selects it and brings it into view; gone to again with
-    /// the selection as it left it, the passage lifts into focus. True when it lifted.
-    @discardableResult
-    func goToBookmark(_ id: String) -> Bool {
-        guard let score, let span = span(ofBookmark: id) else { return false }
-        if let shownBookmark, shownBookmark.id == id, shownBookmark.selection == selection.selection {
-            score.enterFocus()
-            return true
-        }
-        Task {
-            await score.selectPassage(from: span.lowerBound, to: span.upperBound)
-            wentTo(bookmark: id)
-            await score.reveal(span.lowerBound)
-        }
-        return false
-    }
-
-    /// Where a bookmark is, in ticks; nil for one the page does not draw.
-    func span(ofBookmark id: String) -> Range<Double>? {
-        bookmarkSpans[id]
-    }
-
-    /// A bookmark gone to: the selection it gave is kept with it.
-    private func wentTo(bookmark id: String) {
-        if let selection = selection.selection { shownBookmark = ShownBookmark(id: id, selection: selection) }
-    }
-
-    /// Whether the selection is the bookmark last gone to: its entry in the Contents shows it.
-    func isShown(_ id: String) -> Bool {
-        shownBookmark?.id == id && shownBookmark?.selection == selection.selection
+        await score?.scorePage.send(.bookmarks, ["ticks": flags])
     }
 
     // MARK: - Layers and the piece's settings

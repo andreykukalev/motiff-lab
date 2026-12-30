@@ -8,17 +8,17 @@ protocol PolkaPhrasesHost: AnyObject {
     var playing: Bool { get }
     /// Play or pause, as the shelf's Play does.
     func play()
-    /// A notice above the shelf, told to VoiceOver.
+    /// A message on the piece's line, told to VoiceOver.
     func show(_ shown: PolkaSessionNotice)
     func closeNotice()
 }
 
 /// The musician's phrases on the piece screen (kit rules, «Знак своей фразы», «Части фразы» and «Лист на пюпитре»;
-/// brief 4.3.9, 4.3.11, 4.3.14, 4.3.18, 4.3.19): the place named by the own phrase or part it is, what the open strip
-/// offers (PolkaPhraseCue) and does, «Назвать», the pencil's lens with its one tool and its first-open line, the
+/// brief 4.3.9, 4.3.11, 4.3.14, 4.3.18, 4.3.19): the place named by the own phrase or part it is, what the
+/// shelf's arrows step by (PolkaPieceLeafing), «Назвать», the pencil's lens with its one tool and its first-open line, the
 /// pictures of the phrases' starts, and each edit told with its way back. The phrases, their edits and their Undo are
 /// SelectionModel's through the score's signs (PhraseSignsModel); this asks and tells, and owns only what the screen
-/// keeps about them: where the strip last jumped and the pencil's line.
+/// keeps about them: the pencil's line.
 @MainActor
 final class PolkaPiecePhrases: ObservableObject {
     /// The starts of the phrases in notes as pictures, for the rows of «Фразы» (PolkaExcerptImages): made once each,
@@ -27,11 +27,10 @@ final class PolkaPiecePhrases: ObservableObject {
     /// The own phrase or the line at the cursor, to take where no place is chosen; and the shelf's arrows.
     let atCursor: PolkaPlaceAtCursor
     let arrows: PolkaPhraseArrows
-    /// The piece's bookmarks, for the flag of the shelf's place.
-    let bookmarks = ContentsController()
-    /// Where the notes last went by a touch of the open strip (`jumped`), for the phrase it offers to choose there
-    /// (PolkaPhraseCue); nil before any.
-    @Published private(set) var jumpedTo: Double?
+    /// «Стр. | Фразы»: what the arrows step by, and the map is divided by.
+    let leafing: PolkaPieceLeafing
+    /// The piece's bookmarks: the flag of the shelf's place, their signs and their list.
+    let bookmarks: PolkaPieceBookmarks
     /// The first-open line of the pencil shows (canvas B-01; PolkaPencilHint): once for a piece, until closed.
     @Published private(set) var pencilHint = false
     /// The session that plays and tells; set once by it.
@@ -39,26 +38,28 @@ final class PolkaPiecePhrases: ObservableObject {
     private let piece: OpenPiece
     private let score: ScoreController
     private let player: Player
-    private let strip: PolkaStripModel
     private let text: UIText
 
-    init(piece: OpenPiece, score: ScoreController, player: Player, strip: PolkaStripModel, text: UIText) {
+    init(piece: OpenPiece, score: ScoreController, player: Player, text: UIText) {
         self.piece = piece
         self.score = score
         self.player = player
-        self.strip = strip
         self.text = text
         excerpts = PolkaExcerptImages(page: score.scorePage)
         let atCursor = PolkaPlaceAtCursor(score: score, player: player)
         self.atCursor = atCursor
         arrows = PolkaPhraseArrows(score: score, player: player, atCursor: atCursor, text: text)
+        leafing = PolkaPieceLeafing(piece: piece, score: score)
+        bookmarks = PolkaPieceBookmarks(score: score, player: player, text: text)
     }
 
-    /// What follows an edit made on the sheet with the pencil's tool, the cursor and the place. Once, from the
-    /// session's `wire`.
-    func wire() {
+    /// What follows an edit made on the sheet with the pencil's tool, the cursor and the place; `told`, the session's
+    /// notices. Once, from the session's `wire`.
+    func wire(told: PolkaTold) {
         atCursor.wire()
         arrows.wire()
+        leafing.wire()
+        bookmarks.wire(told: told)
         arrows.tell = { [weak self] in self?.host?.show($0) }
         score.phraseSigns.boundaryEdited = { [weak self] edit, before in self?.tellBoundary(edit, before: before) }
     }
@@ -69,36 +70,13 @@ final class PolkaPiecePhrases: ObservableObject {
         return score.selectionModel.phrases?.place(selected: chosen)
     }
 
-    /// What the open strip's right slot offers now. While the sound plays the cursor moves, so no boundary is
-    /// offered at it (E-phrase-cue-3).
-    var cue: PolkaPhraseCue? {
-        let offer = PolkaPhraseCue.of(phrases: score.selectionModel.phrases, place: score.selectionModel.selection.map { $0.onset..<$0.end },
-                                      cursor: player.tick, jumped: jumpedAway, beats: player.barBeats)
-        if host?.playing == true, case .split? = offer { return nil }
-        return offer
-    }
-
-    /// Where a touch of the strip took the notes, while that has the cursor out of sight; nil otherwise.
-    var jumpedAway: Double? {
-        switch strip.opening {
-        case .held(.away)?: jumpedTo
-        default: nil
-        }
-    }
-
-    /// The chosen place as the shelf's block (`titled`) or a panel's row names it (`PlaceName`, the one rule).
+    /// The chosen place as the shelf's block (`titled`, a bookmark's own name too) or a panel's row names it (`PlaceName`, the one rule).
     func words(of chosen: ScoreSelection, titled: Bool) -> PlaceName {
         PlaceName.of(score.selectionModel.phrases?.place(selected: chosen.onset..<chosen.end),
-                     at: chosen.address(in: player.barBeats), titled: titled, text)
+                     at: chosen.address(in: player.barBeats), titled: titled, named: titled ? bookmarks.name(of: chosen) : nil, text)
     }
 
     // MARK: - Choosing
-
-    /// The notes went to `tick` by a touch of the open strip's track (the session's `jump`): kept for what the strip
-    /// offers there; nil once the cursor shows again.
-    func jumped(to tick: Double?) {
-        if jumpedTo != tick { jumpedTo = tick }
-    }
 
     /// «Выбрать фразу N», «Выбрать часть 3б», a number or a letter for VoiceOver: the phrase or
     /// part becomes the place, a new place as any other. Changes the place.
@@ -127,17 +105,6 @@ final class PolkaPiecePhrases: ObservableObject {
     }
 
     // MARK: - Editing
-
-    /// «Разделить здесь»: a part's boundary at `tick` inside `place` (music-core sets it at the first note from
-    /// there), told with the way back. Changes the phrases and their Undo.
-    func split(_ place: PhrasePlace, at tick: Double) {
-        PolkaSpeed.untilDrawn(PolkaSpeed.tap)
-        let before = score.selectionModel.phrases
-        Task {
-            guard await score.phraseSigns.editPhrases(facadeRequest(["split": Int(tick)])) else { return }
-            tellEdited(text.format("polkaPiece.split.done", String(place.unit.number)), before: before, edited: nil)
-        }
-    }
 
     /// «Назвать»: `place` named `name`, "" taking its name away, told with the way back. Changes the phrases and
     /// their Undo.
@@ -179,11 +146,17 @@ final class PolkaPiecePhrases: ObservableObject {
         }
     }
 
-    /// An edit of the phrases told in a light notice with «Отменить», and to VoiceOver; its detail, the parts'
+    /// An edit of the phrases told with «Отменить», and to VoiceOver; after its words, the parts'
     /// boundaries the edit took with it (`edited`, the boundary edited itself, is none of them).
     private func tellEdited(_ words: String, before: PiecePhrases?, edited: Int?) {
-        let lost = PolkaPhraseCue.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: edited)
+        let lost = Self.partsLost(before: before?.state.cuts ?? [], after: score.selectionModel.phrases?.state.cuts ?? [], edited: edited)
         host?.show(PolkaSessionNotice(text: words, detail: lost > 0 ? text.format("polkaPiece.partsGone", String(lost)) : nil, offer: .undoPhrases))
+    }
+
+    /// How many parts' boundaries an edit of a phrase's boundary took with it (brief 4.3.19): those of `before` that
+    /// `after` has not got, but the `edited` one itself.
+    nonisolated static func partsLost(before: [Int], after: [Int], edited: Int?) -> Int {
+        before.filter { $0 != edited && !after.contains($0) }.count
     }
 
     // MARK: - The pencil
@@ -197,7 +170,7 @@ final class PolkaPiecePhrases: ObservableObject {
         score.phraseSigns.tool = on
     }
 
-    /// The pencil put away by what takes the notes («Крупно»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
+    /// The pencil put away by what takes the notes (the window «Падающие ноты»): its lens off if it is on. Changes `PhraseSignsModel.tool`.
     func putPencilAway() {
         if score.phraseSigns.tool { score.phraseSigns.tool = false }
     }

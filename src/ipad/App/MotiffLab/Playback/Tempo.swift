@@ -5,48 +5,49 @@ import Foundation
 /// again with every report and could not be changed while playing. The tempo control observes this object alone.
 @MainActor
 final class TempoSetting: ObservableObject {
-    /// The playback tempo, 25 % to 150 % (a step by hand is 5 %, `PolkaBehavior.speedStep`; a tempo typed or the ramp's step
-    /// may leave it between); the engine changes its rate at once, the place and the loop stay.
-    @Published var percent = 100 {
+    /// The tempo played as a share of the piece's, exact, 0.1 to 1.25 (`TempoShare`); the engine changes its rate at once, the
+    /// place and the loop stay.
+    @Published var share = TempoShare.whole {
         didSet {
-            let clamped = TempoReading.clamped(percent)
+            let clamped = TempoShare.clamped(share)
             // Out of range: setting the clamped value runs this again, which tells the engine once.
-            if clamped != percent {
-                percent = clamped
+            if clamped != share {
+                share = clamped
                 return
             }
             // E-ramp-3: the pace set by any hand but the ramp's own step (the tempo's popover, the assistant's practice, a
             // resume point) ends the ramp; the hand wins and the pace is what it set.
             if !stepping, ramp != nil { ramp = nil }
-            if percent != told {
-                told = percent
-                changed?(percent)
+            if share != told {
+                told = share
+                changed?(share)
             }
         }
     }
 
-    /// The percent the engine was last told, so a value clamped back to it is not sent again.
-    private var told = 100
+    /// The share the engine was last told, so a value clamped back to it is not sent again.
+    private var told = TempoShare.whole
 
     /// The piece's tempo at the start and where it comes from, from music-core's playback score.
     @Published var reading: TempoReading?
 
     /// Sends the rate to the engine (set by the player).
-    var changed: (@MainActor (Int) -> Void)?
+    var changed: (@MainActor (Double) -> Void)?
     /// A step the ramp took, which the interface tells VoiceOver (E-ramp-5; set by the score's workspace).
     var stepped: (@MainActor (TempoRamp.Step) -> Void)?
 
-    // MARK: - «Постепенно ускорять» (v1.13, TempoRamp.swift): the ramp only writes `percent`, the one pace
+    // MARK: - «Ускорять по кругу» (TempoRamp.swift): the ramp only writes `share`, the one pace
 
     /// The ramp under way over the passage Цикл loops, nil while there is none (off by default; never kept).
     @Published private(set) var ramp: TempoRamp.Run?
 
     /// The ramp's numbers as the player chose them last, kept on this iPad, never in the project; a change while the ramp
-    /// runs applies at once to the times round already counted (E-ramp-6).
+    /// runs applies at once to the times round already counted; the target raised, to those that climbed to it alone (E-ramp-6).
     @Published var rampNumbers: TempoRamp {
         didSet {
             rampNumbers.keep(in: defaults)
             guard var run = ramp, run.ramp != rampNumbers else { return }
+            if rampNumbers.target > run.ramp.target { run.laps = run.ramp.climbed(run.laps) }
             run.ramp = rampNumbers
             ramp = run
             stepPace(to: run.pace)
@@ -96,42 +97,61 @@ final class TempoSetting: ObservableObject {
         guard var run = ramp, let seen = wrapsSeen, wraps > seen, looping == run.passage else { return }
         run.laps += wraps - seen
         ramp = run
-        let before = percent
+        let before = share
         stepPace(to: run.pace)
-        guard percent != before else { return }
-        stepped?(TempoRamp.Step(pace: percent, reached: percent == run.ramp.target))
+        guard share != before else { return }
+        stepped?(TempoRamp.Step(pace: share, reached: run.next == nil))
     }
 
     /// The pace written by the ramp's own step, which leaves the ramp on.
-    private func stepPace(to pace: Int) {
+    private func stepPace(to pace: Double) {
         stepping = true
-        percent = pace
+        share = pace
         stepping = false
     }
 }
 
-/// music-core's `playback` "tempo" (within contract 12, v0.5.4): the tempo at the start as played and as the piece states
-/// it. The app says and takes a tempo in the note the meter counts (`counted`: brief 4.4.5, 4.4.8), an eighth in 3/8, a
-/// dotted quarter in 6/8, a half in 2/2; the piece's own tempo is typed in that note or in quarters (`printed`).
-struct TempoReading: Equatable, Sendable {
-    /// The slowest and fastest the playback goes, as a percentage of the piece's tempo (the resume points' range too).
-    static let percentRange = 25...150
-    /// The presets of the speed's popover, 50 % to 110 %. A step of the speed by hand, the − and + and the slider alike,
-    /// is the kit's `behavior.speed-step` (5 %, PolkaBehavior.speedStep; brief 7.26: «по 1 % скорость никто не регулирует»).
-    static let steps = [50, 60, 70, 80, 90, 100, 110]
-    /// The speed's slider's long ticks with their numbers, every 25 % (`size.slider`: «длинные на 25/50/…/150 с подписями»).
-    static let sliderMarks = 25
+/// What a hand may set the tempo to. While the beats are known it is always a whole number of them, or a limit; a tempo not
+/// known goes by shares.
+extension TempoSetting {
+    private var known: TempoReading? { reading.flatMap { $0.known ? $0 : nil } }
 
-    static func clamped(_ percent: Int) -> Int {
-        min(percentRange.upperBound, max(percentRange.lowerBound, percent))
+    /// A step of − or + on the shelf: from the number shown to the metronome's next mark, or to the limit before it.
+    func stepped(up: Bool) -> Double { stepped(from: share, up: up) }
+
+    /// The number shown a beat a minute slower or faster, the window's −1 and +1.
+    func moved(up: Bool) -> Double {
+        guard let known else { return TempoShare.stepped(share, by: Self.unknownFineStep, up: up) }
+        return known.share(of: known.heard(at: share) + (up ? 1 : -1) * PolkaBehavior.tempoFineStep)
     }
 
+    /// What `share`, where a finger is along a slider, sets: the nearest tempo, a limit exactly at its end.
+    func rounded(_ share: Double) -> Double {
+        let share = TempoShare.clamped(share)
+        if share == TempoShare.range.lowerBound || share == TempoShare.range.upperBound { return share }
+        return known.map { $0.share(of: $0.heard(at: share)) } ?? TempoShare.rounded(share)
+    }
+
+    /// The same step from another tempo, an end of the ramp.
+    func stepped(from share: Double, up: Bool) -> Double {
+        guard let known else { return TempoShare.stepped(share, by: Self.unknownStep, up: up) }
+        return known.share(of: MetronomeMarks.next(from: known.heard(at: share), up: up))
+    }
+
+    private static let unknownStep = 0.05
+    private static let unknownFineStep = 0.01
+}
+
+/// music-core's `playback` "tempo" (within contract 12, v0.5.4): the tempo at the start as played and as the piece states
+/// it. The app says and takes a tempo in the note the meter counts (`counted`: brief 4.4.5, 4.4.8), an eighth in 3/8, a
+/// dotted quarter in 6/8, a half in 2/2, as a whole number of beats a minute with its share of the piece's.
+struct TempoReading: Equatable, Sendable {
     /// Quarter notes a minute at the start as played, exact (from the first tempo's microseconds a quarter).
     var perMinute: Double
     /// "notated", "inferred", "player", "default" (nothing states one: 80, version 0.5.5) or "assumed" (a recording's clock).
     var source: String
-    /// The piece's own tempo at the start, before the player's, in quarter notes rounded, and where it comes from.
-    var piecePerMinute: Int
+    /// The piece's own tempo at the start, before the player's, in quarter notes, exact, and where it comes from.
+    var piecePerMinute: Double
     var pieceSource: String
     /// Whether the piece's notes were read from a PDF, so a tempo of theirs was printed there.
     var isFromPdf = false
@@ -139,24 +159,27 @@ struct TempoReading: Equatable, Sendable {
     var player: Int?
     /// The note the meter at the start counts, as music-core answers it.
     var counted = CountedNote.quarter
-    /// The note the piece's own tempo is written and typed in: the one the meter counts, a quarter where that is shorter
-    /// (3/8), as music-core keeps a tempo in whole quarters.
-    var printed: CountedNote { counted.rawValue < CountedNote.quarter.rawValue ? .quarter : counted }
 
     /// The playback answer's "tempo", exact from its first tempo's microseconds a quarter; nil without its source or the
     /// piece's.
     static func read(_ tempo: PlaybackAnswer.StartTempo?, first: PlaybackAnswer.TempoChange?) -> TempoReading? {
         guard let tempo, let source = tempo.source, let piece = tempo.piece, let pieceSource = piece.source,
-              let piecePerMinute = piece.perMinute else { return nil }
-        let exact = first?.perMinute
-        guard let perMinute = exact ?? tempo.perMinute else { return nil }
-        return TempoReading(perMinute: perMinute, source: source, piecePerMinute: piecePerMinute, pieceSource: pieceSource, isFromPdf: piece.from == "pdf",
+              let piecePerMinute = piece.exact, let perMinute = first?.perMinute ?? tempo.perMinute else { return nil }
+        return TempoReading(perMinute: perMinute, source: source, piecePerMinute: toHundredths(piecePerMinute), pieceSource: pieceSource, isFromPdf: piece.from == "pdf",
                             player: tempo.player, counted: tempo.countTicks.flatMap(CountedNote.init(rawValue:)) ?? .quarter)
     }
 
-    /// Beats a minute at the start as played, in the note the meter counts. The tempo is kept in whole microseconds a
-    /// quarter, so it is taken to its hundredths first: 81 quarters are 40.5 halves, not a hair less.
-    var beatsPerMinute: Double { counted.perMinute(quarters: (perMinute * Self.hundredths).rounded() / Self.hundredths) }
+    /// The piece's tempo in quarters a minute: the player's, a whole number, else its own.
+    var quarters: Double { player.map(Double.init) ?? piecePerMinute }
+
+    /// Beats a minute at the start as played, in the note the meter counts.
+    var beatsPerMinute: Double { exactBeats(quarters: perMinute) }
+
+    private func exactBeats(quarters: Double) -> Double { counted.perMinute(quarters: Self.toHundredths(quarters)) }
+
+    /// The tempo is kept in whole microseconds a quarter, so it is taken to its hundredths: 81 quarters are 40.5 halves, not a hair
+    /// less.
+    private static func toHundredths(_ quarters: Double) -> Double { (quarters * hundredths).rounded() / hundredths }
 
     private static let hundredths = 100.0
 
@@ -166,19 +189,12 @@ struct TempoReading: Equatable, Sendable {
 
     /// The tempo at the start (the piece's, or the one the player set for it) in the note the meter counts: «♪ = 144» in
     /// 3/8, «♩. = 48» in 6/8, «𝅗𝅥 = 36» in 2/2, «♩ ≈ 72» from a recording.
-    var countedText: String { heardText(at: 100) }
+    var countedText: String { heardText(at: TempoShare.whole) }
 
-    /// The beat heard at `percent` as a metronome mark writes it, in the note the meter counts: «♪ = 101» for 70 % of
+    /// The beat heard at `share` as a metronome mark writes it, in the note the meter counts: «♪ = 101» for 0.7 of
     /// ♩ = 72 in 3/8, «♩ ≈ 39» from a recording.
-    func heardText(at percent: Int) -> String {
-        Self.mark(counted.sign, String(heard(at: percent)), source: source)
-    }
-
-    /// The notes' own mark in quarters, «♩ = 72», where the meter counts a shorter note (3/8); nil where
-    /// `countedText` says it already, and for a tempo that is not the notes' own.
-    var printedText: String? {
-        guard source == "notated", printed != counted else { return nil }
-        return Self.mark(printed.sign, String(Int(printed.perMinute(quarters: Double(piecePerMinute)).rounded())))
+    func heardText(at share: Double) -> String {
+        Self.mark(counted.sign, String(heard(at: share)), source: source)
     }
 
     /// A metronome mark as the piece's tempo is written wherever words say it, the piece's top line and the library's
@@ -192,21 +208,34 @@ struct TempoReading: Equatable, Sendable {
         }
     }
 
-    /// Beats a minute heard at `percent`, rounded: the effective speed, the piece tempo × the pace (120 at 80 % is 96).
-    func heard(at percent: Int = 100) -> Int {
-        Int((beatsPerMinute * Double(percent) / 100).rounded())
+    /// Beats a minute heard at `share`, rounded: 144 at 0.7 is 101.
+    func heard(at share: Double = TempoShare.whole) -> Int {
+        Int((beatsPerMinute * share).rounded())
     }
 
-    /// Quarter notes a minute of `beats` of the printed note a minute, as music-core keeps them: a dotted quarter's 61 is
-    /// 92 (half up), a half's 36 is 72.
-    func quarterNotes(_ beats: Int) -> Int {
-        Int((Double(beats) * printed.rawValue / CountedNote.quarter.rawValue).rounded())
+    /// The share `beats` a minute are, within the tempo's limits; the piece's own number is 1.0 exactly, though the piece may
+    /// go at a part of a beat more or less (40.5 halves are said as 41).
+    func share(of beats: Int) -> Double {
+        beats == heard() ? TempoShare.whole : TempoShare.clamped(Double(beats) / beatsPerMinute)
     }
 
-    /// The fewest and the most beats of the printed note a minute the player can set as the piece's tempo, as music-core
-    /// takes it (20 to 300 quarter notes).
-    var setRange: ClosedRange<Int> {
-        let taken = (1...300).filter { (20...300).contains(quarterNotes($0)) }
-        return (taken.first ?? 1)...(taken.last ?? 1)
+    // MARK: - The piece's own tempo corrected
+
+    /// The quarters a minute music-core takes as a piece's tempo, whole ones only.
+    static let setQuarters = 20...300
+
+    /// The whole quarters a minute that move the piece's own number of beats a step up or down from `quarters`: a beat, or in a
+    /// meter that counts less than a quarter (3/8) the two eighths a whole quarter is, from ♪ = 145 the one to the next. nil past
+    /// what music-core takes.
+    func pieceStep(from quarters: Double, up: Bool) -> Int? {
+        let whole = Self.setQuarters
+        let ahead = up ? Array(whole) : whole.reversed()
+        return ahead.first { next in
+            let next = Double(next)
+            return (up ? next > quarters : next < quarters) && beats(quarters: next) != beats(quarters: quarters)
+        }
     }
+
+    /// Beats a minute of the counted note for `quarters` a minute, as `heard` says them.
+    func beats(quarters: Double) -> Int { Int(exactBeats(quarters: quarters).rounded()) }
 }

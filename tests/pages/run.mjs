@@ -5,8 +5,8 @@
 // (PageScenarioTests.swift). Fails with each difference. After `dotnet build src/shared`:
 //   node tests/pages/run.mjs [--show] [scenario-id ...]
 // Beside them it touches the empty paper round the pages in the app's narrow windows (paper.mjs) and the notes with a finger that slips (slipped-touch.mjs), looks that the phrases'
-// words keep off the endings' figures (endings.mjs) and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
-// round-chords.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
+// words keep off the endings' figures (endings.mjs), the bookmarks' flags off those words (flags.mjs) and the marks at noteheads and the round's chords off all round them (head-marks.mjs,
+// round-chords.mjs), puts a panel beside the notes (panel-beside.mjs) and the notes on other lines (new-lines.mjs), leads the sheet by hand while they play (by-hand.mjs), looks that the cursor's head is off the tempo (cursor-head.mjs), looks that the places the app shows
 // are to be seen (shown-places.mjs) that the musician's strokes are (ink.mjs) and that the picture of the whole piece has the pages' lines
 // in its columns and hides what the pages hide (whole-piece.mjs).
 // --show prints what each expectation saw (all the messages, the marks it names), to write a scenario from what the page does.
@@ -23,7 +23,9 @@ import { besideFaults } from "./panel-beside.mjs";
 import { cursorHeadFaults } from "./cursor-head.mjs";
 import { inkFaults } from "./ink.mjs";
 import { newLineFaults } from "./new-lines.mjs";
+import { byHandFaults } from "./by-hand.mjs";
 import { endingFaults } from "./endings.mjs";
+import { flagFaults } from "./flags.mjs";
 import { headMarkFaults } from "./head-marks.mjs";
 import { roundChordFaults } from "./round-chords.mjs";
 import { shownPlaceFaults } from "./shown-places.mjs";
@@ -196,9 +198,11 @@ try {
         { says: "a finger that slipped or was held touches the notes and the paper all the same (E-touch-1) · slipped-touch.mjs", faults: slippedTouchFaults },
         { says: "the line worked on keeps its height, or the first system stays the first, as a panel beside the notes comes and goes (#1351, E-paper-15) · panel-beside.mjs", faults: besideFaults },
         { says: "the bar the view began at stays at its top on other lines (E-lines-15) · new-lines.mjs", faults: newLineFaults },
+        { says: "the sheet led by the map, an arrow or a finger stays until the next Play or the way back to the cursor (E-piecemap-3, E-piecemap-4) · by-hand.mjs", faults: byHandFaults },
         { says: "with the panels away no system is cut at the foot of the notes (E-paper-26) · cut-line.mjs", faults: cutFaults },
         { says: "the standing cursor's head lies on no tempo (E-pagecursor-10) · cursor-head.mjs", faults: cursorHeadFaults },
         { says: "a phrase's words keep off an ending's figure (E-repeats-1) · endings.mjs", faults: endingFaults },
+        { says: "a bookmark's flag stands at its place, by the phrase's number or alone (NT-02) · flags.mjs", faults: flagFaults },
         { says: "names and digits at noteheads keep clear of notes, signs and each other (E-fingers-23, 25) · head-marks.mjs", faults: headMarkFaults },
         { says: "the round's chords lie on no number, sign or note (E-chords-14) · round-chords.mjs", faults: roundChordFaults },
         { says: "the places the app shows are framed on the notes and the first is on the screen (E-beginning-5, E-links-3) · shown-places.mjs", faults: shownPlaceFaults },

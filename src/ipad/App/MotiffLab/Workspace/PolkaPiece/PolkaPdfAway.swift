@@ -12,17 +12,28 @@ struct PolkaPdfAwayScreen: View {
     /// The file picked taken for the piece's PDF, whose screen opens then; or why it is not.
     let find: (URL) async -> AwayReason?
     let back: () -> Void
+    @StateObject private var materials: PolkaPieceMaterials
     @StateObject private var told = PolkaTold()
     @State private var picking = false
     @State private var finding = false
     /// The metronome's panel is open.
     @State private var metronome = false
 
+    init(away: AwayPrompt, details: PolkaPieceDetails?, settings: @escaping () -> Void, find: @escaping (URL) async -> AwayReason?,
+         back: @escaping () -> Void) {
+        _materials = StateObject(wrappedValue: PolkaPieceMaterials(absent: away.summary, title: away.title))
+        self.away = away
+        self.details = details
+        self.settings = settings
+        self.find = find
+        self.back = back
+    }
+
     private var text: UIText { .current }
     private var pages: Int { away.pdf?.pages ?? 0 }
 
     var body: some View {
-        PolkaPieceFrame(panelOpen: metronome, leave: PolkaAction(title: text["polkaPdf.toPages"]) { metronome = false }, hasStrip: true) { _ in
+        PolkaPieceFrame(panelOpen: metronome, leave: { metronome = false }, hasStrip: true) { _ in
             header
         } content: { _, _ in
             ViewThatFits(in: .vertical) {
@@ -30,17 +41,14 @@ struct PolkaPdfAwayScreen: View {
                 ScrollView { words }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .overlay {
-                PolkaPieceOverFoot {
-                    if let notice = told.notice {
-                        PolkaPieceTold(notice: notice, text: text, bringBack: {}, read: { told.setRead($0, of: $1) })
-                    }
-                }
-            }
         } panel: { layout in
             PolkaPdfMetronomePanel(layout: layout, text: text, close: { metronome = false })
         } strip: {
-            line
+            line.overlay(alignment: .bottom) {
+                if let notice = told.notice {
+                    PolkaOnLine(clears: PolkaNotice.shownFor != nil) { PolkaPieceTold(notice: notice, text: text, bringBack: {}) }
+                }
+            }
         } shelf: {
             shelf
         } over: {
@@ -58,11 +66,16 @@ struct PolkaPdfAwayScreen: View {
     }
 
     private var header: some View {
-        PolkaPieceTopBar(title: details?.title ?? away.title, back: PolkaAction(title: text["polkaPiece.library"], perform: back)) {
+        PolkaPieceTopBar(title: details?.title ?? away.title, composer: details?.composer, pair: PolkaSourcePair(materials: materials),
+                         way: .library(PolkaAction(title: text["polkaPiece.library"], perform: back))) {
+            // The places of «Закладки», the eye and the pencil stay empty (canvas PD-03).
+            PolkaBookmarksPlace(text: text)
+            PolkaBarPlace()
+            PolkaBarPlace()
             PolkaMoreButton(name: text["polkaPiece.more"]) { close in
                 let foot = PolkaMoreFoot(text: text, openSettings: settings, close: close)
                 VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                    PolkaPieceMorePiece(text: text, materials: nil, takes: nil, details: details?.open, sources: .constant(false), close: close)
+                    PolkaPieceMorePiece(text: text, materials: materials, takes: nil, details: details?.open, sources: .constant(false), close: close)
                     foot.account
                     foot.settings
                 }
@@ -92,10 +105,13 @@ struct PolkaPdfAwayScreen: View {
         .accessibilityIdentifier("ml-pdf-away")
     }
 
-    /// The line of the pages there would be, none of them in view.
+    /// The map of the pages there would be, none of them in view.
     private var line: some View {
-        Canvas { context, size in
-            if pages > 0 { PolkaPdfStrip.draw(PolkaPdfLineMap(count: pages, shown: nil, width: size.width), in: &context, size: size) }
+        GeometryReader { proxy in
+            if pages > 0 {
+                PolkaMapPicture(track: PolkaMapTrack(length: Double(pages), across: proxy.size.width, leading: PolkaMapMeasure.pdfInset, trailing: PolkaMapMeasure.pdfInset),
+                                grown: false, what: PolkaPdfMap.what(count: pages, pale: true))
+            }
         }
         .frame(height: PolkaSize.stripRest)
         .background(PolkaColor.paper)

@@ -27,6 +27,7 @@ struct PolkaPieceLands: ViewModifier {
             guard landing != nil || !read else { return }
             _ = await session.score.whenRendered()
             guard !Task.isCancelled else { return }
+            materials.doubtful = { [weak score = session.score] in score?.checkModel.check.doubtful.count ?? 0 }
             await materials.read()
             read = true
             guard let landing, !Task.isCancelled else { return }

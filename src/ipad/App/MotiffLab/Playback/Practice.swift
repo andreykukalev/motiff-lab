@@ -1,12 +1,5 @@
 import Foundation
 
-/// Which hands sound (#328): both, or one alone, as music-core gives that hand's
-/// notes (`playback` with "hands"). The hands are the ones the notes carry, read from the file or inferred by music-core;
-/// the app never works out a hand itself.
-enum PlayerHands: String, CaseIterable, Sendable {
-    case both, right, left
-}
-
 /// Which of a guitar version's lines sounds (the pill's «Голоса» in place of «Руки», UX «Гитара в приложении» 1а): both,
 /// or one alone, as music-core gives that line's notes (`playback` with "of": "guitar" and "voice"). Only «Мелодия и бас»
 /// has two.
@@ -106,7 +99,8 @@ struct ResumePlace: Equatable, Sendable {
         var passage: Range<Double>?
         var tick: Double
         var focused: Bool
-        var tempoPercent: Int
+        /// The tempo's exact share; the point takes its nearest percent.
+        var share: Double
         var hands: PlayerHands?
         var loop: Bool
     }
@@ -121,11 +115,11 @@ struct ResumePlace: Equatable, Sendable {
     /// What `resume.save` is sent when the piece closes: the point `id` brought up to date (a new one without it), with the
     /// passage selected or none, the cursor (`at`), focus, the tempo, the loop and, when given, the hands; hands not given stay as
     /// the point has them (#327 item 5).
-    static func saveRequest(id: String?, passage: Range<Double>?, at: Double, focused: Bool, tempoPercent: Int, hands: PlayerHands?, loop: Bool, now: Date) -> String {
+    static func saveRequest(id: String?, passage: Range<Double>?, at: Double, focused: Bool, share: Double, hands: PlayerHands?, loop: Bool, now: Date) -> String {
         var fields: [String: Any] = [
             "at": Int(max(0, at)),
             "focused": focused && passage != nil,
-            "tempoPercent": min(tempoRange.upperBound, max(tempoRange.lowerBound, tempoPercent)),
+            "tempoPercent": TempoShare.filePercent(share),
             "loop": loop && passage != nil,
             "now": ISO8601DateFormatter().string(from: now),
         ]

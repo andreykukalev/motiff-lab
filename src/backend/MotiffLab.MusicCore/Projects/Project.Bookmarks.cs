@@ -64,6 +64,11 @@ public sealed partial record Project
         return this with { Bookmarks = order };
     }
 
+    /// <summary>The project with a bookmark taken out put back as it was, at <paramref name="index"/> in the player's order or, with fewer there now, at its end.</summary>
+    /// <exception cref="ArgumentException">Its id is taken again, or its category is gone.</exception>
+    public Project RestoreBookmark(Bookmark bookmark, int index) =>
+        AddBookmark(bookmark).MoveBookmark(bookmark.Id, Math.Clamp(index, 0, Bookmarks.Count));
+
     /// <exception cref="KeyNotFoundException">No bookmark has the id.</exception>
     public Project RemoveBookmark(string id)
     {

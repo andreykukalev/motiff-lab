@@ -7,8 +7,8 @@
 // before Swift's first `input`, went in v1.6 r-3 (the lead's decision 33).
 // Selection by beats (#349): selection-beats.ts. Where the menu goes: selection-menu.ts.
 
-import { BRACKET_LIFT, type ScoreGeometry } from "./score-geometry.js";
-import { NUMBER_HEIGHT, menuPlace } from "./selection-menu.js";
+import type { ScoreGeometry } from "./score-geometry.js";
+import { menuPlace } from "./selection-menu.js";
 import { MenuDragger, menuRoom } from "./menu-drag.js";
 import { BEAT_CLASS, type BeatSource, ScoreBeats } from "./selection-beats.js";
 import { HANDLE_CLASS, SelectionHandles } from "./selection-handles.js";
@@ -26,8 +26,6 @@ export interface SelectionHost extends BeatSource {
      * selection changed and the gesture that changed it, whose changes the owner keeps as one step (#511 11).
      */
     chosen(first: number, last: number, byHandle: boolean, how: SelectionChange, gesture: string): void;
-    /** The top of the marks drawn just above a band's first run (the bookmarks), in window pixels, for the menu to clear; null for none. */
-    marksTop?(band: { left: number; right: number; top: number }): number | null;
     /** Beats chosen by a drag or a handle while selecting by beats: the passage from `start` to `end`, in ticks. */
     chosenSpan?(start: number, end: number, byHandle: boolean, how: SelectionChange, gesture: string): void;
     /** The mode under the rules of version 0.5 (score-modes.ts); null or missing keeps the rules before them. */
@@ -172,10 +170,7 @@ export class SelectionLayer {
         }
         menu.hidden = false;
         const size = menu.getBoundingClientRect();
-        // Bookmarks over the band push the menu up: it sits as far above them as above the bracket number.
-        const marks = this.owner.marksTop?.(first) ?? null;
-        const top = marks === null ? first.top : Math.min(first.top, marks + BRACKET_LIFT + NUMBER_HEIGHT);
-        const place = menuPlace({ left: first.left, right: first.right, top }, last, size, menuRoom());
+        const place = menuPlace(first, last, size, menuRoom());
         menu.style.left = `${place.left}px`;
         menu.style.top = `${place.top}px`;
         menu.style.setProperty("--pointer", `${place.pointer}px`);

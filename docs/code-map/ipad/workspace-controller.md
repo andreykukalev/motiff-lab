@@ -42,7 +42,7 @@
   `bookmarkTitle`, the selection's Undo and Redo, `selectPassage`); `ScoreMarks.swift` (the root's side of `MarksScore`
   since v1.6 i-10b: Check's drawer, the versions drawn, and `changeMarks`, `applyLayers` for `PenScore` and
   `CheckScore`); `ScoreFocus.swift` (the root's side of `FocusScore` since v1.6 i-10b: the version shown, the page held
-  still, `enterFocus` for a bookmark and the resume point); `ScoreInput.swift` (`applyInput`,
+  still, `enterFocus` for the resume point); `ScoreInput.swift` (`applyInput`,
   `penTurned`, the mode sent, the handles on screen); `ScoreStylus.swift` (`ScoreController.stylus`, a type of its own: whether
   the notes are open for writing, `opens`, looked at again by `look`; the strokes and the eraser in the page's pixels, a press of
   a sign, the live style; the hand beside the stylus, `hand`; the steps: `back`, `forward`, `showStep`, the journal opened and

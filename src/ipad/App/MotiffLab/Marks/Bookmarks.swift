@@ -1,93 +1,80 @@
 import Combine
 import Foundation
 
-/// The bookmarks of the open piece (0018 section 5): music-core's calls that make, change and delete one, and the
-/// piece's map they are filed by. Every change goes to music-core, which keeps the bookmarks with the piece (project file
-/// version 12 on) and answers with all of them, so the brackets on the score always show what music-core holds.
+/// The bookmarks of the open piece (0018 section 5; #1440): music-core's calls that make, name, take out and put back one.
+/// music-core keeps them with the piece (project file version 12 on) and answers every call with all of them, so the flag on
+/// the shelf, the signs in the notes and on the map and the list read one `shelf`. What the screen says of a change is
+/// PolkaPieceBookmarks'.
 @MainActor
 final class ContentsController: ObservableObject {
     @Published private(set) var shelf: BookmarkShelf?
-    /// The piece's map (`dna`, with its tempo), for the structure; nil until read.
-    @Published private(set) var map: DnaMap?
-    /// The bookmarks changed: the score draws their brackets again.
-    var changed: (@MainActor (BookmarkShelf?) -> Void)?
-    /// The piece's map read: its memo line is kept for the library's card.
-    var mapRead: (@MainActor (DnaMap) -> Void)?
-
+    /// The bookmarks are read or changed: the score draws their flags again.
+    var changed: (@MainActor (BookmarkShelf) -> Void)?
+    /// Where the bookmarks taken out last were, while `putBack` can still put them back.
+    private(set) var takenFrom: Range<Double>?
+    /// Those bookmarks whole, as music-core answered each: with its name, its category and its place in the order.
+    private var taken: [[String: Any]] = []
     private var piece: Int32?
-    private var flipping = false
 
     func load(piece: Int32) async {
         self.piece = piece
+        await reread()
+    }
+
+    /// The bookmarks read again, after what moves them with it: a phrase's boundary.
+    func reread() async {
         await call(.bookmarks, [:])
     }
 
-    /// The flag of the shelf's place: a bookmark exactly over `place` where there is none, titled by its bars by music-core, else
-    /// the one there is taken out. A press while the one before is not answered yet does nothing.
-    func flip(_ place: ScoreSelection) async {
-        guard !flipping else { return }
-        flipping = true
-        defer { flipping = false }
-        if let kept = shelf?.bookmark(over: place) {
-            await delete(kept.id)
-        } else {
-            let span: [String: Any] = ["onset": Int(place.onset), "end": Int(place.end)]
-            await call(.bookmarkAdd, ["span": span, "now": Self.now()])
-        }
-    }
-
-    /// A bookmark renamed (a blank title keeps the one it has) or moved to another category; true when music-core kept it.
+    /// A bookmark over `place`; with no name music-core titles it by its bars. One taken out from there is not put back any more.
     @discardableResult
-    func change(_ id: String, title: String, category: String) async -> Bool {
-        var request: [String: Any] = ["id": id, "category": category]
-        let title = title.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !title.isEmpty { request["title"] = title }
-        return await call(.bookmarkChange, request)
-    }
-
-    @discardableResult
-    func delete(_ id: String) async -> Bool {
-        await call(.bookmarkRemove, ["id": id])
-    }
-
-    /// Add Structure bookmarks: one for each section of the form music-core found, "Section A′, bars 17–32", named and
-    /// placed by it; answers how many were added, or nil with no piece open or when music-core refused.
-    func addForm() async -> Int? {
-        let before = shelf?.bookmarks.count ?? 0
-        guard await call(.bookmarkForm, ["now": Self.now()]) else { return nil }
-        return (shelf?.bookmarks.count ?? 0) - before
-    }
-
-    /// Whether the detected form can still be filed as Structure bookmarks: the piece has sections and none is filed yet.
-    func canAddStructure(sections: Int) -> Bool {
-        sections > 0 && !(shelf?.bookmarks.contains { $0.category == BookmarkShelf.structure } ?? false)
-    }
-
-    /// The sections of the form music-core finds in the piece, read from the one structure of the piece (#347), whatever
-    /// level the brackets show.
-    var sections: [FormSection] { map?.form ?? [] }
-
-    /// The map of the piece and its tempo, read without changing the level the score shows.
-    func loadMap() async {
-        guard let piece else { return }
-        map = await DnaMap.read(piece: piece)
-        if let map { mapRead?(map) }
-    }
-
-    /// One call of music-core's on the piece's bookmarks; true when it answered with them, false with no piece open or
-    /// when it refused (the bookmarks before it stay).
-    @discardableResult
-    private func call(_ name: PieceCore.Call, _ request: [String: Any]) async -> Bool {
-        guard let piece else { return false }
-        let body = facadeRequest(request)
-        let answer = await MusicCore.run { PieceCore(piece: piece).send(name, body) }
-        guard let read = BookmarkShelf(answer: answer) else { return false }
-        shelf = read
-        changed?(read)
+    func add(_ place: Range<Double>, name: String = "") async -> Bool {
+        var request: [String: Any] = ["span": ["onset": Int(place.lowerBound), "end": Int(place.upperBound)], "now": ISO8601DateFormatter().string(from: Date())]
+        if !name.isEmpty { request["title"] = name }
+        guard await call(.bookmarkAdd, request) != nil else { return false }
+        if takenFrom == place { forgetTaken() }
         return true
     }
 
-    private static func now() -> String {
-        ISO8601DateFormatter().string(from: Date())
+    /// A bookmark named `name`; "" takes its name away, and it goes by its bars.
+    func rename(_ id: String, _ name: String) async -> Bool {
+        await call(.bookmarkChange, ["id": id, "title": name]) != nil
+    }
+
+    /// `bookmarks`, all over one place, taken out, and kept for `putBack`; false where music-core refused every one.
+    func remove(_ bookmarks: [Bookmark]) async -> Bool {
+        var removed: [[String: Any]] = []
+        for bookmark in bookmarks {
+            let answer = await call(.bookmarkRemove, ["id": bookmark.id])
+            if let one = answer.flatMap(facadeObject)?["removed"] as? [String: Any] { removed.append(one) }
+        }
+        guard let place = bookmarks.first, !removed.isEmpty else { return false }
+        (taken, takenFrom) = (removed, place.ticks)
+        return true
+    }
+
+    /// What was taken out last put back as it was, once.
+    func putBack() async {
+        let bookmarks = taken
+        forgetTaken()
+        // The last one taken out first, so that each comes back to its own place in the order.
+        for bookmark in bookmarks.reversed() { await call(.bookmarkAdd, ["restore": bookmark]) }
+    }
+
+    private func forgetTaken() {
+        (taken, takenFrom) = ([], nil)
+    }
+
+    /// One call of music-core's on the piece's bookmarks, and its answer; nil with no piece open or when it refused (the
+    /// bookmarks before it stay).
+    @discardableResult
+    private func call(_ name: PieceCore.Call, _ request: [String: Any]) async -> String? {
+        guard let piece else { return nil }
+        let body = facadeRequest(request)
+        let answer = await MusicCore.run { PieceCore(piece: piece).send(name, body) }
+        guard let read = BookmarkShelf(answer: answer) else { return nil }
+        shelf = read
+        changed?(read)
+        return answer
     }
 }

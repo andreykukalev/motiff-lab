@@ -91,7 +91,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.until("the return sounds and is the place", timeout: 10) { $0.on("playing") && $0.span("sel") == WorkedPiece.themeAgain }
             try besideAlone(walk)
             try piece.pause()
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try walk.see("the notes again") { !walk.button("Слушать фразу 4").exists }
         }
     }
@@ -138,7 +138,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.see("the notes again") { !whole.exists }
             walk.shot("whole-4-bar")
             try walk.touchInStrip("Вся пьеса")
-            try walk.press(walk.button("К нотам"), "«К нотам»")
+            try walk.press(walk.button("Закрыть"), "the ×")
             try walk.see("the notes once more") { !whole.exists }
         }
     }
@@ -170,7 +170,7 @@ final class PolkaPhrasesUITests: XCTestCase {
             try walk.press(walk.element(id: "ml-place"), "the place's block again")
             try walk.see("the place's panel gone") { !walk.element(id: "ml-place-panel").exists }
             try walk.press(walk.button("Снять место"), "«Снять место»")
-            try walk.need(walk.button("Вернуть"), "the way back of the place cleared")
+            try walk.need(walk.button(beginning: "Вернуться: "), "the way back to the place cleared")
             walk.shot("place-3-cleared", settle: 0)
             try walk.until("no place") { $0.span("sel") == nil }
             // Clearing the place leaves the musician's own marks (#1172).

@@ -10,12 +10,14 @@ import type { CardOssia } from "./phrase-card.js";
 import type { BoundaryTap } from "./phrase-signs.js";
 import type { BarFrame, InkPoint, MarkColour, MarkTool, PencilMark } from "./pencil-marks.js";
 import type { Rect } from "./page-reader.js";
+import type { PageLabelMark, PagePhraseMark } from "./page-sign-marks.js";
 import type { PageCountMark, PageDifferBar, PageDoubt, PageRoundChord, PageUnread } from "./page-tool-marks.js";
 import type { Grip } from "./playheads.js";
 import type { TimemapEntry } from "./score-timeline.js";
-import type { FootLine } from "./strip-foot.js";
+import type { FootLine } from "./cut-line.js";
 import type { SelectionChange } from "../selection/selection-gesture.js";
 import type { ScoreSelection } from "./selection-layer.js";
+import type { SheetView } from "./sheet-stretch.js";
 import type { ViewAnchor } from "./view-anchor.js";
 import type { WholePiece, WholeSheet } from "./whole-piece.js";
 
@@ -95,14 +97,6 @@ export interface PageLeadBar extends TickRange {
     label: string;
 }
 
-/** A bookmark: its passage, title, category's ink and what a screen reader says. */
-export interface PageBookmark extends TickRange {
-    id: string;
-    title: string;
-    ink: string;
-    label: string;
-}
-
 /** A margin note at the bar it starts in, numbered in score order. */
 export interface PageNote {
     id: string;
@@ -131,38 +125,6 @@ export interface PageMarker {
     seam?: string;
     anchor?: string;
     state?: string;
-}
-
-/**
- * One of the musician's own phrases on the sheet (kit «Полка», «Знак своей фразы»): its number, where it starts and
- * ends (ticks), its name, what a screen reader says of its number, and its parts when it is divided.
- */
-export interface PagePhraseMark {
-    number: number;
-    tick: number;
-    end: number;
-    name?: string;
-    label: string;
-    parts?: PagePhrasePart[];
-}
-
-/**
- * A place that carries labels of приёмы (kit «Полка», «Метки приёмов»): where it starts and ends (ticks), the words its
- * sign shows («перелёт левой · сексты +1») and what a screen reader says of it.
- */
-export interface PageLabelMark {
-    onset: number;
-    end: number;
-    text: string;
-    label: string;
-}
-
-/** A part of a phrase: its place in the phrase (from 0), its letter, where it starts and what a screen reader says. */
-export interface PagePhrasePart {
-    index: number;
-    letter: string;
-    tick: number;
-    label: string;
 }
 
 /** An ossia on the card in focus, with the ids of the notes it adds. */
@@ -212,7 +174,8 @@ export interface PageCommands {
     card(engraved: { pages?: string[]; timemap?: TimemapEntry[]; start: number; ossias?: PageOssia[] }): number;
     inset(room: { bottom: number }): LaidOut;
     highlight(fact: { places?: FactPlace[]; scroll?: boolean }): number;
-    bookmarks(given: { items?: PageBookmark[] }): number;
+    /** Where the bookmarks start: a pencil flag stands at each, by the phrases' signs (page-phrases.ts); answers how many are drawn. */
+    bookmarks(given: { ticks?: number[] }): number;
     clearLeft(drawer: { width?: number }): void;
     outline(size: { width: number }): Promise<PageOutline[]>;
     excerptPicture(excerpt: { svg: string; width: number; height: number; scale: number }): Promise<string>;
@@ -224,6 +187,10 @@ export interface PageCommands {
     lineAt(place: unknown): number | null;
     standAt(place: unknown): boolean;
     reveal(shown: { start: number }): boolean;
+    /** The sheet goes where the stretch would show, as by hand (page-sheet-view.ts); zoomed in, answers its new left and top, for Swift to move it. */
+    showStretch(stretch: TickRange): boolean | PagePoint;
+    /** The musician moves the sheet, not by a touch of it: what plays leaves it there until Play or the way back (page-sounding.ts). */
+    byHand(): void;
     showStep(shown: { start: number }): boolean | PagePoint;
     notes(given: { notes?: PageNote[]; highlights?: PageHighlight[] }): number;
     /** The bars read with doubts and the pages of the PDF not read (page-doubts.ts, page-unread.ts). */
@@ -238,9 +205,8 @@ export interface PageCommands {
     phraseSplit(given: { tick?: number | null }): boolean;
     /** The system «Место не выбрано» offers to choose, its edges dashed (page-place-offer.ts); null takes them away. */
     placeOffer(given: { start: number; end: number } | null | undefined): boolean;
-    /** How far the open whole-piece strip rises over the notes' foot, 0 once it is thin (page-foot.ts); true when the notes
-     * scrolled for the line with the cursor to stand above it. */
-    stripFoot(strip: { height: number }): boolean;
+    /** The place left, its two corners on the paper while the panels are away (page-way-back.ts), a touch of one posting `wayBack`; null takes them away. */
+    wayBack(given: { start: number; end: number } | null | undefined): boolean;
     /** The system `line` from the top of what belongs to it to its lowest ink, in the document's pixels (page-whole-line.ts). */
     wholeLine(of: { line: number }): FootLine | null;
     /** Whether the panels are away, so that no system is cut at the view's foot: clean paper lies over one that is (page-cut-line.ts). */
@@ -258,7 +224,7 @@ export interface PageCommands {
     pressSign(at: PagePoint): boolean;
     /** A finger touched the page here, by the kit's limit for a slip (Swift's SheetTouch): a tap, if it has not been one yet and no gesture took it (page-touch.ts); `held`, of the notes and never of the empty paper. */
     touched(at: PagePoint & { held: boolean }): void;
-    /** The first of the boxes that stands over no margin note's sign and no bookmark (page-stylus.ts); 0 when each does. */
+    /** The first of the boxes that stands over no margin note's sign (page-stylus.ts); 0 when each does. */
     freeSpot(asked: { spots: Rect[] }): number;
     /** No card shows at the mark the page follows any more (r-1): it stops telling where the mark is (`markMoved`). */
     markForgotten(): void;
@@ -321,11 +287,12 @@ export interface PageEvents {
     /** The selection's band, in the document's pixels; null for none. */
     zoomSelection: Rect | null;
     bar: TickRange;
-    bookmark: string | undefined;
     noteMarker: string | undefined;
     handles: PagePoint[];
     /** The bar the playhead is in while it is out of sight, -1 when it is back. */
     playheadAway: number;
+    /** What of the piece the screen shows (page-sheet-view.ts), whenever that changes. */
+    sheet: SheetView;
     /** The number of a bar read with doubts touched: the bar's printed number; or the button of pages not read: the first. */
     checkFlag: number;
     unreadPage: number;
@@ -349,6 +316,7 @@ export interface PageEvents {
     heads: Grip[];
     drag: DragMessage;
     blank: true;
+    wayBack: true;
     leave: true;
     cardLayout: Record<string, unknown>;
     coloured: TickRange;
@@ -367,10 +335,7 @@ export interface PageEvents {
 }
 
 /** Where the sign of a labelled place (ticks) takes its tap, in the document's pixels. */
-export interface PageLabelSpot extends Rect {
-    onset: number;
-    end: number;
-}
+export type PageLabelSpot = Rect & { onset: number; end: number };
 
 /** Where a mark is, in the web view's points (`windowPoint`): its left, and its top and bottom, so a card opens under it or above it. */
 export interface MarkPlace {

@@ -60,7 +60,6 @@ final class PolkaAssistantUITests: XCTestCase {
     private func answered(_ look: ScreensLook) throws {
         var server = try PretendedServer()
         try server.begins("whatIsThis", parts: 1)
-        try server.answers("whatIsThis")
         try server.answers("noComposer")
         try server.answers("undetermined")
         try WorkedPiece.journey("assistant", look, of: self, server.arguments()) { piece in
@@ -77,11 +76,7 @@ final class PolkaAssistantUITests: XCTestCase {
             walk.shot("assistant-3-being-written")
             try piece.closePanel("ml-assistant")
             try walk.press(walk.element(id: "ml-ask"), "«Спросить»")
-            try walk.need(walk.said("Ответ остановлен"), "the answer stopped with the panel, its part kept")
-            walk.shot("assistant-4-stopped")
-            try walk.press(walk.button("Спросить ещё раз"), "«Спросить ещё раз»")
-            try send(piece)
-            try walk.need(walk.element("Почему так звучит"), "the answer's second part", timeout: 15)
+            try walk.need(walk.element("Почему так звучит"), "the rest of the answer, written while the panel was closed too", timeout: 15)
             walk.shot("assistant-5-whole")
             walk.element(id: "ml-assistant").scrollViews.firstMatch.swipeUp()
             walk.shot("assistant-6-whole-end")
@@ -106,7 +101,7 @@ final class PolkaAssistantUITests: XCTestCase {
     private func done(_ look: ScreensLook) throws {
         var server = try PretendedServer()
         server.asks([("app.choose", ["place": ["bars": NSNull(), "phrase": 1, "part": NSNull()] as [String: Any]]),
-                     ("app.speed", ["percent": 60, "change": NSNull()]), ("app.repeat", ["on": true]), ("app.play", [:])])
+                     ("app.speed", ["beats": NSNull(), "percent": 60, "change": NSNull()]), ("app.repeat", ["on": true]), ("app.play", [:])])
         try server.answers("playSlower")
         server.asks([("observation.offer", ["text": "Если мелодия качается на полутон, а бас стоит, это держит напряжение без смены аккорда."])])
         try server.answers("remember")

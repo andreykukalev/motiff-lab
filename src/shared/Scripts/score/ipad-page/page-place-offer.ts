@@ -1,4 +1,4 @@
-// The system «Место не выбрано» offers to choose (Andrei's answer 6 of 23.12; canvas PS-07; Swift's `placeOffer`), marked
+// The system the shelf offers to take while no place is chosen (kit behaviour, 4.4.3; canvas PS-07; Swift's `placeOffer`), marked
 // by its two edges, dashed pencil brackets open toward each other, from over its top staff to its foot. Swift decides the
 // stretch; this only draws it, again whenever the pages are laid out.
 import type { PageCommands } from "../page-contract.js";

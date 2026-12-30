@@ -11,6 +11,8 @@ struct PolkaPlayAct: PolkaAct {
         // The musician is in another app by now: nothing starts to sound there.
         guard UIApplication.shared.applicationState != .background else { return .couldNot(.away) }
         let tools = piece.session.tools
+        // An answer goes on with its panel closed: the musician may be recording by the time it comes.
+        guard tools.takes.run.stage == .none else { return .couldNot(.notPlayed) }
         if piece.player.hearingAlone {
             piece.session.stopSound()
             _ = await settled { !piece.player.hearingAlone && tools.answersSound.sounding == nil && tools.findings.alone.sounding == nil }
@@ -31,28 +33,41 @@ struct PolkaStopAct: PolkaAct {
     }
 }
 
-/// The speed, to a percent or by a step from what it is, which the device alone knows; kept within what the player plays at.
+/// The tempo, to a number of beats, to a share of the piece's or by a step from what it is, which the device alone knows; kept
+/// within what the player plays at.
 struct PolkaSpeedAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.speed]
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
-        let was = piece.player.tempoPercent
-        guard let asked = action["percent"]?.int ?? action["change"]?.int.map({ was + $0 }) else { return .couldNot(.unknown) }
-        let speed = TempoReading.clamped(asked)
-        guard speed != was || asked == was else { return .couldNot(asked > was ? .fastest(speed) : .slowest(speed)) }
-        piece.player.tempoPercent = speed
-        return .setSpeed(speed)
+        let tempo = piece.player.tempo
+        guard let asked = Self.asked(action, of: tempo) else { return .couldNot(.unknown) }
+        let was = tempo.share
+        let words = PolkaTempoWords(piece.session.text, tempo.reading)
+        let share = TempoShare.clamped(asked)
+        guard share != was || asked == was else { return .couldNot(asked > was ? .fastest(words.said(share)) : .slowest(words.said(share))) }
+        tempo.share = share
+        return .setTempo(words.said(share))
+    }
+
+    /// The share asked, past the limits too; nil for beats of a piece whose beats are not known.
+    static func asked(_ action: JSONValue, of tempo: TempoSetting) -> Double? {
+        if let beats = action["beats"]?.int {
+            guard let reading = tempo.reading, reading.known else { return nil }
+            return beats == reading.heard() ? TempoShare.whole : Double(beats) / reading.beatsPerMinute
+        }
+        if let percent = action["percent"]?.int { return TempoShare.share(percent) }
+        return action["change"]?.int.map { TempoShare.rounded(tempo.share + TempoShare.share($0)) }
     }
 }
 
-/// «Повтор» on or off; it is the chosen place's, and in «Крупно» it is always on.
+/// «Повтор» on or off; it is the chosen place's, and in the window «Падающие ноты» it is always on.
 struct PolkaRepeatAct: PolkaAct {
     let changes: Set<PolkaActPart> = [.repeats, .cursor]
 
     func perform(_ action: JSONValue, in piece: PolkaActState) async -> PolkaDeed {
         guard case .bool(let on)? = action["on"] else { return .couldNot(.unknown) }
         guard piece.score.selectionModel.selection != nil else { return .couldNot(.noPlaceToRepeat) }
-        guard on || !piece.session.tools.rhythm.open else { return .couldNot(.alwaysRepeats) }
+        guard on || !piece.session.tools.window.repeats else { return .couldNot(.alwaysRepeats) }
         if piece.player.cycle != on {
             piece.player.apply(.cycle)
             // Turned on, it takes the cursor to the place's start.

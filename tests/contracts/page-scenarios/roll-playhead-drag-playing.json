@@ -3,12 +3,12 @@
   "protects": [
     "PLAY-02"
   ],
-  "says": "While the piece plays, the falling notes are taken at once by a finger or the stylus anywhere over the keys and led: down is forward, up is back, let go they stand on the sixteenth grid, never outside the place. Nothing holds the touch first, and nothing else is told.",
+  "says": "While the piece plays, the falling notes are taken at once by a finger or the stylus anywhere over the keys and led: down is forward, up is back, let go they stay where they are, on no grid, never outside the place. Nothing holds the touch first, and nothing else is told.",
   "page": "roll",
   "fixture": "fur-elise-roll.json",
   "viewport": {
     "width": 1194,
-    "height": 457
+    "height": 469
   },
   "steps": [
     {
@@ -83,7 +83,7 @@
               "drag": {
                 "phase": "move",
                 "handle": "black",
-                "tick": 3240
+                "tick": 3294
               }
             },
             {
@@ -94,7 +94,7 @@
             }
           ]
         },
-        "note": "on to 3240 on the grid as they are let go; nothing else in between"
+        "note": "on to 3294, where they are let go; nothing else in between and no step back"
       }
     },
     {
@@ -143,7 +143,7 @@
               "drag": {
                 "phase": "move",
                 "handle": "black",
-                "tick": 2880
+                "tick": 2826
               }
             },
             {
@@ -154,7 +154,7 @@
             }
           ]
         },
-        "note": "back to 2880 on the grid"
+        "note": "back to 2826, where they are let go"
       }
     },
     {

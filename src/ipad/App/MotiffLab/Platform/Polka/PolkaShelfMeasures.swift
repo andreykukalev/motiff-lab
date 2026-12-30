@@ -11,6 +11,16 @@ enum PolkaShelfMeasure {
     static let edgeGap: CGFloat = 2
     /// canvas B-09: «Показать ноты» 129 на месте трёх кнопок справа
     static let showNotes: CGFloat = 129
+    /// canvas NE-06, NE-27 of 29.12: имя рукой 19 в кнопке возврата 49
+    static let backHand: CGFloat = 19
+    /// kit rules, «Кнопка возврата (NE-06)»: адрес ui 16/600
+    static let backBars: CGFloat = 16
+    /// kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки, стороны 14
+    static let backCorner: CGFloat = 14
+    /// kit rules, «Кнопка возврата (NE-06)», на бумаге (NE-08): уголки pencil 2,5
+    static let backCornerWidth: CGFloat = 2.5
+    /// behavior.md, 4.4.3: касание «Повтора» без места «на мгновение выделяет пунктир посередине полки»; 1,2 с, пока у дизайнера нет числа
+    static let offerPointed: TimeInterval = 1.2
     /// canvas NE-06, NE-19: плашка метронома с «^», 108
     static let metronome: CGFloat = 108
     /// canvas NE-09: в половине экрана плашка метронома 96
@@ -45,4 +55,8 @@ enum PolkaShelfMeasure {
     static let hands: CGFloat = 138
     /// canvas PS-01: плашка трёх рук, углы 16
     static let handsRadius: CGFloat = 16
+    /// canvas PS-09: темп метронома на полке PDF 72; так же «150 %» у записи
+    static let countWidth: CGFloat = 72
+    /// canvas PS-09: «в минуту» 14/500
+    static let countCaption: CGFloat = 14
 }

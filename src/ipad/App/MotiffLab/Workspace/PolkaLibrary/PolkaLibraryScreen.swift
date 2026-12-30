@@ -44,8 +44,7 @@ struct PolkaLibraryScreen: View {
     @State private var details: LibraryEntry?
     @State private var sectionsOpen = false
     @State private var notice: PolkaLibraryNotice?
-    /// The notice's (i) is open: it stays until the (i) is closed or the next notice comes (E-pupitr-lib-1).
-    @State private var noticeRead = false
+    @State private var noticeWait = PolkaNoticeWait()
     @State private var asking: PolkaLibraryAsking?
     /// What «Метки приёмов» asks: its labels to rename or delete, or the question before one goes.
     @State private var labelAsking: PolkaLibraryLabelAsking?
@@ -76,7 +75,6 @@ struct PolkaLibraryScreen: View {
                 main(wide: wide)
             }
             .overlay(alignment: .leading) { if !wide && sectionsOpen { portraitSections } }
-            .overlay(alignment: .bottom) { noticeView }
             .overlay { dialogs }
         }
         .background {
@@ -94,9 +92,9 @@ struct PolkaLibraryScreen: View {
         .onChange(of: library.query.search) { _, _ in browser.searched() }
         .onChange(of: windows.welcome) { _, welcome in if let welcome { tell(.signedIn(welcome)) } }
         .onChange(of: library.failure) { _, failure in
-            guard case .deleteFailed(let title) = failure else { return }
+            guard case .deleteFailed = failure else { return }
             library.showProblem(nil)
-            tell(.notDeleted(title))
+            tell(.notDeleted)
         }
         .onAppear {
             PolkaSpeed.untilDrawn(PolkaSpeed.libraryFirstFrame)
@@ -120,8 +118,12 @@ struct PolkaLibraryScreen: View {
         .padding(.top, PolkaSpace.md)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .overlay(alignment: .bottom) {
-            if let last = openEntry {
-                PolkaLibraryOpenBar(entry: last, sounding: sound.holds(library.piece), row: openRow, text: text, pause: sound.pause) { open(last) }
+            VStack(spacing: 0) {
+                noticeView
+                PolkaLibraryObservationsTold(text: text)
+                if let last = openEntry {
+                    PolkaLibraryOpenBar(entry: last, sounding: sound.holds(library.piece), row: openRow, text: text, pause: sound.pause) { open(last) }
+                }
             }
         }
     }
@@ -270,15 +272,10 @@ struct PolkaLibraryScreen: View {
 
     @ViewBuilder private var noticeView: some View {
         if let notice {
-            PolkaNotice(text: notice.text, detail: notice.detail,
-                        action: notice.undo.map { step in PolkaAction(title: text["polkaPiece.bringBack"]) { bringLabelsBack(step) } }) { read in
-                noticeRead = read
-                if !read { expire(notice) }
-            }
-            .padding(PolkaSpace.lg)
-            .padding(.bottom, stripRoom)
-            .frame(maxWidth: PolkaMeasure.dialogWidth)
-            .id(notice.id)
+            PolkaNotice(text: notice.told.words,
+                        action: notice.undo.map { step in PolkaAction(title: text["polkaPiece.bringBack"]) { bringLabelsBack(step) } })
+                .polkaMessageBand()
+                .id(notice.id)
         }
     }
 
@@ -377,23 +374,10 @@ struct PolkaLibraryScreen: View {
         }
     }
 
-    /// A notice over the list for the kit's time, or until the next while VoiceOver runs, and said aloud with what
-    /// its (i) holds.
+    /// A message at the screen's foot for the kit's time (PolkaNoticeWait).
     private func tell(_ what: PolkaLibraryNotice.What) {
         let shown = PolkaLibraryNotice(what, text)
         notice = shown
-        noticeRead = false
-        UIAccessibility.post(notification: .announcement,
-                             argument: [shown.text, shown.detail].compactMap { $0 }.joined(separator: ". "))
-        expire(shown)
-    }
-
-    /// Takes the notice off after the kit's time, unless another has come or its (i) is being read (E-pupitr-lib-1).
-    private func expire(_ shown: PolkaLibraryNotice) {
-        guard let seconds = PolkaNotice.shownFor else { return }
-        Task {
-            try? await Task.sleep(for: .seconds(seconds))
-            if notice?.id == shown.id && !noticeRead { notice = nil }
-        }
+        noticeWait.begin(shown.told) { if notice?.id == shown.id { notice = nil } }
     }
 }

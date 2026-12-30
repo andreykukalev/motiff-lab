@@ -14,8 +14,6 @@ struct PolkaSlider: View {
     var step = 1
     /// Every how many the long ticks and their numbers stand.
     let marks: Int
-    /// Where the value goes by itself (B-65: the ramp's end), in `brass` from the thumb on; nil or not above it: nothing.
-    var target: Int?
     let spoken: (Int) -> String
 
     var body: some View {
@@ -23,30 +21,13 @@ struct PolkaSlider: View {
             let thumb = PolkaSize.sliderThumb
             let run = max(proxy.size.width - thumb, 1)
             let at = run * Self.part(of: value, in: range)
-            let ahead = target.map { max(run * Self.part(of: $0, in: range) - at, 0) } ?? 0
             VStack(alignment: .leading, spacing: PolkaSpace.xxs) {
-                ZStack(alignment: .leading) {
-                    Capsule().fill(PolkaColor.hair).frame(height: PolkaSize.sliderTrack)
-                        .padding(.horizontal, thumb / 2)
-                    Rectangle().fill(PolkaColor.brass).frame(width: ahead, height: PolkaSize.sliderTrack)
-                        .offset(x: thumb / 2 + at)
-                    Capsule().fill(PolkaColor.ink).frame(width: at, height: PolkaSize.sliderTrack)
-                        .offset(x: thumb / 2)
-                    Circle().fill(PolkaColor.paper)
-                        .overlay { Circle().strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.sliderThumbBorder) }
-                        .frame(width: thumb, height: thumb)
-                        .offset(x: at)
-                }
+                PolkaSliderTrack(at: at)
                 ticks(along: run)
                 numbers(along: run)
             }
             .frame(maxHeight: .infinity, alignment: .top)
-            .contentShape(Rectangle())
-            .onTapGesture(coordinateSpace: .local) { place in slide(to: place.x, of: run) }
-            .polkaListTouch { place in slide(to: place.x, of: run) }
-            .simultaneousGesture(DragGesture().onChanged { touch in
-                if abs(touch.translation.width) > abs(touch.translation.height) { slide(to: touch.location.x, of: run) }
-            })
+            .polkaSlides { place in slide(to: place, of: run) }
         }
         .frame(height: PolkaSize.sliderHeight)
         .accessibilityElement()
@@ -128,6 +109,42 @@ struct PolkaSlider: View {
         let below = max(down, range.lowerBound)
         let above = min(down + step, range.upperBound)
         return raw - CGFloat(below) < CGFloat(above) - raw ? below : above
+    }
+}
+
+/// A slider's track, `ink` up to its thumb `at` points along it, in `paper` framed in `ink`; with `mark`, a line in `edge` across it
+/// that far along, under the thumb.
+struct PolkaSliderTrack: View {
+    let at: CGFloat
+    var mark: CGFloat?
+
+    var body: some View {
+        let thumb = PolkaSize.sliderThumb
+        ZStack(alignment: .leading) {
+            Capsule().fill(PolkaColor.hair).frame(height: PolkaSize.sliderTrack).padding(.horizontal, thumb / 2)
+            Capsule().fill(PolkaColor.ink).frame(width: at, height: PolkaSize.sliderTrack).offset(x: thumb / 2)
+            if let mark {
+                Capsule().fill(PolkaColor.edge).frame(width: PolkaTempoMeasure.mark, height: PolkaTempoMeasure.markHeight)
+                    .offset(x: (thumb - PolkaTempoMeasure.mark) / 2 + mark)
+            }
+            Circle().fill(PolkaColor.paper)
+                .overlay { Circle().strokeBorder(PolkaColor.ink, lineWidth: PolkaMeasure.sliderThumbBorder) }
+                .frame(width: thumb, height: thumb)
+                .offset(x: at)
+        }
+    }
+}
+
+extension View {
+    /// A tap or a drag along the view hands over how far along it the finger is; a drag across it stays the scroll's of what
+    /// holds it, and a finger that slipped as a list was led is a tap still.
+    func polkaSlides(to place: @escaping (CGFloat) -> Void) -> some View {
+        contentShape(Rectangle())
+            .onTapGesture(coordinateSpace: .local) { place($0.x) }
+            .polkaListTouch { place($0.x) }
+            .simultaneousGesture(DragGesture().onChanged { touch in
+                if abs(touch.translation.width) > abs(touch.translation.height) { place(touch.location.x) }
+            })
     }
 }
 

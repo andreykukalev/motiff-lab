@@ -52,17 +52,11 @@ final class PolkaPanelsAwayTests: XCTestCase {
         let panels = session.tools.panels
         var open: PolkaPieceScreen.Panel? = .place
         let place = Binding(get: { open }, set: { open = $0 }).place
-        panels.onTop = [session.strip.takeClosing, PolkaPanelsFollow.closing(session.tools.trace), PolkaPanelsFollow.closing(place)]
+        panels.onTop = [PolkaPanelsFollow.closing(session.tools.trace), PolkaPanelsFollow.closing(place)]
         session.score.handle(.blank)
         XCTAssertNil(open)
         XCTAssertFalse(panels.away, "the place's panel alone")
 
-        session.strip.take(.touch)
-        session.strip.touchBegan(beside: true)
-        session.score.handle(.blank)
-        XCTAssertFalse(session.strip.isOpen)
-        XCTAssertFalse(panels.away, "the strip alone")
-        session.strip.touchBegan(beside: true)
         session.score.handle(.blank)
         XCTAssertTrue(panels.away)
 
@@ -71,26 +65,6 @@ final class PolkaPanelsAwayTests: XCTestCase {
         session.score.handle(.blank)
         XCTAssertTrue(panels.away, "another panel goes with the rest")
         XCTAssertEqual(open, .tools, "and is open when they are back")
-    }
-
-    /// The strip closed by the touch that put a PDF over the notes: the first touch of its page hides the panels.
-    func testTheTouchThatLeftTheNotesIsNotThePdfs() {
-        let session = session()
-        session.tools.panels.onTop = [session.strip.takeClosing]
-        session.strip.take(.touch)
-        session.strip.touchBegan(beside: true)
-        session.strip.leftScreen()
-        PolkaPdfSession(over: session).paperTouched()
-        XCTAssertTrue(session.tools.panels.away)
-    }
-
-    /// A piece just opened has the strip thin, so one touch leaves the notes alone (Andrei, 24 December).
-    func testAPieceJustOpenedHidesAllWithOneTouch() {
-        let session = session()
-        session.tools.panels.onTop = [session.strip.takeClosing]
-        session.strip.touchBegan(beside: true)
-        session.score.handle(.blank)
-        XCTAssertTrue(session.tools.panels.away)
     }
 
     /// BP-01: with the keyboard up the touch puts it away and leaves the panel with what was typed in it.
@@ -271,8 +245,9 @@ final class PolkaPanelsAwayTests: XCTestCase {
     /// The sheet's actions for VoiceOver and Switch Control (brief 4.2.16): «Показать панели» first while they are away.
     func testTheSheetsActionsBeginWithTheWayBackWhileThePanelsAreAway() {
         let turns: [PolkaSheetElement.Action] = [.nextPage, .previousPage, .chooseBar]
-        XCTAssertEqual(PolkaSheetElement.actions(away: true), [.showPanels] + turns)
-        XCTAssertEqual(PolkaSheetElement.actions(away: false), turns + [.hidePanels])
+        XCTAssertEqual(PolkaSheetElement.actions(away: true, back: false), [.showPanels] + turns)
+        XCTAssertEqual(PolkaSheetElement.actions(away: true, back: true), [.showPanels, .goBack] + turns, "the shelf's button is away too")
+        XCTAssertEqual(PolkaSheetElement.actions(away: false, back: true), turns + [.hidePanels])
         XCTAssertEqual(UIText(language: "ru")[PolkaSheetElement.Action.showPanels.name], "Показать панели")
     }
 
@@ -299,8 +274,9 @@ final class PolkaPanelsAwayTests: XCTestCase {
         XCTAssertFalse(session.tools.panels.away)
     }
 
-    /// «Крупно» opens with its panels; there the paper round the notes and round the lanes hides them as anywhere (BP-06).
-    func testThePaperOfLargeAndOfTheLanesHidesThePanels() async throws {
+    /// The window «Падающие ноты» opens with its panels; there the paper round the notes and round the lanes hides them as
+    /// anywhere (BP-06).
+    func testThePaperOfTheWindowHidesThePanels() async throws {
         let kit = try await OpenedKitSession.open()
         defer { kit.close() }
         let session = kit.session
@@ -308,20 +284,20 @@ final class PolkaPanelsAwayTests: XCTestCase {
         let second = PhrasePlace(unit: kit.units[1])
         session.phrases.choose(second)
         for _ in 0..<50 where session.player.selection != second.span { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertEqual(session.player.selection, second.span, "a place to show large")
+        XCTAssertEqual(session.player.selection, second.span, "a place to show in it")
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
-        session.tools.rhythm.enter(.notes)
-        for _ in 0..<50 where !session.tools.rhythm.open { try await Task.sleep(for: .milliseconds(20)) }
-        XCTAssertTrue(session.tools.rhythm.open)
+        session.pressFalling()
+        for _ in 0..<50 where !session.tools.window.open { try await Task.sleep(for: .milliseconds(20)) }
+        XCTAssertTrue(session.tools.window.open)
         XCTAssertFalse(session.tools.panels.away, "back as it opens")
         session.score.handle(.blank)
         XCTAssertTrue(session.tools.panels.away)
-        session.tools.rhythm.falling.roll.received([.blank])
+        session.tools.window.falling.roll.received([.blank])
         XCTAssertFalse(session.tools.panels.away)
-        session.tools.rhythm.falling.roll.received([.blank])
+        session.tools.window.falling.roll.received([.blank])
         XCTAssertTrue(session.tools.panels.away)
-        XCTAssertTrue(session.tools.rhythm.open, "«Крупно» stays")
+        XCTAssertTrue(session.tools.window.open, "the window stays")
     }
 
     func testOnlyWhatOpensBringsThePanelsBack() {

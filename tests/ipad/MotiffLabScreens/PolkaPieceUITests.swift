@@ -99,7 +99,7 @@ final class PolkaPieceUITests: XCTestCase {
     /// The one cursor (17.12, kit «Курсор звука, место и что звучит», C-03; brief 6.8.4 item 6), checked in the app's state
     /// (the probe's `sel`, `tick`, `loop`, `playing`), not the picture: with «Повтор» on and the place playing round, a
     /// double tap on another bar of the first system (at `x` across the screen, on its staves: past its end is empty paper)
-    /// makes it the place and takes the cursor to its start, playing on; «Вернуть» brings the place before back and the
+    /// makes it the place and takes the cursor to its start, playing on; the shelf's way back brings the place before back and the
     /// cursor into it, still playing; then the sound pauses.
     private func oneCursor(_ walk: Walk, otherBarAt x: CGFloat) throws {
         let chosen = try walk.until("the place chosen") { $0.span("sel") != nil }
@@ -115,7 +115,7 @@ final class PolkaPieceUITests: XCTestCase {
             guard let now = probe.span("sel"), now != place else { return false }
             return probe.on("playing") && cursor(in: now, probe)
         }
-        try PieceControls(walk: walk).bringPlaceBack()
+        try PieceControls(walk: walk).goBack()
         try walk.until("the place before, the cursor back in it, playing on", timeout: 6) { probe in
             probe.span("sel") == place && probe.on("playing") && cursor(in: place, probe)
         }
@@ -198,7 +198,7 @@ final class PolkaPieceUITests: XCTestCase {
         try walk.see("the cursor in sight again: nothing to return to") { !walk.button(beginning: "Вернуться к курсору").exists }
         try walk.need(pages, "the strip still open after the return")
         // Beside the strip, on the top bar's paper by its way back, where a touch does nothing else.
-        walk.button("Библиотека").coordinate(withNormalizedOffset: CGVector(dx: 3, dy: 0.5)).tap()
+        walk.button("Библиотека").coordinate(withNormalizedOffset: CGVector(dx: 1, dy: 0.5)).withOffset(CGVector(dx: 40, dy: 0)).tap()
         try walk.see("the strip thin again by a touch beside it") { !pages.exists }
     }
 
@@ -330,8 +330,10 @@ final class PolkaPieceUITests: XCTestCase {
         }
         title.typeText(" 2")
         try walk.press(walk.button("Сохранить сведения"), "«Сохранить сведения» of the details")
+        try walk.need(walk.element("Сохранено"), "that they are saved, in the button's place", timeout: 10)
+        XCTAssertFalse(walk.button("Сохранить сведения").exists, "nothing more to save")
+        try walk.press(walk.button("Закрыть"), "the details' ×")
         try walk.need(walk.said("Für Elise 2"), "the new title in the top bar", timeout: 10)
-        XCTAssertFalse(walk.button("Сохранить сведения").exists, "the details closed")
         try walk.need(walk.button("Библиотека"), "the piece still on the screen")
         walk.shot(name + "-retitled", settle: 2)
 

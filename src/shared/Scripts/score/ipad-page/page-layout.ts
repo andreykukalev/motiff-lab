@@ -9,7 +9,6 @@ import type { LaidOut, PageCommands, PagesInView } from "../page-contract.js";
 import { markPageShape } from "../page-shape.js";
 import { READING_LINE_PX, post, state } from "./page-state.js";
 import { redraw } from "./page-ink.js";
-import { placeBookmarks } from "./page-bookmarks.js";
 import { placePhrases } from "./page-phrases.js";
 import { placeNotes } from "./page-marks.js";
 import { tintUnheard } from "./page-versions.js";
@@ -30,7 +29,9 @@ import { keepView, turningPages } from "./page-turning.js";
 import { forgetGone, keepTop, laidOut, newRoom, noteTop } from "./page-top.js";
 import { hideAhead } from "./page-ahead.js";
 import { releaseFoot } from "./page-foot.js";
+import { forgetSheet, reportSheet } from "./page-sheet-view.js";
 import { drawPlaceOffer } from "./page-place-offer.js";
+import { drawWayBack } from "./page-way-back.js";
 import { coverCut } from "./page-cut-line.js";
 
 /** What each engraved page holds, read when it is shown. */
@@ -44,6 +45,7 @@ let standing: PageGeometry[] = [];
  */
 export function show({ pages, timemap }: Parameters<PageCommands["show"]>[0]): LaidOut {
     reported = "";
+    forgetSheet();
     forgetRings();
     forgetGone();
     // Other pages: no card shows at a mark of the ones before (r-1), and no half of a page of before over them (a new
@@ -107,7 +109,7 @@ export function layout(): LaidOut {
     // And the marks at noteheads, the bar before the place and the round's chords, whose words keep clear of them.
     placePhrases();
     drawPlaceOffer();
-    placeBookmarks();
+    drawWayBack();
     placeNotes();
     drawDiffers();
     placeTrace();
@@ -123,6 +125,7 @@ export function layout(): LaidOut {
     placeCount();
     coverCut();
     reportPages();
+    reportSheet();
     post({ laid: true });
     return { bars: state.frames.length, space: state.frames[0]?.space ?? 0 };
 }
@@ -203,6 +206,7 @@ export function listenScroll(): void {
         cancelAnimationFrame(scrolling);
         scrolling = requestAnimationFrame(() => {
             reportPages();
+            reportSheet();
             reportPlayheadAway();
             selection.placeMenu();
             tellMarkMoved(true);

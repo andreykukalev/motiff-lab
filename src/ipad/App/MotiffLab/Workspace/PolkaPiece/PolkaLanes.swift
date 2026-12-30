@@ -1,14 +1,18 @@
 import SwiftUI
 
-/// The lanes under the place's notes (brief 4.4.9; canvas IN-05 to IN-07): what the colours mean, what the lanes show and
-/// their scale in words in one row, and the notes falling onto the keyboard, or the two hands' rhythm as one strip (B-42). The right hand
-/// is `ink` and the left the lane's brass, named in words too, so no hand is told by colour alone. While the panels are
+/// The lanes under the sheet of notes (brief 4.4.9; canvas IN-05 to IN-10): the hands' colours and the scale in one
+/// row, and the notes falling onto the keyboard, or the two hands' rhythm in lines. The right hand
+/// is `ink` and the left the lane's brass, each with the hand's sign beside it, so no hand is told by colour alone. While the panels are
 /// away the lanes, the keyboard and what the colours mean stay (BP-06), and a touch of that row brings the panels back.
 struct PolkaLanes: View {
-    @ObservedObject var rhythm: PolkaRhythmModel
+    /// `falling` or `hands`.
+    let shown: PolkaFallingWindow.View
+    let window: PolkaFallingWindow
     @ObservedObject var roll: RollController
     @ObservedObject var panels: PolkaPanelsAway
     let player: Player
+    /// In half the screen (canvas IN-50, IN-51) the hands are small squares and «Авто» its icon alone.
+    let half: Bool
     let text: UIText
     let moveSound: (_ bars: Int) -> Void
 
@@ -22,17 +26,18 @@ struct PolkaLanes: View {
         .background(PolkaColor.paper)
         .preference(key: PolkaThemedEnds.self, value: .bottom)
         .accessibilityElement(children: .contain)
+        .accessibilityAction(.escape, window.close)
         .accessibilityIdentifier("ml-lanes")
     }
 
     private var lanes: some View {
-        let keyboard = rhythm.lanes == .keyboard
+        let keyboard = shown == .falling
         return ScoreRollView(roll: roll)
             // What the lanes show is said by the sound's position; the hands' strip has its own words.
             .accessibilityHidden(keyboard)
             .overlay(alignment: .bottom) {
                 if keyboard {
-                    PolkaLaneSoundElement(player: player, falling: rhythm.falling, text: text, move: moveSound)
+                    PolkaLaneSoundElement(player: player, falling: window.falling, text: text, move: moveSound)
                         .padding(.bottom, PolkaMeasure.keyboardHeight - PolkaSize.touchMin / 2)
                 }
             }
@@ -53,26 +58,17 @@ struct PolkaLanes: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
-    /// The row over the lanes: the colours at the left, the choice of what shows and the scale at the right; under each
-    /// other where one row is too narrow (a third of the screen, a large text).
+    /// The row over the lanes: the colours at the left and the scale at the right; under each other where one row is too
+    /// narrow (a third of the screen, a large text).
     private var top: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: PolkaSpace.lg) {
-                PolkaLanesLegend(rhythm: rhythm, text: text)
+                legend
                 Spacer(minLength: 0)
-                what
                 zoom
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaLanesLegend(rhythm: rhythm, text: text)
-                HStack(spacing: PolkaSpace.lg) {
-                    what
-                    zoom
-                }
-            }
-            VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                PolkaLanesLegend(rhythm: rhythm, text: text)
-                what
+                legend
                 zoom
             }
         }
@@ -84,84 +80,123 @@ struct PolkaLanes: View {
         .overlay { if panels.away { PolkaCleanPaper(touched: panels.bringBack) } }
     }
 
-    private var what: some View {
-        PolkaDropdown(caption: text["polkaPiece.lanes.what"],
-                      options: [PolkaOption(value: PolkaRhythmModel.Lanes.keyboard, title: text["polkaPiece.lanes.keyboard"]),
-                                PolkaOption(value: PolkaRhythmModel.Lanes.hands, title: text["polkaPiece.lanes.hands"])],
-                      selection: Binding(get: { rhythm.lanes }, set: { rhythm.enterLanes($0) }), fitsAll: true)
-            .fixedSize()
-            .accessibilityIdentifier("ml-lanes-what")
-            .polkaAway(panels.away)
-    }
+    private var legend: some View { PolkaLanesLegend(shown: shown, window: window, half: half, text: text) }
 
     @ViewBuilder
     private var zoom: some View {
-        if rhythm.lanes == .keyboard, !roll.failed { PolkaLanesZoom(roll: roll, text: text).polkaAway(panels.away) }
+        if !roll.failed { PolkaLanesZoom(shown: shown, roll: roll, half: half, text: text).polkaAway(panels.away) }
     }
 }
 
-/// What each colour of the lanes is; under it, when the app worked the hands out itself, that it did.
+/// The colour of each hand that plays, or how the rhythm's lines show the hands together; under it, when the app worked
+/// the hands out itself, that it did.
 private struct PolkaLanesLegend: View {
-    @ObservedObject var rhythm: PolkaRhythmModel
+    let shown: PolkaFallingWindow.View
+    @ObservedObject var window: PolkaFallingWindow
+    let half: Bool
     let text: UIText
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            HStack(spacing: PolkaSpace.md) {
-                named(text["polkaPiece.lanes.right"]) { hand(PolkaColor.ink) }
-                named(text["polkaPiece.lanes.left"]) { hand(PolkaLaneMeasure.left) }
-                if rhythm.lanes == .hands {
-                    named(text["polkaPiece.lanes.together"]) { sign(PolkaColor.ink, height: PolkaSpace.md) }
-                    named(text["polkaPiece.lanes.beats"]) { sign(PolkaColor.textMuted, height: PolkaSpace.xs) }
+            if shown == .hands {
+                HStack(spacing: PolkaSpace.sm) {
+                    PolkaHandsTogether()
+                    Text(text["polkaPiece.lanes.together"]).polkaText(PolkaType.tempoShare).foregroundStyle(PolkaColor.ink).fixedSize()
+                }
+                .accessibilityElement(children: .combine)
+            } else {
+                HStack(spacing: half ? PolkaSpace.sm : PolkaLaneMeasure.handsGap) {
+                    ForEach(window.playing, id: \.self) { hand in
+                        PolkaLaneHand(hand: hand, half: half)
+                            .accessibilityElement(children: .ignore)
+                            .accessibilityLabel(text["polkaPiece.lanes.\(hand.rawValue)"])
+                    }
                 }
             }
-            if rhythm.handsInferred {
+            if window.handsInferred {
                 Text(text["polkaPiece.lanes.inferred"]).polkaText(PolkaType.caption).foregroundStyle(PolkaColor.app)
             }
         }
     }
+}
 
-    private func named<Mark: View>(_ name: String, @ViewBuilder mark: () -> Mark) -> some View {
-        HStack(spacing: PolkaSpace.sm) {
-            mark().accessibilityHidden(true)
-            Text(name).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.ink).fixedSize()
+/// A hand's colour and its sign beside it; in half the screen the sign in a square of the colour.
+private struct PolkaLaneHand: View {
+    let hand: PlayerHands
+    let half: Bool
+
+    var body: some View {
+        let colour = hand == .left ? PolkaLaneMeasure.left : PolkaColor.ink
+        if half {
+            sign(PolkaLaneMeasure.handIcon).foregroundStyle(PolkaColor.paper)
+                .frame(width: PolkaLaneMeasure.handSquare, height: PolkaLaneMeasure.handSquare)
+                .background(colour, in: RoundedRectangle(cornerRadius: PolkaLaneMeasure.handRadius))
+        } else {
+            HStack(spacing: PolkaSpace.xs) {
+                RoundedRectangle(cornerRadius: PolkaLaneMeasure.swatchRadius).fill(colour)
+                    .frame(width: PolkaLaneMeasure.swatchWidth, height: PolkaLaneMeasure.swatchHeight)
+                sign(PolkaMeasure.iconMedium).foregroundStyle(PolkaColor.ink)
+            }
         }
     }
 
-    /// A hand's sign: a small lane of its colour.
-    private func hand(_ colour: Color) -> some View {
-        RoundedRectangle(cornerRadius: PolkaLaneMeasure.radius).fill(colour)
-            .frame(width: PolkaLaneMeasure.swatchWidth, height: PolkaLaneMeasure.swatchHeight)
-    }
-
-    /// A sign of the hands' strip: the bridge where they meet, or a beat's dot.
-    private func sign(_ colour: Color, height: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: PolkaRadius.xs).fill(colour).frame(width: PolkaSpace.xs, height: height)
+    /// The hand as the player sees their own: the left one the mirrored icon.
+    private func sign(_ size: CGFloat) -> some View {
+        PolkaIcon(.hand, size: size).scaleEffect(x: hand == .left ? -1 : 1)
     }
 }
 
-/// The lanes' scale in words (canvas IN-05 to IN-08): «Авто», the best view, then how many bars and octaves are in view,
-/// each with a step fewer and a step more; on two lines, then on three, where one is too narrow.
+/// The rhythm's sign of the hands striking together: a stroke of each and the bridge between them (canvas IN-10).
+private struct PolkaHandsTogether: View {
+    var body: some View {
+        VStack(spacing: 0) {
+            stroke(PolkaColor.ink)
+            Spacer(minLength: 0)
+            stroke(PolkaLaneMeasure.left)
+        }
+        .background(alignment: .leading) {
+            PolkaColor.ink.frame(width: PolkaLaneMeasure.togetherBridge)
+                .padding(.vertical, PolkaLaneMeasure.togetherRow / 2)
+        }
+        .frame(width: PolkaLaneMeasure.swatchWidth, height: PolkaLaneMeasure.togetherHeight)
+        .accessibilityHidden(true)
+    }
+
+    private func stroke(_ colour: Color) -> some View {
+        RoundedRectangle(cornerRadius: PolkaLaneMeasure.togetherRadius).fill(colour).frame(height: PolkaLaneMeasure.togetherRow)
+    }
+}
+
+/// The notes' names on the lanes, and the lanes' scale: «Авто», which shows the place whole, the time and the keys' width (canvas IN-05 to IN-07); of the two
+/// hands' rhythm «Авто» and the bars in a row (IN-10).
 struct PolkaLanesZoom: View {
+    let shown: PolkaFallingWindow.View
     @ObservedObject var roll: RollController
+    let half: Bool
     let text: UIText
+    @ObservedObject var settings = DeviceSettings.shared
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: PolkaSpace.sm) {
+                names
                 auto
                 bars
                 octaves
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
                 HStack(spacing: PolkaSpace.sm) {
+                    names
                     auto
                     bars
                 }
                 octaves
             }
             VStack(alignment: .leading, spacing: PolkaSpace.sm) {
-                auto
+                HStack(spacing: PolkaSpace.sm) {
+                    names
+                    auto
+                }
                 bars
                 octaves
             }
@@ -169,27 +204,41 @@ struct PolkaLanesZoom: View {
         .disabled(roll.zoom == nil)
     }
 
+    /// The rhythm has no names.
+    @ViewBuilder private var names: some View {
+        if shown == .falling {
+            let isOn = settings[PolkaLanesModel.namesSetting] != "off"
+            PolkaNamesButton(title: text["polkaPiece.lanes.names"], isOn: isOn, half: half) {
+                settings.set(PolkaLanesModel.namesSetting, isOn ? "off" : "on")
+            }
+            .accessibilityIdentifier("ml-lanes-names")
+        }
+    }
+
     private var auto: some View {
-        PolkaAutoButton(title: text["polkaPiece.zoom.auto"], hint: text["polkaPiece.zoom.auto.hint"], isOn: roll.zoom?.auto ?? true) {
+        PolkaAutoButton(title: text["polkaPiece.zoom.auto"], hint: text["polkaPiece.zoom.auto.hint"], isOn: roll.zoom?.auto ?? true, iconOnly: half) {
             roll.step(.auto)
         }
         .accessibilityIdentifier("ml-zoom-auto")
     }
 
     private var bars: some View {
-        count("bars", roll.zoom.map { Double($0.bars) }, fewer: .timeIn, more: .timeOut)
+        count("bars", name: text[shown == .hands ? "polkaPiece.zoom.row" : "polkaPiece.zoom.bars"], roll.zoom.map { Double($0.bars) },
+              fewer: .timeIn, more: .timeOut)
     }
 
-    private var octaves: some View {
-        count("octaves", roll.zoom?.octaves, fewer: .keysIn, more: .keysOut)
+    /// The rhythm has no keys to show wider.
+    @ViewBuilder private var octaves: some View {
+        if shown == .falling {
+            count("octaves", name: text["polkaPiece.zoom.octaves"], roll.zoom?.octaves, fewer: .keysIn, more: .keysOut)
+        }
     }
 
-    private func count(_ key: String, _ value: Double?, fewer: RollZoomStep, more: RollZoomStep) -> some View {
-        let name = text["polkaPiece.zoom.\(key)"]
-        return PolkaZoomCount(amount: PolkaZoomAmount(value ?? 1, key: "polkaPiece.zoom.\(key)", text), name: name,
-                              fewer: PolkaAction(title: text.format("polkaPiece.zoom.fewer", name)) { roll.step(fewer) },
-                              more: PolkaAction(title: text.format("polkaPiece.zoom.more", name)) { roll.step(more) },
-                              canLessen: can(fewer), canAdd: can(more))
+    private func count(_ key: String, name: String, _ value: Double?, fewer: RollZoomStep, more: RollZoomStep) -> some View {
+        PolkaZoomCount(amount: PolkaZoomAmount(value ?? 1, key: "polkaPiece.zoom.\(key)", text), name: name,
+                       fewer: PolkaAction(title: text.format("polkaPiece.zoom.fewer", name)) { roll.step(fewer) },
+                       more: PolkaAction(title: text.format("polkaPiece.zoom.more", name)) { roll.step(more) },
+                       canLessen: can(fewer), canAdd: can(more))
             .accessibilityIdentifier("ml-zoom-\(key)")
     }
 

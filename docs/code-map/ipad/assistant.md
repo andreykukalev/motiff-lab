@@ -28,11 +28,11 @@ stands in the way, the conversations, the consent and its card. The panel that d
 - `AssistantDesk.swift`: `AssistantDesk`, the panel's question on its way: `scope` (`choose`), `asked` (`askedHere`
   under its own conversation only, E-assistant-1; it grows with the answer's parts), `phase`, `standing` (why there is
   no answer now), `hasPro`; `opened` and `check` (`/assistant/status`; a gate is said only once a question is sent,
-  E-assistant-12), `send`, `agree`, `notNow`, `stop` (the panel closes, E-assistant-15), `leave` (the piece closes,
-  E-assistant-13), `askAgain`. `AssistantQuestion`: the field's words, up to 1000, which leave it only when they are
-  answered.
+  E-assistant-12), `send`, `agree`, `notNow`, `leave` (the piece closes, E-assistant-13; its panel closed,
+  the answer is written on, E-assistant-15), `askAgain`. `AssistantQuestion`: the field's words, up to 1000, which leave
+  it only when they are answered.
 - `AssistantConversations.swift`: the piece's conversations and the one open: `load`, `startNew`, `open`, `join`,
-  `kept` and `finished` (what the app did for a question stopped meanwhile), `takeBack` (a question kept with no answer), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
+  `kept` and `finished` (what the app did for a question the piece closed on), `takeBack` (a question kept with no answer), `rename`, `delete` and `putBack`, `decide` on a draft, `unread` (the file
   is there and not read). Each change is made to the list and to the file alike. `AssistantEarlierBars.swift`: a conversation
   kept before 1.28 (`AssistantChat.printedBars` is nil) takes the paper's bar numbers once, as `load` reads it (`renumber`, over
   `Platform/EarlierBars`, `bars.earlier`).

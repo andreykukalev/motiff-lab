@@ -90,7 +90,7 @@ extension PlaybackEngineTests {
     }
 
     func testTheMusicComesInAsTheCountEndsAtEverySpeed() {
-        for speed in [0.25, 0.7, 1.5] {
+        for speed in [0.1, 0.25, 0.7, 1.25] {
             let eighth = 12_000 / speed
             func frame(_ beats: Int) -> Int { Int((Double(beats) * eighth - 1e-6).rounded(.up)) }
             let clicks = counting(), notes = counting()

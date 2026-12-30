@@ -14,7 +14,7 @@ extension PolkaPieceSession {
         }.store(in: &following)
     }
 
-    /// The pages in view in words (brief 4.2.6), for the open strip and the notes' value for VoiceOver: «стр. 1 из 4», «стр. 1–2 из 4» with two
+    /// The pages in view in words (brief 4.2.6), for the map's value and the notes' for VoiceOver: «стр. 1 из 4», «стр. 1–2 из 4» with two
     /// to a row, «стр. 1 → 2 из 4» while half of the next page shows over this one (B-103).
     var pagesInView: String {
         pagesWords(page: "polkaPiece.page")
@@ -42,7 +42,9 @@ extension PolkaPieceSession {
     /// the piece plays: the page follows the sound by itself then, and the halves have their names.
     private func tellHalfTurned() {
         guard !(tools.panels.away && playing) else { return }
-        show(PolkaSessionNotice(text: text["polkaPiece.halfTurned"], detail: text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))))
+        let words = text["polkaPiece.halfTurned"]
+        let more = text.format("polkaPiece.halfTurned.more", String(score.pages.first + 1))
+        show(PolkaSessionNotice(text: words, spoken: PolkaSessionNotice.sentences(words, more)))
     }
 
     /// «Обычный размер»: the chosen size back, on the view nearest.

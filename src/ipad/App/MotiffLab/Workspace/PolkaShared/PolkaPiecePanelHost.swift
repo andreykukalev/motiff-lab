@@ -3,7 +3,7 @@ import SwiftUI
 /// Where a piece screen's panel stands, one at a time, however the iPad is held (kit rules, «Боковая панель и страница» and
 /// «Другие iPad», 25.12; canvas NE-02, NE-24, NE-26): at the right side from under the top bar to the piece's line, the
 /// notes beside it, while they keep `size.notes-width-min` of the screen's glass; else, on a mini upright or in half of the
-/// screen, a window over the whole width, in the place of the top bar and the notes, which stay as they are under it. The
+/// screen, a window over the whole width, in the place of the notes, which stay as they are under it. The
 /// screen's width decides, never the piece.
 struct PolkaPiecePanelLayout: Equatable {
     /// The room between the top bar and the strip.
@@ -28,23 +28,35 @@ struct PolkaPiecePanelLayout: Equatable {
 }
 
 private struct PolkaPanelLeaveKey: EnvironmentKey {
-    static let defaultValue: PolkaAction? = nil
+    static let defaultValue: (() -> Void)? = nil
 }
 
 extension EnvironmentValues {
-    /// The way from a panel that is a window back to what it covers, the notes by their word, with the panel kept behind them
-    /// (PolkaPieceFrame sets it): the window's own button, and what in a panel shows something in the notes. nil at the
-    /// side, where they are in view.
-    var polkaPanelLeave: PolkaAction? {
+    /// Takes a panel that is a window away from what it covers, for it to come back as it was left (PolkaPieceFrame sets it):
+    /// the window's × and pull, and what in a panel shows something in the notes. nil at the side, where they are in view.
+    var polkaPanelLeave: (() -> Void)? {
         get { self[PolkaPanelLeaveKey.self] }
         set { self[PolkaPanelLeaveKey.self] = newValue }
     }
 }
 
-/// A panel in its place: at the side under its header with the ×, in a window under the bar with the way back.
+private struct PolkaPanelBackKey: EnvironmentKey {
+    static let defaultValue: PolkaPanelBack? = nil
+}
+
+extension EnvironmentValues {
+    /// To the panel this one was opened from, by its name («‹ Инструменты», «‹ Ритм»); nil for one that opens by itself.
+    var polkaPanelBack: PolkaPanelBack? {
+        get { self[PolkaPanelBackKey.self] }
+        set { self[PolkaPanelBackKey.self] = newValue }
+    }
+}
+
+/// A panel in its place: at the side under its header with the ×, in a window under the bar that pulls it down; one opened from
+/// another has the way back to it (`EnvironmentValues.polkaPanelBack`) in the row under that bar.
 /// Its first frame is marked (`PolkaSpeed.panelFirstFrame`, begun where it was asked for). `footer` holds the buttons
 /// at its foot, which stay in view while its content scrolls («Звук записи», B-147); `row` is what stands under the
-/// header: the place the panel is about, or a row of the panel's own (the assistant's).
+/// header: a row of the panel's own (the assistant's); `place`, the place it is about, has its row there without it.
 struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     let layout: PolkaPiecePanelLayout
     let title: String
@@ -52,52 +64,71 @@ struct PolkaPiecePanelHost<Row: View, Content: View, Footer: View>: View {
     var titleSpoken: String?
     let icon: PolkaIconName?
     var brassIcon = false
+    var place: PolkaPanelPlace?
+    /// Its content goes from side to side.
+    var flush = false
     let row: Row
     let text: UIText
     let close: () -> Void
-    /// What the panel does as the window's own button leaves it.
+    /// What the panel does as the window's own bar leaves it.
     var left: () -> Void = {}
     @ViewBuilder let content: Content
     @ViewBuilder let footer: Footer
     @Environment(\.polkaPanelLeave) private var leave
+    @Environment(\.polkaPanelBack) private var back
+    @Environment(\.polkaPanelLeft) private var stood
 
     var body: some View {
-        PolkaPanel(name: titleSpoken ?? title, row: row, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil) {
-            if let leave {
-                PolkaWindowHeader(title: title, titleSpoken: titleSpoken, back: PolkaAction(title: leave.title, perform: goBack))
+        PolkaPanel(name: titleSpoken ?? title, row: rows, narrow: layout.side != PolkaSize.panelWidth, edged: layout.side != nil, flush: flush) {
+            let away = PolkaAction(title: text["polkaPiece.closePanel"], perform: goAway)
+            if leave == nil {
+                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon, close: away)
             } else {
-                PolkaPanelHeader(title: title, titleSpoken: titleSpoken, icon: icon, brassIcon: brassIcon,
-                                 close: PolkaAction(title: text["polkaPiece.closePanel"], perform: close))
+                PolkaPanelWindowBar(title: title, titleSpoken: titleSpoken, close: away)
             }
         } content: {
-            content
+            content.background { if let stood { PolkaPanelScroll(left: stood) } }
         } footer: {
             footer
         }
         .accessibilityIdentifier("ml-panel")
-        .accessibilityAction(.escape) { if leave == nil { close() } else { goBack() } }
+        .accessibilityAction(.escape, goAway)
     }
 
-    private func goBack() {
+    @ViewBuilder private var rows: some View {
+        if back != nil || place != nil { PolkaPanelPlaceRow(place: placed, back: back) }
+        row
+    }
+
+    /// The place as its row writes it: beside the way back a narrow panel has no room for its swatch (kit rules, «‹ Инструменты»).
+    private var placed: PolkaPanelPlace? {
+        var placed = place
+        if back != nil, layout.side ?? layout.room.width <= PolkaSize.panelWidthNarrow { placed?.swatch = false }
+        return placed
+    }
+
+    /// By its ×, its pull or VoiceOver's escape.
+    private func goAway() {
+        guard let leave else { return close() }
         left()
-        leave?.perform()
+        leave()
     }
 }
 
-extension PolkaPiecePanelHost where Row == PolkaPanelPlaceRow? {
+extension PolkaPiecePanelHost where Row == EmptyView {
     /// A panel about a `place`, in its row under the header; nil for a panel about none, which has no row.
     init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
          text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
-        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, row: place.map { PolkaPanelPlaceRow(place: $0) },
+        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, row: EmptyView(),
                   text: text, close: close, content: content, footer: footer)
     }
 }
 
-extension PolkaPiecePanelHost where Row == PolkaPanelPlaceRow?, Footer == EmptyView {
+extension PolkaPiecePanelHost where Row == EmptyView, Footer == EmptyView {
     /// The same with nothing at its foot.
     init(layout: PolkaPiecePanelLayout, title: String, titleSpoken: String? = nil, icon: PolkaIconName?, place: PolkaPanelPlace? = nil,
-         text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content) {
-        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, text: text, close: close,
-                  content: content, footer: { EmptyView() })
+         flush: Bool = false, text: UIText, close: @escaping () -> Void, @ViewBuilder content: () -> Content) {
+        self.init(layout: layout, title: title, titleSpoken: titleSpoken, icon: icon, place: place, flush: flush, row: EmptyView(),
+                  text: text, close: close, content: content, footer: { EmptyView() })
     }
 }

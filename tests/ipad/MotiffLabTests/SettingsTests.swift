@@ -59,11 +59,11 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(again["layers.ink"], "on")
     }
 
-    /// The name is cut at the longest kept; only spaces clear it; a profile not kept says why and stays open.
+    /// The name is cut at the longest kept; only spaces clear it; a profile not kept says why.
     func testTheNameIsCutAndOnlySpacesClearIt() async {
         let saves = Saves()
-        let profile = ProfileController(profile: PlayerProfile(name: "Андрей", photo: nil)) { name, _ in
-            saves.names.append(name)
+        let profile = ProfileController(profile: PlayerProfile(name: "Андрей", photo: nil)) { edited, _ in
+            saves.names.append(edited.name)
             return saves.problem
         }
         XCTAssertEqual(profile.name, "Андрей", "the editor starts from the account's profile")
@@ -71,17 +71,33 @@ final class SettingsTests: XCTestCase {
         XCTAssertEqual(profile.name.count, ProfileController.longestName)
 
         profile.name = "   "
-        let cleared = await profile.save()
-        XCTAssertTrue(cleared)
+        await profile.save()
+        XCTAssertEqual(profile.kept, PlayerProfile(name: nil, photo: nil))
         XCTAssertEqual(saves.names, [nil], "only spaces: no name")
 
         saves.problem = "Не сохранилось."
         profile.name = "  Андрей "
-        let saved = await profile.save()
-        XCTAssertFalse(saved)
+        await profile.save()
+        XCTAssertNotEqual(profile.kept, profile.edited)
         XCTAssertEqual(saves.names, [nil, "Андрей"])
         XCTAssertEqual(profile.message, .notSaved("Не сохранилось."))
         XCTAssertFalse(profile.saving)
+    }
+
+    /// The dialog stays once saved: the next save is edited from what this one kept, so a name typed back is a change too.
+    func testTheNextSaveIsEditedFromTheLast() async {
+        let saves = Saves()
+        let profile = ProfileController(profile: PlayerProfile(name: "Андрей", photo: nil)) { _, opened in
+            saves.names.append(opened?.name)
+            return nil
+        }
+        profile.name = "Аня"
+        await profile.save()
+        XCTAssertEqual(profile.kept, profile.edited)
+        profile.name = "Андрей"
+        XCTAssertNotEqual(profile.kept, profile.edited, "«Сохранить» is back")
+        await profile.save()
+        XCTAssertEqual(saves.names, ["Андрей", "Аня"])
     }
 
     /// E-settings-2: Save tapped again while the profile is on its way saves it once.
@@ -90,8 +106,8 @@ final class SettingsTests: XCTestCase {
         // Only the first save is held on its way, until the test lets it go; a let-go given early is kept. A second save
         // goes through at once, so it fails the assertions below rather than waiting on the same stream.
         let (held, letGo) = AsyncStream<Void>.makeStream()
-        let profile = ProfileController(profile: PlayerProfile(name: "Андрей", photo: nil)) { name, _ in
-            saves.names.append(name)
+        let profile = ProfileController(profile: PlayerProfile(name: "Андрей", photo: nil)) { edited, _ in
+            saves.names.append(edited.name)
             if saves.names.count == 1 {
                 for await _ in held { break }
             }
@@ -100,13 +116,13 @@ final class SettingsTests: XCTestCase {
 
         let first = Task { await profile.save() }
         _ = await profile.$saving.values.first { $0 }
-        let second = await profile.save()
-        XCTAssertFalse(second, "the second tap saves nothing")
-        XCTAssertEqual(saves.names, ["Андрей"])
+        await profile.save()
+        XCTAssertEqual(saves.names, ["Андрей"], "the second tap saves nothing")
+        XCTAssertNil(profile.kept)
 
         letGo.yield()
-        let firstSaved = await first.value
-        XCTAssertTrue(firstSaved)
+        await first.value
+        XCTAssertNotNil(profile.kept)
         XCTAssertFalse(profile.saving)
         XCTAssertEqual(saves.names, ["Андрей"], "kept once")
     }

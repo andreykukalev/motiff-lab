@@ -65,8 +65,8 @@ final class PolkaRecordingSession: ObservableObject {
     /// What a finger on the wave does (PolkaRecordingTouch.swift); published, for the player tells nothing as it lifts (E-reccursor-17).
     @Published var drawing: Drawing?
     private var following: Set<AnyCancellable> = []
-    /// How long the notice stays; the screen tells it when the notice's (i) is opened or closed.
-    let noticeWait = PolkaNoticeWait()
+    /// How long the notice stays.
+    private let noticeWait = PolkaNoticeWait()
     private var asked = false
     /// Where the musician stopped in the recording, kept on this iPad.
     let left: RecordingLeftPlace
@@ -422,7 +422,7 @@ final class PolkaRecordingSession: ObservableObject {
     }
 
     /// A whole segment was taken off, by «Снять выделение», by «Отсюда» for the next one or by a new one drawn: a notice
-    /// with the way back, «Вернуть» (kit rules, «Уведомление»; «Запись: отрезок, курсор, скорость»). A start
+    /// with the way back, «Вернуть» (kit rules, «Сообщение»; «Запись: отрезок, курсор, скорость»). A start
     /// alone goes with no words, and so does a saved segment, which «Отрезки» still has.
     func tellTaken(_ segment: RecordingSegment?) {
         guard let segment, let end = segment.end, player.segment != segment,
@@ -504,7 +504,7 @@ final class PolkaRecordingSession: ObservableObject {
         }
     }
 
-    /// A notice over the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    /// A notice on the recording's strip for the kit's time (or until another while VoiceOver runs), and VoiceOver told it.
     func show(_ shown: PolkaSessionNotice) {
         notice = shown
         noticeWait.begin(shown) { [weak self] in

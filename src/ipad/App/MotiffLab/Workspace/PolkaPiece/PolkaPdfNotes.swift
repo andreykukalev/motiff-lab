@@ -11,11 +11,22 @@ struct PolkaPdfNotes {
 }
 
 /// Follows the reading on the piece's screen: the notes read, the piece opens again with them, still on its PDF, once
-/// nothing is going on that it would break (`Quiet`). Until then «Ноты» in the top bar shows them. A reading that failed is told.
+/// nothing is going on that it would break (`Quiet`). Until then «Ноты» in the top bar shows them. A reading that failed is
+/// told, unless «Распознать ноты» is there to say it.
 struct PolkaPdfNotesFollow: ViewModifier {
     let session: PolkaPdfSession
     let notes: PolkaPdfNotes?
+    /// «Распознать ноты» is open, which breaks nothing: it waits for these notes.
+    let asking: Bool
+    /// Another panel is.
     let panelOpen: Bool
+    /// A recording stands over the pages: what is told waits for them, for nothing of theirs is seen.
+    let covered: Bool
+
+    /// Whether a reading that failed is told now: not under a recording, nor where «Распознать ноты» says it.
+    static func tells(_ step: PdfNotesReading.Step, asking: Bool, panelsAway: Bool, covered: Bool) -> Bool {
+        step == .failed && !covered && (!asking || panelsAway)
+    }
 
     /// What the piece opened again would break, none of it going on.
     struct Quiet {
@@ -31,7 +42,7 @@ struct PolkaPdfNotesFollow: ViewModifier {
     func body(content: Content) -> some View {
         content.background {
             if let notes {
-                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, panelOpen: panelOpen)
+                Follower(session: session, notes: notes, reading: notes.reading, contents: session.contents, panels: session.panels, asking: asking, panelOpen: panelOpen, covered: covered)
             }
         }
     }
@@ -42,12 +53,14 @@ struct PolkaPdfNotesFollow: ViewModifier {
         @ObservedObject var reading: PdfNotesReading
         @ObservedObject var contents: PolkaPdfContents
         @ObservedObject var panels: PolkaPanelsAway
+        let asking: Bool
         let panelOpen: Bool
+        let covered: Bool
         @ObservedObject private var metronome = Metronome.shared
         @ObservedObject private var pageViews = PageViewModel.shared
 
         private var quiet: Bool {
-            Quiet(panelsAway: panels.away, covered: panelOpen || notes.covered || contents.open, metronome: metronome.running,
+            Quiet(panelsAway: panels.away, covered: panelOpen || covered || notes.covered || contents.open, metronome: metronome.running,
                   sightReading: pageViews.concert).holds
         }
 
@@ -55,91 +68,12 @@ struct PolkaPdfNotesFollow: ViewModifier {
             Color.clear
                 .onAppear { reading.opened(session.piece.id) }
                 .onChange(of: reading.step == .ready && quiet, initial: true) { _, may in if may { notes.show(false) } }
-                .onChange(of: reading.step, initial: true) { _, step in
-                    guard step == .failed else { return }
+                .onChange(of: PolkaPdfNotesFollow.tells(reading.step, asking: asking, panelsAway: panels.away, covered: covered), initial: true) { _, tells in
+                    guard tells else { return }
                     let text = session.text
                     session.told.show(PolkaSessionNotice(text: text["polkaPdf.notes.failed"], detail: text["polkaPdf.notes.failed.more"]))
                     reading.told()
                 }
         }
-    }
-}
-
-/// «PDF | Ноты: 3 из 5» in the top bar while the notes are read (canvas PD-16), in the place of the switch they will have:
-/// how far the reading is, what may be done meanwhile and «Остановить» behind it. Read, «PDF | Ноты», which shows them.
-struct PolkaPdfNotesSwitch: View {
-    @ObservedObject var reading: PdfNotesReading
-    let text: UIText
-    /// A narrow window has room for the ring alone.
-    let narrow: Bool
-    let showNotes: () -> Void
-    @State private var open = false
-
-    var body: some View {
-        if !reading.mayAsk {
-            PolkaSourcePlate(name: text["polkaPiece.materials.switch"]) {
-                PolkaSourceTab(title: text["polkaPiece.materials.pdf"], chosen: true, action: {})
-                    .accessibilityIdentifier("ml-source-pdf")
-                if reading.step == .ready {
-                    PolkaSourceTab(title: text["polkaPiece.materials.notes"], chosen: false, action: showNotes)
-                        .accessibilityIdentifier("ml-source-notes")
-                } else {
-                    progress
-                }
-            }
-        }
-    }
-
-    private var progress: some View {
-        Button { open = true } label: {
-            HStack(spacing: PolkaSpace.sm) {
-                PolkaPdfNotesRing(done: Double(reading.page) / Double(max(reading.count, 1)))
-                if !narrow { Text(text.format("polkaPdf.notes.progress", String(reading.page), String(reading.count))).polkaText(PolkaType.label).monospacedDigit().lineLimit(1) }
-            }
-            .padding(.horizontal, PolkaSpace.md)
-            .frame(minWidth: PolkaSize.touchMin, minHeight: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPlateStyle(chosen: false, cornerRadius: PolkaRadius.md))
-        .accessibilityLabel(text.format("polkaPdf.notes.progress.spoken", String(reading.page), String(reading.count)))
-        .accessibilityIdentifier("ml-notes-progress")
-        .polkaPopover(isPresented: $open) { told }
-    }
-
-    private var told: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.md) {
-            Text(text.format("polkaPdf.notes.reading", String(reading.page), String(reading.count))).polkaText(PolkaType.cardTitle)
-                .accessibilityAddTraits(.isHeader)
-            Text(text["polkaPdf.notes.reading.more"] + (reading.step == .reading ? " " + text["polkaPdf.notes.reading.stop"] : "")).polkaText(PolkaType.body)
-                .fixedSize(horizontal: false, vertical: true)
-            if reading.step == .reading {
-                Button {
-                    open = false
-                    reading.stop()
-                } label: {
-                    Text(text["polkaPdf.notes.stop"]).frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.polka(.normal))
-                .accessibilityIdentifier("ml-notes-stop")
-            }
-        }
-        .foregroundStyle(PolkaColor.ink)
-        .padding(PolkaSpace.sm)
-        .frame(width: PolkaPdfMeasure.notesPopover)
-    }
-}
-
-/// How far the reading is, a ring filled from its top.
-private struct PolkaPdfNotesRing: View {
-    let done: Double
-
-    var body: some View {
-        let line = PolkaPdfMeasure.notesRingLine
-        ZStack {
-            Circle().stroke(PolkaColor.line, lineWidth: line)
-            Circle().trim(from: 0, to: min(max(done, 0), 1)).stroke(PolkaColor.ink, style: StrokeStyle(lineWidth: line, lineCap: .round))
-                .rotationEffect(.radians(-.pi / 2))
-        }
-        .frame(width: PolkaPdfMeasure.notesRing, height: PolkaPdfMeasure.notesRing)
-        .accessibilityHidden(true)
     }
 }

@@ -55,25 +55,29 @@ final class PolkaAssistantActsTests: XCTestCase {
     }
     private func chosen(_ session: PolkaPieceSession) -> Range<Double>? { session.labels.placeTicks }
 
+    private func tempo(_ session: PolkaPieceSession, _ share: Double) -> SaidWords {
+        PolkaTempoWords(session.text, session.player.tempo.reading).said(share)
+    }
+
     // MARK: - Several actions, one step back
 
     /// «Повторяй Тему по кругу, только медленнее, процентов шестьдесят» (B-24e).
     func testOneRequestSoundsAndGoesBackInOneStep() async throws {
         let (session, units) = try await open()
         let acts = session.tools.acts
-        for (tool, arguments) in [("app.choose", #"{"place": \#(phrase(2))}"#), ("app.speed", #"{"percent": 60, "change": null}"#),
+        for (tool, arguments) in [("app.choose", #"{"place": \#(phrase(2))}"#), ("app.speed", #"{"beats": null, "percent": 60, "change": null}"#),
                                   ("app.repeat", #"{"on": true}"#), ("app.play", "{}")] {
             let done = try await ask(session, tool, arguments)
             XCTAssertTrue(done, tool)
         }
         XCTAssertEqual(chosen(session), PhrasePlace(unit: units[1]).span)
-        XCTAssertEqual(session.player.tempoPercent, 60)
+        XCTAssertEqual(session.player.tempo.share, 0.6)
         XCTAssertTrue(session.player.cycle)
         XCTAssertEqual(session.player.state, .playing)
         let own = PhrasePlace(unit: units[1]), address = own.address(in: session.player.barBeats)
         XCTAssertEqual(address.text, "4.3–8.2", "inside its bars at both ends (Andrei, 23.12)")
         let place = PolkaActPlace(name: PlaceName.of(own, at: address, titled: true, session.text), spokenBars: address.words(session.text))
-        XCTAssertEqual(acts.told(for: "q1"), PolkaActWords(text: session.text).line([.setSpeed(60)], sounding: .init(place: place, repeats: true)))
+        XCTAssertEqual(acts.told(for: "q1"), PolkaActWords(text: session.text).line([.setTempo(tempo(session, 0.6))], sounding: .init(place: place, repeats: true)))
         XCTAssertEqual(acts.backs["q1"], .offered)
 
         await acts.takeBack("q1")
@@ -81,7 +85,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         await until { session.player.state == .stopped }
         XCTAssertEqual(session.player.state, .stopped)
         XCTAssertNil(chosen(session), "no place was chosen before")
-        XCTAssertEqual(session.player.tempoPercent, 100)
+        XCTAssertEqual(session.player.tempo.share, 1.0)
     }
 
     func testThePlaceBeforeComesBackHoweverManyWereChosen() async throws {
@@ -97,16 +101,32 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span)
     }
 
+    /// The way back leads where it led before the request's places, not to nowhere (E-back-18).
+    func testTheWayBackLeadsWhereItLedBefore() async throws {
+        let (session, units) = try await open()
+        let (first, second) = (PhrasePlace(unit: units[0]), PhrasePlace(unit: units[1]))
+        session.phrases.choose(first)
+        await until { self.chosen(session) == first.span && session.player.selection == first.span }
+        session.phrases.choose(second)
+        await until { self.chosen(session) == second.span && session.wayBack.leads?.place?.ticks == first.span }
+        try await ask(session, "app.choose", #"{"place": \#(phrase(3))}"#)
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, second.span)
+        _ = session.tools.acts.told(for: "q1")
+        await session.tools.acts.takeBack("q1")
+        XCTAssertEqual(chosen(session), second.span)
+        XCTAssertEqual(session.wayBack.leads?.place?.ticks, first.span)
+    }
+
     /// The musician's own change of the same thing since: nothing of the request goes back, and it says so.
     func testAChangeOfTheMusiciansOwnKeepsAllOfIt() async throws {
         let (session, units) = try await open()
         try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)
-        try await ask(session, "app.speed", #"{"percent": 60, "change": null}"#)
+        try await ask(session, "app.speed", #"{"beats": null, "percent": 60, "change": null}"#)
         _ = session.tools.acts.told(for: "q1")
-        session.player.tempoPercent = 80
+        session.player.tempo.share = 0.8
         await session.tools.acts.takeBack("q1")
         XCTAssertEqual(session.tools.acts.backs["q1"], .refused)
-        XCTAssertEqual(session.player.tempoPercent, 80)
+        XCTAssertEqual(session.player.tempo.share, 0.8)
         XCTAssertEqual(chosen(session), PhrasePlace(unit: units[0]).span, "nor does the place, which stood untouched")
     }
 
@@ -161,18 +181,30 @@ final class PolkaAssistantActsTests: XCTestCase {
 
     func testTheSpeedStepsFromWhatItIsAndStopsAtItsEnds() async throws {
         let (session, _) = try await open()
-        session.player.tempoPercent = 90
-        let slower = try await ask(session, "app.speed", #"{"percent": null, "change": -10}"#)
+        session.player.tempo.share = 0.9
+        let slower = try await ask(session, "app.speed", #"{"beats": null, "percent": null, "change": -10}"#)
         XCTAssertTrue(slower)
-        XCTAssertEqual(session.player.tempoPercent, 80)
-        session.player.tempoPercent = 145
-        let faster = try await ask(session, "app.speed", #"{"percent": null, "change": 20}"#, question: "q2")
+        XCTAssertEqual(session.player.tempo.share, 0.8)
+        session.player.tempo.share = 1.2
+        let faster = try await ask(session, "app.speed", #"{"beats": null, "percent": null, "change": 20}"#, question: "q2")
         XCTAssertTrue(faster, "as far as it goes")
-        XCTAssertEqual(session.player.tempoPercent, 150)
-        let more = try await ask(session, "app.speed", #"{"percent": null, "change": 20}"#, question: "q3")
+        XCTAssertEqual(session.player.tempo.share, 1.25)
+        let more = try await ask(session, "app.speed", #"{"beats": null, "percent": null, "change": 20}"#, question: "q3")
         XCTAssertFalse(more)
-        XCTAssertEqual(session.tools.acts.told(for: "q3")?.shown, "Скорость осталась 150 %: быстрее нельзя.")
+        XCTAssertEqual(session.tools.acts.told(for: "q3")?.shown, "Темп остался \(tempo(session, 1.25).shown): быстрее нельзя.")
         XCTAssertNil(session.tools.acts.backs["q3"], "nothing changed, nothing to take back")
+    }
+
+    /// «Сыграй ♪ = 90»: a number of beats, the piece's own exactly, and one past the limits held at them.
+    func testTheTempoIsSetToANumberOfBeats() async throws {
+        let (session, _) = try await open()
+        let reading = try XCTUnwrap(session.player.tempo.reading)
+        let own = reading.heard()
+        for (beats, share) in [(own / 2, Double(own / 2) / reading.beatsPerMinute), (own, 1), (own * 2, 1.25)] {
+            let done = try await ask(session, "app.speed", #"{"beats": \#(beats), "percent": null, "change": null}"#)
+            XCTAssertTrue(done, "\(beats)")
+            XCTAssertEqual(session.player.tempo.share, share, "\(beats)")
+        }
     }
 
     func testTheRepeatNeedsAPlace() async throws {
@@ -220,7 +252,7 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(beside.shown, .phrases(places))
     }
 
-    /// Over the whole piece, which gives way to the notes, what plays stops as by «К нотам» (E-whole-10); a Play of the same
+    /// Over the whole piece, which gives way to the notes, what plays stops as by the × (E-whole-10); a Play of the same
     /// answer starts it, and «Вернуть как было» brings both back.
     func testLeavingTheWholePieceStopsTheSound() async throws {
         let (session, _) = try await open()
@@ -303,13 +335,28 @@ final class PolkaAssistantActsTests: XCTestCase {
         XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Ничего не изменилось: открыта запись, а не ноты.")
     }
 
+    /// The answer goes on with its panel closed (E-assistant-15), so its action may come as the musician records.
+    func testNothingIsPlayedOverATakeBeingRecorded() async throws {
+        WalkMicrophone.asked = PretendedMicrophone()
+        defer { WalkMicrophone.asked = nil }
+        let (session, _) = try await open()
+        let refused = await session.tools.takes.run.start()
+        XCTAssertNil(refused)
+        let played = try await ask(session, "app.play")
+        XCTAssertFalse(played)
+        XCTAssertNotNil(session.tools.takes.recordingSince, "the take goes on")
+        XCTAssertNotEqual(session.player.state, .playing)
+        XCTAssertEqual(session.tools.acts.told(for: "q1")?.shown, "Сыграть не получилось.")
+        session.tools.takes.leave()
+    }
+
     /// Over the piece's PDF (PS-12) the assistant does as over the notes, and the notes show again for what only they show or sound.
     func testOverThePdfTheNotesComeBackForAPlaceAndNotForTheSpeed() async throws {
         let (session, _) = try await open()
         session.coverNotes(.pdf)
         var back = 0
         session.tools.acts.toNotes = { back += 1 }
-        let slower = try await ask(session, "app.speed", #"{"percent": 70, "change": null}"#)
+        let slower = try await ask(session, "app.speed", #"{"beats": null, "percent": 70, "change": null}"#)
         XCTAssertTrue(slower)
         XCTAssertEqual(back, 0)
         let chose = try await ask(session, "app.choose", #"{"place": \#(phrase(1))}"#)

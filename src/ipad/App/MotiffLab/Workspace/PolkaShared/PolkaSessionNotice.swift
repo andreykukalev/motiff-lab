@@ -1,8 +1,7 @@
 import SwiftUI
 
-/// A notice above the shelf (kit, «Уведомление»; «Весь холст в виде «Лист на пюпитре»»: two to four words): what
-/// changed, and what explains it folded into the notice's (i) (`detail`); a new place, the place cleared or a bar added
-/// has the way back, and a new place the cursor where it stood before it (`cursor`), which the way back puts back too.
+/// A message on the piece's line (kit, «Сообщение»; Andrei, 29.12): in one line what changed and, where the words alone leave the
+/// musician not knowing what to do, that too (`detail`); an edge moved or a bar added has the way back (a new place and one cleared have the shelf's, and no notice).
 /// A notice of something else may offer one action of its own (`offer`).
 struct PolkaSessionNotice: Equatable {
     /// What a notice's button does where it is not a place's way back: the screen that shows the notice does it.
@@ -11,15 +10,13 @@ struct PolkaSessionNotice: Equatable {
         case undoPhrases
         /// A label taken off a place («Метка снята»): «Вернуть», which puts the label back.
         case putLabelBack
+        /// A place taken out of the bookmarks: «Вернуть», which puts it back with its name.
+        case putBookmarkBack
         /// A conversation with the assistant deleted: «Вернуть» (brief 4.14.5).
         case putConversationBack
         /// A suggestion's digits are the musician's own now («Оставить как свои»): «Вернуть», which takes that step
         /// back (`ScoreFingering.undoKept`).
         case undoKeptFingers
-        /// «Место не выбрано» with what the cursor stands in, in the words the screen gives (`title`): «Выбрать фразу N»
-        /// or «Выбрать строку N–M», which makes these ticks the place. The one button that notice has (Andrei's answer 6
-        /// of 23.12).
-        case choosePlace(Range<Double>, title: String)
         /// «Повтор» with no place over the piece's PDF: «Открыть ноты», where one is chosen (canvas PD-20).
         case openNotes
 
@@ -27,20 +24,19 @@ struct PolkaSessionNotice: Equatable {
         func title(_ text: UIText) -> String {
             switch self {
             case .undoPhrases: text["polkaPiece.pencil.undo"]
-            case .putLabelBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
-            case .choosePlace(_, let title): title
+            case .putLabelBack, .putBookmarkBack, .putConversationBack, .undoKeptFingers: text["polkaPiece.bringBack"]
             case .openNotes: text["polkaPdf.openNotes"]
             }
         }
     }
 
     var text: String
+    /// What the line says after the words: what to do, or what else went with it.
     var detail: String?
-    /// What VoiceOver is told in place of the words and their explanation where those write bars in numerals («Добавлен
-    /// 15.» is said «Добавлен такт 15»; kit, «Такты числами»); nil: the words as shown.
+    /// What VoiceOver is told in place of the line: bars it writes in numerals («Добавлен 15.» is said «Добавлен такт 15»; kit,
+    /// «Такты числами»), or what explains it, which the line has no room for; nil: the line as shown.
     var spoken: String?
     var bringsBack = false
-    var cursor: Double?
     /// The way back's words where they are not «Вернуть»: what it takes back («Убрать 9.», for VoiceOver `backSpoken`,
     /// «Убрать такт 9»), a recording's segment's own key for the same word (kit rules, «Запись: отрезок, курсор,
     /// скорость»; «Вернуть» since 21.12).
@@ -51,7 +47,7 @@ struct PolkaSessionNotice: Equatable {
     var made: Range<Double>?
     var offer: Offer?
     /// What it says must not be lost when a place's notice takes its place at once («Ускорение остановилось: 75 %»): that
-    /// one says it too, behind its (i) (`saying`).
+    /// one says it too, after its own words (`saying`).
     var saidOn = false
     /// It answers nothing the musician did, so with the panels away it is not laid over the notes but waits for them (kit
     /// rules, «Сообщения (BP-08)»; `PolkaTold.panels`).
@@ -60,10 +56,16 @@ struct PolkaSessionNotice: Equatable {
     var ofLabels = false
     var id = UUID()
 
-    /// What VoiceOver is told as it is shown.
-    var said: String { spoken ?? [text, detail].compactMap { $0 }.joined(separator: ". ") }
+    /// The whole line.
+    var words: String { detail.map { Self.sentences(text, $0) } ?? text }
 
-    /// This notice with `other` said after its own explanation, for VoiceOver too.
+    /// `words` and then `more`, a sentence of its own.
+    static func sentences(_ words: String, _ more: String) -> String { (words.hasSuffix(".") ? words : words + ".") + " " + more }
+
+    /// What VoiceOver is told as it is shown.
+    var said: String { spoken ?? words }
+
+    /// This notice with `other` said after its own words, for VoiceOver too.
     func saying(_ other: String) -> PolkaSessionNotice {
         func after(_ own: String) -> String { [own, other].map { $0.hasSuffix(".") ? $0 : $0 + "." }.joined(separator: " ") }
         var both = self
@@ -71,50 +73,24 @@ struct PolkaSessionNotice: Equatable {
         both.spoken = spoken.map(after)
         return both
     }
-
-    /// «Место не выбрано», told by the shelf's «Повтор» while a panel keeps the strip thin, with the button the strip
-    /// would have (`choose`: the ticks it makes the place and its words; nil: nothing to choose).
-    static func noPlace(_ text: UIText, choose: (ticks: Range<Double>, title: String)?) -> PolkaSessionNotice {
-        PolkaSessionNotice(text: text["polkaPiece.strip.noPlace"], offer: choose.map { .choosePlace($0.ticks, title: $0.title) })
-    }
 }
 
 /// How long a piece screen's notice stays, the notes' or the recording's: posted to VoiceOver as it is shown, it goes
-/// after the kit's time (`PolkaNotice.shownFor`: never while VoiceOver or Switch Control runs), but not while its (i)
-/// is open: the wait stops for as long as the explanation is read and starts anew when the (i) is closed
-/// (E-pupitr-rest-1, as the library's E-pupitr-lib-1). A new notice takes the place of the one before and its wait.
+/// after the kit's time (`PolkaNotice.shownFor`: never while VoiceOver or Switch Control runs). A new notice takes the place of
+/// the one before and its wait.
 @MainActor
 final class PolkaNoticeWait {
-    private var shown: (id: UUID, over: @MainActor () -> Void)?
     private var ends: Task<Void, Never>?
-
-    /// Whether the notice shown is on its way out; false while its (i) is open, with no notice, and for VoiceOver.
-    var runs: Bool { ends != nil }
 
     /// Announces `notice` and starts its wait, after which `over` is called for the screen to take it off.
     func begin(_ notice: PolkaSessionNotice, over: @escaping @MainActor () -> Void) {
         UIAccessibility.post(notification: .announcement, argument: notice.said)
-        shown = (notice.id, over)
-        restart()
-    }
-
-    /// The (i) of the notice `id` opened (`read`) or closed: the wait stops, or starts from its beginning.
-    func setRead(_ read: Bool, of id: UUID) {
-        guard shown?.id == id else { return }
         ends?.cancel()
         ends = nil
-        if !read { restart() }
-    }
-
-    private func restart() {
-        ends?.cancel()
-        ends = nil
-        guard let shown, let seconds = PolkaNotice.shownFor else { return }
-        ends = Task { [weak self] in
+        guard let seconds = PolkaNotice.shownFor else { return }
+        ends = Task {
             try? await Task.sleep(for: .seconds(seconds))
-            guard !Task.isCancelled else { return }
-            self?.ends = nil
-            shown.over()
+            if !Task.isCancelled { over() }
         }
     }
 }
@@ -129,7 +105,7 @@ final class PolkaTold: ObservableObject {
     private var away = false
     private var waiting: PolkaSessionNotice?
 
-    /// A notice above the shelf for the kit's time (or until closed while VoiceOver runs), and VoiceOver told it.
+    /// A notice on the piece's line for the kit's time (or until another while VoiceOver runs), and VoiceOver told it.
     /// A place's notice says on what the one it takes the place of had to say (`saidOn`).
     /// With the panels away one that `waits` is told to VoiceOver alone, and shown once they are back.
     func show(_ given: PolkaSessionNotice) {
@@ -148,15 +124,13 @@ final class PolkaTold: ObservableObject {
         }
     }
 
-    /// The panels went (`away`) or are back: the notice shows in another place, its (i) closed, so its wait goes on; one that
-    /// waits for the panels goes with them and is shown as they are back, after an answer that still shows.
+    /// The panels went (`away`) or are back: the notice shows in another place for the rest of its time; one that waits for the panels goes with them and is shown as they are back, after an answer that still shows.
     func panels(away: Bool) {
         self.away = away
         if away, let shown = notice, shown.waits {
             waiting = shown
             notice = nil
         }
-        if let notice, !wait.runs { wait.setRead(false, of: notice.id) }
         showWaiting()
     }
 
@@ -176,10 +150,5 @@ final class PolkaTold: ObservableObject {
     /// The notice that offers `offer` taken away, if it still shows.
     func close(offering offer: PolkaSessionNotice.Offer) {
         if notice?.offer == offer { close() }
-    }
-
-    /// The (i) of the notice `id` opened (`read`) or closed: it stays while its explanation is read.
-    func setRead(_ read: Bool, of id: UUID) {
-        wait.setRead(read, of: id)
     }
 }

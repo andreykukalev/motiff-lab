@@ -4,8 +4,8 @@ import XCTest
 @testable import MotiffLab
 
 /// Words in a narrow row are never cut and never touch its edges (E-notice-1, E-row-1 to 4): a notice's action, a
-/// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the numbers of
-/// «Ускорять по кругу» (E-ramp-10), a panel's header and the pencil's capsule in a third of the screen (E-shelf26-11).
+/// row of the place's panel, a take's row, the plate of the place's block, the switch inside its frame, the rows of
+/// the tempo's window (E-ramp-10), a panel's header and the pencil's capsule in a third of the screen (E-shelf26-11).
 @MainActor
 final class PolkaNarrowRowsTests: XCTestCase {
     private let sizes: [DynamicTypeSize] = [.large, .xLarge, .xxxLarge, .accessibility1, .accessibility5]
@@ -13,15 +13,15 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// The width of a third of the screen of the 13-inch iPad.
     private let third: CGFloat = 375
 
-    private func notice(_ text: String, _ detail: String?, _ action: String) -> PolkaNotice {
-        PolkaNotice(text: text, detail: detail, action: PolkaAction(title: action) {})
+    private func notice(_ text: String, _ action: String) -> PolkaNotice {
+        PolkaNotice(text: text, action: PolkaAction(title: action) {})
     }
 
     /// Laid out in the very width it asked for, a notice keeps all of it: its action gives none of its words' room.
     func testANoticeInItsOwnWidthCutsNothing() {
-        let notices = [notice("Место: 4.", "Прежнее место снято.", ru["polkaPiece.bringBack"]),
-                       notice("Закладка на 0:11,8", nil, ru["polkaRecording.saved.name.mark"]),
-                       notice("Снято: 4.3–8", nil, ru["polkaPiece.bringBack"])]
+        let notices = [notice("Место теперь 5–9", ru["polkaPiece.bringBack"]),
+                       notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"]),
+                       notice("Снято: 4.3–8", ru["polkaPiece.bringBack"])]
         for size in sizes {
             for notice in notices {
                 let own = OfferedSize.of(notice, width: nil, at: size).width
@@ -33,7 +33,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     /// Where one line is too narrow the words wrap, then the action goes under them; the notice stays in its room.
     func testANoticeInANarrowWindowGrowsInHeight() {
         let room = 6 * PolkaSize.control
-        let named = notice("Закладка на 0:11,8", nil, ru["polkaRecording.saved.name.mark"])
+        let named = notice("Закладка на 0:11,8", ru["polkaRecording.saved.name.mark"])
         for size in sizes {
             let own = OfferedSize.of(named, width: nil, at: size)
             let narrow = OfferedSize.of(named, width: room, at: size)
@@ -43,17 +43,17 @@ final class PolkaNarrowRowsTests: XCTestCase {
         }
     }
 
-    /// A panel's bar whole in one line, no word of it cut: with the × at the side of the notes, 320 wide (NE-02), and with
-    /// the way back in a window, a third of the screen the narrowest (NE-24; the run of 1.26 had «Инструме…»); with a larger
+    /// A panel's bar whole in one line, no word of it cut: at the side of the notes, 320 wide (NE-02), and in a
+    /// window, a third of the screen the narrowest (IN-47; the run of 1.26 had «Инструме…»); with a larger
     /// text it never goes past the panel.
     func testAPanelsBarCutsNoWord() {
         for text in [ru, UIText.of("en")] {
-            let close = PolkaAction(title: text["polkaPiece.closePanel"]) {}, back = PolkaAction(title: text["polkaPiece.materials.toNotes"]) {}
+            let close = PolkaAction(title: text["polkaPiece.closePanel"]) {}
             for key in ["polkaPiece.tools", "polkaPiece.reading", "polkaPiece.chords", "polkaPiece.takes", "polkaPiece.assistant"] {
                 let beside = PolkaPanelHeader(title: text[key], icon: .tools, close: close)
-                let window = PolkaWindowHeader(title: text[key], back: back)
+                let window = PolkaPanelWindowBar(title: text[key], close: close)
                 XCTAssertEqual(OfferedSize.of(beside, width: PolkaSize.panelWidthNarrow).height, PolkaSize.panelHeader, accuracy: 1, text[key])
-                XCTAssertEqual(OfferedSize.of(window, width: third).height, PolkaSize.topbar, accuracy: 1, text[key])
+                XCTAssertEqual(OfferedSize.of(window, width: third).height, PolkaBarMeasure.panelWindow, accuracy: 1, text[key])
                 for size in sizes {
                     XCTAssertLessThanOrEqual(OfferedSize.of(beside, width: PolkaSize.panelWidthNarrow, at: size).width,
                                              PolkaSize.panelWidthNarrow + 1, "\(text[key]) at \(size)")
@@ -77,7 +77,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
     func testTheLanesScaleFitsAThirdOfTheScreen() {
         let room = third - PolkaSpace.xl - PolkaSpace.lg
         for text in [ru, UIText.of("en")] {
-            let zoom = PolkaLanesZoom(roll: RollController(), text: text)
+            let zoom = PolkaLanesZoom(shown: .falling, roll: RollController(), half: false, text: text)
             XCTAssertGreaterThan(OfferedSize.of(zoom, width: nil).width, room)
             for size in sizes.prefix(3) {
                 XCTAssertLessThanOrEqual(OfferedSize.of(zoom, width: room, at: size).width, room + 1, "at \(size)")
@@ -120,7 +120,7 @@ final class PolkaNarrowRowsTests: XCTestCase {
         let close = PolkaAction(title: "") {}
         let header = PolkaPanelHeader(title: ru["polkaPiece.tools"], titleSpoken: nil, icon: nil, close: close)
         let row = PolkaPanelPlaceRow(place: PolkaPanelPlace(name: "Фраза 1", handwritten: true, bars: "0.3–4.2"))
-        let bar = PolkaPieceTopBar(title: "К Элизе", back: close) { EmptyView() }
+        let bar = PolkaPieceTopBar(title: "К Элизе", way: .library(close)) { EmptyView() }
         func same(_ view: some View, _ what: String) {
             let first = OfferedSize.of(view, width: nil, at: .accessibility1), largest = OfferedSize.of(view, width: nil, at: .accessibility5)
             XCTAssertEqual(largest.width, first.width, accuracy: 1, what)
@@ -132,6 +132,19 @@ final class PolkaNarrowRowsTests: XCTestCase {
         let title = OfferedSize.of(Text("К Элизе").polkaText(PolkaType.titlePage), width: nil, at: .accessibility1)
         XCTAssertLessThanOrEqual(title.height, PolkaSize.topbar, "whole in the top bar")
         XCTAssertGreaterThan(OfferedSize.of(row, width: nil, at: .accessibility5).height, PolkaSize.panelContext, "the row grows with its words")
+    }
+
+    /// Kit, «‹ Инструменты»: the way back and the place share the one row of 44, at the largest text they stand one under another.
+    func testTheWayBackAndThePlaceShareARow() {
+        let back = PolkaPanelBack(title: ru["polkaPiece.reading"], spoken: "") {}
+        let place = PolkaPanelPlace(name: "Фраза 1", handwritten: true, bars: "0.3–4.2", swatch: false)
+        let row = PolkaPanelPlaceRow(place: place, back: back), alone = PolkaPanelPlaceRow(place: nil, back: back)
+        XCTAssertEqual(OfferedSize.of(row, width: PolkaSize.panelWidthNarrow).height, PolkaSize.toolsBackRow, accuracy: 1)
+        XCTAssertEqual(OfferedSize.of(alone, width: PolkaSize.panelWidthNarrow).height, PolkaSize.toolsBackRow, accuracy: 1)
+        XCTAssertLessThanOrEqual(OfferedSize.of(PolkaPanelPlaceRow(place: place.named, back: back), width: nil).width, PolkaSize.panelWidthNarrow,
+                                 "the longest way back and the place's name whole")
+        XCTAssertGreaterThan(OfferedSize.of(row, width: PolkaSize.panelWidthNarrow, at: .accessibility5).height,
+                             OfferedSize.of(alone, width: PolkaSize.panelWidthNarrow, at: .accessibility5).height + PolkaSpace.sm)
     }
 
     func testATakesRowGrowsWithItsWords() {
@@ -162,31 +175,29 @@ final class PolkaNarrowRowsTests: XCTestCase {
                         panel: PolkaAction(title: "") {}, state: state)
     }
 
-    /// The four numbers keep their words whole and on their lines however little width each is offered, so they are of one
-    /// height; at the ordinary text size all four stand side by side in the speed's popover (B-65), and at every size they
-    /// stay inside it.
-    func testTheRampsNumbersAreNeverCut() {
+    /// What the tempo's window has stays inside it in both languages at every text size: the slider with its words, the five ready
+    /// shares, the piece's own tempo and the ramp's ladder; the shares stand in one row at the ordinary size (IN-22, IN-23).
+    func testTheRowsOfTheTempoWindowStayInsideIt() {
+        let room = PolkaSize.speedPopover - 4 * PolkaSpace.sm
+        let reading = TempoReading(perMinute: 72, source: "player", piecePerMinute: 80, pieceSource: "notated", player: 72, counted: .eighth)
         for language in ["ru", "en"] {
             let text = UIText.of(language)
-            let step = { (value: Int) in text.format("polkaPiece.ramp.stepValue", String(value)) }
-            let numbers: [(caption: String, values: [String])] = [
-                ("polkaPiece.ramp.from", TempoRamp.fromChoices.map(text.percent)), ("polkaPiece.ramp.to", TempoRamp.toChoices.map(text.percent)),
-                ("polkaPiece.ramp.step", TempoRamp.stepChoices.map(step)),
-                ("polkaPiece.ramp.every", TempoRamp.everyChoices.map { text.count("polkaPiece.laps", $0) })
-            ]
+            let words = PolkaTempoWords(text, reading)
+            let slider = PolkaTempoSlider(name: "", range: TempoShare.range, value: .constant(0.7), whole: 1,
+                                          wholeWords: text.format("polkaPiece.tempo.whole", words.beats(1)),
+                                          ends: (words.end(TempoShare.range.lowerBound), words.end(TempoShare.range.upperBound)), spoken: "") { _ in }
+            let presets = PolkaPresets(name: "", options: PolkaBehavior.tempoPresets.map {
+                PolkaOption(value: $0, title: TempoShare.text($0) + "×", detail: words.beats($0))
+            }, selection: .constant(1))
+            let own = PolkaPieceOwnTempo(reading: reading, text: text) { _ in true }
+            let ladder = PolkaTempoLadder(run: TempoRamp.Run(ramp: TempoRamp(), passage: 0..<960, laps: 2), tempo: TempoSetting(), words: words)
             for size in sizes {
-                let faces = numbers.map { PolkaDropdownFace(caption: text[$0.caption], value: $0.values[0], widest: $0.values, tight: true) }
-                let own = faces.map { OfferedSize.of($0, width: nil, at: size) }
-                for (face, whole) in zip(faces, own) {
-                    let squeezed = OfferedSize.of(face, width: 0, at: size)
-                    XCTAssertEqual(squeezed.width, whole.width, accuracy: 1, "\(face.caption) at \(size)")
-                    XCTAssertEqual(squeezed.height, own[0].height, accuracy: 1, "\(face.caption) at \(size)")
-                }
-                let room = PolkaSize.speedPopover - 4 * PolkaSpace.sm
-                let laid = OfferedSize.of(PolkaRampNumbers(tempo: TempoSetting(), text: text), width: room, at: size)
-                XCTAssertLessThanOrEqual(laid.width, room + 1, "\(language) at \(size)")
-                if size == .large { XCTAssertEqual(laid.height, own[0].height, accuracy: 1, language) }
+                XCTAssertLessThanOrEqual(OfferedSize.of(slider, width: room, at: size).width, room + 1, "the slider, \(language) at \(size)")
+                XCTAssertLessThanOrEqual(OfferedSize.of(presets, width: room, at: size).width, room + 1, "the shares, \(language) at \(size)")
+                XCTAssertLessThanOrEqual(OfferedSize.of(own, width: room, at: size).width, room + 1, "the piece's tempo, \(language) at \(size)")
+                XCTAssertLessThanOrEqual(OfferedSize.of(ladder, width: room, at: size).width, room + 1, "the ladder, \(language) at \(size)")
             }
+            XCTAssertEqual(OfferedSize.of(presets, width: room, at: .large).height, PolkaSize.reach, accuracy: 1, language)
         }
     }
 

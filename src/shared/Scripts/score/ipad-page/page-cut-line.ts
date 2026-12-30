@@ -6,7 +6,7 @@
 import type { PageCommands } from "../page-contract.js";
 import { backTop, type CutLine, cutLine } from "../cut-line.js";
 import type { ScoreGeometry } from "../score-geometry.js";
-import type { FootLine } from "../strip-foot.js";
+import type { FootLine } from "../cut-line.js";
 import { token } from "../../layout/tokens.js";
 import { state } from "./page-state.js";
 import { roomInView } from "./page-layout.js";
@@ -22,7 +22,7 @@ let away = false;
  */
 const papers: HTMLElement[] = [];
 /** What stands over a system's top staff, higher than its engraving and the phrases' numbers reach. */
-const SIGNS = "body > :is(.label-sign, .label-mark, .phrase-sign, .phrase-mark, .marker, .check-frame, .check-flag, .perf-marker, .bmb)";
+const SIGNS = "body > :is(.label-sign, .label-mark, .phrase-sign, .phrase-mark, .marker, .check-frame, .check-flag, .perf-marker)";
 /** The timer of the notes coming to rest. */
 let resting = 0;
 

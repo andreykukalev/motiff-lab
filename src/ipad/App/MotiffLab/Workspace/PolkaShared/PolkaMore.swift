@@ -13,9 +13,9 @@ struct PolkaMoreButton<Content: View>: View {
             PolkaSpeed.untilDrawn(PolkaSpeed.panelFirstFrame)
             open = true
         } label: {
-            PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
+            PolkaIcon(.more, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.control, height: PolkaSize.control)
         }
-        .buttonStyle(PolkaPressStyle())
+        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaRadius.md))
         .accessibilityLabel(name)
         .help(name)
         .polkaPopover(isPresented: $open) {
@@ -125,6 +125,31 @@ struct PolkaMoreRow: View {
         VStack(alignment: .leading, spacing: PolkaSpace.sm) {
             PolkaRule()
             PolkaMoreItem(title: title, spoken: spoken, sign: sign, close: close, action: action)
+        }
+    }
+}
+
+/// «•••» at a list's row (canvas B-132, NT-06): what can be done with what the row is of, one item under another.
+struct PolkaRowMenu<Items: View>: View {
+    /// What the button does, «Переименовать, удалить», and of what, for VoiceOver.
+    let name: String
+    let of: String
+    var iconSize = PolkaMeasure.iconMedium
+    var target = PolkaSize.touchMin
+    @ViewBuilder let items: (_ close: @escaping () -> Void) -> Items
+    @State private var open = false
+
+    var body: some View {
+        Button { open = true } label: {
+            PolkaIcon(.more, size: iconSize).frame(width: target, height: target)
+        }
+        .buttonStyle(PolkaPressStyle())
+        .accessibilityLabel([name, of].joined(separator: ". "))
+        .help(name)
+        .polkaPopover(isPresented: $open) {
+            VStack(alignment: .leading, spacing: 0) { items { open = false } }
+                .frame(minWidth: PolkaMeasure.conversationMenu)
+                .fixedSize(horizontal: true, vertical: false)
         }
     }
 }

@@ -65,7 +65,7 @@ it at the 2.0 cutover) and the UI assessment of 2026-12-05 («Слишком м�
 | The AI that answers about the music (Pro) | Ассистент; «Продолжить в чате» | Assistant; "Continue in the chat" | наставник, помощник, API | It sends to «сервер Motiff Lab» / "Motiff Lab's server", which relays to the AI (below) |
 | How the fingers play the notes | аппликатура | fingering | пальцовка | Apart from «Руки» / "Hands", which hands sound |
 | The key the notes are in | тональность | key | ключ (that is the clef) | Chord symbols in Latin letters (C, Am, G7) in both languages are correct. Its control is «Тональность» on the bottom shelf (v1.13): «Тональность: ля минор», moved «ля минор → си минор»; back with «Как написано» / "As written" |
-| How fast the notes play | темп; скорость игры (the percentage) | tempo; playback pace | | The shelf's tempo reads as the score marks it («♩ = 92»), with no piece tempo «Темп 100 %» (v1.13) |
+| How fast the notes play | темп | tempo | скорость, проценты (for the notes; a recording has its speed in percent) | The shelf reads as the score marks it, with its share of the piece's tempo: «♪ = 101 (0.7×)»; with no piece tempo «0.7×» alone (v2.0, build 1.30) |
 
 ## Controls and modes
 

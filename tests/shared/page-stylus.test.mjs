@@ -21,7 +21,6 @@ function sign(selector, [left, top, width, height], dataset = {}, mark = undefin
 const number = sign(".phrase-sign", [100, 50, 10, 14]);
 const target = sign(".phrase-mark", [83, 35, 44, 44], { phrase: "3" });
 const note = sign(".marker", [300, 60, 24, 24], { note: "n7" });
-const title = sign(".w", [200, 90, 60, 16], { bookmark: "b2" }, ".bmb");
 const label = sign(".label-sign", [400, 90, 50, 16]);
 const labelTarget = sign(".label-mark", [390, 76, 70, 44], { onset: "480", end: "960" });
 const hidden = sign(".marker", [0, 0, 0, 0], { note: "away" });
@@ -29,7 +28,7 @@ page.querySelectorAll = (asked) => {
     if (asked.includes("button.")) {
         return asked.includes(".phrase-mark") ? [target] : [labelTarget];
     }
-    return [[".marker", hidden], [".phrase-sign", number], [".label-sign", label], [".marker", note], [".bmb", title]]
+    return [[".marker", hidden], [".phrase-sign", number], [".label-sign", label], [".marker", note]]
         .filter(([kind]) => asked.includes(kind)).map(([, shown]) => shown);
 };
 
@@ -38,11 +37,10 @@ function press(x, y) {
     return [pressSign({ x, y }), ...posted];
 }
 
-test("the stylus lifted on a phrase's number, a margin note's sign or a bookmark's title presses it, within 24 by 24 round the sign", () => {
+test("the stylus lifted on a phrase's number or a margin note's sign presses it, within 24 by 24 round the sign", () => {
     assert.deepEqual(press(105, 57), [true, { phraseMark: 3 }]);
     assert.deepEqual(press(116, 68), [true, { phraseMark: 3 }], "12 beside a number 10 by 14, and 11 under its middle");
     assert.deepEqual(press(312, 72), [true, { noteMarker: "n7" }]);
-    assert.deepEqual(press(258, 98), [true, { bookmark: "b2" }]);
 });
 
 test("the stylus lifted on a label's words opens its menu beside the sign, as a finger does", () => {
@@ -105,9 +103,9 @@ test("the page stands while the stylus is on the screen and two seconds after, t
     playing({ tick: 10, playing: false });
 });
 
-test("«назад» takes the first of the places on the margin that stands over no margin note's sign and no bookmark (ST-02)", () => {
+test("«назад» takes the first of the places on the margin that stands over no margin note's sign (ST-02)", () => {
     const spot = (top) => ({ left: 296, right: 340, top, bottom: top + 44 });
-    page.querySelectorAll = (asked) => (asked.includes(".marker") ? [hidden, note, title] : []);
+    page.querySelectorAll = (asked) => (asked.includes(".marker") ? [hidden, note] : []);
     assert.equal(freeSpot({ spots: [spot(200), spot(20)] }), 0);
     assert.equal(freeSpot({ spots: [spot(50), spot(20), spot(90)] }), 2, "over the note's sign, over its top edge, then clear under it");
     assert.equal(freeSpot({ spots: [spot(50), spot(40)] }), 0, "a sign at each: where it always stands");

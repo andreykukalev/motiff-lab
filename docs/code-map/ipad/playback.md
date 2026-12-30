@@ -8,10 +8,10 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 ## Files
 
-`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
+`ClickClock`, `ClickPattern`, `CountIn`, `CountInSwitch`, `CountedNote`, `CycleControl`, `EngineClicks`, `EngineRenderer`, `EngineReport`, `Expand`, `FocusModel`, `Instrument`, `KeptTempo`, `Metronome`, `MetronomePill`, `PlaybackEngine`,
 `PlaybackPosition`, `PlaybackScore`, `PlaybackWords`, `PlacesInTurn`, `Player`, `PlayheadDrag`, `PositionTransport`,
-`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
-`TempoRamp`, `TempoTaps` (`.swift`).
+`PositionTransportView`, `Practice`, `RecordingPlayer`, `RecordingRun`, `RecordingScrub`, `RecordingSegment`, `RecordingSpeed`, `TakeClicks`, `TakeRecorder`, `TakeRun`, `Tempo`, `TempoControl`,
+`TempoRamp`, `TempoShare`, `TempoTaps` (`.swift`).
 
 - «Отсчёт» (brief 4.4.16; PS-06): one bar counted before the notes or a take. `CountIn.swift`: which beats, how long
   before the start and at what level, pure, from music-core's bars (`origin`, `countTicks`): a full bar of the meter
@@ -40,7 +40,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   `RecordingPlayer.swift`: one recording from its file, `AVAudioPlayerNode` → `AVAudioUnitTimePitch` → mixer, the unit
   kept inside the type (the stage brief's decision 1). `load` (off the main thread, the engine started, so Play is
   within its budget; `failure`: `.unreadable`, `.noSound`), `length` and `heard` in whole ms (`heard` read on demand
-  from the node's clock, less the latency, never published), `laps`, `tempo` (a `TempoSetting`, 25–150 %), `semitones`
+  from the node's clock, less the latency, never published), `laps`, `tempo` (a `RecordingSpeed`: whole percents, 25–150, with R-05's ready values), `semitones`
   (±12), `cents` (±50), `lapPause` (0–3000 ms of the listener's time), `shutdown`. It follows `PlaybackModel` with a
   millisecond for its tick: `apply(_:)` as `Player.apply` (`.press`, `.cycle` «Повтор», `.place` a touch or a mark),
   `model`, `cycle`, `leadIn`; its steps mean what they mean to `PlaybackEngine`. The segment is its own (`segment`),
@@ -65,7 +65,7 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
 
 - `Metronome.swift`, `ClickClock.swift` (its own clock on the audio thread, a count before its bars too), `ClickPattern.swift`
   (brief 4.4.8, B-44; 2.0 stage 3): the one metronome (`Metronome.shared`), its
-  tempo (the meter's beats at the speed the notes sound at, ♩ = 72 in 3/8 at 70 % is «♪ = 101», until the musician gives it
+  tempo (the meter's beats at the speed the notes sound at, ♩ = 72 in 3/8 at 0.7× is «♪ = 101», until the musician gives it
   one of its own, a step of 1, or taps it, `TempoTaps`; the notes' again while they play, `locked`; `note`, a `CountedNote`, says which note a beat is), beats and click pattern (`ClickPattern`: what of the
   bar clicks, bars of clicks and of silence) kept per piece on the device (`MetronomeTempo.kept`, `keptText`; a value
   kept before the pattern reads as every beat). Where a pattern clicks is music-core's one rule
@@ -81,18 +81,20 @@ Index: [`../ipad.md`](../ipad.md). Folder: `src/ipad/App/MotiffLab/Playback`.
   of the notes, another selection, a place shown), which pauses the sound too; it gives the selection's loop back only
   while it still holds the loop (`ended`). Tests: `PlacesInTurnTests`.
 
-- `Tempo.swift`: `TempoSetting`, the one pace and, since v1.13, the one owner of the loop's ramp (`ramp`, `rampNumbers`,
-  `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `carryRamp(to:)`, `stepRamp(wraps:looping:)`); a write of `percent` but the ramp's
-  step ends it (E-ramp-3); a step is handed to `stepped` (`TempoRamp.Step`), which the workspace's `wire` tells VoiceOver.
-  `TempoRamp.swift`: the ramp's numbers (UserDefaults `motiff.tempoRamp`), the rule `pace(after:)`, `Player.startRamp`,
-  and `Player.resound`: the same place sounding with the bar before it or without, the ramp going on.
+- `Tempo.swift`: `TempoSetting`, the one tempo of the notes, `share`, the exact share of the piece's own (0.1 to 1.25), and the one owner of the
+  loop's ramp (`ramp`, `rampNumbers`, `startRamp`, `endRamp`, `endRamp(unlessLooping:)`, `carryRamp(to:)`, `stepRamp(wraps:looping:)`); a write of
+  `share` but the ramp's step ends it (E-ramp-3); a step is handed to `stepped` (`TempoRamp.Step`), which the workspace's `wire` tells
+  VoiceOver. What a hand may set: `stepped(up:)`, `stepped(from:up:)` a metronome's marks, `moved(up:)` a beat, `rounded(_:)` a whole number of beats
+  under a finger. `TempoReading`: the piece's tempo and where it comes from, beats at a share (`heard(at:)`, `heardText(at:)`), the
+  share of a number of beats (`share(of:)`), the piece's own number corrected (`pieceStep(from:up:)`, whole quarters).
+  `TempoShare.swift`: the limits of the share, its words («0.72»), the whole percent of the piece's file, and `MetronomeMarks`, the marks.
+  `KeptTempo.swift`: the exact share kept on this iPad beside the file's percent (UserDefaults `motiff.tempo.<piece>`), until the file has it (1.32).
+  `TempoRamp.swift`: the ramp's numbers in shares (UserDefaults `motiff.tempoRamp.shares`), its steps and rounds (`steps`, `laps`), the rule
+  `pace(after:)`, `Run.next`, `Player.startRamp`, and `Player.resound`: the same place sounding with the bar before it or without, the ramp going on.
   `CountedNote.swift`: the note a meter counts, from `countTicks`: its sign, its name in the words, its beats of a tempo in
-  quarters and back; `TempoReading.counted` is the tempo's, `printed` the note the piece's own tempo is typed in.
-  `OwnTempo.swift`: a tempo of one's own typed in the meter's beat (brief 4.4.5): `TempoReading.ownTempo` gives its
-  percent within the pace's range or the bound it passed, `heardRange` the tempos the range is heard at; what is typed
-  is read by Platform's `TypedTempo`.
+  quarters; `TempoReading.counted` is the tempo's.
   `CycleControl.swift`: Цикл, held its menu (E-ramp-9). `EngineReport.swift`: the engine's reports; `laps` counts the
-  wraps `Player.poll` hands on. Tests: `TempoTests`, `TempoRampTests`.
+  wraps `Player.poll` hands on. Tests: `TempoTests`, `TempoRampTests`, `RecordingSpeedTests`.
 
 - `Instrument.swift` (v1.9 з-1): the instruments the player sounds with, `piano` (Salamander, `tools/piano`) and `guitar`
   (a steel-string acoustic, FluidR3's samples, MIT, `tools/guitar`), and `load`, which reads one's MP3 samples and
@@ -150,7 +152,7 @@ with "of": "guitar"), set by the guitar view with `instrument`; `voices` (`Guita
 `PlayerSound.rhythm` (2.0 stage 3, «Ритм без высоты»): the hands chosen sound as their rhythm alone (`playback` with
 "of": "rhythm", each hand on one pitch, music-core's `RhythmSound`); the request adds it to the hands' and the key's
 fields, and a guitar version sounds as itself. Set by `PolkaRhythmModel.soundAlone`.
-`FocusModel.words` is settable: the interface that opens the card gives its words (`PolkaLargeWords`).
+`FocusModel.words` is settable: none opens it since the window «Падающие ноты» of 1.30, and it goes with the card in the next change.
 
 `PlayerSound.chords` (2.0 stage 3, «Аккорды по кругу»): the stretch whose chords sound in place of the notes (`playback`
 with "of": "chords"), set by `PolkaChordRound`; no hand is asked of it, and with `rhythm` on too the chords sound.
@@ -174,7 +176,7 @@ selection changed while Цикл plays, and `place`, the score's tap on a beat a
 leaves Цикл on and, outside the selection, makes a lead-in that Play plays from (answers 14 and 16, PLAY-06). Since 17.12
 (kit «Курсор звука, место и что звучит», brief 6.8.4 items 4, 6 and 8) the position is the one cursor: `select` carries
 how the musician changed the place (`PlaceChange`: `new` takes the cursor to the place's start, `edge` keeps it only
-inside, `back` is «Вернуть прежнее», the cursor where it stood; `kept`, the rule above, for a change no step of theirs
+inside, `back` is the way back or a step undone, the cursor where it stood; `kept`, the rule above, for a change no step of theirs
 made), the transport as it was, so playing plays on from there; and the black playhead let go outside the selection
 with Цикл on leaves Цикл on as a lead-in (`release`), before it playing into it, after it on while the loop waits. The
 roll's taps stay `seek` (T12, Цикл off outside the selection). The rest: not recorded yet.

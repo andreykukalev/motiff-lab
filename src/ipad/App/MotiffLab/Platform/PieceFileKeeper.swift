@@ -177,7 +177,7 @@ final class PieceEdits: @unchecked Sendable {
     static let calls: Set<String> = [
         "phrases.edit", "labels.edit", "resume.save", "path.step", "tempo.set", "lines.set", "lines.read", "settings.override",
         "fingering.set", "fingering.remove", "ink.add", "ink.remove", "highlight.add", "highlight.remove",
-        "note.add", "note.change", "note.remove", "bookmark.add", "bookmark.change", "bookmark.remove", "bookmark.form",
+        "note.add", "note.change", "note.remove", "bookmark.add", "bookmark.change", "bookmark.remove",
         "check.resolve", "check.mark", "check.unmark", "idea.keep", "project.metadata",
         "corrections.change", "corrections.remove", "corrections.revert", "corrections.undo", "corrections.acceptDraft",
         "corrections.undoDraft", "corrections.variant", "corrections.layer", "corrections.drop", "corrections.save",

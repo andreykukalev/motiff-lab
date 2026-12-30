@@ -123,12 +123,14 @@ struct PolkaTitleAndDetail: View {
     /// The detail is the musician's own words, a label's name, in their hand.
     var byHand = false
     var enabled = true
+    /// The detail as it is shown where a sign in it has a face of its own (a note's).
+    var marked: AttributedString?
 
     var body: some View {
         VStack(alignment: .leading, spacing: PolkaSpace.xs) {
             Text(title).polkaText(PolkaType.label).foregroundStyle(enabled ? PolkaColor.ink : PolkaColor.nodata)
             if let detail {
-                Text(detail).polkaText(byHand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.caption)
+                Text(marked ?? AttributedString(detail)).polkaText(byHand ? PolkaType.handMark.sized(PolkaMeasure.labelChipText) : PolkaType.caption)
                     .foregroundStyle(!enabled ? PolkaColor.nodata : byHand ? PolkaColor.pencil : PolkaColor.textMuted)
             }
         }
@@ -227,9 +229,6 @@ struct PolkaDropdown<Value: Hashable>: View {
     let options: [PolkaOption<Value>]
     @Binding var selection: Value
     var fitsAll = false
-    /// Four side by side in the speed's popover (B-65): less room round the words, which are never cut nor broken
-    /// (E-ramp-10).
-    var tight = false
 
     var body: some View {
         Menu {
@@ -239,7 +238,7 @@ struct PolkaDropdown<Value: Hashable>: View {
                 }
             }
         } label: {
-            PolkaDropdownFace(caption: caption, value: title, widest: fitsAll ? options.map(\.title) : [], tight: tight)
+            PolkaDropdownFace(caption: caption, value: title, widest: fitsAll ? options.map(\.title) : [])
         }
         .menuIndicator(.hidden)
         .polkaListTouch(nil)
@@ -290,11 +289,10 @@ struct PolkaDropdownFace: View {
     let value: String
     /// The values the face makes room for, whichever shows (`PolkaDropdown.fitsAll`).
     var widest: [String] = []
-    var tight = false
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: PolkaRadius.md)
-        HStack(spacing: tight ? PolkaSpace.xs : PolkaSpace.sm) {
+        HStack(spacing: PolkaSpace.sm) {
             VStack(alignment: .leading, spacing: PolkaSpace.xs) {
                 Text(caption).polkaText(PolkaType.small).foregroundStyle(PolkaColor.textMuted)
                 ZStack(alignment: .leading) {
@@ -304,11 +302,10 @@ struct PolkaDropdownFace: View {
                     Text(value).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink).lineLimit(1)
                 }
             }
-            .fixedSize(horizontal: tight, vertical: false)
             .frame(maxWidth: .infinity, alignment: .leading)
             PolkaIcon(.updown, size: PolkaMeasure.iconSmall).foregroundStyle(PolkaColor.ink)
         }
-        .padding(.horizontal, tight ? PolkaSpace.sm : PolkaSpace.md)
+        .padding(.horizontal, PolkaSpace.md)
         .padding(.vertical, PolkaSpace.xs)
         .frame(minHeight: PolkaSize.control)
         .background(PolkaColor.paper, in: shape)

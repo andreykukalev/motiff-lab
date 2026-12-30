@@ -161,52 +161,18 @@ enum PolkaMeasure {
     static let waveLoupeHeight: CGFloat = 160
     /// canvas R-03: в лупе секунда у края 150 pt (1:05,3–1:06,3 от 90 до 240)
     static let waveLoupeSecond: CGFloat = 150
-    /// canvas PS-01: отрезок своей фразы в тонкой полосе, линия pencil 3 со скруглёнными концами
-    static let stripPhraseLine: CGFloat = 3
     /// kit rules, «Лист на пюпитре»: в полосе в покое выбранное место линией edge 6; окно видимого той же высоты (PS-01)
     static let stripPlaceLine: CGFloat = 6
     /// canvas PS-01, PS-03: черта курсора в тонкой полосе и риска в конце линии пьесы, 12 высотой
     static let stripMark: CGFloat = 12
-    /// kit rules, «Лист на пюпитре»: номера своих фраз в тонкой полосе, Caveat 18
-    static let stripNumber: CGFloat = 18
     /// kit rules, «Лист на пюпитре»: раскрытая полоса, ячейки фраз высотой 40
     static let stripCell: CGFloat = 40
-    /// canvas PS-03: номер фразы в ячейке раскрытой полосы, Caveat 22
-    static let stripCellNumber: CGFloat = 22
     /// canvas PS-03: ячейка выбранного места в раскрытой полосе, рамка edge 2.5
     static let stripCellChosen: CGFloat = 2.5
     /// canvas R-01: тонкая линия волны в полосе записи, столбики через 3
     static let stripWaveStep: CGFloat = 3
     /// canvas R-01: тонкая линия волны в полосе записи, столбик 1.4 шириной
     static let stripWaveBar: CGFloat = 1.4
-    /// kit rules, «Части фразы» (20.12, F-09…F-13): в полосе части тонкими делениями pencil 1,2 внутри отрезка фразы
-    static let stripPartLine: CGFloat = 1.2
-    /// kit rules, «Знак своей фразы» (20.12, F-01…F-08): в полосе фраза с курсором обведена pencil 2
-    static let stripCellCursor: CGFloat = 2
-    /// canvas PS-09: в полосе страниц PDF линии от 26 до 26 от края
-    static let stripPageInset: CGFloat = 26
-    /// canvas PS-09: в полосе страниц PDF 10 между линиями двух страниц
-    static let stripPageGap: CGFloat = 10
-    /// canvas PS-09: в полосе страниц PDF линия страницы 2
-    static let stripPageLine: CGFloat = 2
-    /// canvas PS-09: в полосе страниц PDF линия видимой страницы ink 4.5
-    static let stripPageShown: CGFloat = 4.5
-    /// kit rules, «PDF: все состояния», «Линия страниц»: до 12 страниц число у каждой
-    static let stripPagesNumbered: Int = 12
-    /// canvas PD-07: числа у 10, 30, 40, круглые страницы через десять
-    static let stripPagesRound: Int = 10
-    /// canvas PD-07: черта начала страницы на линии длинного PDF, 4 высотой
-    static let stripPageTick: CGFloat = 4
-    /// canvas PD-07: черта у первой, последней и круглых страниц, 8 высотой
-    static let stripPageTickRound: CGFloat = 8
-    /// canvas PD-07: номер страницы над линией под пальцем, плашка 120×50
-    static let stripBubbleWidth: CGFloat = 120
-    /// canvas PD-07: номер страницы над линией под пальцем, плашка 120×50
-    static let stripBubbleHeight: CGFloat = 50
-    /// canvas PD-07: номер страницы над линией под пальцем, Golos 700 20
-    static let stripBubbleNumber: CGFloat = 20
-    /// canvas F-01, F-08, F-11: значок 20 в кнопке действия раскрытой полосы
-    static let stripActionIcon: CGFloat = 20
     /// canvas B-17: выбранный инструмент капсулы, paper в рамке edge 2
     static let capsuleToolBorder: CGFloat = 2
     /// kit rules, «Лист на пюпитре»: капсула «Карандаш», инструменты 44×40
@@ -293,10 +259,8 @@ enum PolkaMeasure {
     static let settingsSections: CGFloat = 290
     /// canvas B-97: круг фото или инициалов 52
     static let profilePhoto: CGFloat = 52
-    /// canvas B-08: клавиатура под полосами 92
-    static let keyboardHeight: CGFloat = 92
-    /// kit rules, «Полосы на клавиатуре: ноты падают сверху на клавиши»: чёрточка цветом руки у нижнего края клавиши 6
-    static let keyDash: CGFloat = 6
+    /// canvas IN-06…IN-10: от красной черты до низа клавиатуры 104
+    static let keyboardHeight: CGFloat = 104
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata 16 слева от строки «не хватает»
     static let lackingSign: CGFloat = 16
     /// kit rules, «Работа музыканта как опора», и описание typography.lacking (22.12): знак nodata слева через 7

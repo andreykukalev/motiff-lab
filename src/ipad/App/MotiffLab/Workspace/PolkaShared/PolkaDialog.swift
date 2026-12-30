@@ -76,18 +76,15 @@ struct PolkaDialogCard<Content: View>: View {
     }
 }
 
-/// The close button of a dialog's header: the cross in 44.
-struct PolkaCloseButton: View {
-    let title: String
-    let close: () -> Void
+/// «Сохранено» where a dialog's saving button was: that button leaves the dialog open, and is back once something is changed.
+struct PolkaDialogSaved: View {
+    let text: UIText
 
     var body: some View {
-        Button(action: close) {
-            PolkaIcon(.x, size: PolkaMeasure.iconLarge).frame(width: PolkaSize.touchMin, height: PolkaSize.touchMin)
-        }
-        .buttonStyle(PolkaPressStyle(cornerRadius: PolkaSize.touchMin / 2))
-        .accessibilityLabel(title)
-        .help(title)
+        Text(text["polkaLibrary.saved"]).polkaText(PolkaType.label).foregroundStyle(PolkaColor.ink)
+            .padding(.horizontal, PolkaSpace.sm)
+            .frame(minHeight: PolkaSize.touchMin)
+            .onAppear { UIAccessibility.post(notification: .announcement, argument: text["polkaLibrary.saved"]) }
     }
 }
 

@@ -156,7 +156,8 @@ struct PolkaLibraryRoot: View {
                     PolkaRecordingScreen(piece: piece, details: details(of: entry(of: piece))) { leave(piece) }
                 } else if piece.isDocument {
                     PolkaPdfScreen(piece: piece, notes: notes(of: piece), details: details(of: entry(of: piece)),
-                                   settings: { windows.openSettings() }, saved: saved) { leave(piece) }
+                                   landing: landing(of: piece), landed: { landed(piece) }, settings: { windows.openSettings() },
+                                   saved: saved) { leave(piece) }
                 } else {
                     PolkaPieceScreen(piece: piece, panel: Self.samplePanel, details: details(of: entry(of: piece)), links: links(of: piece),
                                      assistant: PolkaAssistantLinks(consent: consent, open: openFromAssistant),
@@ -166,7 +167,7 @@ struct PolkaLibraryRoot: View {
                         .task(id: piece.file) { if let file = piece.file { await facts.want(file) } }
                 }
             }
-            .id(piece.id)
+            .modifier(PolkaRemembersPanels()).id(piece.id)
             pieceDialogs(of: entry(of: piece), open: piece.id) { deleteOpen(piece, $0) }.environmentObject(facts)
         }
         .opacity(behind ? 0 : 1)
@@ -286,7 +287,7 @@ struct PolkaLibraryRoot: View {
 
     private func details(of entry: LibraryEntry?) -> PolkaPieceDetails? {
         entry.map {
-            PolkaPieceDetails(title: $0.title, told: pieceTold) {
+            PolkaPieceDetails(title: $0.title, composer: $0.composer, told: pieceTold) {
                 pieceAsking = .details
             }
         }
@@ -320,14 +321,13 @@ struct PolkaLibraryRoot: View {
                 Task { try? await ProjectFiles.save(piece: piece.id, to: kept) }
             }
             guard library.piece?.id == piece.id else { return }
-            if let kept { tellNotDeleted(entry(of: kept)?.title ?? piece.title) } else { library.piece = nil }
+            if kept != nil { tellNotDeleted() } else { library.piece = nil }
         }
     }
 
-    private func tellNotDeleted(_ title: String) {
+    private func tellNotDeleted() {
         library.showProblem(nil)
-        let told = PolkaLibraryNotice(.notDeleted(title), UIText.of(library.language))
-        pieceTold = PolkaSessionNotice(text: told.text, detail: told.detail)
+        pieceTold = PolkaLibraryNotice(.notDeleted, UIText.of(library.language)).told
     }
 
     // MARK: - The piece whose PDF is not on this iPad
@@ -343,7 +343,7 @@ struct PolkaLibraryRoot: View {
     private func deleteAway(_ files: [URL]) {
         sync.deleteHereAndOnline(files, account, library, syncOn: syncOn) {
             guard let away = library.away, files.contains(away.url) else { return }
-            if FileManager.default.fileExists(atPath: away.url.path) { tellNotDeleted(away.title) } else { leaveAway() }
+            if FileManager.default.fileExists(atPath: away.url.path) { tellNotDeleted() } else { leaveAway() }
         }
     }
 
@@ -383,8 +383,7 @@ struct PolkaLibraryRoot: View {
             library.away = nil
             guard library.piece?.file != file, let problem = library.failure else { return }
             library.showProblem(nil)
-            let told = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language))
-            pieceTold = PolkaSessionNotice(text: told.text, detail: told.detail)
+            pieceTold = PolkaLibraryNotice(.notOpened(PolkaNotAdded.reason(problem, nil)), UIText.of(library.language)).told
         }
     }
 

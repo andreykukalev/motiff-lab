@@ -52,7 +52,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     /// The pen's tool, whether the stylus writes, the Pen's Undo and Redo, the eraser and the ink queue (Ink/PenModel.swift).
     let penModel: PenModel
     /// The marks drawn and changed, the note being written, the layers hidden and what the page hides, the piece's own
-    /// settings and the bookmarks drawn and gone to (Marks/MarksModel.swift, through `MarksScore`).
+    /// settings and the bookmarks' flags (Marks/MarksModel.swift, through `MarksScore`).
     let marksModel: MarksModel
     /// Check of the notes read: the flags, the drawer, the scan's variants, Fix notes, «Мои правки» and the roll's note
     /// editor (Marks/CheckModel.swift).
@@ -74,9 +74,9 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     let labelSigns = LabelSignsModel()
     /// The zoom and the place a double tap inside the selection zoomed from (PlaceSelection.swift), for the next to go back to.
     var zoomedFrom: (scale: CGFloat, offset: CGPoint)?
-    /// A short tap of the empty paper round the notes (Scripts/score/sheet-taps.ts): it hides the panels or brings them
-    /// back (PolkaPieceTools); the selection and the sound stay.
-    var blankTapped: (@MainActor () -> Void)?
+    /// A short tap of the empty paper round the notes (`blank`, Scripts/score/sheet-taps.ts), which hides the panels or brings
+    /// them back, or of a corner of the place left on it (`wayBack`): PolkaPieceTools takes both.
+    var paperTapped: (@MainActor (PageEvent) -> Void)?
 
     /// A version's notes to hear over a span, once (a marker's «Как в версии»): the screen's player plays them on their own.
     var hearNotes: (@MainActor ([PlaybackNote], Range<Double>) -> Void)?
@@ -129,7 +129,7 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
     private(set) var piece: OpenPiece?
     private var pageReady = false
     /// Whether the pages are drawn, so marks and calls can go to them; written as they go and by `render`. Published for
-    /// what is read from the page once it is drawn (the piece screen's strip).
+    /// what is read from the page once it is drawn (the piece screen's map).
     @Published var shown = false
     /// The page loaded again if iPadOS ends the web view's process (WebContentWatch).
     private var contentWatch: WebContentWatch?
@@ -222,8 +222,8 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         ink.heads = { [weak self] in self.map { $0.inView($0.drawnPlaces.grips) } ?? [] }
         ink.refuses = { [weak self] point in self?.refusesInk(at: point) ?? false }
         ScoreTouches.follow(self)
-        turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, focused: $0.focusModel.focused) != nil } ?? false }
-        turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.focused ? $0.focusModel.placeKey(by) : $0.turn(by) } }
+        turning.pageKeys.turns = { [weak self] in self.map { PageKeyUse.of(turnsPages: $0.turnsPages, places: $0.focusModel.placeKeys != nil) != nil } ?? false }
+        turning.pageKeys.turned = { [weak self] by in self.map { $0.focusModel.placeKeys != nil ? $0.focusModel.placeKey(by) : $0.turn(by) } }
         turning.leaves = { [weak self] in self?.leaving() != nil }
         turning.left = { [weak self] in self?.leaving()?() }
         turning.plays = { [weak self] in self.map { $0.playPressed != nil && !$0.covered && !$0.concertWanted } ?? false }
@@ -356,18 +356,18 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         case let .pages(first, last, count):
             pages = PagesInView(first: first, last: last, count: count, layout: renders.drawn)
             ProbeCounts.shared.mark("p\(first)-\(last)")
-        case .bookmark, .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
+        case .noteMarker, .checkFlag, .unreadPage, .differBar, .performanceBar, .techniqueNumber, .seamDiamond, .anchorMark, .phraseMark, .partMark, .labelMark, .labelSpots, .phraseBoundary, .phraseMoved, .finger:
             markEvent(event)
         case .playheadAway(let away):
             playheadAway = away < 0 ? nil : away
         case let .place(start, end):
             placeTapped?(start..<max(end, start + 1))
-        case .heads, .laid:
+        case .heads, .laid, .sheet:
             drawnPlaces.took(event)
         case .drag(let gesture):
             playheadGestured?(gesture)
-        case .blank:
-            blankTapped?()
+        case .blank, .wayBack:
+            paperTapped?(event)
         case .leave:
             focusModel.leave()
         case .cardLayout(let options):
@@ -393,13 +393,11 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
         if !moveCardAtMark(to: point) { Task { await scorePage.send(.markForgotten) } }
     }
 
-    /// What a mark on the score says: a bookmark goes there, a margin note opens, a bar in doubt and a page not read open the PDF, a version's or a
+    /// What a mark on the score says: a margin note opens, a bar in doubt and a page not read open the PDF, a version's or a
     /// draft's marker opens its card, a sign of the musician's phrases selects or edits (`PhraseSignsModel.tapped`), the
     /// sign of a place's labels, tapped or drawn anew, is its model's (`LabelSignsModel.took`), a digit of the fingering opens the pad.
     private func markEvent(_ event: PageEvent) {
         switch event {
-        case .bookmark(let id):
-            marksModel.goToBookmark(id)
         case .noteMarker(let id):
             marksModel.openNote(id)
         case .checkFlag, .unreadPage:
@@ -430,14 +428,16 @@ final class ScoreController: NSObject, ObservableObject, PenScore, FingerScore, 
 
     /// The piece's tempo the player read in the printed notes, or nil to play it as it states again (version 0.5.4, #511
     /// section 17, `tempo.set`): kept in the project file, heard from the player's next playback score and marked on the
-    /// score engraved again.
-    func setPieceTempo(_ perMinute: Int?) async {
-        guard let piece else { return }
+    /// score engraved again; false where music-core refused it.
+    @discardableResult
+    func setPieceTempo(_ perMinute: Int?) async -> Bool {
+        guard let piece else { return false }
         let request = perMinute.map { "{\"perMinute\": \($0)}" } ?? "{}"
         let answer = await MusicCore.run { PieceCore(piece: piece.id).send(.tempoSet, request) }
-        if let failure = facadeObject(answer), failure["error"] != nil { return }
+        if let failure = facadeObject(answer), failure["error"] != nil { return false }
         notesChanged?()
         await engraveScore()
+        return true
     }
 
     /// The notes changed: the player and the roll take the new notes, and the score is engraved again and drawn with its

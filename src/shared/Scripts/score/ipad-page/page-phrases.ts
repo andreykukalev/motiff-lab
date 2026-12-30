@@ -1,7 +1,8 @@
 // The signs of the musician's own phrases on the iPad's score page (kit «Полка», «Знак своей фразы» and «Части фразы»;
 // canvas F-01…F-13, B-17; brief 4.3.4, 4.3.9, 4.3.11, 4.3.19), drawn over the pages, never by engraving them again:
 // at each phrase's start its number by hand with its name, at its end a breath comma, at a part's boundary a short
-// stroke, and on the chosen phrase alone its parts' letters (Scripts/score/phrase-signs.ts places them). A tap on a
+// stroke, and on the chosen phrase alone its parts' letters (Scripts/score/phrase-signs.ts places them); and where a
+// bookmark starts, of a phrase or of any other place, its flag, a sign that takes no tap (canvas NT-02). A tap on a
 // number names the phrase to Swift and a tap on a letter its part (page-taps.ts posts `phraseMark` and `partMark`),
 // each in a touch target of its own that the place layer leaves alone. While the pencil's boundary tool is on (`tool`)
 // the numbers take no tap and the boundaries stand as lines to tap and drag (page-phrase-tool.ts). Until a boundary
@@ -11,7 +12,8 @@
 // stand is page-phrase-places.ts. Nothing here changes the selection or the phrases.
 import type { Rect } from "../page-reader.js";
 import type { ScoreGeometry } from "../score-geometry.js";
-import type { PageCommands, PagePhraseMark, PagePhrasePart } from "../page-contract.js";
+import type { PageCommands } from "../page-contract.js";
+import type { PagePhraseMark, PagePhrasePart } from "../page-sign-marks.js";
 import { type SignAnchor, type SignSizes, placeSign, splitTargets, targetOver } from "../phrase-signs.js";
 import { placeLabels } from "./page-labels.js";
 import { placeMarks, placeOwnDigits } from "./page-head-marks.js";
@@ -19,7 +21,8 @@ import { placeChordsAmongSigns } from "./page-chords.js";
 import { drawLeadBarAmongSigns } from "./page-lead-bar.js";
 import { drawDoubts } from "./page-doubts.js";
 import { state } from "./page-state.js";
-import { button, cutTo, inkOf, moveTo, sign } from "./page-phrase-elements.js";
+import { type Made, button, cutTo, inkOf, moveTo, sign } from "./page-phrase-elements.js";
+import { flagOf, makeFlags, putFlag } from "./page-flags.js";
 import { type Surroundings, boxesOf, closeSystems, endAnchor, printedOn, sizes, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { shown } from "./page-phrase-state.js";
 import { drawBoundaries, endDrag } from "./page-phrase-tool.js";
@@ -49,6 +52,17 @@ export function phraseMarks({ phrases: given, end, tool: on, bars: numbered, bou
     document.body.toggleAttribute("data-phrase-tool", shown.tool);
     placePhrases();
     return document.querySelectorAll("body > button.phrase-mark, body > button.phrase-boundary").length;
+}
+
+/** Where the bookmarks start, each once whatever stands there: a flag by the number or the letter that is there, else alone. Answers how many are drawn. */
+export function bookmarks({ ticks }: Parameters<PageCommands["bookmarks"]>[0]): number {
+    const now = new Set(ticks ?? []);
+    // Told again with each drawing of the pages, which has drawn them already.
+    if (now.size !== shown.flags.size || [...now].some((tick) => !shown.flags.has(tick))) {
+        shown.flags = now;
+        placePhrases();
+    }
+    return document.querySelectorAll("body > .phrase-sign.flag").length;
 }
 
 /** The phrase the selection is or is a part of (`select`): its parts' letters show, the one before loses them. */
@@ -100,9 +114,9 @@ export function phraseTargetBoxes(): Rect[] {
     return boxesOf(document.querySelectorAll("body > button.phrase-mark"));
 }
 
-/** Where the phrases' numbers and letters lie now, in the document's pixels: what a label's sign moves past. */
+/** Where the phrases' numbers and letters and the bookmarks' flags lie now, in the document's pixels: what a label's sign moves past. */
 export function phraseSignBoxes(): Rect[] {
-    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .letter)"));
+    return boxesOf(document.querySelectorAll("body > .phrase-sign:is(.number, .letter, .flag)"));
 }
 
 /** A name by hand where it lies now, in the document's pixels: its box, and the part of it that nothing may meet. */
@@ -164,12 +178,6 @@ interface Target {
     part?: number;
 }
 
-/**
- * A sign made and on the page, not yet in its place: called, it reads the sign's size and what is printed on its
- * system (reads only, never a write), and answers what moves the sign there and names its touch target.
- */
-type Made = () => (() => void);
-
 /** Every sign over the pages, and with the tool the boundaries' lines; the targets last, shared where they are close. */
 function draw(): void {
     clear();
@@ -190,6 +198,7 @@ function draw(): void {
         made.push(...makeLetters(geometry, phrase, parts.slice(1), measures, around, targets));
         drawEnds(geometry, phrase, measures);
     }
+    made.push(...makeFlags(geometry, measures, around, new Set(signTicks())));
     around.written.push(...phraseStrokeBoxes());
     for (const move of made.map((measure) => measure())) {
         move();
@@ -207,12 +216,17 @@ function partsShown(phrase: PagePhraseMark): PagePhrasePart[] {
     return phrase.number === shown.selected ? phrase.parts ?? [] : [];
 }
 
+/** Where a number or a letter stands: a bookmark that starts there has its flag by it, any other a flag alone. */
+function signTicks(): number[] {
+    return shown.phrases.flatMap((phrase) => [phrase.tick, ...partsShown(phrase).slice(1).map((part) => part.tick)]);
+}
+
 /**
- * How far right the sign that starts at an anchor may reach: to the next number or letter on its system, else to the
+ * How far right the sign that starts at an anchor may reach: to the next number, letter or flag on its system, else to the
  * system's right edge.
  */
 function signEnds(geometry: ScoreGeometry, measures: SignSizes): (start: SignAnchor) => number {
-    const starts = shown.phrases.flatMap((phrase) => [phrase.tick, ...partsShown(phrase).slice(1).map((part) => part.tick)])
+    const starts = [...new Set([...signTicks(), ...shown.flags])]
         .map((tick) => startAnchor(geometry, tick)).filter((start) => start !== null);
     return (start) => {
         const after = starts.filter((other) => other.system === start.system && other.x > start.x).map((other) => other.x + measures.numberRight);
@@ -263,13 +277,15 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
     }
     const number = sign("number", String(phrase.number));
     const letter = first === undefined ? null : sign("letter", first.letter);
+    const flag = flagOf(phrase.tick);
     const name = phrase.name ? sign("name", phrase.name) : null;
     if (name !== null) {
         name.dataset.phrase = String(phrase.number);
     }
     return [() => {
-        const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
+        const ink = { number: number.offsetWidth, letter: letter?.offsetWidth ?? 0, flag: flag?.offsetWidth ?? 0, name: name?.offsetWidth ?? 0, height: number.offsetHeight, nameHeight: name?.offsetHeight ?? 0 };
         const letterHeight = letter?.offsetHeight ?? 0;
+        const flagHeight = flag?.offsetHeight ?? 0;
         const placed = placeSign(start, ink, printedOn(start.bar, around.printed), measures, ends(start), closeSystems(geometry, start.bar, around, number, name));
         const middle = placed.top + ink.height / 2;
         const press = targetMiddle(start.staffTop, measures);
@@ -283,6 +299,7 @@ function makeNumber(geometry: ScoreGeometry, phrase: PagePhraseMark, first: Page
                 moveTo(letter, left, middle - letterHeight / 2);
                 targets.push({ rect: targetOver(left, ink.letter, press, measures.target), system: start.system, label: first.label, phrase: phrase.number, part: first.index });
             }
+            putFlag(flag, placed.flag, middle, flagHeight);
             if (name !== null && placed.name !== null) {
                 moveTo(name, placed.name, middle - ink.nameHeight / 2);
                 if (placed.top > start.staffTop - measures.numberAbove) {
@@ -308,11 +325,14 @@ function makeLetters(geometry: ScoreGeometry, phrase: PagePhraseMark, parts: Pag
             continue;
         }
         const letter = sign("letter", part.letter);
+        const flag = flagOf(part.tick);
         made.push(() => {
-            const ink = { number: letter.offsetWidth, letter: 0, name: 0, height: letter.offsetHeight, nameHeight: 0 };
+            const ink = { number: letter.offsetWidth, letter: 0, flag: flag?.offsetWidth ?? 0, name: 0, height: letter.offsetHeight, nameHeight: 0 };
             const placed = placeSign(at, ink, printedOn(at.bar, around.printed), measures, at.limit, closeSystems(geometry, at.bar, around, letter, null));
+            const flagHeight = flag?.offsetHeight ?? 0;
             return () => {
                 moveTo(letter, placed.number, placed.top);
+                putFlag(flag, placed.flag, placed.top + ink.height / 2, flagHeight);
                 targets.push({ rect: targetOver(placed.number, ink.number, targetMiddle(at.staffTop, measures), measures.target), system: at.system, label: part.label, phrase: phrase.number, part: part.index });
             };
         });

@@ -176,6 +176,13 @@ final class ScorePageContractTests: XCTestCase {
         ])
     }
 
+    /// What of the piece the page shows, for the map's frame: the stretch it is over and the lines read there.
+    func testWhatThePageShowsIsAStretchAndItsLines() {
+        guard case .sheet(let shown)? = PageEvent.events(in: ["sheet": ["start": 480.5, "end": 5_760, "from": 0, "to": 3_840]]).first else { return XCTFail("the sheet") }
+        XCTAssertEqual(shown, SheetInView.Shown(stretch: 480.5..<5_760, lines: 0..<3_840))
+        XCTAssertTrue(PageEvent.events(in: ["sheet": ["start": 0, "end": 5_760]]).isEmpty, "both are told")
+    }
+
     func testWhatDoesNotDecodeIsLeftOut() {
         XCTAssertTrue(PageEvent.events(in: ["chosen": ["start": 0]]).isEmpty, "a span needs both ends")
         XCTAssertTrue(PageEvent.events(in: ["drag": ["phase": "spin"]]).isEmpty, "an unknown phase")

@@ -24,7 +24,7 @@ thread (#1229). What a UI test looks for in the page (`webViews.buttons`) lies i
 
 `page-contract.ts`: `PageCommands` (the functions of `window.motiff`, Swift's `PageCommand`, with what each takes and
 answers), `PageEvents` (the 25 message kinds, Swift's `PageEvent.Kind`, with what each carries; `performanceBar` with
-`MarkerTap`), `PageMessage`, and the `Window` globals. `page-tool-marks.ts`: what the tools of 2.0 stage 3 lay over
+`MarkerTap`), `PageMessage`, and the `Window` globals. `page-sign-marks.ts`: the musician's phrases and labels as they are sent to it. `page-tool-marks.ts`: what the tools of 2.0 stage 3 lay over
 the notes, as the commands take them (`PageCountMark`, `PageDifferBar`, `PageRoundChord`). The names are `tests/contracts/score-page.json`:
 `tests/shared/score-page-contract.test.mjs` checks the interfaces, `page.ts`'s `window.motiff` and every `post(…)` of
 the modules against it, and that `Web/score.js` holds no page code; `ScorePageContractTests` checks Swift.
@@ -47,7 +47,8 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   reaches past it, except a mark made since the last layout; `framesAt`
   gives a new stroke the bars of its own page. `strokeShown`: whether a kept mark is to be seen. The look is `score.css`'s and the grain `score.html`'s
   (`#grain`), the same as the live line's (`Ink/LiveInkView`, `InkPaint`). Tests: `page-ink`, `mark-room`.
-- `page-bookmarks.ts`: `bookmarks`, `bookmarksTop` (the menu clears them).
+- `page-flags.ts` (NT-02, #1440): the flags where the places in the bookmarks start, signs that take no tap: `flagOf` and `putFlag` beside a
+  phrase's number or a part's letter (`page-phrases.ts`), `makeFlags` alone. Which ticks: the command `bookmarks`. Tests: `tests/pages/flags.mjs`.
 - `page-labels.ts` (2.0 PR 8, «Метки приёмов» on the sheet): the signs of the labels of приёмы over the notes
   (`labelMarks`, each { onset, end, text, label }), never engraved: above the start of each labelled place the kit's
   `mtag` (the generated `--polka-icon-mtag` of `polka-tokens.css`, a mask in `score.css`) and the musician's words by hand in pencil, no frame and no fill (`span.label-sign`), placed by
@@ -76,21 +77,23 @@ the modules against it, and that `Web/score.js` holds no page code; `ScorePageCo
   `page-phrase-places.ts` where a sign stands (`sizes`, `startAnchor`, `endAnchor`, `endOf`, `noteLeft`, `printedOn`, `headings`, `boxesOf`, `systemRight`,
   `systemBottom`, `stavesOn`, `pageOf`, `roomRound` the room to the systems over and under; reads the page, draws nothing); `page-phrase-elements.ts` the elements (`sign`, `button`, `moveTo`, `cutTo`);
   `page-phrase-tool.ts` the pencil's boundary tool (`drawBoundaries`, `phraseToolTap`, `listenPhraseTool`, `endDrag`).
-- `page-place-offer.ts`: `placeOffer`, the system «Место не выбрано» offers to choose between two dashed brackets (PS-07),
+- `page-place-offer.ts`: `placeOffer`, the system the shelf offers to take while no place is chosen, between two dashed brackets (PS-07),
   drawn again by `layout` (`drawPlaceOffer`).
+- `page-way-back.ts`: `wayBack`, the two corners of the place left while the panels are away (NE-08), drawn again by `layout` (`drawWayBack`);
+  `tapOnMark` posts `wayBack` for a touch of one.
 - `page-kept-line.ts` (#1351): the line that keeps its height as the notes get another room (`keptLine`: the place's, else the
   cursor's) and the clean paper held over the pages for it (`holdOver`, `releaseOver`); `page-top.ts` uses both.
   `page-pair.ts`: `firstAt`, which of two pages side by side stays beside a panel, and both back.
   `page-motion.ts`: `moveFrom`, the notes seen on their way to the new size as a copy over them, the pages untouched.
   All of it is done before the first frame in the new room: `page-layout.ts` `listenResize` watches an element of the room's size (`.room`),
   as WebKit tells `resize` a frame late.
-- `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system) and `stripFoot`, how far the open whole-piece strip rises over the notes' foot; the line with the cursor is
-  kept above it by a scroll of whole systems (F-11; the pure rule `../strip-foot.ts` `clearOfFoot`), with room made under
-  the document where it has none (`.foot-room`): looked at as the strip opens, as the standing cursor comes to another line
-  (`cursorDrawn`, from `reportPlace`) and as a view is turned to (`showView`); the room goes before a turn, a new layout and
-  as the strip closes (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
-- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out)
-  the phrases' numbers over it and the marks at its noteheads, which `page-foot.ts` keeps above the strip (`lineBox`);
+- `page-foot.ts`: the room held under the notes (`holdView`, for a view that keeps its first system); it goes before a turn and a new
+  layout (`releaseFoot`); while it is there the view scrolls within itself (`footHeld`, `viewTaller`).
+- `page-sheet-view.ts`: what of the piece the sheet shows, told as `sheet` with every step of a scroll, a turn or a zoom (`reportSheet`, `forgetSheet`), and the sheet
+  brought to a stretch (`showStretch`; zoomed in it answers where Swift is to scroll), by the pure rule `../sheet-stretch.ts`; `byHand` (`page-following.ts`)
+  leaves the sheet to the hand until the next Play. Tests: `sheet-stretch.test.mjs`, `tests/pages/by-hand.mjs`.
+- `page-whole-line.ts`: `wholeLine`, a system with everything engraved on it (its beams too, which a bar's `ink` leaves out),
+  the phrases' numbers over it and the marks at its noteheads;
   `lineAround` and `topFor`, the system of a place and where the view's top goes for it, for every scroll to a place.
 - `page-cut-line.ts` (BP-11): `onlyWholeLines`, told while the panels are away, and in sight-reading (`data-concert`): clean paper (`.cut-line`, a touch of it is
   `blank`) over the system the view's foot cuts, a column of pages at a time (the pure rule `../cut-line.ts`), laid by

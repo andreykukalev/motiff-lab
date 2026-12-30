@@ -19,9 +19,10 @@ struct PolkaAssistantPanel: View {
     let rename: (AssistantChat) -> Void
     let close: () -> Void
     /// The list of conversations is shown in the conversation's place.
-    @State private var listing = false
+    @PolkaLeftOpen("chats") private var listing
     @EnvironmentObject private var player: Account
     @EnvironmentObject private var windows: PolkaAccountWindows
+    @Environment(\.polkaPanelLeft) private var left
 
     /// What scrolls to the panel's top as its content changes.
     private static let top = "top"
@@ -59,6 +60,12 @@ struct PolkaAssistantPanel: View {
             PolkaPiecePanelHost(layout: layout, title: text["polkaPiece.assistant"], icon: .ask, brassIcon: true, row: row, text: text,
                                 close: close, left: assistant.clearShown) {
                 content(scroll).id(Self.top)
+                    .onChange(of: listing) { _, now in
+                        guard now else { return }
+                        // A conversation opened from the list begins at what is new in it.
+                        left?.last = nil
+                        scroll.scrollTo(Self.top, anchor: .top)
+                    }
             } footer: {
                 foot
             }
@@ -88,7 +95,6 @@ struct PolkaAssistantPanel: View {
                                 delete: assistant.delete) {
                 listing = false
             }
-            .onAppear { scroll.scrollTo(Self.top, anchor: .top) }
         } else {
             PolkaAssistantConversation(session: session, desk: desk, conversations: parts.conversations, consent: parts.consent,
                                        observationCards: parts.observationCards, open: open, details: details, check: check, send: send, scroll: scroll)

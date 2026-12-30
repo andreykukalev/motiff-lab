@@ -116,8 +116,6 @@ struct PolkaSignsPanel: View {
     @ObservedObject var reading: ReadingHelpModel
     let layout: PolkaPiecePanelLayout
     let close: () -> Void
-    /// From a window back to the notes, where what was touched shows.
-    @Environment(\.polkaPanelLeave) private var leave
 
     init(session: PolkaPieceSession, layout: PolkaPiecePanelLayout, close: @escaping () -> Void) {
         self.session = session
@@ -142,7 +140,6 @@ struct PolkaSignsPanel: View {
                     ForEach(Array(signs.enumerated()), id: \.offset) { index, sign in
                         row(sign, chosen: reading.chosenSign == index) {
                             session.score.reading.chooseSign(index)
-                            if reading.chosenSign != nil { leave?.perform() }
                         }
                     }
                 }
@@ -150,7 +147,6 @@ struct PolkaSignsPanel: View {
             .accessibilityIdentifier("ml-signs-panel")
         }
         .task(id: place.map { [$0.onset, $0.end] }) { await session.score.reading.readSigns() }
-        .onDisappear { session.score.reading.closeSigns() }
     }
 
     private func row(_ sign: Understanding.Sign, chosen: Bool, action: @escaping () -> Void) -> some View {

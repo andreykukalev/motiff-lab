@@ -1,6 +1,7 @@
 using System.Text.Json;
 
 using MotiffLab.MusicCore.Facade.Sessions;
+using MotiffLab.MusicCore.Pieces;
 using MotiffLab.MusicCore.Projects;
 using MotiffLab.MusicCore.Time;
 
@@ -35,7 +36,7 @@ internal sealed partial class OpenPiece
             new("bookmark.add", static (piece, request) => piece.AddBookmark(request)),
             new("bookmark.change", static (piece, request) => piece.ChangeBookmark(request)),
             new("bookmark.move", static (piece, request) => piece.MoveBookmark(request)),
-            new("bookmark.remove", static (piece, request) => piece.KeepBookmarks(MarksSession.WithoutBookmark(piece.State, request.Required("id")))),
+            new("bookmark.remove", static (piece, request) => piece.RemoveBookmark(request)),
             new("bookmark.form", static (piece, request) => piece.KeepBookmarks(MarksSession.WithFormBookmarks(piece.State, request.Now()))),
             new("category.add", static (piece, request) => piece.AddCategory(request)),
             new("category.rename", static (piece, request) => piece.RenameCategory(request)),
@@ -59,7 +60,11 @@ internal sealed partial class OpenPiece
         return BookmarksAnswer();
     }
 
-    private string BookmarksAnswer() => Answer.Write(json => Answer.Bookmarks(json, Project, Piece, Words));
+    private string BookmarksAnswer(Action<Utf8JsonWriter>? more = null) => Answer.Write(json =>
+    {
+        Answer.Bookmarks(json, Project, Piece, Words);
+        more?.Invoke(json);
+    });
 
     /// <summary>A stroke in the pencil layer's shape; refused when it cannot be read.</summary>
     private static InkStroke ReadStroke(JsonElement stroke)
@@ -132,9 +137,18 @@ internal sealed partial class OpenPiece
         return KeepMarks(MarksSession.WithFingering(State, noteId, finger));
     }
 
-    /// <summary>The place (<see cref="Span"/>), "title", "category" and "now" (<see cref="MarksSession.WithBookmark"/>).</summary>
+    /// <summary>
+    /// The place (<see cref="Span"/>), "title", "category" and "now" (<see cref="MarksSession.WithBookmark"/>); or "restore",
+    /// a bookmark as bookmark.remove answered it in "removed", put back with its name, category and place in the order.
+    /// </summary>
     private string AddBookmark(Request request)
     {
+        if (request.Has("restore"))
+        {
+            Request removed = request.Object("restore");
+            return KeepBookmarks(MarksSession.WithBookmarkRestored(State, Removed(removed), removed.RequiredInt("index")));
+        }
+
         TickSpan span = Span(request);
         bool phraseNamed = request.Has("phrase");
         string? title = request.Text("title");
@@ -142,12 +156,39 @@ internal sealed partial class OpenPiece
         return KeepBookmarks(MarksSession.WithBookmark(State, span, phraseNamed, title, category, request.Now()));
     }
 
-    /// <summary>"id", and any of a new place (<see cref="Span"/>), "title" and "category", read once the bookmark is found (<see cref="MarksSession.WithBookmarkChanged"/>).</summary>
+    /// <summary>"id", and any of a new place (<see cref="Span"/>), "title" (blank: titled by its bars again) and "category", read once the bookmark is found (<see cref="MarksSession.WithBookmarkChanged"/>).</summary>
     private string ChangeBookmark(Request request)
     {
         string id = request.Required("id");
         TickSpan? span = request.Has("span") || request.Has("bars") || request.Has("phrase") ? Span(request) : null;
         return KeepBookmarks(MarksSession.WithBookmarkChanged(State, id, span, request.Has("phrase"), () => (request.Text("title"), request.Text("category"))));
+    }
+
+    /// <summary>"id": the bookmark taken out, answered also as "removed", with its "index" in the player's order, which "restore" of bookmark.add puts back.</summary>
+    private string RemoveBookmark(Request request)
+    {
+        (Project, Bookmark removed, int index) = MarksSession.WithoutBookmark(State, request.Required("id"));
+        return BookmarksAnswer(json =>
+        {
+            json.WriteStartObject("removed");
+            Answer.BookmarkFields(json, removed, Project, Piece, Words);
+            json.WriteNumber("index", index);
+            json.WriteEndObject();
+        });
+    }
+
+    /// <summary>A bookmark as "removed" answers it.</summary>
+    private static Bookmark Removed(Request entry)
+    {
+        TickSpan span = entry.Span("span") ?? throw FacadeException.BadRequest("A bookmark has its \"span\" {onset, end}.");
+        try
+        {
+            return new Bookmark(entry.Required("id"), entry.Required("title"), entry.Required("category"), span, entry.Bool("fromPhrase") == true, entry.Time("createdAt"));
+        }
+        catch (ArgumentException exception)
+        {
+            throw FacadeException.BadRequest(exception.Message);
+        }
     }
 
     /// <summary>"id" and "index", the place in the player's order.</summary>

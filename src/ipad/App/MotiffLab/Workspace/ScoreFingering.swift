@@ -45,7 +45,7 @@ final class ScoreFingering {
     /// digits when the suggestion shown changed. No note is engraved again.
     private func ask(_ passage: FingeringModel.Passage) async {
         guard let score, let piece = score.piece else { return }
-        let asked = model.ask(for: passage)
+        let asked = model.ask(for: passage, own: ownShown)
         let answer = await PieceCore(piece: piece.id).fingeringSuggest(asked.request)
         guard score.piece?.id == piece.id, model.answered(answer, to: asked) else { return }
         await sendNow()
@@ -57,40 +57,42 @@ final class ScoreFingering {
         Task { await sendNow() }
     }
 
-    /// «Убрать», the panel closed, or a view where it no longer belongs: the suggested digits go.
+    /// «Убрать», the tools closed, or a view where it no longer belongs: the suggested digits go.
     func close() {
         _ = model.close()
         Task { await sendNow() }
     }
 
     /// «Оставить как свои» (off while it would change nothing): the digits shown become the musician's own, one change
-    /// of the marks; the line with «Отменить» says so.
+    /// of the marks; the line with «Отменить» says so. The suggestion stays, worked out round them now (IN-02).
     func keep() {
         guard let change = model.keep(own: ownShown) else { return }
-        _ = model.close()
         changes.set(change, on: score) { [weak self] made in
-            guard let self else { return }
-            // Nothing changed in the queue's turn (a change before it set the same): the suggested digits still go.
-            guard let made else {
-                Task { await self.sendNow() }
-                return
-            }
-            self.model.noteKept(made)
-            self.kept?()
+            guard let self, let made else { return }
+            model.noteKept(made)
+            kept?()
+            askAgain(after: made)
         }
     }
 
     /// «Вернуть» after «Оставить как свои»: those digits go back to what they were.
     func undoKept() {
         guard let kept = model.closeKept() else { return }
-        changes.takeBack(kept, on: score)
+        changes.takeBack(kept, on: score) { [weak self] in self?.askAgain(after: kept) }
     }
 
     /// «Отменить» of the pencil's capsule while its fingers' tool is on (B-93): the last digit set or taken away with
     /// the tool goes back.
     func undoDigit() {
         guard let last = model.undoneDigit() else { return }
-        changes.takeBack(last, on: score)
+        changes.takeBack(last, on: score) { [weak self] in self?.askAgain(after: last) }
+    }
+
+    /// The musician's own fingers in the passage of the suggestion shown are its conditions: once `change` changed them it is
+    /// asked again.
+    private func askAgain(after change: FingerChange) {
+        guard let passage = model.passage, !change.notes.isDisjoint(with: passage.notes) else { return }
+        Task { await ask(passage) }
     }
 
     /// The pencil's fingers' tool turned on or off, or «Закрепить свой палец» of the open suggestion: the page takes a
@@ -139,11 +141,9 @@ final class ScoreFingering {
             if let passage = model.passage { Task { await ask(passage) } }
         case .own(let change):
             changes.set(change, on: score) { [weak self] made in
-                guard let self else { return }
-                if let made { self.model.noteDigit(made) }
-                // The musician's own fingers in the passage are its conditions too.
-                guard let made, let passage = self.model.passage, !made.notes.isDisjoint(with: passage.notes) else { return }
-                Task { await self.ask(passage) }
+                guard let self, let made else { return }
+                model.noteDigit(made)
+                askAgain(after: made)
             }
         case nil:
             break
