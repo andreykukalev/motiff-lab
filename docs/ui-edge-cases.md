@@ -1213,9 +1213,12 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
 - `E-later-3` · A change tried · the same window opens by itself, whoever asked for the change: every refusal `readOnly` comes to
   the piece's screen from one place (`PieceEdits.readOnlyTried`), so no control has words of its own and no notice stands
   beside it. The stroke written goes, what the eraser took comes back, no step is left for «назад», and digits not kept are
-  not said to be. The app's own saving opens nothing · `PolkaReadOnlyTests`, `PenModelTests`, `FingerChangesTests`
+  not said to be. The app's own saving opens nothing, nor does a change tried in the
+  library over a piece that sounds. «Сведения о пьесе» of such a piece, here and in the library, says in music-core's words why
+  they were not kept, never «Попробуйте ещё раз»; ticking a playlist alone works, for it is the library's · `PolkaReadOnlyTests`,
+  `PolkaLibraryDetailsTests`, `PenModelTests`, `FingerChangesTests`
 - `E-later-4` · A change that begins with a name or with the pencil · the window opens before the name's dialog or the pencil's lens
-  (`OpenPiece.takesChange`), so nothing is typed or written in vain; the pencil's first-open line does not show. A take recorded
+  (`OpenPiece.triesChange`), so nothing is typed or written in vain; the pencil's first-open line does not show. A take recorded
   and a conversation named are the iPad's, not the piece's, and work · self-decided
 - `E-later-5` · The change is tried where the sign is not on the screen (the falling notes, sight-reading, the panels away, two places
   side by side, a dialog over the piece) · the window stands under the top bar's end with no tip, or over the dialog under the sign ·

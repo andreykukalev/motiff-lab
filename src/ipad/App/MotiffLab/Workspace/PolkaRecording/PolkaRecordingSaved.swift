@@ -29,7 +29,7 @@ extension PolkaRecordingSession {
     }
 
     /// Why no segment or mark can be saved, named or removed: what the piece keeps of the recording could not be read. Nil
-    /// when they can, and on a piece opened only to read, whose screen says why as one is tried (`OpenPiece.takesChange`).
+    /// when they can, and on a piece opened only to read, whose screen says why as one is tried (`OpenPiece.triesChange`).
     var keepsNothing: String? {
         settings.work == nil ? text["polkaRecording.saved.unread"] : nil
     }
@@ -107,7 +107,7 @@ extension PolkaRecordingSession {
 
     /// The name's dialog opened for what it names.
     func ask(_ asked: Naming) {
-        if piece.takesChange() { naming = asked }
+        if piece.triesChange() { naming = asked }
     }
 
     /// The name's dialog answered: the stretch is saved under the name, or the entry has the name now; an empty name

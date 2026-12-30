@@ -54,9 +54,11 @@ private struct PolkaReadOnlySignKey: PreferenceKey {
 /// The one place where a piece opened only to read says so (canvas NE-34): over the piece's screen, whichever it is, and its
 /// dialogs, the window opens as the sign is touched and by itself as a change is tried (`PieceEdits.readOnlyTried`), so nothing the
 /// musician does is dropped without a word. It hangs under the sign, and where the sign is not on the screen (the falling notes,
-/// sight-reading, the panels away) under the top bar's end.
+/// sight-reading, the panels away) under the top bar's end. While the library stands over the screen (`behind`) it says nothing: what is
+/// tried there is the library's to answer, and no window waits here for the way back.
 struct PolkaReadOnlyHost: ViewModifier {
     let piece: OpenPiece
+    let behind: Bool
     /// The window is open, and whether changes made on this iPad wait for the update (`WaitingCopies`), looked up as it opens.
     @State private var waits: Bool?
 
@@ -70,11 +72,17 @@ struct PolkaReadOnlyHost: ViewModifier {
                 }
             }
             .onReceive(PieceEdits.shared.readOnlyTried) { tried in
-                guard tried == piece.id, waits == nil else { return }
+                guard Self.answers(tried, on: piece.id, behind: behind), waits == nil else { return }
                 Typing.shared.hide()
                 waits = piece.own?.id.map { WaitingCopies(records: SyncRecords.url).has($0) } ?? false
             }
             .onChange(of: piece.id) { _, _ in waits = nil }
+            .onChange(of: behind) { _, _ in waits = nil }
+    }
+
+    /// Whether a change tried on the piece `tried` is this screen's to answer.
+    static func answers(_ tried: Int32, on piece: Int32, behind: Bool) -> Bool {
+        tried == piece && !behind
     }
 
     private func window(waits: Bool, at sign: Anchor<CGRect>?) -> PolkaPopoverItem {
@@ -108,6 +116,7 @@ struct PolkaReadOnlyWindow: View {
         .foregroundStyle(PolkaColor.ink)
         .padding(PolkaSpace.sm)
         .frame(width: min(PolkaBarMeasure.readOnlyWindow, room ?? .infinity))
+        .accessibilityElement(children: .contain)
         .accessibilityIdentifier("ml-read-only-window")
         .onAppear { UIAccessibility.post(notification: .screenChanged, argument: nil) }
     }

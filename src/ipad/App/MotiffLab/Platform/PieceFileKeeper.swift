@@ -186,7 +186,7 @@ final class PieceEdits: @unchecked Sendable {
     ]
 
     /// A change tried on a piece opened only to read (`OpenPiece.readOnly`), by its number, on the main actor: one music-core
-    /// refused, whoever asked it, or one whose first step was not opened (`OpenPiece.takesChange`). The piece's screen says
+    /// refused, whoever asked it, or one whose first step was not opened (`OpenPiece.triesChange`). The piece's screen says
     /// why (PolkaReadOnlyHost), so no caller has words of its own for it.
     let readOnlyTried = PassthroughSubject<Int32, Never>()
 
@@ -231,7 +231,7 @@ extension OpenPiece {
     /// Whether what a change begins with may open (a name's dialog, the pencil's lens); on a piece opened only to read it may
     /// not, and the piece's screen says why (`PieceEdits.readOnlyTried`) before anything is typed or written in vain.
     @MainActor
-    func takesChange() -> Bool {
+    func triesChange() -> Bool {
         if readOnly { PieceEdits.shared.readOnlyTried.send(id) }
         return !readOnly
     }

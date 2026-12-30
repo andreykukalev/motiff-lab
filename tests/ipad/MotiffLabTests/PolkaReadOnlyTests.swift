@@ -63,9 +63,35 @@ final class PolkaReadOnlyTests: XCTestCase {
         // The app's own saving, a look at the piece and what goes with its opening are no change of the musician's.
         XCTAssertTrue(PieceEdits.refusedReadOnly(MusicCore.call(piece: piece.id, "project.save")))
         XCTAssertFalse(PieceEdits.refused(MusicCore.call(piece: piece.id, "marks")))
-        XCTAssertFalse(piece.takesChange(), "nor may a name's dialog open")
+        // A refusal is told in the main actor's next turns: they pass before the count is looked at.
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertEqual(tries.count, 3, "the app's own saving was told")
+        XCTAssertFalse(piece.triesChange(), "nor may a name's dialog open")
         await tries.reach(4)
         XCTAssertEqual(PieceEdits.shared.count(of: piece.id), edits, "no change was made")
+    }
+
+    /// What is tried in the library over a piece that sounds is not this window's, nor another piece's change.
+    func testTheWindowAnswersOnlyItsOwnPieceOnTheScreen() {
+        XCTAssertTrue(PolkaReadOnlyHost.answers(7, on: 7, behind: false))
+        XCTAssertFalse(PolkaReadOnlyHost.answers(7, on: 7, behind: true), "the library stands over it")
+        XCTAssertFalse(PolkaReadOnlyHost.answers(8, on: 7, behind: false))
+    }
+
+    /// «Сведения о пьесе» of such a piece: the reason, never «Попробуйте ещё раз».
+    func testItsDetailsNotKeptSayWhy() async throws {
+        let piece = try await opened()
+        let text = UIText.of("en")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("later-details.motiff.json")
+        do {
+            try await PieceDetailsFile.save(url, open: piece.id, title: "Other", composer: nil, tags: [])
+            XCTFail("a later build's piece took new details")
+        } catch {
+            let said = PolkaLibraryDetails.problem(error, readOnly: true, text: text)
+            XCTAssertEqual(said, (error as? ProjectError)?.message)
+            XCTAssertNotEqual(said, text["polkaLibrary.details.notSaved"])
+            XCTAssertEqual(PolkaLibraryDetails.problem(error, readOnly: false, text: text), text["polkaLibrary.details.notSaved"])
+        }
     }
 
     /// E-later-3: what the eraser took from the page comes back, as music-core keeps it.

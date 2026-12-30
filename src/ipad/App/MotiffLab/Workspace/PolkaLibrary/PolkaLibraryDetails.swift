@@ -22,9 +22,14 @@ struct PolkaLibraryDetails: View {
     private enum Field: Hashable { case title, composer, playlist }
 
     /// What the fields hold, to know it from what was saved.
-    private struct Typed: Equatable {
+    struct Typed: Equatable {
         var title, composer: String
         var tags, playlists: [String]
+
+        /// Whether what the piece's file keeps differs: the playlists are the library's own, kept for a piece only to be read too.
+        func changesPiece(from written: Typed) -> Bool {
+            title != written.title || composer != written.composer || tags != written.tags
+        }
     }
 
     @State private var title: String
@@ -39,6 +44,8 @@ struct PolkaLibraryDetails: View {
     @State private var saving = false
     /// What «Сохранить сведения» kept last here; nil before it.
     @State private var saved: Typed?
+    /// The fields as the piece's file has them: as the dialog opened, then as last written.
+    @State private var written: Typed
     @State private var problem: String?
     @State private var lines: LinesAnswer?
     @FocusState private var focus: Field?
@@ -57,12 +64,15 @@ struct PolkaLibraryDetails: View {
         starter = StarterPieces.all.first { library.copy(of: $0) == entry.url }
         let summary = library.summaries[entry.url]
         // The title as the library shows it: the player's, the one the score names, else the file's name.
-        _title = State(initialValue: summary?.playersTitle ?? entry.title)
+        let opened = Typed(title: summary?.playersTitle ?? entry.title, composer: summary?.playersComposer ?? entry.composer ?? "",
+                           tags: summary?.tags ?? entry.tags, playlists: entry.playlists)
+        _written = State(initialValue: opened)
+        _title = State(initialValue: opened.title)
         let named = summary?.titleFrom == "file" ? summary?.title : nil
         _fileTitle = State(initialValue: named ?? ProjectFiles.title(of: entry.url.lastPathComponent))
-        _composer = State(initialValue: summary?.playersComposer ?? entry.composer ?? "")
-        _tags = State(initialValue: summary?.tags ?? entry.tags)
-        _playlists = State(initialValue: entry.playlists)
+        _composer = State(initialValue: opened.composer)
+        _tags = State(initialValue: opened.tags)
+        _playlists = State(initialValue: opened.playlists)
         _known = State(initialValue: entry.playlists.reduce(library.shelfPlaylists.map(\.name)) { LibraryShelf.adding($1, to: $0) })
     }
 
@@ -212,7 +222,10 @@ struct PolkaLibraryDetails: View {
     /// a title of the player's, which may be the file's name too (#1377).
     private func readFile() async {
         guard let file = await PieceDetailsFile.fromFile(entry.url), file.titleFrom == "file", let named = file.title else { return }
-        if Self.isFiles(title, thought: fileTitle, players: players) { title = named }
+        if Self.isFiles(title, thought: fileTitle, players: players) {
+            title = named
+            written.title = named
+        }
         fileTitle = named
     }
 
@@ -226,7 +239,13 @@ struct PolkaLibraryDetails: View {
         return LibraryShelf.playersTitle(title, file: file)
     }
 
-    /// «Сохранить сведения»: the title, composer and tags into the file, the playlists into the library's playlists file, the
+    /// Why the details were not kept: a piece a later build saved says so in music-core's words, for trying again cannot help.
+    static func problem(_ error: Error, readOnly: Bool, text: UIText) -> String {
+        guard readOnly, let error = error as? ProjectError else { return text["polkaLibrary.details.notSaved"] }
+        return error.message
+    }
+
+    /// «Сохранить сведения»: the title, composer and tags, where they changed, into the file, the playlists into the library's playlists file, the
     /// library read again; the dialog stays and says «Сохранено», or which step failed.
     private func save() async {
         saving = true
@@ -236,12 +255,15 @@ struct PolkaLibraryDetails: View {
         newTag = ""
         addTypedPlaylist()
         let kept = typed
-        do {
-            try await PieceDetailsFile.save(entry.url, open: open, title: Self.kept(kept.title, players: players, file: fileTitle),
-                                            composer: LibraryShelf.clean(kept.composer), tags: kept.tags)
-        } catch {
-            problem = text["polkaLibrary.details.notSaved"]
-            return
+        if kept.changesPiece(from: written) {
+            do {
+                try await PieceDetailsFile.save(entry.url, open: open, title: Self.kept(kept.title, players: players, file: fileTitle),
+                                                composer: LibraryShelf.clean(kept.composer), tags: kept.tags)
+                written = kept
+            } catch {
+                problem = Self.problem(error, readOnly: library.summaries[entry.url]?.readOnly == true, text: text)
+                return
+            }
         }
         var listed = true
         if library.playlistsEditable { listed = await library.keepPlaylists(of: entry.url, kept.playlists) }
@@ -251,29 +273,6 @@ struct PolkaLibraryDetails: View {
             return
         }
         saved = kept
-    }
-}
-
-/// The edition and licence of a piece the app carries (brief 4.1.8; canvas B-99: «издание и лицензия в сведениях»): the
-/// edition and what it was made from, who typeset it, the licence linked to its text and the edition's page.
-struct PolkaLibraryEdition: View {
-    let source: StarterPiece.Source
-    let text: UIText
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: PolkaSpace.xs) {
-            Text(text["polkaLibrary.source"]).polkaText(PolkaType.labelSm).foregroundStyle(PolkaColor.textMuted)
-                .accessibilityAddTraits(.isHeader)
-            Text(text.format("polkaLibrary.source.edition", source.edition, source.basedOn, source.typesetBy))
-                .polkaText(PolkaType.caption).foregroundStyle(PolkaColor.ink)
-                .fixedSize(horizontal: false, vertical: true)
-            HStack(spacing: PolkaSpace.md) {
-                Link(text.format("polkaLibrary.source.licence", source.licence), destination: source.licenceUrl)
-                Link(text["polkaLibrary.source.page"], destination: source.url)
-            }
-            .buttonStyle(.polka(.text))
-            .polkaTextButtonAtColumnStart()
-        }
     }
 }
 

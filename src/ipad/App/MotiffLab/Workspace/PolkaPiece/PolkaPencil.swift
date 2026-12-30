@@ -55,7 +55,7 @@ struct PolkaPencil {
     /// (`ScoreFingering.take`) and the pencil's first-open line; a finger being pinned in a suggestion is not the
     /// pencil's and stays. On a piece opened only to read it is not taken, and the screen says why.
     func take(_ tool: PolkaPencilTool?) {
-        guard tool == nil || piece.takesChange() else { return }
+        guard tool == nil || piece.triesChange() else { return }
         phrases.setPencil(tool == .boundary)
         if tool == .fingers {
             phrases.closePencilHint()

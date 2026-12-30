@@ -73,7 +73,7 @@ L2-01…L2-10, IN-42…IN-45, B-26, B-58–B-61, B-99, B-139, B-143), built of t
   «Добавить пьесу» (B-26; `PolkaLibraryWayRow`, and in the test build alone the row of «Добавить по ссылке»);
   «Добавлены не все файлы» (B-139) is the shared `PolkaNotAddedDialog`.
 - `PolkaLibraryDetails.swift`: «Сведения о пьесе» (B-61; with the piece's key, metre and tempo as its card says them, read only, since they left the piece screen's top bar, Andrei's answer 7 of 21.12), saved by `PieceDetailsFile.save` and
-  `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition`); «Удалить пьесу…».
+  `LibraryModel.keepPlaylists`; a starter's edition and licence (`PolkaLibraryEdition.swift`); «Удалить пьесу…».
   `PolkaLibraryNotice.swift`: `PolkaLibraryNotice`, what the library tells by what happened (`What`), in one
   line (`told`; the words `polkaLibrary.told.*`); the screen shows it on a band at the list's foot (`polkaMessageBand`), the root on an open
   piece's line.
