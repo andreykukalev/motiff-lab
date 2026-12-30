@@ -86,6 +86,42 @@ class AssistantTestCase: XCTestCase {
         opened.append(piece.id)
         return AssistantAsk(piece: piece.id, selection: nil, wholePiece: true, scope: "The whole piece", language: language, relay: AssistantFixture.relay())
     }
+
+    let answer = (200, Data(AssistantStub.answer.utf8))
+
+    func status(configured: Bool = true, allowed: Bool = true, pro: Bool = true, left: Int = 5) -> (Int, Data) {
+        (200, Data(#"{"configured": \#(configured), "allowed": \#(allowed), "pro": \#(pro), "left": \#(left)}"#.utf8))
+    }
+
+    /// Sends `question` and waits until the model is being asked; the task ends once the answer, let go by
+    /// `letGo`, has been taken.
+    func held(_ question: String, _ desk: AssistantDesk, _ ask: AssistantAsk) async throws -> Task<Void, Never> {
+        AssistantStub.answers = ["status": status(), "turn": answer]
+        AssistantStub.begun = Data()
+        desk.question.text = question
+        let sending = Task { await desk.send(about: ask) }
+        for _ in 0..<500 where !AssistantStub.asked.contains("turn") { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertTrue(AssistantStub.asked.contains("turn"), "the question is on its way")
+        return sending
+    }
+
+    func letGo() {
+        AssistantStub.release.signal()
+    }
+
+    /// Sends a question whose answer has begun with one part shown; its task ends once `letGo` or a stop has ended it.
+    func begun(_ desk: AssistantDesk) async throws -> Task<Void, Never> {
+        AssistantStub.answers = ["status": status()]
+        AssistantStub.begun = AssistantEvents.stream(AssistantEvents.reply("answering", parts: 0), AssistantEvents.reply("answering", parts: 1))
+        desk.question.text = "Why?"
+        let ask = try await aboutThePiece()
+        let sending = Task { await desk.send(about: ask) }
+        for _ in 0..<500 where desk.askedHere?.reply?.parts.count != 1 { try await Task.sleep(for: .milliseconds(10)) }
+        XCTAssertEqual(desk.askedHere?.reply?.parts.map(\.heading), ["Part 1"], "read before the rest is written")
+        XCTAssertEqual(desk.phase, .answering)
+        XCTAssertEqual(desk.question.text, "", "it stands in the conversation, and the field is free (B-24l)")
+        return sending
+    }
 }
 
 extension AssistantStore {

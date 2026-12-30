@@ -98,6 +98,6 @@ there. `AssistantStore`: the conversations kept by piece.
 
 ## Baseline entries that protect it
 
-ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantConversationsTests`,
+ASST-01 (no answer says why), ASST-03 (the consent). Tests: `AssistantDeskTests`, `AssistantStopTests`, `AssistantConversationsTests`,
 `AssistantStatesTests`, `AssistantTests`, `AssistantAnswerTests`, `AssistantConsentTests`, `AssistantModelChoiceTests`, `AssistantActionsTests`,
 `DraftAssistantTests`, `AnswerLinksTests`, `AssistantActingTests`, `AssistantObservationTests`, over `AssistantFixture`. Quality ratchet: none.

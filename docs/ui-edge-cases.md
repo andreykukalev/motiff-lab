@@ -1722,17 +1722,17 @@ Version 1.10 (fingering-ipad, ADR 0039, `product/specs/fingering.md` «iPad»): 
   since, and the question is back in the field. Build 1.29 (`AssistantModelChoiceTests`).
 - **E-assistant-26** · «Остановить» while an answer is on its way · the model is stopped as in E-assistant-13; what is written stays
   with «Ответ остановлен», what the app did stays, and with nothing yet the question is back in the field. Self-decided. Build 1.33
-  (`AssistantDeskTests`).
+  (`AssistantStopTests`).
 - **E-assistant-27** · The next question written while one is on its way, and that one gets no answer · the words in the field stay,
-  and the question is kept in the conversation with why, to be asked again. Self-decided. Build 1.33 (`AssistantDeskTests`).
+  and the question is kept in the conversation with why, to be asked again. Self-decided. Build 1.33 (`AssistantStopTests`).
 - **E-assistant-28** · A question got no answer while the panel was closed · the panel opened again shows why, at once, and keeps
-  it unless the API's word changes it; «Нет сети» goes once there is network. #1462. Build 1.33 (`AssistantDeskTests`).
+  it unless the API's word changes it; «Нет сети» goes once there is network. #1462. Build 1.33 (`AssistantStopTests`).
 - **E-assistant-29** · The question's field in every state (nothing asked, on its way, answered, the list, no network, a gate) · its
   lower edge does not move: a long question grows it upwards to five lines, then it scrolls inside; one line stands over it at most;
   the keyboard alone raises it. #1449. Build 1.33 (`PolkaAssistantTests`).
 - **E-assistant-30** · Ready questions with no network, no account, no Pro or no consent · answered by the iPad, nothing goes; one is not
   offered while another question is on its way; the notes changed under the panel are read anew as it is touched. A piece without
-  notes has none. #1181. Build 1.33 (`ReadyAnswersTests`, `AssistantDeskTests`).
+  notes has none. #1181. Build 1.33 (`ReadyAnswersTests`, `AssistantStopTests`).
 - **E-assistant-31** · «Послушать все места подряд» with a place where nothing begins · it is passed over; pressed again, it all stops.
   Self-decided. Build 1.33 (`PolkaHeardAloneTests`).
 
