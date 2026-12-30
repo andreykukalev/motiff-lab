@@ -51,8 +51,10 @@ final class PolkaPlacePhraseTests: XCTestCase {
     func testAPhraseIsDividedAtTheCursorAndPutBack() async throws {
         let before = units()
         let phrases = try XCTUnwrap(session.score.selectionModel.phrases)
-        XCTAssertTrue(phrases.divides(at: before[1][0] + 1440))
-        XCTAssertFalse(phrases.divides(at: before[1][0]), "its first note opens it already")
+        let onsets = [before[1][0], before[1][0] + 1920, before[1][1]]
+        XCTAssertTrue(phrases.divides(at: before[1][0] + 1440, onsets: onsets))
+        XCTAssertFalse(phrases.divides(at: before[1][0], onsets: onsets), "its first note opens it already")
+        XCTAssertFalse(phrases.divides(at: before[1][0] + 1930, onsets: onsets), "past its last note")
         let at = before[1][0] + 1440
         XCTAssertTrue(session.score.phraseSigns.tapped(.phraseBoundary(at: at, remove: false)))
         await until { self.units().count == before.count + 1 }

@@ -18,7 +18,7 @@ const NAMES = [
     { onset: 17_280, end: 19_440, name: "самое длинное имя места, какое только придёт в голову музыканту вечером", label: "четвёртое" },
 ];
 /** Where the cursor rests, and where the boundary offered is: at a phrase's start and past every phrase none. */
-const CURSORS = [[1440, 1440], [4000, true], [15_000, true], [3840, null], [20_640, null]];
+const CURSORS = [[1440, 1440], [4000, true], [15_000, true], [17_880, true], [3840, null], [20_640, null]];
 
 /** What is wrong with the names and the button; `open` opens the score's page in a page of the browser's. */
 export async function placeNameFaults(browser, open) {

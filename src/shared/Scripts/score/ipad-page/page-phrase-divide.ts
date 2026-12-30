@@ -1,13 +1,13 @@
 // «Разделить здесь» on the iPad's score page (kit rules, «Части фразы»; canvas F-11; #1446): while the pencil's boundary tool is on
 // and the sound's cursor stands inside one of the musician's phrases, a button beside the cursor's head and, dashed, the boundary it
-// would set, at the cursor's note or the next one. The button stands over the staves, so that no note of them is under it. A touch of
+// would set, at the cursor's note or the next one. The button stands over the staves, so that no note on them is under it. A touch of
 // it is a tap of the tool there (page-phrase-tool.ts `phraseToolTap`). None while the cursor is held or the piece plays:
 // page-playheads.ts says where it rests. Nothing here changes the phrases.
 import { divideStop } from "../phrase-signs.js";
 import { token } from "../../layout/tokens.js";
 import { state } from "./page-state.js";
 import { moveTo } from "./page-phrase-elements.js";
-import { endOf, onsetOf, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
+import { onsetOf, startAnchor, systemBottom, systemRight } from "./page-phrase-places.js";
 import { phraseToolOn, shown } from "./page-phrase-state.js";
 
 /** Where the cursor rests; null while it is held, moves with the music or is not shown. */
@@ -31,7 +31,8 @@ export function drawDivide(): void {
     if (!phraseToolOn() || geometry === null || resting === null || cursor === undefined) {
         return;
     }
-    const at = divideStop(shown.phrases, { ...cursor.bar, end: endOf(cursor.bar) }, geometry.onsets(cursor.bar, onsetOf), resting);
+    const from = resting;
+    const at = divideStop(shown.phrases, (end) => geometry.barsIn(from, end).flatMap((bar) => geometry.onsets(bar, onsetOf)), from);
     const start = at === null ? null : startAnchor(geometry, at);
     if (at === null || start === null) {
         return;

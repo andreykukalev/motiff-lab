@@ -198,6 +198,14 @@ public sealed partial record OwnPhrases
     }
 
     /// <summary>
+    /// The phrases an edit of <paramref name="before"/> left, each new place among them with no name of its own under the one
+    /// <paramref name="nameOf"/> gives that place: the name of a place that became a phrase is the phrase's.
+    /// </summary>
+    internal OwnPhrases NamedAsPlaces(OwnPhrases before, Func<TickSpan, string?> nameOf) =>
+        Spans.Except(before.Spans).Where(span => Names.All(name => name.At != span.Onset))
+            .Aggregate(this, (phrases, span) => nameOf(span) is { } name ? phrases.Named(span.Onset, part: false, name) : phrases);
+
+    /// <summary>
     /// The phrase the musician stopped at kept for «Продолжить с фразы N» (brief 4.3.14): the phrase that holds
     /// <paramref name="at"/>, its part where it is divided. Unchanged where nothing is marked.
     /// </summary>
