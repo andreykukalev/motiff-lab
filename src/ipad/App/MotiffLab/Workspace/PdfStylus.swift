@@ -86,11 +86,10 @@ final class PdfStylus: SheetStylus {
         if opens, let own = pdf.projectId { writes.open(InkJournal(piece: own, file: InkJournal.pages)) }
     }
 
-    /// The musician leaves the piece: what was written stays, and its steps go. Ends once the last stroke is kept.
+    /// The piece's screen goes: what was written stays. Ends once the last stroke is kept.
     func leave() async {
         margin.hide()
-        writes.close()
-        await writes.keepLast()
+        await keepLast()
     }
 
     /// The page of a step about to go or to come back: the sheet goes there first where it is out of view, and stands long enough for the

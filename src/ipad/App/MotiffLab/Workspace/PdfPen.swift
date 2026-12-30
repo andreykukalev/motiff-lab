@@ -6,7 +6,7 @@ import UIKit
 /// keeps a stroke against the page it was begun on, rubs out as the eraser moves and saves a press of it as one step, through the pages
 /// it is given (PdfController), which hold the strokes and draw them. Points come in the PDF view's coordinates.
 @MainActor
-final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
+final class PdfPen: ObservableObject, PenHolder {
     /// The pen's one tool and each tool's settings, the notes' too (PenMemory).
     @Published var pen = PenMemory.saved() {
         didSet { if pen != oldValue { PenMemory.keep(pen) } }
@@ -62,11 +62,6 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
         }
     }
 
-    /// The piece is left: its steps go, and what was written stays. Held until they have gone, as its screen may go first.
-    func close() {
-        inkQueue.then { [self] in self.steps.close() }
-    }
-
     /// Takes back the last step, after any change still being saved: a stroke goes, a press of the eraser is put back whole (BUG-05).
     func undo() {
         inkQueue.then { [weak self] in
@@ -91,7 +86,6 @@ final class PdfPen: ObservableObject, PenHolder, PieceWorkKeeping {
         }
     }
 
-    /// Every stroke written and every change asked for so far is in music-core, before the piece's file is settled.
     func keepLast() async {
         await inkQueue.settled()
     }

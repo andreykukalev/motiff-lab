@@ -28,6 +28,8 @@ protocol PenHolder: ObservableObject {
     var canRedo: Bool { get }
     func undo()
     func redo()
+    /// Ends once every stroke written and every change asked for so far is in music-core.
+    func keepLast() async
 }
 
 extension PenHolder {

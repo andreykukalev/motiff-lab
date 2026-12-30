@@ -2,7 +2,8 @@ import Foundation
 
 /// The open piece opened again from its file, after a change its screen cannot follow: other notes its main ones, a PDF where it had none.
 /// Everything the piece holds goes into the file first, and the screen that comes is told what it begins with (`landing`). The library's
-/// root owns it, for the piece's screen goes meanwhile; each who changes the piece (PolkaMainNotes, PolkaMaterialsKeeper) goes through it.
+/// root owns it, for the piece's screen goes meanwhile; each who changes the piece (PolkaMainNotes, PolkaMaterialsKeeper) goes through it,
+/// and so does the reading of its PDF, whose notes are in the file already (`show`).
 @MainActor
 final class PolkaPieceReopening {
     private struct Again {
@@ -16,6 +17,8 @@ final class PolkaPieceReopening {
     /// The main notes of the piece on the screen, which keep where the musician is; nil for a piece without notes.
     weak var notes: PolkaPieceSession?
     private var again: Again?
+    /// The openings that may meet, one after another: the musician brings notes back just as those read from the PDF show.
+    private let turns = InkQueue()
 
     init(library: LibraryModel) {
         self.library = library
@@ -31,14 +34,35 @@ final class PolkaPieceReopening {
         if landing(of: piece) != nil { again = nil }
     }
 
-    /// Everything of `piece` is in its file, where the musician is too, and from here on that is not followed.
+    /// Runs `change` on the piece as it is open once the opening before has ended, `piece` or itself opened again since; false once it is left.
+    func inTurn(_ piece: OpenPiece, _ change: @escaping @MainActor (OpenPiece) async -> Bool) async -> Bool {
+        await turns.answer { [library] in
+            guard let open = library.piece, open.id == piece.id || open.isSamePiece(as: piece) else { return false }
+            return await change(open)
+        }
+    }
+
+    /// `piece`, whose file has the notes just read from its PDF, opened again in its turn; not where it opened again before that. Where it
+    /// does not open, it stays as it was.
+    func show(_ piece: OpenPiece) {
+        turns.then { [self] in
+            guard library.piece?.id == piece.id else { return }
+            InkJournal.forget([InkJournal.notes])
+            await rest(piece)
+            await library.reopen(piece)
+            if library.piece?.id == piece.id { goOn(piece) }
+        }
+    }
+
+    /// Everything of `piece` is in its file, where the musician is too, and from here on that is not followed and nothing is written on it.
     func rest(_ piece: OpenPiece) async {
         if let notes = notes(of: piece) { notes.offers.asLeft.point.leave(notes.leavingNow()) }
-        await PieceFileKeeper.shared.settled(piece.id)
+        await PieceFileKeeper.shared.rest(piece.id)
     }
 
     /// `piece` stays on the screen as it was.
     func goOn(_ piece: OpenPiece) {
+        PieceFileKeeper.shared.goOn(piece.id)
         guard let notes = notes(of: piece) else { return }
         notes.offers.asLeft.point.stays { [weak notes] in notes?.leavingNow() }
     }
@@ -50,8 +74,10 @@ final class PolkaPieceReopening {
     }
 
     /// The piece opens again from its file, on `landing`. Where it did not, its screen shows what the piece no longer is, and goes: false.
+    /// `sameNotes`: its main notes are none others, only gone or back, so the pen's steps in them go on; those on its PDF always do.
     @discardableResult
-    func reopen(_ piece: OpenPiece, on landing: PolkaPieceLanding? = nil) async -> Bool {
+    func reopen(_ piece: OpenPiece, on landing: PolkaPieceLanding? = nil, sameNotes: Bool = false) async -> Bool {
+        if !sameNotes { InkJournal.forget([InkJournal.notes]) }
         if let file = piece.file, let landing { again = Again(file: file, from: piece.id, landing: landing) }
         await library.reopen(piece)
         if library.piece?.id == piece.id { library.piece = nil }

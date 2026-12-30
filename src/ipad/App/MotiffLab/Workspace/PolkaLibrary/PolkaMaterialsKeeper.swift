@@ -25,6 +25,8 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
     private let intake: PolkaIntake
     /// What was removed last, a recording or notes, and the materials it was among, for «Вернуть».
     private var removed: (id: String, notes: Bool, materials: PolkaPieceMaterials)?
+    /// The main notes removed last: the pen's steps kept are of them (`PolkaPieceReopening.reopen`).
+    private var mainRemoved: String?
     private var text: UIText { UIText.of(library.language) }
 
     init(library: LibraryModel, mainNotes: PolkaMainNotes, intake: PolkaIntake = .shared) {
@@ -72,10 +74,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
     func bringBack() {
         guard let removed else { return }
         self.removed = nil
-        guard !removed.notes else {
-            // The piece opened again since.
-            return bringNotesBack(removed.id, in: removed.materials.piece.id == library.piece?.id ? removed.materials : library.piece.map { PolkaPieceMaterials(piece: $0) })
-        }
+        guard !removed.notes else { return bringNotesBack(removed.id, in: removed.materials) }
         Task {
             guard await change(.sourcesOriginalRestore, ["id": removed.id, "now": SourcesController.now()], in: removed.materials) else { return }
             told = PolkaSessionNotice(text: text["polkaMaterials.recording.back"])
@@ -87,8 +86,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         bringNotesBack(notes.id, in: materials)
     }
 
-    private func bringNotesBack(_ id: String, in materials: PolkaPieceMaterials?) {
-        guard let materials else { return }
+    private func bringNotesBack(_ id: String, in materials: PolkaPieceMaterials) {
         Task { await changeNotes(.sourcesNotesRestore, id, in: materials, told: PolkaSessionNotice(text: text["polkaMaterials.notes.back"])) }
     }
 
@@ -157,7 +155,7 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
         guard await reopening.isKept(piece) else { return notKept(piece) }
         await sources.addPages(data, fileName: url.lastPathComponent, kind: "pdf")
         guard sources.status == nil, await reopening.isKept(piece) else { return notKept(piece) }
-        await reopening.reopen(piece, on: .again(at: nil, told: PolkaSessionNotice(text: text.format("polkaMaterials.pdf.added", url.lastPathComponent))))
+        await reopening.reopen(piece, on: .again(at: nil, told: PolkaSessionNotice(text: text.format("polkaMaterials.pdf.added", url.lastPathComponent))), sameNotes: true)
     }
 
     private func notKept(_ piece: OpenPiece) {
@@ -170,9 +168,16 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
     }
 
     /// One change of the piece's notes by music-core, `told` with what followed into them; false, told why, where it was refused or could
-    /// not be written. Where the piece has main notes from then on, or none any more, it opens again from its file.
+    /// not be written. Where the piece has main notes from then on, or none any more, it opens again from its file. The piece may have opened
+    /// again since the materials were read, or be opening now, which ends first.
     @discardableResult
     private func changeNotes(_ call: PieceCore.Call, _ id: String, in materials: PolkaPieceMaterials, told notice: PolkaSessionNotice) async -> Bool {
+        await mainNotes.reopening.inTurn(materials.piece) { [self] piece in
+            await changeInTurn(call, id, in: piece.id == materials.piece.id ? materials : PolkaPieceMaterials(piece: piece), told: notice)
+        }
+    }
+
+    private func changeInTurn(_ call: PieceCore.Call, _ id: String, in materials: PolkaPieceMaterials, told notice: PolkaSessionNotice) async -> Bool {
         let piece = materials.piece, reopening = mainNotes.reopening
         let sources = SourcesController(piece: piece.id, file: piece.file)
         await reopening.rest(piece)
@@ -193,7 +198,8 @@ final class PolkaMaterialsKeeper: ObservableObject, PolkaMaterialsKeeping {
             await materials.read()
             told = kept ? notice : unwritten
         } else {
-            await reopening.reopen(piece, on: .again(at: nil, told: kept ? notice : unwritten))
+            if call == .sourcesNotesRemove { mainRemoved = id }
+            await reopening.reopen(piece, on: .again(at: nil, told: kept ? notice : unwritten), sameNotes: id == mainRemoved)
         }
         return kept
     }
