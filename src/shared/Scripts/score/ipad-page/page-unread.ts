@@ -1,11 +1,10 @@
 // What of the piece's PDF was not read, in its place among the notes (kit rules, «PDF: все состояния», «Ноты из PDF»;
 // canvas PD-18): the lines as the PDF's picture, that they do not sound, and a button to the PDF. The engraved systems
-// after it stand lower by its height (../unread-room.ts), moved as they are, and its page is as much longer. It lies in
+// after it stand lower by its height (../unread-room.ts; page-rooms.ts moves them as they are), and its page is as much longer. It lies in
 // its page, so it goes with it wherever the page does.
 import type { PageGeometry } from "../page-reader.js";
 import type { PageUnread } from "../page-tool-marks.js";
-import { type Room, roomPlace, type RoomPlace, shifts, withRooms } from "../unread-room.js";
-import { token } from "../../layout/tokens.js";
+import { type Room, roomPlace, type RoomPlace } from "../unread-room.js";
 import { post, state } from "./page-state.js";
 
 const UNREAD_CLASS = "unread";
@@ -74,10 +73,15 @@ function block({ page, title, text, open }: PageUnread): HTMLElement {
     return element;
 }
 
-/** The pages as they stand with the places not read among their systems. Moves the engraved systems and lays the places. */
-export function openRooms(engraved: readonly PageGeometry[]): PageGeometry[] {
-    const pages = [...engraved];
-    const places = new Map<number, { before: number; element: HTMLElement }[]>();
+/** A place not read where it goes on its page: before a system, their count for after the last. */
+export interface UnreadHere {
+    before: number;
+    element: HTMLElement;
+}
+
+/** The places not read by the index of the page each goes on; one whose bar is on no page is taken away. */
+export function unreadOn(engraved: readonly PageGeometry[]): Map<number, UnreadHere[]> {
+    const places = new Map<number, UnreadHere[]>();
     for (const { place, element } of shown) {
         const at: RoomPlace | null = roomPlace(engraved, (id) => state.timeline?.measureOnset(id), place.tick, place.after);
         if (at === null) {
@@ -86,73 +90,28 @@ export function openRooms(engraved: readonly PageGeometry[]): PageGeometry[] {
             places.set(at.page, [...places.get(at.page) ?? [], { before: at.before, element }]);
         }
     }
-    document.querySelectorAll<HTMLElement>("#pages > .page").forEach((host, index) => {
-        const svg = host.querySelector<SVGSVGElement>(":scope > svg");
-        const page = engraved[index];
-        if (svg === null || page === undefined) {
-            return;
-        }
-        const here = places.get(index) ?? [];
-        if (here.length > 0) {
-            pages[index] = openOn(host, svg, page, here);
-        } else if (host.dataset.unread !== undefined) {
-            stand(host, svg, page, page.systems.map(() => 0), page.height);
-            delete host.dataset.unread;
-        }
-    });
-    return pages;
+    return places;
 }
 
-/** One page with its places, each between what is drawn of its neighbours. */
-function openOn(host: HTMLElement, svg: SVGSVGElement, page: PageGeometry, places: readonly { before: number; element: HTMLElement }[]): PageGeometry {
-    host.dataset.unread = "";
-    // Measured as engraved: an opening before may have been for another width.
-    stand(host, svg, page, page.systems.map(() => 0), page.height);
-    const box = svg.getBoundingClientRect();
+/**
+ * Lays a page's places not read, each between what is drawn of its neighbours (`drawn`, the systems as engraved), lower by the
+ * room the `signs` of the systems over it have. Answers the room each takes, `gap` over and under it.
+ */
+export function layUnread(host: HTMLElement, box: DOMRect, page: PageGeometry, places: readonly UnreadHere[], drawn: readonly DOMRect[], signs: readonly number[], gap: number): Room[] {
     const scale = box.width / page.width;
-    const drawn = systemsOf(svg).map((system) => system.getBoundingClientRect());
-    const gap = Number.parseFloat(token("polka-space-lg")) || 0;
-    const rooms: Room[] = [];
     // As wide as the page's lines, though the last one may be short.
     const left = Math.min(...page.systems.map((system) => system.left));
     const right = Math.max(...page.systems.map((system) => system.right));
     let lower = 0;
-    for (const { before, element } of places) {
+    return places.map(({ before, element }) => {
         element.style.left = `${left * scale}px`;
         element.style.width = `${(right - left) * scale}px`;
         host.append(element);
-        const top = (before > 0 ? drawn[before - 1].bottom + gap : drawn[0].top) - box.top + lower;
-        element.style.top = `${top}px`;
+        const over = signs.slice(0, before).reduce((sum, room) => sum + room, 0);
+        element.style.top = `${(before > 0 ? drawn[before - 1].bottom + gap : drawn[0].top) - box.top + lower + over}px`;
         const height = element.offsetHeight + gap * 2;
-        rooms.push({ before, height: height / scale });
         lower += height;
-    }
-    // The foot of the last system, or of a place after it; the page grows only by what it has no room for.
-    const after = rooms.reduce((sum, room) => (room.before === page.systems.length ? sum + room.height * scale : sum), 0);
-    const foot = drawn[drawn.length - 1].bottom - box.top + lower + (after > 0 ? 0 : gap);
-    const height = Math.max(page.height, foot / scale);
-    const shift = shifts(page, rooms);
-    stand(host, svg, page, shift, height);
-    return withRooms(page, shift, height);
-}
-
-/** The engraved systems with bars, as page-reader.ts has them. */
-function systemsOf(svg: SVGSVGElement): SVGGElement[] {
-    return [...svg.querySelectorAll<SVGGElement>("g.system")].filter((system) => system.querySelector("g.measure g.staff") !== null);
-}
-
-/** The page `height` high in its own units, each of its systems lower by its `shift`. */
-function stand(host: HTMLElement, svg: SVGSVGElement, page: PageGeometry, shift: readonly number[], height: number): void {
-    const inner = svg.querySelector<SVGSVGElement>("svg.definition-scale");
-    // The systems are drawn in the units of the page's inner picture, finer than the page's.
-    const finer = inner === null ? 1 : inner.viewBox.baseVal.width / page.width;
-    for (const picture of inner === null ? [svg] : [svg, inner]) {
-        const view = picture.viewBox.baseVal;
-        picture.setAttribute("viewBox", `${view.x} ${view.y} ${view.width} ${height * (picture === inner ? finer : 1)}`);
-    }
-    host.style.setProperty("--page-ratio", `${page.width} / ${height}`);
-    systemsOf(svg).forEach((system, index) => {
-        system.setAttribute("transform", `translate(0 ${(shift[index] ?? 0) * finer})`);
+        return { before, height: height / scale };
     });
 }
 

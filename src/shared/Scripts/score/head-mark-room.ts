@@ -5,7 +5,7 @@
 // room there is left out, and shows when the notes are larger. Kept free of the DOM, so Node tests the rules
 // (tests/shared/head-mark-room.test.mjs).
 import type { PlacedHeadMark } from "./head-marks.js";
-import { meet } from "./label-signs.js";
+import { meet } from "./phrase-signs.js";
 import { clearSpot } from "./lead-label.js";
 import type { Rect } from "./page-reader.js";
 
