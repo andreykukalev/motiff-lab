@@ -390,6 +390,8 @@ final class ReferencePiano {
                         guard started, !Task.isCancelled else { continue }
                         self?.ended?()
                         return
+                    // Told only while a metronome clicks with the notes; none does here.
+                    case .beat: continue
                     }
                 }
             }
